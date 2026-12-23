@@ -159,7 +159,7 @@ export const SEITE: GlobalSeite = {
         ["Costs", "Manageable state fees, set officially (amounts in the table below)", "Every year: state fee, registered agent and US certified public accountant (CPA); plus your tax adviser in your country of residence"],
         ["Residence", "Can form part of an application for an investor visa if there is a real business with a substantial investment; a US immigration lawyer assesses this", "The company alone confers no right to live or work in the US"],
       ],
-      fuss: ["Simplified overview, as at October 2026. Whether a point is an advantage or a disadvantage for you depends on your business. Your tax adviser assesses the tax position case by case."],
+      fuss: ["Simplified overview, as at December 2026. Whether a point is an advantage or a disadvantage for you depends on your business. Your tax adviser assesses the tax position case by case."],
     },
     {
       typ: "text", id: "meldepflichten", h2: "Filing duties in two countries",
@@ -217,7 +217,7 @@ export const SEITE: GlobalSeite = {
         ["Annual tax in Delaware", STAAT_EN.delaware.jahrVerzug, "Delaware Code, Title 6, § 18-1107"],
         ["No registered agent", "in Florida a ground for administrative dissolution; once notice has been given, there are sixty days to remedy the defect", "Florida Statutes, § 605.0714"],
       ],
-      fuss: ["As at October 2026. State fees and consequences according to the states’ official information. In Florida, a dissolved LLC can be reinstated on payment of all outstanding fees and penalties (Florida Statutes, § 605.0715)."],
+      fuss: ["As at December 2026. State fees and consequences according to the states’ official information. In Florida, a dissolved LLC can be reinstated on payment of all outstanding fees and penalties (Florida Statutes, § 605.0715)."],
     },
     {
       typ: "karten", id: "nicht-passt", h2: "When a US LLC does not fit", spalten: 3,
@@ -263,7 +263,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        `This page explains the fundamentals (as at October 2026). ${STEUERFRAGEN}. Questions on visas and residence are for a US immigration lawyer.`,
+        `This page explains the fundamentals (as at December 2026). ${STEUERFRAGEN}. Questions on visas and residence are for a US immigration lawyer.`,
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         `Not included in your engagement: ${NICHT_INKLUSIVE}.`,

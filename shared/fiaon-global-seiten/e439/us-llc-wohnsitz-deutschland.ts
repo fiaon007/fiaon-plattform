@@ -177,7 +177,7 @@ export const SEITE: GlobalSeite = {
         "Entgelt, Steuersatz und Steuerbetrag — im Fall einer Steuerbefreiung der Hinweis darauf",
         "bei Reverse Charge statt der Steuer die Angabe „Steuerschuldnerschaft des Leistungsempfängers“ (§ 14a Abs. 5 UStG)",
       ],
-      nach: "Leistet die LLC an ein anderes Unternehmen und sind beide im Inland ansässig, ist die Rechnung grundsätzlich als elektronische Rechnung in einem strukturierten Format auszustellen (§ 14 Abs. 2 UStG). Für die Ansässigkeit im Inland genügt die Geschäftsleitung. Übergangsweise sind Papier oder, mit Zustimmung des Kunden, andere elektronische Formate erlaubt (§ 27 Abs. 38 UStG). Das gilt für Umsätze bis Ende 2026 allgemein, im Jahr 2027 noch bei einem Gesamtumsatz im Vorjahr von höchstens 800.000 Euro.",
+      nach: "Leistet die LLC an ein anderes Unternehmen und sind beide im Inland ansässig, ist die Rechnung grundsätzlich als elektronische Rechnung in einem strukturierten Format auszustellen (§ 14 Abs. 2 UStG). Für die Ansässigkeit im Inland genügt die Geschäftsleitung. Übergangsweise sind Papier oder, mit Zustimmung des Kunden, andere elektronische Formate erlaubt (§ 27 Abs. 38 UStG). Für Umsätze ab dem 1. Januar 2027 gilt das nur noch, wenn der Gesamtumsatz im Vorjahr höchstens 800.000 Euro betrug; ab 2028 entfällt diese Erleichterung.",
     },
     {
       typ: "tabelle", id: "umsatzsteuer", h2: "Wer die Umsatzsteuer schuldet",
@@ -254,7 +254,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        `Dieser Beitrag erklärt die gesetzlichen Grundlagen mit Stand Oktober 2026. ${STEUERFRAGEN}; die laufende Steuererklärung übernimmt Ihr Steuerberater.`,
+        `Dieser Beitrag erklärt die gesetzlichen Grundlagen mit Stand Dezember 2026. ${STEUERFRAGEN}; die laufende Steuererklärung übernimmt Ihr Steuerberater.`,
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         `Nicht in Ihrem Mandat enthalten: ${NICHT_IM_MANDAT}.`,

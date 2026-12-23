@@ -184,7 +184,7 @@ export const SEITE: GlobalSeite = {
         ["For owners resident in Europe", "excluded", "possible if the bank agrees"],
       ],
       hervor: 2,
-      fuss: ["General overview, as at October 2026. Each institution sets its own terms, amounts and collateral."],
+      fuss: ["General overview, as at December 2026. Each institution sets its own terms, amounts and collateral."],
     },
     {
       typ: "text", id: "europa", h2: "Equity and home bank in Europe",

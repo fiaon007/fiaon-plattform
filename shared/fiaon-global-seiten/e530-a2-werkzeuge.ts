@@ -13,6 +13,7 @@
 // keine Zusage; Gebühren setzen die Staaten fest. Bewusst ohne Mandat-Karte: Redaktionen verlinken eine neutrale Stelle.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalBlock, GlobalQuelle, GlobalSeite, VerzeichnisEintrag } from "./typen";
+import { CHECKLISTE_5472, CHECKLISTE_GRUENDUNG } from "./e629/ausbau";
 import { GLOBAL_PFLICHTHINWEIS } from "../fiaon-global";
 import { satz } from "../fiaon-global-saetze";
 import { WISSEN_E530 } from "./wissen-e530";
@@ -95,6 +96,8 @@ export const WERKZEUGE_SEITE: GlobalSeite = {
       lead: "Für Redaktionen und eigene Auswertungen: die Gebühren und Fristen des Jahres 2027 als Tabelle, mit Quelle je Zeile.",
       karten: [{ tag: "Daten", titel: "US-Gebühren und Fristen 2027 je Bundesstaat", text: "Delaware, Florida und Wyoming, dazu die Fristen der IRS: jede Zeile mit amtlicher Quelle und Stand, auch als CSV-Datei.", pfad: GF_PFAD.de }],
     },
+    CHECKLISTE_GRUENDUNG,
+    CHECKLISTE_5472,
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
@@ -161,6 +164,7 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
   kurz: `Delaware verlangt von jeder LLC für das Steuerjahr ${GF_JAHR - 1} eine Jahressteuer von ${u(K.deLlcNeu)}, fällig am ${d(K.deLlcDatum)}; eine Corporation reicht bis zum ${d(K.deCorpDatum)} den Annual Report für ${u(K.deBericht)} und die Franchise Tax ein. Florida erwartet den Annual Report zwischen ${d(K.flBeginn)} und ${d(K.flEnde)}: ${u(K.flLlc)} für eine LLC, ${u(K.flCorp)} für eine Corporation. In Wyoming ist der Annual Report am ersten Tag des Gründungsmonats fällig, mit mindestens ${u(K.wyMindest)} License Tax. Die IRS erwartet Form 5472 mit Form 1120 am ${d(K.irs5472Datum)}.`,
   bloecke: [
     ...GF_STAATEN.map((staat): GlobalBlock => ({ typ: "tabelle", id: staat, h2: TABELLE[staat].h2, lead: TABELLE[staat].lead, ...gfTabelle(staat, "de"), fuss: gfFuss(staat, "de") })),
+    CHECKLISTE_GRUENDUNG,
     {
       typ: "text", id: "zitieren", h2: "Diese Daten zitieren und herunterladen",
       absaetze: [

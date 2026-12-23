@@ -127,7 +127,8 @@ export function redaktionsThema(a: RedaktionsEintrag): RedaktionsThemen {
  * neuesten Beiträge („Aktuell aus der Redaktion“). Englische Adressen kommen aus shared/fiaon-global-pfade.ts.
  */
 export const THEMEN_SEITEN: Readonly<Record<RedaktionsThema, readonly string[]>> = {
-  pflichten: ["/business/us-pflichten", "/business/wissen/us-llc-fristen", "/business/wissen/form-5472", "/business/wissen/boi-meldung",
+  pflichten: ["/business/us-pflichten", "/business/wissen/us-llc-fristen", "/business/wissen/form-5472", "/business/wissen/us-gebuehren-fristen-2027",
+    "/business/wissen/boi-meldung", "/business/wissen/bestehende-llc-pruefen",
     "/business/wissen/llc-steuererklaerung", "/business/wissen/delaware-franchise-tax", "/business/wissen/w-8ben-e-formular", "/business/wissen/us-llc-steuern",
     "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/llc-retten-oder-aufloesen", "/business/wissen/us-llc-laufende-kosten", "/business/delaware",
     "/business/aus-deutschland", "/business/aus-der-schweiz", "/business/aus-oesterreich"],
@@ -138,14 +139,16 @@ export const THEMEN_SEITEN: Readonly<Record<RedaktionsThema, readonly string[]>>
   finanzierung: ["/business/firmenkarten-kapital", "/business/wissen/business-credit-usa", "/business/wissen/finanzierungswege-usa", "/business/wissen/sba-kredit-auslaender",
     "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-funding", "/business/wissen/kreditkarten-stacking",
     "/business/wissen/us-immobilie-finanzieren", "/business/miami", "/business/bau-immobilien"],
-  gruendung: ["/business/us-firmengruendung", "/business/wissen/bundesstaat-waehlen", "/business/wissen/us-llc-laufende-kosten", "/business/wissen/delaware-franchise-tax",
+  gruendung: ["/business/us-firmengruendung", "/business/bundesstaaten", "/business/wissen/us-llc-laufende-kosten", "/business/wissen/delaware-franchise-tax",
+    "/business/wissen/llc-gruenden", "/business/wissen/bundesstaat-waehlen", "/business/wissen/llc-name-pruefen", "/business/wissen/operating-agreement",
     "/business/was-ist-fiaon-global", "/business/kosten", "/business/ablauf", "/business/vergleich", "/business/florida", "/business/delaware", "/business/wyoming",
-    "/business/wissen/llc-gruenden", "/business/wissen/registered-agent-adresse", "/business/wissen/llc-oder-corporation", "/business/wissen/llc-oder-gmbh",
+    "/business/wissen/registered-agent-adresse", "/business/wissen/llc-oder-corporation", "/business/wissen/llc-oder-gmbh",
     "/business/wissen/anbieter-pruefen", "/business/wissen/nachteile-us-llc", "/business/privatpersonen", "/business/agenturen-software",
     "/business/tochtergesellschaft-usa", "/business/wissen/tochter-oder-zweigniederlassung", "/business/aus-deutschland", "/business/aus-der-schweiz", "/business/aus-oesterreich"],
   markt: ["/business/wissen/markteintritt-usa", "/business/wissen/sales-tax-usa", "/business/wissen/markteintritt-usa-kosten", "/business/tochtergesellschaft-usa",
     "/business/onlinehandel", "/business/agenturen-software", "/business/bau-immobilien", "/business/wissen/tochter-oder-zweigniederlassung"],
-  visum: ["/business/wissen/e2-visum", "/business/wissen/esta-geschaeftsreise-usa", "/business/wissen/e2-visum-investitionssumme", "/business/miami"],
+  visum: ["/business/wissen/e2-visum", "/business/wissen/esta-geschaeftsreise-usa", "/business/wissen/e2-visum-investitionssumme", "/business/wissen/mitarbeiter-usa-entsenden",
+    "/business/miami"],
   // Die Beiträge zur Firmenbonität verweisen auf die US-Bonität — „Aktuell zum Thema“ zeigt sie nicht (sie sind nicht aktuell).
   firmenbonitaet: ["/business/wissen/us-bonitaet-aufbauen", "/business/wissen/business-credit-usa", "/business/aus-deutschland", "/business/wissen"],
 };
@@ -166,7 +169,9 @@ export function weiterlesenFuer(a: RedaktionsEintrag, sprache: ArtikelSprache = 
     return inSprache([...laender, "/business/us-firmengruendung", "/business/us-pflichten", "/business/wissen"].slice(0, 4), sprache);
   }
   const t = redaktionsThema(a).thema;
-  return inSprache((THEMEN_SEITEN[t] ?? WEITER_STANDARD).slice(0, 4), sprache);
+  // E-629: Nennt der Titel einen Bundesstaat, führt der erste Verweis auf dessen Seite mit Vor- und Nachteilen.
+  const ziele = Array.from(new Set([...(t === "firmenbonitaet" ? [] : staatenImTitel(a.titel)), ...(THEMEN_SEITEN[t] ?? WEITER_STANDARD)]));
+  return inSprache(ziele.slice(0, 4), sprache);
 }
 
 /** Die deutsche Adresse einer Register-Seite (die englische über ihre Schwester), klein und ohne Schrägstrich am Ende. */
@@ -209,12 +214,34 @@ export const SEITEN_SCHLUESSEL: Readonly<Record<string, RegExp>> = {
   "/business/wissen/e2-visum": /\bE-?2\b|[Vv]isum/,
   "/business/wissen/e2-visum-investitionssumme": /\bE-?2\b|[Vv]isum/,
   "/business/wissen/esta-geschaeftsreise-usa": /\bESTA\b/,
+  "/business/wissen/mitarbeiter-usa-entsenden": /\b[EL]-?[12]\b|[Vv]isum|\bI-129\b|[Ee]ntsend/,
+  "/business/wissen/operating-agreement": /[Oo]perating [Aa]greement/,
+  "/business/wissen/llc-name-pruefen": /\b[Mm]arken?\b|USPTO|[Tt]rademark|[Ff]irmenname/,
+  "/business/wissen/us-gebuehren-fristen-2027": /\bFrist|[Dd]eadline|[Aa]nnual [Rr]eport|[Jj]ahressteuer|[Ff]ranchise [Tt]ax/,
 };
-/** Staaten-Seiten: Dort steht kein Beitrag, dessen Titel einen ANDEREN Bundesstaat nennt (vorher: Florida auf /business/delaware). */
-const STAAT_SEITEN: Readonly<Record<string, RegExp>> = {
-  "/business/delaware": /Delaware/i, "/business/wissen/delaware-franchise-tax": /Delaware/i, "/business/florida": /Florida/i, "/business/wyoming": /Wyoming/i,
-};
-const STAATEN = /Delaware|Florida|Wyoming|Nevada|Texas|New York|Kalifornien|California/i;
+/**
+ * Die 51 Bundesstaaten mit Seite (E-629, 23.12.2026): Adresse und Name im Titel. Bewusst hier und kurz, damit der Privat-Ratgeber die
+ * Staatenliste (us-staaten/liste.ts) nicht mitlädt; scripts/pruef-e530-a2-redaktion.ts hält beide gleich. „Washington“ allein meint in
+ * Titeln fast immer die Hauptstadt als Regierungssitz — als Staat zählt nur die ausgeschriebene Form.
+ */
+export const STAATEN_IM_TITEL: readonly (readonly [string, RegExp])[] = ([
+  ...("alabama alaska arizona arkansas colorado connecticut delaware florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine "
+    + "maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada new-hampshire new-jersey new-mexico new-york north-carolina "
+    + "north-dakota ohio oklahoma oregon pennsylvania rhode-island south-carolina south-dakota tennessee texas utah vermont virginia west-virginia wisconsin wyoming")
+    .split(" ").map((k) => [k, k === "virginia" ? "(?:^|(?:^|\\s)(?!West\\b)\\S+\\s+)Virginia\\b" : `\\b${k.replace("-", " ")}\\b`]),
+  ["kalifornien", "\\b(?:Kalifornien|California)\\b"], ["washington", "Bundesstaat Washington|Washington State"], ["washington-dc", "Washington,? D\\.? ?C\\b"],
+] as [string, string][]).map(([k, muster]) => [`/business/${k}`, new RegExp(muster, "i")] as const);
+const STAAT_REGEL: ReadonlyMap<string, RegExp> = new Map([...STAATEN_IM_TITEL, ["/business/wissen/delaware-franchise-tax", /Delaware/i] as const]);
+/** Die Seiten der Staaten, die ein Titel nennt (deutsche Adressen) — höchstens zwei. */
+export const staatenImTitel = (titel: string): string[] => STAATEN_IM_TITEL.filter(([, x]) => x.test(titel)).map(([p]) => p).slice(0, 2);
+
+/** Feste Streuzahl aus zwei Wörtern (FNV-1a): gleicher Beitrag und gleiche Seite ergeben überall dieselbe Zahl. */
+function streuzahl(a: string, b: string): number {
+  let h = 0x811c9dc5;
+  for (const z of `${a}|${b}`) { h ^= z.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13;
+  return h >>> 0;
+}
 
 const neuesteZuerst = <T extends RedaktionsEintrag>(a: T, b: T) => (b.erschienen > a.erschienen ? 1 : b.erschienen < a.erschienen ? -1 : a.slug.localeCompare(b.slug));
 
@@ -233,12 +260,21 @@ export function aktuellZumThema<T extends RedaktionsEintrag>(liste: readonly T[]
   const geldSeite = themen.includes("konto") || themen.includes("finanzierung");
   const landSeite = seite.land === "AT" || seite.land === "CH";
   const de = deAdresse(seite.pfad);
-  const staat = STAAT_SEITEN[de];
+  const staat = STAAT_REGEL.get(de);
   const schluessel = SEITEN_SCHLUESSEL[de];
   const kandidaten = liste.filter((a) => a.sprache === seite.sprache && !istFirmenbonitaet(a)
     && !(istLaenderBeitrag(a) && (geldSeite || istGeldBeitrag(a)))
     && !(landSeite && (istGeldBeitrag(a) || AT_SELBSTBEZEICHNUNG.test(a.titel)))
-    && !(staat && STAATEN.test(a.titel) && !staat.test(a.titel))).slice().sort(neuesteZuerst);
+    && !(staat && !staat.test(a.titel) && staatenImTitel(a.titel).length > 0)).slice().sort(neuesteZuerst);
+  // E-629 (23.12.2026): Die 48 Staaten-Seiten ohne eigenes Thema zeigen nicht alle dieselben drei neuesten Beiträge, sondern jede ihre
+  // eigenen drei — fest gestreut nach Adresse und Beitrag. So bekommt jeder Beitrag mehrere Links, die auch beim nächsten Beitrag stehen
+  // bleiben (vorher hatte Google 52 Beiträge nie abgeholt). Ein Beitrag über den Staat selbst steht immer vorn.
+  if (staat && !themen.length) {
+    const eigene = kandidaten.filter((a) => staat.test(a.titel));
+    const rest = kandidaten.filter((a) => !eigene.includes(a)).map((a) => ({ a, z: streuzahl(a.slug, de) })).sort((x, y) => x.z - y.z || neuesteZuerst(x.a, y.a)).map((x) => x.a);
+    const auswahl = [...eigene, ...rest].slice(0, anzahl);
+    return auswahl.length ? { art: "redaktion", beitraege: auswahl } : null;
+  }
   // Reihenfolge: genauer Treffer (Stichwort der Seite im Titel), dann Hauptthema, dann Titel-Thema, dann Schlagwort-Thema.
   const genau: T[] = schluessel ? kandidaten.filter((a) => schluessel.test(a.titel)) : [];
   const haupt = kandidaten.filter((a) => !genau.includes(a) && themen.includes(redaktionsThema(a).thema));

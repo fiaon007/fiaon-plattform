@@ -9,8 +9,8 @@
 //
 // ACHTUNG, frisch geändert:
 // · Delaware: Jahressteuer der LLC 300 $ → 400 $ ab Steuerjahr 2026 (HB 400,
-//   unterzeichnet 21.05.2026; erstmals fällig 01.06.2027). Die Info-Seiten
-//   corp.delaware.gov/frtax zeigten am 19.09.2026 noch 300 $.
+//   unterzeichnet 21.05.2026; erstmals fällig 01.06.2027). corp.delaware.gov/frtax
+//   nennt seit Dezember 2026 ebenfalls 400 $ (abgerufen 23.12.2026).
 // · FinCEN: In den USA gegründete Gesellschaften sind seit 14.08.2026
 //   endgültig von der BOI-Meldung befreit.
 // Marktspannen (Registered Agent, US-CPA, Acceptance Agent) sind veröffent-
@@ -23,7 +23,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalQuelle } from "./typen";
 
-export const FAKTEN_STAND = "September 2026";
+export const FAKTEN_STAND = "Dezember 2026";
 
 export const STAAT = {
   florida: {
@@ -63,7 +63,7 @@ export const IRS = {
 
 export const MARKT = {
   agent: "meist 100 bis 300 $ im Jahr",
-  cpa5472: "etwa 700 bis 2.000 $ im Jahr",
+  cpa5472: "etwa 300 bis 1.500 $ im Jahr",
   acceptanceAgent: "etwa 150 bis 400 €",
 } as const;
 
@@ -101,7 +101,7 @@ export const QUELLEN_IRS: GlobalQuelle[] = [
 // ═══════════════════════════════════════════════════════════════════════════
 // ZEHN PRAXIS-BEITRÄGE (23.09.2026, E-232) — Wege, Fristen und Schwellen der
 // US-Behörden, geprüft am 23.09.2026 an den amtlichen Texten: Instructions for
-// Form SS-4 (12/2025), W-7, 1065, 1040-NR, 1120-F, Partnership Withholding,
+// Form SS-4 (12/2026, erneut geprüft 23.12.2026), W-7, 1065, 1040-NR, 1120-F, Partnership Withholding,
 // FinCEN (BOI-Regel vom 11.08.2026, CDD-Ausnahme vom 13.02.2026, FBAR), FDIC,
 // Regulation Z, myFICO, Dun & Bradstreet, FTC (Seek Capital, 17.11.2025).
 // ═══════════════════════════════════════════════════════════════════════════

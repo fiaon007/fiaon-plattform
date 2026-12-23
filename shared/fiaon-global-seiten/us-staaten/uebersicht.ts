@@ -3,6 +3,8 @@
 // Karte mit Filter und sortierbarer Tabelle (Baustein „staaten“), Ranglisten, Gruppen nach Steuern, Weg zur Wahl.
 // Jede Liste und jeder Rang wird aus liste-daten.ts gerechnet: Ändert sich eine Gebühr, ändern sich alle Stellen mit.
 // ═══════════════════════════════════════════════════════════════════════════
+import { CHECKLISTE_GRUENDUNG } from "../e629/ausbau";
+import { CHECKLISTE_GRUENDUNG_EN } from "../en/e629/ausbau";
 import { satz } from "../../fiaon-global-saetze";
 import type { GlobalSeite } from "../typen";
 import {
@@ -105,6 +107,7 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
               { titel: "Welche Fristen passen zu Ihnen?", text: "Jeder Staat hat seine eigene Frist und seine eigene Verspätungsgebühr. Ein Kalender mit allen Terminen verhindert die Auflösung durch den Staat." },
             ],
       },
+      en ? CHECKLISTE_GRUENDUNG_EN : CHECKLISTE_GRUENDUNG,
       {
         typ: "hinweis", id: "wissen", h2: en ? "What you need to know" : "Was Sie wissen müssen",
         punkte: en

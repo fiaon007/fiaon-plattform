@@ -9,6 +9,7 @@
 // Wortwand EN: kein „free“, „up to“, „recommend“, „advice“, „simple“, „order“, keine Ziffer vor days/months.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalBlock, GlobalSeite, VerzeichnisEintrag } from "../typen";
+import { CHECKLISTE_5472_EN, CHECKLISTE_GRUENDUNG_EN } from "./e629/ausbau";
 import { GLOBAL_PFLICHTHINWEIS } from "../../fiaon-global";
 import { satz } from "../../fiaon-global-saetze";
 import { globalEnPfad } from "../../fiaon-global-pfade";
@@ -88,6 +89,8 @@ const WERKZEUGE_SEITE_EN: GlobalSeite = {
       lead: "For editors and your own analysis: the fees and deadlines for 2027 as a table, with a source for every line.",
       karten: [{ tag: "Data", titel: "US state fees and deadlines 2027", text: "Delaware, Florida and Wyoming, plus the IRS deadlines: every line with its official source and date, also as a CSV file.", pfad: GF_PFAD.en }],
     },
+    CHECKLISTE_GRUENDUNG_EN,
+    CHECKLISTE_5472_EN,
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
@@ -153,6 +156,7 @@ const GEBUEHREN_SEITE_EN: GlobalSeite = {
   kurz: `Delaware charges every LLC an annual tax of ${u(K.deLlcNeu)} for tax year ${GF_JAHR - 1}, due on ${d(K.deLlcDatum)}; a corporation files the annual report for ${u(K.deBericht)} and the franchise tax by ${d(K.deCorpDatum)}. Florida expects the annual report between ${d(K.flBeginn)} and ${d(K.flEnde)}: ${u(K.flLlc)} for an LLC and ${u(K.flCorp)} for a corporation. In Wyoming, the annual report is due on the first day of the month of formation, with a licence tax of at least ${u(K.wyMindest)}. The IRS expects Form 5472 with Form 1120 on ${d(K.irs5472Datum)}.`,
   bloecke: [
     ...GF_STAATEN.map((staat): GlobalBlock => ({ typ: "tabelle", id: staat, h2: TABELLE[staat].h2, lead: TABELLE[staat].lead, ...gfTabelle(staat, "en"), fuss: gfFuss(staat, "en") })),
+    CHECKLISTE_GRUENDUNG_EN,
     {
       typ: "text", id: "zitieren", h2: "Citing and downloading this data",
       absaetze: [

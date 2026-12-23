@@ -1032,7 +1032,7 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
   const BS = await import("../shared/fiaon-global-bundesstaaten");
   const AB = await import("../shared/fiaon-global-arbeitsablauf");
   ok(BS.STAATEN_ANGEBOTEN.every((s) => BS.BUNDESSTAATEN[s].express.imFastTrack === /Fast-Track/.test(AB.ablaufStaat(s).expressHinweis ?? ""))
-    && BS.BUNDESSTAATEN.wyoming.express.moeglich && !BS.BUNDESSTAATEN.wyoming.express.imFastTrack && AB.ablaufStaat("Wyoming").expressHinweis === null
+    && !BS.BUNDESSTAATEN.wyoming.express.moeglich && !BS.BUNDESSTAATEN.wyoming.express.imFastTrack && AB.ablaufStaat("Wyoming").expressHinweis === null
     && Object.values(BS.BUNDESSTAATEN).every((b) => !b.express.imFastTrack || b.express.moeglich),
     "Express im Fast-Track = Anleitung bucht ihn (shared/fiaon-global-arbeitsablauf.ts): Delaware ja, Florida und Wyoming nein — nie ohne amtlichen Express",
     BS.STAATEN_ANGEBOTEN.map((s) => `${s}: imFastTrack ${BS.BUNDESSTAATEN[s].express.imFastTrack}, Anleitung ${/Fast-Track/.test(AB.ablaufStaat(s).expressHinweis ?? "")}`));

@@ -35,7 +35,7 @@ import {
   EIN_WEG_EN, FAKTEN_STAND_EN, FRISTEN_EN, IRS_EN, MARKT_EN, QUELLEN_STAATEN_EN, QUELLEN_WISSEN_EN as Q, SCHWELLEN_EN, STAAT_EN,
 } from "../fakten-en";
 import type { GlobalSeite } from "../typen";
-import { ITIN_BLOECKE_EN, ITIN_FRAGEN_EN } from "./e629/ausbau";
+import { CHECKLISTE_GRUENDUNG_EN, ITIN_BLOECKE_EN, ITIN_FRAGEN_EN } from "./e629/ausbau";
 // E-530 Korb A Teil 2 (25.11.2026): titles for “LLC registration”, fixed anchor to the tax ID page, the guide links the service,
 // a permanent establishment section with official sources.
 import { STAND_A2, quelleA2, verweis } from "../e530-a2";
@@ -58,7 +58,7 @@ const FIAON_H2 = "What FIAON Global handles";
 /** S15 with the date of the figures — in every block that states a duration (language guide 5.5). */
 const DAUERN = `${satz("S15", "en")} As at ${FAKTEN_STAND_EN}.`;
 /** Limit of the telephone route under the IRS Instructions for Form SS-4 (E-510 round 2): only without a legal residence, principal place of business or office in the US. */
-const TELEFON_GRENZE = "The IRS provides the telephone route only for applicants with no legal residence, principal place of business or principal office or agency in the US. If the application gives a business address in the US, which is the usual case for an LLC with a US address, the routes are fax or post.";
+const TELEFON_GRENZE = "The IRS instructions of December 2026 provide the telephone route only for entities formed outside the US. For an LLC registered in a US state, the routes are fax or post.";
 /** Processing time by fax, according to the IRS and in practice — the first part of IRS_EN.einDauer. */
 const EIN_FAX = IRS_EN.einDauer.split("; ")[0];
 /** Liability for business credit cards (S11), plus who sets and bears the charges and interest. */
@@ -148,6 +148,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           "Foreign companies that register to do business in a state must still report. A GmbH with a branch in the US is one example. For an LLC that you form in Florida, Delaware or Wyoming, the report no longer applies. References to penalties for a missed BOI report reflect an outdated position for these companies.",
         ],
       },
+      CHECKLISTE_GRUENDUNG_EN,
       {
         typ: "karten", id: "fehler", h2: "Six common mistakes", spalten: 3,
         karten: [
@@ -214,19 +215,19 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     lead: "The EIN is your US company’s tax identification number. It is required for account and card applications and for every filing with the US tax authority, the IRS. The online application requires a US Social Security number (SSN) or an ITIN, the personal US tax number. Without either, you apply for the EIN with Form SS-4 by fax or post; by phone only if the company has no place of business or office in the US.",
     ziffern: [
       { wert: "No fee", label: "charged by the IRS for the EIN" },
-      { wert: "3 routes", label: "fax, post, phone only without a US place of business; online only with an SSN or ITIN" },
+      { wert: "3 routes", label: "fax, post, phone only for entities formed outside the US; online only with an SSN or ITIN" },
       { wert: "9 digits", label: "in the format 12-3456789" },
     ],
     blick: [
       ["What", "Employer Identification Number, the company’s tax identification number"],
       ["When", "After registration with the state"],
       ["Form", "Form SS-4, signed on behalf of the company"],
-      ["Routes without an SSN", "Fax or post; phone only without a place of business or office in the US; not online"],
+      ["Routes without an SSN", "Fax or post; phone only for entities formed outside the US; not online"],
       ["IRS processing time", gross(IRS_EN.einDauer)],
       ["Fee", "None at the IRS"],
       ["With FIAON Global", "Application prepared and filed"],
     ],
-    kurz: `Without a US Social Security number (SSN), you apply for the EIN with Form SS-4 to the IRS, the US tax authority. The routes are fax or post, and phone only without a place of business or office in the US. Registration of the company with the state comes first. If the responsible party has neither an SSN nor an ITIN, line 7b reads “foreign” or “N/A”. An LLC with one foreign shareholder (member) enters “${EIN_WEG_EN.zeile9a}” in line 9a.`,
+    kurz: `Without a US Social Security number (SSN), you apply for the EIN with Form SS-4 to the IRS, the US tax authority. The routes are fax or post, and phone only for entities formed outside the US. Registration of the company with the state comes first. If the responsible party has neither an SSN nor an ITIN, line 7d reads “foreign” or “N/A”. An LLC with one foreign shareholder (member) enters “${EIN_WEG_EN.zeile9a}” in line 9a.`,
     bloecke: [
       {
         typ: "text", id: "was", h2: "The EIN: purpose and use",
@@ -246,7 +247,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         typ: "text", id: "verantwortlich", h2: "The responsible party",
         absaetze: [
           "The IRS requires the “responsible party” to be named. This is the person who ultimately owns or controls the company. Except for government entities, it must be an individual, not a company. If the LLC belongs to your GmbH, it is the individual who actually directs the GmbH and thus the LLC.",
-          "If this person has neither an SSN nor an ITIN and is not eligible for one, line 7b reads “foreign” or “N/A”. The IRS issues only one EIN per responsible party per day.",
+          "If this person has neither an SSN nor an ITIN and is not eligible for one, line 7d reads “foreign” or “N/A”. The IRS issues only one EIN per responsible party per day.",
         ],
       },
       {
@@ -256,7 +257,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         zeilen: [
           ["1", "The name of the LLC as in the formation document, with the suffix “LLC”", "Abbreviations or spellings that differ from the register"],
           ["4a–5b", "The company’s mailing address and business address", "An address at which letters from the IRS reach nobody"],
-          ["7a–7b", "Name of the responsible party; without an SSN or ITIN, “foreign” or “N/A”", "A company instead of an individual"],
+          ["7c–7d", "Name of the responsible party; without an SSN or ITIN, “foreign” or “N/A”", "A company instead of an individual"],
           ["8a–8c", "LLC: yes, number of members, formed in the US", "The number differs from the operating agreement"],
           ["9a", `“Other” with the note “${EIN_WEG_EN.zeile9a}”`, "“Sole proprietor” ticked"],
           ["10", "Reason: new business, stating the activity", "An empty field"],
@@ -264,7 +265,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           ["16–17", "Principal activity, described specifically", "“Other” without explanation"],
           ["Third Party Designee", "Who receives the number on your behalf and answers questions about the form", "No signature under the authorisation"],
         ],
-        fuss: ["Based on the IRS Instructions for Form SS-4 (as at December 2025). The designee’s authority ends as soon as the EIN has been assigned and communicated."],
+        fuss: ["Based on the IRS Instructions for Form SS-4 (December 2026 edition; lines 7a and 7b now apply only to applicants who are minors). The designee’s authority ends as soon as the EIN has been assigned and communicated."],
       },
       {
         typ: "karten", id: "wege", h2: "Three routes to the number", spalten: 3,
@@ -272,7 +273,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         karten: [
           { tag: "Fax", titel: "About four business days according to the IRS", text: `With a business address in the US, you fax the application to ${EIN_WEG_EN.faxInland}; without a place of business or office in the US, from abroad to ${EIN_WEG_EN.faxAusland}. Give a fax number for the reply; the IRS then returns the number by the same route. Processing time: ${EIN_FAX}.` },
           { tag: "Post", titel: "About four weeks according to the IRS", text: `With a business address in the US, the address is: ${EIN_WEG_EN.postInland}. Without a place of business or office in the US: ${EIN_WEG_EN.post}. If a detail is missing, the time for the query is added.` },
-          { tag: "Phone", titel: "Only without a US place of business", text: `The IRS takes the application on ${EIN_WEG_EN.telefon}, ${EIN_WEG_EN.telefonZeit}. ${TELEFON_GRENZE} The call may be made by anyone authorised to sign for the company or authorised as designee.` },
+          { tag: "Phone", titel: "Only for entities formed abroad", text: `The IRS takes the application on ${EIN_WEG_EN.telefon}, ${EIN_WEG_EN.telefonZeit}. ${TELEFON_GRENZE} The call may be made by anyone authorised to sign for the company or authorised as designee.` },
         ],
       },
       {
@@ -307,7 +308,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Can I get an EIN without an SSN?", a: `Yes. Without an SSN or ITIN, you apply for the EIN with Form SS-4 by fax or by post. ${TELEFON_GRENZE} Only the online application requires an SSN or ITIN.` },
       { f: "How long does it take to get an EIN?", a: `${gross(IRS_EN.einDauer)}. ${TELEFON_GRENZE} ${satz("S15", "en")}` },
       { f: "Does it cost anything to get an EIN?", a: "The IRS charges no fee for the EIN. Costs arise only if you engage a service provider for the application." },
-      { f: "Do I need an ITIN to apply for an EIN?", a: "No. If the responsible party has neither an SSN nor an ITIN, line 7b of Form SS-4 reads “foreign” or “N/A”." },
+      { f: "Do I need an ITIN to apply for an EIN?", a: "No. If the responsible party has neither an SSN nor an ITIN, line 7d of Form SS-4 reads “foreign” or “N/A”." },
       { f: "What if I have lost my EIN confirmation letter?", a: "The IRS confirms the number again on request (Letter 147C). Many institutions accept this confirmation in place of the original letter (CP 575)." },
     ],
     paket: "global_struktur",
@@ -385,7 +386,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         ],
         fuss: [
           "A notarised copy is not enough for the IRS. The certification must come from the issuing authority.",
-          `Acceptance agents charge ${MARKT_EN.acceptanceAgent} for verification and submission (market rate, ${FAKTEN_STAND_EN}).`,
+          `Acceptance agents charge ${MARKT_EN.acceptanceAgent} for verification and submission (market rate, as at September 2026).`,
         ],
       },
       ITIN_BLOECKE_EN[0],
@@ -394,7 +395,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       {
         typ: "text", id: "verfall", h2: "Expiry of the ITIN",
         absaetze: [
-          "An ITIN that does not appear on any US tax return for three consecutive tax years expires on 31 December of the third year. Accordingly, all ITINs that were not used in the years 2022, 2023 and 2024 expired on 31 December 2025.",
+          "An ITIN that does not appear on any US tax return for three consecutive tax years expires on 31 December of the third year. Accordingly, all ITINs that were not used in the years 2023, 2024 and 2025 expire on 31 December 2026.",
           "You renew an expired ITIN with Form W-7. The effort is the same as for the first application. To keep the number, you therefore need an ongoing tax reason.",
         ],
       },

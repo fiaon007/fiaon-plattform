@@ -34,7 +34,7 @@ import {
 import { EIN_PRODUKT } from "./ein-produkt";
 import { EIN_WEG, FAKTEN_STAND, FRISTEN, IRS, MARKT, QUELLEN_STAATEN, QUELLEN_WISSEN as Q, SCHWELLEN, STAAT } from "./fakten";
 import type { GlobalSeite } from "./typen";
-import { ITIN_BLOECKE, ITIN_FRAGEN } from "./e629/ausbau";
+import { CHECKLISTE_GRUENDUNG, ITIN_BLOECKE, ITIN_FRAGEN } from "./e629/ausbau";
 // E-530 Korb A Teil 2 (25.11.2026): Titel für „llc registration“ und „usa gmbh gründen“, Link-Satz auf die eine Seite
 // „US-Steuernummer“, die Anleitung verlinkt die Leistung, Abschnitt Betriebsstätte mit amtlichen Quellen.
 import { STAND_A2, quelleA2, verweis } from "./e530-a2";
@@ -56,8 +56,8 @@ const TEIL = SCHRITTE_KOPF.de.teile;
 const FIAON_H2 = "Was FIAON Global dabei übernimmt";
 /** S15 mit dem Stand der Angaben — steht in jedem Baustein, der eine Dauer nennt (Leitfaden 5.5). */
 const DAUERN = `${satz("S15")} Stand: ${FAKTEN_STAND}.`;
-/** Grenze des Telefonwegs laut Anleitung der IRS zu Form SS-4 (E-510 Runde 2): nur ohne Sitz, Hauptgeschäftsort und Geschäftsstelle in den USA. */
-const TELEFON_GRENZE = "Den Telefonweg sieht die IRS nur für Antragsteller vor, die in den USA weder Sitz noch Hauptgeschäftsort noch eine Geschäftsstelle haben. Nennt der Antrag eine Geschäftsadresse in den USA, was bei einer LLC mit US-Adresse der Regelfall ist, bleiben Fax oder Post.";
+/** Grenze des Telefonwegs laut Anleitung der IRS zu Form SS-4 (12/2026, geprüft 23.12.2026): nur für Gesellschaften, die außerhalb der USA gegründet wurden. */
+const TELEFON_GRENZE = "Den Telefonweg sieht die Anleitung der IRS vom Dezember 2026 nur für Gesellschaften vor, die außerhalb der USA gegründet wurden. Für eine LLC, die in einem US-Bundesstaat eingetragen ist, bleiben Fax oder Post.";
 /** Bearbeitungszeit per Fax, laut IRS und in der Praxis — der erste Teil von IRS.einDauer. */
 const EIN_FAX = IRS.einDauer.split("; ")[0];
 /** Haftung bei Firmenkreditkarten (S11), dazu wer Gebühren und Zinsen festlegt und trägt. */
@@ -145,6 +145,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           "Meldepflichtig bleiben ausländische Gesellschaften, die sich für Geschäfte in einem Bundesstaat registrieren. Ein Beispiel ist eine GmbH mit Zweigniederlassung in den USA. Für eine LLC, die Sie in Florida, Delaware oder Wyoming gründen, entfällt die Meldung. Hinweise auf Strafen für eine versäumte BOI-Meldung geben für diese Gesellschaften einen veralteten Stand wieder.",
         ],
       },
+      CHECKLISTE_GRUENDUNG,
       {
         typ: "karten", id: "fehler", h2: "Sechs häufige Fehler", spalten: 3,
         karten: [
@@ -221,7 +222,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       ["Gebühr", "Die IRS erhebt keine"],
       ["Mit FIAON Global", "Antrag vorbereitet und eingereicht"],
     ],
-    kurz: `Ohne US-Sozialversicherungsnummer (SSN) beantragen Sie die EIN mit Form SS-4 bei der US-Steuerbehörde IRS: per Fax oder per Post, per Telefon nur ohne Sitz und Geschäftsstelle in den USA. Voraussetzung ist die Eintragung der Gesellschaft. Hat die verantwortliche Person weder SSN noch ITIN, steht in Zeile 7b „foreign“ oder „N/A“. Eine LLC mit einem ausländischen Gesellschafter vermerkt in Zeile 9a „${EIN_WEG.zeile9a}“.`,
+    kurz: `Ohne US-Sozialversicherungsnummer (SSN) beantragen Sie die EIN mit Form SS-4 bei der US-Steuerbehörde IRS: per Fax oder per Post, per Telefon nur für außerhalb der USA gegründete Gesellschaften. Voraussetzung ist die Eintragung der Gesellschaft. Hat die verantwortliche Person weder SSN noch ITIN, steht in Zeile 7d „foreign“ oder „N/A“. Eine LLC mit einem ausländischen Gesellschafter vermerkt in Zeile 9a „${EIN_WEG.zeile9a}“.`,
     bloecke: [
       {
         typ: "text", id: "was", h2: "Die EIN: Zweck und Verwendung",
@@ -233,7 +234,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       {
         typ: "text", id: "online", h2: "Online-Antrag: nur mit SSN oder ITIN",
         absaetze: [
-          "Die IRS bietet einen Online-Antrag an, der die Nummer in derselben Sitzung ausgibt. Er setzt voraus, dass die verantwortliche Person eine gültige SSN oder ITIN hat. Gründer aus Deutschland, Österreich oder der Schweiz haben in der Regel keine von beiden. Für sie bleiben Fax und Post; das Telefon nur, wenn die Gesellschaft in den USA weder Sitz noch Geschäftsstelle hat.",
+          "Die IRS bietet einen Online-Antrag an, der die Nummer in derselben Sitzung ausgibt. Er setzt voraus, dass die verantwortliche Person eine gültige SSN oder ITIN hat. Gründer aus Deutschland, Österreich oder der Schweiz haben in der Regel keine von beiden. Für sie bleiben Fax und Post; das Telefon nur, wenn die Gesellschaft außerhalb der USA gegründet wurde.",
           "Eine ITIN eigens für die EIN zu beantragen, ist nicht nötig. Die IRS vergibt die EIN auch ohne ITIN, und die ITIN setzt einen eigenen steuerlichen Grund voraus.",
         ],
       },
@@ -241,7 +242,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         typ: "text", id: "verantwortlich", h2: "Die verantwortliche Person",
         absaetze: [
           "Die IRS verlangt die Angabe der „responsible party“. Das ist die Person, die die Gesellschaft letztlich besitzt oder kontrolliert. Außer bei Behörden muss es eine natürliche Person sein, keine Gesellschaft. Gehört die LLC Ihrer GmbH, ist es die Person, die die GmbH und damit die LLC tatsächlich lenkt.",
-          "Hat diese Person weder SSN noch ITIN und kann auch keine bekommen, steht in Zeile 7b „foreign“ oder „N/A“. Je verantwortlicher Person vergibt die IRS nur eine EIN am Tag.",
+          "Hat diese Person weder SSN noch ITIN und kann auch keine bekommen, steht in Zeile 7d „foreign“ oder „N/A“. Je verantwortlicher Person vergibt die IRS nur eine EIN am Tag.",
         ],
       },
       {
@@ -251,7 +252,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         zeilen: [
           ["1", "Der Name der LLC wie im Gründungsdokument, mit dem Zusatz „LLC“", "Abkürzungen oder Schreibweisen, die vom Register abweichen"],
           ["4a–5b", "Post- und Geschäftsanschrift der Gesellschaft", "Eine Anschrift, an der die Briefe der IRS niemanden erreichen"],
-          ["7a–7b", "Name der verantwortlichen Person; ohne SSN oder ITIN „foreign“ oder „N/A“", "Eine Gesellschaft statt einer natürlichen Person"],
+          ["7c–7d", "Name der verantwortlichen Person; ohne SSN oder ITIN „foreign“ oder „N/A“", "Eine Gesellschaft statt einer natürlichen Person"],
           ["8a–8c", "LLC ja, Zahl der Gesellschafter, in den USA gegründet", "Die Zahl weicht vom Operating Agreement ab"],
           ["9a", `„Other“ mit dem Vermerk „${EIN_WEG.zeile9a}“`, "„Sole proprietor“ angekreuzt"],
           ["10", "Grund: neues Geschäft, mit Angabe der Tätigkeit", "Ein leeres Feld"],
@@ -259,7 +260,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           ["16–17", "Haupttätigkeit, konkret beschrieben", "„Other“ ohne Erklärung"],
           ["Third Party Designee", "Wer die Nummer für Sie entgegennimmt und Fragen zum Formular beantwortet", "Keine Unterschrift unter der Befugnis"],
         ],
-        fuss: ["Nach den Instructions for Form SS-4 der IRS (Stand Dezember 2025). Die Befugnis des Designee endet, sobald die EIN vergeben und übermittelt ist."],
+        fuss: ["Nach den Instructions for Form SS-4 der IRS (Fassung Dezember 2026; die Zeilen 7a und 7b gelten dort nur noch für minderjährige Antragsteller). Die Befugnis des Designee endet, sobald die EIN vergeben und übermittelt ist."],
       },
       {
         typ: "karten", id: "wege", h2: "Drei Wege zur Nummer", spalten: 3,
@@ -267,7 +268,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         karten: [
           { tag: "Fax", titel: "Laut IRS etwa vier Werktage", text: `Mit Geschäftsadresse in den USA faxen Sie den Antrag an ${EIN_WEG.faxInland}; ohne Sitz und Geschäftsstelle in den USA aus dem Ausland an ${EIN_WEG.faxAusland}. Geben Sie eine Faxnummer für die Antwort an; die IRS sendet die Nummer dann auf demselben Weg zurück. Bearbeitungszeit: ${EIN_FAX}.` },
           { tag: "Post", titel: "Laut IRS etwa vier Wochen", text: `Mit Geschäftsadresse in den USA lautet die Anschrift: ${EIN_WEG.postInland}. Ohne Sitz und Geschäftsstelle in den USA: ${EIN_WEG.post}. Fehlt eine Angabe, kommt die Zeit für die Rückfrage hinzu.` },
-          { tag: "Telefon", titel: "Nur ohne Sitz in den USA", text: `Die IRS nimmt den Antrag unter ${EIN_WEG.telefon} an, ${EIN_WEG.telefonZeit}. ${TELEFON_GRENZE} Anrufen darf, wer für die Gesellschaft unterzeichnen darf oder als Designee befugt ist.` },
+          { tag: "Telefon", titel: "Nur für im Ausland gegründete Gesellschaften", text: `Die IRS nimmt den Antrag unter ${EIN_WEG.telefon} an, ${EIN_WEG.telefonZeit}. ${TELEFON_GRENZE} Anrufen darf, wer für die Gesellschaft unterzeichnen darf oder als Designee befugt ist.` },
         ],
       },
       {
@@ -302,7 +303,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Kann ich eine EIN ohne SSN beantragen?", a: `Ja. Ohne SSN oder ITIN beantragen Sie die EIN mit Form SS-4 per Fax oder per Post. ${TELEFON_GRENZE} Nur der Online-Antrag verlangt eine SSN oder ITIN.` },
       { f: "Wie lange dauert es, eine EIN zu bekommen?", a: `${gross(IRS.einDauer)}. ${TELEFON_GRENZE} ${satz("S15")}` },
       { f: "Kostet die EIN etwas?", a: "Die IRS erhebt für die EIN keine Gebühr. Kosten entstehen nur, wenn Sie einen Dienstleister mit dem Antrag beauftragen." },
-      { f: "Brauche ich eine ITIN, um eine EIN zu beantragen?", a: "Nein. Hat die verantwortliche Person weder SSN noch ITIN, steht in Zeile 7b der Form SS-4 „foreign“ oder „N/A“." },
+      { f: "Brauche ich eine ITIN, um eine EIN zu beantragen?", a: "Nein. Hat die verantwortliche Person weder SSN noch ITIN, steht in Zeile 7d der Form SS-4 „foreign“ oder „N/A“." },
       { f: "Was mache ich, wenn das EIN-Schreiben verloren ist?", a: "Die IRS bestätigt die Nummer auf Anfrage erneut (Letter 147C). Viele Institute akzeptieren diese Bestätigung anstelle des ursprünglichen Schreibens (CP 575)." },
     ],
     paket: "global_struktur",
@@ -378,7 +379,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         ],
         fuss: [
           "Eine notariell beglaubigte Kopie genügt der IRS nicht. Beglaubigen muss die ausstellende Behörde.",
-          `Acceptance Agents berechnen für Bestätigung und Einreichung ${MARKT.acceptanceAgent} (marktüblich, ${FAKTEN_STAND}).`,
+          `Acceptance Agents berechnen für Bestätigung und Einreichung ${MARKT.acceptanceAgent} (marktüblich, Stand September 2026).`,
         ],
       },
       ITIN_BLOECKE[0],
@@ -387,7 +388,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       {
         typ: "text", id: "verfall", h2: "Verfall der ITIN",
         absaetze: [
-          "Eine ITIN, die drei Steuerjahre in Folge auf keiner US-Steuererklärung steht, verfällt zum 31. Dezember des dritten Jahres. So sind zum 31. Dezember 2025 alle ITINs erloschen, die in den Jahren 2022, 2023 und 2024 nicht genutzt wurden.",
+          "Eine ITIN, die drei Steuerjahre in Folge auf keiner US-Steuererklärung steht, verfällt zum 31. Dezember des dritten Jahres. Zum 31. Dezember 2026 verfallen so alle ITINs, die in den Jahren 2023, 2024 und 2025 nicht genutzt wurden.",
           "Eine verfallene ITIN erneuern Sie mit Form W-7. Der Aufwand entspricht dem ersten Antrag. Wer die Nummer behalten will, braucht deshalb einen laufenden steuerlichen Grund.",
         ],
       },

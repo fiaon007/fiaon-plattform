@@ -196,7 +196,7 @@ export const SEITE: GlobalSeite = {
         ["Versäumte Form 5472", IRS.strafe5472, "Strafe der IRS"],
       ],
       fuss: [
-        "Staatsgebühren nach den amtlichen Gebührenordnungen, Stand September 2026. Delaware: Jahressteuer der LLC ab dem Steuerjahr 2026. Marktspannen: veröffentlichte Angaben mehrerer Anbieter, Stand September 2026 — keine amtlichen Werte.",
+        "Staatsgebühren nach den amtlichen Gebührenordnungen, Stand Dezember 2026. Delaware: Jahressteuer der LLC ab dem Steuerjahr 2026. Marktspannen: veröffentlichte Angaben mehrerer Anbieter, Stand Dezember 2026 — keine amtlichen Werte.",
         "In der Tabelle nicht enthalten: Betriebskosten Ihrer US-Gesellschaft wie Lohnbuchhaltung, Versicherungen, Miete und Registrierungen für die Sales Tax.",
       ],
     },

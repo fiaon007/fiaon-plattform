@@ -153,7 +153,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "tabelle", id: "staaten", h2: "LLC Administrative Dissolution in drei Bundesstaaten",
-      lead: "Administrative Dissolution heißt: Der Bundesstaat löst die LLC von Amts wegen auf. Jeder Bundesstaat regelt Jahresbericht, Auflösung und Wiederherstellung selbst. Die Tabelle zeigt Florida, Wyoming und Delaware, Stand: Oktober 2026.",
+      lead: "Administrative Dissolution heißt: Der Bundesstaat löst die LLC von Amts wegen auf. Jeder Bundesstaat regelt Jahresbericht, Auflösung und Wiederherstellung selbst. Die Tabelle zeigt Florida, Wyoming und Delaware, Stand: Dezember 2026.",
       kopf: ["", "Florida", "Wyoming", "Delaware"],
       zeilen: [
         ["Jährliche Pflicht", `${FL.jahrName}: ${FL.jahr}; Frist: ${FL.jahrFrist}`, `${WY.jahrName}: ${WY.jahr}; Frist: ${WY.jahrFrist}`, `${DE.jahrName}: ${DE.jahr}; Frist: ${DE.jahrFrist}`],
@@ -164,7 +164,7 @@ export const SEITE: GlobalSeite = {
         ["Neuer Registered Agent", "Statement of Change mit schriftlicher Annahme des neuen Agent, 25 $", "Benennung von Agent und Anschrift, 5 $", "Änderung des Agent, 50 $"],
       ],
       fuss: [
-        `Staatsgebühren nach Gesetz und Gebührenordnung des jeweiligen Bundesstaats, Stand: Oktober 2026. Delaware: ${DE.jahrAlt}`,
+        `Staatsgebühren nach Gesetz und Gebührenordnung des jeweiligen Bundesstaats, Stand: Dezember 2026. Delaware: ${DE.jahrAlt}`,
         "Für Corporations in Delaware heißt dieser Zustand „void“. Die Charter wird nichtig, wenn die Corporation ein Jahr lang Franchise Tax oder Jahresbericht schuldig bleibt (8 Del. C. § 510).",
       ],
     },
@@ -263,7 +263,7 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "Wie löse ich eine US-LLC auf?", a: "In dieser Reihenfolge. Erstens holen Sie offene Jahresberichte, Gebühren und Meldungen nach und wickeln die Gesellschaft ab. Zweitens reichen Sie die Auflösung beim Bundesstaat ein: in Florida und Wyoming Articles of Dissolution, in Delaware ein Certificate of Cancellation. Drittens geben Sie die Schlusserklärung bei der IRS ab und beantragen per Brief, das Konto der EIN zu schließen." },
-    { f: "Was kostet es, eine US-LLC aufzulösen?", a: "Die Gebühr des Bundesstaats beträgt in Florida 25 $, in Wyoming 60 $ und in Delaware 220 $. In Delaware kommt die Jahressteuer bis einschließlich des laufenden Jahres hinzu (Stand: Oktober 2026). Offen sein können außerdem Jahresberichte und Gebühren aus früheren Jahren. Für fehlende Form 5472 kann die IRS je Formular und Jahr 25.000 $ festsetzen." },
+    { f: "Was kostet es, eine US-LLC aufzulösen?", a: "Die Gebühr des Bundesstaats beträgt in Florida 25 $, in Wyoming 60 $ und in Delaware 220 $. In Delaware kommt die Jahressteuer bis einschließlich des laufenden Jahres hinzu (Stand: Dezember 2026). Offen sein können außerdem Jahresberichte und Gebühren aus früheren Jahren. Für fehlende Form 5472 kann die IRS je Formular und Jahr 25.000 $ festsetzen." },
     { f: "Kann ich eine aufgelöste LLC reaktivieren?", a: "In vielen Fällen ja. Florida lässt die Wiederherstellung jederzeit zu, gegen 100 $ und alle offenen Gebühren. In Florida wirkt sie auf den Tag der Auflösung zurück. Wyoming lässt sie nur in den ersten zwei Jahren zu. Delaware stellt eine gelöschte LLC mit einem Certificate of Revival wieder her, gegen 220 $ und die offene Jahressteuer samt Strafen und Zinsen." },
     { f: "Ich habe die Form 5472 vergessen — was jetzt?", a: `Sie reichen die Meldung nach, für jedes offene Jahr mit einer Pro-forma-Form 1120 und einer Begründung. Dafür führt die IRS ein Verfahren für verspätete internationale Meldungen. Voraussetzung: Sie werden nicht geprüft, gegen Sie wird nicht ermittelt, und die IRS hat Sie dazu noch nicht angeschrieben. Die IRS kann die Strafe von ${IRS.strafe5472} trotzdem festsetzen; Ihre Begründung prüft sie im Einzelfall.` },
     { f: "Muss ich die EIN löschen lassen, wenn ich die LLC auflöse?", a: "Die EIN lässt sich nicht löschen: Nach Angabe der IRS bleibt sie die dauerhafte Steuernummer der Gesellschaft. Auf Antrag schließt die IRS das Konto der EIN. Der Antrag ist ein Brief an die IRS in Cincinnati mit Name, EIN, Anschrift und Grund. Die IRS schließt das Konto erst, wenn alle Erklärungen vorliegen und alle Steuern beglichen sind." },

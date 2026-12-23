@@ -30,9 +30,8 @@
 //     nvsos.gov lieferte am 29.10.2026 keine lesbare Gebührenseite; die Werte stimmen in
 //     mehreren Gründungsratgebern überein, sind aber NICHT amtlich gegengeprüft. Deshalb
 //     zeigt keine öffentliche Seite Nevada-Beträge.
-// Die amtlichen Eilgebühren von Delaware (24 Stunden, selber Tag …) wurden zum
-// 01.08.2026 neu gefasst; die Gebührenseite war am 29.10.2026 nicht abrufbar → keine Zahl
-// auf der Website, nur „gegen amtliche Eilgebühr“.
+// Amtliche Eilgebühren von Delaware für eine Gründung, zusätzlich zur Gebühr (Fee Schedule August 2026, abgerufen 23.12.2026,
+// corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf): innerhalb von 24 Stunden 50 $, am selben Tag 100 $, zwei Stunden 500 $, eine Stunde 1.000 $.
 //
 // ── WORTREGELN ────────────────────────────────────────────────────────────
 // Zahlen bei Zeiten als Wort („zehn Werktage“), nie „binnen 10 Tagen“, nie „bis zu“,
@@ -40,7 +39,7 @@
 // kein Partnername (Registered Agent), keine Bank als Zusage. Kundentexte gesiezt.
 // ═══════════════════════════════════════════════════════════════════════════
 import { STAAT, FAKTEN_STAND } from "./fiaon-global-seiten/fakten";
-import { STAAT_EN } from "./fiaon-global-seiten/fakten-en";
+import { FAKTEN_STAND_EN, STAAT_EN } from "./fiaon-global-seiten/fakten-en";
 
 export type StaatSchluessel = "delaware" | "florida" | "wyoming" | "nevada";
 export type Sprache = "de" | "en";
@@ -49,7 +48,7 @@ export type Sprache = "de" | "en";
 export const STAATEN_STAND = "2026-10-29";
 export const STAATEN_STAND_TEXT: Record<Sprache, string> = { de: "Oktober 2026", en: "October 2026" };
 /** Stand der Beträge (fakten.ts). */
-export const STAATEN_BETRAEGE_STAND = FAKTEN_STAND;
+export const STAATEN_BETRAEGE_STAND: Record<Sprache, string> = { de: FAKTEN_STAND, en: FAKTEN_STAND_EN };
 
 /** Die Staaten, die wir für neue Gründungen anbieten — in dieser Reihenfolge. */
 export const STAATEN_ANGEBOTEN = ["delaware", "florida", "wyoming"] as const;
@@ -106,7 +105,7 @@ export const BUNDESSTAATEN: Record<StaatSchluessel, BundesstaatInfo> = {
     werktage: { von: 8, bis: 12 },
     express: {
       moeglich: true, imFastTrack: true, werktage: { von: 1, bis: 2 },
-      text: { de: "Ja — gegen eine amtliche Eilgebühr, in der Regel ein bis zwei Werktage.", en: "Yes — for an official expedite fee, usually one or two business days." },
+      text: { de: "Ja — gegen eine amtliche Eilgebühr (50 $ für den nächsten Tag, 100 $ für den selben Tag), in der Regel ein bis zwei Werktage.", en: "Yes — for an official expedite fee ($50 for next-day, $100 for same-day service), usually one or two business days." },
       kurz: { de: "ja, ein bis zwei Werktage", en: "yes, one or two business days" },
     },
     fahrplan: { de: "Woche eins bis zwei", en: "weeks one to two" },
@@ -222,9 +221,11 @@ export const BUNDESSTAATEN: Record<StaatSchluessel, BundesstaatInfo> = {
     werktage: { von: 1, bis: 4 },
     express: {
       // E-487: möglich, aber nicht im Fast-Track — die Anleitung bucht den teuren Eilservice in Wyoming nicht (expressHinweis null).
-      moeglich: true, imFastTrack: false, werktage: { von: 0, bis: 1 },
-      text: { de: "Gegen eine hohe amtliche Eilgebühr möglich — meist nicht nötig.", en: "Possible for a high official expedite fee — rarely needed." },
-      kurz: { de: "möglich, selten nötig", en: "possible, rarely needed" },
+      // E-629 (23.12.2026): Für Gründungen, die online eingehen, gibt es laut Secretary of State keinen Eilservice — online trägt der Staat
+      // die Gesellschaft mit der Einreichung ein (sos.wyo.gov, HowToRequestAnExpeditedFiling.pdf und FAQ; vorher: „gegen hohe Eilgebühr möglich“).
+      moeglich: false, imFastTrack: false, werktage: { von: 0, bis: 1 },
+      text: { de: "Nicht nötig: Online eingereicht, trägt der Staat die Gesellschaft mit der Einreichung ein.", en: "Not needed: when filed online, the state registers the company on submission." },
+      kurz: { de: "nicht nötig", en: "not needed" },
     },
     fahrplan: { de: "Woche eins bis zwei", en: "weeks one to two" },
     jahr: {
@@ -341,21 +342,21 @@ export function staatenAufzaehlung(s: Sprache = "de"): string {
 // zwei Wochen bis zur Nummer, der Bestätigungsbrief (CP 575) kommt vier bis fünf Wochen später.
 // Antragsteller aus dem Ausland können telefonisch beantragen — die Nummer gibt es im Gespräch.
 export const EIN_ZEITEN: Record<Sprache, { telefon: string; fax: string; brief: string; satz: string; kurz: string }> = {
-  // E-510 Runde 2 (13.11.2026, Befund E-485): Den Telefonweg sieht die US-Steuerbehörde laut SS-4-Anleitung nur für Antragsteller
-  // ohne Sitz oder Geschäftsadresse in den USA vor — für eine Gesellschaft mit US-Adresse gilt er nicht. Die Fax-Zeit ist der
+  // E-629 (23.12.2026): Laut SS-4-Anleitung vom Dezember 2026 gilt der Telefonweg nur für Gesellschaften, die außerhalb der USA
+  // gegründet wurden (vorher: ohne Sitz oder Geschäftsadresse in den USA) — für eine US-LLC also nie. Die Fax-Zeit ist der
   // Erfahrungswert vom November 2026 (vorher stand hier „Telefon am selben Tag, Fax rund zwei Wochen“).
   de: {
-    telefon: "den Telefonweg sieht die US-Steuerbehörde nur für Antragsteller ohne Sitz oder Geschäftsadresse in den USA vor",
+    telefon: "den Telefonweg sieht die US-Steuerbehörde nur für Gesellschaften vor, die außerhalb der USA gegründet wurden",
     fax: "per Fax derzeit eher sechs bis acht Wochen bis zur Nummer",
     brief: "der Bestätigungsbrief der US-Steuerbehörde kommt rund vier bis fünf Wochen später per Post",
-    satz: "Die EIN — die Steuernummer der Gesellschaft — hängt nicht vom Bundesstaat ab und wird erst nach der Eintragung beantragt: per Fax, derzeit eher mit sechs bis acht Wochen Bearbeitungszeit der US-Steuerbehörde; der Bestätigungsbrief kommt rund vier bis fünf Wochen später per Post. Den Telefonweg sieht die US-Steuerbehörde nur für Antragsteller ohne Sitz oder Geschäftsadresse in den USA vor.",
+    satz: "Die EIN — die Steuernummer der Gesellschaft — hängt nicht vom Bundesstaat ab und wird erst nach der Eintragung beantragt: per Fax, derzeit eher mit sechs bis acht Wochen Bearbeitungszeit der US-Steuerbehörde; der Bestätigungsbrief kommt rund vier bis fünf Wochen später per Post. Den Telefonweg sieht die US-Steuerbehörde nur für Gesellschaften vor, die außerhalb der USA gegründet wurden.",
     kurz: "nach der Eintragung: per Fax, derzeit eher sechs bis acht Wochen",
   },
   en: {
-    telefon: "the US tax authority provides the telephone route only for applicants with no principal office or business address in the US",
+    telefon: "the US tax authority provides the telephone route only for entities formed outside the US",
     fax: "by fax currently closer to six to eight weeks to the number",
     brief: "the US tax authority’s confirmation letter follows by post some four to five weeks later",
-    satz: "The EIN — the company’s tax number — does not depend on the state and can only be applied for after registration: by fax, currently with a processing time at the US tax authority closer to six to eight weeks; the confirmation letter follows by post some four to five weeks later. The US tax authority provides the telephone route only for applicants with no principal office or business address in the US.",
+    satz: "The EIN — the company’s tax number — does not depend on the state and can only be applied for after registration: by fax, currently with a processing time at the US tax authority closer to six to eight weeks; the confirmation letter follows by post some four to five weeks later. The US tax authority provides the telephone route only for entities formed outside the US.",
     kurz: "after registration: by fax, currently closer to six to eight weeks",
   },
 };

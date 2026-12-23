@@ -17,6 +17,10 @@ const FL = STAAT.florida; const DE = STAAT.delaware; const WY = STAAT.wyoming;
 
 export const QUELLE_CFR7701: GlobalQuelle = { titel: "26 CFR § 301.7701-2 — Einordnung ausländischer Rechtsformen", url: "https://www.law.cornell.edu/cfr/text/26/301.7701-2" };
 
+// ── Die beiden PDF-Checklisten als Baustein (eine Quelle, mehrere Seiten) ─────
+export const CHECKLISTE_GRUENDUNG: GlobalBlock = { typ: "checkliste", id: "checkliste", h2: "Checkliste zum Mitnehmen: US-Gründung 2027", lead: "Alle Schritte, Unterlagen und Fristen auf zwei Seiten, zum Ausdrucken und Abhaken.", welche: "us-gruendung" };
+export const CHECKLISTE_5472: GlobalBlock = { typ: "checkliste", id: "sammelliste", h2: "Sammelliste zum Mitnehmen: Form 5472", lead: "Was Sie über das Jahr aufheben, auf zwei Seiten mit Feldern zum Ausfüllen.", welche: "form-5472" };
+
 // ── /business/us-firmengruendung ────────────────────────────────────────────
 export const GRUENDUNG_BLOECKE: GlobalBlock[] = [
   {
@@ -57,7 +61,7 @@ export const GRUENDUNG_BLOECKE: GlobalBlock[] = [
       "In Ihrem Mandat sind Staatsgebühr, Registered Agent und die erste jährliche US-Meldung im ersten Jahr enthalten.",
     ],
   },
-  { typ: "checkliste", id: "checkliste", h2: "Checkliste zum Mitnehmen: US-Gründung 2027", lead: "Alle Schritte, Unterlagen und Fristen auf zwei Seiten, zum Ausdrucken und Abhaken.", welche: "us-gruendung" },
+  CHECKLISTE_GRUENDUNG,
   {
     typ: "text", id: "us-gmbh", h2: "„US-GmbH gründen“: Was damit gemeint ist",
     absaetze: [

@@ -414,8 +414,8 @@ export const FACH_STEUERN_KAPITEL: FachKapitel[] = [
       {
         titel: "Schwelle, Frist, Einreichung",
         absaetze: [
-          "Meldepflichtig sind Zahlungen ab einer Jahresschwelle je Empfänger. Sie lag lange bei 600 US-Dollar; für Zahlungen ab dem 1. Januar 2026 hat der US-Gesetzgeber sie auf 2.000 US-Dollar angehoben. Den für Ihr Jahr geltenden Wert nennen die IRS-Anweisungen zu Form 1099-NEC.",
-          "Form 1099-NEC geht bis 31. Januar des Folgejahres an den Empfänger und an den IRS. Wer im Jahr insgesamt zehn oder mehr Informationsmeldungen abgibt, muss laut IRS elektronisch einreichen; der IRS bietet dafür das Portal IRIS.",
+          "Meldepflichtig sind Zahlungen ab einer Jahresschwelle je Empfänger. Sie lag lange bei 600 US-Dollar; für Zahlungen ab dem 1. Januar 2026 hat der US-Gesetzgeber sie auf 2.000 US-Dollar angehoben, für Zahlungen im Jahr 2027 beträgt sie 2.100 US-Dollar. Den für Ihr Jahr geltenden Wert nennen die IRS-Anweisungen zu Form 1099-NEC.",
+          "Form 1099-NEC geht bis 31. Januar des Folgejahres an den Empfänger und an den IRS (für 2026 bis Montag, 1. Februar 2027, weil der 31. Januar ein Sonntag ist). Wer im Jahr insgesamt zehn oder mehr Informationsmeldungen abgibt, muss laut IRS elektronisch einreichen; der IRS bietet dafür das Portal IRIS.",
         ],
       },
       {
@@ -789,7 +789,7 @@ export const FACH_FORMULARE: FachFormular[] = [
     wer: "US-Zahlende, die im Rahmen ihres Geschäfts selbständige Dienstleister bezahlen — ob Ihre LLC dazugehört, ist im Einzelfall zu klären",
     wann: "Bis 31. Januar des Folgejahres an den Empfänger und an den IRS",
     folgen: "Laut IRS werden für verspätete, fehlende oder fehlerhafte Informationsmeldungen Strafen je Formular fällig, gestaffelt nach der Verspätung.",
-    was: "Form 1099-NEC meldet Vergütungen an selbständige US-Dienstleister, die im Jahr die Schwelle je Empfänger überschreiten; für Zahlungen ab 2026 liegt sie bei 2.000 US-Dollar. Grundlage sind Name, Anschrift und Steuernummer aus der W-9 des Empfängers. Zahlungen per Kreditkarte oder über Zahlungsplattformen meldet in der Regel der Zahlungsabwickler auf Form 1099-K.",
+    was: "Form 1099-NEC meldet Vergütungen an selbständige US-Dienstleister, die im Jahr die Schwelle je Empfänger überschreiten; für Zahlungen in 2026 liegt sie bei 2.000 US-Dollar, für Zahlungen in 2027 bei 2.100 US-Dollar. Grundlage sind Name, Anschrift und Steuernummer aus der W-9 des Empfängers. Zahlungen per Kreditkarte oder über Zahlungsplattformen meldet in der Regel der Zahlungsabwickler auf Form 1099-K.",
     schritte: [
       "Jahressummen je US-Dienstleister ermitteln, getrennt nach Zahlungsweg",
       "Mit der Schwelle aus den aktuellen IRS-Anweisungen vergleichen",

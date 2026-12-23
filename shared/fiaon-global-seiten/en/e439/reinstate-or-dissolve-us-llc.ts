@@ -134,7 +134,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "tabelle", id: "staaten", h2: "LLC administrative dissolution in three states",
-      lead: "Administrative dissolution means that the state dissolves the LLC of its own motion. Each state sets its own rules for the annual report, dissolution and reinstatement. The table covers Florida, Wyoming and Delaware, as at October 2026.",
+      lead: "Administrative dissolution means that the state dissolves the LLC of its own motion. Each state sets its own rules for the annual report, dissolution and reinstatement. The table covers Florida, Wyoming and Delaware, as at December 2026.",
       kopf: ["", "Florida", "Wyoming", "Delaware"],
       zeilen: [
         ["Annual duty", `${gross(FL.jahrName)}: ${FL.jahr}; deadline: ${FL.jahrFrist}`, `${gross(WY.jahrName)}: ${WY.jahr}; deadline: ${WY.jahrFrist}`, `${gross(DL.jahrName)}: ${DL.jahr}; deadline: ${DL.jahrFrist}`],
@@ -145,7 +145,7 @@ export const SEITE: GlobalSeite = {
         ["New registered agent", "Statement of Change with the new agent’s written acceptance, $25", "Designation of agent and address, $5", "Change of agent, $50"],
       ],
       fuss: [
-        `State fees under the statute and fee schedule of each state, as at October 2026. Delaware: ${DL.jahrAlt}`,
+        `State fees under the statute and fee schedule of each state, as at December 2026. Delaware: ${DL.jahrAlt}`,
         "For corporations in Delaware, this status is called “void”. The charter becomes void if the corporation leaves franchise tax or the annual report outstanding for one year (8 Del. C. § 510).",
       ],
     },
@@ -244,7 +244,7 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "How do I dissolve a US LLC as a non-resident?", a: "In this sequence. First, you catch up on outstanding annual reports, fees and filings and wind up the company. Second, you file the dissolution with the state: Articles of Dissolution in Florida and Wyoming, a Certificate of Cancellation in Delaware. Third, you file the final return with the IRS and ask by letter for the EIN account to be closed." },
-    { f: "What does it cost to dissolve a US LLC?", a: `The state fee is $25 in Florida, $60 in Wyoming and $220 in Delaware. In Delaware, all annual tax owed is added, including that for the current year (as at October 2026). Annual reports and fees from earlier years may also be outstanding. For missing Forms 5472, the IRS can assess ${IRS_EN.strafe5472}.` },
+    { f: "What does it cost to dissolve a US LLC?", a: `The state fee is $25 in Florida, $60 in Wyoming and $220 in Delaware. In Delaware, all annual tax owed is added, including that for the current year (as at December 2026). Annual reports and fees from earlier years may also be outstanding. For missing Forms 5472, the IRS can assess ${IRS_EN.strafe5472}.` },
     { f: "Can I reinstate a dissolved LLC?", a: "In many cases, yes. Florida allows reinstatement at any time, for $100 plus all outstanding fees. In Florida, it takes effect retroactively to the date of dissolution. Wyoming allows it only in the first two years. Delaware restores a cancelled LLC with a Certificate of Revival, for $220 plus the outstanding annual tax with penalties and interest." },
     { f: "I forgot to file Form 5472 — what now?", a: `You file it late, for every open year with a pro forma Form 1120 and a reasonable cause statement. The IRS has a procedure for delinquent international information returns. The conditions: you are not under examination, you are not under criminal investigation and the IRS has not yet contacted you about these returns. The IRS can still assess the penalty of ${IRS_EN.strafe5472}; it reviews your statement case by case.` },
     { f: "Do I need to have the EIN cancelled when I dissolve the LLC?", a: "The EIN cannot be cancelled: according to the IRS, it remains the company’s permanent tax identification number. On request, the IRS closes the EIN account. The request is a letter to the IRS in Cincinnati with the name, EIN, address and the reason. The IRS closes the account only once all returns have been filed and all taxes paid." },

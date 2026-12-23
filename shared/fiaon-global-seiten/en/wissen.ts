@@ -17,6 +17,8 @@ import { GLOBAL_VERBUNDEN_EN } from "../../fiaon-global-partner";
 import { FAKTEN_STAND_EN, IRS_EN, QUELLEN_IRS_EN, QUELLEN_RECHT_EN, QUELLEN_STAATEN_EN, QUELLEN_WISSEN_EN } from "../fakten-en";
 // E-530 Korb A Teil 2 (25.11.2026): the overview names its basis with official sources (IRS, FinCEN).
 import { quelleA2 } from "../e530-a2";
+import { WISSEN_BEITRAEGE } from "../../fiaon-global-wissen-zahl";
+import { CHECKLISTE_5472_EN, CHECKLISTE_GRUENDUNG_EN } from "./e629/ausbau";
 import type { GlobalSeite } from "../typen";
 import { bundesstaatWahlSeite } from "../bundesstaat-wahl";
 import { LLC_GMBH_BLOECKE_EN, LLC_GMBH_FRAGEN_EN, QUELLE_CFR7701_EN } from "./e629/ausbau";
@@ -73,10 +75,10 @@ export const WISSEN_EN: GlobalSeite[] = [
     art: "hub",
     seo: {
       titel: "US LLC guide: formation, EIN, bank account — FIAON Global",
-      beschreibung: "38 articles on US companies: LLC, EIN and ITIN, address, bank account, credit score, business credit cards, financing, tax — with sources and dates.",
+      beschreibung: `${WISSEN_BEITRAEGE} articles on US companies: LLC, EIN and ITIN, address, bank account, credit score, business credit cards, financing, tax — with sources and dates.`,
     },
     // 13.11.2026 (E-510): wording as in the language guide — sources and dates instead of assurances, “financing” instead of jargon.
-    // 25.11.2026 (E-530): ten guides with a tool added (en/wissen-e530.ts) — 38 articles, same order as the German hub.
+    // 25.11.2026 (E-530): ten guides with a tool added (en/wissen-e530.ts) same order as the German hub; the number is in fiaon-global-wissen-zahl.ts.
     stand: "2026-12-23",
     erschienen: ERSCHIENEN,
     kennung: "FG · 22",
@@ -85,7 +87,7 @@ export const WISSEN_EN: GlobalSeite[] = [
     h1b: "Stated plainly, with sources.",
     lead: "The articles explain the US company for business owners from Germany, Austria and Switzerland: formation, tax identification numbers and ongoing obligations. Every article cites its sources, states its as-of date and names the limits of the legal form.",
     ziffern: [
-      { wert: "38 articles", label: "Formation, tax numbers, account, cards, financing, tax" },
+      { wert: `${WISSEN_BEITRAEGE} articles`, label: "Formation, tax numbers, account, cards, financing, tax" },
       { wert: "3 states", label: "Delaware, Florida, Wyoming" },
       { wert: FAKTEN_STAND_EN, label: "all figures as of this date" },
     ],
@@ -181,6 +183,8 @@ export const WISSEN_EN: GlobalSeite[] = [
           { pfad: "/en/business/knowledge/us-state-fees-deadlines-2027", tag: "Data" },
         ],
       },
+      CHECKLISTE_GRUENDUNG_EN,
+      CHECKLISTE_5472_EN,
       {
         typ: "verzeichnis", id: "staaten", h2: "The states",
         eintraege: [
@@ -525,6 +529,7 @@ export const WISSEN_EN: GlobalSeite[] = [
           { titel: "Record-keeping", text: "A copy and the proof of filing form part of the company’s records." },
         ],
       },
+      CHECKLISTE_5472_EN,
       {
         typ: "hinweis", id: "strafe", h2: "Penalties for a missed filing",
         punkte: [

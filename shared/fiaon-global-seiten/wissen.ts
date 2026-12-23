@@ -18,6 +18,8 @@ import { GLOBAL_VERBUNDEN } from "../fiaon-global-partner";
 import { FAKTEN_STAND, IRS, QUELLEN_IRS, QUELLEN_STAATEN, QUELLEN_WISSEN } from "./fakten";
 // E-530 Korb A Teil 2 (25.11.2026): die Übersicht nennt ihre Grundlagen mit amtlicher Quelle (IRS, FinCEN).
 import { quelleA2 } from "./e530-a2";
+import { WISSEN_BEITRAEGE } from "../fiaon-global-wissen-zahl";
+import { CHECKLISTE_5472, CHECKLISTE_GRUENDUNG } from "./e629/ausbau";
 import type { GlobalSeite } from "./typen";
 import { bundesstaatWahlSeite } from "./bundesstaat-wahl";
 import { LLC_GMBH_BLOECKE, LLC_GMBH_FRAGEN, QUELLE_CFR7701 } from "./e629/ausbau";
@@ -68,11 +70,11 @@ export const WISSEN: GlobalSeite[] = [
     art: "hub",
     seo: {
       titel: "Ratgeber US-Gesellschaft: LLC, EIN, Konto — FIAON Global",
-      beschreibung: "38 Beiträge zur US-Gesellschaft: LLC, EIN und ITIN, Anschrift, Konto, Credit Score, Firmenkreditkarten, Finanzierung, Steuern — mit Quellen und Stand.",
+      beschreibung: `${WISSEN_BEITRAEGE} Beiträge zur US-Gesellschaft: LLC, EIN und ITIN, Anschrift, Konto, Credit Score, Firmenkreditkarten, Finanzierung, Steuern — mit Quellen und Stand.`,
     },
     // 23.09.2026 (E-232): zehn Praxis-Beiträge dazu (wissen-gruendung.ts, wissen-konto-karten.ts), nach Themen geordnet.
     // 13.11.2026 (E-510): Wortlaut nach Sprachleitfaden — „mit Quellen und Stand“ statt Beteuerung, „Finanzierung“ statt Jargon.
-    // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug dazu (wissen-e530.ts) — 38 Beiträge, eingereiht nach Themen.
+    // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug dazu (wissen-e530.ts) eingereiht nach Themen; die Zahl steht in fiaon-global-wissen-zahl.ts.
     stand: "2026-12-23",
     kennung: "FG · 22",
     auge: "Wissen",
@@ -80,7 +82,7 @@ export const WISSEN: GlobalSeite[] = [
     h1b: "Mit Quellen und Stand.",
     lead: "Die Beiträge erklären die US-Gesellschaft für Unternehmer aus Deutschland, Österreich und der Schweiz: Gründung, Steuernummern und laufende Pflichten. Jeder Beitrag nennt seine Quellen, seinen Stand und die Grenzen der Rechtsform.",
     ziffern: [
-      { wert: "38 Beiträge", label: "Gründung, Steuernummern, Konto, Karten, Finanzierung, Steuern" },
+      { wert: `${WISSEN_BEITRAEGE} Beiträge`, label: "Gründung, Steuernummern, Konto, Karten, Finanzierung, Steuern" },
       { wert: "3 Staaten", label: "Delaware, Florida, Wyoming" },
       { wert: FAKTEN_STAND, label: "Stand aller Zahlen" },
     ],
@@ -176,6 +178,8 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/wissen/us-gebuehren-fristen-2027", tag: "Daten" },
         ],
       },
+      CHECKLISTE_GRUENDUNG,
+      CHECKLISTE_5472,
       {
         typ: "verzeichnis", id: "staaten", h2: "Die Bundesstaaten",
         eintraege: [
@@ -508,6 +512,7 @@ export const WISSEN: GlobalSeite[] = [
           { titel: "Ablage", text: "Kopie und Nachweis der Einreichung gehören zu den Unterlagen der Gesellschaft." },
         ],
       },
+      CHECKLISTE_5472,
       {
         typ: "hinweis", id: "strafe", h2: "Strafen bei Versäumnis",
         punkte: [

@@ -15,6 +15,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { globalEnPfad } from "./fiaon-global-pfade";
+import { WISSEN_BEITRAEGE } from "./fiaon-global-wissen-zahl";
 // E-509: der eine Preis der Jahresbetreuung — aus dem Blatt ohne Importe (hält das Menü klein).
 import { VERKAUF_PREISE, verkaufEur } from "./fiaon-global-verkauf-preise";
 
@@ -69,7 +70,7 @@ export const GLOBAL_MENUE: GlobalMenuePunkt[] = [
   { gruppe: "preise", pfad: "/business/was-ist-fiaon-global", titel: "Was ist FIAON Global?", text: "Die Unternehmensberatung, kurz erklärt", reihe: 8, en: { titel: "What is FIAON Global?", text: "The business consultancy, briefly explained" } },
 
   // 23.09.2026 (E-232): drei der zehn Praxis-Beiträge im Menü — zehn Einträge, fünf Reihen im Panel.
-  { gruppe: "wissen", pfad: "/business/wissen", titel: "Alle Beiträge", text: "38 Beiträge, von der Gründung bis zur Finanzierung", reihe: 1, en: { titel: "All articles", text: "38 articles, from formation to financing" } },
+  { gruppe: "wissen", pfad: "/business/wissen", titel: "Alle Beiträge", text: `${WISSEN_BEITRAEGE} Beiträge, von der Gründung bis zur Finanzierung`, reihe: 1, en: { titel: "All articles", text: `${WISSEN_BEITRAEGE} articles, from formation to financing` } },
   { gruppe: "wissen", pfad: "/business/wissen/llc-gruenden", titel: "LLC gründen: die Anleitung", text: "Zehn Schritte, aus Deutschland", reihe: 2, en: { titel: "Form a US LLC: the guide", text: "Ten steps, from Germany" } },
   { gruppe: "wissen", pfad: "/business/wissen/us-llc-steuern", titel: "Steuern, mit Quellen", text: "Wo Ihre LLC Steuern zahlt", reihe: 3, en: { titel: "Tax, with sources", text: "Where your LLC is taxed" } },
   { gruppe: "wissen", pfad: "/business/wissen/bundesstaat-waehlen", titel: "Bundesstaat wählen", text: "Delaware, Florida, Wyoming im Vergleich", reihe: 4, en: { titel: "Choosing a state", text: "Delaware, Florida and Wyoming compared" } },

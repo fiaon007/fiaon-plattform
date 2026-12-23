@@ -184,7 +184,7 @@ export const SEITE: GlobalSeite = {
         ["Für Eigentümer mit Wohnsitz in Europa", "ausgeschlossen", "möglich, wenn die Bank zustimmt"],
       ],
       hervor: 2,
-      fuss: ["Allgemeine Übersicht, Stand Oktober 2026. Bedingungen, Höhe und Sicherheiten legt jedes Institut selbst fest."],
+      fuss: ["Allgemeine Übersicht, Stand Dezember 2026. Bedingungen, Höhe und Sicherheiten legt jedes Institut selbst fest."],
     },
     {
       typ: "text", id: "europa", h2: "Eigenkapital und Hausbank in Europa",

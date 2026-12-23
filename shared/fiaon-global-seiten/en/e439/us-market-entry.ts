@@ -194,7 +194,7 @@ export const SEITE: GlobalSeite = {
         ["Missed Form 5472", IRS_EN.strafe5472, "IRS penalty"],
       ],
       fuss: [
-        "State fees according to the official fee schedules, as at September 2026. Delaware: the LLC’s annual tax from tax year 2026. Market ranges: figures published by several providers, as at September 2026 — not official figures.",
+        "State fees according to the official fee schedules, as at December 2026. Delaware: the LLC’s annual tax from tax year 2026. Market ranges: figures published by several providers, as at December 2026 — not official figures.",
         "Not shown in the table: operating costs of your US company such as payroll, insurance, rent and sales tax registrations.",
       ],
     },

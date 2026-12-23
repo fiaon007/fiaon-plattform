@@ -854,7 +854,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   "/kontakt": {
     pfad: "/kontakt", art: "unternehmen", stand: PFEILER, prio: 0.6, ...START_BILD_DE,
     titel: "Kontakt & Support: FIAON erreichen — Telefon, E-Mail",
-    beschreibung: "Schreiben Sie uns Ihr Anliegen, fragen Sie den Assistenten oder lassen Sie sich zurückrufen. Telefon " + HOTLINES_DE + ", support@fiaon.com – werktags.",
+    beschreibung: "FIAON erreichen: Telefon mit Nummern für Deutschland, Österreich und die Schweiz, E-Mail support@fiaon.com, Rückruf oder der Assistent — werktags.",
     h1: "Wir sind erreichbar.",
     lead: "Telefon, E-Mail, der FIAON-Assistent oder „Dringend melden“ direkt an die Geschäftsführung: Kunden erreichen ihre Ansprechpartnerin, Interessenten den Vertrieb. Kein Ticket, keine Warteschleife.",
     abschnitte: [
@@ -867,7 +867,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     en: {
       pfad: "/en/contact", ...START_BILD_ENG,
       titel: "Contact & support: phone, e-mail, assistant, urgent matters",
-      beschreibung: "FIAON support: phone " + HOTLINES_EN + ", e-mail support@fiaon.com. An assistant that knows the platform, and a direct line to the management.",
+      beschreibung: "How to reach FIAON: phone numbers for Germany, Austria and Switzerland, e-mail support@fiaon.com, a call-back or the assistant — on working days.",
       h1: "We are reachable.",
       lead: "A person on the phone, an answer by e-mail, an assistant that knows the platform — and a direct line for everything that cannot wait.",
       abschnitte: [

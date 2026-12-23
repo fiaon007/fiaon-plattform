@@ -175,7 +175,7 @@ export const SEITE: GlobalSeite = {
         "the consideration, the tax rate and the amount of tax — or, in the case of an exemption, a note to that effect",
         "for reverse charge, instead of the tax, the note “Steuerschuldnerschaft des Leistungsempfängers” (section 14a(5) UStG)",
       ],
-      nach: "If the LLC supplies another business and both are established in Germany, the invoice must generally be issued as an electronic invoice in a structured format (section 14(2) UStG). The place of management is sufficient for a business to be established in Germany. During a transition period, paper or, with the customer’s consent, other electronic formats are permitted (section 27(38) UStG). This applies generally to supplies until the end of 2026, and in 2027 still where total turnover in the previous year was no more than €800,000.",
+      nach: "If the LLC supplies another business and both are established in Germany, the invoice must generally be issued as an electronic invoice in a structured format (section 14(2) UStG). The place of management is sufficient for a business to be established in Germany. During a transition period, paper or, with the customer’s consent, other electronic formats are permitted (section 27(38) UStG). For supplies from 1 January 2027, this applies only where total turnover in the previous year was no more than €800,000; from 2028 this relief ends.",
     },
     {
       typ: "tabelle", id: "umsatzsteuer", h2: "Who owes the VAT",
@@ -252,7 +252,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        `This article explains the legal basis as at October 2026. ${STEUERFRAGEN}; your tax adviser handles your ongoing tax return.`,
+        `This article explains the legal basis as at December 2026. ${STEUERFRAGEN}; your tax adviser handles your ongoing tax return.`,
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         `Not included in your engagement: ${NICHT_IM_PREIS}.`,

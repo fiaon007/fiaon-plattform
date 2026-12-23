@@ -12,7 +12,7 @@
 import type { GlobalQuelle } from "./typen";
 import { QUELLEN_IRS, QUELLEN_WISSEN } from "./fakten";
 
-export const FAKTEN_STAND_EN = "September 2026";
+export const FAKTEN_STAND_EN = "December 2026";
 
 export const STAAT_EN = {
   florida: {
@@ -49,7 +49,7 @@ export const IRS_EN = {
 
 export const MARKT_EN = {
   agent: "usually $100 to $300 a year",
-  cpa5472: "about $700 to $2,000 a year",
+  cpa5472: "about $300 to $1,500 a year",
   acceptanceAgent: "about €150 to €400",
 } as const;
 

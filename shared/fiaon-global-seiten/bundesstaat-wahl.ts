@@ -253,7 +253,7 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
       [en ? "Our standard" : "Unser Standard", en ? "Delaware — unless there is a reason to choose another state" : "Delaware — wenn nichts für einen anderen Staat spricht"],
       ["EIN", en ? "applied for by us after registration" : "nach der Eintragung von uns beantragt"],
       [en ? "Accounts and cards" : "Konto und Karten", en ? "consistent documents count for more than the state" : "stimmige Unterlagen zählen mehr als der Staat"],
-      [en ? "As at" : "Stand", en ? `timings ${stand}, fees ${STAATEN_BETRAEGE_STAND}; sources at the end of the page` : `Zeiten ${stand}, Beträge ${STAATEN_BETRAEGE_STAND}; Quellen am Ende der Seite`],
+      [en ? "As at" : "Stand", en ? `timings ${stand}, fees ${STAATEN_BETRAEGE_STAND[s]}; sources at the end of the page` : `Zeiten ${stand}, Beträge ${STAATEN_BETRAEGE_STAND[s]}; Quellen am Ende der Seite`],
     ],
     kurz: en
       ? `Our standard is Delaware: the state offers an express service, and Delaware is familiar to banks and investors. Florida suits business and appointments in Florida, but registration takes longer there at present and there is no express service. Wyoming has the lowest annual state fee (${W.jahr.betrag.en}). The registration times are set out in the comparison.`
@@ -274,7 +274,7 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
         ],
         hervor: 1,
         fuss: [
-          en ? `Times as at ${stand}; fees for LLCs as at ${STAATEN_BETRAEGE_STAND}, sources at the end of the page.` : `Zeiten Stand ${stand}; Beträge für LLCs Stand ${STAATEN_BETRAEGE_STAND}, Quellen am Ende der Seite.`,
+          en ? `Times as at ${stand}; fees for LLCs as at ${STAATEN_BETRAEGE_STAND[s]}, sources at the end of the page.` : `Zeiten Stand ${stand}; Beträge für LLCs Stand ${STAATEN_BETRAEGE_STAND[s]}, Quellen am Ende der Seite.`,
           en ? "In Florida the official formation documents follow some twelve business days after registration." : "In Florida folgen die amtlichen Gründungsunterlagen etwa zwölf Werktage nach der Eintragung.",
           satz("S15", s),
         ],

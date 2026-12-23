@@ -162,7 +162,7 @@ export const SEITE: GlobalSeite = {
         ["Kosten", "Überschaubare Staatsgebühren, amtlich festgelegt (Beträge in der Tabelle unten)", "In jedem Jahr: Staatsgebühr, Registered Agent und US-Steuerberater (CPA); dazu Ihr Steuerberater im Wohnsitzland"],
         ["Aufenthalt", "Kann Teil eines Antrags auf ein Investorenvisum sein, wenn ein echtes Unternehmen mit substanzieller Investition besteht; das prüft ein US-Einwanderungsanwalt", "Die Gesellschaft allein gibt kein Recht, in den USA zu leben oder zu arbeiten"],
       ],
-      fuss: ["Vereinfachte Übersicht, Stand Oktober 2026. Ob ein Punkt für Sie Vorteil oder Nachteil ist, hängt von Ihrem Geschäft ab. Die steuerliche Seite beurteilt Ihr Steuerberater im Einzelfall."],
+      fuss: ["Vereinfachte Übersicht, Stand Dezember 2026. Ob ein Punkt für Sie Vorteil oder Nachteil ist, hängt von Ihrem Geschäft ab. Die steuerliche Seite beurteilt Ihr Steuerberater im Einzelfall."],
     },
     {
       typ: "text", id: "meldepflichten", h2: "Meldepflichten in zwei Ländern",
@@ -220,7 +220,7 @@ export const SEITE: GlobalSeite = {
         ["Annual Tax in Delaware", STAAT.delaware.jahrVerzug, "Delaware Code, Title 6, § 18-1107"],
         ["Kein Registered Agent", "in Florida ein Grund für die Auflösung von Amts wegen; nach der Ankündigung bleiben sechzig Tage, um den Mangel zu beheben", "Florida Statutes, § 605.0714"],
       ],
-      fuss: ["Stand Oktober 2026. Gebühren und Folgen der Bundesstaaten nach deren amtlichen Angaben. In Florida lässt sich eine aufgelöste LLC wieder in Kraft setzen; dafür sind alle offenen Gebühren und Strafen zu zahlen (Florida Statutes, § 605.0715)."],
+      fuss: ["Stand Dezember 2026. Gebühren und Folgen der Bundesstaaten nach deren amtlichen Angaben. In Florida lässt sich eine aufgelöste LLC wieder in Kraft setzen; dafür sind alle offenen Gebühren und Strafen zu zahlen (Florida Statutes, § 605.0715)."],
     },
     {
       typ: "karten", id: "nicht-passt", h2: "Wann eine US-LLC nicht passt", spalten: 3,
@@ -266,7 +266,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        `Diese Seite erklärt die Grundlagen (Stand Oktober 2026). ${STEUERFRAGEN}. Fragen zu Visum und Aufenthalt klärt ein US-Einwanderungsanwalt.`,
+        `Diese Seite erklärt die Grundlagen (Stand Dezember 2026). ${STEUERFRAGEN}. Fragen zu Visum und Aufenthalt klärt ein US-Einwanderungsanwalt.`,
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         `Nicht in Ihrem Mandat enthalten: ${GLOBAL_NICHT_INKLUSIVE.de[1]}.`,

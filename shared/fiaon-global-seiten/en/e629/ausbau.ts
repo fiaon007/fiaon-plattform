@@ -10,6 +10,10 @@ const FL = STAAT_EN.florida; const DE = STAAT_EN.delaware; const WY = STAAT_EN.w
 
 export const QUELLE_CFR7701_EN: GlobalQuelle = { titel: "26 CFR § 301.7701-2 — Classification of foreign legal forms", url: "https://www.law.cornell.edu/cfr/text/26/301.7701-2" };
 
+// ── Die beiden PDF-Checklisten als Baustein (eine Quelle, mehrere Seiten) ─────
+export const CHECKLISTE_GRUENDUNG_EN: GlobalBlock = { typ: "checkliste", id: "checkliste", h2: "Checklist to take away: US formation 2027", lead: "All steps, documents and deadlines on two pages, to print and tick off.", welche: "us-gruendung" };
+export const CHECKLISTE_5472_EN: GlobalBlock = { typ: "checkliste", id: "sammelliste", h2: "Information list to take away: Form 5472", lead: "What to keep over the year, on two pages with fields to fill in.", welche: "form-5472" };
+
 // ── /en/business/us-company-formation ───────────────────────────────────────
 export const GRUENDUNG_BLOECKE_EN: GlobalBlock[] = [
   {
@@ -50,7 +54,7 @@ export const GRUENDUNG_BLOECKE_EN: GlobalBlock[] = [
       "With FIAON Global, the state fee, the registered agent and the first annual US filing are included in the first year.",
     ],
   },
-  { typ: "checkliste", id: "checkliste", h2: "Checklist to take away: US formation 2027", lead: "All steps, documents and deadlines on two pages, to print and tick off.", welche: "us-gruendung" },
+  CHECKLISTE_GRUENDUNG_EN,
   {
     typ: "text", id: "us-gmbh", h2: "A “US GmbH”: what the term means",
     absaetze: [

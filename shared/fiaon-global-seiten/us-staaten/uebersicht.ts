@@ -65,12 +65,12 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
         lead: en ? "Each tile is a state. Filter by what matters to you, then open the state page with its pros and cons." : "Jede Kachel ist ein Bundesstaat. Filtern Sie nach dem, was Ihnen wichtig ist, und öffnen Sie die Staatsseite mit Vor- und Nachteilen.",
       },
       {
-        typ: "tabelle", id: "guenstig", h2: en ? "The twelve states with the lowest running costs" : "Die zwölf Staaten mit dem niedrigsten Unterhalt",
+        typ: "tabelle", id: "guenstig", kompakt: true, h2: en ? "The twelve states with the lowest running costs" : "Die zwölf Staaten mit dem niedrigsten Unterhalt",
         lead: en ? "Sorted by the average annual fee, then by the formation fee." : "Geordnet nach der Gebühr im Jahresschnitt, danach nach der Gründungsgebühr.",
         kopf, zeilen: billig.map(zeile), fuss,
       },
       {
-        typ: "tabelle", id: "teuer", h2: en ? "The eight states with the highest running costs" : "Die acht Staaten mit dem höchsten Unterhalt",
+        typ: "tabelle", id: "teuer", kompakt: true, h2: en ? "The eight states with the highest running costs" : "Die acht Staaten mit dem höchsten Unterhalt",
         lead: en ? "Here the state charges the most year after year — including a minimum tax where one applies to every LLC." : "Hier verlangt der Staat jedes Jahr am meisten — samt Mindeststeuer, wo sie für jede LLC gilt.",
         kopf, zeilen: teuer.map(zeile), fuss,
       },

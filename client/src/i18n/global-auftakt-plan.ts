@@ -37,9 +37,9 @@ const de = {
   },
   /** /business/wissen/nachteile-us-llc: die Karte im Kasten — h2 „Wann eine US-LLC sinnvoll ist“ und „Sinnvoll ist eine LLC für Geschäft in den USA“. */
   /** E-629, /business/wissen/mitarbeiter-usa-entsenden: Lead der Tabelle „L-1, E-2, B-1 und H-1B im Vergleich“. */
-  visum: { frage: "Welches Visum für Mitarbeiter?", antwort: "Üblich sind L-1 und E-2." },
+  visum: { frage: "Welches Visum für Mitarbeiter?", antwort: "Üblich sind L-1 und E-2.", schild: "Visum für Mitarbeiter" },
   /** E-629, /business/bundesstaaten: die Spalten der Übersicht und ihre Leitfrage. */
-  staatenKasten: { reiter: ["Kosten", "Steuern", "Fristen", "Vor- und Nachteile"], karte: { frage: "Welcher Staat passt?", antwort: "In der Regel der, in dem Sie arbeiten." } },
+  staatenKasten: { schild: "Alle US-Staaten", reiter: ["Kosten", "Steuern", "Fristen", "Vor- und Nachteile"], karte: { frage: "Welcher Staat passt?", antwort: "In der Regel der, in dem Sie arbeiten." } },
   nachteile: { frage: "Wann ist eine US-LLC sinnvoll?", antwort: "Für Geschäft in den USA." },
 };
 
@@ -58,8 +58,8 @@ const en: typeof de = {
     deutschland: { links: { kopf: "USA", titel: "LLC", zeile: "Without US residence" }, rechts: { kopf: "Germany", titel: "§ 138 AO", zeile: "Notification of the foreign shareholding" } },
     steuern: { links: { kopf: "Formed", titel: "USA", zeile: "Registered office" }, rechts: { kopf: "Managed", titel: "Germany", zeile: "Place of management" } },
   },
-  visum: { frage: "Which visa for employees?", antwort: "L-1 and E-2 are the usual routes." },
-  staatenKasten: { reiter: ["Costs", "Taxes", "Deadlines", "Pros and cons"], karte: { frage: "Which state fits?", antwort: "Usually the one you work in." } },
+  visum: { frage: "Which visa for employees?", antwort: "L-1 and E-2 are the usual routes.", schild: "Visas for employees" },
+  staatenKasten: { schild: "All US states", reiter: ["Costs", "Taxes", "Deadlines", "Pros and cons"], karte: { frage: "Which state fits?", antwort: "Usually the one you work in." } },
   nachteile: { frage: "When does a US LLC make sense?", antwort: "For business in the US." },
 };
 

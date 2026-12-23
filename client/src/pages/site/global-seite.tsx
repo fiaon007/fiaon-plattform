@@ -644,7 +644,9 @@ function Kopf({ nr, h2, lead }: { nr?: string; h2: string; lead?: string }) {
  * links eine Lücke (auf /business/ablauf ≈ 225 px vor „Die vier Pakete“). Solche Notizen stehen deshalb unter ihrem
  * Abschnitt, eingerückt mit Haarlinie, wie unter 1280 px.
  */
-const randDaneben = (naechster?: GlobalBlock) => !!naechster && naechster.typ !== "pakete" && naechster.typ !== "hinweis";
+/** E-629: Tabellen mit fünf Spalten oder mit vier Spalten und ganzen Sätzen stehen über beide Spalten — sonst fehlte rechts die letzte Spalte. */
+const tabelleBreit = (b: Extract<GlobalBlock, { typ: "tabelle" }>) => b.kopf.length >= 5 || (b.kopf.length === 4 && b.zeilen.some((z) => z.slice(1).some((x) => x.length > 34)));
+const randDaneben = (naechster?: GlobalBlock) => !!naechster && naechster.typ !== "pakete" && naechster.typ !== "hinweis" && naechster.typ !== "staaten" && !(naechster.typ === "tabelle" && tabelleBreit(naechster));
 
 function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = false }: { b: GlobalBlock; nr?: string; seite: GlobalSeite; sp: Sp; land: SatzLand; begriffe?: Map<string, Textteil[]>; onGespraech: (paket?: GlobalSchluessel) => void; randUnten?: boolean }): ReactNode {
   const u = GLOBAL_SEITE_WOERTER[sp];
@@ -684,9 +686,9 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
       );
     case "tabelle":
       return (
-        <Abschnitt id={b.id}>
+        <Abschnitt id={b.id} className={tabelleBreit(b) ? "breit" : undefined}>
           <Kopf nr={nr} h2={b.h2} lead={b.lead} />
-          <div className="fd-tabelle neu" role="group" aria-label={b.h2} tabIndex={0}>
+          <div className={`fd-tabelle neu${b.kompakt ? " kompakt" : ""}`} role="group" aria-label={b.h2} tabIndex={0}>
             <table>
               <thead><tr>{b.kopf.map((k, i) => <th key={i} scope="col" className={b.hervor === i ? "hervor" : undefined}>{k}</th>)}</tr></thead>
               <tbody>

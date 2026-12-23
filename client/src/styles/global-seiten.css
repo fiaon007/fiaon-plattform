@@ -129,7 +129,10 @@
 
 /* Tabelle — wie in einem Bericht */
 .fd-tabelle{margin-top:26px;border:1px solid var(--linie);border-radius:12px;background:#fff;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.fd-tabelle table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+/* E-629: 560 px Mindestbreite schnitt am 1280er-Bildschirm die letzte Spalte ab. Nur Tabellen ab fünf Spalten behalten sie. */
+.fd-tabelle table{width:100%;border-collapse:collapse;font-size:14px;min-width:0}
+.fd-tabelle table:has(thead th:nth-child(5)){min-width:560px}
+.fd-tabelle td{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:15 6 6}
 .fd-tabelle th{text-align:left;padding:13px 16px;font-size:10.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--leise);background:var(--stein);border-bottom:1px solid var(--linie);white-space:nowrap}
 .fd-tabelle td{padding:14px 16px;border-top:1px solid var(--linie);vertical-align:top;line-height:1.55;color:var(--text);font-variant-numeric:lining-nums tabular-nums}
 .fd-tabelle tbody tr:first-child td{border-top:0}
@@ -353,7 +356,7 @@ a.fd-karte:hover{border-color:#b9c5d6;box-shadow:0 16px 36px rgba(18,40,74,.08);
   .fd-kopf-knoepfe{flex-direction:column;align-items:stretch}
   .fd-kopf-knoepfe .fg-knopf{width:100%}
   .fd-tabelle{overflow:visible;border:0;background:transparent;border-radius:0}
-  .fd-tabelle table{min-width:0}
+  .fd-tabelle table,.fd-tabelle table:has(thead th:nth-child(5)){min-width:0}
   .fd-tabelle thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .fd-tabelle tbody,.fd-tabelle tr,.fd-tabelle td,.fd-tabelle tbody th{display:block}
   .fd-tabelle tr{margin-top:12px;border:1px solid var(--linie);border-radius:12px;background:#fff;overflow:hidden}

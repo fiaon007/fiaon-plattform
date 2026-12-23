@@ -82,7 +82,7 @@ html .fg.fg.fd.kino .us-tafel dt { color: #52627c; }
 html .fg.fg.fd.kino .us-tafel dd { margin: 0; text-align: right; color: var(--g-tinte); font-variant-numeric: tabular-nums; }
 html .fg.fg.fd.kino .us-tafel p { margin: 12px 0 0; font-size: .92rem; line-height: 1.5; color: var(--g-text, #33445f); }
 html .fg.fg.fd.kino .us-tafel p b { display: block; font-weight: 500; font-size: .8rem; color: var(--kn-blau); }
-html .fg.fg.fd.kino .us-tafel .fg-knopf { margin-top: 18px; width: 100%; justify-content: center; }
+html .fg.fg.fd.kino .us-tafel .fg-knopf { margin-top: 18px; width: 100%; padding-inline: 12px; justify-content: center; white-space: nowrap; }
 @media (max-width: 1020px) {
   html .fg.fg.fd.kino .us-buehne { grid-template-columns: minmax(0, 1fr); }
   html .fg.fg.fd.kino .us-tafel { position: static; }
@@ -98,11 +98,11 @@ html .fg.fg.fd.kino .us-tafel .fg-knopf { margin-top: 18px; width: 100%; justify
 
 /* ── 4 · Tabelle ────────────────────────────────────────────────────────── */
 html .fg.fg.fd.kino .us-tabelle { margin-top: 24px; overflow-x: auto; border: 1px solid rgba(255, 255, 255, .92); border-radius: var(--kn-r-kachel); background: rgba(255, 255, 255, .7); box-shadow: var(--kn-kachel-schatten); }
-html .fg.fg.fd.kino .us-tabelle table { width: 100%; min-width: 840px; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
-html .fg.fg.fd.kino .us-tabelle :is(th, td) { padding: 12px 14px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid rgba(18, 40, 74, .07); }
-html .fg.fg.fd.kino .us-tabelle thead th { border-top: 0; font-size: .84rem; color: #3d4d68; background: linear-gradient(180deg, rgba(236, 244, 255, .96), rgba(228, 238, 254, .7)); white-space: nowrap; }
-html .fg.fg.fd.kino .us-tabelle thead button { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-html .fg.fg.fd.kino .us-tabelle thead button i { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 5px solid currentColor; opacity: .28; transition: transform .35s var(--kn-aus), opacity .2s ease; }
+html .fg.fg.fd.kino .us-tabelle table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+html .fg.fg.fd.kino .us-tabelle :is(th, td) { padding: 12px 10px 12px 14px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid rgba(18, 40, 74, .07); }
+html .fg.fg.fd.kino .us-tabelle thead th { border-top: 0; font-size: .84rem; color: #3d4d68; background: linear-gradient(180deg, rgba(236, 244, 255, .96), rgba(228, 238, 254, .7)); vertical-align: bottom; line-height: 1.3; hyphens: auto; hyphenate-limit-chars: 14 7 6; }
+html .fg.fg.fd.kino .us-tabelle thead button { display: inline-flex; align-items: flex-end; gap: 6px; text-align: left; line-height: 1.3; min-height: 30px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+html .fg.fg.fd.kino .us-tabelle thead button i { flex: none; margin-bottom: 6px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 5px solid currentColor; opacity: .28; transition: transform .35s var(--kn-aus), opacity .2s ease; }
 html .fg.fg.fd.kino .us-tabelle thead button i[data-an="1"] { opacity: 1; }
 html .fg.fg.fd.kino .us-tabelle thead button i[data-an="1"][data-ab="1"] { transform: rotate(180deg); }
 html .fg.fg.fd.kino .us-tabelle tbody tr { transition: background .2s ease; }
@@ -159,4 +159,14 @@ html .fg.fg.fd.kino .cl-text small { display: block; margin-top: 13px; font-size
 @media (prefers-reduced-motion: reduce) {
   html .fg.fg.fd.kino .cl[data-an] .cl-blatt > div, html .fg.fg.fd.kino .cl-knopf { transform: none; transition: none; }
   html .fg.fg.fd.kino .cl[data-an] .cl-blatt path { stroke-dashoffset: 0; transition: none; }
+}
+
+/* ── Zahlenliste (Tabelle mit kompakt): am Telefon eine Zeile je Staat — Name oben, darunter drei Werte nebeneinander. ── */
+@media (max-width: 560px) {
+  html .fg.fg.fd.kino .fd-tabelle.neu.kompakt { padding: 4px 16px; border: 1px solid rgba(255, 255, 255, .92); border-radius: var(--kn-r-kachel); background: rgba(255, 255, 255, .62); box-shadow: var(--kn-kachel-schatten); }
+  html .fg.fg.fd.kino .fd-tabelle.neu.kompakt tbody tr { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 12px; margin: 0; padding: 13px 0; border: 0; border-top: 1px solid rgba(18, 40, 74, .09); border-radius: 0; background: none; box-shadow: none; }
+  html .fg.fg.fd.kino .fd-tabelle.neu.kompakt tbody tr:first-child { border-top: 0; }
+  html .fg.fg.fd.kino .fd-tabelle.neu.kompakt tbody td { display: flex; flex-direction: column; justify-content: space-between; padding: 0 !important; hyphens: manual; border: 0 !important; font-size: .88rem; line-height: 1.35; }
+  html .fg.fg.fd.kino .fd-tabelle.neu.kompakt tbody td:first-child { grid-column: 1 / -1; padding-bottom: 7px !important; font-size: 1rem; }
+  html .fg.fg.fd.kino .fd-tabelle.neu.kompakt td[data-label]::before { display: block; margin: 0 0 3px; font-size: .64rem; letter-spacing: .04em; line-height: 1.25; }
 }

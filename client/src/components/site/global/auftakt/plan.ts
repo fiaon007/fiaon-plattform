@@ -205,7 +205,7 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
 
   // ── E-629: vier neue Ratgeber ──
   /** Der Kasten mit den Visa der Seite (Spalte „Visum“ ihrer Tabelle), vorn die Karte mit den zwei üblichen Wegen. */
-  "/business/wissen/mitarbeiter-usa-entsenden": { szene: sz("totale", "dach", "usa"), ding: ({ s, w }) => { const v = tabellenSpalte(s, "visa", 0); return { art: "kasten", reiter: [v[0], v[1], v[3], v[4]].filter(Boolean), karte: w.visum }; } },
+  "/business/wissen/mitarbeiter-usa-entsenden": { szene: sz("totale", "dach", "usa"), ding: ({ s, w }) => { const v = tabellenSpalte(s, "visa", 0); return { art: "kasten", reiter: [v[0], v[1], v[3], v[4]].filter(Boolean), karte: { frage: w.visum.frage, antwort: w.visum.antwort }, schild: w.visum.schild }; } },
   /** Der Gesellschaftsvertrag liegt oben auf den Unterlagen der Gesellschaft. */
   "/business/wissen/operating-agreement": { szene: sz("fahrt", "dach", "delaware"), ding: ({ w }) => ({ art: "stapel", blaetter: w.vertrag }) },
   /** Acht Schritte zum Abhaken — die Prüfung vor der Gründung. */

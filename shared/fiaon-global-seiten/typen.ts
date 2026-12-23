@@ -57,7 +57,8 @@ export type GlobalBlock =
   /** Wer was tut: FIAON, Partner, Sie. */
   | { typ: "rollen"; id: string; h2: string; lead?: string; fiaon: string[]; partner: string[]; sie: string[] }
   /** Tabelle wie in einem Bericht — Zahlen rechtsbündig, Fußnoten darunter. */
-  | { typ: "tabelle"; id: string; h2: string; lead?: string; kopf: string[]; zeilen: string[][]; hervor?: number; fuss?: string[] }
+  | { typ: "tabelle"; id: string; h2: string; lead?: string; kopf: string[]; zeilen: string[][]; hervor?: number; fuss?: string[];
+      /** E-629: Zahlenliste mit kurzen Werten — am Telefon eine Zeile je Eintrag statt einer Karte. */ kompakt?: boolean }
   /** Karten im Raster. */
   | { typ: "karten"; id: string; h2: string; lead?: string; karten: { tag?: string; titel: string; text: string; pfad?: string }[]; spalten?: 2 | 3 }
   /** „Was Sie wissen müssen“ — die ehrlichen Grenzen, nie versteckt. */

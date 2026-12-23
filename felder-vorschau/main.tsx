@@ -2,13 +2,14 @@ import { StrictMode, lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { FeldSeite as Daten } from "@shared/fiaon-felder/typen";
 import FeldSeite from "@/components/felder/FeldSeite";
-import { FELDER } from "@shared/fiaon-felder/register";
+import { FELDER as LEISTUNGEN, WEITERE } from "@shared/fiaon-felder/register";
 import { FeldWelt } from "@/components/felder/welt";
 import { VorschauLeiste } from "./leiste";
 import Start from "./start";
 const seiten = import.meta.glob<{ default: Daten }>("../shared/fiaon-felder/seiten/*.ts");
 const Uebersicht = lazy(() => import("@/components/felder/Uebersicht"));
 const Banner = lazy(() => import("./banner"));
+const FELDER = [...LEISTUNGEN, ...WEITERE];
 const ort = () => location.hash.replace(/^#\/?/, "") || "";
 /** Nur diese Namen sind eigene Ansichten; alles andere (#werkzeug, #felder …) ist ein Sprung auf der Seite. */
 const istOrt = (h: string) => h === "" || h === "leistungen" || /^banner-?[123]?$/.test(h) || FELDER.some((f) => f.slug === h);

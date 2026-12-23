@@ -56,12 +56,28 @@ export const FELDER: FeldEintrag[] = [
   { slug: "website-us-nummer", gruppe: "digital", name: "Website, Domain und US-Nummer", kurz: "Website und US-Nummer", zeile: "Ihr Auftritt für US-Kunden: Seite, Adresse, Telefon.", verb: "bauen Ihren Auftritt für US-Kunden", bild: "schaufenster" },
 ];
 
+/** Seiten neben den Leistungen: Unternehmen und Branchen. Sie zählen nicht zu den dreiundzwanzig und stehen nicht im Banner. */
+export const GRUPPEN_WEITERE: FeldGruppe[] = [
+  { id: "unternehmen", name: "Unternehmen", satz: "Wer wir sind und wie wir arbeiten.", bild: "treppe" },
+  { id: "branchen", name: "Branchen", satz: "Womit Betriebe Ihrer Art beginnen.", bild: "zahnrad" },
+];
+export const WEITERE: FeldEintrag[] = [
+  { slug: "so-arbeiten-wir", gruppe: "unternehmen", name: "So arbeiten wir", kurz: "So arbeiten wir", zeile: "Vom ersten Gespräch zur Übergabe: fünf Stationen, ein festes Honorar.", verb: "", bild: "treppe" },
+  { slug: "ueber-uns", gruppe: "unternehmen", name: "Über uns", kurz: "Über uns", zeile: "Drei Namen, eine Gesellschaft in London und alles zum Nachprüfen.", verb: "", bild: "strasse" },
+  { slug: "erstgespraech", gruppe: "unternehmen", name: "Das Erstgespräch", kurz: "Erstgespräch", zeile: "Dreißig Minuten mit Tagesordnung. Sie wählen das Anliegen.", verb: "", bild: "sessel" },
+  { slug: "fuer-steuerberater", gruppe: "unternehmen", name: "Für Steuerberater und Anwälte", kurz: "Für Steuerberater", zeile: "Ihr Klient will in die USA. Das Steuermandat bleibt bei Ihnen.", verb: "", bild: "bibliothek" },
+  { slug: "handwerk", gruppe: "branchen", name: "Handwerk", kurz: "Handwerk", zeile: "Volle Auftragsbücher, vorgestrecktes Material, offene Nachfolge.", verb: "", bild: "dachstuhl" },
+  { slug: "handel", gruppe: "branchen", name: "Handel und E-Commerce", kurz: "Handel", zeile: "Ware, Zoll, Währung: was vom Verkauf in die USA übrig bleibt.", verb: "", bild: "lager" },
+  { slug: "industrie", gruppe: "branchen", name: "Industrie und Maschinenbau", kurz: "Industrie", zeile: "Wann sich eine eigene Gesellschaft beim Kunden in den USA trägt.", verb: "", bild: "zahnrad" },
+  { slug: "software", gruppe: "branchen", name: "Software und Agenturen", kurz: "Software", zeile: "US-Kunden, US-Verträge und die Frage, wie lange das Geld reicht.", verb: "", bild: "rechner" },
+];
+const ALLE = [...FELDER, ...WEITERE];
 export const feld = (slug: string): FeldEintrag => {
-  const f = FELDER.find((x) => x.slug === slug);
+  const f = ALLE.find((x) => x.slug === slug);
   if (!f) throw new Error(`Beratungsfeld „${slug}“ fehlt im Verzeichnis`);
   return f;
 };
-export const gruppe = (id: string): FeldGruppe => GRUPPEN.find((g) => g.id === id)!;
-export const felderVon = (gruppeId: string): FeldEintrag[] => FELDER.filter((f) => f.gruppe === gruppeId);
+export const gruppe = (id: string): FeldGruppe => [...GRUPPEN, ...GRUPPEN_WEITERE].find((g) => g.id === id)!;
+export const felderVon = (gruppeId: string): FeldEintrag[] => ALLE.filter((f) => f.gruppe === gruppeId);
 /** Zahlwörter bis dreiundzwanzig — eigene Zahlen stehen im Text ausgeschrieben. */
 export const FELDER_ANZAHL_WORT = "Dreiundzwanzig";

@@ -27,10 +27,10 @@ export default function Held({ s, krume }: { s: FeldSeite; krume: { gruppe: stri
   const pfad = <p className="fl-krume"><a href={w.uebersicht}>Leistungen</a><span>{krume.gruppe}</span></p>;
   const erstes = s.abschnitte.find((a) => a.art === "exponat");
   return (
-    <header className={`fl-held f-${h.form}${Math.max(h.h1.length, h.h1b?.length ?? 0) > 16 ? " lang" : ""}`} ref={fahrt} data-ton="nacht">
+    <header className={`fl-held f-${h.form}${h.bilder?.some((x) => x.nachweis) ? " portraet" : ""}${Math.max(h.h1.length, h.h1b?.length ?? 0) > 16 ? " lang" : ""}`} ref={fahrt} data-ton="nacht">
       {h.form === "geteilt" && h.bilder ? (
         <div className="fl-tafeln">{h.bilder.map((x, i) => {
-          const inhalt = <><img src={b(x.bild)} alt="" /><span className="t"><b>{x.name}</b><em>{x.zeile}</em></span></>;
+          const inhalt = <><img src={b(x.bild)} alt="" /><span className="t"><b>{x.name}</b><em>{x.zeile}</em></span>{x.nachweis && <small>{x.nachweis}</small>}</>;
           const p = { key: x.name, className: i === offen ? "auf" : "", onMouseEnter: () => setOffen(i), onFocus: () => setOffen(i), style: { animationDelay: `${0.12 * i}s` } };
           return x.ziel ? <a {...p} key={x.name} href={x.ziel} onClick={(e) => { if (x.ziel!.startsWith("#")) { e.preventDefault(); document.querySelector(x.ziel!)?.scrollIntoView({ behavior: "smooth" }); } }}>{inhalt}</a> : <div {...p} key={x.name}>{inhalt}</div>;
         })}</div>

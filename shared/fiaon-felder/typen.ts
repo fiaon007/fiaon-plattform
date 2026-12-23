@@ -19,7 +19,7 @@ export interface Held {
   lage?: string;
   film?: string;
   /** Weitere Bilder für die Form „geteilt“ (mit Beschriftung). */
-  bilder?: { bild: string; name: string; zeile: string; ziel?: string }[];
+  bilder?: { bild: string; name: string; zeile: string; ziel?: string; nachweis?: string }[];
   /** Die Hauptzeile. Kurz: höchstens etwa 34 Zeichen. */
   h1: string;
   /** Zweite Zeile der Hauptzeile, ruhiger gesetzt. */

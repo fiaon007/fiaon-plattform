@@ -1,0 +1,67 @@
+import type { FeldSeite } from "../typen";
+
+const s: FeldSeite = {
+  slug: "ueber-uns",
+  seo: {
+    titel: "Über uns: Unternehmensberatung in London — FIAON Global",
+    beschreibung: "FIAON Global ist die internationale Unternehmensberatung der FIAON LTD in London. Wer Ihr Mandat führt, was im Register steht und wie Sie uns prüfen.",
+  },
+  held: {
+    form: "geteilt", bild: "strasse", alt: "Drei Menschen führen FIAON Global.",
+    bilder: [
+      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Gespräche und Betreuung der Klienten", ziel: "#menschen" },
+      { bild: "p-justin", name: "Justin Schwarzott", zeile: "Gründer und Director", nachweis: "Porträt mit KI erstellt", ziel: "#menschen" },
+      { bild: "p-daniel", name: "Daniel Stripling", zeile: "Ihr erster Kontakt am Telefon", ziel: "#menschen" },
+    ],
+    h1: "Drei Namen,", h1b: "ein Haus.",
+    lead: "FIAON Global ist eine internationale Unternehmensberatung mit Sitz in London. Wir sind jung, wir sind wenige, und Sie wissen, mit wem Sie sprechen.",
+    werkzeug: { titel: "Uns nachprüfen", zeile: "Sechs Angaben mit Fundstelle" },
+  },
+  abschnitte: [
+    { art: "satz", ton: "nacht", text: "Wir helfen Unternehmern über Grenzen. Von einem Markt in den nächsten, von einer Generation zur anderen, von der Idee zur Finanzierung.", dazu: "Der Schwerpunkt liegt in den USA: eigene Gesellschaft, Firmenkarten, Kapital. Darum herum ist gewachsen, was Inhaber auf diesem Weg brauchen." },
+    {
+      art: "lagen", ton: "tiefe", form: "streifen", h2: "Wer Ihr Mandat trägt.",
+      punkte: [
+        { titel: "Justin Schwarzott", text: "Hat FIAON gegründet und ist als Director im britischen Handelsregister eingetragen. Führt Erstgespräche und verantwortet jedes Mandat. Porträt mit KI erstellt.", bild: "p-justin" },
+        { titel: "Florentine Lombardi", text: "Führt Gespräche mit Klienten und begleitet sie nach der Unterschrift weiter. Wer bei uns ein Mandat hat, kennt ihre Stimme.", bild: "p-florentine" },
+        { titel: "Daniel Stripling", text: "Nimmt Anfragen auf, hört zu und findet heraus, wer im Haus der Richtige ist. Vereinbart Ihr Erstgespräch.", bild: "p-daniel" },
+      ],
+    },
+    {
+      art: "werkzeug", ton: "papier", h2: "Prüfen Sie uns zuerst.", lead: "Sechs Angaben über uns. Zu jeder die Stelle, an der sie nicht von uns steht oder an der Sie uns darauf festlegen können.",
+      hinweis: "Registerangaben gelesen am 23. Dezember 2026. Das britische Register führt die gemeldeten Angaben, prüft sie aber nicht auf Richtigkeit.",
+      klartext: "Firma: FIAON LTD, private limited company. Nummer im Companies House: 17318250. Eingetragen am 3. Juli 2026, Status aktiv. Anschrift: 128 City Road, London EC1V 2NX. Director: Justin Schwarzott. Telefon: +49 89 41434379. Das vollständige Impressum steht auf fiaon.com.",
+    },
+    {
+      art: "text", ton: "nacht", h2: "Warum es uns gibt.",
+      absaetze: [
+        "Ein großes Haus schickt Ihnen für diese Fragen ein Team und eine Rechnung, die dazu passt. Ein Formulardienst schickt Ihnen einen Link. Dazwischen liegt der Betrieb mit zehn, dreißig oder achtzig Menschen, dessen Inhaber beides nicht gebrauchen kann.",
+        "Für ihn arbeiten wir. Mit festem Honorar, mit einem Menschen am Telefon und mit Partnern, die für Recht und Steuern zugelassen sind.",
+        "Gegründet wurde die Gesellschaft im Juli 2026. Wir schreiben das hin, weil Sie es ohnehin im Register finden.",
+      ],
+      seite: { titel: "In Zahlen", punkte: ["Dreiundzwanzig Leistungen in sieben Feldern", "Ein Vertragspartner: FIAON LTD, London", "Rufnummern in München, London und Miami", "Gespräche auf Deutsch und Englisch"] },
+    },
+    { art: "bildband", bild: "strasse", alt: "Stille Londoner Seitenstraße nach dem Regen, ein Backsteinhaus mit hohen Fenstern, eines davon erleuchtet.", satz: "London ist unser Sitz. Am Telefon sind wir dort, wo Sie sind.", zeile: "Vertrag und Rechnung kommen von der FIAON LTD, 128 City Road." },
+    {
+      art: "grenzen", ton: "tiefe", h2: "Was wir anderen überlassen.",
+      punkte: [
+        { titel: "Recht und Steuern", text: "Dafür gibt es Anwälte und Steuerberater mit eigener Zulassung. Sie beauftragen sie selbst, wir arbeiten ihnen zu." },
+        { titel: "Geldanlage", text: "Wir vermitteln keine Beteiligungen und verwalten kein Vermögen. Wer Ihnen das am Telefon in unserem Namen anbietet, gehört nicht zu uns." },
+        { titel: "Private Darlehen", text: "Unsere Leistungen richten sich an Unternehmen und an Menschen, die eines gründen." },
+      ],
+    },
+    {
+      art: "fragen", ton: "nacht", h2: "Über das Haus.",
+      fragen: [
+        { f: "Sind Sie eine Kanzlei?", a: "Nein. Wir sind eine Unternehmensberatung. Rechtliche und steuerliche Fragen beantworten Partner mit eigener Zulassung, die Sie selbst beauftragen." },
+        { f: "Warum eine britische Gesellschaft?", a: "London liegt zwischen Europa und Amerika, und dort arbeiten wir. Das Register ist öffentlich und ohne Anmeldung einsehbar." },
+        { f: "Sitzen Sie auch in München oder Miami?", a: "Dort haben wir Rufnummern, keine Büros. Sitz der Gesellschaft ist London. Treffen vereinbaren wir, wo es für Ihr Vorhaben sinnvoll ist." },
+        { f: "Sind die Bilder auf dieser Seite echt?", a: "Die Porträts von Florentine Lombardi und Daniel Stripling beruhen auf Fotos, das von Justin Schwarzott entstand mit KI aus Fotos von ihm. Alle drei sind in Nachtblau eingefärbt. Die Szenen und Gebäude auf unseren Leistungsseiten sind mit KI erstellt." },
+      ],
+    },
+  ],
+  verwandt: ["so-arbeiten-wir", "erstgespraech", "us-firmengruendung"],
+  schluss: { h2: "Lernen Sie uns kennen.", text: "Dreißig Minuten am Telefon oder per Video. Sie sprechen mit einem der drei Menschen von dieser Seite.", bild: "strasse" },
+  quellen: [{ titel: "Companies House, FIAON LTD, Nummer 17318250", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" }],
+};
+export default s;

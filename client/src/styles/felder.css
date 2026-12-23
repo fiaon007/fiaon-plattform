@@ -64,7 +64,7 @@
 .fl-tafeln{position:absolute;inset:0;display:flex;gap:2px}.fl-tafeln>*{position:relative;flex:1 1 0;overflow:hidden;transition:flex-grow 1s var(--ruhe);animation:tafel 1.3s var(--ruhe) both}@keyframes tafel{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
 .fl-tafeln>.auf{flex-grow:1.9;opacity:1;transform:none}.fl-tafeln img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ruhe)}.fl-tafeln .auf img{transform:scale(1.05)}
 .fl-tafeln>*::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(4 10 20/.72),rgb(4 10 20/.3) 46%,rgb(4 10 20/.9));transition:opacity .8s}.fl-tafeln .auf::after{opacity:.82}
-.fl-tafeln .t{position:absolute;z-index:1;top:104px;left:clamp(16px,2vw,34px);right:16px}.fl-tafeln b{font:300 clamp(24px,2.5vw,44px)/1 var(--titel);letter-spacing:-.03em;display:block}.fl-tafeln em{font-style:normal;font-size:15px;line-height:1.4;display:block;margin-top:10px;opacity:0;max-width:19em;transition:opacity .5s}.fl-tafeln .auf em{opacity:1}
+.fl-tafeln .t{position:absolute;z-index:1;top:104px;left:clamp(16px,2vw,34px);right:16px}.fl-tafeln b{font:300 clamp(24px,2.5vw,44px)/1 var(--titel);letter-spacing:-.03em;display:block}.fl-tafeln em{font-style:normal;font-size:15px;line-height:1.4;display:block;margin-top:10px;opacity:0;max-width:19em;transition:opacity .5s}.fl-tafeln .auf em{opacity:1}.fl-tafeln small{position:absolute;z-index:1;top:76px;left:clamp(16px,2vw,34px);font-size:13px;color:#c9d9ea}
 .f-geteilt .fl-held-text{pointer-events:none}.f-geteilt .fl-held-text a{pointer-events:auto}
 
 /* ── Musterblatt ── */
@@ -207,3 +207,7 @@
 .fl-team figcaption span{display:block}
 @media(max-width:900px){.fl-akte{width:43vw;top:86px;right:2vw}
 .f-geteilt .fl-tafeln{position:relative;inset:auto;flex:1 1 auto;min-height:340px;padding-top:70px}.f-geteilt .fl-held-text{padding-top:26px}.fl-tafeln .t{bottom:10px}}
+/* Porträts neben dem Text, damit keine Schrift über einem Gesicht liegt */
+@media(min-width:901px){.f-geteilt.portraet .fl-tafeln{left:42%}.f-geteilt.portraet .fl-tafeln>*{flex:1 1 0}.f-geteilt.portraet .fl-tafeln>.auf{flex-grow:1.25}.f-geteilt.portraet .fl-held-text{max-width:39%}.f-geteilt.portraet .fl-held-text h1{font-size:clamp(48px,5.6vw,112px)}}
+@media(max-width:900px){.f-geteilt.portraet .fl-tafeln{flex-direction:row;min-height:300px}.f-geteilt.portraet .fl-tafeln>.auf{flex-grow:1}.f-geteilt.portraet{min-height:max(720px,100svh)}.f-geteilt.portraet .fl-tafeln img{object-position:50% 20%}.f-geteilt.portraet .fl-tafeln .t b{font-size:17px;line-height:1.15;white-space:normal}.f-geteilt.portraet .fl-tafeln .t{left:10px;right:6px}.f-geteilt.portraet .fl-tafeln small{font-size:12px;line-height:1.25;top:8px;left:10px;right:6px}}
+@media(max-width:480px){.ro-liste li{grid-template-columns:minmax(0,1fr) fit-content(36%)}.ro-liste em{text-align:right}.ro-liste li>span{hyphens:auto;overflow-wrap:break-word}}

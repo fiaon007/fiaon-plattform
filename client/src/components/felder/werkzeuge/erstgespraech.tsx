@@ -1,0 +1,37 @@
+import { useState } from "react";
+import { Pfeil, useWelt } from "../welt";
+import "./erstgespraech.css";
+
+type A = { t: string; wer: string; punkte: [number, string][]; mit: string[]; frage: string };
+const L: A[] = [
+  { t: "Eine US-Gesellschaft gründen", wer: "Justin Schwarzott oder Florentine Lombardi", frage: "Was soll die Gesellschaft in den USA tun, das Ihre heutige Firma nicht kann?",
+    punkte: [[4, "Ihr Unternehmen und Ihr Plan für die USA"], [9, "Kunden, Ware, Reisen, Personal vor Ort"], [9, "Delaware, Florida oder Wyoming"], [5, "Kosten im ersten Jahr und danach"], [3, "Nächster Schritt"]], mit: ["Drei mögliche Namen", "Ihre heutige Rechtsform", "Name Ihres Steuerberaters"] },
+  { t: "Kapital und Firmenkarten in den USA", wer: "Justin Schwarzott", frage: "Wofür soll das Kapital arbeiten, und wie fließt es zurück?",
+    punkte: [[5, "Ihr Vorhaben und der Betrag"], [8, "Einkommen, Umsatz, bestehende Verpflichtungen"], [9, "Was Institute in den USA sehen wollen"], [5, "Reihenfolge und Honorar"], [3, "Nächster Schritt"]], mit: ["Gewünschter Rahmen in US-Dollar", "Jahreseinkommen, ungefähr", "Laufende Raten im Monat"] },
+  { t: "In einen neuen Markt eintreten", wer: "Justin Schwarzott", frage: "Wer im neuen Markt hat Sie schon einmal nach einer Rechnung gefragt?",
+    punkte: [[5, "Produkt und bisherige Anfragen"], [9, "Zoll, Haftung, Versicherung, Personal"], [8, "Export, Partner oder eigene Gesellschaft"], [5, "Was zuerst geklärt gehört"], [3, "Nächster Schritt"]], mit: ["Umsatz im Ausland, falls vorhanden", "Zwei Wunschkunden", "Wer im Haus dafür Zeit hätte"] },
+  { t: "Eine Finanzierung im Inland vorbereiten", wer: "Florentine Lombardi", frage: "Was würde Ihre Hausbank als Erstes fragen?",
+    punkte: [[5, "Vorhaben, Betrag, Zeitpunkt"], [9, "Abschlüsse und laufendes Jahr"], [8, "Förderung vor dem ersten Auftrag"], [5, "Welche Mappe es braucht"], [3, "Nächster Schritt"]], mit: ["Letzter Jahresabschluss", "Angebot für die Investition", "Datum des Banktermins"] },
+  { t: "Nachfolge, Verkauf oder Kauf", wer: "Justin Schwarzott", frage: "Was soll am Tag nach der Übergabe noch genauso sein wie heute?",
+    punkte: [[6, "Ihr Betrieb und Ihr Wunsch"], [9, "Familie, Team, Käufer, Zeitraum"], [7, "Wert und Finanzierung, grob"], [5, "Was vorher geordnet werden muss"], [3, "Nächster Schritt"]], mit: ["Umsatz und Ergebnis der letzten drei Jahre", "Wer davon schon weiß", "Ihr Wunschjahr"] },
+  { t: "Einen Geschäftspartner prüfen", wer: "Florentine Lombardi", frage: "Was an diesem Geschäft lässt Sie zögern?",
+    punkte: [[5, "Wer ist es, worum geht es"], [8, "Was Sie schon wissen und woher"], [9, "Welche Quellen offenstehen"], [5, "Kurz oder gründlich prüfen"], [3, "Nächster Schritt"]], mit: ["Voller Firmenname und Land", "Entwurf des Vertrags", "Datum, zu dem Sie zusagen sollen"] },
+  { t: "Den Stand meines Unternehmens klären", wer: "Florentine Lombardi", frage: "Welche Sorge nehmen Sie abends mit nach Hause?",
+    punkte: [[6, "Wie der Betrieb heute läuft"], [9, "Kasse, Kunden, Führung, Verträge"], [7, "Was zusammenhängt und was nicht"], [5, "Standortbestimmung oder einzelnes Vorhaben"], [3, "Nächster Schritt"]], mit: ["Letzter Jahresabschluss", "Zahl der Mitarbeiter", "Drei Dinge, die liegen bleiben"] },
+];
+export default function Tagesordnung() {
+  const [i, setI] = useState(0); const [kopiert, setK] = useState(false); const w = useWelt(); const a = L[i]; let zeit = 0;
+  const text = `Erstgespräch: ${a.t}\n\n${a.punkte.map(([m, p]) => `${m} Min.  ${p}`).join("\n")}\n\nBereitlegen:\n${a.mit.map((m) => `- ${m}`).join("\n")}\n\nFrage vorab: ${a.frage}`;
+  const kopieren = async () => { try { await navigator.clipboard.writeText(text); } catch { const f = document.createElement("textarea"); f.value = text; document.body.append(f); f.select(); document.execCommand("copy"); f.remove(); } setK(true); setTimeout(() => setK(false), 2400); };
+  return (
+    <div className="egw">
+      <div className="egw-wahl" role="group" aria-label="Ihr Anliegen">{L.map((x, k) => <button type="button" key={x.t} aria-pressed={k === i} onClick={() => { setI(k); setK(false); }}><b>{x.t}</b></button>)}</div>
+      <div className="egw-karte" aria-live="polite">
+        <div className="egw-kopf"><h3>Tagesordnung</h3><span>Dreißig Minuten mit {a.wer}</span></div>
+        <ol key={i}>{a.punkte.map(([m, p], k) => { const von = zeit; zeit += m; return <li key={p} style={{ "--von": von / 30, "--m": m / 30, "--k": k } as React.CSSProperties}><span>{String(von).padStart(2, "0")}</span><b>{p}</b><i aria-hidden="true" /></li>; })}</ol>
+        <div className="egw-unten"><div><h4>Bereitlegen</h4><ul>{a.mit.map((m) => <li key={m}>{m}</li>)}</ul></div><div><h4>Diese Frage stellen wir Ihnen</h4><p>{a.frage}</p></div></div>
+        <div className="egw-taten"><a href={w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>Termin dazu vereinbaren<Pfeil /></a><button type="button" onClick={kopieren}>{kopiert ? "Kopiert" : "Tagesordnung kopieren"}</button></div>
+      </div>
+    </div>
+  );
+}

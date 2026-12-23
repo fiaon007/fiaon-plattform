@@ -8,7 +8,8 @@
  *   2. die Datei liegt in client/public/og/business, ist ein JPEG mit 1200×630 und unter 300 KB (WhatsApp lädt größere nicht),
  *   3. das Redaktionsbild (DE/EN) für neue Redaktionsartikel ist da,
  *   4. das ausgelieferte Vorab-HTML trägt dieses Bild samt Maßen und eigenem Alternativtext — nie das Bonitäts-Bild,
- *   5. keine Datei im Ordner ist verwaist (Seite gelöscht, Bild geblieben).
+ *   5. keine Datei im Ordner ist verwaist (Seite gelöscht, Bild geblieben),
+ *   6. das Bild ist nicht veraltet: Alternativtext = H1 + h1b der Register-Seite (E-530, 25.11.2026).
  */
 process.env.DATABASE_URL ||= "postgres://pruefstand:ohne@127.0.0.1:1/keine-datenbank";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
@@ -57,6 +58,16 @@ for (const pfad of pflicht) {
   const m = jpegMasse(datei);
   ok(!!m && m.b === 1200 && m.h === 630, `${pfad}: kein 1200×630-JPEG (${m ? `${m.b}×${m.h}` : "unlesbar"})`);
   ok(statSync(datei).size < 300_000, `${pfad}: ${Math.round(statSync(datei).size / 1000)} KB — WhatsApp zeigt Bilder über 300 KB nicht`);
+}
+
+// 25.11.2026 (E-530 Korb A Teil 2, Prüfung): Das Bild zeigt H1 und h1b der Seite, der Alternativtext ist genau diese Zeile. Ändert
+// sich die H1, sind Bild, og:image:alt und twitter:image:alt veraltet, bis og-business-bilder.ts wieder läuft (Vollauf samt
+// --artikel, sonst fallen die Redaktionsbilder aus der Liste) — und OG_BUSINESS_VERSION steigt.
+for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) {
+  const e = OG_BUSINESS[s.pfad];
+  if (!e) continue;
+  const soll = `${s.h1}${s.h1b ? " " + s.h1b : ""} — FIAON Global`;
+  ok(e.alt === soll, `${s.pfad}: Vorschaubild veraltet — Alternativtext „${e.alt}“, die Seite sagt „${soll}“ (og-business-bilder.ts laufen lassen)`);
 }
 
 // Das ausgelieferte HTML — für jede indexierbare Seite und die Übersichten.

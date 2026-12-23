@@ -1022,15 +1022,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Seiten, die indexierbar sind, mit ihrem Stand als lastmod. Der Ratgeber
   // hängt seine Artikel aus der Datenbank an.
   // ══════════════════════════════════════════════════════════════════════════
+  // E-530 A13 (25.11.2026): /sitemap.xml ist ein Sitemap-Index (die Adresse in robots.txt bleibt) mit vier Dateien —
+  // FIAON Global deutsch und englisch, Wissen, Privat; lastmod aus der Prüfsumme des Seiteninhalts statt eines Sammeldatums.
+  // Regeln und Prioritäten: server/lib/fiaon-sitemap.ts. Vorher: eine Datei mit 394 Adressen, 108 mit demselben Datum.
   app.get('/sitemap.xml', async (_req, res) => {
     try {
-      const { sitemapEintraege } = await import('./lib/fiaon-seiten-seo');
-      const statisch = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEintraege()}\n</urlset>`;
+      const { sitemapIndex } = await import('./lib/fiaon-sitemap');
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=600');
-      res.send(await fiaonRatgeber.sitemapXml(statisch));
+      res.send(await sitemapIndex());
     } catch (e) { console.error('[SITEMAP]', e); res.status(500).end(); }
   });
+  app.get(['/sitemap-global-de.xml', '/sitemap-global-en.xml', '/sitemap-wissen.xml', '/sitemap-privat.xml'], async (req, res, next) => {
+    try {
+      const { sitemapDatei } = await import('./lib/fiaon-sitemap');
+      const xml = await sitemapDatei(req.path.toLowerCase());
+      if (!xml) return next();
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=600');
+      res.send(xml);
+    } catch (e) { console.error('[SITEMAP]', req.path, e); res.status(500).end(); }
+  });
+  // Die übliche Adresse eines Sitemap-Index (WordPress-Plugins, Crawler-Proben) war ein Soft-404 — sie führt jetzt zum Index.
+  app.get('/sitemap_index.xml', (_req, res) => res.redirect(301, '/sitemap.xml'));
   // 23.09.2026 (E-232): /llms.txt für KI-Assistenten — aus Register, Paketkatalog und Firmendaten
   // (server/lib/fiaon-llms.ts). Vorher lieferte die Adresse die HTML-Hülle der App.
   app.get('/llms.txt', async (_req, res) => {
@@ -1130,6 +1144,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   // E-386: der Partnerbereich der Kooperation (/partner/<signierter Link>) — wie die Angebotsseiten nie im Index, kein Referrer.
   // E-423: die Seiten des persönlichen Zugangs (Anmeldung, Code, Zugang einrichten, Übersicht) — ebenso nie im Index.
+  // E-530 A4 (25.11.2026): die Bereiche hinter einer Anmeldung — Konto, Office, Chefbüro, Verwaltung, Kundenbereich. Ihre
+  // Seiten haben keinen eigenen Kopf (die App-Hülle sagte „index, follow“); Bing zeigte für „FIAON“ /dashboard mit dem alten
+  // Kreditkarten-Satz. Jetzt sagt der Server „noindex“ — darum steht /dashboard auch nicht mehr in der robots.txt (sonst
+  // liest Bing diesen Kopf nie). Liste: INTERNE_BEREICHE in server/lib/fiaon-seiten-seo.ts.
+  const { INTERNE_BEREICHE } = await import('./lib/fiaon-seiten-seo');
+  app.get(INTERNE_BEREICHE, (_req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
+  });
+  // E-530 A4: /index.html ist keine zweite Startseite (express.static lieferte die Datei mit 200) — dauerhaft auf „/“, mit Abfrage.
+  app.get('/index.html', (req, res) => {
+    const abfrage = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+    res.redirect(301, '/' + abfrage);
+  });
   app.get(['/business/auftrag', '/business/auftrag/*', '/en/business/auftrag', '/en/business/auftrag/*', '/business/angebot/*', '/business/pruefung/*', '/business/bereit', '/partner/*',
     '/business/login', '/business/passwort-vergessen', '/business/zugang', '/business/konto',
     '/en/business/login', '/en/business/forgot-password', '/en/business/access', '/en/business/account'], (_req, res, next) => {
@@ -1205,6 +1233,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const abfrage = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
     res.redirect(301, ziel + (pfad === '/business-antrag' ? '' : abfrage));
   });
+  // E-530 A16 (25.11.2026): EINE Form je Adresse. /BUSINESS/KOSTEN antwortete mit 200, /RATGEBER/SCHUFA-… mit 404, und jede
+  // Seite gab es auch mit Schrägstrich am Ende — Links (LinkedIn, Mails) verteilten sich auf mehrere Adressen. Jetzt 301 auf
+  // die saubere Form: Schrägstrich am Ende weg, Großbuchstaben klein (nur bei bekannten Seiten — Links mit Token bleiben, wie
+  // sie sind). Die Abfrage reist mit. Nie für /api, /assets, Dateien, /start und die Bereiche hinter einer Anmeldung (/app/ ist
+  // start_url und scope der installierten Kundenbereich-App) — Regel: saubereAdresse in fiaon-seiten-seo.ts.
+  // Steht HINTER der Tabelle UMGEZOGEN (deren Adressen springen in einem Schritt ans Ziel) und VOR den Vorrenderern.
+  // Express nimmt Wege ohne Rücksicht auf Groß/klein an (/API/fiaon/… trifft die Schnittstellen) — die Ausnahme also auch.
+  app.get('*', (req, res, next) => {
+    if (/^\/api/i.test(req.path)) return next();
+    void import('./lib/fiaon-seiten-seo').then(({ saubereAdresse }) => {
+      const ziel = saubereAdresse(req.path);
+      if (!ziel) return next();
+      const abfrage = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+      res.redirect(301, ziel + abfrage);
+    }).catch(() => next());
+  });
 
   // 27.10.2026 (E-439): Die Tagesartikel der Business-Redaktion wohnen in der Business-Welt —
   // /business/wissen/<slug> (deutsch) und /en/business/knowledge/<slug> (englisch). Registerseiten gehen vor
@@ -1239,14 +1283,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   });
   app.get('*', async (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
+    // E-530 A4: ohne Rücksicht auf Groß/klein — /API/fiaon/… gehört den Schnittstellen, die erst weiter unten hängen.
+    if (/^\/api/i.test(req.path)) return next();
     try {
-      const { seitenHtml, seiteUnbekannt, nichtGefundenHtml, vorrendernErlaubt } = await import('./lib/fiaon-seiten-seo');
+      const { seitenHtml, seiteUnbekannt, wegUnbekannt, istDateiWeg, nichtGefundenHtml, vorrendernErlaubt } = await import('./lib/fiaon-seiten-seo');
       // 19.09.2026: Kein Soft-404 unter /business. Eine unbekannte Adresse dort bekommt 404
       // mit noindex statt 200 mit dem Kopf der Startseite — auch mit Punkt im Pfad (Bot-Proben
       // wie /business/wp-login.php; Dateien gibt es dort keine) und auch für HEAD, sonst
       // meldete „curl -I“ weiter 200. Regel und Ausnahmen: seiteUnbekannt in fiaon-seiten-seo.ts.
-      const unbekannt = seiteUnbekannt(req.path);
+      // E-530 A4 (25.11.2026): und überall sonst (wegUnbekannt: SEO-Tabelle, Register, App-Routen, interne Bereiche).
+      // Wege mit Punkt entscheidet dort die Auslieferung der Dateien (server/vite.ts) — /robots.txt gibt es als Datei.
+      // Im Entwicklungsbetrieb gehören /@vite/…, /src/…, /node_modules/… dem Vite-Server.
+      const viteWeg = process.env.NODE_ENV !== 'production' && /^\/(@|__|src\/|node_modules\/)/.test(req.path);
+      const unbekannt = seiteUnbekannt(req.path) || (!viteWeg && !istDateiWeg(req.path) && wegUnbekannt(req.path));
       // 08.12.2026 (E-557, Gegenprüfung): Persönliche Token-Seiten (Angebot, Partnerbereich) tragen zwei Punkte im Pfad —
       // sie bekommen hier ihren Kopf von FIAON Global; jeder andere Pfad mit Punkt geht weiter wie bisher (vorrendernErlaubt).
       if (!vorrendernErlaubt(req.path, req.method, unbekannt)) return next();

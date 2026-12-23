@@ -16,6 +16,9 @@ import type { GlobalBlock, GlobalSeite } from "../shared/fiaon-global-seiten/typ
 import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN } from "../shared/fiaon-global-seiten";
 import { globalWortPruefen, globalWortPruefenEn } from "../shared/fiaon-global-wortregeln";
 import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from "../shared/fiaon-pixel";
+// E-530 Korb A Teil 2 (25.11.2026): Die Personenseite des Gründers (/justin-schwarzott, EN /en/justin-schwarzott) ist eine bestehende
+// Seite der Business-Welt — Karten dürfen sie verlinken (wie in pruef-global-seiten/-en).
+import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
 
 /** Pfade der neuen Beiträge dieser Runde — sie dürfen einander im Weiterlesen nennen, bevor sie im Register stehen. */
 const NEU_DE = (process.env.E439_NEU_DE ?? "").split(",").filter(Boolean);
@@ -86,7 +89,7 @@ async function pruefe(datei: string): Promise<string[]> {
   f((s.quellen?.length ?? 0) >= 3, `quellen: mindestens drei Primärquellen`);
   for (const q of s.quellen ?? []) f(/^https:\/\//.test(q.url) && q.titel.length > 5, `Quelle ohne https/Titel: ${q.url}`);
   f(s.weiter.length === 4, `weiter: genau vier Ziele (das Raster hat vier Spalten), hat ${s.weiter.length}`);
-  const erlaubt = new Set([...bestehend, ...(en ? NEU_EN : NEU_DE)]);
+  const erlaubt = new Set([...bestehend, ...(en ? NEU_EN : NEU_DE), GRUENDER_PFAD[en ? "en" : "de"]]);
   for (const w of s.weiter) f(erlaubt.has(w) && w !== s.pfad, `weiter ${w}: keine bestehende ${en ? "englische" : "deutsche"} Seite`);
   for (const b of s.bloecke) {
     const x = b as any;

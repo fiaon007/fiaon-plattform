@@ -19,6 +19,7 @@ import { GLOBAL_AGENT, GLOBAL_PFLICHTHINWEIS } from "../../fiaon-global";
 import { globalEnPfad } from "../../fiaon-global-pfade";
 import { FAKTEN_STAND_EN, IRS_EN, QUELLEN_STAATEN_EN, STAAT_EN } from "../fakten-en";
 import type { GlobalBlock, GlobalSeite } from "../typen";
+import { STAND_A2 } from "../e530-a2";
 import { STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "../../fiaon-global-bundesstaaten";
 import { beleg, satz, sechsSchritte, vierSchritte } from "../../fiaon-global-saetze";
 import { STAAT_SEITENTEXT, staatEintragung } from "../bundesstaat-wahl";
@@ -152,9 +153,10 @@ export const STAATEN_EN: GlobalSeite[] = [
     art: "staat",
     seo: {
       titel: "Form a Delaware LLC: costs and requirements — FIAON Global",
-      beschreibung: `Delaware LLC: ${STAAT_EN.delaware.gruendung} state formation fee, ${STAAT_EN.delaware.jahr} annual tax due 1 June, state express service for an official fee. When Delaware fits — with sources and dates.`,
+      // E-530 Korb A Teil 2 (25.11.2026): as precise as the box on the page (tax year 2026, first due 1 June 2027, $300 until tax year 2025).
+      beschreibung: `Delaware LLC: ${STAAT_EN.delaware.gruendung} formation fee, ${STAAT_EN.delaware.jahr} annual tax from tax year 2026 (first due 1 June 2027), registered agent required — with sources and dates.`,
     },
-    stand: STAND_SEITE,
+    stand: STAND_A2,
     erschienen: S,
     kennung: "FG · 20",
     auge: "Knowledge · US state",
@@ -175,7 +177,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       ["Registered agent", STAAT_EN.delaware.agent],
       ["Corporation", "annual report $50, Franchise Tax of at least $175, due 1 March"],
     ],
-    kurz: `Forming an LLC in Delaware costs ${STAAT_EN.delaware.gruendung}. Every year, an annual tax of ${STAAT_EN.delaware.jahr} is due on 1 June. A registered agent with an office in Delaware is mandatory. With the state’s express service, registration usually takes one or two business days (as at ${ZEIT}). Delaware is our standard for new engagements.`,
+    kurz: `Forming an LLC in Delaware costs ${STAAT_EN.delaware.gruendung}. From tax year 2026 the annual tax is ${STAAT_EN.delaware.jahr}, due on 1 June of the following year, first on 1 June 2027; until tax year 2025 it was $300. A registered agent with an office in Delaware is mandatory. With the state’s express service, registration usually takes one or two business days (as at ${ZEIT}). Delaware is our standard for new engagements.`,
     bloecke: [
       {
         typ: "tabelle", id: "fakten", h2: "Delaware in figures",

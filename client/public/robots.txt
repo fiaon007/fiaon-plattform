@@ -8,7 +8,6 @@ Disallow: /akte/
 Disallow: /auszahlung-ausfuehren/
 Disallow: /buchhaltung
 Disallow: /auszahlungsplan
-Disallow: /dashboard
 Disallow: /mein-bereich
 Disallow: /app$
 Disallow: /app/

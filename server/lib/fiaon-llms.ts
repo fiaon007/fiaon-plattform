@@ -41,13 +41,77 @@ import { STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "@shared/fiaon-global-bunde
 import { FIAON_FIRMA, FIAON_HOTLINES, fiaonVerwechslungSatz } from "@shared/fiaon-firma";
 import { SEO_BASIS, seoSeite } from "@shared/fiaon-seo-seiten";
 import { blockAlsText, GLOBAL_SEITE_WORTE } from "@shared/fiaon-global-seiten";
-import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
-import { businessArtikel } from "./fiaon-business-artikel-liste";
+import { businessArtikelPfad, REDAKTION_WORTE } from "@shared/fiaon-business-artikel";
+import { businessArtikelGruppen, type BusinessArtikel } from "./fiaon-business-artikel-liste";
+// E-530 (25.11.2026): wer hinter FIAON steht — der Gründer mit Funktion, Registernummer und Link auf seine Personenseite.
+import { GRUENDER_SEITE } from "@shared/fiaon-gruender-seite";
+import { GRUENDER_AMTSTRAEGER_URL } from "@shared/fiaon-gruender";
+import { PRESSE_ZEILE } from "@shared/fiaon-global-saetze";
+// E-530 Korb A2 (A8, 25.11.2026): je Werkzeug eine Zeile — Name, feste Adresse mit Anker, Kurzsatz, Stand.
+import { werkzeugZitat, WERKZEUG_ZITAT_WORTE, WERKZEUGE_UEBERSICHT } from "@shared/fiaon-global-seiten/werkzeuge";
 
 const zeile = (s: { pfad: string; seo: { titel: string; beschreibung: string } }) =>
   `- [${s.seo.titel.replace(/\s+—\s+FIAON Global$/, "")}](${SEO_BASIS}${s.pfad}): ${s.seo.beschreibung}`;
 
+/**
+ * E-530 (25.11.2026): „Wer steht hinter FIAON“ — nur öffentlich belegte Angaben (Companies House, Die Presse), dieselben wie
+ * auf /justin-schwarzott. Keine Zahlen, kein Wohnort, keine andere Gesellschaft. Kein Wort zu Konto, Karte oder Finanzierung
+ * (die Zeilen nennen die Staatsangehörigkeit). Die Presse-Zeile genau im festen Wortlaut, mit ihrem Link (Leitfaden 6.3:
+ * „Die Presse“ nur so, nie in einem zweiten Satz) — dahinter der Name in derselben Zeile, damit eine KI sie auch allein
+ * (als Stück der Datei gelesen) der Person zuordnet. Sinngemäß wie im Faktenblatt E-530 §2 Nr. 10, kein Zitat aus dem Artikel.
+ * Freigabe 25.11.2026: die Herkunft wie auf der Personenseite („Österreicher … in London aufgebaut“, vorher „österreichischer Unternehmer“).
+ */
+function gruenderZeilen(sprache: "de" | "en"): string[] {
+  const F = FIAON_FIRMA;
+  return sprache === "en" ? [
+    zeile(GRUENDER_SEITE.en),
+    `- ${F.director} founded ${F.name} in London on 3 July 2026; he is its director and also its company secretary (Companies House, company number ${F.companyNo}).`,
+    `- He is Austrian and built the business in London. With FIAON Global, he works on the formation and ongoing administration of US companies.`,
+    `- Officer entry at Companies House: ${GRUENDER_AMTSTRAEGER_URL}`,
+    `- [${PRESSE_ZEILE.en}](${PRESSE_ZEILE.adresse}): ${F.director} explained from what level of US revenue a company of your own in the United States pays off, and what exporters should watch for with tariffs.`,
+  ] : [
+    zeile(GRUENDER_SEITE.de),
+    `- ${F.director} hat die ${F.name} am 3. Juli 2026 in London gegründet; er ist ihr Director und zugleich Company Secretary (Companies House Nr. ${F.companyNo}).`,
+    `- Er ist Österreicher und hat das Unternehmen in London aufgebaut. Mit FIAON Global arbeitet er an der Gründung und laufenden Betreuung von US-Gesellschaften.`,
+    `- Eintrag des Amtsträgers im Companies House: ${GRUENDER_AMTSTRAEGER_URL}`,
+    `- [${PRESSE_ZEILE.de}](${PRESSE_ZEILE.adresse}): ${F.director} ordnete ein, ab welchem US-Umsatz sich eine eigene Gesellschaft in den USA rechnet und was Exporteure bei Zöllen beachten sollten.`,
+  ];
+}
+
 const gruppe = (titel: string, seiten: GlobalSeite[]) => (seiten.length ? [`## ${titel}`, "", ...seiten.map(zeile), ""] : []);
+
+/**
+ * E-530 Korb A2 (A8): die Werkzeuge von FIAON Global, je eines in einer Zeile — Name aus dem Baustein, die zitierfähige
+ * Adresse mit festem Anker (#werkzeug / #tool), der Kurzsatz und der Stand der Zahlen. Nur die Heimat-Seite jedes Werkzeugs
+ * zählt (ein Werkzeug, eine Zeile). Die Übersicht aller Werkzeuge steht obenan.
+ */
+/**
+ * E-530 Korb A2 (A6 f): die Beiträge der Redaktion in zwei Gruppen — „Aktuell aus der Redaktion“ (Deutsch die neuesten 60,
+ * wie bisher) und die früheren Beiträge zur Firmenbonität als eigene Gruppe mit ihrem Satz (REDAKTION_WORTE).
+ */
+function redaktionZeilen(sprache: "de" | "en", ebene: "##" | "###"): string[] {
+  const { aktuell, firmenbonitaet } = businessArtikelGruppen(sprache);
+  const W = REDAKTION_WORTE[sprache];
+  const eintrag = (a: BusinessArtikel) => `- [${a.titel}](${SEO_BASIS}${businessArtikelPfad(a.slug, sprache)}): ${a.teaser}`;
+  const zusatz = sprache === "de" ? " (FIAON Global)" : "";
+  return [
+    ...(aktuell.length ? [`${ebene} ${W.aktuellRedaktion}${zusatz}`, "", ...(sprache === "de" ? aktuell.slice(0, 60) : aktuell).map(eintrag), ""] : []),
+    ...(firmenbonitaet.length ? [`${ebene} ${W.firmenbonitaet}${zusatz}`, "", W.firmenbonitaetLead, "", ...firmenbonitaet.map(eintrag), ""] : []),
+  ];
+}
+
+function werkzeugZeilen(sprache: "de" | "en", ebene: "##" | "###"): string[] {
+  const seiten = sprache === "en" ? GLOBAL_SEITEN_EN : GLOBAL_SEITEN;
+  const zeilen = seiten.flatMap((s) => s.bloecke.flatMap((b) => {
+    if (b.typ !== "werkzeug") return [];
+    const z = werkzeugZitat(b, sprache);
+    if (!z || z.url.split("#")[0] !== `${SEO_BASIS}${s.pfad}`) return [];
+    return [`- [${b.name}](${z.url}): ${b.beschreibung} ${sprache === "en" ? "Figures as of" : "Stand der Zahlen:"} ${z.standText}.`];
+  }));
+  if (!zeilen.length) return [];
+  const titel = sprache === "en" ? "Tools: calculators and checkers, with sources and dates" : "Werkzeuge: Rechner und Prüfer, mit Quelle und Stand";
+  return [`${ebene} ${titel}`, "", `- [${WERKZEUG_ZITAT_WORTE[sprache].alle}](${SEO_BASIS}${WERKZEUGE_UEBERSICHT[sprache]})`, ...zeilen, ""];
+}
 
 /** Die Privatkunden-Linie in drei Adressen — nur, was in der SEO-Tabelle steht und indexierbar ist. */
 function privatLinks(): string[] {
@@ -75,6 +139,11 @@ export function llmsTxt(): string {
     "",
     // Diese Zeile nennt die Länder — und deshalb weder Konto noch Karte noch Finanzierung (Leitfaden 5.12).
     `> ${FIAON_FIRMA.name} (${FIAON_FIRMA.strasse}, ${FIAON_FIRMA.ortZeile}, ${FIAON_FIRMA.land}; ${FIAON_FIRMA.register}, No. ${FIAON_FIRMA.companyNo}) arbeitet für Klienten in Deutschland, Österreich und der Schweiz und hat zwei Linien: FIAON Global — Gründung und laufende Betreuung von US-Gesellschaften in einem Mandat — und FIAON Bonität für Privatkunden.`,
+    "",
+    // E-530 (25.11.2026): der Gründer — Funktion, Registernummer, Personenseite (vorher nannte diese Datei ihn 0-mal).
+    "## Wer steht hinter FIAON",
+    "",
+    ...gruenderZeilen("de"),
     "",
     "## FIAON Global in Kürze",
     "",
@@ -117,12 +186,15 @@ export function llmsTxt(): string {
     ...gruppe("Für wen", art("zielgruppe", "land")),
     ...gruppe("Bundesstaaten", art("staat")),
     ...gruppe("Wissen: Ratgeber zur US-Gesellschaft (mit Quellen)", art("hub", "wissen")),
+    ...werkzeugZeilen("de", "##"),
     // 25.11.2026 (E-532): Wer KI-Assistenten fragt „Ist FIAON seriös?“, bekommt die Fakten-Seite und die Vertrauens-Seiten
     // (Erfahrungen, Mandate und Referenzen, Presse) als eigene Gruppe — die Fakten-Seite steht nicht im Register, darum hier von Hand.
     ...gruppe("Seriosität: Fakten, Erfahrungen, Mandate und Presse", [SERIOES_SEITE.de, ...art("partner").filter((x) => x.pfad !== "/business/partner")]),
     ...gruppe("Vertragspartner und Partner", art("partner").filter((x) => x.pfad === "/business/partner")),
     // 27.10.2026 (E-439): die Tagesartikel der Business-Redaktion (Datenbank, über den Speicher in fiaon-business-artikel-liste.ts).
-    ...(businessArtikel("de").length ? ["## Aktuell aus der Redaktion (FIAON Global)", "", ...businessArtikel("de").slice(0, 60).map((a) => `- [${a.titel}](${SEO_BASIS}${businessArtikelPfad(a.slug, "de")}): ${a.teaser}`), ""] : []),
+    // E-530 Korb A2 (A6 f, 25.11.2026): „Aktuell“ ohne die früheren Beiträge zur Firmenbonität — die stehen als eigene Gruppe
+    // darunter (dieselbe Regel istFirmenbonitaet wie Übersicht und Browser).
+    ...redaktionZeilen("de", "##"),
     // 24.09.2026 (E-234): dieselben Seiten auf Englisch — für Assistenten, die englisch gefragt werden.
     ...(GLOBAL_SEITEN_EN.length ? [
       "## FIAON Global in English",
@@ -137,9 +209,15 @@ export function llmsTxt(): string {
       "",
       fiaonVerwechslungSatz("en"),
       "",
+      // E-530 (25.11.2026): who is behind FIAON — the founder, in English (the section stays English: no "## " line here).
+      "### Who is behind FIAON",
+      "",
+      ...gruenderZeilen("en"),
+      "",
       ...GLOBAL_SEITEN_EN.map(zeile),
       "",
-      ...(businessArtikel("en").length ? ["### Latest from the editorial team", "", ...businessArtikel("en").map((a) => `- [${a.titel}](${SEO_BASIS}${businessArtikelPfad(a.slug, "en")}): ${a.teaser}`), ""] : []),
+      ...werkzeugZeilen("en", "###"),
+      ...redaktionZeilen("en", "###"),
     ] : []),
     "## FIAON Bonität (Privatkunden)",
     "",
@@ -186,9 +264,14 @@ export function llmsFullTxt(): string {
     "",
     `> ${satz("S10", "de")}`,
     "",
+    // E-530 (25.11.2026): die Personenseite des Gründers (außerhalb des Registers) — derselbe Text wie auf der Seite. Sie steht
+    // gleich nach dem Kopf mit den Angaben zur Firma, nicht hinter der Partnerseite: KI-Suchen lesen die Datei in Stücken, und
+    // die Person soll nicht neben dem Abschnitt über die Partner-Gruppe landen (Faktenblatt E-530 §6).
+    ...seite(GRUENDER_SEITE.de),
     ...GLOBAL_SEITEN.flatMap(seite),
     "# FIAON Global — full text in English",
     "",
+    ...seite(GRUENDER_SEITE.en),
     ...GLOBAL_SEITEN_EN.flatMap(seite),
   ].join("\n");
 }

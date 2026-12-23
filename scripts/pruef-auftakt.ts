@@ -28,6 +28,7 @@ import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "../shared/fia
 import { GLOBAL_MENUE, GLOBAL_MENUE_GRUPPEN } from "../shared/fiaon-global-menue";
 import { satzLand } from "../shared/fiaon-global-saetze";
 import { SERIOES_SEITE } from "../shared/fiaon-serioes-seite";
+import { GRUENDER_SEITE } from "../shared/fiaon-gruender-seite";
 import { wandPruefen } from "../shared/fiaon-wortverbote";
 import { auftaktPlan, AUFTAKT_PLAN_PFADE, deutscherPfad, etappenTitel, verzeichnisTitel, zeigtKontoOderKarte } from "../client/src/components/site/global/auftakt/plan";
 import type { AuftaktGegenstand, AuftaktPlan } from "../client/src/components/site/global/auftakt/typen";
@@ -46,20 +47,24 @@ const abschnitt = (t: string) => console.log(`\n── ${t}`);
 const OHNE = ["/business/privatpersonen", "/en/business/private-individuals"];
 const KOSTEN = "/business/kosten";
 const seitenDe = GLOBAL_SEITEN, seitenEn = GLOBAL_SEITEN_EN;
-const fakten = [SERIOES_SEITE.de, SERIOES_SEITE.en] as GlobalSeite[];
+// Seiten derselben Vorlage außerhalb des Registers: „Ist FIAON seriös?“ und die Personenseite des Gründers (E-530).
+const faktenDe = [SERIOES_SEITE.de, GRUENDER_SEITE.de] as GlobalSeite[], faktenEn = [SERIOES_SEITE.en, GRUENDER_SEITE.en] as GlobalSeite[];
+const fakten = [...faktenDe, ...faktenEn];
 const plaene = new Map<string, AuftaktPlan | null>();
 for (const s of [...seitenDe, ...seitenEn, ...fakten]) plaene.set(s.pfad, auftaktPlan(s));
 const kurz = (g: AuftaktGegenstand | null) => (g ? JSON.stringify(g).slice(0, 90) : "—");
 
 // ── 1 PLAN ───────────────────────────────────────────────────────────────────
 abschnitt("1 PLAN — jede Seite der Vorlage, kein Motiv für Privatpersonen");
-ok(seitenDe.length === 55 && seitenEn.length === 55, `Register: 55 deutsche und 55 englische Seiten (${seitenDe.length}/${seitenEn.length})`);
+// E-530 (23.12.2026): keine feste Zahl mehr (vorher 55/55) — jede neue Seite kommt deutsch UND englisch, und weniger als 55 werden es nie.
+ok(seitenDe.length === seitenEn.length && seitenDe.length >= 55, `Register: gleich viele deutsche und englische Seiten, mindestens 55 (${seitenDe.length}/${seitenEn.length})`);
 for (const s of [...seitenDe, ...seitenEn, ...fakten]) {
   const p = plaene.get(s.pfad);
   if (OHNE.includes(s.pfad)) { ok(p === null, `${s.pfad}: läuft über die Startseite — kein Unterseiten-Motiv`, kurz(p?.gegenstand ?? null)); continue; }
   ok(!!p, `${s.pfad}: hat einen Auftakt`);
 }
-const register = new Set([...seitenDe.map((s) => s.pfad), SERIOES_SEITE.de.pfad]);
+const register = new Set([...seitenDe.map((s) => s.pfad), ...faktenDe.map((s) => s.pfad)]);
+for (const s of faktenDe) ok(AUFTAKT_PLAN_PFADE.includes(s.pfad), `${s.pfad}: fester Eintrag im Plan (kein Rückfall)`);
 for (const p of AUFTAKT_PLAN_PFADE) ok(register.has(p), `Plan-Eintrag ${p} gehört zu einer Seite der Vorlage`);
 for (const s of seitenDe) if (!OHNE.includes(s.pfad)) ok(AUFTAKT_PLAN_PFADE.includes(s.pfad), `${s.pfad}: fester Eintrag im Plan (kein Rückfall)`);
 ok(seitenEn.every((s) => !!s.schwester && register.has(deutscherPfad(s)) || OHNE.includes(s.pfad)), "jede englische Seite findet über ihre Schwester den deutschen Eintrag");
@@ -82,7 +87,7 @@ const form = (g: AuftaktGegenstand | null): string => {
   const r = g as Record<string, unknown>;
   return [g.art, r.staat, r.siegel, r.form, r.ende, r.dann, r.telefon, r.verschleiert, r.tippen, "personen" in g ? g.personen.join("+") : "", n].map((x) => x ?? "").join("|");
 };
-for (const en of [...seitenEn, SERIOES_SEITE.en as GlobalSeite]) {
+for (const en of [...seitenEn, ...faktenEn]) {
   const de = deutscherPfad(en), pe = plaene.get(en.pfad), pd = plaene.get(de);
   if (OHNE.includes(en.pfad)) continue;
   ok(!!pe && !!pd && JSON.stringify(pe.szene) === JSON.stringify(pd.szene), `${en.pfad}: dieselbe Szene wie ${de}`, `${JSON.stringify(pe?.szene)} ≠ ${JSON.stringify(pd?.szene)}`);
@@ -93,7 +98,7 @@ for (const en of [...seitenEn, SERIOES_SEITE.en as GlobalSeite]) {
 abschnitt("3 GRENZEN — Österreich, Schweiz, Mandat, Menschen, Kameras");
 for (const [pfad, p] of plaene) {
   if (!p) continue;
-  const land = satzLand(pfad), g = p.gegenstand, dePfad = pfad.startsWith("/en/") ? deutscherPfad([...seitenEn, SERIOES_SEITE.en as GlobalSeite].find((s) => s.pfad === pfad)!) : pfad;
+  const land = satzLand(pfad), g = p.gegenstand, dePfad = pfad.startsWith("/en/") ? deutscherPfad([...seitenEn, ...faktenEn].find((s) => s.pfad === pfad)!) : pfad;
   if (land === "AT" || land === "CH") {
     ok(!zeigtKontoOderKarte(g), `${pfad}: kein Konto, keine Karte (E-488)`, kurz(g));
     ok(g?.art !== "mandat", `${pfad}: kein Honorar im Auftakt`, kurz(g));
@@ -116,7 +121,7 @@ ok(plaene.get("/business/aus-oesterreich")?.gegenstand?.art === "urkunde", "/bus
 
 // ── 4 STATIONEN ──────────────────────────────────────────────────────────────
 abschnitt("4 STATIONEN — Wortlaut der Seite, 3 bis 10");
-for (const s of [...seitenDe, ...seitenEn]) {
+for (const s of [...seitenDe, ...seitenEn, ...fakten]) {
   const g = plaene.get(s.pfad)?.gegenstand;
   if (!g) continue;
   const et = etappenTitel(s);
@@ -172,7 +177,7 @@ for (const [name, w] of Object.entries(WOERTER)) {
   }
 }
 // Die Wörter jedes Gegenstands im Plan (Stationen, Blätter, Reiter) laufen ebenso durch die Wand — sie stehen im ersten Bild.
-for (const s of [...seitenDe, ...seitenEn]) {
+for (const s of [...seitenDe, ...seitenEn, ...fakten]) {
   const g = plaene.get(s.pfad)?.gegenstand;
   if (!g) continue;
   const texte: [string, string][] = [];
@@ -201,7 +206,7 @@ for (const gr of GLOBAL_MENUE_GRUPPEN) {
 // viermal Zeichen für Zeichen gleich, die Delaware-Urkunde fünfmal). Gezählt werden die deutschen Seiten und die Fakten-Seite; EN folgt (§ 2).
 {
   const gruppen = new Map<string, string[]>();
-  for (const s of [...seitenDe, SERIOES_SEITE.de as GlobalSeite]) {
+  for (const s of [...seitenDe, ...faktenDe]) {
     const p = plaene.get(s.pfad);
     if (!p?.gegenstand) continue;
     const k = JSON.stringify(p.gegenstand);
@@ -214,7 +219,9 @@ for (const gr of GLOBAL_MENUE_GRUPPEN) {
   // Keine Art auf mehr als einem Neuntel der Seiten (vorher die Linse auf neun Seiten).
   const arten = new Map<string, number>();
   for (const s of seitenDe) { const g = plaene.get(s.pfad)?.gegenstand; if (g) { const a = g.art === "bahn" ? `bahn/${g.form ?? "bogen"}` : g.art; arten.set(a, (arten.get(a) ?? 0) + 1); } }
-  for (const [a, n] of arten) ok(n <= 6, `Gegenstand „${a}“ auf höchstens sechs Seiten`, `${n}`);
+  // E-530: als Verhältnis gerechnet — bei 55 Seiten sechs, mit jeder neuen Seite wächst die Grenze mit.
+  const grenze = Math.max(6, Math.floor(seitenDe.length / 9));
+  for (const [a, n] of arten) ok(n <= grenze, `Gegenstand „${a}“ auf höchstens ${grenze} Seiten (ein Neuntel)`, `${n}`);
 }
 
 // ── 7 EINBAU ─────────────────────────────────────────────────────────────────

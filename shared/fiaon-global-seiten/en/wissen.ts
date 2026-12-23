@@ -14,7 +14,9 @@ import { EIN_PRODUKT } from "../ein-produkt";
 // E-510 (13.11.2026, language guide): fixed sentences from the one source (S2: applications, accounts and cards).
 import { SCHRITTE_KOPF, SECHS_SCHRITTE, beleg, satz } from "../../fiaon-global-saetze";
 import { GLOBAL_VERBUNDEN_EN } from "../../fiaon-global-partner";
-import { FAKTEN_STAND_EN, IRS_EN, QUELLEN_IRS_EN, QUELLEN_RECHT_EN, QUELLEN_STAATEN_EN } from "../fakten-en";
+import { FAKTEN_STAND_EN, IRS_EN, QUELLEN_IRS_EN, QUELLEN_RECHT_EN, QUELLEN_STAATEN_EN, QUELLEN_WISSEN_EN } from "../fakten-en";
+// E-530 Korb A Teil 2 (25.11.2026): the overview names its basis with official sources (IRS, FinCEN).
+import { quelleA2 } from "../e530-a2";
 import type { GlobalSeite } from "../typen";
 import { bundesstaatWahlSeite } from "../bundesstaat-wahl";
 
@@ -70,10 +72,11 @@ export const WISSEN_EN: GlobalSeite[] = [
     art: "hub",
     seo: {
       titel: "US LLC guide: formation, EIN, bank account — FIAON Global",
-      beschreibung: "28 articles on US companies: LLC, EIN and ITIN, address, bank account, credit score, business credit cards, financing, tax — with sources and dates.",
+      beschreibung: "38 articles on US companies: LLC, EIN and ITIN, address, bank account, credit score, business credit cards, financing, tax — with sources and dates.",
     },
     // 13.11.2026 (E-510): wording as in the language guide — sources and dates instead of assurances, “financing” instead of jargon.
-    stand: "2026-12-02",
+    // 25.11.2026 (E-530): ten guides with a tool added (en/wissen-e530.ts) — 38 articles, same order as the German hub.
+    stand: "2026-12-23",
     erschienen: ERSCHIENEN,
     kennung: "FG · 22",
     auge: "Knowledge",
@@ -81,7 +84,7 @@ export const WISSEN_EN: GlobalSeite[] = [
     h1b: "Stated plainly, with sources.",
     lead: "The articles explain the US company for business owners from Germany, Austria and Switzerland: formation, tax identification numbers and ongoing obligations. Every article cites its sources, states its as-of date and names the limits of the legal form.",
     ziffern: [
-      { wert: "28 articles", label: "Formation, tax numbers, account, cards, financing, tax" },
+      { wert: "38 articles", label: "Formation, tax numbers, account, cards, financing, tax" },
       { wert: "3 states", label: "Delaware, Florida, Wyoming" },
       { wert: FAKTEN_STAND_EN, label: "all figures as of this date" },
     ],
@@ -106,14 +109,16 @@ export const WISSEN_EN: GlobalSeite[] = [
           { pfad: "/en/business/knowledge/subsidiary-or-branch", tag: "Structure" },
           { pfad: "/en/business/knowledge/checking-providers", tag: "Providers" },
           { pfad: "/en/business/knowledge/us-market-entry", tag: "Market entry" },
+          { pfad: "/en/business/knowledge/us-market-entry-costs", tag: "Budget" },
           { pfad: "/en/business/knowledge/us-llc-disadvantages", tag: "Trade-offs" },
         ],
       },
       {
         typ: "verzeichnis", id: "steuernummern", h2: "Tax numbers and US presence",
         eintraege: [
-          { pfad: "/en/business/knowledge/applying-for-an-ein", tag: "Tax number" },
-          { pfad: "/en/business/knowledge/applying-for-an-itin", tag: "Tax number" },
+          { pfad: "/en/business/knowledge/us-tax-id-number", tag: "Overview" },
+          { pfad: "/en/business/knowledge/applying-for-an-ein", tag: "EIN" },
+          { pfad: "/en/business/knowledge/applying-for-an-itin", tag: "ITIN" },
           { pfad: "/en/business/knowledge/registered-agent-address", tag: "US presence" },
           { pfad: "/en/business/knowledge/us-address-and-phone", tag: "US presence" },
         ],
@@ -144,14 +149,31 @@ export const WISSEN_EN: GlobalSeite[] = [
           { pfad: "/en/business/knowledge/llc-tax-returns", tag: "Tax return" },
           { pfad: "/en/business/knowledge/form-5472", tag: "Reporting duty" },
           { pfad: "/en/business/knowledge/us-llc-german-resident", tag: "Germany" },
+          { pfad: "/en/business/knowledge/us-llc-deadlines", tag: "Deadlines" },
+          { pfad: "/en/business/knowledge/us-llc-annual-costs", tag: "Running costs" },
+          { pfad: "/en/business/knowledge/delaware-franchise-tax", tag: "Delaware" },
+          { pfad: "/en/business/knowledge/boi-report", tag: "BOI" },
+          { pfad: "/en/business/knowledge/w-8ben-e-form", tag: "Withholding" },
         ],
       },
       {
         typ: "verzeichnis", id: "praxis", h2: "Selling, visas, existing companies",
         eintraege: [
           { pfad: "/en/business/knowledge/amazon-stripe-paypal-us-llc", tag: "Platforms" },
+          { pfad: "/en/business/knowledge/us-sales-tax", tag: "Sales tax" },
           { pfad: "/en/business/knowledge/e2-visa-own-us-company", tag: "Visa" },
+          { pfad: "/en/business/knowledge/e2-visa-investment-amount", tag: "Investment" },
+          { pfad: "/en/business/knowledge/esta-business-travel-usa", tag: "Business travel" },
           { pfad: "/en/business/knowledge/reinstate-or-dissolve-us-llc", tag: "Existing LLC" },
+        ],
+      },
+      // E-530 Korb A2 (A8, Zusammenführung 25.11.2026): die Übersicht der Werkzeuge und die Datenseite Gebühren und Fristen.
+      // Kein Beitrag im Sinn der Zählung „38“ (die Zahl steht auch im Menü, das auf jeder Seite steht) — eine Tabelle mit Quelle.
+      {
+        typ: "verzeichnis", id: "werkzeuge", h2: "Tools and data",
+        eintraege: [
+          { pfad: "/en/business/tools", tag: "Overview" },
+          { pfad: "/en/business/knowledge/us-state-fees-deadlines-2027", tag: "Data" },
         ],
       },
       {
@@ -178,6 +200,7 @@ export const WISSEN_EN: GlobalSeite[] = [
     ],
     fragen: [],
     weiter: ["/en/business/us-company-formation", "/en/business/costs", "/en/business/faq", "/en/business/process"],
+    quellen: [quelleA2("llcIrs", "en"), QUELLEN_WISSEN_EN.i5472, QUELLEN_WISSEN_EN.boiEnde],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -509,7 +532,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Can I file Form 5472 electronically?", a: "No. The pro forma Form 1120 with Form 5472 goes to the IRS by fax or post." },
       { f: "What is the penalty for not filing Form 5472?", a: `The IRS can impose ${IRS_EN.strafe5472}. If the failure continues after a notice, further amounts are added.` },
     ],
-    weiter: ["/en/business/us-compliance", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/applying-for-an-ein"],
+    weiter: ["/en/business/us-compliance", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/us-llc-deadlines"],
     quellen: [QUELLEN_IRS_EN[4], QUELLEN_IRS_EN[5], QUELLE_I1120],
   },
 

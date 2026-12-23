@@ -24,6 +24,9 @@ import {
 } from "../fiaon-global-saetze";
 import type { GlobalSeite } from "./typen";
 import { EIN_PRODUKT } from "./ein-produkt";
+// E-530 Korb A Teil 2 (25.11.2026): fester Ankertext auf die Steuernummer-Seite, amtliche Quellen für Konto, Karten und Miami.
+import { QUELLEN_WISSEN as Q } from "./fakten";
+import { STAND_A2, quelleA2, verweis } from "./e530-a2";
 
 export const STAND_LEISTUNGEN = "2026-12-02";
 const S = STAND_LEISTUNGEN;
@@ -68,7 +71,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "US-Firma gründen: LLC in den USA — FIAON Global",
       beschreibung: "US-Firmengründung in einem Mandat: Sie wählen den Bundesstaat, wir melden Ihre LLC an und beantragen EIN und ITIN. Honorar vorab, ein Ansprechpartner.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: STAND_A2,
     kennung: "FG · 01",
     auge: "Leistung · US-Firmengründung",
     h1: "US-Firmengründung.",
@@ -190,9 +193,9 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "EIN und ITIN beantragen — FIAON Global",
       beschreibung: "EIN für Ihre US-Gesellschaft, ITIN für Sie persönlich: Wir bereiten beide Anträge vollständig vor und reichen sie für Sie ein.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: STAND_A2,
     kennung: "FG · 02",
-    auge: "Leistung · US-Steuernummern",
+    auge: "Leistung · EIN und ITIN",
     h1: "EIN und ITIN.",
     h1b: "Vorbereitet und eingereicht.",
     lead: "Die EIN ist die Steuernummer Ihrer US-Gesellschaft, die ITIN Ihre persönliche US-Steuernummer. Wir bereiten beide Anträge vor und reichen sie ein; die ITIN nach unserem ITIN-Check. Wir verfolgen beide Anträge bis zum Bescheid.",
@@ -263,6 +266,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
           "Die ITIN ist eine Steuernummer — in der Regel die Voraussetzung dafür, dass ein Herausgeber Ihren Kartenantrag beurteilen kann.",
         ],
       },
+      verweis("steuernummer", "de", "welche-nummer"),
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: "Die Anträge für EIN und ITIN sind Teil Ihres Mandats.", paket: "global_struktur" },
     ],
     fragen: [
@@ -274,7 +278,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Wie lange dauert die ITIN?", a: "Nach Angabe der IRS etwa sieben Wochen; zwischen Mitte Januar und Ende April sowie bei Anträgen aus dem Ausland neun bis elf Wochen. Wir reichen den Antrag vollständig ein, denn unvollständige Anträge verzögern die Bearbeitung." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/wissen/ein-beantragen", "/business/wissen/itin-beantragen", "/business/us-firmengruendung", "/business/us-pflichten"],
+    weiter: ["/business/wissen/ein-beantragen", "/business/wissen/itin-beantragen", "/business/us-firmengruendung", "/business/wissen/us-steuernummer"],
     quellen: [
       { titel: "IRS — Employer Identification Number", url: "https://www.irs.gov/businesses/small-businesses-self-employed/employer-identification-number" },
       { titel: "IRS — Form SS-4", url: "https://www.irs.gov/forms-pubs/about-form-ss-4" },
@@ -291,7 +295,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "US-Geschäftskonto eröffnen als Deutscher — FIAON Global",
       beschreibung: "US-Geschäftskonto für Ihre LLC: Wir stellen die Unterlagen vollständig zusammen und bereiten den Antrag mit Ihnen vor.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: STAND_A2,
     kennung: "FG · 03",
     auge: "Leistung · US-Geschäftskonto",
     h1: "Das US-Geschäftskonto.",
@@ -363,6 +367,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     ],
     paket: "global_banking",
     weiter: ["/business/wissen/us-bankkonto-unterlagen", "/business/firmenkarten-kapital", "/business/ein-itin", "/business/wissen/registered-agent-adresse"],
+    quellen: [Q.cip, Q.cdd, Q.ein],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -376,7 +381,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "Finanzierung und Firmenkreditkarten USA — FIAON Global",
       beschreibung: "Finanzierung Ihrer US-Gesellschaft: vollständig vorbereitete Anträge und Begleitung auf dem Weg zur Finanzierung. Firmenkreditkarten auf Wunsch.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: STAND_A2,
     kennung: "FG · 04",
     auge: "Leistung · Finanzierung und Firmenkreditkarten",
     h1: "Finanzierung und Firmenkreditkarten.",
@@ -467,6 +472,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     ],
     paket: "global_kapital",
     weiter: ["/business/wissen/us-firmenkarte-beantragen", "/business/wissen/business-credit-usa", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/us-funding"],
+    quellen: [Q.regZ3, Q.regZ12],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -543,7 +549,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Was kostet die US-Gesellschaft ab dem zweiten Jahr?", a: `Staatsgebühr, Registered Agent und die jährliche US-Meldung. Mit der Jahresbetreuung übernehmen wir das auf Wunsch für ${B.jahresbetreuung} im Jahr, Staatsgebühr enthalten; die Jahresbetreuung verlängert sich nicht von selbst. Die Einzelbeträge je Bundesstaat stehen auf der Seite „Kosten“.` },
     ],
     paket: "global_banking",
-    weiter: ["/business/wissen/llc-steuererklaerung", "/business/wissen/form-5472", "/business/wissen/registered-agent-adresse", "/business/aus-deutschland"],
+    weiter: ["/business/wissen/llc-steuererklaerung", "/business/wissen/form-5472", "/business/wissen/registered-agent-adresse", "/business/wissen/us-llc-fristen"],
     quellen: [
       { titel: "IRS — Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { titel: "IRS — About Form 7004", url: "https://www.irs.gov/forms-pubs/about-form-7004" },
@@ -559,7 +565,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "Persönlich in Miami: ab 1 Mio. US-Dollar — FIAON Global",
       beschreibung: "Ab einem Kapitalrahmen von 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami — im selben Mandat, mit demselben Ansprechpartner.",
     },
-    stand: S,
+    stand: STAND_A2,
     kennung: "FG · 06",
     auge: "Leistung · Miami",
     h1: "Persönlich in Miami.",
@@ -601,6 +607,8 @@ export const LEISTUNGEN: GlobalSeite[] = [
         punkte: [
           "Termin, Reise und Ablauf in Miami stimmen wir vorab mit Ihnen ab.",
           "Ihre Reise organisieren Sie selbst; FIAON verkauft keine Reisen.",
+          // E-530 Korb A Teil 2 (Prüfung 25.11.): der Satz zu den Quellen ESTA, Visa Waiver Program und 9 FAM 402.2 — ohne Tageszahl, ohne Länderliste.
+          "Für einen Geschäftstermin reisen Staatsangehörige der Teilnehmerländer des Visa Waiver Program in der Regel mit ESTA ein, andere mit einem Besuchervisum (B-1).",
         ],
       },
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${EIN_MANDAT} ${beleg("honorarVorab")}`, paket: "global_vip" },
@@ -614,5 +622,6 @@ export const LEISTUNGEN: GlobalSeite[] = [
     ],
     paket: "global_vip",
     weiter: ["/business/firmenkarten-kapital", "/business/partner", "/business/florida", "/business/kosten"],
+    quellen: [quelleA2("esta", "de"), quelleA2("vwp", "de"), quelleA2("famB", "de")],
   },
 ];

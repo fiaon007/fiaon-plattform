@@ -134,3 +134,12 @@ export const LANDINGPAGES: GlobalLandingpage[] = [
     ],
   },
 ];
+
+// E-530 (25.11.2026): Die Suche nach Adresse steht hier, nicht nur im Register (index.ts). So lädt die Anzeigen-Landingpage
+// (client/src/pages/site/global-lp.tsx) nur diese Datei — nicht alle Unterseiten mit ihren Werkzeugen. index.ts gibt sie weiter.
+const LP_NACH_PFAD = new Map(LANDINGPAGES.map((s) => [s.pfad, s]));
+const norm = (pfad: string) => (pfad.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/").toLowerCase();
+
+export function globalLandingpage(pfad: string): GlobalLandingpage | null {
+  return LP_NACH_PFAD.get(norm(pfad)) ?? null;
+}

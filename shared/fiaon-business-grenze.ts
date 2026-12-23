@@ -10,6 +10,8 @@
 // die Liste der Vorschaubilder (fiaon-og-business.ts, 26 KB) bleibt damit beim Server.
 // ═══════════════════════════════════════════════════════════════════════════
 import { SERIOES_PFAD } from "./fiaon-serioes";
+// E-530 (25.11.2026): die Personenseite des Gründers (/justin-schwarzott, /en/justin-schwarzott) — ganz im Rahmen von FIAON Global.
+import { GRUENDER_PFAD } from "./fiaon-gruender";
 
 /** Die Startseite von fiaon.com — seit E-461 FIAON Global (vorher /business und /en/business). */
 export const BUSINESS_START = { de: "/", en: "/en" } as const;
@@ -23,7 +25,7 @@ export const PRIVAT_START = { de: "/privat", en: "/en/private" } as const;
 export const GRUENDER_TERMIN_PFADE = ["/justin", "/termin/justin"] as const;
 
 /** Seiten außerhalb von /business, die ganz zur Business-Welt gehören (Adresse bleibt, Rahmen und Daten: FIAON Global). */
-export const BUSINESS_EIGENE_PFADE: ReadonlySet<string> = new Set([BUSINESS_START.de, BUSINESS_START.en, SERIOES_PFAD.de, SERIOES_PFAD.en, ...GRUENDER_TERMIN_PFADE]);
+export const BUSINESS_EIGENE_PFADE: ReadonlySet<string> = new Set([BUSINESS_START.de, BUSINESS_START.en, SERIOES_PFAD.de, SERIOES_PFAD.en, GRUENDER_PFAD.de, GRUENDER_PFAD.en, ...GRUENDER_TERMIN_PFADE]);
 
 /** Gehört die Adresse zur Business-Welt? */
 export const istBusinessPfad = (pfad: string): boolean => {

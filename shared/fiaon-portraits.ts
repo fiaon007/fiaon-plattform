@@ -8,8 +8,12 @@
  *
  * 05.10.2026: Justins neues Website-Porträt („Charakter-Nahaufnahme“, aus seinen echten Fotos mit KI
  * erzeugt, von ihm ausgewählt) ersetzt das alte Büro-Foto vollständig.
+ *
+ * 25.11.2026 (E-530): Dasselbe Porträt trägt die KI-Kennzeichnung jetzt auch maschinenlesbar in der Datei — XMP mit dem
+ * IPTC-Feld Digital Source Type „trainedAlgorithmicMedia“ (mit KI erzeugt) und der Bildbeschreibung samt Hinweis. Die Pixel
+ * sind unverändert; der neue Stand sorgt nur dafür, dass Suchmaschinen und Browser die gekennzeichnete Datei holen.
  */
-const STAND: Record<string, string> = { justin: "2026-10-05" };
+const STAND: Record<string, string> = { justin: "2026-11-25" };
 const KI: Record<string, true> = { justin: true };
 const ALT: Record<string, { de: string; en: string }> = {
   justin: { de: "Justin Schwarzott, Gründer von FIAON", en: "Justin Schwarzott, founder of FIAON" },

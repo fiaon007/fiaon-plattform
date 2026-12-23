@@ -32,6 +32,13 @@
 //  14. Leitplanke (12.11.2026, E-509): Keine Seite, kein Menüpunkt und kein Vorab-HTML bewirbt die Bürgschaft der
 //      US-Partnergesellschaft oder nennt ihren Registerstand — beides steht nur im persönlichen Angebot. Wissens-Artikel
 //      dürfen das Wort allgemein erklären (Satz für Satz geprüft).
+//  15. Werkzeuge (25.11.2026, E-530): Jedes Modul in shared/fiaon-global-seiten/werkzeuge ist gültig gebaut (Felder in
+//      beiden Sprachen, Grenzen, Vorgabe in ihren Grenzen, mindestens vier Beispiele), rechnet die Vorgabe zweimal gleich,
+//      liefert für jedes Beispiel ein Ergebnis ohne NaN/undefined/Infinity/„[object“, gleich gebaut in DE und EN, gültige
+//      Termine und Kalender-Dateien, jede Zahl Dritter mit https-Quelle und Stand, amtliche Proben stimmen. Jede Seite mit
+//      Werkzeug: Schlüssel im Verzeichnis, kein Gerüst, Vorab-HTML mit dem Beispiel-Ergebnis, WebApplication + hasPart, nie
+//      ein Angebot (offers) oder eine Bewertung. Eine Probeseite (nur im Speicher) prüft den Weg schon vor der ersten echten.
+//      Die Texte der Werkzeuge laufen außerdem durch §13 und §14 (oben).
 //
 // Die Wortwahl prüft scripts/pruef-wortwand-de.ts (dort stehen seit E-191 auch
 // alle Texte dieser Seiten).
@@ -41,7 +48,7 @@
 import fs from "fs";
 import path from "path";
 import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, LANDINGPAGES, globalInhalt, type GlobalBlock, type GlobalSeite } from "../shared/fiaon-global-seiten";
-import { seiteUnbekannt, nichtGefundenHtml } from "../server/lib/fiaon-seiten-seo";
+import { seiteUnbekannt, adresseUnbekannt, nichtGefundenHtml } from "../server/lib/fiaon-seiten-seo";
 import { GLOBAL_MENUE } from "../shared/fiaon-global-menue";
 import { GLOBAL_PFLICHTHINWEIS, globalPaket } from "../shared/fiaon-global";
 import { PAKETE } from "../shared/fiaon-pakete";
@@ -57,6 +64,10 @@ import { GLOBAL_STANDORTE } from "../shared/fiaon-global-partner";
 import { GLOBAL_SCHLAGZEILEN } from "../shared/fiaon-global-schlagzeilen";
 import { globalWortPruefen, globalWortPruefenEn } from "../shared/fiaon-global-wortregeln";
 import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from "../shared/fiaon-pixel";
+// E-530 Korb A Teil 2 (25.11.2026): der Abschnitt „Nach Thema“ der Startseite (GlobalThemen.tsx) — seine H2 steht auf der Seite.
+import { START_THEMEN, START_THEMEN_SICHTBAR } from "../shared/fiaon-global-seiten/startseite-themen";
+// E-530 Korb A Teil 2: Die Personenseite des Gründers gehört zur Business-Welt (BUSINESS_EIGENE_PFADE) — Register-Seiten dürfen sie verlinken.
+import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
 
 // 23.09.2026 (E-232): der heutige Tag in Berlin statt eines festen Datums — ein Stand von heute ist kein Fehler.
 const HEUTE = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
@@ -142,7 +153,11 @@ for (const p of ["/business/gibt-es-nicht", "/business/wissen/gibt-es-nicht", "/
   "/business/kosten/weiter", "/business/auftrag/FG-2026-0001/weiter", "/business/wp-login.php",
   "/en/business/gibt-es-nicht", "/en/business/us-firmengruendung", "/en/business/wissen/form-5472", "/en/business/knowledge/gibt-es-nicht",
   "/en/business/lp/gruendung", "/business/us-company-formation", "/business/knowledge/form-5472"]) ok(seiteUnbekannt(p), `${p}: Müll-Adresse bekäme 200 (Soft-404)`);
-for (const p of ["/", "/preise", "/gibt-es-nicht", "/business-antrag", "/businessplan", "/en/pricing", "/blogger", "/blogs"]) ok(bekannt(p), `${p}: liegt außerhalb von /business und darf nicht angefasst werden`);
+// E-530 A4 (25.11.2026): seiteUnbekannt prüft nur /business, das AGB-Archiv und /blog. Außerhalb entscheidet adresseUnbekannt —
+// dort antwortet der Server auf erfundene Adressen jetzt ebenfalls mit 404 (vorher hieß es hier „darf nicht angefasst werden“).
+for (const p of ["/", "/preise", "/gibt-es-nicht", "/business-antrag", "/businessplan", "/en/pricing", "/blogger", "/blogs"]) ok(bekannt(p), `${p}: liegt außerhalb von /business — seiteUnbekannt (nur /business, AGB-Archiv, /blog) darf sie nicht melden`);
+for (const p of ["/", "/preise", "/en/pricing", "/business-antrag"]) ok(!adresseUnbekannt(p), `${p}: echte Seite oder Umzug bekäme 404`);
+for (const p of ["/gibt-es-nicht", "/businessplan", "/blogger", "/blogs"]) ok(adresseUnbekannt(p), `${p}: erfundene Adresse bekäme 200 (Soft-404) — der Server antwortet dort seit E-530 A4 mit 404`);
 // 09.11.2026: alte Adressen aus der Zeit vor FIAON (Google: Soft-404) — FIAON hat keinen /blog.
 for (const p of ["/blog", "/blog/", "/blog/hidden-costs-of-operational-inefficiency", "/BLOG/Irgendwas", "/en/blog/x"]) ok(seiteUnbekannt(p), `${p}: alte Adresse bekäme 200 (Soft-404)`);
 ok((nichtGefundenHtml("/blog/hidden-costs-of-operational-inefficiency") ?? "Seite nicht gefunden — FIAON<").includes("Seite nicht gefunden — FIAON<"), "/blog/…: Nicht-gefunden-Ansicht von FIAON (nicht FIAON Global)");
@@ -282,6 +297,8 @@ const BUSINESS_DATEIEN = [
   })("client/src/components/site/global/auftakt")),
   ...["buehne", "urkunden", "wege", "menschen", "plan"].map((t) => `client/src/i18n/global-auftakt-${t}.ts`),
   "client/src/components/site/global-seite/BlickPlatte.tsx", "client/src/components/site/global-seite/TeamLeiste.tsx", "client/src/components/site/global-seite/GespraechKarte.tsx",
+  // 25.11.2026 (E-530): die Personenseite des Gründers.
+  "client/src/pages/site/justin-schwarzott.tsx", "shared/fiaon-gruender-seite.ts", "shared/fiaon-gruender.ts",
 ];
 const PRIVAT_ZIEL = /href=\{?["'`]\/(?:en\/)?(privatkunden|personal|login|antrag|bonitaet|bonitaetsauskunft|kreditkarte|credit-card|ratgeber|guides|dashboard|mein-bereich|agb|termin|werkzeuge|schufa|kredit|preise|pricing|karriere|team)(?:[/"'`?#]|$)/;
 for (const datei of BUSINESS_DATEIEN) {
@@ -298,7 +315,7 @@ for (const datei of BUSINESS_DATEIEN) {
 }
 for (const s2 of [...GLOBAL_SEITEN, ...LANDINGPAGES] as any[]) {
   const ziele = [...(s2.weiter ?? []), ...((s2.bloecke ?? []) as any[]).flatMap((b: any) => (b.eintraege ?? []).map((e: any) => e.pfad).concat((b.karten ?? []).map((k: any) => k.pfad).filter(Boolean)))];
-  const fremd = ziele.filter((z: string) => !/^\/(business|impressum|datenschutz|cookie-einstellungen)/.test(z));
+  const fremd = ziele.filter((z: string) => !/^\/(business|impressum|datenschutz|cookie-einstellungen)/.test(z) && z !== GRUENDER_PFAD.de);
   ok(fremd.length === 0, `${s2.pfad}: verlinkt außerhalb der Business-Welt: ${fremd.join(", ")}`);
 }
 const glassNav = fs.readFileSync(path.join(WURZEL, "client/src/components/GlassNav.tsx"), "utf8");
@@ -329,7 +346,8 @@ for (const [pfad, e] of Object.entries(tabelle) as [string, any][]) {
   const links = (html: string) => [...(html.split(/<div class="vorab[^"]*">/)[1] ?? "").matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
   // 29.10.2026 (E-459): Die Vertrauensseite gehört ganz zur Business-Welt (shared/fiaon-business-grenze.ts) — der Business-Fuß verlinkt sie.
   // 29.10.2026 (E-461): dazu die Startseite (/ und /en) und der eine leise Weg zur Privat-Startseite (/privat, /en/private).
-  const erlaubt = /^(\/(en\/)?(business|impressum|datenschutz|cookie-einstellungen|privacy|legal-notice|cookie-settings)([/?#]|$)|\/(en)?([?#]|$)|\/privat$|\/en\/private$|\/ist-fiaon-serioes$|\/en\/is-fiaon-legit$|tel:|mailto:|https?:)/;
+  // 25.11.2026 (E-530): dazu die Personenseite des Gründers (/justin-schwarzott, /en/justin-schwarzott) — der Business-Fuß verlinkt sie.
+  const erlaubt = /^(\/(en\/)?(business|impressum|datenschutz|cookie-einstellungen|privacy|legal-notice|cookie-settings)([/?#]|$)|\/(en)?([?#]|$)|\/privat$|\/en\/private$|\/ist-fiaon-serioes$|\/en\/is-fiaon-legit$|\/(en\/)?justin-schwarzott$|tel:|mailto:|https?:)/;
   for (const pfad of ["/impressum", "/privacy"]) {
     const html = seitenHtml(pfad, { bereich: "business" }) ?? "";
     const fremd = links(html).filter((h) => !erlaubt.test(h));
@@ -426,7 +444,7 @@ for (const sp of ["de", "en"] as const) {
   // Wörterbuch. (Vorher: paketeH2 und die Überschrift des Bands „Jahresbetreuung“.)
   const v = VERKAUF_TEXTE[sp];
   // E-510: dazu die sechs Schritte, „Auf einen Blick“, „Wenn die Finanzierung ausbleibt“ und „Was FIAON ist — und was nicht“.
-  const gezeigt = [v.blick.titel, `${v.produkt.h2a} ${v.produkt.h2b}`, `${v.ablauf.h2a} ${v.ablauf.h2b}`, `${v.konfig.h2a} ${v.konfig.h2b}`, v.garantie.h2, w.wissenTitel, v.rolle.h2, w.gespraechH2, w.fragenH2].map((x) => x.replace(/\.$/, ""));
+  const gezeigt = [v.blick.titel, `${v.produkt.h2a} ${v.produkt.h2b}`, `${v.ablauf.h2a} ${v.ablauf.h2b}`, `${v.konfig.h2a} ${v.konfig.h2b}`, v.garantie.h2, w.wissenTitel, v.rolle.h2, ...(START_THEMEN_SICHTBAR ? [START_THEMEN[sp].h2] : []), w.gespraechH2, w.fragenH2].map((x) => x.replace(/\.$/, ""));
   for (const a of (e?.abschnitte ?? []) as { h2: string }[]) {
     const h2 = a.h2.replace(/\.$/, "");
     ok(gezeigt.includes(h2), `SEO /business (${sp}): Abschnitt „${a.h2}“ ist keine Überschrift der Seite (Blick, Mandat, Schritte, Honorarrechner, Garantie, wissenTitel, Rolle, gespraechH2, fragenH2)`);
@@ -667,7 +685,10 @@ abschnitt("Österreich-Seite und Verwechslungs-Schutz (E-454)");
   for (const [pfad, sp] of [["/privat", "de"], ["/preise", "de"], ["/", "de"], ["/business/aus-oesterreich", "de"], ["/en", "en"], ["/en/business/from-austria", "en"]] as const) {
     const ld = ldVon(seitenHtml(pfad) ?? "");
     const org = ld.find((l) => l?.["@id"] === "https://fiaon.com/#organisation");
-    ok(org?.disambiguatingDescription === fiaonVerwechslung(sp), `${pfad}: Organisation ohne disambiguatingDescription (${sp}) — „${org?.disambiguatingDescription ?? "fehlt"}“`);
+    // 25.11.2026 (E-530, A7d): Business-Welt mit Finion und AON World; die Privat-Linie (/privat, /preise und /start) trägt die Fassung
+    // vom 28.10. (e454) — /start bleibt Zeichen für Zeichen.
+    const fassung = pfad === "/privat" || pfad === "/preise" ? "e454" : "aktuell";
+    ok(org?.disambiguatingDescription === fiaonVerwechslung(sp, undefined, fassung), `${pfad}: Organisation ohne disambiguatingDescription (${sp}, Fassung ${fassung}) — „${org?.disambiguatingDescription ?? "fehlt"}“`);
     if (pfad.includes("business") || pfad === "/" || pfad === "/en") {
       const glob = ld.find((l) => l?.["@id"] === "https://fiaon.com/#fiaon-global");
       ok(typeof glob?.disambiguatingDescription === "string" && glob.disambiguatingDescription.includes(sp === "en" ? "not related to" : "nicht verwandt mit"), `${pfad}: FIAON Global ohne disambiguatingDescription (${sp})`);
@@ -691,24 +712,33 @@ abschnitt("E-509: ein Produkt, keine Pakete");
   const { llmsTxt } = await import("../server/lib/fiaon-llms");
   const { EIN_PRODUKT } = await import("../shared/fiaon-global-seiten/ein-produkt");
   // Alle Texte einer Seite — ohne die Schlüssel, die nur den Baustein benennen (typ „paket“, id „paket“, paket: global_…).
+  const { werkzeugKeys, werkzeugTexte } = await import("../shared/fiaon-global-seiten/werkzeuge");
+  // E-530: `rechner` ist der Schlüssel eines Werkzeugs (Maschinenwert); dessen Wörter stehen im Modul und kommen hier dazu.
   const texteVon = (x: unknown, aus: string[] = []): string[] => {
     if (typeof x === "string") aus.push(x);
     else if (Array.isArray(x)) for (const y of x) texteVon(y, aus);
-    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["typ", "id", "paket", "pfad", "schwester"].includes(k)) texteVon(v, aus);
+    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["typ", "id", "paket", "pfad", "schwester", "rechner"].includes(k)) texteVon(v, aus);
     return aus;
   };
+  const mitWerkzeug = (s: { pfad: string; bloecke?: GlobalBlock[] }): string[] => (s.bloecke ?? []).flatMap((b) => (b.typ === "werkzeug" ? werkzeugTexte(b.rechner, s.pfad.startsWith("/en/") ? "en" : "de") : []));
   // Die vier Preise aus dem Katalog — nie getippt: „2.499 €“ / „€2,499“ in jeder Schreibweise.
   const altPreise = PAKETE.filter((p) => ["global_struktur", "global_banking", "global_kapital", "global_vip"].includes(p.key)).map((p) => Math.round(p.preisCents / 100));
   ok(altPreise.length === 4 && altPreise.every((e) => e >= 1000), `Katalog: die vier Global-Pakete (Struktur, Banking, Kapital, VIP) stehen nicht mehr mit Preis im Katalog (${altPreise.join(", ")}) — Bestandskunden brauchen sie`);
   const preisMuster = new RegExp(altPreise.map((e) => `(?<![\\d.,])${Math.floor(e / 1000)}[.,\\u202f\\u00a0 ]?${String(e % 1000).padStart(3, "0")}(?!\\d)`).join("|"));
   const PAKET_WORT = /paket|package/i;
   const PAKET_NAME = /Global (Struktur|Banking|Kapital|VIP|Structure|Capital)\b|Paket-?Finder|package finder|vier Pakete|four packages|Paketwahl/i;
-  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string }[]) {
-    const texte = texteVon(s);
+  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string; bloecke?: GlobalBlock[] }[]) {
+    const texte = [...texteVon(s), ...mitWerkzeug(s)];
     const wort = texte.find((t) => PAKET_WORT.test(t));
     ok(!wort, `${s.pfad}: spricht noch von einem Paket — „${String(wort).slice(0, 110)}“`);
     const name = texte.find((t) => PAKET_NAME.test(t) || preisMuster.test(t));
     ok(!name, `${s.pfad}: nennt noch einen Paketnamen oder einen alten Paketpreis — „${String(name).slice(0, 110)}“`);
+  }
+  // E-530: jedes Werkzeug im Verzeichnis, beide Sprachen — auch bevor eine Seite es trägt.
+  for (const key of werkzeugKeys()) for (const sp of ["de", "en"] as const) {
+    const texte = werkzeugTexte(key, sp);
+    const fund = texte.find((t) => PAKET_WORT.test(t) || PAKET_NAME.test(t) || preisMuster.test(t));
+    ok(!fund, `Werkzeug ${key} (${sp}): spricht von einem Paket oder nennt einen alten Paketpreis — „${String(fund).slice(0, 110)}“`);
   }
   const menueText = texteVon(GLOBAL_MENUE).join("\n");
   ok(!PAKET_WORT.test(menueText) && !PAKET_NAME.test(menueText) && !preisMuster.test(menueText), `Menü: spricht noch von Paketen („${menueText.match(PAKET_WORT)?.[0] ?? menueText.match(PAKET_NAME)?.[0] ?? menueText.match(preisMuster)?.[0]}“)`);
@@ -782,12 +812,15 @@ abschnitt("Leitplanke: keine Bürgschaft von FIAON auf öffentlichen Seiten");
   const UNSERE = /FIAON|\bwir\b|\buns\b|\bunser\w*|Partnergesellschaft|Erfolgshonorar|\benthalten\b|inklusive|eingeschlossen|schließt[^.]*\bein\b|\bwe\b|\bour\b|partner company|success fee|\bincluded?\b|\bincludes\b/i;
   const REGISTER = /als inaktiv geführt|listed as inactive|im Register[^.]{0,40}inaktiv|inactive in the register/i;
   const saetze = (text: string) => text.split(/(?<=[.!?…])\s+|\s+[—–]\s+|;\s+|\n+/).map((x) => x.trim()).filter(Boolean);
+  const { werkzeugKeys, werkzeugTexte } = await import("../shared/fiaon-global-seiten/werkzeuge");
   const texteVon = (x: unknown, aus: string[] = []): string[] => {
     if (typeof x === "string") aus.push(x);
     else if (Array.isArray(x)) for (const y of x) texteVon(y, aus);
-    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["typ", "id", "paket", "pfad", "schwester", "url"].includes(k)) texteVon(v, aus);
+    else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!["typ", "id", "paket", "pfad", "schwester", "url", "rechner"].includes(k)) texteVon(v, aus);
     return aus;
   };
+  // E-530: die Wörter des Werkzeugs einer Seite (Felder, Optionen, alle Ergebnisse) gehören zur Seite.
+  const mitWerkzeug = (s: { pfad: string; bloecke?: GlobalBlock[] }): string[] => (s.bloecke ?? []).flatMap((b) => (b.typ === "werkzeug" ? werkzeugTexte(b.rechner, s.pfad.startsWith("/en/") ? "en" : "de") : []));
   let allgemein = 0;
   // Wo das Wort allgemein erklärt werden darf: Wissens-Artikel und die beiden Fragen-Übersichten.
   const erklaert = new Set<string>([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].filter((s) => s.art === "wissen").map((s) => s.pfad).concat(["/business/fragen", "/en/business/faq"]));
@@ -808,7 +841,9 @@ abschnitt("Leitplanke: keine Bürgschaft von FIAON auf öffentlichen Seiten");
     ok(!register, `${ort}: Hinweis zum Registerstand („${register}“) — er gehört zur Bürgschaft und steht nur im Angebot`);
     ok(!fund, `${ort}: ${fund} — die Bürgschaft wird öffentlich nicht beworben`);
   };
-  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string }[]) pruefe(s.pfad, texteVon(s), !erklaert.has(s.pfad));
+  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN, ...LANDINGPAGES] as { pfad: string; bloecke?: GlobalBlock[] }[]) pruefe(s.pfad, [...texteVon(s), ...mitWerkzeug(s)], !erklaert.has(s.pfad));
+  // E-530: Werkzeuge stehen auf Wissens-Artikeln — das Wort darf dort allgemein erklärt werden, nie als unsere Bürgschaft.
+  for (const key of werkzeugKeys()) for (const sp of ["de", "en"] as const) pruefe(`Werkzeug ${key} (${sp})`, werkzeugTexte(key, sp), false);
   pruefe("Menü", texteVon(GLOBAL_MENUE), true);
   pruefe("Fußzeile", texteVon(GLOBAL_FUSS_WOERTER), true);
   // Vorab-HTML mit Datenblock: derselbe Maßstab auf dem, was Suchmaschinen und Assistenten wirklich bekommen (Text je Element).
@@ -830,6 +865,229 @@ abschnitt("Leitplanke: keine Bürgschaft von FIAON auf öffentlichen Seiten");
   ok(!erlaubt.some(schlaegtAn), `Leitplanke: die Probe schlägt bei einer allgemeinen Erklärung an („${erlaubt.find(schlaegtAn)}“)`);
   ok(erklaert.size >= 20 && !erklaert.has("/business/kosten") && !erklaert.has("/business/ablauf"), `Leitplanke: ${erklaert.size} Seiten dürfen das Wort erklären — Kosten und Ablauf gehören nie dazu`);
   console.log(`  ${GLOBAL_SEITEN.length + GLOBAL_SEITEN_EN.length + LANDINGPAGES.length} Seiten, Menü, Fußzeile und Vorab-HTML gelesen (${GLOBAL_SEITEN.length + GLOBAL_SEITEN_EN.length + LANDINGPAGES.length - erklaert.size} streng); ${allgemein} allgemeine Sätze zum Wort bleiben in Wissens-Artikeln`);
+}
+
+// ═══ 15: WERKZEUGE DER RATGEBER (25.11.2026, E-530) ═══════════════════════════════════════════════
+// Ein Werkzeug ist ein reines Modul (shared/fiaon-global-seiten/werkzeuge/<key>.ts). Geprüft wird jedes Modul im Verzeichnis
+// — auch die Gerüste, die Autoren noch füllen —, dann jede Seite, die eines trägt, und eine Probeseite nur im Speicher, damit
+// Vorab-HTML und Datenblock schon vor der ersten echten Seite geprüft sind.
+abschnitt("Werkzeuge der Ratgeber (E-530)");
+{
+  const WZ = await import("../shared/fiaon-global-seiten/werkzeuge");
+  const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten");
+  const { seitenHtml } = await import("../server/lib/fiaon-seiten-seo");
+  const { globalSeoEintrag } = await import("../server/lib/fiaon-global-seo");
+  const { seoZusatzEintragen, SEO_BASIS } = await import("../shared/fiaon-seo-seiten");
+  let module = 0; let gerueste = 0; let laeufe = 0; let probenZahl = 0;
+  // Bau, Rechnen, Termine, Kalender-Datei, Zahlen Dritter und amtliche Proben: dieselbe Prüfung wie scripts/pruef-werkzeuge.ts.
+  const { werkzeugBefund } = await import("./pruef-werkzeuge");
+  for (const key of WZ.werkzeugKeys()) {
+    const w = WZ.WERKZEUGE[key];
+    module++;
+    if (w.entwurf) gerueste++;
+    const b = werkzeugBefund(w, { erwarteterKey: key });
+    geprueft += Math.max(1, b.laeufe);
+    for (const f of b.fehler) ok(false, f);
+    hinweise.push(...b.hinweise);
+    laeufe += b.laeufe; probenZahl += b.proben;
+  }
+  // Muster-Werkzeug: Es muss amtliche Proben tragen (das Muster für alle anderen).
+  ok((WZ.WERKZEUGE["delaware-franchise-tax"].proben?.length ?? 0) >= 5 && !WZ.WERKZEUGE["delaware-franchise-tax"].entwurf, "Werkzeug delaware-franchise-tax: Muster ohne amtliche Proben oder noch ein Gerüst");
+
+  // Seiten mit Werkzeug — und eine Probeseite im Speicher (deutsch, englisch, Österreich), damit der Weg schon jetzt geprüft ist.
+  const ldVon = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { try { const j = JSON.parse(m[1]); return Array.isArray(j) ? j : [j]; } catch { return []; } });
+  const escHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const seitePruefen = (s: GlobalSeite, html: string, wo: string) => {
+    const sp = s.pfad.startsWith("/en/") ? "en" : "de";
+    const url = `${SEO_BASIS}${s.pfad}`;
+    const ld = ldVon(html);
+    for (const b of s.bloecke) {
+      if (b.typ !== "werkzeug") continue;
+      const w = WZ.werkzeug(b.rechner);
+      ok(!!w, `${wo} [${b.id}]: Werkzeug ${b.rechner} steht nicht im Verzeichnis`);
+      ok(!w?.entwurf, `${wo} [${b.id}]: Werkzeug ${b.rechner} ist noch ein Gerüst — eine Seite trägt nur fertige Werkzeuge`);
+      ok(b.name.trim().length >= 8 && b.beschreibung.trim().length >= 40, `${wo} [${b.id}]: name (≥ 8 Zeichen) oder beschreibung (≥ 40 Zeichen) für den Datenblock fehlt`);
+      // Regel 1: Das Vorab-HTML zeigt genau das Beispiel-Ergebnis, das der Browser beim Laden zeigt.
+      const text = WZ.werkzeugAlsText(b, sp);
+      const zellen = [...(text.tabelle?.kopf ?? []), ...(text.tabelle?.zeilen.flat() ?? [])];
+      const fehlt = zellen.find((c) => !html.includes(escHtml(c)));
+      ok(zellen.length > 0 && !fehlt, `${wo} [${b.id}]: Vorab-HTML zeigt das Beispiel-Ergebnis nicht („${fehlt ?? "keine Tabelle"}“)`);
+      if (w) ok(JSON.stringify(WZ.werkzeugBeispiel(b, sp)) === JSON.stringify(w.rechne(WZ.normalisiere(w, w.vorgabe), sp)), `${wo} [${b.id}]: Beispiel im Vorab-HTML ≠ Ergebnis beim Laden im Browser`);
+      // Datenblock: WebApplication als Teil des Artikels — ohne Angebot, ohne Bewertung.
+      const app = ld.find((x) => x?.["@type"] === "WebApplication" && x["@id"] === `${url}#${b.id}`);
+      ok(!!app && app.name === b.name && app.description === b.beschreibung && app.applicationCategory === "BusinessApplication" && app.operatingSystem === "Web"
+        && app.isAccessibleForFree === true && app.inLanguage === sp && app.browserRequirements === "Requires JavaScript"
+        && app.provider?.["@id"] === `${SEO_BASIS}/#fiaon-global` && app.isPartOf?.["@id"] === `${url}#seite`,
+        `${wo} [${b.id}]: WebApplication im Datenblock fehlt oder ist unvollständig`);
+      ok(!!app && !("offers" in app) && !("aggregateRating" in app) && !("review" in app), `${wo} [${b.id}]: WebApplication trägt ein Angebot oder eine Bewertung`);
+      const artikel = ld.find((x) => x?.["@id"] === `${url}#seite`);
+      ok(!!artikel?.hasPart?.some((h: any) => h?.["@id"] === `${url}#${b.id}`), `${wo} [${b.id}]: Article nennt das Werkzeug nicht in hasPart`);
+    }
+    if (/aus-oesterreich|from-austria/.test(s.pfad)) ok(!/"offers"/.test(html), `${wo}: Österreich-Seite mit Werkzeug trägt ein Angebot (offers)`);
+  };
+  let mitWz = 0;
+  for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) if (s.bloecke.some((b) => b.typ === "werkzeug")) { mitWz++; seitePruefen(s, seitenHtml(s.pfad) ?? "", s.pfad); }
+  // Probeseiten: eine bestehende Seite mit dem Muster-Werkzeug — nur in diesem Prozess eingetragen und danach wieder entfernt.
+  const block = (en: boolean): GlobalBlock => ({ typ: "werkzeug", id: "rechner", h2: en ? "Calculate the Delaware franchise tax" : "Delaware Franchise Tax berechnen", lead: en ? "Enter your figures; the example shows a typical start-up corporation." : "Geben Sie Ihre Zahlen ein; das Beispiel zeigt eine typische Start-up-Corporation.", rechner: "delaware-franchise-tax", name: en ? "Delaware franchise tax calculator" : "Rechner Delaware Franchise Tax", beschreibung: en ? "Calculates both methods of the Delaware franchise tax and the due dates." : "Rechnet beide Wege der Delaware Franchise Tax und nennt die Fälligkeiten." });
+  const tabelle = SEO_SEITEN as Record<string, any>;
+  for (const [vorlage, en] of [["/business/wissen/form-5472", false], ["/en/business/knowledge/form-5472", true], ["/business/aus-oesterreich", false]] as const) {
+    const basis = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].find((x) => x.pfad === vorlage);
+    ok(!!basis, `Probeseite: Vorlage ${vorlage} fehlt im Register`);
+    if (!basis) continue;
+    const at = vorlage === "/business/aus-oesterreich";
+    const pfad = at ? vorlage : `${vorlage}-e530-probe`;
+    const probe: GlobalSeite = { ...basis, pfad, bloecke: [...basis.bloecke, block(en)] };
+    const vorher = tabelle[pfad];
+    seoZusatzEintragen([globalSeoEintrag(probe)], new Map());
+    try { seitePruefen(probe, seitenHtml(pfad) ?? "", `Probeseite ${pfad}`); }
+    finally { if (vorher) tabelle[pfad] = vorher; else delete tabelle[pfad]; }
+  }
+  // Seit E-557 (08.12.2026) bekommt eine unbekannte /business-Adresse in seitenHtml den allgemeinen Link-Kopf (noindex) statt null — mit
+  // ihrer Adresse in og:url. Geprüft wird darum, dass der Eintrag aus der Tabelle und das Werkzeug aus dem HTML verschwunden sind.
+  const nachher = seitenHtml("/business/wissen/form-5472-e530-probe");
+  ok(!("/business/wissen/form-5472-e530-probe" in tabelle) && (nachher === null || (nachher.includes('content="noindex') && !nachher.includes('id="rechner"'))), "Probeseite: bleibt nach dem Lauf in der SEO-Tabelle stehen");
+  console.log(`  ${module} Werkzeug-Module (${gerueste} Gerüste), ${laeufe} Rechenläufe, ${probenZahl} amtliche Proben, ${mitWz} Seiten mit Werkzeug, 3 Probeseiten im Speicher`);
+}
+
+// ═══ 16: DIE PERSONENSEITE DES GRÜNDERS (25.11.2026, E-530) ══════════════════
+// /justin-schwarzott und /en/justin-schwarzott: die eine Heimat der Person für Google und KI-Suchen. Geprüft werden Route,
+// Server (kein 404, Sitemap, hreflang-Paar), Vorab-HTML (Text, canonical, kein noindex, Rahmen FIAON Global, Porträt mit
+// KI-Hinweis), der Datenblock (ProfilePage → Person mit fester @id, sameAs nur Companies House, founder/foundingDate der
+// Firma auf jeder Business-Seite und auf keiner Privat-Seite, accountablePerson der Ratgeber), die gesperrten Namen und
+// Wörter, /llms.txt und jedes Ziel der Seite. Fachgebiete: Jedes Paar aus GRUENDER_FACHGEBIETE ist eine Registerseite — oder
+// eine neue Seite der Runde, genannt in E530_NEU_DE/E530_NEU_EN. Die Seite selbst zeigt nur Paare aus dem Register (auch im
+// Vorab-HTML) — darum zählt vor dem Push ein Lauf OHNE E530_NEU_*, sonst fehlt ein vergessener Ratgeber still.
+abschnitt("Personenseite des Gründers (E-530)");
+{
+  const { GRUENDER_SEITE, GRUENDER_FACHGEBIETE } = await import("../shared/fiaon-gruender-seite");
+  const { GRUENDER_PFAD, GRUENDER_PERSON_ID, GRUENDER_AMTSTRAEGER_URL, istGruenderPfad } = await import("../shared/fiaon-gruender");
+  const { KI_PORTRAIT_HINWEIS } = await import("../shared/fiaon-portraits");
+  const { GLOBAL_SEITEN_EN, blockAlsText, globalSeite, globalMenuePunkt, verzeichnisEintragSicht } = await import("../shared/fiaon-global-seiten");
+  const { seitenHtml, sitemapEintraege } = await import("../server/lib/fiaon-seiten-seo");
+  const { llmsTxt, llmsFullTxt } = await import("../server/lib/fiaon-llms");
+  const { istBusinessPfad } = await import("../shared/fiaon-business-grenze");
+  const neu = new Set([...(process.env.E530_NEU_DE ?? "").split(","), ...(process.env.E530_NEU_EN ?? "").split(",")].map((x) => x.trim()).filter(Boolean));
+  const registerPfade = new Set([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((x) => x.pfad));
+  const ld = (html: string): any[] => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => { try { return [JSON.parse(m[1])]; } catch { return []; } });
+  // Gesperrt auf dieser Seite (Faktenblatt E-530, Ampel ROT): Werbe-Wörter, andere Gesellschaften, Zahlen-Geschichten, LinkedIn.
+  const GESPERRT = /erfolgreich|successful|Schwarzott\s+(?:Capital|Global|Group|AG)|SCP\s?AG|\bARAS\b|aras-ai|30 Jahre|30 years|seit 2008|since 2008|Exited|linkedin|nicht verbunden|not affiliated|not connected/i;
+  // Doppelprüfung 25.11.2026: Das Register zeigt Ämter, Gesellschaft, Gründungstag, Staatsangehörigkeit und Identität — nicht
+  // FIAON Global, Presse oder Fachgebiete. Kein Satz darf versprechen, JEDE Angabe der Seite stehe dort.
+  const ZU_VIEL_VERSPROCHEN = /Jede (?:Angabe|dieser Angaben)|Alle Angaben dieser Seite|Every detail|each of these details|All details on this page/i;
+  for (const sp of ["de", "en"] as const) {
+    const pfad = GRUENDER_PFAD[sp];
+    const g = GRUENDER_SEITE[sp];
+    ok(appTsx.includes(`<Route path="${pfad}" component={JustinSchwarzottSeite} />`), `App.tsx: Route ${pfad} fehlt`);
+    ok(istBusinessPfad(pfad) && istGruenderPfad(pfad) && istBusinessBereich(pfad), `${pfad}: gehört nicht zur Business-Welt (shared/fiaon-business-grenze.ts)`);
+    ok(!seiteUnbekannt(pfad) && !seiteUnbekannt(`${pfad}/`), `${pfad}: der Server hielte die Seite für unbekannt (404)`);
+    const t = tabelle[pfad];
+    ok(!!t && t.schwester === GRUENDER_PFAD[sp === "de" ? "en" : "de"] && seoIndexierbar().some((x: any) => x.pfad === pfad), `${pfad}: SEO-Eintrag fehlt, nicht indexierbar oder ohne Schwester`);
+    ok(!!t && t.titel === g.seo.titel && t.titel.length <= 60 && titelPixel(t.titel) <= TITEL_MAX_PX, `${pfad}: Titel weicht ab oder ist zu lang (${t?.titel?.length} Zeichen / ${titelPixel(t?.titel ?? "")} px)`);
+    ok(!!t && t.beschreibung === g.seo.beschreibung && t.beschreibung.length >= 110 && t.beschreibung.length <= 155 && beschreibungPixel(t.beschreibung) <= BESCHREIBUNG_MAX_PX, `${pfad}: Beschreibung weicht ab oder liegt nicht bei 110–155 Zeichen (${t?.beschreibung?.length})`);
+    ok(seoFragen(pfad).length === g.fragen.length && g.fragen.length >= 4, `${pfad}: FAQ-Daten ${seoFragen(pfad).length}, sichtbar ${g.fragen.length}`);
+    ok(sitemapEintraege().includes(`<loc>https://fiaon.com${pfad}</loc>`), `${pfad}: fehlt in der Sitemap`);
+    const html = seitenHtml(pfad) ?? "";
+    ok(html.includes(`<html lang="${sp}">`) && html.includes(`<link rel="canonical" href="https://fiaon.com${pfad}" />`), `${pfad}: Sprache oder canonical fehlt`);
+    ok(html.includes(`hreflang="de" href="https://fiaon.com${GRUENDER_PFAD.de}"`) && html.includes(`hreflang="en" href="https://fiaon.com${GRUENDER_PFAD.en}"`) && html.includes(`hreflang="x-default" href="https://fiaon.com${GRUENDER_PFAD.de}"`), `${pfad}: hreflang-Trio fehlt`);
+    ok(!/noindex/.test(html.match(/<meta name="robots"[^>]*>/)?.[0] ?? "noindex"), `${pfad}: robots fehlt oder sagt noindex`);
+    ok(html.includes('<nav aria-label="FIAON Global">') && html.includes('<meta property="og:site_name" content="FIAON Global"'), `${pfad}: Vorab-HTML ohne den Rahmen von FIAON Global`);
+    ok(html.includes(`<h1>${g.h1} — ${g.h1b}</h1>`) && html.includes(g.kurz.slice(0, 60)), `${pfad}: H1 oder „Kurz beantwortet“ fehlt im Vorab-HTML`);
+    ok(/<figure><img src="\/portraits\/justin\.jpg[^"]*" alt="[^"]+"/.test(html) && html.includes(sp === "de" ? "Porträt mit KI erstellt" : "Portrait created with AI"), `${pfad}: Porträt oder KI-Hinweis fehlt im Vorab-HTML`);
+    ok(html.includes('<meta property="og:type" content="profile" />'), `${pfad}: og:type ist nicht „profile“`);
+    ok(!GESPERRT.test(html), `${pfad}: gesperrtes Wort im HTML („${html.match(GESPERRT)?.[0]}“)`);
+    ok(!ZU_VIEL_VERSPROCHEN.test(html), `${pfad}: verspricht, jede Angabe stehe im Register („${html.match(ZU_VIEL_VERSPROCHEN)?.[0]}“)`);
+    // Der Satz aus S8 wird über seinen Anfang geholt (fiaon-gruender-seite.ts) — fehlt er, stünde der ganze Wortlaut da.
+    const zustaendig = g.bloecke.find((b) => b.id === "zustaendig");
+    ok(zustaendig?.typ === "hinweis" && zustaendig.punkte.length === 3 && zustaendig.punkte[2].startsWith(sp === "de" ? "Recht und Steuern" : "Legal and tax") && zustaendig.punkte.every((x) => !!x?.trim()), `${pfad}: Randnotiz „${sp === "de" ? "Wer was übernimmt" : "Who does what"}“ — dritter Punkt ist nicht der Satz aus S8 über Recht und Steuern`);
+    const bloecke = ld(html);
+    const profil = bloecke.find((x) => x["@type"] === "ProfilePage");
+    const person = profil?.mainEntity;
+    ok(!!profil && profil["@id"] === `https://fiaon.com${pfad}#seite` && person?.["@type"] === "Person" && person["@id"] === GRUENDER_PERSON_ID, `${pfad}: ProfilePage → Person mit der festen @id fehlt`);
+    ok(!!person && JSON.stringify(person.sameAs) === JSON.stringify([GRUENDER_AMTSTRAEGER_URL]) && person.worksFor?.["@id"] === "https://fiaon.com/#organisation" && person.nationality?.name === "Austria", `${pfad}: Person — sameAs nur Companies House, worksFor, nationality`);
+    ok(!!person && !("birthDate" in person) && !("homeLocation" in person) && !("address" in person) && !("memberOf" in person) && !("affiliation" in person) && !("funder" in person), `${pfad}: Person trägt Geburtsdatum, Wohnort oder eine Verbindung zu einer anderen Gesellschaft`);
+    // KI-Kennzeichnung im Datenblock: Hinweis in der Sprache der Seite, auch in der Bildunterschrift, dazu die Herkunft des Bildes.
+    const hinweis = KI_PORTRAIT_HINWEIS[sp];
+    ok(person?.image?.description === hinweis && String(person?.image?.caption ?? "").includes(hinweis) && person?.image?.digitalSourceType === "https://schema.org/TrainedAlgorithmicMediaDigitalSource", `${pfad}: Porträt im Datenblock ohne KI-Hinweis (description/caption „${hinweis}“) oder ohne digitalSourceType`);
+    ok(person?.subjectOf?.["@type"] === "NewsArticle" && person.subjectOf.mentions?.["@id"] === GRUENDER_PERSON_ID, `${pfad}: Presse-Beitrag (subjectOf mit mentions → Person) fehlt`);
+    ok(!/konto|karte|finanzier|account|card|financ/i.test(JSON.stringify(person?.knowsAbout ?? [])), `${pfad}: knowsAbout nennt Konto, Karte oder Finanzierung (der Block nennt Österreich)`);
+    // knowsAbout nur nach der Liste des Faktenblatts (§1 Nr. 11) und Form 5472 — kein Visum, kein Steuerrecht als eigenes Fach.
+    ok(Array.isArray(person?.knowsAbout) && person.knowsAbout.length >= 5 && !/visum|visa|steuerpflicht|tax obligation|einwanderung|immigration/i.test(JSON.stringify(person.knowsAbout)), `${pfad}: knowsAbout geht über die Liste des Faktenblatts hinaus (Visum, Steuerpflichten)`);
+    const org = bloecke.find((x) => x["@id"] === "https://fiaon.com/#organisation");
+    ok(org?.founder?.["@id"] === GRUENDER_PERSON_ID && org?.foundingDate === "2026-07-03", `${pfad}: Firma ohne founder/foundingDate`);
+    // Jedes Fachgebiet ist eine Registerseite (oder eine neue Seite der Runde, E530_NEU_*). Gezeigt werden nur Registerseiten.
+    for (const paar of GRUENDER_FACHGEBIETE) { const z = paar[sp === "de" ? 0 : 1]; ok(registerPfade.has(z) || neu.has(z), `${pfad}: Fachgebiet ${z} ist keine Registerseite (neue Seite der Runde? dann in E530_NEU_${sp.toUpperCase()} nennen)`); }
+    for (const b of g.bloecke) if (b.typ === "verzeichnis") for (const e of b.eintraege) ok(registerPfade.has(e.pfad), `${pfad} [${b.id}]: zeigt ${e.pfad}, das nicht im Register steht`);
+    // Im Vorab-HTML zeigt kein interner Link der Seite ins Leere (Linktext = nackte Adresse hieße: Ziel unbekannt).
+    const artikel = html.match(/<article>[\s\S]*?<\/article>/)?.[0] ?? "";
+    const nackt = [...artikel.matchAll(/<a href="(\/[^"]*)">\1<\/a>/g)].map((m) => m[1]);
+    ok(!nackt.length, `${pfad}: Vorab-HTML verlinkt unbekannte Ziele (${nackt.slice(0, 3).join(", ")})`);
+    for (const w of g.weiter) ok(w === "/" || w === "/en" || registerPfade.has(w), `${pfad}: Weiterlesen ${w} ist keine Seite von FIAON Global`);
+    // Einbau-Runde E-530 (Prüfung vor dem Live-Gang, 25.11.2026): ALLES, was die Seite selbst zeigt — Kopf, Kennziffern,
+    // Faktenkasten, „Kurz beantwortet“, jeder Baustein, das Verzeichnis so, wie der Browser es zeigt (Kopfzeile, Titel, Text:
+    // verzeichnisEintragSicht), Fragen, Quellen und die Kacheln „Weiterlesen“ (Titel und Text wie global-seite.tsx) — nennt weder
+    // Konto noch Karte noch Finanzierung: Die Seite nennt Österreich und die Schweiz (Freigabe-Datei: „nichts zu Konto, Karte
+    // oder Finanzierung“). Das Verzeichnis nennt kein Österreich (dort wäre es Zielgruppe, auf der Seite steht es nur als
+    // Herkunft). Vorher zeigte das Verzeichnis die SEO-Beschreibungen der Ratgeber („… Konto, … Finanzierung“, „DE, AT, CH“).
+    // „accountants“ (CPA im festen Satz S8) ist kein Konto — darum nur das Wort „account(s)“.
+    const KONTO_KARTE_FINANZ = /konto|konten|karte|finanzier|\baccounts?\b|\bcards?\b|financ/i;
+    const OESTERREICH = /[Öö]sterreich|[Aa]ustria|\bAT\b/;
+    const verzeichnis = g.bloecke.flatMap((b) => (b.typ === "verzeichnis" ? b.eintraege : []))
+      .flatMap((e) => { const v = verzeichnisEintragSicht(e); return v ? [v.tag, v.titel, v.text ?? ""] : []; });
+    const kacheln = g.weiter.flatMap((w) => { const z = globalSeite(w); return z ? [z.auge, z.h1, globalMenuePunkt(z.pfad)?.text ?? z.seo.beschreibung.slice(0, 90)] : []; });
+    const sichtbar = [
+      g.auge, g.h1, g.h1b ?? "", g.lead, g.kurz, ...g.blick.flat(), ...(g.ziffern ?? []).flatMap((z) => [z.wert, z.label]),
+      ...g.bloecke.flatMap((b) => { const t = blockAlsText(b, (x) => x, sp); return t ? [t.h2, t.text, ...(t.punkte ?? []), ...(t.links ?? []).map((l) => l.text)] : []; }),
+      ...verzeichnis, ...g.fragen.flatMap((f) => [f.f, f.a]), ...(g.quellen ?? []).map((q) => q.titel), ...kacheln,
+    ];
+    const kkf = sichtbar.find((t) => KONTO_KARTE_FINANZ.test(t));
+    ok(!kkf, `${pfad}: sichtbarer Text nennt Konto, Karte oder Finanzierung („${kkf?.match(KONTO_KARTE_FINANZ)?.[0]}“ in „${kkf?.slice(0, 90)}“)`);
+    const oe = verzeichnis.find((t) => OESTERREICH.test(t));
+    ok(!oe, `${pfad}: Verzeichnis nennt Österreich („${oe?.slice(0, 90)}“) — auf dieser Seite nur als Herkunft`);
+    // Dasselbe im Vorab-HTML: der Artikel ohne Tags (Menü und Fuß sind der Rahmen aller Business-Seiten, nicht diese Seite).
+    const artikelText = artikel.replace(/<[^>]+>/g, " ");
+    ok(artikelText.trim().length > 500 && !KONTO_KARTE_FINANZ.test(artikelText), `${pfad}: Vorab-HTML (Artikel) leer oder nennt Konto, Karte oder Finanzierung („${artikelText.match(KONTO_KARTE_FINANZ)?.[0]}“)`);
+    // Das Verzeichnis zeigt die Namen aus der Freigabe — im Browser und im Vorab-HTML, ohne Textzeile.
+    for (const b of g.bloecke) if (b.typ === "verzeichnis") for (const e of b.eintraege) {
+      ok(!!e.titel && e.text === null && artikel.includes(`>${e.titel}</a>`), `${pfad} [${b.id}]: Eintrag ${e.pfad} ohne eigenen Titel, mit Textzeile oder nicht mit seinem Titel im Vorab-HTML`);
+    }
+  }
+  // Paare der Fachgebiete: ein Eintrag je Sprache, beide Listen gleich lang.
+  ok(GRUENDER_FACHGEBIETE.every(([de, en]) => de.startsWith("/business/wissen/") && en.startsWith("/en/business/knowledge/")), "Personenseite: ein Fachgebiet zeigt nicht auf einen Ratgeber");
+  // Die Firma nennt ihren Gründer auf jeder Business-Seite (founder → dieselbe @id), Ratgeber der Business-Welt die verantwortliche Person.
+  for (const pfad of ["/", "/en", "/business/kosten", "/business/aus-oesterreich"]) {
+    const org = ld(seitenHtml(pfad) ?? "").find((x) => x["@id"] === "https://fiaon.com/#organisation");
+    ok(org?.founder?.["@id"] === GRUENDER_PERSON_ID && org?.foundingDate === "2026-07-03", `${pfad}: Organisations-Block ohne founder/foundingDate`);
+  }
+  // Die Privat-Linie bleibt, wie sie war (/start nie anfassen): kein founder, kein Wort zur Personenseite im HTML.
+  for (const pfad of ["/start", "/privat", "/preise"]) {
+    const html = seitenHtml(pfad) ?? "";
+    ok(!!html && !html.includes("justin-schwarzott") && !html.includes('"foundingDate"'), `${pfad}: Privat-Seite trägt founder/foundingDate oder einen Verweis auf die Personenseite`);
+  }
+  {
+    const b = ld(seitenHtml("/business/wissen/form-5472") ?? "");
+    const art = b.find((x) => x["@type"] === "Article");
+    ok(art?.accountablePerson?.["@id"] === GRUENDER_PERSON_ID && art?.author?.["@id"] === "https://fiaon.com/#fiaon-global", "/business/wissen/form-5472: Article ohne accountablePerson (oder author ist nicht mehr die Firma)");
+    ok(b.find((x) => x["@id"] === "https://fiaon.com/#fiaon-global")?.founder?.["@id"] === GRUENDER_PERSON_ID, "/business/wissen/form-5472: FIAON Global ohne founder");
+  }
+  // Der Fuß der Business-Welt führt zur Personenseite — sichtbar (i18n/global.ts) und im Vorab-HTML.
+  ok(GLOBAL_FUSS_WOERTER.de.recht.some((r) => r.pfad === GRUENDER_PFAD.de) && GLOBAL_FUSS_WOERTER.en.recht.some((r) => r.pfad === GRUENDER_PFAD.en), "Fuß von FIAON Global: Link zur Personenseite fehlt (i18n/global.ts)");
+  ok((seitenHtml("/business/kosten") ?? "").includes(`href="${GRUENDER_PFAD.de}"`) && (seitenHtml("/en/business/costs") ?? "").includes(`href="${GRUENDER_PFAD.en}"`), "Vorab-HTML: der Business-Fuß verlinkt die Personenseite nicht");
+  const llms = llmsTxt();
+  ok(/^## Wer steht hinter FIAON$/m.test(llms) && llms.includes(`https://fiaon.com${GRUENDER_PFAD.de}`) && /^### Who is behind FIAON$/m.test(llms) && llms.includes(`https://fiaon.com${GRUENDER_PFAD.en}`), "/llms.txt: Abschnitt „Wer steht hinter FIAON“ (DE/EN) mit Link fehlt");
+  // Die Presse-Zeilen des Abschnitts tragen den Namen in derselben Zeile, gleich hinter dem festen Wortlaut mit Link (eine KI
+  // liest die Datei in Stücken; Leitfaden 6.3: „Die Presse“ nur im festen Wortlaut mit Link, kein zweiter Satz damit).
+  const presseZeilen = llms.split("\n").filter((z) => z.includes("diepresse.com") && /^- .*\[(?:Zitiert|Quoted) in Die Presse/.test(z));
+  ok(presseZeilen.length >= 2 && presseZeilen.filter((z) => /^- \[(?:Zitiert|Quoted) in Die Presse [^\]]+\]\(https:\/\/www\.diepresse\.com\/41410319\): Justin Schwarzott /.test(z)).length >= 2, `/llms.txt: Presse-Zeile im Abschnitt „Wer steht hinter FIAON“ ohne den Namen in derselben Zeile (${presseZeilen[0]?.slice(0, 60)})`);
+  // In /llms-full.txt steht die Person gleich nach dem Kopf (DE) bzw. der englischen Überschrift — nicht hinter der Partnerseite.
+  {
+    const voll = llmsFullTxt();
+    const de = voll.indexOf(`URL: https://fiaon.com${GRUENDER_PFAD.de}\n`);
+    const en = voll.indexOf(`URL: https://fiaon.com${GRUENDER_PFAD.en}\n`);
+    const ersteDe = voll.indexOf(`URL: https://fiaon.com${GLOBAL_SEITEN[0].pfad}\n`);
+    const ersteEn = GLOBAL_SEITEN_EN.length ? voll.indexOf(`URL: https://fiaon.com${GLOBAL_SEITEN_EN[0].pfad}\n`) : Infinity;
+    ok(de > 0 && de < ersteDe && en > voll.indexOf("# FIAON Global — full text in English") && en < ersteEn, "/llms-full.txt: die Personenseite steht nicht gleich nach dem Kopf (DE) bzw. der englischen Überschrift");
+  }
+  console.log(`  2 Adressen, ${GRUENDER_FACHGEBIETE.length} Fachgebiete (${GRUENDER_FACHGEBIETE.filter(([de]) => !registerPfade.has(de)).length} davon noch nicht im Register), Datenblock, Fuß und /llms.txt geprüft`);
 }
 
 // ═══ ERGEBNIS ═══════════════════════════════════════════════════════════════

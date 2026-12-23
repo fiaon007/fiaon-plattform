@@ -71,8 +71,14 @@ import { VERKAUF_TEXTE } from "../shared/fiaon-global-verkauf";
 // jede deutsche Fassung mit Musterwerten (die Mail-Wand selbst prüft scripts/pruef-lead-mails.ts für ALLE Antwort-Kombinationen).
 import * as LT from "../shared/fiaon-global-lead-texte";
 import { KUNDEN_SATZ } from "../shared/fiaon-global-lead";
+// E-530 (25.11.2026): die Personenseite des Gründers (/justin-schwarzott) — Seitentext und Kopf.
+import { GRUENDER_SEITE } from "../shared/fiaon-gruender-seite";
+import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
 // E-526 (17.11.2026): der Gründungsbogen — Seitentexte, Bestätigungen (der eine Wortlaut), Statustexte, Satz „danach“.
 import { GB_TEXTE, GB_STATUS_TEXT, GB_UNTERSCHRIFT_TEXT, GB_KOSTEN_VORGABE, bestaetigungsWortlaut, danachSatz } from "../shared/fiaon-global-gruendungsbogen";
+// E-530 (25.11.2026): die Werkzeuge der Ratgeber — jedes deutsche Wort aus Feldern, Optionen und den Ergebnissen von Vorgabe
+// und allen Beispielen (die Seite selbst trägt nur Überschrift, Lead, Name und Beschreibung des Werkzeugs).
+import { werkzeugKeys, werkzeugTexte } from "../shared/fiaon-global-seiten/werkzeuge";
 
 const SCHAERFER: { muster: RegExp; grund: string }[] = [
   { muster: /\bnorthwest\b/i, grund: "Name unseres Registered-Agent-Partners nie öffentlich (Partnervertrag vertraulich, E-422)" },
@@ -136,7 +142,8 @@ sammle(GLOBAL_BUERGSCHAFT_SEITE.de, "fiaon-global/buergschaft-seite", texte);
 sammle(GLOBAL_FUSS_WOERTER.de, "i18n/global#fuss", texte);
 sammle(GLOBAL_SCHLAGZEILEN.meldungen.map((m) => ({ de: m.de, kurzDe: m.kurzDe, quelle: m.quelle })), "schlagzeilen", texte);
 // 29.10.2026 (E-461): Die Übersicht von FIAON Global steht unter „/“ (Startseite), vorher /business.
-for (const pfad of ["/", "/business/start", "/business/auftrag"]) {
+// E-530 (25.11.2026): dazu der Kopf der Personenseite des Gründers (/justin-schwarzott).
+for (const pfad of ["/", "/business/start", "/business/auftrag", GRUENDER_PFAD.de]) {
   const e = (SEO_SEITEN as Record<string, any>)[pfad];
   if (!e) { console.log(`FEHLER: SEO-Eintrag ${pfad} fehlt`); process.exitCode = 1; continue; }
   const { en: _en, ...deutsch } = e;
@@ -144,6 +151,9 @@ for (const pfad of ["/", "/business/start", "/business/auftrag"]) {
 }
 
 for (const seite of [...GLOBAL_SEITEN, ...LANDINGPAGES]) sammle(seite, `seiten${seite.pfad}`, texte);
+// E-530 (25.11.2026): die Personenseite des Gründers — außerhalb des Registers, jeder deutsche Satz durch dieselbe Wand.
+sammle(GRUENDER_SEITE.de, `seiten${GRUENDER_SEITE.de.pfad}`, texte);
+for (const key of werkzeugKeys()) sammle(werkzeugTexte(key, "de"), `werkzeug/${key}`, texte);
 // 24.09.2026 (E-234): Menü und Standorte tragen ihre englischen Felder mit — die prüft scripts/pruef-global-en.ts, nicht die deutsche Wand.
 sammle(GLOBAL_MENUE.map(({ en: _en, ...m }) => m), "menue", texte);
 sammle(GLOBAL_STANDORTE.map(({ en: _en, ...o }) => o), "standorte", texte);
@@ -213,7 +223,7 @@ const VIP_ERLAUBT = `${globalKapital("global_vip", "de").bisZu} ${globalKapital(
 let fehler = 0;
 for (const [pfad, text] of texte) {
   // Felder ohne Kundentext (Pfade, Schlüssel, Datumsangaben, Adressen von Quellen) überspringen
-  if (/\.(pfad|art|stand|robots|key|kennung|url|paket|typ|id|zeitzone|schluessel|quelle|auftraggeber|gruppe)$/.test(pfad) || /\.(weiter|krumen)\b/.test(pfad)) continue;
+  if (/\.(pfad|art|stand|robots|key|kennung|url|paket|typ|id|zeitzone|schluessel|quelle|auftraggeber|gruppe|rechner)$/.test(pfad) || /\.(weiter|krumen)\b/.test(pfad)) continue;
   // Zusagen „wir melden uns / Rückruf" sind auf diesen Flächen GEDECKT: Jede Anfrage und
   // jeder Auftrag legt beim Absenden eine Aufgabe für die zuständige Person an
   // (POST /api/fiaon/global/anfrage, /termine, /auftrag) — das ist das Werkzeug zur Zusage.

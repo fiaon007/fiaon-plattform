@@ -20,6 +20,8 @@ const de = {
   mandat: ["Gründungsdokument", "Operating Agreement", "EIN-Bestätigung", "Pflichtenkalender"],
   /** Jede Unterlage unterschriftsreif (/business/aus-der-schweiz). */
   unterlagen: ["Operating Agreement", "Gründungsdokument", "EIN-Bestätigung"],
+  /** /business/wissen/w-8ben-e-formular (E-530): die Formulare, zwischen denen der Finder der Seite wählt. */
+  formulare: ["W-8BEN-E", "W-8BEN", "W-9"],
   /** Die Paare: links die US-Seite, rechts Deutschland — so liegen die beiden Länder auch auf der Karte. */
   paar: {
     tochter: { links: { kopf: "USA", titel: "LLC", zeile: "Tochtergesellschaft" }, rechts: { kopf: "Deutschland", titel: "GmbH", zeile: "Muttergesellschaft" } },
@@ -30,9 +32,15 @@ const de = {
     deutschland: { links: { kopf: "USA", titel: "LLC", zeile: "Ohne Wohnsitz in den USA" }, rechts: { kopf: "Deutschland", titel: "§ 138 AO", zeile: "Meldung der ausländischen Beteiligung" } },
     /** /business/wissen/us-llc-steuern: „In der Regel steuerpflichtig, wo sie geführt wird“ — Sitz und Ort der Geschäftsleitung wie auf der Karte. */
     steuern: { links: { kopf: "Gegründet", titel: "USA", zeile: "Sitz der Gesellschaft" }, rechts: { kopf: "Geführt", titel: "Deutschland", zeile: "Ort der Geschäftsleitung" } },
+    /** /business/wissen/boi-meldung (E-530): Kennziffer „dauerhaft befreit“ gegen „BOI Report für ausländische Gesellschaften“. */
+    boi: { links: { kopf: "Gegründet", titel: "In den USA", zeile: "Dauerhaft befreit" }, rechts: { kopf: "Registriert", titel: "Aus dem Ausland", zeile: "Meldet an FinCEN" } },
   },
   /** /business/wissen/nachteile-us-llc: die Karte im Kasten — h2 „Wann eine US-LLC sinnvoll ist“ und „Sinnvoll ist eine LLC für Geschäft in den USA“. */
   nachteile: { frage: "Wann ist eine US-LLC sinnvoll?", antwort: "Für Geschäft in den USA." },
+  /** /business/wissen/markteintritt-usa-kosten (E-530): die Karte im Kasten der Kostenblöcke. */
+  budget: { karte: { frage: "Wie viel Kapital braucht der Start?", antwort: "Ihr Budget je Monat, mit Puffer gerechnet." }, schild: "Budget für den Markteintritt" },
+  /** /business/werkzeuge (E-530): der Werkzeugkasten — die Reiter sind die Themen der Werkzeuge. */
+  werkzeuge: { reiter: ["Fristen", "Steuernummer", "Sales Tax", "Jahreskosten", "Formulare"], karte: { frage: "Welche Frist gilt für Ihre LLC?", antwort: "Der Fristen-Planer nennt jeden Termin." }, schild: "Mit Quelle und Stand" },
 };
 
 const en: typeof de = {
@@ -40,6 +48,7 @@ const en: typeof de = {
   institut: ["Formation document", "EIN confirmation", "Operating agreement", "Business description"],
   mandat: ["Formation document", "Operating agreement", "EIN confirmation", "Compliance calendar"],
   unterlagen: ["Operating agreement", "Formation document", "EIN confirmation"],
+  formulare: ["W-8BEN-E", "W-8BEN", "W-9"],
   paar: {
     tochter: { links: { kopf: "USA", titel: "LLC", zeile: "Subsidiary" }, rechts: { kopf: "Germany", titel: "GmbH", zeile: "Parent company" } },
     gmbh: { links: { kopf: "USA", titel: "LLC", zeile: "For business in the US" }, rechts: { kopf: "Germany", titel: "GmbH", zeile: "For business in Germany" } },
@@ -47,8 +56,11 @@ const en: typeof de = {
     zweig: { links: { kopf: "LLC", titel: "Subsidiary", zeile: "Liability limited to the LLC" }, rechts: { kopf: "GmbH", titel: "Branch", zeile: "The GmbH itself is liable" } },
     deutschland: { links: { kopf: "USA", titel: "LLC", zeile: "Without US residence" }, rechts: { kopf: "Germany", titel: "§ 138 AO", zeile: "Notification of the foreign shareholding" } },
     steuern: { links: { kopf: "Formed", titel: "USA", zeile: "Registered office" }, rechts: { kopf: "Managed", titel: "Germany", zeile: "Place of management" } },
+    boi: { links: { kopf: "Formed", titel: "In the US", zeile: "Permanently exempt" }, rechts: { kopf: "Registered", titel: "From abroad", zeile: "Reports to FinCEN" } },
   },
   nachteile: { frage: "When does a US LLC make sense?", antwort: "For business in the US." },
+  budget: { karte: { frage: "How much capital does the start need?", antwort: "Your monthly budget, with a buffer." }, schild: "Budget for US market entry" },
+  werkzeuge: { reiter: ["Deadlines", "Tax ID number", "Sales tax", "Annual costs", "Forms"], karte: { frage: "Which deadline applies to your LLC?", antwort: "The deadline planner shows every date." }, schild: "With source and date" },
 };
 
 export const AUFTAKT_PLAN_WOERTER = { de, en };

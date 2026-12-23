@@ -17,6 +17,10 @@ import { SAETZE_BETRAEGE, SCHRITTE_KOPF, satz, sechsSchritte, weitererSatz } fro
 import { STAATEN_STAND_TEXT } from "../fiaon-global-bundesstaaten";
 import type { GlobalSeite } from "./typen";
 import { EIN_PRODUKT } from "./ein-produkt";
+// E-530 Korb A Teil 2 (25.11.2026): Ablauf und Vergleich tragen das Kopfwort „US-Firmengründung“ nicht mehr im Titel und
+// verlinken die Leistung mit festem Ankertext (eine Zielseite je Suchwort); dazu amtliche Quellen.
+import { QUELLEN_WISSEN as Q } from "./fakten";
+import { STAND_A2, quelleA2, verweis } from "./e530-a2";
 
 const S = "2026-12-02";
 /** Die Beträge aus der Preisquelle — nie getippt. */
@@ -48,13 +52,13 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
     pfad: "/business/ablauf",
     art: "preise",
     seo: {
-      titel: "Ablauf einer US-Firmengründung — FIAON Global",
-      beschreibung: "Der Ablauf einer US-Firmengründung in sechs Schritten: was wir tun, was Sie wählen und was Sie in jedem Schritt erhalten — mit den üblichen Zeiten.",
+      titel: "Ablauf zur eigenen US-LLC: sechs Schritte — FIAON Global",
+      beschreibung: "Der Ablauf bis zur eigenen US-LLC in sechs Schritten: was wir tun, was Sie wählen und was Sie in jedem Schritt erhalten — mit den üblichen Zeiten.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: STAND_A2,
     kennung: "FG · 08",
     auge: "Honorar und Ablauf · Ablauf",
-    h1: "Ablauf der US-Firmengründung.",
+    h1: "Ablauf bis zur eigenen US-LLC.",
     h1b: "Sechs Schritte, eine Reihenfolge.",
     lead: "Sechs Schritte, ein Ansprechpartner: Sie sehen jederzeit, was wir tun und was als Nächstes folgt. Den Stand zeigt Ihr Portal.",
     ziffern: [
@@ -109,6 +113,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [...GLOBAL_PFLICHTHINWEIS.de, satz("S7")],
       },
+      verweis("leistung", "de", "leistung"),
       { typ: "pakete", id: "mandat", h2: KARTE.h2, lead: KARTE.lead },
     ],
     fragen: [
@@ -118,6 +123,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { f: "Was muss ich selbst tun?", a: `Sie wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen. ${satz("S2")}` },
     ],
     weiter: ["/business/kosten", "/business/vergleich", "/business/us-firmengruendung", "/business/privatpersonen"],
+    quellen: [Q.ss4, Q.w7, quelleA2("delawareLlcGesetz", "de")],
   },
 
   // E-509 (12.11.2026): Die Seite /business/paket-finder (bis E-509: vier Fragen → eines von vier Paketen) gibt es nicht mehr.
@@ -129,14 +135,14 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
     pfad: "/business/vergleich",
     art: "preise",
     seo: {
-      titel: "US-Firma selbst gründen oder gründen lassen? — FIAON Global",
+      titel: "Drei Wege zur US-LLC im Vergleich — FIAON Global",
       beschreibung: "Selbst gründen, einen Gründungsdienst beauftragen oder FIAON Global: was jeweils enthalten ist, wer koordiniert und wer für Steuern und Meldungen sorgt.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: STAND_A2,
     kennung: "FG · 10",
     auge: "Honorar und Ablauf · Vergleich",
-    h1: "US-LLC selbst gründen oder gründen lassen.",
-    h1b: "Drei Wege im Vergleich.",
+    h1: "Drei Wege zur US-LLC.",
+    h1b: "Was enthalten ist, wer koordiniert.",
     lead: "Eine US-Gesellschaft lässt sich selbst gründen, über einen Gründungsdienst oder mit FIAON Global. Der Unterschied liegt nicht in der Gründung selbst, sondern in allem danach: Steuern, Meldungen, Konten, Karten — und wer das koordiniert.",
     ziffern: [
       { wert: "3 Wege", label: "selbst, Gründungsdienst, FIAON Global" },
@@ -190,6 +196,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
         // Auf jeder Seite, auf der Finanzierung steht: der Satz, was gilt, wenn sie ausbleibt (S7, mit Fristbeginn, Ziffer 4 und Institut).
         nach: `Zur Finanzierung: ${satz("S7")}`,
       },
+      verweis("leistung", "de", "leistung"),
       { typ: "pakete", id: "mandat", h2: KARTE.h2, lead: KARTE.lead },
     ],
     fragen: [
@@ -198,5 +205,6 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { f: "Nennt FIAON Namen von Wettbewerbern?", a: "Nein. Der Vergleich beschreibt das übliche Angebot am Markt, nicht einzelne Anbieter." },
     ],
     weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"],
+    quellen: [Q.i5472, Q.delawareAgent, quelleA2("ao10", "de")],
   },
 ];

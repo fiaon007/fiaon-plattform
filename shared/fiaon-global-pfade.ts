@@ -93,6 +93,20 @@ export const GLOBAL_EN_PFADE: Record<string, string> = {
   "/business/wissen/nachteile-us-llc": "/en/business/knowledge/us-llc-disadvantages",
   "/business/aus-oesterreich": "/en/business/from-austria",
   "/business/was-ist-fiaon-global": "/en/business/what-is-fiaon-global",
+  // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 57 bis FG · 66; FG · 54–56 sind die Vertrauens-Seiten aus E-532).
+  "/business/wissen/us-llc-fristen": "/en/business/knowledge/us-llc-deadlines",
+  "/business/wissen/delaware-franchise-tax": "/en/business/knowledge/delaware-franchise-tax",
+  "/business/wissen/boi-meldung": "/en/business/knowledge/boi-report",
+  "/business/wissen/us-steuernummer": "/en/business/knowledge/us-tax-id-number",
+  "/business/wissen/w-8ben-e-formular": "/en/business/knowledge/w-8ben-e-form",
+  "/business/wissen/sales-tax-usa": "/en/business/knowledge/us-sales-tax",
+  "/business/wissen/esta-geschaeftsreise-usa": "/en/business/knowledge/esta-business-travel-usa",
+  "/business/wissen/markteintritt-usa-kosten": "/en/business/knowledge/us-market-entry-costs",
+  "/business/wissen/us-llc-laufende-kosten": "/en/business/knowledge/us-llc-annual-costs",
+  "/business/wissen/e2-visum-investitionssumme": "/en/business/knowledge/e2-visa-investment-amount",
+  // 25.11.2026 (E-530 Korb A2, A8): Übersicht der Werkzeuge (FG · 67) und Datenseite Gebühren und Fristen 2027 (FG · 68).
+  "/business/werkzeuge": "/en/business/tools",
+  "/business/wissen/us-gebuehren-fristen-2027": "/en/business/knowledge/us-state-fees-deadlines-2027",
   // Standorte
   "/business/partner": "/en/business/partners",
   // 25.11.2026 (E-532): die Vertrauens-Seiten

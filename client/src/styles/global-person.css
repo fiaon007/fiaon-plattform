@@ -1,0 +1,9 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE PERSONENSEITE DES GRÜNDERS (E-530) — /justin-schwarzott, /en/justin-schwarzott
+
+   Das Porträt steht seit E-542 als gläserner Gegenstand im Auftakt (auftakt/plan.ts, „team“) und trägt dort seinen
+   Pflichthinweis („Porträt mit KI erstellt“, KI-Verordnung Art. 50 Abs. 4). Hier bleibt nur eine Regel:
+   das Vertrauens-Band ohne die Presse-Zeile (sie steht auf dieser Seite im Abschnitt „In der Presse“) — drei Tatsachen
+   in drei Spalten statt vier; schmaler bleibt es bei der Regel von global-vertrauen.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1025px) { .gvt.ohne-presse .gvt-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

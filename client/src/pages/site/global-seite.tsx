@@ -77,18 +77,22 @@ import SeitenWeg from "@/components/site/global-seite/SeitenWeg";
 import GespraechKarte from "@/components/site/global-seite/GespraechKarte";
 import TeamLeiste from "@/components/site/global-seite/TeamLeiste";
 import { OrteKarte, RollenDreieck } from "@/components/site/global-seite/SeitenBausteine";
+import Werkzeug from "@/components/site/global-seite/Werkzeug";
 import NotFound from "@/pages/not-found";
 import { GLOBAL_WOERTER } from "@/i18n/global";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
 import {
-  globalSeite, globalKrumen, globalInhalt, globalSprache, GLOBAL_SEITE_WORTE, type GlobalBlock, type GlobalSeite,
+  globalSeite, globalKrumen, globalInhalt, globalSprache, verzeichnisEintragSicht, GLOBAL_SEITE_WORTE, type GlobalBlock, type GlobalSeite,
 } from "@shared/fiaon-global-seiten";
 import { globalMenuePunkt } from "@shared/fiaon-global-menue";
 import type { GlobalSchluessel } from "@shared/fiaon-global";
 import { globalStartPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
 // Feste Sätze und die Namen der Handlungen — eine Quelle, hier wird keiner getippt (Sprachleitfaden 5.3, 7).
 import { handlung, hauptHandlung, satz, satzLand, weitererSatz, type SatzLand } from "@shared/fiaon-global-saetze";
-import { businessArtikelAusPfad, businessArtikelPfad } from "@shared/fiaon-business-artikel";
+import {
+  businessArtikelAusPfad, businessArtikelPfad, aktuellZumThema, verwandteBeitraege, weiterlesenFuer, redaktionGruppen, istFirmenbonitaet,
+  verantwortlichTeile, redaktionQuellen, REDAKTION_LISTE_GRENZE, type RedaktionsEintrag,
+} from "@shared/fiaon-business-artikel";
 import { markdownZuHtml } from "@shared/fiaon-markdown";
 import { begriffStand, begriffeVerlinken, type Textteil } from "@shared/fiaon-global-begriffe";
 import { werbeEreignis } from "@/lib/werbung";
@@ -103,13 +107,14 @@ import "@/styles/global.css";
 import "@/styles/global-seiten.css";
 import "@/styles/global-grafik.css";
 import "@/styles/global-apple.css";
+import { Pfeil } from "@/components/site/global-seite/Pfeil";
 import "@/styles/global-kino.css";
 
 const ROEMISCH = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
 
-export function Pfeil({ groesse = 15 }: { groesse?: number }) {
-  return <svg width={groesse} height={groesse} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-}
+// E-530 (25.11.2026): Der Pfeil steht in einer eigenen kleinen Datei — die Anzeigen-Landingpage holt ihn von dort, ohne diesen
+// Chunk (Register + Werkzeuge) zu laden. Hier bleibt er für die Seite selbst und als Weitergabe für ältere Importe.
+export { Pfeil };
 
 type Sp = "de" | "en";
 const datumIn = (iso: string, sp: Sp) => new Date(`${iso}T12:00:00`).toLocaleDateString(sp === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "long", year: "numeric" });
@@ -130,7 +135,18 @@ export default function GlobalSeitePage() {
 // /ratgeber/<slug>. Jetzt sehen sie aus wie jede Seite von FIAON Global: Kopf mit Merkblatt, Inhaltsverzeichnis,
 // Antwortkarte, Abschnitte, Fragen, die Karte „Ein Mandat“. Der Text kommt aus dem Markdown der Redaktion — Abschnitt für Abschnitt.
 interface RedaktionsDaten { slug: string; titel: string; untertitel: string | null; teaser: string; inhalt: string; kategorie: string; land: string;
-  lesezeit: number; faq: { frage: string; antwort: string }[]; metaTitel: string; metaBeschreibung: string; veroeffentlichtAm: string | null; aktualisiertAm: string; bereich: string; sprache?: string }
+  lesezeit: number; faq: { frage: string; antwort: string }[]; metaTitel: string; metaBeschreibung: string; veroeffentlichtAm: string | null; aktualisiertAm: string; bereich: string; sprache?: string;
+  schlagworte?: string[] }
+
+/** E-530 Korb A2: ein Beitrag als Eintrag für Thema, „Verwandte Beiträge“ und „Weiterlesen“ — dieselben Felder wie im Vorrenderer. */
+const alsEintrag = (a: Pick<RedaktionsDaten, "slug" | "titel" | "land" | "veroeffentlichtAm" | "aktualisiertAm" | "schlagworte">, sp: Sp): RedaktionsEintrag => ({
+  slug: a.slug, titel: a.titel, sprache: sp, erschienen: String(a.veroeffentlichtAm || a.aktualisiertAm || "").slice(0, 10),
+  schlagworte: Array.isArray(a.schlagworte) ? a.schlagworte : [], land: a.land ?? null,
+});
+const WEITER_BISHER = {
+  de: ["/business/wissen", "/business/us-firmengruendung", "/business/firmenkarten-kapital", "/business/kosten"],
+  en: ["/en/business/knowledge", "/en/business/us-company-formation", "/en/business/us-business-credit-cards", "/en/business/costs"],
+} as const;
 
 function redaktionsSeite(a: RedaktionsDaten, sp: Sp): GlobalSeite {
   const en = sp === "en";
@@ -140,16 +156,20 @@ function redaktionsSeite(a: RedaktionsDaten, sp: Sp): GlobalSeite {
     const [kopf, ...rest] = t.split("\n");
     return { typ: "html" as const, id: `a${i + 1}`, h2: kopf.trim(), html: markdownZuHtml(rest.join("\n").trim()) };
   }).filter((b) => b.h2 && !/^(Quellen|Sources)$/i.test(b.h2));
-  const quellenTeil = teile.slice(1).find((t) => /^(Quellen|Sources)\s*$/i.test(t.split("\n")[0].trim()));
-  const quellen = quellenTeil ? Array.from(quellenTeil.matchAll(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g)).map((m) => ({ titel: m[1], url: m[2] })) : [];
+  // Dieselbe Regel wie im Vorrenderer (shared/fiaon-business-artikel.ts) — sie entscheidet auch, ob der Kasten „mit Quelle“ sagt.
+  const quellen = redaktionQuellen(a.inhalt);
   const [h1, ...h1rest] = a.titel.split(/:\s+/);
   const stand = (a.aktualisiertAm || a.veroeffentlichtAm || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
   const datum = datumIn(stand, sp);
+  // E-530 Korb A2 (A6 c, f): „Weiterlesen“ nach dem Thema des Beitrags (wie im Vorab-HTML); die Firmenbonität als eigene Gruppe.
+  const eintrag = alsEintrag(a, sp);
+  const nachThema = weiterlesenFuer(eintrag, sp);
+  const firmenbonitaet = istFirmenbonitaet(eintrag);
   return {
     pfad: businessArtikelPfad(a.slug, sp), sprache: sp, art: "wissen",
     seo: { titel: a.metaTitel || a.titel, beschreibung: a.metaBeschreibung || a.teaser },
     stand, erschienen: (a.veroeffentlichtAm || stand).slice(0, 10), kennung: en ? "Editorial" : "Redaktion",
-    auge: en ? "Knowledge · Latest from the editorial team" : "Wissen · Aktuell aus der Redaktion",
+    auge: firmenbonitaet ? (en ? "Knowledge · Business credit" : "Wissen · Firmenbonität") : (en ? "Knowledge · Latest from the editorial team" : "Wissen · Aktuell aus der Redaktion"),
     h1: h1rest.length ? `${h1}:` : a.titel, h1b: h1rest.length ? h1rest.join(": ") : undefined,
     lead: a.untertitel || a.teaser,
     blick: [
@@ -166,8 +186,7 @@ function redaktionsSeite(a: RedaktionsDaten, sp: Sp): GlobalSeite {
     ],
     fragen: a.faq.map((f) => ({ f: f.frage, a: f.antwort })),
     paket: "global_banking",
-    weiter: en ? ["/en/business/knowledge", "/en/business/us-company-formation", "/en/business/us-business-credit-cards", "/en/business/costs"]
-      : ["/business/wissen", "/business/us-firmengruendung", "/business/firmenkarten-kapital", "/business/kosten"],
+    weiter: nachThema.every((p) => !!globalSeite(p)) ? nachThema : [...WEITER_BISHER[sp]],
     quellen,
   };
 }
@@ -175,21 +194,60 @@ function redaktionsSeite(a: RedaktionsDaten, sp: Sp): GlobalSeite {
 /** E-530 (25.11.2026): Der Server legt die Artikeldaten ins Vorab-HTML (#fiaon-artikel-daten, server/lib/fiaon-ratgeber-seo.ts).
  *  Dann braucht die Seite beim ersten Laden keinen Abruf — und Suchmaschinen sehen den Text auch, wenn sie /api/ nicht laden.
  *  Vorher zeigte Googlebot beim Darstellen „Diese Seite existiert nicht“, weil die robots.txt /api/ sperrte (Prüfung A1). */
-function eingebetteterArtikel(slug: string): RedaktionsDaten | null {
+function eingebetteterArtikel(slug: string): { a: RedaktionsDaten; verwandt: RedaktionsEintrag[] | null } | null {
   try {
     const el = typeof document === "undefined" ? null : document.getElementById("fiaon-artikel-daten");
     if (!el?.textContent) return null;
     const j = JSON.parse(el.textContent);
     const a = j?.artikel as RedaktionsDaten | undefined;
-    return j?.ok && a && a.bereich === "business" && a.slug === slug ? a : null;
+    // E-530 Korb A2: die drei verwandten Beiträge reisen mit (server/lib/fiaon-ratgeber-seo.ts) — kein Abruf der Liste nötig.
+    return j?.ok && a && a.bereich === "business" && a.slug === slug ? { a, verwandt: Array.isArray(j.verwandt) ? j.verwandt : null } : null;
+  } catch { return null; }
+}
+
+// ── Die Liste der Redaktion für den Browser (E-530 Korb A2) ─────────────────────────────────────────────────────────────
+// Einmal je Sprache und Seitenaufruf geholt und geteilt: die Übersicht, „Aktuell zum Thema“ und „Verwandte Beiträge“ nach einem
+// Seitenwechsel ohne Datenblock. Erst lesen die Blöcke den Vorab-Datenblock (#fiaon-redaktion-daten, #fiaon-artikel-daten).
+// Nachprüfung 25.11.: die schmale Liste (felder=liste, ohne Artikeltext) mit derselben Grenze wie der Server; eine Fehlerantwort
+// (z. B. 500) wird nicht als leere Liste gemerkt — der nächste Block fragt neu.
+type ListenBeitrag = RedaktionsBeitrag & RedaktionsEintrag;
+const LISTEN: Partial<Record<Sp, Promise<ListenBeitrag[]>>> = {};
+function redaktionsListe(sp: Sp): Promise<ListenBeitrag[]> {
+  const da = LISTEN[sp];
+  if (da) return da;
+  const neu = fetch(`/api/fiaon/ratgeber?bereich=business&sprache=${sp}&felder=liste&limit=${REDAKTION_LISTE_GRENZE}`)
+    .then((r) => { if (!r.ok) throw new Error(`Liste ${r.status}`); return r.json(); })
+    .then((j) => (Array.isArray(j?.artikel) ? (j.artikel as any[]).map((x): ListenBeitrag => ({
+      ...alsEintrag(x, x?.sprache === "en" ? "en" : "de"), teaser: String(x?.teaser ?? ""), lesezeit: Number(x?.lesezeit) || 0, veroeffentlichtAm: x?.veroeffentlichtAm ?? null,
+      land: x?.land ?? "",
+    })) : []))
+    .catch(() => { delete LISTEN[sp]; return [] as ListenBeitrag[]; });
+  LISTEN[sp] = neu;
+  return neu;
+}
+
+/** „Aktuell zum Thema“ aus dem Vorab-HTML (#fiaon-redaktion-daten, server/lib/fiaon-global-seo.ts → redaktionDatenBlock) — oder null.
+ *  `art: null` mit leerer Liste heißt: Es passt kein Beitrag — endgültig, kein Abruf (Nachprüfung 25.11.). */
+type ThemaArt = "thema" | "redaktion" | null;
+function eingebetteteRedaktion(pfad: string): { art: ThemaArt; beitraege: RedaktionsEintrag[] } | null {
+  try {
+    const el = typeof document === "undefined" ? null : document.getElementById("fiaon-redaktion-daten");
+    if (!el?.textContent) return null;
+    const j = JSON.parse(el.textContent);
+    if (j?.pfad !== pfad || !Array.isArray(j.beitraege)) return null;
+    if (j.art === "thema" || j.art === "redaktion") return { art: j.art, beitraege: j.beitraege };
+    return j.art === null ? { art: null, beitraege: [] } : null;
   } catch { return null; }
 }
 
 function RedaktionsArtikel({ slug, sp }: { slug: string; sp: Sp }) {
-  const [s, setS] = useState<{ slug: string; seite: GlobalSeite; land: string } | null>(() => {
-    const a = eingebetteterArtikel(slug);
-    return a && (a.sprache === "en" ? "en" : "de") === sp ? { slug, seite: redaktionsSeite(a, sp), land: a.land ?? "" } : null;
+  const [s, setS] = useState<{ slug: string; seite: GlobalSeite; land: string; verwandt: RedaktionsEintrag[] | null } | null>(() => {
+    const e = eingebetteterArtikel(slug);
+    return e && (e.a.sprache === "en" ? "en" : "de") === sp ? { slug, seite: redaktionsSeite(e.a, sp), land: e.a.land ?? "", verwandt: e.verwandt } : null;
   });
+  // E-530 Korb A2 (A6 b): Ohne Datenblock (Seitenwechsel im Browser) rechnet der Browser die drei verwandten Beiträge selbst —
+  // aus der Liste der Redaktion, mit derselben Regel wie der Vorrenderer.
+  const [verwandt, setVerwandt] = useState<{ slug: string; liste: RedaktionsEintrag[] } | null>(null);
   const [fehlt, setFehlt] = useState(false);
   useEffect(() => {
     if (s?.slug === slug) return;
@@ -206,20 +264,31 @@ function RedaktionsArtikel({ slug, sp }: { slug: string; sp: Sp }) {
       const asp: Sp = a.sprache === "en" ? "en" : "de";
       // Falsche Sprache in der Adresse → auf die richtige (der Server leitet dasselbe per 301).
       if (asp !== sp) { window.location.replace(businessArtikelPfad(slug, asp)); return; }
-      setS({ slug, seite: redaktionsSeite(a, asp), land: a.land ?? "" });
+      setS({ slug, seite: redaktionsSeite(a, asp), land: a.land ?? "", verwandt: null });
+      void redaktionsListe(asp).then((liste) => { if (!vorbei) setVerwandt({ slug, liste: verwandteBeitraege(alsEintrag(a, asp), liste, 3) }); });
     }).catch(() => {});
     return () => { vorbei = true; };
   }, [slug, sp]);
   if (fehlt) return <NotFound />;
   if (!s || s.slug !== slug) return <Dunkel seite="business" sprache={sp} titel="FIAON Global" beschreibung=""><div style={{ minHeight: "70vh" }} /></Dunkel>;
+  const liste = s.verwandt ?? (verwandt?.slug === slug ? verwandt.liste : null);
   // E-542 Bau-3: Das Land des Artikels wählt den Start der ruhigen Atlas-Szene (Österreich nie hervorgehoben, E-488).
-  return <Seite s={s.seite} redaktionLand={s.land} />;
+  return <Seite s={s.seite} redaktionLand={s.land} redaktion={{ verwandt: liste ?? [] }} />;
 }
 
 // 29.10.2026 (E-459): Die Vorlage zeichnet auch Seiten außerhalb des Registers — die Vertrauensseite „Ist FIAON seriös?“
 // (pages/site/ist-fiaon-serioes.tsx) gibt ihren Datensatz (shared/fiaon-serioes-seite.ts) direkt hinein.
-export function GlobalSeitenAnsicht({ s }: { s: GlobalSeite }) {
-  return <Seite s={s} />;
+export function GlobalSeitenAnsicht({ s, zusatz }: { s: GlobalSeite; zusatz?: SeitenZusatz }) {
+  return <Seite s={s} zusatz={zusatz} />;
+}
+
+/**
+ * E-530 (25.11.2026): Zusätze für Seiten außerhalb des Registers — die Personenseite /justin-schwarzott
+ * (pages/site/justin-schwarzott.tsx). Register-Seiten tragen keine Zusätze.
+ */
+export interface SeitenZusatz {
+  /** Die Seite nennt die Presse-Zeile selbst (Abschnitt „In der Presse“) — dann lässt das Vertrauens-Band sie weg (je Seite genau einmal, Leitfaden 6.1). */
+  presseImText?: boolean;
 }
 
 /** Wörter der Vorlage, die keine festen Sätze sind (deutsch und englisch — die Wortwand liest sie hier). */
@@ -228,7 +297,7 @@ const VORLAGE_WORT = {
   en: { lesezeit: (min: number) => `Reading time: ${min} ${min === 1 ? "minute" : "minutes"}`, nachOben: "Back to top", honorar: "Fees", weiter: "Continue to the content" },
 } as const;
 
-function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string }) {
+function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redaktionLand?: string; zusatz?: SeitenZusatz; redaktion?: { verwandt: RedaktionsEintrag[] } }) {
   const sp = globalSprache(s);
   const t = GLOBAL_WOERTER[sp];
   const u = GLOBAL_SEITE_WOERTER[sp];
@@ -239,14 +308,35 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
   // E-379 (15.10.2026): Auf der Wissen-Übersicht stehen die neuesten Beiträge der Redaktion — jeden Tag einer
   // für Unternehmer (server/lib/fiaon-ratgeber-redaktion.ts). Nur deutsch: Die Redaktion schreibt deutsch.
   const mitAktuell = s.art === "hub";
-  const [aktuell, setAktuell] = useState<RedaktionsBeitrag[]>([]);
+  const [alleBeitraege, setAlleBeitraege] = useState<ListenBeitrag[]>([]);
   useEffect(() => {
     if (!mitAktuell) return;
     let vorbei = false;
-    fetch(`/api/fiaon/ratgeber?bereich=business&sprache=${sp}&limit=60`).then((r) => r.json())
-      .then((j) => { if (!vorbei) setAktuell(Array.isArray(j?.artikel) ? j.artikel : []); }).catch(() => {});
+    void redaktionsListe(sp).then((liste) => { if (!vorbei) setAlleBeitraege(liste); });
     return () => { vorbei = true; };
   }, [mitAktuell]);
+  // E-530 Korb A2 (A6 f): Die 20 Beiträge zur Firmenbonität vom 09.09.2026 stehen als eigene Gruppe unter „Aktuell aus der
+  // Redaktion“ — nur Darstellung, beide Gruppen bleiben verlinkt.
+  const { aktuell, firmenbonitaet } = useMemo(() => redaktionGruppen(alleBeitraege), [alleBeitraege]);
+  // E-530 Korb A2 (A6 a): „Aktuell zum Thema“ — auf jeder Register-Seite außer der Übersicht, dieselbe Auswahl wie im Vorab-HTML
+  // (server/lib/fiaon-global-seo.ts). Erst aus dem Datenblock der Seite, sonst aus der Liste der Redaktion.
+  const mitThema = !zusatz && !redaktion && s.art !== "hub" && globalSeite(s.pfad) === s;
+  const [thema, setThema] = useState<{ pfad: string; art: ThemaArt; beitraege: RedaktionsEintrag[] } | null>(() => {
+    const e = mitThema ? eingebetteteRedaktion(s.pfad) : null;
+    return e ? { pfad: s.pfad, ...e } : null;
+  });
+  useEffect(() => {
+    if (!mitThema || thema?.pfad === s.pfad) return;
+    let vorbei = false;
+    void redaktionsListe(sp).then((liste) => {
+      const r = aktuellZumThema(liste, { pfad: s.pfad, sprache: sp, land });
+      if (!vorbei) setThema({ pfad: s.pfad, art: r?.art ?? null, beitraege: r?.beitraege ?? [] });
+    });
+    return () => { vorbei = true; };
+  }, [mitThema, s.pfad]);
+  const themaBlock = thema?.pfad === s.pfad && thema.beitraege.length ? thema : null;
+  const verwandt = redaktion?.verwandt.length ? redaktion.verwandt : null;
+  const rw = u.redaktion;
   // E-439: Fachbegriffe im Fließtext verlinken — erstes Vorkommen, höchstens sechs je Seite (shared/fiaon-global-begriffe.ts).
   const begriffe = useMemo(() => {
     const stand = begriffStand(sp, s.pfad, (p) => !!globalSeite(p));
@@ -256,8 +346,16 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
   }, [s, sp]);
   const inhalt = useMemo(() => {
     const basis = globalInhalt(s);
-    return mitAktuell && aktuell.length ? [basis[0], { id: "aktuell", titel: AKTUELL_TITEL[sp] }, ...basis.slice(1)] : basis;
-  }, [s, mitAktuell, aktuell.length]);
+    const kopfTeil = mitAktuell && aktuell.length
+      ? [basis[0], { id: "aktuell", titel: AKTUELL_TITEL[sp] }, ...(firmenbonitaet.length ? [{ id: "redaktion-firmenbonitaet", titel: rw.firmenbonitaet }] : []), ...basis.slice(1)]
+      : mitAktuell && firmenbonitaet.length ? [basis[0], { id: "redaktion-firmenbonitaet", titel: rw.firmenbonitaet }, ...basis.slice(1)] : basis;
+    // Nach den Fragen: „Aktuell zum Thema“ (Register-Seiten) oder „Verwandte Beiträge“ (Beiträge der Redaktion).
+    return [
+      ...kopfTeil,
+      ...(themaBlock ? [{ id: "redaktion-thema", titel: themaBlock.art === "thema" ? rw.aktuellThema : rw.aktuellRedaktion }] : []),
+      ...(verwandt ? [{ id: "redaktion-verwandt", titel: rw.verwandt }] : []),
+    ];
+  }, [s, mitAktuell, aktuell.length, firmenbonitaet.length, themaBlock, verwandt, rw]);
   const nummer = useMemo(() => {
     const m = new Map<string, string>();
     let n = 0;
@@ -287,7 +385,7 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
   useEffect(() => {
     const worte = (text.current?.textContent ?? "").trim().split(/\s+/).filter(Boolean).length;
     setMinuten(worte ? Math.max(1, Math.round(worte / 220)) : 0);
-  }, [s, aktuell.length]);
+  }, [s, aktuell.length, firmenbonitaet.length, themaBlock, verwandt]);
 
   useEffect(() => {
     const neu = () => {
@@ -336,6 +434,9 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
   const klickBeauftragen = () => werbeEreignis("global_beauftragen_klick", { paket: paket ?? "", seite: s.pfad });
   const krumen = globalKrumen(s);
   const stand = u.stand(datumIn(s.stand, sp));
+  // E-530 Korb A2 (A9): Über jedem Ratgeber „Zuletzt geprüft am …“ — das Datum ist der Stand der Seite. Beiträge der Redaktion
+  // (redaktion gesetzt) sagen „Aktualisiert am …“, bis die Faktenprobe aus B5 läuft (Nachprüfung 25.11.).
+  const standZeile = s.art !== "wissen" ? stand : redaktion ? rw.aktualisiert(datumIn(s.stand, sp)) : rw.geprueft(datumIn(s.stand, sp));
   // Steht der Honorarrechner auf der Seite, ist ER die eine dunkle Fläche — das Schlussband bleibt dann hell.
   const mitRechner = s.bloecke.some((b) => b.typ === "finder");
   /** Die zwei Knöpfe einer Stelle: die Haupt-Handlung voll, das Gespräch hell — in Österreich nur das Gespräch. */
@@ -373,12 +474,12 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
               <h1 className="fg-h1 fd-h1"><span className="kn-zeile"><KinoWorte text={s.h1} /></span>{s.h1b && <><br /><em className="kn-zeile"><KinoWorte text={s.h1b} start={kinoWortZahl(s.h1)} /></em></>}</h1>
               <p className="fd-lead">{W(s.lead)}</p>
               <div className="fg-knoepfe fd-kopf-knoepfe">{knoepfe()}</div>
-              <p className="fd-kopf-stand">{stand}</p>
+              <p className="fd-kopf-stand">{standZeile}</p>
             </Auf>
             {/* E-542 Bau-3: der Platz des Gegenstands — feste Fläche von Anfang an, nichts verrutscht. Kein „Auf“ darum: Nie eine Deckkraft über Glas (E-346). */}
             {auftakt && <AuftaktPlatz>{auftakt.gegenstand ? <AuftaktGegenstandBild g={auftakt.gegenstand} sp={sp} /> : null}</AuftaktPlatz>}
             {/* A6: Am Handy steht „Stand …“ unter dem Gegenstand (der rückt so ins erste Bild); je Breite ist genau eine der beiden Zeilen zu sehen. */}
-            {auftakt && <p className="fd-kopf-stand at-stand-unten">{stand}</p>}
+            {auftakt && <p className="fd-kopf-stand at-stand-unten">{standZeile}</p>}
           </div>
           {/* E-533: der leise Winkel nach unten wie auf der Startseite (atmet, blendet beim Scrollen aus; nur ab Tablet). */}
           <a className="kn-weiter" href="#kurz" aria-label={v.weiter} onClick={(e) => { e.preventDefault(); document.getElementById("kurz")?.scrollIntoView({ behavior: glatt(), block: "start" }); }}>
@@ -431,6 +532,9 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
             </details>
 
             {mitAktuell && aktuell.length > 0 && <RedaktionAktuell beitraege={aktuell} nr={nummer.get("aktuell")} sp={sp} />}
+            {mitAktuell && firmenbonitaet.length > 0 && (
+              <RedaktionAktuell beitraege={firmenbonitaet} nr={nummer.get("redaktion-firmenbonitaet")} sp={sp} id="redaktion-firmenbonitaet" titel={rw.firmenbonitaet} lead={rw.firmenbonitaetLead} />
+            )}
 
             {s.bloecke.map((b, i) => <Baustein key={b.id} b={b} nr={nummer.get(b.id)} seite={s} sp={sp} land={land} begriffe={begriffe} onGespraech={oeffneGespraech}
               randUnten={b.typ === "hinweis" && !randDaneben(s.bloecke[i + 1])} />)}
@@ -443,6 +547,10 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
               </Abschnitt>
             )}
 
+            {themaBlock && <RedaktionListe id="redaktion-thema" nr={nummer.get("redaktion-thema")} h2={themaBlock.art === "thema" ? rw.aktuellThema : rw.aktuellRedaktion} beitraege={themaBlock.beitraege} sp={sp} />}
+            {verwandt && <RedaktionListe id="redaktion-verwandt" nr={nummer.get("redaktion-verwandt")} h2={rw.verwandt} beitraege={verwandt} sp={sp} />}
+            {s.art === "wissen" && <Verantwortlich sp={sp} stand={s.stand} titel={rw.verantwortlich} mitQuellen={!!s.quellen?.length} />}
+
             <footer className="fd-vermerk">
               <span><b>{u.vermerkStand}</b> {datumIn(s.stand, sp)} · <b>{u.vermerkRedaktion}</b> FIAON Global · <b>{u.vermerkKennung}</b> {s.kennung}</span>
               {s.quellen?.length ? (
@@ -451,7 +559,8 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
                   <ol>{s.quellen.map((q) => <li key={q.url}><a href={q.url} target="_blank" rel="noopener noreferrer">{q.titel}</a></li>)}</ol>
                 </details>
               ) : null}
-              <span>{u.vermerkHinweis}</span>
+              {/* Unter einem Ratgeber steht derselbe Satz im Kasten „Verantwortlich“ — dort genügt er einmal. */}
+              {s.art !== "wissen" && <span>{u.vermerkHinweis}</span>}
             </footer>
           </article>
         </div>
@@ -493,8 +602,9 @@ function Seite({ s, redaktionLand }: { s: GlobalSeite; redaktionLand?: string })
           </WeiterAbschnitt>
         )}
 
-        {/* ── Vertrauens-Band: vier Tatsachen mit Verweis, die Presse-Zeile genau einmal (Leitfaden 6.1) ── */}
-        <GlobalVertrauen sprache={sp} land={land} leitsatz />
+        {/* ── Vertrauens-Band: vier Tatsachen mit Verweis, die Presse-Zeile genau einmal (Leitfaden 6.1) ──
+            E-530: Nennt die Seite die Presse-Zeile selbst (Personenseite), steht sie hier nicht ein zweites Mal. */}
+        <GlobalVertrauen sprache={sp} land={land} leitsatz ohnePresse={!!zusatz?.presseImText} className={zusatz?.presseImText ? "ohne-presse" : ""} />
 
         {/* ── Schlussband — auf den Unterseiten die EINE dunkle Fläche: ruhiges Navy, Schrift, die Handlungen ── */}
         <section className={`fg-schluss ruhig${mitRechner ? " hell" : ""}`}>
@@ -561,13 +671,13 @@ const AKTUELL_SICHTBAR = 6;
  * ?bereich=business: Menü und Fußzeile bleiben die von FIAON Global (lib/bereich.ts — ein Geschäftskunde verlässt
  * die Business-Welt nie aus Versehen).
  */
-function RedaktionAktuell({ beitraege, nr, sp }: { beitraege: RedaktionsBeitrag[]; nr?: string; sp: Sp }) {
+function RedaktionAktuell({ beitraege, nr, sp, id = "aktuell", titel, lead }: { beitraege: RedaktionsBeitrag[]; nr?: string; sp: Sp; id?: string; titel?: string; lead?: string }) {
   const [alle, setAlle] = useState(false);
   const sichtbar = alle ? beitraege : beitraege.slice(0, AKTUELL_SICHTBAR);
   const am = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(sp === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" }) : "");
   return (
-    <Abschnitt id="aktuell">
-      <Kopf nr={nr} h2={AKTUELL_TITEL[sp]} lead={sp === "en" ? "New articles for business owners, with sources and dates." : "Neue Beiträge für Unternehmer, mit Quellen und Stand."} />
+    <Abschnitt id={id}>
+      <Kopf nr={nr} h2={titel ?? AKTUELL_TITEL[sp]} lead={lead ?? (sp === "en" ? "New articles for business owners, with sources and dates." : "Neue Beiträge für Unternehmer, mit Quellen und Stand.")} />
       <ul className="fd-verzeichnis">
         {sichtbar.map((b) => (
           <li key={b.slug}><a href={businessArtikelPfad(b.slug, sp)}>
@@ -582,6 +692,42 @@ function RedaktionAktuell({ beitraege, nr, sp }: { beitraege: RedaktionsBeitrag[
         </button>
       )}
     </Abschnitt>
+  );
+}
+
+/**
+ * E-530 Korb A2 (A6 a, b): „Aktuell zum Thema“ und „Verwandte Beiträge“ — drei Beiträge an Haarlinien (wie das Verzeichnis), mit
+ * Erscheinungstag und Titel, ohne weiteren Text. Dieselben Links stehen im Vorab-HTML.
+ */
+function RedaktionListe({ id, nr, h2, beitraege, sp }: { id: string; nr?: string; h2: string; beitraege: RedaktionsEintrag[]; sp: Sp }) {
+  return (
+    <Abschnitt id={id}>
+      <Kopf nr={nr} h2={h2} />
+      <ul className="fd-verzeichnis">
+        {beitraege.map((b) => (
+          <li key={b.slug}><a href={businessArtikelPfad(b.slug, b.sprache)}>
+            <span>{b.erschienen ? <span className="tag">{datumIn(b.erschienen, sp)}</span> : null}<span className="titel">{b.titel}</span></span>
+            <span className="pfeil"><Pfeil groesse={18} /></span>
+          </a></li>
+        ))}
+      </ul>
+    </Abschnitt>
+  );
+}
+
+/**
+ * E-530 Korb A2 (A9): der Kasten „Verantwortlich“ unter jedem Ratgeber und jedem Beitrag der Redaktion — Text aus der
+ * Gesamtprüfung (Anhang 5.1.3), der Name verlinkt die Personenseite, das Datum ist der Stand der Seite. Gestaltet wie die
+ * Antwortkarte (Linie links, dünne Schrift), nur kleiner gesetzt.
+ */
+function Verantwortlich({ sp, stand, titel, mitQuellen }: { sp: Sp; stand: string; titel: string; mitQuellen: boolean }) {
+  // „mit Quelle“ nur, wenn die Seite Quellen hat (die Beiträge zur Firmenbonität haben keine — Nachprüfung 25.11.).
+  const t = verantwortlichTeile(sp, stand, mitQuellen);
+  return (
+    <aside className="fd-antwort fd-verantwortlich" aria-label={titel} style={{ marginTop: 56 }}>
+      <span className="fd-marke">{titel}</span>
+      <p style={{ fontSize: "1rem", lineHeight: 1.6 }}>{t.vor}<a href={t.pfad}>{t.name}</a>{t.nach}</p>
+    </aside>
   );
 }
 
@@ -745,11 +891,12 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
           <Kopf nr={nr} h2={b.h2} lead={b.lead} />
           <ul className="fd-verzeichnis">
             {b.eintraege.map((e) => {
-              const z = globalSeite(e.pfad);
-              if (!z) return null;
+              // E-530: eigene Angaben des Eintrags (Titel, Text oder keine Textzeile) — sonst die der Zielseite.
+              const v = verzeichnisEintragSicht(e);
+              if (!v) return null;
               return (
                 <li key={e.pfad}><a href={e.pfad}>
-                  <span><span className="tag">{e.tag ?? z.auge}</span><span className="titel">{z.h1}{z.h1b ? ` ${z.h1b}` : ""}</span><span className="text">{z.seo.beschreibung}</span></span>
+                  <span><span className="tag">{v.tag}</span><span className="titel">{v.titel}</span>{v.text && <span className="text">{v.text}</span>}</span>
                   <span className="pfeil"><Pfeil groesse={18} /></span>
                 </a></li>
               );
@@ -772,5 +919,22 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
           <div className="fd-html" dangerouslySetInnerHTML={{ __html: b.html }} />
         </Abschnitt>
       );
+    // E-530 (25.11.2026): ein interaktives Werkzeug — Felder und Rechnung aus shared/fiaon-global-seiten/werkzeuge/<rechner>.ts.
+    // Beim Laden zeigt es das Ergebnis der festen Beispiel-Eingabe (dasselbe steht im Vorab-HTML). Ein heller Kasten in der
+    // Textspalte, nicht breit — die Randnotiz davor darf daneben stehen (randDaneben).
+    case "werkzeug":
+      return (
+        <Abschnitt id={b.id}>
+          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <Werkzeug b={b} sp={sp} seite={seite.pfad} />
+        </Abschnitt>
+      );
+    default: {
+      // E-530: Wächter für alle Bausteine — ein neuer Typ ohne Fall hier ist ein Fehler für tsc, nicht still eine leere Stelle.
+      // Zur Laufzeit (etwa ein unbekannter Typ aus der Redaktion) bleibt die Stelle leer, statt dass React an einem Objekt abstürzt.
+      const nie: never = b;
+      void nie;
+      return null;
+    }
   }
 }

@@ -16,12 +16,16 @@ const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, 
 // 25.08.2026: Hier stand "https://www.fiaon.com". GEMESSEN: www antwortet mit
 // 301 auf die Adresse ohne www — jede Sitemap-Zeile und jedes Canonical
 // schickte Google also erst durch eine Umleitung. Eine Adresse, eine Wahrheit.
-import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf, vorabErsatzschrift } from "./fiaon-seiten-seo";
+import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, websiteLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf, vorabErsatzschrift } from "./fiaon-seiten-seo";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { titelPixel, TITEL_MAX_PX } from "@shared/fiaon-pixel";
 import { ogBusinessArtikelBild } from "@shared/fiaon-og-business-regeln";
+// E-530 Korb A2: Thema, verwandte Beiträge, Weiterlesen, Kasten „Verantwortlich“ — und die Liste der Redaktion aus dem Speicher.
+import { verwandteBeitraege, weiterlesenFuer, verantwortlichTeile, redaktionDatum, redaktionQuellen, schlagworteLesen, REDAKTION_WORTE, type RedaktionsEintrag } from "@shared/fiaon-business-artikel";
+import { businessArtikel, businessArtikelGeladen, businessArtikelLaden, type BusinessArtikel } from "./fiaon-business-artikel-liste";
 import { SEO_SEITEN } from "@shared/fiaon-seo-seiten";
 import { globalSeite } from "@shared/fiaon-global-seiten";
+import { gruenderVerweis } from "@shared/fiaon-gruender";
 import { ensureRatgeberTabelle, zeile, artikelOeffentlich } from "./fiaon-ratgeber-redaktion";
 
 // Titel für die Trefferliste: höchstens 60 Zeichen. Der Report vom 02.09.
@@ -43,7 +47,9 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
     const liste = rows.map((r) => `<li><a href="/ratgeber/${esc(r.slug)}"><h3>${esc(r.titel)}</h3></a><p>${esc(r.teaser)}</p></li>`).join("");
     const inhalt = `<main><article><h1>Ratgeber: Bonität verstehen – SCHUFA, KSV, CRIF</h1><p>Welche Einträge angreifbar sind, wie die kostenlose Auskunft funktioniert, was trotz Eintrag realistisch ist – geprüft, ehrlich, ohne Versprechen. Für Deutschland, Österreich und die Schweiz.</p><section><h2>Alle Artikel</h2><ul>${liste}</ul></section>${pfeilerLinks()}</article></main>`;
     const ld = [
-      organisationLd(),
+      // E-530 A12 (25.11.2026): ohne subOrganization — der Knoten #fiaon-global steht auf Privat-Seiten nicht (Verweis ins Leere);
+      // der WebSite-Knoten steht wie auf jeder vorgerenderten Seite.
+      organisationLd(undefined, { globalKnoten: false }), websiteLd(),
       { "@context": "https://schema.org", "@type": "CollectionPage", name: "FIAON Ratgeber", url: `${BASIS}/ratgeber`, inLanguage: "de",
         hasPart: rows.map((r) => ({ "@type": "Article", headline: r.titel, url: `${BASIS}/ratgeber/${r.slug}`, datePublished: r.published_at })) },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "FIAON", item: `${BASIS}/privat` }, { "@type": "ListItem", position: 2, name: "Ratgeber", item: `${BASIS}/ratgeber` }] },
@@ -66,7 +72,8 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
   const faqHtml = faq.length ? `<section><h2>Häufige Fragen</h2>${faq.map((f: any) => `<h3>${esc(f.frage)}</h3><p>${esc(f.antwort)}</p>`).join("")}</section>` : "";
   const inhalt = `<main><article><p><a href="${krume1.pfad}">${krume1.name}</a> › <a href="${krume2.pfad}">${krume2.name}</a> › ${esc(kat)}</p><h1>${esc(a.titel)}</h1>${a.untertitel ? `<p>${esc(a.untertitel)}</p>` : ""}<p>Von ${esc(AUTORIN.name)}, ${esc(AUTORIN.rolle)} · ${new Date(a.published_at || a.updated_at).toLocaleDateString("de-DE")} · ${a.lesezeit} Min. Lesezeit</p>${body}${faqHtml}${pfeilerLinks(a.kategorie)}</article></main>`;
   const ld = [
-    organisationLd(),
+    // E-530 A12: wie oben — ohne Verweis auf #fiaon-global, den es auf dieser Seite nicht gibt; der WebSite-Knoten auf jeder Seite.
+    organisationLd(undefined, { globalKnoten: false }), websiteLd(),
     { "@context": "https://schema.org", "@type": "Article", headline: a.titel, description: a.teaser, inLanguage: "de", datePublished: a.published_at, dateModified: a.updated_at,
       author: { "@type": "Person", name: AUTORIN.name, jobTitle: AUTORIN.rolle }, publisher: { "@id": `${BASIS}/#organisation` },
       mainEntityOfPage: url, keywords: schlag.join(", "), articleSection: kat, wordCount: textAusMarkdown(a.inhalt).split(" ").length },
@@ -143,6 +150,29 @@ export async function businessArtikelHtml(slug: string, sprache: "de" | "en"): P
   if (!a || a.bereich !== "business") return null;
   const sp: "de" | "en" = a.sprache === "en" ? "en" : "de";
   if (sp !== sprache) return { umleiten: businessArtikelPfad(slug, sp) };
+  // E-530 Korb A2: die Liste der Redaktion (Speicher; direkt nach dem Start einmal geladen) — für „Verwandte Beiträge“.
+  // Nur warten, wenn sie noch nie geladen wurde (eine leere Sprache ist eine Antwort; nach einem Fehler wartet das Laden selbst).
+  if (!businessArtikelGeladen()) await businessArtikelLaden();
+  // Das Sprachpaar (A6 e) prüft die Schwester direkt in der Tabelle — nicht in der gekappten Liste (Nachprüfung 25.11.: fiele eine
+  // der beiden aus dem Fenster, stünde hreflang nur noch auf einer Seite). Ein Abruf über den eindeutigen Slug.
+  const zeiger = a.schwester_slug ? String(a.schwester_slug) : "";
+  const schwestern = zeiger ? ((await sqlPool`SELECT slug, sprache, schwester_slug FROM fiaon_ratgeber
+      WHERE slug = ${zeiger} AND status = 'veroeffentlicht' AND bereich = 'business' LIMIT 1`) as any[])
+    .map((r): SchwesterZeile => ({ slug: String(r.slug), sprache: r.sprache === "en" ? "en" : "de", schwester: r.schwester_slug ? String(r.schwester_slug) : null })) : [];
+  return { html: businessArtikelVorab(html, a, businessArtikel(sp), schwestern) };
+}
+
+/** Was das Sprachpaar von einem Beitrag braucht: Slug, Sprache und sein eigener Zeiger zurück. */
+export type SchwesterZeile = Pick<BusinessArtikel, "slug" | "sprache" | "schwester">;
+
+/**
+ * Das Vorab-HTML eines Business-Beitrags aus seiner Datenbankzeile (`a`, SELECT *) — rein, ohne Datenbank (E-530 Korb A2:
+ * so prüft scripts/pruef-e530-a2-redaktion.ts denselben Weg). `liste` = Beiträge derselben Sprache, `kandidaten` = mögliche
+ * Schwestern (die Zeile aus schwester_slug; der Prüfstand gibt seine ganze Liste).
+ */
+export function businessArtikelVorab(html: string, a: any, liste: readonly BusinessArtikel[], kandidaten: readonly SchwesterZeile[]): string {
+  const slug = String(a.slug);
+  const sp: "de" | "en" = a.sprache === "en" ? "en" : "de";
   const en = sp === "en";
   const pfad = businessArtikelPfad(slug, sp);
   const url = `${BASIS}${pfad}`;
@@ -153,19 +183,43 @@ export async function businessArtikelHtml(slug: string, sprache: "de" | "en"): P
   const schlag = (typeof a.schlagworte === "string" ? JSON.parse(a.schlagworte) : a.schlagworte) || [];
   const kat = (KATEGORIEN as any)[a.kategorie]?.label || (en ? "Knowledge" : "Wissen");
   const datum = new Date(a.published_at || a.updated_at).toLocaleDateString(en ? "en-GB" : "de-DE", { day: "numeric", month: "long", year: "numeric" });
+  const erschienen = new Date(a.published_at || a.updated_at).toISOString();
   const byline = en ? `FIAON Global editorial team · ${datum} · ${a.lesezeit} min read` : `Redaktion FIAON Global · ${datum} · ${a.lesezeit} Min. Lesezeit`;
-  const weiterPfade = en ? PFEILER_BUSINESS_EN : PFEILER_BUSINESS;
-  const weiter = weiterPfade.map((p) => globalSeite(p)).filter(Boolean)
+  // ── E-530 Korb A2 (25.11.2026, Gesamtprüfung A6 b, c, e und A9) ──────────────────────────────────────────────────────────
+  // Thema aus Titel und Schlagworten (shared/fiaon-business-artikel.ts): „Weiterlesen“ nach Thema statt immer derselben vier
+  // Seiten, drei „Verwandte Beiträge“, das Sprachpaar aus schwester_slug, oben „Aktualisiert am“ und unten „Verantwortlich“.
+  // Nachprüfung 25.11.: „Zuletzt geprüft am“ erst, wenn die Faktenprobe aus B5 läuft (dann mit deren Datum, nicht updated_at) —
+  // bis dahin prüft die Redaktion nur Wortwahl, Länge, Abschnitte und Fragen. „mit Quelle“ nur, wenn der Beitrag Quellen hat.
+  const stand = new Date(a.updated_at || a.published_at).toISOString().slice(0, 10);
+  const eintrag: RedaktionsEintrag = { slug: a.slug, titel: a.titel, sprache: sp, erschienen: erschienen.slice(0, 10), schlagworte: schlagworteLesen(a.schlagworte), land: a.land ?? null };
+  const verwandt = verwandteBeitraege(eintrag, liste, 3);
+  const weiterPfade = weiterlesenFuer(eintrag, sp);
+  const weiterSeiten = weiterPfade.map((p) => globalSeite(p)).filter(Boolean);
+  // Fehlt eine Seite des Themas im Register (umbenannt), bleiben die bisherigen vier — nie ein leeres „Weiterlesen“.
+  const weiter = (weiterSeiten.length === 4 ? weiterSeiten : (en ? PFEILER_BUSINESS_EN : PFEILER_BUSINESS).map((p) => globalSeite(p)).filter(Boolean))
     .map((s) => `<li><a href="${esc(s!.pfad)}">${esc(`${s!.h1}${s!.h1b ? ` ${s!.h1b}` : ""}`)}</a> – ${esc(s!.seo.beschreibung)}</li>`).join("");
+  const w = REDAKTION_WORTE[sp];
+  const verwandtHtml = verwandt.length ? `<nav aria-label="${esc(w.verwandt)}"><h2>${esc(w.verwandt)}</h2><ul>${verwandt.map((v) => `<li><a href="${esc(businessArtikelPfad(v.slug, v.sprache))}">${esc(v.titel)}</a></li>`).join("")}</ul></nav>` : "";
+  const vt = verantwortlichTeile(sp, stand, redaktionQuellen(a.inhalt).length > 0);
+  const verantwortlichHtml = `<aside aria-label="${esc(w.verantwortlich)}"><h2>${esc(w.verantwortlich)}</h2><p>${esc(vt.vor)}<a href="${esc(vt.pfad)}">${esc(vt.name)}</a>${esc(vt.nach)}</p></aside>`;
+  // Sprachpaar (A6 e): nur wenn die Schwester veröffentlicht ist, in der anderen Sprache steht und zurück auf diesen Beitrag zeigt.
+  const zeiger = a.schwester_slug ? String(a.schwester_slug) : "";
+  const schwester = zeiger ? kandidaten.find((x) => x.slug === zeiger && x.sprache !== sp && x.schwester === slug) ?? null : null;
+  const schwesterUrl = schwester ? `${BASIS}${businessArtikelPfad(schwester.slug, schwester.sprache)}` : null;
+  const alternativen = schwesterUrl ? { de: en ? schwesterUrl : url, en: en ? url : schwesterUrl } : undefined;
   const faqHtml = faq.length ? `<section><h2>${en ? "Frequently asked questions" : "Häufige Fragen"}</h2>${faq.map((f: any) => `<h3>${esc(f.frage)}</h3><p>${esc(f.antwort)}</p>`).join("")}</section>` : "";
-  const inhalt = `<main><nav aria-label="${en ? "Breadcrumbs" : "Brotkrumen"}"><ol><li><a href="${wurzel}">FIAON Global</a></li><li><a href="${hub}">${en ? "Knowledge" : "Wissen"}</a></li></ol></nav><article><h1>${esc(a.titel)}</h1>${a.untertitel ? `<p>${esc(a.untertitel)}</p>` : ""}<p>${esc(byline)}</p>${markdownZuHtml(a.inhalt)}${faqHtml}<nav aria-label="${en ? "Read on" : "Weiterlesen"}"><h2>${en ? "Read on" : "Weiterlesen"}</h2><ul>${weiter}</ul></nav></article></main>`;
+  const inhalt = `<main><nav aria-label="${en ? "Breadcrumbs" : "Brotkrumen"}"><ol><li><a href="${wurzel}">FIAON Global</a></li><li><a href="${hub}">${en ? "Knowledge" : "Wissen"}</a></li></ol></nav><article><h1>${esc(a.titel)}</h1>${a.untertitel ? `<p>${esc(a.untertitel)}</p>` : ""}<p>${esc(byline)}</p><p>${esc(w.aktualisiert(redaktionDatum(stand, sp)))}</p>${markdownZuHtml(a.inhalt)}${faqHtml}${verwandtHtml}${verantwortlichHtml}<nav aria-label="${en ? "Read on" : "Weiterlesen"}"><h2>${en ? "Read on" : "Weiterlesen"}</h2><ul>${weiter}</ul></nav></article></main>`;
   const bild = ogBusinessArtikelBild(slug, sp);
   const ld = [
     // E-530 (25.11.2026, Prüfung A2): die Business-Fassung des Firmenblocks — vorher trugen alle Global-Beiträge die Privat-Fassung
     // („Betriebssystem für Bonität … Konto- und Kartenanträge … Deutschland, Österreich und die Schweiz“), auf EN-Seiten deutsch.
-    organisationLd("business", { sprache: sp }), globalOrganisationLd(sp),
+    organisationLd("business", { sprache: sp }), globalOrganisationLd(sp), websiteLd(),
     { "@context": "https://schema.org", "@type": "Article", "@id": `${url}#seite`, headline: a.titel, description: a.teaser, inLanguage: sp, datePublished: a.published_at, dateModified: a.updated_at,
       author: { "@id": `${BASIS}/#fiaon-global` }, publisher: { "@id": `${BASIS}/#fiaon-global` }, mainEntityOfPage: url, image: bild?.url,
+      // E-530 (25.11.2026): verantwortlich ist der Director (die Person auf /justin-schwarzott); Verfasser bleibt die Redaktion.
+      accountablePerson: gruenderVerweis(),
+      // E-530 Korb A2 (A6 e): das Sprachpaar auch im Datenblock — die deutsche Fassung ist das Original, die englische die Übersetzung.
+      ...(schwesterUrl ? (en ? { translationOfWork: { "@id": `${schwesterUrl}#seite` } } : { workTranslation: { "@id": `${schwesterUrl}#seite` } }) : {}),
       keywords: schlag.join(", "), articleSection: kat, wordCount: textAusMarkdown(a.inhalt).split(" ").length },
     faq.length ? { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f: any) => ({ "@type": "Question", name: f.frage, acceptedAnswer: { "@type": "Answer", text: f.antwort } })) } : null,
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -173,18 +227,22 @@ export async function businessArtikelHtml(slug: string, sprache: "de" | "en"): P
       { "@type": "ListItem", position: 2, name: en ? "Knowledge" : "Wissen", item: `${BASIS}${hub}` },
       { "@type": "ListItem", position: 3, name: a.titel, item: url }] },
   ].filter(Boolean);
-  const erschienen = new Date(a.published_at || a.updated_at).toISOString();
   const { kopf, fuss } = seoRahmenBusiness(sp);
   const out = vorabErsatzschrift(businessKopf(kopfEinsetzen(html, {
     titel: businessTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld,
-    og: { type: "article", erschienen, geaendert: new Date(a.updated_at).toISOString() }, sprache: sp,
+    og: { type: "article", erschienen, geaendert: new Date(a.updated_at).toISOString() }, sprache: sp, alternativen,
     ...(bild ? { bild: bild.url, bildAlt: bild.alt } : {}),
   })));
   // E-530 (25.11.2026, Prüfung A1): Die Artikeldaten reisen im Vorab-HTML mit (außerhalb von #root, React ersetzt nur #root).
   // So zeichnet der Browser — und Googlebot beim Darstellen — den Beitrag ohne Abruf von /api/. Dieselbe Auswahl wie die API.
-  const daten = JSON.stringify({ ok: true, artikel: artikelOeffentlich(zeile(a)) })
+  // E-530 Korb A2: dazu die drei verwandten Beiträge und die Schwester — der Browser zeigt sie ohne weiteren Abruf.
+  const daten = JSON.stringify({
+    ok: true, artikel: artikelOeffentlich(zeile(a)),
+    verwandt: verwandt.map((v) => ({ slug: v.slug, titel: v.titel, sprache: v.sprache, erschienen: v.erschienen })),
+    schwester: schwester ? { slug: schwester.slug, sprache: schwester.sprache, pfad: businessArtikelPfad(schwester.slug, schwester.sprache) } : null,
+  })
     .replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   // Ersetzen immer über eine Funktion: Ein „$&“ oder „$'“ im Artikeltext würde sonst als Ersetzungsmuster gelesen.
   const mitDaten = out.replace("</body>", () => `<script type="application/json" id="fiaon-artikel-daten">${daten}</script></body>`);
-  return { html: mitDaten.replace('<div id="root"></div>', () => `<div id="root"><div class="vorab vorab-hell">${kopf}${inhalt}${fuss}</div></div>`) };
+  return mitDaten.replace('<div id="root"></div>', () => `<div id="root"><div class="vorab vorab-hell">${kopf}${inhalt}${fuss}</div></div>`);
 }

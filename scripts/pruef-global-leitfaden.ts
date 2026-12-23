@@ -560,7 +560,14 @@ function pruefe(einheiten: Einheit[], s: SaetzeWissen): Treffer[] {
 // 6  SAMMLER A — Daten-Dateien: die Zeichenketten der exportierten Objekte, mit Pfad zum Feld
 // ═══════════════════════════════════════════════════════════════════════════
 /** Felder ohne Seitentext: Adressen, Schlüssel, Datumsangaben, Notizen für uns. */
-const KEIN_TEXT_FELD = /^(?:pfad|art|stand|erschienen|robots|key|kennung|url|paket|typ|id|schwester|sprache|auftraggeber|gruppe|bild|bildAlt|icon|href|slug|datei|vorbehalt|wofuer|adresse|extern|status|prio|zeitzone|schluessel|weiter|krumen|canonical|quellen|eigenerVorrenderer|werkzeug|nr)$/;
+// E-530: rechner (Schlüssel des Werkzeugs), rechne und proben (Funktionen der Werkzeug-Module) sind Maschinenwerte — die Ergebnistexte
+// der Werkzeuge liest die Wand aus WERKZEUG_ERGEBNISSE (shared/fiaon-global-seiten/werkzeuge/ergebnisse.ts), in beiden Sprachen.
+const KEIN_TEXT_FELD = /^(?:pfad|art|stand|erschienen|robots|key|kennung|url|paket|typ|id|schwester|sprache|auftraggeber|gruppe|bild|bildAlt|icon|href|slug|datei|vorbehalt|wofuer|adresse|extern|status|prio|zeitzone|schluessel|weiter|krumen|canonical|quellen|eigenerVorrenderer|werkzeug|nr|rechner|rechne|proben)$/;
+/**
+ * E-530 (25.11.2026): Diese Schlüssel sind nur als TEXT ein Maschinenwert (werkzeug: "antwort_senden"). Steht darunter ein
+ * Objekt oder eine Liste (Rahmenwörter eines Bausteins), liest die Wand es — sonst ginge ein ganzer Teilbaum ungeprüft durch.
+ */
+const NUR_ALS_TEXT_KEIN_TEXT = /^(?:werkzeug)$/;
 const keinText = (t: string): boolean => {
   const x = t.trim();
   if (x.length < 2 || !/\p{L}{2}/u.test(x)) return true;
@@ -574,6 +581,8 @@ const AT_SCHLUESSEL = /(?:^|[a-z_.\-])AT$|[a-z]At$|[öÖ]sterreich|oesterreich|a
 const CH_SCHLUESSEL = /(?:^|[a-z_.\-])CH$|[a-z]Ch$|schweiz|switzerland/i;
 let LAENDER: { AT: readonly string[]; CH: readonly string[] } = { AT: ["/business/aus-oesterreich", "/en/business/from-austria"], CH: ["/business/aus-der-schweiz", "/en/business/from-switzerland"] };
 const VERTRAUEN_PFADE = ["/ist-fiaon-serioes", "/en/is-fiaon-legit"];
+/** E-530 (25.11.2026): die Personenseite des Gründers — eine Unterseite von FIAON Global außerhalb des Registers. */
+const PERSON_PFADE = ["/justin-schwarzott", "/en/justin-schwarzott"];
 
 /** Sprache und Flächen einer Seite aus ihrer Adresse und Art. */
 function seitenKontext(pfad: string, art?: string): { sprache: Sprache; flaechen: Flaeche[] } {
@@ -720,7 +729,7 @@ function gehe(wert: unknown, feld: string, schluessel: string, eltern: any, lauf
     feld = `${feld.replace(/\[\d+\]$/, "")}〈${seite.pfad}〉`;
   }
   for (const [k, v] of Object.entries(wert as Record<string, unknown>)) {
-    if (KEIN_TEXT_FELD.test(k)) { if (typeof v === "string") roh.add(glatt(v)); else for (const t of alleTexte(v, [], [])) roh.add(glatt(t)); continue; }
+    if (KEIN_TEXT_FELD.test(k) && !(NUR_ALS_TEXT_KEIN_TEXT.test(k) && v !== null && typeof v === "object")) { if (typeof v === "string") roh.add(glatt(v)); else for (const t of alleTexte(v, [], [])) roh.add(glatt(t)); continue; }
     let naechster = hier;
     // Sprache aus dem Schlüssel: { de: …, en: … }, titelEn, GLOBAL_VERBUNDEN_EN
     if (k === "en" || k === "EN" || /[a-z]En$|_EN$/.test(k)) naechster = { ...naechster, sprache: "en" };
@@ -994,7 +1003,9 @@ async function sammleLlms(): Promise<Einheit[]> {
   return aus;
 }
 
-const LD_KEIN_TEXT = /^(?:@context|@type|@id|url|item|image|logo|sameAs|inLanguage|datePublished|dateModified|priceCurrency|price|lowPrice|highPrice|email|telephone|streetAddress|postalCode|addressCountry|addressLocality|propertyID|value|contactType|availableLanguage|applicationCategory|operatingSystem|position|identifier|width|height|target|urlTemplate|availability|validFrom|offerCount|isPartOf|mainEntityOfPage|publisher|author|provider|contentUrl|thumbnailUrl|foundingDate|legalName|areaServed)$/;
+// E-530 (25.11.2026): givenName/familyName (Vor- und Nachname der Person) und dateCreated sind Namen und Daten, kein Satz —
+// „Schwarzott“ allein ist dort der Nachname des Gründers, keine Gesellschaft (Leitplanke 7 gilt für Sätze).
+const LD_KEIN_TEXT = /^(?:@context|@type|@id|url|item|image|logo|sameAs|inLanguage|datePublished|dateModified|dateCreated|priceCurrency|price|lowPrice|highPrice|email|telephone|streetAddress|postalCode|addressCountry|addressLocality|propertyID|value|contactType|availableLanguage|applicationCategory|operatingSystem|position|identifier|width|height|target|urlTemplate|availability|validFrom|offerCount|isPartOf|mainEntityOfPage|publisher|author|provider|contentUrl|thumbnailUrl|foundingDate|legalName|areaServed|givenName|familyName)$/;
 
 async function sammleDatenbloecke(pfade: string[], extra: Treffer[]): Promise<Einheit[]> {
   await lade("server/lib/fiaon-global-seo.ts");
@@ -1050,7 +1061,7 @@ async function sammleDatenbloecke(pfade: string[], extra: Treffer[]): Promise<Ei
 const NICHT_TEIL = /^shared\/fiaon-global-angebot|^shared\/fiaon-pakete\.ts$|^client\/src\/pages\/business-(?:auftrag|konto|angebot)|GlobalKontoLeiste\.tsx$|^client\/src\/pages\/(?:start|chef|agent|admin)|^scripts\/(?:pruef-|seo-wortverbote)/;
 /** Nur reine Daten-Dateien werden geladen (ausgeführt). Alles andere — Skripte, Server, Bausteine — wird nur als Quelltext gelesen. */
 const LADBAR = (datei: string): boolean => datei.startsWith("shared/") || datei.startsWith("client/src/i18n/");
-const istGlobalSeoPfad = (p: string): boolean => p === "/" || p === "/en" || /^\/(?:en\/)?business(?:\/(?:start|mustervertrag|widerrufsbelehrung|privatpersonen|private-individuals))?$/.test(p) || VERTRAUEN_PFADE.includes(p);
+const istGlobalSeoPfad = (p: string): boolean => p === "/" || p === "/en" || /^\/(?:en\/)?business(?:\/(?:start|mustervertrag|widerrufsbelehrung|privatpersonen|private-individuals))?$/.test(p) || VERTRAUEN_PFADE.includes(p) || PERSON_PFADE.includes(p);
 const FLAECHEN_JE_DATEI: Record<string, Flaeche[]> = {
   "shared/fiaon-global-verkauf.ts": ["startseite"],
   [SAETZE_DATEI]: ["startseite", "saetze"],
@@ -1086,14 +1097,16 @@ function findeDateien(ordner: string, endung: RegExp, tief = true): string[] {
 }
 function alleQuellen(): string[] {
   const seiten = findeDateien("shared/fiaon-global-seiten", /\.ts$/).filter((d) => !/\/typen\.ts$/.test(d));
-  // Die Datei, in der eine Seite geschrieben ist, kommt vor den Sammel-Dateien: erst e439/, dann der Rest, index.ts zuletzt.
-  const rang = (d: string): number => (d === REGISTER_INDEX ? 3 : /wissen-e439\.ts$/.test(d) ? 2 : /\/e439\//.test(d) ? 0 : 1);
+  // Die Datei, in der eine Seite geschrieben ist, kommt vor den Sammel-Dateien: erst e439/ und e530/ (E-530), dann der Rest, index.ts zuletzt.
+  const rang = (d: string): number => (d === REGISTER_INDEX ? 3 : /wissen-e(439|530)\.ts$/.test(d) ? 2 : /\/e(439|530)\//.test(d) ? 0 : 1);
   seiten.sort((a, b) => rang(a) - rang(b) || a.localeCompare(b));
   return [
     SAETZE_DATEI,
     "shared/fiaon-global-verkauf.ts",
     ...seiten,
     "shared/fiaon-global-menue.ts", "shared/fiaon-global-begriffe.ts", "shared/fiaon-global-partner.ts", "shared/fiaon-serioes-seite.ts",
+    // E-530 (25.11.2026): die Personenseite des Gründers — Seitentext und Kopf.
+    "shared/fiaon-gruender-seite.ts", "shared/fiaon-gruender.ts",
     "shared/fiaon-seo-seiten.ts", "shared/fiaon-seo-fragen.ts",
     // E-542: die Wörter der gläsernen Urkunde und der Karte (Hero „Die Überfahrt“, zweiter Akt).
     "shared/fiaon-global-ueberfahrt.ts",
@@ -1134,7 +1147,8 @@ const merke = (einheiten: Einheit[]): void => { for (const e of einheiten) merke
 
 async function lese(datei: string, s: SaetzeWissen, alleSeitenPfade: () => Promise<string[]>): Promise<Lese> {
   if (NICHT_TEIL.test(datei)) return { einheiten: [], treffer: [], notiz: "nicht Teil der Wortwand (Vertrag, Angebot, Portal, /start, Privat-Seite oder ein Prüfprogramm)" };
-  const flaechen = FLAECHEN_JE_DATEI[datei] ?? ["unterseite"];
+  // E-530: Werkzeuge stehen auf Ratgeberseiten (art „wissen“) — ihre Texte gelten als Wissens-Text auf einer Unterseite.
+  const flaechen = FLAECHEN_JE_DATEI[datei] ?? (datei.startsWith("shared/fiaon-global-seiten/werkzeuge/") ? ["wissen", "unterseite"] as Flaeche[] : ["unterseite"] as Flaeche[]);
   const vorgabe: Sprache = /\/en\/|-en\.tsx?$/.test(datei) ? "en" : "de";
   const treffer: Treffer[] = [];
   if (datei === LLMS_DATEI) return { einheiten: await sammleLlms(), treffer };
@@ -1492,6 +1506,38 @@ function quelltextProbe(s: SaetzeWissen): string[] {
   return fehler;
 }
 
+/**
+ * E-530 (25.11.2026): Liest die Wand Daten-Dateien richtig? Rahmenwörter unter einem Objekt-Schlüssel (rechnerRahmen — und
+ * auch „werkzeug“, wenn darunter ein Objekt steht) ja, ein Maschinenwert (werkzeug: "…" als Text) nein. Dazu die echte
+ * Datei client/src/i18n/global-seite.ts: Die Rahmenwörter des Bausteins „werkzeug“ müssen als Text gelesen werden.
+ * Anlass: Der Schlüssel `werkzeug` stand in KEIN_TEXT_FELD und hat die Rahmenwörter des Bausteins ungeprüft gelassen.
+ */
+async function datenProbe(s: SaetzeWissen): Promise<string[]> {
+  const fehler: string[] = [];
+  const datei = "(Gegenprobe-Daten).ts";
+  const probe = {
+    de: { zeitWaehlen: "Zeit wählen", rechnerRahmen: { lokal: "Die Rechnung ist ganz einfach." }, werkzeug: { lokal: "Ganz einfach gerechnet." }, aufgabe: { werkzeug: "Ganz einfach als Maschinenwert" } },
+    en: { rechnerRahmen: { lokal: "Free calculator, easy and simple." } },
+  };
+  const einheiten: Einheit[] = [];
+  gehe(probe, "PROBE", "PROBE", null, { sprache: "de", flaechen: ["unterseite"] }, datei, { flaechen: ["unterseite"] }, einheiten, new Set(), new WeakSet(), 0);
+  const gelesen = einheiten.map((e) => e.text);
+  for (const soll of ["Die Rechnung ist ganz einfach.", "Ganz einfach gerechnet.", "Free calculator, easy and simple."]) {
+    if (!gelesen.includes(soll)) { fehler.push(`DATEN: Rahmenwort nicht gelesen — „${soll}“ (gelesen: ${gelesen.join(" | ")})`); continue; }
+    const t = pruefe(einheiten.filter((e) => e.text === soll), s);
+    if (!t.some((x) => x.stufe === "SPERRE")) fehler.push(`DATEN: „${soll}“ gelesen, aber nicht gesperrt${t.length ? ` (nur ${t.map((x) => x.stufe).join(", ")})` : ""}`);
+  }
+  if (gelesen.includes("Ganz einfach als Maschinenwert")) fehler.push("DATEN: ein Maschinenwert (werkzeug: \"…\") wurde als Text gelesen");
+  // Die echte Datei: jede Rahmenzeile des Bausteins „werkzeug“ in beiden Sprachen.
+  try {
+    const { einheiten: echt } = await sammleDaten("client/src/i18n/global-seite.ts", { flaechen: ["unterseite"] });
+    const rahmen = echt.filter((e) => e.feld.includes(".rechnerRahmen."));
+    const je = (sp: Sprache) => rahmen.filter((e) => e.sprache === sp).length;
+    if (je("de") < 6 || je("en") < 6) fehler.push(`DATEN: client/src/i18n/global-seite.ts — Rahmenwörter des Werkzeugs nicht gelesen (deutsch ${je("de")}, englisch ${je("en")}, erwartet je mindestens 6)`);
+  } catch (e) { fehler.push(`DATEN: client/src/i18n/global-seite.ts lädt nicht (${String(e).slice(0, 100)})`); }
+  return fehler;
+}
+
 /** Jeder freigegebene feste Satz besteht die Wand — auf seiner Fläche (Österreich-Fassungen auf der Österreich-Seite). */
 async function saetzeProbe(s: SaetzeWissen): Promise<{ fehler: string[]; anzahl: number }> {
   const { einheiten } = await sammleDaten(SAETZE_DATEI, { flaechen: FLAECHEN_JE_DATEI[SAETZE_DATEI], nurExporte: (n) => !SAETZE_KEIN_TEXT.has(n) });
@@ -1525,7 +1571,7 @@ try { const pf = await lade("shared/fiaon-global-pfade.ts"); EN_PFADE = pf.GLOBA
 {
   const g = gegenprobe(saetze);
   const f = await saetzeProbe(saetze);
-  const fehler = [...g.fehler, ...f.fehler, ...quelltextProbe(saetze)];
+  const fehler = [...g.fehler, ...f.fehler, ...quelltextProbe(saetze), ...await datenProbe(saetze)];
   if (fehler.length) {
     console.log(`GEGENPROBE NICHT BESTANDEN — ${fehler.length} Fehler. Das Prüfprogramm selbst ist falsch; es prüft nichts, bis das behoben ist.`);
     for (const x of fehler) console.log(`  ${x}`);
@@ -1558,7 +1604,7 @@ if (textDatei) {
   const alleSeitenPfade = async (): Promise<string[]> => {
     if (seitenPfade) return seitenPfade;
     const reg = await lade("shared/fiaon-global-seiten/index.ts");
-    seitenPfade = ["/", "/en", "/business/start", "/en/business/start", "/business/mustervertrag", "/en/business/mustervertrag", ...VERTRAUEN_PFADE,
+    seitenPfade = ["/", "/en", "/business/start", "/en/business/start", "/business/mustervertrag", "/en/business/mustervertrag", ...VERTRAUEN_PFADE, ...PERSON_PFADE,
       ...(reg.GLOBAL_SEITEN as any[]).map((x) => x.pfad), ...(reg.GLOBAL_SEITEN_EN as any[]).map((x) => x.pfad), ...(reg.LANDINGPAGES as any[]).map((x) => x.pfad)];
     return seitenPfade;
   };

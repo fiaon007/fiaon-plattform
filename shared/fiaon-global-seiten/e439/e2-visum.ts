@@ -260,7 +260,7 @@ export const SEITE: GlobalSeite = {
     { f: "Übernimmt FIAON den Visumsantrag?", a: "Nein. Der Visumsantrag ist nicht Teil Ihres Mandats. FIAON Global gründet die US-Gesellschaft und holt ihre Unterlagen ein. Fragen des Einwanderungsrechts klärt ein Anwalt für Einwanderungsrecht." },
   ],
   paket: "global_vip",
-  weiter: ["/business/miami", "/business/wissen/markteintritt-usa", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/aus-oesterreich"],
+  weiter: ["/business/miami", "/business/wissen/markteintritt-usa", "/business/wissen/e2-visum-investitionssumme", "/business/aus-oesterreich"],
   quellen: [
     QUELLEN.fam,
     QUELLEN.cfr4151,

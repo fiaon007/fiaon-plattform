@@ -19,17 +19,23 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { Router, type Request, type Response, type NextFunction } from "express";
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { readChef } from "./fiaon-chef-zugang";
-import { zugangsCode, zugangsCodeFehltWarnen } from "../lib/fiaon-zugangscode";
+import { istProduktion, zugangsCode, zugangsCodeFehltWarnen } from "../lib/fiaon-zugangscode";
 
 const COOKIE = "fiaon_admin";
 /** 30 Tage: lange genug, dass man den Code im Alltag nie wieder tippt. */
 const TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const CODE_LENGTH = 8;
 
+// E-530 (25.11.2026, Sicherheit): Fehlt SESSION_SECRET, griff bisher ein fester Ersatzwert — und der steht im öffentlichen Repo.
+// Im Betrieb gilt stattdessen ein beim Start zufällig erzeugter Schlüssel: Kein Satz im Quelltext siegelt ein gültiges Cookie.
+// Lokal bleibt der bisherige Wert (Prüfstände und Entwicklungsserver). Den Zugangscode selbst regelt seit 22.12.2026
+// server/lib/fiaon-zugangscode.ts (ohne Variable ist die Tür zu). Geprüft: scripts/pruef-e530-a2-technik.ts.
+const ERSATZ_SCHLUESSEL = randomBytes(32).toString("hex");
+
 function secret(): string {
-  return process.env.SESSION_SECRET || "fiaon-dev-admin-zugang-secret";
+  return process.env.SESSION_SECRET || (istProduktion() ? ERSATZ_SCHLUESSEL : "fiaon-dev-admin-zugang-secret");
 }
 
 /**

@@ -91,6 +91,7 @@ async function teilA() {
   const absch = lies("client/src/components/gespraech/Abschnitte.tsx"), stil = lies("client/src/styles/terminseite.css");
   ok((absch.match(/gespraechMitKredit\(\[/g) ?? []).length >= 2 && /gespraechMitKredit\(themen\)/.test(seite), "der Kredit-Hinweis steht an jeder Themenkarte und unter der Auswahl");
   ok(/prefers-reduced-motion: reduce/.test(stil) && /bewegungAus\(\)/.test(seite) && /\[data-auf\][^}]*opacity: 1 !important/.test(stil), "„Bewegung reduzieren“: alles steht sofort da, kein Vorhang");
+  ok(!/window\.scroll(To|Y)|scrollTop/.test(seite.replace(/\/\/.*$/gm, "")) && /capture: true/.test(lies("client/src/components/gespraech/bewegung.tsx")), "auf der Plattform scrollt der body, nicht das Fenster: kein window.scrollTo, Scroll-Ereignis mit capture");
   ok(/if \(!r\) \{ setVorhang\(\{ stand: null/.test(seite), "der Vorhang feiert nur eine Buchung, die der Server bestätigt hat");
 }
 

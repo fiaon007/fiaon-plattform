@@ -111,8 +111,8 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
   const erste = p && lage.buchbar && !lage.termin ? p.termine[0] : null;
   const themenText = p ? p.themen.slice(0, 3).map((t) => t.titel) : [];
   const nimm = () => { if (erste) setWunsch({ iso: erste.iso }); hin(buchung.current); };
-  // „instant“: index.css scrollt überall weich — ein weicher Sprung bliebe hängen, weil die Seite im selben Moment kürzer wird.
-  const oben = () => window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  // Auf der Plattform scrollt nicht das Fenster, sondern der body (index.css) — window.scrollTo ginge ins Leere. „instant“, weil dort auch alles weich scrollt.
+  const oben = () => wurzel.current?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
 
   /** Buchen mit Vorhang: Die Uhr läuft, solange der Server arbeitet, und geht erst auf, wenn der Termin wirklich steht. */
   async function buchenMitVorhang(body: BuchungBody): Promise<boolean> {

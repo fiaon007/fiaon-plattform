@@ -29,6 +29,8 @@ const steuerText = (x: { de: string; en: string } | null, sp: StaatSprache) => (
 /** Ein Satz zum Unterhalt: Betrag, Name der Meldung, Frist, Verzug. */
 function laufendSatz(d: StaatDaten, k: StaatKurz, sp: StaatSprache): string {
   const en = sp === "en"; const l = d.laufend;
+  // Alabama: kein Jahresbericht, aber eine Erklärung ab einer Schwelle — dann sagt der Datensatz den ganzen Satz selbst.
+  if (l.turnus === "keine" && /^Kein /.test(l.frist_de)) return en ? l.frist_en : l.frist_de;
   if (l.turnus === "keine") return en ? `${k.en} does not ask LLCs for a recurring report or an annual fee.` : `Eine wiederkehrende Meldung oder Jahresgebühr verlangt ${k.de} von einer LLC nicht.`;
   const frist = en ? l.frist_en : l.frist_de;
   if (l.usd === 0) return en ? `The ${l.name} is due (${frist}); the state charges nothing for it.` : `Die Meldung „${l.name}“ ist Pflicht (${frist}), kostet aber keine Gebühr.`;

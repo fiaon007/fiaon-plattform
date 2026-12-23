@@ -1,0 +1,203 @@
+{
+ "code": "SC",
+ "name_de": "South Carolina",
+ "name_en": "South Carolina",
+ "slug": "south-carolina",
+ "gruendung": {
+  "usd": 110,
+  "detail_de": "Articles of Organization, Gebühr nach § 33-44-1204",
+  "detail_en": "Articles of Organization, fee under section 33-44-1204",
+  "url": "https://www.scstatehouse.gov/code/t33c044.php"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "keine",
+  "name": "kein Annual Report für die übliche LLC",
+  "frist_de": "keine, solange die LLC nicht wie eine Kapitalgesellschaft besteuert wird",
+  "frist_en": "none, as long as the LLC is not taxed as a corporation",
+  "verzug_de": "Ohne Bericht gibt es keinen Verspätungszuschlag. Wählt die LLC die Besteuerung als Kapitalgesellschaft, sind Jahresbericht und License Fee von mindestens 25 $ fällig.",
+  "verzug_en": "With no report there is no late fee. If the LLC elects to be taxed as a corporation, an annual report and a licence fee of at least $25 fall due.",
+  "url": "https://dor.sc.gov/business-income-taxes/corporate/corporate-faqs"
+ },
+ "ausland": {
+  "usd": 110,
+  "name": "Application for Certificate of Authority",
+  "url": "https://www.scstatehouse.gov/code/t33c044.php"
+ },
+ "express": {
+  "ja": false,
+  "de": "Die gesetzliche Gebührenliste für LLCs kennt keinen Eilzuschlag.",
+  "en": "The statutory fee list for LLCs has no charge for faster processing.",
+  "url": "https://www.scstatehouse.gov/code/t33c044.php"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "In der Gründungsurkunde stehen die gründende Person und, falls bestellt, die ersten Manager mit Adresse; einfache Inhaber verlangt das Gesetz dort nicht.",
+  "en": "The articles list the organiser and, if appointed, the initial managers with address; the law does not require ordinary owners to be named there.",
+  "url": "https://www.scstatehouse.gov/code/t33c044.php"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "5 %",
+   "kurz_en": "5%",
+   "de": "Lässt sich die LLC wie eine Kapitalgesellschaft besteuern, zahlt sie 5 % auf den Gewinn in South Carolina.",
+   "en": "If the LLC is taxed as a corporation, it pays 5% on its South Carolina profit.",
+   "url": "https://dor.sc.gov/business-income-taxes/corporate/corporate-faqs"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Für die übliche LLC keine. Nur wer sich wie eine Kapitalgesellschaft besteuern lässt, zahlt die License Fee: 0,1 % des Kapitals plus 15 $, mindestens 25 $.",
+   "en": "None for the usual LLC. Only those taxed as a corporation pay the licence fee: 0.1% of capital plus $15, minimum $25.",
+   "url": "https://dor.sc.gov/business-income-taxes/corporate/corporate-faqs"
+  },
+  "einkommen": {
+   "kurz_de": "1,99 % und 5,21 %",
+   "kurz_en": "1.99% and 5.21%",
+   "url": "https://dor.sc.gov/news/information-about-h-4216"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "rund 7,5 % mit Gemeinden",
+   "schnitt_en": "around 7.5% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "BMW hat 2025 aus dem Werk Spartanburg fast 200.000 Fahrzeuge im Wert von 9 Milliarden $ exportiert, nach Wert der größte Autoexport der USA.",
+   "en": "In 2025 BMW exported nearly 200,000 vehicles worth $9 billion from its Spartanburg plant, the largest US car export by value.",
+   "url": "https://newsroom.bmwgroup.com/americas/bmw-manufacturing-remains-largest-automotive-exporter-by-value-in-the-united-states"
+  },
+  {
+   "de": "Die Häfen von South Carolina rund um Charleston haben im Geschäftsjahr 2025 rund 2,6 Millionen Standardcontainer umgeschlagen.",
+   "en": "South Carolina's ports around Charleston handled around 2.6 million standard containers in the 2025 financial year.",
+   "url": "https://scspa.com/news/railed-cargo-container-volume-grows-at-sc-ports-in-fy25/"
+  },
+  {
+   "de": "Deutschland ist der größte ausländische Arbeitgeber im Staat: 46.200 von 194.800 Stellen bei ausländischen Firmen im Jahr 2024.",
+   "en": "Germany is the largest foreign employer in the state: 46,200 of the 194,800 jobs at foreign-owned companies in 2024.",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/south-carolina/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Keine laufende Gebühr: Die übliche LLC reicht keinen Jahresbericht ein und zahlt keine License Fee.",
+   "Die Gründung kostet 110 $, die Anmeldung einer LLC aus einem anderen Staat ebenfalls 110 $.",
+   "Der Satz für Kapitalgesellschaften liegt bei 5 %.",
+   "Die Einkommensteuer ist 2026 deutlich gesunken: 1,99 % auf Einkommen bis 30.000 $ und 5,21 % darüber.",
+   "Deutsche Firmen sind der größte ausländische Arbeitgeber; rund um BMW in Spartanburg gibt es viele Zulieferer.",
+   "Vom Hafen Charleston fährt die Bahn direkt zum Inland Port Greer nahe Spartanburg."
+  ],
+  "en": [
+   "No running fee: the usual LLC files no annual report and pays no licence fee.",
+   "Formation costs $110, and registering an LLC from another state also costs $110.",
+   "The rate for corporations is 5%.",
+   "Income tax fell markedly in 2026: 1.99% on income of $30,000 or less and 5.21% above.",
+   "German companies are the largest foreign employer, and there are many suppliers around BMW in Spartanburg.",
+   "From the Port of Charleston, trains run directly to Inland Port Greer near Spartanburg."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Sales Tax liegt mit Gemeinden im Schnitt bei rund 7,5 %, obwohl der Staat selbst nur 6 % nimmt.",
+   "Wählt die LLC die Besteuerung als Kapitalgesellschaft, kommen Jahresbericht und License Fee von mindestens 25 $ dazu.",
+   "Der Satz von 5,21 % gilt schon ab 30.000 $ Einkommen.",
+   "Einen bezahlten Eilweg für LLCs nennt die gesetzliche Gebührenliste nicht."
+  ],
+  "en": [
+   "Including local taxes, sales tax averages around 7.5%, although the state itself charges only 6%.",
+   "If the LLC elects to be taxed as a corporation, an annual report and a licence fee of at least $25 are added.",
+   "The 5.21% rate already applies from $30,000 of income.",
+   "The statutory fee list shows no paid fast track for LLCs."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer für BMW und andere Autobauer rund um Spartanburg und Greenville",
+   "Import und Export über den Hafen Charleston",
+   "Kleine LLC, die keine laufende Registergebühr zahlen will",
+   "Maschinenbauer mit deutscher Kundschaft im Südosten der USA"
+  ],
+  "en": [
+   "Suppliers to BMW and other carmakers around Spartanburg and Greenville",
+   "Import and export through the Port of Charleston",
+   "A small LLC that does not want to pay a running registry fee",
+   "Machinery makers with German customers in the south-east of the US"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Ladengeschäft in Gemeinden mit hohem örtlichem Aufschlag auf die Sales Tax",
+   "Gründer, die gegen Aufpreis eine zugesagte Bearbeitung in Stunden brauchen"
+  ],
+  "en": [
+   "A shop in areas with a high local add-on to sales tax",
+   "Founders who need paid processing within hours"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Südkarolina und die deutsche Autoindustrie",
+  "titel_en": "South Carolina and the German car industry",
+  "de": "In Südkarolina stellt Deutschland mehr Arbeitsplätze als jedes andere Land außerhalb der USA. BMW baut in Spartanburg und exportiert von dort Autos im Wert von 9 Milliarden $ im Jahr. Dazu kommen der Hafen Charleston und der Inland Port Greer mit 205.523 Bahnbewegungen im Geschäftsjahr 2025. Für Zulieferer liegt vieles davon nah beieinander.",
+  "en": "In South Carolina, Germany provides more jobs than any other country outside the US. BMW builds in Spartanburg and exports cars worth $9 billion a year from there. Add to that the Port of Charleston and Inland Port Greer, with 205,523 rail moves in the 2025 financial year. For suppliers, much of this lies close together."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in South Carolina?",
+   "a_de": "Die Gründung kostet 110 $ einmalig. Eine laufende Gebühr gibt es für die übliche LLC nicht. Nur bei Besteuerung als Kapitalgesellschaft kommt eine License Fee von mindestens 25 $ im Jahr dazu.",
+   "f_en": "What does an LLC cost in South Carolina?",
+   "a_en": "Formation costs $110 once. There is no running fee for the usual LLC. Only if it is taxed as a corporation does a licence fee of at least $25 a year apply."
+  },
+  {
+   "f_de": "Braucht eine LLC in South Carolina einen Annual Report?",
+   "a_de": "Nein, solange sie nicht wie eine Kapitalgesellschaft besteuert wird. Das schreibt das Finanzministerium des Staats ausdrücklich. Mit der Wahl zur Kapitalgesellschaft ändert sich das.",
+   "f_en": "Does a South Carolina LLC need an annual report?",
+   "a_en": "No, as long as it is not taxed as a corporation. The state Department of Revenue says so expressly. This changes if the LLC elects corporate taxation."
+  },
+  {
+   "f_de": "Wie hoch ist die Einkommensteuer in South Carolina 2026?",
+   "a_de": "Auf Einkommen bis 30.000 $ sind es 1,99 %, darüber 5,21 % abzüglich 966 $. Das neue Gesetz H. 4216 wurde am 30. März 2026 unterschrieben und gilt für das ganze Steuerjahr 2026. Weitere Senkungen sind möglich, wenn die Einnahmen des Staats stark genug wachsen.",
+   "f_en": "How high is income tax in South Carolina in 2026?",
+   "a_en": "It is 1.99% on income of $30,000 or less and 5.21% minus $966 above that. The new law H. 4216 was signed on 30 March 2026 and applies to the whole 2026 tax year. Further cuts are possible if state revenue grows strongly enough."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "South Carolina — LLC-Gesetz mit Gebühren",
+   "titel_en": "South Carolina — LLC act including fees",
+   "url": "https://www.scstatehouse.gov/code/t33c044.php"
+  },
+  {
+   "titel": "South Carolina Department of Revenue — Fragen zu Gesellschaften",
+   "titel_en": "South Carolina Department of Revenue — corporate FAQs",
+   "url": "https://dor.sc.gov/business-income-taxes/corporate/corporate-faqs"
+  },
+  {
+   "titel": "South Carolina Department of Revenue — neue Einkommensteuersätze",
+   "titel_en": "South Carolina Department of Revenue — new income tax rates",
+   "url": "https://dor.sc.gov/news/information-about-h-4216"
+  },
+  {
+   "titel": "BMW Group — Export aus Spartanburg 2025",
+   "titel_en": "BMW Group — exports from Spartanburg 2025",
+   "url": "https://newsroom.bmwgroup.com/americas/bmw-manufacturing-remains-largest-automotive-exporter-by-value-in-the-united-states"
+  },
+  {
+   "titel": "South Carolina Ports — Geschäftsjahr 2025",
+   "titel_en": "South Carolina Ports — financial year 2025",
+   "url": "https://scspa.com/news/railed-cargo-container-volume-grows-at-sc-ports-in-fy25/"
+  },
+  {
+   "titel": "RGIT — deutsche Wirtschaft in South Carolina",
+   "titel_en": "RGIT — German business in South Carolina",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/south-carolina/"
+  }
+ ]
+}

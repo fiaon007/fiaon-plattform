@@ -1,0 +1,210 @@
+{
+ "code": "WI",
+ "name_de": "Wisconsin",
+ "name_en": "Wisconsin",
+ "slug": "wisconsin",
+ "gruendung": {
+  "usd": 130,
+  "detail_de": "Articles of Organization online; auf Papier kostet die Gründung 170 $",
+  "detail_en": "Articles of Organization online; on paper formation costs $170",
+  "url": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx"
+ },
+ "laufend": {
+  "usd": 25,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "Ende des Quartals, in dem die LLC gegründet wurde",
+  "frist_en": "end of the quarter in which the LLC was formed",
+  "verzug_de": "Die LLC gilt dann als säumig. Bleibt der Bericht mehrere Jahre aus, kann die Behörde sie auflösen; heilen lässt sich das mit einem aktuellen Bericht und den offenen Jahresgebühren.",
+  "verzug_en": "The LLC then counts as delinquent. If reports are missing for several years, the authority can dissolve it; a current report and the unpaid annual fees put it right.",
+  "url": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/FAQ.aspx"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Foreign Registration Statement (Form 521)",
+  "url": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP521.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Die Bearbeitung zum nächsten Werktag kostet 100 $ zusätzlich. Am Schalter in Madison kostet sie 250 $ in vier Stunden und 500 $ in einer Stunde.",
+  "en": "Processing by the next business day costs an extra $100. At the counter in Madison it costs $250 within four hours and $500 within one hour.",
+  "url": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde nennt keine Inhaber, der jährliche Bericht aber mindestens einen Manager oder einen Inhaber mit Namen.",
+  "en": "The articles of organization name no owners, but the annual report names at least one manager or one owner.",
+  "url": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP5.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "7,9 %",
+   "kurz_en": "7.9%",
+   "de": "Wisconsin erhebt einen einheitlichen Satz von 7,9 %.",
+   "en": "Wisconsin levies a single rate of 7.9%.",
+   "url": "https://www.revenue.wi.gov/Pages/FAQS/ise-crpginfo.aspx"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Eine eigene Mindeststeuer für kleine LLCs gibt es nicht. Ein Zuschlag, die Economic Development Surcharge, trifft Corporations ab 4 Mio. $ Bruttoeinnahmen.",
+   "en": "There is no separate minimum tax for small LLCs. A surcharge, the economic development surcharge, applies to corporations with gross receipts of $4 million or more.",
+   "url": "https://www.revenue.wi.gov/Pages/FAQS/ise-crpginfo.aspx"
+  },
+  "einkommen": {
+   "kurz_de": "3,5 bis 7,65 %",
+   "kurz_en": "3.5 to 7.65%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "5 %",
+   "kurz_en": "5%",
+   "schnitt_de": "rund 5,7 % mit Gemeinden",
+   "schnitt_en": "around 5.7% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Mehr als 100 deutsche Unternehmen arbeiten in Wisconsin. Seit 2003 haben sie dort 4 Mrd. $ investiert.",
+   "en": "More than 100 German companies operate in Wisconsin. They have invested $4 billion there since 2003.",
+   "url": "https://wedc.org/wp-content/uploads/2026/04/Germany-Country-Profile-2026.pdf"
+  },
+  {
+   "de": "Die Merck KGaA beschäftigt dort rund 1.600 Menschen, Krones hat in Wisconsin sein einziges US-Werk, und Haribo investiert hier seit 2020.",
+   "en": "Merck KGaA employs around 1,600 people there, Krones runs its only US factory in Wisconsin, and Haribo has been investing here since 2020.",
+   "url": "https://wedc.org/wp-content/uploads/2026/04/Germany-Country-Profile-2026.pdf"
+  },
+  {
+   "de": "Wisconsin führte 2025 Waren für 27,1 Mrd. $ aus. Industriemaschinen machten davon 30 % aus.",
+   "en": "Wisconsin exported goods worth $27.1 billion in 2025. Industrial machinery made up 30% of that.",
+   "url": "https://wedc.org/export-from-wisconsin/wisconsin-export-data/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der Annual Report kostet online nur 25 $.",
+   "Die Online-Gründung ist mit 130 $ um 40 $ günstiger als der Weg über Papier.",
+   "Mit Gemeinden liegt die Umsatzsteuer im Schnitt bei rund 5,7 %. Nur wenige Staaten mit Umsatzsteuer liegen tiefer.",
+   "Der Maschinenbau ist stark, und mehr als 100 deutsche Firmen sind schon da.",
+   "Wer eine Frist verpasst, verliert die LLC nicht sofort. Die Auflösung droht erst nach mehreren Jahren ohne Bericht."
+  ],
+  "en": [
+   "The annual report costs only $25 online.",
+   "At $130, online formation is $40 cheaper than filing on paper.",
+   "Including local taxes, sales tax averages around 5.7%. Only a few states with a sales tax are lower.",
+   "Mechanical engineering is strong, and more than 100 German companies are already there.",
+   "Missing a deadline does not end the LLC at once. Dissolution only threatens after several years without a report."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Körperschaftsteuer beträgt 7,9 %. In Utah sind es 4,45 %, in Wyoming gibt es keine.",
+   "Die Einkommensteuer reicht bis 7,65 %.",
+   "Mindestens ein Manager oder Inhaber steht jedes Jahr öffentlich im Bericht.",
+   "Eine LLC aus einem anderen Staat zahlt für den jährlichen Bericht 65 $ statt 25 $. Er ist immer am 31. März fällig.",
+   "Wer ohne Registrierung startet, zahlt später 97,50 $ für jedes versäumte Jahr nach."
+  ],
+  "en": [
+   "Corporate income tax is 7.9%. In Utah it is 4.45%, and Wyoming has none.",
+   "Income tax goes as high as 7.65%.",
+   "At least one manager or owner appears publicly in the report every year.",
+   "An LLC from another state pays $65 instead of $25 for the annual report. It is always due on 31 March.",
+   "Anyone who starts without registering later pays $97.50 for each missed year."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Maschinenbauer mit Montage, Lager oder Service im Mittleren Westen.",
+   "Zulieferer für Lebensmittel- oder Abfülltechnik rund um Milwaukee.",
+   "Firma für Labor- oder Medizintechnik mit Partnern in Madison.",
+   "Betrieb, der deutsche Nachbarfirmen als Kunden gewinnen will."
+  ],
+  "en": [
+   "A machinery maker with assembly, a warehouse or service in the Midwest.",
+   "A supplier of food or bottling technology around Milwaukee.",
+   "A laboratory or medical technology company with partners in Madison.",
+   "A business that wants to win nearby German companies as customers."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Reine Online-Firma, die einen Staat ohne Einkommensteuer sucht.",
+   "Inhaber, die in keinem öffentlichen Bericht stehen möchten und keinen Manager einsetzen.",
+   "LLC mit hohem Gewinn, die sich wie eine Corporation besteuern lässt: Dann gelten 7,9 %."
+  ],
+  "en": [
+   "A purely online company looking for a state without income tax.",
+   "Owners who do not want to appear in any public report and do not appoint a manager.",
+   "An LLC with high profits that chooses to be taxed as a corporation: the rate is then 7.9%."
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Die Frist richtet sich nach dem Quartal",
+  "titel_en": "The deadline follows the quarter",
+  "de": "Wisconsin rechnet beim Annual Report in Quartalen. Eine LLC, die im Februar gegründet wurde, berichtet jedes Jahr zum 31. März. Bei Gründung im Mai ist es der 30. Juni, danach folgen der 30. September und der 31. Dezember. Los geht es erst im Jahr nach der Gründung.",
+  "en": "Wisconsin works in quarters for the annual report. An LLC formed in February reports every year by 31 March. If it was formed in May, the date is 30 June, followed by 30 September and 31 December. The first report is only due in the year after formation."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Wisconsin?",
+   "a_de": "Die Gründung kostet online 130 $ und auf Papier 170 $. Der Annual Report kostet online 25 $ im Jahr, auf Papier 40 $. Dazu kommt der Preis für einen Registered Agent in Wisconsin. Eine eigene Mindeststeuer für kleine LLCs gibt es nicht.",
+   "f_en": "How much does an LLC cost in Wisconsin?",
+   "a_en": "Formation costs $130 online and $170 on paper. The annual report costs $25 a year online and $40 on paper. The price of a registered agent in Wisconsin comes on top. There is no separate minimum tax for small LLCs."
+  },
+  {
+   "f_de": "Wann ist der Annual Report in Wisconsin fällig?",
+   "a_de": "Der Bericht ist am Ende des Quartals fällig, in dem die LLC gegründet wurde. Das ist der 31. März, 30. Juni, 30. September oder 31. Dezember. Der erste Bericht folgt im Jahr nach der Gründung. Für LLCs aus anderen Staaten gilt immer der 31. März.",
+   "f_en": "When is the annual report due in Wisconsin?",
+   "a_en": "The report is due at the end of the quarter in which the LLC was formed. That is 31 March, 30 June, 30 September or 31 December. The first report follows in the year after formation. For LLCs from other states the date is always 31 March."
+  },
+  {
+   "f_de": "Wie hoch ist die Umsatzsteuer in Milwaukee?",
+   "a_de": "In der Stadt Milwaukee sind es zusammen 7,9 %. Der Staat nimmt 5 %, der Landkreis 0,9 % und die Stadt 2 %. In den meisten anderen Landkreisen kommen nur 0,5 % zum Satz des Staats dazu.",
+   "f_en": "How high is sales tax in Milwaukee?",
+   "a_en": "In the city of Milwaukee it is 7.9% in total. The state charges 5%, the county 0.9% and the city 2%. In most other counties only 0.5% is added to the state rate."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Wisconsin DFI — Gebühren",
+   "titel_en": "Wisconsin DFI — fees",
+   "url": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx"
+  },
+  {
+   "titel": "Wisconsin DFI — Fragen zu Fristen und Verzug",
+   "titel_en": "Wisconsin DFI — questions on deadlines and delinquency",
+   "url": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/FAQ.aspx"
+  },
+  {
+   "titel": "Wisconsin DFI — Annual Report, Form 5 (PDF)",
+   "titel_en": "Wisconsin DFI — annual report, Form 5 (PDF)",
+   "url": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP5.pdf"
+  },
+  {
+   "titel": "Wisconsin DFI — LLC aus anderem Staat, Form 521 (PDF)",
+   "titel_en": "Wisconsin DFI — LLC from another state, Form 521 (PDF)",
+   "url": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP521.pdf"
+  },
+  {
+   "titel": "Wisconsin Department of Revenue — Steuern für Corporations",
+   "titel_en": "Wisconsin Department of Revenue — corporate taxes",
+   "url": "https://www.revenue.wi.gov/Pages/FAQS/ise-crpginfo.aspx"
+  },
+  {
+   "titel": "Wisconsin Department of Revenue — Umsatzsteuer",
+   "titel_en": "Wisconsin Department of Revenue — sales tax",
+   "url": "https://www.revenue.wi.gov/Pages/FAQS/pcs-taxrates.aspx"
+  },
+  {
+   "titel": "Wisconsin Economic Development — Deutsche Firmen (PDF)",
+   "titel_en": "Wisconsin Economic Development — German companies (PDF)",
+   "url": "https://wedc.org/wp-content/uploads/2026/04/Germany-Country-Profile-2026.pdf"
+  }
+ ]
+}

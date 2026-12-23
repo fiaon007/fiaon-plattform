@@ -1,0 +1,205 @@
+{
+ "code": "TN",
+ "name_de": "Tennessee",
+ "name_en": "Tennessee",
+ "slug": "tennessee",
+ "gruendung": {
+  "usd": 300,
+  "detail_de": "Articles of Organization: 50 $ je Inhaber, mindestens 300 $, höchstens 3.000 $",
+  "detail_en": "Articles of Organization: $50 per member, minimum $300, maximum $3,000",
+  "url": "https://www.tn.gov/content/dam/tn/veteranservices/documents/TNSmartStartupGuide.pdf"
+ },
+ "laufend": {
+  "usd": 400,
+  "turnus": "jaehrlich",
+  "name": "Annual Report + Franchise Tax",
+  "frist_de": "1. April für den Bericht, 15. April für die Franchise & Excise Tax, beides bei Kalenderjahr",
+  "frist_en": "1 April for the report, 15 April for the franchise & excise tax, both for a calendar year",
+  "verzug_de": "Auch eine ruhende LLC, deren Eintragung entzogen wurde, schuldet weiter die Steuererklärung und die Mindeststeuer von 100 $, bis sie förmlich beendet ist.",
+  "verzug_en": "Even an inactive LLC whose registration has been revoked still owes the tax return and the $100 minimum tax until it is formally terminated.",
+  "url": "https://www.tn.gov/revenue/taxes/franchise---excise-tax.html"
+ },
+ "ausland": {
+  "usd": 300,
+  "name": "Application for Certificate of Authority",
+  "url": "https://law.justia.com/codes/tennessee/title-48/limited-liability-companies/chapter-249/part-10/section-48-249-1007/"
+ },
+ "express": {
+  "ja": false,
+  "de": "In den gelesenen amtlichen Unterlagen steht kein bezahlter Eilweg.",
+  "en": "The official documents we read show no paid fast track.",
+  "url": ""
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Das Gesetz verlangt in der Gründungsurkunde Name, Hauptsitz, Zustellbevollmächtigten und die Art der Leitung; ab mehr als sechs Inhabern die Zahl, aber nicht die Namen.",
+  "en": "The law requires the name, principal office, registered agent and type of management in the articles; with more than six members it asks for the number, but not the names.",
+  "url": "https://law.justia.com/codes/tennessee/title-48/limited-liability-companies/chapter-249/part-2/section-48-249-202/"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6,5 %",
+   "kurz_en": "6.5%",
+   "de": "Die Excise Tax von 6,5 % auf den Gewinn trifft auch LLCs, nicht nur Kapitalgesellschaften. Ein Abzug von 50.000 $ gilt seit den Steuerjahren, die ab dem 31. Dezember 2024 enden.",
+   "en": "The 6.5% excise tax on profit also applies to LLCs, not only to corporations. A deduction of $50,000 applies to tax years ending on or after 31 December 2024.",
+   "url": "https://www.tn.gov/content/dam/tn/revenue/documents/tax_manuals/june-2026/franchise-tax.pdf"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Franchise Tax: 0,25 % des Reinvermögens, mindestens 100 $ im Jahr, auch wenn die LLC ruht.",
+   "en": "Franchise tax: 0.25% of net worth, minimum $100 a year, even if the LLC is inactive.",
+   "url": "https://www.tn.gov/revenue/taxes/franchise---excise-tax.html"
+  },
+  "einkommen": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "7 %",
+   "kurz_en": "7%",
+   "schnitt_de": "rund 9,6 % mit Gemeinden",
+   "schnitt_en": "around 9.6% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Volkswagen beschäftigt in Chattanooga mehr als 4.000 Menschen und hat dort seit 2011 über 1,85 Millionen Fahrzeuge gebaut.",
+   "en": "Volkswagen employs more than 4,000 people in Chattanooga and has built over 1.85 million vehicles there since 2011.",
+   "url": "https://www.volkswagen-newsroom.com/en/volkswagen-group-of-america-chattanooga-4071"
+  },
+  {
+   "de": "Der Flughafen Memphis hat 2025 rund 6,5 Milliarden Pfund Fracht umgeschlagen, etwa 3 Millionen Tonnen.",
+   "en": "Memphis airport handled around 6.5 billion pounds of cargo in 2025, roughly 3 million tonnes.",
+   "url": "https://flymemphis.com/2026/01/22/memphis-international-airport-served-4-8-million-passengers-handled-6-5-billion-tons-of-cargo-in-2025/"
+  },
+  {
+   "de": "Firmen in deutscher Hand beschäftigten 2024 in Tennessee 19.400 Menschen, Platz vier nach Japan, Großbritannien und Frankreich.",
+   "en": "German-owned companies employed 19,400 people in Tennessee in 2024, fourth after Japan, the United Kingdom and France.",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/tennessee/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Personen zahlen in Tennessee auf ihr Einkommen keine Steuer an den Staat.",
+   "Bei der Excise Tax bleiben 50.000 $ Gewinn im Jahr außen vor.",
+   "Memphis ist mit rund 6,5 Milliarden Pfund Fracht im Jahr 2025 einer der größten Frachtflughäfen Nordamerikas.",
+   "Volkswagen in Chattanooga zieht Zulieferer an: über 4.000 Beschäftigte und 4,3 Milliarden $ Investition seit 2011.",
+   "Die Gründungsurkunde verlangt keine Namen der Inhaber."
+  ],
+  "en": [
+   "Individuals pay no state tax on their income in Tennessee.",
+   "For the excise tax, $50,000 of profit a year is left out.",
+   "With around 6.5 billion pounds of cargo in 2025, Memphis is one of the largest cargo airports in North America.",
+   "Volkswagen in Chattanooga attracts suppliers: over 4,000 employees and $4.3 billion invested since 2011.",
+   "The formation document does not require the owners' names."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Hohe Grundkosten: 300 $ zur Gründung und danach mindestens 400 $ im Jahr.",
+   "Die Gebühr wächst mit der Zahl der Inhaber: ab dem siebten Inhaber 50 $ mehr je Person, höchstens 3.000 $.",
+   "Die Excise Tax von 6,5 % trifft die LLC selbst, auch bei nur einer Person als Inhaber.",
+   "Die Sales Tax ist mit Gemeinden im Schnitt rund 9,6 % hoch, Platz zwei der USA.",
+   "Die Franchise Tax von mindestens 100 $ läuft auch dann weiter, wenn die LLC ruht."
+  ],
+  "en": [
+   "High basic costs: $300 to form and then at least $400 a year.",
+   "The fee grows with the number of owners: $50 more per person from the seventh owner, maximum $3,000.",
+   "The 6.5% excise tax falls on the LLC itself, even with a single individual as owner.",
+   "Including local taxes, sales tax averages around 9.6%, second-highest in the US.",
+   "The franchise tax of at least $100 continues even when the LLC is inactive."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Versandhandel mit eiliger Luftfracht über Memphis",
+   "Zulieferer für Volkswagen in Chattanooga",
+   "Musik, Medien oder Gastgewerbe in Nashville",
+   "LLC mit wenigen Inhabern und einem Jahresgewinn unter 50.000 $"
+  ],
+  "en": [
+   "Mail-order business with urgent air freight via Memphis",
+   "Suppliers to Volkswagen in Chattanooga",
+   "Music, media or hospitality in Nashville",
+   "An LLC with few owners and annual profit below $50,000"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "LLC mit vielen Inhabern, weil die Gebühr je Person steigt",
+   "Kapitalstarke Gesellschaft mit hohem Vermögen, wegen der Franchise Tax auf das Reinvermögen",
+   "Ruhende LLC, weil trotzdem mindestens 400 $ im Jahr anfallen"
+  ],
+  "en": [
+   "An LLC with many owners, because the fee rises per person",
+   "A company with substantial assets, because of the franchise tax on net worth",
+   "A dormant LLC, because at least $400 a year still falls due"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Hier zahlt die LLC selbst",
+  "titel_en": "Here the LLC itself pays",
+  "de": "In vielen Staaten besteuert der Staat nur die Inhaber einer LLC. Tennessee erhebt Franchise & Excise Tax direkt bei der LLC: 6,5 % auf den Gewinn und 0,25 % auf das Reinvermögen. Das gilt auch für eine LLC mit nur einem Inhaber, außer dieser ist selbst eine Kapitalgesellschaft. Dafür gibt es keine Einkommensteuer auf Personen.",
+  "en": "In many states only the owners of an LLC are taxed. Tennessee levies franchise & excise tax directly on the LLC: 6.5% on profit and 0.25% on net worth. This also applies to an LLC with a single owner, unless that owner is itself a corporation. In return, there is no personal income tax."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Tennessee?",
+   "a_de": "Die Gründung kostet mindestens 300 $, danach fallen mindestens 400 $ im Jahr an. Das sind 300 $ für den Annual Report und 100 $ Franchise Tax. Ab dem siebten Inhaber steigen Gründungs- und Jahresgebühr um je 50 $ pro Person.",
+   "f_en": "What does an LLC cost in Tennessee?",
+   "a_en": "Formation costs at least $300, then at least $400 a year falls due. That is $300 for the annual report and $100 franchise tax. From the seventh owner, both the formation and the annual fee rise by $50 per person."
+  },
+  {
+   "f_de": "Zahlt eine LLC mit einem Inhaber in Tennessee Franchise & Excise Tax?",
+   "a_de": "Ja, auch wenn sie bei der US-Bundessteuer nicht als eigene Einheit gilt. Ausgenommen ist nur der Fall, dass der einzige Inhaber eine Kapitalgesellschaft ist; dann wird bei ihr besteuert. Die Franchise Tax beträgt mindestens 100 $ im Jahr.",
+   "f_en": "Does a single-member LLC in Tennessee pay franchise & excise tax?",
+   "a_en": "Yes, even if it is disregarded for US federal tax. The only exception is where the sole owner is a corporation; the tax then applies at that level. The franchise tax is at least $100 a year."
+  },
+  {
+   "f_de": "Wann ist der Annual Report in Tennessee fällig?",
+   "a_de": "Am ersten Tag des vierten Monats nach Ende des Geschäftsjahrs. Bei einem Kalenderjahr ist das der 1. April. Die Erklärung zur Franchise & Excise Tax folgt am 15. April.",
+   "f_en": "When is the Tennessee annual report due?",
+   "a_en": "On the first day of the fourth month after the end of the financial year. For a calendar year that is 1 April. The franchise & excise tax return follows on 15 April."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Staat Tennessee — Gründerleitfaden Smart Start",
+   "titel_en": "State of Tennessee — Smart Start guide",
+   "url": "https://www.tn.gov/content/dam/tn/veteranservices/documents/TNSmartStartupGuide.pdf"
+  },
+  {
+   "titel": "Tennessee Department of Revenue — Franchise & Excise Tax",
+   "titel_en": "Tennessee Department of Revenue — Franchise & Excise Tax",
+   "url": "https://www.tn.gov/revenue/taxes/franchise---excise-tax.html"
+  },
+  {
+   "titel": "Tennessee Department of Revenue — Handbuch Franchise & Excise Tax, Juni 2026",
+   "titel_en": "Tennessee Department of Revenue — Franchise & Excise Tax manual, June 2026",
+   "url": "https://www.tn.gov/content/dam/tn/revenue/documents/tax_manuals/june-2026/franchise-tax.pdf"
+  },
+  {
+   "titel": "Tax Foundation — Sales Tax der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales tax rates, midyear 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  },
+  {
+   "titel": "Volkswagen — Werk Chattanooga",
+   "titel_en": "Volkswagen — Chattanooga plant",
+   "url": "https://www.volkswagen-newsroom.com/en/volkswagen-group-of-america-chattanooga-4071"
+  },
+  {
+   "titel": "Flughafen Memphis — Fracht 2025",
+   "titel_en": "Memphis airport — cargo 2025",
+   "url": "https://flymemphis.com/2026/01/22/memphis-international-airport-served-4-8-million-passengers-handled-6-5-billion-tons-of-cargo-in-2025/"
+  }
+ ]
+}

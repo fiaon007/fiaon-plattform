@@ -1,0 +1,201 @@
+{
+ "code": "OK",
+ "name_de": "Oklahoma",
+ "name_en": "Oklahoma",
+ "slug": "oklahoma",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Articles of Organization (Formular 0074); bei Kartenzahlung kommen 4 % Aufschlag dazu",
+  "detail_en": "Articles of Organization (Form 0074); paying by card adds a 4% service charge",
+  "url": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0074.pdf"
+ },
+ "laufend": {
+  "usd": 25,
+  "turnus": "jaehrlich",
+  "name": "Annual Certificate",
+  "frist_de": "Jahrestag der Gründung",
+  "frist_en": "anniversary of formation",
+  "verzug_de": "Nach dem Fälligkeitstag gilt eine Schonfrist von sechzig Tagen. Danach wird die LLC inaktiv und verliert ihren guten Stand. Für die Reaktivierung ist jedes fehlende Jahr nachzureichen.",
+  "verzug_en": "After the due date there is a grace period of sixty days. After that the LLC becomes inactive and loses its good standing. To reinstate it, every missed year has to be filed.",
+  "url": "https://oklahoma.gov/sos/businesses/business-services/fees.html"
+ },
+ "ausland": {
+  "usd": 300,
+  "name": "Certificate of Registration - LLC",
+  "url": "https://oklahoma.gov/sos/businesses/business-services/fees.html"
+ },
+ "express": {
+  "ja": true,
+  "de": "Bearbeitung am selben Tag für 50 $ zusätzlich je Dokument, aber nur bei persönlicher Abgabe in Oklahoma City.",
+  "en": "Same-day service for an extra $50 per document, but only when delivered in person in Oklahoma City.",
+  "url": "https://oklahoma.gov/sos/businesses/business-services.html"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Das Formular fragt nach Name, Geschäftsadresse, Zustellbevollmächtigtem und einer unterschreibenden Person, die kein Inhaber sein muss.",
+  "en": "The form asks for the name, business address, registered agent and one signatory, who does not have to be an owner.",
+  "url": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0074.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4 %",
+   "kurz_en": "4%",
+   "de": "Eine LLC, die sich wie eine Kapitalgesellschaft besteuern lässt, zahlt 4 % auf den Gewinn in Oklahoma.",
+   "en": "An LLC taxed as a corporation pays 4% on its Oklahoma profit.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Die frühere Franchise Tax auf das Kapital hat Oklahoma abgeschafft.",
+   "en": "Oklahoma has abolished its former franchise tax on capital.",
+   "url": "https://taxfoundation.org/blog/oklahoma-tax-relief-reform/"
+  },
+  "einkommen": {
+   "kurz_de": "höchstens 4,5 %",
+   "kurz_en": "top rate 4.5%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "4,5 %",
+   "kurz_en": "4.5%",
+   "schnitt_de": "rund 9,1 % mit Gemeinden",
+   "schnitt_en": "around 9.1% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Oklahoma war 2024 der sechstgrößte Erdgasproduzent unter den US-Staaten.",
+   "en": "In 2024 Oklahoma was the sixth-largest natural gas producer among the US states.",
+   "url": "https://oklahoma.gov/content/dam/ok/en/oesc/documents/labor-market/publications/annual-economic-report/oklahoma-annual-economic-report-2026.pdf"
+  },
+  {
+   "de": "Der Tulsa Port of Catoosa gehört zu den größten Flusshäfen im Landesinneren der USA.",
+   "en": "The Tulsa Port of Catoosa is one of the largest inland river ports in the United States.",
+   "url": "https://www.okcommerce.gov/global-logistics-center-tulsa-port-of-catoosa/"
+  },
+  {
+   "de": "Firmen in deutscher Hand beschäftigten 2024 in Oklahoma 5.000 Menschen, Platz drei nach Großbritannien und Frankreich.",
+   "en": "German-owned companies employed 5,000 people in Oklahoma in 2024, third after the United Kingdom and France.",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/oklahoma/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Nur 25 $ im Jahr für das Annual Certificate, mit sechzig Tagen Schonfrist.",
+   "Der Gewinnsteuersatz für Gesellschaften liegt bei 4 % und gehört zu den niedrigeren in den USA.",
+   "Die Franchise Tax auf das Kapital ist abgeschafft.",
+   "Der Spitzensatz der Einkommensteuer sank zum 1. Januar 2026 von 4,75 % auf 4,5 %; weitere Schritte folgen laut Gesetz, wenn die Einnahmen reichen.",
+   "Wer die Gründung unterschreibt, muss nicht Inhaber sein; Inhabernamen fragt das Formular nicht ab."
+  ],
+  "en": [
+   "Only $25 a year for the Annual Certificate, with a grace period of sixty days.",
+   "The profit tax rate for corporations is 4%, among the lower rates in the US.",
+   "The franchise tax on capital has been abolished.",
+   "The top income tax rate fell from 4.75% to 4.5% on 1 January 2026; by law, further steps follow if revenue allows.",
+   "The person signing the formation does not have to be an owner, and the form does not ask for owners' names."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Wer kein US-Bürger ist, darf in Oklahoma grundsätzlich kein Land besitzen, auch nicht über eine LLC; es gibt Ausnahmen.",
+   "Die Sales Tax liegt mit Gemeinden im Schnitt bei rund 9,1 % und damit auf Platz sechs der USA.",
+   "Eine LLC aus einem anderen Staat anzumelden kostet 300 $, dreimal so viel wie eine Gründung vor Ort.",
+   "Die Erinnerung an das Annual Certificate kommt nur per E-Mail an die eine hinterlegte Adresse."
+  ],
+  "en": [
+   "Anyone who is not a US citizen generally may not own land in Oklahoma, not even through an LLC; there are exceptions.",
+   "Including local taxes, sales tax averages around 9.1%, sixth-highest in the US.",
+   "Registering an LLC from another state costs $300, three times as much as forming one locally.",
+   "The reminder for the Annual Certificate is sent only by e-mail to the one address on file."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer oder Dienstleister für die Erdgasbranche",
+   "Lager oder Montage am Tulsa Port of Catoosa",
+   "Online-Geschäft, das niedrige laufende Registerkosten von 25 $ sucht",
+   "Vertrieb mit Kunden in Oklahoma City oder Tulsa"
+  ],
+  "en": [
+   "Suppliers or service firms for the natural gas industry",
+   "Warehouse or assembly at the Tulsa Port of Catoosa",
+   "Online business looking for low running registry costs of $25",
+   "Sales operation with customers in Oklahoma City or Tulsa"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kauf von Grundstücken oder Farmland durch Inhaber ohne US-Staatsangehörigkeit",
+   "Ladengeschäft mit preisempfindlichen Kunden, wegen der hohen Sales Tax"
+  ],
+  "en": [
+   "Buying plots or farmland where the owners are not US citizens",
+   "A shop with price-sensitive customers, because of the high sales tax"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Landkauf: Oklahoma schaut auf die Staatsangehörigkeit",
+  "titel_en": "Buying land: Oklahoma looks at citizenship",
+  "de": "Nach Titel 60, § 121 dürfen Personen ohne US-Staatsangehörigkeit in Oklahoma kein Land erwerben, weder direkt noch über eine Firma. Zur Urkunde gehört eine eidesstattliche Erklärung auf dem Formular des Attorney General. Ausnahmen gelten unter anderem für Personen, die dauerhaft in Oklahoma wohnen, und für Firmen im regulierten Handel zwischen den Staaten.",
+  "en": "Under Title 60, section 121, people without US citizenship may not acquire land in Oklahoma, either directly or through a company. The deed has to come with a sworn statement on the Attorney General's form. Exceptions cover, among others, bona fide residents of Oklahoma and companies engaged in regulated interstate commerce."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Oklahoma?",
+   "a_de": "Die Gründung kostet 100 $, danach zahlen Sie 25 $ im Jahr für das Annual Certificate. Bei Zahlung mit Karte kommen 4 % Aufschlag dazu. Bearbeitung am selben Tag kostet vor Ort 50 $ extra.",
+   "f_en": "What does an LLC cost in Oklahoma?",
+   "a_en": "Formation costs $100, then you pay $25 a year for the Annual Certificate. Paying by card adds a 4% service charge. Same-day service in person costs an extra $50."
+  },
+  {
+   "f_de": "Was passiert, wenn das Annual Certificate in Oklahoma zu spät kommt?",
+   "a_de": "Sechzig Tage nach dem Jahrestag wird die LLC inaktiv und verliert ihren guten Stand. Zur Reaktivierung reichen Sie das Certificate für jedes fehlende Jahr nach. Das Formular für die Reaktivierung selbst kostet nichts.",
+   "f_en": "What happens if the Oklahoma Annual Certificate is late?",
+   "a_en": "Sixty days after the anniversary the LLC becomes inactive and loses its good standing. To reinstate it, you file the certificate for every missed year. The reinstatement form itself carries no fee."
+  },
+  {
+   "f_de": "Dürfen Deutsche mit einer LLC Land in Oklahoma kaufen?",
+   "a_de": "Grundsätzlich nein, wenn hinter der LLC Inhaber ohne US-Staatsangehörigkeit stehen. Das Gesetz erfasst ausdrücklich auch den Erwerb über eine Firma. Es gibt Ausnahmen, etwa für Personen mit dauerhaftem Wohnsitz in Oklahoma.",
+   "f_en": "Can Germans buy land in Oklahoma through an LLC?",
+   "a_en": "Generally no, if the owners behind the LLC are not US citizens. The law expressly covers purchases through a company. There are exceptions, for example for bona fide residents of Oklahoma."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Oklahoma Secretary of State — Gebührenordnung",
+   "titel_en": "Oklahoma Secretary of State — fee schedule",
+   "url": "https://oklahoma.gov/sos/businesses/business-services/fees.html"
+  },
+  {
+   "titel": "Oklahoma Secretary of State — Formular 0074, Articles of Organization",
+   "titel_en": "Oklahoma Secretary of State — Form 0074, Articles of Organization",
+   "url": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0074.pdf"
+  },
+  {
+   "titel": "Oklahoma Secretary of State — häufige Fragen",
+   "titel_en": "Oklahoma Secretary of State — FAQs",
+   "url": "https://oklahoma.gov/sos/businesses/business-services/faqs.html"
+  },
+  {
+   "titel": "Oklahoma Attorney General — Erklärung zum Landbesitz",
+   "titel_en": "Oklahoma Attorney General — affidavit of land ownership",
+   "url": "https://oklahoma.gov/content/dam/ok/en/oag/forms/public-forms/land-ownership/OAG%202024-2%20AFFIDAVIT%20OF%20LAND%20OWNERSHIP%20-%20NON-EXEMPT%20BUSINESS%20OR%20TRUST%20-%20LETTER.pdf"
+  },
+  {
+   "titel": "Tax Foundation — Steuerreformen in Oklahoma",
+   "titel_en": "Tax Foundation — Oklahoma tax reforms",
+   "url": "https://taxfoundation.org/blog/oklahoma-tax-relief-reform/"
+  },
+  {
+   "titel": "Tax Foundation — Körperschaftsteuersätze der Staaten 2026",
+   "titel_en": "Tax Foundation — state corporate tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  }
+ ]
+}

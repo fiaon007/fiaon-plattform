@@ -1,0 +1,212 @@
+{
+ "code": "TX",
+ "name_de": "Texas",
+ "name_en": "Texas",
+ "slug": "texas",
+ "gruendung": {
+  "usd": 300,
+  "detail_de": "Certificate of Formation (Form 205) beim Secretary of State",
+  "detail_en": "Certificate of Formation (Form 205) with the Secretary of State",
+  "url": "https://www.sos.texas.gov/business/fee-schedule"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "jaehrlich",
+  "name": "Public Information Report",
+  "frist_de": "15. Mai",
+  "frist_en": "15 May",
+  "verzug_de": "Fehlt der Bericht trotz Mahnung, kann die LLC in Texas ihr Recht auf Geschäfte verlieren. Sie darf dann vor texanischen Gerichten nicht mehr klagen, und die Verantwortlichen haften für neue Schulden persönlich. Dazu kommen 50 $ Strafe.",
+  "verzug_en": "If the report is still missing after a notice, the LLC can lose its right to do business in Texas. It may then no longer sue in a Texas court, and those in charge become personally liable for new debts. A $50 penalty comes on top.",
+  "url": "https://tcss.legis.texas.gov/resources/TX/htm/TX.171.htm"
+ },
+ "ausland": {
+  "usd": 750,
+  "name": "Application for Registration (Form 304)",
+  "url": "https://www.sos.texas.gov/business/fee-schedule"
+ },
+ "express": {
+  "ja": true,
+  "de": "Bevorzugte Bearbeitung kostet 50 $ zusätzlich. Texas Express kostet 500 $ für den nächsten Tag und 750 $ für denselben Tag.",
+  "en": "Priority handling costs an extra $50. Texas Express costs $500 for the next day and $750 for the same day.",
+  "url": "https://www.sos.texas.gov/business/start-a-texas-business"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "In der Gründungsurkunde stehen Name und Adresse der Manager; hat die LLC keine Manager, stehen dort die ersten Inhaber.",
+  "en": "The certificate of formation shows the names and addresses of the managers; if the LLC has no managers, it shows the first owners.",
+  "url": "https://www.sos.texas.gov/business/form-205-instructions"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "de": "Texas erhebt keine klassische Körperschaftsteuer, sondern die Franchise Tax auf die Marge.",
+   "en": "Texas has no classic corporate income tax but levies the franchise tax on the margin.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Die Franchise Tax beträgt 0,375 % der Marge im Handel und 0,75 % in den übrigen Branchen. Für 2026 und 2027 fällt sie erst über 2.650.000 $ Jahresumsatz an.",
+   "en": "The franchise tax is 0.375% of the margin for retail and wholesale and 0.75% for other sectors. For 2026 and 2027 it only applies above $2,650,000 of annual revenue.",
+   "url": "https://www.tx.cpa/news/todays-cpa-magazine/current-issue/article/january-february-2026/2026/02/10/texas-state-and-local-tax-changes-for-the-new-year"
+  },
+  "einkommen": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6,25 %",
+   "kurz_en": "6.25%",
+   "schnitt_de": "rund 8,2 % mit Gemeinden",
+   "schnitt_en": "around 8.2% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Die Wirtschaft von Texas erreichte 2025 eine Leistung von 2,9 Billionen $, nach 2,77 Billionen $ im Jahr 2024.",
+   "en": "The Texas economy reached $2.9 trillion in 2025, after $2.77 trillion in 2024.",
+   "url": "https://gov.texas.gov/business/page/texas-economic-snapshot"
+  },
+  {
+   "de": "Deutsche Unternehmen beschäftigten 2023 in Texas 56.800 Menschen. 2024 kamen Waren für 10,6 Mrd. $ aus Deutschland nach Texas.",
+   "en": "German companies employed 56,800 people in Texas in 2023. In 2024 Texas imported goods worth $10.6 billion from Germany.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Texas.pdf"
+  },
+  {
+   "de": "Der Hafen Houston steht im Außenhandel nach Tonnage auf Platz eins der USA, mit 220,1 Mio. Short Tons im Jahr 2024.",
+   "en": "Port Houston ranks first in the US for foreign waterborne tonnage, with 220.1 million short tons in 2024.",
+   "url": "https://porthouston.com/about/our-port/statistics/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Eine kleine LLC zahlt dem Staat keine Jahresgebühr. Sie gibt nur den jährlichen Public Information Report ab.",
+   "Die Franchise Tax greift 2026 und 2027 erst über 2.650.000 $ Jahresumsatz. Vorher lag die Grenze bei 2.470.000 $.",
+   "Texas erhebt keine Einkommensteuer des Bundesstaats.",
+   "Inhaber brauchen nach texanischem Recht weder US-Staatsbürgerschaft noch Wohnsitz in den USA. Nur das Registered Office muss an einer Straßenadresse in Texas liegen.",
+   "Houston, Dallas und Austin liegen in einem Staat: Seehafen, Flugdrehkreuz mit 77 internationalen Direktzielen und Technikstandort.",
+   "Die Deutsch-Amerikanische Handelskammer hat ein Texas-Chapter in Houston, Dallas und Austin. In Houston sitzt ein deutsches Generalkonsulat."
+  ],
+  "en": [
+   "A small LLC pays the state no annual fee. It only files the yearly Public Information Report.",
+   "In 2026 and 2027 the franchise tax only applies above $2,650,000 of annual revenue. Before that the threshold was $2,470,000.",
+   "Texas levies no state income tax on individuals.",
+   "Under Texas law owners need neither US citizenship nor US residence. Only the registered office has to be at a street address in Texas.",
+   "Houston, Dallas and Austin are in one state: a seaport, an air hub with 77 international non-stop destinations and a technology centre.",
+   "The German American Chamber of Commerce runs a Texas chapter in Houston, Dallas and Austin. Germany has a consulate general in Houston."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Gründung kostet 300 $. In Wyoming sind es 100 $.",
+   "Eine LLC aus einem anderen Staat zahlt für die Registrierung 750 $. Wer länger als neunzig Tage ohne Registrierung tätig ist, zahlt diese Gebühr für jedes angefangene Kalenderjahr noch einmal.",
+   "Der Public Information Report ist auch ohne Steuerschuld Pflicht. Wer ihn vergisst, riskiert das Recht auf Geschäfte in Texas.",
+   "Manager oder, ohne Manager, die ersten Inhaber stehen mit Name und Adresse in der öffentlichen Gründungsurkunde.",
+   "Über der Grenze rechnet die Franchise Tax mit der Marge und nicht mit dem Gewinn. Sie kann deshalb auch in einem Verlustjahr anfallen."
+  ],
+  "en": [
+   "Formation costs $300. In Wyoming it is $100.",
+   "An LLC from another state pays $750 to register. Anyone active for more than ninety days without registering pays that fee again for every calendar year started.",
+   "The Public Information Report is mandatory even if no tax is due. Forgetting it puts the right to do business in Texas at risk.",
+   "Managers or, without managers, the first owners appear with name and address in the public certificate of formation.",
+   "Above the threshold the franchise tax is based on the margin, not on profit. It can therefore be due even in a loss-making year."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Import, Lager oder Industriegeschäft rund um den Hafen Houston.",
+   "Vertriebsbüro in Dallas–Fort Worth für Kunden im ganzen Land.",
+   "Software- oder Halbleiterfirma mit einem Team in Austin.",
+   "Firma mit Kunden oder Personal in Texas und weniger als 2.650.000 $ Jahresumsatz."
+  ],
+  "en": [
+   "Import, warehousing or industrial business around Port Houston.",
+   "A sales office in Dallas–Fort Worth serving customers across the country.",
+   "A software or semiconductor company with a team in Austin.",
+   "A company with customers or staff in Texas and less than $2,650,000 of annual revenue."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Reine Online-Firma ohne Bezug zu Texas, bei der die Gründungskosten niedrig sein sollen.",
+   "Inhaber, die ihren Namen nicht in einer öffentlichen Urkunde sehen möchten.",
+   "LLC aus einem anderen Staat, die in Texas nur ein kleines Projekt plant: Die Registrierung kostet 750 $."
+  ],
+  "en": [
+   "A purely online company with no link to Texas that wants low formation costs.",
+   "Owners who do not want to see their name in a public document.",
+   "An LLC from another state that plans only a small project in Texas: registration costs $750."
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Der Bericht, zu dem keine Rechnung kommt",
+  "titel_en": "The report that comes without a bill",
+  "de": "Wer unter der Umsatzgrenze liegt, gibt seit 2024 keine Franchise-Tax-Erklärung mehr ab. Viele Inhaber glauben deshalb, es sei gar nichts einzureichen. Der Public Information Report bleibt aber jedes Jahr Pflicht, auch wenn keine Steuer anfällt. Er geht an den Comptroller, also die Steuerbehörde, und nicht an das Firmenregister.",
+  "en": "Since 2024 anyone below the revenue threshold no longer files a franchise tax return. Many owners therefore believe there is nothing to file. The Public Information Report is still mandatory every year, even if no tax is due. It goes to the Comptroller, the tax authority, and not to the company register."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Texas?",
+   "a_de": "Die Gründung kostet 300 $ an den Secretary of State. Eine Jahresgebühr gibt es für kleine LLCs nicht, Pflicht ist nur der Public Information Report. Franchise Tax fällt für 2026 und 2027 erst über 2.650.000 $ Jahresumsatz an. Dazu kommt der Preis für den Registered Agent in Texas.",
+   "f_en": "How much does an LLC cost in Texas?",
+   "a_en": "Formation costs $300, paid to the Secretary of State. Small LLCs pay no annual fee; only the Public Information Report is mandatory. For 2026 and 2027 franchise tax is only due above $2,650,000 of annual revenue. The price of a registered agent in Texas comes on top."
+  },
+  {
+   "f_de": "Muss meine LLC in Texas Franchise Tax zahlen?",
+   "a_de": "Ja, aber erst über 2.650.000 $ Umsatz im Jahr. Diese Grenze gilt für 2026 und 2027. Darüber zahlt der Handel 0,375 % der Marge, alle übrigen Branchen zahlen 0,75 %. Darunter bleibt nur der jährliche Public Information Report.",
+   "f_en": "Does my LLC have to pay franchise tax in Texas?",
+   "a_en": "Yes, but only above $2,650,000 of revenue a year. This threshold applies for 2026 and 2027. Above it retail and wholesale pay 0.375% of the margin and all other sectors pay 0.75%. Below it only the annual Public Information Report remains."
+  },
+  {
+   "f_de": "Stehen die Inhaber einer Texas-LLC im öffentlichen Register?",
+   "a_de": "Das hängt davon ab, wer die LLC führt. Hat sie Manager, nennt die Gründungsurkunde nur die Manager. Hat sie keine, stehen dort Name und Adresse jedes ersten Inhabers. Eingereichte Urkunden sind in Texas öffentlich, deshalb trägt man dort besser eine Geschäftsadresse ein.",
+   "f_en": "Are the owners of a Texas LLC listed in the public register?",
+   "a_en": "That depends on who manages the LLC. If it has managers, the certificate of formation names only the managers. If it has none, it lists the name and address of every initial owner. Filed documents are public in Texas, so it is wiser to enter a business address there."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Texas Secretary of State — Gebührenordnung",
+   "titel_en": "Texas Secretary of State — fee schedule",
+   "url": "https://www.sos.texas.gov/business/fee-schedule"
+  },
+  {
+   "titel": "Texas Secretary of State — Schritte zur Gründung",
+   "titel_en": "Texas Secretary of State — steps to start a business",
+   "url": "https://www.sos.texas.gov/business/start-a-texas-business"
+  },
+  {
+   "titel": "Texas Secretary of State — Anleitung zu Form 205",
+   "titel_en": "Texas Secretary of State — instructions for Form 205",
+   "url": "https://www.sos.texas.gov/business/form-205-instructions"
+  },
+  {
+   "titel": "Texas Tax Code — Chapter 171, Franchise Tax",
+   "titel_en": "Texas Tax Code — Chapter 171, franchise tax",
+   "url": "https://tcss.legis.texas.gov/resources/TX/htm/TX.171.htm"
+  },
+  {
+   "titel": "Texas Society of CPAs — Steueränderungen 2026",
+   "titel_en": "Texas Society of CPAs — tax changes for 2026",
+   "url": "https://www.tx.cpa/news/todays-cpa-magazine/current-issue/article/january-february-2026/2026/02/10/texas-state-and-local-tax-changes-for-the-new-year"
+  },
+  {
+   "titel": "AHK USA-Süd — Texas-Chapter",
+   "titel_en": "German American Chamber of Commerce South — Texas chapter",
+   "url": "https://www.gaccsouth.com/de/Ueber-uns/unsere-region-chapter"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze 2026",
+   "titel_en": "Tax Foundation — sales tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

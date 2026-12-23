@@ -1,0 +1,201 @@
+{
+ "code": "ID",
+ "name_de": "Idaho",
+ "name_en": "Idaho",
+ "slug": "idaho",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Certificate of Organization online. Auf Papier kommen 20 $ für die Erfassung von Hand dazu.",
+  "detail_en": "Certificate of Organization filed online. On paper, $20 is added for manual processing.",
+  "url": "https://sos.idaho.gov/business-forms/"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "einmal im Jahr, kostenlos; der Staat schickt eine Erinnerung",
+  "frist_en": "once a year, free of charge; the state sends a reminder",
+  "verzug_de": "Bleibt der Bericht sechzig Tage aus, folgt eine Warnung. Danach löst der Staat die LLC auf.",
+  "verzug_en": "If the report is sixty days overdue, a warning follows. After that the state dissolves the LLC.",
+  "url": "https://business.idaho.gov/register-a-business/"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Foreign Registration Statement",
+  "url": "https://sos.idaho.gov/business-forms/"
+ },
+ "express": {
+  "ja": true,
+  "de": "Beschleunigt 40 $ extra, meist innerhalb von acht Arbeitsstunden. Am selben Tag 100 $ extra.",
+  "en": "Expedited for an extra $40, typically within eight business hours. Same day for an extra $100.",
+  "url": "https://sos.idaho.gov/business-forms/"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde nennt mindestens einen Manager oder ein Mitglied mit Name und Adresse; die Einträge sind öffentlich.",
+  "en": "The certificate names at least one manager or member with an address; registrations are public records.",
+  "url": "https://archive.sos.idaho.gov/CORP/forms/LLC/LLC%20Cert%20Org.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "5,3 %",
+   "kurz_en": "5.3%",
+   "de": "Ein Satz für Gewinn aus Idaho bei Corporations und bei LLCs, die sich so besteuern lassen.",
+   "en": "A single rate on Idaho profit for corporations and for LLCs taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Idaho erhebt von einer LLC keine jährliche Pauschale und keine Steuer auf den Rohumsatz.",
+   "en": "Idaho charges an LLC no flat annual tax and no gross receipts tax.",
+   "url": "https://taxfoundation.org/research/all/state/2027-state-tax-competitiveness-index/"
+  },
+  "einkommen": {
+   "kurz_de": "5,3 %",
+   "kurz_en": "5.3%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "6,03 %, Gemeinden schlagen kaum etwas auf",
+   "schnitt_en": "6.03%, local authorities add almost nothing",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Der Speicherhersteller Micron baut in Boise zwei große Chipfabriken und plant in Idaho über zwei Jahrzehnte Investitionen von rund 50 Milliarden $.",
+   "en": "Memory maker Micron is building two large chip plants in Boise and plans to invest around $50 billion in Idaho over two decades.",
+   "url": "https://www.nist.gov/chips/micron-idaho-boise"
+  },
+  {
+   "de": "Deutschland steht mit 14 % von 49 neuen Auslandsprojekten seit Juli 2016 gleichauf mit Japan an der Spitze.",
+   "en": "Germany shares the top spot with Japan, each with 14% of 49 new foreign projects since July 2016.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Idaho-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der jährliche Bericht kostet nichts. Nach der Gründung verlangt der Staat keine laufende Gebühr.",
+   "Für 40 $ extra ist die Gründung meist innerhalb von acht Arbeitsstunden bearbeitet.",
+   "Personen und Corporations zahlen denselben Satz von 5,3 %.",
+   "Die Sales Tax liegt fast überall bei 6 %. Das macht die Abrechnung im Handel einfach.",
+   "Platz 13 von 50 im Steuervergleich der Tax Foundation für 2027.",
+   "Auf dem Formular von 2026 darf die Adresse des Commercial Registered Agent als Hauptsitz stehen, wenn er zustimmt."
+  ],
+  "en": [
+   "The annual report is free. After formation the state charges no recurring fee.",
+   "For an extra $40 the formation is typically processed within eight business hours.",
+   "Individuals and corporations pay the same rate of 5.3%.",
+   "Sales tax is 6% almost everywhere, which keeps retail accounting simple.",
+   "Ranked 13th out of 50 in the Tax Foundation's 2027 tax comparison.",
+   "The 2026 form allows the commercial registered agent's address to serve as the principal office if the agent agrees."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Mindestens ein Manager oder Mitglied steht mit Adresse öffentlich in der Gründungsurkunde.",
+   "Beim Registered Agent akzeptiert Idaho weder Postfach noch gewerbliche Mailbox, nur eine echte Adresse im Staat.",
+   "Der Markt ist klein: Deutsche Firmen beschäftigten hier 2023 nur 3.200 Menschen.",
+   "Papier kostet 20 $ mehr. Ohne diese Gebühr weist der Staat das Formular zurück."
+  ],
+  "en": [
+   "At least one manager or member appears publicly in the certificate with an address.",
+   "For the registered agent, Idaho accepts neither a PO box nor a commercial mailbox, only a physical address in the state.",
+   "The market is small: German companies employed only 3,200 people here in 2023.",
+   "Paper costs $20 more. Without that fee the state rejects the form."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer der Chipindustrie rund um Boise",
+   "Ruhende oder kleine LLCs, bei denen jede jährliche Gebühr stört",
+   "Handel und Service im Nordwesten der USA"
+  ],
+  "en": [
+   "Suppliers to the chip industry around Boise",
+   "Dormant or small LLCs where any annual fee is a nuisance",
+   "Retail and service in the north-western US"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Inhaber, die ihren Namen nicht im Register sehen möchten und keinen Manager einsetzen",
+   "Importeure, die einen großen Seehafen vor der Tür brauchen"
+  ],
+  "en": [
+   "Owners who do not want their name in the register and do not appoint a manager",
+   "Importers who need a major seaport on the doorstep"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Der Jahresbericht ist kostenlos",
+  "titel_en": "The annual report is free",
+  "de": "Idaho verlangt für den Annual Report kein Geld. Einreichen müssen Sie ihn trotzdem jedes Jahr, sonst löst der Staat die LLC auf. Das Wirtschaftsportal des Staats warnt ausdrücklich vor Briefen, die dafür eine Zahlung fordern. Solche Schreiben kommen nicht vom Staat.",
+  "en": "Idaho charges nothing for the annual report. You still have to file it every year, otherwise the state dissolves the LLC. The state's business portal expressly warns about letters demanding payment for it. Such letters do not come from the state."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Idaho?",
+   "a_de": "Die Gründung kostet online 100 $, auf Papier 120 $. Der jährliche Bericht ist kostenlos. Eine laufende Gebühr des Staats gibt es nicht.",
+   "f_en": "How much does an LLC in Idaho cost?",
+   "a_en": "Formation costs $100 online and $120 on paper. The annual report is free. There is no recurring state fee."
+  },
+  {
+   "f_de": "Muss ich in Idaho für den Annual Report bezahlen?",
+   "a_de": "Nein, der Staat nimmt dafür nichts. Kommt ein Brief mit einer Rechnung für den Annual Report, ist Vorsicht geboten. Idaho selbst nennt diese Schreiben Betrug.",
+   "f_en": "Do I have to pay for the annual report in Idaho?",
+   "a_en": "No, the state charges nothing for it. If a letter arrives with an invoice for the annual report, be careful. Idaho itself calls these letters a scam."
+  },
+  {
+   "f_de": "Steht mein Name in Idaho im öffentlichen Register?",
+   "a_de": "Oft ja, denn die Urkunde muss mindestens einen Manager oder ein Mitglied mit Adresse nennen. Führt ein Manager die LLC, genügt dessen Name. Die Einträge sind öffentlich einsehbar.",
+   "f_en": "Does my name appear in Idaho's public register?",
+   "a_en": "Often yes, because the certificate must name at least one manager or member with an address. If a manager runs the LLC, that person's name is enough. Registrations are open to the public."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Idaho Secretary of State — Formulare und Gebühren",
+   "titel_en": "Idaho Secretary of State — forms and fees",
+   "url": "https://sos.idaho.gov/business-forms/"
+  },
+  {
+   "titel": "Idaho Secretary of State — Certificate of Organization, Stand April 2026",
+   "titel_en": "Idaho Secretary of State — Certificate of Organization, April 2026",
+   "url": "https://archive.sos.idaho.gov/CORP/forms/LLC/LLC%20Cert%20Org.pdf"
+  },
+  {
+   "titel": "Business.Idaho.gov — Firma anmelden",
+   "titel_en": "Business.Idaho.gov — register a business",
+   "url": "https://business.idaho.gov/register-a-business/"
+  },
+  {
+   "titel": "Business.Idaho.gov — Rechtsformen und Annual Report",
+   "titel_en": "Business.Idaho.gov — legal structure and annual report",
+   "url": "https://business.idaho.gov/legal-structure/"
+  },
+  {
+   "titel": "Idaho Secretary of State — häufige Fragen",
+   "titel_en": "Idaho Secretary of State — frequently asked questions",
+   "url": "https://sos.idaho.gov/business-resources/business-faq/"
+  },
+  {
+   "titel": "Tax Foundation — Einkommensteuersätze 2026",
+   "titel_en": "Tax Foundation — individual income tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze, Stand Juli 2026",
+   "titel_en": "Tax Foundation — sales tax rates, July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

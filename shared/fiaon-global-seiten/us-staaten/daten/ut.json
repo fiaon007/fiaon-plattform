@@ -1,0 +1,198 @@
+{
+ "code": "UT",
+ "name_de": "Utah",
+ "name_en": "Utah",
+ "slug": "utah",
+ "gruendung": {
+  "usd": 54,
+  "detail_de": "Certificate of Organization; das Gebührengesetz nennt zusätzlich 5 $ Portalgebühr für die Online-Anmeldung",
+  "detail_en": "Certificate of Organization; the fee act also lists a $5 portal fee for the online sign-on",
+  "url": "https://le.utah.gov/Session/2026/bills/enrolled/HB0008.pdf"
+ },
+ "laufend": {
+  "usd": 13,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "letzter Tag des Gründungsmonats",
+  "frist_en": "last day of the month of formation",
+  "verzug_de": "Verspätung kostet 10 $ zusätzlich. Fehlt der Bericht sechzig Tage nach der Frist noch, kann die Behörde die Auflösung der LLC einleiten; die Wiedereintragung kostet 54 $.",
+  "verzug_en": "Late filing costs an extra $10. If the report is still missing sixty days after the due date, the authority can start dissolving the LLC; reinstatement costs $54.",
+  "url": "https://le.utah.gov/Session/2026/bills/enrolled/HB0008.pdf"
+ },
+ "ausland": {
+  "usd": 54,
+  "name": "Foreign Registration (Qualification)",
+  "url": "https://le.utah.gov/Session/2026/bills/enrolled/HB0008.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Die Behörde bietet einen Eildienst gegen Aufpreis an; den aktuellen Betrag nennt ihre Gebührenliste.",
+  "en": "The authority offers expedited processing for an extra fee; its fee list shows the current amount.",
+  "url": "https://commerce.utah.gov/wp-content/uploads/2023/04/currentfees.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde nennt Name, Büroadresse und Registered Agent, aber keine Inhaber; der jährliche Bericht nennt Personen aus der Leitung.",
+  "en": "The certificate of organization shows the name, office address and registered agent but no owners; the annual report names people from the management.",
+  "url": "https://le.utah.gov/xcode/Title16/C16_2026050620261001.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4,45 %",
+   "kurz_en": "4.45%",
+   "de": "Der Satz sank ab dem Steuerjahr 2026 von 4,5 % auf 4,45 %; Corporations zahlen mindestens 100 $.",
+   "en": "The rate fell from 4.5% to 4.45% from tax year 2026; corporations pay at least $100.",
+   "url": "https://le.utah.gov/Session/2026/bills/enrolled/SB0060.pdf"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Die Mindeststeuer von 100 $ trifft Corporations. Eine LLC betrifft sie nur, wenn sie sich wie eine Corporation besteuern lässt.",
+   "en": "The $100 minimum tax applies to corporations. It only affects an LLC that chooses to be taxed as a corporation.",
+   "url": "https://le.utah.gov/Session/2026/bills/enrolled/SB0060.pdf"
+  },
+  "einkommen": {
+   "kurz_de": "4,45 %",
+   "kurz_en": "4.45%",
+   "url": "https://le.utah.gov/Session/2026/bills/enrolled/SB0060.pdf"
+  },
+  "umsatz": {
+   "kurz_de": "6,1 %",
+   "kurz_en": "6.1%",
+   "schnitt_de": "rund 7,4 % mit Gemeinden",
+   "schnitt_en": "around 7.4% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Aus der Schweiz kommen die meisten neuen Auslandsprojekte in Utah: 19 % der 101 Vorhaben von Juli 2015 bis Juni 2025. Deutschland liegt bei 9 %.",
+   "en": "Switzerland is the largest source of new foreign projects in Utah: 19% of the 101 projects from July 2015 to June 2025. Germany accounts for 9%.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Utah.pdf"
+  },
+  {
+   "de": "Deutsche Unternehmen beschäftigten 2023 in Utah 5.200 Menschen, Schweizer Unternehmen 3.800.",
+   "en": "German companies employed 5,200 people in Utah in 2023, Swiss companies 3,800.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Utah.pdf"
+  },
+  {
+   "de": "Der Flughafen Salt Lake City zählte 2025 rund 28,2 Mio. Passagiere und bedient 100 Direktziele.",
+   "en": "Salt Lake City airport handled around 28.2 million passengers in 2025 and serves 100 non-stop destinations.",
+   "url": "https://slcairport.com/about-the-airport/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Gründung kostet nur 54 $ plus 5 $ Portalgebühr.",
+   "Der Annual Report kostet 13 $ im Jahr plus Portalgebühr.",
+   "Auch eine LLC aus einem anderen Staat zahlt für die Registrierung nur 54 $. In Texas sind es 750 $.",
+   "Der Steuersatz sank ab 2026 von 4,5 % auf 4,45 %. Er ist für Personen und Corporations gleich.",
+   "Die Gründungsurkunde verlangt keine Namen von Inhabern."
+  ],
+  "en": [
+   "Formation costs only $54 plus a $5 portal fee.",
+   "The annual report costs $13 a year plus the portal fee.",
+   "An LLC from another state also pays only $54 to register. In Texas it is $750.",
+   "The tax rate fell from 4.5% to 4.45% from 2026. It is the same for individuals and corporations.",
+   "The certificate of organization does not ask for the names of owners."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Utah erhebt 4,45 % Einkommensteuer. Texas und Wyoming erheben keine.",
+   "Der jährliche Bericht macht Personen aus der Leitung öffentlich, auch wenn die Gründungsurkunde keine Inhaber nennt.",
+   "Der Staat reagiert früh: Schon sechzig Tage nach der versäumten Frist darf er die Auflösung einleiten.",
+   "Seit dem 1. Oktober 2026 gilt ein neu geordnetes LLC-Gesetz. Ältere Verträge und Vorlagen nennen noch die alten Paragrafen.",
+   "Mit Gemeinden liegt die Umsatzsteuer im Schnitt bei rund 7,4 %. In Wyoming sind es rund 5,4 %."
+  ],
+  "en": [
+   "Utah levies a 4.45% income tax. Texas and Wyoming levy none.",
+   "The annual report makes people from the management public, even though the certificate of organization names no owners.",
+   "The state acts early: just sixty days after a missed due date it may start dissolving the LLC.",
+   "A reorganised LLC act has applied since 1 October 2026. Older agreements and templates still cite the former sections.",
+   "Including local taxes, sales tax averages around 7.4%. In Wyoming it is around 5.4%."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Gründer mit kleinem Budget, die wirklich in Utah arbeiten oder verkaufen.",
+   "Vertrieb für den Westen der USA mit Büro in Salt Lake City.",
+   "LLC aus einem anderen Staat, die Personal oder ein Lager in Utah bekommt.",
+   "Blockchain-Projekt, das eine eigene Rechtsform sucht: Utah registriert auch DAOs, für 300 $ im Jahr."
+  ],
+  "en": [
+   "Founders on a small budget who actually work or sell in Utah.",
+   "Sales for the western US with an office in Salt Lake City.",
+   "An LLC from another state that takes on staff or a warehouse in Utah.",
+   "A blockchain project looking for its own legal form: Utah also registers DAOs, for $300 a year."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Inhaber, die auf Dauer in keinem öffentlichen Bericht stehen möchten.",
+   "Personen mit Einkünften aus Utah, die einen Staat ohne Einkommensteuer suchen."
+  ],
+  "en": [
+   "Owners who never want to appear in a public report.",
+   "People with Utah income who are looking for a state without income tax."
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Neues Gesetzbuch seit dem 1. Oktober 2026",
+  "titel_en": "New code since 1 October 2026",
+  "de": "Utah hat sein Firmenrecht neu geordnet. Das LLC-Gesetz steht seit dem 1. Oktober 2026 in Title 16, Chapter 20, vorher stand es in Title 48. Die Regeln zu Jahresbericht und Auflösung gelten jetzt gemeinsam für mehrere Firmenformen. Wer ein Operating Agreement aus einer alten Vorlage nutzt, sollte die Verweise prüfen.",
+  "en": "Utah has reorganised its company law. Since 1 October 2026 the LLC act has been in Title 16, Chapter 20; before that it was in Title 48. The rules on annual reports and dissolution now apply jointly to several types of company. Anyone using an operating agreement from an old template should check the references."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Utah?",
+   "a_de": "Die Gründung kostet 54 $ plus 5 $ Portalgebühr. Der Annual Report kostet 13 $ im Jahr, ebenfalls plus Portalgebühr. Dazu kommt der Preis für den Registered Agent in Utah. Die Mindeststeuer von 100 $ trifft nur Corporations.",
+   "f_en": "How much does an LLC cost in Utah?",
+   "a_en": "Formation costs $54 plus a $5 portal fee. The annual report costs $13 a year, again plus the portal fee. The price of a registered agent in Utah comes on top. The $100 minimum tax only applies to corporations."
+  },
+  {
+   "f_de": "Wann ist der Annual Report in Utah fällig?",
+   "a_de": "Der Bericht ist jedes Jahr am letzten Tag des Monats fällig, in dem die LLC gegründet wurde. Eine im März gegründete LLC reicht also zum 31. März ein. Sie können ihn schon sechzig Tage vorher abgeben. Danach kostet er 10 $ mehr.",
+   "f_en": "When is the annual report due in Utah?",
+   "a_en": "The report is due every year on the last day of the month in which the LLC was formed. An LLC formed in March therefore files by 31 March. You can file it from sixty days before that date. After the due date it costs $10 more."
+  },
+  {
+   "f_de": "Was hat sich 2026 am LLC-Gesetz in Utah geändert?",
+   "a_de": "Das LLC-Gesetz ist am 1. Oktober 2026 von Title 48 nach Title 16, Chapter 20 umgezogen. Jahresbericht und Auflösung sind nun für mehrere Firmenformen gemeinsam geregelt. Die Gründungsurkunde braucht den Namen, die Büroadresse und den Registered Agent. Außerdem sank der Steuersatz ab 2026 auf 4,45 %.",
+   "f_en": "What changed in Utah’s LLC law in 2026?",
+   "a_en": "The LLC act moved from Title 48 to Title 16, Chapter 20 on 1 October 2026. Annual reports and dissolution are now governed jointly for several types of company. The certificate of organization needs the name, office address and registered agent. The tax rate also fell to 4.45% from 2026."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Utah Legislature — Gebührengesetz 2026/2027 (H.B. 8)",
+   "titel_en": "Utah Legislature — fee act 2026/2027 (H.B. 8)",
+   "url": "https://le.utah.gov/Session/2026/bills/enrolled/HB0008.pdf"
+  },
+  {
+   "titel": "Utah Code — Title 16, Firmenrecht ab 1. Oktober 2026",
+   "titel_en": "Utah Code — Title 16, company law from 1 October 2026",
+   "url": "https://le.utah.gov/xcode/Title16/C16_2026050620261001.pdf"
+  },
+  {
+   "titel": "Utah Legislature — Steuersatz 4,45 % (S.B. 60)",
+   "titel_en": "Utah Legislature — 4.45% tax rate (S.B. 60)",
+   "url": "https://le.utah.gov/Session/2026/bills/enrolled/SB0060.pdf"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze 2026",
+   "titel_en": "Tax Foundation — sales tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  },
+  {
+   "titel": "Transatlantic Economy 2026 — Utah und Europa",
+   "titel_en": "Transatlantic Economy 2026 — Utah and Europe",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Utah.pdf"
+  }
+ ]
+}

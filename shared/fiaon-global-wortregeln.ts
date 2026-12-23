@@ -43,7 +43,7 @@ export const GLOBAL_SCHAERFER: GlobalWortregel[] = [
   { muster: /\bin\s+\d+\s*(–|-|bis)\s*\d+\s*(wochen|monaten)\b/i, grund: "keine Frist mit Ziffer" },
   { muster: /ziel-?(limit|rahmen)/i, grund: "Kapitalrahmen statt Ziel-Limit" },
   { muster: /\bempfohlen\w*\b/i, grund: "keine Empfehlung" },
-  { muster: /\b0\s?%/, grund: "kein Zinssatz als Zahl — „Einführungszeitraum ohne Sollzins“" },
+  { muster: /(?<![\d.,])0\s?%/, grund: "kein Zinssatz als Zahl — „Einführungszeitraum ohne Sollzins“" },
   // 27.10.2026 (E-439): FG · 41 trug live „ca. 6,9 – 9,5 % p. a.“ — Zinssätze fängt jetzt jede Form (verbotene Aussage 1).
   { muster: /\d+(?:[.,]\d+)?\s?%\s?(?:p\.\s?a\.|pro jahr|zins|sollzins|effektiv)|\bzins\w*\s+(?:von\s+)?(?:ca\.\s+|rund\s+|etwa\s+)?\d+(?:[.,]\d+)?\s?(?:%|prozent)|\d+\s+bis\s+\d+\s+prozent\s+zins/i, grund: "kein Zinssatz als Zahl — über den Zins entscheidet allein das Institut (verbotene Aussage 1)" },
   { muster: /\bberatungsgruppe\b|\bfiaon group\b/i, grund: "Selbstbezeichnung als Gruppe (§ 18 HGB) — FIAON ist eine Gesellschaft, keine Gruppe" },
@@ -110,7 +110,7 @@ export const GLOBAL_SCHAERFER_EN: GlobalWortregel[] = [
   { muster: /\b(capital one|american express|amex|bank of america|chase|mercury|brex|ramp)\b/i, grund: "no bank names (and no “chase”/“ramp” as verbs — say “follow up”, “increase”)" },
   { muster: /\b(within|in)\s+\d+\s*(–|-|to)?\s*\d*\s*(working\s+|business\s+|calendar\s+)?(hours?|days?|weeks?|months?)\b/i, grund: "no deadline with digits (write the number as a word or give a date)" },
   { muster: /\btarget[- ]?(limit|credit line|credit limit)\b|\bfunding[- ]limit\b/i, grund: "capital range — never a target or funding limit" },
-  { muster: /\b0\s?%|\b(0|zero)\s?per\s?cent\b/i, grund: "no interest rate as a number — “introductory period without debit interest”" },
+  { muster: /(?<![\d.,])0\s?%|\b(0|zero)\s?per\s?cent\b/i, grund: "no interest rate as a number — “introductory period without debit interest”" },
   { muster: /\d+(?:\.\d+)?\s?%\s?(?:p\.\s?a\.|apr|a year|per year|interest)|\binterest(?: rate)?s?\s+(?:of\s+)?(?:approx\.\s+|around\s+|about\s+)?\d+(?:\.\d+)?\s?(?:%|per\s?cent)|\d+\s+to\s+\d+\s+per\s?cent\s+interest/i, grund: "no interest rate as a number — the institution alone decides on interest (forbidden statement 1)" },
   { muster: /\brecommend\w*\b/i, grund: "no recommendation" },
   { muster: /\b(without|no|zero)\s+(any\s+)?collateral\b|\bcollateral[- ]free\b|\bunsecured\b/i, grund: "the personal guarantee IS the security — “no cash deposit”" },

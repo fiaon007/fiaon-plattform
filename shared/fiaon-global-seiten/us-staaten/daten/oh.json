@@ -1,0 +1,211 @@
+{
+ "code": "OH",
+ "name_de": "Ohio",
+ "name_en": "Ohio",
+ "slug": "ohio",
+ "gruendung": {
+  "usd": 99,
+  "detail_de": "Articles of Organization, online beim Secretary of State möglich",
+  "detail_en": "Articles of Organization, can be filed online with the Secretary of State",
+  "url": "https://www.ohiosos.gov/business/business-filing-forms"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "keine",
+  "name": "kein Annual Report",
+  "frist_de": "keine Jahresfrist beim Secretary of State",
+  "frist_en": "no annual deadline with the Secretary of State",
+  "verzug_de": "Ohne Jahresbericht gibt es auch keinen Verspätungszuschlag. Der Zustellbevollmächtigte in Ohio muss trotzdem immer aktuell sein.",
+  "verzug_en": "With no annual report there is no late fee either. The statutory agent in Ohio must always be kept current.",
+  "url": "https://www.ohiosos.gov/assets/business-start-a-llc.pdf"
+ },
+ "ausland": {
+  "usd": 99,
+  "name": "Registration of a Foreign Limited Liability Company",
+  "url": "https://www.ohiosos.gov/assets/business-start-a-llc.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Drei Stufen: 100 $ extra für zwei Werktage, 200 $ für einen Werktag, 300 $ für vier Stunden.",
+  "en": "Three levels: an extra $100 for two business days, $200 for one business day, $300 for four hours.",
+  "url": "https://www.ohiosos.gov/business/business-filing-forms"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Das Gesetz verlangt in der Gründungsurkunde den Namen der LLC und den Zustellbevollmächtigten mit Straßenadresse; die Inhaber stehen nicht auf der Pflichtliste.",
+  "en": "The law requires the LLC's name and the statutory agent with a street address in the articles; the owners are not on the list of required details.",
+  "url": "https://codes.ohio.gov/ohio-revised-code/section-1706.16"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "de": "Ohio erhebt keine Körperschaftsteuer auf Gewinne, dafür die Commercial Activity Tax auf Umsätze.",
+   "en": "Ohio has no corporate income tax on profits, but levies the Commercial Activity Tax on receipts.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Commercial Activity Tax (CAT): 0,26 % auf Umsätze in Ohio, mit einem Freibetrag von 6 Millionen $ im Jahr. Die frühere Mindestzahlung ist seit 2024 weggefallen.",
+   "en": "Commercial Activity Tax (CAT): 0.26% on Ohio receipts, with an exclusion of $6 million a year. The former minimum payment ended in 2024.",
+   "url": "https://taxfoundation.org/state-tax-index/states/ohio/"
+  },
+  "einkommen": {
+   "kurz_de": "2,75 % ab 26.050 $",
+   "kurz_en": "2.75% above $26,050",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "5,75 %",
+   "kurz_en": "5.75%",
+   "schnitt_de": "rund 7,3 % mit Gemeinden",
+   "schnitt_en": "around 7.3% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Ohio hatte 2025 eine Wirtschaftsleistung von rund 977 Milliarden $.",
+   "en": "Ohio's economic output was around $977 billion in 2025.",
+   "url": "https://fred.stlouisfed.org/series/OHNGSP"
+  },
+  {
+   "de": "60 % der Bevölkerung der USA und Kanadas leben laut Wirtschaftsförderung JobsOhio innerhalb einer Tagesfahrt.",
+   "en": "According to the development agency JobsOhio, 60% of the US and Canadian population lives within a day's drive.",
+   "url": "https://www.jobsohio.com/why-ohio"
+  },
+  {
+   "de": "Firmen in deutscher Hand beschäftigten 2024 in Ohio 35.000 Menschen, Platz drei nach Japan und Großbritannien.",
+   "en": "German-owned companies employed 35,000 people in Ohio in 2024, third after Japan and the United Kingdom.",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/ohio/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Kein Jahresbericht: Nach der Gründung für 99 $ fällt beim Secretary of State keine jährliche Gebühr an.",
+   "Auch die Anmeldung einer LLC aus einem anderen Staat kostet nur 99 $.",
+   "Die Umsatzabgabe CAT greift erst oberhalb von 6 Millionen $ Umsatz in Ohio, eine Mindestzahlung gibt es seit 2024 nicht mehr.",
+   "In der Gründungsurkunde müssen die Inhaber nicht stehen.",
+   "Von Ohio aus erreicht ein Lkw in einer Tagesfahrt 60 % der Menschen in den USA und Kanada."
+  ],
+  "en": [
+   "No annual report: once formed for $99, the LLC owes the Secretary of State no yearly fee.",
+   "Registering an LLC from another state also costs just $99.",
+   "The CAT on receipts only applies above $6 million of Ohio receipts, and the minimum payment ended in 2024.",
+   "The owners do not have to appear in the formation document.",
+   "From Ohio, a lorry reaches 60% of the people in the US and Canada within a day's drive."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Viele Gemeinden erheben eine eigene Einkommensteuer; die Tax Foundation nennt im Schnitt 2,5 % und sieht darin viel Aufwand für Auswärtige.",
+   "Die CAT setzt am Umsatz an: Oberhalb von 6 Millionen $ fällt sie auch in einem Jahr ohne Gewinn an.",
+   "Weil kein Jahresbericht erinnert, fallen veraltete Angaben oft erst auf, wenn wichtige Post nicht ankommt.",
+   "Der Zustellbevollmächtigte muss in Ohio wohnen oder dort eine Geschäftsadresse haben; ein Vertreter aus einem anderen Staat wird abgelehnt."
+  ],
+  "en": [
+   "Many municipalities levy their own income tax; the Tax Foundation puts the average at 2.5% and sees a heavy filing burden for non-residents.",
+   "The CAT is based on receipts: above $6 million it is due even in a year without profit.",
+   "With no annual report as a reminder, outdated details often surface only when important post fails to arrive.",
+   "The statutory agent must live in Ohio or have a business address there; an out-of-state agent is rejected."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Lager oder Versand im Mittleren Westen mit Kunden in vielen Staaten",
+   "Zulieferer für Fahrzeug- und Maschinenbau mit Kunden in Ohio",
+   "Kleine LLC, die nach der Gründung wenig Papierkram beim Register haben will",
+   "Handel mit Umsätzen in Ohio unter 6 Millionen $ im Jahr"
+  ],
+  "en": [
+   "Warehouse or shipping in the Midwest with customers in many states",
+   "Suppliers to vehicle and machinery makers with customers in Ohio",
+   "A small LLC that wants little registry paperwork after formation",
+   "Trading businesses with Ohio receipts below $6 million a year"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Firmen mit Personal in vielen verschiedenen Städten Ohios, wegen der Gemeindesteuern",
+   "Unternehmen mit hohem Umsatz und kleiner Marge oberhalb von 6 Millionen $, weil die CAT am Umsatz ansetzt"
+  ],
+  "en": [
+   "Businesses with staff in many different Ohio cities, because of the municipal taxes",
+   "Companies with high turnover and thin margins above $6 million, because the CAT is based on receipts"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Ohio hat keinen Jahresbericht für LLCs",
+  "titel_en": "Ohio has no annual report for LLCs",
+  "de": "In den meisten Staaten muss eine LLC regelmäßig einen Bericht einreichen und dafür zahlen. Ohio verlangt das von LLCs nicht. Damit fehlt aber auch die jährliche Erinnerung: Wechselt Ihr Zustellbevollmächtigter oder dessen Adresse, müssen Sie das selbst melden.",
+  "en": "In most states an LLC has to file a regular report and pay for it. Ohio does not ask this of LLCs. That also means there is no yearly reminder: if your statutory agent or the agent's address changes, you have to file the change yourself."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Ohio?",
+   "a_de": "Die Gründung kostet 99 $ einmalig. Eine jährliche Gebühr beim Secretary of State gibt es nicht. Hinzu kommt der Zustellbevollmächtigte in Ohio, falls Sie dort keine eigene Person oder Adresse haben.",
+   "f_en": "What does an LLC cost in Ohio?",
+   "a_en": "Formation costs $99 once. There is no yearly fee with the Secretary of State. On top comes the statutory agent in Ohio if you have no person or address of your own there."
+  },
+  {
+   "f_de": "Muss eine LLC in Ohio einen Annual Report abgeben?",
+   "a_de": "Nein, Ohio verlangt von LLCs keinen Jahresbericht. Steuererklärungen und Meldungen bei Änderungen bleiben davon unberührt.",
+   "f_en": "Does an Ohio LLC have to file an annual report?",
+   "a_en": "No, Ohio does not require an annual report from LLCs. Tax returns and filings after changes are a separate matter."
+  },
+  {
+   "f_de": "Ab wann zahlt eine LLC in Ohio die Commercial Activity Tax?",
+   "a_de": "Ab mehr als 6 Millionen $ Umsatz in Ohio pro Jahr. Der Satz beträgt 0,26 % auf den Teil darüber. Eine Mindestzahlung gibt es seit 2024 nicht mehr.",
+   "f_en": "When does an Ohio LLC pay the Commercial Activity Tax?",
+   "a_en": "Once it has more than $6 million of Ohio receipts a year. The rate is 0.26% on the part above that. The minimum payment ended in 2024."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Ohio Secretary of State — Leitfaden zur LLC-Gründung",
+   "titel_en": "Ohio Secretary of State — guide to starting an LLC",
+   "url": "https://www.ohiosos.gov/assets/business-start-a-llc.pdf"
+  },
+  {
+   "titel": "Ohio Secretary of State — Formulare und Gebühren",
+   "titel_en": "Ohio Secretary of State — forms and fee schedule",
+   "url": "https://www.ohiosos.gov/business/business-filing-forms"
+  },
+  {
+   "titel": "Ohio State University — Merkblatt zur Gründung einer LLC",
+   "titel_en": "Ohio State University — bulletin on starting an LLC",
+   "url": "https://farmoffice.osu.edu/sites/aglaw/files/site-library/LawBulletins/StructuringFarmBusinessSeries/Starting_LLC.pdf"
+  },
+  {
+   "titel": "Tax Foundation — Steuerprofil Ohio",
+   "titel_en": "Tax Foundation — Ohio tax profile",
+   "url": "https://taxfoundation.org/state-tax-index/states/ohio/"
+  },
+  {
+   "titel": "Tax Foundation — Einkommensteuersätze der Staaten 2026",
+   "titel_en": "Tax Foundation — state income tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  {
+   "titel": "Tax Foundation — Sales Tax der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales tax rates, midyear 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  },
+  {
+   "titel": "JobsOhio — Standort Ohio",
+   "titel_en": "JobsOhio — why Ohio",
+   "url": "https://www.jobsohio.com/why-ohio"
+  },
+  {
+   "titel": "RGIT — deutsche Wirtschaft in Ohio",
+   "titel_en": "RGIT — German business in Ohio",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/ohio/"
+  }
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "code": "LA",
+ "name_de": "Louisiana",
+ "name_en": "Louisiana",
+ "slug": "louisiana",
+ "gruendung": {
+  "usd": 125,
+  "detail_de": "Articles of Organization samt Initial Report. Seit dem 1. Oktober 2026 kostet das 125 $, vorher waren es 100 $. Kartenzahlung kostet 5 $ extra.",
+  "detail_en": "Articles of Organization together with the Initial Report. The fee has been $125 since 1 October 2026; before that it was $100. Paying by card costs an extra $5.",
+  "url": "https://static.sos.la.gov/shared/fee_changes_2026.pdf"
+ },
+ "laufend": {
+  "usd": 35,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "jedes Jahr am Jahrestag der Gründung",
+  "frist_en": "every year by the anniversary of formation",
+  "verzug_de": "Die LLC verliert ihren guten Status und darf keine Verträge mit dem Staat schließen. Fehlt der Bericht drei Jahre in Folge, widerruft der Staat nach Ankündigung die Gründung.",
+  "verzug_en": "The LLC loses its good standing and may not contract with the state. If the report is missing for three years in a row, the state revokes the formation after giving notice.",
+  "url": "https://static.sos.la.gov/shared/fee_changes_2026.pdf"
+ },
+ "ausland": {
+  "usd": 185,
+  "name": "Application of Foreign Limited Liability Company",
+  "url": "https://static.sos.la.gov/shared/fee_changes_2026.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Bearbeitung innerhalb von vierundzwanzig Stunden kostet 35 $ extra, die Bearbeitung in zwei bis vier Stunden 60 $.",
+  "en": "Processing within twenty-four hours costs an extra $35; processing in two to four hours costs $60.",
+  "url": "https://www.sos.la.gov/media/az4hakzc/365-articles-of-organization-louisiana-limited-liability-company.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "ja",
+  "de": "Der Jahresbericht nennt Namen und Anschrift jedes Managers. Führen die Mitglieder selbst, stehen dort alle Mitglieder.",
+  "en": "The annual report lists the name and address of every manager. If the members run the company themselves, it lists every member.",
+  "url": "https://legis.la.gov/Legis/LawPrint.aspx?d=76256"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "5,5 %",
+   "kurz_en": "5.5%",
+   "de": "Seit dem 1. Januar 2025 gilt ein einheitlicher Satz. Er trifft Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "A single flat rate has applied since 1 January 2025. It covers corporations and LLCs that elect to be taxed as one.",
+   "url": "https://revenue.louisiana.gov/businesses/widely-used-tax-types/corporate-income-franchise-tax/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Die Franchise Tax auf das Kapital ist für Zeiträume ab dem 1. Januar 2026 abgeschafft.",
+   "en": "The franchise tax on capital has been repealed for periods beginning on or after 1 January 2026.",
+   "url": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/is-the-corporation-franchise-tax-repealed/"
+  },
+  "einkommen": {
+   "kurz_de": "3 %",
+   "kurz_en": "3%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "5 %",
+   "kurz_en": "5%",
+   "schnitt_de": "rund 10,13 % mit Gemeinden, der höchste Schnitt aller Staaten",
+   "schnitt_en": "around 10.13% including local taxes, the highest average of any state",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Louisiana hat 2025 Waren für 92,7 Mrd. $ exportiert. Das sind 27,3 % seiner Wirtschaftsleistung.",
+   "en": "Louisiana exported goods worth $92.7 billion in 2025, equal to 27.3% of its economic output.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/louisiana"
+  },
+  {
+   "de": "BASF hat im November 2026 in Geismar eine Anlage für rund 1 Mrd. $ eingeweiht. Es ist die größte Einzelinvestition des Konzerns in den USA.",
+   "en": "In November 2026 BASF opened a plant in Geismar worth around $1 billion, the group's largest single investment in the USA.",
+   "url": "https://www.basf.com/global/en/media/news-releases/2026/11/p-26-194"
+  },
+  {
+   "de": "Der Port of South Louisiana erstreckt sich über 54 Meilen am Mississippi und meldet 248,3 Mio. Tonnen Umschlag.",
+   "en": "The Port of South Louisiana stretches 54 miles along the Mississippi and reports 248.3 million tons of cargo.",
+   "url": "https://portsl.com/overview/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Franchise Tax auf das Kapital gibt es seit dem 1. Januar 2026 nicht mehr.",
+   "Der Jahresbericht kostet 35 $. Mehr verlangt das Register im Jahr nicht.",
+   "Für 35 $ Aufschlag ist die Eintragung innerhalb von vierundzwanzig Stunden bearbeitet.",
+   "Die Körperschaftsteuer hat nur noch einen Satz: 5,5 %.",
+   "Die Einkommensteuer des Staats liegt einheitlich bei 3 %.",
+   "Hafen, Chemie und Energie liegen dicht beieinander. Der Export macht 27,3 % der Wirtschaft aus."
+  ],
+  "en": [
+   "The franchise tax on capital has been gone since 1 January 2026.",
+   "The annual report costs $35. The registry asks for nothing more each year.",
+   "For an extra $35 the filing is processed within twenty-four hours.",
+   "Corporate income tax now has a single rate: 5.5%.",
+   "The state's income tax is a flat 3%.",
+   "Ports, chemicals and energy sit close together. Exports make up 27.3% of the economy."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Umsatzsteuer liegt mit den Gemeinden im Schnitt bei 10,13 %. Kein anderer Staat hat einen höheren Schnitt.",
+   "Die Gründung ist seit dem 1. Oktober 2026 teurer: 125 $ statt 100 $.",
+   "Manager oder Mitglieder stehen mit Namen und Anschrift im Jahresbericht.",
+   "Die Frist ist für jede LLC eine andere, denn es zählt der Jahrestag der Gründung.",
+   "Eine LLC aus einem anderen Staat zahlt für die Registrierung 185 $, also mehr als für eine neue Gründung."
+  ],
+  "en": [
+   "Sales tax averages 10.13% including local taxes. No other state has a higher average.",
+   "Formation has cost more since 1 October 2026: $125 instead of $100.",
+   "Managers or members appear in the annual report with name and address.",
+   "The deadline differs for every LLC because the anniversary of formation counts.",
+   "An LLC from another state pays $185 to register, which is more than forming a new one."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Handel und Logistik rund um New Orleans und den Mississippi",
+   "Zulieferer und Dienstleister für die Chemie zwischen Baton Rouge und Geismar",
+   "Firmen, die Waren ausführen und nahe am Golf sitzen möchten",
+   "LLCs mit hohem Kapital, für die früher die Franchise Tax ein Thema war"
+  ],
+  "en": [
+   "Trade and logistics around New Orleans and the Mississippi",
+   "Suppliers and service firms for the chemical industry between Baton Rouge and Geismar",
+   "Companies that export goods and want to be close to the Gulf",
+   "LLCs with substantial capital that used to face the franchise tax"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Läden mit vielen Endkunden vor Ort, weil an der Kasse im Schnitt 10,13 % dazukommen",
+   "Inhaber, die nicht namentlich im Register stehen möchten",
+   "Online-Geschäft ohne Bezug zu Louisiana, das dann in zwei Staaten Pflichten hat"
+  ],
+  "en": [
+   "Shops with many local consumers, because an average of 10.13% is added at the till",
+   "Owners who do not want their name in the register",
+   "An online business with no link to Louisiana, which then has duties in two states"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "In vierzehn Parishes geht es nur online",
+  "titel_en": "In fourteen parishes, filing is online only",
+  "de": "Die Landkreise heißen in Louisiana Parishes. Wer sein Geschäft in einem von vierzehn großen Parishes hat, muss alle verfügbaren Unterlagen online über geauxBIZ einreichen. Dazu gehören Orleans mit New Orleans, East Baton Rouge und Jefferson. Zur Gründung gehört außerdem ein Initial Report mit den ersten Managern oder Mitgliedern.",
+  "en": "Counties are called parishes in Louisiana. Business owners in fourteen large parishes must file all available documents online through geauxBIZ. These include Orleans with New Orleans, East Baton Rouge and Jefferson. Formation also requires an Initial Report naming the first managers or members."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Louisiana?",
+   "a_de": "Die Gründung kostet 125 $ an den Staat. Dazu kommt jedes Jahr der Annual Report für 35 $, fällig am Jahrestag der Gründung. Eilbearbeitung kostet 35 $ oder 60 $ extra.",
+   "f_en": "How much does an LLC cost in Louisiana?",
+   "a_en": "Formation costs $125 in state fees. On top comes the annual report for $35 every year, due by the anniversary of formation. Faster processing costs an extra $35 or $60."
+  },
+  {
+   "f_de": "Gibt es in Louisiana noch eine Franchise Tax?",
+   "a_de": "Nein, für Zeiträume ab dem 1. Januar 2026 ist sie abgeschafft. Früher traf sie das Kapital von Firmen, die als Corporation besteuert wurden. Die Körperschaftsteuer von 5,5 % bleibt.",
+   "f_en": "Does Louisiana still have a franchise tax?",
+   "a_en": "No, it has been repealed for periods beginning on or after 1 January 2026. It used to apply to the capital of companies taxed as corporations. The 5.5% corporate income tax remains."
+  },
+  {
+   "f_de": "Was passiert, wenn der Annual Report in Louisiana fehlt?",
+   "a_de": "Die LLC gilt dann nicht mehr als „in good standing“ und darf keine Verträge mit dem Staat schließen. Fehlt der Bericht drei Jahre in Folge, kündigt das Register den Widerruf an und löscht danach die Eintragung. Innerhalb von drei Jahren lässt sich die LLC wiederherstellen.",
+   "f_en": "What happens if the annual report in Louisiana is missing?",
+   "a_en": "The LLC is then no longer in good standing and may not contract with the state. If the report is missing for three years in a row, the registry announces the revocation and then removes the registration. The LLC can be reinstated within three years."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Louisiana Secretary of State: Gebühren ab 1. Oktober 2026",
+   "titel_en": "Louisiana Secretary of State: fees from 1 October 2026",
+   "url": "https://static.sos.la.gov/shared/fee_changes_2026.pdf"
+  },
+  {
+   "titel": "Louisiana Secretary of State: Gründungsformular 365",
+   "titel_en": "Louisiana Secretary of State: formation form 365",
+   "url": "https://www.sos.la.gov/media/az4hakzc/365-articles-of-organization-louisiana-limited-liability-company.pdf"
+  },
+  {
+   "titel": "Gesetz R.S. 12:1308.1 zum Jahresbericht",
+   "titel_en": "Statute R.S. 12:1308.1 on the annual report",
+   "url": "https://legis.la.gov/Legis/LawPrint.aspx?d=76256"
+  },
+  {
+   "titel": "Gesetz R.S. 12:1308.2 zum Widerruf",
+   "titel_en": "Statute R.S. 12:1308.2 on revocation",
+   "url": "https://legis.la.gov/Legis/LawPrint.aspx?d=76257"
+  },
+  {
+   "titel": "Louisiana Department of Revenue: Ende der Franchise Tax",
+   "titel_en": "Louisiana Department of Revenue: repeal of the franchise tax",
+   "url": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/is-the-corporation-franchise-tax-repealed/"
+  },
+  {
+   "titel": "Tax Foundation: Umsatzsteuer der Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation: state sales tax rates as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

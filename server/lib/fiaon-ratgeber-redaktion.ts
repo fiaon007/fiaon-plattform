@@ -56,6 +56,8 @@ import {
 import { SEO_SEITEN } from "@shared/fiaon-seo-seiten";
 import { GLOBAL_SEITEN } from "@shared/fiaon-global-seiten/alle";
 // E-509 (12.11.2026): EIN Produkt statt vier Pakete — die Redaktion schreibt über das eine Mandat (Name, Preis, Leistungen aus einer Quelle).
+// E-629 (23.12.2026): Themenplan, 90-Tage-Pause je Kernthema, feste Seiten, „DACH“-Abstand, Adressen am ganzen Wort.
+import { ALLTAGSWORTE, adresseKuerzen, dachGesperrt, festeSeiteDoppelt, kernDoppelt, offenerPlan, ohneDach, planTag } from "./fiaon-redaktion-lenkung";
 import { EIN_PRODUKT } from "@shared/fiaon-global-seiten/ein-produkt";
 import { START_ARTIKEL } from "./fiaon-ratgeber-start";
 import { START_ARTIKEL_2 } from "./fiaon-ratgeber-start-2";
@@ -311,11 +313,13 @@ const FELDWORTE = new Set(("bonitaet bonitaetspruefung schufa auskunft auskunfte
   + "eintrag eintraege score unternehmen unternehmer gruender gruendung gesellschaft firma firmen dach deutschland oesterreich schweiz "
   + "llc usa us-llc us-gesellschaft europa wirklich bedeutet aendert gilt wissen sollten melden tun geht steht bleibt kommt fiaon global "
   + "privat verbraucher kunden geld bank banken jahr jahre monat monate tage regel regeln neue diese dieser dieses daten "
-  + "darf duerfen sollte soll koennen wenn dann damit dabei heisst morgen ihnen euro prozent").split(/\s+/));
+  + "darf duerfen sollte soll koennen wenn dann damit dabei heisst morgen ihnen euro prozent").split(/\s+/).concat(ALLTAGSWORTE));
 /** Wortstamm für den Vergleich: Endungen -ungen/-ung/-en/-n/-s/-e ab. Rein. */
 const stamm = (w: string) => w.replace(/(ungen|ung|en|n|s|e)$/, "");
+// E-629: auch der Stamm eines Feldwortes sperrt nicht — „prüfen müssen“ wurde zu „pruef“ und blockierte fremde Themen.
+const FELDSTAEMME = new Set(Array.from(FELDWORTE).map(stamm));
 export function anlassWoerter(s: string): string[] {
-  return Array.from(new Set(themenWoerter(s).filter((w) => !FELDWORTE.has(w)).map(stamm).filter((w) => w.length >= 3 && !FELDWORTE.has(w))));
+  return Array.from(new Set(themenWoerter(s).filter((w) => !FELDWORTE.has(w)).map(stamm).filter((w) => w.length >= 3 && !FELDWORTE.has(w) && !FELDSTAEMME.has(w))));
 }
 /** Derselbe Anlass wie ein Artikel desselben Bereichs aus den letzten 14 Tagen? null = frei. Rein. */
 export function anlassDoppelt(k: { titel: string; keyword: string }, kuerzlich: VorhandenesThema[], jetztMs: number): string | null {
@@ -411,7 +415,7 @@ export interface ArtikelDaten {
   quellen: Quelle[];
 }
 
-export interface ThemaAuftrag { bereich: Bereich; heute: string; vorhandene: VorhandenesThema[]; offenePlanthemen: string[]; ausschliessen: string[] }
+export interface ThemaAuftrag { bereich: Bereich; heute: string; vorhandene: VorhandenesThema[]; offenePlanthemen: string[]; ausschliessen: string[]; planZuerst?: boolean; ohneDach?: boolean }
 export interface SchreibAuftrag { bereich: Bereich; heute: string; recherche: Recherche; links: LinkZiel[]; vorlage?: ArtikelDaten | null; fehler?: string[] }
 
 export interface RedaktionKi {
@@ -641,9 +645,9 @@ ${liste || "- (noch nichts)"}
 DIE LETZTEN ${ANLASS_TAGE} TAGE — DIESE ANLÄSSE SIND GESPERRT, auch mit neuem Blickwinkel (wähle ein ANDERES Ereignis, ein anderes Gesetz, ein anderes Urteil, eine andere Zahl):
 ${a.vorhandene.filter((v) => v.am && Date.parse(a.heute) - Date.parse(String(v.am)) <= ANLASS_TAGE * 86_400_000).map((v) => `- ${v.titel} [${v.keyword}]`).join("\n") || "- (keine)"}
 
-FESTE SEITEN MIT GRUNDWISSEN (nicht nacherzählen — ein Artikel braucht einen aktuellen Anlass, der über sie hinausgeht):
+${b === "business" ? `DIE LETZTEN 90 TAGE — DIESE FORMULARE UND SUCHBEGRIFFE SIND GESPERRT:\n${a.vorhandene.filter((v) => v.am && Date.parse(a.heute) - Date.parse(String(v.am)) <= 90 * 86_400_000).map((v) => v.keyword).filter(Boolean).join(" · ") || "- (keine)"}\n\n` : ""}FESTE SEITEN MIT GRUNDWISSEN (nicht nacherzählen — ein Artikel braucht einen aktuellen Anlass, der über sie hinausgeht):
 ${feste}
-${a.offenePlanthemen.length ? `\nTHEMENPLAN (noch offen — nur, wenn nichts Aktuelleres da ist):\n${a.offenePlanthemen.map((t) => `- ${t}`).join("\n")}` : ""}
+${a.ohneDach ? "\nTITEL: Das Wort „DACH“ steht diesmal NICHT im Titel und nicht im Keyword — es stand in den letzten Titeln.\n" : ""}${a.offenePlanthemen.length ? `\n${a.planZuerst ? "THEMENPLAN — HEUTE ZUERST: Wähle eines dieser Suchthemen (es darf ein Dauerthema ohne Tagesanlass sein) und recherchiere es bis zum heutigen Stand:" : "THEMENPLAN (noch offen — nur, wenn nichts Aktuelleres da ist):"}\n${a.offenePlanthemen.map((t) => `- ${t}`).join("\n")}` : ""}
 ${a.ausschliessen.length ? `\nABGELEHNT, weil schon vorhanden — wähle ein anderes Thema:\n${a.ausschliessen.map((t) => `- ${t}`).join("\n")}` : ""}
 
 Liefere JSON nach Schema.`;
@@ -753,6 +757,12 @@ export function artikelNachbereiten(d: ArtikelDaten, recherche: Recherche): Arti
     schon.add(n);
     quellen.push({ titel: String(q?.titel || bekannt.get(n)!.titel).replace(/[[\]]/g, "").trim(), url: urlSauber(bekannt.get(n)!.url) || bekannt.get(n)!.url });
   }
+  // E-629: Nennt der Entwurf weniger als drei Quellen, kommen die Fakten-Quellen dazu, die er im Text beim Namen nennt.
+  for (const f of quellen.length && quellen.length < 3 ? recherche.fakten : []) {
+    const n = urlNorm(f.url);
+    if (quellen.length >= 3 || !n || schon.has(n) || !f.quelle || !inhalt.includes(f.quelle.split(/[:(,–—]/)[0].trim())) continue;
+    schon.add(n); quellen.push({ titel: f.quelle.replace(/[[\]]/g, "").trim(), url: urlSauber(f.url) || f.url });
+  }
   if (quellen.length) inhalt += `\n\n## Quellen\n\n${quellen.map((q) => `- [${q.titel}](${q.url})`).join("\n")}`;
   return {
     titel: String(d?.titel || recherche.titel).trim(),
@@ -814,7 +824,7 @@ async function vorhandeneThemen(lauf: Lauf): Promise<VorhandenesThema[]> {
 
 /** Freie Adresse aus einem Titel — „-2", „-3" …, wenn es sie schon gibt (die eigene Zeile zählt nicht). */
 async function freieAdresse(titel: string, lauf: Lauf, eigeneId?: number): Promise<string> {
-  const basis = slugify(titel).slice(0, 80).replace(/-+$/, "") || `ratgeber-${Date.now().toString(36)}`;
+  const basis = adresseKuerzen(slugify(titel)) || `ratgeber-${Date.now().toString(36)}`;
   const belegt = new Set(((await lauf`
     SELECT slug FROM fiaon_ratgeber WHERE (slug = ${basis} OR slug LIKE ${`${basis}-%`}) AND id <> ${eigeneId ?? -1}`) as any[]).map((r) => r.slug));
   for (let n = 1; n < 500; n++) {
@@ -840,14 +850,22 @@ async function themaMitWand(b: Bereich, heute: string, ki: RedaktionKi, lauf: La
   const vorhandene = await vorhandeneThemen(lauf);
   const eigene = vorhandene.filter((v) => (v.bereich === "business" ? "business" : "privat") === b);
   const benutzt = new Set(vorhandene.flatMap((v) => [v.slug, v.themaSlug].filter(Boolean) as string[]));
-  const offenePlanthemen = b === "privat" ? THEMEN.filter((t) => !benutzt.has(t.slug)).map((t) => `${t.titel} [${t.keyword}]`) : [];
+  const seiten = b === "business" ? linkZiele("business") : [];
+  const plan = b === "privat" ? THEMEN.filter((t) => !benutzt.has(t.slug)) : offenerPlan(eigene, seiten, anlassWoerter);
+  const offenePlanthemen = plan.map((t) => `${t.titel} [${t.keyword}]`);
+  const planZuerst = b === "business" && offenePlanthemen.length > 0 && planTag(heute);
+  const keinDach = b === "business" && dachGesperrt(eigene.map((v) => v.titel));
   const ausschliessen: string[] = [];
   for (let i = 0; i < 3; i++) {
     await zaehlen();
-    const r = await ki.themaFinden({ bereich: b, heute, vorhandene: eigene, offenePlanthemen, ausschliessen });
-    const doppelt = themaDoppelt(r.recherche, vorhandene) ?? anlassDoppelt(r.recherche, eigene, Date.now());
+    const r = await ki.themaFinden({ bereich: b, heute, vorhandene: eigene, offenePlanthemen, ausschliessen, planZuerst, ohneDach: keinDach });
+    if (keinDach) r.recherche.titel = ohneDach(r.recherche.titel);
+    const doppelt = themaDoppelt(r.recherche, vorhandene) ?? anlassDoppelt(r.recherche, eigene, Date.now())
+      ?? (b === "business" ? kernDoppelt(r.recherche, eigene, Date.now(), anlassWoerter) ?? festeSeiteDoppelt(r.recherche, seiten, anlassWoerter) : null);
     if (!r.recherche.titel || !r.recherche.keyword) { ausschliessen.push("(leerer Titel)"); continue; }
     if (r.recherche.fakten.length < 3) { ausschliessen.push(`${r.recherche.titel} — zu wenige belegte Fakten`); continue; }
+    // E-629: Das Tor verlangt drei Quellen mit Adresse. Ein Thema mit nur zwei scheiterte sonst neunmal beim Schreiben (08.11., 22.12.).
+    if (new Set(r.recherche.fakten.map((f) => urlNorm(f.url))).size < 3) { ausschliessen.push(`${r.recherche.titel} — nur ${new Set(r.recherche.fakten.map((f) => urlNorm(f.url))).size} verschiedene Quellen, es braucht mindestens drei`); continue; }
     if (!doppelt) return r;
     ausschliessen.push(`${r.recherche.titel} [${r.recherche.keyword}] — ${doppelt}`);
   }
@@ -870,6 +888,7 @@ async function schreibenBisDurch(ein: {
     if (!(await ein.zaehlen())) break;
     const { daten: roh, modell } = await ein.ki.artikelSchreiben({ bereich: ein.b, heute: ein.heute, recherche: ein.recherche, links, vorlage: fehler.length ? vorlage : null, fehler });
     const d = artikelNachbereiten(roh, ein.recherche);
+    if (!/\bDACH\b/.test(ein.recherche.titel)) { d.titel = ohneDach(d.titel); d.metaTitel = ohneDach(d.metaTitel); }
     const p = torPruefen(d, ein.recherche, ein.b, links);
     const slug = await freieAdresse(d.titel, ein.lauf, ein.id);
     await ein.lauf`

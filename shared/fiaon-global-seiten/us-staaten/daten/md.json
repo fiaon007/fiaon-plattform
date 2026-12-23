@@ -1,0 +1,207 @@
+{
+ "code": "MD",
+ "name_de": "Maryland",
+ "name_en": "Maryland",
+ "slug": "maryland",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Articles of Organization. Die Gebühr steht im Gesetz. Eilbearbeitung kostet extra.",
+  "detail_en": "Articles of Organization. The fee is set in the statute. Expedited processing costs extra.",
+  "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203&enactments=false"
+ },
+ "laufend": {
+  "usd": 300,
+  "turnus": "jaehrlich",
+  "name": "Annual Report and Personal Property Return",
+  "frist_de": "15. April, auf rechtzeitigen Antrag 15. Juni",
+  "frist_en": "15 April, or 15 June if an extension is requested in time",
+  "verzug_de": "Mindestens 30 $ bis 50 $ je nach Verspätung, höchstens 500 $, dazu 2 % dieser Strafe je angefangene dreißig Tage. Bleibt die LLC säumig, verliert sie das Recht, Geschäfte zu machen, und ihren Namen.",
+  "verzug_en": "At least $30 to $50 depending on the delay and at most $500, plus 2% of that penalty for each started period of thirty days. If the LLC remains in default, it loses the right to do business and its name.",
+  "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203&enactments=false"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Application for Registration of a Foreign Limited Liability Company",
+  "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203&enactments=false"
+ },
+ "express": {
+  "ja": true,
+  "de": "Eilbearbeitung kostet online 325 $ und auf Papier 425 $ extra. Unterlagen, die mindestens zwei Stunden vor Schluss eingehen, sind dann in zwei Stunden bearbeitet.",
+  "en": "Expedited processing costs an extra $325 online and $425 on paper. Documents received at least two hours before closing are then processed within two hours.",
+  "url": "https://mgaleg.maryland.gov/2026RS/fnotes/bil_0008/sb0278.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Die Gründungsurkunde braucht Firmenname, Hauptbüro in Maryland und Resident Agent. Mitglieder müssen dort nicht stehen.",
+  "en": "The articles need the company name, the principal office in Maryland and the resident agent. Members do not have to be listed.",
+  "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=4A-204&enactments=false"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "8,25 %",
+   "kurz_en": "8.25%",
+   "de": "Der einheitliche Satz trifft Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "The flat rate covers corporations and LLCs that elect to be taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Property Tax auf bewegliches Betriebsvermögen wie Geräte und Waren. Hat alles zusammen weniger als 20.000 $ gekostet, fällt sie nicht an.",
+   "en": "Property tax on movable business assets such as equipment and stock. It does not apply if everything together cost less than $20,000.",
+   "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=7-245&enactments=false"
+  },
+  "einkommen": {
+   "kurz_de": "2 % bis 6,5 %, dazu Steuer der Countys",
+   "kurz_en": "2% to 6.5%, plus county tax",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "6 %, ohne Aufschlag der Gemeinden",
+   "schnitt_en": "6%, with no local surcharge",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Der Hafen von Baltimore hat 2025 genau 728.225 Autos und leichte Lkw umgeschlagen. Das ist Platz zwei in den USA.",
+   "en": "The Port of Baltimore handled exactly 728,225 cars and light trucks in 2025, the second-highest figure in the USA.",
+   "url": "https://mpa.maryland.gov/Press%20Releases/Press03242026.pdf"
+  },
+  {
+   "de": "Bei rollenden Land- und Baumaschinen liegt Baltimore mit 887.513 Tonnen auf Platz eins der USA.",
+   "en": "For roll-on farm and construction machinery, Baltimore ranks first in the USA with 887,513 tons.",
+   "url": "https://mpa.maryland.gov/Press%20Releases/Press03242026.pdf"
+  },
+  {
+   "de": "Firmen in ausländischer Hand beschäftigen in Maryland 128.900 Menschen (Stand 2024).",
+   "en": "Foreign-controlled companies employ 128,900 people in Maryland (2024 figures).",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/maryland"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Gründung kostet 100 $, und Mitglieder müssen nicht in der Urkunde stehen.",
+   "Mit Eilgebühr ist die Eintragung in zwei Stunden bearbeitet.",
+   "Die Umsatzsteuer liegt überall bei 6 %. Gemeinden schlagen nichts auf.",
+   "Wer weniger als 20.000 $ an Geräten und Waren hat, zahlt darauf keine Property Tax.",
+   "Arbeitgeber, die beim Altersvorsorge-Programm des Staats mitmachen, können sich die 300 $ für den Jahresbericht erlassen lassen.",
+   "Baltimore ist der wichtigste Hafen der USA für rollende Land- und Baumaschinen."
+  ],
+  "en": [
+   "Formation costs $100, and members do not have to be named in the articles.",
+   "With the expedite fee the filing is processed within two hours.",
+   "Sales tax is 6% everywhere. Municipalities add nothing.",
+   "Anyone with less than $20,000 of equipment and stock pays no property tax on it.",
+   "Employers who take part in the state's retirement savings programme can have the $300 annual report fee waived.",
+   "Baltimore is the leading US port for roll-on farm and construction machinery."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Der Jahresbericht kostet 300 $, auch ohne Umsatz.",
+   "Zum Bericht gehört eine Erklärung über Geräte, Möbel und Waren.",
+   "Seit dem 1. Juli 2025 fallen auf Daten- und IT-Dienste sowie Software-Veröffentlichung 3 % Sales Tax an.",
+   "Die Körperschaftsteuer liegt bei 8,25 % und kennt keine niedrige erste Stufe.",
+   "Zur Einkommensteuer des Staats kommt die der Countys, im Schnitt 2,4 % des Einkommens."
+  ],
+  "en": [
+   "The annual report costs $300, even without turnover.",
+   "The report includes a return on equipment, furniture and stock.",
+   "Since 1 July 2025, data and IT services and software publishing have been subject to 3% sales tax.",
+   "Corporate tax is 8.25%, with no lower first bracket.",
+   "County income tax comes on top of the state's, averaging 2.4% of income."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Import von Fahrzeugen oder Maschinen über Baltimore",
+   "Büro im Umland von Washington, D.C.",
+   "Kleine Arbeitgeber, die beim Vorsorge-Programm des Staats mitmachen und sich die 300 $ erlassen lassen",
+   "Immobilie in Maryland, die über eine LLC gehalten wird"
+  ],
+  "en": [
+   "Importing vehicles or machinery through Baltimore",
+   "An office in the suburbs of Washington, D.C.",
+   "Small employers who join the state's retirement savings programme and have the $300 waived",
+   "A property in Maryland held through an LLC"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kleine LLC mit wenig Umsatz, weil 300 $ im Jahr dann ins Gewicht fallen",
+   "IT-Dienstleister mit Kunden in Maryland, weil 3 % Sales Tax dazukommen",
+   "Online-Geschäft ohne Büro und ohne Waren in Maryland"
+  ],
+  "en": [
+   "A small LLC with little turnover, because $300 a year then weighs heavily",
+   "IT service providers with customers in Maryland, because 3% sales tax is added",
+   "An online business with no office and no stock in Maryland"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Bericht und Vermögenserklärung in einem",
+  "titel_en": "Report and property return in one",
+  "de": "Maryland fragt jedes Jahr nicht nur nach der Firma, sondern auch nach ihrem beweglichen Vermögen. Dazu zählen Computer, Möbel, Maschinen und Waren. Liegt der Einkaufswert im ganzen Staat unter 20.000 $, bestätigen Sie das, und es fällt keine Property Tax darauf an. Die 300 $ für den Bericht bleiben.",
+  "en": "Every year Maryland asks not only about the company but also about its movable assets. These include computers, furniture, machinery and stock. If the original cost across the state is below $20,000, you attest to that and no property tax is due on it. The $300 for the report remains."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Maryland?",
+   "a_de": "Die Gründung kostet 100 $ an den Staat. Danach sind jedes Jahr 300 $ für den Annual Report fällig, und zwar am 15. April. Eilbearbeitung kostet online 325 $ extra.",
+   "f_en": "How much does an LLC cost in Maryland?",
+   "a_en": "Formation costs $100 in state fees. After that, $300 is due every year for the annual report, on 15 April. Expedited processing costs an extra $325 online."
+  },
+  {
+   "f_de": "Was ist der Personal Property Return in Maryland?",
+   "a_de": "Das ist die Erklärung über bewegliches Betriebsvermögen, die mit dem Jahresbericht abgegeben wird. Gemeint sind Geräte, Möbel und Waren in Maryland. Unter 20.000 $ Einkaufswert fällt darauf keine Property Tax an.",
+   "f_en": "What is the personal property return in Maryland?",
+   "a_en": "It is the return on movable business assets that is filed with the annual report. It covers equipment, furniture and stock in Maryland. Below an original cost of $20,000, no property tax is due on them."
+  },
+  {
+   "f_de": "Müssen IT-Firmen in Maryland Sales Tax berechnen?",
+   "a_de": "Ja, seit dem 1. Juli 2025 gelten 3 % auf bestimmte Daten- und IT-Dienste und auf die Veröffentlichung von Software. Welche Leistungen darunter fallen, regelt der Staat nach Branchennummern. Für normale Waren gelten 6 %.",
+   "f_en": "Do IT companies have to charge sales tax in Maryland?",
+   "a_en": "Yes, since 1 July 2025 a 3% rate has applied to certain data and IT services and to software publishing. The state defines the services covered by industry code. Ordinary goods are taxed at 6%."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Maryland, Corporations § 1-203: Gebühren",
+   "titel_en": "Maryland, Corporations § 1-203: fees",
+   "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203&enactments=false"
+  },
+  {
+   "titel": "Maryland, Corporations § 4A-204: Inhalt der Gründungsurkunde",
+   "titel_en": "Maryland, Corporations § 4A-204: contents of the articles",
+   "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=4A-204&enactments=false"
+  },
+  {
+   "titel": "Maryland, Tax-Property § 11-101: Jahresbericht",
+   "titel_en": "Maryland, Tax-Property § 11-101: annual report",
+   "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=11-101&enactments=false"
+  },
+  {
+   "titel": "Maryland, Tax-Property § 14-704: Strafen",
+   "titel_en": "Maryland, Tax-Property § 14-704: penalties",
+   "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=14-704&enactments=false"
+  },
+  {
+   "titel": "Comptroller of Maryland: 3 % auf IT- und Datendienste",
+   "titel_en": "Comptroller of Maryland: 3% on IT and data services",
+   "url": "https://www.marylandcomptroller.gov/legal-library/tb-30-jun-2025.html"
+  },
+  {
+   "titel": "Tax Foundation: Umsatzsteuer der Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation: state sales tax rates as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

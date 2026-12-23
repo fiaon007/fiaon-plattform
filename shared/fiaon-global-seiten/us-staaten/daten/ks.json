@@ -1,0 +1,204 @@
+{
+ "code": "KS",
+ "name_de": "Kansas",
+ "name_en": "Kansas",
+ "slug": "kansas",
+ "gruendung": {
+  "usd": 85,
+  "detail_de": "Articles of Organization online. Auf Papier 90 $.",
+  "detail_en": "Articles of Organization online. On paper $90.",
+  "url": "https://sos.ks.gov/forms/business_services/DL.pdf"
+ },
+ "laufend": {
+  "usd": 90,
+  "turnus": "alle_zwei_jahre",
+  "name": "Information Report",
+  "frist_de": "15. April, alle zwei Jahre: Gründung im geraden Jahr heißt Bericht im geraden Jahr, sonst im ungeraden",
+  "frist_en": "15 April, every two years: formed in an even year means reports in even years, otherwise in odd years",
+  "verzug_de": "Fehlt der Bericht neunzig Tage nach der Frist, verliert die LLC ihre Zulassung und muss sie kostenpflichtig wiederherstellen.",
+  "verzug_en": "If the report is missing ninety days after the deadline, the LLC is forfeited and has to pay for reinstatement.",
+  "url": "https://sos.ks.gov/forms/business_services/ILC.pdf"
+ },
+ "ausland": {
+  "usd": 115,
+  "name": "Foreign Application (Form FA)",
+  "url": "https://sos.ks.gov/forms/business_services/FA.pdf"
+ },
+ "express": {
+  "ja": false,
+  "de": "Ein Aufpreis ist nicht nötig: Online eingereichte Gründungen sind laut Behörde in Minuten bearbeitet.",
+  "en": "No surcharge is needed: according to the state, online formations are processed within minutes.",
+  "url": "https://sos.ks.gov/forms/business_services/DL.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "ja",
+  "de": "Der Information Report nennt jeden Inhaber ab 5 % Anteil mit Postadresse, und alle eingereichten Unterlagen sind öffentlich.",
+  "en": "The information report names every owner holding 5% or more with a postal address, and all filed documents are public.",
+  "url": "https://sos.ks.gov/forms/business_services/ILC.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4 % bis 7 %",
+   "kurz_en": "4% to 7%",
+   "de": "4 % auf Gewinn aus Kansas, über 50.000 $ kommen 3 % Zuschlag dazu; das gilt für Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "4% on Kansas profit, plus a 3% surtax above $50,000; this applies to corporations and LLCs taxed as one.",
+   "url": "https://www.kslegislature.gov/b2025_26/laws/079_000_0000_chapter/079_032_0000_article/079_032_0110_section/079_032_0110_k/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Kansas erhebt von einer LLC keine Franchise Tax und keine Steuer auf den Rohumsatz.",
+   "en": "Kansas charges an LLC no franchise tax and no gross receipts tax.",
+   "url": "https://taxfoundation.org/research/all/state/2027-state-tax-competitiveness-index/"
+  },
+  "einkommen": {
+   "kurz_de": "5,2 % bis 5,58 %",
+   "kurz_en": "5.2% to 5.58%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6,5 %",
+   "kurz_en": "6.5%",
+   "schnitt_de": "rund 8,7 % mit Gemeinden",
+   "schnitt_en": "around 8.7% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Rund ein Drittel aller in den USA gebauten Flugzeuge der allgemeinen Luftfahrt kommt aus Kansas.",
+   "en": "Around one third of all general aviation aircraft built in the US comes from Kansas.",
+   "url": "https://www.kansascommerce.gov/industry/aerospace/"
+  },
+  {
+   "de": "Deutschland ist mit 14 % von 77 neuen Projekten seit Juli 2016 der größte Auslandsinvestor in Kansas.",
+   "en": "Germany is the largest foreign investor in Kansas, with 14% of 77 new projects since July 2016.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Kansas-508.pdf"
+  },
+  {
+   "de": "In De Soto hat 2025 die größte Batteriefabrik für Elektroautos in den USA eröffnet, eine Investition von 4 Milliarden $.",
+   "en": "The largest electric vehicle battery plant in the US opened in De Soto in 2025, an investment of $4 billion.",
+   "url": "https://www.kansascommerce.gov/2025/07/governor-kelly-celebrates-grand-opening-of-panasonic-ev-battery-manufacturing-facility-in-de-soto/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Online ist die Gründung in Minuten bearbeitet, ohne Aufpreis.",
+   "Der Bericht ist nur alle zwei Jahre fällig, das sind 45 $ im Jahr.",
+   "Deutschland ist der größte Auslandsinvestor, deutsche Firmen beschäftigten 2023 hier 9.900 Menschen.",
+   "Rund 450 Zulieferer bilden im Raum Wichita ein dichtes Netz für die Luftfahrt.",
+   "Bei Besteuerung als Corporation gilt für die ersten 50.000 $ Gewinn der niedrige Satz von 4 %."
+  ],
+  "en": [
+   "Online formation is processed within minutes, at no extra charge.",
+   "The report is only due every two years, which works out at $45 a year.",
+   "Germany is the largest foreign investor; German companies employed 9,900 people here in 2023.",
+   "Around 450 suppliers form a dense aviation network around Wichita.",
+   "If taxed as a corporation, the first $50,000 of profit is charged at the lower 4% rate."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Jeder Inhaber ab 5 % steht mit Postadresse im öffentlichen Bericht.",
+   "Mit Gemeinden liegt die Sales Tax im Schnitt bei 8,71 %, Platz neun der USA.",
+   "Der Bericht kostet mit 90 $ mehr als die Gründung selbst.",
+   "Über 50.000 $ Gewinn steigt der Satz für Corporations auf 7 %."
+  ],
+  "en": [
+   "Every owner with 5% or more appears in the public report with a postal address.",
+   "With local taxes, sales tax averages 8.71%, ninth highest in the US.",
+   "At $90, the report costs more than the formation itself.",
+   "Above $50,000 of profit, the corporate rate rises to 7%."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer der Luftfahrt rund um Wichita",
+   "Batterie- und Autozulieferer nahe De Soto und Kansas City",
+   "Getreide, Mühlen und Lebensmittel"
+  ],
+  "en": [
+   "Aviation suppliers around Wichita",
+   "Battery and automotive suppliers near De Soto and Kansas City",
+   "Grain, milling and food"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Inhaber, die nicht öffentlich im Register stehen möchten",
+   "Importeure mit viel Seefracht, denn Kansas liegt mitten im Land"
+  ],
+  "en": [
+   "Owners who do not want to appear in a public register",
+   "Importers with a lot of sea freight, as Kansas is in the middle of the country"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Inhaber ab 5 % stehen öffentlich im Bericht",
+  "titel_en": "Owners from 5% are listed publicly",
+  "de": "Viele Staaten fragen nicht nach den Inhabern. Kansas schon: Der Information Report muss jedes Mitglied mit mindestens 5 % Kapitalanteil samt Postadresse aufführen. Die Behörde weist darauf hin, dass alle Unterlagen öffentlich sind und online stehen können. In der Gründungsurkunde selbst taucht diese Liste noch nicht auf.",
+  "en": "Many states do not ask about owners. Kansas does: the information report must list every member holding at least 5% of the capital, with a postal address. The authority points out that all documents are public and may be viewable online. The list does not yet appear in the formation document itself."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Kansas?",
+   "a_de": "Die Gründung kostet online 85 $, auf Papier 90 $. Danach zahlen Sie alle zwei Jahre 90 $ für den Information Report, auf Papier 110 $. Eine Franchise Tax für LLCs gibt es nicht.",
+   "f_en": "How much does an LLC in Kansas cost?",
+   "a_en": "Formation costs $85 online and $90 on paper. After that you pay $90 every two years for the information report, or $110 on paper. There is no franchise tax on LLCs."
+  },
+  {
+   "f_de": "Sind die Inhaber einer LLC in Kansas öffentlich?",
+   "a_de": "Ja, ab einem Anteil von 5 %. Name und Postadresse stehen im Information Report, und der ist für jeden einsehbar. Kleinere Beteiligungen müssen dort nicht genannt werden.",
+   "f_en": "Are the owners of a Kansas LLC public?",
+   "a_en": "Yes, from a share of 5%. Name and postal address appear in the information report, which anyone can view. Smaller holdings do not have to be listed."
+  },
+  {
+   "f_de": "Wann muss eine LLC in Kansas den Information Report abgeben?",
+   "a_de": "Alle zwei Jahre, spätestens am 15. April. Wurde die LLC in einem geraden Jahr gegründet, sind gerade Jahre dran, sonst ungerade. Nach neunzig Tagen Verzug verliert die LLC ihre Zulassung.",
+   "f_en": "When does an LLC in Kansas have to file the information report?",
+   "a_en": "Every two years, by 15 April. If the LLC was formed in an even year, reports fall in even years, otherwise in odd ones. After ninety days of delay the LLC is forfeited."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Kansas Secretary of State — Formular Gründung (DL)",
+   "titel_en": "Kansas Secretary of State — formation form (DL)",
+   "url": "https://sos.ks.gov/forms/business_services/DL.pdf"
+  },
+  {
+   "titel": "Kansas Secretary of State — Information Report (ILC)",
+   "titel_en": "Kansas Secretary of State — information report (ILC)",
+   "url": "https://sos.ks.gov/forms/business_services/ILC.pdf"
+  },
+  {
+   "titel": "Kansas Secretary of State — auswärtige Firmen (FA)",
+   "titel_en": "Kansas Secretary of State — foreign entities (FA)",
+   "url": "https://sos.ks.gov/forms/business_services/FA.pdf"
+  },
+  {
+   "titel": "Kansas Statutes 17-76,139 — Bericht der LLC",
+   "titel_en": "Kansas Statutes 17-76,139 — LLC report",
+   "url": "https://www.kslegislature.gov/b2025_26/laws/017_000_0000_chapter/017_076_0000_article/017_076_0139_section/017_076_0139_k/"
+  },
+  {
+   "titel": "Kansas Statutes 79-32,110 — Steuersätze",
+   "titel_en": "Kansas Statutes 79-32,110 — tax rates",
+   "url": "https://www.kslegislature.gov/b2025_26/laws/079_000_0000_chapter/079_032_0000_article/079_032_0110_section/079_032_0110_k/"
+  },
+  {
+   "titel": "Kansas Secretary of State — Fristen der Berichte",
+   "titel_en": "Kansas Secretary of State — report deadlines",
+   "url": "https://www.sos.ks.gov/businesses/information-reports.html"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze, Stand Juli 2026",
+   "titel_en": "Tax Foundation — sales tax rates, July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

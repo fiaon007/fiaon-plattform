@@ -1,0 +1,203 @@
+{
+ "code": "MI",
+ "name_de": "Michigan",
+ "name_en": "Michigan",
+ "slug": "michigan",
+ "gruendung": {
+  "usd": 50,
+  "detail_de": "Articles of Organization",
+  "detail_en": "Articles of Organization",
+  "url": "https://www.house.mi.gov/HFA/PDF/LARA/Corps_Fee_Memo_12-15-15.pdf"
+ },
+ "laufend": {
+  "usd": 25,
+  "turnus": "jaehrlich",
+  "name": "Annual Statement",
+  "frist_de": "15. Februar",
+  "frist_en": "15 February",
+  "verzug_de": "Für normale LLCs nennt die amtliche Gebührenliste keine Säumnisgebühr. Die Wiederherstellung des guten Status kostet 50 $.",
+  "verzug_en": "The official fee list shows no late penalty for ordinary LLCs. Restoring good standing costs $50.",
+  "url": "https://www.michigan.gov/lara/bureau-list/cscl/corps/limited-liability-co/Filling-Requirements-Continued/annual-filings"
+ },
+ "ausland": {
+  "usd": 50,
+  "name": "Application for Certificate of Authority",
+  "url": "https://www.house.mi.gov/HFA/PDF/LARA/Corps_Fee_Memo_12-15-15.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Eilbearbeitung kostet je nach Tempo zwischen 50 $ und 1.000 $ extra.",
+  "en": "Expedited processing costs between $50 and $1,000 extra, depending on speed.",
+  "url": "https://www.house.mi.gov/HFA/PDF/LARA/Corps_Fee_Memo_12-15-15.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Die jährliche Meldung betrifft den Resident Agent und das eingetragene Büro.",
+  "en": "The annual statement covers the resident agent and the registered office.",
+  "url": "https://www.house.mi.gov/hfa/PDF/LARA/LARA_DIFS_Subcmte_Testimony_FiscalBrief_LARA_Fee_Sunsets_3-10-22.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "de": "Der einheitliche Satz trifft Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "The flat rate covers corporations and LLCs that elect to be taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "In den Übersichten der Tax Foundation für 2026 steht für Michigan weder eine Steuer auf das Kapital noch eine auf den Bruttoumsatz.",
+   "en": "The Tax Foundation's 2026 tables list neither a capital stock tax nor a gross receipts tax for Michigan.",
+   "url": "https://taxfoundation.org/wp-content/uploads/2026/05/TaxFoundation_FactsFigures26-5-28.pdf"
+  },
+  "einkommen": {
+   "kurz_de": "4,25 %",
+   "kurz_en": "4.25%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "6 %, ohne Aufschlag der Gemeinden",
+   "schnitt_en": "6%, with no local surcharge",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Michigan hat 2025 Waren für 60,3 Mrd. $ exportiert. Deutschland ist mit 1,8 Mrd. $ der drittgrößte Abnehmer.",
+   "en": "Michigan exported goods worth $60.3 billion in 2025. Germany is the third-largest buyer at $1.8 billion.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/michigan"
+  },
+  {
+   "de": "Firmen in ausländischer Hand beschäftigen dort 335.400 Menschen. Deutschland zählt zu den wichtigsten Investoren.",
+   "en": "Foreign-controlled companies employ 335,400 people there. Germany is one of the main investors.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/michigan"
+  },
+  {
+   "de": "Seit 2019 zählt der Staat 64 deutsche Projekte mit zusammen 1,8 Mrd. $ Investition.",
+   "en": "Since 2019 the state has counted 64 German projects with a combined investment of $1.8 billion.",
+   "url": "https://www.michiganbusiness.org/press-releases/2026/02/economic-mission-to-germany/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Start und Unterhalt sind klein: 50 $ für die Gründung, 25 $ im Jahr.",
+   "Auch eine LLC aus einem anderen Staat registriert sich für nur 50 $.",
+   "In ganz Michigan gilt eine Sales Tax von 6 %, ohne Zuschläge der Gemeinden.",
+   "Der Staat rechnet mit einfachen Sätzen: 6 % für Corporations, 4,25 % auf Einkommen.",
+   "Deutsche Firmen sind dort zu Hause: 64 Projekte seit 2019.",
+   "Im Steuervergleich der Tax Foundation liegt Michigan 2026 auf Platz 16."
+  ],
+  "en": [
+   "Start-up and upkeep are modest: $50 for formation, $25 a year.",
+   "An LLC from another state can also register for just $50.",
+   "A sales tax of 6% applies throughout Michigan, with no local add-ons.",
+   "The state uses simple rates: 6% for corporations, 4.25% on income.",
+   "German companies are at home there: 64 projects since 2019.",
+   "Michigan ranks 16th in the Tax Foundation's 2026 tax comparison."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Fahrzeuge und Teile machen 25,2 von 60,3 Mrd. $ Export aus. Schwankt die Autobranche, spürt das der ganze Staat.",
+   "39 % der Exporte gehen nach Kanada. Neue Zölle treffen Michigan deshalb direkt.",
+   "Die kürzeste Eilstufe ist teuer: 1.000 $, also das Zwanzigfache der Gründungsgebühr.",
+   "Einige Städte erheben eine eigene Einkommensteuer zusätzlich zu den 4,25 % des Staats."
+  ],
+  "en": [
+   "Vehicles and other transport equipment make up $25.2 billion of $60.3 billion in exports. When the car industry wobbles, the whole state feels it.",
+   "39% of exports go to Canada, so new tariffs hit Michigan directly.",
+   "The quickest processing tier is expensive: $1,000, twenty times the formation fee.",
+   "Some cities levy their own income tax on top of the state's 4.25%."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer und Entwickler für die Autobranche rund um Detroit",
+   "Maschinenbauer, die Werke in Michigan, Ohio und Indiana beliefern",
+   "Handel mit Kanada über die Grenze bei Detroit",
+   "Vermieter mit Häusern in Michigan"
+  ],
+  "en": [
+   "Suppliers and engineering firms for the car industry around Detroit",
+   "Mechanical engineering firms supplying plants in Michigan, Ohio and Indiana",
+   "Trade with Canada across the border at Detroit",
+   "Landlords with houses in Michigan"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Firmen, die vor allem in den Süden oder Westen der USA verkaufen",
+   "Online-Geschäft mit Lager in einem anderen Staat, weil dann zwei Staaten Gebühren verlangen"
+  ],
+  "en": [
+   "Companies that mainly sell to the south or west of the USA",
+   "An online business with a warehouse in another state, because two states then charge fees"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Kein großer Bericht, nur eine kurze Meldung",
+  "titel_en": "No full report, just a short statement",
+  "de": "Andere Staaten fragen jedes Jahr nach Managern, Mitgliedern oder Vermögen. In Michigan heißt die Pflicht Annual Statement. Sie dreht sich um den Resident Agent und das eingetragene Büro und kostet 25 $. Für Freiberufler-LLCs, die PLLC, sind es 50 $.",
+  "en": "Other states ask every year about managers, members or assets. In Michigan the duty is called the Annual Statement. It is about the resident agent and the registered office and costs $25. For professional LLCs, known as PLLCs, it is $50."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Michigan?",
+   "a_de": "Die Gründung kostet 50 $ an den Staat. Danach fallen jedes Jahr 25 $ für das Annual Statement an. Eilbearbeitung kostet je nach Tempo zwischen 50 $ und 1.000 $ extra.",
+   "f_en": "How much does an LLC cost in Michigan?",
+   "a_en": "Formation costs $50 in state fees. After that, $25 is due every year for the annual statement. Expedited processing costs between $50 and $1,000 extra, depending on speed."
+  },
+  {
+   "f_de": "Was ist das Annual Statement in Michigan?",
+   "a_de": "Das ist die jährliche Meldung der LLC an das Register. Sie bestätigt den Resident Agent und das eingetragene Büro und kostet 25 $. Für eine PLLC, also eine LLC für Freiberufler, sind es 50 $.",
+   "f_en": "What is the annual statement in Michigan?",
+   "a_en": "It is the LLC's yearly filing with the registry. It confirms the resident agent and the registered office and costs $25. For a PLLC, an LLC for licensed professionals, it is $50."
+  },
+  {
+   "f_de": "Lohnt sich Michigan für deutsche Autozulieferer?",
+   "a_de": "Ja, wenn Ihre Kunden dort sitzen: Fahrzeuge und Teile sind mit 25,2 Mrd. $ das wichtigste Exportgut. Deutschland gehört zu den größten Investoren im Staat. Verkaufen Sie vor allem in andere Regionen, zählt eher der Ort Ihres Lagers oder Büros.",
+   "f_en": "Is Michigan a good choice for German car suppliers?",
+   "a_en": "Yes, if your customers are based there: transport equipment is the main export at $25.2 billion. Germany is among the largest investors in the state. If you mainly sell to other regions, the location of your warehouse or office matters more."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Michigan House Fiscal Agency: Gebühren für Firmen",
+   "titel_en": "Michigan House Fiscal Agency: company filing fees",
+   "url": "https://www.house.mi.gov/HFA/PDF/LARA/Corps_Fee_Memo_12-15-15.pdf"
+  },
+  {
+   "titel": "Michigan House Fiscal Agency: Befristete Gebühren",
+   "titel_en": "Michigan House Fiscal Agency: fee sunsets",
+   "url": "https://www.house.mi.gov/hfa/PDF/LARA/LARA_DIFS_Subcmte_Testimony_FiscalBrief_LARA_Fee_Sunsets_3-10-22.pdf"
+  },
+  {
+   "titel": "Tax Foundation: Körperschaftsteuer der Staaten 2026",
+   "titel_en": "Tax Foundation: state corporate income tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  {
+   "titel": "Tax Foundation: Umsatzsteuer der Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation: state sales tax rates as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  },
+  {
+   "titel": "USTR: Handelsdaten für Michigan",
+   "titel_en": "USTR: trade data for Michigan",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/michigan"
+  },
+  {
+   "titel": "Michigan Economic Development Corporation: Reise nach Deutschland",
+   "titel_en": "Michigan Economic Development Corporation: mission to Germany",
+   "url": "https://www.michiganbusiness.org/press-releases/2026/02/economic-mission-to-germany/"
+  }
+ ]
+}

@@ -1,0 +1,208 @@
+{
+ "code": "OR",
+ "name_de": "Oregon",
+ "name_en": "Oregon",
+ "slug": "oregon",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Articles of Organization",
+  "detail_en": "Articles of Organization",
+  "url": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf"
+ },
+ "laufend": {
+  "usd": 100,
+  "turnus": "jaehrlich",
+  "name": "Annual Report (Renewal)",
+  "frist_de": "Jahrestag der Gründung",
+  "frist_en": "anniversary of formation",
+  "verzug_de": "Fehlen Bericht oder Gebühr, kann der Staat die LLC von Amts wegen auflösen. Nach der Mitteilung bleiben fünfundvierzig Tage, um das Versäumte nachzuholen.",
+  "verzug_en": "If the report or fee is missing, the state can dissolve the LLC administratively. After the notice there are forty-five days to put things right.",
+  "url": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf"
+ },
+ "ausland": {
+  "usd": 275,
+  "name": "Application for Authority",
+  "url": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf"
+ },
+ "express": {
+  "ja": false,
+  "de": "Die Gebührenliste kennt keinen bezahlten Eilweg. Für Online-Anträge nennt das Amt ein bis drei Werktage.",
+  "en": "The fee schedule has no paid fast track. For online filings the office states one to three business days.",
+  "url": "https://sos.oregon.gov/business/Pages/delivery-options.aspx"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Im Gründungsformular muss mindestens eine natürliche Person mit Name und Adresse stehen, die Inhaber, Manager oder bevollmächtigter Vertreter ist; das Formular ist öffentlich.",
+  "en": "The formation form must name at least one individual with address who is a member, a manager or an authorised representative; the form is a public record.",
+  "url": "https://sos.oregon.gov/business/Documents/business-registry-forms/llc-articles.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6,6 % bis 7,6 %",
+   "kurz_en": "6.6% to 7.6%",
+   "de": "Lässt sich die LLC wie eine Kapitalgesellschaft besteuern, zahlt sie 6,6 % auf Gewinne bis 1 Million $ und 7,6 % auf den Teil darüber.",
+   "en": "If the LLC is taxed as a corporation, it pays 6.6% on profit of $1 million or less and 7.6% on the part above.",
+   "url": "https://www.oregon.gov/dor/programs/businesses/pages/corp-requirements.aspx"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Corporate Activity Tax (CAT): 250 $ plus 0,57 % auf steuerpflichtige Umsätze in Oregon über 1 Million $. Eine LLC mit mehreren Inhabern zahlt als Partnership zudem 150 $ Mindeststeuer, wenn sie in Oregon geschäftlich tätig ist.",
+   "en": "Corporate Activity Tax (CAT): $250 plus 0.57% on taxable Oregon activity above $1 million. An LLC with several owners taxed as a partnership also pays a $150 minimum tax if it does business in Oregon.",
+   "url": "https://www.oregon.gov/dor/programs/businesses/pages/corporate-activity-tax.aspx"
+  },
+  "einkommen": {
+   "kurz_de": "4,75 % bis 9,9 %",
+   "kurz_en": "4.75% to 9.9%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "schnitt_de": "keine, auch nicht in den Gemeinden",
+   "schnitt_en": "none, not even at local level",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Daimler Truck North America hat seine Zentrale in Portland.",
+   "en": "Daimler Truck North America has its headquarters in Portland.",
+   "url": "https://northamerica.daimlertruck.com/company"
+  },
+  {
+   "de": "Firmen in deutscher Hand beschäftigten 2024 in Oregon 10.800 Menschen, Platz zwei knapp hinter Großbritannien.",
+   "en": "German-owned companies employed 10,800 people in Oregon in 2024, second just behind the United Kingdom.",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/oregon/"
+  },
+  {
+   "de": "Oregon hatte 2025 eine Wirtschaftsleistung von rund 343 Milliarden $.",
+   "en": "Oregon's economic output was around $343 billion in 2025.",
+   "url": "https://fred.stlouisfed.org/series/ORNGSP"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Oregon erhebt keine Sales Tax, weder der Staat noch die Gemeinden; an der Kasse in Oregon ist nichts aufzuschlagen.",
+   "Gründung und Jahresgebühr kosten je 100 $ und sind damit gut planbar.",
+   "Ein neuer Zustellbevollmächtigter oder eine neue Geschäftsadresse kostet beim Register 0 $.",
+   "Portland ist Sitz von Daimler Truck North America; deutsche Firmen sind zweitgrößter ausländischer Arbeitgeber im Staat.",
+   "Ist eine LLC mit mehreren Inhabern nur registriert, aber in Oregon ohne Geschäft, entfällt die Mindeststeuer von 150 $."
+  ],
+  "en": [
+   "Oregon has no sales tax, neither at state nor local level; nothing has to be added at an Oregon till.",
+   "Formation and the yearly fee cost $100 each, which makes planning simple.",
+   "A new registered agent or a new business address costs $0 at the registry.",
+   "Portland is home to Daimler Truck North America, and German companies are the second-largest foreign employer in the state.",
+   "If an LLC with several owners is merely registered and has no business activity in Oregon, the $150 minimum tax does not apply."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die CAT setzt am Umsatz an: Ab 1 Million $ in Oregon zahlen Sie auch in einem Jahr ohne Gewinn.",
+   "Die Einkommensteuer steigt auf 9,9 % ab 125.000 $ und gehört damit zu den höchsten der USA.",
+   "Eine LLC aus einem anderen Staat kostet 275 $ bei der Anmeldung und noch einmal 275 $ jedes Jahr.",
+   "Mindestens eine Person hinter der LLC steht mit Name und Adresse im öffentlichen Formular."
+  ],
+  "en": [
+   "The CAT is based on turnover: above $1 million in Oregon you pay even in a year without profit.",
+   "Income tax rises to 9.9% above $125,000, among the highest rates in the US.",
+   "An LLC from another state costs $275 to register and another $275 every year.",
+   "At least one person behind the LLC appears by name and address in the public form."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Ladengeschäft oder Showroom in Portland, weil keine Sales Tax anfällt",
+   "Zulieferer für Nutzfahrzeuge rund um Portland",
+   "Marke für Sport, Outdoor oder Lebensmittel mit Kunden an der Westküste",
+   "Lager für den Nordwesten der USA mit Umsätzen in Oregon unter 1 Million $"
+  ],
+  "en": [
+   "Shop or showroom in Portland, because there is no sales tax",
+   "Suppliers to the commercial vehicle industry around Portland",
+   "Sports, outdoor or food brand with customers on the West Coast",
+   "Warehouse for the north-west of the US with Oregon turnover below $1 million"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Großhandel mit kleiner Marge und mehr als 1 Million $ Umsatz in Oregon",
+   "Inhaber, die niemanden namentlich im Register nennen möchten",
+   "LLC aus einem anderen Staat, die nur gelegentlich in Oregon arbeitet"
+  ],
+  "en": [
+   "Wholesale with thin margins and more than $1 million of Oregon turnover",
+   "Owners who do not want to name anyone in the register",
+   "An LLC from another state that only works in Oregon now and then"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Eine echte Person muss ins Formular",
+  "titel_en": "A real person has to be on the form",
+  "de": "Oregon verlangt bei der Gründung Name und Adresse mindestens einer Person mit direktem Einblick in das Geschäft. Das kann ein Inhaber, ein Manager oder ein bevollmächtigter Vertreter sein. Das Formular ist nach dem Gesetz von Oregon öffentlich.",
+  "en": "On formation, Oregon requires the name and address of at least one person with direct knowledge of the business. This can be a member, a manager or an authorised representative. Under Oregon law the form is a public record."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Oregon?",
+   "a_de": "Die Gründung kostet 100 $, und jedes Jahr zum Jahrestag kommen 100 $ dazu. Eine LLC mit mehreren Inhabern, die in Oregon geschäftlich tätig ist, zahlt außerdem 150 $ Mindeststeuer im Jahr.",
+   "f_en": "What does an LLC cost in Oregon?",
+   "a_en": "Formation costs $100, and another $100 falls due every year on the anniversary. An LLC with several owners that does business in Oregon also pays a $150 minimum tax each year."
+  },
+  {
+   "f_de": "Muss ich in Oregon Sales Tax berechnen?",
+   "a_de": "Nein, Oregon hat keine Sales Tax, auch nicht auf Ebene der Gemeinden. Verkaufen Sie in andere US-Staaten, gelten deren eigene Regeln.",
+   "f_en": "Do I have to charge sales tax in Oregon?",
+   "a_en": "No, Oregon has no sales tax, not even at local level. If you sell into other US states, their own rules apply."
+  },
+  {
+   "f_de": "Was ist die Corporate Activity Tax in Oregon?",
+   "a_de": "Das ist eine Abgabe auf Umsätze in Oregon, die trotz ihres Namens nicht nur Kapitalgesellschaften trifft. Fällig wird sie erst über 1 Million $ steuerpflichtigem Umsatz: 250 $ plus 0,57 % auf den Teil darüber. Von bestimmten Kosten lassen sich 35 % abziehen.",
+   "f_en": "What is Oregon's Corporate Activity Tax?",
+   "a_en": "It is a tax on Oregon turnover that, despite its name, does not only apply to corporations. It is only payable above $1 million of taxable activity: $250 plus 0.57% on the part above. A 35% subtraction is allowed for certain costs."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Oregon Secretary of State — Gebührenordnung",
+   "titel_en": "Oregon Secretary of State — fee schedule",
+   "url": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf"
+  },
+  {
+   "titel": "Oregon Secretary of State — Gründungsformular für LLCs",
+   "titel_en": "Oregon Secretary of State — LLC formation form",
+   "url": "https://sos.oregon.gov/business/Documents/business-registry-forms/llc-articles.pdf"
+  },
+  {
+   "titel": "Oregon Secretary of State — Bearbeitungszeiten",
+   "titel_en": "Oregon Secretary of State — processing times",
+   "url": "https://sos.oregon.gov/business/Pages/delivery-options.aspx"
+  },
+  {
+   "titel": "Oregon Department of Revenue — Corporate Activity Tax",
+   "titel_en": "Oregon Department of Revenue — Corporate Activity Tax",
+   "url": "https://www.oregon.gov/dor/programs/businesses/pages/corporate-activity-tax.aspx"
+  },
+  {
+   "titel": "Oregon Department of Revenue — Anleitung zum Formular OR-65",
+   "titel_en": "Oregon Department of Revenue — Form OR-65 instructions",
+   "url": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-65_101-065-1_2025.pdf"
+  },
+  {
+   "titel": "Oregon Department of Revenue — Steuersätze für Gesellschaften",
+   "titel_en": "Oregon Department of Revenue — corporation tax rates",
+   "url": "https://www.oregon.gov/dor/programs/businesses/pages/corp-requirements.aspx"
+  },
+  {
+   "titel": "Tax Foundation — Sales Tax der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales tax rates, midyear 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "code": "VT",
+ "name_de": "Vermont",
+ "name_en": "Vermont",
+ "slug": "vermont",
+ "gruendung": {
+  "usd": 155,
+  "detail_de": "Articles of Organization beim Secretary of State",
+  "detail_en": "Articles of Organization with the Secretary of State",
+  "url": "https://legislature.vermont.gov/statutes/section/11/025/04012"
+ },
+ "laufend": {
+  "usd": 45,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "drei Monate nach Ende des Geschäftsjahrs, beim Kalenderjahr also 31. März",
+  "frist_en": "three months after the end of the financial year, so 31 March for the calendar year",
+  "verzug_de": "Ohne Bericht erlischt die Eintragung der LLC. Für die Wiederherstellung kommen zur Jahresgebühr 35 $ je versäumtem Jahr dazu; nach fünf Jahren ist der Name nicht mehr geschützt.",
+  "verzug_en": "Without a report the LLC’s registration ends. Reinstatement costs $35 for each missed year on top of the annual fee; after five years the name is no longer protected.",
+  "url": "https://legislature.vermont.gov/statutes/section/11/025/04012"
+ },
+ "ausland": {
+  "usd": 155,
+  "name": "Certificate of Authority",
+  "url": "https://legislature.vermont.gov/statutes/section/11/025/04012"
+ },
+ "express": {
+  "ja": false,
+  "de": "Das Gebührengesetz nennt keinen Eildienst gegen Aufpreis.",
+  "en": "The fee statute lists no expedited service for an extra fee.",
+  "url": "https://legislature.vermont.gov/statutes/section/11/025/04012"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Öffentlich stehen Name, Büro, Registered Agent und die Person, die gründet; Angaben zu Inhabern sind freiwillig.",
+  "en": "The register shows the name, office, registered agent and the person who forms the LLC; details of owners are voluntary.",
+  "url": "https://legislature.vermont.gov/statutes/section/11/025/04023"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6 bis 8,5 %",
+   "kurz_en": "6 to 8.5%",
+   "de": "Der Satz beträgt 6 % für die ersten 10.000 $ Gewinn, 7 % für den Teil darüber und 8,5 % ab 25.000 $; mindestens fallen 100 $ an.",
+   "en": "The rate is 6% on the first $10,000 of profit, 7% on the part above that and 8.5% from $25,000; at least $100 is due.",
+   "url": "https://legislature.vermont.gov/statutes/section/32/151/05832"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Eine in Vermont tätige LLC mit mehreren Inhabern, die wie eine Partnership besteuert wird, zahlt 250 $ im Jahr, auch ohne Gewinn.",
+   "en": "An LLC with several owners that is active in Vermont and taxed as a partnership pays $250 a year, even without a profit.",
+   "url": "https://legislature.vermont.gov/statutes/section/32/151/05921"
+  },
+  "einkommen": {
+   "kurz_de": "3,35 bis 8,75 %",
+   "kurz_en": "3.35 to 8.75%",
+   "url": "https://legislature.vermont.gov/statutes/section/32/151/05822"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "rund 6,4 % mit Gemeinden",
+   "schnitt_en": "around 6.4% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "In der Industrie von Vermont arbeiteten 2024 rund 27.400 Menschen, zum Beispiel bei GE Aerospace und beim Chiphersteller GlobalFoundries.",
+   "en": "Around 27,400 people worked in Vermont manufacturing in 2024, for example at GE Aerospace and the chip maker GlobalFoundries.",
+   "url": "https://thinkvermont.com/sectors/manufacturing/"
+  },
+  {
+   "de": "Deutschland ist der größte Abnehmer in Europa: 2024 gingen Waren für 87 Mio. $ aus Vermont dorthin.",
+   "en": "Germany is the largest European customer: in 2024 Vermont exported goods worth $87 million there.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Vermont.pdf"
+  },
+  {
+   "de": "Aus Kanada kamen 40 % und aus der Schweiz 20 % der 15 neuen Auslandsprojekte von Juli 2015 bis Juni 2025.",
+   "en": "Canada accounted for 40% and Switzerland for 20% of the 15 new foreign projects from July 2015 to June 2025.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Vermont.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Inhaber müssen weder in der Gründungsurkunde noch im jährlichen Bericht genannt werden.",
+   "Der jährliche Bericht ist kurz: Name, Büroadresse und Registered Agent genügen. Er kostet 45 $.",
+   "Eine erloschene LLC lässt sich für 35 $ je versäumtem Jahr plus Jahresgebühr wiederherstellen. Rechtlich gilt sie dann als nie erloschen.",
+   "Vermont kennt zwei seltene Formen: die Blockchain-Based LLC und die L3C für gemeinnützig ausgerichtete Firmen.",
+   "Mit Gemeinden liegt die Umsatzsteuer im Schnitt nur bei rund 6,4 %."
+  ],
+  "en": [
+   "Owners do not have to be named in the articles of organization or in the annual report.",
+   "The annual report is short: name, office address and registered agent are enough. It costs $45.",
+   "An LLC whose registration has ended can be restored for $35 per missed year plus the annual fee. In law it is then treated as if it had never ended.",
+   "Vermont has two rare forms: the blockchain-based LLC and the L3C for companies with a charitable purpose.",
+   "Including local taxes, sales tax averages only around 6.4%."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Gründung kostet 155 $. In Wyoming sind es 100 $, in Utah 54 $.",
+   "Eine in Vermont tätige LLC mit mehreren Inhabern zahlt 250 $ Mindeststeuer im Jahr, zusätzlich zum Bericht.",
+   "Die Einkommensteuer reicht bis 8,75 %. Die Körperschaftsteuer erreicht schon ab 25.000 $ Gewinn 8,5 %.",
+   "Für eine LLC aus einem anderen Staat kostet der jährliche Bericht 170 $ statt 45 $.",
+   "Der Markt ist klein: Deutsche Unternehmen beschäftigten 2023 im ganzen Staat nur 900 Menschen."
+  ],
+  "en": [
+   "Formation costs $155. In Wyoming it is $100, in Utah $54.",
+   "An LLC with several owners that is active in Vermont pays a $250 minimum tax a year on top of the report.",
+   "Income tax goes as high as 8.75%. Corporate income tax reaches 8.5% from just $25,000 of profit.",
+   "For an LLC from another state the annual report costs $170 instead of $45.",
+   "The market is small: German companies employed only 900 people in the whole state in 2023."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer für Halbleiter, Luftfahrt oder Präzisionsteile mit Kunden in Vermont.",
+   "Firma mit Geschäft auf beiden Seiten der Grenze zu Kanada.",
+   "Projekt, das seine Regeln über eine Blockchain abbilden will.",
+   "Ein einzelner Inhaber, der nicht im Register stehen möchte und wirklich in Vermont arbeitet."
+  ],
+  "en": [
+   "A supplier of semiconductor, aerospace or precision parts with customers in Vermont.",
+   "A company doing business on both sides of the Canadian border.",
+   "A project that wants to run its rules on a blockchain.",
+   "A single owner who does not want to be in the register and actually works in Vermont."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kleine LLC mit mehreren Inhabern und wenig Umsatz: 250 $ Mindeststeuer fallen trotzdem an.",
+   "Reine Online-Firma ohne Bezug zu Vermont, die niedrige Kosten sucht.",
+   "LLC aus einem anderen Staat mit nur kleinem Geschäft in Vermont: 155 $ zu Beginn und 170 $ in jedem Jahr."
+  ],
+  "en": [
+   "A small LLC with several owners and little revenue: the $250 minimum tax is still due.",
+   "A purely online company with no link to Vermont that wants low costs.",
+   "An LLC from another state with only a little business in Vermont: $155 at the start and $170 every year."
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Eine LLC, deren Regeln in der Blockchain stehen",
+  "titel_en": "An LLC with its rules on a blockchain",
+  "de": "Vermont hat eine eigene Rechtsform für Blockchain-Projekte, die Blockchain-Based LLC. Abstimmungen und Verwaltung dürfen ganz oder teilweise über die Blockchain laufen, auch mit Smart Contracts. Das Operating Agreement muss dann mehr regeln als sonst, zum Beispiel den Umgang mit Sicherheitslücken und die Rechte jeder Gruppe von Teilnehmern.",
+  "en": "Vermont has its own legal form for blockchain projects, the blockchain-based LLC. Voting and management may run on the blockchain in whole or in part, including through smart contracts. The operating agreement then has to cover more than usual, for example how to handle security breaches and the rights of each group of participants."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Vermont?",
+   "a_de": "Die Gründung kostet 155 $, der Annual Report 45 $ im Jahr. Hat die LLC mehrere Inhaber und ist sie in Vermont tätig, kommen 250 $ Mindeststeuer im Jahr dazu. Außerdem brauchen Sie einen Registered Agent in Vermont.",
+   "f_en": "How much does an LLC cost in Vermont?",
+   "a_en": "Formation costs $155 and the annual report $45 a year. If the LLC has several owners and is active in Vermont, a $250 minimum tax a year comes on top. You also need a registered agent in Vermont."
+  },
+  {
+   "f_de": "Wer zahlt in Vermont die 250 $ Mindeststeuer?",
+   "a_de": "Die 250 $ zahlt eine LLC, die in Vermont tätig ist und steuerlich als Partnership gilt. Das trifft in der Regel LLCs mit mehreren Inhabern. Fällig ist der Betrag zusammen mit der Steuererklärung an den Bund. Eine LLC mit nur einem Inhaber behandelt Vermont so, wie der Bund sie behandelt.",
+   "f_en": "Who pays the $250 minimum tax in Vermont?",
+   "a_en": "The $250 is paid by an LLC that is active in Vermont and counts as a partnership for tax. That usually means LLCs with several owners. It is due together with the federal tax return. Vermont treats an LLC with a single owner in the same way as the federal government does."
+  },
+  {
+   "f_de": "Wann ist der Annual Report in Vermont fällig?",
+   "a_de": "Der Bericht ist drei Monate nach dem Ende des Geschäftsjahrs fällig. Endet Ihr Geschäftsjahr am 31. Dezember, ist das der 31. März. Der Gründungsmonat spielt anders als in vielen Staaten keine Rolle. Fehlt der Bericht, erlischt die Eintragung.",
+   "f_en": "When is the annual report due in Vermont?",
+   "a_en": "The report is due three months after the end of the financial year. If your financial year ends on 31 December, that is 31 March. Unlike in many states, the month of formation does not matter. If the report is missing, the registration ends."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Vermont Statutes — Gebühren der LLC (11 V.S.A. § 4012)",
+   "titel_en": "Vermont Statutes — LLC fees (11 V.S.A. § 4012)",
+   "url": "https://legislature.vermont.gov/statutes/section/11/025/04012"
+  },
+  {
+   "titel": "Vermont Statutes — Annual Report (11 V.S.A. § 4033)",
+   "titel_en": "Vermont Statutes — annual report (11 V.S.A. § 4033)",
+   "url": "https://legislature.vermont.gov/statutes/section/11/025/04033"
+  },
+  {
+   "titel": "Vermont Statutes — Folgen bei Verzug (11 V.S.A. § 4034)",
+   "titel_en": "Vermont Statutes — consequences of missing reports (11 V.S.A. § 4034)",
+   "url": "https://legislature.vermont.gov/statutes/section/11/025/04034"
+  },
+  {
+   "titel": "Vermont Statutes — Mindeststeuer der LLC (32 V.S.A. § 5921)",
+   "titel_en": "Vermont Statutes — LLC minimum tax (32 V.S.A. § 5921)",
+   "url": "https://legislature.vermont.gov/statutes/section/32/151/05921"
+  },
+  {
+   "titel": "Vermont Statutes — Körperschaftsteuer (32 V.S.A. § 5832)",
+   "titel_en": "Vermont Statutes — corporate income tax (32 V.S.A. § 5832)",
+   "url": "https://legislature.vermont.gov/statutes/section/32/151/05832"
+  },
+  {
+   "titel": "Vermont Statutes — Blockchain-Based LLC (11 V.S.A. § 4173)",
+   "titel_en": "Vermont Statutes — blockchain-based LLC (11 V.S.A. § 4173)",
+   "url": "https://legislature.vermont.gov/statutes/section/11/025/04173"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze 2026",
+   "titel_en": "Tax Foundation — sales tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

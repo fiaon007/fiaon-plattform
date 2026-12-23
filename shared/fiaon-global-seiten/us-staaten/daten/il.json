@@ -1,0 +1,216 @@
+{
+ "code": "IL",
+ "name_de": "Illinois",
+ "name_en": "Illinois",
+ "slug": "illinois",
+ "gruendung": {
+  "usd": 150,
+  "detail_de": "Articles of Organization (Formular LLC-5.5).",
+  "detail_en": "Articles of Organization (Form LLC-5.5).",
+  "url": "https://www.isba.org/public/guide/startabusiness"
+ },
+ "laufend": {
+  "usd": 75,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "vor dem ersten Tag des Monats, in dem die LLC gegründet wurde",
+  "frist_en": "before the first day of the month in which the LLC was formed",
+  "verzug_de": "Wer mehr als zwei Monate zu spät einreicht, zahlt 100 $ Strafe. Danach droht die Auflösung.",
+  "verzug_en": "Filing more than two months late costs a $100 penalty. After that, dissolution follows.",
+  "url": "https://ilga.gov/legislation/ilcs/documents/080501800K50-10.htm"
+ },
+ "ausland": {
+  "usd": 150,
+  "name": "Application for Admission to Transact Business (Form LLC-45.5)",
+  "url": "https://ilga.gov/legislation/ilcs/documents/080501800K50-10.htm"
+ },
+ "express": {
+  "ja": true,
+  "de": "Der Eilweg kostet bei der Gründung 100 $ zusätzlich, so steht es im LLC-Gesetz.",
+  "en": "The expedited route costs an extra $100 on formation, as set out in the LLC Act.",
+  "url": "https://www.ilga.gov/Legislation/publicacts/view/101-0578"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde nennt alle Manager und jedes Mitglied mit Manager-Rechten, jeweils mit Geschäftsadresse; andere Mitglieder stehen dort nicht.",
+  "en": "The articles name all managers and every member with manager authority, each with a business address; other members do not appear.",
+  "url": "https://www.ilsos.gov/departments/business-services/llc.html"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "9,5 %",
+   "kurz_en": "9.5%",
+   "de": "7 % Einkommensteuer plus 2,5 % Replacement Tax auf Gewinn aus Illinois, für Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "7% income tax plus 2.5% replacement tax on Illinois profit, for corporations and LLCs taxed as one.",
+   "url": "https://tax.illinois.gov/research/taxrates/income.html"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Hat die LLC mehrere Inhaber und gilt sie als Partnership, zahlt sie selbst 1,5 % Replacement Tax auf den Gewinn aus Illinois.",
+   "en": "If the LLC has several owners and is treated as a partnership, it pays 1.5% replacement tax itself on Illinois profit.",
+   "url": "https://tax.illinois.gov/research/taxinformation/income/partnership.html"
+  },
+  "einkommen": {
+   "kurz_de": "4,95 %",
+   "kurz_en": "4.95%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6,25 %",
+   "kurz_en": "6.25%",
+   "schnitt_de": "rund 9 % mit Gemeinden",
+   "schnitt_en": "around 9% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Illinois ist der einzige Staat, in dem alle großen Güterbahnen der USA zusammenkommen, und hat drei internationale Flughäfen.",
+   "en": "Illinois is the only state where all the major US freight railways meet, and it has three international airports.",
+   "url": "https://dceo.illinois.gov/whyillinois.html"
+  },
+  {
+   "de": "Deutsche Firmen beschäftigten 2023 in Illinois 47.900 Menschen, nur britische noch mehr.",
+   "en": "German companies employed 47,900 people in Illinois in 2023; only British companies employed more.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Illinois.pdf"
+  },
+  {
+   "de": "Deutschland steht mit 13 % von 730 neuen Auslandsprojekten seit Juli 2016 auf Platz zwei.",
+   "en": "Germany ranks second with 13% of 730 new foreign projects since July 2016.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Illinois-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Mit 47.900 Arbeitsplätzen bei deutschen Firmen finden Sie hier Kunden und Partner mit Bezug zur Heimat.",
+   "Chicago verbindet alle großen Güterbahnen, das drittgrößte Autobahnnetz der USA und drei internationale Flughäfen.",
+   "Mehr als 5.600 Standorte ausländischer Firmen gibt es im Staat bereits.",
+   "Die Einkommensteuer für Personen hat nur einen Satz: 4,95 %."
+  ],
+  "en": [
+   "With 47,900 jobs at German companies, you will find customers and partners with links to home.",
+   "Chicago's region links all major freight railways, the third-largest interstate network and three international airports.",
+   "The state already has more than 5,600 foreign-owned company locations.",
+   "Personal income tax has a single rate: 4.95%."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Zusammen 9,5 % auf Gewinne von Corporations gehören zu den höchsten Sätzen der USA.",
+   "Eine LLC mit mehreren Inhabern zahlt 1,5 % Replacement Tax, noch bevor die Inhaber ihre eigene Steuer zahlen.",
+   "Die Sales Tax liegt mit Gemeinden im Schnitt bei 8,98 %, Platz acht der USA.",
+   "Ab dem 1. Januar 2027 kommen neue Abgaben auf gezielte Werbung, digitale Vermögenswerte und soziale Netzwerke.",
+   "Manager und geschäftsführende Mitglieder stehen mit Geschäftsadresse in der Urkunde."
+  ],
+  "en": [
+   "At 9.5% combined, the tax on corporate profit is among the highest in the US.",
+   "An LLC with several owners pays 1.5% replacement tax before the owners pay their own tax.",
+   "Sales tax averages 8.98% with local taxes, eighth highest in the US.",
+   "From 1 January 2027 there are new levies on targeted advertising, digital assets and social media platforms.",
+   "Managers and managing members appear in the articles with a business address."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Großhandel und Logistik im Raum Chicago",
+   "Maschinenbauer mit Kunden im Mittleren Westen",
+   "Vertriebsbüro nahe am Flughafen O’Hare"
+  ],
+  "en": [
+   "Wholesale and logistics in the Chicago area",
+   "Machinery makers with customers in the Midwest",
+   "A sales office close to O’Hare airport"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "LLCs mit mehreren Inhabern und Gewinn aus Illinois, wenn ein Nachbarstaat genauso passt",
+   "Anbieter gezielter Online-Werbung und Plattformen, die ab 2027 neue Abgaben treffen",
+   "Reines Online-Geschäft ohne Bezug zum Mittleren Westen"
+  ],
+  "en": [
+   "LLCs with several owners and Illinois profit, if a neighbouring state would suit just as well",
+   "Providers of targeted online advertising and platforms facing new levies from 2027",
+   "Purely online businesses with no link to the Midwest"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Die Replacement Tax trifft auch die LLC selbst",
+  "titel_en": "The replacement tax also hits the LLC itself",
+  "de": "In den meisten Staaten zahlen bei einer LLC nur die Inhaber Steuer auf den Gewinn. In Illinois ist das anders, sobald die LLC mehrere Inhaber hat und als Partnership gilt. Dann zahlt sie 1,5 % Personal Property Replacement Tax auf ihren Gewinn aus Illinois. Das Geld geht an die Gemeinden.",
+  "en": "In most states only the owners of an LLC pay tax on its profit. Illinois is different once the LLC has several owners and counts as a partnership. It then pays 1.5% personal property replacement tax on its Illinois profit. The money goes to local governments."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Illinois?",
+   "a_de": "Die Gründung kostet 150 $. Danach zahlen Sie 75 $ im Jahr für den Annual Report. Hat die LLC mehrere Inhaber, kommen 1,5 % Replacement Tax auf den Gewinn aus Illinois dazu.",
+   "f_en": "How much does an LLC in Illinois cost?",
+   "a_en": "Formation costs $150. After that you pay $75 a year for the annual report. If the LLC has several owners, 1.5% replacement tax on Illinois profit is added."
+  },
+  {
+   "f_de": "Was ist die Replacement Tax in Illinois?",
+   "a_de": "Sie ist eine zweite Steuer auf den Gewinn, neben der Einkommensteuer. Corporations zahlen 2,5 %, Partnerships und LLCs mit mehreren Inhabern 1,5 %. Eingeführt wurde sie als Ersatz für eine alte Steuer der Gemeinden auf Firmenvermögen.",
+   "f_en": "What is the replacement tax in Illinois?",
+   "a_en": "It is a second tax on profit, alongside income tax. Corporations pay 2.5%; partnerships and LLCs with several owners pay 1.5%. It was introduced to replace an old local tax on business property."
+  },
+  {
+   "f_de": "Welche neuen Steuern kommen 2027 in Illinois?",
+   "a_de": "Ab dem 1. Januar 2027 gelten eine Steuer auf gezielte Werbung, eine Steuer auf digitale Vermögenswerte und eine Gebühr für soziale Netzwerke. Beschlossen wurden sie im Juni 2026 mit dem Haushalt. Klassischer Handel und Handwerk sind nicht das Ziel dieser Abgaben.",
+   "f_en": "Which new taxes start in Illinois in 2027?",
+   "a_en": "From 1 January 2027 there is a tax on targeted advertising, a tax on digital assets and a fee for social media platforms. They were adopted with the budget in June 2026. Traditional trade and crafts are not the target of these levies."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Illinois State Bar Association — Firma gründen in Illinois",
+   "titel_en": "Illinois State Bar Association — starting a business in Illinois",
+   "url": "https://www.isba.org/public/guide/startabusiness"
+  },
+  {
+   "titel": "Illinois Department of Revenue — Steuersätze",
+   "titel_en": "Illinois Department of Revenue — tax rates",
+   "url": "https://tax.illinois.gov/research/taxrates/income.html"
+  },
+  {
+   "titel": "Illinois Department of Revenue — Partnerships",
+   "titel_en": "Illinois Department of Revenue — partnerships",
+   "url": "https://tax.illinois.gov/research/taxinformation/income/partnership.html"
+  },
+  {
+   "titel": "Illinois Department of Commerce — Handbuch für Gründer 2026",
+   "titel_en": "Illinois Department of Commerce — business start-up handbook 2026",
+   "url": "https://dceo.illinois.gov/content/dam/soi/en/web/dceo/smallbizassistance/beginhere/documents/starting-your-business-handbook-2026.pdf"
+  },
+  {
+   "titel": "Illinois Department of Commerce — Standort Illinois",
+   "titel_en": "Illinois Department of Commerce — why Illinois",
+   "url": "https://dceo.illinois.gov/whyillinois.html"
+  },
+  {
+   "titel": "Tax Foundation — Steuervergleich 2027",
+   "titel_en": "Tax Foundation — tax comparison 2027",
+   "url": "https://taxfoundation.org/research/all/state/2027-state-tax-competitiveness-index/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze, Stand Juli 2026",
+   "titel_en": "Tax Foundation — sales tax rates, July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  },
+  {
+   "titel": "Illinois General Assembly — LLC-Gesetz, Gebühren (805 ILCS 180/50-10)",
+   "titel_en": "Illinois General Assembly — LLC Act, fees (805 ILCS 180/50-10)",
+   "url": "https://ilga.gov/legislation/ilcs/documents/080501800K50-10.htm"
+  },
+  {
+   "titel": "Illinois General Assembly — Public Act 101-0578 (Eilgebühren)",
+   "titel_en": "Illinois General Assembly — Public Act 101-0578 (expedited fees)",
+   "url": "https://www.ilga.gov/Legislation/publicacts/view/101-0578"
+  }
+ ]
+}

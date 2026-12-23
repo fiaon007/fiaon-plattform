@@ -1,0 +1,210 @@
+{
+ "code": "RI",
+ "name_de": "Rhode Island",
+ "name_en": "Rhode Island",
+ "slug": "rhode-island",
+ "gruendung": {
+  "usd": 150,
+  "detail_de": "Articles of Organization (Formular 400)",
+  "detail_en": "Articles of Organization (Form 400)",
+  "url": "https://www.sos.ri.gov/divisions/business-services/ri-business/start-your-rhode-island-business"
+ },
+ "laufend": {
+  "usd": 450,
+  "turnus": "jaehrlich",
+  "name": "Annual Report + Minimum Tax",
+  "frist_de": "1. Mai für den Bericht (Fenster ab 1. Februar), 15. März für die Mindeststeuer bei mehreren Inhabern",
+  "frist_en": "1 May for the report (window opens on 1 February), 15 March for the minimum tax with several owners",
+  "verzug_de": "Ab dem 1. Juni kostet der Bericht 25 $ Zuschlag. Später entzieht der Staat den guten Stand; die 400 $ laufen trotzdem jedes Jahr weiter, bis die LLC förmlich aufgelöst ist.",
+  "verzug_en": "From 1 June the report carries a $25 penalty. Later the state revokes good standing; the $400 still falls due every year until the LLC is formally dissolved.",
+  "url": "https://www.sos.ri.gov/divisions/business-services/foreign-business/business-basics/costs-and-fees"
+ },
+ "ausland": {
+  "usd": 150,
+  "name": "Application for Registration (Foreign LLC)",
+  "url": "https://www.sos.ri.gov/divisions/business-services/foreign-business/business-basics/costs-and-fees"
+ },
+ "express": {
+  "ja": false,
+  "de": "In den amtlichen Unterlagen steht kein bezahlter Eilweg. Die meisten Anträge sind laut Amt in drei Werktagen bearbeitet.",
+  "en": "The official documents show no paid fast track. According to the office, most filings are processed within three business days.",
+  "url": "https://docs.sos.ri.gov/documents/BusinessServices/LLC_Welcome_Packet.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Führen die Inhaber die LLC selbst, bleiben sie im Gründungsformular ungenannt; Manager stehen mit Namen und Adresse darin. Alle Unterlagen sind öffentlich.",
+  "en": "If the owners run the LLC themselves, they are not listed in the formation form; managers are listed with name and address. All filings are public.",
+  "url": "https://docs.sos.ri.gov/documents/BusinessServices/400-articles-of-organization.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "7 %, mindestens 400 $",
+   "kurz_en": "7%, minimum $400",
+   "de": "Lässt sich die LLC wie eine Kapitalgesellschaft besteuern, zahlt sie 7 % auf den Gewinn, mindestens 400 $.",
+   "en": "If the LLC is taxed as a corporation, it pays 7% on profit, with a minimum of $400.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Jede eingetragene LLC zahlt mindestens 400 $ im Jahr, auch ohne Geschäft und ohne Gewinn. Der Betrag wird bei kurzer Laufzeit nicht gekürzt.",
+   "en": "Every registered LLC pays at least $400 a year, even without business and without profit. The amount is not reduced for a short year.",
+   "url": "https://www.sos.ri.gov/divisions/business-services/foreign-business/business-basics/costs-and-fees"
+  },
+  "einkommen": {
+   "kurz_de": "3,75 % bis 5,99 %",
+   "kurz_en": "3.75% to 5.99%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "7 %",
+   "kurz_en": "7%",
+   "schnitt_de": "7 %, kein Aufschlag der Gemeinden",
+   "schnitt_en": "7%, no local add-on",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Im Quonset Business Park arbeiten mehr als 15.000 Menschen bei über 260 Firmen; 35 Millionen Menschen leben im Umkreis von drei Autostunden.",
+   "en": "More than 15,000 people work at over 260 companies in the Quonset Business Park; 35 million people live within a three-hour drive.",
+   "url": "https://quonset.com/"
+  },
+  {
+   "de": "Der Hafen Davisville gehört zu den zehn größten Autoimport-Häfen Nordamerikas; 2024 kamen dort 304.593 Fahrzeuge an.",
+   "en": "The Port of Davisville is one of North America's top ten ports for car imports; 304,593 vehicles arrived there in 2024.",
+   "url": "https://quonset.com/wp-content/uploads/2025/02/QBP-Park-Briefing-Website-01-2025.pdf"
+  },
+  {
+   "de": "Firmen in deutscher Hand beschäftigten 2024 in Rhode Island 1.800 Menschen.",
+   "en": "German-owned companies employed 1,800 people in Rhode Island in 2024.",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/rhode-island/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Eine LLC aus einem anderen Staat anzumelden kostet mit 150 $ genauso viel wie eine Gründung vor Ort.",
+   "Bei der Sales Tax gilt überall im Staat ein einziger Satz von 7 %, ohne Aufschläge der Gemeinden.",
+   "Führen die Inhaber die LLC selbst, müssen sie im Gründungsformular nicht stehen.",
+   "Der Hafen Davisville ist einer der zehn größten Autoimport-Häfen Nordamerikas.",
+   "Vom Quonset Business Park aus leben 35 Millionen Menschen im Umkreis von drei Autostunden."
+  ],
+  "en": [
+   "Registering an LLC from another state costs $150, the same as forming one locally.",
+   "Sales tax is a single rate of 7% throughout the state, with no local add-ons.",
+   "If the owners run the LLC themselves, they do not have to appear in the formation form.",
+   "The Port of Davisville is one of the ten largest car import ports in North America.",
+   "35 million people live within a three-hour drive of the Quonset Business Park."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Feste Kosten von 450 $ im Jahr, auch wenn die LLC nichts verkauft: 400 $ Mindeststeuer und 50 $ Bericht.",
+   "Die 400 $ werden nicht anteilig gekürzt; auch bei einer Gründung im Dezember ist der volle Betrag fällig.",
+   "Ein Entzug der Eintragung beendet die Kosten nicht: Erst die förmliche Auflösung stoppt die 400 $ im Jahr.",
+   "Ab 2027 kommt bei Einkommen über 1 Million $ ein Zuschlag dazu, der den Spitzensatz bis 2029 auf 8,99 % hebt.",
+   "Postfächer, Postannahmestellen und virtuelle Adressen sind für den Zustellbevollmächtigten nicht erlaubt."
+  ],
+  "en": [
+   "Fixed costs of $450 a year even if the LLC sells nothing: $400 minimum tax and $50 for the report.",
+   "The $400 is not reduced pro rata; even an LLC formed in December owes the full amount.",
+   "Revocation does not end the costs: only formal dissolution stops the $400 a year.",
+   "From 2027 a surtax applies to income above $1 million, lifting the top rate to 8.99% by 2029.",
+   "PO boxes, mail-receiving addresses and virtual addresses are not allowed for the registered agent."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Autohandel oder Fahrzeuglogistik über den Hafen Davisville",
+   "Zulieferer für Schiffbau und Offshore-Windkraft am Quonset Business Park",
+   "Ladengeschäft oder Tourismus in Newport und Providence",
+   "Vertrieb für Neuengland mit echtem Standort zwischen Boston und New York"
+  ],
+  "en": [
+   "Car trading or vehicle logistics through the Port of Davisville",
+   "Suppliers to shipbuilding and offshore wind at the Quonset Business Park",
+   "Shop or tourism business in Newport and Providence",
+   "New England sales operation with a real base between Boston and New York"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Ruhende LLC oder reine Vorratsfirma, weil jedes Jahr 450 $ anfallen",
+   "Kleines Online-Geschäft ohne Bezug zu Rhode Island",
+   "Inhaber mit sehr hohem Einkommen aus Rhode Island, wegen des Zuschlags ab 2027"
+  ],
+  "en": [
+   "A dormant LLC or shelf company, because $450 falls due every year",
+   "A small online business with no link to Rhode Island",
+   "Owners with very high income from Rhode Island, because of the surtax from 2027"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "400 $ im Jahr, auch ohne Umsatz",
+  "titel_en": "$400 a year, even without turnover",
+  "de": "Rhode Island verlangt von jeder eingetragenen LLC mindestens 400 $ im Jahr an das Finanzamt des Staats. Das gilt auch, wenn die LLC keine Geschäfte macht oder keinen Gewinn hat. Wer aufhört, muss die LLC förmlich auflösen. Bleibt sie nur liegen, laufen Mindeststeuer und Berichte weiter auf.",
+  "en": "Rhode Island requires every registered LLC to pay at least $400 a year to the state tax division. This applies even if the LLC does no business or makes no profit. If you stop, you have to dissolve the LLC formally. If it is simply left idle, the minimum tax and reports keep adding up."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Rhode Island?",
+   "a_de": "Die Gründung kostet 150 $, danach fallen mindestens 450 $ im Jahr an. Das sind 50 $ für den Annual Report und 400 $ Mindeststeuer. Bei Online-Einreichung kommt eine kleine Gebühr von 2,50 $ dazu.",
+   "f_en": "What does an LLC cost in Rhode Island?",
+   "a_en": "Formation costs $150, then at least $450 a year falls due. That is $50 for the annual report and $400 minimum tax. Filing online adds a small fee of $2.50."
+  },
+  {
+   "f_de": "Muss ich die 400 $ in Rhode Island auch ohne Gewinn zahlen?",
+   "a_de": "Ja, die Mindeststeuer ist auch ohne Geschäft und ohne Gewinn fällig. Sie wird nicht anteilig berechnet, wenn die LLC nur einen Teil des Jahres bestand. Erst die förmliche Auflösung beendet die Pflicht.",
+   "f_en": "Do I have to pay the $400 in Rhode Island even without profit?",
+   "a_en": "Yes, the minimum tax is due even without business and without profit. It is not prorated if the LLC existed for only part of the year. Only formal dissolution ends the obligation."
+  },
+  {
+   "f_de": "Was ändert sich 2027 in Rhode Island?",
+   "a_de": "Ab 2027 zahlen Personen mit mehr als 1 Million $ steuerpflichtigem Einkommen einen Zuschlag. Der Satz auf den Teil darüber beträgt 2027 6,99 % und steigt bis 2029 auf 8,99 %. Für niedrigere Einkommen bleibt der Spitzensatz bei 5,99 %.",
+   "f_en": "What changes in Rhode Island in 2027?",
+   "a_en": "From 2027, people with more than $1 million of taxable income pay a surtax. The rate on the part above is 6.99% in 2027 and rises to 8.99% by 2029. For lower incomes the top rate remains 5.99%."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Rhode Island Department of State — Gründung und Gebühren",
+   "titel_en": "Rhode Island Department of State — starting a business and fees",
+   "url": "https://www.sos.ri.gov/divisions/business-services/ri-business/start-your-rhode-island-business"
+  },
+  {
+   "titel": "Rhode Island Department of State — laufende Kosten und Mindeststeuer",
+   "titel_en": "Rhode Island Department of State — ongoing costs and minimum tax",
+   "url": "https://www.sos.ri.gov/divisions/business-services/foreign-business/business-basics/costs-and-fees"
+  },
+  {
+   "titel": "Rhode Island Department of State — Annual Report",
+   "titel_en": "Rhode Island Department of State — annual report",
+   "url": "https://www.sos.ri.gov/divisions/business-services/ri-business/file-your-annual-report"
+  },
+  {
+   "titel": "Rhode Island Department of State — entzogene Eintragungen",
+   "titel_en": "Rhode Island Department of State — revoked entities",
+   "url": "https://www.sos.ri.gov/divisions/business-services/revoked-entities"
+  },
+  {
+   "titel": "Rhode Island Department of State — Formular 400",
+   "titel_en": "Rhode Island Department of State — Form 400",
+   "url": "https://docs.sos.ri.gov/documents/BusinessServices/400-articles-of-organization.pdf"
+  },
+  {
+   "titel": "Rhode Island Department of State — Willkommensmappe für LLCs",
+   "titel_en": "Rhode Island Department of State — LLC welcome packet",
+   "url": "https://docs.sos.ri.gov/documents/BusinessServices/LLC_Welcome_Packet.pdf"
+  },
+  {
+   "titel": "EY — Zuschlag zur Einkommensteuer ab 2027",
+   "titel_en": "EY — income tax surtax from 2027",
+   "url": "https://taxnews.ey.com/news/2026-1486-rhode-island-law-imposes-a-personal-income-tax-surtax-on-income-exceeding-1-million"
+  }
+ ]
+}

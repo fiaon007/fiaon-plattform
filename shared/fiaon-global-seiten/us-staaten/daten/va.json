@@ -1,0 +1,208 @@
+{
+ "code": "VA",
+ "name_de": "Virginia",
+ "name_en": "Virginia",
+ "slug": "virginia",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Articles of Organization bei der State Corporation Commission",
+  "detail_en": "Articles of Organization with the State Corporation Commission",
+  "url": "https://law.lis.virginia.gov/vacode/title13.1/chapter12/section13.1-1005/"
+ },
+ "laufend": {
+  "usd": 50,
+  "turnus": "jaehrlich",
+  "name": "Annual Registration Fee",
+  "frist_de": "letzter Tag des Gründungsmonats",
+  "frist_en": "last day of the month of formation",
+  "verzug_de": "Verspätung kostet 25 $ zusätzlich. Ist die Gebühr am Ende des dritten Folgemonats noch offen, wird die LLC automatisch gelöscht.",
+  "verzug_en": "Late payment costs an extra $25. If the fee is still unpaid at the end of the third month after the due date, the LLC is cancelled automatically.",
+  "url": "https://law.lis.virginia.gov/vacode/title13.1/chapter12/section13.1-1062/"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Registration as a Foreign Limited Liability Company",
+  "url": "https://law.lis.virginia.gov/vacode/title13.1/chapter12/section13.1-1005/"
+ },
+ "express": {
+  "ja": true,
+  "de": "Die Behörde bietet einen Eildienst gegen Aufpreis an; die aktuellen Beträge stehen auf ihrer Seite.",
+  "en": "The authority offers expedited processing for an extra fee; its website shows the current amounts.",
+  "url": "https://www.scc.virginia.gov/businesses/about-the-clerks-office/expedited-services/"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Die Gründungsurkunde nennt nur den Namen der LLC, die Büroadresse und den Registered Agent; Inhaber und Manager sind kein Pflichtinhalt.",
+  "en": "The articles of organization only show the LLC’s name, office address and registered agent; owners and managers are not required content.",
+  "url": "https://law.lis.virginia.gov/vacode/title13.1/chapter12/section13.1-1011/"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "de": "Virginia erhebt einen einheitlichen Satz von 6 %.",
+   "en": "Virginia levies a single rate of 6%.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Der Staat erhebt von der LLC keine Franchise Tax und keine Umsatzabgabe. Einzelne Städte und Landkreise dürfen aber eine Abgabe auf die Bruttoeinnahmen verlangen.",
+   "en": "The state levies no franchise tax and no gross receipts tax on the LLC. Some cities and counties may, however, charge a tax on gross receipts.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "einkommen": {
+   "kurz_de": "2 bis 5,75 %",
+   "kurz_en": "2 to 5.75%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "5,3 %",
+   "kurz_en": "5.3%",
+   "schnitt_de": "rund 5,8 % mit Gemeinden",
+   "schnitt_en": "around 5.8% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Deutschland steht bei neuen Auslandsprojekten in Virginia auf Platz eins, mit 13 % aller Vorhaben von Juli 2015 bis Juni 2025.",
+   "en": "Germany ranks first for new foreign projects in Virginia, with 13% of all projects from July 2015 to June 2025.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Virginia.pdf"
+  },
+  {
+   "de": "Deutsche Unternehmen beschäftigten 2023 in Virginia 27.200 Menschen.",
+   "en": "German companies employed 27,200 people in Virginia in 2023.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Virginia.pdf"
+  },
+  {
+   "de": "Der Hafen von Virginia schlug 2025 rund 3,24 Mio. Standardcontainer um. Nach Warenwert ist Deutschland dort der größte Partner, im Export wie im Import.",
+   "en": "The Port of Virginia handled around 3.24 million standard containers in 2025. By value Germany is its largest partner for both exports and imports.",
+   "url": "https://wp.portofvirginia.com/wp-content/uploads/2026/03/2025-Trade-Overview.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Es gibt keinen Jahresbericht für LLCs. Sie zahlen nur einmal im Jahr 50 $.",
+   "Gründung und Registrierung einer LLC aus einem anderen Staat kosten jeweils 100 $.",
+   "Inhaber und Manager müssen in der Gründungsurkunde nicht genannt werden.",
+   "Der Staat erhebt keine Mindeststeuer und keine Franchise Tax von der LLC.",
+   "Für Handel mit Deutschland liegt der Hafen günstig: 2025 kamen dort deutsche Waren für 8,5 Mrd. $ an."
+  ],
+  "en": [
+   "There is no annual report for LLCs. You only pay $50 once a year.",
+   "Forming an LLC and registering one from another state each cost $100.",
+   "Owners and managers do not have to be named in the articles of organization.",
+   "The state levies no minimum tax and no franchise tax on the LLC.",
+   "The port is well placed for trade with Germany: German goods worth $8.5 billion arrived there in 2025."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Löschung läuft automatisch: Wer die 50 $ drei Monate nach der Frist noch schuldet, verliert die LLC.",
+   "Die Wiedereintragung kostet 100 $ plus alle offenen Gebühren und Strafen. Sie ist nur fünf Jahre lang möglich.",
+   "Virginia erhebt Einkommensteuer. Der Höchstsatz von 5,75 % beginnt schon bei 17.000 $.",
+   "Eine LLC mit mehreren Inhabern und Einkünften aus Virginia gibt jedes Jahr zusätzlich Form 502 ab.",
+   "Die Umsatzsteuer wechselt je nach Ort zwischen 5,3 % und 7 %. Das macht den Verkauf vor Ort aufwendiger."
+  ],
+  "en": [
+   "Cancellation is automatic: anyone who still owes the $50 three months after the due date loses the LLC.",
+   "Reinstatement costs $100 plus all unpaid fees and penalties. It is only possible for five years.",
+   "Virginia levies income tax. The top rate of 5.75% starts at just $17,000.",
+   "An LLC with several owners and Virginia income also files Form 502 every year.",
+   "Sales tax varies between 5.3% and 7% depending on the place. That makes local selling more complicated."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Import oder Export über den Hafen in Norfolk und Hampton Roads.",
+   "Büro in Nordvirginia für Kunden aus Verwaltung und Technik im Raum Washington, D.C.",
+   "Inhaber, die wenig Papierarbeit wollen und eine feste Zahlung im Jahr mögen.",
+   "LLC aus einem anderen Staat mit Personal in Virginia: Die Registrierung kostet 100 $."
+  ],
+  "en": [
+   "Import or export through the port in Norfolk and Hampton Roads.",
+   "An office in Northern Virginia for public-sector and technology customers in the Washington, D.C. area.",
+   "Owners who want little paperwork and one fixed payment a year.",
+   "An LLC from another state with staff in Virginia: registration costs $100."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Inhaber, die Zahlungsfristen leicht übersehen: Die Löschung kommt ohne weiteren Antrag.",
+   "Personen mit Einkünften aus Virginia, die einen Staat ohne Einkommensteuer suchen."
+  ],
+  "en": [
+   "Owners who easily miss payment dates: cancellation happens without any further step.",
+   "People with Virginia income who are looking for a state without income tax."
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Kein Bericht, nur eine Rechnung",
+  "titel_en": "No report, just a bill",
+  "de": "In den meisten Staaten reicht eine LLC jedes Jahr einen Bericht ein. In Virginia zahlt sie nur die Annual Registration Fee von 50 $. Die Kehrseite ist die harte Frist: Nach dem Ende des dritten Folgemonats wird die LLC automatisch gelöscht, selbst wenn keine Mahnung ankam. Tragen Sie den letzten Tag des Gründungsmonats deshalb fest in den Kalender ein.",
+  "en": "In most states an LLC files a report every year. In Virginia it only pays the annual registration fee of $50. The downside is the strict deadline: after the end of the third month following the due date the LLC is cancelled automatically, even if no notice arrived. So put the last day of the month of formation firmly in your calendar."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Virginia?",
+   "a_de": "Die Gründung kostet 100 $, danach zahlen Sie 50 $ im Jahr. Einen Jahresbericht gibt es für LLCs nicht. Bei verspäteter Zahlung kommen 25 $ dazu. Außerdem brauchen Sie einen Registered Agent in Virginia.",
+   "f_en": "How much does an LLC cost in Virginia?",
+   "a_en": "Formation costs $100, and after that you pay $50 a year. There is no annual report for LLCs. Late payment adds $25. You also need a registered agent in Virginia."
+  },
+  {
+   "f_de": "Muss eine LLC in Virginia einen Jahresbericht abgeben?",
+   "a_de": "Nein, eine LLC zahlt in Virginia nur die Annual Registration Fee von 50 $. Fällig ist sie am letzten Tag des Monats, in dem die LLC gegründet wurde. Änderungen am Registered Agent melden Sie getrennt. Steuererklärungen bleiben davon unberührt.",
+   "f_en": "Does an LLC have to file an annual report in Virginia?",
+   "a_en": "No, an LLC in Virginia only pays the annual registration fee of $50. It is due on the last day of the month in which the LLC was formed. Changes to the registered agent are filed separately. Tax returns are not affected by this."
+  },
+  {
+   "f_de": "Was passiert, wenn ich die Jahresgebühr in Virginia nicht zahle?",
+   "a_de": "Zuerst kommen 25 $ Strafe dazu. Ist die Gebühr am letzten Tag des dritten Folgemonats noch offen, wird die LLC automatisch gelöscht. Innerhalb von fünf Jahren können Sie sie wieder eintragen lassen. Das kostet 100 $ plus alle offenen Gebühren und Strafen.",
+   "f_en": "What happens if I do not pay the annual fee in Virginia?",
+   "a_en": "First a $25 penalty is added. If the fee is still unpaid on the last day of the third month after the due date, the LLC is cancelled automatically. You can have it reinstated within five years. That costs $100 plus all unpaid fees and penalties."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Code of Virginia — Gebühren der LLC (§ 13.1-1005)",
+   "titel_en": "Code of Virginia — LLC fees (§ 13.1-1005)",
+   "url": "https://law.lis.virginia.gov/vacode/title13.1/chapter12/section13.1-1005/"
+  },
+  {
+   "titel": "Code of Virginia — Jahresgebühr (§ 13.1-1062)",
+   "titel_en": "Code of Virginia — annual fee (§ 13.1-1062)",
+   "url": "https://law.lis.virginia.gov/vacode/title13.1/chapter12/section13.1-1062/"
+  },
+  {
+   "titel": "Code of Virginia — automatische Löschung (§ 13.1-1050.2)",
+   "titel_en": "Code of Virginia — automatic cancellation (§ 13.1-1050.2)",
+   "url": "https://law.lis.virginia.gov/vacode/title13.1/chapter12/section13.1-1050.2/"
+  },
+  {
+   "titel": "Code of Virginia — Wiedereintragung (§ 13.1-1050.4)",
+   "titel_en": "Code of Virginia — reinstatement (§ 13.1-1050.4)",
+   "url": "https://law.lis.virginia.gov/vacode/title13.1/chapter12/section13.1-1050.4/"
+  },
+  {
+   "titel": "Virginia Tax — LLC mit mehreren Inhabern (Form 502)",
+   "titel_en": "Virginia Tax — LLC with several owners (Form 502)",
+   "url": "https://www.tax.virginia.gov/pass-through-entities"
+  },
+  {
+   "titel": "Virginia Tax — Umsatzsteuer nach Orten",
+   "titel_en": "Virginia Tax — sales tax by location",
+   "url": "https://www.tax.virginia.gov/retail-sales-and-use-tax"
+  },
+  {
+   "titel": "Tax Foundation — Körperschaftsteuersätze 2026",
+   "titel_en": "Tax Foundation — corporate income tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  }
+ ]
+}

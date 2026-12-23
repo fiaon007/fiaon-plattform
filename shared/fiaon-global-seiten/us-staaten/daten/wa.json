@@ -1,0 +1,210 @@
+{
+ "code": "WA",
+ "name_de": "Washington (Bundesstaat)",
+ "name_en": "Washington (state)",
+ "slug": "washington",
+ "gruendung": {
+  "usd": 180,
+  "detail_de": "Certificate of Formation mit erstem Bericht; online kommt eine Bearbeitungsgebühr dazu",
+  "detail_en": "Certificate of Formation with initial report; an online processing fee is added",
+  "url": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-limited-liability-company-llc-online"
+ },
+ "laufend": {
+  "usd": 70,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "letzter Tag des Gründungsmonats",
+  "frist_en": "last day of the month of formation",
+  "verzug_de": "Verspätet kostet der Bericht 95 $ statt 70 $. Fehlt er hundertzwanzig Tage nach der Frist noch, kann der Staat die LLC auflösen; die Wiedereintragung kostet 140 $ plus die offenen Berichte.",
+  "verzug_en": "A late report costs $95 instead of $70. If it is still missing one hundred and twenty days after the due date, the state can dissolve the LLC; reinstatement costs $140 plus the missed reports.",
+  "url": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/fee-schedules-priority-services"
+ },
+ "ausland": {
+  "usd": 180,
+  "name": "Foreign Registration Statement",
+  "url": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/fee-schedules-priority-services"
+ },
+ "express": {
+  "ja": true,
+  "de": "Der Eildienst kostet 100 $ zusätzlich und dauert in der Regel drei Werktage. Am Schalter kostet die Bearbeitung am selben Tag 150 $.",
+  "en": "Expedited service costs an extra $100 and generally takes three working days. Same-day service at the counter costs $150.",
+  "url": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/fee-schedules-priority-services"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Der erste und jeder jährliche Bericht nennt öffentlich die „Governors“, also die Personen, die die LLC führen.",
+  "en": "The initial report and every annual report publicly name the “governors”, meaning the people who run the LLC.",
+  "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=23.95.255"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "de": "Washington erhebt keine Körperschaftsteuer auf den Gewinn, dafür die B&O Tax auf die Bruttoeinnahmen.",
+   "en": "Washington levies no corporate income tax on profit but charges the B&O tax on gross receipts.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Die Business and Occupation Tax (B&O) kostet im Einzelhandel 0,471 % und bei Dienstleistungen 1,5 bis 2,1 % der Einnahmen. Ab dem 1. Januar 2027 steigt der Satz für Handel und Industrie auf 0,5 %.",
+   "en": "The business and occupation tax (B&O) costs 0.471% of receipts in retail and 1.5 to 2.1% for services. From 1 January 2027 the rate for trade and manufacturing rises to 0.5%.",
+   "url": "https://dor.wa.gov/taxes-rates/business-occupation-tax/business-occupation-tax-classifications"
+  },
+  "einkommen": {
+   "kurz_de": "keine bis Ende 2027",
+   "kurz_en": "none until the end of 2027",
+   "url": "https://dor.wa.gov/taxes-rates/income-tax"
+  },
+  "umsatz": {
+   "kurz_de": "6,5 %",
+   "kurz_en": "6.5%",
+   "schnitt_de": "rund 9,6 % mit Gemeinden",
+   "schnitt_en": "around 9.6% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "In Washington arbeiten mehr als 1.500 Zulieferer der Luftfahrt. Boeing baut Flugzeuge in Everett und Renton.",
+   "en": "More than 1,500 aerospace suppliers work in Washington. Boeing builds aircraft in Everett and Renton.",
+   "url": "https://choosewashingtonstate.com/why-washington/our-key-sectors/aerospace/"
+  },
+  {
+   "de": "Über 18.000 Technikfirmen sitzen im Staat. Microsoft und Amazon wurden hier gegründet.",
+   "en": "More than 18,000 technology companies are based in the state. Microsoft and Amazon were founded here.",
+   "url": "https://choosewashingtonstate.com/why-washington/our-key-sectors/ict/"
+  },
+  {
+   "de": "Deutsche Unternehmen beschäftigten 2023 in Washington 21.100 Menschen.",
+   "en": "German companies employed 21,100 people in Washington in 2023.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Washington.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Washington erhebt heute keine Einkommensteuer und keine Körperschaftsteuer auf den Gewinn.",
+   "Kleine Firmen erhalten bei der B&O Tax eine Gutschrift: 55 $ im Monat, bei Dienstleistungen 160 $.",
+   "Der erste Bericht ist schon in der Online-Gründung enthalten. Getrennt eingereicht kostet er 10 $.",
+   "Rund um Seattle sitzen Fachkräfte für Software: Fast 360.000 Menschen arbeiten im Staat in technischen Berufen.",
+   "Mehr als 1.500 Zulieferer der Luftfahrt bilden ein dichtes Netz von Partnern und Kunden."
+  ],
+  "en": [
+   "Washington currently levies no income tax and no corporate income tax on profit.",
+   "Small companies receive a credit against the B&O tax: $55 a month, or $160 for services.",
+   "The initial report is already part of online formation. Filed separately it costs $10.",
+   "Software talent is concentrated around Seattle: almost 360,000 people in the state work in technology jobs.",
+   "More than 1,500 aerospace suppliers form a dense network of partners and customers."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die B&O Tax trifft die Einnahmen und nicht den Gewinn. Löhne, Material und Miete lassen sich nicht abziehen.",
+   "Zum 1. Januar 2027 steigt die B&O Tax für Handel und Industrie auf 0,5 %. Städte dürfen eine eigene B&O Tax verlangen.",
+   "Ab 2028 gilt eine Einkommensteuer von 9,9 % auf Einkommen über 1 Mio. $.",
+   "Mit Gemeinden liegt die Umsatzsteuer im Schnitt bei rund 9,6 %. Das ist der dritthöchste Wert der USA.",
+   "Die Namen der Personen, die die LLC führen, stehen jedes Jahr öffentlich im Bericht."
+  ],
+  "en": [
+   "The B&O tax applies to receipts, not to profit. Wages, materials and rent cannot be deducted.",
+   "On 1 January 2027 the B&O tax for trade and manufacturing rises to 0.5%. Cities may charge a B&O tax of their own.",
+   "From 2028 an income tax of 9.9% applies to income above $1 million.",
+   "Including local taxes, sales tax averages around 9.6%. That is the third-highest figure in the US.",
+   "The names of the people who run the LLC appear publicly in the report every year."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Softwarefirma, die Fachkräfte in Seattle oder Bellevue einstellt.",
+   "Zulieferer der Luftfahrt mit Kunden rund um Seattle.",
+   "Studio für Computerspiele: Mehr als 23.000 Menschen arbeiten im Staat in dieser Branche.",
+   "Dienstleister mit kleinem Umsatz und Kunden vor Ort, der die monatliche Gutschrift nutzen kann."
+  ],
+  "en": [
+   "A software company hiring talent in Seattle or Bellevue.",
+   "An aerospace supplier with customers around Seattle.",
+   "A video game studio: more than 23,000 people in the state work in this industry.",
+   "A service provider with low revenue and local customers that can use the monthly credit."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Handel mit hohem Umsatz und kleiner Marge: Die B&O Tax fällt auch ohne Gewinn an.",
+   "Reine Online-Firma ohne Kunden, Lager oder Personal in Washington.",
+   "Inhaber, die nicht öffentlich als Leitung genannt werden möchten."
+  ],
+  "en": [
+   "Trade with high revenue and a small margin: the B&O tax is due even without a profit.",
+   "A purely online company with no customers, warehouse or staff in Washington.",
+   "Owners who do not want to be publicly named as management."
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Steuer auf den Umsatz statt auf den Gewinn",
+  "titel_en": "Tax on revenue instead of profit",
+  "de": "Washington besteuert Firmen über die B&O Tax. Sie rechnet mit den gesamten Einnahmen, Ausgaben zählen nicht. Ein Händler mit 500.000 $ Umsatz zahlt 2026 vor Gutschriften rund 2.355 $, ab 2027 sind es 2.500 $. Bei Dienstleistungen gilt der höhere Satz ab 1,5 %.",
+  "en": "Washington taxes companies through the B&O tax. It is based on total receipts; expenses do not count. A retailer with $500,000 of revenue pays around $2,355 before credits in 2026 and $2,500 from 2027. For services the higher rate from 1.5% applies."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Washington?",
+   "a_de": "Die Gründung kostet 180 $ plus eine Online-Gebühr, der Annual Report 70 $ im Jahr. Dazu kommt die B&O Tax auf Ihre Einnahmen in Washington. Bei der Steuerbehörde melden Sie sich an, sobald die Einnahmen 12.000 $ im Jahr erreichen oder Sie Umsatzsteuer einziehen. Außerdem brauchen Sie einen Registered Agent im Staat.",
+   "f_en": "How much does an LLC cost in Washington?",
+   "a_en": "Formation costs $180 plus an online fee, and the annual report $70 a year. The B&O tax on your receipts in Washington comes on top. You register with the tax authority once receipts reach $12,000 a year or you collect sales tax. You also need a registered agent in the state."
+  },
+  {
+   "f_de": "Muss meine LLC in Washington die B&O Tax zahlen?",
+   "a_de": "Ja, wenn die LLC in Washington Geschäfte macht. Für Firmen von außerhalb gilt das ab 100.000 $ Einnahmen aus Washington oder sobald sie dort vor Ort sind. Der Einzelhandel zahlt 0,471 %, ab 2027 sind es 0,5 %. Kleine Firmen erhalten eine Gutschrift, die mit steigendem Umsatz ausläuft.",
+   "f_en": "Does my LLC have to pay B&O tax in Washington?",
+   "a_en": "Yes, if the LLC does business in Washington. For companies from outside this applies above $100,000 of Washington receipts or as soon as they have a physical presence there. Retail pays 0.471%, and 0.5% from 2027. Small companies receive a credit that phases out as revenue grows."
+  },
+  {
+   "f_de": "Ist der Staat Washington dasselbe wie Washington, D.C.?",
+   "a_de": "Nein. Der Bundesstaat Washington liegt an der Pazifikküste, seine größte Stadt ist Seattle. Washington, D.C. ist die Hauptstadt der USA an der Ostküste und führt ein eigenes Firmenregister. Achten Sie beim Antrag darauf, dass „WA“ und nicht „DC“ steht.",
+   "f_en": "Is Washington state the same as Washington, D.C.?",
+   "a_en": "No. Washington state is on the Pacific coast and its largest city is Seattle. Washington, D.C. is the US capital on the east coast and runs its own company register. When you file, make sure it says “WA” and not “DC”."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Washington Secretary of State — Gebühren",
+   "titel_en": "Washington Secretary of State — fees",
+   "url": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/fee-schedules-priority-services"
+  },
+  {
+   "titel": "Washington Secretary of State — Online-Gründung der LLC",
+   "titel_en": "Washington Secretary of State — online LLC formation",
+   "url": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-limited-liability-company-llc-online"
+  },
+  {
+   "titel": "Revised Code of Washington — Annual Report (RCW 23.95.255)",
+   "titel_en": "Revised Code of Washington — annual report (RCW 23.95.255)",
+   "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=23.95.255"
+  },
+  {
+   "titel": "Washington Department of Revenue — B&O-Sätze",
+   "titel_en": "Washington Department of Revenue — B&O rates",
+   "url": "https://dor.wa.gov/taxes-rates/business-occupation-tax/business-occupation-tax-classifications"
+  },
+  {
+   "titel": "Washington Legislature — neue B&O-Sätze ab 2027 (ESHB 2081)",
+   "titel_en": "Washington Legislature — new B&O rates from 2027 (ESHB 2081)",
+   "url": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bill%20Reports/House/2081-S.E%20HBR%20FBR%2025.htm"
+  },
+  {
+   "titel": "Washington Department of Revenue — Einkommensteuer ab 2028",
+   "titel_en": "Washington Department of Revenue — income tax from 2028",
+   "url": "https://dor.wa.gov/taxes-rates/income-tax"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze 2026",
+   "titel_en": "Tax Foundation — sales tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

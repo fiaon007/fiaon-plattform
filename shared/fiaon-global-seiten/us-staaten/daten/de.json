@@ -15,8 +15,8 @@
   "name": "LLC Annual Tax",
   "frist_de": "1. Juni für das Vorjahr; für 2026 also am 1. Juni 2027",
   "frist_en": "1 June for the previous year; for 2026 that means 1 June 2027",
-  "verzug_de": "200 $ Strafe plus 1,5 % Zinsen im Monat. Nach drei Jahren ohne Zahlung wird die LLC gestrichen.",
-  "verzug_en": "$200 penalty plus 1.5% interest per month. After three years without payment the LLC is cancelled.",
+  "verzug_de": "200 $ Strafe plus einen Aufschlag von 1,5 % im Monat. Nach drei Jahren ohne Zahlung wird die LLC gestrichen.",
+  "verzug_en": "$200 penalty plus a late charge of 1.5% per month. After three years without payment the LLC is cancelled.",
   "url": "https://corp.delaware.gov/alt-entitytaxinstructions/"
  },
  "ausland": {
@@ -107,14 +107,14 @@
  "nachteile": {
   "de": [
    "Die Jahressteuer beträgt seit dem Steuerjahr 2026 400 $. Sie fällt auch ohne Umsatz an, und für ein angefangenes Jahr gibt es keinen Abschlag.",
-   "Wer die Frist am 1. Juni verpasst, zahlt 200 $ Strafe plus 1,5 % Zinsen im Monat.",
+   "Wer die Frist am 1. Juni verpasst, zahlt 200 $ Strafe plus einen Aufschlag von 1,5 % im Monat.",
    "Arbeitet die LLC in einem anderen Staat, muss sie sich dort zusätzlich registrieren und auch dort zahlen.",
    "Auch das Ende kostet: 220 $ für die Löschung plus die offene Jahressteuer.",
    "Bei Geschäft in Delaware fällt die Gross Receipts Tax auf den Umsatz an. Kosten dürfen nicht abgezogen werden."
   ],
   "en": [
    "Since tax year 2026 the annual tax has been $400. It is due even without turnover, and there is no reduction for a part year.",
-   "Missing the 1 June deadline costs a $200 penalty plus 1.5% interest per month.",
+   "Missing the 1 June deadline costs a $200 penalty plus a late charge of 1.5% per month.",
    "If the LLC operates in another state, it must also register there and pay there as well.",
    "Closing costs money too: $220 for cancellation plus any outstanding annual tax.",
    "Business in Delaware is subject to the gross receipts tax on turnover. Costs cannot be deducted."
@@ -161,9 +161,9 @@
   },
   {
    "f_de": "Wie hoch ist die Delaware Franchise Tax für LLCs?",
-   "a_de": "Eine LLC zahlt eine feste Jahressteuer von 400 $, unabhängig von Umsatz und Gewinn. Die berechnete Franchise Tax nach Aktien betrifft nur Corporations. Wer zu spät zahlt, zahlt 200 $ Strafe und 1,5 % Zinsen im Monat.",
+   "a_de": "Eine LLC zahlt eine feste Jahressteuer von 400 $, unabhängig von Umsatz und Gewinn. Die berechnete Franchise Tax nach Aktien betrifft nur Corporations. Wer zu spät zahlt, zahlt 200 $ Strafe und einen Aufschlag von 1,5 % im Monat.",
    "f_en": "How high is the Delaware franchise tax for LLCs?",
-   "a_en": "An LLC pays a flat annual tax of $400, regardless of turnover and profit. The franchise tax calculated on shares applies to corporations only. Late payers owe a $200 penalty and 1.5% interest per month."
+   "a_en": "An LLC pays a flat annual tax of $400, regardless of turnover and profit. The franchise tax calculated on shares applies to corporations only. Late payers owe a $200 penalty and a late charge of 1.5% per month."
   },
   {
    "f_de": "Stehen die Inhaber einer Delaware LLC im Register?",

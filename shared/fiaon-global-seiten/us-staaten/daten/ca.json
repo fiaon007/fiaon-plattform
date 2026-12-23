@@ -167,7 +167,7 @@
    "f_de": "Wie hoch ist die LLC-Fee in Kalifornien?",
    "a_de": "Sie beginnt bei 900 $ und richtet sich nach dem Umsatz in Kalifornien. Von 250.000 $ an sind es 900 $, von 500.000 $ an 2.500 $, von 1 Mio. $ an 6.000 $ und von 5 Mio. $ an 11.790 $. Sie kommt zu den 800 $ Jahressteuer dazu und wird im laufenden Jahr vorab geschätzt und gezahlt.",
    "f_en": "How high is the LLC fee in California?",
-   "a_en": "It starts at $900 and depends on turnover in California. From $250,000 it is $900, from $500,000 $2,500, from $1 million $6,000 and from $5 million $11,790. It comes on top of the $800 annual tax and is estimated and paid in advance during the current year."
+   "a_en": "It starts at $900 and depends on turnover in California. It applies from $250,000. At $500,000 it rises to $2,500, at $1 million to $6,000 and at $5 million to $11,790. It comes on top of the $800 annual tax and is estimated and paid in advance during the current year."
   }
  ],
  "quellen": [

@@ -1,0 +1,208 @@
+{
+ "code": "WV",
+ "name_de": "West Virginia",
+ "name_en": "West Virginia",
+ "slug": "west-virginia",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Articles of Organization (Form LLD-1); online kommt 1 $ Bearbeitungsgebühr dazu",
+  "detail_en": "Articles of Organization (Form LLD-1); online filing adds a $1 processing fee",
+  "url": "https://sos.wv.gov/register-new-wv-business"
+ },
+ "laufend": {
+  "usd": 25,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "30. Juni",
+  "frist_en": "30 June",
+  "verzug_de": "Verspätung kostet 50 $ zusätzlich. Danach kann die Steuerbehörde die Business Registration aussetzen, und nach einem Einschreiben droht die Auflösung der LLC.",
+  "verzug_en": "Late filing costs an extra $50. After that the tax authority can suspend the business registration, and following a certified letter the LLC may be dissolved.",
+  "url": "https://www.wvlegislature.gov/Bill_Text_HTML/2026_SESSIONS/RS/bills/hb5227%20enr.htm"
+ },
+ "ausland": {
+  "usd": 150,
+  "name": "Certificate of Authority (Form LLF-1)",
+  "url": "https://sos.wv.gov/media/335/download?inline="
+ },
+ "express": {
+  "ja": true,
+  "de": "Der Eildienst kostet 25 $ für den nächsten Werktag, 250 $ für zwei Stunden und 500 $ für eine Stunde.",
+  "en": "Expedited service costs $25 for the next business day, $250 for two hours and $500 for one hour.",
+  "url": "https://sos.wv.gov/media/335/download?inline="
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Führen die Inhaber die LLC selbst, stehen alle mit Name und Adresse im Gründungsformular; mit Managern stehen dort nur die Manager.",
+  "en": "If the owners run the LLC themselves, all of them appear with name and address in the formation form; with managers, only the managers appear.",
+  "url": "https://sos.wv.gov/media/282/download?inline="
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6,5 %",
+   "kurz_en": "6.5%",
+   "de": "West Virginia erhebt einen einheitlichen Satz von 6,5 %.",
+   "en": "West Virginia levies a single rate of 6.5%.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Der Staat erhebt keine eigene Steuer auf die Bruttoeinnahmen. Einzelne Städte und Gemeinden dürfen aber eine solche Abgabe verlangen.",
+   "en": "The state levies no gross receipts tax of its own. Some towns and cities may, however, charge one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "einkommen": {
+   "kurz_de": "2,11 bis 4,58 %",
+   "kurz_en": "2.11 to 4.58%",
+   "url": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "rund 6,6 % mit Gemeinden",
+   "schnitt_en": "around 6.6% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "West Virginia führte 2023 Waren für 5,7 Mrd. $ aus. An der Spitze stand Kohle, danach folgten Kunststoffe und Maschinen.",
+   "en": "West Virginia exported goods worth $5.7 billion in 2023. Coal came first, followed by plastics and machinery.",
+   "url": "https://westvirginia.gov/divisions/international-development/exporting-assistance/"
+  },
+  {
+   "de": "Deutschland ist der größte europäische Lieferant: 2024 kamen Waren für 286 Mio. $ nach West Virginia.",
+   "en": "Germany is the largest European supplier: in 2024 West Virginia imported German goods worth $286 million.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_West-Virginia.pdf"
+  },
+  {
+   "de": "Deutsche Unternehmen beschäftigten 2023 dort 3.000 Menschen. Nach Europa verkauft der Staat vor allem Chemie.",
+   "en": "German companies employed 3,000 people there in 2023. Chemicals are the state’s main export to Europe.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_West-Virginia.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der Annual Report kostet nur 25 $ im Jahr.",
+   "Seit dem 1. Juli 2026 dürfen pünktliche Firmen nach fünf Jahren auf einen Bericht alle zwei Jahre wechseln.",
+   "Die Einkommensteuer sank rückwirkend zum 1. Januar 2026. Der Höchstsatz liegt jetzt bei 4,58 %.",
+   "Der Eildienst für den nächsten Werktag kostet nur 25 $. In Texas sind es 500 $.",
+   "Alle Firmen haben dieselbe Frist, den 30. Juni. Das Zeitfenster öffnet schon am 1. Januar."
+  ],
+  "en": [
+   "The annual report costs only $25 a year.",
+   "Since 1 July 2026 companies that file on time may switch to a report every two years after five years.",
+   "Income tax was cut with effect from 1 January 2026. The top rate is now 4.58%.",
+   "Expedited service by the next business day costs only $25. In Texas it is $500.",
+   "All companies share the same deadline, 30 June. The filing window opens on 1 January."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Ohne Manager stehen alle Inhaber mit Name und Adresse im öffentlichen Gründungsformular.",
+   "Die Verspätung ist teurer als der Bericht: 50 $ Strafe bei 25 $ Gebühr.",
+   "Wer im Staat tätig ist, braucht zusätzlich ein Business Registration Certificate der Steuerbehörde für 30 $.",
+   "Die Körperschaftsteuer beträgt 6,5 %. In Utah sind es 4,45 %.",
+   "Es gab wenig neue Auslandsprojekte: nur 52 in zehn Jahren, in Texas waren es 1.927."
+  ],
+  "en": [
+   "Without managers, all owners appear with name and address in the public formation form.",
+   "Being late costs more than the report itself: a $50 penalty on a $25 fee.",
+   "Anyone active in the state also needs a business registration certificate from the tax authority for $30.",
+   "Corporate income tax is 6.5%. In Utah it is 4.45%.",
+   "There were few new foreign projects: only 52 in ten years, compared with 1,927 in Texas."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer für Chemie, Kunststoffe oder Bergbau mit Kunden vor Ort.",
+   "Maschinenbauer, der Ersatzteile oder Service in West Virginia anbietet.",
+   "Kleiner Betrieb, der wirklich im Staat arbeitet und niedrige Jahreskosten möchte."
+  ],
+  "en": [
+   "A supplier to the chemicals, plastics or mining industry with local customers.",
+   "A machinery maker offering spare parts or service in West Virginia.",
+   "A small business that actually works in the state and wants low yearly costs."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Inhaber, die ihre Privatadresse nicht öffentlich sehen möchten.",
+   "Reine Online-Firma ohne Bezug zum Staat: Hier gibt es dafür keinen besonderen Vorteil.",
+   "Firma, die einen großen Absatzmarkt direkt vor der Tür sucht."
+  ],
+  "en": [
+   "Owners who do not want to see their private address made public.",
+   "A purely online company with no link to the state: there is no particular benefit here.",
+   "A company looking for a large market on its doorstep."
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Pünktlichkeit halbiert die Berichte",
+  "titel_en": "Being on time halves the reports",
+  "de": "Seit dem 1. Juli 2026 gibt es in West Virginia einen Bericht für zwei Jahre. Er kostet 50 $. Wählen darf ihn, wer fünf Kalenderjahre hintereinander pünktlich berichtet hat. Wer danach eine Frist verpasst, zahlt 100 $ Strafe und kann das Recht wieder für fünf Jahre verlieren.",
+  "en": "Since 1 July 2026 West Virginia has offered a report covering two years. It costs $50. It is open to anyone who has reported on time for five calendar years in a row. Missing a deadline after that costs a $100 penalty and can mean losing the option for another five years."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in West Virginia?",
+   "a_de": "Die Gründung kostet 100 $, online 101 $. Der Annual Report kostet 25 $ im Jahr. Wer im Staat Geschäfte macht, zahlt zusätzlich 30 $ für das Business Registration Certificate. Dazu kommt der Preis für einen Registered Agent.",
+   "f_en": "How much does an LLC cost in West Virginia?",
+   "a_en": "Formation costs $100, or $101 online. The annual report costs $25 a year. Anyone doing business in the state also pays $30 for the business registration certificate. The price of a registered agent comes on top."
+  },
+  {
+   "f_de": "Kann ich in West Virginia nur alle zwei Jahre berichten?",
+   "a_de": "Ja, das ist seit dem 1. Juli 2026 möglich. Voraussetzung sind fünf pünktliche Jahresberichte hintereinander. Der Bericht für zwei Jahre kostet 50 $, also genauso viel wie zwei einzelne. Eine neu gegründete LLC startet immer mit dem jährlichen Bericht.",
+   "f_en": "Can I report only every two years in West Virginia?",
+   "a_en": "Yes, this has been possible since 1 July 2026. The condition is five annual reports in a row, all on time. The two-year report costs $50, the same as two single reports. A newly formed LLC always starts with the annual report."
+  },
+  {
+   "f_de": "Brauche ich in West Virginia zusätzlich eine Business Registration?",
+   "a_de": "Ja, sobald die LLC im Staat geschäftlich tätig ist. Das Business Registration Certificate kommt von der Steuerbehörde und kostet in der Regel 30 $. Es muss vor dem Start vorliegen. Ohne Zertifikat drohen Strafen für jeden angefangenen Monat.",
+   "f_en": "Do I also need a business registration in West Virginia?",
+   "a_en": "Yes, as soon as the LLC is doing business in the state. The business registration certificate is issued by the tax authority and usually costs $30. You need it before you start. Without it there are penalties for every month started."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "West Virginia Secretary of State — Gebührenordnung (PDF)",
+   "titel_en": "West Virginia Secretary of State — fee schedule (PDF)",
+   "url": "https://sos.wv.gov/media/335/download?inline="
+  },
+  {
+   "titel": "West Virginia Secretary of State — Firma anmelden",
+   "titel_en": "West Virginia Secretary of State — register a business",
+   "url": "https://sos.wv.gov/register-new-wv-business"
+  },
+  {
+   "titel": "West Virginia Secretary of State — Form LLD-1 (PDF)",
+   "titel_en": "West Virginia Secretary of State — Form LLD-1 (PDF)",
+   "url": "https://sos.wv.gov/media/282/download?inline="
+  },
+  {
+   "titel": "West Virginia Legislature — Berichte und Gebühren (HB 5227, 2026)",
+   "titel_en": "West Virginia Legislature — reports and fees (HB 5227, 2026)",
+   "url": "https://www.wvlegislature.gov/Bill_Text_HTML/2026_SESSIONS/RS/bills/hb5227%20enr.htm"
+  },
+  {
+   "titel": "West Virginia Tax Division — Business Registration",
+   "titel_en": "West Virginia Tax Division — business registration",
+   "url": "https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx"
+  },
+  {
+   "titel": "West Virginia Tax Division — neue Einkommensteuersätze 2026",
+   "titel_en": "West Virginia Tax Division — new income tax rates 2026",
+   "url": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx"
+  },
+  {
+   "titel": "Tax Foundation — Körperschaftsteuersätze 2026",
+   "titel_en": "Tax Foundation — corporate income tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  }
+ ]
+}

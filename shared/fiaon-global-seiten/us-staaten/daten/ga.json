@@ -1,0 +1,208 @@
+{
+ "code": "GA",
+ "name_de": "Georgia",
+ "name_en": "Georgia",
+ "slug": "georgia",
+ "gruendung": {
+  "usd": 110,
+  "detail_de": "Articles of Organization: 100 $ Gebühr plus 10 $ Servicegebühr, so die Gebührenliste ab 6. September 2025",
+  "detail_en": "Articles of Organization: $100 fee plus a $10 service charge, per the fee schedule effective 6 September 2025",
+  "url": "https://sos.ga.gov/sites/default/files/forms/Reference%20-%20Filing%20Fees_0.pdf"
+ },
+ "laufend": {
+  "usd": 60,
+  "turnus": "jaehrlich",
+  "name": "Annual Registration",
+  "frist_de": "1. April (möglich ab 1. Januar), erstmals im Jahr nach der Gründung",
+  "frist_en": "1 April (open from 1 January), first due in the year after formation",
+  "verzug_de": "Nach dem 1. April kommen 25 $ dazu. Ohne Registrierung löst der Staat die LLC auf; die Wiederherstellung kostet laut Gesetz 250 $.",
+  "verzug_en": "After 1 April a $25 late fee is added. Without registration the state dissolves the LLC; reinstatement costs $250 under the statute.",
+  "url": "https://sos.ga.gov/how-to-guide/how-file-annual-registration"
+ },
+ "ausland": {
+  "usd": 235,
+  "name": "Application for Certificate of Authority",
+  "url": "https://sos.ga.gov/how-to-guide/how-to-guide-register-foreign-entity"
+ },
+ "express": {
+  "ja": true,
+  "de": "Zwei Werktage kosten 120 $ extra, derselbe Werktag 275 $ und eine Stunde 1.200 $.",
+  "en": "Two business days cost an extra $120, the same business day $275 and one hour $1,200.",
+  "url": "https://sos.ga.gov/sites/default/files/forms/Reference%20-%20Filing%20Fees_0.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Die Gründung verlangt Namen und Adresse der gründenden Person (Organizer), des Registered Agent und der Hauptgeschäftsstelle, nicht aber der Inhaber.",
+  "en": "Formation requires the name and address of the organiser, the registered agent and the principal office, but not of the owners.",
+  "url": "https://georgia.gov/register-llc"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4,99 %",
+   "kurz_en": "4.99%",
+   "de": "Der Satz trifft Gewinn aus Georgia bei Corporations und bei LLCs, die sich so besteuern lassen.",
+   "en": "The rate applies to Georgia profit of corporations and of LLCs taxed as one.",
+   "url": "https://dor.georgia.gov/taxes/corporate-income-and-net-worth-tax"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Die Net Worth Tax trifft nur Corporations und LLCs, die sich so besteuern lassen. Unter 100.000 $ Eigenkapital fällt keine Steuer an, eine Erklärung schon; höchstens sind es 5.000 $.",
+   "en": "The net worth tax only concerns corporations and LLCs taxed as one. Below $100,000 of net worth no tax is due, though a return is; the maximum is $5,000.",
+   "url": "https://dor.georgia.gov/taxes/corporate-income-and-net-worth-tax"
+  },
+  "einkommen": {
+   "kurz_de": "4,99 %",
+   "kurz_en": "4.99%",
+   "url": "https://dor.georgia.gov/taxes/important-tax-updates"
+  },
+  "umsatz": {
+   "kurz_de": "4 %",
+   "kurz_en": "4%",
+   "schnitt_de": "rund 7,6 % mit Gemeinden",
+   "schnitt_en": "around 7.6% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Deutschland steht mit 14 % von 663 neuen Auslandsprojekten seit Juli 2016 auf Platz eins der Investoren in Georgia.",
+   "en": "Germany ranks first among investors in Georgia, with 14% of 663 new foreign projects since July 2016.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Georgia-508.pdf"
+  },
+  {
+   "de": "Der Hafen Savannah schlug im Geschäftsjahr 2026 rund 5,67 Millionen Standardcontainer um.",
+   "en": "The Port of Savannah handled around 5.67 million standard containers in the 2026 financial year.",
+   "url": "https://gaports.com/wp-content/uploads/2026/08/FY26-Annual-Container-Trade.pdf"
+  },
+  {
+   "de": "An den Häfen Georgias hängen laut einer Studie der University of Georgia 605.616 Arbeitsplätze.",
+   "en": "According to a University of Georgia study, 605,616 jobs depend on Georgia's ports.",
+   "url": "https://gaports.com/press-releases/georgia-ports-generates-181-billion-in-economic-impact-annually-supports-605000-jobs/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Savannah ist einer der großen Containerhäfen der USA; im Oktober 2026 wurde ein neues Terminal für 2,3 Milliarden $ angekündigt.",
+   "Deutsche Firmen beschäftigten 2023 in Georgia 34.100 Menschen, und kein Land bringt mehr neue Projekte.",
+   "Ein Satz für alle: 4,99 % für Personen und für Corporations.",
+   "Die Inhaber müssen bei der Gründung nicht angegeben werden, nur die gründende Person.",
+   "Gegen Aufpreis ist die Gründung am selben Tag möglich.",
+   "Die Annual Registration lässt sich auf Wunsch gleich für zwei oder drei Jahre am Stück erledigen."
+  ],
+  "en": [
+   "Savannah is one of the major US container ports; a new terminal costing $2.3 billion was announced in October 2026.",
+   "German companies employed 34,100 people in Georgia in 2023, and no country brings more new projects.",
+   "One rate for all: 4.99% for individuals and for corporations.",
+   "Owners do not have to be stated at formation, only the organiser.",
+   "For a surcharge, formation is possible on the same day.",
+   "The annual registration can be filed for two or three consecutive years at once."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Zur Sales Tax von 4 % kommen Gemeinden mit im Schnitt 3,56 % dazu.",
+   "Die Frist 1. April gilt für alle, auch wenn die LLC erst im Dezember davor entstanden ist.",
+   "Wer den Express-Weg braucht, zahlt mehr als die Gründung selbst kostet: 275 $ für denselben Werktag.",
+   "Lässt sich die LLC als Corporation besteuern, kommt eine Erklärung zur Net Worth Tax dazu, auch bei null Steuer."
+  ],
+  "en": [
+   "On top of the 4% sales tax, local taxes add 3.56% on average.",
+   "The 1 April deadline applies to everyone, even if the LLC was only formed the December before.",
+   "The same-day route costs an extra $275, more than the formation itself.",
+   "If the LLC is taxed as a corporation, a net worth tax return is also needed, even when no tax is due."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Import und Lager über den Hafen Savannah",
+   "Zulieferer mit Kunden im Südosten der USA",
+   "Vertriebsbüro in Atlanta",
+   "Deutsche Mittelständler, die Nachbarn aus der Heimat suchen"
+  ],
+  "en": [
+   "Imports and warehousing through the Port of Savannah",
+   "Suppliers with customers in the south-eastern US",
+   "A sales office in Atlanta",
+   "German mid-sized firms looking for neighbours from home"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kleine Online-Firmen ohne Lager, Kunden oder Büro in Georgia",
+   "Ruhende LLCs, die keine jährliche Gebühr tragen sollen"
+  ],
+  "en": [
+   "Small online businesses with no warehouse, customers or office in Georgia",
+   "Dormant LLCs that should not carry an annual fee"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Georgia ist nicht Georgien",
+  "titel_en": "Georgia the state, not the country",
+  "de": "Gemeint ist der US-Bundesstaat mit der Hauptstadt Atlanta, nicht das Land Georgien im Kaukasus. Auf Englisch heißen beide „Georgia“. Schreiben Sie in Verträgen und Formularen deshalb immer „State of Georgia, USA“. So landet Post und Zahlung nicht beim falschen Land.",
+  "en": "This page is about the US state with its capital Atlanta, not the country of Georgia in the Caucasus. In English both share the same name. In contracts and forms it is therefore safer to write “State of Georgia, USA”. That keeps post and payments from ending up in the wrong country."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Georgia?",
+   "a_de": "Die Gründung kostet 110 $: 100 $ Gebühr und 10 $ Servicegebühr. Dazu kommt jedes Jahr die Annual Registration mit 60 $. Gemeint ist der US-Bundesstaat, nicht das Land Georgien.",
+   "f_en": "How much does an LLC in Georgia cost?",
+   "a_en": "Formation costs $110: a $100 fee and a $10 service charge. On top comes the annual registration at $60 every year. This is about the US state, not the country of Georgia."
+  },
+  {
+   "f_de": "Wann ist die Annual Registration in Georgia fällig?",
+   "a_de": "Jedes Jahr zwischen dem 1. Januar und dem 1. April. Die erste ist im Jahr nach der Gründung fällig. Danach kommen 25 $ dazu, und ohne Registrierung löst der Staat die LLC auf.",
+   "f_en": "When is the annual registration due in Georgia?",
+   "a_en": "Every year between 1 January and 1 April. The first one is due in the year after formation. After that a $25 late fee applies, and without registration the state dissolves the LLC."
+  },
+  {
+   "f_de": "Muss eine LLC in Georgia die Net Worth Tax zahlen?",
+   "a_de": "Nur wenn sie sich als Corporation besteuern lässt. Bei höchstens 100.000 $ Eigenkapital ist die Steuer null, die Erklärung bleibt Pflicht. Der Höchstbetrag liegt bei 5.000 $ und gilt erst über 22 Millionen $ Eigenkapital.",
+   "f_en": "Does an LLC in Georgia have to pay the net worth tax?",
+   "a_en": "Only if it is taxed as a corporation. With net worth of $100,000 or less the tax is zero, but the return is still required. The maximum is $5,000 and only applies above $22 million of net worth."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Georgia Secretary of State — Gebührenliste ab 6. September 2025",
+   "titel_en": "Georgia Secretary of State — filing fees effective 6 September 2025",
+   "url": "https://sos.ga.gov/sites/default/files/forms/Reference%20-%20Filing%20Fees_0.pdf"
+  },
+  {
+   "titel": "Georgia.gov — LLC gründen",
+   "titel_en": "Georgia.gov — register an LLC",
+   "url": "https://georgia.gov/register-llc"
+  },
+  {
+   "titel": "Georgia.gov — LLC jährlich erneuern",
+   "titel_en": "Georgia.gov — renew an LLC",
+   "url": "https://georgia.gov/renew-llc"
+  },
+  {
+   "titel": "Georgia Department of Revenue — Corporate Income und Net Worth Tax",
+   "titel_en": "Georgia Department of Revenue — corporate income and net worth tax",
+   "url": "https://dor.georgia.gov/taxes/corporate-income-and-net-worth-tax"
+  },
+  {
+   "titel": "Georgia Department of Revenue — Steueränderungen 2026",
+   "titel_en": "Georgia Department of Revenue — tax changes 2026",
+   "url": "https://dor.georgia.gov/taxes/important-tax-updates"
+  },
+  {
+   "titel": "SelectUSA — Auslandsinvestitionen in Georgia",
+   "titel_en": "SelectUSA — foreign direct investment in Georgia",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Georgia-508.pdf"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze, Stand Juli 2026",
+   "titel_en": "Tax Foundation — sales tax rates, July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

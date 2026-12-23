@@ -1,0 +1,205 @@
+{
+ "code": "MN",
+ "name_de": "Minnesota",
+ "name_en": "Minnesota",
+ "slug": "minnesota",
+ "gruendung": {
+  "usd": 155,
+  "detail_de": "Articles of Organization online oder vor Ort. Per Post kostet es 135 $.",
+  "detail_en": "Articles of Organization online or in person. By post it costs $135.",
+  "url": "https://www.sos.mn.gov/business-liens/business-filing-and-certification-fee-schedule/"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "jaehrlich",
+  "name": "Annual Renewal",
+  "frist_de": "31. Dezember, zum ersten Mal im Jahr nach der Gründung",
+  "frist_en": "31 December, for the first time in the year after formation",
+  "verzug_de": "Wer die Meldung vergisst, dessen LLC wird vom Staat beendet. Die Wiederherstellung kostet online 85 $, per Post 65 $.",
+  "verzug_en": "If the renewal is missed, the state terminates the LLC. Reinstatement costs $85 online or $65 by post.",
+  "url": "https://www.revisor.mn.gov/statutes/cite/322C.0208"
+ },
+ "ausland": {
+  "usd": 205,
+  "name": "Certificate of Authority (Foreign LLC)",
+  "url": "https://www.sos.mn.gov/business-liens/business-filing-and-certification-fee-schedule/"
+ },
+ "express": {
+  "ja": true,
+  "de": "Der Online-Weg gilt schon als Eilbearbeitung und dauert meist zwei bis fünf Werktage. Vor Ort mit Termin bekommen Sie die Unterlagen sofort mit.",
+  "en": "Online filing already counts as expedited and usually takes two to five business days. In person, by appointment, you take the documents with you.",
+  "url": "https://www.sos.mn.gov/business-liens/business-filing-and-certification-fee-schedule/"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "In der Urkunde stehen Organizer und eingetragenes Büro, in der Jahresmeldung der Manager oder die Person mit dieser Aufgabe. Alle Namen und Adressen sind öffentlich.",
+  "en": "The articles list the organiser and registered office; the annual renewal lists the manager or the person in that role. All names and addresses are public.",
+  "url": "https://www.sos.mn.gov/media/1824/llcarticlesoforganization.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "9,8 %",
+   "kurz_en": "9.8%",
+   "de": "Der Satz gilt ab dem ersten Dollar Gewinn. Nur New Jersey hat einen höheren Spitzensatz.",
+   "en": "The rate applies from the first dollar of profit. Only New Jersey has a higher top rate.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Minimum Fee: Ab 1.280.000 $ an Vermögen, Löhnen und Umsatz in Minnesota fallen 260 $ an, in der höchsten Stufe 12.830 $. Das trifft LLCs, die als Partnerschaft oder Corporation besteuert werden.",
+   "en": "Minimum fee: from $1,280,000 of property, payroll and sales in Minnesota, $260 is due, and $12,830 in the top band. It affects LLCs taxed as a partnership or corporation.",
+   "url": "https://www.revenue.state.mn.us/minimum-fee"
+  },
+  "einkommen": {
+   "kurz_de": "5,35 % bis 9,85 %",
+   "kurz_en": "5.35% to 9.85%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6,875 %",
+   "kurz_en": "6.875%",
+   "schnitt_de": "rund 8,14 % mit Gemeinden",
+   "schnitt_en": "around 8.14% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Minnesota hat eine Wirtschaftsleistung von 446 Mrd. $ und mehr als 1.400 Firmen in ausländischer Hand.",
+   "en": "Minnesota has an economic output of $446 billion and more than 1,400 foreign-owned companies.",
+   "url": "https://mn.gov/deed/dobusiness/why-mn/our-economy/"
+  },
+  {
+   "de": "Dort sitzen große Namen wie Cargill, Medtronic und die Mayo Clinic.",
+   "en": "Major names such as Cargill, Medtronic and the Mayo Clinic are based there.",
+   "url": "https://mn.gov/deed/dobusiness/why-mn/our-economy/"
+  },
+  {
+   "de": "Deutschland gehört zu den wichtigsten Investoren. Firmen in ausländischer Hand beschäftigen 158.700 Menschen.",
+   "en": "Germany is one of the main investors. Foreign-controlled companies employ 158,700 people.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/minnesota"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die jährliche Meldung kostet 0 $. Das steht so im Gesetz.",
+   "Online ist die Eintragung meist in zwei bis fünf Werktagen fertig, ohne extra Eilgebühr.",
+   "Die Minimum Fee fällt erst ab 1.280.000 $ Geschäft in Minnesota an.",
+   "Medizintechnik und Lebensmittel sind stark: Medtronic, Mayo Clinic und Cargill sitzen dort.",
+   "Der Stichtag ist für alle gleich: 31. Dezember."
+  ],
+  "en": [
+   "The annual renewal costs $0. This is written into the statute.",
+   "Online filings are usually completed in two to five business days, with no separate expedite fee.",
+   "The minimum fee only applies from $1,280,000 of business in Minnesota.",
+   "Medical technology and food are strong: Medtronic, the Mayo Clinic and Cargill are based there.",
+   "The deadline is the same for everyone: 31 December."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Körperschaftsteuer beträgt 9,8 %. Nur New Jersey liegt mit seinem Spitzensatz darüber.",
+   "Die Einkommensteuer reicht von 5,35 % bis 9,85 %.",
+   "Eine LLC aus einem anderen Staat zahlt online 205 $, also 50 $ mehr als eine neue.",
+   "Eine einzige vergessene Meldung reicht, und der Staat beendet die LLC.",
+   "Im Steuervergleich der Tax Foundation liegt Minnesota 2026 auf Platz 44 von fünfzig."
+  ],
+  "en": [
+   "Corporate tax is 9.8%. Only New Jersey has a higher top rate.",
+   "Income tax ranges from 5.35% to 9.85%.",
+   "An LLC from another state pays $205 online, $50 more than a new one.",
+   "A single missed renewal is enough for the state to terminate the LLC.",
+   "Minnesota ranks 44th out of fifty in the Tax Foundation's 2026 tax comparison."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Medizintechnik mit Partnern im Raum Minneapolis oder Rochester",
+   "Lebensmittel und Agrartechnik mit Kunden im Norden der USA",
+   "Kleine LLCs, die im Jahr keine Registergebühr zahlen möchten",
+   "Handel mit Kanada, dem größten Abnehmer mit 5,6 Mrd. $"
+  ],
+  "en": [
+   "Medical technology with partners in the Minneapolis or Rochester area",
+   "Food and agricultural technology with customers in the northern USA",
+   "Small LLCs that do not want to pay a yearly registry fee",
+   "Trade with Canada, the largest buyer at $5.6 billion"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "LLCs, die als Corporation besteuert werden und hohe Gewinne in Minnesota machen",
+   "Inhaber, die keine öffentliche Adresse im Register möchten",
+   "Kauf von Ackerland, weil dafür eine eigene Meldung beim Landwirtschaftsamt nötig ist"
+  ],
+  "en": [
+   "LLCs taxed as a corporation with high profits in Minnesota",
+   "Owners who do not want a public address in the register",
+   "Buying farmland, because that requires a separate registration with the Department of Agriculture"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "0 $ im Jahr, aber vergessen darf man es nicht",
+  "titel_en": "$0 a year, but it must not be forgotten",
+  "de": "Die jährliche Meldung ist in Minnesota kostenlos und online schnell erledigt. Gerade deshalb wird sie leicht übersehen. Wer den 31. Dezember verpasst, dessen LLC wird vom Staat beendet. Die Rückkehr kostet online 85 $.",
+  "en": "The annual renewal in Minnesota is free and quickly done online. That is exactly why it is easily overlooked. If you miss 31 December, the state terminates the LLC. Bringing it back costs $85 online."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Minnesota?",
+   "a_de": "Die Gründung kostet online 155 $ und per Post 135 $. Die jährliche Meldung kostet 0 $. Erst ab 1.280.000 $ Geschäft in Minnesota kann eine Minimum Fee dazukommen.",
+   "f_en": "How much does an LLC cost in Minnesota?",
+   "a_en": "Formation costs $155 online and $135 by post. The annual renewal costs $0. A minimum fee can only be added from $1,280,000 of business in Minnesota."
+  },
+  {
+   "f_de": "Muss eine LLC in Minnesota jedes Jahr etwas melden?",
+   "a_de": "Ja, das Annual Renewal ist jedes Jahr am 31. Dezember fällig. Zum ersten Mal gilt das im Jahr nach der Gründung. Die Meldung kostet nichts, aber ohne sie beendet der Staat die LLC.",
+   "f_en": "Does an LLC in Minnesota have to file something every year?",
+   "a_en": "Yes, the annual renewal is due by 31 December every year. This applies for the first time in the year after formation. It costs nothing, but without it the state terminates the LLC."
+  },
+  {
+   "f_de": "Was ist die Minimum Fee in Minnesota?",
+   "a_de": "Das ist eine Abgabe nach Größe des Geschäfts in Minnesota. Unter 1.280.000 $ an Vermögen, Löhnen und Umsatz beträgt sie 0 $, danach beginnt sie bei 260 $. Eine LLC mit einem Mitglied, die nur in dessen Einkommensteuererklärung steht, zahlt sie nicht.",
+   "f_en": "What is the minimum fee in Minnesota?",
+   "a_en": "It is a charge based on the size of the business in Minnesota. Below $1,280,000 of property, payroll and sales it is $0; above that it starts at $260. An LLC with one member that is only reported on that person's individual return does not pay it."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Minnesota Secretary of State: Gebührenordnung",
+   "titel_en": "Minnesota Secretary of State: fee schedule",
+   "url": "https://www.sos.mn.gov/business-liens/business-filing-and-certification-fee-schedule/"
+  },
+  {
+   "titel": "Minnesota Secretary of State: Gründungsformular",
+   "titel_en": "Minnesota Secretary of State: formation form",
+   "url": "https://www.sos.mn.gov/media/1824/llcarticlesoforganization.pdf"
+  },
+  {
+   "titel": "Minnesota Statutes 322C.0208: Jahresmeldung",
+   "titel_en": "Minnesota Statutes 322C.0208: annual renewal",
+   "url": "https://www.revisor.mn.gov/statutes/cite/322C.0208"
+  },
+  {
+   "titel": "Minnesota Statutes 5.34: Inhalt der Jahresmeldung",
+   "titel_en": "Minnesota Statutes 5.34: contents of the renewal",
+   "url": "https://www.revisor.mn.gov/statutes/cite/5.34"
+  },
+  {
+   "titel": "Minnesota Department of Revenue: Minimum Fee",
+   "titel_en": "Minnesota Department of Revenue: minimum fee",
+   "url": "https://www.revenue.state.mn.us/minimum-fee"
+  },
+  {
+   "titel": "Tax Foundation: Umsatzsteuer der Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation: state sales tax rates as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

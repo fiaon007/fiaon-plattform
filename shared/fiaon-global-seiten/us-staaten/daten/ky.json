@@ -1,0 +1,204 @@
+{
+ "code": "KY",
+ "name_de": "Kentucky",
+ "name_en": "Kentucky",
+ "slug": "kentucky",
+ "gruendung": {
+  "usd": 40,
+  "detail_de": "Articles of Organization.",
+  "detail_en": "Articles of Organization.",
+  "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=36703"
+ },
+ "laufend": {
+  "usd": 190,
+  "turnus": "jaehrlich",
+  "name": "Annual Report + Limited Liability Entity Tax (LLET)",
+  "frist_de": "30. Juni für den Annual Report (15 $); 15. April für die LLET (mindestens 175 $), wenn das Geschäftsjahr dem Kalenderjahr folgt",
+  "frist_en": "30 June for the annual report ($15); 15 April for the LLET (at least $175) if the financial year follows the calendar year",
+  "verzug_de": "Fehlt der Annual Report nach dem 30. Juni, kann der Staat die LLC auflösen. Die Wiederherstellung kostet 100 $ Strafe.",
+  "verzug_en": "If the annual report is missing after 30 June, the state can dissolve the LLC. Reinstatement carries a $100 penalty.",
+  "url": "https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=57941"
+ },
+ "ausland": {
+  "usd": 90,
+  "name": "Application for Certificate of Authority",
+  "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=50475"
+ },
+ "express": {
+  "ja": false,
+  "de": "Die gesetzlichen Gebührenlisten nennen keinen Aufpreis für eine schnellere Bearbeitung.",
+  "en": "The statutory fee lists show no surcharge for faster processing.",
+  "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=50475"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde nennt keine Inhaber; führt ein Manager die LLC, steht er mit Geschäftsadresse im Annual Report.",
+  "en": "The articles name no owners; if a manager runs the LLC, that person appears in the annual report with a business address.",
+  "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47075"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "5 %",
+   "kurz_en": "5%",
+   "de": "Ein Satz für Gewinn aus Kentucky bei Corporations und bei LLCs, die sich so besteuern lassen.",
+   "en": "A single rate on Kentucky profit for corporations and LLCs taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Die Limited Liability Entity Tax kostet jede LLC mindestens 175 $ im Jahr. Über 3 Millionen $ Umsatz steigt sie schrittweise; ab 6 Millionen $ sind es 0,095 % vom Umsatz oder 0,75 % vom Rohgewinn aus Kentucky, je nachdem, was niedriger ist.",
+   "en": "The limited liability entity tax costs every LLC at least $175 a year. Above $3 million of turnover it rises in steps; from $6 million it is 0.095% of Kentucky turnover or 0.75% of Kentucky gross profit, whichever is lower.",
+   "url": "https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=57941"
+  },
+  "einkommen": {
+   "kurz_de": "3,5 %",
+   "kurz_en": "3.5%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "6 %, Gemeinden schlagen nichts auf",
+   "schnitt_en": "6%, no local add-on",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Am Flughafen Cincinnati/Northern Kentucky liegt eines von drei weltweiten Hauptdrehkreuzen von DHL Express; die Muttergesellschaft sitzt in Bonn.",
+   "en": "Cincinnati/Northern Kentucky airport hosts one of three global superhubs of DHL Express, whose parent company is based in Bonn.",
+   "url": "https://newkentuckyhome.ky.gov/Newsroom/NewsPage/20230731_DHL"
+  },
+  {
+   "de": "In Louisville betreibt UPS sein großes Luftfracht-Drehkreuz Worldport mit fast 400 Flügen am Tag.",
+   "en": "In Louisville, UPS runs its major air cargo hub Worldport, with almost 400 flights a day.",
+   "url": "https://newkentuckyhome.ky.gov/Newsroom/NewsPage/20221027_UPS"
+  },
+  {
+   "de": "Deutschland steht mit 14 % von 243 neuen Auslandsprojekten seit Juli 2016 auf Platz zwei hinter Japan.",
+   "en": "Germany ranks second behind Japan with 14% of 243 new foreign projects since July 2016.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Kentucky-508.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Gründung kostet nur 40 $.",
+   "Zwei große Luftfracht-Drehkreuze in einem Staat: DHL bei Cincinnati und UPS in Louisville.",
+   "Die Einkommensteuer ist zum 1. Januar 2026 von 4 % auf 3,5 % gesunken.",
+   "6 % Sales Tax im ganzen Staat, ohne Aufschlag der Gemeinden.",
+   "Deutsche Firmen beschäftigten 2023 in Kentucky 17.500 Menschen."
+  ],
+  "en": [
+   "Formation costs just $40.",
+   "Two major air cargo hubs in one state: DHL near Cincinnati and UPS in Louisville.",
+   "Personal income tax fell from 4% to 3.5% on 1 January 2026.",
+   "6% sales tax across the state, with no local add-on.",
+   "German companies employed 17,500 people in Kentucky in 2023."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Jede in Kentucky gegründete LLC zahlt mindestens 175 $ LLET im Jahr, auch ohne einen Dollar Umsatz.",
+   "Zusammen mit dem Annual Report sind es 190 $ im Jahr. Das übersteigt die Gründungsgebühr um mehr als das Vierfache.",
+   "Für die LLET ist jedes Jahr eine eigene Steuererklärung nötig.",
+   "Zwei getrennte Fristen: 15. April für die LLET, 30. Juni für den Annual Report."
+  ],
+  "en": [
+   "Every LLC formed in Kentucky pays at least $175 LLET a year, even without a single dollar of turnover.",
+   "Together with the annual report that makes $190 a year, more than four times the formation fee.",
+   "The LLET requires its own tax return every year.",
+   "Two separate deadlines: 15 April for the LLET and 30 June for the annual report."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Online-Handel und Ersatzteile, die über Nacht verschickt werden",
+   "Zulieferer der Autoindustrie zwischen Ohio und Tennessee",
+   "Lager und Fulfilment nahe Louisville oder Cincinnati"
+  ],
+  "en": [
+   "Online retail and spare parts shipped overnight",
+   "Automotive suppliers between Ohio and Tennessee",
+   "Warehousing and fulfilment near Louisville or Cincinnati"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Ruhende LLCs und Vorratsgesellschaften, denn die 175 $ fallen trotzdem an",
+   "Kleine Online-Projekte ohne Bezug zu Kentucky"
+  ],
+  "en": [
+   "Dormant and shelf LLCs, because the $175 is due regardless",
+   "Small online projects with no link to Kentucky"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Die LLET: 175 $ auch ohne Umsatz",
+  "titel_en": "The LLET: $175 even with no turnover",
+  "de": "Kentucky wirbt mit 40 $ Gründungsgebühr, die eigentliche Rechnung kommt danach. Die Limited Liability Entity Tax trifft jede LLC, die im Staat geschäftlich tätig ist. Laut Gesetz genügt dafür schon, dass sie nach dem Recht von Kentucky gegründet wurde. Der Mindestbetrag ist 175 $ im Jahr, und dazu gehört eine eigene Erklärung.",
+  "en": "Kentucky's formation fee is only $40, but the real bill comes later. The limited liability entity tax applies to every LLC doing business in the state. Under the statute, being formed under Kentucky law is enough. The minimum is $175 a year, and it comes with its own return."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Kentucky?",
+   "a_de": "Die Gründung kostet 40 $. Danach fallen jedes Jahr mindestens 190 $ an: 15 $ für den Annual Report und 175 $ Limited Liability Entity Tax. Ab mehr als 3 Millionen $ Umsatz kann die Steuer höher sein.",
+   "f_en": "How much does an LLC in Kentucky cost?",
+   "a_en": "Formation costs $40. After that at least $190 is due each year: $15 for the annual report and $175 of limited liability entity tax. Above $3 million of turnover the tax can be higher."
+  },
+  {
+   "f_de": "Muss eine LLC in Kentucky die LLET auch ohne Umsatz zahlen?",
+   "a_de": "Ja, der Mindestbetrag von 175 $ gilt unabhängig vom Umsatz. Es genügt, dass die LLC in Kentucky gegründet wurde. Ausnahmen gibt es nur für bestimmte Einrichtungen, etwa gemeinnützige.",
+   "f_en": "Does an LLC in Kentucky have to pay the LLET with no turnover?",
+   "a_en": "Yes, the $175 minimum applies regardless of turnover. It is enough that the LLC was formed in Kentucky. Exceptions exist only for certain bodies, such as charities."
+  },
+  {
+   "f_de": "Fällt die LLET in Kentucky 2027 für kleine Firmen weg?",
+   "a_de": "Nach heutigem Stand nein. Der Entwurf House Bill 451 wollte Firmen unter 100.000 $ Umsatz ab 2027 ausnehmen. Er blieb 2026 im Ausschuss liegen und wurde kein Gesetz.",
+   "f_en": "Will the LLET in Kentucky end for small firms in 2027?",
+   "a_en": "As things stand, no. House Bill 451 would have exempted firms with turnover below $100,000 from 2027. It stayed in committee in 2026 and did not become law."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Kentucky Revised Statutes 275.055 — Gebühren für LLCs",
+   "titel_en": "Kentucky Revised Statutes 275.055 — LLC fees",
+   "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=36703"
+  },
+  {
+   "titel": "Kentucky Revised Statutes 14A.2-060 — Annual Report und auswärtige Firmen",
+   "titel_en": "Kentucky Revised Statutes 14A.2-060 — annual report and foreign entities",
+   "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=50475"
+  },
+  {
+   "titel": "Kentucky Revised Statutes 141.0401 — LLET",
+   "titel_en": "Kentucky Revised Statutes 141.0401 — LLET",
+   "url": "https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=57941"
+  },
+  {
+   "titel": "Kentucky Revised Statutes 141.010 — was als Geschäftstätigkeit zählt",
+   "titel_en": "Kentucky Revised Statutes 141.010 — meaning of doing business",
+   "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57913"
+  },
+  {
+   "titel": "Kentucky Revised Statutes 14A.6-010 — Frist für den Annual Report",
+   "titel_en": "Kentucky Revised Statutes 14A.6-010 — annual report deadline",
+   "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47075"
+  },
+  {
+   "titel": "Kentucky General Assembly — House Bill 451",
+   "titel_en": "Kentucky General Assembly — House Bill 451",
+   "url": "https://apps.legislature.ky.gov/record/26rs/hb451.html"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze, Stand Juli 2026",
+   "titel_en": "Tax Foundation — sales tax rates, July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

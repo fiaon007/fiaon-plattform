@@ -1,0 +1,205 @@
+{
+ "code": "ME",
+ "name_de": "Maine",
+ "name_en": "Maine",
+ "slug": "maine",
+ "gruendung": {
+  "usd": 175,
+  "detail_de": "Certificate of Formation. Die Gebühr steht direkt im Gesetz.",
+  "detail_en": "Certificate of Formation. The fee is set in the statute itself.",
+  "url": "https://legislature.maine.gov/statutes/31/title31sec1680.html"
+ },
+ "laufend": {
+  "usd": 85,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "zwischen dem 1. Januar und dem 1. Juni, zum ersten Mal im Jahr nach der Gründung",
+  "frist_en": "between 1 January and 1 June, for the first time in the year after formation",
+  "verzug_de": "50 $ Säumnisgebühr. Bleibt der Bericht aus, löst der Staat die LLC sechzig Tage nach einer Mitteilung auf.",
+  "verzug_en": "$50 late filing penalty. If the report stays missing, the state dissolves the LLC sixty days after giving notice.",
+  "url": "https://legislature.maine.gov/statutes/31/title31sec1680.html"
+ },
+ "ausland": {
+  "usd": 250,
+  "name": "Statement of Foreign Qualification",
+  "url": "https://legislature.maine.gov/statutes/31/title31sec1680.html"
+ },
+ "express": {
+  "ja": true,
+  "de": "Das Gesetz erlaubt eine Eilbearbeitung gegen Aufpreis. Den Betrag legt die Behörde fest.",
+  "en": "The statute allows expedited processing for an extra fee. The amount is set by the authority.",
+  "url": "https://legislature.maine.gov/statutes/31/title31sec1669.html"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde nennt nur Firmenname und Registered Agent. Im Jahresbericht steht mindestens eine Person: Mitglied, Manager oder ein anderer Bevollmächtigter.",
+  "en": "The certificate of formation only names the company and its registered agent. The annual report lists at least one person: a member, a manager or another authorised person.",
+  "url": "https://legislature.maine.gov/statutes/31/title31sec1665.html"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "3,5 % bis 8,93 %",
+   "kurz_en": "3.5% to 8.93%",
+   "de": "Der Satz steigt mit dem Gewinn: 3,5 % gelten für die ersten 350.000 $, 8,93 % erst über 3,5 Mio. $.",
+   "en": "The rate rises with profit: 3.5% applies to the first $350,000, 8.93% only above $3.5 million.",
+   "url": "https://legislature.maine.gov/statutes/36/title36sec5200.html"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "In den Übersichten der Tax Foundation für 2026 steht für Maine weder eine Steuer auf das Kapital noch eine auf den Bruttoumsatz.",
+   "en": "The Tax Foundation's 2026 tables list neither a capital stock tax nor a gross receipts tax for Maine.",
+   "url": "https://taxfoundation.org/wp-content/uploads/2026/05/TaxFoundation_FactsFigures26-5-28.pdf"
+  },
+  "einkommen": {
+   "kurz_de": "5,8 % bis 7,15 %, ab 1 Mio. $ plus 2 %",
+   "kurz_en": "5.8% to 7.15%, plus 2% above $1 million",
+   "url": "https://legislature.maine.gov/statutes/36/title36sec5111.html"
+  },
+  "umsatz": {
+   "kurz_de": "5,5 %",
+   "kurz_en": "5.5%",
+   "schnitt_de": "5,5 %, ohne Aufschlag der Gemeinden",
+   "schnitt_en": "5.5%, with no local surcharge",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Maine hat 2025 Waren für 3,2 Mrd. $ exportiert, 41 % davon nach Kanada.",
+   "en": "Maine exported goods worth $3.2 billion in 2025, 41% of them to Canada.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/maine"
+  },
+  {
+   "de": "Mit Fisch und Meeresfrüchten für über 378 Mio. $ war Maine 2025 der viertgrößte Exporteur der USA in dieser Branche.",
+   "en": "With more than $378 million in seafood exports, Maine was the fourth-largest seafood exporting state in 2025.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/maine"
+  },
+  {
+   "de": "Laut Maine International Trade Center fährt jede Woche ein Frachtdienst über Island nach Europa.",
+   "en": "According to the Maine International Trade Center, a weekly cargo service runs via Iceland to Europe.",
+   "url": "https://www.mitc.com/maine-where-location-forges-competitive-advantage/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Im Gründungsjahr ist kein Jahresbericht fällig. Der erste kommt im Jahr danach.",
+   "Die Gründungsurkunde braucht nur zwei Angaben: Firmenname und Registered Agent.",
+   "Die Umsatzsteuer beträgt überall 5,5 %. Gemeinden schlagen nichts auf.",
+   "Die Säumnisgebühr ist fest: 50 $, ohne monatlichen Zuschlag.",
+   "Für kleine Gewinne ist die Körperschaftsteuer niedrig: 3,5 % auf die ersten 350.000 $."
+  ],
+  "en": [
+   "No annual report is due in the year of formation. The first one comes the year after.",
+   "The certificate of formation needs only two details: company name and registered agent.",
+   "Sales tax is 5.5% everywhere. Municipalities add nothing.",
+   "The late penalty is fixed at $50, with no monthly increase.",
+   "Corporate tax is low on small profits: 3.5% on the first $350,000."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Gründung kostet 175 $, dazu kommen 85 $ im Jahr.",
+   "Eine LLC aus einem anderen Staat zahlt 250 $ für die Registrierung und danach 150 $ im Jahr.",
+   "Seit 2026 gilt auf Einkommen über 1 Mio. $ ein Aufschlag von 2 %. Der Spitzensatz liegt damit bei 9,15 %.",
+   "Die Körperschaftsteuer steigt über 3,5 Mio. $ Gewinn auf 8,93 %.",
+   "Der Markt ist klein: Die Warenexporte lagen 2025 bei 3,2 Mrd. $."
+  ],
+  "en": [
+   "Formation costs $175, plus $85 every year.",
+   "An LLC from another state pays $250 to register and then $150 a year.",
+   "Since 2026 a 2% surcharge has applied to income above $1 million. That takes the top rate to 9.15%.",
+   "Corporate tax rises to 8.93% on profit above $3.5 million.",
+   "The market is small: goods exports came to $3.2 billion in 2025."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Handel mit Fisch, Holz oder Papier aus Maine",
+   "Firmen mit Kunden in Neuengland und im Osten Kanadas",
+   "Ferienhaus oder kleine Vermietung an der Küste",
+   "Kleine Gesellschaften mit Gewinnen unter 350.000 $"
+  ],
+  "en": [
+   "Trade in seafood, timber or paper from Maine",
+   "Companies with customers in New England and eastern Canada",
+   "A holiday home or small rental business on the coast",
+   "Small companies with profits below $350,000"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Reines Online-Geschäft, das keinen Bezug zu Maine hat",
+   "Inhaber mit mehr als 1 Mio. $ Einkommen aus Maine",
+   "Eine LLC aus einem anderen Staat, die nur gelegentlich in Maine arbeitet"
+  ],
+  "en": [
+   "A purely online business with no link to Maine",
+   "Owners with more than $1 million of income from Maine",
+   "An LLC from another state that only works in Maine occasionally"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Eine ruhende LLC kann pausieren",
+  "titel_en": "A dormant LLC can pause",
+  "de": "Arbeitet Ihre LLC gerade nicht, können Sie in Maine eine Befreiung vom Jahresbericht beantragen. Der Antrag kostet 40 $. Voraussetzung ist, dass keine Berichte, Gebühren oder Strafen offen sind. Will die LLC wieder arbeiten, meldet sie das dem Register.",
+  "en": "If your LLC is not active, you can apply in Maine to be excused from the annual report. The application costs $40. No reports, fees or penalties may be outstanding. If the LLC wants to do business again, it notifies the registry."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Maine?",
+   "a_de": "Die Gründung kostet 175 $ an den Staat. Ab dem Jahr danach sind jedes Jahr 85 $ für den Annual Report fällig. Wer zu spät kommt, zahlt 50 $ extra.",
+   "f_en": "How much does an LLC cost in Maine?",
+   "a_en": "Formation costs $175 in state fees. From the following year, $85 is due every year for the annual report. Anyone who files late pays an extra $50."
+  },
+  {
+   "f_de": "Wann ist der Annual Report in Maine fällig?",
+   "a_de": "Er ist zwischen dem 1. Januar und dem 1. Juni fällig. Der erste Bericht kommt im Jahr nach der Gründung. Eine LLC von 2026 meldet sich also zum ersten Mal spätestens am 1. Juni 2027.",
+   "f_en": "When is the annual report due in Maine?",
+   "a_en": "It is due between 1 January and 1 June. The first report comes in the year after formation. An LLC formed in 2026 therefore files for the first time by 1 June 2027."
+  },
+  {
+   "f_de": "Kann eine LLC in Maine ruhen?",
+   "a_de": "Ja, Maine kennt dafür eine Befreiung vom Jahresbericht für 40 $. Die LLC darf in dieser Zeit keine Geschäfte machen. Offene Berichte und Gebühren müssen vorher erledigt sein.",
+   "f_en": "Can an LLC in Maine be dormant?",
+   "a_en": "Yes, Maine offers a certificate of excuse from the annual report for $40. The LLC may not do business during that time. Outstanding reports and fees must be settled first."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Maine, Titel 31 § 1680: Gebühren und Strafen",
+   "titel_en": "Maine, Title 31 § 1680: fees and penalties",
+   "url": "https://legislature.maine.gov/statutes/31/title31sec1680.html"
+  },
+  {
+   "titel": "Maine, Titel 31 § 1665: Jahresbericht",
+   "titel_en": "Maine, Title 31 § 1665: annual report",
+   "url": "https://legislature.maine.gov/statutes/31/title31sec1665.html"
+  },
+  {
+   "titel": "Maine, Titel 31 § 1531: Gründungsurkunde",
+   "titel_en": "Maine, Title 31 § 1531: certificate of formation",
+   "url": "https://legislature.maine.gov/statutes/31/title31sec1531.html"
+  },
+  {
+   "titel": "Maine, Titel 31 § 1592: Auflösung durch den Staat",
+   "titel_en": "Maine, Title 31 § 1592: administrative dissolution",
+   "url": "https://legislature.maine.gov/statutes/31/title31sec1592.html"
+  },
+  {
+   "titel": "Maine, Titel 36 § 5111: Einkommensteuer und Zuschlag",
+   "titel_en": "Maine, Title 36 § 5111: income tax and surcharge",
+   "url": "https://legislature.maine.gov/statutes/36/title36sec5111.html"
+  },
+  {
+   "titel": "Tax Foundation: Umsatzsteuer der Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation: state sales tax rates as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

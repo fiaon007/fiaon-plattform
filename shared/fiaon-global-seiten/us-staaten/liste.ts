@@ -107,7 +107,7 @@ export function staatBeschreibung(s: StaatKurz, sp: StaatSprache): string {
 }
 
 export const staatH1 = (s: StaatKurz, sp: StaatSprache): { h1: string; h1b: string } => (sp === "en"
-  ? { h1: `Forming an LLC ${staatIn(s, sp)}.`, h1b: "Costs, pros and cons." }
+  ? { h1: `Forming an LLC ${staatIn(s, sp)}.`.replace("..", "."), h1b: "Costs, pros and cons." }
   : { h1: `LLC ${staatIn(s, sp)} gründen.`, h1b: "Kosten, Vorteile und Nachteile." });
 
 export const staatAuge = (s: StaatKurz, sp: StaatSprache): string => `${sp === "en" ? "US state" : "Bundesstaat"} · ${staatKurzname(s, sp)}`;

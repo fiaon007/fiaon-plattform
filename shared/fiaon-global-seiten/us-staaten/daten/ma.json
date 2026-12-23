@@ -1,0 +1,205 @@
+{
+ "code": "MA",
+ "name_de": "Massachusetts",
+ "name_en": "Massachusetts",
+ "slug": "massachusetts",
+ "gruendung": {
+  "usd": 500,
+  "detail_de": "Certificate of Organization. Auch jede spätere Änderung kostet Geld: 100 $.",
+  "detail_en": "Certificate of Organization. Every later amendment costs money too: $100.",
+  "url": "https://www.mass.gov/info-details/starting-a-limited-liability-company-llc-in-massachusetts"
+ },
+ "laufend": {
+  "usd": 500,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "jedes Jahr am Jahrestag der Gründung",
+  "frist_en": "every year by the anniversary of formation",
+  "verzug_de": "Fehlen die Berichte zwei Jahre in Folge, kann der Staat die LLC auflösen. Vorher schickt er eine Mitteilung und lässt neunzig Tage Zeit.",
+  "verzug_en": "If reports are missing for two years in a row, the state can dissolve the LLC. It first sends a notice and allows ninety days.",
+  "url": "https://www.mass.gov/doc/950-cmr-112-limited-liability-companies/download"
+ },
+ "ausland": {
+  "usd": 500,
+  "name": "Application for Registration as a Foreign Limited Liability Company",
+  "url": "https://www.mass.gov/doc/950-cmr-112-limited-liability-companies/download"
+ },
+ "express": {
+  "ja": false,
+  "de": "Die Verordnung für LLCs nennt keine wählbare Eilstufe.",
+  "en": "The regulation for LLCs does not list an optional expedited service.",
+  "url": "https://www.mass.gov/doc/950-cmr-112-limited-liability-companies/download"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "In der Urkunde stehen alle Manager. Gibt es keine, muss mindestens eine Person genannt sein, die für die LLC unterschreiben darf.",
+  "en": "The certificate lists every manager. If there are none, it must name at least one person authorised to sign for the LLC.",
+  "url": "https://www.mass.gov/doc/950-cmr-112-limited-liability-companies/download"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "8 %",
+   "kurz_en": "8%",
+   "de": "Der Satz gilt für Corporations und für LLCs, die sich so besteuern lassen.",
+   "en": "The rate applies to corporations and to LLCs that elect to be taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Corporate Excise: Zur Gewinnsteuer kommen 2,60 $ je 1.000 $ Vermögen, zusammen mindestens 456 $. Das trifft eine LLC nur, wenn sie als Corporation besteuert wird.",
+   "en": "Corporate excise: $2.60 per $1,000 of property or net worth is added to the income tax, with a minimum of $456 in total. It only affects an LLC that is taxed as a corporation.",
+   "url": "https://www.mass.gov/doc/draft-2026-form-355-instructions/download"
+  },
+  "einkommen": {
+   "kurz_de": "5 %, ab rund 1,1 Mio. $ dann 9 %",
+   "kurz_en": "5%, rising to 9% above around $1.1 million",
+   "url": "https://www.mass.gov/info-details/massachusetts-4-surtax-on-taxable-income"
+  },
+  "umsatz": {
+   "kurz_de": "6,25 %",
+   "kurz_en": "6.25%",
+   "schnitt_de": "6,25 %, ohne Aufschlag der Gemeinden",
+   "schnitt_en": "6.25%, with no local surcharge",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Massachusetts hat 2025 Waren für 38,8 Mrd. $ exportiert, davon für 2,5 Mrd. $ nach Deutschland.",
+   "en": "Massachusetts exported goods worth $38.8 billion in 2025, including $2.5 billion to Germany.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/massachusetts"
+  },
+  {
+   "de": "In der Biopharma-Branche arbeiteten 2025 dort 113.503 Menschen.",
+   "en": "The biopharma industry there employed 113,503 people in 2025.",
+   "url": "https://www.massbio.org/wp-content/uploads/2026/08/2026_MassBio_IndustrySnapshot_Final.pdf"
+  },
+  {
+   "de": "Biopharma-Firmen aus Massachusetts haben im ersten Halbjahr 2026 Wagniskapital von 3,45 Mrd. $ erhalten. Das ist ein Viertel der ganzen USA.",
+   "en": "Massachusetts biopharma companies raised $3.45 billion in venture capital in the first half of 2026, a quarter of the US total.",
+   "url": "https://www.massbio.org/wp-content/uploads/2026/08/2026_MassBio_IndustrySnapshot_Final.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Ein Viertel des US-Wagniskapitals für Biopharma ging im ersten Halbjahr 2026 an Firmen aus Massachusetts.",
+   "Fachleute sind da: 113.503 Menschen arbeiteten 2025 in der Biopharma-Branche.",
+   "Die Umsatzsteuer beträgt überall 6,25 %. Gemeinden schlagen nichts auf.",
+   "Einfache Mitglieder ohne Leitungsaufgabe müssen nicht in der Urkunde stehen.",
+   "Eine aufgelöste LLC kann jederzeit die Wiederherstellung beantragen. Eine Frist gibt es nicht."
+  ],
+  "en": [
+   "A quarter of US biopharma venture capital went to Massachusetts companies in the first half of 2026.",
+   "Skilled people are there: 113,503 worked in biopharma in 2025.",
+   "Sales tax is 6.25% everywhere. Municipalities add nothing.",
+   "Ordinary members without a management role do not have to appear in the certificate.",
+   "A dissolved LLC can apply for reinstatement at any time. There is no deadline."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Gründung und jeder Jahresbericht kosten je 500 $. In den ersten fünf Jahren sind das 3.000 $, wenn alle fünf Berichte fällig waren.",
+   "Auch eine LLC aus einem anderen Staat zahlt 500 $ für die Registrierung und 500 $ im Jahr.",
+   "Auf Einkommen über 1.107.750 $ kommt 2026 ein Aufschlag von 4 %.",
+   "Eine LLC, die als Corporation besteuert wird, zahlt mindestens 456 $ Steuer im Jahr, auch bei Verlust.",
+   "Im Steuervergleich der Tax Foundation liegt der Staat 2026 auf Platz 43 von fünfzig."
+  ],
+  "en": [
+   "Formation and each annual report cost $500. Over the first five years that is $3,000 once all five reports have fallen due.",
+   "An LLC from another state also pays $500 to register and $500 a year.",
+   "In 2026 a 4% surtax applies to income above $1,107,750.",
+   "An LLC taxed as a corporation pays at least $456 in tax a year, even when it makes a loss.",
+   "In the Tax Foundation's 2026 tax comparison the state ranks 43rd out of fifty."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Biotech, Medizintechnik und Pharma mit Labor in Boston oder Cambridge",
+   "Ausgründungen, die mit Forschern vor Ort arbeiten",
+   "Firmen mit eigenem Büro oder Team im Raum Boston",
+   "Immobilie in Massachusetts, die über eine LLC gehalten wird"
+  ],
+  "en": [
+   "Biotech, medical technology and pharma with a laboratory in Boston or Cambridge",
+   "Spin-offs working with local researchers",
+   "Companies with their own office or team in the Boston area",
+   "A property in Massachusetts held through an LLC"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kleines Online-Geschäft, weil 500 $ im Jahr dann schwer wiegen",
+   "Reine Holding ohne Büro oder Kunden im Staat",
+   "Testlauf mit offenem Ausgang, weil allein der Start 500 $ kostet"
+  ],
+  "en": [
+   "A small online business, because $500 a year then weighs heavily",
+   "A pure holding company with no office or customers in the state",
+   "A trial run with an open outcome, because the start alone costs $500"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Zweimal 500 $ im ersten Jahr",
+  "titel_en": "Twice $500 within the first year",
+  "de": "Viele rechnen nur mit der Gründungsgebühr. In Massachusetts ist aber schon am ersten Jahrestag der Annual Report fällig, und der kostet genauso viel. Innerhalb von zwölf Monaten kommen so 1.000 $ zusammen. Planen Sie den Betrag von Anfang an ein.",
+  "en": "Many people only budget for the formation fee. In Massachusetts, however, the annual report is due by the first anniversary and costs just as much. That makes $1,000 within twelve months. Plan for this amount from the start."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Massachusetts?",
+   "a_de": "Die Gründung kostet 500 $ an den Staat. Danach sind jedes Jahr weitere 500 $ für den Annual Report fällig. Damit gehört Massachusetts zu den teuren Staaten für eine kleine LLC.",
+   "f_en": "How much does an LLC cost in Massachusetts?",
+   "a_en": "Formation costs $500 in state fees. After that, another $500 is due every year for the annual report. This makes Massachusetts one of the more expensive states for a small LLC."
+  },
+  {
+   "f_de": "Wann ist der Annual Report in Massachusetts fällig?",
+   "a_de": "Er ist jedes Jahr am Jahrestag der Gründung fällig. Wurde Ihre LLC am 10. März eingetragen, ist also immer der 10. März der Stichtag. Fehlen zwei Berichte in Folge, kann der Staat die LLC auflösen.",
+   "f_en": "When is the annual report due in Massachusetts?",
+   "a_en": "It is due every year by the anniversary of formation. If your LLC was registered on 10 March, the deadline is always 10 March. If two reports in a row are missing, the state can dissolve the LLC."
+  },
+  {
+   "f_de": "Zahlt eine LLC in Massachusetts die Mindeststeuer von 456 $?",
+   "a_de": "Nur wenn sie sich als Corporation besteuern lässt. Dann fallen 8 % auf den Gewinn, eine Abgabe auf das Vermögen und zusammen mindestens 456 $ an. Sonst wird der Gewinn bei den Mitgliedern besteuert.",
+   "f_en": "Does an LLC in Massachusetts pay the $456 minimum tax?",
+   "a_en": "Only if it elects to be taxed as a corporation. It then owes 8% on profit plus a charge on its assets, with a minimum of $456 in total. Otherwise the profit is taxed at member level."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Mass.gov: Eine LLC in Massachusetts gründen",
+   "titel_en": "Mass.gov: starting an LLC in Massachusetts",
+   "url": "https://www.mass.gov/info-details/starting-a-limited-liability-company-llc-in-massachusetts"
+  },
+  {
+   "titel": "Verordnung 950 CMR 112 über LLCs",
+   "titel_en": "Regulation 950 CMR 112 on LLCs",
+   "url": "https://www.mass.gov/doc/950-cmr-112-limited-liability-companies/download"
+  },
+  {
+   "titel": "Massachusetts Department of Revenue: Form 355, Entwurf 2026",
+   "titel_en": "Massachusetts Department of Revenue: Form 355, 2026 draft",
+   "url": "https://www.mass.gov/doc/draft-2026-form-355-instructions/download"
+  },
+  {
+   "titel": "Massachusetts Department of Revenue: Aufschlag von 4 %",
+   "titel_en": "Massachusetts Department of Revenue: 4% surtax",
+   "url": "https://www.mass.gov/info-details/massachusetts-4-surtax-on-taxable-income"
+  },
+  {
+   "titel": "Tax Foundation: Umsatzsteuer der Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation: state sales tax rates as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  },
+  {
+   "titel": "Tax Foundation: Facts & Figures 2026",
+   "titel_en": "Tax Foundation: Facts & Figures 2026",
+   "url": "https://taxfoundation.org/wp-content/uploads/2026/05/TaxFoundation_FactsFigures26-5-28.pdf"
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "code": "HI",
+ "name_de": "Hawaii",
+ "name_en": "Hawaii",
+ "slug": "hawaii",
+ "gruendung": {
+  "usd": 51,
+  "detail_de": "50 $ für die Articles of Organization plus 1 $ für das Staatsarchiv.",
+  "detail_en": "$50 for the Articles of Organization plus $1 for the State Archives.",
+  "url": "https://cca.hawaii.gov/breg/registration/dllc/fees/"
+ },
+ "laufend": {
+  "usd": 12.5,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "Ende des Quartals, in dem die LLC gegründet wurde (31. März, 30. Juni, 30. September oder 31. Dezember), erstmals im Jahr nach der Gründung",
+  "frist_en": "end of the quarter in which the LLC was formed (31 March, 30 June, 30 September or 31 December), first due in the year after formation",
+  "verzug_de": "Online kommen 10 $ je versäumtem Jahr dazu. Fehlt der Bericht zwei Jahre lang, kann der Staat die LLC beenden.",
+  "verzug_en": "Online, $10 is added for each missed year. If the report is missing for two years, the state may terminate the LLC.",
+  "url": "https://cca.hawaii.gov/wp-content/uploads/2025/12/LLC-INFO_3-2023.pdf"
+ },
+ "ausland": {
+  "usd": 51,
+  "name": "Application for Certificate of Authority (Form FLLC-1)",
+  "url": "https://cca.hawaii.gov/breg/registration/fllc/"
+ },
+ "express": {
+  "ja": true,
+  "de": "Eine vorgezogene Prüfung der Gründung kostet 25 $ extra.",
+  "en": "Expedited review of the formation costs an extra $25.",
+  "url": "https://cca.hawaii.gov/breg/registration/dllc/fees/"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Führen die Inhaber die LLC selbst, stehen sie mit Name und Adresse in der Gründungsurkunde; bei einer LLC mit Managern stehen die Manager dort, die Inhaber nur freiwillig.",
+  "en": "If the owners run the LLC themselves, their names and addresses appear in the articles; in a manager-managed LLC the managers are listed and owners only voluntarily.",
+  "url": "https://files.hawaii.gov/dcca/breg/registration/forms/llc-1.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4,4 % bis 6,4 %",
+   "kurz_en": "4.4% to 6.4%",
+   "de": "Drei Stufen: 4,4 %, über 25.000 $ Gewinn 5,4 % und über 100.000 $ 6,4 %, für Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "Three steps: 4.4%, then 5.4% above $25,000 of profit and 6.4% above $100,000, for corporations and LLCs taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Die General Excise Tax (GET) trifft den Umsatz des Unternehmens, nicht den Gewinn: 4 % im normalen Geschäft, 0,5 % im Großhandel. Dazu kommen 0,5 % der Countys auf Geschäfte zu 4 %.",
+   "en": "The general excise tax (GET) falls on the business's turnover, not its profit: 4% on ordinary business, 0.5% on wholesale. Counties add 0.5% on business taxed at 4%.",
+   "url": "https://tax.hawaii.gov/get/FAQ/"
+  },
+  "einkommen": {
+   "kurz_de": "1,4 % bis 11 %",
+   "kurz_en": "1.4% to 11%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "4 % (GET)",
+   "kurz_en": "4% (GET)",
+   "schnitt_de": "4,5 % mit dem Zuschlag der Countys",
+   "schnitt_en": "4.5% including the county surcharge",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "2025 kamen rund 9,64 Millionen Besucher nach Hawaii und gaben 21,75 Milliarden $ aus.",
+   "en": "Around 9.64 million visitors came to Hawaii in 2025 and spent $21.75 billion.",
+   "url": "https://dbedt.hawaii.gov/blog/26-04/"
+  },
+  {
+   "de": "Japanische Firmen beschäftigten 2023 in Hawaii 19.900 Menschen, deutsche 1.700.",
+   "en": "Japanese companies employed 19,900 people in Hawaii in 2023, German companies 1,700.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Hawaii.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der jährliche Bericht kostet online nur 12,50 $.",
+   "Eine vorgezogene Prüfung gibt es schon für 25 $.",
+   "Mit 4,5 % ist der Satz an der Kasse niedriger als in fast allen Staaten mit Sales Tax.",
+   "Großhandel und Herstellung zahlen nur 0,5 % GET, ohne Zuschlag der Countys.",
+   "Besucher gaben 2025 im Schnitt rund 60 Millionen $ am Tag aus. Davon leben Gastronomie, Touren und Handel."
+  ],
+  "en": [
+   "The annual report costs only $12.50 online.",
+   "Expedited review is available for just $25.",
+   "At 4.5%, the rate at the till is lower than in almost every state with a sales tax.",
+   "Wholesale and manufacturing pay only 0.5% GET, with no county surcharge.",
+   "Visitors spent around $60 million a day on average in 2025, which feeds restaurants, tours and retail."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die GET fällt auf den Umsatz an, also auch in einem Jahr mit Verlust.",
+   "Die Einkommensteuer reicht heute an 11 % heran. Ab 2027 gilt für Einwohner ein neuer Satz von 13 % über 500.000 $.",
+   "Führen die Inhaber die LLC selbst, stehen ihre Namen und Adressen öffentlich in der Gründungsurkunde.",
+   "Im Steuervergleich der Tax Foundation für 2027 liegt Hawaii auf Platz 43 von 50."
+  ],
+  "en": [
+   "GET is charged on turnover, so it is due even in a loss-making year.",
+   "Income tax currently runs as high as 11%. From 2027 residents face a new 13% rate above $500,000.",
+   "If the owners run the LLC themselves, their names and addresses are public in the articles.",
+   "In the Tax Foundation's 2027 tax comparison, Hawaii ranks 43rd out of 50."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Ferienwohnung, Tourenanbieter oder Restaurant auf Hawaii",
+   "Großhandel, der Hotels und Läden auf den Inseln beliefert",
+   "Halten einer Immobilie auf den Inseln"
+  ],
+  "en": [
+   "A holiday let, tour operator or restaurant in Hawaii",
+   "A wholesaler supplying hotels and shops on the islands",
+   "Holding a property on the islands"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Dienstleister mit hohem Umsatz und kleiner Marge, weil die GET am Umsatz hängt",
+   "Online-Handel ohne Kunden oder Lager auf Hawaii",
+   "Inhaber, die Diskretion im Register suchen"
+  ],
+  "en": [
+   "Service businesses with high turnover and thin margins, because GET follows turnover",
+   "Online retail with no customers or warehouse in Hawaii",
+   "Owners looking for discretion in the register"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Die GET ist keine normale Sales Tax",
+  "titel_en": "GET is not an ordinary sales tax",
+  "de": "Hawaii besteuert nicht den Käufer, sondern das Unternehmen auf seinen Umsatz. Das gilt für alle geschäftlichen Tätigkeiten, auch für Dienstleistungen. Sie dürfen die Steuer sichtbar weitergeben, dann aber höchstens mit 4,712 %. Der Zuschlag der Countys von 0,5 % läuft nach heutigem Stand am 31. Dezember 2030 aus.",
+  "en": "Hawaii does not tax the buyer but the business, on its turnover. This covers all business activities, including services. You may pass the tax on visibly, but at 4.712% at most. The 0.5% county surcharge is currently set to end on 31 December 2030."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Hawaii?",
+   "a_de": "Die Gründung kostet 51 $. Danach zahlen Sie jedes Jahr 12,50 $ für den Annual Report, wenn Sie ihn online einreichen. Auf Papier sind es 15 $.",
+   "f_en": "How much does an LLC in Hawaii cost?",
+   "a_en": "Formation costs $51. After that you pay $12.50 a year for the annual report if you file it online. On paper it is $15."
+  },
+  {
+   "f_de": "Was ist die General Excise Tax in Hawaii?",
+   "a_de": "Sie ist eine Steuer auf den Umsatz des Unternehmens. Normal sind 4 %, im Großhandel 0,5 %, dazu kommen 0,5 % der Countys auf Geschäfte zu 4 %. Sie fällt auch an, wenn kein Gewinn bleibt.",
+   "f_en": "What is the general excise tax in Hawaii?",
+   "a_en": "It is a tax on the business's turnover. The normal rate is 4%, wholesale pays 0.5%, and counties add 0.5% on business taxed at 4%. It is due even if there is no profit."
+  },
+  {
+   "f_de": "Wann ist der Annual Report in Hawaii fällig?",
+   "a_de": "Am Ende des Quartals, in dem die LLC gegründet wurde. Eine LLC aus dem Mai meldet also jedes Jahr spätestens am 30. Juni. Im Gründungsjahr selbst ist kein Bericht nötig.",
+   "f_en": "When is the annual report due in Hawaii?",
+   "a_en": "At the end of the quarter in which the LLC was formed. An LLC formed in May therefore reports by 30 June each year. No report is needed in the year of formation."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Hawaii Business Registration Division — Gebühren für LLCs",
+   "titel_en": "Hawaii Business Registration Division — LLC fees",
+   "url": "https://cca.hawaii.gov/breg/registration/dllc/fees/"
+  },
+  {
+   "titel": "Hawaii Business Registration Division — Merkblatt LLC",
+   "titel_en": "Hawaii Business Registration Division — LLC information sheet",
+   "url": "https://cca.hawaii.gov/wp-content/uploads/2025/12/LLC-INFO_3-2023.pdf"
+  },
+  {
+   "titel": "Hawaii — Formular LLC-1",
+   "titel_en": "Hawaii — Form LLC-1",
+   "url": "https://files.hawaii.gov/dcca/breg/registration/forms/llc-1.pdf"
+  },
+  {
+   "titel": "Hawaii Department of Taxation — Fragen zur GET",
+   "titel_en": "Hawaii Department of Taxation — GET questions",
+   "url": "https://tax.hawaii.gov/get/FAQ/"
+  },
+  {
+   "titel": "Hawaii Department of Taxation — Zuschlag der Countys",
+   "titel_en": "Hawaii Department of Taxation — county surcharge",
+   "url": "https://tax.hawaii.gov/geninfo/countysurcharge/"
+  },
+  {
+   "titel": "Tax Foundation — Steuervergleich 2027",
+   "titel_en": "Tax Foundation — tax comparison 2027",
+   "url": "https://taxfoundation.org/research/all/state/2027-state-tax-competitiveness-index/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze, Stand Juli 2026",
+   "titel_en": "Tax Foundation — sales tax rates, July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

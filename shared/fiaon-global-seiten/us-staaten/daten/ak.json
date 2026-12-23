@@ -4,10 +4,10 @@
  "name_en": "Alaska",
  "slug": "alaska",
  "gruendung": {
-  "usd": 150,
-  "detail_de": "Articles of Organization, 150 $ laut Gebührenverordnung. Dazu kommen 100 $ für den Zweijahresbericht. Planen Sie für den Start 250 $ ein.",
-  "detail_en": "Articles of Organization, $150 under the fee regulation. The biennial report adds $100. Plan for $250 at the start.",
-  "url": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=3.16.010&secEnd=3.16.990"
+  "usd": 250,
+  "detail_de": "Articles of Organization, Betrag nach dem amtlichen Formular 08-484.",
+  "detail_en": "Articles of Organization, amount shown on the official form 08-484.",
+  "url": "https://www.commerce.alaska.gov/web/portals/5/pub/08-484WEB.pdf"
  },
  "laufend": {
   "usd": 100,
@@ -20,7 +20,7 @@
   "url": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=3.16.010&secEnd=3.16.990"
  },
  "ausland": {
-  "usd": 150,
+  "usd": 350,
   "name": "Registration of a Foreign Limited Liability Company",
   "url": "https://www.akleg.gov/basis/aac.asp?media=print&secStart=3.16.010&secEnd=3.16.990"
  },
@@ -44,10 +44,10 @@
  },
  "steuer": {
   "koerperschaft": {
-   "kurz_de": "0 % bis 9,4 %",
-   "kurz_en": "0% to 9.4%",
-   "de": "Die ersten 25.000 $ Gewinn liegen bei 0 %, der höchste Satz von 9,4 % gilt ab 222.000 $. Betroffen sind Corporations und LLCs, die sich so besteuern lassen.",
-   "en": "The first $25,000 of profit is taxed at 0%, and the top rate of 9.4% applies above $222,000. This concerns corporations and LLCs that elect to be taxed as one.",
+   "kurz_de": "gestaffelt, höchstens 9,4 %",
+   "kurz_en": "graduated, 9.4% at most",
+   "de": "Auf die ersten 25.000 $ Gewinn fällt keine Körperschaftsteuer an, der höchste Satz von 9,4 % gilt ab 222.000 $. Betroffen sind Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "No corporate income tax is due on the first $25,000 of profit, and the top rate of 9.4% applies above $222,000. This concerns corporations and LLCs that elect to be taxed as one.",
    "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
   },
   "eigene": {
@@ -85,14 +85,14 @@
   "de": [
    "Alaska erhebt keine Einkommensteuer auf Personen. Das betrifft nur die Ebene des Staats, nicht die Bundessteuer oder Ihr Wohnsitzland.",
    "Es gibt keine Umsatzsteuer des Staats. Einzelne Gemeinden erheben eine eigene, im Schnitt 1,82 %.",
-   "Bei der Körperschaftsteuer liegen die ersten 25.000 $ Gewinn bei 0 %.",
+   "Auf die ersten 25.000 $ Gewinn erhebt Alaska keine Körperschaftsteuer.",
    "Der Bericht ist nur alle zwei Jahre fällig und kostet 100 $, also 50 $ je Jahr.",
    "Vom Frachtflughafen Anchorage sind fast 90 % der industrialisierten Welt in höchstens neuneinhalb Flugstunden erreichbar."
   ],
   "en": [
    "Alaska levies no personal income tax. That concerns the state level only, not federal tax or your country of residence.",
    "There is no state sales tax. Some local authorities levy their own, averaging 1.82%.",
-   "For corporate income tax, the first $25,000 of profit is taxed at 0%.",
+   "Alaska charges no corporate income tax on the first $25,000 of profit.",
    "The report is only due every two years and costs $100, which is $50 per year.",
    "Nearly 90% of the industrialised world can be reached from Anchorage cargo airport within nine and a half hours of flying."
   ]
@@ -100,14 +100,14 @@
  "nachteile": {
   "de": [
    "Jeder Eigentümer ab 5 % steht mit Namen, Adresse und Anteil im Zweijahresbericht.",
-   "Zum Start kommen 150 $ Eintragung und 100 $ für den Zweijahresbericht zusammen.",
+   "Der Start kostet 250 $ und liegt damit über dem Betrag der meisten Staaten.",
    "Wer in Alaska tätig ist, braucht zusätzlich eine Geschäftslizenz für 50 $ im Jahr.",
    "Ab 222.000 $ Gewinn liegt die Körperschaftsteuer bei 9,4 %.",
    "Eine LLC aus einem anderen Staat zahlt für den Zweijahresbericht das Doppelte: 200 $."
   ],
   "en": [
    "Every owner holding 5% or more appears in the biennial report with name, address and percentage.",
-   "The start combines $150 for registration and $100 for the biennial report.",
+   "The start costs $250, more than most states charge.",
    "Anyone doing business in Alaska also needs a business licence at $50 a year.",
    "Above $222,000 of profit, corporate income tax is 9.4%.",
    "An LLC from another state pays double for the biennial report: $200."
@@ -148,9 +148,9 @@
  "fragen": [
   {
    "f_de": "Was kostet eine LLC in Alaska?",
-   "a_de": "Planen Sie zum Start 250 $ ein: 150 $ für die Eintragung und 100 $ für den Zweijahresbericht. Danach fallen alle zwei Jahre 100 $ an. Wer in Alaska tätig ist, zahlt zusätzlich 50 $ im Jahr für die Geschäftslizenz.",
+   "a_de": "Die Gründung kostet nach dem amtlichen Formular 250 $. Danach fallen alle zwei Jahre 100 $ an. Wer in Alaska tätig ist, zahlt zusätzlich 50 $ im Jahr für die Geschäftslizenz.",
    "f_en": "How much does an LLC cost in Alaska?",
-   "a_en": "Plan for $250 at the start: $150 for registration and $100 for the biennial report. After that, $100 is due every two years. Anyone doing business in Alaska also pays $50 a year for the business licence."
+   "a_en": "Formation costs $250 according to the official form. After that, $100 is due every two years. Anyone doing business in Alaska also pays $50 a year for the business licence."
   },
   {
    "f_de": "Hat Alaska eine Umsatzsteuer?",
@@ -195,6 +195,11 @@
    "titel": "Tax Foundation — Umsatzsteuersätze der US-Staaten, Stand 1. Juli 2026",
    "titel_en": "Tax Foundation — state and local sales tax rates, as of 1 July 2026",
    "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  },
+  {
+   "titel": "Alaska Division of Corporations — Formular 08-484, Articles of Organization",
+   "titel_en": "Alaska Division of Corporations — Form 08-484, Articles of Organization",
+   "url": "https://www.commerce.alaska.gov/web/portals/5/pub/08-484WEB.pdf"
   }
  ]
 }

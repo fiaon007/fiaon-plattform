@@ -1,0 +1,210 @@
+{
+ "code": "SD",
+ "name_de": "South Dakota",
+ "name_en": "South Dakota",
+ "slug": "south-dakota",
+ "gruendung": {
+  "usd": 150,
+  "detail_de": "Articles of Organization online; auf Papier 165 $",
+  "detail_en": "Articles of Organization online; $165 on paper",
+  "url": "https://sdlegislature.gov/Statutes/47-34A-212"
+ },
+ "laufend": {
+  "usd": 55,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "ab 2027 nach Wahl: Monat der Gründung oder 31. Januar",
+  "frist_en": "from 2027 by choice: month of formation or 31 January",
+  "verzug_de": "Verspätung kostet 55 $ zusätzlich. Fehlt der Bericht sechzig Tage nach der Frist, kann der Staat die Auflösung der LLC einleiten.",
+  "verzug_en": "Filing late costs an extra $55. If the report is still missing sixty days after the deadline, the state can start to dissolve the LLC.",
+  "url": "https://sdlegislature.gov/Statutes/47-34A-212"
+ },
+ "ausland": {
+  "usd": 750,
+  "name": "Application for Certificate of Authority",
+  "url": "https://sdsos.gov/general-information/filing-fees.aspx"
+ },
+ "express": {
+  "ja": true,
+  "de": "Eilbearbeitung für 50 $ zusätzlich.",
+  "en": "Expedited service for an extra $50.",
+  "url": "https://sdsos.gov/general-information/filing-fees.aspx"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "In der Gründungsurkunde stehen die gründende Person und, falls bestellt, die ersten Manager; führen die Inhaber die LLC selbst, müssen sie auch im Jahresbericht nicht genannt werden.",
+  "en": "The articles list the organiser and, if appointed, the initial managers; if the owners run the LLC themselves, they do not have to be named in the annual report either.",
+  "url": "https://sdlegislature.gov/Statutes/59-11-24"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "de": "South Dakota erhebt keine Körperschaftsteuer auf Gewinne; die US-Bundessteuer und die Steuern im Heimatland bleiben davon unberührt.",
+   "en": "South Dakota has no corporate income tax; US federal tax and tax in the home country are not affected by this.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Auch eine Umsatzabgabe für Firmen gibt es nicht. Laut Tax Foundation verzichten nur South Dakota und Wyoming auf beides.",
+   "en": "There is no gross receipts tax either. According to the Tax Foundation, only South Dakota and Wyoming levy neither.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "einkommen": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "4,2 %",
+   "kurz_en": "4.2%",
+   "schnitt_de": "rund 6,1 % mit Gemeinden",
+   "schnitt_en": "around 6.1% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "In South Dakota sitzen 114 Treuhandgesellschaften mit Zulassung des Staats.",
+   "en": "South Dakota is home to 114 state-chartered trust companies.",
+   "url": "https://dlr.sd.gov/banking/meeting_documents/agenda-050426-division-overview.pdf"
+  },
+  {
+   "de": "Der Staat nennt Landwirtschaft, Biowissenschaften und Industrie als Schlüsselbranchen.",
+   "en": "The state names agriculture, bioscience and manufacturing among its key industries.",
+   "url": "https://sdgoed.com/key-industries/"
+  },
+  {
+   "de": "Firmen in deutscher Hand beschäftigten 2024 in South Dakota 1.300 Menschen, bei rund 885.000 Einwohnern.",
+   "en": "German-owned companies employed 1,300 people in South Dakota in 2024, in a state of around 885,000 residents.",
+   "url": "https://www.rgit-usa.com/germanbusinessusa/south-dakota/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der Staat erhebt weder eine Körperschaftsteuer noch eine Umsatzabgabe auf Firmenebene.",
+   "Der Staat erhebt keine Einkommensteuer auf Personen.",
+   "Der Annual Report kostet 55 $ im Jahr, und ab 2027 wählen Sie den Termin selbst.",
+   "Führen die Inhaber die LLC selbst, stehen ihre Namen weder in der Gründungsurkunde noch im Jahresbericht.",
+   "Auf Maschinen, Möbel und Lagerbestand erhebt South Dakota keine Vermögensteuer."
+  ],
+  "en": [
+   "The state levies neither a corporate income tax nor a gross receipts tax on companies.",
+   "The state has no personal income tax.",
+   "The annual report costs $55 a year, and from 2027 you choose the date yourself.",
+   "If the owners run the LLC themselves, their names appear neither in the articles nor in the annual report.",
+   "South Dakota has no property tax on machinery, furniture or inventory."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Eine LLC aus einem anderen Staat anzumelden kostet 750 $, fünfmal so viel wie eine Gründung vor Ort.",
+   "Der ermäßigte Satz der Sales Tax von 4,2 % läuft aus: Ab dem 1. Juli 2027 sind es wieder 4,5 %.",
+   "Kleiner Markt: Im ganzen Staat leben nur rund 885.000 Menschen.",
+   "Ausländische Personen und Firmen dürfen höchstens 160 Acres Ackerland besitzen, rund 65 Hektar; der Jahresbericht fragt danach.",
+   "Ein verspäteter Bericht verdoppelt die Jahreskosten von 55 $ auf 110 $."
+  ],
+  "en": [
+   "Registering an LLC from another state costs $750, five times as much as forming one locally.",
+   "The reduced sales tax rate of 4.2% is running out: from 1 July 2027 it will be 4.5% again.",
+   "Small market: only around 885,000 people live in the whole state.",
+   "Foreign people and companies may own no more than 160 acres of farmland, around 65 hectares; the annual report asks about this.",
+   "A late report doubles the yearly cost from $55 to $110."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Online-Geschäft oder Dienstleistung ohne festen Standort in einem anderen Staat",
+   "Beteiligungs- oder Rechtegesellschaft, die ihre Inhaber nicht im Register nennen will",
+   "Zulieferer für Landtechnik und Lebensmittel im Norden der USA",
+   "Handel mit Lager in Sioux Falls oder Rapid City"
+  ],
+  "en": [
+   "Online business or services with no fixed base in another state",
+   "A holding or rights company that does not want its owners named in the register",
+   "Suppliers of farm machinery and food technology in the northern US",
+   "Trading business with a warehouse in Sioux Falls or Rapid City"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Firma mit Büro oder Personal in einem anderen Staat, weil dort Anmeldung und Steuern dazukommen",
+   "LLC aus einem anderen Staat, die nur kurz in South Dakota arbeitet, wegen der 750 $",
+   "Kauf größerer Ackerflächen durch ausländische Inhaber"
+  ],
+  "en": [
+   "A company with an office or staff in another state, because registration and taxes are added there",
+   "An LLC from another state that only works in South Dakota briefly, because of the $750",
+   "Buying larger areas of farmland as foreign owners"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Ab 2027 wählen Sie die Frist selbst",
+  "titel_en": "From 2027 you choose the deadline yourself",
+  "de": "Zum 1. Januar 2027 ändert South Dakota die Frist für den Annual Report. Auf dem Gründungsformular geben Sie an, ob der Bericht im Monat des Jahrestags oder am 31. Januar fällig sein soll. Wer im guten Stand ist, kann später mit einem Formular wechseln.",
+  "en": "On 1 January 2027 South Dakota changes the deadline for the annual report. On the formation document you state whether the report is to be due in the anniversary month or by 31 January. If the LLC is in good standing, you can switch later with a form."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in South Dakota?",
+   "a_de": "Die Gründung kostet online 150 $, danach zahlen Sie 55 $ im Jahr für den Annual Report. Auf Papier ist beides 15 $ teurer. Eilbearbeitung kostet 50 $ zusätzlich.",
+   "f_en": "What does an LLC cost in South Dakota?",
+   "a_en": "Formation costs $150 online, then you pay $55 a year for the annual report. On paper, both cost $15 more. Expedited service costs an extra $50."
+  },
+  {
+   "f_de": "Welche Steuern erhebt South Dakota nicht?",
+   "a_de": "Der Staat erhebt keine Körperschaftsteuer, keine Einkommensteuer auf Personen und keine Umsatzabgabe für Firmen. Sales Tax gibt es aber: 4,2 %, mit Gemeinden im Schnitt rund 6,1 %. US-Bundessteuern und Steuern in Ihrem Wohnsitzland bestehen weiter.",
+   "f_en": "Which taxes does South Dakota not levy?",
+   "a_en": "The state has no corporate income tax, no personal income tax and no gross receipts tax on companies. There is a sales tax, though: 4.2%, averaging around 6.1% with local taxes. US federal taxes and taxes in your country of residence continue to apply."
+  },
+  {
+   "f_de": "Dürfen Ausländer in South Dakota Ackerland kaufen?",
+   "a_de": "Ja, aber nur in Grenzen: höchstens 160 Acres, also rund 65 Hektar. Für Personen und Firmen aus bestimmten gesperrten Ländern gilt ein Verbot. Besitzt die LLC Ackerland und hat sie ausländische Eigentümer, muss sie das im Jahresbericht angeben.",
+   "f_en": "Can foreigners buy farmland in South Dakota?",
+   "a_en": "Yes, but only within limits: no more than 160 acres, around 65 hectares. People and companies from certain prohibited countries are barred altogether. If the LLC owns farmland and has foreign owners, it has to state this in the annual report."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "South Dakota Secretary of State — Gebühren",
+   "titel_en": "South Dakota Secretary of State — filing fees",
+   "url": "https://sdsos.gov/general-information/filing-fees.aspx"
+  },
+  {
+   "titel": "South Dakota — Gebühren für LLCs, § 47-34A-212",
+   "titel_en": "South Dakota — LLC fees, section 47-34A-212",
+   "url": "https://sdlegislature.gov/Statutes/47-34A-212"
+  },
+  {
+   "titel": "South Dakota — Frist für den Annual Report, § 59-11-25",
+   "titel_en": "South Dakota — annual report deadline, section 59-11-25",
+   "url": "https://sdlegislature.gov/Statutes/59-11-25"
+  },
+  {
+   "titel": "South Dakota — Satz der Sales Tax, § 10-45-2",
+   "titel_en": "South Dakota — sales tax rate, section 10-45-2",
+   "url": "https://sdlegislature.gov/Statutes/10-45-2"
+  },
+  {
+   "titel": "South Dakota — Ackerland in ausländischer Hand, § 43-2A-2",
+   "titel_en": "South Dakota — foreign ownership of farmland, section 43-2A-2",
+   "url": "https://sdlegislature.gov/Statutes/43-2A-2"
+  },
+  {
+   "titel": "South Dakota Wirtschaftsförderung — Steuern",
+   "titel_en": "South Dakota economic development — tax climate",
+   "url": "https://sdgoed.com/why-sd/tax-climate/"
+  },
+  {
+   "titel": "Tax Foundation — Körperschaftsteuersätze der Staaten 2026",
+   "titel_en": "Tax Foundation — state corporate tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  }
+ ]
+}

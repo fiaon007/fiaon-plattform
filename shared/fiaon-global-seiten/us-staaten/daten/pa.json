@@ -1,0 +1,208 @@
+{
+ "code": "PA",
+ "name_de": "Pennsylvania",
+ "name_en": "Pennsylvania",
+ "slug": "pennsylvania",
+ "gruendung": {
+  "usd": 125,
+  "detail_de": "Certificate of Organization",
+  "detail_en": "Certificate of Organization",
+  "url": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments"
+ },
+ "laufend": {
+  "usd": 7,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "30. September",
+  "frist_en": "30 September",
+  "verzug_de": "Für Berichte ab 2027 gilt: Sechs Monate nach der Frist löst der Staat die LLC von Amts wegen auf, und der Name wird für andere frei. Eine Wiederherstellung kostet online 35 $ plus eine Gebühr je fehlendem Bericht.",
+  "verzug_en": "For reports due from 2027: six months after the deadline the state dissolves the LLC administratively, and the name becomes available to others. Reinstatement costs $35 online plus a fee for each missing report.",
+  "url": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/annual-reports"
+ },
+ "ausland": {
+  "usd": 250,
+  "name": "Foreign Registration Statement",
+  "url": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments"
+ },
+ "express": {
+  "ja": true,
+  "de": "Zusätzlich zur Gebühr: 100 $ für denselben Tag, 300 $ für drei Stunden, 1.000 $ für eine Stunde. Per Post ist der Eilweg nicht möglich.",
+  "en": "On top of the filing fee: $100 for the same day, $300 for three hours, $1,000 for one hour. The fast track is not available by post.",
+  "url": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Im jährlichen Bericht steht mindestens eine leitende Person mit Namen, bei einer LLC also ein Manager oder ein Inhaber mit Leitungsaufgabe.",
+  "en": "The annual report names at least one governor, which for an LLC means a manager or a member with management responsibility.",
+  "url": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/annual-reports"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "7,49 %",
+   "kurz_en": "7.49%",
+   "de": "Lässt sich die LLC wie eine Kapitalgesellschaft besteuern, zahlt sie 2026 7,49 % und 2027 6,99 %; bis 2031 sinkt der Satz auf 4,99 %.",
+   "en": "If the LLC is taxed as a corporation, it pays 7.49% in 2026 and 6.99% in 2027; by 2031 the rate falls to 4.99%.",
+   "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/corporation-taxes/corporate-net-income-tax"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Der Staat hat keine eigene Umsatzabgabe für LLCs. Philadelphia erhebt aber eine Stadtsteuer auf Gewinn und Umsatz, die Business Income and Receipts Tax.",
+   "en": "The state has no gross receipts tax of its own for LLCs. Philadelphia, however, levies a city tax on profit and turnover, the Business Income and Receipts Tax.",
+   "url": "https://whyy.org/articles/philadelphia-city-taxes-small-businesses/"
+  },
+  "einkommen": {
+   "kurz_de": "3,07 %",
+   "kurz_en": "3.07%",
+   "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "rund 6,3 % mit Gemeinden",
+   "schnitt_en": "around 6.3% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Pennsylvania hatte 2025 eine Wirtschaftsleistung von rund 1.056 Milliarden $.",
+   "en": "Pennsylvania's economic output was around $1,056 billion in 2025.",
+   "url": "https://fred.stlouisfed.org/series/PANGSP"
+  },
+  {
+   "de": "Laut Staat arbeiten 2026 in 180 deutschen Firmen an 747 Standorten mehr als 36.000 Menschen.",
+   "en": "According to the state, 180 German-owned businesses employ more than 36,000 people at 747 locations in 2026.",
+   "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/governor-shapiro-and-german-ambassador-hanefeld-sign-joint-agree"
+  },
+  {
+   "de": "Deutsche Firmen haben 2025 geschätzt 611 Millionen $ in sieben neue Projekte in Pennsylvania investiert.",
+   "en": "German companies invested an estimated $611 million in seven new projects in Pennsylvania in 2025.",
+   "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/governor-shapiro-and-german-ambassador-hanefeld-sign-joint-agree"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Nur 7 $ im Jahr für den Annual Report, den Sie selbst online einreichen können.",
+   "Der Satz für Kapitalgesellschaften sinkt jedes Jahr: 7,49 % in 2026, 6,99 % in 2027, 4,99 % ab 2031.",
+   "Die Einkommensteuer hat einen einheitlichen Satz von 3,07 %.",
+   "Für die LLC ist keine Zeitungsanzeige nötig, anders als für Kapitalgesellschaften.",
+   "Die Sales Tax bleibt mit Gemeinden bei durchschnittlich rund 6,3 %.",
+   "180 deutsche Firmen mit 747 Standorten sind schon im Staat."
+  ],
+  "en": [
+   "Only $7 a year for the annual report, which you can file online yourself.",
+   "The rate for corporations falls every year: 7.49% in 2026, 6.99% in 2027, 4.99% from 2031.",
+   "Income tax has a single flat rate of 3.07%.",
+   "An LLC needs no newspaper notice, unlike a corporation.",
+   "Including local taxes, sales tax averages only around 6.3%.",
+   "180 German-owned companies with 747 locations are already in the state."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Philadelphia besteuert Gewinn und Umsatz zusätzlich: für 2025 5,71 % auf den Gewinn und rund 1,41 $ je 1.000 $ Umsatz, ohne den früheren Freibetrag von 100.000 $.",
+   "Wer den Bericht für 7 $ vergisst, riskiert ab dem Berichtsjahr 2027 die Auflösung und den Verlust des Namens.",
+   "Eine LLC aus einem anderen Staat anzumelden kostet 250 $; nach einer Löschung muss sie sich ganz neu registrieren.",
+   "Mindestens eine leitende Person steht mit Namen im jährlichen Bericht."
+  ],
+  "en": [
+   "Philadelphia taxes profit and turnover on top: for 2025, 5.71% on profit and around $1.41 per $1,000 of turnover, without the former $100,000 exemption.",
+   "Anyone who forgets the $7 report risks dissolution and loss of the name from the 2027 reporting year.",
+   "Registering an LLC from another state costs $250; after a termination it has to register all over again.",
+   "At least one person in charge is named in the annual report."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Produktion oder Technik rund um Pittsburgh oder im Lehigh Valley",
+   "Lager für die Ostküste mit Kunden in New York, New Jersey und Maryland",
+   "LLC, die sich wie eine Kapitalgesellschaft besteuern lässt und vom sinkenden Satz bis 2031 etwas hat",
+   "Kleines Geschäft, das niedrige laufende Registerkosten von 7 $ will"
+  ],
+  "en": [
+   "Manufacturing or technology around Pittsburgh or in the Lehigh Valley",
+   "Warehouse for the East Coast with customers in New York, New Jersey and Maryland",
+   "An LLC taxed as a corporation that makes use of the falling rate until 2031",
+   "A small business that wants low running registry costs of $7"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kleine Firma mit Sitz in Philadelphia und dünner Marge, wegen der Stadtsteuer auf den Umsatz",
+   "Inhaber, die niemanden namentlich im jährlichen Bericht nennen möchten"
+  ],
+  "en": [
+   "A small company based in Philadelphia with thin margins, because of the city tax on turnover",
+   "Owners who do not want to name anyone in the annual report"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Der neue Annual Report für 7 $",
+  "titel_en": "The new $7 annual report",
+  "de": "Seit 2025 verlangt Pennsylvania jedes Jahr einen kurzen Bericht; der alte Bericht alle zehn Jahre ist abgeschafft. Für LLCs läuft das Fenster vom 1. Januar bis zum 30. September, erstmals im Jahr nach der Gründung. Bis 2026 hatte ein fehlender Bericht noch keine Auflösung zur Folge, ab dem Bericht für 2027 schon. Das Amt warnt vor Anbietern, die für die Einreichung 100 $ bis 200 $ verlangen.",
+  "en": "Since 2025 Pennsylvania has required a short report every year; the old ten-yearly report has been abolished. For LLCs the window runs from 1 January to 30 September, starting in the year after formation. Through 2026 a missing report did not lead to dissolution; from the 2027 report it does. The department warns of third parties charging $100 to $200 for the filing."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Pennsylvania?",
+   "a_de": "Die Gründung kostet 125 $, danach zahlen Sie 7 $ im Jahr für den Annual Report. Wer es eilig hat, zahlt 100 $ zusätzlich für die Bearbeitung am selben Tag.",
+   "f_en": "What does an LLC cost in Pennsylvania?",
+   "a_en": "Formation costs $125, then you pay $7 a year for the annual report. If you are in a hurry, same-day processing costs an extra $100."
+  },
+  {
+   "f_de": "Bis wann muss der Annual Report in Pennsylvania eingereicht sein?",
+   "a_de": "Für LLCs endet die Frist jedes Jahr am 30. September. Der erste Bericht ist im Jahr nach der Gründung fällig. Fehlt ein Bericht ab 2027, folgt sechs Monate nach der Frist die Auflösung von Amts wegen.",
+   "f_en": "When is the Pennsylvania annual report due?",
+   "a_en": "For LLCs the deadline is 30 September every year. The first report is due in the year after formation. If a report from 2027 onwards is missing, administrative dissolution follows six months after the deadline."
+  },
+  {
+   "f_de": "Welche Steuer kommt in Philadelphia dazu?",
+   "a_de": "Die Stadt erhebt die Business Income and Receipts Tax auf Gewinn und Umsatz, auch von LLCs. Für 2025 sind es 5,71 % auf den Gewinn und rund 1,41 $ je 1.000 $ Umsatz. Der frühere Freibetrag von 100.000 $ ist seit 2025 weggefallen.",
+   "f_en": "Which extra tax applies in Philadelphia?",
+   "a_en": "The city levies the Business Income and Receipts Tax on profit and turnover, including on LLCs. For 2025 it is 5.71% on profit and around $1.41 per $1,000 of turnover. The former $100,000 exemption ended in 2025."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Pennsylvania Department of State — Gebühren",
+   "titel_en": "Pennsylvania Department of State — fees and payments",
+   "url": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments"
+  },
+  {
+   "titel": "Pennsylvania Department of State — Annual Reports",
+   "titel_en": "Pennsylvania Department of State — annual reports",
+   "url": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/annual-reports"
+  },
+  {
+   "titel": "Pennsylvania Department of State — LLC",
+   "titel_en": "Pennsylvania Department of State — limited liability company",
+   "url": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-limited-liability-company"
+  },
+  {
+   "titel": "Pennsylvania Department of Revenue — Corporate Net Income Tax",
+   "titel_en": "Pennsylvania Department of Revenue — Corporate Net Income Tax",
+   "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/corporation-taxes/corporate-net-income-tax"
+  },
+  {
+   "titel": "Pennsylvania Department of Revenue — Einkommensteuer",
+   "titel_en": "Pennsylvania Department of Revenue — personal income tax",
+   "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax"
+  },
+  {
+   "titel": "WHYY — Stadtsteuer in Philadelphia",
+   "titel_en": "WHYY — Philadelphia city business tax",
+   "url": "https://whyy.org/articles/philadelphia-city-taxes-small-businesses/"
+  },
+  {
+   "titel": "Staat Pennsylvania — deutsche Firmen im Staat",
+   "titel_en": "Commonwealth of Pennsylvania — German companies in the state",
+   "url": "https://www.pa.gov/governor/newsroom/2026-press-releases/governor-shapiro-and-german-ambassador-hanefeld-sign-joint-agree"
+  }
+ ]
+}

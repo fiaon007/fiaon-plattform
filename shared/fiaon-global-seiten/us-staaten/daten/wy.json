@@ -1,0 +1,212 @@
+{
+ "code": "WY",
+ "name_de": "Wyoming",
+ "name_en": "Wyoming",
+ "slug": "wyoming",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Articles of Organization beim Secretary of State; Papieranträge dauern höchstens fünfzehn Werktage",
+  "detail_en": "Articles of Organization with the Secretary of State; paper filings take fifteen business days at most",
+  "url": "https://sos.wyo.gov/Business/docs/BusinessFees.pdf"
+ },
+ "laufend": {
+  "usd": 60,
+  "turnus": "jaehrlich",
+  "name": "Annual Report License Tax",
+  "frist_de": "erster Tag des Gründungsmonats",
+  "frist_en": "first day of the month of formation",
+  "verzug_de": "Fehlt der Bericht sechzig Tage nach der Frist noch, löst der Staat die LLC auf. Die Wiedereintragung kostet 100 $ plus die offenen Beträge und ist nur zwei Jahre lang möglich.",
+  "verzug_en": "If the report is still missing sixty days after the due date, the state dissolves the LLC. Reinstatement costs $100 plus the unpaid amounts and is only possible for two years.",
+  "url": "https://sos.wyo.gov/faqs.aspx?root=BUS"
+ },
+ "ausland": {
+  "usd": 150,
+  "name": "Certificate of Authority",
+  "url": "https://sos.wyo.gov/Business/docs/BusinessFees.pdf"
+ },
+ "express": {
+  "ja": false,
+  "de": "Für neue Gründungen gibt es keinen Eildienst, weil sie online laufen. Für andere Anträge kostet er seit dem 1. Juli 2026 700 $ zum nächsten Werktag und 1.400 $ am selben Tag.",
+  "en": "There is no expedited service for new formations because they are filed online. For other filings it has cost $700 for the next business day and $1,400 for the same day since 1 July 2026.",
+  "url": "https://sos.wyo.gov/Business/Docs/HowToRequestAnExpeditedFiling.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Die Gründungsurkunde nennt Name, Adresse, Registered Agent und die Person, die unterschreibt; Inhaber und Manager werden nicht abgefragt.",
+  "en": "The articles show the name, address, registered agent and the person who signs; owners and managers are not asked for.",
+  "url": "https://sos.wyo.gov/forms/business/llc/llc-articlesorganization.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "de": "Wyoming erhebt weder eine Körperschaftsteuer noch eine Steuer auf Bruttoeinnahmen; das gilt sonst nur in South Dakota.",
+   "en": "Wyoming levies neither a corporate income tax nor a gross receipts tax; the only other state like this is South Dakota.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Die License Tax beträgt 60 $ im Jahr oder 0,02 % des Vermögens in Wyoming, je nachdem, was höher ist. Mit 300.000 $ Vermögen oder weniger bleibt es bei 60 $.",
+   "en": "The licence tax is $60 a year or 0.02% of assets in Wyoming, whichever is higher. With assets of $300,000 or less it stays at $60.",
+   "url": "https://sos.wyo.gov/faqs.aspx?root=BUS"
+  },
+  "einkommen": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "4 %",
+   "kurz_en": "4%",
+   "schnitt_de": "rund 5,4 % mit Gemeinden",
+   "schnitt_en": "around 5.4% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Cheyenne ist ein Standort für Rechenzentren: Meta und Microsoft investieren dort zusammen mehr als 1,8 Mrd. $.",
+   "en": "Cheyenne is a data centre location: Meta and Microsoft are investing more than $1.8 billion there combined.",
+   "url": "https://wyomingbusiness.org/communities/regions/southeast-wyoming/"
+  },
+  {
+   "de": "Im Sweetwater County liegen die größten natürlichen Trona-Vorkommen der Welt. Daraus wird Soda gewonnen.",
+   "en": "Sweetwater County has the world’s largest natural deposits of trona, the raw material for soda ash.",
+   "url": "https://wyomingbusiness.org/communities/regions/southwest-wyoming/"
+  },
+  {
+   "de": "Aus Deutschland kamen 2024 Waren für 52 Mio. $ nach Wyoming, mehr als aus jedem anderen Land Europas.",
+   "en": "Wyoming imported German goods worth $52 million in 2024, more than from any other European country.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Wyoming.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Gründung kostet 100 $, das laufende Jahr mindestens 60 $. In Virginia sind es ebenfalls 100 $, aber dort kommt Einkommensteuer dazu.",
+   "Wyoming erhebt weder Körperschaftsteuer noch Einkommensteuer noch eine Steuer auf Bruttoeinnahmen.",
+   "Inhaber und Manager stehen nicht in der Gründungsurkunde.",
+   "Das Gesetz schützt auch LLCs mit nur einem Inhaber: Private Gläubiger des Inhabers kommen nur an Ausschüttungen, nicht an die LLC selbst.",
+   "Eine Bescheinigung über den guten Stand der LLC gibt es online kostenlos. In Utah kostet sie 12 $.",
+   "Mit Gemeinden liegt die Umsatzsteuer im Schnitt bei nur rund 5,4 %."
+  ],
+  "en": [
+   "Formation costs $100 and each year at least $60. Virginia also charges $100, but it levies an income tax as well.",
+   "Wyoming levies no corporate income tax, no individual income tax and no gross receipts tax.",
+   "Owners and managers do not appear in the articles of organization.",
+   "The law also protects LLCs with a single owner: an owner’s private creditors can only reach distributions, not the LLC itself.",
+   "A certificate of good standing is available online free of charge. In Utah it costs $12.",
+   "Including local taxes, sales tax averages only around 5.4%."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Wer in einem anderen Staat ein Büro, Lager oder Personal hat, registriert die LLC dort zusätzlich. In Texas kostet das 750 $.",
+   "Die Frist ist knapp: Sechzig Tage nach dem Fälligkeitstag wird die LLC aufgelöst.",
+   "Nach zwei Jahren ist keine Wiedereintragung mehr möglich. Virginia lässt dafür fünf Jahre Zeit.",
+   "Der Markt vor Ort ist klein: 2024 gingen Waren für nur 4 Mio. $ nach Deutschland.",
+   "Ganz ohne Namen geht es nicht: Der Registered Agent muss Namen und Adressen der Manager führen."
+  ],
+  "en": [
+   "Anyone with an office, warehouse or staff in another state has to register the LLC there as well. In Texas that costs $750.",
+   "The deadline is tight: the LLC is dissolved sixty days after the due date.",
+   "After two years reinstatement is no longer possible. Virginia allows five years.",
+   "The local market is small: in 2024 only $4 million of goods went to Germany.",
+   "It is not entirely nameless: the registered agent must keep the names and addresses of the managers."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Online-Dienst oder Software ohne Büro in den USA.",
+   "Einzelner Inhaber, der seinen Namen nicht im öffentlichen Register möchte.",
+   "Holding, die nur Beteiligungen oder Rechte hält.",
+   "Betreiber von Rechenzentren oder Technik rund um Cheyenne."
+  ],
+  "en": [
+   "An online service or software business without an office in the US.",
+   "A single owner who does not want their name in the public register.",
+   "A holding company that only holds shares or rights.",
+   "An operator of data centres or related technology around Cheyenne."
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Lager, Laden oder Personal in Florida, Texas oder Kalifornien: Dort wird die LLC ohnehin registriert.",
+   "Firma, die viele Kunden vor Ort braucht.",
+   "Inhaber, die eine kurze Frist leicht übersehen."
+  ],
+  "en": [
+   "A warehouse, shop or staff in Florida, Texas or California: the LLC has to be registered there anyway.",
+   "A company that needs many local customers.",
+   "Owners who easily miss a short deadline."
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Diskret, aber nicht namenlos",
+  "titel_en": "Discreet, but not nameless",
+  "de": "Das öffentliche Register von Wyoming nennt keine Inhaber. Der Registered Agent muss aber Namen und Adressen der Manager sowie eine Kontaktperson führen und auf Verlangen vorlegen. 2026 wollte ein Gesetzentwurf (SF 82) auch die Namen aller Inhaber dort hinterlegen lassen. Der Senat stimmte zu, im Repräsentantenhaus blieb der Entwurf am 3. März 2026 liegen.",
+  "en": "Wyoming’s public register does not name owners. The registered agent, however, must keep the names and addresses of the managers and a contact person and produce them on request. In 2026 a bill (SF 82) would have required the names of all owners to be kept there as well. The Senate passed it, but it died in the House on 3 March 2026."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Wyoming?",
+   "a_de": "Die Gründung kostet 100 $, danach zahlen Sie mindestens 60 $ License Tax im Jahr. Mehr wird es erst, wenn die LLC in Wyoming Vermögen über 300.000 $ hat. Online kommt eine kleine Kartengebühr dazu. Außerdem brauchen Sie einen Registered Agent in Wyoming.",
+   "f_en": "How much does an LLC cost in Wyoming?",
+   "a_en": "Formation costs $100, and after that you pay at least $60 of licence tax a year. It only rises if the LLC has assets above $300,000 in Wyoming. Paying online adds a small card fee. You also need a registered agent in Wyoming."
+  },
+  {
+   "f_de": "Ist eine LLC in Wyoming anonym?",
+   "a_de": "Im öffentlichen Register ja, vollständig nein. Die Gründungsurkunde nennt weder Inhaber noch Manager. Der Registered Agent muss die Namen der Manager aber kennen und auf Verlangen vorlegen. Auch Steuerbehörden erfahren, wem die LLC gehört.",
+   "f_en": "Is an LLC in Wyoming anonymous?",
+   "a_en": "In the public register yes, completely no. The articles of organization name neither owners nor managers. The registered agent must know the managers’ names, however, and produce them on request. Tax authorities also learn who owns the LLC."
+  },
+  {
+   "f_de": "Wie hoch ist die License Tax in Wyoming?",
+   "a_de": "Sie beträgt 60 $ im Jahr oder 0,02 % des Vermögens, das in Wyoming liegt und dort genutzt wird. Der höhere Betrag zählt. Bei 1.210.000 $ Vermögen in Wyoming sind es 242 $. Vermögen außerhalb von Wyoming zählt nicht mit.",
+   "f_en": "How much is the licence tax in Wyoming?",
+   "a_en": "It is $60 a year or 0.02% of the assets located and used in Wyoming. The higher amount applies. With $1,210,000 of assets in Wyoming it is $242. Assets outside Wyoming do not count."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Wyoming Secretary of State — Gebühren ab 1. Juli 2026 (PDF)",
+   "titel_en": "Wyoming Secretary of State — fees from 1 July 2026 (PDF)",
+   "url": "https://sos.wyo.gov/Business/docs/BusinessFees.pdf"
+  },
+  {
+   "titel": "Wyoming Secretary of State — Fragen und Antworten",
+   "titel_en": "Wyoming Secretary of State — questions and answers",
+   "url": "https://sos.wyo.gov/faqs.aspx?root=BUS"
+  },
+  {
+   "titel": "Wyoming Secretary of State — Formular zur Gründung (PDF)",
+   "titel_en": "Wyoming Secretary of State — formation form (PDF)",
+   "url": "https://sos.wyo.gov/forms/business/llc/llc-articlesorganization.pdf"
+  },
+  {
+   "titel": "Wyoming Secretary of State — Eildienst (PDF)",
+   "titel_en": "Wyoming Secretary of State — expedited service (PDF)",
+   "url": "https://sos.wyo.gov/Business/Docs/HowToRequestAnExpeditedFiling.pdf"
+  },
+  {
+   "titel": "Wyoming Statutes — Title 17, Firmenrecht (PDF)",
+   "titel_en": "Wyoming Statutes — Title 17, company law (PDF)",
+   "url": "https://wyoleg.gov/statutes/compress/title17.pdf"
+  },
+  {
+   "titel": "Wyoming Legislature — Verlauf zu SF 82 (PDF)",
+   "titel_en": "Wyoming Legislature — history of SF 82 (PDF)",
+   "url": "https://wyoleg.gov/2026/Digest/SF0082.pdf"
+  },
+  {
+   "titel": "Tax Foundation — Körperschaftsteuersätze 2026",
+   "titel_en": "Tax Foundation — corporate income tax rates 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  }
+ ]
+}

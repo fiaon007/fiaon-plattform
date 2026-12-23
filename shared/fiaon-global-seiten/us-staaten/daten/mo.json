@@ -1,0 +1,208 @@
+{
+ "code": "MO",
+ "name_de": "Missouri",
+ "name_en": "Missouri",
+ "slug": "missouri",
+ "gruendung": {
+  "usd": 50,
+  "detail_de": "Articles of Organization online: 45 $ Gebühr plus 5 $ Technik-Zuschlag. Auf Papier sind es 105 $. Der Zuschlag endet nach dem heutigen Gesetzestext am 31. Dezember 2026.",
+  "detail_en": "Articles of Organization online: a $45 fee plus a $5 technology surcharge. On paper it is $105. Under the current wording of the statute the surcharge ends on 31 December 2026.",
+  "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "keine",
+  "name": "",
+  "frist_de": "keine",
+  "frist_en": "none",
+  "verzug_de": "Entfällt. Änderungen, etwa beim Registered Agent, müssen Sie trotzdem melden.",
+  "verzug_en": "Not applicable. You still have to report changes, for example of the registered agent.",
+  "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
+ },
+ "ausland": {
+  "usd": 105,
+  "name": "Application for Registration of a Foreign Limited Liability Company",
+  "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
+ },
+ "express": {
+  "ja": false,
+  "de": "Das Gesetz nennt keine Eilstufe.",
+  "en": "The statute does not list an expedited service.",
+  "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "In der Urkunde stehen Name und Anschrift jedes Organizers und ob Mitglieder oder Manager führen. Eine Liste der Mitglieder verlangt das Gesetz dort nicht.",
+  "en": "The articles list the name and address of each organiser and whether members or managers run the company. The statute does not require a list of members there.",
+  "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.039"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4 %",
+   "kurz_en": "4%",
+   "de": "Der einheitliche Satz gilt seit 2020 für Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "The flat rate has applied since 2020 to corporations and LLCs that elect to be taxed as one.",
+   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=143.071"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Die Franchise Tax ist seit dem 1. Januar 2016 abgeschafft. In St. Louis und Kansas City gibt es aber eine Earnings Tax von 1 %.",
+   "en": "The franchise tax was abolished on 1 January 2016. St. Louis and Kansas City do, however, levy an earnings tax of 1%.",
+   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=147.010"
+  },
+  "einkommen": {
+   "kurz_de": "2 % bis 4,7 %",
+   "kurz_en": "2% to 4.7%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "4,225 %",
+   "kurz_en": "4.225%",
+   "schnitt_de": "rund 8,44 % mit Gemeinden",
+   "schnitt_en": "around 8.44% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Missouri hat 2025 Waren für 19,6 Mrd. $ exportiert, davon für 700 Mio. $ nach Deutschland.",
+   "en": "Missouri exported goods worth $19.6 billion in 2025, including $700 million to Germany.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/missouri"
+  },
+  {
+   "de": "Laut Missouri Partnership sind 65 deutsche Firmen im Staat.",
+   "en": "According to the Missouri Partnership, 65 German companies operate in the state.",
+   "url": "https://missouripartnership.com/international/germany/"
+  },
+  {
+   "de": "Fahrzeuge und andere Transportmittel sind mit 5,7 Mrd. $ das wichtigste Exportgut.",
+   "en": "Vehicles and other transport equipment are the main export at $5.7 billion.",
+   "url": "https://ustr.gov/countries-regions/united-states-trade-data/missouri"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Missouri verlangt von LLCs keinen Jahresbericht. In der Gebührenliste des Gesetzes steht keiner.",
+   "Online kostet die Gründung 50 $, also weniger als die Hälfte des Papierwegs für 105 $.",
+   "Die Körperschaftsteuer ist mit 4 % niedrig und hat nur einen Satz.",
+   "Seit 2025 erhebt der Staat auf Kapitalgewinne von Privatpersonen keine Einkommensteuer mehr.",
+   "Mitglieder müssen nicht in der Gründungsurkunde stehen.",
+   "Im Steuervergleich der Tax Foundation liegt Missouri 2026 auf Platz 12."
+  ],
+  "en": [
+   "Missouri does not ask LLCs for an annual report. None appears in the statutory fee list.",
+   "Online formation costs $50, less than half the $105 charged on paper.",
+   "Corporate tax is low at 4% and has a single rate.",
+   "Since 2025 the state has no longer levied income tax on capital gains of individuals.",
+   "Members do not have to be named in the articles.",
+   "Missouri ranks 12th in the Tax Foundation's 2026 tax comparison."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "St. Louis und Kansas City erheben eine Earnings Tax von 1 % auf Löhne und Gewinne.",
+   "Die Gemeinden verdoppeln die Umsatzsteuer fast: von 4,225 % auf im Schnitt 8,44 %.",
+   "Eine LLC aus einem anderen Staat zahlt 105 $ für die Registrierung, mehr als doppelt so viel wie eine neue online.",
+   "Ohne jährliche Erinnerung veralten Angaben leicht. Um Änderungen beim Registered Agent müssen Sie sich selbst kümmern."
+  ],
+  "en": [
+   "St. Louis and Kansas City levy an earnings tax of 1% on wages and profits.",
+   "Local taxes almost double the sales tax, from 4.225% to an average of 8.44%.",
+   "An LLC from another state pays $105 to register, more than twice the cost of a new one online.",
+   "Without a yearly reminder, details easily go out of date. You have to keep track of changes to the registered agent yourself."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Kleine LLC, die nach der Gründung keinen jährlichen Termin beim Register möchte",
+   "Lager und Versand in der Mitte der USA",
+   "Häuser zur Vermietung in Missouri, je Haus eine eigene Serie der LLC",
+   "Zulieferer für die Fahrzeugbranche"
+  ],
+  "en": [
+   "A small LLC that wants no yearly registry deadline after formation",
+   "Warehousing and shipping in the middle of the USA",
+   "Rental houses in Missouri, with a separate series of the LLC for each house",
+   "Suppliers to the vehicle industry"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Büro mitten in St. Louis oder Kansas City, wenn 1 % Earnings Tax stört",
+   "Läden mit vielen Endkunden in Gemeinden mit hohem Aufschlag auf die Umsatzsteuer"
+  ],
+  "en": [
+   "An office in the centre of St. Louis or Kansas City, if the 1% earnings tax is a concern",
+   "Shops with many consumers in places with a high local sales tax"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Eine LLC, mehrere getrennte Serien",
+  "titel_en": "One LLC, several separate series",
+  "de": "Missouri erlaubt die Series LLC. Unter einem Dach können Sie mehrere Serien führen, zum Beispiel eine für jedes Haus. Das Vermögen jeder Serie wird getrennt verbucht. Jede Serie muss dafür in der Gründungsurkunde einzeln genannt sein.",
+  "en": "Missouri allows the series LLC. You can run several series under one roof, for example one for each house. The assets of each series are accounted for separately. Each series must be named individually in the articles."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Missouri?",
+   "a_de": "Online kostet die Gründung 50 $, auf Papier 105 $. Einen Jahresbericht für LLCs gibt es nicht, also fallen beim Register keine laufenden Gebühren an. Dazu kommt der Registered Agent, den jede LLC in Missouri braucht.",
+   "f_en": "How much does an LLC cost in Missouri?",
+   "a_en": "Formation costs $50 online and $105 on paper. There is no annual report for LLCs, so no recurring registry fees arise. On top comes the registered agent that every LLC in Missouri needs."
+  },
+  {
+   "f_de": "Muss eine LLC in Missouri einen Annual Report abgeben?",
+   "a_de": "Nein, Missouri verlangt von LLCs keinen Jahresbericht. Den gibt es dort nur für Corporations. Änderungen an Adresse oder Registered Agent melden Sie trotzdem.",
+   "f_en": "Does an LLC in Missouri have to file an annual report?",
+   "a_en": "No, Missouri does not require an annual report from LLCs. It only exists there for corporations. You still report changes of address or registered agent."
+  },
+  {
+   "f_de": "Was ist die Earnings Tax in St. Louis und Kansas City?",
+   "a_de": "Das ist eine Steuer der beiden Städte von 1 % auf Löhne und auf Gewinne von Firmen. Im April 2026 haben die Wähler in beiden Städten zugestimmt, sie weitere fünf Jahre zu behalten. Außerhalb dieser Städte gilt sie nicht.",
+   "f_en": "What is the earnings tax in St. Louis and Kansas City?",
+   "a_en": "It is a 1% tax levied by the two cities on wages and on company profits. In April 2026 voters in both cities agreed to keep it for another five years. It does not apply outside these cities."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Missouri, RSMo 347.179: Gebühren für LLCs",
+   "titel_en": "Missouri, RSMo 347.179: LLC fees",
+   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
+  },
+  {
+   "titel": "Missouri, RSMo 347.740: Technik-Zuschlag von 5 $",
+   "titel_en": "Missouri, RSMo 347.740: $5 technology surcharge",
+   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.740"
+  },
+  {
+   "titel": "Missouri, RSMo 347.039: Inhalt der Gründungsurkunde",
+   "titel_en": "Missouri, RSMo 347.039: contents of the articles",
+   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.039"
+  },
+  {
+   "titel": "Missouri, RSMo 347.186: Series LLC",
+   "titel_en": "Missouri, RSMo 347.186: series LLC",
+   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.186"
+  },
+  {
+   "titel": "Missouri, RSMo 143.071: Körperschaftsteuer",
+   "titel_en": "Missouri, RSMo 143.071: corporate income tax",
+   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=143.071"
+  },
+  {
+   "titel": "Missouri, RSMo 92.120: Obergrenze der Earnings Tax",
+   "titel_en": "Missouri, RSMo 92.120: cap on the earnings tax",
+   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=92.120"
+  },
+  {
+   "titel": "Tax Foundation: Umsatzsteuer der Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation: state sales tax rates as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

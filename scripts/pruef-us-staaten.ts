@@ -38,8 +38,8 @@ for (const d of STAAT_DATEN) {
   ok(/^[a-z]+(-[a-z]+)*$/.test(d.slug), `${c}: slug`, d.slug);
   for (const [n, v] of [["gruendung", d.gruendung.usd], ["laufend", d.laufend.usd], ["ausland", d.ausland.usd]] as const) ok(typeof v === "number" && v >= 0 && v <= 1200, `${c}: ${n} ist ein plausibler Betrag`, String(v));
   ok(d.gruendung.usd >= 30, `${c}: Gründungsgebühr mindestens 30 $`, String(d.gruendung.usd));
-  ok((d.laufend.turnus === "keine") === (d.laufend.usd === 0 && !d.laufend.frist_de.trim()) || d.laufend.turnus !== "keine", `${c}: Turnus „keine“ nur ohne Betrag`);
-  if (d.laufend.turnus !== "keine") ok(!!d.laufend.name.trim() && !!d.laufend.frist_de.trim() && !!d.laufend.frist_en.trim(), `${c}: Meldung mit Name und Frist`);
+  ok(d.laufend.turnus !== "keine" || d.laufend.usd === 0, `${c}: Turnus „keine“ nur ohne Betrag`);
+  if (d.laufend.turnus !== "keine") ok(!!d.laufend.name.trim() && !/[äöüß$]|\bund\b|mindestens/.test(d.laufend.name) && !!d.laufend.frist_de.trim() && !!d.laufend.frist_en.trim(), `${c}: Meldung mit Name und Frist`);
   for (const [n, u] of [["gruendung", d.gruendung.url], ["laufend", d.laufend.url], ["ausland", d.ausland.url], ["kst", d.steuer.koerperschaft.url], ["est", d.steuer.einkommen.url], ["ust", d.steuer.umsatz.url]] as const) ok(https(u), `${c}: Quelle zu ${n}`, u);
   const zahl = (l: { de: string[]; en: string[] }, von: number, bis: number, n: string) => { ok(l.de.length === l.en.length, `${c}: ${n} DE = EN`, `${l.de.length}/${l.en.length}`); ok(l.de.length >= von && l.de.length <= bis, `${c}: ${n} ${von} bis ${bis}`, String(l.de.length)); };
   zahl(d.vorteile, 4, 6, "Vorteile"); zahl(d.nachteile, 3, 5, "Nachteile"); zahl(d.passt, 3, 4, "passt"); zahl(d.passt_weniger, 2, 3, "passt weniger");
@@ -51,16 +51,21 @@ for (const d of STAAT_DATEN) {
 // 2 WORTE
 const texte = (x: unknown, pfad = ""): [string, string][] => (typeof x === "string" ? [[pfad, x]] : Array.isArray(x) ? x.flatMap((y, i) => texte(y, `${pfad}.${i}`)) : x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => texte(v, `${pfad}.${k}`)) : []);
 const ANGST = [/\bentscheide[nt]\b/i, /keine Zusage/i, /unverbindlich/i, /ohne Gewähr/i, /steuerfrei/i, /Steuern? spar/i, /Steueroase/i, /\bdecides?\b/i, /tax[- ]free/i, /without obligation/i, /tax haven/i];
-const US_WORT = /\b(\w*(?:ization|izations|izing|ize|ized)|color|center|labor|favor|program|license[ds]?(?= (?:is|are) )|fulfillment|check(?=s? (?:payable)))\b/i;
+// Amtliche Namen bleiben, wie sie heißen (Articles of Organization, International Trade Center …).
+const AMTLICH = /\b(articles|certificate)s? of organization\b|\bOrganization of American States\b|\b[A-Z]\w+ (Trade|Medical|Space|Data) Center\b|\bCenter for [A-Z]\w+/gi;
+const US_WORT = /\b((?!size\b|sized\b|prize\b|seize\b)\w*(?:ization|izations|izing|ize|ized)|color|center|labor|favor|program|license[ds]?(?= (?:is|are) )|fulfillment|check(?=s? (?:payable)))\b/i;
+// Solange Nachbarn oder DE/FL/WY fehlen (--teil), prüft er die Rohtexte statt der fertigen Seiten.
+const seiteBaubar = (c: string) => [...(STAAT_NACHBARN[c] ?? []), "DE", "FL", "WY"].every((n) => STAAT_DATEN.some((d) => d.code === n));
+const nurSprache = (d: unknown, sp: "de" | "en") => Object.fromEntries(texte(d).filter(([p]) => (sp === "en" ? /_en\b|\.en\b/ : /_de\b|\.de\b/).test(p)).map(([p, t]) => [p, t]));
 for (const d of STAAT_DATEN) for (const sp of ["de", "en"] as const) {
-  const s = staatSeite(d, sp);
+  const s = (seiteBaubar(d.code) ? staatSeite(d, sp) : nurSprache(d, sp)) as any;
   const { quellen: _q, seo: _s, ...rest } = s;
   for (const [p, t] of texte(rest)) {
     if (/pfad|weiter|url|kennung|stand|erschienen|schwester|\.typ$|\.id$/.test(p)) continue;
     const funde = sp === "de" ? [...globalWortPruefen(t).map((x) => x.treffer), ...wandPruefen(t, ["aufgabe_an_betreuer"]).map((x: any) => x.treffer ?? x.hinweis)] : globalWortPruefenEn(t).map((x) => x.treffer);
     ok(!funde.length, `${d.code} ${sp} ${p}: Wortwand`, `${funde.join(", ")} in „${t.slice(0, 140)}“`);
     const a = ANGST.find((r) => r.test(t)); ok(!a, `${d.code} ${sp} ${p}: ${a}`, t.slice(0, 140));
-    if (sp === "en") { const u = t.match(US_WORT); ok(!u, `${d.code} en ${p}: amerikanische Schreibweise`, `${u?.[0]} in “${t.slice(0, 120)}”`); }
+    if (sp === "en") { const u = t.replace(AMTLICH, "").match(US_WORT); ok(!u, `${d.code} en ${p}: amerikanische Schreibweise`, `${u?.[0]} in “${t.slice(0, 120)}”`); }
     ok(!/undefined|NaN|\[object|\s{2,}|\.\./.test(t), `${d.code} ${sp} ${p}: sauberer Text`, t.slice(0, 140));
     if (sp === "en") ok(!/\d,\d{2}\s?%|\d\s?\$/.test(t), `${d.code} en ${p}: englische Zahlen`, t.slice(0, 120)); else ok(!/\$\d|\d\.\d{1,2}\s?%/.test(t), `${d.code} de ${p}: deutsche Zahlen`, t.slice(0, 120));
   }
@@ -80,7 +85,7 @@ for (const d of STAAT_DATEN) for (const t of [...d.vorteile.de, ...d.nachteile.d
   const k = t.toLowerCase().replace(/[^a-zäöüß0-9]+/g, " ").trim(); const vor = saetze.get(k);
   ok(!vor, `${d.code}: Satz steht wortgleich auch bei ${vor}`, t.slice(0, 120)); saetze.set(k, d.code);
 }
-for (const sp of ["de", "en"] as const) { const u = staatenUebersicht(sp); ok(u.seo.titel.length <= 62 && titelPixel(u.seo.titel) <= TITEL_MAX_PX && u.seo.beschreibung.length >= 110 && u.seo.beschreibung.length <= 155 && beschreibungPixel(u.seo.beschreibung) <= BESCHREIBUNG_MAX_PX, `Übersicht ${sp}: Kopf passt`, `${u.seo.titel.length}/${titelPixel(u.seo.titel)} · ${u.seo.beschreibung.length}/${beschreibungPixel(u.seo.beschreibung)}`); }
+if (STAAT_DATEN.length === CODES.length) for (const sp of ["de", "en"] as const) { const u = staatenUebersicht(sp); ok(u.seo.titel.length <= 62 && titelPixel(u.seo.titel) <= TITEL_MAX_PX && u.seo.beschreibung.length >= 110 && u.seo.beschreibung.length <= 155 && beschreibungPixel(u.seo.beschreibung) <= BESCHREIBUNG_MAX_PX, `Übersicht ${sp}: Kopf passt`, `${u.seo.titel.length}/${titelPixel(u.seo.titel)} · ${u.seo.beschreibung.length}/${beschreibungPixel(u.seo.beschreibung)}`); }
 
 // 4 ZAHLEN
 for (const d of STAAT_DATEN) {

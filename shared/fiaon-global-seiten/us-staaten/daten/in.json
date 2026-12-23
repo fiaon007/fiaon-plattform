@@ -1,0 +1,204 @@
+{
+ "code": "IN",
+ "name_de": "Indiana",
+ "name_en": "Indiana",
+ "slug": "indiana",
+ "gruendung": {
+  "usd": 95,
+  "detail_de": "Online: 75 $ gesetzliche Gebühr plus 20 $ für den Online-Zugang. Auf Papier 100 $.",
+  "detail_en": "Online: $75 statutory fee plus $20 for online access. On paper $100.",
+  "url": "https://iga.in.gov/ic/2026/Title_23.html"
+ },
+ "laufend": {
+  "usd": 31,
+  "turnus": "alle_zwei_jahre",
+  "name": "Business Entity Report",
+  "frist_de": "alle zwei Jahre, Ende des Gründungsmonats",
+  "frist_en": "every two years, end of the month of formation",
+  "verzug_de": "Ist der Bericht mehr als sechzig Tage überfällig, kann der Staat die Auflösung einleiten. Nach seiner Mitteilung bleiben noch einmal sechzig Tage zum Nachholen.",
+  "verzug_en": "If the report is more than sixty days overdue, the state can start dissolution. After its notice there are another sixty days to catch up.",
+  "url": "https://iga.in.gov/ic/2026/Title_23.html"
+ },
+ "ausland": {
+  "usd": 105,
+  "name": "Foreign Registration Statement",
+  "url": "https://iga.in.gov/ic/2026/Title_23.html"
+ },
+ "express": {
+  "ja": false,
+  "de": "Indiana verlangt keinen Aufpreis für Tempo, weil die meisten Anträge ohnehin zügig bearbeitet werden.",
+  "en": "Indiana charges no expedite fee because most filings are processed quickly anyway.",
+  "url": "https://www.in.gov/sos/business/files/Regulatory-Analysis-Business-Entity-LSA-25-155-OMB-2024-73R.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Urkunde und Bericht verlangen Firmenname, Hauptsitz und Registered Agent, aber keine Namen der Inhaber; eine Ausnahme gilt für Firmen im Gesundheitswesen.",
+  "en": "The articles and the report require the company name, principal office and registered agent, but no owners' names; health care businesses are an exception.",
+  "url": "https://iga.in.gov/ic/2026/Title_23.html"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4,9 %",
+   "kurz_en": "4.9%",
+   "de": "Ein Satz für Gewinn aus Indiana bei Corporations und bei LLCs, die sich so besteuern lassen.",
+   "en": "A single rate on Indiana profit for corporations and LLCs taxed as one.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Indiana erhebt von einer LLC keine Franchise Tax und keine Steuer auf den Rohumsatz.",
+   "en": "Indiana charges an LLC no franchise tax and no gross receipts tax.",
+   "url": "https://taxfoundation.org/research/all/state/2027-state-tax-competitiveness-index/"
+  },
+  "einkommen": {
+   "kurz_de": "2,95 % (ab 2027: 2,90 %)",
+   "kurz_en": "2.95% (from 2027: 2.90%)",
+   "url": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/"
+  },
+  "umsatz": {
+   "kurz_de": "7 %",
+   "kurz_en": "7%",
+   "schnitt_de": "7 %, Gemeinden schlagen nichts auf",
+   "schnitt_en": "7%, no local add-on",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Mehr als 500 Zulieferer der Autoindustrie sitzen in Indiana; rund 25 % der Wirtschaftsleistung kommen aus der Industrie.",
+   "en": "More than 500 automotive suppliers are based in Indiana; around 25% of economic output comes from manufacturing.",
+   "url": "https://www.iedc.in.gov/docs/default-source/iedc-assets/iedc_advmanf.pdf"
+  },
+  {
+   "de": "Deutschland steht mit 14 % von 340 neuen Auslandsprojekten seit Juli 2016 auf Platz zwei hinter Japan.",
+   "en": "Germany ranks second behind Japan with 14% of 340 new foreign projects since July 2016.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Indiana-508.pdf"
+  },
+  {
+   "de": "2024 lieferte Indiana Waren für 19,8 Milliarden $ nach Europa, zu 66 % Chemie und Pharma.",
+   "en": "In 2024 Indiana shipped goods worth $19.8 billion to Europe, 66% of them chemicals including pharmaceuticals.",
+   "url": "https://transatlantic.amchameu.eu/wp-content/uploads/2026/03/Transatlantic_Economy_2026_Appendix_A_Indiana.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der Bericht ist nur alle zwei Jahre fällig und kostet online 31 $, also gut 15 $ im Jahr.",
+   "Inhaber stehen weder in der Gründungsurkunde noch im Bericht.",
+   "Die Einkommensteuer sinkt 2027 von 2,95 % auf 2,90 %.",
+   "Die Sales Tax beträgt überall genau 7 %, ohne Aufschlag der Gemeinden.",
+   "Seit dem 1. Januar 2026 können Firmen, die nur aus der Ferne arbeiten, ihre Wohnadresse aus dem Register heraushalten."
+  ],
+  "en": [
+   "The report is only due every two years and costs $31 online, about $15 a year.",
+   "Owners appear neither in the articles nor in the report.",
+   "Personal income tax falls from 2.95% to 2.90% in 2027.",
+   "Sales tax is exactly 7% everywhere, with no local add-on.",
+   "Since 1 January 2026, businesses that work entirely remotely can keep a residential address out of the public record."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Zur Einkommensteuer des Staats kommen Sätze der Countys, die die Last in manchen Orten fast verdoppeln.",
+   "7 % sind der zweithöchste Sales-Tax-Satz auf Staatsebene in den USA.",
+   "Der Online-Weg kostet 20 $ Zugangsgebühr zusätzlich zur gesetzlichen Gebühr.",
+   "Reicht ein Dienstleister den Bericht ein, muss er seit 2026 die Identität der verantwortlichen Person prüfen."
+  ],
+  "en": [
+   "County income taxes come on top of the state rate and nearly double the burden in some places.",
+   "7% is the second-highest state-level sales tax rate in the US.",
+   "The online route adds a $20 access fee to the statutory fee.",
+   "If a service provider files the report, since 2026 it has to verify the identity of the person responsible."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Zulieferer für Autos, Wohnmobile und Maschinen",
+   "Pharma- und Medizintechnik mit Lieferungen nach Europa",
+   "Inhaber, die nicht im Register stehen möchten"
+  ],
+  "en": [
+   "Suppliers for cars, motorhomes and machinery",
+   "Pharmaceutical and medical technology firms shipping to Europe",
+   "Owners who prefer not to appear in the register"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Import über einen eigenen Seehafen, denn Indiana liegt im Binnenland am Lake Michigan",
+   "Einzelhandel mit sehr preisbewussten Kunden, wegen 7 % Sales Tax"
+  ],
+  "en": [
+   "Imports through an ocean port, as Indiana is inland on Lake Michigan",
+   "Retail with very price-sensitive customers, given the 7% sales tax"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Neue Regeln für Adresse und Ausweis seit 2026",
+  "titel_en": "New address and identity rules since 2026",
+  "de": "Seit dem 1. Januar 2026 gelten in Indiana neue Regeln für das Register. Wer nur aus der Ferne arbeitet, kann seine Wohnadresse aus den öffentlichen Daten heraushalten. Steht dort die Adresse eines gewerblichen Postdienstes, sind zusätzliche Angaben nötig. Dienstleister müssen feststellen, für wen sie den Bericht einreichen.",
+  "en": "Since 1 January 2026 Indiana has had new register rules. Anyone working entirely remotely can keep a residential address out of the public data. If the address belongs to a commercial mailbox provider, extra disclosures are needed. Service providers must establish for whom they are filing the report."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Indiana?",
+   "a_de": "Die Gründung kostet online 95 $, auf Papier 100 $. Danach fällt alle zwei Jahre der Business Entity Report an, online 31 $. Eine eigene Jahressteuer für LLCs gibt es nicht.",
+   "f_en": "How much does an LLC in Indiana cost?",
+   "a_en": "Formation costs $95 online and $100 on paper. After that the business entity report is due every two years, $31 online. There is no separate annual tax on LLCs."
+  },
+  {
+   "f_de": "Kann ich in Indiana meine Wohnadresse aus dem Register heraushalten?",
+   "a_de": "Ja, seit dem 1. Januar 2026, wenn die Firma vollständig aus der Ferne arbeitet. Einen Registered Agent mit Adresse in Indiana brauchen Sie trotzdem. Die Behörde kann die Wohnadresse weiter anfordern.",
+   "f_en": "Can I keep my home address out of the Indiana register?",
+   "a_en": "Yes, since 1 January 2026, if the business works entirely remotely. You still need a registered agent with an address in Indiana. The authority can still ask for the home address."
+  },
+  {
+   "f_de": "Wie oft muss eine LLC in Indiana einen Bericht abgeben?",
+   "a_de": "Alle zwei Jahre, am Ende des Monats der Gründung. Der Bericht heißt Business Entity Report. Abgeben können Sie ihn schon neunzig Tage vor dem Fälligkeitsmonat.",
+   "f_en": "How often does an LLC in Indiana file a report?",
+   "a_en": "Every two years, at the end of the month of formation. It is called the business entity report. You can file it from ninety days before the month it is due."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Indiana Code Titel 23 — Gebühren und Berichte",
+   "titel_en": "Indiana Code Title 23 — fees and reports",
+   "url": "https://iga.in.gov/ic/2026/Title_23.html"
+  },
+  {
+   "titel": "Indiana Secretary of State — Online-Gebühren",
+   "titel_en": "Indiana Secretary of State — online access fees",
+   "url": "https://www.in.gov/sos/business/files/Regulatory-Analysis-Business-Entity-LSA-25-155-OMB-2024-73R.pdf"
+  },
+  {
+   "titel": "Indiana Secretary of State — Änderungen ab 2026",
+   "titel_en": "Indiana Secretary of State — changes from 2026",
+   "url": "https://www.in.gov/sos/business/hb-1593-and-hb-1666-filing-process-changes/"
+  },
+  {
+   "titel": "Indiana Department of Revenue — Handbuch für kleine Firmen",
+   "titel_en": "Indiana Department of Revenue — small business handbook",
+   "url": "https://www.in.gov/dor/files/new-small-business-handbook.pdf"
+  },
+  {
+   "titel": "Indiana Department of Revenue — Steuersätze",
+   "titel_en": "Indiana Department of Revenue — tax rates",
+   "url": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/"
+  },
+  {
+   "titel": "Tax Foundation — Steuervergleich 2027",
+   "titel_en": "Tax Foundation — tax comparison 2027",
+   "url": "https://taxfoundation.org/research/all/state/2027-state-tax-competitiveness-index/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze, Stand Juli 2026",
+   "titel_en": "Tax Foundation — sales tax rates, July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

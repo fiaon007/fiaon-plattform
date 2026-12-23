@@ -1,0 +1,203 @@
+{
+ "code": "MS",
+ "name_de": "Mississippi",
+ "name_en": "Mississippi",
+ "slug": "mississippi",
+ "gruendung": {
+  "usd": 50,
+  "detail_de": "Certificate of Formation",
+  "detail_en": "Certificate of Formation",
+  "url": "https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "jaehrlich",
+  "name": "LLC Annual Report",
+  "frist_de": "15. April",
+  "frist_en": "15 April",
+  "verzug_de": "Fehlt der Bericht länger als sechzig Tage, kann der Staat die LLC auflösen. Die Wiederherstellung kostet 50 $.",
+  "verzug_en": "If the report is more than sixty days late, the state can dissolve the LLC. Reinstatement costs $50.",
+  "url": "https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf"
+ },
+ "ausland": {
+  "usd": 250,
+  "name": "Application for Registration of Foreign Limited Liability Company",
+  "url": "https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf"
+ },
+ "express": {
+  "ja": false,
+  "de": "Die Gebührenordnung nennt keine Eilstufe.",
+  "en": "The fee schedule does not list an expedited service.",
+  "url": "https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde braucht nur Firmenname und Registered Agent. Der Jahresbericht nennt die Manager oder, wenn die Mitglieder selbst führen, mindestens ein Mitglied.",
+  "en": "The certificate of formation needs only the company name and registered agent. The annual report lists the managers or, if the members run the company, at least one member.",
+  "url": "https://www.sos.ms.gov/content/documents/pol_res/llcs/1revisedllcact.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4 % und 5 %",
+   "kurz_en": "4% and 5%",
+   "de": "Die ersten 5.000 $ Gewinn bleiben außen vor. Bis 10.000 $ gelten 4 %, darüber 5 %.",
+   "en": "The first $5,000 of profit is left out. The rate is 4% as far as $10,000 and 5% above that.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Franchise Tax auf das Kapital über 100.000 $: 2026 sind es 0,50 $ je 1.000 $, 2027 noch 0,25 $, ab dem 1. Januar 2028 entfällt sie. Der Mindestbetrag ist 25 $. Sie trifft LLCs, die als Corporation besteuert werden.",
+   "en": "Franchise tax on capital above $100,000: $0.50 per $1,000 in 2026, $0.25 in 2027, and repealed from 1 January 2028. The minimum is $25. It affects LLCs taxed as a corporation.",
+   "url": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/2025%20CIT%20INSTRUCTIONS%2083-100%20-%20Final%20%2001.14.2026.pdf"
+  },
+  "einkommen": {
+   "kurz_de": "4 % ab 10.000 $, 2027 dann 3,75 %",
+   "kurz_en": "4% above $10,000, then 3.75% in 2027",
+   "url": "https://billstatus.ls.state.ms.us/documents/2025/html/HB/0001-0099/HB0001SG.htm"
+  },
+  "umsatz": {
+   "kurz_de": "7 %",
+   "kurz_en": "7%",
+   "schnitt_de": "rund 7,06 % mit Gemeinden",
+   "schnitt_en": "around 7.06% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Deutsche Hersteller haben laut Wirtschaftsförderung in zehn Jahren fast 3,5 Mrd. Euro in Werke in Mississippi investiert.",
+   "en": "According to the state's development agency, German manufacturers have invested almost €3.5 billion in Mississippi plants over ten years.",
+   "url": "https://mississippi.org/german-investments-de/"
+  },
+  {
+   "de": "Continental baut in Clinton Lkw-Reifen. Angekündigt waren 1,45 Mrd. $ Investition und 2.500 Stellen.",
+   "en": "Continental makes truck tyres in Clinton. The announced plan was $1.45 billion of investment and 2,500 jobs.",
+   "url": "https://mississippi.org/success-story/continental-tire/"
+  },
+  {
+   "de": "Der Hafen von Gulfport schlägt im Jahr mehr als 2 Mio. Tonnen Fracht und über 200.000 Standardcontainer um.",
+   "en": "The Port of Gulfport handles more than 2 million tons of cargo and over 200,000 standard containers a year.",
+   "url": "https://shipmspa.com/doing-business/business/"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "50 $ für die Gründung und 0 $ für den Jahresbericht: Die festen Kosten beim Staat sind sehr klein.",
+   "Die Einkommensteuer sinkt jedes Jahr: 4 % in 2026, 3,75 % in 2027 und 3 % ab 2030.",
+   "Die Franchise Tax auf Kapital läuft aus und ist ab dem 1. Januar 2028 Geschichte.",
+   "Die Gründungsurkunde nennt keine Mitglieder. Zwei Angaben genügen.",
+   "Deutsche Hersteller sind schon dort, zum Beispiel Continental in Clinton."
+  ],
+  "en": [
+   "$50 for formation and $0 for the annual report: the fixed state costs are very small.",
+   "Income tax falls every year: 4% in 2026, 3.75% in 2027 and 3% from 2030.",
+   "The franchise tax on capital is being phased out and will be gone from 1 January 2028.",
+   "The certificate of formation names no members. Two details are enough.",
+   "German manufacturers are already there, for example Continental in Clinton."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Eine LLC aus einem anderen Staat zahlt viel mehr: 250 $ für die Registrierung und 250 $ im Jahr.",
+   "Die Umsatzsteuer des Staats ist mit 7 % hoch.",
+   "Der Bericht am 15. April ist Pflicht, obwohl er nichts kostet. Ohne ihn kann der Staat die LLC auflösen.",
+   "LLCs, die als Corporation besteuert werden, zahlen 2026 und 2027 noch Franchise Tax, mindestens 25 $.",
+   "Der Markt ist klein: Die Warenexporte lagen 2025 bei 14,1 Mrd. $, in Louisiana nebenan bei 92,7 Mrd. $."
+  ],
+  "en": [
+   "An LLC from another state pays far more: $250 to register and $250 a year.",
+   "The state's sales tax is high at 7%.",
+   "The report due on 15 April is compulsory even though it is free. Without it the state can dissolve the LLC.",
+   "LLCs taxed as a corporation still pay franchise tax in 2026 and 2027, at least $25.",
+   "The market is small: goods exports were $14.1 billion in 2025, compared with $92.7 billion in neighbouring Louisiana."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Kleine LLC mit Geschäft in Mississippi, die wenig feste Kosten haben möchte",
+   "Zulieferer für Reifen, Fahrzeuge und Maschinen im Süden der USA",
+   "Lager oder Import über den Hafen von Gulfport",
+   "Häuser zur Vermietung in Mississippi"
+  ],
+  "en": [
+   "A small LLC doing business in Mississippi that wants low fixed costs",
+   "Suppliers of tyres, vehicles and machinery in the southern USA",
+   "A warehouse or imports through the Port of Gulfport",
+   "Rental houses in Mississippi"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Bestehende LLC aus einem anderen Staat, weil jedes Jahr 250 $ dazukommen",
+   "Firmen, die viele zahlungskräftige Kunden direkt vor Ort brauchen"
+  ],
+  "en": [
+   "An existing LLC from another state, because $250 is added every year",
+   "Companies that need many well-funded customers close by"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Einheimisch 0 $, auswärtig 250 $",
+  "titel_en": "$0 for locals, $250 for outsiders",
+  "de": "In Mississippi hängt der Preis davon ab, wo die LLC zu Hause ist. Der Jahresbericht einer Mississippi LLC kostet 0 $. Dieselbe Meldung kostet für eine LLC aus Delaware oder Wyoming 250 $. Wer hier wirklich arbeitet, zahlt mit einer eigenen Mississippi LLC meist weniger an den Staat.",
+  "en": "In Mississippi the price depends on where the LLC is based. The annual report of a Mississippi LLC costs $0. The same filing costs an LLC from Delaware or Wyoming $250. If you really operate here, your own Mississippi LLC usually means paying less to the state."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Mississippi?",
+   "a_de": "Die Gründung kostet 50 $ an den Staat. Der Annual Report kostet 0 $, ist aber jedes Jahr am 15. April fällig. Eine LLC aus einem anderen Staat zahlt dagegen 250 $ für die Registrierung und 250 $ im Jahr.",
+   "f_en": "How much does an LLC cost in Mississippi?",
+   "a_en": "Formation costs $50 in state fees. The annual report costs $0 but is due every year on 15 April. An LLC from another state, by contrast, pays $250 to register and $250 a year."
+  },
+  {
+   "f_de": "Muss eine LLC in Mississippi einen Annual Report abgeben?",
+   "a_de": "Ja, jedes Jahr spätestens am 15. April. Er kostet für eine Mississippi LLC nichts. Darin stehen zum Beispiel Registered Agent, Hauptbüro, Manager oder ein Mitglied und die Art des Geschäfts.",
+   "f_en": "Does an LLC in Mississippi have to file an annual report?",
+   "a_en": "Yes, by 15 April every year. It is free for a Mississippi LLC. It covers details such as the registered agent, principal office, managers or one member, and the type of business."
+  },
+  {
+   "f_de": "Wann endet die Franchise Tax in Mississippi?",
+   "a_de": "Sie endet am 1. Januar 2028. Im Jahr 2026 kostet sie noch 0,50 $ je 1.000 $ Kapital über 100.000 $, im Jahr 2027 noch 0,25 $. Bis dahin gilt ein Mindestbetrag von 25 $.",
+   "f_en": "When does the franchise tax in Mississippi end?",
+   "a_en": "It ends on 1 January 2028. In 2026 it still costs $0.50 per $1,000 of capital above $100,000, and $0.25 in 2027. Until then a minimum of $25 applies."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Mississippi Secretary of State: Gebührenordnung",
+   "titel_en": "Mississippi Secretary of State: fee schedule",
+   "url": "https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf"
+  },
+  {
+   "titel": "Mississippi LLC Act: Gesetzestext",
+   "titel_en": "Mississippi LLC Act: text of the statute",
+   "url": "https://www.sos.ms.gov/content/documents/pol_res/llcs/1revisedllcact.pdf"
+  },
+  {
+   "titel": "Mississippi Administrative Code 7-2.1: Frist für den Jahresbericht",
+   "titel_en": "Mississippi Administrative Code 7-2.1: annual report deadline",
+   "url": "https://www.law.cornell.edu/regulations/mississippi/1-Miss-Code-R-SS-7-2-1"
+  },
+  {
+   "titel": "Mississippi Department of Revenue: Anleitung mit Franchise Tax",
+   "titel_en": "Mississippi Department of Revenue: instructions including franchise tax",
+   "url": "https://www.dor.ms.gov/sites/default/files/tax-forms/business/2025%20CIT%20INSTRUCTIONS%2083-100%20-%20Final%20%2001.14.2026.pdf"
+  },
+  {
+   "titel": "Mississippi Legislature: House Bill 1 zur Einkommensteuer",
+   "titel_en": "Mississippi Legislature: House Bill 1 on income tax",
+   "url": "https://billstatus.ls.state.ms.us/documents/2025/html/HB/0001-0099/HB0001SG.htm"
+  },
+  {
+   "titel": "Tax Foundation: Umsatzsteuer der Staaten, Stand 1. Juli 2026",
+   "titel_en": "Tax Foundation: state sales tax rates as of 1 July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

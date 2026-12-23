@@ -1,0 +1,204 @@
+{
+ "code": "IA",
+ "name_de": "Iowa",
+ "name_en": "Iowa",
+ "slug": "iowa",
+ "gruendung": {
+  "usd": 50,
+  "detail_de": "Certificate of Organization.",
+  "detail_en": "Certificate of Organization.",
+  "url": "https://www.legis.iowa.gov/docs/code/489.122.pdf"
+ },
+ "laufend": {
+  "usd": 30,
+  "turnus": "alle_zwei_jahre",
+  "name": "Biennial Report",
+  "frist_de": "1. April in ungeraden Jahren (möglich ab 1. Januar), das nächste Mal 2027",
+  "frist_en": "1 April in odd-numbered years (open from 1 January), next in 2027",
+  "verzug_de": "Fehlt der Bericht sechzig Tage nach der Frist, kann der Staat die Auflösung einleiten. Einen eigenen Verspätungszuschlag nennt das Gesetz nicht.",
+  "verzug_en": "If the report is still missing sixty days after the deadline, the state can start dissolution. The statute names no separate late fee.",
+  "url": "https://www.legis.iowa.gov/docs/iac/chapter/721.40.pdf"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Application for Certificate of Registration",
+  "url": "https://www.legis.iowa.gov/docs/code/489.122.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Das Gesetz staffelt den Aufpreis: fünf Tage 15 $, zwei Tage 50 $, derselbe Tag 125 $, eine Stunde 200 $.",
+  "en": "The statute sets the surcharge in steps: five days $15, two days $50, same day $125, one hour $200.",
+  "url": "https://www.legis.iowa.gov/docs/code/9.15.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Die Gründungsurkunde nennt Firmenname, Hauptsitz und Registered Agent, aber keine Inhaber.",
+  "en": "The certificate states the company name, principal office and registered agent, but no owners.",
+  "url": "https://www.legis.iowa.gov/docs/code/489.201.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "5,5 % bis 7,1 %",
+   "kurz_en": "5.5% to 7.1%",
+   "de": "5,5 % auf die ersten 100.000 $ Gewinn aus Iowa, darüber 7,1 %, für Corporations und LLCs, die sich so besteuern lassen.",
+   "en": "5.5% on the first $100,000 of Iowa profit and 7.1% above, for corporations and LLCs taxed as one.",
+   "url": "https://revenue.iowa.gov/taxes/tax-guidance/business-income-tax/iowa-corporate-income-tax-rates"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Iowa erhebt von einer normalen LLC keine Franchise Tax und keine Steuer auf den Rohumsatz.",
+   "en": "Iowa charges an ordinary LLC no franchise tax and no gross receipts tax.",
+   "url": "https://taxfoundation.org/research/all/state/2027-state-tax-competitiveness-index/"
+  },
+  "einkommen": {
+   "kurz_de": "3,8 %",
+   "kurz_en": "3.8%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6 %",
+   "kurz_en": "6%",
+   "schnitt_de": "rund 6,9 % mit Gemeinden",
+   "schnitt_en": "around 6.9% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Schweizer und deutsche Firmen stehen zusammen für 38 % der 53 neuen Auslandsprojekte seit Juli 2016.",
+   "en": "Swiss and German companies together account for 38% of the 53 new foreign projects since July 2016.",
+   "url": "https://www.trade.gov/sites/default/files/2026-08/Iowa-508.pdf"
+  },
+  {
+   "de": "Wind lieferte 2025 rund 58 % des in Iowa erzeugten Stroms.",
+   "en": "Wind supplied around 58% of the electricity generated in Iowa in 2025.",
+   "url": "https://iuc.iowa.gov/regulated-industries/electric/iowas-electric-profile"
+  },
+  {
+   "de": "Bei Mais, Eiern, Schweinefleisch und Biokraftstoff liegt Iowa landesweit vorn.",
+   "en": "Iowa leads the nation in corn, eggs, pork and biofuels.",
+   "url": "https://www.legis.iowa.gov/docs/publications/DF/1594808.pdf"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Gründung für 50 $ und danach 30 $ alle zwei Jahre, also 15 $ im Jahr.",
+   "Die Inhaber stehen nicht in der Gründungsurkunde.",
+   "Express gibt es ab 15 $, und selbst eine Stunde kostet 200 $ statt vierstelliger Beträge.",
+   "Die Einkommensteuer für Personen hat nur einen Satz: 3,8 %.",
+   "Die Schweiz ist mit 21 % der neuen Projekte der größte Auslandsinvestor, Deutschland folgt mit 17 %."
+  ],
+  "en": [
+   "Formation for $50, then $30 every two years, or $15 a year.",
+   "Owners do not appear in the certificate.",
+   "Express starts at $15, and even one-hour service is $200 rather than a four-figure sum.",
+   "Personal income tax has a single rate: 3.8%.",
+   "Switzerland is the largest foreign investor with 21% of new projects; Germany follows with 17%."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Der Bericht ist immer in ungeraden Jahren fällig. Wer Ende 2026 gründet, meldet schon spätestens am 1. April 2027.",
+   "Iowa war 2025 der einzige Staat, dessen Wirtschaft geschrumpft ist.",
+   "Lässt sich die LLC als Corporation besteuern, zahlt sie über 100.000 $ Gewinn 7,1 %.",
+   "Auf Papier kostet der Bericht 45 $ statt 30 $."
+  ],
+  "en": [
+   "The report is always due in odd-numbered years. If you form in late 2026, you already report by 1 April 2027.",
+   "Iowa was the only state whose economy shrank in 2025.",
+   "If the LLC is taxed as a corporation, it pays 7.1% on profit above $100,000.",
+   "On paper the report costs $45 instead of $30."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Landtechnik, Saatgut und Lebensmittelverarbeitung",
+   "Zulieferer und Service für Windkraft",
+   "Kleine LLCs, die wenig laufende Kosten haben sollen"
+  ],
+  "en": [
+   "Farm machinery, seed and food processing",
+   "Suppliers and services for wind power",
+   "Small LLCs meant to have low running costs"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Geschäfte, die von einer großen Metropole leben",
+   "Import und Lager direkt am Seehafen"
+  ],
+  "en": [
+   "Businesses that depend on a major metropolitan area",
+   "Imports and warehousing right at a seaport"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Der Bericht kommt nur in ungeraden Jahren",
+  "titel_en": "The report only comes in odd-numbered years",
+  "de": "Iowa richtet sich nicht nach dem Gründungstag. Alle LLCs melden zwischen dem 1. Januar und dem 1. April eines ungeraden Jahres. Eine LLC von Ende 2026 ist deshalb schon im Frühjahr 2027 dran, eine von Anfang 2027 erst 2029. Danach kehrt die Frist alle zwei Jahre wieder.",
+  "en": "Iowa does not follow the date of formation. All LLCs report between 1 January and 1 April of an odd-numbered year. An LLC formed in late 2026 is therefore due in spring 2027, one formed in early 2027 not until 2029. After that the deadline returns every two years."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Iowa?",
+   "a_de": "Die Gründung kostet 50 $. Danach zahlen Sie alle zwei Jahre 30 $ für den Biennial Report, wenn Sie ihn online einreichen. Auf Papier sind es 45 $.",
+   "f_en": "How much does an LLC in Iowa cost?",
+   "a_en": "Formation costs $50. After that you pay $30 every two years for the biennial report if you file it online. On paper it is $45."
+  },
+  {
+   "f_de": "Wann ist der nächste Biennial Report in Iowa fällig?",
+   "a_de": "Spätestens am 1. April 2027. Das gilt für alle LLCs, die vor 2027 gegründet wurden. Wer erst 2027 gründet, meldet zum ersten Mal 2029.",
+   "f_en": "When is the next biennial report due in Iowa?",
+   "a_en": "By 1 April 2027. That applies to all LLCs formed before 2027. If you form in 2027, your first report is due in 2029."
+  },
+  {
+   "f_de": "Wie schnell lässt sich eine LLC in Iowa gründen?",
+   "a_de": "Gegen Aufpreis in einer Stunde, das kostet 200 $ extra. Am selben Tag sind es 125 $, in zwei Tagen 50 $ und in fünf Tagen 15 $. Diese Beträge stehen im Gesetz und kommen zur Gründungsgebühr dazu.",
+   "f_en": "How quickly can an LLC be formed in Iowa?",
+   "a_en": "In one hour for a surcharge of $200. Same-day service is $125, two days $50 and five days $15. These amounts are set by statute and are added to the formation fee."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Iowa Code 489.122 — Gebühren für LLCs",
+   "titel_en": "Iowa Code 489.122 — LLC fees",
+   "url": "https://www.legis.iowa.gov/docs/code/489.122.pdf"
+  },
+  {
+   "titel": "Iowa Administrative Code 721-40 — Gebühr für den Biennial Report",
+   "titel_en": "Iowa Administrative Code 721-40 — biennial report fee",
+   "url": "https://www.legis.iowa.gov/docs/iac/chapter/721.40.pdf"
+  },
+  {
+   "titel": "Iowa Code 489.212 — Frist für den Biennial Report",
+   "titel_en": "Iowa Code 489.212 — biennial report deadline",
+   "url": "https://www.legis.iowa.gov/docs/code/489.212.pdf"
+  },
+  {
+   "titel": "Iowa Code 9.15 — Aufpreis für Express",
+   "titel_en": "Iowa Code 9.15 — expedite surcharge",
+   "url": "https://www.legis.iowa.gov/docs/code/9.15.pdf"
+  },
+  {
+   "titel": "Iowa Department of Revenue — Körperschaftsteuer",
+   "titel_en": "Iowa Department of Revenue — corporate income tax",
+   "url": "https://revenue.iowa.gov/taxes/tax-guidance/business-income-tax/iowa-corporate-income-tax-rates"
+  },
+  {
+   "titel": "US Bureau of Economic Analysis — Wirtschaft der Staaten 2025",
+   "titel_en": "US Bureau of Economic Analysis — state economies in 2025",
+   "url": "https://apps.bea.gov/scb/issues/2026/11-november/1126-regional-annual-update.htm"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuersätze, Stand Juli 2026",
+   "titel_en": "Tax Foundation — sales tax rates, July 2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

@@ -189,6 +189,19 @@ abschnitt("4 Digital unterschreiben: Wand, Name, Nachweis, Zertifikat");
   }
 }
 
+/** Beschriftung im amtlichen SS-4 (12/2026) je Zeile: `unter` = Wert steht darunter, `neben` = rechts auf gleicher Höhe, `kasten` = Kästchen links davon. */
+const SS4_LAGE: [zeile: string, art: "unter" | "neben" | "kasten", beschriftung: string, nr?: number][] = [
+  ["1", "unter", "Legal name of entity (or individual)"], ["4a", "unter", "Mailing address (room, apt."], ["4b", "unter", "City, state, and ZIP code"],
+  ["6", "unter", "County and state where principal business"], ["7c", "unter", "Name of responsible party"], ["7d", "unter", "SSN, ITIN, or EIN"],
+  ["8a", "kasten", "Yes"], ["8b", "neben", "LLC members ."], ["8c", "kasten", "Yes", 1], ["9a", "kasten", "Other (specify)"], ["9a", "neben", "Other (specify)"], ["9a", "kasten", "Partnership"],
+  ["9b", "unter", "State"], ["10", "kasten", "Started new business"], ["10", "neben", "Started new business"], ["10", "unter", "Started new business"],
+  ["11", "unter", "Date business started or acquired"], ["12", "unter", "Closing month of accounting year"],
+  ["13", "unter", "Agricultural"], ["13", "unter", "Household"], ["13", "unter", "Other"], ["15", "neben", "nonresident alien (month, day, year)"],
+  ["16", "kasten", "Retail"], ["16", "kasten", "Other (specify)", 2], ["16", "neben", "Other (specify)", 2], ["17", "unter", "Indicate principal line of merchandise"], ["18", "kasten", "No", 2],
+  ["Designee", "unter", "Designee’s name"], ["Designee", "unter", "Designee’s telephone number"], ["Designee", "unter", "Address and ZIP code"], ["Designee", "unter", "Designee’s fax number"],
+  ["Name/Titel", "neben", "Name and title (type or print clearly)"], ["Telefon", "unter", "Applicant’s telephone number"],
+];
+
 // ═══ 5 IRS SS-4 / 8821 ═══════════════════════════════════════════════════════
 abschnitt("5 IRS SS-4 und 8821: Felder aus der Akte, vollständig oder gesperrt");
 {
@@ -205,14 +218,16 @@ abschnitt("5 IRS SS-4 und 8821: Felder aus der Akte, vollständig oder gesperrt"
   ok(w("1", "f1_2[0]") === "MUSTER HOLDINGS LLC", "SS-4 Zeile 1: Name in Großbuchstaben");
   ok(w("4a", "f1_5[0]") === "123 Example Avenue, Suite 100" && w("4b", "f1_6[0]") === "Cheyenne, WY 82001", "SS-4 Zeile 4a/4b: US-Geschäftsanschrift");
   ok(w("6", "f1_9[0]") === "Laramie County, Wyoming", "SS-4 Zeile 6: County und Staat");
-  ok(w("7a", "f1_10[0]") === "Max Mustermann" && w("7b", "f1_11[0]") === "Foreign", "SS-4 Zeile 7a/7b: Mitglied, ohne ITIN „Foreign“");
-  ok(IRS.ss4Belegung({ ...K, itin: "912-34-5678" }).felder.find((f) => f.zeile === "7b")?.wert === "912-34-5678", "SS-4 Zeile 7b: ITIN, wenn vorhanden");
-  ok(w("8a", "c1_1[0]") === true && w("8b", "f1_12[0]") === "1" && w("8c", "c1_2[0]") === true, "SS-4 Zeile 8a/8b/8c: LLC, ein Mitglied, in den USA");
-  ok(w("9a", "c1_3[15]") === true && w("9a", "f1_19[0]") === "Foreign-owned disregarded entity", "SS-4 Zeile 9a: Other — Foreign-owned disregarded entity");
+  ok(w("7c", "f1_11[0]") === "Max Mustermann" && w("7d", "f1_12[0]") === "Foreign", "SS-4 Zeile 7c/7d: Mitglied, ohne ITIN „Foreign“");
+  ok(!ss4.felder.some((f) => f.zeile === "7a" || f.zeile === "7b" || /c1_1\[|f1_10\[/.test(f.feld)), "SS-4 Zeile 7a/7b (Minderjährige, neu 12/2026) bleibt leer");
+  ok(IRS.ss4Belegung({ ...K, itin: "912-34-5678" }).felder.find((f) => f.zeile === "7d")?.wert === "912-34-5678", "SS-4 Zeile 7d: ITIN, wenn vorhanden");
+  ok(w("8a", "c1_2[0]") === true && w("8b", "f1_13[0]") === "1" && w("8c", "c1_3[0]") === true, "SS-4 Zeile 8a/8b/8c: LLC, ein Mitglied, in den USA");
+  ok(w("9a", "c1_4[15]") === true && w("9a", "f1_20[0]") === "Foreign-owned U.S. disregarded entity-Form 5472", "SS-4 Zeile 9a: Other — Wortlaut der Anleitung 12/2026");
+  ok(w("9b", "f1_22[0]") === "Wyoming" && !ss4.felder.some((f) => f.feld.endsWith("f1_23[0]")), "SS-4 Zeile 9b (seit 12/2026 für alle): Gründungsstaat, Ausland leer");
   const zwei = { ...K, angaben: { ...K.angaben, mitglieder: [{ name: "Max Mustermann", anschrift: "Musterstraße 1, 10115 Berlin, Germany", anteil: 60 }, { name: "Erika Mustermann", anschrift: "Musterweg 2, 8001 Zürich, Switzerland", anteil: 40, email: "e.muster@beispiel.example" }] } };
-  ok(IRS.ss4Belegung(zwei).felder.some((f) => f.feld.endsWith("c1_3[2]") && f.wert === true) && IRS.ss4Belegung(zwei).felder.find((f) => f.zeile === "8b")?.wert === "2", "SS-4: zwei Mitglieder → Partnership, 8b = 2");
-  ok(w("10", "c1_4[0]") === true && w("11", "f1_31[0]") === "10/01/2026" && w("12", "f1_32[0]") === "December", "SS-4 Zeile 10–12: neu gegründet, Beginn, Dezember");
-  ok(w("16", "c1_6[7]") === true && w("17", "f1_38[0]") === "Online retail of sporting goods", "SS-4 Zeile 16/17: Retail, Leistungen");
+  ok(IRS.ss4Belegung(zwei).felder.some((f) => f.feld.endsWith("c1_4[2]") && f.wert === true) && IRS.ss4Belegung(zwei).felder.find((f) => f.zeile === "8b")?.wert === "2", "SS-4: zwei Mitglieder → Partnership, 8b = 2");
+  ok(w("10", "c1_5[0]") === true && w("11", "f1_31[0]") === "10/01/2026" && w("12", "f1_32[0]") === "December", "SS-4 Zeile 10–12: neu gegründet, Beginn, Dezember");
+  ok(w("16", "c1_7[7]") === true && w("17", "f1_38[0]") === "Online retail of sporting goods", "SS-4 Zeile 16/17: Retail, Leistungen");
   // E-585 (18.12.2026): Die IRS ruft den Designee an — die US-Hotline in US-Schreibweise statt der toten +41-Nummer.
   ok(String(w("Designee", "f1_40[0]")).startsWith("FIAON LTD") && w("Designee", "f1_41[0]") === IRS.fiaonDesigneeTelefon()
     && /^\(\d{3}\) \d{3}-\d{4}$/.test(String(w("Designee", "f1_41[0]"))), "SS-4 Third Party Designee: FIAON, US-Hotline");
@@ -233,7 +248,24 @@ abschnitt("5 IRS SS-4 und 8821: Felder aus der Akte, vollständig oder gesperrt"
   ok(w8("f1_32[0]") === "Max Mustermann" && w8("f1_33[0]") === "Sole Member", "8821 Zeile 6: Name und Funktion (Unterschrift/Datum von Hand)");
   const { pdf } = await IRSF.irsFuellen("irs_ss4", K, { am: new Date("2026-10-23T10:00:00Z") });
   const ft = await pdfText(pdf, true);
-  ok(ft.alle.includes("MUSTER HOLDINGS LLC") && ft.alle.includes("Laramie County, Wyoming") && ft.alle.includes("Foreign-owned disregarded entity"), "SS-4 gefüllt und flach (Werte stehen auf der Seite)");
+  ok(ft.alle.includes("MUSTER HOLDINGS LLC") && ft.alle.includes("Laramie County, Wyoming") && ft.alle.includes("Foreign-owned U.S. disregarded entity-Form 5472"), "SS-4 gefüllt und flach (Werte stehen auf der Seite)");
+  // Lageprüfung (23.12.2026): Ein Feldname sagt nicht, WO das Feld sitzt. Mit der Fassung 12/2026 hat die IRS neu
+  // durchgezählt: f1_10 gibt es weiter, es ist aber nicht mehr der Name, sondern die Nummer eines Minderjährigen.
+  // Darum wird am fertigen PDF gemessen: Steht jeder Wert bei seiner gedruckten Beschriftung, ganz und im Feld?
+  for (const art of ["irs_ss4", "irs_8821"] as const) {
+    const text = (await pdfText(IRSF.irsVorlage(art), true)).alle;
+    ok(text.includes(`(${IRS.IRS_FORMULARE[art].revision})`), `${art}: Fassung in der Datei = Fassung im Code (${IRS.IRS_FORMULARE[art].revision})`, text.slice(0, 120));
+  }
+  const lang = { ...K, kundeName: "Maximilian Alexander Mustermann-Beispielhausen", angaben: { ...K.angaben, county: "Northern Example-Musterberg Metropolitan County", ss4: { ...K.angaben.ss4, geschaeftsart: "Online retail of sporting goods and outdoor equipment" }, mitglieder: [{ name: "Maximilian Alexander Mustermann-Beispielhausen", anschrift: "Musterstraße 1, 10115 Berlin, Germany", anteil: 100, telefon: "+49 30 1234567" }] } };
+  for (const [titel, akte] of [["ein Mitglied", K], ["ITIN", { ...K, itin: "912-34-5678" }], ["zwei Mitglieder", zwei], ["lange Angaben", lang], ["Tätigkeit Other", { ...K, angaben: { ...K.angaben, ss4: { ...K.angaben.ss4, taetigkeit: "other", taetigkeitText: "Business consulting services" } } }]] as [string, any][]) {
+    const funde = await ss4Lage(akte);
+    ok(funde.length === 0, `SS-4 Lage (${titel}): jeder Wert steht bei der richtigen Beschriftung, ganz und im Feld`, funde.join(" | "));
+    if (pdfOrt) schreiben(`IRS_SS-4_Muster_${titel.replace(/ /g, "_")}.pdf`, (await IRSF.irsFuellen("irs_ss4", akte)).pdf);
+  }
+  // Zeile 16: Neben jedem der zwölf Kästchen steht genau die Tätigkeit, die im Office gewählt wird.
+  const vor = await ss4Vorlage();
+  const falsch = IRS.SS4_TAETIGKEITEN.filter((t) => { const r = vor.kasten(t.feld); return !vor.teile.some((x) => Math.abs(x.y - r.y) < 4 && x.x > r.x + r.width && x.x - r.x - r.width < 8 && x.t.replace(/\s*—\s*/g, "—").trim() === t.titel.replace(/\s*—\s*/g, "—")); });
+  ok(IRS.SS4_TAETIGKEITEN.length === 12 && !falsch.length, "SS-4 Zeile 16: jedes Kästchen sitzt bei seiner Tätigkeit", falsch.map((t) => t.key).join(", "));
   if (pdfOrt) { schreiben("IRS_SS-4_Muster.pdf", pdf); schreiben("IRS_8821_Muster.pdf", (await IRSF.irsFuellen("irs_8821", { ...K, llc: { ...K.llc, ein: "12-3456789" } })).pdf); }
 }
 
@@ -358,5 +390,47 @@ async function pdfText(bytes: Uint8Array | Buffer, ohneSchrift = false): Promise
   const roh = Buffer.from(bytes).toString("latin1");
   const basis = Array.from(roh.matchAll(/\/BaseFont \/([A-Za-z-]+)/g)).map((m) => m[1]);
   return { seiten: doc.numPages, alle: alle.replace(/\s+/g, " "), groessen, ersteZeileY, schriften: Array.from(new Set(basis)) };
+}
+/** Texte der ersten Seite mit Lage (Punkte, Ursprung unten links). */
+async function seitenTeile(pdf: Uint8Array | Buffer): Promise<{ t: string; x: number; y: number; b: number }[]> {
+  const seite = await (await (pdfjs as any).getDocument({ data: new Uint8Array(pdf), disableFontFace: true, verbosity: 0 }).promise).getPage(1);
+  return (await seite.getTextContent()).items.filter((x: any) => x.str?.trim()).map((x: any) => ({ t: String(x.str), x: x.transform[4], y: x.transform[5], b: x.width }));
+}
+/** Das leere amtliche SS-4: Texte mit Lage und das Rechteck je Formularfeld. */
+async function ss4Vorlage() {
+  const { PDFDocument } = await import("pdf-lib");
+  const roh = IRSF.irsVorlage("irs_ss4");
+  const form = (await PDFDocument.load(roh)).getForm();
+  return { teile: await seitenTeile(roh), kasten: (name: string) => form.getField(name).acroField.getWidgets()[0].getRectangle() };
+}
+/** Füllt das SS-4 und misst am flachen PDF nach. Rückgabe: was nicht stimmt (leer = gut). */
+async function ss4Lage(akte: any): Promise<string[]> {
+  const { PDFDocument, PDFCheckBox, PDFTextField } = await import("pdf-lib");
+  const funde: string[] = [];
+  const { pdf, belegung } = await IRSF.irsFuellen("irs_ss4", akte);
+  const { kasten } = await ss4Vorlage();
+  const teile = await seitenTeile(pdf);
+  // Kurze Beschriftungen („No“, „State“, „Other“) nur wortgleich — sonst träfe „State/local government“.
+  const beschriftung = (text: string, nr = 0) => teile.filter((t: any) => (text.length <= 12 ? t.t.trim() === text : t.t.startsWith(text))).sort((a: any, b: any) => b.y - a.y)[nr];
+  for (const f of belegung.felder) {
+    const r = kasten(f.feld);
+    const passt = SS4_LAGE.filter(([z, art]) => z === f.zeile && (art === "kasten") === (f.wert === true)).some(([, art, text, nr]) => {
+      const l = beschriftung(text, nr); if (!l) return false;
+      if (art === "kasten") return Math.abs(l.y - r.y) < 4 && l.x > r.x + r.width && l.x - r.x - r.width < 8;
+      if (art === "neben") return Math.abs(l.y - r.y) < 6 && r.x > l.x;
+      return l.y > r.y + r.height - 6 && l.y - r.y - r.height < 9 && l.x > r.x - 4 && l.x < r.x + Math.min(r.width, 60);
+    });
+    if (!passt) funde.push(`Zeile ${f.zeile}: ${f.feld.split(".").pop()} sitzt nicht bei der Beschriftung`);
+    if (typeof f.wert !== "string") continue;
+    const da = teile.filter((t: any) => t.t === f.wert && t.x >= r.x - 1 && t.y >= r.y - 1 && t.y <= r.y + r.height);
+    if (!da.length) funde.push(`Zeile ${f.zeile}: „${f.wert}“ steht nicht (ganz) im Feld`);
+    else if (da[0].x + da[0].b > r.x + r.width) funde.push(`Zeile ${f.zeile}: „${f.wert}“ ist abgeschnitten`);
+  }
+  // Gegenprobe am ausfüllbaren PDF: angekreuzt und beschriftet ist genau das Zugeordnete — sonst nichts (7a/7b, Unterschrift, Datum).
+  const offen = (await PDFDocument.load((await IRSF.irsFuellen("irs_ss4", akte, { flach: false })).pdf)).getForm();
+  const gesetzt = offen.getFields().filter((f) => (f instanceof PDFCheckBox && f.isChecked()) || (f instanceof PDFTextField && !!f.getText())).map((f) => f.getName()).sort();
+  const soll = belegung.felder.map((f) => f.feld).sort();
+  if (JSON.stringify(gesetzt) !== JSON.stringify(soll)) funde.push(`gesetzte Felder weichen ab: ${gesetzt.filter((x) => !soll.includes(x)).concat(soll.filter((x) => !gesetzt.includes(x))).join(", ")}`);
+  return funde;
 }
 function schreiben(name: string, b: Uint8Array | Buffer) { mkdirSync(pdfOrt, { recursive: true }); writeFileSync(path.join(pdfOrt, name), b); console.log(`  → ${path.join(pdfOrt, name)}`); }

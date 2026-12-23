@@ -32,6 +32,7 @@ import "@/styles/gespraech.css";
 import "@/styles/terminseite.css";
 
 const T = VORSORGE_TEXTE;
+type BuchungBody = { termin: string } & Record<string, unknown>;
 async function senden(pfad: string, body: unknown): Promise<{ ok: boolean; json: any }> {
   const r = await fetch(`/api/fiaon${pfad}`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) }).catch(() => null);
   const json = r ? await r.json().catch(() => null) : null;
@@ -113,7 +114,7 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
   const oben = () => window.scrollTo({ top: 0, behavior: "auto" });
 
   /** Buchen mit Vorhang: Die Uhr läuft, solange der Server arbeitet, und geht erst auf, wenn der Termin wirklich steht. */
-  async function buchenMitVorhang(body: { termin: string }): Promise<boolean> {
+  async function buchenMitVorhang(body: BuchungBody): Promise<boolean> {
     if (bewegungAus()) { const ok = await handlung("buchen", body); if (ok) oben(); return ok; }
     setVorhang({ stand: "laeuft", wann: gespraechTerminLang(body.termin) });
     const r = await Promise.all([lage.vorschau ? warte(1500).then(() => handlung("buchen", body)) : handlung("buchen", body), warte(1300)]).then((x) => x[0], () => false);
@@ -218,7 +219,7 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
 // ═══════════════════════════════════════════════════════════════════════════
 function Buchen({ lage, p, liste, setAngebotId, wunsch, handlung, buchenMitVorhang, meldung }: {
   lage: VorsorgeLage; p: VorsorgePartner; liste: VorsorgePartner[]; setAngebotId: (n: number) => void; wunsch: { iso: string } | null;
-  handlung: (pfad: string, body: unknown) => Promise<boolean>; buchenMitVorhang: (body: { termin: string }) => Promise<boolean>; meldung: { text: string; gut: boolean } | null;
+  handlung: (pfad: string, body: unknown) => Promise<boolean>; buchenMitVorhang: (body: BuchungBody) => Promise<boolean>; meldung: { text: string; gut: boolean } | null;
 }) {
   const [themen, setThemen] = useState<string[]>(() => lage.ueberblick.themen.filter((t) => p.themen.some((x) => x.key === t)));
   const [art, setArt] = useState(p.arten[0]?.key ?? "telefon");
@@ -307,7 +308,7 @@ function Buchen({ lage, p, liste, setAngebotId, wunsch, handlung, buchenMitVorha
             </div>
           )}
           <div className="gs-feld">
-            {!nachrichtAn ? <button type="button" className="gs-leise" onClick={() => setNachrichtAn(true)}>{p.profil.herrFrau} vorab etwas mitgeben</button> : (
+            {!nachrichtAn ? <button type="button" className="gs-leise" onClick={() => setNachrichtAn(true)}>{beugen(p.profil.herrFrau)} vorab etwas mitgeben</button> : (
               <label>Ihre Nachricht (freiwillig)
                 <textarea rows={3} maxLength={GESPRAECH_NACHRICHT_MAX} value={nachricht} onChange={(e) => setNachricht(e.target.value)} placeholder="Zum Beispiel: Wir bekommen im Frühjahr unser zweites Kind." autoFocus />
                 <small>Bitte nichts zu Gesundheit, Einkommen oder Schulden. Das besprechen Sie persönlich.</small>

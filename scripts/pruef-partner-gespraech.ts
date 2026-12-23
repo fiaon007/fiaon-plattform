@@ -99,7 +99,7 @@ async function teilB() {
   const L = await import("../server/lib/fiaon-koop-lieferung"); const V = await import("../server/lib/fiaon-vorsorge"); const P = await import("../server/lib/fiaon-partner-gespraech"); const C = await import("../server/lib/fiaon-partner-crm");
   const S = await import("../shared/fiaon-vorsorge"); const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
   await A.ensureAngebotTabellen(); await L.ensureKoopTabellen(); await V.ensureVorsorgeTabellen(); await C.ensurePartnerTabellen();
-  const st = Date.now().toString(36); const adr = (v: string) => `${v}.${st}@pruefstand.test`; const ids: number[] = []; let angebotId = 0; let firmaId = 0;
+  const st = Date.now().toString(36); const adr = (v: string) => `${v}.${st}@pruefstand.test`; const ids: number[] = []; let angebotId = 0; let firmaId = 0; let tuerVorher: { value: string } | undefined;
   const person = async (vor: string, nach: string) => { const [p] = (await sqlPool`INSERT INTO fiaon_persons (person_ref, first_name, last_name, primary_email, primary_phone, country, birthdate, created_at, updated_at) VALUES (${`PG-${st}-${vor}`.toUpperCase()}, ${vor}, ${nach}, ${adr(vor.toLowerCase())}, ${`+49176${String(Date.now()).slice(-7)}${ids.length}`}, 'DE', '1985-04-02', NOW(), NOW()) RETURNING id`) as any[]; ids.push(Number(p.id)); return Number(p.id); };
   const an = (v: string) => brevo.filter((m) => m.an === adr(v)); const vertrag = async () => (await A.angebotLesen({ id: angebotId }))!;
   const ics = (m?: Mail) => (m?.anhang[0] ? Buffer.from(m.anhang[0].content, "base64").toString("utf8").replace(/\r\n /g, "") : "");
@@ -121,6 +121,7 @@ async function teilB() {
     const zs = await L.koopZeitenSetzen(await vertrag(), { dauerMin: 60, arten: ["telefon", "video", "vor_ort"], woche: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((t) => [t, [{ von: "09:00", bis: "12:00" }, { von: "13:00", bis: "18:00" }]])) }, "Paul"); ok(zs.ok, "Zeiten mit Mittagspause gespeichert", zs);
 
     console.log("\nB1b — Seite für Kunden zu (Vorgabe)");
+    [tuerVorher] = (await sqlPool`SELECT value FROM fiaon_settings WHERE key = 'gespraech_kunden_an'`) as any[];
     await sqlPool`DELETE FROM fiaon_settings WHERE key = 'gespraech_kunden_an'`;
     const zu = await V.vorsorgeLage(klara, { kontext: "karte" }); ok(!zu.zeigen && !zu.buchbar, "solange die Seite zu ist: keine Karte im Kundenbereich");
     const zuB = await V.vorsorgeBuchen(klara, { angebotId, themen: ["sparen"], termin: "x", art: "telefon", einwilligung: true }, { quelle: "link", ip: null, userAgent: null }); ok(!zuB.ok, "… und keine Buchung über einen Link");
@@ -193,6 +194,7 @@ async function teilB() {
     const [vl] = (await sqlPool`SELECT note FROM fiaon_contact_log WHERE person_id = ${karl} ORDER BY id DESC LIMIT 1`) as any[]; ok(/Gespräch geführt \(Meldung des Partners, ohne Inhalte\)/.test(vl?.note ?? ""), "steht in der Akte, ohne Inhalte", vl?.note);
   } finally {
     await sqlPool`DELETE FROM fiaon_settings WHERE key = 'gespraech_kunden_an'`.catch(() => null);
+    if (tuerVorher) await sqlPool`INSERT INTO fiaon_settings (key, value, updated_at) VALUES ('gespraech_kunden_an', ${tuerVorher.value}, NOW())`.catch(() => null); // Schalter wie vorher
     if (angebotId) for (const t of ["fiaon_koop_kontakte", "fiaon_koop_einwilligungen"]) await sqlPool.unsafe(`DELETE FROM ${t} WHERE angebot_id = ${angebotId}`);
     if (firmaId) { await sqlPool`DELETE FROM fiaon_partner_verlauf WHERE firma_id = ${firmaId}`; await sqlPool`DELETE FROM fiaon_partner_dokumente WHERE firma_id = ${firmaId}`; await sqlPool`DELETE FROM fiaon_partner_firmen WHERE id = ${firmaId}`; }
     if (ids.length) { for (const t of ["fiaon_vorsorge_ueberblick", "fiaon_koop_einwilligungen", "fiaon_contact_log", "fiaon_applications"]) await sqlPool.unsafe(`DELETE FROM ${t} WHERE person_id = ANY('{${ids.join()}}'::int[])`); }

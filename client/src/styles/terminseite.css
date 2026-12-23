@@ -26,12 +26,12 @@
 .gs-worte[data-da] i { transform: none; }
 
 /* ── Der Stoff ───────────────────────────────────────────────────────────── */
-.gs-stoff { --mx: 72%; --my: 12%; position: relative; isolation: isolate; color: #fff; background: linear-gradient(168deg, #1a294b 0%, #111d3a 46%, #0b1530 100%); }
+.gs-stoff { --mx: 72%; --my: 12%; --hell: .17; position: relative; isolation: isolate; color: #fff; background: linear-gradient(168deg, #1a294b 0%, #111d3a 46%, #0b1530 100%); }
 .gs-stoff::before, .gs-stoff::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
 .gs-stoff::before { background:
     repeating-linear-gradient(45deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(150, 185, 245, .075) 0 1px, transparent 1px 88px), repeating-linear-gradient(0deg, rgba(150, 185, 245, .075) 0 1px, transparent 1px 88px); }
-.gs-stoff::after { background: repeating-linear-gradient(90deg, rgba(150, 200, 255, .42) 0 1px, transparent 1px 88px), repeating-linear-gradient(0deg, rgba(150, 200, 255, .42) 0 1px, transparent 1px 88px), radial-gradient(520px circle at var(--mx) var(--my), rgba(64, 128, 255, .2), transparent 70%);
+.gs-stoff::after { background: repeating-linear-gradient(90deg, rgba(150, 200, 255, var(--hell)) 0 1px, transparent 1px 88px), repeating-linear-gradient(0deg, rgba(150, 200, 255, var(--hell)) 0 1px, transparent 1px 88px), radial-gradient(520px circle at var(--mx) var(--my), rgba(64, 128, 255, .2), transparent 70%);
   -webkit-mask-image: radial-gradient(460px circle at var(--mx) var(--my), #000, transparent 74%); mask-image: radial-gradient(460px circle at var(--mx) var(--my), #000, transparent 74%); }
 .gs-tafel { position: relative; border-radius: var(--stufe) var(--stufe) 0 0; margin-top: calc(-1 * var(--stufe)); padding-bottom: var(--stufe); }
 
@@ -183,7 +183,7 @@
 
 /* ═══ Ab 680 px: Das Foto steht links bündig, sein Hintergrund geht in den Seitengrund über. ═══ */
 @media (min-width: 680px) {
-  .gs { --rand: 40px; --stufe: 48px; }
+  .gs { --rand: 40px; --stufe: 48px; } .gs-stoff { --hell: .42; }
   .gs h1 { font-size: clamp(44px, min(7.1vw, 12.2vh), 118px); line-height: .95; color: var(--tiefe); }
   .gs-lead { font-size: clamp(18px, 1.5vw, 21px); }
   .gs-auftakt { --nx: 0; --ny: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); --hoch: calc(100svh + 20px); min-height: max(600px, var(--hoch)); padding-bottom: var(--stufe); overflow: clip; }

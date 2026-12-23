@@ -54,6 +54,7 @@ import { GLOBAL_PFLICHTHINWEIS } from "../../../fiaon-global";
 import { SCHRITTE_KOPF, beleg, satz, weitererSatz } from "../../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../../ein-produkt";
 import { QUELLEN_WISSEN_EN as Q, QUELLEN_RECHT_EN as R, QUELLEN_STAATEN_EN, STAAT_EN, IRS_EN } from "../../fakten-en";
+import { AUFLOESEN_BLOECKE_EN, AUFLOESEN_FRAGEN_EN } from "../e629/ausbau";
 
 const S = "2026-10-27";
 const FL = STAAT_EN.florida;
@@ -97,10 +98,10 @@ export const SEITE: GlobalSeite = {
   schwester: "/business/wissen/llc-retten-oder-aufloesen",
   art: "wissen",
   seo: {
-    titel: "Dissolve or reinstate a non-resident US LLC — FIAON Global",
+    titel: "Close or dissolve a US LLC as a non-resident — FIAON Global",
     beschreibung: "Dissolve or reinstate a US LLC as a non-resident: what applies in Florida, Wyoming and Delaware, the statutory deadlines and the IRS rules on Form 5472.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23",
   erschienen: S,
   kennung: "FG · 50",
   auge: "Knowledge · Existing LLC",
@@ -197,6 +198,8 @@ export const SEITE: GlobalSeite = {
         { titel: "Completion in the country of residence", text: "Three points remain: clarify the tax consequences of the dissolution, submit the notification under section 138 AO and keep all documents. They are kept for as long as limitation periods run in the US and in the country of residence." },
       ],
     },
+    AUFLOESEN_BLOECKE_EN[0],
+    AUFLOESEN_BLOECKE_EN[1],
     {
       typ: "text", id: "dach", h2: "The consequences in Germany, Austria and Switzerland",
       absaetze: [
@@ -248,9 +251,10 @@ export const SEITE: GlobalSeite = {
     { f: "My registered agent has resigned — what now?", a: "You designate a new registered agent before the state’s deadline expires. In Florida, the previous agent’s appointment ends on the thirty-first day after its resignation is filed. Without an agent, Florida may dissolve the company administratively. Delaware cancels the LLC if no successor is designated within thirty days. The new agent accepts the appointment in writing, and the company files the change with the state." },
     { f: "What do I have to report in Germany when I dissolve the LLC?", a: "That depends on how the LLC is classified. Under section 138(2) AO, you report giving up an interest in a foreign partnership. The same applies to the disposal of an interest in a foreign corporation above the statutory thresholds. The notification is made with the tax return, no later than fourteen months after the end of the year. The classification in your case is a matter for a tax adviser." },
     { f: "Does FIAON Global also take over an LLC that was formed elsewhere?", a: `Yes. ${UNTERLAGEN_ZUERST} It sets out the open routes, the state fees and your fee. After that, we file what you instruct, with your power of attorney; a dissolution only on your instruction in text form. Outstanding filings with the IRS rest with a US certified public accountant (CPA) from our partner network. If the company is to carry on, you may continue with annual administration from the second year; it does not renew automatically.` },
+    ...AUFLOESEN_FRAGEN_EN,
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-llc-disadvantages"],
+  weiter: ["/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-llc-disadvantages", "/en/business/knowledge/review-an-existing-us-llc"],
   quellen: [
     Q.floridaAufloesung,
     QUELLEN.fl0715,

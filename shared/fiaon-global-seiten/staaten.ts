@@ -23,6 +23,8 @@ import { STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "../fiaon-global-bundesstaa
 import { beleg, satz, sechsSchritte, vierSchritte } from "../fiaon-global-saetze";
 import { STAAT_SEITENTEXT, staatEintragung } from "./bundesstaat-wahl";
 import type { GlobalBlock, GlobalSeite } from "./typen";
+import { FLORIDA_BLOECKE, FLORIDA_FRAGEN } from "./e629/ausbau";
+import { staatAbwaegung } from "./us-staaten/abwaegung";
 
 /** Tag der letzten inhaltlichen Änderung (E-510: Wortlaut nach dem Sprachleitfaden). */
 const STAND_SEITE = "2026-12-02";
@@ -68,10 +70,10 @@ export const STAATEN: GlobalSeite[] = [
     pfad: "/business/florida",
     art: "staat",
     seo: {
-      titel: "Florida LLC gründen: Kosten und Pflichten — FIAON Global",
+      titel: "Florida LLC gründen: Kosten, Vorteile, Schritte — FIAON Global",
       beschreibung: `Florida LLC: ${STAAT.florida.gruendung} Gründungsgebühr, ${STAAT.florida.jahr} Annual Report bis 1. Mai, Registered Agent mit Anschrift in Florida. Mit Quellen und Stand.`,
     },
-    stand: STAND_SEITE,
+    stand: "2026-12-23",
     kennung: "FG · 19",
     auge: "Wissen · Bundesstaat",
     h1: "Florida LLC.",
@@ -106,6 +108,7 @@ export const STAATEN: GlobalSeite[] = [
         ],
         fuss: [`Stand ${FAKTEN_STAND}; Quellen am Ende der Seite.`],
       },
+      staatAbwaegung("FL", "de"),
       {
         typ: "text", id: "wann", h2: "Wann Florida passt",
         absaetze: ["Florida ist kein Steuerstaat und kein Investorenstaat. Es ist der Staat für Unternehmen, die dort tätig sind. Florida passt, wenn:"],
@@ -117,6 +120,7 @@ export const STAATEN: GlobalSeite[] = [
         ],
         nach: STAAT.florida.llcSteuer,
       },
+      ...FLORIDA_BLOECKE,
       vergleich(2),
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
@@ -135,9 +139,10 @@ export const STAATEN: GlobalSeite[] = [
       { f: "Zahlt eine Florida-LLC Körperschaftsteuer?", a: "Eine LLC, die steuerlich nicht als eigenes Steuersubjekt gilt, gibt keine eigene Florida-Erklärung ab. Gehört sie einer Kapitalgesellschaft wie einer GmbH, gibt diese eine Florida-Erklärung ab; Corporations zahlen 5,5 % mit einem Freibetrag von 50.000 $." },
       { f: "Wie lange dauert die Gründung in Florida?", a: staatEintragung("florida", "de") },
       { f: "Brauche ich eine Adresse in Florida?", a: "Die Gesellschaft braucht einen Registered Agent mit Anschrift in Florida. Den Registered Agent und die US-Geschäftsadresse stellen wir im ersten Jahr." },
+      ...FLORIDA_FRAGEN,
     ],
     paket: "global_struktur",
-    weiter: ["/business/miami", "/business/delaware", "/business/wyoming", "/business/wissen/bundesstaat-waehlen"],
+    weiter: ["/business/miami", "/business/delaware", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/business/bundesstaaten", "/business/wissen/llc-name-pruefen"],
     quellen: QUELLEN_STAATEN.florida,
   },
 
@@ -149,7 +154,7 @@ export const STAATEN: GlobalSeite[] = [
       titel: "Delaware LLC gründen: Kosten und Pflichten — FIAON Global",
       beschreibung: `Delaware LLC: ${STAAT.delaware.gruendung} Gründungsgebühr, ${STAAT.delaware.jahr} Jahressteuer zum 1. Juni, Express des Staats gegen Eilgebühr. Wann Delaware passt — mit Quellen und Stand.`,
     },
-    stand: STAND_SEITE,
+    stand: "2026-12-23",
     kennung: "FG · 20",
     auge: "Wissen · Bundesstaat",
     h1: "Delaware LLC.",
@@ -183,6 +188,7 @@ export const STAATEN: GlobalSeite[] = [
         ],
         fuss: [STAAT.delaware.jahrAlt, `Stand ${FAKTEN_STAND}; Quellen am Ende der Seite.`],
       },
+      staatAbwaegung("DE", "de"),
       {
         typ: "karten", id: "wann", h2: "Wann Delaware passt — und wann nicht", spalten: 3,
         karten: [
@@ -211,7 +217,7 @@ export const STAATEN: GlobalSeite[] = [
       { f: "Muss sich eine Delaware-Gesellschaft in anderen Staaten registrieren?", a: "Ist sie in einem anderen Staat tätig, in der Regel ja — mit eigenen Gebühren dort." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/wissen/bundesstaat-waehlen", "/business/wissen/llc-oder-corporation", "/business/florida", "/business/wyoming"],
+    weiter: ["/business/wissen/bundesstaat-waehlen", "/business/wissen/llc-oder-corporation", "/business/florida", "/business/wyoming", "/business/bundesstaaten", "/business/wissen/llc-name-pruefen"],
     quellen: QUELLEN_STAATEN.delaware,
   },
 
@@ -223,7 +229,7 @@ export const STAATEN: GlobalSeite[] = [
       titel: "Wyoming LLC gründen: Kosten und Pflichten — FIAON Global",
       beschreibung: `Wyoming LLC: ${STAAT.wyoming.gruendung} Gründungsgebühr, License Tax ${STAAT.wyoming.jahr} im Jahr, keine Körperschaftsteuer des Staats. Mit Quellen und Stand.`,
     },
-    stand: STAND_SEITE,
+    stand: "2026-12-23",
     kennung: "FG · 21",
     auge: "Wissen · Bundesstaat",
     h1: "Wyoming LLC.",
@@ -257,6 +263,7 @@ export const STAATEN: GlobalSeite[] = [
         ],
         fuss: [`Stand ${FAKTEN_STAND}; Quellen am Ende der Seite.`],
       },
+      staatAbwaegung("WY", "de"),
       {
         typ: "text", id: "wann", h2: "Wann Wyoming passt",
         absaetze: [
@@ -286,7 +293,7 @@ export const STAATEN: GlobalSeite[] = [
       { f: "Wie lange dauert die Eintragung in Wyoming?", a: staatEintragung("wyoming", "de") },
     ],
     paket: "global_struktur",
-    weiter: ["/business/wissen/us-llc-steuern", "/business/florida", "/business/delaware", "/business/wissen/bundesstaat-waehlen"],
+    weiter: ["/business/wissen/us-llc-steuern", "/business/florida", "/business/delaware", "/business/wissen/bundesstaat-waehlen", "/business/bundesstaaten", "/business/wissen/llc-name-pruefen"],
     quellen: QUELLEN_STAATEN.wyoming,
   },
 ];

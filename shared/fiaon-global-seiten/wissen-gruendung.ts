@@ -34,6 +34,7 @@ import {
 import { EIN_PRODUKT } from "./ein-produkt";
 import { EIN_WEG, FAKTEN_STAND, FRISTEN, IRS, MARKT, QUELLEN_STAATEN, QUELLEN_WISSEN as Q, SCHWELLEN, STAAT } from "./fakten";
 import type { GlobalSeite } from "./typen";
+import { ITIN_BLOECKE, ITIN_FRAGEN } from "./e629/ausbau";
 
 /** Tag der Erstveröffentlichung (E-232). */
 const ERSCHIENEN = "2026-09-23";
@@ -181,7 +182,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Muss eine neue LLC noch eine BOI-Meldung abgeben?", a: "Nein, wenn sie in den USA gegründet wurde. Seit dem 14. August 2026 sind US-Gesellschaften endgültig von der BOI-Meldung befreit. Meldepflichtig bleiben ausländische Gesellschaften, die sich in einem Bundesstaat registrieren." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-firmengruendung", "/business/wissen/bundesstaat-waehlen", "/business/wissen/ein-beantragen", "/business/wissen/registered-agent-adresse"],
+    weiter: ["/business/us-firmengruendung", "/business/wissen/bundesstaat-waehlen", "/business/wissen/ein-beantragen", "/business/wissen/registered-agent-adresse", "/business/bundesstaaten", "/business/wissen/llc-name-pruefen", "/business/wissen/operating-agreement"],
     quellen: [QUELLEN_STAATEN.florida[0], QUELLEN_STAATEN.delaware[0], QUELLEN_STAATEN.wyoming[0], Q.ein, Q.boiEnde, Q.caa, Q.ao138],
     prio: 0.7,
   },
@@ -300,7 +301,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Was mache ich, wenn das EIN-Schreiben verloren ist?", a: "Die IRS bestätigt die Nummer auf Anfrage erneut (Letter 147C). Viele Institute akzeptieren diese Bestätigung anstelle des ursprünglichen Schreibens (CP 575)." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/ein-itin", "/business/wissen/itin-beantragen", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen"],
+    weiter: ["/business/ein-itin", "/business/wissen/itin-beantragen", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen", "/business/wissen/llc-name-pruefen"],
     quellen: [Q.ss4, Q.ein, Q.smllc, Q.f8822b],
   },
 
@@ -311,9 +312,9 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
     art: "wissen",
     seo: {
       titel: "ITIN beantragen aus Deutschland: Form W-7 — FIAON Global",
-      beschreibung: "ITIN mit Form W-7 beantragen: wer sie braucht, welcher steuerliche Grund trägt, Reisepass und Acceptance Agent, Verfall — mit Quellen und Stand.",
+      beschreibung: "ITIN aus Deutschland beantragen: Form W-7 Zeile für Zeile, die fünf Ausnahmen, Reisepass, Anschrift der IRS, Dauer und Verfall — mit Quellen und Stand.",
     },
-    stand: S,
+    stand: "2026-12-23",
     erschienen: ERSCHIENEN,
     kennung: "FG · 32",
     auge: "Wissen · Steuernummer",
@@ -375,6 +376,9 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
           `Acceptance Agents berechnen für Bestätigung und Einreichung ${MARKT.acceptanceAgent} (marktüblich, ${FAKTEN_STAND}).`,
         ],
       },
+      ITIN_BLOECKE[0],
+      ITIN_BLOECKE[1],
+      ITIN_BLOECKE[2],
       {
         typ: "text", id: "verfall", h2: "Verfall der ITIN",
         absaetze: [
@@ -417,6 +421,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Muss ich für die ITIN meinen Reisepass aus der Hand geben?", a: "Nein, Sie müssen ihn nicht in die USA senden. Statt des Originals genügt eine Kopie, die die ausstellende Behörde beglaubigt hat. Alternativ bestätigt ein von der IRS zugelassener Certifying Acceptance Agent Ihren Reisepass." },
       { f: "Kann ich eine ITIN nur für eine Kreditkarte beantragen?", a: "Nein. Die IRS vergibt ITINs nur für steuerliche Zwecke; der Antrag braucht eine Steuererklärung oder eine Ausnahme. Manche Kartenherausgeber fragen nach der ITIN." },
       { f: "Verfällt eine ITIN?", a: "Ja, wenn sie drei Steuerjahre in Folge auf keiner US-Steuererklärung steht. Sie verfällt dann zum 31. Dezember des dritten Jahres. Sie erneuern sie mit Form W-7." },
+      ...ITIN_FRAGEN,
     ],
     paket: "global_struktur",
     weiter: ["/business/ein-itin", "/business/wissen/ein-beantragen", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/llc-steuererklaerung"],
@@ -531,7 +536,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Was passiert, wenn meine LLC keinen Registered Agent hat?", a: "Sie verliert ihren ordnungsgemäßen Status beim Staat. Bleibt der Mangel bestehen, kann der Staat sie auflösen. Klagen erreichen Sie dann möglicherweise nicht rechtzeitig." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-firmengruendung", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen", "/business/florida"],
+    weiter: ["/business/us-firmengruendung", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen", "/business/florida", "/business/wissen/bestehende-llc-pruefen"],
     quellen: [QUELLEN_STAATEN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN.wyoming[1], Q.cip],
   },
 
@@ -650,7 +655,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Brauche ich für die US-Steuererklärung eine ITIN?", a: "Wer als Person eine eigene US-Erklärung abgibt, etwa Form 1040-NR, braucht eine ITIN oder SSN. Für Form 5472 genügt die EIN der Gesellschaft; für den Gesellschafter lässt die IRS eine Referenznummer zu." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-pflichten", "/business/wissen/form-5472", "/business/wissen/us-llc-steuern", "/business/wissen/tochter-oder-zweigniederlassung"],
+    weiter: ["/business/us-pflichten", "/business/wissen/form-5472", "/business/wissen/us-llc-steuern", "/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/bestehende-llc-pruefen"],
     quellen: [Q.i5472, Q.i1120, Q.i1040nr, Q.i1065, Q.i1120f, Q.abzug1446, Q.fbar, Q.dba],
   },
 

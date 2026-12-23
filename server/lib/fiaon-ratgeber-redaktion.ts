@@ -57,7 +57,7 @@ import { SEO_SEITEN } from "@shared/fiaon-seo-seiten";
 import { GLOBAL_SEITEN } from "@shared/fiaon-global-seiten/alle";
 // E-509 (12.11.2026): EIN Produkt statt vier Pakete — die Redaktion schreibt über das eine Mandat (Name, Preis, Leistungen aus einer Quelle).
 // E-629 (23.12.2026): Themenplan, 90-Tage-Pause je Kernthema, feste Seiten, „DACH“-Abstand, Adressen am ganzen Wort.
-import { ALLTAGSWORTE, adresseKuerzen, dachGesperrt, festeSeiteDoppelt, kernDoppelt, offenerPlan, ohneDach, planTag } from "./fiaon-redaktion-lenkung";
+import { ALLTAGSWORTE, MONATE, adresseKuerzen, dachGesperrt, festeSeiteDoppelt, kernDoppelt, offenerPlan, ohneDach, planTag } from "./fiaon-redaktion-lenkung";
 import { EIN_PRODUKT } from "@shared/fiaon-global-seiten/ein-produkt";
 import { START_ARTIKEL } from "./fiaon-ratgeber-start";
 import { START_ARTIKEL_2 } from "./fiaon-ratgeber-start-2";
@@ -322,8 +322,8 @@ export function anlassWoerter(s: string): string[] {
   return Array.from(new Set(themenWoerter(s).filter((w) => !FELDWORTE.has(w)).map(stamm).filter((w) => w.length >= 3 && !FELDWORTE.has(w) && !FELDSTAEMME.has(w))));
 }
 /** Derselbe Anlass wie ein Artikel desselben Bereichs aus den letzten 14 Tagen? null = frei. Rein. */
-export function anlassDoppelt(k: { titel: string; keyword: string }, kuerzlich: VorhandenesThema[], jetztMs: number): string | null {
-  const neu = anlassWoerter(`${k.titel} ${k.keyword}`);
+export function anlassDoppelt(k: { titel: string; keyword: string }, kuerzlich: VorhandenesThema[], jetztMs: number, ohneMonate = false): string | null {
+  const neu = anlassWoerter(`${k.titel} ${k.keyword}`).filter((w) => !ohneMonate || !MONATE.has(w));
   for (const v of kuerzlich) {
     const am = v.am ? Date.parse(v.am) : NaN;
     if (!Number.isFinite(am) || jetztMs - am > ANLASS_TAGE * 86_400_000) continue;
@@ -860,7 +860,7 @@ async function themaMitWand(b: Bereich, heute: string, ki: RedaktionKi, lauf: La
     await zaehlen();
     const r = await ki.themaFinden({ bereich: b, heute, vorhandene: eigene, offenePlanthemen, ausschliessen, planZuerst, ohneDach: keinDach });
     if (keinDach) r.recherche.titel = ohneDach(r.recherche.titel);
-    const doppelt = themaDoppelt(r.recherche, vorhandene) ?? anlassDoppelt(r.recherche, eigene, Date.now())
+    const doppelt = themaDoppelt(r.recherche, vorhandene) ?? anlassDoppelt(r.recherche, eigene, Date.now(), b === "business")
       ?? (b === "business" ? kernDoppelt(r.recherche, eigene, Date.now(), anlassWoerter) ?? festeSeiteDoppelt(r.recherche, seiten, anlassWoerter) : null);
     if (!r.recherche.titel || !r.recherche.keyword) { ausschliessen.push("(leerer Titel)"); continue; }
     if (r.recherche.fakten.length < 3) { ausschliessen.push(`${r.recherche.titel} — zu wenige belegte Fakten`); continue; }

@@ -272,7 +272,7 @@ export const SEITE: GlobalSeite = {
     { f: "What does FIAON Global handle, and what does my tax adviser handle?", a: `We form the LLC, prepare the formation documents including the operating agreement, and apply for the EIN and the ITIN. The registered agent and the first annual US filing are included in the first year. Your tax adviser handles ongoing bookkeeping and tax returns in Germany, including the section 138 AO notification; the documents for this are in your portal once the company is registered.` },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/us-llc-tax", "/en/business/from-germany", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-disadvantages"],
+  weiter: ["/en/business/knowledge/us-llc-tax", "/en/business/from-germany", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-disadvantages", "/en/business/knowledge/operating-agreement"],
   quellen: [
     QL.ao10, Q.ao138, QL.ao379, QL.ao12, QL.ao20, QL.kstg1, QL.bmf, QL.bfh, QL.gewo14, QL.gewstg2, QL.hgb13d,
     QL.ustg3a, QL.ustg13b, QL.ustg14, QL.ustg14a, QL.ustg18, QL.ustg19, QL.ustg27, QL.ustg27a, QL.ao141, QL.ao147, QL.ddg5,

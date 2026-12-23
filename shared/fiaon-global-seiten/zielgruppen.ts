@@ -138,7 +138,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Wie lange dauert die Gründung der Tochter?", a: "Das hängt vom Bundesstaat und von den Unterlagen der Muttergesellschaft ab. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“." },
     ],
     paket: "global_banking",
-    weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten"],
+    weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten", "/business/wissen/mitarbeiter-usa-entsenden"],
   },
 
   // ─────────────────────────────────────────────────────────────────────────

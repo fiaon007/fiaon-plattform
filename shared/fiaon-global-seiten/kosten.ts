@@ -185,7 +185,7 @@ export const KOSTEN: GlobalSeite[] = [
       { f: "Was zahle ich wann?", a: S12 },
       { f: "Warum ist das Honorar höher als die Staatsgebühr?", a: "Weil es mehr umfasst als die Anmeldung beim Bundesstaat: die Unterlagen Ihrer Gesellschaft, Ihr US-Büro im ersten Jahr und die Anträge für EIN und ITIN. Hinzu kommen die erste US-Meldung und vollständig vorbereitete Konto- und Kartenanträge. Die Honorare der Partner für die Leistungen Ihres Vertrags trägt FIAON." },
     ],
-    weiter: ["/business/delaware", "/business/florida", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/business/vergleich", "/business/ablauf", "/business/privatpersonen", "/business/us-pflichten"],
+    weiter: ["/business/delaware", "/business/florida", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/business/vergleich", "/business/ablauf", "/business/privatpersonen", "/business/us-pflichten", "/business/bundesstaaten"],
     quellen: [...QUELLEN_STAATEN.florida.slice(0, 2), QUELLEN_STAATEN.delaware[0], QUELLEN_STAATEN.delaware[1], QUELLEN_STAATEN.wyoming[0], QUELLEN_STAATEN.wyoming[1], QUELLEN_IRS[0], QUELLEN_IRS[2], QUELLEN_IRS[4]],
   },
 ];

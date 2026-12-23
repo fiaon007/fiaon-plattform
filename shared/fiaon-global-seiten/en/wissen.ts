@@ -17,6 +17,7 @@ import { GLOBAL_VERBUNDEN_EN } from "../../fiaon-global-partner";
 import { FAKTEN_STAND_EN, IRS_EN, QUELLEN_IRS_EN, QUELLEN_RECHT_EN, QUELLEN_STAATEN_EN } from "../fakten-en";
 import type { GlobalSeite } from "../typen";
 import { bundesstaatWahlSeite } from "../bundesstaat-wahl";
+import { LLC_GMBH_BLOECKE_EN, LLC_GMBH_FRAGEN_EN, QUELLE_CFR7701_EN } from "./e629/ausbau";
 
 /** Date of first publication (E-234). */
 const ERSCHIENEN = "2026-09-24";
@@ -107,6 +108,8 @@ export const WISSEN_EN: GlobalSeite[] = [
           { pfad: "/en/business/knowledge/checking-providers", tag: "Providers" },
           { pfad: "/en/business/knowledge/us-market-entry", tag: "Market entry" },
           { pfad: "/en/business/knowledge/us-llc-disadvantages", tag: "Trade-offs" },
+          { pfad: "/en/business/knowledge/check-an-llc-name", tag: "Name" },
+          { pfad: "/en/business/knowledge/operating-agreement", tag: "Agreement" },
         ],
       },
       {
@@ -151,12 +154,15 @@ export const WISSEN_EN: GlobalSeite[] = [
         eintraege: [
           { pfad: "/en/business/knowledge/amazon-stripe-paypal-us-llc", tag: "Platforms" },
           { pfad: "/en/business/knowledge/e2-visa-own-us-company", tag: "Visa" },
+          { pfad: "/en/business/knowledge/posting-employees-to-the-us", tag: "Employees" },
           { pfad: "/en/business/knowledge/reinstate-or-dissolve-us-llc", tag: "Existing LLC" },
+          { pfad: "/en/business/knowledge/review-an-existing-us-llc", tag: "Existing LLC" },
         ],
       },
       {
         typ: "verzeichnis", id: "staaten", h2: "The states",
         eintraege: [
+          { pfad: "/en/business/us-states", tag: "All 51" },
           { pfad: "/en/business/florida", tag: "State" },
           { pfad: "/en/business/delaware", tag: "State" },
           { pfad: "/en/business/wyoming", tag: "State" },
@@ -370,10 +376,10 @@ export const WISSEN_EN: GlobalSeite[] = [
     schwester: "/business/wissen/llc-oder-gmbh",
     art: "wissen",
     seo: {
-      titel: "US LLC vs GmbH: the comparison — FIAON Global",
+      titel: "Is a GmbH the same as an LLC? GmbH vs LLC — FIAON Global",
       beschreibung: "US LLC or German GmbH compared: formation, share capital, notary, liability, tax and obligations. Plus the usual structure combining both, with sources.",
     },
-    stand: S,
+    stand: "2026-12-23",
     erschienen: ERSCHIENEN,
     kennung: "FG · 25",
     auge: "Knowledge · Legal form",
@@ -416,6 +422,7 @@ export const WISSEN_EN: GlobalSeite[] = [
           "This keeps the liability and the figures of the US business separate. For tax purposes, what matters is where the LLC is managed and how the tax office classifies it. These questions belong with a tax adviser before formation. If a GmbH owns a Florida LLC, the GmbH also files its own tax return in Florida.",
         ],
       },
+      ...LLC_GMBH_BLOECKE_EN,
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
@@ -430,9 +437,10 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Is an LLC the same as a GmbH?", a: "Not quite. Both limit liability. The LLC needs neither a notary nor minimum capital, and its constitution, the operating agreement, can be drafted freely." },
       { f: "Can my GmbH form a US LLC?", a: "Yes. The GmbH becomes the shareholder of the LLC. The documents then include the GmbH’s commercial register extract and the passports of its managing directors. If you request your proposal via the fee calculator, you personally become the shareholder. If your GmbH, AG or holding company is to hold the shares, we agree this with you in a call." },
       { f: "Does an LLC pay less tax than a GmbH?", a: "As a rule, no. Both are taxable where they are managed. The LLC also brings reporting duties in the US." },
+      ...LLC_GMBH_FRAGEN_EN,
     ],
-    weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-llc-tax"],
-    quellen: [QUELLE_GMBHG5, QUELLE_AO10, QUELLE_AO138, QUELLEN_STAATEN_EN.florida[4]],
+    weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/operating-agreement"],
+    quellen: [QUELLE_GMBHG5, QUELLE_AO10, QUELLE_AO138, QUELLE_CFR7701_EN, QUELLEN_STAATEN_EN.florida[4]],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -509,7 +517,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Can I file Form 5472 electronically?", a: "No. The pro forma Form 1120 with Form 5472 goes to the IRS by fax or post." },
       { f: "What is the penalty for not filing Form 5472?", a: `The IRS can impose ${IRS_EN.strafe5472}. If the failure continues after a notice, further amounts are added.` },
     ],
-    weiter: ["/en/business/us-compliance", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/applying-for-an-ein"],
+    weiter: ["/en/business/us-compliance", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/review-an-existing-us-llc"],
     quellen: [QUELLEN_IRS_EN[4], QUELLEN_IRS_EN[5], QUELLE_I1120],
   },
 
@@ -587,7 +595,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Is an LLC inherently dubious?", a: "No. The LLC is an ordinary legal form in the US. What matters is the way a provider operates, not its legal form." },
       { f: "How do I check FIAON’s registration number?", a: "At Companies House (England and Wales) under company number 17318250." },
     ],
-    weiter: ["/en/business/partners", "/en/business/comparison", "/en/business/costs", "/en/business/knowledge/us-business-credit-card"],
+    weiter: ["/en/business/partners", "/en/business/comparison", "/en/business/costs", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/review-an-existing-us-llc"],
     quellen: [
       { titel: "Companies House — FIAON LTD", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" },
       { titel: "Zefix — Swiss Central Business Name Index", url: "https://www.zefix.ch/de/search/entity/welcome" },

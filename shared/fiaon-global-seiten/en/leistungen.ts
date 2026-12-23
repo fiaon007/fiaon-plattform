@@ -26,6 +26,7 @@ import {
 import { EIN_PRODUKT } from "../ein-produkt";
 import { IRS_EN, QUELLEN_RECHT_EN } from "../fakten-en";
 import type { GlobalSeite } from "../typen";
+import { GRUENDUNG_BLOECKE_EN, GRUENDUNG_FRAGEN_EN } from "./e629/ausbau";
 
 const S = "2026-12-02";
 const ERSCHIENEN = "2026-09-24";
@@ -69,14 +70,14 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     schwester: "/business/us-firmengruendung",
     art: "leistung",
     seo: {
-      titel: "US company formation for non-residents — FIAON Global",
+      titel: "Set up a company in the USA: LLC and costs — FIAON Global",
       beschreibung: "US company formation under one engagement: you choose the state, we file your LLC and apply for the EIN and ITIN. Fees stated before you sign.",
     },
-    stand: S,
+    stand: "2026-12-23",
     erschienen: ERSCHIENEN,
     kennung: "FG · 01",
     auge: "Service · US company formation",
-    h1: "US company formation.",
+    h1: "Set up a company in the USA.",
     h1b: "Filed and documented.",
     lead: `You choose the state: Delaware, Florida or Wyoming. We form your US company (LLC), assemble every document and apply for the tax identification numbers.`,
     ziffern: [
@@ -165,6 +166,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         ],
         nach: LAUFEND,
       },
+      ...GRUENDUNG_BLOECKE_EN,
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know before formation",
         punkte: [...GLOBAL_PFLICHTHINWEIS.en, beleg("fuerWenNicht", "en")],
@@ -178,9 +180,10 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "How long does it take to form a US company?", a: "That depends on the state; Delaware offers express registration. The usual timings for each step are on the “Process” page, and you see your own status in your portal at any time." },
       { f: "How much does it cost to form a US company with FIAON?", a: satz("S12", "en") },
       { f: "Where is my US company taxed?", a: `${satz("S10", "en")} If the company is managed from there, it is generally taxable there, and annual filing duties apply in the United States in addition.` },
+      ...GRUENDUNG_FRAGEN_EN,
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/knowledge/form-a-us-llc", "/en/business/ein-itin", "/en/business/costs", "/en/business/private-individuals"],
+    weiter: ["/en/business/knowledge/form-a-us-llc", "/en/business/ein-itin", "/en/business/costs", "/en/business/private-individuals", "/en/business/us-states", "/en/business/knowledge/operating-agreement"],
     quellen: [
       { titel: "IRS — Limited Liability Company (LLC)", url: "https://www.irs.gov/businesses/small-businesses-self-employed/limited-liability-company-llc" },
       { titel: "IRS — Single Member Limited Liability Companies", url: "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies" },
@@ -560,7 +563,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "What does a US company cost from the second year onwards?", a: `The state fee, the registered agent and the annual US filing. With annual administration we handle these on request for ${B.jahresbetreuung} a year, state fee included; annual administration does not renew automatically. The individual amounts per state are on the “Costs” page.` },
     ],
     paket: "global_banking",
-    weiter: ["/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/from-germany"],
+    weiter: ["/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/from-germany", "/en/business/knowledge/posting-employees-to-the-us"],
     quellen: [
       { titel: "IRS — Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { titel: "IRS — About Form 7004", url: "https://www.irs.gov/forms-pubs/about-form-7004" },

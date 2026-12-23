@@ -20,6 +20,8 @@ const de = {
   mandat: ["Gründungsdokument", "Operating Agreement", "EIN-Bestätigung", "Pflichtenkalender"],
   /** Jede Unterlage unterschriftsreif (/business/aus-der-schweiz). */
   unterlagen: ["Operating Agreement", "Gründungsdokument", "EIN-Bestätigung"],
+  /** E-629, /business/wissen/operating-agreement: der Vertrag und seine Nachträge. */
+  vertrag: ["Operating Agreement", "Anlage: Anteile", "Nachtrag"],
   /** Die Paare: links die US-Seite, rechts Deutschland — so liegen die beiden Länder auch auf der Karte. */
   /** E-629: das Paar der 48 Staatsseiten (Abschnitt „Zwei Wege“). */
   staat: { vorOrt: "Direkt vor Ort gegründet", registriert: "Vor Ort zusätzlich registriert" },
@@ -34,6 +36,10 @@ const de = {
     steuern: { links: { kopf: "Gegründet", titel: "USA", zeile: "Sitz der Gesellschaft" }, rechts: { kopf: "Geführt", titel: "Deutschland", zeile: "Ort der Geschäftsleitung" } },
   },
   /** /business/wissen/nachteile-us-llc: die Karte im Kasten — h2 „Wann eine US-LLC sinnvoll ist“ und „Sinnvoll ist eine LLC für Geschäft in den USA“. */
+  /** E-629, /business/wissen/mitarbeiter-usa-entsenden: Lead der Tabelle „L-1, E-2, B-1 und H-1B im Vergleich“. */
+  visum: { frage: "Welches Visum für Mitarbeiter?", antwort: "Üblich sind L-1 und E-2." },
+  /** E-629, /business/bundesstaaten: die Spalten der Übersicht und ihre Leitfrage. */
+  staatenKasten: { reiter: ["Kosten", "Steuern", "Fristen", "Vor- und Nachteile"], karte: { frage: "Welcher Staat passt?", antwort: "In der Regel der, in dem Sie arbeiten." } },
   nachteile: { frage: "Wann ist eine US-LLC sinnvoll?", antwort: "Für Geschäft in den USA." },
 };
 
@@ -42,6 +48,7 @@ const en: typeof de = {
   institut: ["Formation document", "EIN confirmation", "Operating agreement", "Business description"],
   mandat: ["Formation document", "Operating agreement", "EIN confirmation", "Compliance calendar"],
   unterlagen: ["Operating agreement", "Formation document", "EIN confirmation"],
+  vertrag: ["Operating agreement", "Schedule: interests", "Amendment"],
   staat: { vorOrt: "Formed in the state itself", registriert: "Also registered in the state" },
   paar: {
     tochter: { links: { kopf: "USA", titel: "LLC", zeile: "Subsidiary" }, rechts: { kopf: "Germany", titel: "GmbH", zeile: "Parent company" } },
@@ -51,6 +58,8 @@ const en: typeof de = {
     deutschland: { links: { kopf: "USA", titel: "LLC", zeile: "Without US residence" }, rechts: { kopf: "Germany", titel: "§ 138 AO", zeile: "Notification of the foreign shareholding" } },
     steuern: { links: { kopf: "Formed", titel: "USA", zeile: "Registered office" }, rechts: { kopf: "Managed", titel: "Germany", zeile: "Place of management" } },
   },
+  visum: { frage: "Which visa for employees?", antwort: "L-1 and E-2 are the usual routes." },
+  staatenKasten: { reiter: ["Costs", "Taxes", "Deadlines", "Pros and cons"], karte: { frage: "Which state fits?", antwort: "Usually the one you work in." } },
   nachteile: { frage: "When does a US LLC make sense?", antwort: "For business in the US." },
 };
 

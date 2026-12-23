@@ -24,6 +24,7 @@ import {
 } from "../fiaon-global-saetze";
 import type { GlobalSeite } from "./typen";
 import { EIN_PRODUKT } from "./ein-produkt";
+import { GRUENDUNG_BLOECKE, GRUENDUNG_FRAGEN } from "./e629/ausbau";
 
 export const STAND_LEISTUNGEN = "2026-12-02";
 const S = STAND_LEISTUNGEN;
@@ -65,13 +66,13 @@ export const LEISTUNGEN: GlobalSeite[] = [
     pfad: "/business/us-firmengruendung",
     art: "leistung",
     seo: {
-      titel: "US-Firma gründen: LLC in den USA — FIAON Global",
-      beschreibung: "US-Firmengründung in einem Mandat: Sie wählen den Bundesstaat, wir melden Ihre LLC an und beantragen EIN und ITIN. Honorar vorab, ein Ansprechpartner.",
+      titel: "Firma in den USA gründen: LLC und Kosten — FIAON Global",
+      beschreibung: "Firma in den USA gründen, ohne Reise und Wohnsitz: LLC, Bundesstaat, Kosten in drei Jahren, Checkliste. Wir melden an und beantragen EIN und ITIN.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: "2026-12-23", // E-629: Hauptseite „Firma in den USA gründen“
     kennung: "FG · 01",
     auge: "Leistung · US-Firmengründung",
-    h1: "US-Firmengründung.",
+    h1: "Firma in den USA gründen.",
     h1b: "Angemeldet und dokumentiert.",
     lead: `Sie wählen den Bundesstaat: Delaware, Florida oder Wyoming. Wir gründen Ihre US-Gesellschaft (LLC), holen jede Unterlage ein und beantragen die Steuernummern.`,
     ziffern: [
@@ -160,6 +161,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
         ],
         nach: LAUFEND,
       },
+      ...GRUENDUNG_BLOECKE,
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie vor der Gründung wissen müssen",
         punkte: [...GLOBAL_PFLICHTHINWEIS.de, beleg("fuerWenNicht")],
@@ -173,9 +175,10 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Wie lange dauert eine US-Firmengründung?", a: "Das hängt vom Bundesstaat ab; Delaware bietet eine Express-Bearbeitung. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“, Ihren eigenen Stand sehen Sie jederzeit in Ihrem Portal." },
       { f: "Was kostet eine US-Firmengründung bei FIAON?", a: satz("S12") },
       { f: "Wo zahlt meine US-Gesellschaft Steuern?", a: `${satz("S10")} Wird die Gesellschaft von dort aus geführt, ist sie in der Regel dort steuerpflichtig, und in den USA kommen jährliche Meldepflichten hinzu.` },
+      ...GRUENDUNG_FRAGEN,
     ],
     paket: "global_struktur",
-    weiter: ["/business/wissen/llc-gruenden", "/business/ein-itin", "/business/kosten", "/business/privatpersonen"],
+    weiter: ["/business/wissen/llc-gruenden", "/business/ein-itin", "/business/kosten", "/business/privatpersonen", "/business/bundesstaaten", "/business/wissen/operating-agreement"],
     quellen: [
       { titel: "IRS — Limited Liability Company (LLC)", url: "https://www.irs.gov/businesses/small-businesses-self-employed/limited-liability-company-llc" },
       { titel: "IRS — Single Member Limited Liability Companies", url: "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies" },
@@ -543,7 +546,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Was kostet die US-Gesellschaft ab dem zweiten Jahr?", a: `Staatsgebühr, Registered Agent und die jährliche US-Meldung. Mit der Jahresbetreuung übernehmen wir das auf Wunsch für ${B.jahresbetreuung} im Jahr, Staatsgebühr enthalten; die Jahresbetreuung verlängert sich nicht von selbst. Die Einzelbeträge je Bundesstaat stehen auf der Seite „Kosten“.` },
     ],
     paket: "global_banking",
-    weiter: ["/business/wissen/llc-steuererklaerung", "/business/wissen/form-5472", "/business/wissen/registered-agent-adresse", "/business/aus-deutschland"],
+    weiter: ["/business/wissen/llc-steuererklaerung", "/business/wissen/form-5472", "/business/wissen/registered-agent-adresse", "/business/aus-deutschland", "/business/wissen/mitarbeiter-usa-entsenden"],
     quellen: [
       { titel: "IRS — Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { titel: "IRS — About Form 7004", url: "https://www.irs.gov/forms-pubs/about-form-7004" },

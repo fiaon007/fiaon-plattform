@@ -18,9 +18,15 @@ export const ALLTAGSWORTE = ("zaehlt zaehlen einplanen einplant planen plant bei
   + "form formular formulare frist fristen seit einrichten sauber setzen angaben pflichtenkalender kalender gehoert gehoeren gehoerten "
   + "termine ihrer ihren ihrem ihres us-firma update aendern aenderung eintragen eintraegt festlegen entscheidend entscheiden wichtig "
   + "nachweis nachweise richtig stellen stellt sichern belegen trennen trennt statt zwischen ersten erste erster startet start neuer "
-  + "bringt brauchen braucht zeigt eigene eigener eigenes zahlen zahlung zahlungen vorschlag dezember januar februar maerz april mai "
-  + "juni juli august september oktober november inhaber eigentuemer importe exporte dollar grenze schwelle lohnt wechsel ablauf "
+  + "bringt brauchen braucht zeigt eigene eigener eigenes zahlen zahlung zahlungen vorschlag "
+  + "inhaber eigentuemer importe exporte dollar grenze schwelle lohnt wechsel ablauf "
   + "unterlagen antrag antraege pflicht pflichten steuer steuern").split(/\s+/);
+
+/**
+ * Monate: Bei Privatkunden bezeichnen sie den Anlass („Regeln ab November“, E-385) und sperren weiter. Bei FIAON Global sind sie nur
+ * Datum („Stand Dezember 2026“) und sperrten jedes andere Thema — anlassDoppelt lässt sie dort weg.
+ */
+export const MONATE = new Set("januar februar maerz april mai juni juli august september oktober november dezember".split(" "));
 
 const glatt = (s: string) => String(s || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
 
@@ -53,7 +59,8 @@ export function kernDoppelt(k: { titel: string; keyword: string }, kuerzlich: Le
 
 /** Gibt es zu diesem Suchbegriff schon eine feste Seite? Dann schwächen sich beide gegenseitig. null = frei. Rein. */
 export function festeSeiteDoppelt(k: { titel: string; keyword: string }, seiten: { pfad: string; titel: string }[], woerter: (s: string) => string[]): string | null {
-  const kw = woerter(k.keyword).slice().sort().join(" ");
+  // „s corporation“ ist eine eigene Form: Der einzelne Buchstabe fiele sonst weg, und die Seite „LLC oder Corporation“ sperrte das Thema.
+  const kw = woerter(k.keyword.replace(/\b([a-z])[- ](?=corp)/gi, "$1")).slice().sort().join(" ");
   if (!kw) return null;
   for (const s of seiten) {
     const slug = s.pfad.split("/").pop() ?? "";
@@ -86,7 +93,7 @@ export const BUSINESS_THEMENPLAN: readonly PlanThema[] = [
   { slug: "s-corporation", titel: "S-Corporation: Warum sie für Gesellschafter aus Europa in der Regel nicht infrage kommt", keyword: "s corporation" },
   { slug: "form-8832", titel: "Check-the-box: Wann eine LLC mit Form 8832 als Corporation besteuert wird", keyword: "check the box election" },
   { slug: "registered-agent-wechseln", titel: "Registered Agent wechseln: Ablauf, Formular und Kosten je Bundesstaat", keyword: "registered agent wechseln" },
-  { slug: "llc-umziehen", titel: "LLC in einen anderen Bundesstaat umziehen: Domestication, Verschmelzung oder Neugründung", keyword: "llc bundesstaat wechseln" },
+  { slug: "llc-umziehen", titel: "LLC in einen anderen Bundesstaat umziehen: Domestication, Verschmelzung oder Neugründung", keyword: "llc umziehen bundesstaat" },
   { slug: "good-standing", titel: "Certificate of Good Standing: Wozu es dient und wo man es bestellt", keyword: "certificate of good standing" },
   { slug: "foreign-qualification", titel: "Foreign Qualification: Wann eine LLC in einem zweiten Bundesstaat angemeldet sein muss", keyword: "foreign qualification" },
   { slug: "resale-certificate", titel: "Resale Certificate: Einkaufen für den Wiederverkauf ohne Sales Tax auf der Rechnung", keyword: "resale certificate" },

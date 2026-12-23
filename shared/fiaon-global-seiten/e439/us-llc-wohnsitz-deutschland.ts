@@ -274,7 +274,7 @@ export const SEITE: GlobalSeite = {
     { f: "Was übernimmt FIAON Global, was mein Steuerberater?", a: `Wir gründen die LLC, bereiten die Gründungsunterlagen mit dem Operating Agreement vor und beantragen EIN und ITIN. Im ersten Jahr sind der Registered Agent und die erste jährliche US-Meldung enthalten. Laufende Buchhaltung und Steuererklärungen in Deutschland, mit der Meldung nach § 138 AO, übernimmt Ihr Steuerberater; die Unterlagen dafür liegen nach der Eintragung in Ihrem Portal.` },
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/us-llc-steuern", "/business/aus-deutschland", "/business/wissen/llc-steuererklaerung", "/business/wissen/nachteile-us-llc"],
+  weiter: ["/business/wissen/us-llc-steuern", "/business/aus-deutschland", "/business/wissen/llc-steuererklaerung", "/business/wissen/nachteile-us-llc", "/business/wissen/operating-agreement"],
   quellen: [
     QL.ao10, Q.ao138, QL.ao379, QL.ao12, QL.ao20, QL.kstg1, QL.bmf, QL.bfh, QL.gewo14, QL.gewstg2, QL.hgb13d,
     QL.ustg3a, QL.ustg13b, QL.ustg14, QL.ustg14a, QL.ustg18, QL.ustg19, QL.ustg27, QL.ustg27a, QL.ao141, QL.ao147, QL.ddg5,

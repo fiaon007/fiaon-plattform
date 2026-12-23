@@ -292,7 +292,7 @@ export const SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
   ],
   paket: "global_banking",
-  weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/e2-visum", "/business/wissen/us-funding"],
+  weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/e2-visum", "/business/wissen/us-funding", "/business/wissen/mitarbeiter-usa-entsenden", "/business/bundesstaaten"],
   quellen: [
     QUELLEN.selectusa,
     QUELLEN.cfius,

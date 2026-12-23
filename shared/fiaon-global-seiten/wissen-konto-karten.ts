@@ -168,7 +168,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       { f: "Sind Einlagen auf einem US-Geschäftskonto gesichert?", a: `Bei einem FDIC-versicherten Institut schützt die Einlagensicherung ${SCHWELLEN.fdic} je Einleger, Institut und Eigentumskategorie. Bei Finanzplattformen richtet sich der Schutz nach der kontoführenden Bank.` },
     ],
     paket: "global_banking",
-    weiter: ["/business/us-geschaeftskonto", "/business/wissen/ein-beantragen", "/business/wissen/registered-agent-adresse", "/business/wissen/us-firmenkarte-beantragen"],
+    weiter: ["/business/us-geschaeftskonto", "/business/wissen/ein-beantragen", "/business/wissen/registered-agent-adresse", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/operating-agreement"],
     quellen: [Q.cip, Q.cdd, Q.cddAusnahme, Q.fdic, Q.fbar],
   },
 

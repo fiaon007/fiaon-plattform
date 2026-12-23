@@ -128,8 +128,8 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
   "/business/delaware": { szene: sz("nah", "dach", "delaware"), ding: () => urkunde("delaware") },
   "/business/florida": { szene: sz("fahrt", "dach", "florida"), ding: () => urkunde("florida") },
   "/business/wyoming": { szene: sz("totale", "dach", "wyoming"), ding: () => urkunde("wyoming") },
-  /** E-629: Alle 51 Staaten — die vier Fragen der Seite, die zum passenden Staat führen, zum Abhaken; die Karte zeigt die drei Standard-Staaten. */
-  "/business/bundesstaaten": { szene: sz("atlas", "dach", "usa", "staaten"), ding: bahn("pruefliste") },
+  /** E-629: Alle 51 Staaten — der Kasten mit den Spalten der Übersicht, vorn die Frage der Seite; die Karte zeigt die drei Standard-Staaten. */
+  "/business/bundesstaaten": { szene: sz("atlas", "dach", "usa", "staaten"), ding: ({ w }) => ({ art: "kasten", ...w.staatenKasten }) },
 
   // ── Wissen (Menü): Atlas · Horizont zur Urkunde · zwei Länder · Treppe zur Wahl · Ebenen · Ring · Horizont · Karte · Prüfliste · Siegel ──
   /** Das Atlasblatt mit der Linse darüber: die acht Gruppen der Übersicht als Stationen (Abweichung: Tabelle 3.3 ohne Gegenstand — im Foto
@@ -202,6 +202,16 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
     szene: sz("atlas", "dach", "usa"),
     ding: ({ s, w }) => { const th = tabellenSpalte(s, "ueberblick", 0); return { art: "kasten", reiter: [th[1], th[2], th[6], th[5]].filter(Boolean), karte: w.nachteile, schild: (s.h1b ?? "").replace(/\.$/, "") }; },
   },
+
+  // ── E-629: vier neue Ratgeber ──
+  /** Der Kasten mit den Visa der Seite (Spalte „Visum“ ihrer Tabelle), vorn die Karte mit den zwei üblichen Wegen. */
+  "/business/wissen/mitarbeiter-usa-entsenden": { szene: sz("totale", "dach", "usa"), ding: ({ s, w }) => { const v = tabellenSpalte(s, "visa", 0); return { art: "kasten", reiter: [v[0], v[1], v[3], v[4]].filter(Boolean), karte: w.visum }; } },
+  /** Der Gesellschaftsvertrag liegt oben auf den Unterlagen der Gesellschaft. */
+  "/business/wissen/operating-agreement": { szene: sz("fahrt", "dach", "delaware"), ding: ({ w }) => ({ art: "stapel", blaetter: w.vertrag }) },
+  /** Acht Schritte zum Abhaken — die Prüfung vor der Gründung. */
+  "/business/wissen/llc-name-pruefen": { szene: sz("atlas", "dach", "usa"), ding: bahn("pruefliste") },
+  /** Schritt für Schritt bis zur geprüften Urkunde (acht Stationen — für eine Treppe zu viele). */
+  "/business/wissen/bestehende-llc-pruefen": { szene: sz("totale", "dach", "florida"), ding: bahn("bogen", "urkunde") },
 
   // ── Vertrauen ──
   "/business/erfahrungen": { szene: sz("fahrt", "dach", "delaware"), ding: ({ etappen }) => ({ art: "team", personen: ["justin", "florentine", "daniel"], stationen: etappen }) },

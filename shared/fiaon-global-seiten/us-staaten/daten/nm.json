@@ -1,0 +1,206 @@
+{
+ "code": "NM",
+ "name_de": "New Mexico",
+ "name_en": "New Mexico",
+ "slug": "new-mexico",
+ "gruendung": {
+  "usd": 50,
+  "detail_de": "Articles of Organization, nur online möglich.",
+  "detail_en": "Articles of organization, online filing only.",
+  "url": "https://innovations.unm.edu/wp-content/uploads/2024/03/FINAL-Handouts-11.21.2019-Taxes-and-Business-Startups.pdf"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "keine",
+  "name": "",
+  "frist_de": "keine",
+  "frist_en": "none",
+  "verzug_de": "Es gibt keinen Jahresbericht für LLCs, also auch keinen Verzug. Wechselt der Registered Agent, müssen Sie das für 20 $ melden.",
+  "verzug_en": "There is no annual report for LLCs, so nothing can be late. If the registered agent changes, you have to report this for $20.",
+  "url": "https://innovations.unm.edu/wp-content/uploads/2024/03/FINAL-Handouts-11.21.2019-Taxes-and-Business-Startups.pdf"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Certificate of Authority",
+  "url": "https://innovations.unm.edu/wp-content/uploads/2024/03/FINAL-Handouts-11.21.2019-Taxes-and-Business-Startups.pdf"
+ },
+ "express": {
+  "ja": true,
+  "de": "Die Verordnung sieht 150 $ für die Bearbeitung am selben Werktag vor (Eingang vor 14 Uhr) und 100 $ für zwei Werktage.",
+  "en": "The rules set $150 for processing on the same business day (received before 2 p.m.) and $100 for two business days.",
+  "url": "https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-12.3.1.9"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": null,
+  "de": "Das Firmenregister ist öffentlich, der Abruf aus anderen Ländern wird aber meist gesperrt.",
+  "en": "The business register is public, but access from other countries is generally blocked.",
+  "url": "https://www.sos.nm.gov/business-services/resources/how-we-protect-nm-businesses/"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "5,9 %",
+   "kurz_en": "5.9%",
+   "de": "Ein fester Satz für Corporations, dazu 50 $ Franchise Tax im Jahr.",
+   "en": "A flat rate for corporations, plus a $50 franchise tax each year.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Gross Receipts Tax auf Umsätze in New Mexico, auch auf viele Dienstleistungen zwischen Firmen. Ohne Standort im Staat gilt sie ab 100.000 $ steuerpflichtigem Umsatz im Vorjahr.",
+   "en": "Gross receipts tax on sales in New Mexico, including many services between businesses. Without a location in the state it applies from $100,000 of taxable receipts in the previous year.",
+   "url": "https://www.tax.newmexico.gov/businesses/gross-receipts-overview/"
+  },
+  "einkommen": {
+   "kurz_de": "1,5 % bis 5,9 %",
+   "kurz_en": "1.5% to 5.9%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "4,875 % (Gross Receipts Tax)",
+   "kurz_en": "4.875% (gross receipts tax)",
+   "schnitt_de": "rund 7,68 % mit Gemeinden",
+   "schnitt_en": "around 7.68% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "New Mexico fördert nach Texas das meiste Rohöl aller Bundesstaaten: 2,2 Mio. Fass am Tag im Jahr 2025.",
+   "en": "New Mexico produces more crude oil than any state except Texas: 2.2 million barrels a day in 2025.",
+   "url": "https://www.eia.gov/dnav/pet/pet_crd_crpdn_adc_mbblpd_a.htm"
+  },
+  {
+   "de": "Computer und Elektronik machten 2025 Ausfuhren von 12,9 Mrd. $ aus.",
+   "en": "Computers and electronics accounted for exports worth $12.9 billion in 2025.",
+   "url": "https://ustr.gov/map/state-benefits/nm"
+  },
+  {
+   "de": "Mexiko nimmt 47 % der Ausfuhren ab. Deutschland zählt zu den drei wichtigsten Herkunftsländern ausländischer Investoren.",
+   "en": "Mexico takes 47% of exports. Germany is among the three main countries of origin for foreign investors.",
+   "url": "https://ustr.gov/map/state-benefits/nm"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Für LLCs gibt es keinen Jahresbericht und keine jährliche Gebühr beim Secretary of State.",
+   "Die Gründung kostet 50 $.",
+   "Alles läuft online, Papieranträge nimmt der Staat nicht mehr an.",
+   "Die Franchise Tax von 50 $ im Jahr betrifft nur Corporations.",
+   "Das Register ist aus anderen Ländern meist nicht abrufbar."
+  ],
+  "en": [
+   "LLCs have no annual report and no yearly fee to the Secretary of State.",
+   "Formation costs $50.",
+   "Everything runs online; the state no longer accepts paper filings.",
+   "The $50 yearly franchise tax applies to corporations only.",
+   "The register can generally not be opened from other countries."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Gross Receipts Tax trifft auch viele Dienstleistungen, die in anderen Staaten nicht unter die Umsatzsteuer fallen.",
+   "Mit Gemeinden liegt sie im Schnitt bei 7,68 %.",
+   "Für die Anmeldung im Portal ist seit Juli 2026 eine Prüfung in mehreren Schritten nötig.",
+   "Weil das Portal Zugriffe aus anderen Ländern oft sperrt, brauchen Sie Hilfe vor Ort oder den Weg über die E-Mail des Amts."
+  ],
+  "en": [
+   "The gross receipts tax also covers many services that other states leave out of their sales tax.",
+   "Including local taxes it averages 7.68%.",
+   "Logging in to the portal has required multi-factor authentication since July 2026.",
+   "As the portal often blocks access from other countries, you need help on site or have to write to the office by email."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Holding oder Schutzrechte ohne laufendes Geschäft im Staat",
+   "Immobilie in Santa Fe oder Albuquerque",
+   "Zulieferer für Öl, Gas oder Elektronik",
+   "Kleine LLC, bei der jährliche Gebühren stören"
+  ],
+  "en": [
+   "Holding or intellectual property with no day-to-day business in the state",
+   "Property in Santa Fe or Albuquerque",
+   "Supplier for oil, gas or electronics",
+   "Small LLC where yearly fees are a nuisance"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Dienstleister mit vielen Kunden in New Mexico, denn auf die Rechnungen fällt Gross Receipts Tax an",
+   "Firmen mit Büro oder Lager in einem anderen Staat, die dort ohnehin registriert sein müssen"
+  ],
+  "en": [
+   "Service providers with many customers in New Mexico, because gross receipts tax applies to their invoices",
+   "Companies with an office or warehouse in another state, where they have to register anyway"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Kein Jahresbericht, aber eine andere Umsatzsteuer",
+  "titel_en": "No annual report, but a different kind of sales tax",
+  "de": "New Mexico verlangt von LLCs keinen Jahresbericht. Dafür kennt der Staat statt der üblichen Umsatzsteuer die Gross Receipts Tax. Sie wird auf den Umsatz des Verkäufers erhoben und gilt auch für viele Dienstleistungen. Selbst Leistungen von außerhalb können darunter fallen, wenn der Kunde sie zuerst in New Mexico nutzt.",
+  "en": "New Mexico does not ask LLCs for an annual report. Instead of the usual sales tax, however, the state has the gross receipts tax. It is charged on the seller's receipts and also covers many services. Even services performed elsewhere can fall under it if the customer first uses them in New Mexico."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in New Mexico?",
+   "a_de": "Die Gründung kostet 50 $. Danach gibt es für LLCs keinen Jahresbericht und keine jährliche Gebühr beim Secretary of State. Dazu kommt Ihr Registered Agent mit Adresse in New Mexico.",
+   "f_en": "How much does an LLC cost in New Mexico?",
+   "a_en": "Formation costs $50. After that, LLCs have no annual report and no yearly fee to the Secretary of State. You also need a registered agent with an address in New Mexico."
+  },
+  {
+   "f_de": "Muss eine LLC in New Mexico einen Jahresbericht abgeben?",
+   "a_de": "Nein, für LLCs gibt es keinen Jahres- oder Zweijahresbericht. Melden müssen Sie aber einen Wechsel des Registered Agent, das kostet 20 $. Steuererklärungen sind davon unabhängig.",
+   "f_en": "Does an LLC in New Mexico have to file an annual report?",
+   "a_en": "No, there is no annual or biennial report for LLCs. You do have to report a change of registered agent, which costs $20. Tax returns are a separate matter."
+  },
+  {
+   "f_de": "Was ist die Gross Receipts Tax in New Mexico?",
+   "a_de": "Sie ist die Umsatzsteuer des Staats, wird aber beim Verkäufer erhoben und gilt auch für viele Dienstleistungen. Der Satz des Staats liegt bei 4,875 %, mit Gemeinden im Schnitt bei 7,68 %. Ohne Standort im Staat sind Sie ab 100.000 $ steuerpflichtigem Umsatz im Vorjahr dabei.",
+   "f_en": "What is the gross receipts tax in New Mexico?",
+   "a_en": "It is the state's version of a sales tax, but it is charged to the seller and also covers many services. The state rate is 4.875%, or 7.68% on average including local taxes. Without a location in the state, it applies from $100,000 of taxable receipts in the previous year."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "University of New Mexico — Handout Steuern und Gründung",
+   "titel_en": "University of New Mexico — handout on taxes and start-ups",
+   "url": "https://innovations.unm.edu/wp-content/uploads/2024/03/FINAL-Handouts-11.21.2019-Taxes-and-Business-Startups.pdf"
+  },
+  {
+   "titel": "New Mexico SBDC — Rechtsformen im Vergleich",
+   "titel_en": "New Mexico SBDC — choosing a business entity",
+   "url": "https://www.nmsbdc.org/wp-content/uploads/2021/05/Choosing_a_Business_Entity___Handout_060815.pdf"
+  },
+  {
+   "titel": "New Mexico Secretary of State — Business Services",
+   "titel_en": "New Mexico Secretary of State — business services",
+   "url": "https://www.sos.nm.gov/business-services/"
+  },
+  {
+   "titel": "New Mexico Secretary of State — Schutz der Firmendaten",
+   "titel_en": "New Mexico Secretary of State — how business data is protected",
+   "url": "https://www.sos.nm.gov/business-services/resources/how-we-protect-nm-businesses/"
+  },
+  {
+   "titel": "Verordnung von New Mexico, 12.3.1.9 NMAC — Eilbearbeitung",
+   "titel_en": "New Mexico Administrative Code, 12.3.1.9 — expedited filing",
+   "url": "https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-12.3.1.9"
+  },
+  {
+   "titel": "New Mexico Taxation and Revenue — Gross Receipts Tax",
+   "titel_en": "New Mexico Taxation and Revenue — gross receipts tax",
+   "url": "https://www.tax.newmexico.gov/businesses/gross-receipts-overview/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

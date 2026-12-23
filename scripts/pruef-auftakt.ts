@@ -222,7 +222,8 @@ for (const gr of GLOBAL_MENUE_GRUPPEN) {
   // Keine Art auf mehr als einem Neuntel der Seiten (vorher die Linse auf neun Seiten).
   const arten = new Map<string, number>();
   for (const s of seitenDe.filter((x) => !istStaat(x))) { const g = plaene.get(s.pfad)?.gegenstand; if (g) { const a = g.art === "bahn" ? `bahn/${g.form ?? "bogen"}` : g.art; arten.set(a, (arten.get(a) ?? 0) + 1); } }
-  for (const [a, n] of arten) ok(n <= 6, `Gegenstand „${a}“ auf höchstens sechs Seiten`, `${n}`);
+  const hoechstens = Math.max(6, Math.floor(seitenDe.filter((x) => !istStaat(x)).length / 9));
+  for (const [a, n] of arten) ok(n <= hoechstens, `Gegenstand „${a}“ auf höchstens ${hoechstens} Seiten`, `${n}`);
 }
 
 // ── 7 EINBAU ─────────────────────────────────────────────────────────────────

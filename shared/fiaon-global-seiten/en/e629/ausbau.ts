@@ -123,7 +123,7 @@ export const LLC_GMBH_BLOECKE_EN: GlobalBlock[] = [
     kopf: ["Germany", "US", "Main difference"],
     zeilen: [
       ["GmbH", "LLC", "LLC without a notary or minimum capital, agreement freely structured"],
-      ["UG (haftungsbeschränkt)", "LLC", "LLC without a duty to build a reserve"],
+      ["UG (a small GmbH)", "LLC", "LLC without a duty to build a reserve"],
       ["AG", "Corporation", "corporation without statutory minimum capital, run by a board of directors"],
       ["KG", "Limited partnership (LP)", "both with at least one fully liable partner"],
       ["OHG", "General partnership", "both with personal liability of every partner"],
@@ -230,7 +230,6 @@ export const AUFLOESEN_BLOECKE_EN: GlobalBlock[] = [
 ];
 
 export const AUFLOESEN_FRAGEN_EN: Frage[] = [
-  { f: "How much does it cost to dissolve a US LLC?", a: "The state charges $25 in Florida, $60 in Wyoming and $220 in Delaware. Outstanding annual fees and the final return to the IRS by a US accountant are added." },
   { f: "Can I dissolve my LLC from abroad?", a: "Yes. The documents go to the state and to the IRS; a trip to the United States is not necessary. Keep the LLC active with a registered agent and an address for as long as post may arrive." },
   { f: "What happens if I simply stop running my LLC?", a: "After some time the state dissolves it of its own accord. The filings with the IRS remain open all the same, and for every missing Form 5472 the IRS can set $25,000. An orderly dissolution closes both ends." },
 ];

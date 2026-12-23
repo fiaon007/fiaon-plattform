@@ -52,11 +52,13 @@ const { WISSEN_GRUENDUNG } = await import("../shared/fiaon-global-seiten/wissen-
 const { WISSEN_KONTO_KARTEN } = await import("../shared/fiaon-global-seiten/wissen-konto-karten");
 const { WISSEN_FINANZIERUNG } = await import("../shared/fiaon-global-seiten/wissen-finanzierung");
 const { WISSEN_E439, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE } = await import("../shared/fiaon-global-seiten/wissen-e439");
+// 23.12.2026 (E-629): vier neue Ratgeber.
+const { WISSEN_E629 } = await import("../shared/fiaon-global-seiten/wissen-e629");
 const { PARTNER_SEITE } = await import("../shared/fiaon-global-seiten/partner");
 const { PRIVAT_SEITE } = await import("../shared/fiaon-global-seiten/privat");
 // 25.11.2026 (E-532): die Vertrauens-Seiten (Erfahrungen, Mandate und Referenzen, Presse).
 const { VERTRAUEN_E532 } = await import("../shared/fiaon-global-seiten/vertrauen-e532");
-const DEUTSCH: GlobalSeite[] = [...LEISTUNGEN, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, PRIVAT_SEITE, ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE, PARTNER_SEITE, ...VERTRAUEN_E532];
+const DEUTSCH: GlobalSeite[] = [...LEISTUNGEN, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, PRIVAT_SEITE, ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E629, AUS_OESTERREICH_SEITE, WAS_IST_FIAON_GLOBAL_SEITE, PARTNER_SEITE, ...VERTRAUEN_E532];
 const DE = new Map(DEUTSCH.map((s) => [s.pfad, s]));
 
 // Die englischen Seiten: aus den genannten Dateien oder aus allen in en/.

@@ -174,7 +174,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       { f: "Are deposits in a US business bank account insured?", a: `At an FDIC-insured institution, deposit insurance protects ${SCHWELLEN_EN.fdic} per depositor, institution and ownership category. With financial platforms, protection depends on the bank holding the account.` },
     ],
     paket: "global_banking",
-    weiter: ["/en/business/us-business-bank-account", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-business-credit-card"],
+    weiter: ["/en/business/us-business-bank-account", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/operating-agreement"],
     quellen: [Q.cip, Q.cdd, Q.cddAusnahme, Q.fdic, Q.fbar],
   },
 

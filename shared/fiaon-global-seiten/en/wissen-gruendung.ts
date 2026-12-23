@@ -35,6 +35,7 @@ import {
   EIN_WEG_EN, FAKTEN_STAND_EN, FRISTEN_EN, IRS_EN, MARKT_EN, QUELLEN_STAATEN_EN, QUELLEN_WISSEN_EN as Q, SCHWELLEN_EN, STAAT_EN,
 } from "../fakten-en";
 import type { GlobalSeite } from "../typen";
+import { ITIN_BLOECKE_EN, ITIN_FRAGEN_EN } from "./e629/ausbau";
 
 /** Date of first publication (E-234). */
 const ERSCHIENEN = "2026-09-24";
@@ -73,7 +74,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     schwester: "/business/wissen/llc-gruenden",
     art: "wissen",
     seo: {
-      titel: "Form a US LLC from Germany: 10-step guide — FIAON Global",
+      titel: "How to form a US LLC as a non-resident — FIAON Global",
       beschreibung: "Form a US LLC from Germany: ten steps from the tax classification at home to Form 5472 — fees, documents and duties, with sources and dates.",
     },
     stand: S,
@@ -184,7 +185,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Does a new LLC still have to file a BOI report?", a: "No, if it was formed in the US. Since 14 August 2026, US companies have been definitively exempt from BOI reporting. Foreign companies that register in a state must still report." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/us-company-formation", "/en/business/knowledge/choosing-a-state", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/registered-agent-address"],
+    weiter: ["/en/business/us-company-formation", "/en/business/knowledge/choosing-a-state", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/registered-agent-address", "/en/business/us-states", "/en/business/knowledge/check-an-llc-name", "/en/business/knowledge/operating-agreement"],
     quellen: [QUELLEN_STAATEN_EN.florida[0], QUELLEN_STAATEN_EN.delaware[0], QUELLEN_STAATEN_EN.wyoming[0], Q.ein, Q.boiEnde, Q.caa, Q.ao138],
     prio: 0.7,
   },
@@ -305,7 +306,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "What if I have lost my EIN confirmation letter?", a: "The IRS confirms the number again on request (Letter 147C). Many institutions accept this confirmation in place of the original letter (CP 575)." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/ein-itin", "/en/business/knowledge/applying-for-an-itin", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents"],
+    weiter: ["/en/business/ein-itin", "/en/business/knowledge/applying-for-an-itin", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents", "/en/business/knowledge/check-an-llc-name"],
     quellen: [Q.ss4, Q.ein, Q.smllc, Q.f8822b],
   },
 
@@ -318,9 +319,9 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     art: "wissen",
     seo: {
       titel: "Apply for an ITIN from Germany: Form W-7 — FIAON Global",
-      beschreibung: "Apply for an ITIN with Form W-7: who needs one, which tax reason qualifies, passport and acceptance agent, expiry — with sources and dates.",
+      beschreibung: "Apply for an ITIN from Germany: Form W-7 line by line, the five exceptions, passport, IRS address, processing time and expiry — with sources and dates.",
     },
-    stand: S,
+    stand: "2026-12-23",
     erschienen: ERSCHIENEN,
     kennung: "FG · 32",
     auge: "Knowledge · Tax number",
@@ -382,6 +383,9 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           `Acceptance agents charge ${MARKT_EN.acceptanceAgent} for verification and submission (market rate, ${FAKTEN_STAND_EN}).`,
         ],
       },
+      ITIN_BLOECKE_EN[0],
+      ITIN_BLOECKE_EN[1],
+      ITIN_BLOECKE_EN[2],
       {
         typ: "text", id: "verfall", h2: "Expiry of the ITIN",
         absaetze: [
@@ -424,6 +428,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Do I have to send my original passport to get an ITIN?", a: "No, you do not have to send it to the US. A copy certified by the issuing authority is sufficient in place of the original. Alternatively, a Certifying Acceptance Agent authorised by the IRS verifies your passport." },
       { f: "Can I apply for an ITIN just for a credit card?", a: "No. The IRS issues ITINs only for tax purposes; the application needs a tax return or an exception. Some card issuers ask for the ITIN." },
       { f: "Does an ITIN expire?", a: "Yes, if it does not appear on any US tax return for three consecutive tax years. It then expires on 31 December of the third year. You renew it with Form W-7." },
+      ...ITIN_FRAGEN_EN,
     ],
     paket: "global_struktur",
     weiter: ["/en/business/ein-itin", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/llc-tax-returns"],
@@ -540,7 +545,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "What happens if my LLC has no registered agent?", a: "It loses its good standing with the state. If the defect persists, the state can dissolve it. Lawsuits may then not reach you in time." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/us-company-formation", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents", "/en/business/florida"],
+    weiter: ["/en/business/us-company-formation", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents", "/en/business/florida", "/en/business/knowledge/review-an-existing-us-llc"],
     quellen: [QUELLEN_STAATEN_EN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN_EN.wyoming[1], Q.cip],
   },
 
@@ -661,7 +666,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Do I need an ITIN to file a US tax return?", a: "Anyone who files their own US return as an individual, Form 1040-NR for example, needs an ITIN or SSN. For Form 5472, the company’s EIN is sufficient; for the shareholder, the IRS permits a reference number." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/us-compliance", "/en/business/knowledge/form-5472", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/subsidiary-or-branch"],
+    weiter: ["/en/business/us-compliance", "/en/business/knowledge/form-5472", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/review-an-existing-us-llc"],
     quellen: [Q.i5472, Q.i1120, Q.i1040nr, Q.i1065, Q.i1120f, Q.abzug1446, Q.fbar, Q.dba],
   },
 

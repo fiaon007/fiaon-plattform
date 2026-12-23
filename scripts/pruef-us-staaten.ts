@@ -52,7 +52,7 @@ for (const d of STAAT_DATEN) {
 const texte = (x: unknown, pfad = ""): [string, string][] => (typeof x === "string" ? [[pfad, x]] : Array.isArray(x) ? x.flatMap((y, i) => texte(y, `${pfad}.${i}`)) : x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => texte(v, `${pfad}.${k}`)) : []);
 const ANGST = [/\bentscheide[nt]\b/i, /keine Zusage/i, /unverbindlich/i, /ohne Gewähr/i, /steuerfrei/i, /Steuern? spar/i, /Steueroase/i, /\bdecides?\b/i, /tax[- ]free/i, /without obligation/i, /tax haven/i];
 // Amtliche Namen bleiben, wie sie heißen (Articles of Organization, International Trade Center …).
-const AMTLICH = /\b(articles|certificate)s? of organization\b|\bOrganization of American States\b|\b[A-Z]\w+ (Trade|Medical|Space|Data) Center\b|\bCenter for [A-Z]\w+/gi;
+const AMTLICH = /\bState Business License\b|\b(articles|certificate|notice)s? of organization\b|\bOrganization of American States\b|\b[A-Z]\w+ (Trade|Medical|Space|Data) Center\b|\bCenter for [A-Z]\w+/gi;
 const US_WORT = /\b((?!size\b|sized\b|prize\b|seize\b)\w*(?:ization|izations|izing|ize|ized)|color|center|labor|favor|program|license[ds]?(?= (?:is|are) )|fulfillment|check(?=s? (?:payable)))\b/i;
 // Solange Nachbarn oder DE/FL/WY fehlen (--teil), prüft er die Rohtexte statt der fertigen Seiten.
 const seiteBaubar = (c: string) => [...(STAAT_NACHBARN[c] ?? []), "DE", "FL", "WY"].every((n) => STAAT_DATEN.some((d) => d.code === n));

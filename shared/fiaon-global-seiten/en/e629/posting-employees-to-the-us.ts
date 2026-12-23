@@ -20,9 +20,9 @@ const QUELLEN: Record<string, GlobalQuelle> = {
   cfr221: { titel: "22 CFR 22.1 — visa fees of the U.S. Department of State", url: "https://www.law.cornell.edu/cfr/text/22/22.1" },
   cfr4151: { titel: "22 CFR 41.51 — E-2 visa, including employees", url: "https://www.law.cornell.edu/cfr/text/22/41.51" },
   h1b: { titel: "USCIS — H-1B FAQ, version of 28 July 2026", url: "https://www.uscis.gov/newsroom/alerts/h-1b-faq" },
-  dvka: { titel: "GKV-Spitzenverband, DVKA — posting to the USA (in German)", url: "https://www.dvka.de/de/arbeitgeber-erwerbstaetige/laenderspezifische-informationen/abkommenstaaten/usa/entsendung.html" },
-  ris: { titel: "RIS — Austria–US social security agreement, Article 7 (in German)", url: "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR12111326/NOR12111326.html" },
-  bsv: { titel: "Swiss Federal Social Insurance Office — leaflet Switzerland–USA (in German)", url: "https://www.bsv.admin.ch/fileservice/sdweb-docs-prod-bsvmigch-files/files/2025/07/16/839b7197-4e0b-42f3-903e-bb04bcd3976a.pdf" },
+  dvka: { titel: "GKV-Spitzenverband, DVKA — posting to the USA, German text", url: "https://www.dvka.de/de/arbeitgeber-erwerbstaetige/laenderspezifische-informationen/abkommenstaaten/usa/entsendung.html" },
+  ris: { titel: "RIS — Austria–US social security agreement, Article 7, German text", url: "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR12111326/NOR12111326.html" },
+  bsv: { titel: "Swiss Federal Social Insurance Office — leaflet Switzerland–USA, German text", url: "https://www.bsv.admin.ch/fileservice/sdweb-docs-prod-bsvmigch-files/files/2025/07/16/839b7197-4e0b-42f3-903e-bb04bcd3976a.pdf" },
   dba: { titel: "IRS — Germany–US double taxation treaty, Article 15", url: "https://www.irs.gov/pub/irs-trty/germany.pdf" },
 };
 

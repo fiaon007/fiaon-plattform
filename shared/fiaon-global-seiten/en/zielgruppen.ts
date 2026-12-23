@@ -142,7 +142,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "How long does it take to set up a US subsidiary?", a: "That depends on the state and on the parent company’s documents. The usual timings for each step are on the “Process” page." },
     ],
     paket: "global_banking",
-    weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten"].map(globalEnPfad),
+    weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten", "/en/business/knowledge/posting-employees-to-the-us"].map(globalEnPfad),
   },
 
   // ─────────────────────────────────────────────────────────────────────────

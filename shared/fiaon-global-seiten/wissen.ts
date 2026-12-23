@@ -18,6 +18,7 @@ import { GLOBAL_VERBUNDEN } from "../fiaon-global-partner";
 import { FAKTEN_STAND, IRS, QUELLEN_IRS, QUELLEN_STAATEN } from "./fakten";
 import type { GlobalSeite } from "./typen";
 import { bundesstaatWahlSeite } from "./bundesstaat-wahl";
+import { LLC_GMBH_BLOECKE, LLC_GMBH_FRAGEN, QUELLE_CFR7701 } from "./e629/ausbau";
 
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). Erstveröffentlichung dieser Seiten: 19.09.2026 (Standard des Registers, Feld „erschienen“ fehlt). */
 const S = "2026-12-02";
@@ -102,6 +103,8 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/wissen/anbieter-pruefen", tag: "Anbieter" },
           { pfad: "/business/wissen/markteintritt-usa", tag: "Markteintritt" },
           { pfad: "/business/wissen/nachteile-us-llc", tag: "Abwägung" },
+          { pfad: "/business/wissen/llc-name-pruefen", tag: "Name" },
+          { pfad: "/business/wissen/operating-agreement", tag: "Vertrag" },
         ],
       },
       {
@@ -146,12 +149,15 @@ export const WISSEN: GlobalSeite[] = [
         eintraege: [
           { pfad: "/business/wissen/amazon-stripe-paypal-llc", tag: "Plattformen" },
           { pfad: "/business/wissen/e2-visum", tag: "Visum" },
+          { pfad: "/business/wissen/mitarbeiter-usa-entsenden", tag: "Mitarbeiter" },
           { pfad: "/business/wissen/llc-retten-oder-aufloesen", tag: "Bestand" },
+          { pfad: "/business/wissen/bestehende-llc-pruefen", tag: "Bestand" },
         ],
       },
       {
         typ: "verzeichnis", id: "staaten", h2: "Die Bundesstaaten",
         eintraege: [
+          { pfad: "/business/bundesstaaten", tag: "Alle 51" },
           { pfad: "/business/florida", tag: "Bundesstaat" },
           { pfad: "/business/delaware", tag: "Bundesstaat" },
           { pfad: "/business/wyoming", tag: "Bundesstaat" },
@@ -357,10 +363,10 @@ export const WISSEN: GlobalSeite[] = [
     pfad: "/business/wissen/llc-oder-gmbh",
     art: "wissen",
     seo: {
-      titel: "LLC oder GmbH: Der Vergleich — FIAON Global",
-      beschreibung: "US-LLC oder GmbH im Vergleich: Gründung, Stammkapital, Notar, Haftung, Steuern und Pflichten. Dazu die übliche Struktur aus beiden — mit Quellen.",
+      titel: "GmbH vs. LLC: Unterschiede im Vergleich — FIAON Global",
+      beschreibung: "GmbH oder LLC: Gründung, Stammkapital, Haftung, Steuern im Vergleich. Welche US-Rechtsform der GmbH entspricht und wie die USA sie einordnen.",
     },
-    stand: S,
+    stand: "2026-12-23",
     kennung: "FG · 25",
     auge: "Wissen · Rechtsform",
     h1: "LLC oder GmbH.",
@@ -402,6 +408,7 @@ export const WISSEN: GlobalSeite[] = [
           "So bleiben Haftung und Zahlen des US-Geschäfts getrennt. Steuerlich kommt es darauf an, wo die LLC geführt wird und wie das Finanzamt sie einordnet. Diese Fragen gehören vor der Gründung zu einem Steuerberater. Gehört eine Florida-LLC einer GmbH, gibt die GmbH in Florida zudem eine eigene Steuererklärung ab.",
         ],
       },
+      ...LLC_GMBH_BLOECKE,
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
@@ -416,9 +423,10 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Ist eine LLC dasselbe wie eine GmbH?", a: "Nicht ganz. Beide beschränken die Haftung. Die LLC braucht weder Notar noch Mindestkapital, und ihre Satzung, das Operating Agreement, ist frei gestaltbar." },
       { f: "Kann meine GmbH eine US-LLC gründen?", a: "Ja. Die GmbH wird Gesellschafterin der LLC. Zu den Unterlagen gehören dann der Handelsregisterauszug der GmbH und die Reisepässe der Geschäftsführung. Wer sein Angebot über den Honorarrechner anfordert, wird persönlich Gesellschafter. Soll Ihre GmbH, AG oder Holding die Anteile halten, stimmen wir das im Gespräch mit Ihnen ab." },
       { f: "Spart die LLC gegenüber der GmbH Steuern?", a: "In der Regel nicht. Beide sind dort steuerpflichtig, wo sie geführt werden. Für die LLC kommen Meldepflichten in den USA hinzu." },
+      ...LLC_GMBH_FRAGEN,
     ],
-    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/us-llc-steuern"],
-    quellen: [QUELLE_GMBHG5, QUELLE_AO10, QUELLE_AO138, QUELLEN_STAATEN.florida[4]],
+    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/us-llc-steuern", "/business/wissen/operating-agreement"],
+    quellen: [QUELLE_GMBHG5, QUELLE_AO10, QUELLE_AO138, QUELLE_CFR7701, QUELLEN_STAATEN.florida[4]],
   },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -492,7 +500,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Kann ich Form 5472 elektronisch einreichen?", a: "Nein. Die Pro-forma-Form 1120 mit Form 5472 geht per Fax oder Post an die IRS." },
       { f: "Wie hoch ist die Strafe für eine vergessene Form 5472?", a: `Die IRS kann ${IRS.strafe5472} festsetzen. Dauert das Versäumnis nach einer Aufforderung an, kommen weitere Beträge hinzu.` },
     ],
-    weiter: ["/business/us-pflichten", "/business/wissen/llc-steuererklaerung", "/business/wissen/us-llc-steuern", "/business/wissen/ein-beantragen"],
+    weiter: ["/business/us-pflichten", "/business/wissen/llc-steuererklaerung", "/business/wissen/us-llc-steuern", "/business/wissen/ein-beantragen", "/business/wissen/bestehende-llc-pruefen"],
     quellen: [QUELLEN_IRS[4], QUELLEN_IRS[5], QUELLE_I1120],
   },
 
@@ -569,7 +577,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Ist eine LLC an sich unseriös?", a: "Nein. Die LLC ist eine gewöhnliche Rechtsform in den USA. Über Seriosität entscheidet die Arbeitsweise eines Anbieters, nicht seine Rechtsform." },
       { f: "Wie prüfe ich die Registernummer von FIAON?", a: "Im Companies House (England und Wales) unter Nr. 17318250." },
     ],
-    weiter: ["/business/partner", "/business/vergleich", "/business/kosten", "/business/wissen/us-firmenkarte-beantragen"],
+    weiter: ["/business/partner", "/business/vergleich", "/business/kosten", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/bestehende-llc-pruefen"],
     quellen: [
       { titel: "Companies House — FIAON LTD", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" },
       { titel: "Zefix — Zentraler Firmenindex der Schweiz", url: "https://www.zefix.ch/de/search/entity/welcome" },

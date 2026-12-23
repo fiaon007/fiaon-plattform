@@ -1,0 +1,206 @@
+{
+ "code": "NJ",
+ "name_de": "New Jersey",
+ "name_en": "New Jersey",
+ "slug": "new-jersey",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Certificate of Formation.",
+  "detail_en": "Certificate of formation.",
+  "url": "https://www.nj.gov/treasury/revenue/fees.shtml"
+ },
+ "laufend": {
+  "usd": 75,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "letzter Tag des Gründungsmonats, jedes Jahr",
+  "frist_en": "last day of the formation month, every year",
+  "verzug_de": "Nach zwei fehlenden Berichten kann die LLC ihr Recht verlieren, in New Jersey Geschäfte zu machen. Die Rückkehr kostet 75 $ plus alle offenen Berichte.",
+  "verzug_en": "After two missed reports the LLC may lose its authority to do business in New Jersey. Returning costs $75 plus all outstanding reports.",
+  "url": "https://www.nj.gov/treasury/revenue/fees.shtml"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Foreign LLC Registration",
+  "url": "https://www.nj.gov/treasury/revenue/fees.shtml"
+ },
+ "express": {
+  "ja": true,
+  "de": "Am Schalter 25 $ je Vorgang, am selben Tag 50 $ (nur per Fax), in zwei Stunden 500 $, in einer Stunde 1.000 $ zusätzlich.",
+  "en": "An extra $25 per filing over the counter, $50 for the same day (fax only), $500 for two hours, $1,000 for one hour.",
+  "url": "https://www.nj.gov/treasury/revenue/fees.shtml"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Der Jahresbericht fragt nach Namen und Adressen der Geschäftspartner; Statusauskünfte über jede Firma kann jeder online kaufen.",
+  "en": "The annual report asks for the names and addresses of the business partners; anyone can buy status reports on any company online.",
+  "url": "https://account.business.nj.gov/filings/annual-report"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6,5 % bis 11,5 %",
+   "kurz_en": "6.5% to 11.5%",
+   "de": "Der Satz gilt jeweils auf den ganzen Gewinn: 6,5 % bei höchstens 50.000 $, 7,5 % bei höchstens 100.000 $, darüber 9 % und über 10 Mio. $ 11,5 %.",
+   "en": "Each rate applies to the whole profit: 6.5% to $50,000, 7.5% to $100,000, 9% above that and 11.5% above $10 million.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Eine LLC mit mehr als zwei Inhabern und Einkünften aus New Jersey zahlt 150 $ je Inhaber im Jahr, dazu 50 % als Vorauszahlung für das nächste Jahr.",
+   "en": "An LLC with more than two owners and income from New Jersey pays $150 per owner a year, plus 50% as a prepayment for the following year.",
+   "url": "https://www.nj.gov/treasury/taxation/pdf/current/part/1065i.pdf"
+  },
+  "einkommen": {
+   "kurz_de": "1,4 % bis 10,75 %",
+   "kurz_en": "1.4% to 10.75%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6,625 %",
+   "kurz_en": "6.625%",
+   "schnitt_de": "im Schnitt 6,6 %, weil es fast keine Aufschläge der Gemeinden gibt",
+   "schnitt_en": "6.6% on average, because there are almost no local add-ons",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Der deutsche Chemiekonzern BASF hat seinen Hauptsitz für Nordamerika in Florham Park.",
+   "en": "German chemicals group BASF has its North American headquarters in Florham Park.",
+   "url": "https://www.basf.com/us/en/who-we-are.html"
+  },
+  {
+   "de": "Firmen in ausländischem Besitz beschäftigen in New Jersey rund 310.000 Menschen.",
+   "en": "Foreign-owned companies employ around 310,000 people in New Jersey.",
+   "url": "https://ustr.gov/map/state-benefits/nj"
+  },
+  {
+   "de": "Die Chemie ist die größte Warengruppe der Industrie: 11,4 Mrd. $ Ausfuhr im Jahr 2025.",
+   "en": "Chemicals are the largest manufacturing export category: $11.4 billion in 2025.",
+   "url": "https://ustr.gov/map/state-benefits/nj"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Gründung kostet 100 $, halb so viel wie in New York.",
+   "Eine Zeitungsanzeige wie in New York steht nicht im Gebührenverzeichnis.",
+   "Mit zwei Inhabern oder weniger entfällt die Gebühr von 150 $ je Inhaber.",
+   "Die Umsatzsteuer liegt fast überall bei 6,625 %, in New York sind es im Schnitt 8,54 %.",
+   "Eine Eintragung in einer Stunde ist möglich, für 1.000 $ zusätzlich."
+  ],
+  "en": [
+   "Formation costs $100, half as much as in New York.",
+   "A newspaper notice as in New York does not appear in the fee schedule.",
+   "With two owners or fewer, the fee of $150 per owner does not apply.",
+   "Sales tax is 6.625% almost everywhere, compared with 8.54% on average in New York.",
+   "Registration within one hour is possible for an extra $1,000."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Der Höchstsatz für Corporations ist mit 11,5 % sehr hoch, und er gilt dann auf den ganzen Gewinn.",
+   "Die Einkommensteuer steigt auf 10,75 %.",
+   "LLCs mit mehr als zwei Inhabern zahlen 150 $ je Inhaber und dazu die Hälfte als Vorauszahlung.",
+   "Der Annual Report kostet 75 $ im Jahr und fragt nach Namen und Adressen der Geschäftspartner."
+  ],
+  "en": [
+   "The top rate for corporations is very high at 11.5%, and it then applies to the whole profit.",
+   "Income tax rises to 10.75%.",
+   "LLCs with more than two owners pay $150 per owner plus half of that as a prepayment.",
+   "The annual report costs $75 a year and asks for the names and addresses of the business partners."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Lager oder Import am Hafen Newark und Elizabeth",
+   "Chemie, Pharma oder Medizintechnik mit Partnern vor Ort",
+   "Kunden in New York City, aber Räume auf der anderen Seite des Hudson",
+   "LLC mit einem oder zwei Inhabern und Geschäft im Staat"
+  ],
+  "en": [
+   "Warehouse or import business at the port of Newark and Elizabeth",
+   "Chemicals, pharma or medical technology with local partners",
+   "Customers in New York City, but premises on the other side of the Hudson",
+   "LLC with one or two owners and business in the state"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "LLC mit vielen Inhabern, denn jeder Inhaber kostet 150 $ im Jahr",
+   "Firma mit hohem Gewinn, die sich wie eine Corporation besteuern lässt"
+  ],
+  "en": [
+   "LLC with many owners, because each owner costs $150 a year",
+   "Company with high profits that chooses to be taxed as a corporation"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Ab drei Inhabern zahlt die LLC je Kopf",
+  "titel_en": "From three owners, the LLC pays per head",
+  "de": "Eine LLC mit mehreren Inhabern gibt in New Jersey das Formular NJ-1065 ab. Hat sie Einkünfte aus New Jersey und mehr als zwei Inhaber, kostet das 150 $ je Inhaber. Dazu kommt die Hälfte als Vorauszahlung für das nächste Jahr. Bei vier Inhabern sind das im ersten Jahr 600 $ und 300 $.",
+  "en": "In New Jersey an LLC with several owners files form NJ-1065. If it has New Jersey income and more than two owners, this costs $150 per owner. Half of that is added as a prepayment for the following year. With four owners, this comes to $600 plus $300 in the first year."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in New Jersey?",
+   "a_de": "Die Gründung kostet 100 $, der Annual Report danach 75 $ im Jahr. Hat die LLC mehr als zwei Inhaber und Einkünfte aus New Jersey, kommen 150 $ je Inhaber dazu. Eine Eintragung am selben Tag kostet per Fax 50 $ zusätzlich.",
+   "f_en": "How much does an LLC cost in New Jersey?",
+   "a_en": "Formation costs $100, and the annual report then costs $75 a year. If the LLC has more than two owners and income from New Jersey, $150 per owner is added. Same-day registration by fax costs an extra $50."
+  },
+  {
+   "f_de": "Was ist die Partnership Filing Fee in New Jersey?",
+   "a_de": "Das ist eine Gebühr von 150 $ je Inhaber und Jahr. Sie betrifft LLCs mit mehr als zwei Inhabern und Einkünften aus New Jersey, die wie eine Personengesellschaft besteuert werden. Mit der Steuererklärung ist auch die Hälfte für das nächste Jahr fällig.",
+   "f_en": "What is the partnership filing fee in New Jersey?",
+   "a_en": "It is a fee of $150 per owner per year. It applies to LLCs with more than two owners and New Jersey income that are taxed as partnerships. Half of the following year's fee is due with the return as well."
+  },
+  {
+   "f_de": "Was passiert, wenn der Annual Report in New Jersey fehlt?",
+   "a_de": "Nach zwei fehlenden Berichten kann die LLC ihr Recht verlieren, in New Jersey Geschäfte zu machen. Für die Rückkehr zahlen Sie 75 $ und alle offenen Berichte. Nach mehr als zwei Jahren ist auch eine Bescheinigung des Finanzamts nötig.",
+   "f_en": "What happens if the annual report is missing in New Jersey?",
+   "a_en": "After two missed reports the LLC may lose its authority to do business in New Jersey. To return, you pay $75 plus all outstanding reports. After more than two years, a tax clearance certificate is needed as well."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "New Jersey Treasury — Gebühren",
+   "titel_en": "New Jersey Treasury — fee schedule",
+   "url": "https://www.nj.gov/treasury/revenue/fees.shtml"
+  },
+  {
+   "titel": "New Jersey — Annual Report, Übersicht des Staats",
+   "titel_en": "New Jersey — annual report overview by the state",
+   "url": "https://account.business.nj.gov/filings/annual-report"
+  },
+  {
+   "titel": "New Jersey — Portal für Annual Reports",
+   "titel_en": "New Jersey — annual report portal",
+   "url": "https://www.njportal.com/dor/annualreports/"
+  },
+  {
+   "titel": "New Jersey Treasury — Wiedereintragung",
+   "titel_en": "New Jersey Treasury — reinstatement fees",
+   "url": "https://www.nj.gov/treasury/revenue/reinstatefees.shtml"
+  },
+  {
+   "titel": "New Jersey Division of Taxation — Anleitung NJ-1065",
+   "titel_en": "New Jersey Division of Taxation — NJ-1065 instructions",
+   "url": "https://www.nj.gov/treasury/taxation/pdf/current/part/1065i.pdf"
+  },
+  {
+   "titel": "New Jersey Division of Taxation — Corporation Business Tax",
+   "titel_en": "New Jersey Division of Taxation — corporation business tax",
+   "url": "https://www.nj.gov/treasury/taxation/corp_over.shtml"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

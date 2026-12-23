@@ -22,6 +22,8 @@ import type { GlobalBlock, GlobalSeite } from "../typen";
 import { STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "../../fiaon-global-bundesstaaten";
 import { beleg, satz, sechsSchritte, vierSchritte } from "../../fiaon-global-saetze";
 import { STAAT_SEITENTEXT, staatEintragung } from "../bundesstaat-wahl";
+import { FLORIDA_BLOECKE_EN, FLORIDA_FRAGEN_EN } from "./e629/ausbau";
+import { staatAbwaegung } from "../us-staaten/abwaegung";
 
 /** Tag der Erstveröffentlichung der englischen Seiten. */
 const S = "2026-09-24";
@@ -70,10 +72,10 @@ export const STAATEN_EN: GlobalSeite[] = [
     schwester: "/business/florida",
     art: "staat",
     seo: {
-      titel: "Form a Florida LLC: costs and requirements — FIAON Global",
+      titel: "Form a Florida LLC: costs, pros and cons — FIAON Global",
       beschreibung: `Florida LLC: ${STAAT_EN.florida.gruendung} state formation fee, ${STAAT_EN.florida.jahr} annual report due by 1 May, registered agent with a Florida address. With sources and dates.`,
     },
-    stand: STAND_SEITE,
+    stand: "2026-12-23",
     erschienen: S,
     kennung: "FG · 19",
     auge: "Knowledge · US state",
@@ -109,6 +111,7 @@ export const STAATEN_EN: GlobalSeite[] = [
         ],
         fuss: [`As at ${FAKTEN_STAND_EN}; sources at the end of the page.`],
       },
+      staatAbwaegung("FL", "en"),
       {
         typ: "text", id: "wann", h2: "When Florida is the right fit",
         absaetze: ["Florida is not a state chosen for tax reasons, nor one chosen for investors. It is the state for companies that operate there. Florida is the right fit if:"],
@@ -120,6 +123,7 @@ export const STAATEN_EN: GlobalSeite[] = [
         ],
         nach: STAAT_EN.florida.llcSteuer,
       },
+      ...FLORIDA_BLOECKE_EN,
       vergleich(2),
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
@@ -138,9 +142,10 @@ export const STAATEN_EN: GlobalSeite[] = [
       { f: "Does a Florida LLC pay corporate income tax?", a: "An LLC that is disregarded for tax purposes does not file its own Florida return. If it is owned by a corporation such as a GmbH, the owner files a Florida return; corporations pay 5.5% with a $50,000 exemption." },
       { f: "How long does formation take in Florida?", a: staatEintragung("florida", "en") },
       { f: "Do I need a Florida address for my LLC?", a: "The company needs a registered agent with an address in Florida. We provide the registered agent and the US business address in the first year." },
+      ...FLORIDA_FRAGEN_EN,
     ],
     paket: "global_struktur",
-    weiter: ["/business/miami", "/business/delaware", "/business/wyoming", "/business/wissen/bundesstaat-waehlen"].map(globalEnPfad),
+    weiter: ["/business/miami", "/business/delaware", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/en/business/us-states", "/en/business/knowledge/check-an-llc-name"].map(globalEnPfad),
     quellen: QUELLEN_STAATEN_EN.florida,
   },
 
@@ -154,7 +159,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       titel: "Form a Delaware LLC: costs and requirements — FIAON Global",
       beschreibung: `Delaware LLC: ${STAAT_EN.delaware.gruendung} state formation fee, ${STAAT_EN.delaware.jahr} annual tax due 1 June, state express service for an official fee. When Delaware fits — with sources and dates.`,
     },
-    stand: STAND_SEITE,
+    stand: "2026-12-23",
     erschienen: S,
     kennung: "FG · 20",
     auge: "Knowledge · US state",
@@ -189,6 +194,7 @@ export const STAATEN_EN: GlobalSeite[] = [
         ],
         fuss: [STAAT_EN.delaware.jahrAlt, `As at ${FAKTEN_STAND_EN}; sources at the end of the page.`],
       },
+      staatAbwaegung("DE", "en"),
       {
         typ: "karten", id: "wann", h2: "When Delaware fits — and when not", spalten: 3,
         karten: [
@@ -217,7 +223,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       { f: "Does a Delaware company have to register in other states?", a: "If it does business in another state, generally yes — with separate fees there." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/wissen/bundesstaat-waehlen", "/business/wissen/llc-oder-corporation", "/business/florida", "/business/wyoming"].map(globalEnPfad),
+    weiter: ["/business/wissen/bundesstaat-waehlen", "/business/wissen/llc-oder-corporation", "/business/florida", "/business/wyoming", "/en/business/us-states", "/en/business/knowledge/check-an-llc-name"].map(globalEnPfad),
     quellen: QUELLEN_STAATEN_EN.delaware,
   },
 
@@ -231,7 +237,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       titel: "Form a Wyoming LLC: costs and requirements — FIAON Global",
       beschreibung: `Wyoming LLC: ${STAAT_EN.wyoming.gruendung} state formation fee, License Tax of ${STAAT_EN.wyoming.jahr} a year, no state corporate income tax. With sources and dates.`,
     },
-    stand: STAND_SEITE,
+    stand: "2026-12-23",
     erschienen: S,
     kennung: "FG · 21",
     auge: "Knowledge · US state",
@@ -266,6 +272,7 @@ export const STAATEN_EN: GlobalSeite[] = [
         ],
         fuss: [`As at ${FAKTEN_STAND_EN}; sources at the end of the page.`],
       },
+      staatAbwaegung("WY", "en"),
       {
         typ: "text", id: "wann", h2: "When Wyoming is the right fit",
         absaetze: [
@@ -295,7 +302,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       { f: "How long does registration take in Wyoming?", a: staatEintragung("wyoming", "en") },
     ],
     paket: "global_struktur",
-    weiter: ["/business/wissen/us-llc-steuern", "/business/florida", "/business/delaware", "/business/wissen/bundesstaat-waehlen"].map(globalEnPfad),
+    weiter: ["/business/wissen/us-llc-steuern", "/business/florida", "/business/delaware", "/business/wissen/bundesstaat-waehlen", "/en/business/us-states", "/en/business/knowledge/check-an-llc-name"].map(globalEnPfad),
     quellen: QUELLEN_STAATEN_EN.wyoming,
   },
 ];

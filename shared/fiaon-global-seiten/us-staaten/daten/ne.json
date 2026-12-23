@@ -1,0 +1,204 @@
+{
+ "code": "NE",
+ "name_de": "Nebraska",
+ "name_en": "Nebraska",
+ "slug": "nebraska",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Certificate of Organization online; auf Papier 110 $. Dazu kommt die Anzeige in einer Zeitung.",
+  "detail_en": "Certificate of organization online; $110 on paper. The newspaper notice comes on top.",
+  "url": "https://sos.nebraska.gov/business-services/forms-and-fee-information"
+ },
+ "laufend": {
+  "usd": 25,
+  "turnus": "alle_zwei_jahre",
+  "name": "Biennial Report",
+  "frist_de": "1. April in ungeraden Jahren, das nächste Mal 2027",
+  "frist_en": "1 April in odd-numbered years, next in 2027",
+  "verzug_de": "Ab 16. Juni gilt der Bericht als überfällig und der Staat löst die LLC auf. Die Wiedereintragung kostete 2025 auf Papier 60 $ (Bericht und Antrag je 30 $).",
+  "verzug_en": "From 16 June the report is delinquent and the state dissolves the LLC. In 2025 reinstatement on paper cost $60 (report and application $30 each).",
+  "url": "https://sos.nebraska.gov/business-services/annualbiennial-reporting"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Certificate of Authority",
+  "url": "https://sos.nebraska.gov/business-services/forms-and-fee-information"
+ },
+ "express": {
+  "ja": false,
+  "de": "Das Gebührenverzeichnis nennt keine Eilbearbeitung.",
+  "en": "The fee schedule lists no expedited service.",
+  "url": "https://sos.nebraska.gov/business-services/forms-and-fee-information"
+ },
+ "veroeffentlichung": {
+  "pflicht": true,
+  "de": "Nach der Eintragung muss eine Notice of Organization in einer Zeitung erscheinen. Für den Nachweis berechnet der Secretary of State online 25 $.",
+  "en": "After registration a notice of organization must appear in a newspaper. The Secretary of State charges $25 online for filing the proof.",
+  "url": "https://onebiz.cityofomaha.org/set-up-your-business"
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Gründungsformular und Biennial Report fragen nach Name, Adressen und Agent der LLC, aber nicht nach den Mitgliedern.",
+  "en": "The formation form and the biennial report ask for the LLC's name, addresses and agent, but not for its members.",
+  "url": "https://sos.nebraska.gov/sites/default/files/doc/business-services/Corporations/Forms/CertificateOfOrganization.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "4,55 % (2027: 3,99 % geplant)",
+   "kurz_en": "4.55% (2027: 3.99% planned)",
+   "de": "Der Satz fiel 2026 von 5,2 % auf 4,55 %. Für 2027 sind 3,99 % vorgesehen, abhängig von den Einnahmen des Staats.",
+   "en": "The rate fell from 5.2% to 4.55% in 2026. 3.99% is scheduled for 2027, subject to state revenue.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Für LLCs nennt der Secretary of State nur den Biennial Report. Die Occupation Tax betrifft Corporations.",
+   "en": "For LLCs the Secretary of State lists only the biennial report. The occupation tax applies to corporations.",
+   "url": "https://sos.nebraska.gov/business-services/annualbiennial-reporting"
+  },
+  "einkommen": {
+   "kurz_de": "2,46 % bis 4,55 % (2027: höchstens 3,99 %)",
+   "kurz_en": "2.46% to 4.55% (2027: 3.99% at most)",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "5,5 %",
+   "kurz_en": "5.5%",
+   "schnitt_de": "rund 6,98 % mit Gemeinden",
+   "schnitt_en": "around 6.98% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Nebraska steht bei der Ausfuhr von Rindfleisch auf Platz 1 der USA: 2,04 Mrd. $ im Jahr 2024.",
+   "en": "Nebraska ranks first in the US for beef exports: $2.04 billion in 2024.",
+   "url": "https://nda.nebraska.gov/facts.pdf"
+  },
+  {
+   "de": "Der deutsche Landmaschinenbauer CLAAS baut in Omaha seit 1997 Mähdrescher und hat dort seinen US-Hauptsitz.",
+   "en": "German farm machinery maker CLAAS has built combines in Omaha since 1997 and has its US headquarters there.",
+   "url": "https://www.claas.com/en-us/press/press-releases/2025-06-24-10000-combines"
+  },
+  {
+   "de": "Lebensmittel sind die größte Warengruppe der Industrie: 3,0 Mrd. $ Ausfuhr im Jahr 2025.",
+   "en": "Food is the largest manufacturing export category: $3.0 billion in 2025.",
+   "url": "https://ustr.gov/map/state-benefits/ne"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der Bericht ist nur alle zwei Jahre fällig und kostet online 25 $.",
+   "Die Namen der Mitglieder stehen weder im Gründungsformular noch im Biennial Report.",
+   "Die Steuersätze sinken: 2026 höchstens 4,55 %, für 2027 sind 3,99 % vorgesehen.",
+   "Für Agrar- und Lebensmitteltechnik sind die Kunden vor Ort: Der Staat zählt 44.300 Farmen."
+  ],
+  "en": [
+   "The report is due only every two years and costs $25 online.",
+   "Members' names appear neither in the formation form nor in the biennial report.",
+   "Tax rates are falling: 4.55% at most in 2026, with 3.99% scheduled for 2027.",
+   "Customers for farm and food technology are on site: the state counts 44,300 farms."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Nach der Eintragung ist eine Anzeige in einer Zeitung nötig. Die Zeitung stellt eine eigene Rechnung.",
+   "Der Nachweis der Anzeige kostet noch einmal 25 $ online oder 30 $ auf Papier.",
+   "Ein vergessener Bericht führt schnell zur Auflösung: fällig am 1. April, überfällig ab 16. Juni.",
+   "Eine Eilbearbeitung steht nicht im Gebührenverzeichnis."
+  ],
+  "en": [
+   "A newspaper notice is required after registration. The newspaper sends its own bill.",
+   "Proof of the notice costs another $25 online or $30 on paper.",
+   "A missed report quickly leads to dissolution: due on 1 April, delinquent from 16 June.",
+   "The fee schedule lists no expedited service."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Vertrieb oder Service für Landmaschinen in Omaha oder Lincoln",
+   "Handel mit Lebensmitteln und Futtermitteln im Mittleren Westen",
+   "Lager in der Mitte der USA",
+   "Inhaber mit Geschäft in Nebraska, die nicht im Register stehen möchten"
+  ],
+  "en": [
+   "Sales or service for farm machinery in Omaha or Lincoln",
+   "Trade in food and animal feed in the Midwest",
+   "Warehouse in the middle of the US",
+   "Owners with business in Nebraska who prefer not to appear in the register"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Gründer, die ohne Zeitungsanzeige in einem Schritt fertig sein wollen",
+   "Eintragungen, die noch am selben Tag nötig sind"
+  ],
+  "en": [
+   "Founders who want to be done in one step without a newspaper notice",
+   "Registrations that are needed on the same day"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Ihre LLC muss in die Zeitung",
+  "titel_en": "Your LLC has to go in the newspaper",
+  "de": "Nebraska verlangt nach der Gründung eine Notice of Organization in einer Zeitung. Das Gebührenverzeichnis des Secretary of State führt dafür den Affidavit of Publication, online für 25 $. Planen Sie Zeit und eine eigene Rechnung der Zeitung ein.",
+  "en": "Nebraska requires a notice of organization in a newspaper after formation. The Secretary of State's fee schedule lists the affidavit of publication for this, at $25 online. Allow time for this and a separate bill from the newspaper."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Nebraska?",
+   "a_de": "Die Gründung kostet online 100 $ und auf Papier 110 $. Dazu kommen die Zeitungsanzeige und 25 $ für deren Nachweis. Danach zahlen Sie alle zwei Jahre 25 $ für den Biennial Report.",
+   "f_en": "How much does an LLC cost in Nebraska?",
+   "a_en": "Formation costs $100 online and $110 on paper. The newspaper notice and $25 for its proof come on top. After that you pay $25 every two years for the biennial report."
+  },
+  {
+   "f_de": "Muss ich meine LLC in Nebraska in der Zeitung bekannt machen?",
+   "a_de": "Ja, nach der Eintragung ist eine Notice of Organization in einer Zeitung nötig. Den Nachweis nimmt der Secretary of State online für 25 $ entgegen. Die Anzeige selbst rechnet die Zeitung ab.",
+   "f_en": "Do I have to publish my Nebraska LLC in a newspaper?",
+   "a_en": "Yes, a notice of organization in a newspaper is required after registration. The Secretary of State accepts the proof online for $25. The newspaper bills you for the notice itself."
+  },
+  {
+   "f_de": "Wann ist der Biennial Report in Nebraska fällig?",
+   "a_de": "Am 1. April jedes ungeraden Jahres, das nächste Mal am 1. April 2027. Ab 16. Juni gilt er als überfällig und der Staat löst die LLC auf. Online kostet der Bericht 25 $, auf Papier 30 $.",
+   "f_en": "When is the biennial report due in Nebraska?",
+   "a_en": "On 1 April of every odd-numbered year, next on 1 April 2027. From 16 June it is delinquent and the state dissolves the LLC. The report costs $25 online and $30 on paper."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Nebraska Secretary of State — Formulare und Gebühren",
+   "titel_en": "Nebraska Secretary of State — forms and fees",
+   "url": "https://sos.nebraska.gov/business-services/forms-and-fee-information"
+  },
+  {
+   "titel": "Nebraska Secretary of State — Fristen der Berichte",
+   "titel_en": "Nebraska Secretary of State — report deadlines",
+   "url": "https://sos.nebraska.gov/business-services/annualbiennial-reporting"
+  },
+  {
+   "titel": "Nebraska Secretary of State — Formular Certificate of Organization",
+   "titel_en": "Nebraska Secretary of State — certificate of organization form",
+   "url": "https://sos.nebraska.gov/sites/default/files/doc/business-services/Corporations/Forms/CertificateOfOrganization.pdf"
+  },
+  {
+   "titel": "Nebraska Secretary of State — Wiedereintragung und Biennial Report 2025",
+   "titel_en": "Nebraska Secretary of State — reinstatement and 2025 biennial report",
+   "url": "https://sos.nebraska.gov/sites/default/files/doc/business-services/Corporations/Reinstatement/DLLCReinstatement.pdf"
+  },
+  {
+   "titel": "Stadt Omaha — Firma anmelden",
+   "titel_en": "City of Omaha — set up your business",
+   "url": "https://onebiz.cityofomaha.org/set-up-your-business"
+  },
+  {
+   "titel": "Gouverneur von Nebraska — Steuersätze 2026 und 2027",
+   "titel_en": "Governor of Nebraska — tax rates 2026 and 2027",
+   "url": "https://governor.nebraska.gov/gov-pillens-historic-income-tax-cuts-effective-january"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

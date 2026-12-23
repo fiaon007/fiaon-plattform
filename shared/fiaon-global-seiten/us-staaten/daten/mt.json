@@ -1,0 +1,206 @@
+{
+ "code": "MT",
+ "name_de": "Montana",
+ "name_en": "Montana",
+ "slug": "montana",
+ "gruendung": {
+  "usd": 35,
+  "detail_de": "Articles of Organization. Eine LLC mit Serien zahlt mehr.",
+  "detail_en": "Articles of organization. A series LLC pays more.",
+  "url": "https://www.law.cornell.edu/regulations/montana/ARM-44-5-115"
+ },
+ "laufend": {
+  "usd": 0,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "15. April (kostenlos ab 1. Januar)",
+  "frist_en": "15 April (free of charge from 1 January)",
+  "verzug_de": "Nach dem 15. April kostet der Bericht 35 $. Fehlt er einhundertvierzig Tage lang, darf der Staat die LLC auflösen.",
+  "verzug_en": "After 15 April the report costs $35. If it is missing for one hundred and forty days, the state may dissolve the LLC.",
+  "url": "https://help.sosmt.gov/en/article/how-do-i-file-my-annual-report-ffxyld/"
+ },
+ "ausland": {
+  "usd": 70,
+  "name": "Certificate of Authority",
+  "url": "https://www.law.cornell.edu/regulations/montana/ARM-44-5-115"
+ },
+ "express": {
+  "ja": true,
+  "de": "Bearbeitung in vierundzwanzig Stunden für 20 $, in einer Stunde für 100 $.",
+  "en": "Processing within twenty-four hours for $20, within one hour for $100.",
+  "url": "https://www.law.cornell.edu/regulations/montana/ARM-44-5-121"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Gründungsurkunde und Jahresbericht nennen die Mitglieder mit Postadresse; führt ein Manager die LLC, stehen dort nur die Manager.",
+  "en": "The articles and the annual report name the members with a mailing address; if the LLC is manager-managed, only the managers are listed.",
+  "url": "https://mca.legmt.gov/bills/mca/title_0350/chapter_0080/part_0020/section_0020/0350-0080-0020-0020.html"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6,75 %",
+   "kurz_en": "6.75%",
+   "de": "Gilt für Corporations, mindestens 50 $ im Jahr.",
+   "en": "Applies to corporations, with a minimum of $50 a year.",
+   "url": "https://revenue.mt.gov/taxes/corporate-income-tax"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Die Mindeststeuer von 50 $ trifft nur Corporations. Eine eigene Jahressteuer für LLCs nennt das Department of Revenue nicht.",
+   "en": "The $50 minimum tax only applies to corporations. The Department of Revenue lists no separate annual tax for LLCs.",
+   "url": "https://revenue.mt.gov/taxes/corporate-income-tax"
+  },
+  "einkommen": {
+   "kurz_de": "4,7 % und 5,65 % (2027: 4,7 % und 5,4 %)",
+   "kurz_en": "4.7% and 5.65% (2027: 4.7% and 5.4%)",
+   "url": "https://revenue.mt.gov/news/recent-news/HB-337"
+  },
+  "umsatz": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "schnitt_de": "auch mit Gemeinden im Schnitt 0 %",
+   "schnitt_en": "0% on average, even including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Montana hat 2025 Waren für 2,1 Mrd. $ ausgeführt. 45 % davon gingen nach Kanada.",
+   "en": "Montana exported goods worth $2.1 billion in 2025. 45% of them went to Canada.",
+   "url": "https://ustr.gov/map/state-benefits/mt"
+  },
+  {
+   "de": "Rund 13,24 Mio. Besucher von außerhalb gaben 2025 in Montana 5,64 Mrd. $ aus.",
+   "en": "Around 13.24 million visitors from outside the state spent $5.64 billion in Montana in 2025.",
+   "url": "https://scholarworks.umt.edu/itrr_pubs/503/"
+  },
+  {
+   "de": "Die Landwirtschaft hat 2024 Waren für 1,5 Mrd. $ in andere Länder verkauft.",
+   "en": "Farming sold goods worth $1.5 billion to other countries in 2024.",
+   "url": "https://ustr.gov/map/state-benefits/mt"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Die Gründung kostet nur 35 $.",
+   "Der Jahresbericht ist kostenlos, wenn er zwischen 1. Januar und 15. April eingeht. Das gilt auch 2027.",
+   "Montana erhebt keine allgemeine Umsatzsteuer.",
+   "Eilbearbeitung kostet wenig: 20 $ für vierundzwanzig Stunden.",
+   "Der obere Satz der Einkommensteuer sinkt 2027 von 5,65 % auf 5,4 %."
+  ],
+  "en": [
+   "Formation costs only $35.",
+   "The annual report is free of charge if it arrives between 1 January and 15 April. This also applies in 2027.",
+   "Montana has no general sales tax.",
+   "Priority handling costs little: $20 for twenty-four hours.",
+   "The upper income tax rate falls from 5.65% to 5.4% in 2027."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Führen die Mitglieder die LLC selbst, stehen ihre Namen und Postadressen in der Urkunde und im Jahresbericht.",
+   "Wer den 15. April verpasst, zahlt 35 $, so viel wie für die Gründung.",
+   "Mit 6,75 % liegt der Satz für Corporations deutlich über dem Höchstsatz in North Dakota (4,31 %).",
+   "Der Markt ist klein: Firmen in ausländischem Besitz beschäftigen hier nur rund 11.000 Menschen."
+  ],
+  "en": [
+   "If the members run the LLC themselves, their names and mailing addresses appear in the articles and the annual report.",
+   "Missing 15 April costs $35, as much as the formation itself.",
+   "At 6.75%, the rate for corporations is well above the top rate in North Dakota (4.31%).",
+   "The market is small: foreign-owned companies employ only around 11,000 people here."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Ferienhaus oder Gästeunterkunft bei Bozeman oder am Glacier-Nationalpark",
+   "Handel mit Kunden in Westkanada",
+   "Touren, Jagd- und Angelreisen für Gäste vor Ort",
+   "Kleine Firma mit Büro in Billings oder Missoula"
+  ],
+  "en": [
+   "Holiday home or guest accommodation near Bozeman or Glacier National Park",
+   "Trade with customers in Western Canada",
+   "Tours, hunting and fishing trips for guests on site",
+   "Small company with an office in Billings or Missoula"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Inhaber, die ihre LLC selbst führen und nicht im öffentlichen Bericht stehen möchten",
+   "Firmen mit Lager und Mitarbeitern in einem anderen Staat, denn dort kommt eine zweite Registrierung dazu"
+  ],
+  "en": [
+   "Owners who run the LLC themselves and do not want to appear in the public report",
+   "Companies with a warehouse and staff in another state, because a second registration is needed there"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Der Jahresbericht kostet nichts, wenn Sie pünktlich sind",
+  "titel_en": "The annual report is free if you are on time",
+  "de": "Die Verordnung nennt 20 $ für den Jahresbericht. Der Secretary of State hat diese Gebühr für 2026 und 2027 erlassen, wenn der Bericht zwischen 1. Januar und 15. April eingeht. Danach sind 35 $ fällig. Der Staat warnt vor privaten Briefen, die für den Bericht 2027 ganze 150 $ verlangen.",
+  "en": "The rules set $20 for the annual report. The Secretary of State has waived this fee for 2026 and 2027 if the report arrives between 1 January and 15 April. After that, $35 is due. The state warns of private letters asking for $150 for the 2027 report."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Montana?",
+   "a_de": "Die Gründung kostet 35 $. Der Jahresbericht ist kostenlos, wenn er zwischen 1. Januar und 15. April eingeht, danach kostet er 35 $. Dazu kommt Ihr Registered Agent mit Adresse in Montana.",
+   "f_en": "How much does an LLC cost in Montana?",
+   "a_en": "Formation costs $35. The annual report is free if it arrives between 1 January and 15 April, and costs $35 after that. You also need a registered agent with an address in Montana."
+  },
+  {
+   "f_de": "Muss ich 2027 in Montana für den Annual Report zahlen?",
+   "a_de": "Nein, wenn Sie ihn zwischen 1. Januar und 15. April 2027 abgeben. Der Secretary of State hat die Gebühr für diesen Zeitraum erlassen. Ab 16. April 2027 kostet der Bericht 35 $.",
+   "f_en": "Do I have to pay for the 2027 annual report in Montana?",
+   "a_en": "No, if you file it between 1 January and 15 April 2027. The Secretary of State has waived the fee for this period. From 16 April 2027 the report costs $35."
+  },
+  {
+   "f_de": "Gibt es in Montana eine Umsatzsteuer?",
+   "a_de": "Nein, Montana erhebt keine allgemeine Umsatzsteuer. Verkaufen Sie an Kunden in anderen Staaten, gelten deren Regeln.",
+   "f_en": "Is there a sales tax in Montana?",
+   "a_en": "No, Montana has no general sales tax. If you sell to customers in other states, their rules apply."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Verordnung von Montana, ARM 44.5.115 — Gebühren der LLC",
+   "titel_en": "Administrative Rules of Montana, ARM 44.5.115 — LLC fees",
+   "url": "https://www.law.cornell.edu/regulations/montana/ARM-44-5-115"
+  },
+  {
+   "titel": "Montana Secretary of State — Hilfe zum Annual Report",
+   "titel_en": "Montana Secretary of State — annual report help page",
+   "url": "https://help.sosmt.gov/en/article/how-do-i-file-my-annual-report-ffxyld/"
+  },
+  {
+   "titel": "Montana Secretary of State — Mitteilung zum Bericht 2027",
+   "titel_en": "Montana Secretary of State — notice on the 2027 report",
+   "url": "https://content.govdelivery.com/accounts/MTSOS/bulletins/42cf2e3"
+  },
+  {
+   "titel": "Gesetz von Montana, § 35-8-202 — Inhalt der Gründungsurkunde",
+   "titel_en": "Montana Code, § 35-8-202 — content of the articles",
+   "url": "https://mca.legmt.gov/bills/mca/title_0350/chapter_0080/part_0020/section_0020/0350-0080-0020-0020.html"
+  },
+  {
+   "titel": "Gesetz von Montana, § 35-8-209 — Auflösung durch den Staat",
+   "titel_en": "Montana Code, § 35-8-209 — administrative dissolution",
+   "url": "https://mca.legmt.gov/bills/mca/title_0350/chapter_0080/part_0020/section_0090/0350-0080-0020-0090.html"
+  },
+  {
+   "titel": "Montana Department of Revenue — Corporate Income Tax",
+   "titel_en": "Montana Department of Revenue — corporate income tax",
+   "url": "https://revenue.mt.gov/taxes/corporate-income-tax"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

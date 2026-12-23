@@ -1,0 +1,206 @@
+{
+ "code": "NC",
+ "name_de": "North Carolina",
+ "name_en": "North Carolina",
+ "slug": "north-carolina",
+ "gruendung": {
+  "usd": 125,
+  "detail_de": "Articles of Organization.",
+  "detail_en": "Articles of organization.",
+  "url": "https://sosnc.gov/fees/by_title/_Business_Registration_limited_liability_companies"
+ },
+ "laufend": {
+  "usd": 202,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "15. April, erstmals im Jahr nach der Gründung",
+  "frist_en": "15 April, for the first time in the year after formation",
+  "verzug_de": "Der Staat kann die LLC auflösen. Die Wiedereintragung kostet 100 $, dazu kommt jeder fehlende Bericht mit voller Gebühr.",
+  "verzug_en": "The state can dissolve the LLC. Reinstatement costs $100, plus the full fee for every missing report.",
+  "url": "https://sosnc.gov/frequently_asked_questions/by_title/_BRD_FAQ_Annual_Reports"
+ },
+ "ausland": {
+  "usd": 250,
+  "name": "Certificate of Authority",
+  "url": "https://sosnc.gov/fees/by_title/_Business_Registration_limited_liability_companies"
+ },
+ "express": {
+  "ja": true,
+  "de": "Innerhalb von vierundzwanzig Stunden für 100 $, am selben Tag für 200 $ bei Eingang vor 12 Uhr mittags.",
+  "en": "Within twenty-four hours for $100, on the same day for $200 if received before 12 noon.",
+  "url": "https://www.sosnc.gov/manual/register_a_foreign_business/expedited"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde nennt nur die Personen, die sie unterschreiben, und ob sie Mitglied oder nur Gründungshelfer sind.",
+  "en": "The articles only name the people who sign them and state whether they are members or just organisers.",
+  "url": "https://www.sosnc.gov/webfiles/documents/forms/Business_Registration/limited_liability_companies/articles_of_organization.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "2 % (2030 läuft sie aus)",
+   "kurz_en": "2% (phased out in 2030)",
+   "de": "Für 2026 gilt ein fester Satz von 2,00 %, der niedrigste Höchstsatz der USA. Bis 2030 soll die Steuer auslaufen.",
+   "en": "A flat rate of 2.00% applies for 2026, the lowest top rate in the US. The tax is due to be phased out by 2030.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Die Franchise Tax (mindestens 200 $) gilt nur für Corporations. LLCs mit Standardbesteuerung zahlen den Annual Report.",
+   "en": "The franchise tax (at least $200) only applies to corporations. LLCs with default tax treatment pay the annual report fee.",
+   "url": "https://www.ncdor.gov/taxes-forms/corporate-income-franchise-tax/corporate-income-and-franchise-tax-rates"
+  },
+  "einkommen": {
+   "kurz_de": "3,99 % (2027: 3,49 %)",
+   "kurz_en": "3.99% (2027: 3.49%)",
+   "url": "https://www.ncdor.gov/income-tax-withholding-tables-and-instructions-employers/open"
+  },
+  "umsatz": {
+   "kurz_de": "4,75 %",
+   "kurz_en": "4.75%",
+   "schnitt_de": "rund 7,1 % mit Gemeinden",
+   "schnitt_en": "around 7.1% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Mehr als 200 deutsche Firmen beschäftigen in North Carolina über 24.000 Menschen.",
+   "en": "More than 200 German companies employ over 24,000 people in North Carolina.",
+   "url": "https://governor.nc.gov/news/press-releases/2026/06/09/governor-stein-secretary-lilley-showcase-north-carolina-advantage-europe"
+  },
+  {
+   "de": "Die Chemie ist die größte Warengruppe der Industrie: 17,7 Mrd. $ Ausfuhr im Jahr 2025.",
+   "en": "Chemicals are the largest manufacturing export category: $17.7 billion in 2025.",
+   "url": "https://ustr.gov/map/state-benefits/nc"
+  },
+  {
+   "de": "Deutschland zählt zu den drei wichtigsten Herkunftsländern ausländischer Investoren. Deren Firmen beschäftigen rund 347.000 Menschen.",
+   "en": "Germany is among the three main countries of origin for foreign investors. Their companies employ around 347,000 people.",
+   "url": "https://ustr.gov/map/state-benefits/nc"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der Satz für Corporations liegt 2026 bei 2 % und soll 2030 auf null sinken.",
+   "Die Einkommensteuer ist ein fester Satz: 3,99 % im Jahr 2026 und 3,49 % im Jahr 2027.",
+   "Mehr als 200 deutsche Firmen sind schon vor Ort.",
+   "Die Eintragung geht auf Wunsch noch am selben Tag, für 200 $ zusätzlich.",
+   "Online eingereichte Jahresberichte werden sofort eingetragen."
+  ],
+  "en": [
+   "The rate for corporations is 2% in 2026 and is due to fall to zero in 2030.",
+   "Income tax is a flat rate: 3.99% in 2026 and 3.49% in 2027.",
+   "More than 200 German companies are already there.",
+   "Registration is possible on the same day for an extra $200.",
+   "Annual reports filed online are registered immediately."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Der Annual Report kostet LLCs jedes Jahr 200 $, Corporations zahlen dafür nur 25 $ auf Papier.",
+   "Online kommen 2 $ oder 3 $ für die Zahlung dazu.",
+   "Eine LLC aus einem anderen Staat zahlt 250 $ für die Zulassung, doppelt so viel wie die Gründung hier.",
+   "Auch ohne Umsatz ist der Jahresbericht fällig, solange die LLC besteht."
+  ],
+  "en": [
+   "The annual report costs LLCs $200 every year, while corporations pay only $25 on paper.",
+   "Online filing adds $2 or $3 for the payment.",
+   "An LLC from another state pays $250 for authorisation, twice the cost of forming one here.",
+   "The annual report is due even without revenue, as long as the LLC exists."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Produktion oder Zulieferung rund um Charlotte und Greensboro",
+   "Biotech, Pharma oder Software im Research Triangle bei Raleigh und Durham",
+   "Vertrieb an der Ostküste mit eigenem Büro",
+   "Firma, die später Mitarbeiter in den USA einstellt"
+  ],
+  "en": [
+   "Manufacturing or supply around Charlotte and Greensboro",
+   "Biotech, pharma or software in the Research Triangle near Raleigh and Durham",
+   "East Coast sales with your own office",
+   "Company that plans to hire staff in the US later on"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kleine LLC ohne laufendes Geschäft, denn rund 200 $ im Jahr fallen immer an",
+   "Halten einer einzelnen Beteiligung ohne Bezug zum Staat"
+  ],
+  "en": [
+   "Small LLC with no active business, because around $200 a year is always due",
+   "Holding a single investment with no link to the state"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Der Jahresbericht kostet mehr als die Gründung",
+  "titel_en": "The annual report costs more than the formation",
+  "de": "Die Gründung kostet einmal 125 $, der Annual Report danach jedes Jahr 200 $. Online sind es 202 $ per Bankeinzug und 203 $ per Karte. Dafür sind die Steuersätze niedrig: Corporations zahlen 2026 nur 2 %. Auf Deutsch heißt der Staat manchmal auch Nordkarolina.",
+  "en": "Formation costs $125 once, while the annual report then costs $200 every year. Online it is $202 by bank debit and $203 by card. In return, tax rates are low: corporations pay only 2% in 2026. In German the state is sometimes called Nordkarolina."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in North Carolina?",
+   "a_de": "Die Gründung kostet 125 $. Danach ist jedes Jahr zum 15. April der Annual Report fällig: 200 $ auf Papier, online 202 $ oder 203 $. Der erste Bericht kommt im Jahr nach der Gründung.",
+   "f_en": "How much does an LLC cost in North Carolina?",
+   "a_en": "Formation costs $125. After that the annual report is due every year on 15 April: $200 on paper, $202 or $203 online. The first report is due in the year after formation."
+  },
+  {
+   "f_de": "Wann ist der Annual Report in North Carolina fällig?",
+   "a_de": "Am 15. April jedes Jahres, erstmals im Jahr nach der Gründung. Er ist auch fällig, wenn die LLC kein Geschäft gemacht hat. Fehlt er, kann der Staat die LLC auflösen.",
+   "f_en": "When is the annual report due in North Carolina?",
+   "a_en": "On 15 April every year, for the first time in the year after formation. It is due even if the LLC did no business. If it is missing, the state can dissolve the LLC."
+  },
+  {
+   "f_de": "Schafft North Carolina die Unternehmenssteuer ab?",
+   "a_de": "Ja, nach geltendem Recht soll die Steuer für Corporations 2030 auslaufen. 2026 liegt der Satz bei 2 %. Für eine LLC mit Standardbesteuerung zählt stattdessen die Einkommensteuer, 2027 sind das 3,49 %.",
+   "f_en": "Is North Carolina abolishing corporate income tax?",
+   "a_en": "Yes, under current law the tax on corporations is due to end in 2030. The rate is 2% in 2026. For an LLC with default tax treatment, income tax matters instead, at 3.49% in 2027."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "North Carolina Secretary of State — Gebühren der LLC",
+   "titel_en": "North Carolina Secretary of State — LLC fees",
+   "url": "https://sosnc.gov/fees/by_title/_Business_Registration_limited_liability_companies"
+  },
+  {
+   "titel": "North Carolina Secretary of State — Fragen zum Annual Report",
+   "titel_en": "North Carolina Secretary of State — annual report FAQ",
+   "url": "https://sosnc.gov/frequently_asked_questions/by_title/_BRD_FAQ_Annual_Reports"
+  },
+  {
+   "titel": "North Carolina Secretary of State — Eilbearbeitung",
+   "titel_en": "North Carolina Secretary of State — expedited filings",
+   "url": "https://www.sosnc.gov/manual/register_a_foreign_business/expedited"
+  },
+  {
+   "titel": "North Carolina Secretary of State — Formular Articles of Organization",
+   "titel_en": "North Carolina Secretary of State — articles of organization form",
+   "url": "https://www.sosnc.gov/webfiles/documents/forms/Business_Registration/limited_liability_companies/articles_of_organization.pdf"
+  },
+  {
+   "titel": "North Carolina Department of Revenue — Corporate Income und Franchise Tax",
+   "titel_en": "North Carolina Department of Revenue — corporate income and franchise tax",
+   "url": "https://www.ncdor.gov/taxes-forms/corporate-income-franchise-tax/corporate-income-and-franchise-tax-rates"
+  },
+  {
+   "titel": "North Carolina Office of State Budget — geplante Steuersenkungen",
+   "titel_en": "North Carolina Office of State Budget — scheduled tax cuts",
+   "url": "https://www.osbm.nc.gov/scheduled-income-tax-cuts-mostly-benefit-high-income-households"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

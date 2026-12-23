@@ -101,6 +101,11 @@ export const GLOBAL_EN_PFADE: Record<string, string> = {
   "/business/wissen/llc-retten-oder-aufloesen": "/en/business/knowledge/reinstate-or-dissolve-us-llc",
   "/business/wissen/e2-visum": "/en/business/knowledge/e2-visa-own-us-company",
   "/business/wissen/nachteile-us-llc": "/en/business/knowledge/us-llc-disadvantages",
+  // 23.12.2026 (E-629): vier neue Ratgeber.
+  "/business/wissen/mitarbeiter-usa-entsenden": "/en/business/knowledge/posting-employees-to-the-us",
+  "/business/wissen/operating-agreement": "/en/business/knowledge/operating-agreement",
+  "/business/wissen/llc-name-pruefen": "/en/business/knowledge/check-an-llc-name",
+  "/business/wissen/bestehende-llc-pruefen": "/en/business/knowledge/review-an-existing-us-llc",
   "/business/aus-oesterreich": "/en/business/from-austria",
   "/business/was-ist-fiaon-global": "/en/business/what-is-fiaon-global",
   // Standorte

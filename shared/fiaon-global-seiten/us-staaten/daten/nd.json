@@ -1,0 +1,206 @@
+{
+ "code": "ND",
+ "name_de": "North Dakota",
+ "name_en": "North Dakota",
+ "slug": "north-dakota",
+ "gruendung": {
+  "usd": 135,
+  "detail_de": "Articles of Organization samt Urkunde.",
+  "detail_en": "Articles of organization including the certificate.",
+  "url": "https://ndlegis.gov/cencode/t10c32-1.pdf"
+ },
+ "laufend": {
+  "usd": 50,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "15. November, erstmals im Jahr nach der Gründung",
+  "frist_en": "15 November, for the first time in the year after formation",
+  "verzug_de": "50 $ Zuschlag. Fehlt der Bericht weiter, wird die LLC meist nach sechs bis zwölf Monaten gelöscht; die Wiedereintragung kostet 135 $.",
+  "verzug_en": "$50 late fee. If the report is still missing, the LLC is usually terminated after six to twelve months; reinstatement costs $135.",
+  "url": "https://ndlegis.gov/cencode/t10c32-1.pdf"
+ },
+ "ausland": {
+  "usd": 135,
+  "name": "Certificate of Authority",
+  "url": "https://ndlegis.gov/cencode/t10c32-1.pdf"
+ },
+ "express": {
+  "ja": false,
+  "de": "Das Gesetz nennt keine Gebühr für eine Eilbearbeitung.",
+  "en": "The law lists no fee for expedited service.",
+  "url": "https://ndlegis.gov/cencode/t10c32-1.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Der Jahresbericht nennt Manager oder geschäftsführende Mitglieder; die Inhaber selbst müssen laut Secretary of State nicht genannt werden.",
+  "en": "The annual report names managers or managing members; according to the Secretary of State, owners as such need not be named.",
+  "url": "https://www.sos.nd.gov/business/business-services/maintain-registration"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "1,41 % bis 4,31 %",
+   "kurz_en": "1.41% to 4.31%",
+   "de": "Drei Stufen für Corporations: 1,41 %, ab 25.000 $ Gewinn 3,55 % und ab 50.000 $ Gewinn 4,31 %.",
+   "en": "Three brackets for corporations: 1.41%, then 3.55% above $25,000 of profit and 4.31% above $50,000.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": false,
+   "de": "Im Gebührenverzeichnis des LLC-Gesetzes steht als laufende Zahlung nur der Annual Report für 50 $.",
+   "en": "The only recurring payment in the LLC act's fee list is the annual report at $50.",
+   "url": "https://ndlegis.gov/cencode/t10c32-1.pdf"
+  },
+  "einkommen": {
+   "kurz_de": "0 bis 2,5 %",
+   "kurz_en": "0 to 2.5%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "5 %",
+   "kurz_en": "5%",
+   "schnitt_de": "rund 7,09 % mit Gemeinden",
+   "schnitt_en": "around 7.09% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "North Dakota fördert nach Texas und New Mexico das meiste Rohöl: 1,17 Mio. Fass am Tag im Jahr 2025.",
+   "en": "North Dakota produces the most crude oil after Texas and New Mexico: 1.17 million barrels a day in 2025.",
+   "url": "https://www.eia.gov/dnav/pet/pet_crd_crpdn_adc_mbblpd_a.htm"
+  },
+  {
+   "de": "Kanada nimmt 80 % der Ausfuhren ab, 2025 waren das Waren für 7,0 Mrd. $.",
+   "en": "Canada takes 80% of exports, worth $7.0 billion in 2025.",
+   "url": "https://ustr.gov/map/state-benefits/nd"
+  },
+  {
+   "de": "Der Staat ist der neuntgrößte Agrarexporteur der USA mit 5,4 Mrd. $ im Jahr 2024.",
+   "en": "The state is the ninth-largest agricultural exporter in the US, with $5.4 billion in 2024.",
+   "url": "https://ustr.gov/map/state-benefits/nd"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Der Jahresbericht kostet 50 $ und ist erst am 15. November fällig.",
+   "Der höchste Satz der Einkommensteuer liegt bei 2,5 %. Ledige zahlen auf die ersten 48.475 $ nichts an den Staat.",
+   "Auch Corporations zahlen wenig: höchstens 4,31 %.",
+   "Der Annual Report muss die Inhaber nicht als solche nennen.",
+   "Auswärtige LLCs zahlen für die Zulassung dasselbe wie für eine Gründung: 135 $."
+  ],
+  "en": [
+   "The annual report costs $50 and is not due until 15 November.",
+   "The top rate of income tax is 2.5%. Single filers pay the state nothing on the first $48,475.",
+   "Corporations pay little as well: 4.31% at most.",
+   "The annual report does not have to name owners as such.",
+   "LLCs from other states pay the same for authorisation as for a formation: $135."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Eine LLC darf in der Regel kein Ackerland und kein Weideland besitzen oder pachten.",
+   "Mit 135 $ kostet die Gründung mehr als in Montana (35 $) oder New Mexico (50 $).",
+   "Wer den 15. November verpasst, zahlt das Doppelte: 50 $ Bericht und 50 $ Zuschlag.",
+   "Der Markt ist klein: Firmen in ausländischem Besitz beschäftigen rund 16.000 Menschen."
+  ],
+  "en": [
+   "As a rule, an LLC may not own or lease farmland or ranchland.",
+   "At $135, formation costs more than in Montana ($35) or New Mexico ($50).",
+   "Missing 15 November doubles the bill: $50 for the report and a $50 late fee.",
+   "The market is small: foreign-owned companies employ around 16,000 people."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Dienstleister oder Zulieferer für die Ölfelder rund um Williston",
+   "Handel mit Kanada über Fargo oder Grand Forks",
+   "Technik und Software für Landwirte, ohne eigenes Ackerland",
+   "Lager oder Büro in Bismarck oder Fargo"
+  ],
+  "en": [
+   "Service company or supplier for the oil fields around Williston",
+   "Trade with Canada via Fargo or Grand Forks",
+   "Technology and software for farmers, without owning farmland",
+   "Warehouse or office in Bismarck or Fargo"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kauf von Ackerland als Geldanlage aus dem Ausland",
+   "Gründung noch am selben Tag, denn eine Eilgebühr gibt es im Gesetz nicht"
+  ],
+  "en": [
+   "Buying farmland as an investment from abroad",
+   "Formation on the same day, because the law provides for no expedited fee"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Ackerland ist für die meisten LLCs tabu",
+  "titel_en": "Farmland is off limits for most LLCs",
+  "de": "North Dakota verbietet LLCs grundsätzlich, Acker- oder Weideland zu besitzen, zu pachten oder zu bewirtschaften. Ausnahmen gelten vor allem für Familienbetriebe. Zusätzlich dürfen Firmen solches Land nur erwerben, wenn am Ende US-Bürger oder Menschen mit dauerhaftem Aufenthaltsrecht dahinterstehen. Wohnhäuser und Büros sind davon nicht betroffen.",
+  "en": "North Dakota generally bars LLCs from owning, leasing or working farmland and ranchland. The main exceptions are for family farms. In addition, companies may only acquire such land if US citizens or permanent residents ultimately stand behind them. Homes and offices are not affected."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in North Dakota?",
+   "a_de": "Die Gründung kostet 135 $. Danach zahlen Sie jedes Jahr 50 $ für den Annual Report, fällig am 15. November. Der erste Bericht kommt im Jahr nach der Gründung.",
+   "f_en": "How much does an LLC cost in North Dakota?",
+   "a_en": "Formation costs $135. After that you pay $50 every year for the annual report, due on 15 November. The first report is due in the year after formation."
+  },
+  {
+   "f_de": "Darf meine LLC in North Dakota Ackerland kaufen?",
+   "a_de": "In der Regel nein. Das Gesetz verbietet LLCs den Besitz und die Pacht von Acker- und Weideland, Ausnahmen gelten vor allem für Familienbetriebe. Für Eigentümer ohne US-Pass oder dauerhaftes Aufenthaltsrecht kommen weitere Grenzen dazu.",
+   "f_en": "Can my LLC buy farmland in North Dakota?",
+   "a_en": "As a rule, no. The law bars LLCs from owning or leasing farmland and ranchland, with exceptions mainly for family farms. Further limits apply to owners without US citizenship or permanent residence."
+  },
+  {
+   "f_de": "Was passiert, wenn ich den Annual Report in North Dakota verpasse?",
+   "a_de": "Nach dem 15. November kommen 50 $ Zuschlag dazu. Bleibt der Bericht aus, löscht der Staat die LLC meist nach sechs bis zwölf Monaten. Die Wiedereintragung kostet 135 $ und ist innerhalb eines Jahres möglich.",
+   "f_en": "What happens if I miss the annual report in North Dakota?",
+   "a_en": "After 15 November a $50 late fee is added. If the report stays missing, the state usually terminates the LLC after six to twelve months. Reinstatement costs $135 and is possible within one year."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Gesetz von North Dakota, Kapitel 10-32.1 — LLCs und Gebühren",
+   "titel_en": "North Dakota Century Code, chapter 10-32.1 — LLCs and fees",
+   "url": "https://ndlegis.gov/cencode/t10c32-1.pdf"
+  },
+  {
+   "titel": "North Dakota Secretary of State — Registrierung erhalten",
+   "titel_en": "North Dakota Secretary of State — maintain registration",
+   "url": "https://www.sos.nd.gov/business/business-services/maintain-registration"
+  },
+  {
+   "titel": "Gesetz von North Dakota, Kapitel 10-06.1 — Landwirtschaft durch Firmen",
+   "titel_en": "North Dakota Century Code, chapter 10-06.1 — corporate farming",
+   "url": "https://ndlegis.gov/cencode/t10c06-1.pdf"
+  },
+  {
+   "titel": "Gesetz von North Dakota, Kapitel 47-10.1 — Landkauf aus dem Ausland",
+   "titel_en": "North Dakota Century Code, chapter 47-10.1 — foreign land ownership",
+   "url": "https://ndlegis.gov/cencode/t47c10-1.pdf"
+  },
+  {
+   "titel": "Tax Foundation — Unternehmenssteuer der Staaten 2026",
+   "titel_en": "Tax Foundation — state corporate income taxes 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  {
+   "titel": "Tax Foundation — Einkommensteuer der Staaten 2026",
+   "titel_en": "Tax Foundation — state income taxes 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

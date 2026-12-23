@@ -1,0 +1,211 @@
+{
+ "code": "NV",
+ "name_de": "Nevada",
+ "name_en": "Nevada",
+ "slug": "nevada",
+ "gruendung": {
+  "usd": 425,
+  "detail_de": "Gesamtbetrag beim Start: Articles of Organization, erste Liste der Manager oder Mitglieder und State Business License (davon 200 $).",
+  "detail_en": "Total at the start: articles of organization, initial list of managers or members and the State Business License ($200 of it).",
+  "url": "https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:13f14f8d-6a0d-4e3f-a5e9-0154131438c9/original/as/sidewalk-vendor-sos-presentation.pdf"
+ },
+ "laufend": {
+  "usd": 350,
+  "turnus": "jaehrlich",
+  "name": "Annual List and State Business License",
+  "frist_de": "letzter Tag des Gründungsmonats, jedes Jahr",
+  "frist_en": "last day of the formation month, every year",
+  "verzug_de": "75 $ Aufschlag auf die Liste und 100 $ auf die Lizenz",
+  "verzug_en": "an extra $75 on the list and $100 on the licence",
+  "url": "https://www.leg.state.nv.us/nrs/nrs-086.html"
+ },
+ "ausland": {
+  "usd": 425,
+  "name": "Registration of Foreign Limited-Liability Company",
+  "url": "https://law.justia.com/codes/nevada/chapter-86/statute-86-5461"
+ },
+ "express": {
+  "ja": false,
+  "de": "Online eingereichte Anträge werden laut Secretary of State sofort bearbeitet, auf Papier dauert es rund dreißig Tage.",
+  "en": "According to the Secretary of State, online filings are processed immediately, while paper takes around thirty days.",
+  "url": "https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:13f14f8d-6a0d-4e3f-a5e9-0154131438c9/original/as/sidewalk-vendor-sos-presentation.pdf"
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": "teilweise",
+  "de": "Die Gründungsurkunde nennt Name und Adresse jedes Managers oder geschäftsführenden Mitglieds, nicht aber die übrigen Inhaber.",
+  "en": "The articles name every manager or managing member with an address, but not the other owners.",
+  "url": "https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:13f14f8d-6a0d-4e3f-a5e9-0154131438c9/original/as/sidewalk-vendor-sos-presentation.pdf"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "de": "Nevada erhebt keine Gewinnsteuer auf Unternehmen, dafür eine Steuer auf hohe Bruttoumsätze.",
+   "en": "Nevada has no corporate income tax, but it does tax high gross receipts.",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Commerce Tax auf den Bruttoumsatz in Nevada, erst ab mehr als 4 Mio. $ im Geschäftsjahr. Arbeitgeber zahlen zusätzlich 1,17 % auf Löhne oberhalb des Freibetrags von 50.000 $.",
+   "en": "Commerce tax on Nevada gross revenue, only above $4 million per fiscal year. Employers also pay 1.17% on wages above the $50,000 allowance.",
+   "url": "https://tax.nv.gov/tax-types/commerce-tax/"
+  },
+  "einkommen": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "6,85 %",
+   "kurz_en": "6.85%",
+   "schnitt_de": "rund 8,24 % mit Gemeinden",
+   "schnitt_en": "around 8.24% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Firmen in ausländischem Besitz beschäftigen in Nevada rund 74.000 Menschen.",
+   "en": "Foreign-owned companies employ around 74,000 people in Nevada.",
+   "url": "https://ustr.gov/map/state-benefits/nv"
+  },
+  {
+   "de": "Computer und Elektronik sind die größte Warengruppe der Industrie: 3,9 Mrd. $ Ausfuhr im Jahr 2025.",
+   "en": "Computers and electronics are the largest manufacturing export category: $3.9 billion in 2025.",
+   "url": "https://ustr.gov/map/state-benefits/nv"
+  },
+  {
+   "de": "Von Nevada aus haben 2023 genau 3.697 Firmen Waren ausgeführt, 85 % davon kleine und mittlere Betriebe.",
+   "en": "In 2023, 3,697 companies exported goods from Nevada, 85% of them small and medium-sized.",
+   "url": "https://ustr.gov/map/state-benefits/nv"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Nevada erhebt keine Einkommensteuer und keine Gewinnsteuer auf Unternehmen.",
+   "Die Commerce Tax greift erst ab mehr als 4 Mio. $ Umsatz in Nevada im Geschäftsjahr.",
+   "Online eingereichte Gründungen werden laut Secretary of State sofort bearbeitet.",
+   "Führt ein Manager die LLC, steht in der Gründungsurkunde der Manager statt der Inhaber."
+  ],
+  "en": [
+   "Nevada has no personal income tax and no corporate income tax.",
+   "The commerce tax only applies above $4 million of Nevada revenue in the fiscal year.",
+   "Formations filed online are processed immediately, according to the Secretary of State.",
+   "If a manager runs the LLC, the articles name the manager rather than the owners."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Der Start kostet 425 $, weil Liste und State Business License gleich mit fällig sind.",
+   "Jedes Jahr gehen 350 $ an den Staat: 150 $ für die Annual List und 200 $ für die State Business License.",
+   "In der Gründungsurkunde stehen Name und Adresse der Manager oder geschäftsführenden Mitglieder.",
+   "Mit Mitarbeitern fällt eine Lohnsteuer des Arbeitgebers von 1,17 % oberhalb des Freibetrags an.",
+   "Die Umsatzsteuer ist mit 8,24 % im Schnitt hoch."
+  ],
+  "en": [
+   "Getting started costs $425 because the list and the State Business License are due at the same time.",
+   "Each year $350 goes to the state: $150 for the annual list and $200 for the State Business License.",
+   "The articles show the name and address of the managers or managing members.",
+   "With staff, an employer payroll tax of 1.17% applies above the allowance.",
+   "Sales tax is high, at 8.24% on average."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Messe-, Event- oder Gastronomiegeschäft in Las Vegas",
+   "Lager bei Reno für Kunden im Westen der USA",
+   "Immobilie in Las Vegas oder Henderson",
+   "Vertrieb oder Zulieferung für Elektronik in Nevada"
+  ],
+  "en": [
+   "Trade fair, event or hospitality business in Las Vegas",
+   "Warehouse near Reno for customers in the western US",
+   "Property in Las Vegas or Henderson",
+   "Sales or supply for electronics in Nevada"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Kleines Online-Geschäft ohne Bezug zu Nevada, bei dem jeder feste Betrag an den Staat zählt",
+   "Büro oder Team in Kalifornien, denn dann kommen Registrierung und Steuern dort hinzu"
+  ],
+  "en": [
+   "Small online business with no link to Nevada, where every fixed state charge matters",
+   "Office or team in California, because registration and taxes there then come on top"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Ohne State Business License geht es nicht",
+  "titel_en": "No LLC without a State Business License",
+  "de": "In Nevada braucht jede LLC eine State Business License. Sie kostet 200 $ im Jahr und wird schon bei der Gründung zusammen mit der ersten Liste fällig. Darum liegt der Startbetrag bei 425 $. Ein Umsatz ist dafür nicht nötig.",
+  "en": "Every LLC in Nevada needs a State Business License. It costs $200 a year and is due at formation together with the initial list. That is why the starting amount is $425. No revenue is needed for it to apply."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in Nevada?",
+   "a_de": "Der Start kostet 425 $. Darin stecken die Gründung, die erste Liste der Manager oder Mitglieder und die State Business License für 200 $. Danach sind es 350 $ im Jahr, für Liste und Lizenz zusammen.",
+   "f_en": "How much does an LLC cost in Nevada?",
+   "a_en": "Getting started costs $425. This covers formation, the initial list of managers or members and the State Business License at $200. After that it is $350 a year for the list and the licence together."
+  },
+  {
+   "f_de": "Braucht jede LLC in Nevada eine Business License?",
+   "a_de": "Ja. Wer beim Secretary of State eine Liste einreichen muss, braucht zu diesem Zeitpunkt auch die State Business License. Für eine LLC kostet sie 200 $ im Jahr.",
+   "f_en": "Does every LLC in Nevada need a business licence?",
+   "a_en": "Yes. Anyone who has to file a list with the Secretary of State also needs the State Business License at that point. It costs $200 a year for an LLC."
+  },
+  {
+   "f_de": "Ab wann zahlt eine LLC in Nevada Commerce Tax?",
+   "a_de": "Erst wenn der Bruttoumsatz in Nevada im Geschäftsjahr über 4 Mio. $ liegt. Kleine LLCs sind davon nicht betroffen. Bundessteuern und die Steuer in Ihrem Wohnsitzland gelten weiter.",
+   "f_en": "When does an LLC pay commerce tax in Nevada?",
+   "a_en": "Only once Nevada gross revenue exceeds $4 million in the fiscal year. Small LLCs are not affected. Federal tax and tax in your home country still apply."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "Nevada Secretary of State — Vortrag zu Business License und LLC (Clark County)",
+   "titel_en": "Nevada Secretary of State — presentation on business licence and LLC (Clark County)",
+   "url": "https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:13f14f8d-6a0d-4e3f-a5e9-0154131438c9/original/as/sidewalk-vendor-sos-presentation.pdf"
+  },
+  {
+   "titel": "Nevada Revised Statutes, Chapter 86 — Annual List und Gebühren der LLC",
+   "titel_en": "Nevada Revised Statutes, Chapter 86 — annual list and LLC fees",
+   "url": "https://www.leg.state.nv.us/nrs/nrs-086.html"
+  },
+  {
+   "titel": "NRS 86.5461 — LLC aus anderen Staaten, Liste und Gebühr",
+   "titel_en": "NRS 86.5461 — foreign LLCs, list and fee",
+   "url": "https://law.justia.com/codes/nevada/chapter-86/statute-86-5461"
+  },
+  {
+   "titel": "Nevada SBDC — Lizenzen und Gebühren",
+   "titel_en": "Nevada SBDC — licences and fees",
+   "url": "https://nevadasbdc.org/lincoln-county-licensing-and-permits/"
+  },
+  {
+   "titel": "Nevada Department of Taxation — Commerce Tax",
+   "titel_en": "Nevada Department of Taxation — commerce tax",
+   "url": "https://tax.nv.gov/tax-types/commerce-tax/"
+  },
+  {
+   "titel": "Nevada Department of Taxation — Modified Business Tax",
+   "titel_en": "Nevada Department of Taxation — modified business tax",
+   "url": "https://tax.nv.gov/tax-types/modified-business-tax/"
+  },
+  {
+   "titel": "Tax Foundation — Unternehmenssteuer der Staaten 2026",
+   "titel_en": "Tax Foundation — state corporate income taxes 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

@@ -237,7 +237,6 @@ export const AUFLOESEN_BLOECKE: GlobalBlock[] = [
 ];
 
 export const AUFLOESEN_FRAGEN: Frage[] = [
-  { f: "Was kostet es, eine US-LLC aufzulösen?", a: "Der Bundesstaat verlangt in Florida 25 $, in Wyoming 60 $ und in Delaware 220 $. Hinzu kommen offene Jahresgebühren und die Schlusserklärung bei der IRS durch einen US-Steuerberater." },
   { f: "Kann ich meine LLC aus dem Ausland auflösen?", a: "Ja. Die Unterlagen gehen an den Bundesstaat und an die IRS, eine Reise in die USA ist dafür nicht nötig. Halten Sie die LLC so lange mit Registered Agent und Anschrift aktiv, wie Post eintreffen kann." },
   { f: "Was passiert, wenn ich meine LLC einfach nicht weiterführe?", a: "Der Bundesstaat löst sie nach einiger Zeit von Amts wegen auf. Die Meldungen an die IRS bleiben trotzdem offen, und für jede fehlende Form 5472 kann die IRS 25.000 $ festsetzen. Eine geordnete Auflösung schließt beide Stellen ab." },
 ];

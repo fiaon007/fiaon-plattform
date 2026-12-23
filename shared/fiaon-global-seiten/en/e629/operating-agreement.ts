@@ -23,7 +23,7 @@ const QUELLEN: Record<string, GlobalQuelle> = {
   ca: { titel: "California Corporations Code § 17701.02 — definition of operating agreement", url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CORP&sectionNum=17701.02" },
   mo: { titel: "Missouri Revised Statutes § 347.081 — operating agreement", url: "https://revisor.mo.gov/main/OneSection.aspx?section=347.081" },
   me: { titel: "Maine Revised Statutes, Title 31, § 1531 — formation and LLC agreement", url: "https://legislature.maine.gov/statutes/31/title31sec1531.html" },
-  bfh: { titel: "German Federal Fiscal Court — order of 18 May 2021, I B 75/20, classification of a US LLC (in German)", url: "https://www.bundesfinanzhof.de/en/entscheidungen/entscheidungen-online/decision-detail/STRE202150148/" },
+  bfh: { titel: "German Federal Fiscal Court — order of 18 May 2021, I B 75/20, classification of a US LLC, German text", url: "https://www.bundesfinanzhof.de/en/entscheidungen/entscheidungen-online/decision-detail/STRE202150148/" },
 };
 
 export const SEITE: GlobalSeite = {

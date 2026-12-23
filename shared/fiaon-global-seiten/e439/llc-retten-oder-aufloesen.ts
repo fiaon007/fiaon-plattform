@@ -79,6 +79,7 @@ import { GLOBAL_PFLICHTHINWEIS } from "../../fiaon-global";
 import { SCHRITTE_KOPF, beleg, satz, weitererSatz } from "../../fiaon-global-saetze";
 import { EIN_PRODUKT } from "../ein-produkt";
 import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, STAAT, IRS } from "../fakten";
+import { AUFLOESEN_BLOECKE, AUFLOESEN_FRAGEN } from "../e629/ausbau";
 
 const S = "2026-10-27";
 const P = EIN_PRODUKT.de;
@@ -116,10 +117,10 @@ export const SEITE: GlobalSeite = {
   pfad: "/business/wissen/llc-retten-oder-aufloesen",
   art: "wissen",
   seo: {
-    titel: "US-LLC auflösen oder wiederherstellen — FIAON Global",
+    titel: "US-LLC auflösen: Kosten, Ablauf, Fristen — FIAON Global",
     beschreibung: "US-LLC auflösen oder wiederherstellen: was in Florida, Wyoming und Delaware gilt, welche Frist das Gesetz nennt und was die IRS zu Form 5472 verlangt.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23",
   erschienen: S,
   kennung: "FG · 50",
   auge: "Wissen · Bestehende LLC",
@@ -216,6 +217,8 @@ export const SEITE: GlobalSeite = {
         { titel: "Abschluss im Wohnsitzland", text: "Drei Punkte bleiben: die steuerlichen Folgen der Auflösung klären, die Mitteilung nach § 138 AO abgeben und alle Unterlagen aufbewahren. Aufzubewahren sind sie, solange Fristen in den USA und im Wohnsitzland laufen." },
       ],
     },
+    AUFLOESEN_BLOECKE[0],
+    AUFLOESEN_BLOECKE[1],
     {
       typ: "text", id: "dach", h2: "Folgen im Wohnsitzland: Deutschland, Österreich, Schweiz",
       absaetze: [
@@ -267,9 +270,10 @@ export const SEITE: GlobalSeite = {
     { f: "Mein Registered Agent hat gekündigt — was nun?", a: "Sie benennen einen neuen Registered Agent, bevor die Frist des Bundesstaats abläuft. In Florida endet das Amt des bisherigen Agent am einunddreißigsten Tag nach Eintragung seines Rücktritts. Ohne Agent kann Florida die Gesellschaft von Amts wegen auflösen. Delaware löscht die LLC, wenn binnen dreißig Tagen kein Nachfolger benannt ist. Der neue Agent nimmt das Amt schriftlich an, und die Gesellschaft meldet den Wechsel beim Bundesstaat." },
     { f: "Was muss ich in Deutschland melden, wenn ich die LLC auflöse?", a: "Das hängt von der Einordnung der LLC ab. Nach § 138 Abs. 2 AO teilen Sie die Aufgabe einer Beteiligung an einer ausländischen Personengesellschaft mit. Dasselbe gilt für die Veräußerung einer Beteiligung an einer ausländischen Körperschaft ab den gesetzlichen Schwellen. Die Mitteilung gehört zur Steuererklärung, spätestens vierzehn Monate nach Ablauf des Jahres. Die Einordnung im Einzelfall klärt ein Steuerberater." },
     { f: "Übernimmt FIAON Global auch eine LLC, die woanders gegründet wurde?", a: `Ja. ${UNTERLAGEN_ZUERST} Es nennt die offenen Wege, die Staatsgebühren und Ihr Honorar. Danach reichen wir mit Ihrer Vollmacht ein, was Sie beauftragen; eine Auflösung nur auf Ihre Weisung in Textform. Offene Meldungen an die IRS liegen bei einem US-Steuerberater (CPA) aus unserem Partnernetz. Soll die Gesellschaft weiterlaufen, können Sie ab dem zweiten Jahr die Jahresbetreuung beauftragen; sie verlängert sich nicht von selbst.` },
+    ...AUFLOESEN_FRAGEN,
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/form-5472", "/business/wissen/registered-agent-adresse", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/nachteile-us-llc"],
+  weiter: ["/business/wissen/form-5472", "/business/wissen/registered-agent-adresse", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/nachteile-us-llc", "/business/wissen/bestehende-llc-pruefen"],
   quellen: [
     Q.floridaAufloesung,
     QUELLEN.fl0715,

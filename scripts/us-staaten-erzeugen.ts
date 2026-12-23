@@ -1,6 +1,7 @@
 /**
- * E-629 (23.12.2026): baut aus shared/fiaon-global-seiten/us-staaten/daten/*.json die zwei generierten Dateien
- *   daten/index.ts   (alle Datensätze, nur Server)   und   liste-daten.ts   (kurze Liste, auch Browser).
+ * E-629 (23.12.2026): baut aus shared/fiaon-global-seiten/us-staaten/daten/*.json die drei generierten Dateien
+ *   daten/index.ts   (alle Datensätze, nur Server),   liste-daten.ts   (kurze Liste, auch Browser)   und
+ *   eigene.ts        (Vor- und Nachteile für Delaware, Florida, Wyoming — die drei Staaten mit eigener, älterer Seite).
  *   npx tsx scripts/us-staaten-erzeugen.ts            schreiben
  *   npx tsx scripts/us-staaten-erzeugen.ts --pruefen  nur vergleichen (Exit 1, wenn veraltet) — ruft pruef-us-staaten.ts auf
  */
@@ -24,7 +25,9 @@ export function staatenDateien(): { pfad: string; inhalt: string }[] {
     plus: { de: d.vorteile.de[0], en: d.vorteile.en[0] }, minus: { de: d.nachteile.de[0], en: d.nachteile.en[0] },
   }));
   const kopf = "// GENERIERT aus daten/*.json — nie von Hand ändern: npx tsx scripts/us-staaten-erzeugen.ts (E-629)\n";
+  const eigene = Object.fromEntries(daten.filter((d) => ["DE", "FL", "WY"].includes(d.code)).map((d) => [d.code, { plus: d.vorteile, minus: d.nachteile }]));
   return [
+    { pfad: path.join(ORDNER, "eigene.ts"), inhalt: `${kopf}export const EIGENE_ABWAEGUNG = ${JSON.stringify(eigene, null, 1)} as const;\n` },
     {
       pfad: path.join(ORDNER, "daten/index.ts"),
       inhalt: `${kopf}// NUR Server und Prüfstände (alle 51 Datensätze). Der Browser lädt je Seite eine Datei.\nimport type { StaatDaten } from "../typen";\n${daten.map((d) => `import ${d.code} from "./${d.code.toLowerCase()}.json";`).join("\n")}\n\nexport const STAAT_DATEN = [${daten.map((d) => d.code).join(", ")}] as unknown as readonly StaatDaten[];\n`,

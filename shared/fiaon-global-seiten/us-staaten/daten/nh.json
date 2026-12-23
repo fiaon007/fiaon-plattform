@@ -1,0 +1,216 @@
+{
+ "code": "NH",
+ "name_de": "New Hampshire",
+ "name_en": "New Hampshire",
+ "slug": "new-hampshire",
+ "gruendung": {
+  "usd": 100,
+  "detail_de": "Certificate of Formation beim Secretary of State. Online kommen 2 $ Bearbeitungsgebühr dazu.",
+  "detail_en": "Certificate of formation filed with the Secretary of State. Filing online adds a $2 processing fee.",
+  "url": "https://gc.nh.gov/rsa/html/XXVIII/304-C/304-C-191.htm"
+ },
+ "laufend": {
+  "usd": 100,
+  "turnus": "jaehrlich",
+  "name": "Annual Report",
+  "frist_de": "1. April",
+  "frist_en": "1 April",
+  "verzug_de": "50 $ Zuschlag. Die LLC verliert ihr „Good Standing“, bis der Bericht nachgereicht ist.",
+  "verzug_en": "$50 late fee. The LLC loses its “good standing” until the report is filed.",
+  "url": "https://news.rochesternh.gov/secretary-of-state-reminds-corporations-and-llcs-to-file-annual-reports-by-4-1/"
+ },
+ "ausland": {
+  "usd": 100,
+  "name": "Foreign Registration",
+  "url": "https://www.sos.nh.gov/corporations-0/forms-and-fees/limited-liability-companies"
+ },
+ "express": {
+  "ja": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "veroeffentlichung": {
+  "pflicht": false,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "register": {
+  "inhaber": null,
+  "de": "",
+  "en": "",
+  "url": ""
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "7,5 % (gilt auch für LLCs)",
+   "kurz_en": "7.5% (applies to LLCs too)",
+   "de": "Die Business Profits Tax trifft auch LLCs mit Geschäft in New Hampshire, ab 109.000 $ Umsatz im Jahr.",
+   "en": "The business profits tax also applies to LLCs doing business in New Hampshire, from $109,000 of sales a year.",
+   "url": "https://extension.unh.edu/blog/2026/10/farm-income-taxation-beginning-farm-businesses"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Business Enterprise Tax von 0,55 % auf Löhne, Zinsen und Ausschüttungen, ab 298.000 $ Umsatz. Ab 2027 liegt die Grenze bei 400.000 $.",
+   "en": "Business enterprise tax of 0.55% on wages, interest and distributions, from $298,000 of sales. From 2027 the threshold is $400,000.",
+   "url": "https://bills.nhliberty.org/bills/2026/HB155"
+  },
+  "einkommen": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "keine",
+   "kurz_en": "none",
+   "schnitt_de": "auch mit Gemeinden im Schnitt 0 %",
+   "schnitt_en": "0% on average, even including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Deutschland ist der größte Abnehmer von Waren aus New Hampshire: 1,5 Mrd. $ im Jahr 2025, das sind 21 % der Ausfuhren.",
+   "en": "Germany is the largest buyer of goods from New Hampshire: $1.5 billion in 2025, or 21% of exports.",
+   "url": "https://ustr.gov/map/state-benefits/nh"
+  },
+  {
+   "de": "Die größte Warengruppe der Industrie sind Fahrzeuge und Flugzeugteile mit 1,9 Mrd. $ Ausfuhr im Jahr 2025.",
+   "en": "The largest manufacturing export category is transportation equipment, at $1.9 billion in 2025.",
+   "url": "https://ustr.gov/map/state-benefits/nh"
+  },
+  {
+   "de": "Firmen in ausländischem Besitz beschäftigen rund 51.000 Menschen.",
+   "en": "Foreign-owned companies employ around 51,000 people.",
+   "url": "https://ustr.gov/map/state-benefits/nh"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "New Hampshire erhebt keine allgemeine Umsatzsteuer.",
+   "Löhne und private Einkünfte besteuert der Staat nicht.",
+   "Kleine LLCs mit weniger als 109.000 $ Umsatz fallen nicht unter die Business Profits Tax.",
+   "Die Grenze der Business Enterprise Tax steigt 2027 von 298.000 $ auf 400.000 $.",
+   "Deutschland ist der wichtigste Exportmarkt, die Handelswege sind also eingespielt."
+  ],
+  "en": [
+   "New Hampshire has no general sales tax.",
+   "The state does not tax wages or private income.",
+   "Small LLCs with sales below $109,000 do not fall under the business profits tax.",
+   "The business enterprise tax threshold rises from $298,000 to $400,000 in 2027.",
+   "Germany is the main export market, so trade routes are well established."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Business Profits Tax von 7,5 % gilt auch für LLCs, nicht nur für Corporations.",
+   "Dazu kommt oberhalb der Grenze die Business Enterprise Tax von 0,55 %.",
+   "Der Annual Report kostet 100 $ im Jahr, im Nachbarstaat New York sind es 9 $ alle zwei Jahre.",
+   "Wer den 1. April verpasst, zahlt 50 $ zusätzlich."
+  ],
+  "en": [
+   "The business profits tax of 7.5% applies to LLCs as well, not only to corporations.",
+   "Above the threshold, the business enterprise tax of 0.55% is added.",
+   "The annual report costs $100 a year, compared with $9 every two years in New York.",
+   "Missing 1 April costs an extra $50."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Laden oder Lager nahe der Grenze zu Massachusetts",
+   "Zulieferer für Luftfahrt, Elektronik oder Medizintechnik",
+   "Ferienhaus in den White Mountains oder am Lake Winnipesaukee",
+   "Firma mit Kunden im Raum Boston und Büro in Nashua oder Manchester"
+  ],
+  "en": [
+   "Shop or warehouse near the Massachusetts border",
+   "Supplier for aviation, electronics or medical technology",
+   "Holiday home in the White Mountains or on Lake Winnipesaukee",
+   "Company with customers in the Boston area and an office in Nashua or Manchester"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "LLC mit hohem Gewinn und Geschäft vor Ort, die mit Durchleitung ohne Staatssteuer rechnet",
+   "Kleine Holding ohne Bezug zum Staat, bei der 100 $ im Jahr stören"
+  ],
+  "en": [
+   "LLC with high profits and local business that expects pass-through treatment without state tax",
+   "Small holding with no link to the state, where $100 a year is a nuisance"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Keine Einkommensteuer, aber eine Gewinnsteuer für LLCs",
+  "titel_en": "No income tax, but a profits tax for LLCs",
+  "de": "Viele kennen New Hampshire als Staat ohne Einkommensteuer und ohne Umsatzsteuer. Bei Firmen ist das anders: Die Business Profits Tax von 7,5 % gilt auch für LLCs, die in New Hampshire Geschäfte machen. Sie greift ab 109.000 $ Umsatz im Jahr. Die zweite Steuer, die Business Enterprise Tax, beginnt ab 2027 erst bei 400.000 $.",
+  "en": "Many people know New Hampshire as a state without income tax or sales tax. For companies it is different: the business profits tax of 7.5% also applies to LLCs doing business in New Hampshire. It starts at $109,000 of sales a year. The second tax, the business enterprise tax, only starts at $400,000 from 2027."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in New Hampshire?",
+   "a_de": "Die Gründung kostet beim Staat 100 $, online kommen 2 $ dazu. Jedes weitere Jahr sind es 100 $ für den Annual Report, fällig am 1. April. Bei Verspätung kommen 50 $ dazu.",
+   "f_en": "How much does an LLC cost in New Hampshire?",
+   "a_en": "Formation costs $100 in state fees, plus $2 when filed online. Every following year the annual report costs $100, due on 1 April. A late report costs another $50."
+  },
+  {
+   "f_de": "Zahlt eine LLC in New Hampshire Steuern an den Staat?",
+   "a_de": "Ja, wenn sie dort Geschäfte macht und mehr als 109.000 $ Umsatz im Jahr hat. Dann gilt die Business Profits Tax von 7,5 %, auch für LLCs. Bundessteuern und die Steuer in Ihrem Wohnsitzland kommen dazu.",
+   "f_en": "Does an LLC in New Hampshire pay state tax?",
+   "a_en": "Yes, if it does business there and has sales of more than $109,000 a year. The business profits tax of 7.5% then applies, including to LLCs. Federal tax and tax in your home country come on top."
+  },
+  {
+   "f_de": "Was ändert sich 2027 bei der Business Enterprise Tax?",
+   "a_de": "Die Grenze steigt auf 400.000 $. Bisher liegt sie bei 298.000 $ Umsatz. Der Satz beträgt 0,55 % und kann sinken, wenn der Staat hohe Überschüsse hat.",
+   "f_en": "What changes for the business enterprise tax in 2027?",
+   "a_en": "The threshold rises to $400,000. It has been $298,000 of sales so far. The rate is 0.55% and can fall if the state has large surpluses."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "New Hampshire RSA 304-C:191 — Gebühren der LLC",
+   "titel_en": "New Hampshire RSA 304-C:191 — LLC fees",
+   "url": "https://gc.nh.gov/rsa/html/XXVIII/304-C/304-C-191.htm"
+  },
+  {
+   "titel": "New Hampshire Secretary of State — Formulare und Gebühren für LLCs",
+   "titel_en": "New Hampshire Secretary of State — LLC forms and fees",
+   "url": "https://www.sos.nh.gov/corporations-0/forms-and-fees/limited-liability-companies"
+  },
+  {
+   "titel": "Stadt Rochester — Mitteilung des Secretary of State zum Annual Report",
+   "titel_en": "City of Rochester — Secretary of State notice on annual reports",
+   "url": "https://news.rochesternh.gov/secretary-of-state-reminds-corporations-and-llcs-to-file-annual-reports-by-4-1/"
+  },
+  {
+   "titel": "University of New Hampshire Extension — Steuern für Betriebe",
+   "titel_en": "University of New Hampshire Extension — business taxes",
+   "url": "https://extension.unh.edu/blog/2026/10/farm-income-taxation-beginning-farm-businesses"
+  },
+  {
+   "titel": "Gesetz HB 155 von 2026 — Business Enterprise Tax",
+   "titel_en": "HB 155 of 2026 — business enterprise tax",
+   "url": "https://bills.nhliberty.org/bills/2026/HB155"
+  },
+  {
+   "titel": "Citizens Count — Unternehmenssteuern in New Hampshire",
+   "titel_en": "Citizens Count — business taxes in New Hampshire",
+   "url": "https://www.citizenscount.org/issues/business-taxes"
+  },
+  {
+   "titel": "Tax Foundation — Unternehmenssteuer der Staaten 2026",
+   "titel_en": "Tax Foundation — state corporate income taxes 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
+  },
+  {
+   "titel": "Tax Foundation — Einkommensteuer der Staaten 2026",
+   "titel_en": "Tax Foundation — state income taxes 2026",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

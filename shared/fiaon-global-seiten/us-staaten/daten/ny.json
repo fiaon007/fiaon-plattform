@@ -1,0 +1,208 @@
+{
+ "code": "NY",
+ "name_de": "New York",
+ "name_en": "New York",
+ "slug": "new-york",
+ "gruendung": {
+  "usd": 200,
+  "detail_de": "Articles of Organization. Dazu kommen 50 $ für das Certificate of Publication und die Rechnungen von zwei Zeitungen.",
+  "detail_en": "Articles of organization. On top come $50 for the certificate of publication and the bills of two newspapers.",
+  "url": "https://dos.ny.gov/fee-schedules"
+ },
+ "laufend": {
+  "usd": 9,
+  "turnus": "alle_zwei_jahre",
+  "name": "Biennial Statement",
+  "frist_de": "im Kalendermonat der Gründung, alle zwei Jahre",
+  "frist_en": "in the calendar month of formation, every two years",
+  "verzug_de": "Die LLC wird öffentlich als „past due“ geführt. Das steht dann auch in jeder Statusbescheinigung.",
+  "verzug_en": "The LLC is publicly shown as “past due”. This also appears on every status certificate.",
+  "url": "https://dos.ny.gov/biennial-statements-business-corporations-and-limited-liability-companies"
+ },
+ "ausland": {
+  "usd": 250,
+  "name": "Application for Authority",
+  "url": "https://dos.ny.gov/fee-schedules"
+ },
+ "express": {
+  "ja": true,
+  "de": "Innerhalb von vierundzwanzig Stunden 25 $, am selben Tag 75 $, innerhalb von zwei Stunden 150 $ zusätzlich.",
+  "en": "An extra $25 for within twenty-four hours, $75 for the same day, $150 for within two hours.",
+  "url": "https://dos.ny.gov/fee-schedules"
+ },
+ "veroeffentlichung": {
+  "pflicht": true,
+  "de": "Eine Anzeige muss sechs Wochen lang in zwei Zeitungen erscheinen, die der County Clerk bestimmt. Den Nachweis reichen Sie innerhalb von einhundertzwanzig Tagen für 50 $ ein.",
+  "en": "A notice must run for six weeks in two newspapers designated by the county clerk. You file the proof within one hundred and twenty days for $50.",
+  "url": "https://www.nysenate.gov/legislation/laws/LLC/206"
+ },
+ "register": {
+  "inhaber": "nein",
+  "de": "Die Gründungsurkunde nennt Name, County und Zustelladresse der LLC, aber keine Mitglieder.",
+  "en": "The articles show the LLC's name, county and address for service, but no members.",
+  "url": "https://www.nysenate.gov/legislation/laws/LLC/203"
+ },
+ "steuer": {
+  "koerperschaft": {
+   "kurz_de": "6,5 % und 7,25 %",
+   "kurz_en": "6.5% and 7.25%",
+   "de": "Für Corporations gelten 6,5 %, über 5 Mio. $ Gewinn 7,25 %. Dazu kommt eine Mindeststeuer ab 25 $.",
+   "en": "Corporations pay 6.5%, or 7.25% above $5 million of profit. There is also a minimum tax starting at $25.",
+   "url": "https://www.tax.ny.gov/bus/ct/def_art9a.htm"
+  },
+  "eigene": {
+   "ja": true,
+   "de": "Filing Fee mit Formular IT-204-LL, aber nur bei Einkünften aus New York: 25 $ für die LLC mit einem Mitglied, 25 $ bis 4.500 $ für die LLC mit mehreren.",
+   "en": "Filing fee with form IT-204-LL, but only with income from New York: $25 for a single-member LLC, $25 to $4,500 for one with several members.",
+   "url": "https://www.tax.ny.gov/pit/efile/annual_filing_fee.htm"
+  },
+  "einkommen": {
+   "kurz_de": "3,9 % bis 10,9 %",
+   "kurz_en": "3.9% to 10.9%",
+   "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
+  },
+  "umsatz": {
+   "kurz_de": "4 %",
+   "kurz_en": "4%",
+   "schnitt_de": "rund 8,54 % mit Gemeinden",
+   "schnitt_en": "around 8.54% including local taxes",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ },
+ "wirtschaft": [
+  {
+   "de": "Firmen in ausländischem Besitz beschäftigen in New York rund 563.000 Menschen.",
+   "en": "Foreign-owned companies employ around 563,000 people in New York.",
+   "url": "https://ustr.gov/map/state-benefits/ny"
+  },
+  {
+   "de": "Die Wirtschaft wuchs im zweiten Quartal 2026 um 4,0 %, der höchste Wert aller Bundesstaaten.",
+   "en": "The economy grew by 4.0% in the second quarter of 2026, the highest figure of any state.",
+   "url": "https://www.bea.gov/data/gdp/gdp-state"
+  },
+  {
+   "de": "Die Schweiz ist der größte Abnehmer von Waren aus New York: 53,4 Mrd. $ im Jahr 2025.",
+   "en": "Switzerland is the largest buyer of goods from New York: $53.4 billion in 2025.",
+   "url": "https://ustr.gov/map/state-benefits/ny"
+  }
+ ],
+ "vorteile": {
+  "de": [
+   "Laufend fallen beim Department of State nur 9 $ alle zwei Jahre an.",
+   "Die Namen der Mitglieder stehen nicht in der Gründungsurkunde.",
+   "Die Eintragung geht auf Wunsch in zwei Stunden, für 150 $ zusätzlich.",
+   "Wer Kunden und Räume in New York hat, spart die zweite Registrierung für 250 $.",
+   "Ohne Einkünfte aus New York entfällt die Filing Fee mit Formular IT-204-LL."
+  ],
+  "en": [
+   "The Department of State charges only $9 every two years.",
+   "Members' names do not appear in the articles.",
+   "Registration is possible within two hours for an extra $150.",
+   "If your customers and premises are in New York, you avoid a second registration at $250.",
+   "Without income from New York, the filing fee with form IT-204-LL does not apply."
+  ]
+ },
+ "nachteile": {
+  "de": [
+   "Die Anzeige in zwei Zeitungen über sechs Wochen ist Pflicht und wird von den Zeitungen eigens berechnet.",
+   "Fehlt der Nachweis nach einhundertzwanzig Tagen, ruht das Recht der LLC, in New York Geschäfte zu machen.",
+   "Eine LLC aus einem anderen Staat zahlt 250 $ und muss ebenfalls in die Zeitung.",
+   "Die Einkommensteuer reicht bei Einkünften aus New York von 3,9 % bis 10,9 %.",
+   "LLCs mit mehreren Mitgliedern zahlen je nach Umsatz eine Filing Fee, die bei 4.500 $ endet."
+  ],
+  "en": [
+   "The notice in two newspapers for six weeks is compulsory, and the newspapers bill for it separately.",
+   "If proof is missing after one hundred and twenty days, the LLC's authority to do business in New York is suspended.",
+   "An LLC from another state pays $250 and has to publish in newspapers too.",
+   "Income tax on New York income ranges from 3.9% to 10.9%.",
+   "LLCs with several members pay a filing fee based on income, with a ceiling of $4,500."
+  ]
+ },
+ "passt": {
+  "de": [
+   "Büro, Laden oder Restaurant in New York City",
+   "Agentur oder Studio mit Kunden in Manhattan",
+   "Immobilie im Staat New York",
+   "Handel mit Mode, Kunst oder Schmuck vor Ort"
+  ],
+  "en": [
+   "Office, shop or restaurant in New York City",
+   "Agency or studio with clients in Manhattan",
+   "Property in New York State",
+   "Local trade in fashion, art or jewellery"
+  ]
+ },
+ "passt_weniger": {
+  "de": [
+   "Online-Geschäft ohne Räume und Mitarbeiter in New York, das nur den Namen der Stadt sucht",
+   "Gründung mit knappem Startbudget, denn die Zeitungsanzeigen kommen zur Gebühr dazu"
+  ],
+  "en": [
+   "Online business without premises or staff in New York that only wants the city's name",
+   "Formation on a tight starting budget, because the newspaper notices come on top of the fee"
+  ]
+ },
+ "besonderheit": {
+  "titel_de": "Transparency Act: gilt nur für LLCs aus anderen Ländern",
+  "titel_en": "Transparency Act: only for LLCs from other countries",
+  "de": "Seit 1. Januar 2026 gilt der New York LLC Transparency Act. Melden müssen nur LLCs, die außerhalb der USA gegründet und in New York zugelassen wurden. Eine LLC aus New York oder einem anderen US-Staat ist nicht betroffen, auch nicht mit Inhabern aus Deutschland, Österreich oder der Schweiz. Wer betroffen ist und vor 2026 zugelassen wurde, meldet bis 31. Dezember 2026.",
+  "en": "The New York LLC Transparency Act has applied since 1 January 2026. Only LLCs formed outside the US and authorised in New York have to report. An LLC from New York or another US state is not affected, even with owners from Germany, Austria or Switzerland. Those affected and authorised before 2026 must report by 31 December 2026."
+ },
+ "fragen": [
+  {
+   "f_de": "Was kostet eine LLC in New York?",
+   "a_de": "Die Gründung kostet 200 $, dazu 50 $ für das Certificate of Publication. Die Anzeigen in zwei Zeitungen rechnen die Verlage selbst ab. Danach zahlen Sie 9 $ alle zwei Jahre und mit Einkünften aus New York mindestens 25 $ Filing Fee im Jahr.",
+   "f_en": "How much does an LLC cost in New York?",
+   "a_en": "Formation costs $200, plus $50 for the certificate of publication. The newspapers bill for the two notices themselves. After that you pay $9 every two years and, with New York income, a filing fee of at least $25 a year."
+  },
+  {
+   "f_de": "Muss ich meine LLC in New York in der Zeitung veröffentlichen?",
+   "a_de": "Ja, die Anzeige muss sechs Wochen lang in zwei Zeitungen laufen, die der County Clerk bestimmt. Den Nachweis reichen Sie innerhalb von einhundertzwanzig Tagen ein. Sonst ruht das Recht, in New York Geschäfte zu machen, bis Sie es nachholen. Verträge der LLC bleiben gültig.",
+   "f_en": "Do I have to publish my New York LLC in a newspaper?",
+   "a_en": "Yes, the notice must run for six weeks in two newspapers designated by the county clerk. You file the proof within one hundred and twenty days. Otherwise the authority to do business in New York is suspended until you catch up. The LLC's contracts remain valid."
+  },
+  {
+   "f_de": "Gilt der New York LLC Transparency Act für meine LLC?",
+   "a_de": "Nein, wenn Ihre LLC in New York oder einem anderen US-Staat gegründet wurde. Das Gesetz betrifft nur LLCs, die außerhalb der USA gegründet und in New York zugelassen sind. Der Wohnsitz der Inhaber spielt dafür keine Rolle.",
+   "f_en": "Does the New York LLC Transparency Act apply to my LLC?",
+   "a_en": "No, if your LLC was formed in New York or another US state. The law only covers LLCs formed outside the US and authorised in New York. Where the owners live makes no difference."
+  }
+ ],
+ "quellen": [
+  {
+   "titel": "New York Department of State — Gebühren",
+   "titel_en": "New York Department of State — fee schedules",
+   "url": "https://dos.ny.gov/fee-schedules"
+  },
+  {
+   "titel": "New York Department of State — LLC gründen",
+   "titel_en": "New York Department of State — forming an LLC",
+   "url": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+  },
+  {
+   "titel": "Gesetz von New York, LLC Law § 206 — Veröffentlichung",
+   "titel_en": "New York LLC Law § 206 — publication",
+   "url": "https://www.nysenate.gov/legislation/laws/LLC/206"
+  },
+  {
+   "titel": "New York Department of State — Biennial Statement",
+   "titel_en": "New York Department of State — biennial statement",
+   "url": "https://dos.ny.gov/biennial-statements-business-corporations-and-limited-liability-companies"
+  },
+  {
+   "titel": "New York Department of Taxation — Filing Fee IT-204-LL",
+   "titel_en": "New York Department of Taxation — filing fee IT-204-LL",
+   "url": "https://www.tax.ny.gov/pit/efile/annual_filing_fee.htm"
+  },
+  {
+   "titel": "New York Department of State — Transparency Act, Fragen und Antworten",
+   "titel_en": "New York Department of State — Transparency Act FAQ",
+   "url": "https://dos.ny.gov/beneficial-ownership-disclosure-frequently-asked-questions"
+  },
+  {
+   "titel": "Tax Foundation — Umsatzsteuer der Staaten, Mitte 2026",
+   "titel_en": "Tax Foundation — state sales taxes, mid-2026",
+   "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
+  }
+ ]
+}

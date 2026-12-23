@@ -82,7 +82,10 @@ export const GLOBAL_MENUE: GlobalMenuePunkt[] = [
   { gruppe: "wissen", pfad: "/business/wissen/us-firmenkarte-beantragen", titel: "US-Firmenkarte beantragen", text: "Was Herausgeber prüfen", reihe: 8, en: { titel: "US business credit card", text: "What issuers review" } },
   { gruppe: "wissen", pfad: "/business/wissen/anbieter-pruefen", titel: "Seriöse Anbieter erkennen", text: "Die Prüfliste vor dem Auftrag", reihe: 9, en: { titel: "Spotting reputable providers", text: "The checklist before you instruct a provider" } },
   // E-510: ohne Städte-Zeile — der Ort der verbundenen Gesellschaft steht öffentlich nicht (Leitfaden, Leitplanke 7).
-  { gruppe: "wissen", pfad: "/business/partner", titel: "Vertragspartner und Partner", text: "FIAON LTD, London · Partnernetz", reihe: 10, en: { titel: "Contracting party and partners", text: "FIAON LTD, London · partner network" } },
+  { gruppe: "wissen", pfad: "/business/partner", titel: "Vertragspartner und Partner", text: "FIAON LTD, London · Partnernetz", reihe: 12, en: { titel: "Contracting party and partners", text: "FIAON LTD, London · partner network" } },
+  // 23.12.2026 (E-629): die Übersicht aller 51 Staaten und die Seite zum Auflösen — zwölf Einträge, sechs Reihen im Panel.
+  { gruppe: "wissen", pfad: "/business/bundesstaaten", titel: "Alle 51 US-Staaten", text: "Kosten, Steuern, Vor- und Nachteile je Staat", reihe: 10, en: { titel: "All 51 US jurisdictions", text: "Costs, taxes, pros and cons for each state" } },
+  { gruppe: "wissen", pfad: "/business/wissen/llc-retten-oder-aufloesen", titel: "LLC auflösen oder retten", text: "Schritte, Kosten und offene Meldungen", reihe: 11, en: { titel: "Close or rescue an LLC", text: "Steps, costs and outstanding filings" } },
 ];
 
 const NACH_PFAD = new Map(GLOBAL_MENUE.map((m) => [m.pfad, m]));

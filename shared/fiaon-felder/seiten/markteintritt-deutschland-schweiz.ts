@@ -4,7 +4,7 @@ const s: FeldSeite = {
   slug: "markteintritt-deutschland-schweiz",
   seo: {
     titel: "Markteintritt Deutschland und Schweiz — FIAON Global",
-    beschreibung: "Markteintritt in Deutschland und der Schweiz für Unternehmen aus den USA und Großbritannien: Rechtsform, Register, Konto, Personal und Vertrieb geordnet.",
+    beschreibung: "Markteintritt in Deutschland und der Schweiz für Unternehmen aus den USA und Großbritannien: Rechtsform, Register, Steuernummer, Personal und Vertrieb.",
   },
   held: {
     form: "weit", bild: "frankfurt", film: "frankfurt", alt: "Leere Büroetage in der blauen Stunde, hinter der Glasfront die Hochhäuser von Frankfurt am Main.", lage: "50% 50%",

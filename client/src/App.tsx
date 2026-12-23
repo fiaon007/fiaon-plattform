@@ -4,6 +4,7 @@ import { buehnenMotiv, buehneMindestensMs } from "@shared/fiaon-startbuehne";
 import { OfficeStandbild, hatStandbild } from "@/pages/agent/OfficeStandbild";
 import { Umleitung } from "@/components/Umleitung";
 import { Switch, Route, Redirect, useLocation } from "wouter";
+import { feldAusPfad } from "@shared/fiaon-felder/pfade";
 // Das Telefon des Office hängt an der App, nicht an der Seite (09.09.2026, E-169).
 import { SoftphoneHost } from "@/components/SoftphoneHost";
 import { bereichMerken } from "@/lib/akte-bereich";
@@ -246,6 +247,17 @@ const GlobalSeitePage = lazy(async () => {
   ]);
   return vorlage;
 });
+// E-635 (23.12.2026): Die Leistungsseiten der internationalen Unternehmensberatung haben eigene Bauteile (A-Stil). Welche
+// Adresse dazugehört, sagt die kleine Liste shared/fiaon-felder/pfade.ts — erst dann lädt die passende Vorlage samt Inhalt.
+const FeldSeitePage = lazy(async () => {
+  const seite = await import("@/pages/site/feld-seite");
+  await seite.feldSeiteLaden(window.location.pathname)?.catch(() => null);
+  return seite;
+});
+function GlobalOderFeldPage() {
+  const [pfad] = useLocation();
+  return feldAusPfad(pfad) ? <FeldSeitePage /> : <GlobalSeitePage />;
+}
 // 19.09.2026 (E-196): /business/privatpersonen ist eine Startseite, keine Registerseite mehr.
 const BusinessPrivatPage = lazy(() => import("@/pages/site/business-privat"));
 const GlobalLandingPage = lazy(() => import("@/pages/site/global-lp"));
@@ -473,7 +485,7 @@ function Router() {
       {/* 24.09.2026 (E-234): die englischen Unterseiten — NACH start/auftrag/widerrufsbelehrung/mustervertrag, sonst schluckt :slug sie. */}
       <Route path="/en/business/private-individuals" component={BusinessPrivatPage} />
       <Route path="/en/business/knowledge/:slug" component={GlobalSeitePage} />
-      <Route path="/en/business/:slug" component={GlobalSeitePage} />
+      <Route path="/en/business/:slug" component={GlobalOderFeldPage} />
       <Route path="/en/credit-card" component={SiteKreditkarte} />
       <Route path="/en/partner-bank-dkb" component={SitePartnerbankDkb} />
       <Route path="/en/about" component={SiteUeberUns} />
@@ -620,7 +632,7 @@ function Router() {
       <Route path="/business/mustervertrag" component={GlobalMustervertragPage} />
       <Route path="/business/privatpersonen" component={BusinessPrivatPage} />
       <Route path="/business/wissen/:slug" component={GlobalSeitePage} />
-      <Route path="/business/:slug" component={GlobalSeitePage} />
+      <Route path="/business/:slug" component={GlobalOderFeldPage} />
       <Route path="/global"><Redirect to="/" /></Route>
       <Route path="/privatkunden" component={SitePrivatkunden} />
       <Route path="/antrag" component={AntragPage} />

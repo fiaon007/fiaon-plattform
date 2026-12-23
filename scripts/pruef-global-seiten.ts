@@ -46,6 +46,7 @@
 // Aufruf: npx tsx scripts/pruef-global-seiten.ts        (Exit 1 bei Fehlern)
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "fs";
+import { WORTE as FELD_WORTE } from "../shared/fiaon-felder/worte";
 import path from "path";
 import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, LANDINGPAGES, globalInhalt, type GlobalBlock, type GlobalSeite } from "../shared/fiaon-global-seiten/alle";
 import { seiteUnbekannt, adresseUnbekannt, nichtGefundenHtml } from "../server/lib/fiaon-seiten-seo";
@@ -444,7 +445,8 @@ for (const sp of ["de", "en"] as const) {
   // Wörterbuch. (Vorher: paketeH2 und die Überschrift des Bands „Jahresbetreuung“.)
   const v = VERKAUF_TEXTE[sp];
   // E-510: dazu die sechs Schritte, „Auf einen Blick“, „Wenn die Finanzierung ausbleibt“ und „Was FIAON ist — und was nicht“.
-  const gezeigt = [v.blick.titel, `${v.produkt.h2a} ${v.produkt.h2b}`, `${v.ablauf.h2a} ${v.ablauf.h2b}`, `${v.konfig.h2a} ${v.konfig.h2b}`, v.garantie.h2, w.wissenTitel, v.rolle.h2, ...(START_THEMEN_SICHTBAR ? [START_THEMEN[sp].h2] : []), w.gespraechH2, w.fragenH2].map((x) => x.replace(/\.$/, ""));
+  // E-635: dazu die Überschrift des Banners der Leistungen direkt unter dem Hero (components/felder/Banner.tsx).
+  const gezeigt = [`${FELD_WORTE[sp].banner.h2a} ${FELD_WORTE[sp].banner.h2b}`, v.blick.titel, `${v.produkt.h2a} ${v.produkt.h2b}`, `${v.ablauf.h2a} ${v.ablauf.h2b}`, `${v.konfig.h2a} ${v.konfig.h2b}`, v.garantie.h2, w.wissenTitel, v.rolle.h2, ...(START_THEMEN_SICHTBAR ? [START_THEMEN[sp].h2] : []), w.gespraechH2, w.fragenH2].map((x) => x.replace(/\.$/, ""));
   for (const a of (e?.abschnitte ?? []) as { h2: string }[]) {
     const h2 = a.h2.replace(/\.$/, "");
     ok(gezeigt.includes(h2), `SEO /business (${sp}): Abschnitt „${a.h2}“ ist keine Überschrift der Seite (Blick, Mandat, Schritte, Honorarrechner, Garantie, wissenTitel, Rolle, gespraechH2, fragenH2)`);

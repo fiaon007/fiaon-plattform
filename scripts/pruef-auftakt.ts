@@ -23,6 +23,7 @@
 //   sh 10_Nacharbeit/werkzeuge/pruef-mit-sperre.sh <arbeitskopie> scripts/pruef-auftakt.ts     (Exit 1 bei ROT)
 // ═══════════════════════════════════════════════════════════════════════════
 import { readFileSync, existsSync } from "node:fs";
+import { feldPfade } from "../shared/fiaon-felder/pfade";
 import path from "node:path";
 import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "../shared/fiaon-global-seiten/alle";
 import { staatAusPfad, staatKurzname } from "../shared/fiaon-global-seiten/us-staaten/liste";
@@ -45,7 +46,8 @@ let gut = 0; const rot: string[] = [];
 function ok(bed: boolean, text: string, fund = ""): void { if (bed) { gut++; return; } rot.push(text); console.log(`  ROT   ${text}${fund ? `  →  ${fund}` : ""}`); }
 const abschnitt = (t: string) => console.log(`\n── ${t}`);
 
-const OHNE = ["/business/privatpersonen", "/en/business/private-individuals"];
+// E-635: Die Leistungsseiten der Unternehmensberatung tragen ihre eigene Bühne (A-Stil) — wie die Startseiten ohne Unterseiten-Motiv.
+const OHNE = ["/business/privatpersonen", "/en/business/private-individuals", ...feldPfade("de"), ...feldPfade("en")];
 const KOSTEN = "/business/kosten";
 const seitenDe = GLOBAL_SEITEN, seitenEn = GLOBAL_SEITEN_EN;
 // Seiten derselben Vorlage außerhalb des Registers: „Ist FIAON seriös?“ und die Personenseite des Gründers (E-530).

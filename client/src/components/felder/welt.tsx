@@ -1,18 +1,34 @@
 // BERATUNGSFELDER — gemeinsame Welt der Leistungsseiten (E-633): Verweise, Schalter, Bewegung.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { FELD_UEBERSICHT, feldPfad, type FeldSprache } from "@shared/fiaon-felder/pfade";
+import { verzeichnisIn } from "@shared/fiaon-felder/register-en";
+import { WORTE } from "@shared/fiaon-felder/worte";
 
 export interface FeldWeltWerte {
+  sprache: FeldSprache;
   /** Adresse einer Leistungsseite. */
   zu: (slug: string) => string;
   uebersicht: string;
+  /** Startseite von FIAON Global. */
+  start: string;
   gespraech: string;
   angebot: string;
+  /** Dieselbe Seite in der anderen Sprache (für den Sprachwechsel). */
+  schwester?: string;
   /** Pfad zu Bildern und Filmen. */
   bilder: string;
   extern?: boolean;
 }
-export const FeldWelt = createContext<FeldWeltWerte>({ zu: (s) => `/business/${s}`, uebersicht: "/business/leistungen", gespraech: "/#gespraech", angebot: "/business/angebot", bilder: "/felder" });
+/** Die Werte auf fiaon.com: „Gespräch“ und „Angebot“ führen zum Kalender und zum Honorarrechner der Startseite. */
+export const feldWelt = (sprache: FeldSprache, schwester?: string): FeldWeltWerte => {
+  const en = sprache === "en"; const start = en ? "/en" : "/";
+  return { sprache, zu: (s) => feldPfad(s, sprache), uebersicht: feldPfad(FELD_UEBERSICHT, sprache), start, gespraech: `${start}#gespraech`, angebot: `${start}#konfigurator`, schwester, bilder: "/felder" };
+};
+export const FeldWelt = createContext<FeldWeltWerte>(feldWelt("de"));
 export const useWelt = () => useContext(FeldWelt);
+/** Die Wörter der Bauteile und das Verzeichnis in der Sprache der Seite. */
+export const useWorte = () => WORTE[useWelt().sprache];
+export const useVz = () => verzeichnisIn(useWelt().sprache);
 export const useBild = () => { const { bilder } = useWelt(); return (n: string, klein = false) => `${bilder}/${n}${klein ? "-s" : ""}.webp`; };
 
 export const ruhig = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;

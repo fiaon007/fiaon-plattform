@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Abschnitt, Wer } from "@shared/fiaon-felder/typen";
 import { Blatt } from "./Blatt";
-import { Szene, Pfeil, ruhig, useBild, useDa, useFahrt, useMitte, useWelt } from "./welt";
+import { Szene, Pfeil, ruhig, useBild, useDa, useFahrt, useMitte, useWelt, useWorte } from "./welt";
 import { werkzeugVon } from "./werkzeuge";
 
 type A<K extends Abschnitt["art"]> = Extract<Abschnitt, { art: K }>;
@@ -37,10 +37,11 @@ function Exponat({ a }: { a: A<"exponat"> }) {
   );
 }
 function Blaettern({ band }: { band: React.RefObject<HTMLElement> }) {
+  const wt = useWorte();
   const [p, setP] = useState(0);
   useEffect(() => { const el = band.current; if (!el) return; const f = () => setP(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)); el.addEventListener("scroll", f, { passive: true }); return () => el.removeEventListener("scroll", f); }, [band]);
   const los = (d: number) => band.current?.scrollBy({ left: d * Math.min(innerWidth * 0.7, 620), behavior: ruhig() ? "auto" : "smooth" });
-  return <div className="fl-blaettern"><i><b style={{ transform: `scaleX(${0.12 + p * 0.88})` }} /></i><button type="button" onClick={() => los(-1)} disabled={p < 0.01} aria-label="Zurück" style={{ transform: "scaleX(-1)" }}><Pfeil /></button><button type="button" onClick={() => los(1)} disabled={p > 0.99} aria-label="Weiter"><Pfeil /></button></div>;
+  return <div className="fl-blaettern"><i><b style={{ transform: `scaleX(${0.12 + p * 0.88})` }} /></i><button type="button" onClick={() => los(-1)} disabled={p < 0.01} aria-label={wt.zurueck} style={{ transform: "scaleX(-1)" }}><Pfeil /></button><button type="button" onClick={() => los(1)} disabled={p > 0.99} aria-label={wt.weiter}><Pfeil /></button></div>;
 }
 
 function Lagen({ a }: { a: A<"lagen"> }) {
@@ -65,10 +66,10 @@ function Lagen({ a }: { a: A<"lagen"> }) {
 }
 
 function Werkzeug({ a, slug }: { a: A<"werkzeug">; slug: string }) {
-  const T = werkzeugVon(slug);
+  const { sprache } = useWelt(); const wt = useWorte(); const T = werkzeugVon(slug, sprache);
   return (
     <Rahmen ton={a.ton} art="werkzeug" id="werkzeug"><Kopf h2={a.h2} lead={a.lead} />
-      <Suspense fallback={<div className="wz-laedt" aria-busy="true" />}>{T ? <T /> : <p className="fl-vermerk">Werkzeug folgt.</p>}</Suspense>
+      <Suspense fallback={<div className="wz-laedt" aria-busy="true" />}>{T ? <T /> : <p className="fl-vermerk">{wt.werkzeugFolgt}</p>}</Suspense>
       {a.hinweis && <p className="fl-vermerk">{a.hinweis}</p>}
     </Rahmen>
   );
@@ -89,13 +90,12 @@ function Weg({ a }: { a: A<"weg"> }) {
   );
 }
 
-const WORT = ["Keine", "Eine", "Zwei", "Drei", "Vier", "Fünf", "Sechs", "Sieben", "Acht", "Neun", "Zehn", "Elf", "Zwölf"];
 function Rollen({ a }: { a: A<"rollen"> }) {
-  const [wer, setWer] = useState<Wer | null>(null); const name = { fiaon: "FIAON", partner: a.partner, sie: "Sie" } as const;
+  const wt = useWorte(); const [wer, setWer] = useState<Wer | null>(null); const name = { fiaon: "FIAON", partner: a.partner, sie: wt.sie } as const;
   const zahl = (w: Wer) => a.aufgaben.filter((x) => x[1] === w).length; const wahl = (["fiaon", "partner", "sie"] as Wer[]).filter((w) => zahl(w));
   return (
     <Rahmen ton={a.ton} art="rollen"><Kopf h2={a.h2} lead={a.lead} />
-      <div className="ro-wahl" role="group" aria-label="Aufgaben filtern">{wahl.map((w) => <button type="button" key={w} aria-pressed={wer === w} onClick={() => setWer(wer === w ? null : w)}><b>{name[w]}</b><span>{WORT[zahl(w)] ?? zahl(w)} {zahl(w) === 1 ? "Aufgabe" : "Aufgaben"}</span></button>)}</div>
+      <div className="ro-wahl" role="group" aria-label={wt.filtern}>{wahl.map((w) => <button type="button" key={w} aria-pressed={wer === w} onClick={() => setWer(wer === w ? null : w)}><b>{name[w]}</b><span>{wt.zahlwort[zahl(w)] ?? zahl(w)} {wt.aufgabe[zahl(w) === 1 ? 0 : 1]}</span></button>)}</div>
       <ul className="ro-liste">{a.aufgaben.map(([t, w]) => <li key={t} className={`${w} ${wer && wer !== w ? "zu" : ""}`}><span>{t}</span><em>{name[w]}</em></li>)}</ul>
     </Rahmen>
   );
@@ -131,12 +131,12 @@ function Text({ a }: { a: A<"text"> }) {
   return <Rahmen ton={a.ton} art="text"><Kopf h2={a.h2} /><div className="tx auf" ref={da}><div>{a.absaetze.map((t) => <p key={t}>{t}</p>)}</div>{a.seite && <aside><h3>{a.seite.titel}</h3><ul>{a.seite.punkte.map((p) => <li key={p}>{p}</li>)}</ul></aside>}</div></Rahmen>;
 }
 function Umfang({ a }: { a: A<"umfang"> }) {
-  const da = useDa<HTMLDivElement>();
+  const da = useDa<HTMLDivElement>(); const wt = useWorte();
   return (
     <Rahmen ton="papier" art="umfang" id="umfang">
       <div className="ho auf" ref={da}><div className="ho-links"><h2>{a.h2}</h2><p className="ho-satz">{a.text}</p></div>
         <div className="ho-rechts">{a.stufen && <ul className="ho-stufen">{a.stufen.map((s) => <li key={s.name}><b>{s.name}</b><span>{s.text}</span></li>)}</ul>}
-          <div className="ho-listen"><div><h3>Enthalten</h3><ul className="ja">{a.enthalten.map((x) => <li key={x}>{x}</li>)}</ul></div><div><h3>Nicht enthalten</h3><ul className="nein">{a.nicht.map((x) => <li key={x}>{x}</li>)}</ul></div></div></div></div>
+          <div className="ho-listen"><div><h3>{wt.enthalten}</h3><ul className="ja">{a.enthalten.map((x) => <li key={x}>{x}</li>)}</ul></div><div><h3>{wt.nichtEnthalten}</h3><ul className="nein">{a.nicht.map((x) => <li key={x}>{x}</li>)}</ul></div></div></div></div>
     </Rahmen>
   );
 }

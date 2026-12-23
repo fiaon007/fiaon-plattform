@@ -4,7 +4,7 @@ const s: FeldSeite = {
   slug: "gesellschaften-international",
   seo: {
     titel: "Firma im Ausland: UK, Estland, Schweiz — FIAON Global",
-    beschreibung: "Ltd, OÜ, Schweizer GmbH oder eine Gesellschaft in den Emiraten: Kapital, Anwesenheit und Fristen im Vergleich, Gründung mit Partnern vor Ort.",
+    beschreibung: "Ltd, OÜ, Schweizer GmbH oder eine Gesellschaft in den Emiraten: Einlage, Anwesenheit und Fristen im Vergleich, Gründung mit Partnern vor Ort.",
   },
   held: {
     form: "geteilt", bild: "london", alt: "Die Hochhäuser der Londoner City im Abendlicht über den Dächern der Altstadt.",

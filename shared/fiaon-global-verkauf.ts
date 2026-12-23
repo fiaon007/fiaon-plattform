@@ -282,7 +282,10 @@ export interface VerkaufTexte {
    * wahlName, gewaehlt und themaStaat gehören zur Wahl des Bundesstaats auf der Karte (der Klient wählt, die Seite nie).
    */
   buehne: {
-    label: string; honorarZeile: string; h1a: string; h1b: string; h1c: string; lead: string; knopf: string; knopfGespraech: string; mikro: string; kapitalTitel: string; kapitalSatz: string;
+    label: string; honorarZeile: string;
+    /** E-635: kleine Zeile ÜBER der Überschrift der Startseite; der Ort fällt am Handy weg. */
+    auge: string; augeOrt: string;
+    h1a: string; h1b: string; h1c: string; lead: string; knopf: string; knopfGespraech: string; mikro: string; kapitalTitel: string; kapitalSatz: string;
     wahlName: string; gewaehlt: (staat: string, dokument: string) => string; themaStaat: (staat: string) => string;
   };
   /**
@@ -367,13 +370,14 @@ const B = SAETZE_BETRAEGE;
 const DE: VerkaufTexte = {
   seo: {
     titel: "US-Gesellschaft (LLC) gründen mit Betreuung — FIAON Global",
-    beschreibung: "Unternehmensberatung für Ihre US-Gesellschaft: LLC-Gründung, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab und vollständig.",
+    beschreibung: "Internationale Unternehmensberatung in London: US-Gesellschaft (LLC) gründen, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab.",
   },
   buehne: {
     label: "Mit Vertragsschluss · im ersten Jahr enthalten: acht Bereiche",
     honorarZeile: `Mit der Eintragung Ihrer Gesellschaft: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}.`,
     // E-542: vorher „US-Gesellschaft gründen.“ / „In einem Mandat.“ mit der Augenzeile „FIAON Global · Unternehmensberatung ·
     // FIAON LTD, London“ (Firma und Registernummer stehen weiter in der Kachel „Ihr Vertrag“ und im Fuß).
+    auge: "Internationale Unternehmensberatung", augeOrt: "London",
     h1a: "US-Gesellschaft gründen · mit aktiver Betreuung",
     h1b: "Von hier aus.",
     h1c: "Ihre Firma in den USA.",
@@ -695,11 +699,12 @@ const DE: VerkaufTexte = {
 const EN: VerkaufTexte = {
   seo: {
     titel: "US LLC formation with ongoing administration — FIAON Global",
-    beschreibung: "Business consultancy for your US company: LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out in full before you sign.",
+    beschreibung: "International business consultancy in London: US LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out before you sign.",
   },
   buehne: {
     label: "On engagement · included in the first year: eight areas",
     honorarZeile: `On registration of your company: success fee set by your funding target, at least ${B.en.erfolgMin}.`,
+    auge: "International business consultancy", augeOrt: "London",
     h1a: "Form your US company · with ongoing administration",
     h1b: "From here.",
     h1c: "Your company in the US.",

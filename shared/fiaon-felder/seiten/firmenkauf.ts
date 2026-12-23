@@ -3,7 +3,7 @@ import type { FeldSeite } from "../typen";
 const s: FeldSeite = {
   slug: "firmenkauf",
   seo: {
-    titel: "Firmenkauf begleiten: Suche, Prüfung, Finanzierung — FIAON",
+    titel: "Firmenkauf: Suche, Prüfung, Finanzierung — FIAON Global",
     beschreibung: "Einen Betrieb übernehmen statt neu beginnen: Wir suchen passende Unternehmen, prüfen Zahlen und Risiken und bereiten Kaufpreis und Finanzierung vor.",
   },
   held: {

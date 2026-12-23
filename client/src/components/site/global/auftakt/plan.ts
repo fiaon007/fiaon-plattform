@@ -22,6 +22,7 @@
 //   Die Karte färbt Österreich nur auf der Österreich-Seite (start „at“).
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalBlock, GlobalSeite } from "@shared/fiaon-global-seiten/typen";
+import { feldPfade } from "@shared/fiaon-felder/pfade";
 import { STAATEN_MIT_SEITE, staatAusPfad, staatKurzname } from "@shared/fiaon-global-seiten/us-staaten/liste";
 import { GLOBAL_MENUE_GRUPPEN } from "@shared/fiaon-global-menue";
 import { satzLand, type SatzLand } from "@shared/fiaon-global-saetze";
@@ -94,13 +95,10 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
   // ── Leistungen: Urkunde · Belege · Unterlagen+Konto · Treppe zur Karte · Pflichtenring · Team ──
   /** Die drei Staaten erscheinen nacheinander, der Faden landet in Delaware — wie auf der Startseite, die Delaware als Beispiel zeigt; gewählt
    *  wird nie (A6: vorher landete er mitten im Land, während die Urkunde „State of Delaware“ sagte). */
-  "/business/us-firmengruendung": { szene: sz("fahrt", "dach", "delaware", "staaten"), ding: () => urkunde("delaware") },
   "/business/ein-itin": { szene: sz("totale", "dach", "usa"), ding: () => ({ art: "nummern", welche: ["ein", "itin"] }) },
   "/business/us-geschaeftskonto": { szene: sz("nah", "dach", "delaware"), ding: ({ w }) => ({ art: "stapel", blaetter: w.konto, dann: "konto" }) },
   /** EINE Karte am Ende eines Fadens mit vier Stationen — als Treppe aus Glas statt Linse, damit der Pflichtenring daneben im Menü anders aussieht. */
-  "/business/firmenkarten-kapital": { szene: sz("atlas", "dach", "usa"), ding: bahn("treppe", "karte") },
   /** Alle Pflichten im Jahr. Der Faden landet in Delaware (A6: nach Wyoming trat er am „1. Juni“ aus dem Ring — das ist Delawares Termin). */
-  "/business/us-pflichten": { szene: sz("fahrt", "dach", "delaware"), ding: () => ({ art: "ring", staat: "alle" }) },
   /** „Ihr Termin mit der Geschäftsführung“ (Kennziffer der Seite): Justin und Florentine — beide Geschäftsführung (A6: vorher Daniel, Vertrieb). */
   "/business/miami": { szene: sz("nah", "dach", "miami"), ding: () => ({ art: "team", personen: ["justin", "florentine"] }) },
 
@@ -275,7 +273,8 @@ function staatPlan(dePfad: string, sp: AuftaktSprache): AuftaktPlan | null {
 }
 
 /** Seiten, die über die Startseite laufen — sie bekommen kein Unterseiten-Motiv. */
-const OHNE_MOTIV = new Set(["/business/privatpersonen"]);
+// E-635: Die Leistungsseiten der Unternehmensberatung (shared/fiaon-felder) haben eine eigene Bühne im A-Stil — kein Motiv von hier.
+const OHNE_MOTIV = new Set(["/business/privatpersonen", ...feldPfade("de")]);
 
 // ═══ Rückfall je Seitenart (neue Seiten) ═════════════════════════════════════
 function rueckfall(s: GlobalSeite, k: Kontext): AuftaktPlan {

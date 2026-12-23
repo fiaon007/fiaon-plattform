@@ -96,7 +96,7 @@ export const SEITE: GlobalSeite = {
   kennung: "FG · 53",
   auge: "FIAON Global · Who we are",
   h1: "What is FIAON Global?",
-  h1b: "The business consultancy for your US company.",
+  h1b: "The international business consultancy for your US company.",
   lead: `${POSITIONIERUNG} This page names your contracting party, the six steps of the engagement and what you receive in each step.`,
   ziffern: [
     { wert: "1 engagement", label: "one agreement, one dedicated contact" },
@@ -112,7 +112,7 @@ export const SEITE: GlobalSeite = {
     ["Fees", HONORAR],
     [GELD_ZURUECK.en.auge, satz("S7", "en")],
   ],
-  kurz: `FIAON Global is the business consultancy of ${F.name}, London (company number ${F.companyNo}). We form your US company, assemble every document and apply for the tax identification numbers. We prepare your applications for accounts, credit cards on request and financing in full; you submit them yourself. We neither lend nor broker loans.`,
+  kurz: `FIAON Global is the international business consultancy of ${F.name}, London (company number ${F.companyNo}). We form your US company, assemble every document and apply for the tax identification numbers. We prepare your applications for accounts, credit cards on request and financing in full; you submit them yourself. We neither lend nor broker loans.`,
   bloecke: [
     {
       typ: "text", id: "definition", h2: "FIAON Global: the idea behind it",
@@ -281,7 +281,7 @@ export const SEITE: GlobalSeite = {
     { f: "Do I have to travel to the US for FIAON Global?", a: `Not for the formation or for your company’s tax identification number. ${weitererSatz("UEBERGANG-EINREICHUNG", "en")} ${PASS_WEG} If an institution requires a meeting, we prepare it. ${MIAMI}` },
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: `No. ${MITTEL_IN_EUROPA}` },
   ],
-  weiter: ["/en/business/process", "/en/business/comparison", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/us-llc-tax"],
+  weiter: ["/en/business/services", "/en/business/process", "/en/business/comparison", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/us-llc-tax"],
   quellen: [
     QUELLEN.chFirma,
     QUELLEN.chOrgane,

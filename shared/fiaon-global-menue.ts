@@ -41,6 +41,9 @@ export const GLOBAL_MENUE: GlobalMenuePunkt[] = [
   { gruppe: "leistungen", pfad: "/business/firmenkarten-kapital", titel: "Finanzierung und Kreditkarten", text: "Anträge, Begleitung, Karten auf Wunsch", reihe: 4, en: { titel: "Financing and credit cards", text: "Applications, support, cards on request" } },
   { gruppe: "leistungen", pfad: "/business/us-pflichten", titel: "US-Pflichten und Steuern", text: "Form 5472, Jahresmeldung, Registered Agent", reihe: 5, en: { titel: "US compliance and taxes", text: "Form 5472, annual report, registered agent" } },
   { gruppe: "leistungen", pfad: "/business/miami", titel: "Persönlich in Miami", text: "Ab 1 Mio. US-Dollar persönlich in Miami", reihe: 6, en: { titel: "In person in Miami", text: "From US$1 million, in person in Miami" } },
+  // E-635 (23.12.2026): die Übersicht aller Leistungen der Unternehmensberatung (shared/fiaon-felder). Ohne das Wort „Unternehmensberatung“ —
+  // das Menü steht auch im Vorab-Text der Österreich-Seite (shared/fiaon-global-wortregeln.ts, OESTERREICH_REGEL).
+  { gruppe: "leistungen", pfad: "/business/leistungen", titel: "Alle Leistungen", text: "Dreiundzwanzig Leistungen in sieben Feldern", reihe: 7, en: { titel: "All services", text: "Twenty-three services in seven fields" } },
 
   { gruppe: "fuerwen", pfad: "/business/privatpersonen", titel: "Privatpersonen und Gründer", text: "Ohne eigene Firma beauftragen", reihe: 1, en: { titel: "Individuals and founders", text: "Instruct us without a company of your own" } },
   { gruppe: "fuerwen", pfad: "/business/tochtergesellschaft-usa", titel: "Mittelstand", text: "Tochtergesellschaft in den USA", reihe: 2, en: { titel: "SMEs", text: "A subsidiary in the United States" } },

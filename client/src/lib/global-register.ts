@@ -10,13 +10,18 @@ import type { GlobalSeite, VerzeichnisEintrag } from "@shared/fiaon-global-seite
 import { eintragSicht, normPfad } from "@shared/fiaon-global-seiten/kern";
 import { staatVerweis, type SeitenVerweis } from "@shared/fiaon-global-seiten/us-staaten/liste";
 import { staatSeiteLaden } from "@/lib/us-staat-laden";
+// E-635: Die Leistungsseiten der Unternehmensberatung stehen nicht in diesem Register (eigene Bauteile) — Kacheln und
+// „Weiterlesen“ zeigen ihren Kopf aus der kleinen, erzeugten Liste shared/fiaon-felder/koepfe.ts.
+import { FELD_KOEPFE } from "@shared/fiaon-felder/koepfe";
+import { feldNormPfad } from "@shared/fiaon-felder/pfade";
 
 const fertig = new Map<string, GlobalSeite>();
 const unterwegs = new Map<string, Promise<GlobalSeite>>();
 
 /** Steht die Adresse im Register (ohne die 48 Staatsseiten)? */
 export const gibtSeite = (pfad: string): boolean => normPfad(pfad) in VERWEISE;
-export const globalVerweis = (pfad: string): SeitenVerweis | null => VERWEISE[normPfad(pfad)] ?? staatVerweis(pfad);
+const feldVerweis = (pfad: string): SeitenVerweis | null => { const p = feldNormPfad(pfad); const k = FELD_KOEPFE[p]; return k ? { pfad: p, ...k } : null; };
+export const globalVerweis = (pfad: string): SeitenVerweis | null => VERWEISE[normPfad(pfad)] ?? staatVerweis(pfad) ?? feldVerweis(pfad);
 export const verzeichnisEintragSicht = (e: VerzeichnisEintrag) => eintragSicht(e, globalVerweis);
 
 /** Der Inhalt, wenn er schon geladen ist. */

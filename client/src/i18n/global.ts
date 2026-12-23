@@ -49,7 +49,7 @@ const de = {
   // Titel und Beschreibung der Startseite stehen in VERKAUF_TEXTE.seo (shared/fiaon-global-verkauf.ts). Hier stehen sie
   // wortgleich (scripts/pruef-verkaufsmotor.ts und scripts/pruef-global-seiten.ts gleichen ab).
   metaTitel: "US-Gesellschaft (LLC) gründen mit Betreuung — FIAON Global",
-  metaBeschreibung: "Unternehmensberatung für Ihre US-Gesellschaft: LLC-Gründung, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab und vollständig.",
+  metaBeschreibung: "Internationale Unternehmensberatung in London: US-Gesellschaft (LLC) gründen, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab.",
 
   knopfGespraech: handlung("gespraech", "de"),
   szeneKi: "Szene mit KI erstellt",
@@ -166,7 +166,7 @@ const de = {
 
 const en: typeof de = {
   metaTitel: "US LLC formation with ongoing administration — FIAON Global",
-  metaBeschreibung: "Business consultancy for your US company: LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out in full before you sign.",
+  metaBeschreibung: "International business consultancy in London: US LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out before you sign.",
 
   knopfGespraech: handlung("gespraech", "en"),
   szeneKi: "Scene created with AI",

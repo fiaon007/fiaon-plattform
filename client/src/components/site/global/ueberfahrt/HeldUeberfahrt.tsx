@@ -38,6 +38,8 @@ void ladeBuehne().catch(() => { /* die Fehlergrenze zeigt dann nur Text und Knö
 export interface HeldTexte {
   /** Kleine Zeile ÜBER der Überschrift (nur /business/privatpersonen — dort trägt die Überschrift selbst das Suchwort). */
   auge?: string;
+  /** E-635: Ort hinter der kleinen Zeile der Startseite („… · London“) — fällt am Handy weg. */
+  augeOrt?: string;
   /** Kleiner erster Teil IN der Überschrift mit dem Suchwort (Startseite, VERKAUF_TEXTE.buehne.h1a); hinter „ · “ fällt er am Handy weg. */
   titelAuge?: string;
   /** Die zwei großen Zeilen der Überschrift. */
@@ -156,7 +158,7 @@ export default function HeldUeberfahrt({ t, sprache, wahl, onWahl, onAngebot, on
     <section ref={held} className="ue-held ue-schrift" aria-labelledby="ue-titel" data-ohne-karte={ohneKarte ? "" : undefined}
       data-lang={laengste > 24 ? "" : undefined} style={{ ["--ue-z" as string]: String(laengste) }}>
       <div className="ue-held-text" ref={text}>
-        {t.auge && <p className="ue-auge">{zeileHinten.length > 0 ? <><span className="ue-auge-lang">{markeVorn} · </span>{zeileHinten.join(" · ")}</> : t.auge}</p>}
+        {t.auge && <p className={`ue-auge${t.augeOrt ? " ue-auge-marke" : ""}`}>{zeileHinten.length > 0 ? <><span className="ue-auge-lang">{markeVorn} · </span>{zeileHinten.join(" · ")}</> : t.auge}{t.augeOrt && <span className="ue-auge-lang"> · {t.augeOrt}</span>}</p>}
         <h1 className="ue-titel" id="ue-titel">
           {t.titelAuge && (
             // Der Punkt steht nur für Vorleseprogramme und Suchmaschinen — so ist die Überschrift wortgleich mit dem Vorab-Text.

@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import type { GlobalBlock, GlobalSeite, VerzeichnisEintrag } from "./typen";
 import { GLOBAL_SEITE_WORTE, alsVerweis, eintragSicht, normPfad } from "./kern";
+import { globalEnPfad } from "../fiaon-global-pfade";
 import { LEISTUNGEN } from "./leistungen";
 import { PREISE_UND_ABLAUF } from "./preise";
 import { KOSTEN } from "./kosten";
@@ -56,7 +57,14 @@ export * from "./typen";
 /** Alle Unterseiten ohne die Fragen-Seite (die sammelt aus allen anderen). */
 const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, staatenUebersicht("de"), ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E530, ...E530_A2_WERKZEUGE, ...WISSEN_E629, PARTNER_SEITE, ...VERTRAUEN_E532];
 
-export const GLOBAL_SEITEN: GlobalSeite[] = [...OHNE_FRAGEN, fragenSeite(OHNE_FRAGEN)];
+/**
+ * E-635 (23.12.2026): Drei Adressen zeigen jetzt die neuen Leistungsseiten der Unternehmensberatung (shared/fiaon-felder, Art „feld“):
+ * Gründung, Finanzierung, US-Pflichten. Ihre früheren Registereinträge bleiben im Quelltext (leistungen.ts, en/leistungen.ts) und
+ * speisen weiter die Seite „Fragen“; im Register selbst stehen an diesen Adressen die neuen Einträge (alle.ts hängt sie ein).
+ */
+export const FELD_ERSETZT = ["/business/us-firmengruendung", "/business/firmenkarten-kapital", "/business/us-pflichten"];
+const FELD_ERSETZT_EN = FELD_ERSETZT.map((p) => globalEnPfad(p));
+export const GLOBAL_SEITEN: GlobalSeite[] = [...OHNE_FRAGEN.filter((s) => !FELD_ERSETZT.includes(s.pfad)), fragenSeite(OHNE_FRAGEN)];
 export { LANDINGPAGES, globalLandingpage };
 
 /**
@@ -66,7 +74,7 @@ export { LANDINGPAGES, globalLandingpage };
  */
 const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, staatenUebersicht("en"), ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, ...WISSEN_E530_EN, ...E530_A2_WERKZEUGE_EN, ...WISSEN_E629_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
   .filter((s): s is GlobalSeite => !!s);
-export const GLOBAL_SEITEN_EN: GlobalSeite[] = OHNE_FRAGEN_EN.length ? [...OHNE_FRAGEN_EN, fragenSeiteEn(OHNE_FRAGEN_EN)] : [];
+export const GLOBAL_SEITEN_EN: GlobalSeite[] = OHNE_FRAGEN_EN.length ? [...OHNE_FRAGEN_EN.filter((s) => !FELD_ERSETZT_EN.includes(s.pfad)), fragenSeiteEn(OHNE_FRAGEN_EN)] : [];
 
 const NACH_PFAD = new Map([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => [s.pfad, s]));
 

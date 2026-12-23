@@ -26,7 +26,7 @@ import { businessArtikel, businessArtikelGeladen, type BusinessArtikel } from ".
 const seoArt = (a: GlobalSeitenArt): SeoArt => (a === "wissen" || a === "hub" ? "pfeiler" : a === "werkzeug" ? "werkzeug" : a === "land" ? "land" : "produkt");
 const h1Von = (g: GlobalSeite) => `${g.h1}${g.h1b ? ` ${g.h1b}` : ""}`;
 const titelVon = (p: string) => { const g = globalSeite(p); return g ? h1Von(g) : p; };
-const prioVon = (g: GlobalSeite) => g.prio ?? (g.art === "leistung" ? 0.8 : g.art === "preise" || g.art === "zielgruppe" || g.art === "land" ? 0.7 : 0.6);
+const prioVon = (g: GlobalSeite) => g.prio ?? (g.art === "leistung" || g.art === "feld" ? 0.8 : g.art === "preise" || g.art === "zielgruppe" || g.art === "land" ? 0.7 : 0.6);
 
 // 24.09.2026 (E-234): Deutsche und englische Seite nennen einander (schwester) — BEIDE Seiten, sonst
 // ignoriert Google das hreflang-Paar. Das Paar kommt aus dem Register (englische Seite → schwester).
@@ -55,6 +55,8 @@ function eintragFest(g: GlobalSeite): SeoSeite {
       ? { werkzeuge: g.bloecke.flatMap((b) => (b.typ === "werkzeug" ? [{ id: b.id, name: b.name, beschreibung: b.beschreibung }] : [])) }
       : {}),
     global: g.art,
+    // E-635: Leistungsseiten der Unternehmensberatung tragen ihren Namen für den Service-Datenblock (ohne Preis).
+    ...(g.feld ? { dienst: g.feld } : {}),
     ...(schwester ? { sprache: sp, schwester } : {}),
   };
 }
@@ -75,7 +77,8 @@ function eintragFest(g: GlobalSeite): SeoSeite {
 
 /** „Aktuell zum Thema“ einer Register-Seite (Stand jetzt) — null auf der Übersicht oder ohne passenden Beitrag. */
 export function redaktionFuerSeite(g: GlobalSeite): { art: "thema" | "redaktion"; beitraege: BusinessArtikel[] } | null {
-  if (g.art === "hub") return null;
+  // E-635: Leistungsseiten (Art „feld“) zeigen keine Beiträge der Redaktion — der Vorab-Text sagt nur, was die Seite zeigt.
+  if (g.art === "hub" || g.art === "feld") return null;
   const sp = globalSprache(g);
   return aktuellZumThema(businessArtikel(sp), { pfad: g.pfad, sprache: sp, land: satzLand(g.pfad) });
 }

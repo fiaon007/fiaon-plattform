@@ -53,7 +53,7 @@ const s: FeldSeite = {
     {
       art: "fragen", ton: "nacht", h2: "Über das Haus.",
       fragen: [
-        { f: "Sind Sie eine Kanzlei?", a: "Nein. Wir sind eine Unternehmensberatung. Rechtliche und steuerliche Fragen beantworten Partner mit eigener Zulassung, die Sie selbst beauftragen." },
+        { f: "Wer beantwortet rechtliche und steuerliche Fragen?", a: "Partner mit eigener Zulassung, die Sie selbst beauftragen. Wir sind eine Unternehmensberatung, keine Kanzlei." },
         { f: "Warum eine britische Gesellschaft?", a: "London liegt zwischen Europa und Amerika, und dort arbeiten wir. Das Register ist öffentlich und ohne Anmeldung einsehbar." },
         { f: "Sitzen Sie auch in München oder Miami?", a: "Dort haben wir Rufnummern, keine Büros. Sitz der Gesellschaft ist London. Treffen vereinbaren wir, wo es für Ihr Vorhaben sinnvoll ist." },
         { f: "Sind die Bilder auf dieser Seite echt?", a: "Die Porträts von Florentine Lombardi und Daniel Stripling beruhen auf Fotos, das von Justin Schwarzott entstand mit KI aus Fotos von ihm. Alle drei sind in Nachtblau eingefärbt. Die Szenen und Gebäude auf unseren Leistungsseiten sind mit KI erstellt." },

@@ -154,8 +154,8 @@ export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
   },
   S8: {
     wofuer: "Rolle — der Satz im Fuß jeder Seite",
-    de: `FIAON Global ist die Unternehmensberatung der ${FIRMA}, London — keine Bank und keine Kanzlei. Wir gründen Ihre Gesellschaft und bereiten Ihre Anträge vor; Kredite vergeben und vermitteln wir nicht. Recht und Steuern liegen bei Partner-Anwälten und US-Steuerberatern (CPA) mit eigener Zulassung.`,
-    en: `FIAON Global is the business consultancy of ${FIRMA}, London — neither a bank nor a law firm. We form your company and prepare your applications; we neither lend nor broker loans. Legal and tax matters rest with independently licensed partner lawyers and US certified public accountants (CPAs).`,
+    de: `FIAON Global ist die internationale Unternehmensberatung der ${FIRMA}, London — keine Bank und keine Kanzlei. Wir gründen Ihre Gesellschaft und bereiten Ihre Anträge vor; Kredite vergeben und vermitteln wir nicht. Recht und Steuern liegen bei Partner-Anwälten und US-Steuerberatern (CPA) mit eigener Zulassung.`,
+    en: `FIAON Global is the international business consultancy of ${FIRMA}, London — neither a bank nor a law firm. We form your company and prepare your applications; we neither lend nor broker loans. Legal and tax matters rest with independently licensed partner lawyers and US certified public accountants (CPAs).`,
   },
   "S8-AT": {
     wofuer: "Rolle — der Satz im Fuß der Österreich-Seite",
@@ -298,8 +298,8 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   DEFINITION: {
     wofuer: "Definitionssatz für Datenblock und /llms.txt (9.4) — ohne Länder; Österreich wird getrennt geführt",
-    de: `FIAON Global ist die Unternehmensberatung der ${FIRMA} (London, Companies House Nr. ${REGISTER_NR}). Sie gründet US-Gesellschaften, übernimmt deren laufende Betreuung und begleitet sie auf dem Weg zur Finanzierung. FIAON ist keine Bank, vergibt und vermittelt keine Kredite; Recht und Steuern liegen bei Partnern mit eigener Zulassung.`,
-    en: `FIAON Global is the business consultancy of ${FIRMA} (London, registered in England and Wales, company number ${REGISTER_NR}). It forms US companies, administers them and supports them on their way to financing. FIAON is not a bank and neither lends nor brokers loans; legal and tax matters rest with independently licensed partners.`,
+    de: `FIAON Global ist die internationale Unternehmensberatung der ${FIRMA} (London, Companies House Nr. ${REGISTER_NR}). Sie gründet US-Gesellschaften, übernimmt deren laufende Betreuung und begleitet sie auf dem Weg zur Finanzierung; dazu kommen Markteintritt, Unternehmensfinanzierung, Strategie, die Prüfung von Geschäftspartnern und Nachfolge. FIAON ist keine Bank, vergibt und vermittelt keine Kredite; Recht und Steuern liegen bei Partnern mit eigener Zulassung.`,
+    en: `FIAON Global is the international business consultancy of ${FIRMA} (London, registered in England and Wales, company number ${REGISTER_NR}). It forms US companies, administers them and supports them on their way to financing; its further services cover market entry, business financing, strategy, business partner checks and succession. FIAON is not a bank and neither lends nor brokers loans; legal and tax matters rest with independently licensed partners.`,
   },
   ROLLEN: {
     wofuer: "Rollen-Satz zu den Partnern (5.11) — ersetzt „arbeiten auf Ihr Mandat“",

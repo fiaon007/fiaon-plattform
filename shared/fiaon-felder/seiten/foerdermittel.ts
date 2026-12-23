@@ -5,7 +5,7 @@ const s: FeldSeite = {
   slug: "foerdermittel",
   seo: {
     titel: "Fördermittel für Unternehmen prüfen — FIAON Global",
-    beschreibung: "Fördermittel in Deutschland: Welche Programme zu Ihrem Vorhaben passen, wann der Antrag gestellt sein muss und welche Nachweise danach verlangt werden.",
+    beschreibung: "Fördermittel in Deutschland: welche Programme zu Ihrem Vorhaben passen, wann der Antrag gestellt sein muss und welche Nachweise danach nötig sind.",
   },
   held: {
     form: "spalte", bild: "halle", film: "halle", alt: "Helle, leere Fertigungshalle mit einer einzelnen neuen Maschine.", lage: "42% 50%",

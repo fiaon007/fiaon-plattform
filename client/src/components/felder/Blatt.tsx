@@ -1,6 +1,6 @@
 // DAS MUSTERBLATT — ein Arbeitsergebnis zum Ansehen, in Text und SVG gebaut (E-633). Alle Maße in em: Das Blatt skaliert mit seiner Breite.
 import type { Blatt as BlattDaten, BlattTeil } from "@shared/fiaon-felder/typen";
-import { useWelt } from "./welt";
+import { useWelt, useWorte } from "./welt";
 
 const AMPEL = { gruen: "unauffällig", gelb: "klären", rot: "kritisch" } as const;
 function Teil({ x }: { x: BlattTeil }) {
@@ -32,10 +32,10 @@ function Teil({ x }: { x: BlattTeil }) {
   }
 }
 export function Blatt({ d, nr, von }: { d: BlattDaten; nr?: number; von?: number }) {
-  const { bilder } = useWelt();
+  const { bilder } = useWelt(); const { muster } = useWorte();
   return (
     <div className="bl"><div className="bl-in">
-      <div className="bl-kopf"><img src={`${bilder}/fiaon-global-wortmarke-navy.svg`} alt="" /><span>Muster</span></div>
+      <div className="bl-kopf"><img src={`${bilder}/fiaon-global-wortmarke-navy.svg`} alt="" /><span>{muster}</span></div>
       <h3>{d.titel}</h3>{d.unter && <p className="bl-unter">{d.unter}</p>}
       <div className="bl-teile">{d.teile.map((x, i) => <Teil key={i} x={x} />)}</div>
       <div className="bl-fuss"><span>Erfundene Angaben</span>{nr && <span>{nr} / {von}</span>}</div>

@@ -268,10 +268,10 @@ export function organisationLd(bereich?: "business", optionen: OrganisationOptio
   const businessText = sp === "en"
     ? (optionen.oesterreich
       ? `${firma} with FIAON Global: formation and ongoing administration of US companies.`
-      : `${firma} with FIAON Global, the business consultancy for the formation and ongoing administration of US companies.`)
+      : `${firma} with FIAON Global, the international business consultancy for US companies, market entry, strategy and succession.`)
     : (optionen.oesterreich
       ? `${firma} mit FIAON Global: Gründung und laufende Betreuung von US-Gesellschaften.`
-      : `${firma} mit FIAON Global, der Unternehmensberatung für die Gründung und die laufende Betreuung von US-Gesellschaften.`);
+      : `${firma} mit FIAON Global, der internationalen Unternehmensberatung für US-Gesellschaften, Markteintritt, Strategie und Nachfolge.`);
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -351,7 +351,7 @@ export function globalOrganisationLd(sprache: Sprache = "de", optionen: Pick<Org
     "@type": ["Organization", "ProfessionalService"],
     "@id": `${BASIS}/#fiaon-global`,
     name: "FIAON Global",
-    ...(at ? {} : { alternateName: en ? ["FIAON Global business consultancy"] : ["FIAON Global Unternehmensberatung"] }),
+    ...(at ? {} : { alternateName: en ? ["FIAON Global business consultancy", "FIAON international business consultancy"] : ["FIAON Global Unternehmensberatung", "FIAON internationale Unternehmensberatung"] }),
     // 29.10.2026 (E-461): die Startseite von fiaon.com — vorher /business und /en/business (leiten per 301 hierher).
     url: `${BASIS}${en ? BUSINESS_START.en : "/"}`,
     logo: { "@type": "ImageObject", url: `${BASIS}/icon-512.png?v=3`, width: 512, height: 512 },
@@ -368,8 +368,8 @@ export function globalOrganisationLd(sprache: Sprache = "de", optionen: Pick<Org
     address: { "@type": "PostalAddress", streetAddress: "128 City Road", addressLocality: "London", postalCode: "EC1V 2NX", addressCountry: "GB" },
     knowsLanguage: ["de", "en"],
     knowsAbout: en
-      ? ["US company formation", "US LLC for non-residents", "Employer Identification Number (EIN)", "ITIN", "Registered agent", "Form 5472", ...(at ? [] : themenGeld), "US market entry", "E-2 visa (basics)"]
-      : ["US-Firmengründung", "US-LLC für Ausländer", "Employer Identification Number (EIN)", "ITIN", "Registered Agent", "Form 5472", ...(at ? [] : themenGeld), "Markteintritt USA", "E-2-Visum (Grundzüge)"],
+      ? ["US company formation", "US LLC for non-residents", "Employer Identification Number (EIN)", "ITIN", "Registered agent", "Form 5472", ...(at ? [] : themenGeld), "US market entry", "E-2 visa (basics)", ...(at ? [] : ["Market entry into Europe", "Business strategy", "Business partner checks", "Company succession and sale", "Company acquisition"])]
+      : ["US-Firmengründung", "US-LLC für Ausländer", "Employer Identification Number (EIN)", "ITIN", "Registered Agent", "Form 5472", ...(at ? [] : themenGeld), "Markteintritt USA", "E-2-Visum (Grundzüge)", ...(at ? [] : ["Markteintritt in Europa", "Unternehmensstrategie", "Prüfung von Geschäftspartnern", "Unternehmensnachfolge und Firmenverkauf", "Firmenkauf"])],
     contactPoint: hotlineKontaktpunkte("customer service"),
     // 25.11.2026 (E-532): Gründer, Eintragungstag und die Erwähnung in der Presse als Datenblock — nur Prüfbares: Companies House
     // (Eintrag 03.07.2026, Director), der Beitrag hinter PRESSE_ZEILE. Die Presse-Zeile selbst steht sichtbar nur im Vertrauens-Band.
@@ -531,6 +531,14 @@ function strukturierteDaten(s: SeoSeite, url: string, bild?: string): unknown[] 
           { "@type": "UnitPriceSpecification", name: `${blatt.jahr2}: ${blatt.jahr2Text}`, price: euro(VERKAUF_PREISE.jahresCents), priceCurrency: "EUR", billingDuration: "P1Y" },
         ],
       },
+    });
+  }
+  // E-635 (23.12.2026): Leistungsseite der internationalen Unternehmensberatung — ein Service OHNE Preisangabe
+  // (Justin: „Keine Honorare“ auf diesen Seiten). Die Übersicht trägt stattdessen den Leistungskatalog im Block der Firma.
+  if (!oesterreich && s.global === "feld" && s.dienst?.gruppe) {
+    ld.push({
+      "@context": "https://schema.org", "@type": "Service", "@id": `${url}#leistung`, name: s.dienst.name, serviceType: s.dienst.gruppe, description: s.beschreibung,
+      provider: { "@id": `${BASIS}/#fiaon-global` }, url, inLanguage: s.sprache === "en" ? "en" : "de",
     });
   }
   return ld;

@@ -182,6 +182,8 @@ export function llmsTxt(): string {
     `- ${V.buehne.knopf}: ${SEO_BASIS}/business/start · Übersicht: ${SEO_BASIS}/ · English: ${SEO_BASIS}/en`,
     "",
     ...gruppe("Leistungen", art("leistung")),
+    // E-635 (23.12.2026): die Leistungen der internationalen Unternehmensberatung — je Leistung eine eigene Seite.
+    ...gruppe("Internationale Unternehmensberatung: alle Leistungen", art("feld")),
     ...gruppe("Kosten, Ablauf, Vergleich und Fragen", art("preise", "werkzeug")),
     ...gruppe("Für wen", art("zielgruppe", "land")),
     ...gruppe("Bundesstaaten", art("staat")),

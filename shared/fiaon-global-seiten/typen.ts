@@ -42,7 +42,8 @@ export type GlobalSeitenArt =
   | "staat"      // US-Bundesstaat
   | "wissen"     // Ratgeber (Article)
   | "hub"        // Übersicht „Wissen“
-  | "partner";   // Standorte und Partner
+  | "partner"    // Standorte und Partner
+  | "feld";      // E-635: Leistungsseite der Unternehmensberatung (shared/fiaon-felder) — eigene Bauteile, Service ohne Preisangabe
 
 /** Die Spalte im Business-Menü — das Menü selbst steht in shared/fiaon-global-menue.ts. */
 export type { MenueGruppe } from "../fiaon-global-menue";
@@ -161,6 +162,8 @@ export interface GlobalSeite {
   schluss?: { a: string; b: string; text: string };
   /** Sitemap-Priorität (Standard nach Art). */
   prio?: number;
+  /** E-635: Name der Leistung und ihr Feld (nur Art „feld“) — für den Service-Datenblock ohne Preis. */
+  feld?: { name: string; gruppe: string };
 }
 
 /** Eine Anzeigen-Landingpage — nicht im Index, eine Handlung. */

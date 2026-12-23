@@ -36,6 +36,9 @@
 // Versprechen zu Karte oder Rahmen — „die Bank entscheidet".
 // ═══════════════════════════════════════════════════════════════════════════
 import { SEO_FRAGEN, SEO_GLOSSAR, SEO_GLOSSAR_EN, type SeoFrage } from "./fiaon-seo-fragen";
+import { WORTE } from "./fiaon-felder/worte";
+import { verzeichnisIn } from "./fiaon-felder/register-en";
+import { FELD_UEBERSICHT, feldPfad } from "./fiaon-felder/pfade";
 
 import { globalSchwester } from "./fiaon-global-pfade";
 // E-510 (13.11.2026): die festen Sätze, die sechs Schritte und die Beträge des einen Mandats — geholt, nie getippt
@@ -178,7 +181,9 @@ export interface SeoSeite {
   /** Die englische Fassung dieser Seite: eigener Pfad unter /en, eigener Kopf und Korpus. Britisches Englisch. */
   en?: SeoEnglisch;
   /** Unterseite von FIAON Global (shared/fiaon-global-seiten) — steuert Service- und Angebotsmarkup. */
-  global?: "leistung" | "preise" | "werkzeug" | "zielgruppe" | "land" | "staat" | "wissen" | "hub" | "partner";
+  global?: "leistung" | "preise" | "werkzeug" | "zielgruppe" | "land" | "staat" | "wissen" | "hub" | "partner" | "feld";
+  /** E-635: Leistungsseite der Unternehmensberatung — Name der Leistung und ihr Feld für den Service-Datenblock OHNE Preis. */
+  dienst?: { name: string; gruppe: string };
 }
 
 export interface SeoEnglisch {
@@ -361,7 +366,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
   de: {
     // VERKAUF_TEXTE.de.seo.titel · .seo.beschreibung
     titel: "US-Gesellschaft (LLC) gründen mit Betreuung — FIAON Global",
-    beschreibung: "Unternehmensberatung für Ihre US-Gesellschaft: LLC-Gründung, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab und vollständig.",
+    beschreibung: "Internationale Unternehmensberatung in London: US-Gesellschaft (LLC) gründen, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab.",
     // buehne.h1a + „. “ + buehne.h1b + buehne.h1c · buehne.lead (E-542: das Suchwort klein vorn in der Überschrift, dann die
     // zwei Zeilen der Überfahrt; vorher „US-Gesellschaft gründen. In einem Mandat.“)
     h1: "US-Gesellschaft gründen · mit aktiver Betreuung. Von hier aus. Ihre Firma in den USA.",
@@ -420,7 +425,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
   },
   en: {
     titel: "US LLC formation with ongoing administration — FIAON Global",
-    beschreibung: "Business consultancy for your US company: LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out in full before you sign.",
+    beschreibung: "International business consultancy in London: US LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out before you sign.",
     h1: "Form your US company · with ongoing administration. From here. Your company in the US.",
     lead: "You choose the state. We form your company — it belongs to you alone.",
     blickH2: "At a glance",
@@ -475,7 +480,15 @@ const START_WORT: Record<SatzSprache, StartWort> = {
 function startAbschnitte(sp: SatzSprache): SeoAbschnitt[] {
   const W = START_WORT[sp];
   const s7 = saetzeVon(satz("S7", sp));
+  // E-635 (23.12.2026): der Banner der Leistungen direkt unter dem Hero (client/src/components/felder/Banner.tsx) — Überschrift,
+  // Zeilen und jede Leistung mit ihrem Link, wortgleich mit der Glas-Karte der Startseite (shared/fiaon-felder/worte.ts).
+  const BT = WORTE[sp].banner; const vz = verzeichnisIn(sp);
   return [
+    {
+      h2: `${BT.h2a} ${BT.h2b}`,
+      text: `${BT.label[0]}: ${BT.label[1].charAt(0).toLowerCase()}${BT.label[1].slice(1)}. ${BT.satz}`,
+      links: [...[...vz.felder, ...vz.felderVon("branchen")].map((f) => ({ pfad: feldPfad(f.slug, sp), text: f.name, zusatz: f.zeile })), { pfad: feldPfad(FELD_UEBERSICHT, sp), text: BT.alle }],
+    },
     {
       h2: W.mandatH2,
       text: `${W.mandatLead} ${W.honorarLabel}: ${B[sp].honorarAuftrag}. ${W.honorarSatz} ${W.honorarFein}`,
@@ -634,7 +647,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   // 25.11.2026 (E-530 Korb A Teil 2): Stand hoch — der neue Abschnitt „Nach Thema“ (zwölf Fachseiten) ist neuer Inhalt; lastmod
   // der Sitemap und IndexNow lesen diesen Wert (vorher 2026-11-13).
   "/": {
-    pfad: "/", art: "start", stand: "2026-12-02", prio: 1.0,
+    pfad: "/", art: "start", stand: "2026-12-23", prio: 1.0,
     // 23.09.2026 (E-232): eigenes Vorschaubild — bis heute zeigte jede geteilte Business-Seite „Das Betriebssystem für Bonität“.
     bild: GLOBAL_BILD,
     // Titel und Beschreibung: scripts/pruef-verkaufsmotor.ts und scripts/pruef-global-seiten.ts vergleichen sie mit VERKAUF_TEXTE.seo.
@@ -644,7 +657,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     h1: START_WORT.de.h1,
     lead: START_WORT.de.lead,
     abschnitte: startAbschnitte("de"),
-    weiter: ["/business/us-firmengruendung", "/business/kosten", "/business/privatpersonen", "/business/wissen", "/business/partner", "/business/fragen"],
+    weiter: ["/business/leistungen", "/business/us-firmengruendung", "/business/kosten", "/business/privatpersonen", "/business/wissen", "/business/partner", "/business/fragen"],
     en: {
       pfad: "/en",
       bild: GLOBAL_BILD_EN,
@@ -655,7 +668,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       abschnitte: startAbschnitte("en"),
       // 19.09.2026: Kein Verweis mehr auf /preise und /privatkunden — die Business-Welt verlinkt nie die Privatkunden-Seiten.
       // 24.09.2026 (E-234): dieselben Ziele wie deutsch — weiterlesen() nimmt die englischen Schwestern.
-      weiter: ["/business/us-firmengruendung", "/business/kosten", "/business/privatpersonen", "/business/wissen", "/business/partner", "/business/fragen"],
+      weiter: ["/business/leistungen", "/business/us-firmengruendung", "/business/kosten", "/business/privatpersonen", "/business/wissen", "/business/partner", "/business/fragen"],
     },
   },
   // 02.09.2026 (E-091, Entscheidung TFO/Justin): Alt-Seite in Du-Form, 973 Zeilen — wird nicht

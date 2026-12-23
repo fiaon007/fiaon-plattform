@@ -64,6 +64,9 @@ import VerkaufKonfigurator, { VerkaufKonfigLead } from "@/components/site/global
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { ankerAnsteuern } from "@/components/site/global/anker";
 import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
+// E-635 (23.12.2026): der Banner der Leistungen unter der Bühne (Justin: Banner 1, im Gewand der Startseite).
+import LeistungsBanner from "@/components/felder/Banner";
+import { FeldWelt, feldWelt } from "@/components/felder/welt";
 import { schmuckLaden } from "@/components/site/global/schmuck-laden";
 import { sauber } from "@/components/site/global/VerkaufSatz";
 import { BUSINESS_START } from "@shared/fiaon-business-grenze";
@@ -126,7 +129,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   // /business/privatpersonen trägt die Überschrift aus dem Registereintrag das Suchwort selbst, die Augenzeile steht darüber.
   const kopf = privat
     ? { titel: eintrag.seo.titel, beschreibung: eintrag.seo.beschreibung, auge: basis.privat.auge, titelAuge: undefined, zeile1: eintrag.h1, zeile2: eintrag.h1b ?? "", lead: eintrag.lead }
-    : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: undefined, titelAuge: V.buehne.h1a, zeile1: V.buehne.h1b, zeile2: V.buehne.h1c, lead: V.buehne.lead };
+    : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: V.buehne.auge, titelAuge: V.buehne.h1a, zeile1: V.buehne.h1b, zeile2: V.buehne.h1c, lead: V.buehne.lead };
 
   // Der Bundesstaat, den der Klient auf der Karte gewählt hat (die Seite wählt nie selbst — null bis zur Wahl). Der
   // Honorarrechner gründet immer in Delaware: Bei Florida oder Wyoming führt „Angebot anfordern“ darum zum Gespräch, das
@@ -225,11 +228,15 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         {/* ── 1 Der Hero „Die Überfahrt“ (E-542): kein Betrag, keine Presse-Zeile — der Klient wählt den Bundesstaat ── */}
         <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setStaatName(name); setThema(V.buehne.themaStaat(name)); }}
           onAngebot={heldAngebot} onGespraech={zumGespraech} weiterZiel="produkt" t={{
-            auge: kopf.auge, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
+            auge: kopf.auge, augeOrt: privat ? undefined : V.buehne.augeOrt, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
             unter: saetzeVon(kopf.lead).map((x) => sauber(x)),
             knopfAngebot: V.buehne.knopf, knopfGespraech: V.buehne.knopfGespraech,
             wahlName: V.buehne.wahlName, gewaehlt: V.buehne.gewaehlt, weiter: st.weiter,
           }} />
+
+        {/* ── 1a Der Banner „Die Tafel“ (E-635): alle Leistungen der internationalen Unternehmensberatung auf einer Glas-Karte —
+               nur auf der Startseite, nicht auf /business/privatpersonen. Fällt er aus, fehlt er still (die Seite bleibt ganz). ── */}
+        {!privat && <Fehlergrenze ersatz={null}><FeldWelt.Provider value={feldWelt(s)}><LeistungsBanner /></FeldWelt.Provider></Fehlergrenze>}
 
         {/* ── 2 Der zweite Akt = „Ein Mandat“: acht Bereiche, die Tipp-Zeile (E-442) und die Urkunde, die sich zum Mandat
                wendet — erst hier das Honorar (mit Glanz über der Zahl und der Zeile zum Erfolgshonorar) ── */}

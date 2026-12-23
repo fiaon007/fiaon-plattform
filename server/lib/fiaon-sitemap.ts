@@ -65,7 +65,7 @@ export function sitemapPrio(s: SeiteKurz): number {
   if (s.pfad === BUSINESS_START.de) return 1.0;
   if (s.pfad === BUSINESS_START.en) return 0.9;
   if (s.global === "wissen" || s.global === "hub") return stufe(0.8, en);
-  if (s.global === "leistung") return stufe(0.9, en);
+  if (s.global === "leistung" || s.global === "feld") return stufe(0.9, en);
   // Partnerseiten behalten ihre Zahl — sie sind kein Kern.
   if (s.global === "partner") return runden(s.prio);
   return Math.max(runden(s.prio), stufe(0.8, en));

@@ -107,7 +107,7 @@ export const SEITE: GlobalSeite = {
   kennung: "FG · 53",
   auge: "FIAON Global · Wer wir sind",
   h1: "Was ist FIAON Global?",
-  h1b: "Die Unternehmensberatung für Ihre US-Gesellschaft.",
+  h1b: "Die internationale Unternehmensberatung für Ihre US-Gesellschaft.",
   lead: `${POSITIONIERUNG} Diese Seite nennt Ihren Vertragspartner, die sechs Schritte des Mandats und was Sie in jedem Schritt erhalten.`,
   ziffern: [
     { wert: "1 Mandat", label: "ein Vertrag, ein fester Ansprechpartner" },
@@ -123,7 +123,7 @@ export const SEITE: GlobalSeite = {
     ["Honorar", HONORAR],
     [GELD_ZURUECK.de.auge, satz("S7")],
   ],
-  kurz: `FIAON Global ist die Unternehmensberatung der ${F.name}, London (Companies House Nr. ${F.companyNo}). Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und beantragen die Steuernummern. Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung bereiten wir vollständig vor; Sie stellen sie selbst. Kredite vergeben und vermitteln wir nicht.`,
+  kurz: `FIAON Global ist die internationale Unternehmensberatung der ${F.name}, London (Companies House Nr. ${F.companyNo}). Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und beantragen die Steuernummern. Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung bereiten wir vollständig vor; Sie stellen sie selbst. Kredite vergeben und vermitteln wir nicht.`,
   bloecke: [
     {
       typ: "text", id: "definition", h2: "FIAON Global: der Gedanke dahinter",
@@ -292,7 +292,7 @@ export const SEITE: GlobalSeite = {
     { f: "Muss ich für FIAON Global in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. ${weitererSatz("UEBERGANG-EINREICHUNG")} ${PASS_WEG} Verlangt ein Institut einen Termin vor Ort, bereiten wir ihn vor. ${MIAMI}` },
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: `Nein. ${MITTEL_IN_EUROPA}` },
   ],
-  weiter: ["/business/ablauf", "/business/vergleich", "/business/wissen/us-funding", "/business/wissen/us-llc-steuern"],
+  weiter: ["/business/leistungen", "/business/ablauf", "/business/vergleich", "/business/wissen/us-funding", "/business/wissen/us-llc-steuern"],
   quellen: [
     QUELLEN.chFirma,
     QUELLEN.chOrgane,

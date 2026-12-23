@@ -71,6 +71,7 @@ const WORT = {
     mindestens: "mindestens", imJahr: "im Jahr",
     leistungen: "Ein Mandat, ein Vertrag, ein Ansprechpartner.", leistungenText: "Wir legen Ihnen jede Unterlage unterschriftsreif vor.", leistungenKnopf: "Leistungen ansehen",
     fuerwen: "Wofür das Mandat gedacht ist.",
+    alle: "Leistungen", allePfad: "/business/leistungen",
   },
   en: {
     sprung: "Skip to content", themen: "FIAON Global topics", start: "FIAON Global — home", sprache: "Deutsche Fassung",
@@ -79,6 +80,7 @@ const WORT = {
     mindestens: "at least", imJahr: "a year",
     leistungen: "One engagement, one agreement, one dedicated contact.", leistungenText: "We present every document ready for your signature.", leistungenKnopf: "View the services",
     fuerwen: "What the engagement is designed for.",
+    alle: "Services", allePfad: "/en/business/services",
   },
 } as const;
 
@@ -315,6 +317,8 @@ export default function GlobalNav() {
           {nurGespraech ? knopfGespraech : (
             <>
               {/* Öffentlich: das Gespräch als ruhiger Textverweis neben der einen Haupt-Handlung. */}
+              {/* E-635: der Weg zur Übersicht aller Leistungen der Unternehmensberatung — nur auf den öffentlichen Seiten. */}
+              {oeffentlich && <a href={w.allePfad} className="gk-text gk-text-alle" data-an={pfad === w.allePfad ? "1" : undefined}>{w.alle}</a>}
               <a href={gespraechHref} onClick={zumGespraech} className={oeffentlich ? "gk-text" : "gk-knopf hell"}>{gespraechWort}</a>
               {knopfAngebot}
             </>

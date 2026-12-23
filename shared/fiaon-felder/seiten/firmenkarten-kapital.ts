@@ -1,4 +1,5 @@
 import type { FeldSeite } from "../typen";
+import { GLOBAL_KAPITAL_FREI } from "../../fiaon-global";
 
 const s: FeldSeite = {
   slug: "firmenkarten-kapital",
@@ -88,8 +89,10 @@ const s: FeldSeite = {
         { f: "Brauche ich für die Finanzierung zuerst eine US-Gesellschaft?", a: "Ja. Den Antrag stellt die Gesellschaft, nicht Sie als Privatperson. Gründung und Finanzierung laufen deshalb in einem Mandat, mit einem Vertrag. Haben Sie bereits eine LLC, prüfen wir zuerst ihren Zustand." },
         { f: "Welche Unterlagen brauchen Sie von mir?", a: "Zu Beginn Ihren Reisepass und eine Beschreibung des Vorhabens. Was danach nötig ist, hängt vom gewählten Rahmen ab; Ihr Portal zeigt jeden Punkt einzeln an." },
         { f: "Hafte ich persönlich?", a: "Bei jungen Gesellschaften in der Regel ja. Das gilt für die Finanzierung und für Firmenkreditkarten. Wie weit die Haftung reicht, steht im Vertrag des Instituts." },
-        { f: "Kann ich den Rahmen später ändern?", a: "Vor der Unterschrift jederzeit. Danach ist er das vereinbarte Ziel des Mandats. Eine Aufstockung prüfen wir mit Ihnen ab dem achtzehnten Monat im Rahmen der Jahresbetreuung." },
+        { f: "Kann ich den Rahmen später ändern?", a: "Vor der Unterschrift jederzeit. Danach ist er das vereinbarte Ziel des Mandats. Ob später ein größerer Rahmen in Frage kommt, besprechen wir mit Ihnen im Rahmen der Jahresbetreuung." },
         { f: "Wird das Kapital in Dollar oder in Euro ausgezahlt?", a: "In US-Dollar, an die Gesellschaft. Wie Sie davon Ausgaben in Euro bezahlen, ohne beim Tausch zu verlieren, ordnen wir auf Wunsch in der Leistung Zahlungsverkehr und Währung." },
+        // Wortgleich mit der Startseite (shared/fiaon-global.ts) — scripts/pruef-global-seiten.ts vergleicht.
+        { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
       ],
     },
   ],

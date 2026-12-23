@@ -7,7 +7,10 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { globalSeitenErgaenzen } from "./index";
 import { US_STAATEN_SEITEN, US_STAATEN_SEITEN_EN } from "./us-staaten/alle";
+import { FELD_GLOBAL_DE, FELD_GLOBAL_EN } from "../fiaon-felder/alle";
 
 globalSeitenErgaenzen(US_STAATEN_SEITEN, US_STAATEN_SEITEN_EN);
+// E-635 (23.12.2026): die Leistungsseiten der internationalen Unternehmensberatung (eigene Bauteile, Art „feld“).
+globalSeitenErgaenzen(FELD_GLOBAL_DE, FELD_GLOBAL_EN);
 
 export * from "./index";

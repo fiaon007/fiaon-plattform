@@ -1,0 +1,23 @@
+// Einstieg für Justin: drei Banner, die Übersicht, alle 23 Seiten mit Stand. Nicht Teil der Website.
+import { FELDER, GRUPPEN } from "@shared/fiaon-felder/register";
+import "./start.css";
+const BANNER = [
+  ["banner-1", "wahl-1", "Banner 1: Das Haus", "Alle 23 Leistungen als Fenster. US-Gesellschaft und US-Finanzierung sind am größten. Mein Vorschlag."],
+  ["banner-2", "wahl-2", "Banner 2: Das Panorama", "Sieben Felder nebeneinander. Das offene Feld zeigt seine Leistungen."],
+  ["banner-3", "wahl-3", "Banner 3: Ein Satz", "Alles in einem Satz. Beim Scrollen wandert das Licht hindurch."],
+] as const;
+const STAND = { vertrag: "wartet auf den Vertrag dafür", hmrc: "wartet auf die Antwort der britischen Steuerbehörde", partnerverguetung: "wartet auf eine Änderung im Kundenvertrag" } as const;
+export default function Start() {
+  return (
+    <main className="vst">
+      <header><h1>Drei Banner und 23 Seiten zum Durchklicken</h1><p>Nichts davon ist live. Die heutige Startseite bleibt, wie sie ist. Dazu kommen nur der Banner, eine Zeile über der Überschrift und der Menüpunkt „Leistungen“.</p></header>
+      <section aria-labelledby="st-b"><h2 id="st-b">Such dir einen Banner aus</h2>
+        <ul className="vst-banner">{BANNER.map(([z, b, n, t]) => <li key={z}><a href={`#${z}`}><img src={`./b/${b}.webp`} alt="" /><b>{n}</b><span>{t}</span></a></li>)}</ul></section>
+      <section aria-labelledby="st-u"><h2 id="st-u">Die neue Übersicht</h2>
+        <a className="vst-ueber" href="#leistungen"><img src="./b/wahl-u.webp" alt="" /><span><b>Alle Leistungen auf einer Seite</b>Hierhin führt der Menüpunkt „Leistungen“.</span></a></section>
+      <section aria-labelledby="st-s"><h2 id="st-s">Jede Leistung hat ihre eigene Seite</h2>
+        <p className="vst-zeichen"><span><i className="ja" />könnte zuerst live gehen</span><span><i />wartet noch auf etwas</span></p>
+        <div className="vst-gruppen">{GRUPPEN.map((g) => <div key={g.id}><h3>{g.name}</h3><ul>{FELDER.filter((f) => f.gruppe === g.id).map((f) => <li key={f.slug}><a href={`#${f.slug}`}><i className={f.sperre ? "" : "ja"} /><span><b>{f.name}</b>{f.sperre ? STAND[f.sperre] : "könnte zuerst live gehen"}</span></a></li>)}</ul></div>)}</div></section>
+    </main>
+  );
+}

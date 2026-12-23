@@ -1,0 +1,67 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// BERATUNGSFELDER — DAS VERZEICHNIS DER 23 LEISTUNGEN (E-633, 23.12.2026)
+// Menü, Übersicht, Banner der Startseite und „Verwandte Leistungen“ lesen nur diese Liste.
+// ═══════════════════════════════════════════════════════════════════════════
+export interface FeldGruppe { id: string; name: string; satz: string; bild: string }
+export interface FeldEintrag {
+  slug: string; gruppe: string;
+  /** Voller Name der Leistung. */
+  name: string;
+  /** Kurzer Name für enge Flächen (≤ 24 Zeichen). */
+  kurz: string;
+  /** Ein Satz: Was Sie danach haben. */
+  zeile: string;
+  /** Satzteil nach „Wir …“ (Banner „Ein Satz“). */
+  verb: string;
+  bild: string; lage?: string; film?: string;
+  /** Hauptthema: US-Gesellschaft und US-Finanzierung. */
+  haupt?: boolean;
+  /** Was vor dem Livegang noch fehlt — nur intern, nie im Kundentext. */
+  sperre?: "vertrag" | "hmrc" | "partnerverguetung";
+}
+
+export const GRUPPEN: FeldGruppe[] = [
+  { id: "gesellschaften", name: "Internationale Gesellschaften", satz: "Gründen, übernehmen, Marken sichern.", bild: "delaware" },
+  { id: "markteintritt", name: "Markteintritt", satz: "Aus Europa in die USA. Aus den USA nach Europa.", bild: "hafen" },
+  { id: "finanzierung", name: "Finanzierung", satz: "In den USA und zu Hause.", bild: "stadt" },
+  { id: "pruefung", name: "Prüfung und Risiko", satz: "Pflichten im Blick, Partner geprüft.", bild: "etage" },
+  { id: "strategie", name: "Strategie und Führung", satz: "Klarheit, Richtung, Zahlen.", bild: "bruecke" },
+  { id: "nachfolge", name: "Kauf, Verkauf, Nachfolge", satz: "Ein Unternehmen übergeben oder übernehmen.", bild: "werkstatt" },
+  { id: "digital", name: "KI und Digitalisierung", satz: "Erreichbar, sichtbar, entlastet.", bild: "empfang" },
+];
+
+export const FELDER: FeldEintrag[] = [
+  { slug: "us-firmengruendung", gruppe: "gesellschaften", name: "US-Gesellschaft gründen", kurz: "US-Gesellschaft", zeile: "Ihre eigene LLC in Delaware, Florida oder Wyoming, angemeldet und dokumentiert.", verb: "gründen Ihre US-Gesellschaft", bild: "delaware", haupt: true },
+  { slug: "firmenkarten-kapital", gruppe: "finanzierung", name: "US-Finanzierung", kurz: "US-Finanzierung", zeile: "Finanzierung und Firmenkreditkarten für Ihre US-Gesellschaft, vollständig vorbereitet.", verb: "begleiten Ihre US-Finanzierung", bild: "stadt", film: "stadt", haupt: true },
+  { slug: "us-gesellschaft-uebernehmen", gruppe: "gesellschaften", name: "Bestehende US-Gesellschaft übernehmen", kurz: "Bestehende US-LLC", zeile: "Ihre vorhandene LLC geprüft, geordnet und ab dann betreut.", verb: "bringen Ihre bestehende LLC in Ordnung", bild: "archiv", lage: "60% 60%", sperre: "vertrag" },
+  { slug: "gesellschaften-international", gruppe: "gesellschaften", name: "Gesellschaften in weiteren Ländern", kurz: "Weitere Länder", zeile: "Großbritannien, Estland, Schweiz und die Emirate, je mit klarem Zweck.", verb: "gründen in vier weiteren Ländern", bild: "london", sperre: "hmrc" },
+  { slug: "us-marke", gruppe: "gesellschaften", name: "Marke in den USA schützen", kurz: "US-Marke", zeile: "Ihr Name beim US-Markenamt angemeldet, durch einen zugelassenen US-Anwalt.", verb: "sichern Ihre Marke in den USA", bild: "praegung", sperre: "vertrag" },
+  { slug: "fahrplan-usa", gruppe: "markteintritt", name: "Fahrplan für den Markteintritt USA", kurz: "Markteintritt USA", zeile: "Zwölf Monate auf einer Seite: Weg, Kosten, Fristen, Zuständige.", verb: "planen Ihren Markteintritt in den USA", bild: "hafen", sperre: "vertrag" },
+  { slug: "markteintritt-deutschland-schweiz", gruppe: "markteintritt", name: "Markteintritt Deutschland und Schweiz", kurz: "Eintritt DE und CH", zeile: "Für Unternehmen aus den USA und Großbritannien, die hier verkaufen wollen.", verb: "öffnen den Weg nach Deutschland und in die Schweiz", bild: "frankfurt", sperre: "vertrag" },
+  { slug: "mitarbeiter-usa", gruppe: "markteintritt", name: "Mitarbeiter in den USA einstellen", kurz: "Personal in den USA", zeile: "Die erste Einstellung in den USA, vom Vertrag bis zur Lohnabrechnung geordnet.", verb: "ordnen Ihre erste Einstellung in den USA", bild: "loft", sperre: "vertrag" },
+  { slug: "businessplan-e2-visum", gruppe: "markteintritt", name: "Businessplan für das E-2-Visum", kurz: "E-2-Businessplan", zeile: "Der Geschäftsplan, den Ihr US-Einwanderungsanwalt für den Antrag braucht.", verb: "schreiben Ihren Geschäftsplan für das E-2-Visum", bild: "flugsteig", lage: "40% 60%", sperre: "vertrag" },
+  { slug: "firmenfinanzierung", gruppe: "finanzierung", name: "Bankmappe und Firmenfinanzierung", kurz: "Bankmappe", zeile: "Eine Mappe, mit der Ihre Hausbank arbeiten kann: Zahlen, Planung, Vorhaben.", verb: "bereiten Ihre Bankmappe vor", bild: "mappe", sperre: "vertrag" },
+  { slug: "investorenunterlagen", gruppe: "finanzierung", name: "Unterlagen für Investoren", kurz: "Investoren", zeile: "Präsentation, Finanzmodell und Datenraum aus einem Guss.", verb: "bauen Ihre Unterlagen für Investoren", bild: "saal", sperre: "vertrag" },
+  { slug: "foerdermittel", gruppe: "finanzierung", name: "Fördermittel in Deutschland", kurz: "Fördermittel", zeile: "Welche Programme passen, und der Antrag dazu, bevor Sie investieren.", verb: "finden passende Fördermittel", bild: "halle", sperre: "vertrag" },
+  { slug: "zahlungsverkehr", gruppe: "finanzierung", name: "Zahlungsverkehr und Währung", kurz: "Zahlungsverkehr", zeile: "Dollar einnehmen, Euro ausgeben, und wissen, was der Tausch kostet.", verb: "ordnen Ihren Zahlungsverkehr in Dollar und Euro", bild: "muenzen", sperre: "partnerverguetung" },
+  { slug: "us-pflichten", gruppe: "pruefung", name: "Jahresbetreuung der US-Pflichten", kurz: "US-Pflichten", zeile: "Staatsgebühr, Registered Agent und US-Meldung, jedes Jahr zur Frist.", verb: "halten Ihre US-Fristen ein", bild: "nacht" },
+  { slug: "geschaeftspartner-pruefen", gruppe: "pruefung", name: "Geschäftspartner prüfen", kurz: "Partner prüfen", zeile: "Ein Bericht mit Ampel, bevor Sie zahlen, liefern oder unterzeichnen.", verb: "prüfen Ihre Geschäftspartner", bild: "etage", sperre: "vertrag" },
+  { slug: "standortbestimmung", gruppe: "strategie", name: "Standortbestimmung", kurz: "Standortbestimmung", zeile: "Acht Bereiche Ihres Unternehmens, eine Übersicht, drei nächste Schritte.", verb: "bestimmen Ihren Standort", bild: "theodolit", lage: "70% 40%", sperre: "vertrag" },
+  { slug: "strategie-mandat", gruppe: "strategie", name: "Strategie-Mandat", kurz: "Strategie-Mandat", zeile: "Drei Monate, drei Vorhaben, ein fester Takt bis zur Umsetzung.", verb: "führen Ihre Vorhaben zur Umsetzung", bild: "pass", sperre: "vertrag" },
+  { slug: "finanzleitung-auf-zeit", gruppe: "strategie", name: "Finanzleitung oder Beirat auf Zeit", kurz: "Finanzleitung auf Zeit", zeile: "Liquidität, Zahlen und Bankgespräche, geführt für sechs Monate.", verb: "übernehmen Ihre Finanzleitung auf Zeit", bild: "bruecke", sperre: "vertrag" },
+  { slug: "kosten-check", gruppe: "strategie", name: "Kosten-Check", kurz: "Kosten-Check", zeile: "Verträge, Gebühren und Beiträge, geprüft auf das, was bleiben kann.", verb: "prüfen Ihre laufenden Kosten", bild: "leitungen", sperre: "vertrag" },
+  { slug: "nachfolge", gruppe: "nachfolge", name: "Nachfolge und Firmenverkauf", kurz: "Nachfolge", zeile: "Vom ersten Gespräch über den Wert bis zur Übergabe der Schlüssel.", verb: "begleiten Ihre Nachfolge", bild: "werkstatt", lage: "60% 70%", sperre: "vertrag" },
+  { slug: "firmenkauf", gruppe: "nachfolge", name: "Firmenkauf begleiten", kurz: "Firmenkauf", zeile: "Suche, Prüfung, Kaufpreis und Finanzierung für Ihren Zukauf.", verb: "führen Sie durch den Firmenkauf", bild: "steg", sperre: "vertrag" },
+  { slug: "ki-im-unternehmen", gruppe: "digital", name: "KI im Unternehmen", kurz: "KI im Unternehmen", zeile: "Anrufe, Belege, Angebote: Was eine KI übernimmt, und was bei Ihnen bleibt.", verb: "richten KI in Ihrem Unternehmen ein", bild: "empfang", lage: "60% 50%", sperre: "vertrag" },
+  { slug: "website-us-nummer", gruppe: "digital", name: "Website, Domain und US-Nummer", kurz: "Website und US-Nummer", zeile: "Ihr Auftritt für US-Kunden: Seite, Adresse, Telefon.", verb: "bauen Ihren Auftritt für US-Kunden", bild: "schaufenster" },
+];
+
+export const feld = (slug: string): FeldEintrag => {
+  const f = FELDER.find((x) => x.slug === slug);
+  if (!f) throw new Error(`Beratungsfeld „${slug}“ fehlt im Verzeichnis`);
+  return f;
+};
+export const gruppe = (id: string): FeldGruppe => GRUPPEN.find((g) => g.id === id)!;
+export const felderVon = (gruppeId: string): FeldEintrag[] => FELDER.filter((f) => f.gruppe === gruppeId);
+/** Zahlwörter bis dreiundzwanzig — eigene Zahlen stehen im Text ausgeschrieben. */
+export const FELDER_ANZAHL_WORT = "Dreiundzwanzig";

@@ -1,0 +1,6 @@
+.zvw-paar{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.4vw,44px)}.fl .zvw-paar h3{font:400 clamp(19px,1.5vw,25px)/1.15 var(--titel);letter-spacing:-.02em;color:var(--stark);margin-bottom:12px}
+.zvw-feld{position:relative;padding:24px 0 26px}.zvw-feld span{position:absolute;left:0;top:0;font-size:14.5px;color:var(--mut)}.zvw-feld span:last-child{top:auto;bottom:0}.zvw-strom{width:100%;height:clamp(150px,20vh,210px);display:block;overflow:visible}.zvw-strom line{stroke:#b9c8d8;stroke-dasharray:4 5;vector-effect:non-scaling-stroke}
+.zvw-strom path{transition:d .7s var(--ruhe)}.zvw-strom .fremd{fill:#0f2b52}.zvw-strom .tausch{fill:#cf5b40}.zvw-strom .b{fill:#e08a5c}.zvw-strom.direkt .tausch{fill:#6f9be8}
+.fl .zvw-paar p{color:var(--mut);margin-top:12px}.zvw-paar b{font:300 clamp(28px,2.6vw,46px)/1 var(--titel);letter-spacing:-.035em;color:var(--stark);white-space:nowrap;margin-right:.22em}
+@media(max-width:900px){.zvw-paar{grid-template-columns:1fr;gap:34px}}
+.zvw .wz-zeilen dd{white-space:nowrap}

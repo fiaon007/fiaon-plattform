@@ -31,6 +31,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Sicherheit Telefon:** „Ohne Aufzeichnung fortsetzen“ meldet „beendet“ nur noch, wenn Twilio den Stopp bestätigt; der Server stoppt die Aufnahme jetzt über die richtige Adresse (Anruf › Aufnahme). Vorher kam „beendet“ auch bei einem Fehler. Gespeichert ist keine solche Aufnahme mehr (alle nach Frist gelöscht).
 - **Kleinere Fehler:** Mail-Galerie im Office lud nie (Route wurde abgefangen), „Bist du noch da?“ unterbricht kein laufendes Gespräch mehr, eine gute Meldung räumt alte Fehlermeldungen weg.
 - **Wo:** `client/src/pages/agent/*` (Räume), `akte-cockpit.tsx`, `client/src/styles/office-raum-*.css`, `server/routes/fiaon-telefonie.ts` (ohne-aufzeichnung), `server/routes/fiaon-mail.ts` (Galerie), Rundgänge in `rundgaenge.ts`. Prüfstände: `pruef-e567-raeume.ts`, `pruef-e561-startansicht.ts`, `pruef-angebotsliste-e579.ts`.
+## 23.12.2026 — E-617 Nachtrag: Terminseite in neuer Gestaltung, die Stunde als Motiv
+
+- **Warum:** Justin: „viel hochwertiger vom Design, viel mehr Animationen, mehr Sektionen“, bevor der Partner die Seite bekommt.
+- **Was jetzt gilt:** Ein Motiv trägt die ganze Seite: 60 feine Striche, einer je Minute, die sich immer neu ordnen (Zifferblatt, Sonne, Brille, Stimme …). Neuer Aufbau: Auftakt mit der nächsten freien Stunde als Band → Satz des Partners und Ablauf auf dem Stoff seines Anzugs → Themenbühne (am Handy Karten zum Wischen) → Telefon, Video oder Büro als Bild → Zeit mit drei Schnellwegen → prüfen und buchen → gut zu wissen → Direktkontakt → Schluss im Zifferblatt. Beim Buchen läuft die Uhr, bis der Server den Termin bestätigt hat; erst dann ordnen sich die Striche zum Haken. Nach der Buchung steht da, was bis zum Gespräch passiert.
+- **Unverändert:** Einwilligung (Wortlaut, nie vorangekreuzt), Wege, Datenbank, Mails, wer die Seite sieht. „Bewegung reduzieren“ schaltet alles ab.
+- **Dateien:** `client/src/components/gespraech/{figuren.ts,Striche.tsx,bewegung.tsx,Abschnitte.tsx}`, `client/src/styles/terminseite.css`, `pages/vorsorge.tsx`, `Terminkarte.tsx` (Neigung, Tageslineal), `Zeitwahl.tsx`; `darum` je Thema in `shared/fiaon-partner-gespraech.ts`. Prüfstand: `pruef-partner-gespraech.ts` Teil A7.
+
 ## 21.12.2026 — E-617: Terminseite beim Vorsorge-Partner, „Ihr Terminbuch“ für den Partner, neue Mails
 
 - **Warum:** Die Selbstbuchung (E-487) war gebaut, aber bis heute kam kein einziger Termin zustande: Die Mail war nie freigegeben, und die Karte im Kundenbereich erschien nur ohne überfällige Rate, also bei fast niemandem. Dazu fehlten Foto, Direktkontakt, Verschieben, Kalender, Ergebnis und Erinnerungen. Ein abgesagter Termin blieb beim Partner stehen und sperrte seine Uhrzeit.

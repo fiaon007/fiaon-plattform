@@ -13,34 +13,42 @@
 // Felder „For IRS use only“. Fehlt eine Angabe, steht sie in `fehlend` — und das
 // Formular geht NICHT zur Unterschrift (Stationen-Editor zeigt die Liste).
 //
-// Revisionen: SS-4 Rev. December 2025, 8821 Rev. January 2021 (Feldnamen unten
-// gelten genau für diese Fassungen; eine neue Revision braucht eine neue Zuordnung).
+// Revisionen: SS-4 Rev. December 2026 (seit 23.12.2026, vorher Rev. December 2025),
+// 8821 Rev. January 2021. Die Feldnamen unten gelten genau für diese Fassungen.
+// ACHTUNG bei einer neuen Revision: Die IRS zählt die Felder neu durch. Manche alten Namen
+// fehlen dann (das Füllen bricht ab), andere gibt es weiter, sie zeigen aber auf eine ANDERE
+// Zeile (12/2026: f1_10 war der Name der verantwortlichen Person und ist jetzt die Nummer
+// eines Minderjährigen). Datei und Zuordnung darum immer ZUSAMMEN tauschen; der Prüfstand
+// misst nach, ob jeder Wert bei der richtigen Beschriftung steht (Abschnitt 5, Lageprüfung).
 // ═══════════════════════════════════════════════════════════════════════════
 import type { FormularKontext, Fehlend } from "./fiaon-global-us-dokumente";
 import { mitgliederVon, bundesstaatName, adresseZweizeilig } from "./fiaon-global-us-dokumente";
 import { FIAON_FIRMA, hotlineFuer } from "./fiaon-firma";
 
 export const IRS_FORMULARE = {
-  irs_ss4: { datei: "fss4.pdf", revision: "Rev. December 2025", quelle: "https://www.irs.gov/pub/irs-pdf/fss4.pdf" },
+  irs_ss4: { datei: "fss4.pdf", revision: "Rev. December 2026", quelle: "https://www.irs.gov/pub/irs-pdf/fss4.pdf" },
   irs_8821: { datei: "f8821.pdf", revision: "Rev. January 2021", quelle: "https://www.irs.gov/pub/irs-pdf/f8821.pdf" },
 } as const;
 
 const P1 = "topmostSubform[0].Page1[0].";
 /** Zeile 16 des SS-4: Haupttätigkeit → Feld des Kästchens. */
 export const SS4_TAETIGKEITEN: { key: string; titel: string; feld: string }[] = [
-  { key: "construction", titel: "Construction", feld: `${P1}c1_6[2]` },
-  { key: "rental", titel: "Rental & leasing", feld: `${P1}c1_6[3]` },
-  { key: "transportation", titel: "Transportation & warehousing", feld: `${P1}c1_6[4]` },
-  { key: "health", titel: "Health care & social assistance", feld: `${P1}c1_6[0]` },
-  { key: "accommodation", titel: "Accommodation & food service", feld: `${P1}c1_6[5]` },
-  { key: "wholesale_agent", titel: "Wholesale — agent/broker", feld: `${P1}c1_6[1]` },
-  { key: "wholesale_other", titel: "Wholesale — other", feld: `${P1}c1_6[6]` },
-  { key: "retail", titel: "Retail", feld: `${P1}c1_6[7]` },
-  { key: "real_estate", titel: "Real estate", feld: `${P1}c1_6[8]` },
-  { key: "manufacturing", titel: "Manufacturing", feld: `${P1}c1_6[9]` },
-  { key: "finance", titel: "Finance & insurance", feld: `${P1}c1_6[10]` },
-  { key: "other", titel: "Other (specify)", feld: `${P1}c1_6[11]` },
+  { key: "construction", titel: "Construction", feld: `${P1}c1_7[2]` },
+  { key: "rental", titel: "Rental & leasing", feld: `${P1}c1_7[3]` },
+  { key: "transportation", titel: "Transportation & warehousing", feld: `${P1}c1_7[4]` },
+  { key: "health", titel: "Health care & social assistance", feld: `${P1}c1_7[0]` },
+  { key: "accommodation", titel: "Accommodation & food service", feld: `${P1}c1_7[5]` },
+  { key: "wholesale_agent", titel: "Wholesale — agent/broker", feld: `${P1}c1_7[1]` },
+  { key: "wholesale_other", titel: "Wholesale — other", feld: `${P1}c1_7[6]` },
+  { key: "retail", titel: "Retail", feld: `${P1}c1_7[7]` },
+  { key: "real_estate", titel: "Real estate", feld: `${P1}c1_7[8]` },
+  { key: "manufacturing", titel: "Manufacturing", feld: `${P1}c1_7[9]` },
+  { key: "finance", titel: "Finance & insurance", feld: `${P1}c1_7[10]` },
+  { key: "other", titel: "Other (specify)", feld: `${P1}c1_7[11]` },
 ];
+
+/** Zeile 9a, „Other (specify)“ — Wortlaut aus den Instructions for Form SS-4 (12-2026) für die ausländisch gehaltene Ein-Personen-LLC (Form 5472). */
+export const SS4_9A_EINE_PERSON = "Foreign-owned U.S. disregarded entity-Form 5472";
 
 /** Ein gefülltes Feld mit Herkunft — für die Vorschau im Stationen-Editor („was steht wo, woher“). */
 export interface IrsFeld { zeile: string; feld: string; wert: string | boolean; quelle: string }
@@ -83,28 +91,33 @@ export function ss4Belegung(k: FormularKontext, umgebung: { fax?: string | null 
   // 6 County und Staat
   const staat = bundesstaatName(k.llc.bundesstaat);
   const county = knapp(k.angaben.county);
+  // Seit 12/2026 teilt sich Zeile 6 den Platz mit 7a/7b (nur noch halbe Breite).
   setz("6", "f1_9[0]", county && staat ? `${county}, ${staat}` : "", "Dokumente & Unterschriften › County + Gesellschaft › Bundesstaat", "County der Geschäftsanschrift (z. B. „Laramie County“)");
-  // 7a/7b Verantwortliche Person = erstes Mitglied; ITIN, sonst „Foreign“ (ausländische Person ohne SSN/ITIN).
-  setz("7a", "f1_10[0]", m[0]?.name ?? "", "Mitglied 1 (Auftrag › Ansprechpartner bzw. Mitgliederliste)", "Name der verantwortlichen Person (Mitglied)");
+  // 7a/7b (neu 12/2026): Kästchen und Nummer nur, wenn der Antragsteller minderjährig ist — bei einer Gesellschaft leer.
+  // 7c/7d Verantwortliche Person = erstes Mitglied; ITIN, sonst „Foreign“ (ausländische Person ohne SSN/ITIN).
+  // 7d ist Pflicht (Anleitung 12/2026: „An entry is required“) — ohne Eintrag schickt die IRS den Antrag zurück.
+  setz("7c", "f1_11[0]", m[0]?.name ?? "", "Mitglied 1 (Auftrag › Ansprechpartner bzw. Mitgliederliste)", "Name der verantwortlichen Person (Mitglied)");
   const itin = knapp(k.itin);
-  setz("7b", "f1_11[0]", itin || "Foreign", itin ? "Station ITIN (verschlüsselt, nur hier entschlüsselt)" : "keine SSN/ITIN → „Foreign“");
-  if (!itin) hinweise.push("Zeile 7b: „Foreign“ — die verantwortliche Person hat keine SSN/ITIN (Fax-Antrag über den Registered-Agent-Partner). Rechtlich prüfen lassen.");
+  setz("7d", "f1_12[0]", itin || "Foreign", itin ? "Station ITIN (verschlüsselt, nur hier entschlüsselt)" : "keine SSN/ITIN → „Foreign“");
+  if (!itin) hinweise.push("Zeile 7d: „Foreign“ — die verantwortliche Person hat keine SSN/ITIN (Fax-Antrag über den Registered-Agent-Partner). Rechtlich prüfen lassen.");
   // 8a LLC ja, 8b Zahl der Mitglieder, 8c in den USA gegründet ja
-  setz("8a", "c1_1[0]", true, "fest: LLC");
-  setz("8b", "f1_12[0]", String(m.length), "Mitgliederliste");
-  setz("8c", "c1_2[0]", true, "fest: in den USA gegründet");
-  // 9a Rechtsform: eine Person → „Other: Foreign-owned disregarded entity“; mehrere → Partnership
+  setz("8a", "c1_2[0]", true, "fest: LLC");
+  setz("8b", "f1_13[0]", String(m.length), "Mitgliederliste");
+  setz("8c", "c1_3[0]", true, "fest: in den USA gegründet");
+  // 9a Rechtsform: eine Person → „Other“ mit dem Wortlaut der Anleitung 12/2026; mehrere → Partnership
   if (einzig) {
-    setz("9a", "c1_3[15]", true, "ein Mitglied → Other");
-    setz("9a", "f1_19[0]", "Foreign-owned disregarded entity", "fest (Anleitung zu Zeile 9a für ausländisch gehaltene Ein-Personen-LLC)");
+    setz("9a", "c1_4[15]", true, "ein Mitglied → Other");
+    setz("9a", "f1_20[0]", SS4_9A_EINE_PERSON, "fest (Anleitung zu Zeile 9a für ausländisch gehaltene Ein-Personen-LLC)");
   } else {
-    setz("9a", "c1_3[2]", true, "mehrere Mitglieder → Partnership");
+    setz("9a", "c1_4[2]", true, "mehrere Mitglieder → Partnership");
   }
+  // 9b Gründungsstaat: bis 12/2025 nur für Corporations, seit 12/2026 „All entity types“. Ausland (f1_23) bleibt leer.
+  setz("9b", "f1_22[0]", staat, "Gesellschaft › Bundesstaat", "Bundesstaat der Gründung");
   // 10 Grund: Started new business + Art
-  setz("10", "c1_4[0]", true, "fest: Started new business");
+  setz("10", "c1_5[0]", true, "fest: Started new business");
   const art = knapp(s4.geschaeftsart);
   // Kurz (bis zwölf Zeichen) passt es in das Feld hinter dem Kästchen, sonst in die breite Zeile darunter — nie mitten im Wort getrennt.
-  setz("10", art.length <= 12 ? "f1_25[0]" : "f1_26[0]", art, "Dokumente & Unterschriften › Art des Geschäfts", "Art des Geschäfts (Zeile 10, englisch)");
+  setz("10", art.length <= 12 ? "f1_24[0]" : "f1_25[0]", art, "Dokumente & Unterschriften › Art des Geschäfts", "Art des Geschäfts (Zeile 10, englisch)");
   // 11 Beginn = Gründungstag, 12 Geschäftsjahr endet Dezember
   setz("11", "f1_31[0]", datumUs(k.llc.gegruendetAm), "Gesellschaft › Gründungstag", "Gründungstag der Gesellschaft");
   setz("12", "f1_32[0]", "December", "fest: Kalenderjahr");
@@ -120,7 +133,7 @@ export function ss4Belegung(k: FormularKontext, umgebung: { fax?: string | null 
   }
   setz("17", "f1_38[0]", knapp(s4.leistungen), "Dokumente & Unterschriften › Waren oder Leistungen", "Waren oder Leistungen (Zeile 17, englisch)");
   // 18 früher EIN beantragt: Nein
-  setz("18", "c1_7[1]", true, "fest: nein (neue Gesellschaft)");
+  setz("18", "c1_8[1]", true, "fest: nein (neue Gesellschaft)");
   // Third Party Designee = FIAON
   const d = fiaonDesignee(umgebung.fax);
   setz("Designee", "f1_40[0]", knapp(s4.designeeName) || d.name, "FIAON (FIAON_FIRMA) bzw. Mandat", "Name des Third Party Designee");

@@ -117,7 +117,7 @@ export default function PartnerRaum({ v, gruss, ref_, zeiten, wunschWoche, sperr
             {naechster && (
               <div className="pr-naechster">
                 <button type="button" className="pr-karte-knopf" onClick={() => setOffenId(naechster.id)} aria-label={`${naechster.name}, ${gespraechTerminLang(naechster.termin)}: Termin öffnen`}>
-                  <Terminkarte gross kopf={`Als Nächstes, ${inWorten(naechster.termin)}`} name={naechster.name} iso={naechster.termin} themen={naechster.themen} wie={naechster.artText} fuss={`${naechster.dauerMin} Minuten`} />
+                  <Terminkarte gross neigt dauerMin={naechster.dauerMin} kopf={`Als Nächstes, ${inWorten(naechster.termin)}`} name={naechster.name} iso={naechster.termin} themen={naechster.themen} wie={naechster.artText} fuss={`${naechster.dauerMin} Minuten`} />
                 </button>
                 <div className="pr-tun">
                   {naechster.telefon && <a className="pr-knopf" href={gespraechTelefonLink(naechster.telefon)}>{naechster.telefon} anrufen</a>}
@@ -227,7 +227,7 @@ function Blatt({ g, frei, zu, senden, laeuft, reklamation }: { g: Gespraech; fre
     <dialog ref={box} className="pr-blatt" aria-label={`Termin mit ${g.name}`} onClose={zu} onClick={(e) => { if (e.target === box.current) zu(); }}>
       <div className="pr-blatt-innen">
         <button type="button" className="pr-zu" onClick={zu} aria-label="Schließen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg></button>
-        <Terminkarte gross gebucht={s === "erledigt" && g.ergebnis !== "nicht_erreicht"} kopf={s === "abgesagt" ? "Abgesagt" : s === "erledigt" ? gespraechErgebnisText(g.ergebnis) : s === "offen" ? "Vorbei, wie war es?" : `Ihr Gespräch, ${inWorten(g.termin)}`} name={g.name} iso={g.termin} themen={g.themen} wie={g.artText} fuss={`${g.dauerMin} Minuten`} />
+        <Terminkarte gross neigt dauerMin={g.dauerMin} gebucht={s === "erledigt" && g.ergebnis !== "nicht_erreicht"} kopf={s === "abgesagt" ? "Abgesagt" : s === "erledigt" ? gespraechErgebnisText(g.ergebnis) : s === "offen" ? "Vorbei, wie war es?" : `Ihr Gespräch, ${inWorten(g.termin)}`} name={g.name} iso={g.termin} themen={g.themen} wie={g.artText} fuss={`${g.dauerMin} Minuten`} />
         {s !== "abgesagt" && !g.keinKontakt && (
           <div className="pr-kontakt">
             {g.telefon && <a className="pr-knopf" href={gespraechTelefonLink(g.telefon)}><Hoerer />{g.telefon}</a>}

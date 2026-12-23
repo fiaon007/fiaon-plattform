@@ -5,22 +5,39 @@
 // Buchung ist sie der Termin. Im Partnerbereich liegt dieselbe Karte mit dem Namen des Kunden. Sie zeigt nur, was schon feststeht —
 // leere Felder sind feine Linien, kein „bitte wählen“.
 // ═══════════════════════════════════════════════════════════════════════════
-import type { ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { gespraechUhr } from "@shared/fiaon-partner-gespraech";
+import { useZeigerLicht } from "./bewegung";
 import "@/styles/gespraech.css";
 
 const teil = (iso: string, opt: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", ...opt }).format(new Date(iso));
 
-export function Terminkarte({ kopf, name, foto, iso, tag, themen, wie, fuss, gebucht = false, gross = false }: {
+/** Der Tag als feines Lineal (je Viertelstunde ein Strich); die Zeit des Gesprächs leuchtet darin auf. */
+function Tageslineal({ iso, dauerMin }: { iso: string | null; dauerMin: number }) {
+  const [h, m] = iso ? gespraechUhr(iso).split(":").map(Number) : [0, 0];
+  const von = iso ? Math.min(8, h) : 8, bis = iso ? Math.max(20, Math.ceil(h + (m + dauerMin) / 60)) : 20, beginn = h * 60 + m;
+  return (
+    <div className="tk-lineal" aria-hidden="true">
+      {Array.from({ length: (bis - von) * 4 + 1 }, (_, i) => { const min = von * 60 + i * 15; const an = !!iso && min >= beginn && min <= beginn + dauerMin; return <i key={i} className={`${i % 4 === 0 ? "voll" : ""}${an ? " an" : ""}`} style={{ "--n": Math.abs(min - beginn) / 15 } as CSSProperties} />; })}
+    </div>
+  );
+}
+
+export function Terminkarte({ kopf, name, foto, iso, tag, themen, wie, fuss, gebucht = false, gross = false, neigt = false, dauerMin }: {
   /** kleine Zeile über dem Namen */
   kopf: string; name: string; foto?: string | null;
   /** Beginn; ohne Uhrzeit reicht `tag` („JJJJ-MM-TT“) */
   iso?: string | null; tag?: string | null;
   themen: string[]; wie?: ReactNode; fuss?: ReactNode; gebucht?: boolean; gross?: boolean;
+  /** Die Karte neigt sich leicht zum Zeiger, und das Licht wandert mit. */
+  neigt?: boolean;
+  /** Mit Dauer zeigt die Karte den Tag als Lineal. */
+  dauerMin?: number;
 }) {
+  const ref = useRef<HTMLDivElement>(null); useZeigerLicht(ref);
   const d = iso ?? (tag ? `${tag}T12:00:00Z` : null);
   return (
-    <div className={`tk${gebucht ? " tk-gebucht" : ""}${gross ? " tk-gross" : ""}`} data-gespraech="terminkarte">
+    <div className={`tk${gebucht ? " tk-gebucht" : ""}${gross ? " tk-gross" : ""}${neigt ? " tk-neigt" : ""}`} data-gespraech="terminkarte" ref={ref}>
       <div className="tk-kopf">
         {foto ? <img src={foto} alt="" className="tk-foto" /> : null}
         <div><small>{kopf}</small><b>{name}</b></div>
@@ -38,6 +55,7 @@ export function Terminkarte({ kopf, name, foto, iso, tag, themen, wie, fuss, geb
         </div>
         {iso ? <span key={iso} className="tk-uhr tk-schreibt">{gespraechUhr(iso)}</span> : <i className="tk-linie kurz rechts" />}
       </div>
+      {dauerMin ? <Tageslineal iso={iso ?? null} dauerMin={dauerMin} /> : null}
       <div className="tk-themen">
         {themen.length ? themen.map((t) => <span key={t} className="tk-schreibt">{t}</span>) : <i className="tk-linie mittel" />}
       </div>

@@ -1,0 +1,245 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE TERMINSEITE (E-617; neu aufgebaut 23.12.2026) — /gespraech/<persönlicher Link>
+
+   Drei Gründe, sonst nichts: das Studiograu vom Rand des Porträts (Auftakt, Schluss), der Stoff des Anzugs (Navy mit feinem
+   Karo) und Weiß für alles, was man bedient. Tafeln mit runden Schultern schieben sich übereinander — keine harten Verläufe.
+   Das eine Motiv sind die 60 Striche der Stunde (Striche.tsx). Schrift Inter 300, groß; Blau heißt nur: hier handeln.
+   Handy zuerst: 20 px Rand, Felder ab 16 px, Ziele ab 44 px, nichts klebt. Bewegt werden nur opacity und transform.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.gs {
+  --rand: 20px; --stufe: 32px; --grau: #e3e7ea;
+  color-scheme: light; min-height: 100vh; min-height: 100dvh; background: var(--grau); color: var(--tinte); overflow-x: clip;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.55; font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.gs button { font: inherit; color: inherit; cursor: pointer; }
+.gs a { color: inherit; }
+.gs h1, .gs h2, .gs h3, .gs p, .gs blockquote, .gs ol { margin: 0; padding: 0; }
+.gs :focus-visible { outline: 2px solid var(--licht); outline-offset: 4px; border-radius: 8px; }
+.gs-striche { display: block; width: 100%; height: 100%; }
+.gs-breit { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--rand); }
+
+/* ── Auftritte ───────────────────────────────────────────────────────────── */
+.gs [data-auf]:not([data-auf="worte"]):not([data-auf="linie"]) { opacity: 0; transform: translateY(34px); transition: opacity 1s var(--weich), transform 1s var(--weich); transition-delay: calc(var(--n, 0) * .12s); }
+.gs [data-auf][data-da]:not([data-auf="worte"]):not([data-auf="linie"]) { opacity: 1; transform: none; }
+.gs-worte > span { display: inline-block; overflow: clip; overflow-clip-margin: .12em; padding-bottom: .1em; margin-bottom: -.1em; vertical-align: top; }
+.gs-worte i { display: inline-block; font-style: normal; transform: translateY(118%) rotate(4deg); transform-origin: 0 100%; transition: transform 1.05s var(--weich); transition-delay: calc(var(--n, 0) * 62ms); }
+.gs-worte[data-da] i { transform: none; }
+
+/* ── Der Stoff ───────────────────────────────────────────────────────────── */
+.gs-stoff { --mx: 72%; --my: 12%; --hell: .17; position: relative; isolation: isolate; color: #fff; background: linear-gradient(168deg, #1a294b 0%, #111d3a 46%, #0b1530 100%); }
+.gs-stoff::before, .gs-stoff::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.gs-stoff::before { background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(150, 185, 245, .075) 0 1px, transparent 1px 88px), repeating-linear-gradient(0deg, rgba(150, 185, 245, .075) 0 1px, transparent 1px 88px); }
+.gs-stoff::after { background: repeating-linear-gradient(90deg, rgba(150, 200, 255, var(--hell)) 0 1px, transparent 1px 88px), repeating-linear-gradient(0deg, rgba(150, 200, 255, var(--hell)) 0 1px, transparent 1px 88px), radial-gradient(520px circle at var(--mx) var(--my), rgba(64, 128, 255, .2), transparent 70%);
+  -webkit-mask-image: radial-gradient(460px circle at var(--mx) var(--my), #000, transparent 74%); mask-image: radial-gradient(460px circle at var(--mx) var(--my), #000, transparent 74%); }
+.gs-tafel { position: relative; border-radius: var(--stufe) var(--stufe) 0 0; margin-top: calc(-1 * var(--stufe)); padding-bottom: var(--stufe); }
+
+/* ── Schrift ─────────────────────────────────────────────────────────────── */
+.gs h1 { font-weight: 300; font-size: clamp(42px, 12vw, 58px); line-height: 1; letter-spacing: -.042em; text-wrap: balance; }
+.gs h2 { font-weight: 300; font-size: clamp(36px, 10vw, 76px); line-height: 1.02; letter-spacing: -.038em; text-wrap: balance; }
+.gs-lead { max-width: 32em; font-size: 18px; line-height: 1.5; font-weight: 300; }
+.gs-fein { color: var(--leise); }
+
+/* ── Knöpfe ──────────────────────────────────────────────────────────────── */
+.gs-tun { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; } .gs-tun.leise { gap: 4px 26px; }
+.gs-knopf {
+  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 60px; padding: 0 12px 0 28px; border: 0; border-radius: 999px; text-decoration: none; text-align: left;
+  background: linear-gradient(180deg, #2a62f0, #1a49cf); color: #fff !important; font-size: 17px; font-weight: 500; letter-spacing: -.01em; transition: transform .4s var(--weich), box-shadow .4s, opacity .3s;
+  box-shadow: 0 20px 38px -18px rgba(29, 78, 216, .85), inset 0 1px 0 rgba(255, 255, 255, .32);
+}
+.gs-knopf::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, .34) 50%, transparent 68%); transform: translateX(-110%); transition: transform .9s var(--weich); }
+.gs-knopf:hover { transform: translateY(-2px); box-shadow: 0 26px 46px -18px rgba(29, 78, 216, .95), inset 0 1px 0 rgba(255, 255, 255, .32); } .gs-knopf:hover::before { transform: translateX(110%); }
+.gs-knopf:active { transform: scale(.98); }
+.gs-knopf .gs-pfeil { flex: none; width: 38px; height: 38px; padding: 8px; border-radius: 50%; background: rgba(255, 255, 255, .18); transition: transform .5s var(--weich), background .3s; } .gs-knopf:hover .gs-pfeil { transform: translateX(3px); background: rgba(255, 255, 255, .28); }
+.gs a.gs-knopf { padding-inline: 28px; }
+.gs .gs-knopf:disabled { background: #e6eaf0; color: #56617a !important; box-shadow: none; transform: none; cursor: default; } .gs-knopf:disabled .gs-pfeil { background: rgba(20, 33, 61, .08); transform: none; } .gs-knopf:disabled::before { display: none; }
+.gs-knopf.still { background: transparent; color: inherit !important; box-shadow: inset 0 0 0 1px currentColor; }
+.gs-knopf.breit { width: 100%; justify-content: space-between; min-height: 68px; }
+.gs-leise { min-height: 44px; padding: 0; border: 0; background: none; font-size: 16px; color: var(--blau); text-align: left; text-decoration: underline; text-decoration-color: rgba(29, 78, 216, .35); text-underline-offset: 5px; }
+.gs .gs-leise { color: var(--blau); } .gs-stoff .gs-text .gs-leise { color: #bcd8ff; text-decoration-color: rgba(188, 216, 255, .45); } .gs .gs-blatt .gs-leise { color: var(--blau); }
+.gs-leise:hover { text-decoration-color: currentColor; } .gs .gs-leise:disabled { color: var(--leise); text-decoration: none; cursor: default; }
+.gs .gs-hinweis { padding: 16px 20px; border-radius: 18px; background: rgba(255, 255, 255, .14); }
+.gs .gs-meldung { padding: 14px 18px; border-radius: 16px; font-size: 16px; } .gs-meldung.gut { background: #e7f0ff; color: #173a8f; } .gs-meldung.schlecht { background: #fdeceb; color: #8d1f17; }
+
+/* ── Auftakt ─────────────────────────────────────────────────────────────── */
+.gs .gs-vorschau { position: relative; z-index: 3; padding: 9px 16px; text-align: center; font-size: 14px; background: var(--navy); color: #dbe6fb; }
+.gs-auftakt { position: relative; background: linear-gradient(180deg, #d6d7d2 0%, #dfdfdf 33%, #dfe3e6 67%, #e2e7eb 100%); }
+.gs-bild { position: relative; height: min(104vw, 58svh); overflow: hidden; }
+.gs-bild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 5%; animation: gs-bild 2.2s var(--weich) both; transform-origin: 56% 24%; }
+@keyframes gs-bild { from { transform: scale(1.12); opacity: 0; } to { transform: none; opacity: 1; } }
+.gs-schild { position: absolute; left: 14px; bottom: calc(var(--stufe) + 14px); display: grid; gap: 1px; max-width: calc(100% - 28px); padding: 10px 17px 11px !important; border-radius: 20px; font-size: 13.5px; line-height: 1.35; color: #2b3650;
+  background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); text-wrap: balance; box-shadow: 0 18px 40px -20px rgba(13, 24, 48, .5), inset 0 1px 0 rgba(255, 255, 255, .8); animation: gs-auf 1s .9s var(--weich) both; }
+.gs-schild b { font-weight: 500; font-size: 17px; color: var(--tiefe); }
+.gs-marke { position: absolute; left: var(--rand); top: 20px; z-index: 2; color: var(--navy); line-height: 0; animation: gs-auf 1s .3s var(--weich) both; }
+.gs-worte-feld { position: relative; padding: 36px var(--rand) calc(var(--stufe) + 40px); border-radius: var(--stufe) var(--stufe) 0 0; margin-top: calc(-1 * var(--stufe)); }
+.ohne-foto .gs-worte-feld { margin-top: 0; padding-top: 84px; border-radius: 0; } .ohne-foto .gs-marke { color: #fff; }
+.gs-text { display: grid; gap: 20px; justify-items: start; } .gs-gebucht .gs-text { justify-items: stretch; }
+.gs-text > :not(h1) { animation: gs-auf 1s .5s var(--weich) both; } .gs-text > .gs-gruss { animation-delay: .1s; } .gs-text > .gs-lead { animation-delay: .55s; } .gs-text > .gs-knopf { animation-delay: .7s; } .gs-text > .gs-band { animation-delay: .85s; }
+@keyframes gs-auf { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+.gs-gruss { font-size: 17px; opacity: .8; }
+.gs-wer { display: grid; margin-top: 24px !important; font-size: 15px; } .gs-wer b { font-weight: 500; font-size: 17px; }
+/* Die nächste freie Stunde als Band */
+.gs-band { position: relative; display: grid; width: 100%; gap: 2px; margin-top: 12px; padding: 0; border: 0; background: none; text-align: left; }
+.gs-band-kopf { display: flex; align-items: center; gap: 9px; font-size: 14px; opacity: .78; } .gs-band b { font-weight: 300; font-size: clamp(20px, 5.5vw, 26px); line-height: 1.2; letter-spacing: -.025em; }
+.gs-band .gs-striche { height: 74px; margin-top: 10px; }
+.gs-band-fuss { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 30%, transparent); font-size: 14px; font-variant-numeric: tabular-nums; opacity: .78; }
+.gs-puls { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--licht); } .gs-puls::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: gs-puls 2.4s ease-out infinite; }
+@keyframes gs-puls { from { transform: scale(1); opacity: .7; } to { transform: scale(3.6); opacity: 0; } }
+
+/* ── Satz und Ablauf (auf dem Stoff) ─────────────────────────────────────── */
+.gs-innenleben { padding-block: 72px calc(var(--stufe) + 84px); }
+.gs-satz { padding-block: 0 104px !important; }
+.gs-satz p { font-weight: 300; font-size: clamp(27px, 7.4vw, 60px); line-height: 1.2; letter-spacing: -.03em; text-wrap: balance; }
+.gs-satz.gross { display: grid; gap: .24em; } .gs-satz.gross p { font-size: clamp(33px, 9.2vw, 92px); line-height: 1.06; letter-spacing: -.042em; } .gs-satz.gross p + p { margin-top: .16em; }
+.gs-satz cite { display: block; margin-top: 30px; font-style: normal; color: #a9bbdd; }
+.gs-ablauf { display: grid; gap: 40px; }
+.gs-abl-liste { display: grid; gap: 36px; }
+.gs-abl-schritt { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; align-items: start; }
+.gs-abl-klein { width: 96px; height: 96px; }
+.gs-abl-schritt h3 { font-weight: 400; font-size: 23px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 8px !important; } .gs-abl-schritt p { color: #cbd8f0; font-weight: 300; }
+/* Nach der Buchung: was bis zum Gespräch passiert */
+.gs-bis { display: grid; gap: 32px; padding-bottom: 96px; }
+.gs-bis ol { position: relative; display: grid; gap: 26px; list-style: none; } .gs-bis li { position: relative; display: grid; align-content: start; gap: 4px; padding-left: 30px; opacity: 0; transform: translateY(20px); transition: opacity .8s var(--weich), transform .8s var(--weich); transition-delay: calc(.2s + var(--n) * .28s); }
+.gs-bis li::before { content: ""; position: absolute; left: 0; top: 8px; width: 11px; height: 11px; border-radius: 50%; background: #8fc0ff; box-shadow: 0 0 0 5px rgba(143, 192, 255, .18); }
+.gs-bis li:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: 28px; bottom: -26px; width: 1px; background: rgba(143, 192, 255, .5); transform: scaleY(0); transform-origin: 0 0; transition: transform .8s var(--weich); transition-delay: calc(.4s + var(--n) * .28s); }
+.gs-bis [data-da] li { opacity: 1; transform: none; } .gs-bis [data-da] li::after { transform: none !important; }
+.gs-bis b { font-weight: 400; font-size: 21px; letter-spacing: -.015em; } .gs-bis li span { color: #cbd8f0; font-weight: 300; }
+
+/* ── Buchen ──────────────────────────────────────────────────────────────── */
+.gs-buchung { background: #fff; padding-block: 72px calc(var(--stufe) + 96px); scroll-margin-top: -8px; }
+.gs-schritt { display: grid; gap: 24px; scroll-margin-top: 28px; justify-items: stretch; transition: opacity .4s; } .gs-schritt + .gs-schritt, .gs-innen { padding-top: 112px; }
+.gs-buchung h2, .gs-wissen h2 { color: var(--tiefe); }
+.gs-schritt.wartet > :not(h2):not(.gs-karte-handy) { opacity: .4; }
+.gs-haken { flex: none; color: #a9b3c6; transition: color .25s, transform .5s var(--weich); } .gs-haken circle { fill: transparent; transition: fill .25s; } .gs-haken path { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .4s .05s var(--weich); }
+.an > .gs-haken, .an .gs-haken { color: var(--blau); transform: scale(1.08); } .an .gs-haken circle { fill: var(--blau); } .an .gs-haken path { stroke-dashoffset: 0; }
+.gs-kredit { font-size: 15px; font-weight: 500; }
+.gs-weiter { margin-top: 8px; }
+/* Themen am Handy: Karten zum Wischen */
+.gs-tk { display: grid; gap: 22px; margin-inline: calc(-1 * var(--rand)); }
+.gs-tk-reihe { position: relative; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--rand) 30px; scrollbar-width: none; } .gs-tk-reihe::-webkit-scrollbar { display: none; }
+.gs-tk-karte { flex: 0 0 min(84vw, 380px); scroll-snap-align: center; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; justify-items: start; padding: 18px 22px 22px; border: 0; border-radius: 30px; text-align: left; box-shadow: 0 30px 50px -34px rgba(13, 24, 48, .9); transition: transform .5s var(--weich), box-shadow .4s, opacity .3s; }
+.gs button.gs-tk-karte { color: #fff; } .gs-tk-karte:active { transform: scale(.985); } .gs-tk-karte.an { box-shadow: 0 30px 50px -30px rgba(29, 78, 216, .9), inset 0 0 0 2px #5b9bff; } .gs-tk-karte:disabled { opacity: .55; }
+.gs-tk-bild { justify-self: stretch; height: 230px; } .gs-tk-karte .gs-frage { font-size: 25px; line-height: 1.16; font-weight: 300; letter-spacing: -.025em; text-wrap: balance; }
+.gs-tk-darum { font-size: 16px; line-height: 1.45; font-weight: 300; color: #cbd8f0; }
+.gs-tk-wahl { display: inline-flex; align-items: center; gap: 12px; margin-top: 10px; min-height: 44px; font-size: 16px; font-weight: 500; } .gs-tk-karte .gs-haken { color: #9db4dc; } .gs-tk-karte.an .gs-haken { color: #5b9bff; } .gs-tk-karte.an .gs-haken circle { fill: #2f6bf2; }
+.gs-tk-alle { display: flex; flex-wrap: wrap; gap: 8px; padding-inline: var(--rand); }
+.gs-tk-alle button, .gs-schnell button, .gs-arten button { min-height: 46px; padding: 0 18px; border: 1px solid var(--linie); border-radius: 999px; background: #fff; font-size: 16px; transition: background .25s, color .25s, border-color .25s, transform .3s var(--weich); }
+.gs-tk-alle button:active, .gs-schnell button:active { transform: scale(.96); } .gs-tk-alle .vorn { border-color: var(--navy); } .gs-tk-alle .an, .gs-arten .an { background: var(--navy); border-color: var(--navy); color: #fff; } .gs-tk-alle button:disabled { opacity: .4; }
+.gs-arten, .gs-schnell { display: flex; flex-wrap: wrap; gap: 8px; } .gs-arten { margin-bottom: 32px; }
+.gs-schnell button { background: #eef3ff; border-color: transparent; color: var(--blau); font-weight: 500; } .gs-schnell button:hover { background: #dfe9ff; } .gs-schnell .an, .gs-schnell .an:hover { background: var(--blau); color: #fff; }
+/* Wie sprechen */
+.gs-wie { display: grid; gap: 12px; }
+.gs-wie button { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 18px; row-gap: 2px; padding: 14px 56px 14px 14px; border: 0; border-radius: 28px; background: #edf0f3; text-align: left; }
+.gs-wie button::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .55s var(--weich); background: repeating-linear-gradient(90deg, rgba(150, 185, 245, .1) 0 1px, transparent 1px 60px), repeating-linear-gradient(0deg, rgba(150, 185, 245, .1) 0 1px, transparent 1px 60px), linear-gradient(160deg, #1c2c50, #0c162d); }
+.gs-wie .an { color: #fff; } .gs-wie .an::before { opacity: 1; }
+.gs-wie-bild { grid-row: 1 / -1; height: 112px; } .gs-wie b { grid-row: 2; font-weight: 400; font-size: 23px; line-height: 1.2; letter-spacing: -.02em; } .gs-wie b + span { grid-row: 3; font-size: 15px; line-height: 1.4; opacity: .78; }
+.gs-wie .gs-haken { position: absolute; right: 16px; top: 16px; } .gs-wie .an .gs-haken { color: #5b9bff; } .gs-wie .an .gs-haken circle { fill: #2f6bf2; }
+/* Prüfen */
+.gs-stoff .tk { background-color: #22355f; box-shadow: 0 34px 60px -30px rgba(3, 9, 24, .95), inset 0 0 0 1px rgba(160, 195, 255, .3); }
+.gs-karte-seite { display: none; } .gs-karte-handy { margin-block: 4px 8px; }
+.gs-feld { display: grid; gap: 4px; } .gs-feld > .gs-leise { justify-self: start; }
+.gs-feld label { display: grid; gap: 8px; font-size: 15px; color: #3b465e; }
+.gs-feld input, .gs-feld textarea { width: 100%; padding: 16px 18px; border: 1px solid rgba(20, 33, 61, .22); border-radius: 18px; background: #fff; color: var(--tinte); font: 400 17px/1.45 Inter, system-ui, sans-serif; resize: vertical; transition: border-color .2s, box-shadow .2s; }
+.gs-feld input:focus, .gs-feld textarea:focus { outline: 0; border-color: var(--blau); box-shadow: 0 0 0 4px rgba(40, 141, 250, .16); } .gs-feld input[aria-invalid="true"] { border-color: #b3261e; } .gs-feld small { font-size: 14px; color: var(--leise); }
+.gs-ja { display: grid; gap: 16px; padding: 24px 22px; border-radius: 28px; background: #edf0f3; animation: gs-auf .7s var(--weich) both; } .gs-ja p { font-size: 16px; line-height: 1.6; color: #2b3650; }
+.gs-ja label { display: flex; gap: 14px; align-items: center; min-height: 44px; font-size: 17px; cursor: pointer; }
+.gs-ja input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--blau); cursor: pointer; }
+.gs-blatt { display: grid; gap: 20px; padding: 22px; border-radius: 28px; background: #fff; color: var(--tinte); box-shadow: 0 30px 60px -40px rgba(13, 24, 48, .5); animation: gs-auf .6s var(--weich) both; }
+
+/* ── Gut zu wissen ───────────────────────────────────────────────────────── */
+.gs-wissen { background: #edf0f3; padding-block: 88px calc(var(--stufe) + 88px); } .gs-wissen .gs-breit { display: grid; gap: 36px; }
+.gs-faq > div { border-top: 1px solid var(--linie); } .gs-faq > div:last-child { border-bottom: 1px solid var(--linie); }
+.gs-faq h3 { font-weight: 400; font-size: 20px; line-height: 1.3; letter-spacing: -.015em; }
+.gs-faq h3 button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 0; border: 0; background: none; text-align: left; transition: color .2s; } .gs-faq h3 button:hover { color: var(--blau); }
+.gs-faq h3 i { position: relative; flex: none; width: 20px; height: 20px; } .gs-faq h3 i::before, .gs-faq h3 i::after { content: ""; position: absolute; left: 0; right: 0; top: 9.5px; height: 1.5px; background: currentColor; transition: transform .5s var(--weich); } .gs-faq h3 i::after { transform: rotate(90deg); } .gs-faq .auf h3 i::after { transform: none; } .gs-faq .auf h3 i::before { transform: rotate(180deg); }
+.gs-faq-text { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .55s var(--weich), opacity .4s, visibility 0s .55s; } .gs-faq-text p { overflow: hidden; max-width: 36em; font-weight: 300; font-size: 18px; color: #2b3650; } .auf .gs-faq-text { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; padding-bottom: 28px; }
+
+/* ── Direktkontakt ───────────────────────────────────────────────────────── */
+.gs-direkt { padding-block: 88px calc(var(--stufe) + 80px); }
+.gs-wege { display: grid; margin-top: 36px; border-top: 1px solid rgba(255, 255, 255, .2); }
+.gs-wege a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 4px 16px; padding: 24px 0; border-bottom: 1px solid rgba(255, 255, 255, .2); text-decoration: none; }
+.gs-wege small { grid-column: 1; font-size: 15px; color: #a9bbdd; } .gs-wege b { grid-column: 1; font-weight: 300; font-size: clamp(22px, 6.4vw, 52px); line-height: 1.15; letter-spacing: -.03em; overflow-wrap: anywhere; transition: transform .6s var(--weich), color .3s; } .gs-wege .lang { font-size: clamp(15px, 4.35vw, 52px); }
+.gs-wege .gs-pfeil { grid-column: 2; grid-row: 1 / 3; width: 44px; height: 44px; padding: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); transition: background .3s, transform .6s var(--weich), color .3s; }
+.gs-wege a:hover b { transform: translateX(14px); color: #bcd8ff; } .gs-wege a:hover .gs-pfeil { background: #fff; color: var(--navy); transform: rotate(-45deg); }
+
+/* ── Schluss und Fuß ─────────────────────────────────────────────────────── */
+.gs-schluss { display: grid; justify-items: center; gap: 36px; padding: 80px var(--rand) 72px; text-align: center; background: linear-gradient(180deg, #d8dad8, #e3e7ea); }
+.gs-schluss-bild { position: relative; width: min(74vw, 400px); aspect-ratio: 1; } .gs-schluss-bild img { position: absolute; inset: 12.5%; width: 75%; height: 75%; border-radius: 50%; object-fit: cover; object-position: 50% 9%; }
+.gs-schluss-text { display: grid; gap: 20px; justify-items: center; } .gs-schluss h2 { color: var(--tiefe); } .gs-schluss p { font-size: 19px; font-weight: 300; color: #2b3650; }
+.gs-fuss { padding-block: 40px 56px; font-size: 14px; line-height: 1.6; color: #4b566e; background: var(--grau); } .gs-fuss.gs-tafel { padding-top: 56px; } .gs-fuss .gs-breit { display: grid; gap: 14px; justify-items: start; } .gs-fuss p { max-width: 78em; } .gs-fuss .gs-leise { font-size: 14px; }
+.gs-recht { display: flex; gap: 22px; font-size: 14px; } .gs-recht a { text-decoration: underline; text-underline-offset: 4px; color: #4b566e; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ── Der Vorhang beim Buchen ─────────────────────────────────────────────── */
+.gs-vorhang { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 30px; padding: var(--rand); animation: gs-zu .7s var(--weich) both; will-change: transform; }
+.gs-vorhang.auf { animation: gs-hoch .95s cubic-bezier(.7, 0, .2, 1) both; }
+@keyframes gs-zu { from { transform: translateY(100%); } to { transform: none; } } @keyframes gs-hoch { from { transform: none; } to { transform: translateY(-100%); } }
+.gs-vorhang-bild { width: min(64vw, 320px); aspect-ratio: 1; } .gs-vorhang p { font-size: clamp(20px, 5.4vw, 30px); font-weight: 300; letter-spacing: -.02em; text-align: center; animation: gs-auf .7s var(--weich) both; }
+
+/* ── Nichts buchbar, Link abgelaufen, lädt ───────────────────────────────── */
+.gs-still { display: grid; align-content: space-between; gap: 40px; padding: 28px var(--rand); background: linear-gradient(180deg, #d6d7d2, #e2e7eb); color: var(--navy); }
+.gs-still > div { display: grid; gap: 20px; justify-items: start; max-width: 640px; } .gs-still h1 { font-size: clamp(38px, 8vw, 64px); }
+.gs-still > .gs-laedt { justify-self: center; justify-items: center; font-weight: 300; font-size: 18px; } .gs-laedt .gs-striche { width: 150px; height: 150px; }
+
+/* ═══ Ab 680 px: Das Foto steht links bündig, sein Hintergrund geht in den Seitengrund über. ═══ */
+@media (min-width: 680px) {
+  .gs { --rand: 40px; --stufe: 48px; } .gs-stoff { --hell: .42; }
+  .gs h1 { font-size: clamp(44px, min(7.1vw, 12.2vh), 118px); line-height: .95; color: var(--tiefe); }
+  .gs-lead { font-size: clamp(18px, 1.5vw, 21px); }
+  .gs-auftakt { --nx: 0; --ny: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); --hoch: calc(100svh + 20px); min-height: max(600px, var(--hoch)); padding-bottom: var(--stufe); overflow: clip; }
+  .gs-vorschau + .gs-buehne .gs-auftakt { --hoch: calc(100svh - 20px); }
+  .gs-auftakt.gs-gebucht { min-height: max(760px, 100svh); }
+  .gs-bild { height: 100%; min-height: 100%; width: min(41vw, 620px); overflow: visible; }
+  .gs-bild img { position: absolute; inset: 0; height: calc(100% + var(--stufe)); max-height: 1060px; object-position: 46% 0; -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
+  .gs-schild { left: 28px; bottom: 26px; padding: 14px 22px 15px !important; font-size: 15px; } .gs-schild b { font-size: 19px; }
+  .gs-marke { left: auto; right: clamp(28px, 5vw, 84px); top: 34px; } .ohne-foto .gs-marke { color: var(--navy); }
+  .gs-worte-feld, .ohne-foto .gs-worte-feld { display: grid; align-content: center; margin: 0; padding: clamp(58px, 9.4vh, 84px) clamp(28px, 6vw, 112px) clamp(16px, 3vh, 40px) clamp(20px, 3.4vw, 64px); border-radius: 0; }
+  .ohne-foto { grid-template-columns: minmax(0, 1fr) !important; } .ohne-foto .gs-worte-feld { padding-inline: max(var(--rand), calc((100vw - 1160px) / 2)); }
+  .gs-text { gap: clamp(14px, 2.6vh, 30px); } .gs-hinweis { background: rgba(255, 255, 255, .6); } .gs-gruss { font-size: 19px; }
+  .gs-band { margin-top: clamp(8px, 3vh, 34px); max-width: 820px; } .gs-band .gs-striche { height: clamp(46px, 10vh, 104px); }
+  .gs-gebucht .tk-gross { max-width: 560px; } .gs-gebucht .gs-blatt { max-width: 860px; }
+  .gs-satz.gross p { font-size: clamp(38px, 5.35vw, 78px); }
+  .gs-innenleben { padding-block: 150px calc(var(--stufe) + 140px); } .gs-satz { padding-bottom: 200px !important; }
+  .gs-abl-schritt { grid-template-columns: 150px minmax(0, 1fr); gap: 36px; align-items: center; } .gs-abl-klein { width: 150px; height: 150px; } .gs-abl-schritt h3 { font-size: 30px; } .gs-abl-schritt p { font-size: 19px; max-width: 30em; }
+  .gs-buchung { padding-block: 140px calc(var(--stufe) + 150px); } .gs-schritt { gap: 34px; scroll-margin-top: 56px; } .gs-schritt + .gs-schritt, .gs-innen { padding-top: 170px; } .gs-schritte > .gs-schritt:first-child { padding-top: 0; } .gs-schritt > .gs-fein { margin-top: -14px; font-size: 19px; font-weight: 300; }
+  .gs-knopf.breit { width: auto; justify-self: start; }
+  .gs-wie { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .gs-wie button { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto minmax(44px, auto); padding: 24px 26px 26px; border-radius: 34px; transition: opacity 1s var(--weich), transform 1s var(--weich); } .gs-wie-bild { grid-row: 1; height: clamp(170px, 19vw, 260px); margin-bottom: 20px; } .gs-wie b { font-size: 28px; } .gs-wie b + span { font-size: 16px; } .gs-wie .gs-haken { right: 24px; top: 24px; }
+  .gs-wissen { padding-block: 150px calc(var(--stufe) + 150px); } .gs-faq h3 { font-size: 23px; } .gs-faq h3 button { min-height: 92px; }
+  .gs-direkt { padding-block: 150px calc(var(--stufe) + 140px); } .gs-wege { margin-top: 64px; } .gs-wege a { grid-template-columns: 170px minmax(0, 1fr) 56px; padding: 34px 0; } .gs-wege small { font-size: 17px; } .gs-wege b { grid-column: 2; } .gs-wege .gs-pfeil { grid-column: 3; grid-row: 1; width: 56px; height: 56px; padding: 15px; }
+  .gs-schluss { padding: 130px var(--rand) 110px; gap: 52px; } .gs-schluss p { font-size: 22px; }
+  .gs-bis { gap: 64px; padding-bottom: 170px; } .gs-bis ol { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 36px; } .gs-bis li { padding: 34px 0 0; } .gs-bis li::before { top: 0; } .gs-bis li:not(:last-child)::after { left: 24px; right: -24px; top: 5px; bottom: auto; width: auto; height: 1px; transform: scaleX(0); }
+}
+@media (min-width: 900px) {
+  .gs-wissen .gs-breit { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; }
+  .gs h2 { font-size: clamp(48px, 5.4vw, 76px); } .gs-wissen h2 { font-size: clamp(44px, 4.4vw, 66px); }
+  /* Themen: links die Fragen, rechts die Bühne */
+  .gs-th { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); gap: clamp(36px, 5vw, 84px); align-items: stretch; }
+  .gs-fragen { display: grid; align-content: start; border-top: 1px solid var(--linie); }
+  .gs-fragen button { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 3px 20px; align-items: center; min-height: 92px; padding: 16px 0; border: 0; border-bottom: 1px solid var(--linie); background: none; text-align: left; }
+  .gs-fragen .gs-haken { grid-row: 1 / span 2; } .gs-frage { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.22; font-weight: 300; letter-spacing: -.02em; } .gs-thema { grid-column: 2; font-size: 16px; color: var(--leise); }
+  .gs-frage, .gs-thema { transition: transform .55s var(--weich), color .25s; } .gs-fragen .zeigt .gs-frage, .gs-fragen .zeigt .gs-thema { transform: translateX(10px); }
+  .gs-fragen button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--blau); transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s var(--weich); } .gs-fragen .zeigt::after { transform: none; }
+  .gs-fragen .an { color: var(--blau); } .gs-fragen .an .gs-thema { color: var(--blau); } .gs-fragen button:disabled .gs-frage { opacity: .4; }
+  .gs-th-buehne { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 600px; padding: 34px 38px 38px; border-radius: 40px; overflow: hidden; box-shadow: 0 60px 90px -60px rgba(13, 24, 48, .8); } .gs-th-bild { min-height: 0; position: relative; } .gs-th-bild .gs-striche { position: absolute; inset: 0; }
+  .gs-th-text { display: grid; gap: 8px; min-height: 124px; align-content: end; padding-top: 18px; animation: gs-auf .8s var(--weich) both; } .gs-th-text h3 { font-weight: 300; font-size: 34px; line-height: 1.1; letter-spacing: -.03em; } .gs-th-text p { color: #cbd8f0; font-weight: 300; }
+}
+@media (min-width: 1000px) {
+  .gs-bild img { object-position: 56% 0; }
+  .gs-ablauf.breit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(48px, 7vw, 120px); } .gs-abl-titel { grid-column: 1 / -1; }
+  .gs-abl-uhr > div { position: sticky; top: calc(50vh - min(23vw, 36vh)); width: min(100%, 72vh); aspect-ratio: 1; margin-inline: auto; } .gs-abl-uhr p { position: absolute; inset: 0; display: grid; place-content: center; font-size: clamp(30px, 3vw, 46px); font-weight: 300; letter-spacing: -.03em; animation: gs-auf .7s var(--weich) both; }
+  .breit .gs-abl-liste { gap: 0; padding-block: 4vh 9vh; } .breit .gs-abl-schritt { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 58vh; opacity: .22; transition: opacity .7s; } .breit .gs-abl-schritt.an { opacity: 1; } .breit .gs-abl-schritt h3 { font-weight: 300; font-size: clamp(38px, 4vw, 60px); line-height: 1.04; letter-spacing: -.035em; margin-bottom: 18px !important; } .breit .gs-abl-schritt p { font-size: 21px; }
+}
+@media (min-width: 1100px) {
+  .gs-innen { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 80px; align-items: start; }
+  .gs-karte-seite { display: block; position: sticky; top: 60px; } .gs-karte-handy { display: none; }
+}
+/* Der Auftakt bleibt stehen, die Stofftafel schiebt sich darüber — nur, wo er ganz ins Fenster passt. */
+@media (min-width: 1000px) and (min-height: 770px) and (prefers-reduced-motion: no-preference) {
+  .gs-auftakt:not(.gs-gebucht) { position: sticky; top: 0; height: var(--hoch); } .gs-innenleben { box-shadow: 0 -24px 60px -44px rgba(13, 24, 48, .6); }
+  .gs-bild img { translate: calc(var(--nx) * -7px) calc(var(--ny) * -5px); scale: 1.02; } .gs-text { translate: calc(var(--nx) * 5px) calc(var(--ny) * 3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs *, .gs *::before, .gs *::after { animation: none !important; transition: none !important; }
+  .gs [data-auf], .gs .gs-worte i, .gs-bis li { opacity: 1 !important; transform: none !important; }
+}

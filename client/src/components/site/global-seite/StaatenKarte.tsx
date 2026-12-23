@@ -42,6 +42,9 @@ type Spalte = "name" | "gruendung" | "jahr" | "fuenf";
 const wert: Record<Exclude<Spalte, "name">, (s: StaatKurz) => number> = { gruendung: (s) => s.gruendung, jahr: jahresSchnitt, fuenf: fuenfJahre };
 const SICHTBAR = 15;
 
+/** Prozentzeichen bleiben bei ihrer Zahl (geschütztes Leerzeichen). */
+const fest = (t: string): string => t.replace(/ %/g, "\u00a0%");
+
 export default function StaatenKarte({ sp }: { sp: StaatSprache }) {
   const w = WORT[sp];
   const [filter, setFilter] = useState<FilterId[]>([]);
@@ -97,8 +100,8 @@ export default function StaatenKarte({ sp }: { sp: StaatSprache }) {
               <div><dt>{w.gruendung}</dt><dd>{usd(s.gruendung, sp)}</dd></div>
               <div><dt>{w.jahr}</dt><dd>{laufendText(s, sp)}</dd></div>
               <div><dt>{w.fuenf}</dt><dd>{usd(fuenfJahre(s), sp)}</dd></div>
-              <div><dt>{w.est}</dt><dd>{s.est ? s.est[sp] : w.keine}</dd></div>
-              <div><dt>{w.ust}</dt><dd>{s.ust ? s.ust[sp] : w.keine}</dd></div>
+              <div><dt>{w.est}</dt><dd>{s.est ? fest(s.est[sp]) : w.keine}</dd></div>
+              <div><dt>{w.ust}</dt><dd>{s.ust ? fest(s.ust[sp]) : w.keine}</dd></div>
             </dl>
             <p><b>{w.plus}</b> {W(s.plus[sp])}</p>
             <p><b>{w.minus}</b> {W(s.minus[sp])}</p>
@@ -115,7 +118,7 @@ export default function StaatenKarte({ sp }: { sp: StaatSprache }) {
               <tr key={x.code} hidden={!offen && filter.length === 0 && i >= SICHTBAR}>
                 <th scope="row"><a href={staatPfad(x, sp)}>{staatName(x, sp)}</a></th>
                 <td data-label={w.gruendung}>{usd(x.gruendung, sp)}</td><td data-label={w.jahr}>{laufendText(x, sp)}</td><td data-label={w.fuenf}>{usd(fuenfJahre(x), sp)}</td>
-                <td data-label={w.kst}>{x.kst ? x.kst[sp] : w.keine}</td><td data-label={w.est}>{x.est ? x.est[sp] : w.keine}</td><td data-label={w.ust}>{x.ust ? x.ust[sp] : w.keine}</td>
+                <td data-label={w.kst}>{x.kst ? fest(x.kst[sp]) : w.keine}</td><td data-label={w.est}>{x.est ? fest(x.est[sp]) : w.keine}</td><td data-label={w.ust}>{x.ust ? fest(x.ust[sp]) : w.keine}</td>
               </tr>
             ))}
           </tbody>

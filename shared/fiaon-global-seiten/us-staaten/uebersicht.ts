@@ -47,7 +47,7 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
       : `Fünfzig Bundesstaaten und Washington, D.C.: was die Gründung kostet, was jedes Jahr fällig wird, welche Steuern der Staat erhebt und was für und gegen ihn spricht. Die Quelle jeder Gebühr steht auf der Seite des Staats, Stand ${STAATEN_GEPRUEFT.de}. Wählen Sie einen Staat auf der Karte oder sortieren Sie die Tabelle.`,
     ziffern: [
       { wert: `${usd(guenstigsteGruendung, sp)} – ${usd(teuersteGruendung, sp)}`, label: en ? "formation fee, lowest and highest" : "Gründungsgebühr, niedrigste und höchste" },
-      { wert: String(gratis.length), label: en ? "jurisdictions without a recurring fee" : "Staaten ohne wiederkehrende Gebühr" },
+      { wert: String(gratis.length), label: en ? "states without a recurring fee" : "Staaten ohne wiederkehrende Gebühr" },
       { wert: String(ohneEst.length), label: en ? "states without a personal income tax" : "Staaten ohne eigene Einkommensteuer" },
     ],
     blick: [
@@ -59,7 +59,7 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
       [en ? "As at" : "Stand", STAATEN_GEPRUEFT[sp]],
     ],
     kurz: en
-      ? `An LLC does not have to be formed where you live, and owners from abroad are accepted in the US. Formation costs between ${usd(guenstigsteGruendung, sp)} and ${usd(teuersteGruendung, sp)}, and ${gratis.length} jurisdictions charge no recurring fee. What matters is where the business takes place: with an office, warehouse or staff, registration in that state is generally required. Without a tie to one state, Delaware, Florida and Wyoming are the usual choices.`
+      ? `An LLC does not have to be formed where you live, and owners from abroad are accepted in the US. Formation costs between ${usd(guenstigsteGruendung, sp)} and ${usd(teuersteGruendung, sp)}, and ${gratis.length} states charge no recurring fee. What matters is where the business takes place: with an office, warehouse or staff, registration in that state is generally required. Without a tie to one state, Delaware, Florida and Wyoming are the usual choices.`
       : `Eine LLC müssen Sie nicht dort gründen, wo Sie wohnen; auch Inhaber aus dem Ausland sind in den USA zugelassen. Die Gründung kostet zwischen ${usd(guenstigsteGruendung, sp)} und ${usd(teuersteGruendung, sp)}, und ${gratis.length} Staaten verlangen keine wiederkehrende Gebühr. Wichtig ist, wo das Geschäft stattfindet: Mit Büro, Lager oder Mitarbeitern ist die Registrierung in diesem Staat in der Regel Pflicht. Ohne Bindung an einen Staat sind Delaware, Florida und Wyoming die üblichen Wege.`,
     bloecke: [
       {

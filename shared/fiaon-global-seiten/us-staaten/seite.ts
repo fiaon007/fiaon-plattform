@@ -43,11 +43,11 @@ const ohneGebuehr = (punkte: readonly string[]): number => Math.max(0, punkte.fi
 /** Einordnung der laufenden Kosten unter allen 51 — aus den Zahlen gerechnet. */
 function rangSatz(k: StaatKurz, sp: StaatSprache): string {
   const { rang, gleich, von } = kostenRang(k); const en = sp === "en"; const j = jahresSchnitt(k);
-  if (j === 0) return en ? `${staatName(k, sp)} is one of ${gleich} jurisdictions out of ${von} with no recurring fee for an LLC.` : `${staatName(k, sp)} gehört zu den ${gleich} von ${von} Rechtsgebieten ohne wiederkehrende Gebühr für eine LLC.`;
+  if (j === 0) return en ? `${gleich} US states charge no recurring fee for an LLC; ${staatName(k, sp)} is one of them.` : `${gleich} Bundesstaaten verlangen keine wiederkehrende Gebühr für eine LLC; ${staatName(k, sp)} gehört dazu.`;
   const teurer = von - rang - gleich + 1;
   return en
-    ? `On average, ${usd(j, sp)} a year goes to the state. ${rang - 1} of the ${von} jurisdictions charge less, ${teurer} charge more.`
-    : `An den Staat gehen im Schnitt ${usd(j, sp)} im Jahr. ${rang - 1} der ${von} Rechtsgebiete verlangen weniger, ${teurer} mehr.`;
+    ? `On average, ${usd(j, sp)} a year goes to the state. Among the fifty states and Washington, D.C., ${rang - 1} charge less and ${teurer} charge more.`
+    : `An den Staat gehen im Schnitt ${usd(j, sp)} im Jahr. Im Vergleich der fünfzig Staaten und Washington, D.C. verlangen ${rang - 1} weniger und ${teurer} mehr.`;
 }
 
 /** Zwei Wege: LLC direkt im Staat — oder Delaware-LLC, die sich dort zusätzlich registriert. */

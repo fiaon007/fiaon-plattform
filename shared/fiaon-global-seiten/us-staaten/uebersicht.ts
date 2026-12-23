@@ -35,7 +35,7 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
     ...(en ? { sprache: "en" as const, schwester: STAATEN_UEBERSICHT.de } : {}),
     art: "staat",
     seo: en
-      ? { titel: "All 51 US states compared for your LLC — FIAON Global", beschreibung: "LLC costs, annual fees, taxes, pros and cons for all fifty US states and Washington, D.C. — with map, filter and official sources, as at December 2026." }
+      ? { titel: "US states compared for your LLC: all 50 and D.C. — FIAON", beschreibung: "LLC costs, annual fees, taxes, pros and cons for all fifty US states and Washington, D.C. — with map, filter and official sources, as at December 2026." }
       : { titel: "Bundesstaaten der USA im LLC-Vergleich — FIAON Global", beschreibung: "Alle 50 US-Bundesstaaten und Washington, D.C. für Ihre LLC im Vergleich: Gründung, Jahresgebühr, Steuern, Vorteile und Nachteile — mit Karte und Quellen." },
     stand: STAATEN_GEPRUEFT.iso, erschienen: "2026-12-23",
     kennung: "FG · 70",

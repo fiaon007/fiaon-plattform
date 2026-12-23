@@ -235,13 +235,13 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
           ["Requirement", "a registered company", "a tax reason that the IRS recognises"],
           ["IRS fee", "none", "none"],
           ["Issued by", "the IRS", "the IRS"],
-          ["IRS processing time", "fax about four working days, post about four weeks", "about seven weeks, from abroad nine to eleven weeks"],
+          ["IRS processing time", "fax about four to five working days, post about four weeks", "about seven weeks, from abroad nine to eleven weeks"],
           // E-465 (29.10.2026): current practice next to the IRS figure.
-          ["In practice at present", "closer to six to eight weeks by fax", "as stated by the IRS"],
+          ["Our experience, autumn 2026", "closer to six to eight weeks by fax", "as stated by the IRS"],
         ],
         fuss: [
-          "Processing times according to the IRS (as at 2026): EIN by fax about four working days, by post about four weeks; ITIN about seven weeks, and between mid-January and the end of April as well as for applications from abroad nine to eleven weeks.",
-          `The row “In practice at present” gives the current usual timings (as at November 2026).`,
+          "Processing times according to the IRS (as at December 2026): EIN by fax about four to five working days, by post about four weeks; ITIN about seven weeks, and between mid-January and the end of April as well as for applications from abroad nine to eleven weeks.",
+          `The row “Our experience” gives the timings from our own engagements up to November 2026.`,
         ],
       },
       {

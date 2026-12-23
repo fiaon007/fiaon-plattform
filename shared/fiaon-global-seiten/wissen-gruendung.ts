@@ -266,7 +266,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         typ: "karten", id: "wege", h2: "Drei Wege zur Nummer", spalten: 3,
         lead: DAUERN,
         karten: [
-          { tag: "Fax", titel: "Laut IRS etwa vier Werktage", text: `Mit Geschäftsadresse in den USA faxen Sie den Antrag an ${EIN_WEG.faxInland}; ohne Sitz und Geschäftsstelle in den USA aus dem Ausland an ${EIN_WEG.faxAusland}. Geben Sie eine Faxnummer für die Antwort an; die IRS sendet die Nummer dann auf demselben Weg zurück. Bearbeitungszeit: ${EIN_FAX}.` },
+          { tag: "Fax", titel: "Laut IRS etwa vier bis fünf Werktage", text: `Mit Geschäftsadresse in den USA faxen Sie den Antrag an ${EIN_WEG.faxInland}; ohne Sitz und Geschäftsstelle in den USA aus dem Ausland an ${EIN_WEG.faxAusland}. Geben Sie eine Faxnummer für die Antwort an; die IRS sendet die Nummer dann auf demselben Weg zurück. Bearbeitungszeit: ${EIN_FAX}.` },
           { tag: "Post", titel: "Laut IRS etwa vier Wochen", text: `Mit Geschäftsadresse in den USA lautet die Anschrift: ${EIN_WEG.postInland}. Ohne Sitz und Geschäftsstelle in den USA: ${EIN_WEG.post}. Fehlt eine Angabe, kommt die Zeit für die Rückfrage hinzu.` },
           { tag: "Telefon", titel: "Nur für im Ausland gegründete Gesellschaften", text: `Die IRS nimmt den Antrag unter ${EIN_WEG.telefon} an, ${EIN_WEG.telefonZeit}. ${TELEFON_GRENZE} Anrufen darf, wer für die Gesellschaft unterzeichnen darf oder als Designee befugt ist.` },
         ],

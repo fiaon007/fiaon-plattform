@@ -85,7 +85,7 @@ export const GLOBAL_MENUE: GlobalMenuePunkt[] = [
   // E-510: ohne Städte-Zeile — der Ort der verbundenen Gesellschaft steht öffentlich nicht (Leitfaden, Leitplanke 7).
   { gruppe: "wissen", pfad: "/business/partner", titel: "Vertragspartner und Partner", text: "FIAON LTD, London · Partnernetz", reihe: 12, en: { titel: "Contracting party and partners", text: "FIAON LTD, London · partner network" } },
   // 23.12.2026 (E-629): die Übersicht aller 51 Staaten und die Seite zum Auflösen — zwölf Einträge, sechs Reihen im Panel.
-  { gruppe: "wissen", pfad: "/business/bundesstaaten", titel: "Alle 51 US-Staaten", text: "Kosten, Steuern, Vor- und Nachteile je Staat", reihe: 10, en: { titel: "All 51 US jurisdictions", text: "Costs, taxes, pros and cons for each state" } },
+  { gruppe: "wissen", pfad: "/business/bundesstaaten", titel: "Alle US-Bundesstaaten", text: "Kosten, Steuern, Vor- und Nachteile je Staat", reihe: 10, en: { titel: "All US states and D.C.", text: "Costs, taxes, pros and cons for each state" } },
   { gruppe: "wissen", pfad: "/business/wissen/llc-retten-oder-aufloesen", titel: "LLC auflösen oder retten", text: "Schritte, Kosten und offene Meldungen", reihe: 11, en: { titel: "Close or rescue an LLC", text: "Steps, costs and outstanding filings" } },
 ];
 

@@ -41,6 +41,7 @@ function jpegMasse(datei: string): { b: number; h: number } | null {
   return null;
 }
 
+const registerSeite = new Map([...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => [s.pfad, s] as const));
 const pflicht = [
   ...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map((s) => s.pfad), "/business", "/en/business",
   ...LANDINGPAGES.map((l) => l.pfad), OG_BUSINESS_REDAKTION.de, OG_BUSINESS_REDAKTION.en,
@@ -48,7 +49,9 @@ const pflicht = [
 
 for (const pfad of pflicht) {
   const e = OG_BUSINESS[pfad];
-  ok(!!e, `${pfad}: kein eigenes Vorschaubild — npx tsx scripts/og-business-bilder.ts laufen lassen`);
+  // E-629/E-631 (23.12.2026): Eine Seite aus dem Register darf ohne fertiges Bild sein — dann malt der Server es aus ihrem Titel;
+  // ob das stimmt, prüft der Abschnitt „ausgeliefertes HTML“ weiter unten. Startseite, Landingpages und Redaktion brauchen eins.
+  ok(!!e || !!registerSeite.get(pfad), `${pfad}: kein eigenes Vorschaubild — npx tsx scripts/og-business-bilder.ts laufen lassen`);
   if (!e) continue;
   ok(e.datei === ogDateiName(pfad), `${pfad}: Dateiname ${e.datei} ≠ Regel ${ogDateiName(pfad)}`);
   ok(e.alt.length >= 12 && !/Betriebssystem für Bonität/.test(e.alt) && /FIAON Global/.test(e.alt), `${pfad}: Alternativtext fehlt, nennt FIAON Global nicht oder trägt den Bonitäts-Werbesatz („${e.alt}“)`);
@@ -60,22 +63,24 @@ for (const pfad of pflicht) {
   ok(statSync(datei).size < 300_000, `${pfad}: ${Math.round(statSync(datei).size / 1000)} KB — WhatsApp zeigt Bilder über 300 KB nicht`);
 }
 
-// 25.11.2026 (E-530 Korb A Teil 2, Prüfung): Das Bild zeigt H1 und h1b der Seite, der Alternativtext ist genau diese Zeile. Ändert
-// sich die H1, sind Bild, og:image:alt und twitter:image:alt veraltet, bis og-business-bilder.ts wieder läuft (Vollauf samt
-// --artikel, sonst fallen die Redaktionsbilder aus der Liste) — und OG_BUSINESS_VERSION steigt.
-for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) {
-  const e = OG_BUSINESS[s.pfad];
-  if (!e) continue;
-  const soll = `${s.h1}${s.h1b ? " " + s.h1b : ""} — FIAON Global`;
-  ok(e.alt === soll, `${s.pfad}: Vorschaubild veraltet — Alternativtext „${e.alt}“, die Seite sagt „${soll}“ (og-business-bilder.ts laufen lassen)`);
-}
+// 25.11.2026 (E-530 Korb A Teil 2): Ein fertiges Bild zeigt H1 und h1b der Seite, der Alternativtext ist genau diese Zeile. Ändert sich
+// die H1, nimmt ogBusinessBild(pfad, ueberschrift) das Bild seit E-629 nicht mehr — die Seite bekommt das gemalte Bild mit heutigem Titel.
+const { linkBildAus: gemaltesBild, bildTitel: titelImBild } = await import("../server/lib/fiaon-link-bild");
+let fertig = 0, gemalt = 0;
 
 // Das ausgelieferte HTML — für jede indexierbare Seite und die Übersichten.
 // 29.10.2026 (E-461): Die Übersichten sind die Startseite (/ und /en) — /business und /en/business leiten per 301 dorthin.
 for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map((s) => s.pfad), "/", "/en"]) {
   const html = seitenHtml(pfad, { bereich: "business" }) ?? "";
-  const bild = ogBusinessBild(pfad);
-  if (!bild) continue;
+  const reg = registerSeite.get(pfad);
+  let bild = ogBusinessBild(pfad, reg ? `${reg.h1}${reg.h1b ? " " + reg.h1b : ""}` : undefined);
+  if (bild) fertig++;
+  else {
+    const url = (html.match(/<meta property="og:image" content="([^"]*)"/) ?? [])[1] ?? "";
+    const b = gemaltesBild(url.split("/").pop() ?? "");
+    ok(b?.welt === "global" && b.titel === titelImBild(reg?.seo.titel ?? ""), `${pfad}: gemaltes Vorschaubild trägt nicht den Titel der Seite („${b?.titel}“)`);
+    bild = { url, alt: reg?.seo.titel ?? "" }; gemalt++;
+  }
   ok(html.includes(`<meta property="og:image" content="${bild.url}"`), `${pfad}: og:image im Vorab-HTML ist nicht das eigene Bild`);
   ok(html.includes(`<meta name="twitter:image" content="${bild.url}"`), `${pfad}: twitter:image fehlt`);
   ok(html.includes('<meta property="og:image:width" content="1200"') && html.includes('<meta property="og:image:height" content="630"'), `${pfad}: Bildmaße fehlen`);

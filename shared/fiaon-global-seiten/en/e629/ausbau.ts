@@ -32,7 +32,7 @@ export const GRUENDUNG_BLOECKE_EN: GlobalBlock[] = [
   {
     typ: "karten", id: "vertiefen", h2: "All states and costs in detail", spalten: 3,
     karten: [
-      { tag: "51 jurisdictions", titel: "Pros and cons by state", text: "Map, fees, taxes and deadlines for every state and the capital.", pfad: "/en/business/us-states" },
+      { tag: "All states", titel: "Pros and cons by state", text: "Map, fees, taxes and deadlines for every state and the capital.", pfad: "/en/business/us-states" },
       { tag: "Decision", titel: "Choosing a state", text: "Which questions settle the choice, and when a second state is added.", pfad: "/en/business/knowledge/choosing-a-state" },
       { tag: "Guide", titel: "Forming an LLC yourself", text: "The route step by step, with forms and official offices.", pfad: "/en/business/knowledge/form-a-us-llc" },
     ],

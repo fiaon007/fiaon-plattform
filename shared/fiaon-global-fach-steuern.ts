@@ -208,7 +208,7 @@ export const FACH_STEUERN_KAPITEL: FachKapitel[] = [
         titel: "Der Antrag ohne SSN: Form SS-4",
         absaetze: [
           "Den Online-Antrag des IRS kann nur nutzen, wessen verantwortliche Person (responsible party) eine US-Sozialversicherungsnummer oder eine ITIN hat. Inhaber ohne diese Nummern stellen den Antrag mit Form SS-4 — per Fax oder Post, Antragsteller aus dem Ausland auch telefonisch. Für eine LLC in ausländischer Hand verlangen die SS-4-Anweisungen in Zeile 9a einen eigenen Vermerk: „Foreign-owned U.S. disregarded entity-Form 5472“.",
-          "Die Bestätigung kommt als Schreiben CP 575. Geht es verloren, stellt der IRS auf Anfrage ein Ersatzschreiben aus, Letter 147C. Laut IRS dauert der Weg per Fax etwa vier Werktage, per Post etwa vier Wochen.",
+          "Die Bestätigung kommt als Schreiben CP 575. Geht es verloren, stellt der IRS auf Anfrage ein Ersatzschreiben aus, Letter 147C. Laut IRS dauert der Weg per Fax etwa vier bis fünf Werktage, per Post etwa vier Wochen.",
         ],
       },
       {

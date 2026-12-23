@@ -624,7 +624,7 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
                   <a key={p} href={p}>
                     <span className="tag">{z ? z.auge.split(" · ").pop() : "FIAON Global"}</span>
                     <span className="titel">{titel}</span>
-                    <span className="text">{z ? globalMenuePunkt(z.pfad)?.text ?? z.beschreibung.slice(0, 90) + "…" : u.uebersichtText}</span>
+                    <span className="text">{z ? globalMenuePunkt(z.pfad)?.text ?? weiterText(z.beschreibung) : u.uebersichtText}</span>
                     <span className="pfeil"><Pfeil /></span>
                   </a>
                 );
@@ -670,6 +670,15 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
 }
 
 /** „Weiterlesen“ erscheint einmal als Ganzes, seine Zeilen gleiten gestaffelt nach (data-an wie jeder Abschnitt). */
+/** Kurztext einer „Weiterlesen“-Karte: der erste Satz; ist er zu lang, bis zum letzten Teilsatz, der passt — nie mitten im Wort (E-629). */
+function weiterText(text: string): string {
+  const satz = text.split(/(?<=[a-zäöüß)%][.!?])(?<!\b(?:Mio|Nr|Mrd|bzw|ca|vgl|No|Inc|approx)\.)\s+(?=[A-ZÄÖÜ])/)[0];
+  if (satz.length <= 150) return satz;
+  const kurz = satz.slice(0, 131);
+  const schnitt = Math.max(...[", ", " — ", " – ", "; ", ": "].map((z) => kurz.lastIndexOf(z)));
+  return schnitt >= 55 ? kurz.slice(0, schnitt) : kurz.replace(/\s+\S*$/, "") + " …";
+}
+
 function WeiterAbschnitt({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -10% 0px");

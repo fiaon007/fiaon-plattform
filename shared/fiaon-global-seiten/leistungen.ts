@@ -228,13 +228,13 @@ export const LEISTUNGEN: GlobalSeite[] = [
           ["Voraussetzung", "eine eingetragene Gesellschaft", "ein steuerlicher Grund, den die IRS anerkennt"],
           ["Gebühr der IRS", "keine", "keine"],
           ["Wer die Nummer vergibt", "die IRS", "die IRS"],
-          ["Dauer laut IRS", "Fax etwa vier Werktage, Post etwa vier Wochen", "etwa sieben Wochen, aus dem Ausland neun bis elf Wochen"],
+          ["Dauer laut IRS", "Fax etwa vier bis fünf Werktage, Post etwa vier Wochen", "etwa sieben Wochen, aus dem Ausland neun bis elf Wochen"],
           // E-465 (29.10.2026): die heutige Praxis neben der Angabe der IRS (shared/fiaon-global-bundesstaaten.ts, EIN_ZEITEN).
-          ["Derzeit in der Praxis", "Fax eher sechs bis acht Wochen", "wie laut IRS"],
+          ["Unsere Erfahrung, Herbst 2026", "Fax eher sechs bis acht Wochen", "wie laut IRS"],
         ],
         fuss: [
-          "Bearbeitungszeiten laut IRS (Stand 2026): EIN per Fax etwa vier Werktage, per Post etwa vier Wochen; ITIN etwa sieben Wochen, zwischen Mitte Januar und Ende April sowie bei Anträgen aus dem Ausland neun bis elf Wochen.",
-          `Die Zeile „Derzeit in der Praxis“ nennt die derzeit üblichen Zeiten (Stand: November 2026).`,
+          "Bearbeitungszeiten laut IRS (Stand Dezember 2026): EIN per Fax etwa vier bis fünf Werktage, per Post etwa vier Wochen; ITIN etwa sieben Wochen, zwischen Mitte Januar und Ende April sowie bei Anträgen aus dem Ausland neun bis elf Wochen.",
+          `Die Zeile „Unsere Erfahrung“ nennt die Zeiten aus unseren Mandaten bis November 2026.`,
         ],
       },
       {

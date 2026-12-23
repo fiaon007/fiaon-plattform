@@ -75,6 +75,9 @@ import { bildFuerSeite, globalLinkKopf, linkKopf, persoenlicherKopf } from "./fi
 
 export const BASIS = SEO_BASIS;
 
+/** Das fertige Vorschaubild einer Business-Seite — nur, solange es die heutige Überschrift zeigt (E-629). */
+const businessBild = (pfad: string) => { const g = globalSeite(pfad); return ogBusinessBild(pfad, g ? `${g.h1}${g.h1b ? ` ${g.h1b}` : ""}` : undefined); };
+
 const esc = (s: string) => String(s ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -429,7 +432,7 @@ function strukturierteDaten(s: SeoSeite, url: string, bild?: string): unknown[] 
       // E-530 A12: das Bild des Beitrags ist sein eigenes Vorschaubild (dasselbe wie og:image, auf Business-Seiten je Adresse
       // aus scripts/og-business-bilder.ts) — vorher das Sammelbild der Tabelle (og-global.jpg?v=2).
       author: herausgeber, publisher: herausgeber, mainEntityOfPage: url,
-      datePublished: s.erschienen ?? s.stand, image: bild || (ogBusinessBild(s.pfad)?.url ?? bildFuerSeite(s.pfad, s.titel, { global: weltGlobal(s) })),
+      datePublished: s.erschienen ?? s.stand, image: bild || (businessBild(s.pfad)?.url ?? bildFuerSeite(s.pfad, s.titel, { global: weltGlobal(s) })),
       // E-530: In der Business-Welt steht der Director als verantwortliche Person hinter jedem Ratgeber (accountablePerson,
       // die Person auf /justin-schwarzott). Verfasser (author) bleibt die Firma — er schreibt die Beiträge nicht selbst.
       ...(imBusiness ? { accountablePerson: gruenderVerweis() } : {}),
@@ -835,7 +838,7 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
     : undefined;
   // 27.10.2026 (E-439): Jede Business-Adresse zeigt ihr eigenes Vorschaubild (scripts/og-business-bilder.ts);
   // fehlt es, bleibt das der Tabelle (GLOBAL_BILD). Eine Regel für Register, Übersichten und Landingpages.
-  const eigenesBild = istBusinessPfad(s.pfad) ? ogBusinessBild(s.pfad) : null;
+  const eigenesBild = istBusinessPfad(s.pfad) ? businessBild(s.pfad) : null;
   // E-631: Ohne eigenes Bild malt der Server eins aus Titel und Adresse. „“ heißt weiter ausdrücklich „kein Bild“ (vertrauliche Seiten).
   const bild = s.bild === "" ? "" : eigenesBild?.url ?? link?.bild ?? bildFuerSeite(s.pfad, s.pfad === "/start" ? s.h1 : s.titel, { global: weltGlobal(s) });
   const bildAlt = eigenesBild?.alt ?? link?.bildAlt ?? s.titel;

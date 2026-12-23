@@ -188,7 +188,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       {
         typ: "verzeichnis", id: "staaten", h2: "The states",
         eintraege: [
-          { pfad: "/en/business/us-states", tag: "All 51" },
+          { pfad: "/en/business/us-states", tag: "With map" },
           { pfad: "/en/business/florida", tag: "State" },
           { pfad: "/en/business/delaware", tag: "State" },
           { pfad: "/en/business/wyoming", tag: "State" },

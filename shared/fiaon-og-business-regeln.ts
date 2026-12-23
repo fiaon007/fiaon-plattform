@@ -31,10 +31,15 @@ export function ogDateiName(pfad: string): string {
  */
 const OG_ALIAS: Record<string, string> = { "/": "/business", "/en": "/en/business" };
 
-/** Bildadresse + Alternativtext für eine Business-Adresse — null, wenn es (noch) kein eigenes Bild gibt. */
-export function ogBusinessBild(pfad: string): { url: string; alt: string } | null {
+/**
+ * Bildadresse + Alternativtext für eine Business-Adresse — null, wenn es (noch) kein eigenes Bild gibt.
+ * E-629 (23.12.2026): Mit `ueberschrift` (H1 samt h1b oder Titel des Beitrags) zählt ein fertiges Bild nur, solange es genau diese
+ * Überschrift zeigt. Sonst null — dann malt der Server das Bild aus dem heutigen Titel (E-631), ein veraltetes Bild geht nie mehr raus.
+ */
+export function ogBusinessBild(pfad: string, ueberschrift?: string): { url: string; alt: string } | null {
   const p = pfad.split(/[?#]/)[0];
   const e = OG_BUSINESS[OG_ALIAS[p] ?? p];
+  if (e && ueberschrift !== undefined && e.alt !== `${ueberschrift} — FIAON Global`) return null;
   return e ? { url: `https://fiaon.com/og/business/${e.datei}.jpg?v=${OG_BUSINESS_VERSION}`, alt: e.alt } : null;
 }
 

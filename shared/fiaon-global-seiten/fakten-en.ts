@@ -40,7 +40,7 @@ export const STAAT_EN = {
 
 export const IRS_EN = {
   // E-465 (29.10.2026): see fakten.ts — IRS figure for fax, plus the current practice.
-  einDauer: "by fax about four business days according to the IRS, in practice currently closer to six to eight weeks; by post about four weeks according to the IRS",
+  einDauer: "by fax about four to five business days according to the IRS, in our experience in autumn 2026 closer to six to eight weeks; by post about four weeks according to the IRS",
   itinDauer: "about seven weeks; between mid-January and the end of April and for applications from abroad, nine to eleven weeks",
   strafe5472: "US$25,000 per form per year",
   frist5472: "15 April, extendable to 15 October with Form 7004",

@@ -183,7 +183,7 @@ export const WISSEN: GlobalSeite[] = [
       {
         typ: "verzeichnis", id: "staaten", h2: "Die Bundesstaaten",
         eintraege: [
-          { pfad: "/business/bundesstaaten", tag: "Alle 51" },
+          { pfad: "/business/bundesstaaten", tag: "Mit Karte" },
           { pfad: "/business/florida", tag: "Bundesstaat" },
           { pfad: "/business/delaware", tag: "Bundesstaat" },
           { pfad: "/business/wyoming", tag: "Bundesstaat" },

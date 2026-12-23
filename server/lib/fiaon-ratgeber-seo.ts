@@ -84,7 +84,7 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
   // 27.10.2026 (E-439): Business-Artikel tragen ein Bild der Business-Welt (eigenes oder das Redaktionsbild) —
   // vorher erbten sie das Bonitäts-Bild aus index.html, auch wenn man sie auf LinkedIn teilte.
   // E-631 (23.12.2026): Jeder Artikel trägt ein Bild mit seiner eigenen Überschrift; ein von Hand gebautes Business-Bild geht vor.
-  const bild = (business ? ogBusinessBild(ogArtikelSchluessel(a.slug)) : null) ?? { url: bildFuerSeite(url, a.titel, { global: business }), alt: String(a.titel) };
+  const bild = (business ? ogBusinessBild(ogArtikelSchluessel(a.slug), String(a.titel)) : null) ?? { url: bildFuerSeite(url, a.titel, { global: business }), alt: String(a.titel) };
   return kopfEinsetzen(html, { titel: ratgeberTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld, og: { type: "article" }, bild: bild.url, bildAlt: bild.alt })
     .replace('<div id="root"></div>', `<div id="root"><div class="vorab">${seoRahmen().kopf}${inhalt}${seoRahmen().fuss}</div></div>`);
 }
@@ -211,7 +211,7 @@ export function businessArtikelVorab(html: string, a: any, liste: readonly Busin
   const alternativen = schwesterUrl ? { de: en ? schwesterUrl : url, en: en ? url : schwesterUrl } : undefined;
   const faqHtml = faq.length ? `<section><h2>${en ? "Frequently asked questions" : "Häufige Fragen"}</h2>${faq.map((f: any) => `<h3>${esc(f.frage)}</h3><p>${esc(f.antwort)}</p>`).join("")}</section>` : "";
   const inhalt = `<main><nav aria-label="${en ? "Breadcrumbs" : "Brotkrumen"}"><ol><li><a href="${wurzel}">FIAON Global</a></li><li><a href="${hub}">${en ? "Knowledge" : "Wissen"}</a></li></ol></nav><article><h1>${esc(a.titel)}</h1>${a.untertitel ? `<p>${esc(a.untertitel)}</p>` : ""}<p>${esc(byline)}</p><p>${esc(w.aktualisiert(redaktionDatum(stand, sp)))}</p>${markdownZuHtml(a.inhalt)}${faqHtml}${verwandtHtml}${verantwortlichHtml}<nav aria-label="${en ? "Read on" : "Weiterlesen"}"><h2>${en ? "Read on" : "Weiterlesen"}</h2><ul>${weiter}</ul></nav></article></main>`;
-  const bild = ogBusinessBild(ogArtikelSchluessel(slug)) ?? { url: bildFuerSeite(url, a.titel, { global: true }), alt: String(a.titel) }; // E-631
+  const bild = ogBusinessBild(ogArtikelSchluessel(slug), String(a.titel)) ?? { url: bildFuerSeite(url, a.titel, { global: true }), alt: String(a.titel) }; // E-631
   const ld = [
     // E-530 (25.11.2026, Prüfung A2): die Business-Fassung des Firmenblocks — vorher trugen alle Global-Beiträge die Privat-Fassung
     // („Betriebssystem für Bonität … Konto- und Kartenanträge … Deutschland, Österreich und die Schweiz“), auf EN-Seiten deutsch.

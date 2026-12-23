@@ -23,15 +23,15 @@ const FILTER: { id: FilterId; de: string; en: string; passt: (s: StaatKurz) => b
 ];
 const WORT = {
   de: {
-    filter: "Filtern", alle: "Alle zeigen", treffer: (n: number) => `${n} von ${STAATEN_KURZ.length} Staaten`, karte: "Karte der US-Bundesstaaten", leer: "Kein Staat erfüllt alle gewählten Punkte. Nehmen Sie einen Filter weg.",
+    filter: "Filtern", alle: "Alle zeigen", treffer: (n: number) => `${n} von ${STAATEN_KURZ.length} angezeigt`, karte: "Karte der US-Bundesstaaten", leer: "Kein Staat erfüllt alle gewählten Punkte. Nehmen Sie einen Filter weg.",
     gruendung: "Gründung", jahr: "Laufend", fuenf: "Gründung und fünf Jahre", kst: "Körperschaftsteuer", est: "Einkommensteuer", ust: "Sales Tax", staat: "Bundesstaat", keine: "keine",
-    seite: "Vor- und Nachteile ansehen", standard: "Hier gründen wir", sort: "Sortieren nach", plus: "Dafür", minus: "Dagegen", mehr: "Alle 51 Staaten zeigen", weniger: "Weniger zeigen",
+    seite: "Vor- und Nachteile ansehen", standard: "Hier gründen wir", sort: "Sortieren nach", plus: "Dafür", minus: "Dagegen", mehr: "Ganze Tabelle zeigen", weniger: "Weniger zeigen",
     skala: ["0 $ im Jahr", "unter 50 $", "50 bis 149 $", "ab 150 $"],
   },
   en: {
-    filter: "Filter", alle: "Show all", treffer: (n: number) => `${n} of ${STAATEN_KURZ.length} jurisdictions`, karte: "Map of the US states", leer: "No state meets every point you chose. Remove one filter.",
+    filter: "Filter", alle: "Show all", treffer: (n: number) => `${n} of ${STAATEN_KURZ.length} shown`, karte: "Map of the US states", leer: "No state meets every point you chose. Remove one filter.",
     gruendung: "Formation", jahr: "Recurring", fuenf: "Formation plus five years", kst: "Corporate income tax", est: "Personal income tax", ust: "Sales tax", staat: "State", keine: "none",
-    seite: "See the pros and cons", standard: "We form here", sort: "Sort by", plus: "In favour", minus: "Against", mehr: "Show all 51", weniger: "Show fewer",
+    seite: "See the pros and cons", standard: "We form here", sort: "Sort by", plus: "In favour", minus: "Against", mehr: "Show the full table", weniger: "Show fewer",
     skala: ["$0 a year", "under $50", "$50 to $149", "$150 or more"],
   },
 } as const;

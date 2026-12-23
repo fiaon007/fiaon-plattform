@@ -43,6 +43,7 @@
 // Die KI ist austauschbar (RedaktionKi) — der Prüfstand scripts/pruef-e379.ts
 // setzt eine Attrappe ein und ruft nie das Netz.
 // ═══════════════════════════════════════════════════════════════════════════
+import { ratgeberKorrigieren } from "./fiaon-ratgeber-korrekturen";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { sqlPool } from "./db-pool";
 import { openaiFetch, kiPausiert, istKiPause, kiSchluessel, kiLesenMoeglich } from "./fiaon-ki-pause";
@@ -163,6 +164,13 @@ export async function ensureRatgeberTabelle(): Promise<void> {
      WHERE slug = 'schufa-eintrag-loeschen-lassen' AND quelle = 'hand' AND POSITION(${RATGEBER_SATZ_ALT} IN inhalt) > 0`
     .catch((e: unknown) => console.error("[RATGEBER] Startartikel-Satz:", String((e as Error)?.message ?? e).slice(0, 160)));
   tabelleDa = true;
+  // E-629 (23.12.2026): veröffentlichte Beiträge auf den heutigen Stand bringen (alte Pakete und Preise, alte Formularfassung,
+  // abgelaufene Fristen) — einmal je Stand der Korrekturliste; danach Suchmaschinen und die Business-Liste auffrischen.
+  void ratgeberKorrigieren(sqlPool).then(async (neu) => {
+    if (!neu.length) return;
+    await import("./fiaon-indexnow").then((m) => m.indexNowMelden(neu.map((x) => (x.bereich === "business" ? businessArtikelPfad(x.slug, x.sprache) : `/ratgeber/${x.slug}`)), "Korrektur"));
+    if (neu.some((x) => x.bereich === "business")) await import("./fiaon-business-artikel-liste").then((m) => m.businessArtikelLaden());
+  }).catch((e: unknown) => console.error("[RATGEBER] Korrekturen:", String((e as Error)?.message ?? e).slice(0, 160)));
 }
 
 /** JSONB lesen, egal ob als Objekt oder (alt, doppelt verpackt) als Text gespeichert. */

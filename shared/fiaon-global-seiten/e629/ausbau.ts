@@ -39,7 +39,7 @@ export const GRUENDUNG_BLOECKE: GlobalBlock[] = [
   {
     typ: "karten", id: "vertiefen", h2: "Alle Bundesstaaten und Kosten im Einzelnen", spalten: 3,
     karten: [
-      { tag: "51 Staaten", titel: "Vor- und Nachteile je Bundesstaat", text: "Karte, Gebühren, Steuern und Fristen aller Bundesstaaten und der Hauptstadt.", pfad: "/business/bundesstaaten" },
+      { tag: "Alle Staaten", titel: "Vor- und Nachteile je Bundesstaat", text: "Karte, Gebühren, Steuern und Fristen aller Bundesstaaten und der Hauptstadt.", pfad: "/business/bundesstaaten" },
       { tag: "Entscheidung", titel: "Den Bundesstaat wählen", text: "Welche Fragen den Ausschlag geben und wann ein zweiter Staat hinzukommt.", pfad: "/business/wissen/bundesstaat-waehlen" },
       { tag: "Anleitung", titel: "LLC selbst gründen", text: "Der Weg Schritt für Schritt, mit Formularen und amtlichen Stellen.", pfad: "/business/wissen/llc-gruenden" },
     ],

@@ -67,7 +67,7 @@ export const KAPITEL_10: KapitelInhalt = {
       akte: ["Rate 3: 14 Tage offen, kein Zahlungseingang", "Erinnerungen: 3, keine Antwort", "Letzte Notiz: zufrieden"],
       frage: "Wie eröffnest du den Anruf?",
       optionen: [
-        { text: "„Herr R., Sie haben nicht bezahlt. Wenn bis Freitag nichts kommt, melden wir Sie bei der SCHUFA.“", folge: "Drohung mit Eintrag – weder gewollt noch ohne Weiteres zulässig (§ 31 BDSG). Ein zufriedener Kunde wird in einem Satz zum Gegner." },
+        { text: "„Herr R., Sie haben nicht bezahlt. Wenn bis Freitag nichts kommt, melden wir Sie bei der SCHUFA.“", folge: "Drohung mit Eintrag – weder gewollt noch ohne Weiteres zulässig (§ 37a BDSG). Ein zufriedener Kunde wird in einem Satz zum Gegner." },
         { text: "„Guten Tag Herr R., [Name] von FIAON – ich rufe wegen Ihrer Rate vom [Datum] an, die ist noch offen. Ist etwas dazwischengekommen?“ Dann Grund erfahren, Datum vereinbaren, Ergebnis klicken.", richtig: true, folge: "Meist ein leeres Konto oder eine vergessene Überweisung. Mit Datum und Weg ist die Rate in der Regel in der Woche da – und der Kunde bleibt zufrieden." },
         { text: "Nicht anrufen – das Back-Office übernimmt ab Tag 30 sowieso.", folge: "Tag 14 ist dein Anruf. Wer ihn auslässt, schickt einen zufriedenen Kunden in den Mahnlauf – und verliert die Haltequote, an der der Quartalsbonus hängt." },
       ],
@@ -91,10 +91,10 @@ export const KAPITEL_10: KapitelInhalt = {
       frage: "Was erklärst du?",
       optionen: [
         { text: "„Zahlen Sie, dann ist Ruhe – Inkasso ist nie verkehrt.“", folge: "Er zahlt rund 85 € zu viel, ohne zu wissen, ob die Forderung überhaupt besteht – und eine Zahlung kann ein Anerkenntnis sein." },
-        { text: "Strukturieren: 1) Besteht die Forderung (Rücksendebeleg suchen)? 2) Verjährt? 3) Mahnungen zugegangen? 4) Kosten: zulässig sind rund 24,50 € Gebühr (0,5) plus 4,90 € Auslagen; „Kontoführung“ ohne Nachweis 0 €. Dann: FIAON bereitet das Schreiben vor (Zurückweisung der überhöhten Kosten, bei Rücksendebeleg Widerspruch); Eintrag ist erst nach zwei Mahnungen mit vier Wochen Abstand zulässig. Entscheidung bei ihm.", richtig: true, folge: "Aus Panik wird ein Plan mit vier Punkten. Ob er Kunde wird, entscheidet sich daran, ob er erlebt hat, dass jemand sortiert statt drängt." },
+        { text: "Strukturieren: 1) Besteht die Forderung (Rücksendebeleg suchen)? 2) Verjährt? 3) Mahnungen zugegangen? 4) Kosten: zulässig sind rund 24,50 € Gebühr (0,5) plus 4,90 € Auslagen; „Kontoführung“ ohne Nachweis 0 €. Dann: FIAON bereitet das Schreiben vor (Zurückweisung der überhöhten Kosten, bei Rücksendebeleg Widerspruch); Eintrag ist erst nach zwei schriftlichen Mahnungen zulässig, die erste mindestens vier Wochen her. Entscheidung bei ihm.", richtig: true, folge: "Aus Panik wird ein Plan mit vier Punkten. Ob er Kunde wird, entscheidet sich daran, ob er erlebt hat, dass jemand sortiert statt drängt." },
         { text: "„Zahlen Sie auf keinen Fall, das ist Abzocke.“", folge: "Rechtsberatung im Einzelfall – und möglicherweise falsch: Wenn die Bestellung nie zurückkam, ist die Hauptforderung berechtigt, und Nichtzahlung setzt den Verzug fort." },
       ],
-      aufloesung: "Der Inkassokosten-Prüfer (Kapitel 5) rechnet es vor: zulässig rund 29,40 € Kosten statt 108,20 €. Die Hauptforderung hängt am Rücksendebeleg. Die Eintragsdrohung ist nur dann real, wenn die Voraussetzungen des § 31 BDSG vorliegen – und das erste Inkassoschreiben ist meist noch nicht die zweite Mahnung.",
+      aufloesung: "Der Inkassokosten-Prüfer (Kapitel 5) rechnet es vor: zulässig rund 29,40 € Kosten statt 108,20 €. Die Hauptforderung hängt am Rücksendebeleg. Die Eintragsdrohung ist nur dann real, wenn die Voraussetzungen des § 37a BDSG vorliegen – und das erste Inkassoschreiben ist meist noch nicht die zweite Mahnung.",
       lehre: "Vier Prüfungen vor jedem Euro – und die Entscheidung bleibt beim Kunden.",
     }),
     "fall-8": fall({

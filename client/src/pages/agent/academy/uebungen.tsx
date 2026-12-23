@@ -228,7 +228,7 @@ function Loeschfrist({ onErgebnis }: { onErgebnis: (e: RechnerErgebnis) => void 
   const e = useMemo(() => {
     if (!art) return null;
     const ed = parse(erledigt), m = parse(gemeldet);
-    if (art === "offen") return { titel: "Keine Löschfrist – der Eintrag bleibt, bis die Forderung erledigt oder die Meldung unzulässig ist.", datum: null as Date | null, regel: "Offene Forderungen werden erst nach Erledigung gelöscht (drei Jahre taggenau). Zuerst prüfen: War die Meldung zulässig (§ 31 Abs. 2 BDSG)? Begleichung innerhalb von 100 Tagen nach Meldung → 18 Monate.", kurz: false };
+    if (art === "offen") return { titel: "Keine Löschfrist – der Eintrag bleibt, bis die Forderung erledigt oder die Meldung unzulässig ist.", datum: null as Date | null, regel: "Offene Forderungen werden erst nach Erledigung gelöscht (drei Jahre taggenau). Zuerst prüfen: War die Meldung zulässig (§ 37a Abs. 3 BDSG)? Begleichung innerhalb von 100 Tagen nach Meldung → 18 Monate.", kurz: false };
     if (!ed) return { titel: art === "anfrage" ? "Datum der Anfrage eingeben." : art === "rsb" ? "Datum der Restschuldbefreiung eingeben." : "Erledigungsdatum eingeben.", datum: null, regel: "", kurz: false };
     if (art === "anfrage") return { titel: `Löschung am ${fmt(plusMonate(ed, 12))}`, datum: plusMonate(ed, 12), regel: "Kreditanfragen: zwölf Monate gespeichert, zehn Tage für Dritte sichtbar. Konditionsanfragen sind neutral.", kurz: false };
     if (art === "rsb") { const d = plusMonate(ed, 6); return { titel: d < heute ? `Der Eintrag hätte am ${fmt(d)} gelöscht sein müssen.` : `Löschung am ${fmt(d)}`, datum: d, regel: "Seit März 2023 nur noch sechs Monate (EuGH 7.12.2023, C-26/22, C-64/22).", kurz: false }; }

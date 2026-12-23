@@ -57,7 +57,7 @@ const de = {
       { f: "Kann ich meine Auskunft selbst kostenlos anfordern?", a: "Ja, die Datenkopie nach Art. 15 DSGVO ist bei jeder Auskunftei kostenlos. Der Selbstauskunft-Generator unter /werkzeuge/selbstauskunft schreibt den Brief. FIAON lohnt sich für die Erklärung, die Prüfung und alles danach." },
     ] },
     { key: "schreiben", titel: "Schreiben und Fristen", satz: "Löschanträge, Widersprüche, Ratenangebote.", fragen: [
-      { f: "Wer schreibt die Briefe?", a: "FIAON, aus anwaltlich geprüften Vorlagen, mit Ihren Daten und dem passenden Grund (§ 31 BDSG, Art. 16/17/21 DSGVO). Sie sehen jedes Schreiben im Kundenbereich und geben es frei – nichts geht ohne Sie raus." },
+      { f: "Wer schreibt die Briefe?", a: "FIAON, aus anwaltlich geprüften Vorlagen, mit Ihren Daten und dem passenden Grund (§ 37a BDSG, Art. 16/17/21 DSGVO). Sie sehen jedes Schreiben im Kundenbereich und geben es frei – nichts geht ohne Sie raus." },
       { f: "Wie werden die Schreiben versendet?", a: "Ab dem Paket Pro per Einschreiben durch FIAON; im Paket Start bereiten wir sie vor und Sie versenden selbst. Der Nachweis über den Zugang liegt in Ihrer Akte." },
       { f: "Wie lange dauert es, bis eine Auskunftei antwortet?", a: "Einen Monat nach Zugang, in Ausnahmefällen mit Mitteilung bis zu drei. FIAON verfolgt die Frist und fasst nach; bei Ablehnung ohne Grund folgt die Beschwerde bei der Datenschutzaufsicht (Art. 77 DSGVO)." },
       { f: "Was, wenn ein Gläubiger nicht reagiert?", a: "Dann geht die Aufforderung an die Auskunftei, die selbst prüfen muss – und parallel die Erinnerung mit Frist an den Gläubiger. Sie sehen jeden Schritt und jede Antwort in Ihrer Akte." },
@@ -129,7 +129,7 @@ const en: typeof de = {
       { f: "Can I request my report myself free of charge?", a: "Yes, the data copy under Art. 15 GDPR is free at every credit bureau. The self-disclosure generator under /werkzeuge/selbstauskunft writes the letter. FIAON is worth it for the explanation, the review and everything afterwards." },
     ] },
     { key: "schreiben", titel: "Letters and deadlines", satz: "Deletion requests, objections, instalment offers.", fragen: [
-      { f: "Who writes the letters?", a: "FIAON, from templates reviewed by lawyers, with your data and the fitting ground (Section 31 BDSG, Art. 16/17/21 GDPR). You see every letter in the customer area and approve it — nothing goes out without you." },
+      { f: "Who writes the letters?", a: "FIAON, from templates reviewed by lawyers, with your data and the fitting ground (Section 37a BDSG, Art. 16/17/21 GDPR). You see every letter in the customer area and approve it — nothing goes out without you." },
       { f: "How are the letters sent?", a: "From the Pro plan upwards by registered post through FIAON; in the Start plan we prepare them and you send them yourself. The proof of delivery is in your file." },
       { f: "How long until a credit bureau replies?", a: "One month after receipt, in exceptional cases with notice up to three. FIAON tracks the deadline and follows up; if refused without reason, a complaint to the data protection authority follows (Art. 77 GDPR)." },
       { f: "What if a creditor does not react?", a: "Then the request goes to the credit bureau, which has to check itself — and in parallel the reminder with a deadline to the creditor. You see every step and every reply in your file." },

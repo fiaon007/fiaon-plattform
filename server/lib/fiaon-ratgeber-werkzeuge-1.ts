@@ -19,11 +19,11 @@ export const WERKZEUG_ARTIKEL_1: StartArtikel[] = [
     untertitel: "Ein Löschantrag ist kein Bittbrief. Er ist ein Rechtsanspruch – wenn einer von vier Gründen vorliegt. Welche das sind, was in den Brief gehört und was passiert, wenn die Auskunftei nicht antwortet.",
     teaser: "Vier Gründe machen einen Eintrag angreifbar: fehlende Mahnungen, bestrittene Forderung, abgelaufene Frist, falsche Daten. Für jeden gibt es den passenden Antrag – mit Paragrafen, Frist und Eskalation.",
     kategorie: "eintraege", land: "DE", keyword: "löschantrag schufa vorlage",
-    schlagworte: ["Löschantrag", "Widerspruch SCHUFA", "Art. 17 DSGVO", "§ 31 BDSG", "Musterbrief", "Datenschutzaufsicht"],
+    schlagworte: ["Löschantrag", "Widerspruch SCHUFA", "Art. 17 DSGVO", "§ 37a BDSG", "Musterbrief", "Datenschutzaufsicht"],
     metaTitel: "Löschantrag SCHUFA-Eintrag: Vorlage und vier Gründe",
     metaBeschreibung: "Vier Gründe machen einen SCHUFA-Eintrag angreifbar: fehlende Mahnungen, bestrittene Forderung, Frist abgelaufen, falsche Daten. Der Löschantrag mit Generator.",
     faq: [
-      { frage: "Kann ich jeden SCHUFA-Eintrag löschen lassen?", antwort: "Nein. Ein inhaltlich richtiger und zulässig gemeldeter Eintrag bleibt bis zum Ablauf der Speicherfrist stehen – daran ändert kein Schreiben etwas. Angreifbar ist ein Eintrag, wenn die Meldung die Voraussetzungen des § 31 Abs. 2 BDSG nicht erfüllt hat, wenn die Daten unrichtig sind oder wenn die Löschfrist abgelaufen ist." },
+      { frage: "Kann ich jeden SCHUFA-Eintrag löschen lassen?", antwort: "Nein. Ein inhaltlich richtiger und zulässig gemeldeter Eintrag bleibt bis zum Ablauf der Speicherfrist stehen – daran ändert kein Schreiben etwas. Angreifbar ist ein Eintrag, wenn die Meldung die Voraussetzungen des § 37a Abs. 3 BDSG nicht erfüllt hat, wenn die Daten unrichtig sind oder wenn die Löschfrist abgelaufen ist." },
       { frage: "An wen schicke ich den Löschantrag?", antwort: "An die Auskunftei, die die Daten speichert – sie ist datenschutzrechtlich verantwortlich und muss innerhalb eines Monats antworten (Art. 12 Abs. 3 DSGVO). Parallel lohnt ein Schreiben an den Gläubiger, der die Meldung veranlasst hat: Er kann sie selbst zurücknehmen, und das geht oft schneller." },
       { frage: "Was mache ich, wenn die Auskunftei ablehnt?", antwort: "Beschwerde bei der zuständigen Datenschutzaufsichtsbehörde nach Art. 77 DSGVO – für die SCHUFA ist das der Hessische Beauftragte für Datenschutz und Informationsfreiheit. Das Verfahren ist kostenlos. Zusätzlich gibt es den SCHUFA-Ombudsmann als Schlichtungsstelle." },
       { frage: "Brauche ich einen Anwalt?", antwort: "Für den Antrag selbst nicht – er ist ein formloses Schreiben mit klarem Verlangen und Frist. Ein Anwalt wird sinnvoll, wenn die Auskunftei die Löschung trotz eindeutiger Rechtslage verweigert oder wenn Schadensersatz nach Art. 82 DSGVO im Raum steht. FIAON arbeitet mit anwaltlich geprüften Vorlagen und übernimmt Versand und Nachverfolgung." },
@@ -35,21 +35,21 @@ Ein Löschantrag ist kein Bittbrief. Er ist die Geltendmachung eines Rechts, das
 
 ## Was das Gesetz von einer Meldung verlangt
 
-Eine offene Forderung darf nur dann an eine Auskunftei gemeldet werden, wenn die Voraussetzungen des § 31 Abs. 2 BDSG erfüllt sind. Für den häufigsten Fall – die nicht titulierte, nicht anerkannte Forderung – heißt das nach Nr. 4 der Vorschrift: Die Forderung muss fällig sein, der Schuldner muss **mindestens zweimal schriftlich gemahnt** worden sein, zwischen der ersten Mahnung und der Meldung müssen **mindestens vier Wochen** liegen, der Schuldner muss **rechtzeitig, mindestens aber in der ersten Mahnung, auf die bevorstehende Meldung hingewiesen** worden sein – und er darf die Forderung **nicht bestritten** haben.
+Eine offene Forderung darf nur dann an eine Auskunftei gemeldet werden, wenn die Voraussetzungen des § 37a Abs. 3 BDSG erfüllt sind (bis 19. November 2026: § 31 BDSG). Für den häufigsten Fall – die nicht titulierte, nicht anerkannte Forderung – heißt das nach Nr. 4 der Vorschrift: Die Forderung muss fällig sein, der Schuldner muss **mindestens zweimal schriftlich gemahnt** worden sein, zwischen der ersten Mahnung und der Meldung müssen **mindestens vier Wochen** liegen, der Schuldner muss **vorher, frühestens mit der ersten Mahnung, auf die mögliche Berücksichtigung durch eine Auskunftei hingewiesen** worden sein – und er darf die Forderung **nicht bestritten** haben.
 
 Jede dieser Voraussetzungen ist ein möglicher Angriffspunkt. Fehlt eine, war die Meldung unzulässig – und unzulässig verarbeitete Daten sind nach Art. 17 Abs. 1 Buchst. d DSGVO zu löschen. Das ist kein Ermessen der Auskunftei, sondern eine Pflicht.
 
-*Quelle: § 31 Abs. 2 BDSG; Art. 17 DSGVO.*
+*Quelle: § 37a Abs. 3 BDSG; Art. 17 DSGVO.*
 
 ## Grund 1: Die zwei Mahnungen fehlen
 
-Der häufigste Fall in der Praxis. Ein Versandhändler oder ein Mobilfunkanbieter übergibt an ein Inkassounternehmen, das Inkassounternehmen meldet – und der Betroffene hat vorher eine einzige Zahlungserinnerung gesehen, oft an eine alte Adresse. Die Meldung setzt zwei Mahnungen mit vier Wochen Abstand voraus. Wer sie nicht erhalten hat, kann verlangen, dass der Gläubiger sie vorlegt. Kann er das nicht, ist die Meldung unzulässig.
+Der häufigste Fall in der Praxis. Ein Versandhändler oder ein Mobilfunkanbieter übergibt an ein Inkassounternehmen, das Inkassounternehmen meldet – und der Betroffene hat vorher eine einzige Zahlungserinnerung gesehen, oft an eine alte Adresse. Die Meldung setzt mindestens zwei schriftliche Mahnungen voraus, die erste mindestens vier Wochen vorher. Wer sie nicht erhalten hat, kann verlangen, dass der Gläubiger sie vorlegt. Kann er das nicht, ist die Meldung unzulässig.
 
 Wichtig für den Antrag: Sie müssen nicht beweisen, dass keine Mahnungen kamen. Sie erklären, dass Sie keine erhalten haben, und verlangen die Vorlage. Die Beweislast für die Voraussetzungen der Meldung liegt beim Meldenden.
 
 ## Grund 2: Sie hatten widersprochen
 
-Bestrittene Forderungen dürfen nicht gemeldet werden (§ 31 Abs. 2 Nr. 4 Buchst. d BDSG). Ein Widerspruch muss nicht juristisch begründet sein – ein Schreiben mit dem Inhalt „Ich bestreite diese Forderung, ich habe nichts bestellt“ genügt. Entscheidend ist, dass er vor der Meldung zugegangen ist und dass Sie das belegen können. Deshalb der Rat, der in jedem Ratgeber zum Thema Inkasso steht: schriftlich, nachweisbar, nie am Telefon.
+Bestrittene Forderungen dürfen nicht gemeldet werden (§ 37a Abs. 3 Nr. 4 Buchst. d BDSG). Ein Widerspruch muss nicht juristisch begründet sein – ein Schreiben mit dem Inhalt „Ich bestreite diese Forderung, ich habe nichts bestellt“ genügt. Entscheidend ist, dass er vor der Meldung zugegangen ist und dass Sie das belegen können. Deshalb der Rat, der in jedem Ratgeber zum Thema Inkasso steht: schriftlich, nachweisbar, nie am Telefon.
 
 Ist gemeldet worden, obwohl Sie widersprochen hatten, ist die Meldung von Anfang an rechtswidrig. Der Löschantrag benennt das Datum Ihres Widerspruchs und verlangt die Löschung nach Art. 17 Abs. 1 Buchst. d DSGVO.
 
@@ -153,7 +153,7 @@ Der Unterschied zum Widerspruch: Der Vollstreckungsbescheid ist bereits ein vorl
 
 ## Die Verbindung zur Auskunft
 
-Ein Mahnbescheid allein wird nicht an die SCHUFA gemeldet. Ein Vollstreckungsbescheid dagegen ist eine titulierte Forderung, und für die gelten die Voraussetzungen des § 31 Abs. 2 Nr. 4 BDSG – zwei Mahnungen, kein Widerspruch – nicht. Titulierte Forderungen dürfen nach Nr. 1 der Vorschrift gemeldet werden, ohne dass es auf Ihr Bestreiten ankommt. Das ist der Grund, warum die Widerspruchsfrist die wichtigste Frist im ganzen Weg von der Rechnung zum Eintrag ist: Vor ihr ist eine bestrittene Forderung geschützt, nach ihr nicht mehr.
+Ein Mahnbescheid allein wird nicht an die SCHUFA gemeldet. Ein Vollstreckungsbescheid dagegen ist eine titulierte Forderung, und für die gelten die Voraussetzungen des § 37a Abs. 3 Nr. 4 BDSG – zwei Mahnungen, kein Widerspruch – nicht. Titulierte Forderungen dürfen nach Nr. 1 der Vorschrift gemeldet werden, ohne dass es auf Ihr Bestreiten ankommt. Das ist der Grund, warum die Widerspruchsfrist die wichtigste Frist im ganzen Weg von der Rechnung zum Eintrag ist: Vor ihr ist eine bestrittene Forderung geschützt, nach ihr nicht mehr.
 
 ## Widersprechen oder zahlen?
 
@@ -190,7 +190,7 @@ Aus der FIAON-Praxis: Der Mahnbescheid ist die Stelle, an der Kunden am häufigs
     faq: [
       { frage: "Was muss ein Inkassounternehmen im ersten Schreiben angeben?", antwort: "Nach § 13a Abs. 1 RDG: Name und Anschrift des Auftraggebers, den Forderungsgrund – bei Verträgen den Vertragsgegenstand und das Datum des Vertragsschlusses –, bei abgetretenen Forderungen den ursprünglichen Gläubiger, die Berechnung von Zinsen, sowie Art, Höhe und Entstehungsgrund der Inkassokosten. Bei Ratenvereinbarungen zusätzlich Hinweise zu deren Kosten." },
       { frage: "Was passiert, wenn diese Angaben fehlen?", antwort: "Die Forderung wird dadurch nicht ungültig – aber das Unternehmen verletzt seine Berufspflichten, und Sie sind nicht verpflichtet, auf ein unvollständiges Schreiben zu zahlen. Verlangen Sie die Angaben und Nachweise schriftlich und bestreiten Sie die Forderung bis zur Vorlage. Verstöße können bei der Aufsicht (Bundesamt für Justiz) gemeldet werden." },
-      { frage: "Ist eine Forderung bestritten, wenn ich Nachweise verlange?", antwort: "Ja, wenn Sie es so formulieren: „Ich bestreite die Forderung dem Grunde und der Höhe nach und bitte um Vorlage der Nachweise.“ Eine bestrittene Forderung darf nicht an Auskunfteien gemeldet werden (§ 31 Abs. 2 Nr. 4 Buchst. d BDSG). Heben Sie den Nachweis über den Zugang Ihres Schreibens auf." },
+      { frage: "Ist eine Forderung bestritten, wenn ich Nachweise verlange?", antwort: "Ja, wenn Sie es so formulieren: „Ich bestreite die Forderung dem Grunde und der Höhe nach und bitte um Vorlage der Nachweise.“ Eine bestrittene Forderung darf nicht an Auskunfteien gemeldet werden (§ 37a Abs. 3 Nr. 4 Buchst. d BDSG). Heben Sie den Nachweis über den Zugang Ihres Schreibens auf." },
       { frage: "Darf ich die Nachweise auch bei berechtigten Forderungen verlangen?", antwort: "Ja. Es ist Ihr Recht, zu wissen, wofür Sie zahlen sollen – und die Kostenaufstellung zu prüfen. Stellt sich die Hauptforderung als berechtigt heraus, zahlen Sie sie oder bieten Raten an; die Inkassokosten prüfen Sie getrennt mit dem Inkassokosten-Prüfer." },
       { frage: "Wer beaufsichtigt Inkassounternehmen?", antwort: "Seit 2025 zentral das Bundesamt für Justiz, das die Registrierung nach dem RDG führt und Beschwerden entgegennimmt. Dort können Sie prüfen, ob ein Unternehmen überhaupt registriert ist – ein nicht registriertes „Inkasso“ darf keine Forderungen eintreiben." },
     ],
@@ -222,7 +222,7 @@ Ein dritter, seltenerer Fall: Der Absender ist gar kein registriertes Inkassount
 
 ## Nachweise verlangen ist kein Trick
 
-Manche Betroffene zögern, Nachweise zu verlangen, weil sie fürchten, das wirke wie ein Eingeständnis oder verzögere nur das Unvermeidliche. Beides stimmt nicht. Wer Geld von Ihnen will, muss belegen, wofür – das gilt vor Gericht und davor. Und der Brief, der Nachweise verlangt, enthält einen zweiten Satz, der Sie schützt: „Ich bestreite die Forderung dem Grunde und der Höhe nach.“ Eine bestrittene Forderung darf nach § 31 Abs. 2 Nr. 4 Buchst. d BDSG nicht an Auskunfteien gemeldet werden. Der Brief ist damit der Schutz vor dem Eintrag, solange nichts geklärt ist.
+Manche Betroffene zögern, Nachweise zu verlangen, weil sie fürchten, das wirke wie ein Eingeständnis oder verzögere nur das Unvermeidliche. Beides stimmt nicht. Wer Geld von Ihnen will, muss belegen, wofür – das gilt vor Gericht und davor. Und der Brief, der Nachweise verlangt, enthält einen zweiten Satz, der Sie schützt: „Ich bestreite die Forderung dem Grunde und der Höhe nach.“ Eine bestrittene Forderung darf nach § 37a Abs. 3 Nr. 4 Buchst. d BDSG nicht an Auskunfteien gemeldet werden. Der Brief ist damit der Schutz vor dem Eintrag, solange nichts geklärt ist.
 
 Der [Inkasso-Antwortbrief](/werkzeuge/inkasso-antwort) formuliert genau dieses Schreiben – als Mustertext zum Selbst-Anpassen. Er verlangt die Angaben nach § 13a RDG, setzt eine Frist von 14 Tagen, bestreitet die Forderung bis zur Vorlage und widerspricht jeder Meldung an Auskunfteien.
 

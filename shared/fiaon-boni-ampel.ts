@@ -27,7 +27,7 @@
 // WAS SIE NICHT IST
 // Keine Kreditentscheidung und keine Auskunft über den Kunden an Dritte. Sie
 // steuert die Arbeit im Haus. Wer sie je an eine Bank überträgt, klärt vorher
-// Art. 22 DSGVO und § 31 BDSG (Scoring) — die Ampel ist dafür nicht gebaut.
+// Art. 22 DSGVO und § 37a BDSG (Scoring) — die Ampel ist dafür nicht gebaut.
 // ═══════════════════════════════════════════════════════════════════════════
 
 export type AmpelFarbe = "gruen" | "gelb" | "rot";

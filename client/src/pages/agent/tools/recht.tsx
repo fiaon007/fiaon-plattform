@@ -134,7 +134,7 @@ function Loeschfrist() {
   const e = useMemo(() => {
     if (!art) return null;
     const ed = parse(erledigt), m = parse(gemeldet);
-    if (art === "offen") return { marke: "Keine Frist", farbe: "#b45309", titel: "Keine Löschfrist – der Eintrag bleibt, bis die Forderung erledigt oder die Meldung unzulässig ist.", regel: "Offene Forderungen werden erst nach Erledigung gelöscht (drei Jahre taggenau nach Erledigung). Zuerst prüfen, ob die Meldung zulässig war: zwei Mahnungen, vier Wochen Abstand, Hinweis auf die Meldung, Forderung nicht bestritten (§ 31 Abs. 2 BDSG).", satz: "Solange die Forderung offen ist, läuft keine Löschfrist. Zwei Wege: Wir prüfen, ob die Meldung überhaupt zulässig war – oder Sie begleichen die Forderung innerhalb von 100 Tagen nach der Meldung, dann gilt die kurze Frist von 18 Monaten.", datum: null as Date | null };
+    if (art === "offen") return { marke: "Keine Frist", farbe: "#b45309", titel: "Keine Löschfrist – der Eintrag bleibt, bis die Forderung erledigt oder die Meldung unzulässig ist.", regel: "Offene Forderungen werden erst nach Erledigung gelöscht (drei Jahre taggenau nach Erledigung). Zuerst prüfen, ob die Meldung zulässig war: mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen vor der Meldung, vorher ein Hinweis auf die Auskunftei, Forderung nicht bestritten (§ 37a Abs. 3 BDSG).", satz: "Solange die Forderung offen ist, läuft keine Löschfrist. Zwei Wege: Wir prüfen, ob die Meldung überhaupt zulässig war – oder Sie begleichen die Forderung innerhalb von 100 Tagen nach der Meldung, dann gilt die kurze Frist von 18 Monaten.", datum: null as Date | null };
     if (art === "anfrage") {
       if (!ed) return null;
       const d = plusMonate(ed, 12);
@@ -211,7 +211,7 @@ function Loeschfrist() {
             </div>
             <p className="r-tools-regel">{e.regel}</p>
             <div className="r-tools-stapel">
-              <Satz text={e.satz} grundlage="Grundlage: Verhaltensregeln der Wirtschaftsauskunfteien (Fassung 2024), § 31 BDSG, Art. 17 DSGVO, EuGH C-26/22. Ersetzt keine Prüfung der Datenkopie." />
+              <Satz text={e.satz} grundlage="Grundlage: Verhaltensregeln der Wirtschaftsauskunfteien (Fassung 2024), § 37a BDSG, Art. 17 DSGVO, EuGH C-26/22. Ersetzt keine Prüfung der Datenkopie." />
             </div>
           </>
         )}

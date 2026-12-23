@@ -246,7 +246,7 @@ Nach der Zahlung bleibt ein Eintrag mit Erledigungsvermerk drei Jahre gespeicher
     faq: [
       { frage: "Muss ich ein Inkasso-Schreiben überhaupt beachten?", antwort: "Ja. Ignorieren ist die teuerste Reaktion: Es folgen weitere Gebühren, der Mahnbescheid und unter Umständen die Meldung an die SCHUFA. Prüfen Sie die Forderung und reagieren Sie schriftlich – bezahlen, bestreiten oder Raten anbieten." },
       { frage: "Wie hoch dürfen Inkassokosten sein?", antwort: "Inkassounternehmen dürfen höchstens verlangen, was ein Rechtsanwalt nach dem RVG verlangen dürfte – für Forderungen bis 50 Euro seit 2021 gedeckelt, sonst eine Geschäftsgebühr, die bei unstreitigen Forderungen meist bei 0,5 bis 0,9 liegt. Dazu kommen Auslagen und Verzugszinsen. „Kontoführungsgebühren“, „Adressermittlung“ oder pauschale „Bearbeitungskosten“ sind oft nicht erstattungsfähig." },
-      { frage: "Was passiert, wenn ich der Forderung widerspreche?", antwort: "Ein begründeter schriftlicher Widerspruch verhindert die Meldung an die SCHUFA (§ 31 Abs. 2 BDSG setzt voraus, dass die Forderung nicht bestritten wurde). Das Inkasso muss die Forderung dann belegen oder gerichtlich geltend machen. Widersprechen Sie nur, wenn es einen Grund gibt – ein grundloser Widerspruch verschiebt das Problem." },
+      { frage: "Was passiert, wenn ich der Forderung widerspreche?", antwort: "Ein begründeter schriftlicher Widerspruch verhindert die Meldung an die SCHUFA (§ 37a Abs. 3 BDSG setzt voraus, dass die Forderung nicht bestritten wurde). Das Inkasso muss die Forderung dann belegen oder gerichtlich geltend machen. Widersprechen Sie nur, wenn es einen Grund gibt – ein grundloser Widerspruch verschiebt das Problem." },
       { frage: "Ist die Forderung vielleicht verjährt?", antwort: "Die regelmäßige Verjährung beträgt drei Jahre ab Ende des Jahres, in dem die Forderung entstand (§§ 195, 199 BGB). Eine Forderung aus 2021 verjährt also Ende 2024. Nach Verjährung dürfen Sie die Zahlung verweigern – Sie müssen sich aber ausdrücklich darauf berufen. Titulierte Forderungen (Mahnbescheid, Urteil) verjähren erst nach 30 Jahren." },
       { frage: "Kann ich mit dem Inkasso Raten vereinbaren?", antwort: "In den meisten Fällen ja. Bieten Sie schriftlich eine Rate an, die Sie sicher zahlen können, und bitten Sie um Bestätigung sowie um die Zusage, nach vollständiger Zahlung die Erledigung unverzüglich an die Auskunfteien zu melden." },
     ],
@@ -268,7 +268,7 @@ Nicht oder nur eingeschränkt erstattungsfähig: pauschale „Bearbeitungsgebüh
 
 ## Prüfung 3: Gab es die vorgeschriebenen Mahnungen?
 
-Für die Meldung an die SCHUFA verlangt § 31 Abs. 2 BDSG: zwei schriftliche Mahnungen mit mindestens vier Wochen Abstand, ein Hinweis auf die mögliche Meldung, und keine Bestreitung durch Sie. Die Drohung im Inkassobrief ist also nur dann ein realer Hebel, wenn diese Voraussetzungen erfüllt sind. Fragen Sie nach – schriftlich.
+Für die Meldung an die SCHUFA verlangt § 37a Abs. 3 BDSG ohne Titel oder Anerkenntnis: mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher ein Hinweis auf die mögliche Meldung, und keine Bestreitung durch Sie. Die Drohung im Inkassobrief ist also nur dann ein realer Hebel, wenn diese Voraussetzungen erfüllt sind. Fragen Sie nach – schriftlich.
 
 ## Prüfung 4: Ist die Forderung verjährt?
 

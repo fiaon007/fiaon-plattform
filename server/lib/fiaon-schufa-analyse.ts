@@ -133,7 +133,7 @@ export interface SchufaEintrag {
  *   Hier ist die Frist NICHT abgelaufen — eine Löschung zu behaupten wäre
  *   falsch. Aber die Auskunftei muss nach Art. 15 DSGVO sagen, worauf der
  *   Eintrag beruht und wann er entfällt; und wo die Meldevoraussetzungen des
- *   § 31 Abs. 2 BDSG nicht belegt sind, greift Art. 17 Abs. 1 lit. d.
+ *   § 37a Abs. 3 BDSG nicht belegt sind, greift Art. 17 Abs. 1 lit. d.
  *
  * Diese eine Funktion entscheidet das für BEIDE Seiten: Das Schreiben
  * (fiaon-bonitaet-schreiben.ts) füllt daraus seine zwei Abschnitte, und

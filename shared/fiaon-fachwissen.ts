@@ -65,10 +65,10 @@ export const FACHWISSEN: Fakt[] = [
   },
   {
     key: "meldung-31-bdsg", bereich: "recht",
-    titel: "Wann eine offene Forderung gemeldet werden darf (§ 31 Abs. 2 BDSG)",
-    text: "Eine nicht titulierte Forderung darf nur gemeldet werden, wenn sie fällig und nicht bestritten ist, der Schuldner zweimal schriftlich gemahnt wurde (mindestens vier Wochen Abstand), in der Mahnung auf die Meldung hingewiesen wurde und die Meldung frühestens vier Wochen nach der ersten Mahnung erfolgt. Fehlt eine Voraussetzung, ist der Eintrag angreifbar (Widerspruch, Löschantrag Art. 17 DSGVO). Prüfer: /werkzeuge/eintrag-pruefen, Brief: /werkzeuge/widerspruch.",
-    stand: "2026-09-02", quelle: "§ 31 Abs. 2 BDSG; Art. 16, 17, 77 DSGVO",
-    worte: ["meldung", "mahnung", "bestritten", "31 bdsg", "widerspruch", "loeschantrag", "angreifbar", "titel"],
+    titel: "Wann eine offene Forderung gemeldet werden darf (§ 37a Abs. 3 BDSG)",
+    text: "Eine nicht titulierte Forderung darf nur gemeldet werden, wenn sie fällig und nicht bestritten ist, der Schuldner nach Fälligkeit mindestens zweimal schriftlich gemahnt wurde, die erste Mahnung mindestens vier Wochen zurückliegt und er vorher – frühestens mit der ersten Mahnung – auf die mögliche Berücksichtigung durch eine Auskunftei hingewiesen wurde. Seit 20. November 2026 steht das in § 37a Abs. 3 BDSG (vorher § 31 BDSG). Fehlt eine Voraussetzung, ist der Eintrag angreifbar (Widerspruch, Löschantrag Art. 17 DSGVO). Prüfer: /werkzeuge/eintrag-pruefen, Brief: /werkzeuge/widerspruch.",
+    stand: "2026-12-23", quelle: "§ 37a Abs. 3 BDSG; Art. 16, 17, 77 DSGVO",
+    worte: ["meldung", "mahnung", "bestritten", "37a bdsg", "31 bdsg", "widerspruch", "loeschantrag", "angreifbar", "titel"],
     seiten: ["/werkzeuge/eintrag-pruefen", "/werkzeuge/widerspruch"],
   },
   // ── Recht ─────────────────────────────────────────────────────────────────

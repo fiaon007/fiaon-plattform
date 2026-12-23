@@ -27,8 +27,8 @@
 // · Wortverbote gelten auch hier: no „guaranteed", no „advice", no
 //   „improve your score", no „affiliate". Card, account and limit are goals,
 //   never promises — the bank decides.
-// · Rechtsangaben mit deutscher Norm in Klammern: „two written reminders at
-//   least four weeks apart (Section 31(2) BDSG)".
+// · Rechtsangaben mit deutscher Norm in Klammern: „at least two written
+//   reminders, the first at least four weeks ago (Section 37a(3) BDSG)".
 // · Rechtstexte (Impressum, Privacy, AGB, Widerruf) nur anwaltlich geprüft;
 //   bis dahin gilt: „The German version is legally binding."
 // ═══════════════════════════════════════════════════════════════════════════

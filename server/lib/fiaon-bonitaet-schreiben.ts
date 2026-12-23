@@ -179,7 +179,7 @@ export function loeschantragHtml(a: SchufaAnalyse, e: Empfaenger): string | null
     <p>
       Zu diesen Einträgen bitte ich nach Art. 15 DSGVO um Auskunft, auf wessen Meldung und auf welche Rechtsgrundlage
       sie sich stützen und zu welchem Datum ihre Löschung vorgesehen ist. Soweit die Meldevoraussetzungen des
-      § 31 Abs. 2 BDSG nicht nachgewiesen sind, beantrage ich insoweit die Löschung nach Art. 17 Abs. 1 lit. d DSGVO,
+      § 37a Abs. 3 BDSG (bis 19. November 2026: § 31 Abs. 2 BDSG) nicht nachgewiesen sind, beantrage ich insoweit die Löschung nach Art. 17 Abs. 1 lit. d DSGVO,
       hilfsweise die Einschränkung der Verarbeitung nach Art. 18 DSGVO bis zur Klärung.
     </p>` : "";
 

@@ -84,7 +84,7 @@ Das hat eine praktische Folge, die in vielen Texten zum neuen Score fehlt: Die P
 
 Die Löschfristen. Sie stehen in den Verhaltensregeln der Wirtschaftsauskunfteien und nicht im Score: erledigte Forderungen drei Jahre taggenau, bei vollständigem Ausgleich innerhalb von 100 Tagen nach der Meldung 18 Monate (seit 1. Januar 2025 automatisch), Restschuldbefreiung sechs Monate, Anfragen zwölf Monate. Der [Löschfrist-Rechner](/werkzeuge/loeschfrist) nennt das Datum für Ihren Eintrag.
 
-Auch die Voraussetzungen einer Meldung bleiben: fällige, unbestrittene Forderung, zwei Mahnungen mit mindestens vier Wochen Abstand, rechtzeitiger Hinweis auf die Meldung (§ 31 Abs. 2 BDSG). Und die Rechte: Datenkopie nach Art. 15 DSGVO, Berichtigung nach Art. 16, Löschung nach Art. 17, Beschwerde nach Art. 77. Der neue Score ändert die Rechenweise – nicht das Recht.
+Auch die Voraussetzungen einer Meldung bleiben: fällige, unbestrittene Forderung, mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorheriger Hinweis auf die Meldung (seit 20. November 2026 § 37a Abs. 3 BDSG, vorher § 31 BDSG). Und die Rechte: Datenkopie nach Art. 15 DSGVO, Berichtigung nach Art. 16, Löschung nach Art. 17, Beschwerde nach Art. 77. Der neue Score ändert die Rechenweise – nicht das Recht.
 
 ## Schritt für Schritt: Den neuen Score lesen
 
@@ -99,6 +99,6 @@ Auch die Voraussetzungen einer Meldung bleiben: fällige, unbestrittene Forderun
 
 Niemand kann Punkte „kaufen", und niemand kann versprechen, dass ein bestimmter Wert erreicht wird – auch FIAON nicht. Eine berechtigte, zulässig gemeldete und erledigte Zahlungsstörung wirkt drei Jahre lang nach; das steht so in den veröffentlichten Kriterien, und kein Schreiben ändert es. Was sich ändern lässt, ist alles, was falsch, unzulässig oder verfristet gespeichert ist – und das ist nach unserer Erfahrung aus den Auskünften, die wir prüfen, ein erheblicher Teil.
 
-Aus der FIAON-Praxis: Die Veröffentlichung der Kriterien ist das Beste, was Verbrauchern seit der DSGVO passiert ist. Zum ersten Mal lässt sich belegen, was ein einzelner Eintrag kostet – in Punkten, nicht in Vermutungen. FIAON beschafft die Auskunft, prüft jeden Eintrag gegen § 31 BDSG und die Fristen, versendet die Schreiben und verfolgt die Antworten. Die Tabelle aller Klassen und Kriterien steht auf der Seite [SCHUFA-Score verstehen](/schufa-score-verstehen).`,
+Aus der FIAON-Praxis: Die Veröffentlichung der Kriterien ist das Beste, was Verbrauchern seit der DSGVO passiert ist. Zum ersten Mal lässt sich belegen, was ein einzelner Eintrag kostet – in Punkten, nicht in Vermutungen. FIAON beschafft die Auskunft, prüft jeden Eintrag gegen § 37a BDSG und die Fristen, versendet die Schreiben und verfolgt die Antworten. Die Tabelle aller Klassen und Kriterien steht auf der Seite [SCHUFA-Score verstehen](/schufa-score-verstehen).`,
   },
 ];

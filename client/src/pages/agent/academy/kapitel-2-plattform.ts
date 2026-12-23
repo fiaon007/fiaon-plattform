@@ -146,7 +146,7 @@ export const KAPITEL_2: KapitelInhalt = {
       einleitung: "fiaon.com/ratgeber und fiaon.com/werkzeuge: kostenlose Werkzeuge, die Interessenten zu uns bringen – und die du im Gespräch benutzt.",
       bloecke: [
         kacheln(
-          ["Eintrag prüfen", "/werkzeuge/eintrag-pruefen – fünf Fragen → Einschätzung, ob ein Eintrag angreifbar ist (§ 31 BDSG)."],
+          ["Eintrag prüfen", "/werkzeuge/eintrag-pruefen – fünf Fragen → Einschätzung, ob ein Eintrag angreifbar ist (§ 37a BDSG)."],
           ["Selbstauskunft", "/werkzeuge/selbstauskunft – fertiger Brief für die kostenlose Datenkopie (SCHUFA, KSV1870, CRIF, Intrum)."],
           ["Löschfrist", "/werkzeuge/loeschfrist – taggenaues Löschdatum, 100-Tage-Regel, Restschuldbefreiung."],
           ["Inkassokosten", "/werkzeuge/inkassokosten – zulässige Gebühren nach RVG/§ 13e RDG, Formulierung zur Zurückweisung."],

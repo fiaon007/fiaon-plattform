@@ -781,7 +781,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Darf ein Inkassobüro meine Daten an die SCHUFA melden?",
-      "a": "Nur unter den Voraussetzungen des § 31 Abs. 2 BDSG: fällige, unbestrittene Forderung, zwei Mahnungen, Hinweis auf die Meldung. Fehlt eines davon, ist die Meldung unzulässig."
+      "a": "Nur unter den Voraussetzungen des § 37a Abs. 3 BDSG: fällige, unbestrittene Forderung, mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, und vorher ein Hinweis auf die Meldung. Fehlt eines davon, ist die Meldung unzulässig."
     },
     {
       "f": "Darf FIAON meine Auskunft an Dritte weitergeben?",
@@ -827,7 +827,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "May a debt collector report my data to SCHUFA?",
-      "a": "Only under the conditions of Section 31(2) BDSG: a due, undisputed claim, two reminders, a notice of the report. If one of these is missing, the report is unlawful."
+      "a": "Only under the conditions of Section 37a(3) BDSG: a due, undisputed claim, at least two written reminders, the first at least four weeks ago, and prior notice of the report. If one of these is missing, the report is unlawful."
     },
     {
       "f": "May FIAON pass my report on to third parties?",
@@ -945,7 +945,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Was macht FIAON genau?",
-      "a": "FIAON zeigt Ihnen in der Bonitätsauswertung Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen. Ihre kostenlose Datenkopie von SCHUFA, KSV oder CRIF fordern Sie selbst an und laden sie hoch; FIAON erklärt jede Zeile in Klartext, prüft jeden Eintrag auf Zulässigkeit (§ 31 BDSG) und Verfristung und führt den Schriftwechsel mit Auskunfteien und Gläubigern – anwaltlich geprüfte Vorlagen, Einschreiben, Fristen, Antworten. Für Kunden in Deutschland bereitet FIAON danach Girokonto und Kreditkarte beim Partnerinstitut vor. Über die Vergabe entscheidet die Bank."
+      "a": "FIAON zeigt Ihnen in der Bonitätsauswertung Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen. Ihre kostenlose Datenkopie von SCHUFA, KSV oder CRIF fordern Sie selbst an und laden sie hoch; FIAON erklärt jede Zeile in Klartext, prüft jeden Eintrag auf Zulässigkeit (§ 37a BDSG) und Verfristung und führt den Schriftwechsel mit Auskunfteien und Gläubigern – anwaltlich geprüfte Vorlagen, Einschreiben, Fristen, Antworten. Für Kunden in Deutschland bereitet FIAON danach Girokonto und Kreditkarte beim Partnerinstitut vor. Über die Vergabe entscheidet die Bank."
     },
     {
       "f": "Was kostet FIAON?",
@@ -979,7 +979,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "What exactly does FIAON do?",
-      "a": "In the credit assessment FIAON shows you your creditworthiness as a bank sees it — from your own bank statements. You request your free data copy from SCHUFA, KSV or CRIF yourself and upload it; FIAON explains every line in plain language, checks every entry for lawfulness (Section 31 BDSG) and expiry and handles the correspondence with credit bureaus and creditors — templates reviewed by lawyers, registered post, deadlines, replies. For customers in Germany, FIAON then prepares a current account and a credit card with the partner institution. The bank decides on the issue."
+      "a": "In the credit assessment FIAON shows you your creditworthiness as a bank sees it — from your own bank statements. You request your free data copy from SCHUFA, KSV or CRIF yourself and upload it; FIAON explains every line in plain language, checks every entry for lawfulness (Section 37a BDSG) and expiry and handles the correspondence with credit bureaus and creditors — templates reviewed by lawyers, registered post, deadlines, replies. For customers in Germany, FIAON then prepares a current account and a credit card with the partner institution. The bank decides on the issue."
     },
     {
       "f": "What does FIAON cost?",
@@ -1173,7 +1173,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wer schreibt die Briefe?",
-      "a": "FIAON, aus anwaltlich geprüften Vorlagen, mit Ihren Daten und dem passenden Grund (§ 31 BDSG, Art. 16/17/21 DSGVO). Sie sehen jedes Schreiben im Kundenbereich und geben es frei – nichts geht ohne Sie raus."
+      "a": "FIAON, aus anwaltlich geprüften Vorlagen, mit Ihren Daten und dem passenden Grund (§ 37a BDSG, Art. 16/17/21 DSGVO). Sie sehen jedes Schreiben im Kundenbereich und geben es frei – nichts geht ohne Sie raus."
     },
     {
       "f": "Wie werden die Schreiben versendet?",
@@ -1323,7 +1323,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Who writes the letters?",
-      "a": "FIAON, from templates reviewed by lawyers, with your data and the fitting ground (Section 31 BDSG, Art. 16/17/21 GDPR). You see every letter in the customer area and approve it — nothing goes out without you."
+      "a": "FIAON, from templates reviewed by lawyers, with your data and the fitting ground (Section 37a BDSG, Art. 16/17/21 GDPR). You see every letter in the customer area and approve it — nothing goes out without you."
     },
     {
       "f": "How are the letters sent?",
@@ -1413,7 +1413,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Ist FIAON eine Bank, ein Inkasso oder eine Kanzlei?",
-      "a": "Nichts davon. FIAON ist eine Bonitätsplattform: Bonität aus Sicht einer Bank auswerten, die selbst angeforderte Datenkopie erklären, Einträge nach DSGVO und § 31 BDSG angreifen, Raten verhandeln, Konto und Karte beim Partnerinstitut vorbereiten. Keine Rechtsberatung im Einzelfall, keine Kreditvermittlung, keine eigenen Konten."
+      "a": "Nichts davon. FIAON ist eine Bonitätsplattform: Bonität aus Sicht einer Bank auswerten, die selbst angeforderte Datenkopie erklären, Einträge nach DSGVO und § 37a BDSG angreifen, Raten verhandeln, Konto und Karte beim Partnerinstitut vorbereiten. Keine Rechtsberatung im Einzelfall, keine Kreditvermittlung, keine eigenen Konten."
     },
     {
       "f": "Wie verdient FIAON Geld?",
@@ -1435,7 +1435,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Is FIAON a bank, a debt collector or a law firm?",
-      "a": "None of those. FIAON is a credit platform: assess creditworthiness as a bank sees it, explain the data copy you requested yourself, challenge entries under the GDPR and Section 31 BDSG, negotiate instalments, prepare account and card with the partner institution. No legal advice in individual cases, no credit brokerage, no accounts of its own."
+      "a": "None of those. FIAON is a credit platform: assess creditworthiness as a bank sees it, explain the data copy you requested yourself, challenge entries under the GDPR and Section 37a BDSG, negotiate instalments, prepare account and card with the partner institution. No legal advice in individual cases, no credit brokerage, no accounts of its own."
     },
     {
       "f": "How does FIAON make money?",
@@ -1769,7 +1769,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Darf Inkasso einfach einen SCHUFA-Eintrag machen?",
-      "a": "Nein. § 31 BDSG verlangt unter anderem zwei Mahnungen mit mindestens vier Wochen Abstand, einen rechtzeitigen Hinweis auf die bevorstehende Meldung — und die Forderung darf nicht bestritten sein. Wer rechtzeitig und begründet widerspricht, blockiert die Meldung, bis die Sache geklärt ist."
+      "a": "Nein. Ohne Urteil, Titel oder Anerkenntnis verlangt § 37a BDSG mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher einen Hinweis auf die mögliche Meldung — und die Forderung darf nicht bestritten sein. Wer rechtzeitig und begründet widerspricht, blockiert die Meldung, bis die Sache geklärt ist."
     },
     {
       "f": "Was passiert, wenn ich die Forderung wirklich nicht zahlen kann?",
@@ -1795,7 +1795,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "May a collection agency simply make a SCHUFA entry?",
-      "a": "No. Section 31 BDSG requires among other things two reminders at least four weeks apart, timely notice of the impending report — and the claim must not be disputed. Anyone who objects in time and with reasons blocks the report until the matter is clarified."
+      "a": "No. Without a judgment, title or acknowledgement, Section 37a BDSG requires at least two written reminders, the first at least four weeks ago, prior notice of the possible report — and the claim must not be disputed. Anyone who objects in time and with reasons blocks the report until the matter is clarified."
     },
     {
       "f": "What happens if I really cannot pay the claim?",
@@ -1829,7 +1829,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Kann ich eine vorzeitige Löschung erreichen?",
-      "a": "Bei zulässig gemeldeten, inhaltlich richtigen Einträgen vor Fristablauf grundsätzlich nicht — Anbieter, die das pauschal versprechen, arbeiten unseriös. Angreifbar sind Einträge, die ohne die Voraussetzungen des § 31 BDSG gemeldet wurden, inhaltlich falsch sind oder deren Frist bereits abgelaufen ist. Das ist häufiger, als viele denken."
+      "a": "Bei zulässig gemeldeten, inhaltlich richtigen Einträgen vor Fristablauf grundsätzlich nicht — Anbieter, die das pauschal versprechen, arbeiten unseriös. Angreifbar sind Einträge, die ohne die Voraussetzungen des § 37a BDSG gemeldet wurden, inhaltlich falsch sind oder deren Frist bereits abgelaufen ist. Das ist häufiger, als viele denken."
     },
     {
       "f": "Zählt die Frist ab Rechnung, Mahnung oder Zahlung?",
@@ -1855,7 +1855,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Can I achieve an early deletion?",
-      "a": "For lawfully reported, factually correct entries before the deadline expires, generally not — providers who promise that across the board are not serious. Entries can be challenged if they were reported without the requirements of Section 31 BDSG, are factually wrong or their period has already expired. That is more common than many think."
+      "a": "For lawfully reported, factually correct entries before the deadline expires, generally not — providers who promise that across the board are not serious. Entries can be challenged if they were reported without the requirements of Section 37a BDSG, are factually wrong or their period has already expired. That is more common than many think."
     },
     {
       "f": "Does the period run from the invoice, the reminder or the payment?",
@@ -1937,7 +1937,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Was passiert nach EINER verpassten Rate?",
-      "a": "Eine einzelne verspätete Rate löst noch keinen SCHUFA-Eintrag aus — sie startet die Eskalation: Erinnerung, Mahnung, Verzugskosten. Gefährlich wird es ab der zweiten Mahnung mit Meldedrohung (§ 31 BDSG verlangt genau diese Kette vor einer Meldung). Wer in dieser Phase reagiert und zahlt oder eine Vereinbarung trifft, verhindert den Eintrag fast immer."
+      "a": "Eine einzelne verspätete Rate löst noch keinen SCHUFA-Eintrag aus — sie startet die Eskalation: Erinnerung, Mahnung, Verzugskosten. Gefährlich wird es ab der zweiten Mahnung mit Meldedrohung (§ 37a BDSG verlangt genau diese Kette vor einer Meldung). Wer in dieser Phase reagiert und zahlt oder eine Vereinbarung trifft, verhindert den Eintrag fast immer."
     },
     {
       "f": "Rücklastschrift — wie schlimm ist das?",
@@ -1963,7 +1963,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "What happens after ONE missed instalment?",
-      "a": "A single late instalment does not yet trigger a SCHUFA entry — it starts the escalation: reminder, formal reminder, default costs. It becomes dangerous from the second reminder with a threat of reporting (Section 31 BDSG requires exactly this chain before a report). Anyone who reacts in this phase and pays or reaches an agreement almost always prevents the entry."
+      "a": "A single late instalment does not yet trigger a SCHUFA entry — it starts the escalation: reminder, formal reminder, default costs. It becomes dangerous from the second reminder with a threat of reporting (Section 37a BDSG requires exactly this chain before a report). Anyone who reacts in this phase and pays or reaches an agreement almost always prevents the entry."
     },
     {
       "f": "A returned direct debit — how bad is that?",
@@ -2393,7 +2393,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/werkzeuge/widerspruch": [
     {
       "f": "Kann ich mit diesem Schreiben jeden Eintrag löschen lassen?",
-      "a": "Nein. Ein inhaltlich richtiger, zulässig gemeldeter Eintrag bleibt bis zum Ablauf der Speicherfrist – auch nach dem besten Brief. Das Schreiben wirkt dort, wo die Meldung die gesetzlichen Voraussetzungen nicht erfüllt hat (§ 31 Abs. 2 BDSG), wo Daten falsch sind (Art. 16 DSGVO) oder wo die Frist abgelaufen ist (Art. 17 DSGVO)."
+      "a": "Nein. Ein inhaltlich richtiger, zulässig gemeldeter Eintrag bleibt bis zum Ablauf der Speicherfrist – auch nach dem besten Brief. Das Schreiben wirkt dort, wo die Meldung die gesetzlichen Voraussetzungen nicht erfüllt hat (§ 37a Abs. 3 BDSG), wo Daten falsch sind (Art. 16 DSGVO) oder wo die Frist abgelaufen ist (Art. 17 DSGVO)."
     },
     {
       "f": "Schreibe ich an die Auskunftei oder an den Gläubiger?",
@@ -2415,7 +2415,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/en/tools/deletion-request": [
     {
       "f": "Can I have every entry deleted with this letter?",
-      "a": "No. A factually correct, lawfully reported entry stays until the storage period expires – even after the best letter. The letter works where the report did not meet the legal requirements (Section 31(2) BDSG), where data is wrong (Article 16 GDPR) or where the period has expired (Article 17 GDPR)."
+      "a": "No. A factually correct, lawfully reported entry stays until the storage period expires – even after the best letter. The letter works where the report did not meet the legal requirements (Section 37a(3) BDSG), where data is wrong (Article 16 GDPR) or where the period has expired (Article 17 GDPR)."
     },
     {
       "f": "Do I write to the credit bureau or to the creditor?",
@@ -2453,7 +2453,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Führt ein Mahnbescheid zu einem SCHUFA-Eintrag?",
-      "a": "Der Mahnbescheid selbst nicht. Ein Vollstreckungsbescheid oder ein Urteil ist dagegen eine titulierte Forderung, die unabhängig von § 31 Abs. 2 Nr. 4 BDSG gemeldet werden darf – auch wenn Sie die Forderung bestreiten. Deshalb ist die Widerspruchsfrist die wichtigste Frist im ganzen Weg."
+      "a": "Der Mahnbescheid selbst nicht. Ein Vollstreckungsbescheid oder ein Urteil ist dagegen eine titulierte Forderung, die unabhängig von § 37a Abs. 3 Nr. 4 BDSG gemeldet werden darf – auch wenn Sie die Forderung bestreiten. Deshalb ist die Widerspruchsfrist die wichtigste Frist im ganzen Weg."
     }
   ],
   "/en/tools/court-payment-order": [
@@ -2475,13 +2475,13 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Does a court payment order lead to a SCHUFA entry?",
-      "a": "The court payment order itself does not. An enforcement order or a judgment, by contrast, is a titled claim that may be reported regardless of Section 31(2) no. 4 BDSG – even if you dispute the claim. That is why the objection deadline is the most important deadline on the whole route."
+      "a": "The court payment order itself does not. An enforcement order or a judgment, by contrast, is a titled claim that may be reported regardless of Section 37a(3) no. 4 BDSG – even if you dispute the claim. That is why the objection deadline is the most important deadline on the whole route."
     }
   ],
   "/werkzeuge/inkasso-antwort": [
     {
       "f": "Muss ich auf einen Inkassobrief überhaupt antworten?",
-      "a": "Rechtlich nicht – aber Schweigen ist die schlechteste Antwort. Ein bestrittener Anspruch darf nicht an Auskunfteien gemeldet werden (§ 31 Abs. 2 Nr. 4 Buchst. d BDSG); wer nicht widerspricht, bestreitet nicht. Ein kurzes, sachliches Schreiben schützt Sie vor der Meldung und zwingt das Inkasso, seine Unterlagen zu zeigen."
+      "a": "Rechtlich nicht – aber Schweigen ist die schlechteste Antwort. Ein bestrittener Anspruch darf nicht an Auskunfteien gemeldet werden (§ 37a Abs. 3 Nr. 4 Buchst. d BDSG); wer nicht widerspricht, bestreitet nicht. Ein kurzes, sachliches Schreiben schützt Sie vor der Meldung und zwingt das Inkasso, seine Unterlagen zu zeigen."
     },
     {
       "f": "Was muss ein Inkassounternehmen mir mitteilen?",
@@ -2503,7 +2503,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/en/tools/reply-to-debt-collector": [
     {
       "f": "Do I have to reply to a debt collection letter at all?",
-      "a": "Not legally – but silence is the worst reply. A disputed claim may not be reported to credit bureaus (Section 31(2) no. 4(d) BDSG); anyone who does not object does not dispute. A short, factual letter protects you from the report and forces the debt collector to show its documents."
+      "a": "Not legally – but silence is the worst reply. A disputed claim may not be reported to credit bureaus (Section 37a(3) no. 4(d) BDSG); anyone who does not object does not dispute. A short, factual letter protects you from the report and forces the debt collector to show its documents."
     },
     {
       "f": "What must a debt collection company tell me?",
@@ -2537,7 +2537,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wie hoch dürfen Verzugszinsen sein?",
-      "a": "Fünf Prozentpunkte über dem Basiszinssatz der Bundesbank (§ 288 Abs. 1 BGB); der Basiszinssatz wird zum 1. Januar und 1. Juli festgesetzt. Ein höherer Zins ist nur zulässig, wenn er vertraglich vereinbart oder als konkreter Schaden nachgewiesen ist – etwa, weil der Gläubiger selbst einen teureren Kredit in Anspruch nehmen musste."
+      "a": "Fünf Prozentpunkte über dem Basiszinssatz der Bundesbank (§ 288 Abs. 1 BGB); der Basiszinssatz wird zum 1. Januar und 1. Juli festgesetzt. Im zweiten Halbjahr 2026 sind das 6,52 Prozent pro Jahr, ab 1. Januar 2027 7,02 Prozent (Basiszinssatz 2,02 Prozent). Ein höherer Zins ist nur zulässig, wenn er vertraglich vereinbart oder als konkreter Schaden nachgewiesen ist – etwa, weil der Gläubiger selbst einen teureren Kredit in Anspruch nehmen musste."
     },
     {
       "f": "Was tue ich mit überhöhten Gebühren?",
@@ -2559,7 +2559,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "How high may default interest be?",
-      "a": "Five percentage points above the Bundesbank base rate (Section 288(1) BGB); the base rate is set on 1 January and 1 July. A higher rate is permissible only if agreed in the contract or proven as specific damage – for example because the creditor itself had to take out a more expensive loan."
+      "a": "Five percentage points above the Bundesbank base rate (Section 288(1) BGB); the base rate is set on 1 January and 1 July. In the second half of 2026 that is 6.52 per cent a year, from 1 January 2027 it is 7.02 per cent (base rate 2.02 per cent). A higher rate is permissible only if agreed in the contract or proven as specific damage – for example because the creditor itself had to take out a more expensive loan."
     },
     {
       "f": "What do I do with excessive fees?",
@@ -2581,7 +2581,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Verhindert ein Ratenplan den SCHUFA-Eintrag?",
-      "a": "Nicht automatisch, aber oft: Solange eine Ratenvereinbarung besteht und eingehalten wird, gilt die Forderung in der Regel nicht mehr als fällig im Sinne von § 31 Abs. 2 BDSG – eine Meldung wäre angreifbar. Deshalb steht im Schreiben die Bitte um Bestätigung, dass während der Ratenzahlung keine Meldung erfolgt. Lassen Sie sich das schriftlich geben."
+      "a": "Nicht automatisch, aber oft: Solange eine Ratenvereinbarung besteht und eingehalten wird, gilt die Forderung in der Regel nicht mehr als fällig im Sinne von § 37a Abs. 3 BDSG – eine Meldung wäre angreifbar. Deshalb steht im Schreiben die Bitte um Bestätigung, dass während der Ratenzahlung keine Meldung erfolgt. Lassen Sie sich das schriftlich geben."
     },
     {
       "f": "Ist eine Ratenvereinbarung ein Schuldanerkenntnis?",
@@ -2603,7 +2603,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Does an instalment plan prevent the SCHUFA entry?",
-      "a": "Not automatically, but often: as long as an instalment agreement exists and is kept, the claim is usually no longer considered due within the meaning of Section 31(2) BDSG – a report could be challenged. That is why the letter asks for confirmation that no report is made during the instalments. Get that in writing."
+      "a": "Not automatically, but often: as long as an instalment agreement exists and is kept, the claim is usually no longer considered due within the meaning of Section 37a(3) BDSG – a report could be challenged. That is why the letter asks for confirmation that no report is made during the instalments. Get that in writing."
     },
     {
       "f": "Is an instalment agreement an acknowledgement of debt?",
@@ -2621,7 +2621,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Woher stammen die Regeln in den Werkzeugen?",
-      "a": "Aus den veröffentlichten Quellen: Verhaltensregeln der Wirtschaftsauskunfteien (Fassung 2024), § 31 BDSG, Art. 15 und 17 DSGVO, § 6a PAngV, §§ 195 ff. und 500 ff. BGB, RVG für Inkassokosten sowie der Rechtsprechung von BGH und EuGH. Jedes Werkzeug nennt seine Grundlage unten auf der Seite."
+      "a": "Aus den veröffentlichten Quellen: Verhaltensregeln der Wirtschaftsauskunfteien (Fassung 2024), § 37a BDSG, Art. 15 und 17 DSGVO, § 6a PAngV, §§ 195 ff. und 500 ff. BGB, RVG für Inkassokosten sowie der Rechtsprechung von BGH und EuGH. Jedes Werkzeug nennt seine Grundlage unten auf der Seite."
     },
     {
       "f": "Warum stellt FIAON das kostenlos bereit?",
@@ -2639,7 +2639,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Where do the rules in the tools come from?",
-      "a": "From the published sources: the code of conduct of the credit bureaus (2024 version), Section 31 BDSG, Articles 15 and 17 GDPR, Section 6a PAngV, Sections 195 ff. and 500 ff. BGB, the RVG for debt collection costs and the case law of the Federal Court of Justice and the European Court of Justice. Every tool names its basis at the bottom of the page."
+      "a": "From the published sources: the code of conduct of the credit bureaus (2024 version), Section 37a BDSG, Articles 15 and 17 GDPR, Section 6a PAngV, Sections 195 ff. and 500 ff. BGB, the RVG for debt collection costs and the case law of the Federal Court of Justice and the European Court of Justice. Every tool names its basis at the bottom of the page."
     },
     {
       "f": "Why does FIAON provide this for free?",
@@ -2944,7 +2944,7 @@ export const SEO_GLOSSAR: { wort: string; text: string }[] = [
   },
   {
     "wort": "Bestrittene Forderung",
-    "text": "Eine Forderung, der Sie begründet widersprochen haben. Sie darf nicht an Auskunfteien gemeldet werden (§ 31 BDSG) — der rechtzeitige, schriftliche Widerspruch ist deshalb Ihr stärkstes Werkzeug gegen drohende Einträge."
+    "text": "Eine Forderung, der Sie begründet widersprochen haben. Sie darf nicht an Auskunfteien gemeldet werden (§ 37a BDSG) — der rechtzeitige, schriftliche Widerspruch ist deshalb Ihr stärkstes Werkzeug gegen drohende Einträge."
   },
   {
     "wort": "Bonität",
@@ -3019,8 +3019,8 @@ export const SEO_GLOSSAR: { wort: string; text: string }[] = [
     "text": "Das gerichtliche Mahnverfahren (gelber Umschlag): Das Gericht prüft die Forderung NICHT inhaltlich. Gegen einen Mahnbescheid haben Sie 14 Tage für den Widerspruch — das Formular liegt bei. Verstreichen lassen führt zum Vollstreckungsbescheid."
   },
   {
-    "wort": "Meldung (§ 31 BDSG)",
-    "text": "Eine offene Forderung darf nur unter Voraussetzungen an Auskunfteien gemeldet werden: zwei Mahnungen mit mindestens vier Wochen Abstand, rechtzeitiger Hinweis auf die Meldung, Forderung nicht bestritten. Fehlt eine, ist der Eintrag angreifbar."
+    "wort": "Meldung (§ 37a BDSG)",
+    "text": "Eine offene Forderung darf nur unter Voraussetzungen an Auskunfteien gemeldet werden: mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher ein Hinweis auf die Meldung, Forderung nicht bestritten. Fehlt eine, ist der Eintrag angreifbar. Bis zum 19. November 2026 stand die Regel in § 31 BDSG."
   },
   {
     "wort": "Negativmerkmal",
@@ -3108,7 +3108,7 @@ export const SEO_GLOSSAR_EN: { wort: string; text: string }[] = [
   },
   {
     "wort": "Disputed claim",
-    "text": "A claim you have objected to with reasons. It may not be reported to credit bureaus (Section 31 BDSG) — the timely, written objection is therefore your strongest tool against impending entries."
+    "text": "A claim you have objected to with reasons. It may not be reported to credit bureaus (Section 37a BDSG) — the timely, written objection is therefore your strongest tool against impending entries."
   },
   {
     "wort": "Creditworthiness (Bonität)",
@@ -3183,8 +3183,8 @@ export const SEO_GLOSSAR_EN: { wort: string; text: string }[] = [
     "text": "The court dunning procedure (yellow envelope): the court does NOT examine the claim on its merits. Against a court payment order you have 14 days to object — the form is enclosed. Letting it pass leads to an enforcement order."
   },
   {
-    "wort": "Report (Section 31 BDSG)",
-    "text": "An open claim may only be reported to credit bureaus under conditions: two reminders at least four weeks apart, timely notice of the report, claim not disputed. If one is missing, the entry can be challenged."
+    "wort": "Report (Section 37a BDSG)",
+    "text": "An open claim may only be reported to credit bureaus under conditions: at least two written reminders, the first at least four weeks ago, prior notice of the report, claim not disputed. If one is missing, the entry can be challenged. Until 19 November 2026 the rule stood in Section 31 BDSG."
   },
   {
     "wort": "Negative feature (Negativmerkmal)",

@@ -2,7 +2,7 @@
 // Der FAQ-Generator teilt an „const en".
 const de = {
   metaTitel: "SCHUFA-Eintrag löschen lassen · Fristen, Rechte, Weg",
-  metaBeschreibung: "SCHUFA-Eintrag löschen lassen: Welche Einträge angreifbar sind (§ 31 BDSG), alle Löschfristen als Tabelle, der Weg in vier Schritten mit kostenlosen Werkzeugen – und woran Sie unseriöse Anbieter erkennen.",
+  metaBeschreibung: "SCHUFA-Eintrag löschen lassen: Welche Einträge angreifbar sind (§ 37a BDSG), alle Löschfristen als Tabelle, der Weg in vier Schritten mit kostenlosen Werkzeugen – und woran Sie unseriöse Anbieter erkennen.",
   seoTitel: "SCHUFA-Eintrag löschen lassen · Fristen, Rechte, Weg",
   seoBeschreibung: "Welche Einträge angreifbar sind, alle Löschfristen als Tabelle, der Weg in vier Schritten – mit kostenlosen Werkzeugen.",
   artikel: "SCHUFA-Eintrag löschen lassen: Fristen, Rechte und der Weg", krume: "SCHUFA-Eintrag löschen",
@@ -11,7 +11,7 @@ const de = {
   lead: "Nicht jeder Eintrag muss bleiben: Viele sind falsch gemeldet, verfristet oder ohne die gesetzlichen Voraussetzungen eingetragen. Hier stehen die Regeln, die Fristen und der Weg — Schritt für Schritt.",
   angreifbarTitel: "Welche Einträge angreifbar sind", angreifbarLead: "Drei Angriffspunkte, die in der Praxis am häufigsten tragen.",
   angreifbar: [
-    { tag: "§ 31 BDSG", titel: "Ohne die Voraussetzungen gemeldet", text: "Eine offene Forderung darf nur gemeldet werden nach zwei Mahnungen mit vier Wochen Abstand, rechtzeitigem Hinweis auf die Meldung — und nur, wenn Sie die Forderung nicht bestritten haben. In der Praxis fehlt erstaunlich oft eine dieser Voraussetzungen. Dann ist der Eintrag angreifbar, selbst wenn die Forderung selbst berechtigt war." },
+    { tag: "§ 37a BDSG", titel: "Ohne die Voraussetzungen gemeldet", text: "Eine offene Forderung darf ohne Urteil, Titel oder Anerkenntnis nur gemeldet werden, wenn mindestens zwei schriftliche Mahnungen kamen, die erste mindestens vier Wochen zurückliegt, Sie vorher auf die Auskunftei hingewiesen wurden — und nur, wenn Sie die Forderung nicht bestritten haben. Seit dem 20. November 2026 steht diese Regel in § 37a Abs. 3 BDSG (vorher § 31 BDSG). In der Praxis fehlt erstaunlich oft eine dieser Voraussetzungen. Dann ist der Eintrag angreifbar, selbst wenn die Forderung selbst berechtigt war." },
     { tag: "Fristablauf", titel: "Verfristet und trotzdem noch da", text: "Drei Jahre nach Erledigung, 18 Monate bei der 100-Tage-Regel, sechs Monate nach Restschuldbefreiung, zwölf Monate für Kreditanfragen: Wer die Fristen kennt, findet Einträge, die längst gelöscht sein müssten. Eine überschrittene Frist ist der klarste Löschgrund überhaupt." },
     { tag: "Art. 16 DSGVO", titel: "Schlicht falsch", text: "Falscher Betrag, falsches Datum, falsche Person, doppelt gemeldet, Erledigung nie nachgetragen: Unrichtige Daten müssen berichtigt werden — unverzüglich, nicht irgendwann. Der Abgleich von Datenkopie und eigenen Unterlagen bringt es an den Tag." },
   ],
@@ -30,7 +30,7 @@ const de = {
   schritt: "Schritt",
   schritte: [
     { name: "Datenkopie anfordern", text: "Kostenlos nach Art. 15 DSGVO bei SCHUFA, KSV und CRIF. Nur die Datenkopie zeigt alle Einträge mit Meldedatum, Erledigungsdatum und meldender Stelle — die Bezahlprodukte zeigen nicht mehr." },
-    { name: "Jeden Eintrag gegen die Regeln halten", text: "Zulässig gemeldet ist eine offene Forderung nur unter den Voraussetzungen des § 31 BDSG: mindestens zwei Mahnungen, vier Wochen Abstand, rechtzeitiger Hinweis auf die drohende Meldung, Forderung nicht bestritten. Fehlt eine Voraussetzung, ist der Eintrag angreifbar — unabhängig davon, ob die Forderung berechtigt war." },
+    { name: "Jeden Eintrag gegen die Regeln halten", text: "Zulässig gemeldet ist eine offene Forderung nur unter den Voraussetzungen des § 37a Abs. 3 BDSG: mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher ein Hinweis auf die mögliche Meldung, Forderung nicht bestritten. Fehlt eine Voraussetzung, ist der Eintrag angreifbar — unabhängig davon, ob die Forderung berechtigt war." },
     { name: "Löschung oder Berichtigung verlangen", text: "Schriftlich an die Auskunftei UND an die meldende Stelle, mit Begründung und Frist (üblich: vier Wochen). Grundlage sind Art. 17 DSGVO (Löschung) und Art. 16 DSGVO (Berichtigung). Die Auskunftei muss prüfen und antworten." },
     { name: "Bei Weigerung: Beschwerde und Aufsicht", text: "Bleibt die Auskunftei untätig, sind der Ombudsmann und die Datenschutz-Aufsichtsbehörde der nächste Schritt — kostenlos. Parallel lohnt der Blick auf die Frist: Viele Einträge sind schlicht verfristet und müssen ohnehin weg." },
   ],
@@ -43,7 +43,7 @@ const de = {
     { f: "Bringt die Löschung eines Eintrags wirklich etwas?", a: "Ja, oft erheblich: Negativeinträge sind das schwerste Einzelmerkmal im Score. Fällt der Eintrag, verbessern sich Score-Klasse und Konditionen — vom Handyvertrag über die Wohnung bis zum Kreditzins. Die Wirkung tritt nicht über Nacht ein; die Auskunfteien rechnen ihre Scores in Abständen neu." },
     { f: "Kann ich das auch bei KSV (Österreich) und CRIF (Schweiz) machen?", a: "Ja. Die DSGVO gilt in Österreich unmittelbar, die Schweiz hat mit dem revidierten DSG vergleichbare Auskunfts- und Berichtigungsrechte. Die Fristen und Gepflogenheiten unterscheiden sich im Detail — die Länderseiten für Österreich und die Schweiz erklären sie." },
   ],
-  fuss: "Redaktionelle Einordnung nach § 31 BDSG, Art. 15–17 DSGVO und den Verhaltensregeln der Wirtschaftsauskunfteien (Fassung 2024), Stand August 2026. Keine Rechtsberatung im Einzelfall. FIAON verspricht keine Löschung berechtigter, zulässig gemeldeter Einträge.",
+  fuss: "Redaktionelle Einordnung nach § 37a BDSG, Art. 15–17 DSGVO und den Verhaltensregeln der Wirtschaftsauskunfteien (Fassung 2024), Stand August 2026, Meldevoraussetzungen Stand Dezember 2026. Keine Rechtsberatung im Einzelfall. FIAON verspricht keine Löschung berechtigter, zulässig gemeldeter Einträge.",
   weiterTitel: "Zum Weiterlesen",
   weiter: [
     { href: "/eintrag-verjaehrung", titel: "Eintrag & Verjährung", text: "Der Fristen-Checker: Wann Ihr Eintrag verschwinden muss — taggenau gerechnet." },
@@ -56,16 +56,16 @@ const de = {
 };
 const en: typeof de = {
   metaTitel: "Deleting a SCHUFA entry · deadlines, rights, route",
-  metaBeschreibung: "Deleting a SCHUFA entry: which entries can be challenged (Section 31 BDSG), all deletion periods as a table, the route in four steps with free tools.",
+  metaBeschreibung: "Deleting a SCHUFA entry: which entries can be challenged (Section 37a BDSG), all deletion periods as a table, the route in four steps with free tools.",
   seoTitel: "Deleting a SCHUFA entry: deadlines, rights, route | FIAON",
-  seoBeschreibung: "Deleting a SCHUFA entry: which entries can be challenged (Section 31 BDSG), all deletion periods as a table, the route in four steps with free tools.",
+  seoBeschreibung: "Deleting a SCHUFA entry: which entries can be challenged (Section 37a BDSG), all deletion periods as a table, the route in four steps with free tools.",
   artikel: "Deleting a SCHUFA entry: deadlines, rights and the route", krume: "Deleting a SCHUFA entry",
   howto: "Deleting a SCHUFA entry: the route in four steps",
   pille: "Know your rights · use the deadlines", h1a: "Deleting a ", h1b: "SCHUFA entry.",
   lead: "Not every entry has to stay: many are wrongly reported, past their deadline or recorded without the legal requirements. Here are the rules, the deadlines and the route — step by step.",
   angreifbarTitel: "Which entries can be challenged", angreifbarLead: "Three points of attack that most often succeed in practice.",
   angreifbar: [
-    { tag: "Section 31 BDSG", titel: "Reported without the requirements", text: "An open claim may only be reported after two reminders four weeks apart and a timely notice of the report — and only if you have not disputed the claim. In practice one of these requirements is missing surprisingly often. Then the entry can be challenged, even if the claim itself was justified." },
+    { tag: "Section 37a BDSG", titel: "Reported without the requirements", text: "Without a judgment, title or acknowledgement, an open claim may only be reported if you received at least two written reminders, the first at least four weeks ago, and were told about the credit bureau beforehand — and only if you have not disputed the claim. Since 20 November 2026 this rule has stood in Section 37a(3) BDSG (previously Section 31 BDSG). In practice one of these requirements is missing surprisingly often. Then the entry can be challenged, even if the claim itself was justified." },
     { tag: "Expired period", titel: "Past its deadline and still there", text: "Three years after settlement, 18 months under the 100-day rule, six months after discharge of residual debt, twelve months for loan enquiries: anyone who knows the periods finds entries that should have been deleted long ago. An exceeded period is the clearest ground for deletion of all." },
     { tag: "Article 16 GDPR", titel: "Simply wrong", text: "Wrong amount, wrong date, wrong person, reported twice, settlement never recorded: inaccurate data must be rectified — without delay, not at some point. Comparing the data copy with your own documents brings it to light." },
   ],
@@ -84,7 +84,7 @@ const en: typeof de = {
   schritt: "Step",
   schritte: [
     { name: "Request the data copy", text: "Free under Article 15 GDPR from SCHUFA, KSV and CRIF. Only the data copy shows all entries with reporting date, settlement date and reporting body — the paid products show less." },
-    { name: "Hold every entry against the rules", text: "An open claim is lawfully reported only under the requirements of Section 31 BDSG: at least two reminders, four weeks apart, timely notice of the impending report, claim not disputed. If one requirement is missing, the entry can be challenged — regardless of whether the claim was justified." },
+    { name: "Hold every entry against the rules", text: "An open claim is lawfully reported only under the requirements of Section 37a(3) BDSG: at least two written reminders, the first at least four weeks ago, prior notice of the possible report, claim not disputed. If one requirement is missing, the entry can be challenged — regardless of whether the claim was justified." },
     { name: "Demand deletion or rectification", text: "In writing to the credit bureau AND to the reporting body, with reasons and a deadline (usually four weeks). The basis is Article 17 GDPR (deletion) and Article 16 GDPR (rectification). The credit bureau must examine and reply." },
     { name: "If refused: complaint and supervisory authority", text: "If the credit bureau does nothing, the ombudsman and the data protection supervisory authority are the next step — free of charge. In parallel it is worth looking at the deadline: many entries are simply past their period and have to go anyway." },
   ],
@@ -97,7 +97,7 @@ const en: typeof de = {
     { f: "Does deleting an entry really achieve anything?", a: "Yes, often considerably: negative entries are the heaviest single feature in the score. If the entry falls away, score class and conditions improve — from the mobile contract to the flat to the loan interest rate. The effect does not occur overnight; the credit bureaus recalculate their scores at intervals." },
     { f: "Can I do this with KSV (Austria) and CRIF (Switzerland) too?", a: "Yes. The GDPR applies directly in Austria; Switzerland has comparable rights to information and rectification under the revised Data Protection Act (DSG). The deadlines and customs differ in detail — the country pages for Austria and Switzerland explain them." },
   ],
-  fuss: "Editorial assessment under Section 31 BDSG, Articles 15–17 GDPR and the code of conduct of the credit bureaus (2024 version), as of August 2026. No legal advice in individual cases. FIAON promises no deletion of justified, lawfully reported entries.",
+  fuss: "Editorial assessment under Section 37a BDSG, Articles 15–17 GDPR and the code of conduct of the credit bureaus (2024 version), as of August 2026, reporting requirements as of December 2026. No legal advice in individual cases. FIAON promises no deletion of justified, lawfully reported entries.",
   weiterTitel: "Further reading",
   weiter: [
     { href: "/eintrag-verjaehrung", titel: "Entries and limitation periods", text: "The deadline checker: when your entry has to disappear — calculated to the day." },

@@ -24,7 +24,7 @@ const de = {
   stufeUeberschritten: "Frist überschritten", stufeKurz: "Kurze Frist", stufeRegulaer: "Reguläre Frist",
   naechsterSchritt: "Ihr nächster Schritt", fiaonUebernimmt: "FIAON übernimmt das",
   offenTitel: "Keine Löschfrist – der Eintrag bleibt, bis die Forderung erledigt oder die Meldung unzulässig ist.",
-  offenRegel: "Offene Forderungen werden erst nach Erledigung gelöscht (drei Jahre taggenau nach Erledigung). Prüfen Sie zuerst, ob die Meldung überhaupt zulässig war: zwei Mahnungen, vier Wochen Abstand, Hinweis auf die Meldung, Forderung nicht bestritten (§ 31 Abs. 2 BDSG).",
+  offenRegel: "Offene Forderungen werden erst nach Erledigung gelöscht (drei Jahre taggenau nach Erledigung). Prüfen Sie zuerst, ob die Meldung überhaupt zulässig war: mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen vor der Meldung, vorher ein Hinweis auf die Auskunftei, Forderung nicht bestritten (§ 37a Abs. 3 BDSG).",
   offenSchritt: "Werkzeug „Ist mein Eintrag angreifbar?“ nutzen – oder die Forderung innerhalb von 100 Tagen nach der Meldung begleichen, dann gilt die kurze Frist von 18 Monaten.",
   offenLink: "Eintrag prüfen",
   bitteAnfrage: "Bitte das Datum der Anfrage eingeben.", bitteRsb: "Bitte das Datum der Restschuldbefreiung eingeben.", bitteErledigt: "Bitte das Erledigungsdatum eingeben.",
@@ -41,7 +41,7 @@ const de = {
   schrittKurz: "Den Gläubiger schriftlich auffordern, die Erledigung zu melden, und die Auskunftei auf die 100-Tage-Regel hinweisen. Löschdatum im Kalender.",
   schrittRegulaer: "Prüfen, ob die Meldung überhaupt zulässig war – wenn Voraussetzungen fehlen, ist der Eintrag vor Ablauf der Frist angreifbar.",
   linkVorbei: "Datenkopie anfordern", linkRegel: "Die 100-Tage-Regel",
-  fuss: "Grundlage: Verhaltensregeln der Wirtschaftsauskunfteien (Fassung 2024), § 31 BDSG, Art. 17 DSGVO, EuGH C-26/22. Das Werkzeug ersetzt keine Prüfung Ihrer Datenkopie. Nichts wird gespeichert.",
+  fuss: "Grundlage: Verhaltensregeln der Wirtschaftsauskunfteien (Fassung 2024), § 37a BDSG, Art. 17 DSGVO, EuGH C-26/22. Das Werkzeug ersetzt keine Prüfung Ihrer Datenkopie. Nichts wird gespeichert.",
   zwischenrufFett: "Frist läuft – oder längst abgelaufen?", zwischenruf: " Laden Sie Ihre kostenlose Datenkopie hoch: FIAON prüft jede Frist und verlangt die Löschung, wo sie fällig ist.", zwischenrufKnopf: "FIAON übernimmt das",
 };
 const en: typeof de = {
@@ -67,7 +67,7 @@ const en: typeof de = {
   stufeUeberschritten: "Deadline exceeded", stufeKurz: "Short period", stufeRegulaer: "Regular period",
   naechsterSchritt: "Your next step", fiaonUebernimmt: "FIAON takes this over",
   offenTitel: "No deletion period – the entry stays until the claim is settled or the report proves unlawful.",
-  offenRegel: "Open claims are only deleted after settlement (three years to the day after settlement). First check whether the report was lawful at all: two reminders, four weeks apart, notice of the report, claim not disputed (Section 31(2) BDSG).",
+  offenRegel: "Open claims are only deleted after settlement (three years to the day after settlement). First check whether the report was lawful at all: at least two written reminders, the first at least four weeks before the report, prior notice about the credit bureau, claim not disputed (Section 37a(3) BDSG).",
   offenSchritt: "Use the tool “Can my entry be challenged?” – or settle the claim within 100 days of the report, then the short period of 18 months applies.",
   offenLink: "Check the entry",
   bitteAnfrage: "Please enter the date of the enquiry.", bitteRsb: "Please enter the date of the discharge.", bitteErledigt: "Please enter the settlement date.",
@@ -84,7 +84,7 @@ const en: typeof de = {
   schrittKurz: "Ask the creditor in writing to report the settlement, and point the credit bureau to the 100-day rule. Deletion date in the calendar.",
   schrittRegulaer: "Check whether the report was lawful at all – if requirements are missing, the entry can be challenged before the period expires.",
   linkVorbei: "Request the data copy", linkRegel: "The 100-day rule",
-  fuss: "Basis: code of conduct of the credit bureaus (2024 version), Section 31 BDSG, Article 17 GDPR, ECJ C-26/22. The tool does not replace a check of your data copy. Nothing is stored.",
+  fuss: "Basis: code of conduct of the credit bureaus (2024 version), Section 37a BDSG, Article 17 GDPR, ECJ C-26/22. The tool does not replace a check of your data copy. Nothing is stored.",
   zwischenrufFett: "Period running – or long expired?", zwischenruf: " Upload your free data copy: FIAON checks every deadline and demands deletion where it is due.", zwischenrufKnopf: "FIAON takes this over",
 };
 export const WZ_LOESCHFRIST_WOERTER = { de, en };

@@ -279,7 +279,7 @@ ${agenda}
 
 RECHTLICHES WISSEN (nur so weit belegt)
 - Datenkopie nach Art. 15 DSGVO: kostenlos bei jeder Auskunftei, Antwort innerhalb eines Monats; enthält Einträge, Anfragen, Score-Werte, Empfänger. Nicht zu verwechseln mit der kostenpflichtigen Bonitätsauskunft für Vermieter.
-- Meldung einer offenen Forderung nur unter den Voraussetzungen des § 31 Abs. 2 BDSG: fällig, nicht bestritten, zwei schriftliche Mahnungen mit mindestens vier Wochen Abstand, Hinweis auf die Meldung, Meldung frühestens vier Wochen nach der ersten Mahnung — oder titulierte/anerkannte Forderung.
+- Meldung einer offenen Forderung nur unter den Voraussetzungen des § 37a Abs. 3 BDSG (seit 20. November 2026, vorher § 31 BDSG): fällig, nicht bestritten, mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher (frühestens mit der ersten Mahnung) Hinweis auf die Auskunftei — oder titulierte/anerkannte Forderung.
 - Löschfristen (Verhaltensregeln der Auskunfteien): erledigte Forderung drei Jahre nach Erledigung, taggenau; seit 2024 bei Begleichung innerhalb von 100 Tagen nach Meldung und ohne weitere Einträge 18 Monate; Restschuldbefreiung sechs Monate; Kreditanfragen zwölf Monate gespeichert, zehn Tage für Dritte sichtbar; Konditionsanfragen sind neutral.
 - Berichtigung Art. 16, Löschung Art. 17, Beschwerde bei der Datenschutzbehörde Art. 77 DSGVO; Ombudsmann der SCHUFA.
 - Basiskonto: Rechtsanspruch nach dem Zahlungskontengesetz, unabhängig von der Bonität.

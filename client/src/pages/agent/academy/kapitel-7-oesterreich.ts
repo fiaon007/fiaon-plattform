@@ -21,7 +21,7 @@ export const KAPITEL_7: KapitelInhalt = {
         ul(
           "Rechtsrahmen: DSGVO gilt unmittelbar, ergänzt durch das österreichische Datenschutzgesetz (DSG). Zuständig ist die Datenschutzbehörde (DSB) in Wien.",
           "Auskunfteien über Kreditverhältnisse sind ein reglementiertes Gewerbe (§ 152 GewO) – sie dürfen Bonitätsdaten verarbeiten, müssen aber die DSGVO einhalten.",
-          "Kein Gegenstück zu § 31 BDSG: Es gibt keine gesetzlich festgelegten zwei Mahnungen mit vier Wochen Abstand. Grundlage einer Meldung ist das berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO) – sie muss verhältnismäßig sein, die Forderung fällig und unbestritten, der Betroffene muss informiert werden (Art. 14 DSGVO).",
+          "Kein Gegenstück zu § 37a BDSG: Es gibt keine gesetzlich festgelegten zwei Mahnungen, die erste mindestens vier Wochen her. Grundlage einer Meldung ist das berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO) – sie muss verhältnismäßig sein, die Forderung fällig und unbestritten, der Betroffene muss informiert werden (Art. 14 DSGVO).",
         ),
         merk("Drei Auskünfte statt einer: KSV1870, CRIF – und die Warnliste. FIAON beschafft alle drei mit Vollmacht."),
         quellen("KSV1870 Holding AG: Informationen zu Konsumenten-Auskünften (ksv.at)", "CRIF GmbH Österreich (crif.at)", "§ 152 GewO; DSG; Art. 6, 14, 15 DSGVO", "Seite fiaon.com/oesterreich"),
@@ -64,7 +64,7 @@ export const KAPITEL_7: KapitelInhalt = {
           ["Auskunft", "Art. 15 DSGVO – kostenlos, ein Monat", "gleich"],
           ["Berichtigung / Löschung", "Art. 16 / 17 DSGVO", "gleich"],
           ["Beschwerde", "Datenschutzbehörde (DSB), Wien – Art. 77 DSGVO; zusätzlich Klage vor dem Zivilgericht möglich", "in DE Landesbehörden (für SCHUFA: Hessen)"],
-          ["Meldevoraussetzungen", "Berechtigtes Interesse, Verhältnismäßigkeit, Information des Betroffenen (Art. 6, 14 DSGVO); DSB-Praxis: nur fällige, unbestrittene Forderungen", "§ 31 BDSG (zwei Mahnungen, vier Wochen) gilt NICHT"],
+          ["Meldevoraussetzungen", "Berechtigtes Interesse, Verhältnismäßigkeit, Information des Betroffenen (Art. 6, 14 DSGVO); DSB-Praxis: nur fällige, unbestrittene Forderungen", "§ 37a BDSG (zwei Mahnungen, vier Wochen) gilt NICHT"],
           ["Verjährung", "§ 1486 ABGB: drei Jahre für Forderungen des täglichen Lebens (Waren, Dienstleistungen, Miete); allgemein 30 Jahre (§ 1478 ABGB); Urteilsschulden 30 Jahre", "in DE drei Jahre ab Jahresende – in AT läuft die Frist ab Fälligkeit, nicht ab Jahresende"],
           ["Inkassokosten", "Inkassogebührenverordnung (IGV): Höchstsätze je nach Forderungshöhe; Inkassoinstitute nach § 118 GewO; Kosten müssen zweckentsprechend und verhältnismäßig sein (§ 1333 Abs. 2 ABGB)", "RVG/§ 13e RDG gilt NICHT"],
           ["Mahnspesen", "Nur bei Vereinbarung (AGB) und in angemessener Höhe; Verzugszinsen gesetzlich 4 % (Verbraucher)", "–"],
@@ -96,14 +96,14 @@ export const KAPITEL_7: KapitelInhalt = {
       bloecke: [
         sagen(
           ["„In Österreich sind das KSV1870 und CRIF – und die Warnliste der Banken. Wir beschaffen alle drei Auskünfte mit Ihrer Vollmacht.“", "„Ihr Auskunftsrecht steht in Art. 15 DSGVO, die Antwort muss innerhalb eines Monats kommen – kostenlos.“", "„Ob ein Eintrag zulässig war, prüfen wir: fällig, unbestritten, Sie wurden informiert. Wenn nicht, verlangen wir die Löschung – zuständig ist die Datenschutzbehörde in Wien.“", "„Forderungen des täglichen Lebens verjähren in Österreich nach drei Jahren ab Fälligkeit – wir prüfen das Datum in Ihrem Fall.“", "„Ein Basiskonto steht Ihnen nach dem VZKG zu.“"],
-          ["„Die SCHUFA in Österreich …“", "„Nach 100 Tagen sind Sie nach 18 Monaten raus.“ (deutsche Regel)", "„Zwei Mahnungen mit vier Wochen Abstand sind Pflicht.“ (§ 31 BDSG gilt nicht)", "„Die Inkassokosten sind nach RVG zu hoch.“ (in AT gilt die IGV)", "„Das löschen wir garantiert.“"],
+          ["„Die SCHUFA in Österreich …“", "„Nach 100 Tagen sind Sie nach 18 Monaten raus.“ (deutsche Regel)", "„Zwei Mahnungen, die erste mindestens vier Wochen her, sind Pflicht.“ (§ 37a BDSG gilt nicht)", "„Die Inkassokosten sind nach RVG zu hoch.“ (in AT gilt die IGV)", "„Das löschen wir garantiert.“"],
         ),
       ],
     },
   },
   test: [
     frage("Welche drei Auskünfte beschafft FIAON in Österreich?", ["SCHUFA, KSV, CRIF", "KSV1870, CRIF und die Warnliste der Banken", "Nur KSV1870", "Ediktsdatei und SCHUFA"], 1, "Die Warnliste wird oft vergessen – und verweigert das Konto."),
-    frage("Gilt § 31 BDSG (zwei Mahnungen, vier Wochen) in Österreich?", ["Ja", "Nein – Grundlage ist das berechtigte Interesse nach DSGVO; DSB-Praxis: fällig, unbestritten, informiert", "Nur für Banken", "Nur bei CRIF"], 1, "Keine deutschen Regeln übertragen."),
+    frage("Gilt § 37a BDSG (zwei Mahnungen, vier Wochen) in Österreich?", ["Ja", "Nein – Grundlage ist das berechtigte Interesse nach DSGVO; DSB-Praxis: fällig, unbestritten, informiert", "Nur für Banken", "Nur bei CRIF"], 1, "Keine deutschen Regeln übertragen."),
     frage("Forderung des täglichen Lebens in Österreich – Verjährung?", ["3 Jahre ab Jahresende", "3 Jahre ab Fälligkeit (§ 1486 ABGB)", "30 Jahre immer", "5 Jahre"], 1, "In AT läuft die Frist ab Fälligkeit."),
     frage("Welche Behörde ist für Beschwerden gegen KSV1870 zuständig?", ["BaFin", "Datenschutzbehörde in Wien", "Hessischer Datenschutzbeauftragter", "Bundesamt für Justiz"], 1, "Art. 77 DSGVO, DSB Wien."),
     frage("Ein Kunde aus Linz fragt nach der 100-Tage-Regel.", ["Gilt überall", "Gilt nicht für KSV1870/CRIF – deutsche Verhaltensregeln; in AT zählen die Fristen der Auskunftei", "Gilt nur bei Banken", "In AT sind es 50 Tage"], 1, "Nichts Deutsches versprechen."),

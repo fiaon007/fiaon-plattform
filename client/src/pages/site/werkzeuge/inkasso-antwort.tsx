@@ -12,7 +12,7 @@
 //   3. „Die Forderung ist verjährt" → Einrede der Verjährung.
 //   4. „Ich habe schon bezahlt" → Zahlungsnachweis, Rücknahme, Erledigt-Vermerk.
 // Jeder Brief verlangt zusätzlich: keine Meldung an Auskunfteien, solange die
-// Forderung bestritten ist (§ 31 Abs. 2 Nr. 4 Buchst. d BDSG).
+// Forderung bestritten ist (§ 37a Abs. 3 Nr. 4 Buchst. d BDSG).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useMemo, useState } from "react";
 import { Dunkel, Block, Licht, Knopf, Zwischenruf, Fragen } from "@/components/site/DunkleBuehne";
@@ -75,7 +75,7 @@ Sehr geehrte Damen und Herren,
 
 ${kern}
 
-Unabhängig davon widerspreche ich jeder Übermittlung meiner Daten an Auskunfteien: Eine bestrittene Forderung darf nach § 31 Abs. 2 Nr. 4 Buchst. d BDSG nicht gemeldet werden. Sollte eine Meldung bereits erfolgt sein, fordere ich deren unverzügliche Rücknahme.
+Unabhängig davon widerspreche ich jeder Übermittlung meiner Daten an Auskunfteien: Eine bestrittene Forderung darf nach § 37a Abs. 3 Nr. 4 Buchst. d BDSG (bis 19. November 2026: § 31 Abs. 2 Satz 1 Nr. 4 Buchst. d BDSG) nicht gemeldet werden. Sollte eine Meldung bereits erfolgt sein, fordere ich deren unverzügliche Rücknahme.
 
 Bitte kommunizieren Sie mit mir ausschließlich schriftlich. Telefonische Kontaktaufnahmen und Hausbesuche lehne ich ab.
 

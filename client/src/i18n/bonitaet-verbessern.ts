@@ -11,7 +11,7 @@ const de = {
   lead: "Die meisten Ratschläge zum Score sind Folklore. Hier stehen die Hebel in der Reihenfolge ihrer Wirkung — mit ehrlicher Angabe, wie lange jeder braucht.",
   grossTitel: "Die großen Hebel", grossLead: "Wirkung in Wochen bis Monaten — hier beginnt jede ernsthafte Verbesserung.",
   gross: [
-    { tag: "Hebel 1", titel: "Angreifbare Einträge entfernen", text: "Negativeinträge sind das schwerste Einzelmerkmal. Ein erheblicher Teil ist angreifbar: ohne die Voraussetzungen des § 31 BDSG gemeldet, verfristet oder falsch. Datenkopie ziehen, jeden Eintrag prüfen, Löschung verlangen — kein anderer Hebel bewegt den Score so stark." },
+    { tag: "Hebel 1", titel: "Angreifbare Einträge entfernen", text: "Negativeinträge sind das schwerste Einzelmerkmal. Ein erheblicher Teil ist angreifbar: ohne die Voraussetzungen des § 37a BDSG gemeldet, verfristet oder falsch. Datenkopie ziehen, jeden Eintrag prüfen, Löschung verlangen — kein anderer Hebel bewegt den Score so stark." },
     { tag: "Hebel 2", titel: "Dispo ausgleichen, Rücklastschriften stoppen", text: "Für die Bank ist der Kontoauszug die Wahrheit: Ein Dauer-Dispo und geplatzte Lastschriften kosten mehr Kreditwürdigkeit als mancher alte Eintrag. Wenn der Dispo nicht aus eigener Kraft verschwindet: Der Umschuldungsrechner zeigt, ob ein Ratenkredit ihn günstiger ablöst." },
     { tag: "Hebel 3", titel: "Anfragen richtig stellen", text: "Jede Kreditanfrage in kurzer Folge drückt. Vergleichen Sie ausschließlich mit Konditionsanfragen — sie sind score-neutral und liefern dieselben Zahlen. Ein einziges Wort im Antrag entscheidet." },
   ],
@@ -58,7 +58,7 @@ const en: typeof de = {
   lead: "Most advice about the score is folklore. Here the levers are in order of their effect — with an honest statement of how long each one takes.",
   grossTitel: "The big levers", grossLead: "Effect within weeks to months — this is where every serious change begins.",
   gross: [
-    { tag: "Lever 1", titel: "Remove challengeable entries", text: "Negative entries are the heaviest single factor. A considerable share can be challenged: reported without the requirements of Section 31 BDSG, expired or wrong. Get the data copy, check every entry, demand deletion — no other lever moves the score as much." },
+    { tag: "Lever 1", titel: "Remove challengeable entries", text: "Negative entries are the heaviest single factor. A considerable share can be challenged: reported without the requirements of Section 37a BDSG, expired or wrong. Get the data copy, check every entry, demand deletion — no other lever moves the score as much." },
     { tag: "Lever 2", titel: "Clear the overdraft, stop returned direct debits", text: "For the bank, the bank statement is the truth: a permanent overdraft and bounced direct debits cost more creditworthiness than many an old entry. If the overdraft will not disappear on its own: the refinancing calculator shows whether an instalment loan clears it more cheaply." },
     { tag: "Lever 3", titel: "Make enquiries the right way", text: "Every credit enquiry in quick succession weighs down. Compare exclusively with rate enquiries — they are score-neutral and deliver the same figures. A single word in the application decides." },
   ],

@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 23.12.2026 — E-632: § 31 BDSG ist weg — alle öffentlichen Privat-Texte nennen jetzt § 37a BDSG
+
+- **Warum:** Seit dem 20.11.2026 ist § 31 BDSG weggefallen; die Regel, welche offenen Forderungen in einen Score dürfen, steht in § 37a Abs. 3 BDSG. Rund 230 Stellen nannten noch den alten Paragrafen, viele dazu den falschen Satz „zwei Mahnungen mit vier Wochen Abstand“ (richtig: die ERSTE Mahnung mindestens vier Wochen her).
+- **Was jetzt gilt:** Seiten, Werkzeuge, erzeugte Briefe (mit Zusatz „bis 19. November 2026: § 31“ für ältere Meldungen), Glossar, Ratgeber-Quelltexte, KI-Schreibregeln, Fachwissen und Academy stehen auf § 37a. 51 Privat-Beiträge in der Datenbank zieht die Korrekturliste beim nächsten Serverstart nach. Verzugszins ab 1. Januar 2027: 7,02 % (Basiszinssatz 2,02 %); „wenige Cent“ Zinsen im Mahngebühren-Beitrag auf „rund einen Euro“ berichtigt. § 31 ZKG (Basiskonto) ist ein anderes Gesetz und bleibt.
+- **Dabei behoben:** Eine gewachsene Korrekturliste hätte bei 12 Global-Beiträgen Zusätze ein zweites Mal angehängt; was schon neu ist, bleibt jetzt unberührt. Schlagworte sind korrigierbar.
+- **Bewusst nicht geändert:** AGB samt Archiv und der Global-Vertrag (Justin entscheidet).
+- **Wo:** `client/src/i18n/*`, `shared/fiaon-seo-seiten.ts`, `shared/fiaon-ratgeber.ts` (`altesScoringRecht`), `server/lib/fiaon-ratgeber-korrekturen(-daten).ts`, Prüfstand `scripts/pruef-ratgeber-korrekturen.ts` (sucht jetzt auch in allen Quelltexten).
+
 ## 22.12.2026 — E-567/E-568: Neuer Rahmen für alle Konten, alte Seiten umgeleitet, Global-Sicht im Chefbüro
 
 - **Warum:** Justin: „mach alles fertig“ — einheitlich, nichts Blaues, Chefbüro 100 % Global.

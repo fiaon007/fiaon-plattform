@@ -3,7 +3,7 @@
 // angreifbar?" (23.08.2026, zweisprachig 02.09.2026)
 //
 // Fünf Fragen, eine ehrliche Einschätzung: hoch / mittel / gering / keine
-// Aussicht — mit Begründung nach § 31 BDSG, den Löschfristen und dem BGH-
+// Aussicht — mit Begründung nach § 37a BDSG, den Löschfristen und dem BGH-
 // Urteil zur Restschuldbefreiung. Die Logik wählt einen Ergebnis-Schlüssel,
 // die Texte liegen in client/src/i18n/wz-eintrag-pruefen.ts.
 // ═══════════════════════════════════════════════════════════════════════════

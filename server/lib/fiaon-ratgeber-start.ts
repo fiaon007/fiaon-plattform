@@ -19,7 +19,7 @@ export const START_ARTIKEL: StartArtikel[] = [
     untertitel: "Nicht jeder Eintrag ist berechtigt. Viele stehen zu lange, manche hätten nie gemeldet werden dürfen. So finden Sie heraus, welcher Eintrag fallen kann – und was Sie dafür tun müssen.",
     teaser: "Welche SCHUFA-Einträge angreifbar sind, welche Fristen gelten und wie ein Löschantrag nach Art. 17 DSGVO funktioniert – Schritt für Schritt.",
     kategorie: "eintraege", land: "DE", keyword: "schufa eintrag löschen",
-    schlagworte: ["SCHUFA-Eintrag", "Löschantrag", "Art. 17 DSGVO", "§ 31 BDSG", "Löschfristen", "Erledigungsvermerk"],
+    schlagworte: ["SCHUFA-Eintrag", "Löschantrag", "Art. 17 DSGVO", "§ 37a BDSG", "Löschfristen", "Erledigungsvermerk"],
     metaTitel: "SCHUFA-Eintrag löschen lassen: So gehen Sie vor",
     metaBeschreibung: "Welche SCHUFA-Einträge angreifbar sind, welche Löschfristen gelten und wie Sie einen Löschantrag nach Art. 17 DSGVO stellen – mit Schritt-für-Schritt-Anleitung.",
     faq: [
@@ -39,7 +39,7 @@ Angreifbar ist ein Eintrag immer dann, wenn er eine Voraussetzung nicht erfüllt
 
 **1. Der Eintrag ist falsch.** Falscher Betrag, falsche Person, eine Forderung, die nie bestand. Hier greift Art. 16 DSGVO: Sie haben ein Recht auf Berichtigung – und bei einer Forderung, die es nie gab, auf Löschung.
 
-**2. Die Forderung wurde ohne die vorgeschriebenen Mahnungen gemeldet.** § 31 Abs. 2 BDSG verlangt für die Meldung einer offenen Forderung, dass sie fällig ist, dass Sie sie nicht bestritten haben, dass Sie mindestens zweimal schriftlich gemahnt wurden (mit mindestens vier Wochen Abstand) und dass Sie in einer Mahnung auf die mögliche Meldung hingewiesen wurden. Die Meldung darf frühestens vier Wochen nach der ersten Mahnung erfolgen. Fehlt eine dieser Voraussetzungen, ist die Meldung unzulässig. Ausnahme: Die Forderung ist tituliert (Vollstreckungsbescheid, Urteil) oder Sie haben sie ausdrücklich anerkannt.
+**2. Die Forderung wurde ohne die vorgeschriebenen Mahnungen gemeldet.** § 37a Abs. 3 BDSG (bis 19. November 2026: § 31 BDSG) verlangt für die Meldung einer offenen Forderung, dass sie fällig ist, dass Sie sie nicht bestritten haben, dass Sie mindestens zweimal schriftlich gemahnt wurden, dass die erste Mahnung mindestens vier Wochen zurückliegt und dass Sie vorher – frühestens mit der ersten Mahnung – auf die mögliche Meldung hingewiesen wurden. Fehlt eine dieser Voraussetzungen, ist die Meldung unzulässig. Ausnahme: Die Forderung ist tituliert (Vollstreckungsbescheid, Urteil) oder Sie haben sie ausdrücklich anerkannt.
 
 **3. Die Forderung ist bezahlt, der Eintrag steht aber zu lange.** Eine beglichene Forderung bekommt einen Erledigungsvermerk und wird nach den Verhaltensregeln der Auskunfteien drei Jahre nach der Erledigung gelöscht – taggenau. Seit 2024 gilt eine kürzere Frist von 18 Monaten, wenn die Forderung innerhalb von 100 Tagen nach der Meldung beglichen wurde und keine weiteren Negativmerkmale vorliegen. Steht der Eintrag länger, ist er angreifbar.
 
@@ -75,7 +75,7 @@ Die Fristen stammen aus den Verhaltensregeln der Auskunfteien, die der Verband �
 Ein Löschantrag ist kein Bittbrief. Er benennt den Eintrag, die Rechtsgrundlage und die Frist – mehr nicht. Was ihn wirksam macht:
 
 - **Ein Eintrag pro Absatz.** Wer drei Einträge in einem Satz angreift, bekommt eine Antwort zu einem.
-- **Die konkrete Voraussetzung, die fehlt.** Nicht „der Eintrag ist ungerecht“, sondern „die Forderung wurde ohne die nach § 31 Abs. 2 BDSG erforderlichen zwei Mahnungen gemeldet".
+- **Die konkrete Voraussetzung, die fehlt.** Nicht „der Eintrag ist ungerecht“, sondern „die Forderung wurde ohne die nach § 37a Abs. 3 BDSG erforderlichen zwei Mahnungen gemeldet".
 - **Belege als Anlage, nummeriert.** Die Auskunftei prüft Papier, keine Geschichten.
 - **Eine Frist und die Ankündigung der nächsten Stufe.** „Sollte bis zum … keine Löschung erfolgen, werde ich mich an die zuständige Datenschutzbehörde wenden."
 - **Kein Ton.** Ärger ist verständlich, hilft aber nicht. Sachlich gewinnt.

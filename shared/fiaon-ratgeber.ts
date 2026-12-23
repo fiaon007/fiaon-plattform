@@ -87,7 +87,7 @@ export interface Thema { slug: string; titel: string; keyword: string; kategorie
 
 /** Der Themenplan — aus Suchvolumen und echten Kundenfragen. Der Generator nimmt die nächsten unbenutzten. */
 export const THEMEN: Thema[] = [
-  { slug: "schufa-eintrag-loeschen-lassen", titel: "SCHUFA-Eintrag löschen lassen: Welche Einträge angreifbar sind – und wie Sie vorgehen", keyword: "schufa eintrag löschen", kategorie: "eintraege", land: "DE", fokus: "Löschfristen, Meldevoraussetzungen § 31 BDSG, Löschantrag Art. 17 DSGVO, Schritt für Schritt" },
+  { slug: "schufa-eintrag-loeschen-lassen", titel: "SCHUFA-Eintrag löschen lassen: Welche Einträge angreifbar sind – und wie Sie vorgehen", keyword: "schufa eintrag löschen", kategorie: "eintraege", land: "DE", fokus: "Löschfristen, Meldevoraussetzungen § 37a BDSG, Löschantrag Art. 17 DSGVO, Schritt für Schritt" },
   { slug: "kreditkarte-trotz-schufa-eintrag", titel: "Kreditkarte trotz SCHUFA-Eintrag: Was realistisch ist – und was nicht", keyword: "kreditkarte trotz schufa", kategorie: "karte", land: "DE", fokus: "Debit vs. Kreditkarte, Prepaid, Basiskonto (gesetzliches Recht auf ein Konto, § 31 ZKG), wann eine echte Karte möglich wird" },
   { slug: "schufa-auskunft-kostenlos-datenkopie", titel: "SCHUFA-Auskunft kostenlos: Die Datenkopie nach Art. 15 DSGVO – Schritt für Schritt", keyword: "schufa auskunft kostenlos", kategorie: "auskunft", land: "DE", fokus: "Unterschied Datenkopie / Bonitätsauskunft, Frist ein Monat, wie oft, was drinsteht, wie lesen" },
   { slug: "kredit-ohne-schufa-die-ehrliche-antwort", titel: "Kredit ohne SCHUFA: Warum das die falsche Frage ist – und was stattdessen funktioniert", keyword: "kredit ohne schufa", kategorie: "kredit", land: "DE", fokus: "Warnsignale, Vorkasse-Betrug, was seriös ist, der Weg über die bereinigte Auskunft" },
@@ -104,7 +104,7 @@ export const THEMEN: Thema[] = [
   { slug: "crif-auszug-schweiz", titel: "CRIF-Auszug in der Schweiz: Was gespeichert ist und wie Sie es einsehen", keyword: "crif auszug", kategorie: "ch", land: "CH", fokus: "Auskunftsrecht nach DSG, Unterschied zum Betreibungsauszug, Kosten, Berichtigung" },
   { slug: "betreibungsauszug-schweiz-erklaert", titel: "Betreibungsauszug in der Schweiz: Was drinsteht, wer ihn sieht und wie Einträge verschwinden", keyword: "betreibungsauszug", kategorie: "ch", land: "CH", fokus: "Art. 8a SchKG, Nichtbekanntgabe, Löschung nach fünf Jahren, Vermieter und Arbeitgeber" },
   { slug: "schufa-loeschfristen-uebersicht", titel: "SCHUFA-Löschfristen im Überblick: Wann welcher Eintrag verschwindet", keyword: "schufa löschfristen", kategorie: "grundlagen", land: "DE", fokus: "Tabelle je Eintragsart, Verhaltensregeln der Auskunfteien, Änderungen 2024" },
-  { slug: "mahnung-erhalten-rechte", titel: "Mahnung erhalten: Welche Mahnung zählt – und wann ein Eintrag drohen darf", keyword: "mahnung schufa eintrag", kategorie: "inkasso", land: "DE", fokus: "Zwei Mahnungen, vier Wochen, Hinweis auf Eintrag, Bestreiten, § 31 BDSG" },
+  { slug: "mahnung-erhalten-rechte", titel: "Mahnung erhalten: Welche Mahnung zählt – und wann ein Eintrag drohen darf", keyword: "mahnung schufa eintrag", kategorie: "inkasso", land: "DE", fokus: "Zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher Hinweis auf die Auskunftei, Bestreiten, § 37a Abs. 3 BDSG" },
   { slug: "handyvertrag-trotz-schufa", titel: "Handyvertrag trotz SCHUFA: Welche Wege offen sind", keyword: "handyvertrag trotz schufa", kategorie: "karte", land: "DE", fokus: "Prepaid, Anbieter ohne Abfrage, Kaution, warum Mobilfunk-Einträge so häufig sind" },
   { slug: "wohnung-trotz-schufa", titel: "Wohnung trotz SCHUFA-Eintrag: Was Vermieter sehen dürfen – und wie Sie überzeugen", keyword: "wohnung trotz schufa", kategorie: "grundlagen", land: "DE", fokus: "Mieterselbstauskunft, welche Auskunft Vermieter bekommen, Bürgschaft, ehrliches Gespräch" },
   { slug: "schufa-selbstauskunft-lesen", titel: "SCHUFA-Selbstauskunft lesen: Was die einzelnen Zeilen bedeuten", keyword: "schufa auskunft lesen", kategorie: "auskunft", land: "DE", fokus: "Aufbau der Datenkopie, Vertragsdaten, Anfragen, Negativmerkmale, Erledigungsvermerk" },
@@ -122,7 +122,7 @@ export const THEMEN: Thema[] = [
   { slug: "kreditkarte-mit-sicherheitsleistung", titel: "Kreditkarte mit Kaution: Der Weg zur echten Karte, wenn die Bonität noch nicht reicht", keyword: "kreditkarte mit kaution", kategorie: "karte", land: "DACH", fokus: "Funktionsweise, Kosten, Anbieter, Übergang zur normalen Karte" },
   { slug: "schufa-anfragen-zu-viele", titel: "Zu viele Anfragen in der SCHUFA? Was Anfragen bewirken und wie lange sie sichtbar bleiben", keyword: "schufa anfragen", kategorie: "score", land: "DE", fokus: "Zwölf Monate, Sichtbarkeit zehn Tage, Konditionsanfrage" },
   { slug: "inkasso-kosten-pruefen", titel: "Inkassokosten prüfen: Was Inkasso verlangen darf – und was nicht", keyword: "inkassokosten", kategorie: "inkasso", land: "DE", fokus: "RDG, Gebührenhöhe, Verzug, Widerspruch gegen überhöhte Kosten" },
-  { slug: "schufa-eintrag-ohne-mahnung", titel: "Eintrag ohne Mahnung: Warum er meist unzulässig ist – und wie Sie ihn entfernen lassen", keyword: "schufa eintrag ohne mahnung", kategorie: "eintraege", land: "DE", fokus: "§ 31 Abs. 2 BDSG, Beweislast, Widerspruch, Datenschutzbehörde" },
+  { slug: "schufa-eintrag-ohne-mahnung", titel: "Eintrag ohne Mahnung: Warum er meist unzulässig ist – und wie Sie ihn entfernen lassen", keyword: "schufa eintrag ohne mahnung", kategorie: "eintraege", land: "DE", fokus: "§ 37a Abs. 3 BDSG, Beweislast, Widerspruch, Datenschutzbehörde" },
   { slug: "bonitaet-und-selbststaendigkeit", titel: "Bonität als Selbstständiger: Was Auskunfteien über Unternehmer speichern", keyword: "schufa selbstständig", kategorie: "grundlagen", land: "DE", fokus: "B2B-Auskünfte, Creditreform, Unternehmerbonität, Trennung privat/geschäftlich" },
   { slug: "schulden-priorisieren-welche-zuerst", titel: "Welche Schulden zuerst? Eine ehrliche Reihenfolge für den Weg zurück", keyword: "schulden abbauen reihenfolge", kategorie: "score", land: "DACH", fokus: "Existenzsichernde Zahlungen, titulierte Forderungen, Einträge, Kleinbeträge" },
   { slug: "schufa-datenkopie-wie-oft", titel: "Wie oft darf ich die kostenlose Datenkopie anfordern? Und wann es sinnvoll ist", keyword: "schufa datenkopie wie oft", kategorie: "auskunft", land: "DE", fokus: "Angemessene Abstände, Anlässe, Monitoring als Alternative" },
@@ -147,8 +147,12 @@ Beratung/beraten, Empfehlung/empfehlen, Garantie/garantiert, „sicher zu", „a
 Erlaubt: Auskunft, Übersicht, Handlungsplan, „Sie sehen", „FIAON übernimmt/bereitet vor/versendet/verfolgt".
 Sag klar, was NICHT geht (kein Kredit „ohne SCHUFA", keine Löschung berechtigter Einträge vor der Frist). Nenne Gesetze korrekt:
 DSGVO Art. 15 (Datenkopie), Art. 16 (Berichtigung), Art. 17 (Löschung), Art. 21 (Widerspruch), Art. 77 (Beschwerde Datenschutzbehörde);
-§ 31 Abs. 2 BDSG (Voraussetzungen für die Meldung einer offenen Forderung: fällig, nicht bestritten, zwei Mahnungen mit mindestens vier
-Wochen Abstand, Hinweis auf die mögliche Meldung, Meldung frühestens vier Wochen nach der ersten Mahnung — oder titulierte/anerkannte Forderung);
+§ 37a Abs. 3 BDSG (gilt seit 20.11.2026 anstelle von § 31 BDSG, der weggefallen ist — § 31 BDSG nie mehr als geltendes Recht nennen. Offene
+Forderung nur: Urteil/Schuldtitel, im Insolvenzverfahren festgestellt, ausdrücklich anerkannt, ODER Nr. 4: fällig, mindestens zweimal schriftlich
+gemahnt, die ERSTE Mahnung mindestens vier Wochen her, vorher — frühestens mit der ersten Mahnung — auf die mögliche Berücksichtigung durch eine
+Auskunftei hingewiesen, nicht bestritten, ODER Nr. 5: fristlos kündbar wegen Zahlungsrückstand und vorher hingewiesen. Falsch ist „zwei Mahnungen
+mit vier Wochen Abstand“). § 37a Abs. 2: Anschrift, Kontobewegungen, Alter, Geschlecht und soziale Netzwerke dürfen nicht in den Score. § 37a Abs. 4:
+Auskunft über Kriterien und Gewichtung. § 37a Abs. 5: Anfechtung und Prüfung durch einen Menschen. (§ 31 ZKG = Basiskonto ist ein anderes Gesetz und bleibt.)
 SCHUFA-SCORE SEIT 17.03.2026: Skala 100–999 Punkte, fünf Klassen (hervorragend 776–999, gut 709–775, akzeptabel 642–708, ausreichend 100–641, ungenügend = offene Zahlungsstörung), zwölf veröffentlichte Kriterien (Zahlungsstörungen max. 264 Punkte), tagesaktuell berechnet, kostenlos online einsehbar; ersetzt Basisscore (0–100 %) und Branchenscores — den alten Prozentwert NIE als aktuell darstellen.
 Löschfristen nach den Verhaltensregeln der Auskunfteien (erledigte Forderungen drei Jahre; seit 2024: bei Begleichung innerhalb von 100 Tagen
 nach Meldung und ohne weitere Einträge nach 18 Monaten; Restschuldbefreiung sechs Monate nach BGH 2023; Anfragen zwölf Monate, für Dritte zehn Tage sichtbar).
@@ -267,6 +271,18 @@ function werbewort(text: string): string | null {
   return null;
 }
 
+/** E-632 (23.12.2026): § 31 BDSG ist seit dem 20.11.2026 weggefallen (jetzt § 37a). Findet den alten Paragrafen als geltendes Recht — ein
+ *  Rückblick („vorher § 31 BDSG“, „§ 31 BDSG wird gestrichen“) ist erlaubt, § 31 ZKG (Basiskonto) ist ein anderes Gesetz — und den falschen
+ *  Satz „zwei Mahnungen mit vier Wochen Abstand“ (das Gesetz verlangt: die ERSTE Mahnung mindestens vier Wochen her). */
+export function altesScoringRecht(text: string): string | null {
+  for (const m of Array.from(text.matchAll(/(?:§ ?31|\b[Ss]ection 31)(?:\(2\)| Abs(?:\.|atz) ?2)?(?: Satz 1)?(?:,? (?:Nr\.|no\.) ?\d(?:\(d\)|[–-]\d)?)?(?: Buchst\. ?\w)?,? (?:BDSG|Bundesdatenschutzgesetz)/g))) {
+    const davor = text.slice(Math.max(0, m.index - 70), m.index), danach = text.slice(m.index + m[0].length, m.index + m[0].length + 60);
+    const rueckblick = /(?:vorher|früher|bisher|anstelle von|Streichung von|November 2026:?|until (?:19 )?November 2026:?|previously|formerly)(?: stand[^.;]{0,40}| the rule stood)?(?: in)? ?$/.test(davor) || /^[^.;]{0,40}(?:gestrichen|weggefallen|abgelöst|ersetzt|aufgehoben|repealed|replaced)/.test(danach);
+    if (!rueckblick) return m[0];
+  }
+  return text.match(/zwei (?:schriftliche )?Mahnungen (?:mit|im Abstand von) (?:mindestens )?(?:vier|4) Wochen|two (?:written )?reminders,?(?: at least)? four weeks apart/i)?.[0] ?? null;
+}
+
 /** Der Prüfstand: Worthygiene, Form, Länge, Struktur. Reine Funktion — Server und Admin-Vorschau prüfen dasselbe. */
 export function pruefstand(a: Pick<Artikel, "titel" | "teaser" | "inhalt" | "faq" | "metaTitel" | "metaBeschreibung" | "keyword">, opt: PruefOptionen = {}): Pruefung {
   const punkte: Pruefung["punkte"] = [];
@@ -300,6 +316,8 @@ export function pruefstand(a: Pick<Artikel, "titel" | "teaser" | "inhalt" | "faq
     const formel = text.match(/entscheide[tn] (?:allein |immer |stets )?das (?:jeweilige )?Institut|Institute entscheiden selbst|[Tt]eam in Miami/);
     if (formel) punkte.push({ art: schwer, text: `Formel „${formel[0]}“ — streichen; sag, was FIAON Global vorbereitet.` });
   }
+  const recht = altesScoringRecht(text);
+  if (recht) punkte.push({ art: schwer, text: `Altes Recht „${recht}“ — seit 20.11.2026 gilt § 37a Abs. 3 BDSG: mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher Hinweis auf die Auskunftei, nicht bestritten.` });
   const werbung = werbewort(text);
   if (werbung) punkte.push({ art: schwer, text: `Superlativ/Werbewort „${werbung}“ — FIAON als Lösung zeigen, ohne Superlative.` });
 

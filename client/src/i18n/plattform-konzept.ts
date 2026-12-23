@@ -66,7 +66,7 @@ const de = {
   agenda: null as null | { titel: string; zweck: string }[],
   dachPille: "Deutschland · Österreich · Schweiz", dachA: "Drei Länder, ", dachB: "drei Systeme.", dachLead: "FIAON kennt die Auskunfteien, Fristen und Rechte in jedem Land – und schreibt die Schreiben so, wie sie dort gelesen werden.",
   dach: [
-    ["Deutschland", "SCHUFA (daneben Boniversum, CRIF, infoscore). Datenkopie nach Art. 15 DSGVO kostenlos; Meldung nur nach § 31 BDSG; Löschung drei Jahre nach Erledigung, 18 Monate bei Zahlung innerhalb von 100 Tagen."],
+    ["Deutschland", "SCHUFA (daneben Boniversum, CRIF, infoscore). Datenkopie nach Art. 15 DSGVO kostenlos; Meldung nur nach § 37a BDSG; Löschung drei Jahre nach Erledigung, 18 Monate bei Zahlung innerhalb von 100 Tagen."],
     ["Österreich", "KSV1870 und CRIF. Auskunft nach Art. 15 DSGVO; Löschung in der Regel drei Jahre nach Erledigung; Konsumenteninformation nach § 152 GewO."],
     ["Schweiz", "CRIF, Intrum und das Betreibungsregister beim Betreibungsamt. Auskunft nach Art. 25 DSG; Betreibungen bleiben fünf Jahre sichtbar – unbegründete lassen sich entfernen (Art. 8a SchKG)."],
   ] as [string, string][],
@@ -165,7 +165,7 @@ const en: typeof de = {
   ],
   dachPille: "Germany · Austria · Switzerland", dachA: "Three countries, ", dachB: "three systems.", dachLead: "FIAON knows the credit bureaus, deadlines and rights in each country – and writes the letters the way they are read there.",
   dach: [
-    ["Germany", "SCHUFA (alongside Boniversum, CRIF, infoscore). Data copy under Article 15 GDPR free of charge; reports only under Section 31 BDSG; deletion three years after settlement, 18 months if paid within 100 days."],
+    ["Germany", "SCHUFA (alongside Boniversum, CRIF, infoscore). Data copy under Article 15 GDPR free of charge; reports only under Section 37a BDSG; deletion three years after settlement, 18 months if paid within 100 days."],
     ["Austria", "KSV1870 and CRIF. Information under Article 15 GDPR; deletion usually three years after settlement; consumer information under Section 152 GewO."],
     ["Switzerland", "CRIF, Intrum and the debt enforcement register at the enforcement office. Information under Article 25 DSG; enforcement proceedings stay visible for five years – unfounded ones can be removed (Article 8a SchKG)."],
   ],

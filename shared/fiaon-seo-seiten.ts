@@ -275,7 +275,7 @@ export const SEO_FUSS: { titel: string; links: [string, string][] }[] = [
 /** Die zwanzig Werkzeuge, wie sie auf /werkzeuge stehen. */
 export const SEO_WERKZEUGE: { pfad: string; name: string; frage: string; satz: string }[] = [
   { pfad: "/werkzeuge/selbstauskunft", name: "Datenkopie anfordern", frage: "Was steht über mich in den Auskunfteien?", satz: "Erzeugt das fertige Schreiben nach Art. 15 DSGVO — für SCHUFA, KSV und CRIF, kostenlos statt Bezahl-Abo." },
-  { pfad: "/werkzeuge/eintrag-pruefen", name: "Ist mein Eintrag angreifbar?", frage: "Kann dieser Eintrag gelöscht werden?", satz: "Fünf Fragen, eine ehrliche Einschätzung nach § 31 BDSG und der Rechtsprechung." },
+  { pfad: "/werkzeuge/eintrag-pruefen", name: "Ist mein Eintrag angreifbar?", frage: "Kann dieser Eintrag gelöscht werden?", satz: "Fünf Fragen, eine ehrliche Einschätzung nach § 37a BDSG und der Rechtsprechung." },
   { pfad: "/werkzeuge/loeschfrist", name: "Löschfrist-Rechner", frage: "Wann ist mein Eintrag von selbst weg?", satz: "Taggenaues Löschdatum — mit 100-Tage-Regel und Sechs-Monats-Frist nach Insolvenz." },
   { pfad: "/werkzeuge/verjaehrung", name: "Verjährungs-Prüfer", frage: "Muss ich diese alte Forderung noch zahlen?", satz: "Prüft die regelmäßige Verjährung und was sie unterbricht." },
   { pfad: "/werkzeuge/inkassokosten", name: "Inkassokosten-Prüfer", frage: "Darf das Inkasso so viel verlangen?", satz: "Vergleicht die Forderung mit den gesetzlichen Obergrenzen." },
@@ -285,7 +285,7 @@ export const SEO_WERKZEUGE: { pfad: string; name: string; frage: string; satz: s
   { pfad: "/werkzeuge/spielraum", name: "Spielraum-Rechner", frage: "Wie viel Rate trage ich?", satz: "Haushaltsrechnung, wie eine Bank sie ansetzt." },
   { pfad: "/werkzeuge/karten-check", name: "Karten-Check", frage: "Welche Kreditkarte ist realistisch?", satz: "Debit, Prepaid oder echter Rahmen — was heute geht und was den nächsten Schritt öffnet." },
   // 02.09.2026 (E-080): zehn weitere.
-  { pfad: "/werkzeuge/widerspruch", name: "Löschantrag & Widerspruch", frage: "Wie bekomme ich den Eintrag weg?", satz: "Grund wählen, Eckdaten eintragen — zwei fertige Schreiben an Auskunftei und Gläubiger (Art. 17 DSGVO, § 31 BDSG)." },
+  { pfad: "/werkzeuge/widerspruch", name: "Löschantrag & Widerspruch", frage: "Wie bekomme ich den Eintrag weg?", satz: "Grund wählen, Eckdaten eintragen — zwei fertige Schreiben an Auskunftei und Gläubiger (Art. 17 DSGVO, § 37a BDSG)." },
   { pfad: "/werkzeuge/mahnbescheid", name: "Mahnbescheid-Fristenrechner", frage: "Bis wann muss ich widersprechen?", satz: "Zustelldatum eingeben — der letzte Tag für Widerspruch oder Einspruch, taggenau mit Feiertagen." },
   { pfad: "/werkzeuge/inkasso-antwort", name: "Inkasso-Antwortbrief", frage: "Was antworte ich dem Inkasso?", satz: "Bestreiten, Nachweise nach § 13a RDG verlangen, Kosten zurückweisen oder Verjährung einwenden — als Brief." },
   { pfad: "/werkzeuge/mahngebuehren", name: "Mahngebühren-Prüfer", frage: "Darf die Mahnung so viel kosten?", satz: "Rechnet nach, was ein Gläubiger für Mahnungen verlangen darf — und formuliert die Zurückweisung." },
@@ -300,7 +300,7 @@ export const SEO_WERKZEUGE: { pfad: string; name: string; frage: string; satz: s
 /** Die zwanzig Werkzeuge auf Englisch (02.09.2026) — gleicher Pfad wie deutsch; die Schwester liefert schwesterPfad(). */
 export const SEO_WERKZEUGE_EN: { pfad: string; name: string; frage: string; satz: string }[] = [
   { pfad: "/werkzeuge/selbstauskunft", name: "Request your data copy", frage: "What do the credit bureaus hold about me?", satz: "Generates the finished letter under Article 15 GDPR — for SCHUFA, KSV and CRIF, free instead of a paid subscription." },
-  { pfad: "/werkzeuge/eintrag-pruefen", name: "Can my entry be challenged?", frage: "Can this entry be deleted?", satz: "Five questions, one honest assessment under Section 31 BDSG and case law." },
+  { pfad: "/werkzeuge/eintrag-pruefen", name: "Can my entry be challenged?", frage: "Can this entry be deleted?", satz: "Five questions, one honest assessment under Section 37a BDSG and case law." },
   { pfad: "/werkzeuge/loeschfrist", name: "Deletion deadline calculator", frage: "When is my entry gone by itself?", satz: "Deletion date to the day — with the 100-day rule and the six-month period after insolvency." },
   { pfad: "/werkzeuge/verjaehrung", name: "Limitation check", frage: "Do I still have to pay this old claim?", satz: "Checks the regular limitation period and what interrupts it." },
   { pfad: "/werkzeuge/inkassokosten", name: "Debt collection cost checker", frage: "May the debt collector demand that much?", satz: "Compares the claim with the statutory caps." },
@@ -309,7 +309,7 @@ export const SEO_WERKZEUGE_EN: { pfad: string; name: string; frage: string; satz
   { pfad: "/werkzeuge/schulden-check", name: "Debt check", frage: "How serious is my situation?", satz: "Debt ratio and free income — with an honest traffic light and the next steps." },
   { pfad: "/werkzeuge/spielraum", name: "Monthly headroom calculator", frage: "How much instalment can I carry?", satz: "A household calculation the way a bank does it." },
   { pfad: "/werkzeuge/karten-check", name: "Card check", frage: "Which credit card is realistic?", satz: "Debit, prepaid or a real limit — what works today and what opens the next step." },
-  { pfad: "/werkzeuge/widerspruch", name: "Deletion request & objection", frage: "How do I get the entry removed?", satz: "Choose the reason, enter the key facts — two finished letters to the credit bureau and the creditor (Article 17 GDPR, Section 31 BDSG)." },
+  { pfad: "/werkzeuge/widerspruch", name: "Deletion request & objection", frage: "How do I get the entry removed?", satz: "Choose the reason, enter the key facts — two finished letters to the credit bureau and the creditor (Article 17 GDPR, Section 37a BDSG)." },
   { pfad: "/werkzeuge/mahnbescheid", name: "Court payment order deadline calculator", frage: "By when do I have to object?", satz: "Enter the date of service — the last day for objection, to the day including public holidays." },
   { pfad: "/werkzeuge/inkasso-antwort", name: "Reply to the debt collector", frage: "What do I reply to the debt collector?", satz: "Dispute, demand evidence under Section 13a RDG, reject costs or plead limitation — as a letter." },
   { pfad: "/werkzeuge/mahngebuehren", name: "Reminder fee checker", frage: "May the reminder cost that much?", satz: "Recalculates what a creditor may charge for reminders — and drafts the rejection." },
@@ -729,7 +729,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       abschnitte: [
         { h2: "Three routes to a card", text: "A debit or prepaid card works today for open entries; a credit card with a small limit of €500 to €2,000 for settled entries and short histories; a full limit with a good file and the headroom to match — the issuer decides on the amount." },
         { h2: "How the limit grows over twelve months", text: "Month 0: your credit assessment from your bank statements; your data copy, requested by you, explained. Months 1–2: clean-up and current account. Months 2–4: first card, often with a small limit. Month 6: first review after statements settled on time. Month 12: the limit that income and headroom allow. A typical course, not a promise." },
-        { h2: "What issuers see", text: "Negative entries, credit enquiries, account behaviour, address and identity, headroom. FIAON checks every entry for its legal requirements (Section 31 BDSG), makes no enquiry without your approval and prepares corrections under Art. 16 GDPR.", punkte: ["Free card check: five inputs, no enquiry, no trace", "Headroom calculator: income minus fixed costs", "No guarantee, no score trick, no flood of enquiries"] },
+        { h2: "What issuers see", text: "Negative entries, credit enquiries, account behaviour, address and identity, headroom. FIAON checks every entry for its legal requirements (Section 37a BDSG), makes no enquiry without your approval and prepares corrections under Art. 16 GDPR.", punkte: ["Free card check: five inputs, no enquiry, no trace", "Headroom calculator: income minus fixed costs", "No guarantee, no score trick, no flood of enquiries"] },
       ],
       weiter: ["/privatkunden", "/preise"],
       krumen: [{ name: "Credit card", pfad: "/en/credit-card" }],
@@ -1023,7 +1023,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     lead: "Wer „FIAON Erfahrungen“ sucht, will wissen: Kann ich denen trauen? Die ehrlichste Antwort ist, Ihnen alles Prüfbare hinzulegen – Zahlen aus dem Betrieb, den Ablauf, die Preise, die Grenzen. Und einen Check, mit dem Sie jeden Anbieter prüfen können. Auch uns.",
     abschnitte: [
       { h2: "FIAON in Zahlen", text: "Stand 3. September 2026, bankbestätigt: über 440 zahlende Kunden, 440 bezahlte Monatsraten, drei Länder (Deutschland, Österreich, Schweiz), 20 kostenlose Werkzeuge. Gezählt wird nur, was die Bank bestätigt hat." },
-      { h2: "So funktioniert's – in drei Schritten", text: "Antrag mit Festpreis und Startgespräch mit einem Menschen; Einsicht – Bonitätsauswertung aus Ihren Kontoauszügen, Ihre selbst angeforderte Datenkopie Zeile für Zeile gegen § 31 BDSG und die Löschfristen geprüft; Aktion und Zugang – Schreiben nach Ihrer Freigabe, Fristen, Girokonto und Karte beim Partnerinstitut. Die Entscheidung trifft die Bank." },
+      { h2: "So funktioniert's – in drei Schritten", text: "Antrag mit Festpreis und Startgespräch mit einem Menschen; Einsicht – Bonitätsauswertung aus Ihren Kontoauszügen, Ihre selbst angeforderte Datenkopie Zeile für Zeile gegen § 37a BDSG und die Löschfristen geprüft; Aktion und Zugang – Schreiben nach Ihrer Freigabe, Fristen, Girokonto und Karte beim Partnerinstitut. Die Entscheidung trifft die Bank." },
       { h2: "Der Seriositäts-Check – für jeden Anbieter", text: "Sechs Fragen: Löschgarantie? Erfolgsbeteiligung pro Eintrag? Kostenlose Rechte genannt? Vollständiges Impressum? Zeitdruck? Jeder Schritt sichtbar? FIAON beantwortet sie offen – Festpreis, keine Garantie, Impressum mit Registernummer, zwölf Monatsraten und danach monatlich kündbar." },
       { h2: "Woran Sie unseriöse Anbieter erkennen", text: "Löschgarantien, Erfolgsbeteiligung pro Eintrag, verschwiegene Gratis-Rechte, Vorkasse an anonyme Empfänger, Erfolg über Nacht, Druck statt Klarheit." },
       { h2: "Zwei typische Verläufe", text: "Nachgestellt aus der Praxis: der Eintrag, der nie hätte gemeldet werden dürfen (Löschung nach acht Wochen, Konto nach zehn) – und der berechtigte Eintrag, bei dem keine Löschung möglich ist, aber Ratenvereinbarung, Erledigt-Vermerk und Guthabenkonto den Weg bauen." },
@@ -1039,7 +1039,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       lead: "Anyone searching for “FIAON reviews” wants to know: can I trust them? The most honest answer is to lay out everything verifiable — figures from operations, the process, the prices, the limits. And a check with which you can test any provider. Including us.",
       abschnitte: [
         { h2: "Figures, not claims", text: "Over 440 paying customers with bank-confirmed payment, 440 paid monthly instalments, three countries, 20 free tools — as of 3 September 2026. Only what the bank has confirmed is counted." },
-        { h2: "How it works in three steps", text: "An application with a fixed price and a 15-minute onboarding call; your credit assessment from your bank statements, and the data copy you requested yourself checked line by line against Section 31 BDSG and the deletion deadlines; letters approved by you sent by registered post, deadlines tracked, account and card prepared with the partner institution. The bank decides." },
+        { h2: "How it works in three steps", text: "An application with a fixed price and a 15-minute onboarding call; your credit assessment from your bank statements, and the data copy you requested yourself checked line by line against Section 37a BDSG and the deletion deadlines; letters approved by you sent by registered post, deadlines tracked, account and card prepared with the partner institution. The bank decides." },
         { h2: "The seriousness check", text: "Six questions that apply to every provider: deletion guarantees, success fees, concealed free rights, a missing legal notice, time pressure, no insight into the steps. FIAON answers all six — and shows where reviews stand: being set up, nothing invented.", punkte: ["Six warning signs of dubious providers", "Two typical journeys, reconstructed from practice", "Honest up to the no: justified entries stay"] },
       ],
       weiter: ["/preise", "/ueber-uns", "/transparenz", SERIOES_PFAD.de],
@@ -1246,11 +1246,11 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   "/schufa-eintrag-loeschen": {
     pfad: "/schufa-eintrag-loeschen", art: "pfeiler", stand: PFEILER, prio: 0.9,
     titel: "SCHUFA-Eintrag löschen lassen: Fristen, Rechte, Weg",
-    beschreibung: "SCHUFA-Eintrag löschen lassen: Welche Einträge angreifbar sind (§ 31 BDSG), alle Löschfristen als Tabelle, der Weg in vier Schritten mit freien Werkzeugen.",
+    beschreibung: "SCHUFA-Eintrag löschen lassen: Welche Einträge angreifbar sind (§ 37a BDSG), alle Löschfristen als Tabelle, der Weg in 4 Schritten mit freien Werkzeugen.",
     h1: "SCHUFA-Eintrag löschen lassen.",
     lead: "Welche Einträge angreifbar sind, welche Löschfristen gelten und wie der Weg in vier Schritten aussieht – mit kostenlosen Werkzeugen für jeden Schritt. Ehrlich: Berechtigte, zulässig gemeldete Einträge bleiben bis zum Fristablauf.",
     abschnitte: [
-      { h2: "Welche Einträge angreifbar sind", text: "Drei Angriffspunkte, die in der Praxis am häufigsten tragen.", punkte: ["Ohne die Voraussetzungen gemeldet: Eine offene Forderung darf nur gemeldet werden nach zwei Mahnungen mit vier Wochen Abstand, rechtzeitigem Hinweis auf die Meldung und ohne Ihren Widerspruch (§ 31 BDSG).", "Verfristet und trotzdem noch da: Drei Jahre nach Erledigung, 18 Monate bei der 100-Tage-Regel, sechs Monate nach Restschuldbefreiung, zwölf Monate für Kreditanfragen.", "Schlicht falsch: Falscher Betrag, falsches Datum, falsche Person, doppelt gemeldet, Erledigung nie nachgetragen – unrichtige Daten müssen berichtigt werden (Art. 16 DSGVO)."] },
+      { h2: "Welche Einträge angreifbar sind", text: "Drei Angriffspunkte, die in der Praxis am häufigsten tragen.", punkte: ["Ohne die Voraussetzungen gemeldet: Eine offene Forderung darf nur gemeldet werden nach mindestens zwei schriftlichen Mahnungen, die erste mindestens vier Wochen her, mit vorherigem Hinweis auf die Meldung und ohne Ihren Widerspruch (§ 37a Abs. 3 BDSG, bis 19. November 2026 § 31 BDSG).", "Verfristet und trotzdem noch da: Drei Jahre nach Erledigung, 18 Monate bei der 100-Tage-Regel, sechs Monate nach Restschuldbefreiung, zwölf Monate für Kreditanfragen.", "Schlicht falsch: Falscher Betrag, falsches Datum, falsche Person, doppelt gemeldet, Erledigung nie nachgetragen – unrichtige Daten müssen berichtigt werden (Art. 16 DSGVO)."] },
       { h2: "Die Löschfristen auf einen Blick", text: "Stand der Verhaltensregeln 2024 – taggenau gerechnet, nicht mehr zum Jahresende: erledigte Forderung drei Jahre, 100-Tage-Fälle 18 Monate, Restschuldbefreiung sechs Monate, Kreditanfrage zwölf Monate, Girokonto und Karte mit der Beendigung." },
       { h2: "Der Weg in vier Schritten", text: "Alles davon können Sie selbst tun – die Werkzeuge bereiten jeden Schritt kostenlos vor: Datenkopie anfordern (Art. 15 DSGVO), jeden Eintrag prüfen, Löschung oder Berichtigung schriftlich verlangen, Antwort nachhalten und bei Bedarf zur Datenschutzbehörde eskalieren." },
     ],
@@ -1259,13 +1259,13 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     en: {
       pfad: "/en/delete-a-schufa-entry",
       titel: "Deleting a SCHUFA entry: deadlines, rights, route | FIAON",
-      beschreibung: "Deleting a SCHUFA entry: which entries can be challenged (Section 31 BDSG), all deletion periods as a table, the route in four steps with free tools.",
+      beschreibung: "Deleting a SCHUFA entry: which entries can be challenged (Section 37a BDSG), all deletion periods as a table, the route in four steps with free tools.",
       h1: "Deleting a SCHUFA entry.",
       lead: "Which entries can be challenged, which deletion periods apply and what the route looks like in four steps – with free tools for every step. Honestly: justified, lawfully reported entries stay until their period expires.",
       abschnitte: [
-        { h2: "Which entries can be challenged", text: "Reported without the requirements of Section 31 BDSG (two reminders four weeks apart, timely notice, claim not disputed), past the deletion period, or simply wrong under Article 16 GDPR — three points of attack that most often succeed in practice." },
+        { h2: "Which entries can be challenged", text: "Reported without the requirements of Section 37a BDSG (at least two written reminders, the first at least four weeks ago, prior notice, claim not disputed), past the deletion period, or simply wrong under Article 16 GDPR — three points of attack that most often succeed in practice." },
         { h2: "The deletion periods at a glance", text: "Settled claim three years after settlement; settled within 100 days of the report 18 months; discharge of residual debt six months; loan enquiry twelve months; contract data on termination; open undisputed claims have no period until settlement." },
-        { h2: "The route in four steps", text: "Request the data copy, hold every entry against the rules, demand deletion or rectification in writing with a deadline, and if refused go to the ombudsman and the supervisory authority — every step prepared by a free tool.", punkte: ["Request the data copy (Article 15 GDPR)", "Check an entry against Section 31 BDSG", "Calculate the deletion deadline to the day"] },
+        { h2: "The route in four steps", text: "Request the data copy, hold every entry against the rules, demand deletion or rectification in writing with a deadline, and if refused go to the ombudsman and the supervisory authority — every step prepared by a free tool.", punkte: ["Request the data copy (Article 15 GDPR)", "Check an entry against Section 37a BDSG", "Calculate the deletion deadline to the day"] },
       ],
       weiter: ["/eintrag-verjaehrung", "/selbstauskunft-checkliste", "/schufa-score-verstehen", "/inkasso-brief-erhalten"],
       krumen: [{ name: "Deleting a SCHUFA entry", pfad: "/en/delete-a-schufa-entry" }],
@@ -1291,7 +1291,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       h1: "Strengthening your credit file — what really works.",
       lead: "Most advice about the score is folklore. Here the levers are in order of their effect — with an honest statement of how long each one takes.",
       abschnitte: [
-        { h2: "The big levers", text: "Remove challengeable entries (Section 31 BDSG, expiry, errors), clear the overdraft and stop returned direct debits, make rate enquiries instead of credit enquiries. Effect within weeks to months." },
+        { h2: "The big levers", text: "Remove challengeable entries (Section 37a BDSG, expiry, errors), clear the overdraft and stop returned direct debits, make rate enquiries instead of credit enquiries. Effect within weeks to months." },
         { h2: "The quiet levers", text: "Everything on time without exception, few old stable contracts, the free data copy once a year. Effect over months — they carry the history." },
         { h2: "The 90-day plan", text: "Days 1–14 know, days 15–45 tidy up, days 46–90 consolidate — each stage with the free tool that prepares it. Only the credit bureaus calculate scores; nobody can guarantee a particular change." },
       ],
@@ -1365,7 +1365,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       { h2: "Die Score-Tabelle: fünf Klassen", text: "Hervorragend 776–999 (rund 62 Prozent der Menschen), gut 709–775, akzeptabel 642–708, ausreichend 100–641, ungenügend bei offener Zahlungsstörung ohne Punktwert. Jede Bank setzt ihre Grenzen trotzdem selbst." },
       { h2: "Die zwölf Kriterien", text: "Zahlungsstörungen 264 Punkte, Anfragen Girokonto/Kreditkarte 117, Anfragen außerhalb des Bankenbereichs 99, Alter der Adresse 94, älteste Kreditkarte 81, ältester Bankvertrag 69, neue Ratenkredite 66, längste Restlaufzeit 61, Immobilienkredit 55, Identitätsprüfung 38, jüngster Rahmenkredit 36, Kreditstatus 19 – Summe 999 (Quelle: SCHUFA)." },
       { h2: "Was den Score bewegt", text: "Sechs Hebel nach Punkten: keine offene Zahlungsstörung, Anfragen bündeln, alte Verträge behalten, Adresse stabil halten, Kredite maßvoll, falsche Daten raus." },
-      { h2: "Was FIAON daraus macht", text: "Datenkopie selbst anfordern und hochladen, jeden Eintrag gegen § 31 BDSG und die Löschfristen prüfen, Schriftwechsel führen und Fristen halten – was berechtigt gemeldet ist, bleibt." },
+      { h2: "Was FIAON daraus macht", text: "Datenkopie selbst anfordern und hochladen, jeden Eintrag gegen § 37a BDSG und die Löschfristen prüfen, Schriftwechsel führen und Fristen halten – was berechtigt gemeldet ist, bleibt." },
     ],
     weiter: ["/bonitaet-verbessern", "/schufa-eintrag-loeschen", "/schufa-neutral-anfragen", "/bonitaetsauskunft-beantragen", "/eintrag-verjaehrung", "/werkzeuge/selbstauskunft", "/glossar-bonitaet"],
     krumen: [{ name: "SCHUFA-Score verstehen", pfad: "/schufa-score-verstehen" }],
@@ -1378,7 +1378,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       abschnitte: [
         { h2: "The score table: five classes", text: "776 to 999 excellent (around 62 % of people), 709 to 775 good (around 20 %), 642 to 708 acceptable (around 8 %), 100 to 641 sufficient (around 2 %), no value with an open payment default — insufficient (around 8 %). Source: SCHUFA, retrieved 2 September 2026. Every bank still sets its own thresholds." },
         { h2: "The twelve criteria", text: "Payment defaults 264 points, account and card enquiries 117, enquiries outside banking 99, age of address 94, oldest credit card 81, oldest bank contract 69, instalment loans taken out 66, longest remaining term 61, mortgage loan 55, identity check 38, most recent credit line 36, credit status 19 — 999 in total." },
-        { h2: "What moves the score", text: "No open payment default, bundled enquiries, old contracts kept, a stable address, loans in moderation, wrong data out. You request your free data copy and upload it; FIAON checks every entry against Section 31 BDSG and the deletion deadlines and handles the correspondence. Nobody can seriously promise a particular number." },
+        { h2: "What moves the score", text: "No open payment default, bundled enquiries, old contracts kept, a stable address, loans in moderation, wrong data out. You request your free data copy and upload it; FIAON checks every entry against Section 37a BDSG and the deletion deadlines and handles the correspondence. Nobody can seriously promise a particular number." },
       ],
       weiter: ["/bonitaet-verbessern", "/schufa-eintrag-loeschen", "/eintrag-verjaehrung"],
       krumen: [{ name: "Understanding the SCHUFA score", pfad: "/en/schufa-score" }],
@@ -1596,7 +1596,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     abschnitte: [
       { h2: "Der 5-Schritte-Sofortplan", text: "In dieser Reihenfolge – und nichts davon am Telefon, alles schriftlich: Forderung zuordnen, Inkassokosten nachrechnen, Verjährung prüfen, schriftlich reagieren, Fristen im Kalender." },
       { h2: "Diese Fristen gelten", text: "Widerspruch gegen den gerichtlichen Mahnbescheid: zwei Wochen. Die 100-Tage-Regel der SCHUFA: vollständig ausgeglichen innerhalb von 100 Tagen verkürzt die Speicherfrist auf 18 Monate. Regelverjährung: drei Jahre nach dem Ende des Jahres, in dem die Forderung entstand." },
-      { h2: "Wann ein SCHUFA-Eintrag droht — und wann nicht", text: "Die Angst vor dem Eintrag ist das Druckmittel. Gemeldet werden darf nur nach zwei Mahnungen mit vier Wochen Abstand, rechtzeitigem Hinweis und ohne Ihren Widerspruch – eine bestrittene Forderung darf nicht gemeldet werden." },
+      { h2: "Wann ein SCHUFA-Eintrag droht — und wann nicht", text: "Die Angst vor dem Eintrag ist das Druckmittel. Gemeldet werden darf ohne Urteil oder Titel nur nach mindestens zwei schriftlichen Mahnungen, die erste mindestens vier Wochen her, mit vorherigem Hinweis und ohne Ihren Widerspruch – eine bestrittene Forderung darf nicht gemeldet werden." },
       { h2: "Wie FIAON Sie dabei unterstützt", text: "Gegenprüfung der Forderung, Zurückweisung überhöhter Kosten, Ratenvorschlag aus Ihrem Spielraum, Verfolgung der Antwort – und der Blick in Ihre Datenkopie danach, damit nichts hängen bleibt." },
     ],
     weiter: ["/werkzeuge/inkassokosten", "/werkzeuge/verjaehrung", "/schufa-eintrag-loeschen", "/eintrag-verjaehrung", "/ratenzahlung-und-bonitaet", "/kontakt"],
@@ -1608,7 +1608,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       h1: "Received a debt collection letter? Check first, then pay.",
       lead: "A debt collection letter is not a judgment — it is a claim on letterhead. Some claims are justified, many inflated, some simply invented. Here is the calm plan for the next few days, step by step.",
       abschnitte: [
-        { h2: "The five-step immediate plan", text: "Stay calm and sign nothing; check sender and claim in the register of legal service providers; work out the costs against the legal caps; if justified, pay or agree instalments in writing; if unjustified, object in writing with a deadline to agency and creditor. A disputed claim may not be reported to SCHUFA (Section 31 BDSG)." },
+        { h2: "The five-step immediate plan", text: "Stay calm and sign nothing; check sender and claim in the register of legal service providers; work out the costs against the legal caps; if justified, pay or agree instalments in writing; if unjustified, object in writing with a deadline to agency and creditor. A disputed claim may not be reported to SCHUFA (Section 37a BDSG)." },
         { h2: "These deadlines apply", text: "14 days to object to a court payment order; the 100-day rule shortens SCHUFA storage to 18 months if you settle in time; most everyday claims become time-barred after three years — but you must raise the defence yourself." },
         { h2: "How FIAON supports you", text: "FIAON is not a debt collector and not legal advice — FIAON is your cross-check: you upload your free data copy, we hold every entry against the rules and take on letters and deadlines. Justified, lawfully reported entries stay." },
       ],
@@ -1637,7 +1637,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       lead: "Every entry has an expiry date — it just is not written anywhere. Here you work it out, see all storage periods per entry type and the difference from the limitation period of the claim. To the day, under the 2024 rules.",
       abschnitte: [
         { h2: "All storage periods per entry type", text: "Settled claim three years from settlement; settled within 100 days of the report 18 months; discharge of residual debt six months; credit enquiry twelve months (visible to others for ten days); rate enquiry score-neutral; contract data deleted on termination; open claims have no period until settlement." },
-        { h2: "Justified or unjustified — the difference decides", text: "Expired entries must be deleted without ifs or buts; entries reported without the requirements of Section 31 BDSG can be challenged regardless of any deadline; justified entries within the period stay — the honest answer. Limitation of the claim and the storage period of the entry are two different things." },
+        { h2: "Justified or unjustified — the difference decides", text: "Expired entries must be deleted without ifs or buts; entries reported without the requirements of Section 37a BDSG can be challenged regardless of any deadline; justified entries within the period stay — the honest answer. Limitation of the claim and the storage period of the entry are two different things." },
         { h2: "The FIAON route", text: "Your free data copies from all three credit bureaus — you request and upload them —, every deadline recalculated to the day, deletion demands with a deadline under Art. 17 GDPR — up to the ombudsman if need be.", punkte: ["Expiry checker on this page", "Free deletion deadline calculator", "Free limitation checker"] },
       ],
       weiter: ["/schufa-eintrag-loeschen", "/werkzeuge"],
@@ -1930,7 +1930,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       lead: "No feature moves your credit file as reliably as your payment behaviour — in both directions. Here is how twelve punctual instalments work, in which stages arrears escalate and how you keep both under control.",
       abschnitte: [
         { h2: "Punctual instalments are your strongest lever", text: "Twelve instalments, twelve proofs: every punctual payment is a positive data point, together they form a history that risk models reward. The FIAON plans run over twelve monthly instalments and build exactly this history." },
-        { h2: "What happens with arrears", text: "Escalation is a staircase with four steps: reminder, formal reminder with default costs, threat of a report after the second reminder plus four weeks (Section 31 BDSG), then entry, debt collection and title. It can be stopped on every step — settling within 100 days shortens the storage period to 18 months." },
+        { h2: "What happens with arrears", text: "Escalation is a staircase with four steps: reminder, formal reminder with default costs, threat of a report at the earliest four weeks after the first reminder (Section 37a BDSG), then entry, debt collection and title. It can be stopped on every step — settling within 100 days shortens the storage period to 18 months." },
         { h2: "Six tips from practice", text: "One debit day for everything, a buffer on the payment account, a reminder before the due date, no stacking of financings, talking before an instalment bounces, documenting what is settled. The FIAON payment calendar reminds customers before every instalment." },
       ],
       weiter: ["/inkasso-brief-erhalten", "/eintrag-verjaehrung", "/schufa-score-verstehen", "/preise"],
@@ -2077,7 +2077,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
   "/werkzeuge/eintrag-pruefen": {
     pfad: "/werkzeuge/eintrag-pruefen", art: "werkzeug", stand: PFEILER, prio: 0.8, werkzeug: "Eintrag-Prüfer",
     titel: "Ist mein SCHUFA-Eintrag angreifbar? Kurzprüfung",
-    beschreibung: "Fünf Fragen, eine ehrliche Einschätzung: Ob Ihr SCHUFA-, KSV- oder CRIF-Eintrag gelöscht werden kann – nach § 31 BDSG und Löschfristen. Ohne Anmeldung.",
+    beschreibung: "Fünf Fragen, eine ehrliche Einschätzung: Ob Ihr SCHUFA-, KSV- oder CRIF-Eintrag gelöscht werden kann – nach § 37a BDSG und Löschfristen. Ohne Anmeldung.",
     h1: "Ist mein Eintrag angreifbar?",
     lead: "Fünf Fragen, eine ehrliche Einschätzung. Wir prüfen die Voraussetzungen, die das Gesetz für eine Meldung verlangt – und sagen auch, wenn ein Eintrag berechtigt ist.",
     abschnitte: [
@@ -2088,7 +2088,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     en: {
       pfad: "/en/tools/check-my-entry",
       titel: "Can my entry be challenged? Five questions, one answer",
-      beschreibung: "Five questions, one honest assessment: whether your SCHUFA, KSV or CRIF entry can be deleted – under Section 31 BDSG, deletion periods and case law. Free.",
+      beschreibung: "Five questions, one honest assessment: whether your SCHUFA, KSV or CRIF entry can be deleted – under Section 37a BDSG, deletion periods and case law. Free.",
       h1: "Can my entry be challenged?",
       lead: "Five questions, one honest assessment. We check the requirements the law sets for a report – and we also say when an entry is justified.",
       weiter: ["/schufa-eintrag-loeschen", "/werkzeuge/loeschfrist", "/werkzeuge/selbstauskunft", "/werkzeuge"],
@@ -2243,16 +2243,16 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
 
   "/werkzeuge/widerspruch": { pfad: "/werkzeuge/widerspruch", art: "werkzeug", stand: PFEILER, prio: 0.9, werkzeug: "Widerspruch-Generator",
     titel: "Löschantrag & Widerspruch gegen SCHUFA-Eintrag: Generator",
-    beschreibung: "Löschantrag nach Art. 17 DSGVO und Widerspruch nach § 31 BDSG in zwei Minuten: Grund wählen, Eckdaten eintragen, zwei fertige Musterschreiben.",
+    beschreibung: "Löschantrag nach Art. 17 DSGVO und Widerspruch nach § 37a BDSG in zwei Minuten: Grund wählen, Eckdaten eintragen, zwei fertige Musterschreiben.",
     h1: "Der Löschantrag, fertig formuliert.",
     lead: "Wählen Sie, was mit dem Eintrag nicht stimmt. Das Werkzeug schreibt den Antrag an die Auskunftei und die Aufforderung an den Gläubiger – mit den richtigen Paragrafen, Fristen und der Bitte um Nachweise.",
-    abschnitte: [{ h2: "Vier Gründe, die tragen", text: "Ohne zwei Mahnungen gemeldet, vor der Meldung bestritten, Löschfrist abgelaufen oder schlicht falsch – für jeden Grund den passenden Antrag mit § 31 Abs. 2 BDSG und Art. 16, 17, 21 DSGVO." }, { h2: "Zwei Schreiben, ein Ziel", text: "Die Auskunftei muss prüfen, der Gläubiger kann zurücknehmen. Beide bekommen ein Schreiben mit vierwöchiger Frist; danach steht der Weg zur Datenschutzaufsicht (Art. 77 DSGVO) offen." }],
+    abschnitte: [{ h2: "Vier Gründe, die tragen", text: "Ohne zwei Mahnungen gemeldet, vor der Meldung bestritten, Löschfrist abgelaufen oder schlicht falsch – für jeden Grund den passenden Antrag mit § 37a Abs. 3 BDSG und Art. 16, 17, 21 DSGVO." }, { h2: "Zwei Schreiben, ein Ziel", text: "Die Auskunftei muss prüfen, der Gläubiger kann zurücknehmen. Beide bekommen ein Schreiben mit vierwöchiger Frist; danach steht der Weg zur Datenschutzaufsicht (Art. 77 DSGVO) offen." }],
     weiter: ["/schufa-eintrag-loeschen", "/werkzeuge/eintrag-pruefen", "/werkzeuge/loeschfrist", "/eintrag-verjaehrung", "/werkzeuge"],
     krumen: [{ name: "Werkzeuge", pfad: "/werkzeuge" }, { name: "Widerspruch-Generator", pfad: "/werkzeuge/widerspruch" }],
     en: {
       pfad: "/en/tools/deletion-request",
       titel: "Deletion request and objection against a SCHUFA entry",
-      beschreibung: "Deletion request under Article 17 GDPR and objection under Section 31 BDSG in two minutes: choose the reason, enter the facts, two finished German letters.",
+      beschreibung: "Deletion request under Article 17 GDPR and objection under Section 37a BDSG in two minutes: choose the reason, enter the facts, two ready German letters.",
       h1: "The deletion request, fully drafted.",
       lead: "Choose what is wrong with the entry. The tool writes the request to the credit bureau and the demand to the creditor – with the right sections of law, deadlines and the request for evidence. Both letters are in German, ready to send.",
       weiter: ["/schufa-eintrag-loeschen", "/werkzeuge/eintrag-pruefen", "/werkzeuge/loeschfrist", "/werkzeuge"],
@@ -2300,7 +2300,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
     beschreibung: "Inkassobrief erhalten? Lage wählen – der Generator schreibt die Antwort: Nachweise nach § 13a RDG, Kosten zurückweisen, Verjährung, Zahlungsbeleg.",
     h1: "Die Antwort, die das Inkasso ernst nimmt.",
     lead: "Ein Inkassobrief ist eine Behauptung mit Briefkopf. Wählen Sie, was auf Sie zutrifft – der Generator schreibt die Antwort mit den Paragrafen, die das Unternehmen kennt: Nachweise, Kostenkürzung, Verjährung oder Zahlungsbeleg.",
-    abschnitte: [{ h2: "Vier Haltungen, vier Briefe", text: "Forderung unbekannt (Nachweise nach § 13a RDG), Forderung richtig aber Kosten überhöht (§ 13e RDG, BGH VIII ZR 95/18), Forderung verjährt (Einrede), bereits bezahlt (Nachweis und Erledigt-Vermerk)." }, { h2: "Immer dabei", text: "Der Widerspruch gegen jede Meldung an Auskunfteien – eine bestrittene Forderung darf nicht gemeldet werden (§ 31 Abs. 2 Nr. 4 BDSG) – und die Bitte um ausschließlich schriftliche Kommunikation." }],
+    abschnitte: [{ h2: "Vier Haltungen, vier Briefe", text: "Forderung unbekannt (Nachweise nach § 13a RDG), Forderung richtig aber Kosten überhöht (§ 13e RDG, BGH VIII ZR 95/18), Forderung verjährt (Einrede), bereits bezahlt (Nachweis und Erledigt-Vermerk)." }, { h2: "Immer dabei", text: "Der Widerspruch gegen jede Meldung an Auskunfteien – eine bestrittene Forderung darf nicht gemeldet werden (§ 37a Abs. 3 Nr. 4 BDSG) – und die Bitte um ausschließlich schriftliche Kommunikation." }],
     weiter: ["/inkasso-brief-erhalten", "/werkzeuge/inkassokosten", "/werkzeuge/verjaehrung", "/werkzeuge/mahnbescheid", "/werkzeuge"],
     krumen: [{ name: "Werkzeuge", pfad: "/werkzeuge" }, { name: "Inkasso-Antwortbrief", pfad: "/werkzeuge/inkasso-antwort" }],
     en: {

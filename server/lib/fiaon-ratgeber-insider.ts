@@ -22,7 +22,7 @@ export const INSIDER_ARTIKEL: StartArtikel[] = [
     faq: [
       { frage: "Wie viele Menschen in Deutschland gelten als überschuldet?", antwort: "Nach dem SchuldnerAtlas der Creditreform waren es 2024 rund 5,56 Millionen Erwachsene – eine Quote von rund 8,1 Prozent. 2023 lag die Zahl bei rund 5,65 Millionen. Überschuldet heißt: Die Schulden lassen sich aus Einkommen und Vermögen absehbar nicht mehr begleichen." },
       { frage: "Wie hoch sind die Schulden im Durchschnitt?", antwort: "Das Statistische Bundesamt erhebt die Überschuldungsstatistik aus Schuldnerberatungen: 2023 lag die durchschnittliche Schuldenhöhe bei rund 31.000 Euro. Das ist ein Durchschnitt – viele Fälle liegen deutlich darunter, wenige sehr weit darüber." },
-      { frage: "Hat jeder mit Schulden einen negativen SCHUFA-Eintrag?", antwort: "Nein. Nach Angaben der SCHUFA liegen zu mehr als 90 Prozent der gespeicherten Personen ausschließlich positive Informationen vor. Ein negativer Eintrag entsteht erst, wenn eine Forderung nach den Regeln des § 31 BDSG gemeldet wird – nicht, weil jemand einen Kredit hat." },
+      { frage: "Hat jeder mit Schulden einen negativen SCHUFA-Eintrag?", antwort: "Nein. Nach Angaben der SCHUFA liegen zu mehr als 90 Prozent der gespeicherten Personen ausschließlich positive Informationen vor. Ein negativer Eintrag entsteht erst, wenn eine Forderung nach den Regeln des § 37a BDSG gemeldet wird – nicht, weil jemand einen Kredit hat." },
       { frage: "Welche Rolle spielt die SCHUFA im Vergleich zu anderen Auskunfteien?", antwort: "Die SCHUFA ist die mit Abstand größte Auskunftei in Deutschland; daneben gibt es unter anderem Creditreform Boniversum, CRIF und infoscore. Alle unterliegen denselben Regeln der DSGVO und des BDSG – wer seine Datenkopie prüft, sollte sie bei mehreren anfordern." },
       { frage: "Woher stammen die Zahlen in diesem Text?", antwort: "Aus dem SchuldnerAtlas Deutschland der Creditreform (jährlich), der Überschuldungsstatistik des Statistischen Bundesamts (Destatis), den Unternehmensangaben der SCHUFA Holding AG und der Insolvenzstatistik von Destatis. Die Jahresangaben stehen jeweils dabei." },
     ],
@@ -164,7 +164,7 @@ Seit dem 7. Dezember 2023 gilt: Ein Score, dem eine Bank maßgeblich folgt, ist 
 
 - EuGH, Urteil vom 7. Dezember 2023, Rechtssache C-634/21 (SCHUFA Holding – Scoring) (curia.europa.eu)
 - EuGH, Urteil vom 7. Dezember 2023, verbundene Rechtssachen C-26/22 und C-64/22 (SCHUFA Holding – Restschuldbefreiung) (curia.europa.eu)
-- Art. 15 und Art. 22 DSGVO; § 31 BDSG
+- Art. 15 und Art. 22 DSGVO; § 37a BDSG
 - SCHUFA Holding AG: Mitteilung zur verkürzten Speicherdauer der Restschuldbefreiung (28. März 2023) (schufa.de)
 - Bundesministerium des Innern: Entwurf zur Änderung des BDSG (Scoring), 2024 (bmi.bund.de)`,
   },
@@ -215,7 +215,7 @@ Die Frist läuft ab dem **Erledigungsdatum**, das der Gläubiger meldet. Meldet 
 ## Schritt für Schritt: die Regel nutzen
 
 1. **Sofort die Datenkopie anfordern**, wenn eine Mahnung mit Meldungsandrohung oder ein Inkassobrief kommt. Sie zeigt, ob und wann gemeldet wurde.
-2. **Forderung prüfen.** Berechtigt? Dann zählt jeder Tag. Nicht berechtigt? Dann schriftlich bestreiten – eine bestrittene Forderung darf nicht gemeldet werden (§ 31 Abs. 2 BDSG).
+2. **Forderung prüfen.** Berechtigt? Dann zählt jeder Tag. Nicht berechtigt? Dann schriftlich bestreiten – eine bestrittene Forderung darf nicht gemeldet werden (§ 37a Abs. 3 BDSG).
 3. **Innerhalb der 100 Tage vollständig bezahlen.** Mit Verwendungszweck, Beleg aufbewahren.
 4. **Gläubiger zur Erledigungsmeldung auffordern.** Schriftlich, mit Zahlungsbeleg, Frist zwei Wochen.
 5. **Auskunftei informieren.** Kurzes Schreiben: Forderung am … beglichen, Meldung am …, Bitte um Erledigungsvermerk und Löschung nach 18 Monaten gemäß den Verhaltensregeln.
@@ -239,7 +239,7 @@ Seit 2024 wird ein gemeldeter Eintrag nach 18 Monaten statt nach drei Jahren gel
 
 - Die Wirtschaftsauskunfteien e. V.: Verhaltensregeln für die Prüf- und Löschfristen von personenbezogenen Daten durch die deutschen Wirtschaftsauskunfteien (Fassung 2024)
 - SCHUFA Holding AG: Informationen zu Speicher- und Löschfristen (schufa.de)
-- § 31 Abs. 2 BDSG (Voraussetzungen der Meldung), Art. 15 und 17 DSGVO
+- § 37a Abs. 3 BDSG (Voraussetzungen der Meldung), Art. 15 und 17 DSGVO
 - Verbraucherzentrale Bundesverband: Stellungnahmen zu Speicherfristen bei Auskunfteien (vzbv.de)`,
   },
   {
@@ -248,12 +248,12 @@ Seit 2024 wird ein gemeldeter Eintrag nach 18 Monaten statt nach drei Jahren gel
     untertitel: "Kein Kredit, keine Hypothek – die typische Forderung hinter einem negativen Eintrag ist eine Handyrechnung nach dem Umzug oder eine Bestellung, die nie ankam. Genau diese Einträge scheitern besonders oft an den Meldevoraussetzungen.",
     teaser: "Warum Mobilfunk- und Versandhaus-Forderungen so häufig zu Einträgen führen, welche Meldevoraussetzungen dabei regelmäßig fehlen – und wie Sie diese Einträge gezielt angreifen. Mit Rechtsgrundlagen und Praxisbeobachtungen.",
     kategorie: "eintraege", land: "DE", keyword: "schufa eintrag mobilfunk löschen",
-    schlagworte: ["Mobilfunk SCHUFA", "Versandhaus Inkasso", "§ 31 BDSG", "Mahnung", "Eintrag anfechten", "Umzug"],
+    schlagworte: ["Mobilfunk SCHUFA", "Versandhaus Inkasso", "§ 37a BDSG", "Mahnung", "Eintrag anfechten", "Umzug"],
     metaTitel: "Mobilfunk & Versandhaus: Die schwächsten SCHUFA-Einträge",
     metaBeschreibung: "Handyvertrag nach Umzug, Bestellung nie erhalten: Warum Mobilfunk- und Versandhaus-Einträge so häufig sind, welche Meldevoraussetzungen oft fehlen – und wie Sie sie gezielt angreifen.",
     faq: [
       { frage: "Warum führen gerade Handyverträge so oft zu Einträgen?", antwort: "Weil sie lange laufen, monatlich abgerechnet werden und bei einem Umzug oder Kontowechsel leicht aus dem Blick geraten. Kündigungen scheitern an Fristen, Rechnungen gehen an alte Adressen, Rücklastschriften häufen sich – und Mobilfunkanbieter melden konsequent. Verbraucherzentralen zählen Telekommunikation seit Jahren zu den beschwerdestärksten Branchen." },
-      { frage: "Darf ein Versandhaus melden, wenn ich die Ware nie bekommen habe?", antwort: "Nur eine unbestrittene, fällige Forderung darf gemeldet werden (§ 31 Abs. 2 BDSG). Wer die Lieferung schriftlich bestreitet – die Ware kam nicht, war beschädigt, wurde zurückgeschickt –, bestreitet die Forderung. Eine Meldung trotz Bestreitens ist unzulässig." },
+      { frage: "Darf ein Versandhaus melden, wenn ich die Ware nie bekommen habe?", antwort: "Nur eine unbestrittene, fällige Forderung darf gemeldet werden (§ 37a Abs. 3 BDSG). Wer die Lieferung schriftlich bestreitet – die Ware kam nicht, war beschädigt, wurde zurückgeschickt –, bestreitet die Forderung. Eine Meldung trotz Bestreitens ist unzulässig." },
       { frage: "Die Mahnungen gingen an meine alte Adresse – zählt das?", antwort: "Das ist der häufigste Streitpunkt. Der Gläubiger muss nachweisen, dass die Mahnungen zugegangen sind. Hat er an eine Adresse gemahnt, von der er wissen konnte, dass sie veraltet ist, oder lag eine Nachsendung vor, fehlt oft der Zugang – und damit eine Voraussetzung für die Meldung. Gleichzeitig gilt: Wer umzieht, ist für die Mitteilung seiner neuen Adresse verantwortlich." },
       { frage: "Lohnt sich der Aufwand bei 80 Euro?", antwort: "Der Betrag ist für die Wirkung eines Eintrags unerheblich – ein Eintrag über 80 Euro sperrt dieselben Türen wie einer über 8.000. Gerade kleine Forderungen werden aber oft nachlässig gemahnt und gemeldet; der Aufwand lohnt sich also doppelt." },
       { frage: "Was ist, wenn die Forderung berechtigt ist?", antwort: "Dann zahlen – möglichst innerhalb von 100 Tagen nach der Meldung, denn dann wird der Eintrag seit 2024 nach 18 Monaten gelöscht statt nach drei Jahren. Und den Gläubiger zur Meldung der Erledigung auffordern." },
@@ -274,7 +274,7 @@ Drei Eigenschaften machen diese Branchen zu Eintragsmaschinen:
 
 ## Die Voraussetzungen, die fehlen
 
-§ 31 Abs. 2 BDSG erlaubt die Meldung einer offenen Forderung nur, wenn sie fällig und unbestritten ist, wenn mindestens zweimal schriftlich gemahnt wurde (mit mindestens vier Wochen Abstand), wenn in einer Mahnung auf die mögliche Meldung hingewiesen wurde – und wenn die Meldung frühestens vier Wochen nach der ersten Mahnung erfolgt. In der Praxis scheitert es an vier Stellen:
+§ 37a Abs. 3 BDSG erlaubt die Meldung einer offenen Forderung ohne Titel oder Anerkenntnis nur, wenn sie fällig und unbestritten ist, wenn mindestens zweimal schriftlich gemahnt wurde, wenn vorher, frühestens mit der ersten Mahnung, auf die mögliche Meldung hingewiesen wurde – und wenn die Meldung frühestens vier Wochen nach der ersten Mahnung erfolgt. In der Praxis scheitert es an vier Stellen:
 
 1. **Die Forderung war bestritten.** Wer dem Versandhaus geschrieben hat „Ware nie erhalten“ oder dem Anbieter „Vertrag gekündigt zum …“, hat bestritten. Eine bestrittene Forderung darf nicht gemeldet werden – unabhängig davon, ob das Bestreiten berechtigt war.
 2. **Die Mahnungen sind nicht zugegangen.** Der Gläubiger trägt die Beweislast für den Zugang. Eine Mahnung an eine Adresse, die er als veraltet kannte, reicht nicht.
@@ -288,7 +288,7 @@ In FIAON-Akten sehen wir bei Mobilfunk- und Versandhaus-Einträgen regelmäßig,
 1. **Datenkopie anfordern** (Art. 15 DSGVO). Notieren: Gläubiger, Betrag, Meldedatum, Erledigungsvermerk.
 2. **Eigene Unterlagen sichten.** Kündigung? Rücksendebeleg? Schriftwechsel, in dem Sie die Forderung bestritten haben? Umzugsdatum und Ummeldung?
 3. **Gläubiger schriftlich auffordern**, die Mahnungen mit Zugangsnachweis und die Forderungsaufstellung vorzulegen. Frist 14 Tage. Per Einschreiben.
-4. **Gleichzeitig die Auskunftei informieren**, dass die Meldevoraussetzungen nach § 31 Abs. 2 BDSG bestritten werden, und um Prüfung bitten. Die Auskunftei muss beim Gläubiger nachfragen.
+4. **Gleichzeitig die Auskunftei informieren**, dass die Meldevoraussetzungen nach § 37a Abs. 3 BDSG bestritten werden, und um Prüfung bitten. Die Auskunftei muss beim Gläubiger nachfragen.
 5. **Kommt kein Nachweis:** Löschung nach Art. 17 DSGVO verlangen – vom Gläubiger die Rücknahme der Meldung, von der Auskunftei die Löschung.
 6. **Bei Weigerung:** Datenschutzbehörde (Art. 77 DSGVO) oder Ombudsmann. Bei berechtigter Forderung: zahlen – innerhalb von 100 Tagen nach Meldung, dann nur 18 Monate Speicherung.
 
@@ -304,11 +304,11 @@ FIAON beschafft die Auskunft, erkennt Mobilfunk- und Versandhaus-Einträge und b
 
 ## Das Wichtigste in drei Sätzen
 
-Die häufigsten negativen Einträge stammen aus Mobilfunk und Versandhandel – aus laufenden Verträgen, alten Adressen und automatisierten Mahnprozessen. Genau dort fehlen besonders oft die Meldevoraussetzungen des § 31 Abs. 2 BDSG: Bestreiten, Zugang der Mahnungen, Hinweis auf die Meldung, Fristen. Wer die Mahnungen mit Nachweis anfordert, erfährt in vielen Fällen, dass es sie so nicht gibt – und dann ist der Eintrag angreifbar.
+Die häufigsten negativen Einträge stammen aus Mobilfunk und Versandhandel – aus laufenden Verträgen, alten Adressen und automatisierten Mahnprozessen. Genau dort fehlen besonders oft die Meldevoraussetzungen des § 37a Abs. 3 BDSG: Bestreiten, Zugang der Mahnungen, Hinweis auf die Meldung, Fristen. Wer die Mahnungen mit Nachweis anfordert, erfährt in vielen Fällen, dass es sie so nicht gibt – und dann ist der Eintrag angreifbar.
 
 ## Quellen
 
-- § 31 Abs. 2 BDSG; Art. 15, 17, 77 DSGVO
+- § 37a Abs. 3 BDSG; Art. 15, 17, 77 DSGVO
 - Bundesnetzagentur: Jahresberichte Verbraucherservice Telekommunikation (bundesnetzagentur.de)
 - Verbraucherzentrale Bundesverband: Beschwerdestatistik und Stellungnahmen zu Telekommunikation und Inkasso (vzbv.de)
 - Die Wirtschaftsauskunfteien e. V.: Verhaltensregeln zu Prüf- und Löschfristen (Fassung 2024)
@@ -355,7 +355,7 @@ Die ersten drei zusammen – Jobverlust, Krankheit, Trennung – machen **rund d
 
 Ein Score wird aus Merkmalen berechnet: Negativeinträge, Verträge, Anfragen, Alter der Daten. Der Grund für eine Rücklastschrift ist kein Merkmal. Eine Krebserkrankung mit sechs Monaten Krankengeld und drei geplatzten Lastschriften sieht im Score genauso aus wie drei geplatzte Lastschriften aus Gleichgültigkeit. Das ist kein Fehler des Scores – er soll Zahlungsverhalten messen, nicht Schicksale bewerten –, aber es ist der Grund, warum Betroffene den Eintrag als zweite Katastrophe erleben: Die Krankheit ist überstanden, der Job wieder da, die Trennung verarbeitet – und die Bank sagt trotzdem Nein.
 
-Die Konsequenz ist nicht, auf Mitleid zu hoffen, sondern den Eintrag dort zu prüfen, wo er geprüft werden kann: bei seinen Voraussetzungen. In Zeiten schwerer Krankheit oder nach einem Umzug in der Trennung werden Mahnungen nicht gelesen, nicht zugestellt, nicht beantwortet. Genau dort fehlen häufig die Voraussetzungen des § 31 Abs. 2 BDSG – Zugang der Mahnungen, Fristen, Hinweis auf die Meldung.
+Die Konsequenz ist nicht, auf Mitleid zu hoffen, sondern den Eintrag dort zu prüfen, wo er geprüft werden kann: bei seinen Voraussetzungen. In Zeiten schwerer Krankheit oder nach einem Umzug in der Trennung werden Mahnungen nicht gelesen, nicht zugestellt, nicht beantwortet. Genau dort fehlen häufig die Voraussetzungen des § 37a Abs. 3 BDSG – Zugang der Mahnungen, Fristen, Hinweis auf die Meldung.
 
 ## Drei Situationen, drei Hebel
 
@@ -392,7 +392,7 @@ Rund die Hälfte aller Überschuldungen beginnt nach Destatis mit Jobverlust, Kr
 
 - Statistisches Bundesamt (Destatis): Überschuldungsstatistik 2023 – Hauptauslöser der Überschuldung (destatis.de)
 - Creditreform: SchuldnerAtlas Deutschland 2024 (creditreform.de)
-- § 31 Abs. 2 BDSG; §§ 850k ff. ZPO (Pfändungsschutzkonto); Art. 15, 17 DSGVO
+- § 37a Abs. 3 BDSG; §§ 850k ff. ZPO (Pfändungsschutzkonto); Art. 15, 17 DSGVO
 - Arbeitsgemeinschaft Schuldnerberatung der Verbände (AG SBV): Hinweise zur Schuldnerberatung (agsbv.de)`,
   },
   {
@@ -445,7 +445,7 @@ Eine typische Forderung: Versandhaus, 89 Euro Hauptforderung, ein Jahr alt, erst
 | Inkassogebühr | 70,20 € | 24,50 € (0,5 Gebühr bei Gegenstandswert bis 500 €) |
 | Auslagenpauschale | 20,00 € | 4,90 € (20 % der Gebühr, höchstens 20 €) |
 | „Kontoführung“ / „Adressermittlung“ | 18,00 € | 0 € (ohne Nachweis nicht erstattungsfähig) |
-| Verzugszinsen | 12,80 € | rund 7 € (5 Prozentpunkte über Basiszins für ein Jahr) |
+| Verzugszinsen | 12,80 € | rund 6 € (7,02 % für ein Jahr: 5 Prozentpunkte über dem Basiszinssatz von 2,02 % ab 1. Januar 2027) |
 | **Summe** | **210,00 €** | **rund 125 €** |
 
 Die Differenz von rund 85 Euro entsteht nicht aus der Hauptforderung, sondern aus Gebührenposten. Sie dürfen die Hauptforderung plus angemessene Kosten zahlen und den Rest begründet zurückweisen. Die genauen Gebührenbeträge hängen vom Gegenstandswert ab – die Tabelle des RVG (Anlage 2) ist öffentlich.

@@ -9,7 +9,7 @@
 // eines an den meldenden Gläubiger (Rücknahme der Meldung). Kopieren oder
 // drucken. Nichts wird gespeichert; alles entsteht im Browser.
 //
-// Rechtsgrundlagen im Text: § 31 Abs. 2 BDSG (Voraussetzungen einer Meldung),
+// Rechtsgrundlagen im Text: § 37a Abs. 3 BDSG (Voraussetzungen einer Meldung),
 // Art. 15–21 DSGVO, Verhaltensregeln der Wirtschaftsauskunfteien 2024
 // (Löschfristen), Art. 77 DSGVO (Beschwerde bei der Aufsichtsbehörde).
 // Kein Versprechen: Ein zulässig gemeldeter, richtiger Eintrag bleibt.
@@ -61,8 +61,8 @@ export default function Widerspruch() {
     const az = f.aktenzeichen ? ` (Kennzeichen ${f.aktenzeichen})` : "";
     const b = f.betrag ? ` über ${f.betrag} Euro` : "";
     switch (grund) {
-      case "mahnung": return `Der Eintrag zur Forderung von ${g}${az}${b} wurde ohne die Voraussetzungen des § 31 Abs. 2 Nr. 4 BDSG gemeldet: Ich habe vor der Meldung keine zwei schriftlichen Mahnungen mit einem Abstand von mindestens vier Wochen erhalten und wurde nicht rechtzeitig, mindestens aber in der ersten Mahnung, auf die bevorstehende Meldung an eine Auskunftei hingewiesen. Eine Meldung ohne diese Voraussetzungen ist unzulässig; die Daten sind unverzüglich zu löschen (Art. 17 Abs. 1 Buchst. d DSGVO). Zugleich widerspreche ich der Verarbeitung nach Art. 21 DSGVO.`;
-      case "bestritten": return `Die von ${g}${az} gemeldete Forderung${b} habe ich vor der Meldung bestritten${f.datum ? ` (Widerspruch vom ${f.datum})` : ""}. Bestrittene Forderungen dürfen nach § 31 Abs. 2 Nr. 4 Buchst. d BDSG nicht an Auskunfteien übermittelt werden. Die Meldung war damit von Anfang an unzulässig; ich verlange die unverzügliche Löschung nach Art. 17 Abs. 1 Buchst. d DSGVO und widerspreche der weiteren Verarbeitung nach Art. 21 DSGVO.`;
+      case "mahnung": return `Der Eintrag zur Forderung von ${g}${az}${b} wurde ohne die Voraussetzungen des § 37a Abs. 3 Nr. 4 BDSG (bis 19. November 2026: § 31 Abs. 2 Satz 1 Nr. 4 BDSG) gemeldet. Danach muss ich nach Fälligkeit mindestens zweimal schriftlich gemahnt worden sein, die erste Mahnung muss mindestens vier Wochen zurückliegen und ich muss vorher, frühestens mit der ersten Mahnung, auf eine mögliche Berücksichtigung durch eine Auskunftei hingewiesen worden sein. Mindestens eine dieser Voraussetzungen fehlte. Eine Meldung ohne diese Voraussetzungen ist unzulässig; die Daten sind unverzüglich zu löschen (Art. 17 Abs. 1 Buchst. d DSGVO). Zugleich widerspreche ich der Verarbeitung nach Art. 21 DSGVO.`;
+      case "bestritten": return `Die von ${g}${az} gemeldete Forderung${b} habe ich vor der Meldung bestritten${f.datum ? ` (Widerspruch vom ${f.datum})` : ""}. Bestrittene Forderungen dürfen nach § 37a Abs. 3 Nr. 4 Buchst. d BDSG (bis 19. November 2026: § 31 Abs. 2 Satz 1 Nr. 4 Buchst. d BDSG) nicht an Auskunfteien übermittelt werden. Die Meldung war damit von Anfang an unzulässig; ich verlange die unverzügliche Löschung nach Art. 17 Abs. 1 Buchst. d DSGVO und widerspreche der weiteren Verarbeitung nach Art. 21 DSGVO.`;
       case "frist": return `Die von ${g}${az} gemeldete Forderung${b} ist erledigt${f.erledigt ? ` (Zahlung am ${f.erledigt})` : ""}. Nach den Verhaltensregeln der Wirtschaftsauskunfteien sind erledigte Forderungen taggenau drei Jahre nach Erledigung zu löschen – bei vollständigem Ausgleich innerhalb von 100 Tagen nach der Meldung bereits nach 18 Monaten. Diese Frist ist abgelaufen. Die weitere Speicherung ist nicht mehr erforderlich; ich verlange die Löschung nach Art. 17 Abs. 1 Buchst. a DSGVO.`;
       case "falsch": return `Der Eintrag zur Forderung von ${g}${az}${b} ist unrichtig. ${f.datum ? `Richtig ist: ${f.datum}. ` : ""}Unrichtige personenbezogene Daten sind nach Art. 16 DSGVO unverzüglich zu berichtigen; soweit die Angaben nicht belegt werden können, sind sie nach Art. 17 DSGVO zu löschen. Ich bitte um Mitteilung, welche Nachweise dem Eintrag zugrunde liegen (Art. 15 Abs. 1 Buchst. g DSGVO).`;
       default: return "";

@@ -125,9 +125,9 @@ Der Rechner erzeugt das Angebotsschreiben als Mustertext – zum Anpassen, nicht
 
 Eine Ratenvereinbarung kann als Anerkenntnis der Forderung gewertet werden – und ein Anerkenntnis lässt die Verjährung neu beginnen (§ 212 BGB). Wer eine Forderung in Raten zahlt, die eigentlich verjährt war, hat sie wiederbelebt. Deshalb steht vor jedem Angebot die Prüfung: Ist die Forderung berechtigt? Ist sie nicht verjährt? Der [Verjährungs-Rechner](/werkzeuge/verjaehrung) beantwortet die zweite Frage in einer Minute.
 
-Umgekehrt schützt der Ratenplan: Solange eine Vereinbarung besteht und eingehalten wird, gilt die Forderung in der Regel nicht mehr als fällig im Sinne von § 31 Abs. 2 BDSG – eine Meldung wäre angreifbar. Lassen Sie sich das schriftlich bestätigen; die Bestätigung ist später der Beleg für den Erledigt-Vermerk.
+Umgekehrt schützt der Ratenplan: Solange eine Vereinbarung besteht und eingehalten wird, gilt die Forderung in der Regel nicht mehr als fällig im Sinne von § 37a Abs. 3 BDSG – eine Meldung wäre angreifbar. Lassen Sie sich das schriftlich bestätigen; die Bestätigung ist später der Beleg für den Erledigt-Vermerk.
 
-*Quelle: § 212 BGB; § 31 Abs. 2 BDSG.*
+*Quelle: § 212 BGB; § 37a Abs. 3 BDSG.*
 
 ## Wie der Plan hält
 

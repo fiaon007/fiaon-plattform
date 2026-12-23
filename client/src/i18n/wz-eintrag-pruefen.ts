@@ -5,7 +5,7 @@ export interface EpFrage { key: string; frage: string; hinweis?: string; optione
 export interface EpErgebnis { titel: string; text: string; schritt: (ask: string) => string }
 const de = {
   metaTitel: "Ist mein Eintrag angreifbar? · Werkzeug",
-  metaBeschreibung: "Fünf Fragen, eine ehrliche Einschätzung: Ob Ihr SCHUFA-, KSV- oder CRIF-Eintrag gelöscht werden kann – nach § 31 BDSG, Löschfristen und BGH-Rechtsprechung. Kostenlos, ohne Anmeldung.",
+  metaBeschreibung: "Fünf Fragen, eine ehrliche Einschätzung: Ob Ihr SCHUFA-, KSV- oder CRIF-Eintrag gelöscht werden kann – nach § 37a BDSG, Löschfristen und BGH-Rechtsprechung. Kostenlos, ohne Anmeldung.",
   pille: "Werkzeug · kostenlos, ohne Anmeldung", h1a: "Ist mein Eintrag ", h1b: "angreifbar?",
   lead: "Fünf Fragen, eine ehrliche Einschätzung. Wir prüfen die Voraussetzungen, die das Gesetz für eine Meldung verlangt – und sagen auch, wenn ein Eintrag berechtigt ist.",
   starten: "Prüfung starten", zumRatgeber: "Zum Ratgeber",
@@ -20,7 +20,7 @@ const de = {
       { wert: "falsch", label: "Der Eintrag ist falsch", text: "Nicht meine Forderung, falscher Betrag, falsche Person." },
     ] },
     { key: "mahnung", frage: "Wurden Sie vor der Meldung schriftlich gemahnt?", hinweis: "Gemeint sind Mahnungen des Gläubigers oder Inkassos – mit Hinweis, dass ein Eintrag droht.", optionen: [
-      { wert: "zwei", label: "Ja, mindestens zweimal", text: "mit mehreren Wochen Abstand und Hinweis auf die Meldung" },
+      { wert: "zwei", label: "Ja, mindestens zweimal", text: "schriftlich, die erste mindestens vier Wochen vor der Meldung, mit Hinweis auf die Meldung" },
       { wert: "eine", label: "Nur einmal" },
       { wert: "keine", label: "Nein, keine Mahnung" },
       { wert: "unklar", label: "Weiß ich nicht mehr" },
@@ -43,8 +43,8 @@ const de = {
     titBezahltAlt: { titel: "Bezahlt und älter als drei Jahre – der Eintrag steht zu lange.", text: "Auch titulierte, erledigte Forderungen werden drei Jahre nach der Erledigung gelöscht. Steht der Eintrag länger, ist er angreifbar.", schritt: (ask: string) => `Löschantrag an ${ask} mit dem Zahlungsnachweis und dem Erledigungsdatum.` },
     titOffen: { titel: "Eine titulierte Forderung ist schwer angreifbar.", text: "Mit Vollstreckungsbescheid oder Urteil gelten die Mahnvoraussetzungen nicht. Der Eintrag ist berechtigt, solange die Forderung offen ist; nach Erledigung läuft die Löschfrist von drei Jahren.", schritt: () => "Erledigung: Ratenvereinbarung oder Vergleich mit dem Gläubiger, Erledigungsvermerk sichern." },
     titBezahlt: { titel: "Eine titulierte Forderung ist schwer angreifbar.", text: "Mit Vollstreckungsbescheid oder Urteil gelten die Mahnvoraussetzungen nicht. Der Eintrag ist berechtigt, solange die Forderung offen ist; nach Erledigung läuft die Löschfrist von drei Jahren.", schritt: () => "Erledigungsvermerk prüfen, Löschdatum notieren (drei Jahre nach Zahlung)." },
-    bestritten: { titel: "Eine bestrittene Forderung darf nicht gemeldet werden.", text: "§ 31 Abs. 2 BDSG verlangt, dass die Forderung nicht bestritten wurde. Haben Sie sie schriftlich bestritten, fehlt eine Voraussetzung für die Meldung – unabhängig davon, ob sie berechtigt war.", schritt: (ask: string) => `Widerspruch an ${ask} und an den Gläubiger mit Kopie Ihres damaligen Schreibens; Löschung verlangen.` },
-    keineMahnung: { titel: "Ohne zwei Mahnungen war die Meldung unzulässig.", text: "Für die Meldung einer offenen Forderung verlangt § 31 Abs. 2 BDSG mindestens zwei schriftliche Mahnungen mit vier Wochen Abstand und einen Hinweis auf die Meldung. Die Beweislast dafür liegt beim meldenden Unternehmen.", schritt: (ask: string) => `Widerspruch an ${ask} und den Gläubiger: Nachweis der Mahnungen verlangen, sonst Löschung. Frist ein Monat, danach Datenschutzbehörde.` },
+    bestritten: { titel: "Eine bestrittene Forderung darf nicht gemeldet werden.", text: "§ 37a Abs. 3 BDSG verlangt, dass die Forderung nicht bestritten wurde. Haben Sie sie schriftlich bestritten, fehlt eine Voraussetzung für die Meldung – unabhängig davon, ob sie berechtigt war.", schritt: (ask: string) => `Widerspruch an ${ask} und an den Gläubiger mit Kopie Ihres damaligen Schreibens; Löschung verlangen.` },
+    keineMahnung: { titel: "Ohne zwei Mahnungen war die Meldung unzulässig.", text: "Für die Meldung einer offenen Forderung verlangt § 37a Abs. 3 BDSG mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen vor der Meldung, und vorher einen Hinweis auf die Meldung. Die Beweislast dafür liegt beim meldenden Unternehmen.", schritt: (ask: string) => `Widerspruch an ${ask} und den Gläubiger: Nachweis der Mahnungen verlangen, sonst Löschung. Frist ein Monat, danach Datenschutzbehörde.` },
     bezahltAlt: { titel: "Bezahlt und älter als drei Jahre – der Eintrag steht zu lange.", text: "Erledigte Forderungen werden drei Jahre nach der Erledigung taggenau gelöscht. Steht der Eintrag länger, verstößt das gegen die Verhaltensregeln der Auskunfteien.", schritt: (ask: string) => `Löschantrag an ${ask} mit Zahlungsnachweis und Erledigungsdatum.` },
     bezahltSchnell: { titel: "Schnell bezahlt: Die kurze Frist von 18 Monaten gilt.", text: "Seit 2024 wird eine Forderung, die innerhalb von 100 Tagen nach der Meldung beglichen wurde, schon nach 18 Monaten gelöscht – wenn keine weiteren Einträge vorliegen. Prüfen Sie, ob die Frist schon abgelaufen ist.", schritt: () => "Erledigungsdatum prüfen. Ist es länger als 18 Monate her: Löschantrag mit Hinweis auf die verkürzte Frist." },
     bezahltUnklar: { titel: "Die Mahnungen sind der Hebel – lassen Sie sie nachweisen.", text: "Ob der Eintrag angreifbar ist, hängt davon ab, ob vor der Meldung ordnungsgemäß gemahnt wurde. Das muss das meldende Unternehmen belegen können.", schritt: () => "Beim Gläubiger die Mahnungen anfordern; fehlen sie, Löschung verlangen. Parallel: Erledigungsvermerk prüfen." },
@@ -53,12 +53,12 @@ const de = {
     offenBerechtigt: { titel: "Berechtigt und offen – hier hilft Erledigung, keine Löschung.", text: "Gemahnt, nicht bestritten, offen: Der Eintrag erfüllt die Voraussetzungen. Er verschwindet, wenn die Forderung erledigt ist und die Frist abläuft – seit 2024 schon nach 18 Monaten, wenn Sie innerhalb von 100 Tagen nach der Meldung zahlen.", schritt: () => "Ratenvereinbarung oder Vergleich mit dem Gläubiger, schriftlich, Erledigungsvermerk sichern." },
   } as Record<string, EpErgebnis>,
   naechsterSchritt: "Ihr nächster Schritt", fiaonUebernimmt: "FIAON übernimmt das", nachlesen: "Im Ratgeber nachlesen",
-  hinweis: "Diese Einschätzung beruht auf Ihren Angaben und den allgemeinen Regeln (§ 31 BDSG, Verhaltensregeln der Auskunfteien, BGH 2023). Sie ersetzt keine Prüfung des Einzelfalls. Für Österreich und die Schweiz gelten ähnliche, nicht identische Regeln.",
+  hinweis: "Diese Einschätzung beruht auf Ihren Angaben und den allgemeinen Regeln (§ 37a BDSG, Verhaltensregeln der Auskunfteien, BGH 2023). Sie ersetzt keine Prüfung des Einzelfalls. Für Österreich und die Schweiz gelten ähnliche, nicht identische Regeln.",
   zwischenruf: "Laden Sie Ihre kostenlose Datenkopie hoch: FIAON bewertet die Einträge und bereitet das passende Schreiben vor – Sie geben frei, wir versenden.", kontoEroeffnen: "Konto eröffnen", generator: "Selbstauskunft-Generator",
 };
 const en: typeof de = {
   metaTitel: "Can my entry be challenged? · Tool",
-  metaBeschreibung: "Five questions, one honest assessment: whether your SCHUFA, KSV or CRIF entry can be deleted – under Section 31 BDSG, the deletion periods and Federal Court of Justice case law. Free, no sign-up.",
+  metaBeschreibung: "Five questions, one honest assessment: whether your SCHUFA, KSV or CRIF entry can be deleted – under Section 37a BDSG, the deletion periods and Federal Court of Justice case law. Free, no sign-up.",
   pille: "Tool · free, no sign-up", h1a: "Can my entry ", h1b: "be challenged?",
   lead: "Five questions, one honest assessment. We check the requirements the law sets for a report – and we also say when an entry is justified.",
   starten: "Start the check", zumRatgeber: "To the guides",
@@ -73,7 +73,7 @@ const en: typeof de = {
       { wert: "falsch", label: "The entry is wrong", text: "Not my claim, wrong amount, wrong person." },
     ] },
     { key: "mahnung", frage: "Were you reminded in writing before the report?", hinweis: "This means reminders from the creditor or debt collector – with a notice that an entry is imminent.", optionen: [
-      { wert: "zwei", label: "Yes, at least twice", text: "several weeks apart and with notice of the report" },
+      { wert: "zwei", label: "Yes, at least twice", text: "in writing, the first at least four weeks before the report, with notice of the report" },
       { wert: "eine", label: "Only once" },
       { wert: "keine", label: "No, no reminder" },
       { wert: "unklar", label: "I do not remember" },
@@ -96,8 +96,8 @@ const en: typeof de = {
     titBezahltAlt: { titel: "Paid and older than three years – the entry has stood too long.", text: "Titled, settled claims are also deleted three years after settlement. If the entry stands longer, it can be challenged.", schritt: (ask) => `Deletion request to ${ask} with the proof of payment and the settlement date.` },
     titOffen: { titel: "A titled claim is hard to challenge.", text: "With an enforcement order or judgment the reminder requirements do not apply. The entry is justified as long as the claim is open; after settlement the three-year deletion period runs.", schritt: () => "Settlement: instalment agreement or settlement with the creditor, secure the settlement marker." },
     titBezahlt: { titel: "A titled claim is hard to challenge.", text: "With an enforcement order or judgment the reminder requirements do not apply. The entry is justified as long as the claim is open; after settlement the three-year deletion period runs.", schritt: () => "Check the settlement marker, note the deletion date (three years after payment)." },
-    bestritten: { titel: "A disputed claim may not be reported.", text: "Section 31(2) BDSG requires that the claim was not disputed. If you disputed it in writing, a requirement for the report is missing – regardless of whether it was justified.", schritt: (ask) => `Objection to ${ask} and to the creditor with a copy of your letter from back then; demand deletion.` },
-    keineMahnung: { titel: "Without two reminders the report was unlawful.", text: "For reporting an open claim Section 31(2) BDSG requires at least two written reminders four weeks apart and a notice of the report. The burden of proof lies with the reporting company.", schritt: (ask) => `Objection to ${ask} and the creditor: demand proof of the reminders, otherwise deletion. Deadline one month, then the data protection authority.` },
+    bestritten: { titel: "A disputed claim may not be reported.", text: "Section 37a(3) BDSG requires that the claim was not disputed. If you disputed it in writing, a requirement for the report is missing – regardless of whether it was justified.", schritt: (ask) => `Objection to ${ask} and to the creditor with a copy of your letter from back then; demand deletion.` },
+    keineMahnung: { titel: "Without two reminders the report was unlawful.", text: "For reporting an open claim Section 37a(3) BDSG requires at least two written reminders, the first at least four weeks before the report, and prior notice of the report. The burden of proof lies with the reporting company.", schritt: (ask) => `Objection to ${ask} and the creditor: demand proof of the reminders, otherwise deletion. Deadline one month, then the data protection authority.` },
     bezahltAlt: { titel: "Paid and older than three years – the entry has stood too long.", text: "Settled claims are deleted three years after settlement, to the day. If the entry stands longer, that breaches the credit bureaus' code of conduct.", schritt: (ask) => `Deletion request to ${ask} with proof of payment and settlement date.` },
     bezahltSchnell: { titel: "Paid quickly: the short period of 18 months applies.", text: "Since 2024 a claim settled within 100 days of the report is deleted after only 18 months – if there are no further entries. Check whether the period has already expired.", schritt: () => "Check the settlement date. If it is more than 18 months ago: deletion request referring to the shortened period." },
     bezahltUnklar: { titel: "The reminders are the lever – have them proven.", text: "Whether the entry can be challenged depends on whether proper reminders were sent before the report. The reporting company must be able to prove that.", schritt: () => "Request the reminders from the creditor; if they are missing, demand deletion. In parallel: check the settlement marker." },
@@ -106,7 +106,7 @@ const en: typeof de = {
     offenBerechtigt: { titel: "Justified and open – settlement helps here, not deletion.", text: "Reminded, not disputed, open: the entry meets the requirements. It disappears when the claim is settled and the period expires – since 2024 after only 18 months if you pay within 100 days of the report.", schritt: () => "Instalment agreement or settlement with the creditor, in writing, secure the settlement marker." },
   },
   naechsterSchritt: "Your next step", fiaonUebernimmt: "FIAON takes this over", nachlesen: "Read more in the guide",
-  hinweis: "This assessment is based on your answers and the general rules (Section 31 BDSG, code of conduct of the credit bureaus, Federal Court of Justice 2023). It does not replace a check of the individual case. Similar, not identical rules apply in Austria and Switzerland.",
+  hinweis: "This assessment is based on your answers and the general rules (Section 37a BDSG, code of conduct of the credit bureaus, Federal Court of Justice 2023). It does not replace a check of the individual case. Similar, not identical rules apply in Austria and Switzerland.",
   zwischenruf: "Upload your free data copy: FIAON assesses the entries and prepares the right letter – you approve, we send.", kontoEroeffnen: "Open an account", generator: "Credit report request generator",
 };
 export const WZ_EINTRAG_PRUEFEN_WOERTER = { de, en };

@@ -118,7 +118,7 @@ export const KAPITEL_8: KapitelInhalt = {
     frage("Frist für den Rechtsvorschlag?", ["10 Tage ab Zustellung des Zahlungsbefehls", "30 Tage", "3 Monate", "keine"], 0, "Art. 74 SchKG – ohne Begründung."),
     frage("Was bewirkt der Rechtsvorschlag für den Auszug?", ["Die Betreibung wird gelöscht", "Nichts – sie bleibt sichtbar; er stoppt nur die Fortsetzung", "Sie wird für 3 Monate ausgeblendet", "Der Gläubiger wird gesperrt"], 1, "Sauber wird der Auszug nur durch Rückzug, Aufhebung oder Nichtbekanntgabe."),
     frage("Gesuch um Nichtbekanntgabe – Voraussetzung?", ["Sofort möglich", "Frühestens 3 Monate nach Zustellung, wenn der Gläubiger kein Verfahren eingeleitet hat (Art. 8a Abs. 3 lit. d SchKG)", "Nur mit Anwalt", "Nur bei bezahlten Forderungen"], 1, "Das Amt setzt dem Gläubiger 20 Tage Frist zum Nachweis."),
-    frage("Rechtsgrundlage für die Auskunft bei CRIF (CH)?", ["Art. 15 DSGVO", "Art. 25 DSG", "§ 31 BDSG", "Art. 8a SchKG"], 1, "Revidiertes DSG seit 1.9.2023, Antwort in 30 Tagen."),
+    frage("Rechtsgrundlage für die Auskunft bei CRIF (CH)?", ["Art. 15 DSGVO", "Art. 25 DSG", "§ 37a BDSG", "Art. 8a SchKG"], 1, "Revidiertes DSG seit 1.9.2023, Antwort in 30 Tagen."),
     frage("Gibt es in der Schweiz eine Restschuldbefreiung wie in Deutschland?", ["Ja, nach 3 Jahren", "Nein – Verlustscheine bleiben 20 Jahre; der Weg ist die Einigung", "Ja, nach 6 Monaten", "Nur in Zürich"], 1, "Das darf man nie verwechseln."),
     frage("Handwerkerrechnung in der Schweiz – Verjährung?", ["3 Jahre ab Jahresende", "5 Jahre (Art. 128 OR)", "30 Jahre", "6 Monate"], 1, "Allgemein 10 Jahre (Art. 127), 5 Jahre für die Fälle des Art. 128 OR."),
   ],

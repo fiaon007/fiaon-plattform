@@ -14,7 +14,7 @@ export const KAPITEL_5: KapitelInhalt = {
         tab(["Artikel", "Recht", "Was es für den Kunden bedeutet", "Frist"],
           ["Art. 15", "Auskunft (Datenkopie)", "Kostenlos erfahren, was gespeichert ist: Einträge, Anfragen, Score-Werte, Empfänger der letzten zwölf Monate, Herkunft der Daten.", "Antwort innerhalb eines Monats (Art. 12 Abs. 3), verlängerbar nur mit Begründung"],
           ["Art. 16", "Berichtigung", "Falsche Daten (Betrag, Datum, Erledigungsvermerk) müssen berichtigt werden.", "unverzüglich"],
-          ["Art. 17", "Löschung", "Daten müssen gelöscht werden, wenn sie unrechtmäßig verarbeitet wurden oder nicht mehr erforderlich sind – z. B. Meldung ohne § 31-Voraussetzungen, abgelaufene Frist.", "unverzüglich"],
+          ["Art. 17", "Löschung", "Daten müssen gelöscht werden, wenn sie unrechtmäßig verarbeitet wurden oder nicht mehr erforderlich sind – z. B. Meldung ohne die Voraussetzungen des § 37a BDSG, abgelaufene Frist.", "unverzüglich"],
           ["Art. 21", "Widerspruch", "Gegen eine Verarbeitung aus berechtigtem Interesse kann widersprochen werden; die Stelle muss zwingende Gründe nachweisen.", "–"],
           ["Art. 22", "Automatisierte Entscheidung", "Keine Entscheidung mit rechtlicher Wirkung allein durch Automatik – Recht auf menschliches Eingreifen, Darlegung des Standpunkts, Anfechtung, aussagekräftige Information über die Logik (EuGH C-634/21 zum Scoring).", "–"],
           ["Art. 77", "Beschwerde", "Bei der Datenschutzbehörde – in Deutschland die Landesbehörde (für die SCHUFA: Hessen), in Österreich die Datenschutzbehörde in Wien.", "–"],
@@ -27,14 +27,14 @@ export const KAPITEL_5: KapitelInhalt = {
       ],
     },
     bdsg31: {
-      einleitung: "§ 31 Abs. 2 BDSG ist der Paragraf, an dem die meisten Einträge scheitern. Wer ihn kennt, findet die angreifbaren Einträge.",
+      einleitung: "§ 37a Abs. 3 BDSG ist der Paragraf, an dem die meisten Einträge scheitern. Wer ihn kennt, findet die angreifbaren Einträge. Er gilt seit dem 20. November 2026; vorher stand dieselbe Regel in § 31 Abs. 2 BDSG – ältere Schreiben nennen noch den alten Paragrafen.",
       bloecke: [
         p("Eine offene Forderung darf nur dann an eine Auskunftei gemeldet werden, wenn die Forderung fällig ist und mindestens eine dieser Voraussetzungen erfüllt ist:"),
         ol(
-          "Die Forderung ist durch ein rechtskräftiges oder vorläufig vollstreckbares Urteil festgestellt oder es liegt ein Schuldtitel vor (Vollstreckungsbescheid, Urteil, Vergleich).",
-          "Die Forderung ist nach § 794 ZPO vollstreckbar.",
+          "Die Forderung ist durch ein rechtskräftiges oder vorläufig vollstreckbares Urteil festgestellt oder es liegt ein Schuldtitel nach § 794 ZPO vor (z. B. Vollstreckungsbescheid, Vergleich).",
+          "Die Forderung ist im Insolvenzverfahren nach § 178 InsO festgestellt und der Schuldner hat sie im Prüfungstermin nicht bestritten.",
           "Der Betroffene hat die Forderung ausdrücklich anerkannt.",
-          "Der Betroffene wurde nach Eintritt der Fälligkeit mindestens zweimal schriftlich gemahnt, zwischen der ersten Mahnung und der Meldung liegen mindestens vier Wochen, er wurde rechtzeitig vor der Meldung – frühestens bei der ersten Mahnung – auf die mögliche Meldung hingewiesen, und er hat die Forderung nicht bestritten.",
+          "Der Betroffene wurde nach Eintritt der Fälligkeit mindestens zweimal schriftlich gemahnt, die erste Mahnung liegt mindestens vier Wochen zurück, er wurde vorher – frühestens bei der ersten Mahnung – auf die mögliche Berücksichtigung durch eine Auskunftei hingewiesen, und er hat die Forderung nicht bestritten.",
           "Das Vertragsverhältnis kann wegen Zahlungsrückständen fristlos gekündigt werden und der Betroffene wurde auf die bevorstehende Meldung hingewiesen.",
         ),
         p("In der Praxis ist Nummer 4 der Regelfall – und dort fehlt regelmäßig etwas:"),
@@ -46,7 +46,7 @@ export const KAPITEL_5: KapitelInhalt = {
         ),
         merk("Ein Eintrag über 80 Euro sperrt dieselben Türen wie einer über 8.000 – und kleine Forderungen werden oft nachlässig gemahnt. Der Aufwand lohnt sich doppelt."),
         warn("Zugang ist nicht Lesen. Wer umzieht, ohne Vertragspartner zu informieren, kann sich nicht darauf berufen, die Mahnung nicht gelesen zu haben. Und eine Forderung, die man anerkannt hat, lässt sich nicht nachträglich „bestreiten“."),
-        quellen("§ 31 Abs. 2 BDSG", "Ratgeber „Mobilfunk und Versandhaus: Warum die häufigsten Einträge oft die schwächsten sind“ (fiaon.com/ratgeber)"),
+        quellen("§ 37a Abs. 3 BDSG", "Ratgeber „Mobilfunk und Versandhaus: Warum die häufigsten Einträge oft die schwächsten sind“ (fiaon.com/ratgeber)"),
       ],
     },
     loeschfristen: {
@@ -153,7 +153,7 @@ export const KAPITEL_5: KapitelInhalt = {
     },
   },
   test: [
-    frage("Ein Gläubiger hat einmal gemahnt und zehn Tage später gemeldet. Die Forderung war nicht bestritten.", ["Zulässig", "Unzulässig – zwei Mahnungen, vier Wochen Abstand, Hinweis, Meldung frühestens vier Wochen nach der ersten Mahnung (§ 31 Abs. 2 Nr. 4 BDSG)", "Zulässig ab 100 €", "Nur mit Zustimmung"], 1, "Nummer 4 ist der Regelfall – und hier fehlen gleich zwei Voraussetzungen."),
+    frage("Ein Gläubiger hat einmal gemahnt und zehn Tage später gemeldet. Die Forderung war nicht bestritten.", ["Zulässig", "Unzulässig – mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher ein Hinweis (§ 37a Abs. 3 Nr. 4 BDSG)", "Zulässig ab 100 €", "Nur mit Zustimmung"], 1, "Nummer 4 ist der Regelfall – und hier fehlen gleich zwei Voraussetzungen."),
     frage("Erledigt am 10.03.2025, keine 100-Tage-Regel. Löschung am …", ["31.12.2025", "10.03.2028", "10.09.2026", "nie"], 1, "Drei Jahre taggenau ab Erledigung."),
     frage("Restschuldbefreiung vor 14 Monaten, Vermerk noch da. Was gilt?", ["Normal, drei Jahre", "Frist (6 Monate) überschritten – Löschung nach Art. 17 DSGVO, Verweis EuGH C-26/22", "Frist ist ein Jahr", "Nur die Bank löscht"], 1, "Sechs Monate – bestätigt durch den EuGH am 7.12.2023."),
     frage("Fällig 15.05.2022, kein Titel, keine Anerkennung, keine Hemmung. Verjährung …", ["15.05.2025", "mit Ablauf des 31.12.2025", "31.12.2052", "nie"], 1, "Drei Jahre ab Jahresende."),

@@ -26,7 +26,7 @@
 //
 // ── WAS NIE PASSIERT ───────────────────────────────────────────────────────
 // · Der Finanzwert rechnet NIE ein Modell — er ist eine feste Regel (EU-KI-
-//   Verordnung Anhang III Nr. 5 b; § 31 BDSG). Das Modell schreibt nur Sätze,
+//   Verordnung Anhang III Nr. 5 b; § 37a BDSG). Das Modell schreibt nur Sätze,
 //   in denen Zahlen nur als Platzhalter stehen dürfen.
 // · Der Wert entscheidet nichts im Haus (kein Karten-Tor, keine Übermittlung an
 //   die Bank) und geht an niemanden (Prüfstand: keine Route an Dritte).

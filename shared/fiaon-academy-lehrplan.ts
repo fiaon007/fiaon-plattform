@@ -75,9 +75,9 @@ export const LEHRPLAN: LehrplanKapitel[] = [
     t("provision", "Deine Provision: 25 % jeder bezahlten Rate", 150),
     test(),
   ] },
-  { key: "recht", nr: 4, titel: "Rechtswissen – Grundlagen", untertitel: "DSGVO, § 31 BDSG, Fristen, Inkasso – mit den Rechnern.", dauerMin: 120, schritte: [
+  { key: "recht", nr: 4, titel: "Rechtswissen – Grundlagen", untertitel: "DSGVO, § 37a BDSG, Fristen, Inkasso – mit den Rechnern.", dauerMin: 120, schritte: [
     t("dsgvo", "Deine Rechte-Landkarte: Art. 15, 16, 17, 21, 22, 77, 82 DSGVO", 210),
-    t("bdsg31", "§ 31 BDSG: Wann eine Forderung gemeldet werden darf", 180),
+    t("bdsg31", "§ 37a BDSG: Wann eine Forderung gemeldet werden darf", 180),
     t("loeschfristen", "Löschfristen: 3 Jahre, 18 Monate, 6 Monate, 12 Monate", 180),
     t("rechner-loeschfrist", "Rechner: Löschfrist", 0, "rechner"),
     t("verjaehrung", "Verjährung: 3 Jahre ab Jahresende, 30 Jahre mit Titel", 150),

@@ -1,90 +1,154 @@
-// DREI VORSCHLÄGE FÜR DEN BANNER DER STARTSEITE (E-635): 1 „Das Haus“, 2 „Das Panorama“, 3 „Ein Satz“.
-// Justin (23.12.2026): „Der Banner muss vom Design her zur Startseite passen.“ Darum trägt er das Gewand der Startseite
-// (helles Glasblau, dünne Schrift, Glas-Karten, runde Knöpfe, einmaliger Glanz) und nicht das der Leistungsseiten.
-// Alle drei lesen nur das Verzeichnis. Stil: styles/felder-banner.css (eigene Wurzel .lb, ohne felder.css).
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { FELDER, GRUPPEN, feld, felderVon, gruppe } from "@shared/fiaon-felder/register";
-import { ruhig, useBild, useFahrt, useWelt } from "./welt";
+// DREI VORSCHLÄGE FÜR DEN BANNER DER STARTSEITE (E-635, zweite Runde): 1 „Die Tafel“, 2 „Die Route“, 3 „Die Mappe“.
+// Justin (23.12.2026): „Der Banner muss vom Design her zur Startseite passen“ — und zur ersten hellen Runde mit Foto-Kacheln:
+// „Mir gefällt keiner.“ Darum ohne Fotos, nur mit dem, was die Startseite ausmacht: Glas, feine Linien, der blaue Bogen aus
+// dem Hero, die Tipp-Zeile, dünne Schrift, einmaliger Glanz. Alle drei lesen nur das Verzeichnis.
+// Stil: styles/felder-banner.css (eigene Wurzel .lb, ohne felder.css). Zeichnungen der Mappe: BannerMuster.tsx.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { FELDER, GRUPPEN, felderVon, gruppe } from "@shared/fiaon-felder/register";
+import { ruhig, useWelt } from "./welt";
+import { Muster } from "./BannerMuster";
 import "@/styles/felder-banner.css";
 
 /** Ist der Banner im Bild? `an`: gerade jetzt (Zeit und Licht laufen), `da`: schon einmal (Auftakt nur einmal). */
 function useSichtbar<T extends HTMLElement>() {
   const ref = useRef<T>(null); const [an, setAn] = useState(false); const [da, setDa] = useState(false);
-  useEffect(() => { const el = ref.current; if (!el) return; const io = new IntersectionObserver(([e]) => { setAn(e.isIntersecting); if (e.isIntersecting) setDa(true); }, { threshold: 0.3 }); io.observe(el); return () => io.disconnect(); }, []);
+  useEffect(() => { const el = ref.current; if (!el) return; const io = new IntersectionObserver(([e]) => { setAn(e.isIntersecting); if (e.isIntersecting) setDa(true); }, { threshold: 0.25 }); io.observe(el); return () => io.disconnect(); }, []);
   return [ref, an, da] as const;
 }
-const Pfeil = () => <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const Pfeil = ({ links = false }: { links?: boolean }) => <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" style={links ? { transform: "scaleX(-1)" } : undefined}><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 /** Bewegung, die von selbst läuft, lässt sich anhalten (auch ohne Maus). */
 const Halt = ({ aus, setAus }: { aus: boolean; setAus: (a: boolean) => void }) => ruhig() ? null : <button type="button" className="lb-halt" aria-pressed={aus} onClick={() => setAus(!aus)}>{aus ? "Bewegung fortsetzen" : "Bewegung anhalten"}</button>;
+/** Feine Bögen hinter dem Glas: dieselbe Zeichensprache wie die Karte im Hero. */
+const Netz = () => <svg className="lb-netz" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path d="M-40 520 Q600 60 1240 420" pathLength={1} /><path d="M-40 380 Q520 -40 1240 250" pathLength={1} /><path className="p" d="M-40 600 Q640 200 1240 560" /><path className="p" d="M120 -20 Q330 300 240 640" /><path className="p" d="M930 -20 Q1120 280 980 640" /><circle cx="258" cy="318" r="4" /><circle cx="1005" cy="268" r="4" /></svg>;
 const Kopf = ({ id, a, b, text, mitte = false }: { id: string; a: string; b: string; text?: string; mitte?: boolean }) => (
   <div className={`lb-kopf ${mitte ? "mitte" : ""}`}><p className="lb-auge">Leistungen</p><h2 className="lb-h2" id={id}><span>{a}</span><em>{b}</em></h2>{text && <p className="lb-lead">{text}</p>}</div>
 );
-/** Bild, im offenen Feld mit stillem Film darüber (läuft nur im Bild und nur mit erlaubter Bewegung). */
-function Bild({ bild, film }: { bild: string; film?: boolean }) {
-  const b = useBild(); const { bilder } = useWelt(); const v = useRef<HTMLVideoElement>(null); const [laeuft, setLaeuft] = useState(false);
-  useEffect(() => { const el = v.current; if (!el) return; if (!film || ruhig()) { el.pause(); setLaeuft(false); return; } if (!el.src) el.src = `${bilder}/${bild}.mp4`; el.play().then(() => setLaeuft(true)).catch(() => {}); }, [film, bild, bilder]);
-  return <div className="lb-bild"><img src={b(bild)} srcSet={`${b(bild, true)} 960w, ${b(bild)} 2200w`} sizes="(max-width:900px) 100vw, 60vw" alt="" loading="lazy" decoding="async" /><video ref={v} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} className={laeuft ? "an" : ""} /></div>;
-}
 
-/** 1 — DAS HAUS: jede Leistung ein Fenster aus Glas. Das Licht wandert von Fenster zu Fenster. */
-export function BannerHaus() {
-  const w = useWelt(); const b = useBild(); const [ref, an, da] = useSichtbar<HTMLElement>(); const [aktiv, setAktiv] = useState("us-firmengruendung"); const [etage, setEtage] = useState<string | null>(null); const [ruht, setRuht] = useState(false); const [aus, setAus] = useState(false);
-  useEffect(() => { if (!an || ruht || aus || ruhig()) return; const id = setInterval(() => setAktiv((a) => { const l = etage ? felderVon(etage) : FELDER; return l[(l.findIndex((f) => f.slug === a) + 1) % l.length].slug; }), 2600); return () => clearInterval(id); }, [an, ruht, aus, etage]);
-  const f = feld(aktiv); const ziel = w.extern ? { target: "_blank", rel: "noopener" } : {};
+// ═══ 1 · DIE TAFEL ══════════════════════════════════════════════════════════════════════════════════════════════════
+/** Die Tipp-Zeile der Startseite (E-442), hier mit allen Leistungen: Satz steht, wird gelöscht, der nächste tippt sich.
+ *  `fest`: Der Zeiger liegt auf einer Zeile der Tafel — dann steht deren Satz still. `onWechsel` meldet die Leistung. */
+function Tipp({ saetze, laeuft, fest, onWechsel }: { saetze: string[]; laeuft: boolean; fest: number | null; onWechsel: (i: number) => void }) {
+  const [st, setSt] = useState({ i: 0, n: saetze[0].length, tippt: false }); const stand = useRef(st); stand.current = st;
+  useEffect(() => { onWechsel(st.i); }, [st.i]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (fest !== null) { setSt({ i: fest, n: saetze[fest].length, tippt: false }); return; }
+    if (!laeuft || ruhig()) return;
+    let { i, n } = stand.current; let modus: "halten" | "loeschen" | "tippen" = n >= saetze[i].length ? "halten" : "tippen"; let uhr = 0;
+    const plan = (ms: number) => { uhr = window.setTimeout(schritt, ms); };
+    const schritt = () => {
+      if (modus === "halten") { modus = "loeschen"; setSt({ i, n, tippt: true }); plan(16); return; }
+      if (modus === "loeschen") { if (n > 0) { n = Math.max(0, n - 2); setSt({ i, n, tippt: true }); plan(16); return; } i = (i + 1) % saetze.length; modus = "tippen"; setSt({ i, n: 0, tippt: true }); plan(240); return; }
+      if (n < saetze[i].length) { n++; setSt({ i, n, tippt: true }); plan(saetze[i][n - 1] === " " ? 66 : 28 + ((n * 37) % 26)); return; }
+      modus = "halten"; setSt({ i, n, tippt: false }); plan(2100);
+    };
+    plan(modus === "halten" ? 1700 : 60);
+    return () => window.clearTimeout(uhr);
+  }, [laeuft, fest, saetze]);
+  return <p className="lt-tipp" aria-hidden="true">Wir <b>{saetze[st.i].slice(0, st.n)}</b><i className={st.tippt ? "" : "ruht"} /></p>;
+}
+const SPALTEN = [["gesellschaften", "pruefung"], ["markteintritt", "nachfolge"], ["finanzierung", "digital"], ["strategie"]];
+const VERBEN = FELDER.map((f) => `${f.verb}.`);
+/** 1 — DIE TAFEL: alle Leistungen auf einer Glas-Karte. Die Tipp-Zeile nennt eine nach der anderen, das Licht gleitet zur Zeile. */
+export function BannerTafel() {
+  const w = useWelt(); const [ref, an, da] = useSichtbar<HTMLElement>(); const [fest, setFest] = useState<number | null>(null); const [i, setI] = useState(0); const [aus, setAus] = useState(false);
+  const brett = useRef<HTMLDivElement>(null); const zeilen = useRef(new Map<string, HTMLElement>()); const [licht, setLicht] = useState<CSSProperties>({ opacity: 0 }); const [mass, setMass] = useState(0);
+  const aktiv = FELDER[i].slug; const ziel = w.extern ? { target: "_blank", rel: "noopener" } : {};
+  useEffect(() => { const el = brett.current; if (!el || typeof ResizeObserver === "undefined") return; const ro = new ResizeObserver(() => setMass((m) => m + 1)); ro.observe(el); return () => ro.disconnect(); }, []);
+  // Das Licht liegt genau über der Zeile der genannten Leistung (gemessen ohne Verwandlungen, damit der Auftakt nicht stört).
+  useLayoutEffect(() => { const el = zeilen.current.get(aktiv), b = brett.current; if (!el || !b) return; let x = 0, y = 0; let e: HTMLElement | null = el; while (e && e !== b) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent as HTMLElement | null; } setLicht({ opacity: 1, width: el.offsetWidth, height: el.offsetHeight, transform: `translate(${x}px, ${y}px)` }); }, [aktiv, mass]);
   return (
-    <section className={`lb lb-haus ${da ? "an" : ""}`} ref={ref} aria-labelledby="lb-haus-h" onMouseLeave={() => setRuht(false)}>
+    <section className={`lb lb-tafel ${da ? "an" : ""}`} ref={ref} aria-labelledby="lb-tafel-h"><Netz />
       <div className="lb-rahmen">
-        <div className="lh-text">
-          <Kopf id="lb-haus-h" a="Ein Haus." b="Dreiundzwanzig Leistungen." text="FIAON begleitet Unternehmen aus Europa und den USA: von der Gesellschaft bis zur Nachfolge, mit einem Ansprechpartner." />
-          <a className="lh-jetzt lb-glas" href={w.zu(f.slug)}><span key={f.slug}><i className="lb-auge">{gruppe(f.gruppe).name}</i><b>{f.name}</b><small>{f.zeile}</small></span><em className="lb-text">Leistung ansehen<Pfeil /></em></a>
-          <Halt aus={aus} setAus={setAus} />
+        <Kopf id="lb-tafel-h" mitte a="Ein Haus." b="Dreiundzwanzig Leistungen." />
+        <Tipp saetze={VERBEN} laeuft={an && !aus} fest={fest} onWechsel={setI} />
+        <div className="lt-brett lb-glas" ref={brett} onMouseLeave={() => setFest(null)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFest(null); }}>
+          <i className="lt-licht" style={licht} aria-hidden="true" />
+          <div className="lt-kopfzeile"><span className="lb-auge">Sieben Felder</span><span>FIAON Global</span></div>
+          <div className="lt-spalten">{SPALTEN.map((sp, s) => (
+            <div key={s} className="lt-spalte">{sp.map((id, k) => { const g = gruppe(id); return (
+              <div key={id} className="lt-feld" style={{ "--k": s + k * 2, "--o": GRUPPEN.indexOf(g) } as CSSProperties}><h3>{g.name}</h3>
+                <ul>{felderVon(id).map((f) => { const n = FELDER.indexOf(f); return <li key={f.slug}><a href={w.zu(f.slug)} ref={(e) => { if (e) zeilen.current.set(f.slug, e); else zeilen.current.delete(f.slug); }} className={`${f.slug === aktiv ? "an" : ""} ${f.haupt ? "haupt" : ""}`} onMouseEnter={() => setFest(n)} onFocus={() => setFest(n)}><span>{f.kurz}</span><Pfeil /></a></li>; })}</ul></div>); })}
+              {s === SPALTEN.length - 1 && <div className="lt-ruf" style={{ "--k": 6 } as CSSProperties}><p>Sie müssen die passende Leistung nicht kennen. Dafür ist das erste Gespräch da.</p><a className="lb-knopf" href={w.gespraech} {...ziel}>Gespräch vereinbaren</a><a className="lb-text" href={w.uebersicht}>Alle Leistungen<Pfeil /></a></div>}
+            </div>))}</div>
+          <div className="lt-halt"><Halt aus={aus} setAus={setAus} /></div>
         </div>
-        <div className="lh-rechts">
-          <div className="lh-felder" role="group" aria-label="Felder">{GRUPPEN.map((g) => <button type="button" className="lb-pille" key={g.id} aria-pressed={etage === g.id} onClick={() => { const neu = etage === g.id ? null : g.id; setEtage(neu); setRuht(false); if (neu) setAktiv(felderVon(neu)[0].slug); }}>{g.name}</button>)}</div>
-          <div className="lh-gitter">{FELDER.map((x, i) => (
-          <a href={w.zu(x.slug)} key={x.slug} aria-label={x.name} className={`${x.haupt ? "gross" : ""} ${x.slug === aktiv ? "hell" : ""} ${etage && x.gruppe !== etage ? "aus" : ""}`} style={{ "--i": (i * 7) % 23 } as CSSProperties} onMouseEnter={() => { setAktiv(x.slug); setRuht(true); }} onFocus={() => { setAktiv(x.slug); setRuht(true); }}>
-            <img src={b(x.bild, !x.haupt)} alt="" style={{ objectPosition: x.lage }} loading="lazy" decoding="async" />{x.haupt && <span>{x.name}</span>}</a>
-        ))}<a className="lh-tuer" href={w.gespraech} {...ziel} aria-label="Gespräch vereinbaren" style={{ "--i": 23 } as CSSProperties}><span>Gespräch<i> vereinbaren</i></span><Pfeil /></a></div></div>
       </div>
     </section>
   );
 }
 
-/** 2 — DAS PANORAMA: sieben Tafeln, eine offen. Wandert von selbst weiter, hält bei Berührung an. */
-export function BannerPanorama() {
+// ═══ 2 · DIE ROUTE ══════════════════════════════════════════════════════════════════════════════════════════════════
+// Zwei kubische Bögen, glatt verbunden (Sichtfenster 1200 × 280): die Fortsetzung des Flugbogens aus dem Hero.
+const BOGEN = [[[30, 214], [250, 252], [380, 66], [600, 118]], [[600, 118], [820, 170], [960, 152], [1170, 44]]];
+const PFAD = "M30 214 C250 252 380 66 600 118 S960 152 1170 44";
+const kub = (p: number[][], t: number) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]); };
+const PUNKTE = (() => { const l: { x: number; y: number; s: number }[] = []; let s = 0; BOGEN.forEach((b, n) => { for (let i = n ? 1 : 0; i <= 120; i++) { const [x, y] = kub(b, i / 120); if (l.length) s += Math.hypot(x - l[l.length - 1].x, y - l[l.length - 1].y); l.push({ x, y, s }); } }); return l; })();
+/** Der Ort auf dem Bogen bei Anteil 0 bis 1 seiner Länge. */
+const ort = (f: number) => { const s = Math.min(1, Math.max(0, f)) * PUNKTE[PUNKTE.length - 1].s; const i = PUNKTE.findIndex((p) => p.s >= s); if (i <= 0) return PUNKTE[0]; const a = PUNKTE[i - 1], b = PUNKTE[i], t = (s - a.s) / (b.s - a.s || 1); return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; };
+// Der Weg eines Unternehmens: gründen, eintreten, finanzieren, absichern, führen, entlasten, übergeben.
+const ROUTE = ["gesellschaften", "markteintritt", "finanzierung", "pruefung", "strategie", "digital", "nachfolge"].map(gruppe);
+const anteil = (k: number) => 0.065 + (k * 0.87) / (ROUTE.length - 1);
+/** 2 — DIE ROUTE: Der blaue Bogen läuft weiter, von der Gründung bis zur Nachfolge. Sieben Stationen, das Licht reist mit. */
+export function BannerRoute() {
   const w = useWelt(); const [ref, an, da] = useSichtbar<HTMLElement>(); const [i, setI] = useState(0); const [halt, setHalt] = useState(false); const [aus, setAus] = useState(false);
-  useEffect(() => { if (!an || halt || aus || ruhig()) return; const id = setTimeout(() => setI((i + 1) % GRUPPEN.length), 6500); return () => clearTimeout(id); }, [i, an, halt, aus]);
+  const voll = useRef<SVGPathElement>(null), glut = useRef<SVGPathElement>(null), licht = useRef<SVGGElement>(null), pos = useRef(0);
+  useEffect(() => { if (!an || halt || aus || ruhig()) return; const id = setTimeout(() => setI((i + 1) % ROUTE.length), 5200); return () => clearTimeout(id); }, [i, an, halt, aus]);
+  useEffect(() => {
+    const ziel = da ? anteil(i) : 0;
+    const setze = (p: number) => { pos.current = p; const o = ort(p); for (const el of [voll.current, glut.current]) el?.style.setProperty("stroke-dashoffset", String(1 - p)); licht.current?.setAttribute("transform", `translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})`); };
+    if (ruhig()) { setze(ziel); return; }
+    const von = pos.current, t0 = performance.now(), dauer = 700 + Math.abs(ziel - von) * 1700; let id = 0;
+    const bild = (t: number) => { const p = Math.min(1, (t - t0) / dauer), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; setze(von + (ziel - von) * e); if (p < 1) id = requestAnimationFrame(bild); };
+    id = requestAnimationFrame(bild); return () => cancelAnimationFrame(id);
+  }, [i, da]);
   return (
-    <section className={`lb lb-panorama ${da ? "an" : ""} ${an ? "laeuft" : ""} ${halt || aus ? "halt" : ""}`} ref={ref} aria-labelledby="lb-pan-h">
+    <section className={`lb lb-route ${da ? "an" : ""}`} ref={ref} aria-labelledby="lb-route-h">
       <div className="lb-rahmen">
-        <Kopf id="lb-pan-h" mitte a="Dreiundzwanzig Leistungen" b="in sieben Feldern." />
-        <div className="lp-zeile"><a className="lb-text" href={w.uebersicht}>Alle Leistungen<Pfeil /></a><Halt aus={aus} setAus={setAus} /></div>
-        <div className="lp-streifen" onMouseEnter={() => setHalt(true)} onMouseLeave={() => setHalt(false)}>{GRUPPEN.map((g, k) => { const l = felderVon(g.id); return (
-          <div key={g.id} className={`lp-tafel ${k === i ? "offen" : ""}`} onMouseEnter={() => setI(k)} style={{ "--k": k } as CSSProperties}>
-            <Bild bild={g.bild} film={k === i && an} />
-            <button type="button" aria-expanded={k === i} aria-controls={`lp-${g.id}`} onClick={() => setI(k)} onFocus={() => setI(k)}><span>{g.name}</span></button>
-            <div className="lp-fach"><div className="lp-inhalt lb-glas" id={`lp-${g.id}`} aria-hidden={k !== i}><h3 className="lb-auge">{g.name}</h3><p>{g.satz}</p><ul>{l.map((f, n) => <li key={f.slug} style={{ "--n": n } as CSSProperties} className={f.haupt ? "haupt" : ""}><a href={w.zu(f.slug)} tabIndex={k === i ? 0 : -1}><b>{f.name}</b><Pfeil /></a></li>)}</ul><i className="lp-zeit" aria-hidden="true" /></div></div>
-          </div>); })}</div>
+        <Kopf id="lb-route-h" mitte a="Von der Gründung" b="bis zur Nachfolge." text="Dreiundzwanzig Leistungen in sieben Feldern. Ein Ansprechpartner begleitet Sie von Station zu Station." />
+        <div className="lr-buehne" onMouseEnter={() => setHalt(true)} onMouseLeave={() => setHalt(false)}>
+          <div className="lr-pfad" aria-hidden="true"><svg viewBox="0 0 1200 280" preserveAspectRatio="none" focusable="false">
+            <defs><linearGradient id="lr-verlauf" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="1170" y2="0"><stop offset="0" stopColor="#1d4ed8" /><stop offset="1" stopColor="#3d95ff" /></linearGradient></defs>
+            <path className="lr-fern" d="M30 244 C250 282 380 96 600 148 S960 182 1170 74" /><path className="lr-spur" d={PFAD} pathLength={1} />
+            <path className="lr-glut" ref={glut} d={PFAD} pathLength={1} /><path className="lr-voll" ref={voll} d={PFAD} pathLength={1} stroke="url(#lr-verlauf)" />
+            <g ref={licht} className="lr-licht"><circle r="17" /><circle r="9" /><circle r="4.2" /></g>
+          </svg></div>
+          <ol className="lr-stationen">{ROUTE.map((g, k) => { const o = ort(anteil(k)); return (
+            <li key={g.id} className={`${k === i ? "offen" : ""} ${k < i ? "war" : ""} ${k % 2 || k === ROUTE.length - 1 ? "oben" : "unten"}`} style={{ "--px": (o.x / 12).toFixed(2), "--py": (o.y / 2.8).toFixed(2), "--k": k } as CSSProperties}>
+              <button type="button" className="lr-punkt" aria-expanded={k === i} aria-controls={`lr-${g.id}`} onClick={() => setI(k)} onMouseEnter={() => setI(k)} onFocus={() => setI(k)}><i aria-hidden="true" /><span>{g.name}</span></button>
+              <div className="lr-fach"><div className="lr-karte lb-glas" id={`lr-${g.id}`} aria-hidden={k !== i}><h3 className="lb-auge">{g.name}</h3><p>{g.satz}</p>
+                <ul>{felderVon(g.id).map((f, n) => <li key={f.slug} style={{ "--n": n } as CSSProperties} className={f.haupt ? "haupt" : ""}><a href={w.zu(f.slug)} tabIndex={k === i ? 0 : -1}><b>{f.name}</b><Pfeil /></a></li>)}</ul></div></div>
+            </li>); })}</ol>
+          <div className="lr-platz" aria-hidden="true" />
+        </div>
+        <div className="lb-fuss"><a className="lb-knopf" href={w.uebersicht}>Alle Leistungen<Pfeil /></a><Halt aus={aus} setAus={setAus} /></div>
       </div>
     </section>
   );
 }
 
-/** 3 — EIN SATZ: alle Leistungen als ein einziger Satz. Beim Scrollen wandert das Licht hindurch, die Glas-Karte daneben zeigt die Leistung. */
-export function BannerSatz() {
-  const w = useWelt(); const b = useBild(); const [aktiv, setAktiv] = useState(0); const zeiger = useRef(false);
-  const fahrt = useFahrt<HTMLElement>((_, k) => { if (!zeiger.current) setAktiv(Math.min(FELDER.length - 1, Math.floor(k * FELDER.length * 0.999))); });
-  const f = FELDER[aktiv]; const bilder = Array.from(new Set([Math.max(0, aktiv - 1), aktiv, Math.min(FELDER.length - 1, aktiv + 1)]));
+// ═══ 3 · DIE MAPPE ══════════════════════════════════════════════════════════════════════════════════════════════════
+/** 3 — DIE MAPPE: ein Stapel Glas-Blätter wie die Urkunde im Hero. Je Leistung ein Blatt mit dem Ergebnis als Zeichnung. */
+export function BannerMappe() {
+  const w = useWelt(); const [ref, an, da] = useSichtbar<HTMLElement>(); const [i, setI] = useState(0); const [halt, setHalt] = useState(false); const [aus, setAus] = useState(false);
+  const zug = useRef<number | null>(null), gezogen = useRef(false); const n = FELDER.length; const geh = (d: number) => setI((x) => (x + d + n) % n);
+  useEffect(() => { if (!an || halt || aus || ruhig()) return; const id = setTimeout(() => setI((x) => (x + 1) % n), 3600); return () => clearTimeout(id); }, [i, an, halt, aus, n]);
+  const f = FELDER[i];
   return (
-    <section className="lb lb-satz an" ref={fahrt} aria-labelledby="lb-satz-h"><div className="ls-halt"><div className="lb-rahmen">
-      <div className="ls-links"><h2 className="lb-auge" id="lb-satz-h">Dreiundzwanzig Leistungen</h2>
-        <p className="ls-satz" onMouseLeave={() => { zeiger.current = false; }}><span className="ls-wir">Wir </span>{FELDER.map((x, i) => <span key={x.slug}><a href={w.zu(x.slug)} className={`${i === aktiv ? "an" : ""} ${x.haupt ? "haupt" : ""}`} onMouseEnter={() => { zeiger.current = true; setAktiv(i); }} onFocus={() => setAktiv(i)}>{x.verb}</a>{i < FELDER.length - 2 ? ", " : i === FELDER.length - 2 ? " und " : "."}</span>)}</p></div>
-      <a className="ls-karte lb-glas" href={w.zu(f.slug)} tabIndex={-1} aria-hidden="true">
-        <span className="ls-bilder">{bilder.map((k) => <img key={FELDER[k].slug} className={k === aktiv ? "an" : ""} src={b(FELDER[k].bild, true)} alt="" style={{ objectPosition: FELDER[k].lage }} decoding="async" />)}</span>
-        <span className="ls-text" key={f.slug}><i className="lb-auge">{gruppe(f.gruppe).name}</i><b>{f.name}</b><small>{f.zeile}</small></span>
-        <em className="lb-knopf">Leistung ansehen<Pfeil /></em>
-        <i className="ls-lauf" style={{ "--p": (aktiv + 1) / FELDER.length } as CSSProperties} />
-      </a>
-    </div></div></section>
+    <section className={`lb lb-mappe ${da ? "an" : ""}`} ref={ref} aria-labelledby="lb-mappe-h"><Netz />
+      <div className="lb-rahmen">
+        <div className="lm-text">
+          <Kopf id="lb-mappe-h" a="Jede Leistung endet" b="mit etwas in der Hand." text="Gesellschaft, Bericht, Mappe oder Plan: dreiundzwanzig Leistungen, jede mit einem Ergebnis, das Sie ansehen und weitergeben können." />
+          <div className="lm-felder" role="group" aria-label="Felder">{GRUPPEN.map((g) => <button type="button" className="lb-pille" key={g.id} aria-pressed={f.gruppe === g.id} onClick={() => setI(FELDER.findIndex((x) => x.gruppe === g.id))}>{g.name}</button>)}</div>
+          <div className="lm-steuer"><button type="button" className="lm-rund" aria-label="Vorherige Leistung" onClick={() => geh(-1)}><Pfeil links /></button><button type="button" className="lm-rund" aria-label="Nächste Leistung" onClick={() => geh(1)}><Pfeil /></button><i className="lm-lauf" style={{ "--p": (i + 1) / n } as CSSProperties} aria-hidden="true" /><Halt aus={aus} setAus={setAus} /></div>
+        </div>
+        <div className="lm-stapel" onMouseEnter={() => setHalt(true)} onMouseLeave={() => setHalt(false)} onPointerDown={(e) => { zug.current = e.clientX; gezogen.current = false; }} onPointerUp={(e) => { if (zug.current === null) return; const d = e.clientX - zug.current; zug.current = null; if (Math.abs(d) > 44) { gezogen.current = true; geh(d < 0 ? 1 : -1); } }} onPointerCancel={() => { zug.current = null; }}>
+          {FELDER.map((x, k) => { const p = (k - i + n) % n; const lage = p === 0 ? "vorn" : p <= 3 ? `h${p}` : p === n - 1 ? "weg" : "fern"; return (
+            <a key={x.slug} href={w.zu(x.slug)} className={`lm-blatt ${lage}`} aria-hidden={p !== 0} tabIndex={p === 0 ? 0 : -1} draggable={false} onClick={(e) => { if (gezogen.current) { e.preventDefault(); gezogen.current = false; } else if (p !== 0) { e.preventDefault(); setI(k); } }}>
+              <span className="lm-kopf"><i className="lb-auge">{gruppe(x.gruppe).name}</i><i>Muster</i></span>
+              <b>{x.name}</b><Muster slug={x.slug} /><small>{x.zeile}</small><em className="lb-text">Leistung ansehen<Pfeil /></em>
+            </a>); })}
+        </div>
+      </div>
+    </section>
   );
 }

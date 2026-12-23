@@ -984,7 +984,7 @@ const APP_WEGE: RegExp[] = [
   /^\/zugang\/[^/]+$/,                         // Zugang übergeben (/zugang/uebergabe) und Setz-Link (/zugang/<Ref>)
   /^\/vertrag-bestaetigen\/[^/]+$/,
   /^\/partner\/[^/]+$/,                        // Partnerbereich der Kooperation (signierter Link)
-  /^\/(global|business-antrag|terms)$/,        // umgezogen (301 in server/routes.ts) — nie 404
+  /^\/(global|business-antrag|terms|presse|en\/press)$/,        // umgezogen (301 in server/routes.ts) — nie 404
 ];
 
 /** Über diese Wege entscheidet eine eigene Route des Servers (sie antwortet selbst mit 404, wenn es den Beitrag nicht gibt). */

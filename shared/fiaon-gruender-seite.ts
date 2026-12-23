@@ -218,7 +218,7 @@ const de: GlobalSeite = {
       karten: [
         // Die Presse-Zeile: genau dieser Wortlaut, mit Link, je Seite einmal — das Vertrauens-Band lässt sie auf dieser Seite weg.
         { tag: "Presse", titel: PRESSE_ZEILE.de, text: "Erschienen am 2. November 2026, hinter der Bezahlschranke der Zeitung.", pfad: PRESSE_ZEILE.adresse },
-        { tag: "Für Redaktionen", titel: "Anfragen von Journalisten", text: `Einordnungen zur US-Gesellschaft, zum Markteintritt und zu Zöllen: per E-Mail an ${F.email}.`, pfad: `mailto:${F.email}?subject=Presseanfrage` },
+        { tag: "Für Redaktionen und Podcasts", titel: "Pressemappe", text: "Texte zum Übernehmen, Gesprächsthemen, Einstiegsfragen und Bildmaterial.", pfad: "/business/presse" },
       ],
     },
     {
@@ -343,7 +343,7 @@ const en: GlobalSeite = {
       lead: `For an article on Austrian industrial companies drawn to the United States, ${F.director} explained from what level of US revenue a US company of your own pays off and what exporters should watch for with tariffs — summarised here, not quoted.`,
       karten: [
         { tag: "Press", titel: PRESSE_ZEILE.en, text: "Published on 2 November 2026 (in German), behind the newspaper’s paywall.", pfad: PRESSE_ZEILE.adresse },
-        { tag: "For journalists", titel: "Press enquiries", text: `Background on US companies, market entry and tariffs: by e-mail at ${F.email}.`, pfad: `mailto:${F.email}?subject=Press%20enquiry` },
+        { tag: "For editors and podcasts", titel: "Press kit", text: "Ready-made texts, topics, opening questions and images.", pfad: "/en/business/press" },
       ],
     },
     {

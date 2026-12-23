@@ -96,7 +96,6 @@ const QUELLEN: Record<string, string> = {
   "client/src/i18n/status.ts": "/status|/en/status",
   "client/src/i18n/karriere.ts": "/karriere|/en/careers",
   "client/src/i18n/partner.ts": "/partner|/en/partners",
-  "client/src/i18n/presse.ts": "/presse|/en/press",
   "client/src/i18n/wz-loeschfrist.ts": "/werkzeuge/loeschfrist|/en/tools/deletion-deadline",
   "client/src/i18n/wz-verjaehrung.ts": "/werkzeuge/verjaehrung|/en/tools/limitation-check",
   "client/src/i18n/wz-inkassokosten.ts": "/werkzeuge/inkassokosten|/en/tools/debt-collection-costs",

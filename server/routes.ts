@@ -1220,6 +1220,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     '/terms': '/agb',
     // 27.10.2026 (E-439): /about lieferte die Bonitäts-Hülle mit 200 (Soft-404) — KI-Crawler fragen genau dort nach.
     '/about': '/ueber-uns',
+    // E-637 (23.12.2026): EINE Presse-Seite. /presse beschrieb FIAON noch als Bonitätsplattform für Privatkunden; Redaktionen und
+    // Podcasts finden jetzt die Pressemappe von FIAON Global.
+    '/presse': '/business/presse', '/en/press': '/en/business/press',
     // E-509 (12.11.2026): Der Paket-Finder ist der Konfigurator — /business/paket-finder und /en/business/package-finder
     // ziehen dauerhaft auf /business/start und /en/business/start (eine Quelle: shared/fiaon-global-pfade.ts).
     ...GLOBAL_UMGEZOGEN,

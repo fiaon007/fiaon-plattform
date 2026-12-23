@@ -92,7 +92,7 @@ export const EN_FUSS: { titel: string; links: [string, string][] }[] = [
     ["/karriere", "Careers"],
     ["/partner", "Partners"],
     ["/partnernetzwerk", "Partner network"],
-    ["/presse", "Press"],
+    ["/business/presse", "Press"],
     ["/investoren", "Investors"],
     ["/kontakt", "Contact & support"],
   ] },

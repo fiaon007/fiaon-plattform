@@ -85,7 +85,7 @@ export default function UeberUns() {
         <div className="dk-knoepfe" style={{ justifyContent: "center" }}>
           <Knopf href={zu("/team")}>{t.teamKennenlernen}</Knopf>
           <Knopf href={zu("/fiaon-erfahrungen")} still>{t.soArbeitet}</Knopf>
-          <Knopf href={zu("/presse")} still>{t.presse}</Knopf>
+          <Knopf href={zu("/business/presse")} still>{t.presse}</Knopf>
         </div>
       </Block>
     </Dunkel>

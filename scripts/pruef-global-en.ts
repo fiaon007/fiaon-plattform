@@ -35,6 +35,7 @@ import { GLOBAL_EN_PFADE, globalEnPfad as registerEnPfad } from "../shared/fiaon
 // E-530 Korb A Teil 2 (25.11.2026): Register-Seiten verlinken die Personenseite des Gründers (A3) — ihr Sprachpaar steht in
 // shared/fiaon-gruender.ts, nicht im Register. Sonst gilt die Adressliste des Registers.
 import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
+import { presseDatei } from "../shared/fiaon-presse-dateien";
 const globalEnPfad = (p: string): string => (p === GRUENDER_PFAD.de ? GRUENDER_PFAD.en : registerEnPfad(p));
 import { GLOBAL_GELD_ZURUECK, GLOBAL_KAPITAL_FREI, globalKapital } from "../shared/fiaon-global";
 import { globalWortPruefenEn, istOesterreichSeite, OESTERREICH_REGEL } from "../shared/fiaon-global-wortregeln";
@@ -160,7 +161,7 @@ for (const { datei, s: e } of englisch) {
   ok(!!d.schluss === !!e.schluss, `${wo}: schluss`);
   // Wege
   const ziele = [...e.weiter, ...e.bloecke.flatMap((b) => (b.typ === "verzeichnis" ? b.eintraege.map((x) => x.pfad) : b.typ === "karten" ? b.karten.map((k) => k.pfad).filter((p): p is string => !!p) : []))];
-  for (const z of ziele) ok(LINK_ERLAUBT.test(z) && (!z.startsWith("/en/business/") || Object.values(GLOBAL_EN_PFADE).includes(z.split("#")[0].split("?")[0])), `${wo}: Ziel ${z} ist keine englische Business-Seite`);
+  for (const z of ziele) ok(!!presseDatei(z) || LINK_ERLAUBT.test(z) && (!z.startsWith("/en/business/") || Object.values(GLOBAL_EN_PFADE).includes(z.split("#")[0].split("?")[0])), `${wo}: Ziel ${z} ist keine englische Business-Seite`);
   // Worte
   const alle: [string, string][] = [];
   texte({ ...e, quellen: (e.quellen ?? []).map((q) => q.titel) }, e.pfad, alle);

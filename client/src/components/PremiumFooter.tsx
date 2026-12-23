@@ -63,7 +63,7 @@ const UNTERNEHMEN: [string, string][] = [
   ["/karriere", "Karriere"],
   ["/partner", "Partner"],
   ["/partnernetzwerk", "Partner-Netzwerk"],
-  ["/presse", "Presse"],
+  ["/business/presse", "Presse"],
   ["/investoren", "Investoren"],
   ["/datenraum", "Datenraum (Due Diligence)"],
   ["/kontakt", "Kontakt & Support"],

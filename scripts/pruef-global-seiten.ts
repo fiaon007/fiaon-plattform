@@ -68,6 +68,7 @@ import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from
 import { START_THEMEN, START_THEMEN_SICHTBAR } from "../shared/fiaon-global-seiten/startseite-themen";
 // E-530 Korb A Teil 2: Die Personenseite des Gründers gehört zur Business-Welt (BUSINESS_EIGENE_PFADE) — Register-Seiten dürfen sie verlinken.
 import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
+import { presseDatei } from "../shared/fiaon-presse-dateien";
 
 // 23.09.2026 (E-232): der heutige Tag in Berlin statt eines festen Datums — ein Stand von heute ist kein Fehler.
 const HEUTE = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
@@ -80,7 +81,10 @@ const alle = [...GLOBAL_SEITEN.map((s) => s.pfad), ...LANDINGPAGES.map((l) => l.
 const seitenPfade = new Set(GLOBAL_SEITEN.map((s) => s.pfad));
 // Ziele außerhalb des Registers, auf die eine Unterseite zeigen darf.
 const AUSSERHALB = new Set(["/business", "/business/start", "/kontakt", "/datenschutz", "/impressum", "/agb", "/widerrufsbelehrung", "/cookie-einstellungen"]);
+// E-637: Dateien der Pressemappe (shared/fiaon-presse-dateien.ts) — erlaubt, wenn die Datei in client/public liegt.
+const presseDateiDa = (z: string) => { const d = presseDatei(z); return !!d && fs.existsSync(path.join(path.resolve(import.meta.dirname, ".."), "client/public", d)); };
 const zielDa = (ziel: string) => {
+  if (presseDatei(ziel)) return presseDateiDa(ziel);
   const basis = ziel.split("#")[0].split("?")[0] || "/business";
   return seitenPfade.has(basis) || AUSSERHALB.has(basis) || !!(SEO_SEITEN as Record<string, unknown>)[basis];
 };
@@ -315,7 +319,7 @@ for (const datei of BUSINESS_DATEIEN) {
 }
 for (const s2 of [...GLOBAL_SEITEN, ...LANDINGPAGES] as any[]) {
   const ziele = [...(s2.weiter ?? []), ...((s2.bloecke ?? []) as any[]).flatMap((b: any) => (b.eintraege ?? []).map((e: any) => e.pfad).concat((b.karten ?? []).map((k: any) => k.pfad).filter(Boolean)))];
-  const fremd = ziele.filter((z: string) => !/^\/(business|impressum|datenschutz|cookie-einstellungen)/.test(z) && z !== GRUENDER_PFAD.de);
+  const fremd = ziele.filter((z: string) => !/^\/(business|impressum|datenschutz|cookie-einstellungen)/.test(z) && z !== GRUENDER_PFAD.de && !presseDatei(z));
   ok(fremd.length === 0, `${s2.pfad}: verlinkt außerhalb der Business-Welt: ${fremd.join(", ")}`);
 }
 const glassNav = fs.readFileSync(path.join(WURZEL, "client/src/components/GlassNav.tsx"), "utf8");

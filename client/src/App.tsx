@@ -220,7 +220,6 @@ const AgentGlobalAktePage = lazy(() => import("@/pages/agent/global-akte"));
 // E-554 (08.12.2026): Back Office (alle laufenden Global-Aufträge) und offene Angebote mit Kontakt-Ergebnis.
 const AgentBackofficePage = lazy(() => import("@/pages/agent/backoffice"));
 const AgentGlobalAngebotePage = lazy(() => import("@/pages/agent/global-angebote"));
-const SitePresse = lazy(() => import("@/pages/site/presse"));
 const SiteDatenraum = lazy(() => import("@/pages/site/datenraum"));
 // E-489 (09.11.2026): der Datenraum für Investoren — Einladungscode, Vereinbarung unterzeichnen, Unterlagen je Projekt.
 const DatenraumZugangPage = lazy(() => import("@/pages/datenraum-zugang"));
@@ -444,7 +443,7 @@ function Router() {
       <Route path="/" component={BusinessPage} />
       <Route path="/privat" component={FiaonHome} />
       <Route path="/investoren" component={SiteInvestoren} />
-      <Route path="/presse" component={SitePresse} />
+      <Route path="/presse"><Redirect to="/business/presse" replace /></Route>
       <Route path="/datenraum" component={SiteDatenraum} />
       <Route path="/datenraum/zugang" component={DatenraumZugangPage} />
       <Route path="/datenraum/raum" component={DatenraumZugangPage} />
@@ -517,7 +516,7 @@ function Router() {
       <Route path="/en/status" component={SiteStatus} />
       <Route path="/en/careers" component={SiteKarriere} />
       <Route path="/en/partners" component={SitePartner} />
-      <Route path="/en/press" component={SitePresse} />
+      <Route path="/en/press"><Redirect to="/en/business/press" replace /></Route>
       <Route path="/en/tools/deletion-deadline" component={WzLoeschfrist} />
       <Route path="/en/tools/limitation-check" component={WzVerjaehrung} />
       <Route path="/en/tools/debt-collection-costs" component={WzInkassokosten} />

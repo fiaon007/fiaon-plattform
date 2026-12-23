@@ -62,13 +62,13 @@ export function Zeitwahl({ slots, tag, setTag, wert, setWert, ohne }: {
             </span>
           )}
         </div>
-        <div className="zw-raster" role="group" aria-label={`Freie Tage im ${monatsName(m)}`} ref={raster} onKeyDown={taste}>
+        <div className="zw-raster" key={m} role="group" aria-label={`Freie Tage im ${monatsName(m)}`} ref={raster} onKeyDown={taste}>
           {WOCHE.map((w) => <small key={w} aria-hidden="true">{w}</small>)}
           {blatt.map((t, i) => {
             if (!t) return <span key={`l${i}`} />;
             const da = tage.includes(t);
             return (
-              <button key={t} type="button" data-tag={t} disabled={!da} aria-pressed={tag === t} className={tag === t ? "an" : ""}
+              <button key={t} type="button" data-tag={t} style={{ animationDelay: `${i * 9}ms` }} disabled={!da} aria-pressed={tag === t} className={tag === t ? "an" : ""}
                 aria-label={da ? gespraechTagLang(mittag(t)) : `${gespraechTagLang(mittag(t))}, nicht frei`} tabIndex={da && (tag === t || (!tag && t === tage[0])) ? 0 : -1} onClick={() => waehlen(t)}>
                 {Number(t.slice(8))}
               </button>
@@ -76,7 +76,7 @@ export function Zeitwahl({ slots, tag, setTag, wert, setWert, ohne }: {
           })}
         </div>
       </div>
-      <div className="zw-zeiten" aria-live="polite">
+      <div className="zw-zeiten" key={tag} aria-live="polite">
         {tag && gruppen.length ? (
           <>
             <p className="zw-tag">{gespraechTagLang(mittag(tag))}</p>
@@ -84,7 +84,7 @@ export function Zeitwahl({ slots, tag, setTag, wert, setWert, ohne }: {
               <div key={g}>
                 <small>{g}</small>
                 <div className="zw-reihe">
-                  {liste.map((s) => <button key={s.iso} type="button" className={wert === s.iso ? "an" : ""} aria-pressed={wert === s.iso} onClick={() => setWert(s.iso)}>{s.zeit}</button>)}
+                  {liste.map((s, i) => <button key={s.iso} type="button" style={{ animationDelay: `${i * 35}ms` }} className={wert === s.iso ? "an" : ""} aria-pressed={wert === s.iso} onClick={() => setWert(s.iso)}>{s.zeit}</button>)}
                 </div>
               </div>
             ))}

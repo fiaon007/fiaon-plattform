@@ -50,7 +50,7 @@ import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, IRS, SCHWELLEN, FRISTEN } from ".
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const STAND = "2026-12-02";
+const STAND = "2026-12-23";
 
 /** Österreichische und weitere Primärquellen dieser Seite (gelesen am 27.10.2026). */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -150,7 +150,7 @@ export const SEITE: GlobalSeite = {
         "Das österreichische Recht kennt keine LLC. Ob eine US-LLC einer österreichischen Kapitalgesellschaft vergleichbar ist, lässt sich nach Auffassung des Finanzministeriums nicht allgemein beantworten, sondern nur im Einzelfall anhand aller Gegebenheiten (EAS 1413 vom 4. Februar 1999). Wie die Gesellschaft in den USA besteuert wird (etwa nach einer Wahl auf Form 8832), ist dafür nicht entscheidend. Das Bundesfinanzgericht formuliert es ebenso: Ausländische Rechtsgebilde werden aus dem Blickwinkel des österreichischen Rechts eingeordnet.",
         "Als Merkmale einer Kapitalgesellschaft nennt das Finanzministerium unter Verweis auf die Fachliteratur eigene Rechtspersönlichkeit, ein starres, vom Ergebnis unabhängiges Gesellschaftskapital, die Beteiligung anderer Personen am Kapital, die Beschränkung der Haftung und eine Willensbildung unter Mitwirkung der Gesellschafter (EAS 1107). Ist die LLC einer Personengesellschaft vergleichbar, gilt sie als transparent: Nicht die Gesellschaft, sondern ihre Gesellschafter werden besteuert.",
         "Gehört die LLC nur Ihnen, kann sie keiner Personengesellschaft entsprechen, denn eine Gesellschaft setzt in Österreich zwei oder mehr Personen voraus (§ 1175 ABGB). Sie wird dann entweder wie eine Kapitalgesellschaft behandelt — oder, wenn ihr deren Merkmale fehlen, nicht als eigenes Steuersubjekt, denn körperschaftsteuerpflichtig sind nur Körperschaften (§ 1 Abs. 1 KStG); ihr Ergebnis wird dann Ihnen persönlich zugerechnet. Welche Merkmale vorliegen, bestimmen das Gesellschaftsrecht des Gründungsstaats und das Operating Agreement.",
-        "Das Finanzministerium weist ausdrücklich darauf hin, dass die Analyse der Gesellschaftsstruktur im Rahmen der erhöhten Mitwirkungspflicht bei Auslandsbeziehungen von Ihrer Seite kommen muss — und dass eine Einordnung ohne nähere Prüfung zu einem Konflikt mit der Besteuerung in den USA führen kann (EAS 1413). Deshalb gehört die Einordnung mit Ihrem in Österreich befugten Steuerberater geklärt, bevor das Operating Agreement geschrieben wird.",
+        "Das Finanzministerium weist ausdrücklich darauf hin, dass die Analyse der Gesellschaftsstruktur im Rahmen der erhöhten Mitwirkungspflicht bei Auslandsbeziehungen von Ihrer Seite kommen muss — und dass eine Einordnung ohne nähere Prüfung zu einem Konflikt mit der Besteuerung in den USA führen kann (EAS 1413). Deshalb sollte die Einordnung mit Ihrem in Österreich befugten Steuerberater geklärt sein, bevor das Operating Agreement geschrieben wird.",
       ],
     },
     {
@@ -166,7 +166,7 @@ export const SEITE: GlobalSeite = {
         ["Jährliche Pflicht", "Steuererklärung mit allen Einkünften; Anzeige neuer Umstände binnen einem Monat (§§ 120, 121 BAO)", `Ein-Personen-LLC: Form 5472 mit Form 1120, Frist ${IRS.frist5472}`],
       ],
       fuss: [
-        `Stand Oktober 2026. Die Strafe für eine fehlende oder unvollständige Form 5472 beträgt ${IRS.strafe5472}.`,
+        `Stand Dezember 2026. Die Strafe für eine fehlende oder unvollständige Form 5472 beträgt ${IRS.strafe5472}.`,
         "Ob und wie diese Regeln in Ihrem Fall greifen, klärt vor der Gründung Ihr in Österreich befugter Steuerberater.",
       ],
     },
@@ -174,7 +174,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "meldungen", h2: "Meldepflichten in Österreich und in den USA",
       absaetze: [
         "In Österreich zeigen Sie dem Finanzamt alle Umstände an, die eine persönliche Abgabepflicht für Einkommen-, Körperschaft- oder Umsatzsteuer begründen, ändern oder beenden (§ 120 Abs. 1 BAO). Wer einen gewerblichen Betrieb oder eine sonstige selbständige Erwerbstätigkeit beginnt, meldet das dem zuständigen Finanzamt (§ 120 Abs. 2 BAO) — jeweils binnen einem Monat ab dem Ereignis (§ 121 BAO). Die Einkünfte aus der US-Gesellschaft gehören in Ihre österreichische Steuererklärung; ob als Gewinnanteil oder als Ausschüttung, folgt aus dem Typenvergleich.",
-        `In den USA gibt eine Ein-Personen-LLC mit ausländischem Eigentümer Form 5472 zusammen mit Form 1120 ab, sobald es Vorgänge zwischen ihr und ihrem Eigentümer gibt — schon die Einlage bei der Gründung zählt dazu, Umsatz ist keine Voraussetzung; Frist ist der ${IRS.frist5472}. Für eine fehlende oder unvollständige Meldung sieht die US-Steuerbehörde eine Strafe von ${IRS.strafe5472} vor (Stand Oktober 2026). Die Meldung wirtschaftlich Berechtigter an FinCEN entfällt seit August 2026 für Gesellschaften, die in den USA gegründet wurden.`,
+        `In den USA gibt eine Ein-Personen-LLC mit ausländischem Eigentümer Form 5472 zusammen mit Form 1120 ab, sobald es Vorgänge zwischen ihr und ihrem Eigentümer gibt — schon die Einlage bei der Gründung zählt dazu, Umsatz ist keine Voraussetzung; Frist ist der ${IRS.frist5472}. Für eine fehlende oder unvollständige Meldung sieht die US-Steuerbehörde eine Strafe von ${IRS.strafe5472} vor (Stand Dezember 2026). Die Meldung wirtschaftlich Berechtigter an FinCEN entfällt seit August 2026 für Gesellschaften, die in den USA gegründet wurden.`,
         "Gründet eine österreichische GmbH die US-Gesellschaft, kommen eigene Fragen hinzu. Gilt die US-Gesellschaft als Körperschaft und hält die GmbH mehr als die Hälfte der Stimmrechte oder des Kapitals, können der GmbH Passiveinkünfte der US-Gesellschaft, etwa Zinsen oder Lizenzgebühren, hinzugerechnet werden. Voraussetzung ist, dass mehr als ein Drittel der Einkünfte der US-Gesellschaft passiv ist, ihre tatsächliche Steuerbelastung im Ausland unter 15 % liegt und sie keine wesentliche wirtschaftliche Tätigkeit entfaltet (§ 10a KStG).",
       ],
     },
@@ -228,7 +228,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `${satz("S10", "de", "AT")} Wird die Gesellschaft von Österreich aus geleitet, ist sie in der Regel hier steuerpflichtig; neue Umstände zeigen Sie dem Finanzamt binnen einem Monat an (§§ 120, 121 BAO).`,
         GLOBAL_PFLICHTHINWEIS.de[1],
-        `${STEUERFRAGEN_AT} Die laufende Steuererklärung in Österreich übernimmt Ihr Steuerberater.`,
+        "Die laufende Steuererklärung in Österreich ist nicht Teil Ihres Mandats; sie übernimmt Ihr Steuerberater.",
         satz("S8", "de", "AT"),
         "Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären ein in Österreich befugter Steuerberater und ein in Österreich zugelassener Rechtsanwalt.",
       ],
@@ -237,12 +237,12 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "Kann ich als Österreicher eine US-Firma gründen?", a: `Ja, ohne Wohnsitz und ohne Staatsbürgerschaft in den USA. Sie brauchen einen gültigen Reisepass und einen Adressnachweis; gründet Ihre GmbH mit, zusätzlich deren Firmenbuchauszug.` },
-    { f: "Muss ich meine US-LLC in Österreich versteuern?", a: "In der Regel ja, wenn Sie sie von Österreich aus leiten: Der Ort der Geschäftsleitung liegt dann hier (§ 27 Abs. 2 BAO). Gilt die LLC als Körperschaft, ist sie unbeschränkt steuerpflichtig (§ 1 Abs. 2 KStG); gilt sie als steuerlich transparent, wird ihr Ergebnis Ihnen zugerechnet. Ihren Fall klärt vor der Gründung Ihr in Österreich befugter Steuerberater." },
-    { f: "Wie wird eine US-LLC in Österreich besteuert?", a: "Das hängt vom Typenvergleich ab: Entspricht die LLC einer Kapitalgesellschaft und wird sie von Österreich aus geleitet, fällt hier Körperschaftsteuer an; Ausschüttungen an Sie unterliegen dem besonderen Satz von 27,5 %. Ist sie transparent, werden die Gewinne direkt bei Ihnen besteuert. Die Einordnung in den USA ist dafür nicht entscheidend (EAS 1413)." },
+    { f: "Muss ich meine US-LLC in Österreich versteuern?", a: "In der Regel ja, wenn Sie sie von Österreich aus leiten: Der Ort der Geschäftsleitung liegt dann in Österreich (§ 27 Abs. 2 BAO). Gilt die LLC als Körperschaft, ist sie unbeschränkt steuerpflichtig (§ 1 Abs. 2 KStG); gilt sie als steuerlich transparent, wird ihr Ergebnis Ihnen zugerechnet. Ihren Fall klärt vor der Gründung Ihr in Österreich befugter Steuerberater." },
+    { f: "Wie wird eine US-LLC in Österreich besteuert?", a: "Das hängt vom Typenvergleich ab: Entspricht die LLC einer Kapitalgesellschaft und wird sie von Österreich aus geleitet, fällt dort Körperschaftsteuer an; Ausschüttungen an Sie unterliegen dem besonderen Satz von 27,5 %. Ist sie transparent, werden die Gewinne direkt bei Ihnen besteuert. Die Einordnung in den USA ist dafür nicht entscheidend (EAS 1413)." },
     { f: "Brauche ich für die US-LLC einen Wohnsitz in den USA?", a: "Nein. Die Gesellschaft braucht einen Registered Agent mit Anschrift im Gründungsstaat; Sie selbst können in Österreich wohnen bleiben. Registered Agent, US-Geschäftsadresse und US-Telefonnummer sind im ersten Jahr enthalten." },
     { f: "Was übernimmt FIAON Global bei einer US-Firma aus Österreich?", a: `${WAS_GESCHIEHT} ${BEHOERDEN} ${HONORAR_AT}` },
     { f: "Muss ich die US-Gesellschaft dem österreichischen Finanzamt melden?", a: "In der Regel ja. Umstände, die eine Abgabepflicht begründen oder ändern, und den Beginn einer gewerblichen oder selbständigen Tätigkeit zeigen Sie dem Finanzamt an — binnen einem Monat ab dem Ereignis (§§ 120, 121 BAO). Die Einkünfte gehören in Ihre Steuererklärung." },
-    { f: "Darf meine US-Gesellschaft in Österreich tätig werden?", a: "Ausländische Rechtsträger ohne Sitz oder Niederlassung in Österreich dürfen hier kein Gewerbe ausüben, soweit Staatsverträge nichts anderes vorsehen (§ 14 Abs. 4 GewO). Ob Sie eine Niederlassung und eine Gewerbeberechtigung brauchen, klärt im Einzelfall ein in Österreich zugelassener Rechtsanwalt." },
+    { f: "Darf meine US-Gesellschaft in Österreich tätig werden?", a: "Ausländische Rechtsträger ohne Sitz oder Niederlassung in Österreich dürfen dort kein Gewerbe ausüben, soweit Staatsverträge nichts anderes vorsehen (§ 14 Abs. 4 GewO). Ob Sie eine Niederlassung und eine Gewerbeberechtigung brauchen, klärt im Einzelfall ein in Österreich zugelassener Rechtsanwalt." },
   ],
   paket: "global_struktur",
   weiter: ["/business/aus-deutschland", "/business/aus-der-schweiz", "/business/wissen/us-llc-steuern", "/business/wissen/e2-visum"],

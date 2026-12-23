@@ -80,8 +80,10 @@ async function main() {
   ok(/tageslauf\('ratgeber-tagesartikel',\s*async \(\) => await fiaonRatgeber\.ratgeberTageslaufStreng\(\)/.test(lies("server/routes.ts")), "der Takt bleibt registriert (Name unverändert)");
   ok(!!LAUF_FOLGEN["ratgeber-tagesartikel"]?.folge, "die Ampel kennt den Lauf weiter (LAUF_FOLGEN)");
   ok(/v === "privat" \|\| v === "business"/.test(route), "öffentliche Liste nimmt weiter ?bereich=privat");
-  const sitemap = route.slice(route.indexOf("export async function sitemapXml"));
-  ok(/FROM fiaon_ratgeber WHERE status = 'veroeffentlicht' ORDER BY/.test(sitemap) && !/bereich\s*=/.test(sitemap.slice(0, sitemap.indexOf("const adresse"))), "Sitemap: alle veröffentlichten Artikel, Privat eingeschlossen");
+  // E-530 A13: Die Sitemap baut seit 23.12.2026 server/lib/fiaon-sitemap.ts (Index mit vier Dateien).
+  const sitemap = lies("server/lib/fiaon-sitemap.ts");
+  const abfrage = sitemap.match(/SELECT[^`]*FROM fiaon_ratgeber[^`]*`/)?.[0] ?? "";
+  ok(/status = 'veroeffentlicht'/.test(abfrage) && !/bereich\s*=/.test(abfrage), "Sitemap: alle veröffentlichten Artikel, Privat eingeschlossen");
   ok(/bereich=privat/.test(lies("client/src/pages/site/ratgeber.tsx")), "/ratgeber holt weiter die Privat-Artikel");
 
   console.log(`\n${schlecht ? "✗" : "✓"} ${gut}/${gut + schlecht} Prüfungen bestanden (offline)`);

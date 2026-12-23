@@ -49,7 +49,7 @@ const GRUENDUNG_DE: Checkliste = {
       { t: "Reisepass gültig, Wohnsitznachweis aktuell" },
     ] },
     { art: "haken", titel: "2 · Gründung", punkte: [
-      { t: "Registered Agent mit Anschrift im Bundesstaat benannt", d: "In jedem Staat Pflicht; er nimmt amtliche Post entgegen." },
+      { t: "Registered Agent mit Anschrift im Bundesstaat benannt", d: "In Delaware, Florida und Wyoming Pflicht; er nimmt amtliche Post entgegen." },
       { t: "Gründungsurkunde eingereicht", d: `Delaware ${STAAT.delaware.gruendung} · Florida ${STAAT.florida.gruendung} · Wyoming ${STAAT.wyoming.gruendung} an den Staat.` },
       { t: "Bestätigte Urkunde erhalten und als PDF abgelegt" },
       { t: "Operating Agreement unterzeichnet", d: "Institute fragen danach, auch wenn es nur einen Inhaber gibt." },
@@ -95,7 +95,7 @@ const GRUENDUNG_EN: Checkliste = {
       { t: "Valid passport and recent proof of address" },
     ] },
     { art: "haken", titel: "2 · Formation", punkte: [
-      { t: "Registered agent with an address in the state appointed", d: "Mandatory in every state; the agent receives official post." },
+      { t: "Registered agent with an address in the state appointed", d: "Mandatory in Delaware, Florida and Wyoming; the agent receives official post." },
       { t: "Formation document filed", d: usdEn(`Delaware ${STAAT.delaware.gruendung} · Florida ${STAAT.florida.gruendung} · Wyoming ${STAAT.wyoming.gruendung} to the state.`) },
       { t: "Certified document received and stored as a PDF" },
       { t: "Operating agreement signed", d: "Institutions ask for it, even where there is only one owner." },

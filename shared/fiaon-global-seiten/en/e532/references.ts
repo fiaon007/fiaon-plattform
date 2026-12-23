@@ -20,7 +20,7 @@ export const SEITE: GlobalSeite = {
     titel: "Engagements and references: who we work for — FIAON Global",
     beschreibung: "Who FIAON Global works for: companies, founders and private individuals with a US company. We name references only with their written consent.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: STAND,
   kennung: "FG · 56",
   auge: "FIAON Global · Engagements and references",
@@ -85,7 +85,7 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "Who does FIAON Global work for?", a: `For companies, founders and private individuals building a US company. As of ${STAND_TEXT}, our clients live in Germany and in Switzerland; we form their companies in Delaware and Florida. We name clients only with their written consent.` },
-    { f: "Why does FIAON not name references?", a: "Because we name clients only with their written consent. Anyone building a US company decides for themselves when their plans become public. Clients who consent appear on this page." },
+    { f: "Why does FIAON not name references?", a: "Discretion is part of the engagement: anyone building a US company decides for themselves when their plans become public. That is why we name clients only with their written consent. Clients who consent appear on this page." },
     { f: "How can I check FIAON without a reference?", a: `By the register entry of ${F.name} at Companies House (No. ${F.companyNo}), by the full contract you read before signing, and by the payment: ${beleg("zahlung", "en")}` },
     { f: "Is the engagement suitable for every plan?", a: `No. ${beleg("fuerWenNicht", "en")}` },
   ],
@@ -93,6 +93,6 @@ export const SEITE: GlobalSeite = {
   quellen: [
     { titel: `Companies House (England and Wales): ${F.name}, No. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],
-  schluss: { a: "Check us. ", b: "Then let us talk.", text: "Thirty minutes, free of charge — with your dedicated contact." },
+  schluss: { a: "Check us. ", b: "Then let us talk.", text: "Thirty minutes by phone, free of charge." },
   prio: 0.6,
 };

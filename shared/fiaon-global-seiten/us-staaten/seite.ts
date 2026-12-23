@@ -33,9 +33,12 @@ function laufendSatz(d: StaatDaten, k: StaatKurz, sp: StaatSprache): string {
   if (l.turnus === "keine" && /^Kein /.test(l.frist_de)) return en ? l.frist_en : l.frist_de;
   if (l.turnus === "keine") return en ? `${k.en} does not ask LLCs for a recurring report or an annual fee.` : `Eine wiederkehrende Meldung oder Jahresgebühr verlangt ${k.de} von einer LLC nicht.`;
   const frist = en ? l.frist_en : l.frist_de;
-  if (l.usd === 0) return en ? `The ${l.name} is due (${frist}); the state charges nothing for it.` : `Die Meldung „${l.name}“ ist Pflicht (${frist}), kostet aber keine Gebühr.`;
+  if (l.usd === 0) return en ? `The ${l.name} is due (${frist}); the state charges nothing for it.` : `Die Meldung „${l.name}“ ist Pflicht (${frist}). Der Staat verlangt dafür keine Gebühr.`;
   return en ? `Running cost to the state: ${laufendText(k, sp)} (${l.name}; due: ${frist}).` : `An den Staat gehen laufend ${laufendText(k, sp)} (${l.name}; fällig: ${frist}).`;
 }
+
+/** Erster Punkt, der nicht noch einmal die Gebühr nennt; gezählt an der deutschen Liste, damit DE und EN denselben Punkt zeigen. */
+const ohneGebuehr = (punkte: readonly string[]): number => Math.max(0, punkte.findIndex((t) => !/Gebühr|Gründung|Jahresbericht|Annual (Report|Certificate)|Biennial|im Jahr|alle zwei Jahre/.test(t)));
 
 /** Einordnung der laufenden Kosten unter allen 51 — aus den Zahlen gerechnet. */
 function rangSatz(k: StaatKurz, sp: StaatSprache): string {
@@ -43,14 +46,16 @@ function rangSatz(k: StaatKurz, sp: StaatSprache): string {
   if (j === 0) return en ? `${staatName(k, sp)} is one of ${gleich} jurisdictions out of ${von} with no recurring fee for an LLC.` : `${staatName(k, sp)} gehört zu den ${gleich} von ${von} Rechtsgebieten ohne wiederkehrende Gebühr für eine LLC.`;
   const teurer = von - rang - gleich + 1;
   return en
-    ? `Averaged over the years, that is ${usd(j, sp)} a year. ${rang - 1} of the ${von} jurisdictions charge less, ${teurer} charge more.`
-    : `Im Schnitt der Jahre sind das ${usd(j, sp)} je Jahr. ${rang - 1} der ${von} Rechtsgebiete verlangen weniger, ${teurer} mehr.`;
+    ? `On average, ${usd(j, sp)} a year goes to the state. ${rang - 1} of the ${von} jurisdictions charge less, ${teurer} charge more.`
+    : `An den Staat gehen im Schnitt ${usd(j, sp)} im Jahr. ${rang - 1} der ${von} Rechtsgebiete verlangen weniger, ${teurer} mehr.`;
 }
 
 /** Zwei Wege: LLC direkt im Staat — oder Delaware-LLC, die sich dort zusätzlich registriert. */
 function zweiWege(d: StaatDaten, k: StaatKurz, sp: StaatSprache): GlobalBlock {
   const en = sp === "en"; const de = K("DE"); const wo = staatIn(k, sp); const kurz = staatKurzname(k, sp);
-  const beide = de.gruendung + 5 * jahresSchnitt(de) + k.ausland + 5 * jahresSchnitt(k);
+  // Alaska, Maine und Mississippi verlangen von der registrierten Gesellschaft eine andere laufende Gebühr als von der eigenen LLC.
+  const dort: StaatKurz = { ...k, laufend: d.ausland.laufend ?? k.laufend };
+  const beide = de.gruendung + 5 * jahresSchnitt(de) + k.ausland + 5 * jahresSchnitt(dort);
   return {
     typ: "tabelle", id: "wege", h2: en ? `Two routes: an LLC ${wo} or a Delaware LLC` : `Zwei Wege: LLC ${wo} oder Delaware-LLC`,
     lead: en
@@ -60,14 +65,16 @@ function zweiWege(d: StaatDaten, k: StaatKurz, sp: StaatSprache): GlobalBlock {
     zeilen: [
       [en ? "Formation" : "Gründung", usd(k.gruendung, sp), en ? `${usd(de.gruendung, sp)} in Delaware` : `${usd(de.gruendung, sp)} in Delaware`],
       [en ? "Additional registration" : "Zusätzliche Registrierung", en ? "not needed" : "entfällt", `${usd(k.ausland, sp)} (${d.ausland.name})`],
-      [en ? "Each year" : "Laufend", laufendText(k, sp), en ? `${laufendText(de, sp)} to Delaware, plus ${klein(laufendText(k, sp))} ${wo}` : `${laufendText(de, sp)} an Delaware, dazu ${laufendText(k, sp)} ${wo}`],
+      [en ? "Each year" : "Laufend", laufendText(k, sp), dort.laufend === 0
+        ? (en ? `${laufendText(de, sp)} to Delaware; no recurring fee ${wo}` : `${laufendText(de, sp)} an Delaware; ${wo} keine wiederkehrende Gebühr`)
+        : (en ? `${laufendText(de, sp)} to Delaware, plus ${klein(laufendText(dort, sp))} ${wo}` : `${laufendText(de, sp)} an Delaware, dazu ${laufendText(dort, sp)} ${wo}`)],
       [en ? "Formation plus five years" : "Gründung und fünf Jahre", usd(fuenfJahre(k), sp), usd(beide, sp)],
       [en ? "A fit for" : "Passt, wenn", en ? `the business takes place mainly ${wo}` : `das Geschäft vor allem ${wo} stattfindet`, en ? "investors, several states or a familiar company law matter" : "Investoren, mehrere Staaten oder ein vertrautes Gesellschaftsrecht zählen"],
     ],
     hervor: 1,
     fuss: [
       en ? `State fees only, as at ${STAATEN_GEPRUEFT.en}; registered agent, tax returns and local taxes are not included.` : `Nur Gebühren der Staaten, Stand ${STAATEN_GEPRUEFT.de}; Registered Agent, Steuererklärungen und Steuern vor Ort sind nicht enthalten.`,
-      en ? "The second route assumes that the state asks the registered company for the same recurring report — which is the usual case." : "Beim zweiten Weg ist angenommen, dass der Staat von der registrierten Gesellschaft dieselbe wiederkehrende Meldung verlangt — das ist der übliche Fall.",
+      en ? "The second route uses the recurring fee the state charges a registered company from another state. In most states it is the same as for an LLC of its own." : "Beim zweiten Weg steht die laufende Gebühr, die der Staat von einer registrierten Gesellschaft aus einem anderen Staat verlangt. In den meisten Staaten ist sie so hoch wie bei einer eigenen LLC.",
     ],
   };
 }
@@ -107,10 +114,10 @@ export function staatSeite(d: StaatDaten, sp: StaatSprache): GlobalSeite {
 
   const zahlen: string[][] = [
     [en ? "Forming an LLC" : "Gründung einer LLC", `${usd(k.gruendung, sp)} — ${en ? d.gruendung.detail_en : d.gruendung.detail_de}`],
-    [en ? "Recurring" : "Laufend", d.laufend.turnus === "keine" ? (en ? "no report, no fee" : "keine Meldung, keine Gebühr") : `${laufendText(k, sp)} — ${d.laufend.name}`],
+    [en ? "Recurring" : "Laufend", d.laufend.turnus === "keine" ? (en ? "no annual report, no fixed annual fee" : "kein Jahresbericht, keine feste Jahresgebühr") : `${laufendText(k, sp)} — ${d.laufend.name}`],
     ...(d.laufend.turnus === "keine" ? [] : [[en ? "Due" : "Frist", frist]]),
     ...(verzug.trim() ? [[en ? "If late" : "Bei Verzug", verzug]] : []),
-    [en ? "Expedited service" : "Express", en ? d.express.en : d.express.de],
+    ...((en ? d.express.en : d.express.de).trim() ? [[en ? "Expedited service" : "Express", en ? d.express.en : d.express.de]] : []),
     [en ? "Newspaper notice" : "Veröffentlichung in der Zeitung", d.veroeffentlichung.pflicht ? (en ? d.veroeffentlichung.en : d.veroeffentlichung.de) : en ? "not required" : "nicht vorgeschrieben"],
     [en ? "Public register" : "Öffentliches Register", en ? d.register.en : d.register.de],
     [en ? "Registering an LLC from another state" : "Registrierung einer LLC aus einem anderen Staat", `${usd(k.ausland, sp)} — ${d.ausland.name}`],
@@ -134,16 +141,16 @@ export function staatSeite(d: StaatDaten, sp: StaatSprache): GlobalSeite {
       { wert: steuerText(k.kst, sp), label: en ? "Corporate income tax of the state" : "Körperschaftsteuer des Staats" },
     ],
     blick: [
-      [en ? "Formation" : "Gründung", `${usd(k.gruendung, sp)} (${en ? d.gruendung.detail_en : d.gruendung.detail_de})`],
-      [en ? "Recurring" : "Laufend", d.laufend.turnus === "keine" ? (en ? "no report, no fee" : "keine Meldung, keine Gebühr") : `${laufendText(k, sp)}, ${en ? "due" : "Frist"}: ${frist}`],
+      [en ? "Formation" : "Gründung", `${usd(k.gruendung, sp)} (${(en ? d.gruendung.detail_en : d.gruendung.detail_de).replace(/\.$/, "")})`],
+      [en ? "Recurring" : "Laufend", d.laufend.turnus === "keine" ? (en ? "no annual report, no fixed annual fee" : "kein Jahresbericht, keine feste Jahresgebühr") : `${laufendText(k, sp)}, ${en ? "due" : "Frist"}: ${frist}`],
       [en ? "Personal income tax" : "Einkommensteuer", steuerText(k.est, sp)],
       ["Sales Tax", k.ust ? `${k.ust[sp]}${(en ? st.umsatz.schnitt_en : st.umsatz.schnitt_de).trim() ? `, ${en ? st.umsatz.schnitt_en : st.umsatz.schnitt_de}` : ""}` : (en ? "none" : "keine")],
       [en ? "Owners in the register" : "Inhaber im Register", en ? d.register.en : d.register.de],
       [en ? "As at" : "Stand", STAATEN_GEPRUEFT[sp]],
     ],
     kurz: en
-      ? `Forming an LLC ${wo} costs ${usd(k.gruendung, sp)} in state fees. ${laufendSatz(d, k, sp)} In favour of ${kurzname}: ${punkt(d.vorteile.en[0])} Against: ${punkt(d.nachteile.en[0])}`
-      : `Die Gründung einer LLC ${wo} kostet beim Staat ${usd(k.gruendung, sp)}. ${laufendSatz(d, k, sp)} Für ${kurzname} spricht: ${punkt(d.vorteile.de[0])} Dagegen spricht: ${punkt(d.nachteile.de[0])}`,
+      ? `Forming an LLC ${wo} costs ${usd(k.gruendung, sp)} in state fees. ${laufendSatz(d, k, sp)} In favour of ${kurzname}: ${punkt(d.vorteile.en[ohneGebuehr(d.vorteile.de)])} Against: ${punkt(d.nachteile.en[ohneGebuehr(d.nachteile.de)])}`
+      : `Die Gründung einer LLC ${wo} kostet beim Staat ${usd(k.gruendung, sp)}. ${laufendSatz(d, k, sp)} Für ${kurzname} spricht: ${punkt(d.vorteile.de[ohneGebuehr(d.vorteile.de)])} Dagegen spricht: ${punkt(d.nachteile.de[ohneGebuehr(d.nachteile.de)])}`,
     bloecke: [
       {
         typ: "fuerwider", id: "vor-nachteile", h2: en ? `LLC ${wo}: pros and cons` : `LLC ${wo}: Vorteile und Nachteile`,
@@ -164,7 +171,7 @@ export function staatSeite(d: StaatDaten, sp: StaatSprache): GlobalSeite {
           ...((en ? st.eigene.en : st.eigene.de).trim() ? [`${en ? "Other business taxes" : "Weitere Steuern für Unternehmen"}: ${punkt(en ? st.eigene.en : st.eigene.de)}`] : []),
           k.ust
             ? `Sales Tax: ${k.ust[sp]}${(en ? st.umsatz.schnitt_en : st.umsatz.schnitt_de).trim() ? `, ${en ? st.umsatz.schnitt_en : st.umsatz.schnitt_de}` : ""}. ${en ? "It is charged on sales to end customers and is separate from income tax." : "Sie fällt beim Verkauf an Endkunden an und ist von der Einkommensteuer getrennt."}`
-            : en ? `Sales Tax: ${name} levies no statewide sales tax.` : `Sales Tax: Eine landesweite Sales Tax erhebt ${name} nicht.`,
+            : en ? `Sales Tax: ${name} levies no state sales tax${st.umsatz.schnitt_en.trim() ? `; the average is ${st.umsatz.schnitt_en}` : ""}.` : `Sales Tax: Der Staat ${name} erhebt keine eigene Sales Tax${st.umsatz.schnitt_de.trim() ? `; im Schnitt sind es ${st.umsatz.schnitt_de}` : ""}.`,
         ],
         nach: en
           ? `These are taxes of the state. Federal filings such as Form 5472 apply in every state. ${satz("S10", sp)}`

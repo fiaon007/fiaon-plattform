@@ -179,9 +179,9 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "Can I form a US company without living in the US?", a: "Yes. To form an LLC you need neither residence nor citizenship in the United States. The address required by law in the state is provided by the registered agent; the US business address and US telephone number are included in the first year." },
       { f: "Do I have to travel to the US to form the company?", a: `Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you. ${weitererSatz("MIAMI", "en")}` },
       { f: "LLC or corporation — which one suits me?", a: `Your engagement provides for an LLC; for trading and services it is usually the leaner form. A corporation suits businesses that want to bring in investors or give shares to employees. ${VERMERK}` },
-      { f: "How long does it take to form a US company?", a: "That depends on the state; Delaware offers express registration. The usual timings for each step are on the “Process” page, and you see your own status in your portal at any time." },
+      { f: "How long does it take to form a US company?", a: "Registration takes a few days to around two weeks, depending on the state; Delaware offers express registration. The EIN and ITIN follow, on the US tax authority’s own timeline. The usual timings for each step are on the “Process” page, and you see your own status in your portal at any time." },
       { f: "How much does it cost to form a US company with FIAON?", a: satz("S12", "en") },
-      { f: "Where is my US company taxed?", a: `${satz("S10", "en")} If the company is managed from there, it is generally taxable there, and annual filing duties apply in the United States in addition.` },
+      { f: "Where is my US company taxed?", a: `As a rule, where it is actually managed. ${satz("S10", "en")} Annual filing duties apply in the United States in addition.` },
       ...GRUENDUNG_FRAGEN_EN,
     ],
     paket: "global_struktur",
@@ -241,7 +241,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         ],
         fuss: [
           "Processing times according to the IRS (as at December 2026): EIN by fax about four to five working days, by post about four weeks; ITIN about seven weeks, and between mid-January and the end of April as well as for applications from abroad nine to eleven weeks.",
-          `The row “Our experience” gives the timings from our own engagements up to November 2026.`,
+          `The row “Our experience” gives the timings from our own engagements, as at November 2026.`,
         ],
       },
       {
@@ -271,9 +271,9 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "Both numbers are issued by the IRS. We prepare the applications, file them and follow them through until the IRS issues its notices.",
+          "An ITIN expires at the end of the year if you do not use it on a US tax return for three consecutive years. You then renew it with Form W-7.",
           "The ITIN requires a tax reason. Wanting an account or a card is not in itself a reason that the IRS recognises.",
-          "The ITIN is a tax number — generally the prerequisite for a card issuer to assess your card application.",
+          "An ITIN expires if it appears on no US tax return for three consecutive tax years. If your company’s responsible party changes, the IRS has to be notified on Form 8822-B within sixty days.",
         ],
       },
       verweis("steuernummer", "en", "welche-nummer"),
@@ -283,7 +283,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "Do I need a US Social Security number to get an EIN?", a: "No. Shareholders without a US tax number apply for the EIN in writing on Form SS-4. The IRS online procedure is only open to applicants with a US tax number." },
       { f: "How much does the IRS charge for an EIN?", a: "Nothing. The IRS charges no fee for the EIN. Preparing and filing the application is part of your engagement with FIAON Global." },
       { f: "What do I need an ITIN for?", a: "For personal tax obligations in the US — and so that a card issuer can assess you as a person if you give a personal guarantee for a business credit card. The IRS issues the ITIN only where there is a tax reason." },
-      { f: "What role does an ITIN play for a credit card?", a: "The ITIN is a tax number. Card issuers generally require it to assess your card application. We prepare the application in full." },
+      { f: "What role does an ITIN play for a credit card?", a: "Card issuers generally require it to assess your card application. The ITIN itself is a tax number. We prepare the application in full." },
       { f: "Do I have to send my passport to the US?", a: `As a rule, no. ${PASS_WEG}` },
       { f: "How long does it take to get an ITIN?", a: "According to the IRS, about seven weeks; between mid-January and the end of April and for applications from abroad, nine to eleven weeks. We file a complete application, because incomplete applications delay processing." },
     ],
@@ -317,7 +317,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     ziffern: [
       { wert: "prepared", label: "Every account application, in full — you submit it yourself" },
       { wert: "no authority", label: beleg("keinZugriff", "en") },
-      { wert: "In full", label: "every document for your account application" },
+      { wert: "25%", label: "from this share, the institution identifies every shareholder" },
     ],
     blick: [
       ["We handle", "Assembling the documents, preparing the application in full, supporting you with queries"],
@@ -334,14 +334,14 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         typ: "text", id: "unterlagen", h2: "What an institution wants to see",
         absaetze: ["The list is similar at most institutions. If one item is missing or two documents contradict each other, the application stalls — which is why we check the documents against one another before you submit the application:"],
         punkte: [
-          "Formation documents of the company (Articles of Organization or Incorporation)",
+          "Formation documents of the company (Articles of Organization, in Delaware Certificate of Formation)",
           "Confirmation of the EIN by the IRS",
           "Operating agreement or bylaws",
           "Passports of the shareholders and the managing directors",
           "US business address and phone number",
           "A clear description of the business: what, for whom, with which payment flows",
         ],
-        nach: "We prepare the application in full; you submit it yourself.",
+        nach: "Each institution sets out any further documents it requires.",
       },
       {
         typ: "karten", id: "wege", h2: "Online or on site", spalten: 2,
@@ -372,8 +372,8 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: "Preparing your account applications is part of your engagement — personal and business.", paket: "global_banking" },
     ],
     fragen: [
-      { f: "Can I open a US business bank account from Germany?", a: "You can apply for one for your US company. The requirements are a registered company, an EIN and complete documents. We assemble them and prepare the application; you submit it yourself." },
-      { f: "Do I have to travel to the US to open the account?", a: `Some institutions accept applications online, others require you to attend in person. We prepare both with you. ${weitererSatz("MIAMI", "en")}` },
+      { f: "Can I open a US business bank account from Germany?", a: "Yes, you can apply for one for your US company. The requirements are a registered company, an EIN and complete documents. We assemble them and prepare the application; you submit it yourself." },
+      { f: "Do I have to travel to the US to open the account?", a: `Not always. Some institutions accept applications online, others require you to attend in person. We prepare both with you. ${weitererSatz("MIAMI", "en")}` },
       { f: "What documents do I need to open a US business bank account?", a: "Usually formation documents, EIN confirmation, operating agreement, passports, US business address and a clear description of the business. We assemble them and check them for contradictions." },
       { f: "Which institutions are right for me?", a: "That depends on your plans, and the institutions’ requirements change. Your dedicated contact tells you which ones fit." },
       { f: "Does FIAON have access to my account?", a: `No. The account holder is your company. ${beleg("keinZugriff", "en")}` },
@@ -444,7 +444,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         typ: "tabelle", id: "verantwortung", h2: "Who is responsible for what",
         kopf: WER_KOPF,
         zeilen: [werZeile(4), werZeile(5), werZeile(6)],
-        fuss: ["The clause numbers in brackets refer to your agreement."],
+        fuss: ["The numbers before the steps follow the “Process” page; the clause numbers in brackets refer to your agreement."],
       },
       {
         typ: "text", id: "ausbleiben", h2: GELD_ZURUECK.en.auge,
@@ -480,7 +480,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${EIN_MANDAT} ${beleg("honorarVorab", "en")}`, paket: "global_kapital" },
     ],
     fragen: [
-      { f: "How does FIAON support the financing?", a: `${satz("S9", "en")} We prepare every application in full and support your company on its way to financing. ${satz("S5-C", "en")}` },
+      { f: "How does FIAON support the financing?", a: `We prepare every application in full and support your company on its way to financing. ${satz("S9", "en")} ${satz("S5-C", "en")}` },
       { f: "How large can the funding target be?", a: `${B.rahmen}. ${weitererSatz("MIAMI", "en")} ${satz("S9", "en")} ${satz("S1", "en")}` },
       { f: "Who is liable for a business credit card?", a: `${satz("S11", "en")} The person giving the personal guarantee is personally liable for the statement balance.` },
       { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
@@ -529,7 +529,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         kopf: ["Duty", "Filed with", "Deadline", "Who handles it"],
         zeilen: [
           ["Form 5472 with Form 1120", "IRS, by fax or post", "15 April, with Form 7004 until 15 October", "US CPA from our partner network (first year included)"],
-          ["Annual report or annual tax", "State", "Florida 1 January to 1 May · Delaware 1 June · Wyoming in the month of formation", "FIAON (first year included, state fee included)"],
+          ["Annual report or annual tax", "State", "Florida 1 January to 1 May · Delaware 1 June · Wyoming on the first day of the month of formation", "FIAON (first year included, state fee included)"],
           ["Registered agent", "State", "annually", "included in the first year"],
           ["Notification of the shareholding (Germany: section 138 of the German Fiscal Code, AO)", "Tax office in the country of residence", "with the tax return, no later than fourteen months after the end of the year", "Your tax adviser"],
           ["Tax return of the company", "Tax office in the country of residence", "under local law", "Your tax adviser"],
@@ -553,7 +553,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "You manage your company; we keep track of the US deadlines: each one is in your compliance calendar, and we remind you in good time.",
+          "The extension is not automatic: Form 7004 must be filed with the IRS by 15 April 2027. The filing deadline then runs to 15 October 2027. This does not extend the time to pay any tax due.",
           LAUFEND,
           "Ongoing bookkeeping and the tax return in your country of residence are not part of your engagement; your tax adviser handles them.",
         ],
@@ -561,7 +561,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: "The compliance calendar for all US filings and deadlines is part of your engagement.", paket: "global_banking" },
     ],
     fragen: [
-      { f: "Do I have to file Form 5472 if my LLC had no revenue?", a: "Yes. The obligation does not depend on revenue but on the company being owned by a foreign shareholder: it must report its transactions with that shareholder, and contributions at formation already count." },
+      { f: "Do I have to file Form 5472 if my LLC had no revenue?", a: "Yes, as soon as there were transactions between the company and its foreign shareholder during the year. Revenue is not a requirement; contributions at formation already count." },
       { f: "What happens if I miss the Form 5472 deadline?", a: `The IRS can impose a penalty of ${IRS_EN.strafe5472}, with further amounts if the failure continues after a notice. That is why the deadline is in your compliance calendar, and we remind you in good time.` },
       { f: "Who prepares the annual US filing?", a: `In the first year, a US certified public accountant (CPA) from our partner network; FIAON bears the fee for it. From the second year, the filing is part of annual administration, which you may continue with for ${B.jahresbetreuung} a year; it does not renew automatically.` },
       { f: "Do I have to report the US company to my tax office?", a: "In Germany, yes: under section 138 of the German Fiscal Code (AO), together with the tax return. Austria and Switzerland have their own rules; your tax adviser in your country of residence tells you what they are." },
@@ -636,9 +636,9 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${EIN_MANDAT} ${beleg("honorarVorab", "en")}`, paket: "global_vip" },
     ],
     fragen: [
-      { f: "From when do we meet in person?", a: `${weitererSatz("MIAMI", "en")} You then receive your proposal after our call.` },
+      { f: "From what funding target do we meet in person?", a: `${weitererSatz("MIAMI", "en")} You then receive your proposal after our call.` },
       { f: "Who arranges the trip to Miami?", a: "You do — FIAON does not sell travel. We agree the date, the trip and the arrangements in Miami with you beforehand." },
-      { f: "When does the appointment take place?", a: "After our call — we agree it with you." },
+      { f: "When does the appointment in Miami take place?", a: "After our call — we agree it with you." },
       { f: "What does the funding target mean?", a: `It is the amount of financing you set as the target for your company. ${satz("S1", "en")}` },
       { f: "Do I need to travel at all to form the company?", a: "Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you." },
     ],

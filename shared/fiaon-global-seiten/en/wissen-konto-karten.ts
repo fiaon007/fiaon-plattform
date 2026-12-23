@@ -98,7 +98,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
         typ: "tabelle", id: "unterlagen", h2: "The seven documents",
         kopf: ["Document", "Purpose", "Requirement"],
         zeilen: [
-          ["Formation document (Articles of Organization)", "Proof that the company exists", "the version registered by the state; name exactly as in the application"],
+          ["Formation document (Articles of Organization, in Delaware Certificate of Formation)", "Proof that the company exists", "the version registered by the state; name exactly as in the application"],
           ["EIN confirmation (CP 575 or Letter 147C)", "The company’s tax number", "name and address as in the formation document"],
           ["Operating agreement (the LLC’s governing agreement)", "Who holds interests and who may act", "signed; the interests total 100%"],
           ["Passports", "Identity of shareholders holding 25% or more and of the controlling person", "valid, legible, names as in the operating agreement"],
@@ -161,13 +161,13 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          `If your US company holds accounts outside the US totalling more than ${SCHWELLEN_EN.fbar}, it reports them every year to the US authority FinCEN (FBAR).`,
+          `If your US company holds accounts outside the US totalling more than ${SCHWELLEN_EN.fbar}, it reports them every year to the US authority FinCEN (FBAR). The deadline is 15 April; it extends to 15 October without an application.`,
           GLOBAL_PFLICHTHINWEIS.en[1],
         ],
       },
     ],
     fragen: [
-      { f: "Can I open a US bank account for my LLC without travelling to the US?", a: "With many institutions, yes. They open accounts online for companies whose shareholders are abroad. Some institutions require an in-person appointment. Each institution sets its own opening process." },
+      { f: "Can I open a US bank account for my LLC without travelling to the US?", a: "With some institutions, yes. They open accounts online for companies whose shareholders are abroad. Some institutions require an in-person appointment. Each institution sets its own opening process." },
       { f: "What documents do I need for a US business bank account?", a: "As a rule, seven: the formation document, the EIN confirmation, the operating agreement, passports, proof of address, a business description and proof of the first deposit. Passports are required for all shareholders holding 25 per cent or more and for the controlling person. Each institution sets out any further documents it requires." },
       { f: "Do I need an SSN or ITIN for my LLC’s bank account?", a: "The company needs its tax identification number (EIN). For shareholders without a US Social Security number (SSN), many institutions accept the passport. Some institutions ask for the personal tax identification number (ITIN)." },
       { f: "Why was my US bank account application rejected?", a: "Common reasons are an unclear business description, contradictory information or an address the institution does not accept. Institutions often do not give their reasons. A complete first application therefore matters." },
@@ -216,9 +216,9 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "text", id: "null", h2: "Credit bureaus work nationally",
         absaetze: [
-          "Credit bureaus work nationally. SCHUFA in Germany, KSV1870 in Austria and CRIF in Switzerland do not report to the US credit bureaus Equifax, Experian and TransUnion. An unblemished credit history in Europe therefore does not, as a rule, count for your first US application. An old entry does not count there either.",
+          "SCHUFA in Germany, KSV1870 in Austria and CRIF in Switzerland do not report to the US credit bureaus Equifax, Experian and TransUnion. An unblemished credit history in Europe therefore does not, as a rule, count for your first US application. An old entry does not count there either.",
           "In practice, the US credit bureaus keep personal credit files by Social Security number (SSN) or by personal tax identification number (ITIN). Name, address and date of birth are added. Without one of these numbers, there is rarely a file to which payments can be linked.",
-          "On 19 May 2026, one further point was added for the ITIN. Executive Order 14406, “Restoring Integrity to America’s Financial System”, instructs the US Secretary of the Treasury to describe warning signs to financial institutions in an advisory. These include the use of an ITIN to obtain credit products or open deposit accounts where lawful immigration status has not been verified. The Executive Order states that the ITIN facilitates tax compliance. Its use in place of a Social Security number or a valid work-authorised visa may, however, be identified as a risk factor requiring enhanced due diligence. The enhanced due diligence is intended to ensure that an account is not used to facilitate employment without work authorisation. If you apply with an ITIN, expect follow-up questions.",
+          "Since 5 June 2026, there has been one further point for the ITIN. On that day the US authority FinCEN and the US banking supervisors published an advisory to financial institutions; it implements Executive Order 14406 of 19 May 2026 and is directed against unlawful employment in the US. Where someone presents an ITIN instead of a Social Security number or a work authorisation document for an account or a loan, banks are encouraged to assess whether this is a risk factor. They take all other information into account; no single feature is decisive. The identification rules remain the same: a person without US citizenship can still identify themselves with a passport, for example. If you apply with an ITIN, expect follow-up questions.",
         ],
       },
       {
@@ -254,7 +254,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "karten", id: "irrwege", h2: "Three common misconceptions", spalten: 3,
         karten: [
-          { tag: "Misconception", titel: "Many applications in a short time", text: "The credit bureau records every enquiry, and every new account lowers the average age of your accounts. Several refusals in succession weigh on the credit file further." },
+          { tag: "Misconception", titel: "Many applications in a short time", text: "The credit bureau records every enquiry, and every new account lowers the average age of your accounts. A refusal itself does not appear in the file; the enquiry behind it does." },
           { tag: "Misconception", titel: "Bought history", text: "Some providers add you, for a fee, as an authorised user on other people’s cards. Issuers can close such accounts; the benefit is uncertain." },
           { tag: "Misconception", titel: "“Credit repair” paid up front", text: "Nobody can have accurate entries removed. The US Federal Trade Commission (FTC) warns against services that promise this." },
         ],
@@ -287,16 +287,16 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "The score follows the data that issuers report.",
+          "Before your first application, ask whether the issuer reports to the US credit bureaus. Without reporting, no score is generated.",
           GLOBAL_PFLICHTHINWEIS.en[2],
-          "The ITIN serves tax purposes. Whoever holds one takes on the obligations that come with it.",
+          "An ITIN expires at the end of the year if you do not use it on a US tax return for three consecutive years. You then renew it with Form W-7.",
         ],
       },
     ],
     fragen: [
       { f: "Does my SCHUFA record count in the US?", a: "No. US credit bureaus do not use SCHUFA data. Your US credit history starts at zero: without any benefit from good entries and without any disadvantage from old ones." },
       { f: "How do I get a US credit score without an SSN?", a: "Through the ITIN. In practice, credit bureaus keep personal credit files by SSN or ITIN. A first FICO Score can be generated once an account has existed for at least six months and has been reported in the last six months." },
-      { f: "What does Executive Order 14406 change for applications with an ITIN?", a: "It instructs the US Secretary of the Treasury to describe warning signs to financial institutions. These include the use of an ITIN instead of a Social Security number or a work-authorised visa for account and credit applications where lawful immigration status has not been verified. Such use may be identified as a risk factor requiring enhanced due diligence. Expect follow-up questions and answer each one in full and consistently with the application." },
+      { f: "What does Executive Order 14406 change for applications with an ITIN?", a: "Since 5 June 2026, banks have been encouraged to look more closely at account and credit applications that rely on an ITIN instead of a Social Security number or a work authorisation document. This is set out in the advisory from the US authorities that implements the order. The overall picture counts; no single feature is decisive. Expect follow-up questions and answer each one in full and consistently with the application." },
       { f: "How long does it take to build a US credit history?", a: "A first score comes after about six months. A credit history on which issuers base higher limits develops over years. It requires on-time payments and a small number of planned applications." },
       { f: "What credit utilisation should I aim for?", a: "As low as possible. Utilisation accounts for around 30 per cent of the FICO Score. Issuers usually report the balance on the statement date." },
       { f: "Does a business credit card help my personal credit score?", a: "That varies by issuer. Some report business credit cards in the personal credit file, some only when payments are late, some not at all." },
@@ -309,6 +309,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       { titel: "Nova Credit — Credit Passport: countries of origin and users", url: "https://www.novacredit.com/company" },
       { titel: "Nova Credit — Credit Passport API v4: credit bureaus by country", url: "https://docs.novacredit.com/credit-passport/v4" },
       { titel: "The White House — Executive Order 14406, “Restoring Integrity to America’s Financial System” (19 May 2026)", url: "https://www.whitehouse.gov/presidential-actions/2026/05/restoring-integrity-to-americas-financial-system/" },
+      { titel: "FinCEN, FDIC, OCC, NCUA — Joint Advisory implementing Executive Order 14406 (5 June 2026)", url: "https://www.fincen.gov/system/files/2026-06/FinCEN-Advisory-Non-Work-Authorized-Populations.pdf" },
     ],
   },
 
@@ -370,7 +371,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
         zeilen: [
           ["80 – 100", "low", "the company pays on time or early"],
           ["50 – 79", "medium", "payments are sometimes late"],
-          ["0 – 49", "high", "payments are regularly late"],
+          ["below 50", "high", "payments are regularly late"],
         ],
         fuss: ["Bands according to Dun & Bradstreet. A score only arises once enough payment experiences have been reported."],
       },
@@ -407,7 +408,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "Credit bureaus set the scores, institutions set the limits.",
+          "Before your first order, ask each supplier whether it reports payments to a business credit bureau. Without reporting, no entry is made.",
           GLOBAL_PFLICHTHINWEIS.en[2],
           "With young companies, the company’s own history does not replace the owner’s personal guarantee.",
         ],
@@ -416,8 +417,8 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
     fragen: [
       { f: "What is a D-U-N-S Number?", a: "The D-U-N-S Number is Dun & Bradstreet’s nine-digit identifier for businesses, assigned per location. Dun & Bradstreet issues it free of charge. It is the basis for the PAYDEX and for your company’s file with Dun & Bradstreet." },
       { f: "What is a good PAYDEX score?", a: "At 80 or above, the risk of late payment is considered low; from 50 to 79, medium; below 50, high." },
-      { f: "How long does it take to build business credit?", a: "A PAYDEX only exists once enough payment experiences have been reported. This is usually the case after a few months with several business partners. A history that satisfies issuers without a personal guarantee takes years to develop." },
-      { f: "Do I need business credit for a business credit card?", a: "With young companies, issuers mainly check the owner’s personal credit history and require a personal guarantee from the owner. The company’s own history gains weight over the years." },
+      { f: "How long does it take to build business credit?", a: "For a first PAYDEX usually a few months, for a solid history years. A PAYDEX is generated once several business partners have reported enough payments. It generally takes years until the history satisfies an issuer without a personal guarantee." },
+      { f: "Do I need business credit for a business credit card?", a: "As a rule, no. With young companies, issuers mainly check the owner’s personal credit history and require a personal guarantee from the owner. The company’s own history gains weight over the years." },
       // 19.09.2026 (Justin): the capital is not tied to the US — wording from GLOBAL_KAPITAL_FREI (one source); since E-510 as a question instead of in the section about us.
       { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
     ],
@@ -532,7 +533,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
           GLOBAL_PFLICHTHINWEIS.en[2],
-          "An introductory period ends on a fixed date; after that the issuer’s standard interest rate applies.",
+          "On the day of approval, note when the introductory period ends. Plan repayment by that date from your running business.",
           satz("S8", "en"),
         ],
       },
@@ -540,7 +541,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
     fragen: [
       { f: "Can my LLC apply for a US business credit card?", a: "Yes. With young companies, the issuer mainly checks the owner’s personal US credit history and requires the owner’s personal guarantee. Without an SSN or ITIN, only a few issuers come into consideration." },
       { f: "Am I personally liable for my LLC’s business credit card?", a: "As a rule, yes. With young companies, almost all issuers require a personal guarantee from the owner. The LLC’s limited liability does not protect you in that case." },
-      { f: "What happens when the introductory period ends?", a: "It ends on a fixed date. After that, the issuer’s standard interest rate applies to the outstanding balance. Each issuer sets the rate and the terms itself." },
+      { f: "What happens when the introductory period of a business credit card ends?", a: "It ends on a fixed date. After that, the issuer’s standard interest rate applies to the outstanding balance. Each issuer sets the rate and the terms itself." },
       { f: "Does US consumer protection apply to business credit cards?", a: "Only to a limited extent. For cards used for business purposes, the rules of Regulation Z that apply are mainly those on the issuance of the card and on liability for unauthorised use. The protections of the CARD Act, for example on interest rate increases, generally do not apply." },
       { f: "How do I spot dubious business credit card providers?", a: "By six warning signs: promised limits, a fee that grows with every card application and “loans” that are card applications. Others are many applications in one day, no mention of the personal guarantee and a ban on reviews in the contract." },
     ],

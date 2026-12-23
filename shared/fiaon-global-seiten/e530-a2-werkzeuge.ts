@@ -20,7 +20,7 @@ import { WISSEN_E530 } from "./wissen-e530";
 import { WERKZEUGE, werkzeugKeys, werkzeugZitat, werkzeugStand, WERKZEUGE_ZAHL, istAnbieterQuelle, zitatDatum, WERKZEUG_ANKER, WERKZEUG_BASIS, WERKZEUGE_UEBERSICHT, datumText, prozentText, usdText } from "./werkzeuge";
 import { GF_CSV_URL, GF_JAHR, GF_KENNZAHLEN, GF_PFAD, GF_STAATEN, GF_TITEL, gfFuss, gfQuellen, gfStand, gfTabelle, gfZahlwort, type GfStaat } from "./werkzeuge/gebuehren-fristen";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 type WerkzeugBlock = Extract<GlobalBlock, { typ: "werkzeug" }>;
 
 // ── Die Werkzeuge aus den Ratgeberseiten (eine Quelle für Übersicht, Prüfstand und /llms.txt) ─────────
@@ -78,7 +78,7 @@ export const WERKZEUGE_SEITE: GlobalSeite = {
     {
       typ: "text", id: "so-rechnen", h2: "So rechnen die Werkzeuge",
       absaetze: [
-        "Jede Zahl Dritter, also jede Gebühr, Steuer, Schwelle und Frist, steht einmal im Werkzeug, mit amtlicher Quelle und Stand. Rechnung und Text der Seite lesen dieselbe Zahl; ändert ein Staat eine Gebühr, ändern sich beide zugleich.",
+        "Jede Zahl Dritter, also jede Gebühr, Steuer, Schwelle und Frist, steht einmal im Werkzeug, mit Quelle und Stand. Die Quelle ist amtlich, soweit es eine amtliche Angabe gibt. Rechnung und Text der Seite lesen dieselbe Zahl; ändert ein Staat eine Gebühr, ändern sich beide zugleich.",
         "Beim Laden zeigt jedes Werkzeug ein festes Beispiel. Dasselbe Ergebnis steht als Tabelle im Text der Seite, auch für Suchmaschinen und KI-Assistenten, die kein JavaScript ausführen.",
         "Die Rechnung läuft in Ihrem Browser; Ihre Angaben werden nicht gesendet. Wo ein Werkzeug Termine nennt, laden Sie sie als Kalender-Datei, ganztägig und mit Erinnerung eine Woche vorher.",
       ],
@@ -161,7 +161,7 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
     ["Stand", d(STAND)],
     ["Datei", "CSV mit der Adresse jeder Quelle"],
   ],
-  kurz: `Delaware verlangt von jeder LLC für das Steuerjahr ${GF_JAHR - 1} eine Jahressteuer von ${u(K.deLlcNeu)}, fällig am ${d(K.deLlcDatum)}; eine Corporation reicht bis zum ${d(K.deCorpDatum)} den Annual Report für ${u(K.deBericht)} und die Franchise Tax ein. Florida erwartet den Annual Report zwischen ${d(K.flBeginn)} und ${d(K.flEnde)}: ${u(K.flLlc)} für eine LLC, ${u(K.flCorp)} für eine Corporation. In Wyoming ist der Annual Report am ersten Tag des Gründungsmonats fällig, mit mindestens ${u(K.wyMindest)} License Tax. Die IRS erwartet Form 5472 mit Form 1120 am ${d(K.irs5472Datum)}.`,
+  kurz: `Delaware verlangt von jeder LLC für das Steuerjahr ${GF_JAHR - 1} eine Jahressteuer von ${u(K.deLlcNeu)}, fällig am ${d(K.deLlcDatum)}; eine Corporation reicht bis zum ${d(K.deCorpDatum)} den Annual Report für ${u(K.deBericht)} und die Franchise Tax ein. Florida erwartet den Annual Report zwischen ${d(K.flBeginn)} und ${d(K.flEnde)}: ${u(K.flLlc)} für eine LLC, ${u(K.flCorp)} für eine Corporation. In Wyoming ist der Annual Report am ersten Tag des Gründungsmonats fällig, mit mindestens ${u(K.wyMindest)} License Tax. Die IRS erwartet Form 5472 mit Form 1120 bis zum ${d(K.irs5472Datum)}.`,
   bloecke: [
     ...GF_STAATEN.map((staat): GlobalBlock => ({ typ: "tabelle", id: staat, h2: TABELLE[staat].h2, lead: TABELLE[staat].lead, ...gfTabelle(staat, "de"), fuss: gfFuss(staat, "de") })),
     CHECKLISTE_GRUENDUNG,
@@ -180,7 +180,7 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
         "Welche Zeilen für Sie gelten, hängt von Rechtsform, Gründungstag und Eigentümern ab. Ihre eigenen Termine rechnet der Fristen-Planer, die Kosten für drei Jahre der Rechner für die Jahreskosten.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
-        satz("S10", "de"),
+        `Der ${d(K.flEnde)}, letzter Tag für den Annual Report in Florida, ist ein Samstag. Reichen Sie den Bericht bis Freitag, 30. April 2027, ein.`,
         satz("S8", "de"),
       ],
     },
@@ -191,7 +191,7 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
     // „2027“ in der Frage: /business/wyoming fragt schon „Wann ist der Annual Report in Wyoming fällig?“ — die Fragen-Seite
     // nimmt jede Frage nur einmal, und zwei gleiche Fragen mit verschiedenen Antworten verwirren.
     { f: `Wann ist der Annual Report in Wyoming ${GF_JAHR} fällig?`, a: `Jedes Jahr am ersten Tag des Monats, in dem die Gesellschaft gegründet wurde, erstmals im Jahr nach der Gründung. Die License Tax beträgt ${u(K.wyMindest)} oder ${prozentText(K.wyProzent, "de")} des Vermögens in Wyoming, der höhere Betrag; bleibt der Bericht länger als ${gfZahlwort(K.wyAufloesungTage, "de")} Tage aus, kann der Staat die Gesellschaft auflösen.` },
-    { f: "Darf ich die Tabelle verwenden?", a: `Ja, mit Quelle: FIAON Global, „${TITEL_DATEN}“, Stand ${zitatDatum(STAND, "de")}, mit Link auf diese Seite. Die CSV-Datei enthält dieselben Zeilen mit der Adresse jeder amtlichen Quelle.` },
+    { f: `Darf ich die Tabelle „${TITEL_DATEN}“ verwenden?`, a: `Ja, mit Quelle: FIAON Global, „${TITEL_DATEN}“, Stand ${zitatDatum(STAND, "de")}, mit Link auf ${WERKZEUG_BASIS}${GF_PFAD.de}. Die CSV-Datei enthält dieselben Zeilen mit der Adresse jeder amtlichen Quelle.` },
   ],
   paket: "global_struktur",
   weiter: [WERKZEUGE_UEBERSICHT.de, "/business/wissen/us-llc-fristen", "/business/wissen/delaware-franchise-tax", "/business/wissen/us-llc-laufende-kosten"],

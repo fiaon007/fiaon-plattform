@@ -22,22 +22,22 @@ export const SEITE: GlobalSeite = {
   art: "partner",
   seo: {
     titel: "FIAON reviews: inside your engagement — FIAON Global",
-    beschreibung: "FIAON reviews: what clients of FIAON Global experience — introductory call, contract before signing, invoice, client portal and one dedicated contact.",
+    beschreibung: "FIAON reviews: what clients of FIAON Global experience — initial call, contract before signing, invoice, client portal and one dedicated contact.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: STAND,
   kennung: "FG · 54",
   auge: "FIAON Global · Client experience",
   h1: "How clients experience",
   h1b: "their engagement with FIAON Global.",
-  lead: "Anyone searching for “FIAON reviews” wants to know what working with us is really like. This page shows it in order: from the introductory call through the contract to the portal “My engagement”, where you see which step of your company is under way.",
+  lead: "Anyone searching for “FIAON reviews” wants to know what working with us is really like. This page shows it in order: from the initial call through the contract to the portal “My engagement”, where you see which step of your company is under way.",
   ziffern: [
     { wert: "1 engagement", label: "one agreement, one dedicated contact" },
     { wert: "Portal", label: "“My engagement” — status, documents, history" },
     { wert: "Contract", label: "readable in full before you sign" },
   ],
   blick: [
-    ["Introductory call", "Thirty minutes, free of charge"],
+    ["Initial call", "Thirty minutes, free of charge"],
     ["Proposal", "Personal, with your fee stated as an amount"],
     ["Signature", "Online, in your personal proposal"],
     ["Payment", `By invoice and bank transfer to ${F.name} — no subscription, no direct debit`],
@@ -49,9 +49,9 @@ export const SEITE: GlobalSeite = {
   bloecke: [
     {
       typ: "etappen", id: "weg", h2: "The course of an engagement — from the client's point of view",
-      lead: "Six steps, one dedicated contact. What you do yourself is stated alongside.",
+      lead: "Six points on the way, one dedicated contact. What you do yourself is stated alongside.",
       etappen: [
-        { titel: "Introductory call", text: `Thirty minutes by phone, free of charge. You describe your plans; together we establish whether the engagement fits them.` },
+        { titel: "Initial call", text: `Thirty minutes by phone, free of charge. You describe your plans; together we establish whether the engagement fits them.` },
         { titel: "Personal proposal", text: `${beleg("honorarVorab", "en")} In the proposal you read your full contract — in German, under German law.` },
         { titel: "Signature and invoice", text: `You sign online in your proposal. ${beleg("zahlung", "en")}` },
         { titel: "Checks before we start", text: beleg("pruefungVorBeginn", "en") },
@@ -93,19 +93,19 @@ export const SEITE: GlobalSeite = {
         "Who we work for and how you can check us without a reference is set out on the page “Engagements and references”.",
       ],
     },
-    { typ: "hinweis", id: "grenzen", h2: "What you need to know", punkte: [satz("S3", "en"), satz("S2", "en"), satz("S10", "en"), KEINE_KREDITE] },
+    { typ: "hinweis", id: "grenzen", h2: "What you need to know", punkte: ["We begin once your payment and your passport have been received.", satz("S2", "en"), satz("S10", "en"), KEINE_KREDITE] },
   ],
   fragen: [
     { f: "What do clients experience with FIAON Global?", a: `An engagement with one dedicated contact and clear steps. You read your full contract before you sign, pay by invoice to ${F.name} and see in the portal “My engagement” which step is under way. We name clients only with their written consent.` },
     { f: "How do I see what is happening in my engagement?", a: "In the portal “My engagement”: it shows your company, your vault with the documents, what is for you to do, and the history. The portal shows news when you open it and sends it to you by e-mail." },
     { f: "Who is my contact?", a: `When work starts, we name your dedicated contact. They coordinate your engagement and answer your questions by phone, by e-mail and in the portal. ${weitererSatz("ROLLEN", "en")}` },
-    { f: "Why does FIAON not name its clients?", a: "Because we name clients only with their written consent. Anyone building a US company decides for themselves when their plans become public. How you can check us without a reference is set out on the page “Engagements and references”." },
+    { f: "Why does FIAON not name its clients?", a: "Discretion is part of the engagement: anyone building a US company decides for themselves when their plans become public. That is why we name clients only with their written consent. How you can check us without a reference is set out on the page “Engagements and references”." },
     { f: "Does FIAON refund its fees?", a: `Yes. ${satz("S7", "en")}` },
   ],
   weiter: ["/business/referenzen", "/business/ablauf", "/business/mustervertrag", "/business/presse"].map(globalEnPfad),
   quellen: [
     { titel: `Companies House (England and Wales): ${F.name}, No. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],
-  schluss: { a: "Experience it yourself. ", b: "In the introductory call.", text: "Thirty minutes, free of charge — with your dedicated contact." },
+  schluss: { a: "Experience it yourself. ", b: "In the initial call.", text: "Thirty minutes by phone, free of charge." },
   prio: 0.7,
 };

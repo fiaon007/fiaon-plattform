@@ -64,8 +64,8 @@
   "umsatz": {
    "kurz_de": "7 %",
    "kurz_en": "7%",
-   "schnitt_de": "7 %, kein Aufschlag der Gemeinden",
-   "schnitt_en": "7%, no local add-on",
+   "schnitt_de": "kein Aufschlag der Gemeinden",
+   "schnitt_en": "no local add-on",
    "url": "https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/"
   }
  },

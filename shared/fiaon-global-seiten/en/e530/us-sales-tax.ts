@@ -28,7 +28,7 @@ import {
   ST_BEHOERDE, ST_DATEN, ST_QUELLEN_LISTE, ST_SATZ, ST_SATZ_MAX, ST_SATZ_MIN, ST_ZAHLEN, satzText,
 } from "../../e530/sales-tax-usa";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.en;
 /** Step 1 of the fixed narrative — sentence and “your part” from the one source (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.en.find((x) => x.nr === nr)!;
@@ -67,7 +67,7 @@ export const SEITE: GlobalSeite = {
   art: "wissen",
   seo: {
     titel: "US sales tax: nexus thresholds by state — FIAON Global",
-    beschreibung: `US sales tax 2026: thresholds and rates in ${z(STAATEN.length)} states with official sources, marketplace sales and inventory — the checker rates each state.`,
+    beschreibung: `US sales tax by state: thresholds and rates in ${z(STAATEN.length)} states with official sources, marketplace sales and inventory — the checker rates each state.`,
   },
   stand: S,
   erschienen: S,
@@ -108,7 +108,7 @@ export const SEITE: GlobalSeite = {
       beschreibung: `Compares sales and number of transactions with the official sales tax threshold of ${z(STAATEN.length)} US states, with marketplace share and inventory, and gives a rating for each state.`,
     },
     {
-      typ: "tabelle", id: "schwellen", h2: "Sales tax thresholds and rates by state, 2026",
+      typ: "tabelle", id: "schwellen", h2: "Sales tax thresholds and rates by state",
       lead: "The table shows the threshold above which a seller with no physical presence in the state must collect sales tax, the period over which the state measures it, whether marketplace sales count towards the seller’s own threshold, and the statewide tax rate.",
       kopf: ["State", "Threshold", "Period", "Marketplace sales", "Statewide rate", "Source"],
       zeilen: STAATEN.map((s) => [s.name.en, schwelleText(s, "en"), zeitraumText(s, "en"), marktplatzText(s, "en"), sz(ST_SATZ[s.key].wert), ST_BEHOERDE[s.key]]),
@@ -150,7 +150,7 @@ export const SEITE: GlobalSeite = {
         { titel: "Record sales by state", text: "Keep track of sales and number of transactions for each state, separating your own shop from marketplaces. Michigan counts a sale once, even if it covers several items." },
         { titel: "Apply the state’s period", text: "Each state measures differently: California, Ohio and many others use the current or previous calendar year, Texas the previous twelve calendar months, New York the four previous sales tax quarters running from March to February. Illinois checks the previous twelve months every quarter, and since 2026 by sales alone." },
         { titel: "Register by the start date", text: "Washington requires collection from the first day of the month that starts at least thirty days after the threshold is met; North Carolina after at least sixty days, Colorado after at least ninety. Tennessee requires it from the first day of the third month following the month in which the threshold is met, Michigan from 1 January of the following year. Pennsylvania measures the calendar year and requires collection from 1 April of the following year. New York requires registration within thirty days." },
-        { titel: "Collect tax at the place of delivery", text: `From the start date, you add the tax to sales into the state. In many states, local taxes based on the place of delivery come on top: in Florida, the surtax of the county the goods are delivered to; in Georgia, the local tax at the place of delivery. Texas instead lets remote sellers elect a single local use tax rate (currently ${sz(W.txOrtSatz.wert)}) after notifying the Comptroller on Form 01-799.` },
+        { titel: "Collect tax at the place of delivery", text: `From the start date, you add the tax to sales into the state. In many states, local taxes based on the place of delivery come on top: in Florida, the surtax of the county the goods are delivered to; in Georgia, the local tax at the place of delivery. Texas instead lets remote sellers elect a single local use tax rate (${sz(W.txOrtSatz.wert)} in 2026; the Comptroller sets it anew each year) after notifying the Comptroller on Form 01-799.` },
         { titel: "File and pay over", text: "You file returns at the intervals the state sets and pay over the tax collected. Florida requires remote sellers to register, file and pay electronically." },
         { titel: "Keep monitoring", text: "The obligation can end again, but not overnight. In Michigan, it continues until a whole calendar year has passed below both tests. Illinois requires the threshold to be determined afresh every quarter." },
       ],
@@ -179,9 +179,9 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        "The checker compares your details with the published thresholds. Whether and from when you register is governed by the law of the state concerned. Agree tax questions with your tax adviser.",
+        "The checker compares your details with the published thresholds. Whether and from when you register is governed by the law of the state concerned. Discuss tax questions with your tax adviser.",
         `The checker covers ${z(STAATEN.length)} states and uses your highest annual figure as a cautious approximation of each state’s period. It does not take account of digital products, services or sales by related companies.`,
-        satz("S10", "en"),
+        "Keep a list for each state: sales, number of transactions, marketplace or own shop, goods in a warehouse. You can then see every quarter whether you are approaching a threshold.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         satz("S8", "en"),
@@ -190,9 +190,9 @@ export const SEITE: GlobalSeite = {
     },
   ],
   fragen: [
-    { f: "At what level of sales do I have to collect US sales tax?", a: `Each state sets this itself. In ${z(MIT_NIEDRIG.length)} of the ${z(STAATEN.length)} states on this page, the threshold is ${u(NIEDRIG)} in sales a year; in ${liste(MIT_HOCH)} it is ${u(HOCH)}, and New York also requires more than ${z(NY_ZAHL)} transactions. ${liste(MIT_ZAHL)} also accept ${z(ZAHL_GRENZE)} transactions as the test. With a warehouse in the state, the threshold is often not decisive under the rules of many states.` },
-    { f: "Which US states have no sales tax?", a: `Delaware, Montana, New Hampshire and Oregon levy no general sales tax. Instead, Delaware taxes the seller’s gross receipts (gross receipts tax). In Alaska the state levies no sales tax, but local governments do; for remote sellers, a statewide threshold of ${u(W.alaskaUmsatz.wert)} in gross sales a year applies there.` },
-    { f: "What is the sales tax rate in the US?", a: `There is no single rate, and there is no federal sales tax either. Each state sets its own rates, and taxes levied by counties and cities often come on top. Among the states on this page, the statewide rate ranges from ${sz(ST_SATZ_MIN.wert)} in ${ST_SATZ_MIN.s.name.en} to ${sz(ST_SATZ_MAX.wert)} in ${ST_SATZ_MAX.s.name.en}; the table lists each one. Florida’s general rate is ${p(W.flSatz.wert)}, and many counties add a tax of their own. The local tax usually follows the place of delivery.` },
+    { f: "At what level of sales do I have to collect US sales tax?", a: `Each state sets this itself. In ${z(MIT_NIEDRIG.length)} of the ${z(STAATEN.length)} states compared, the threshold is ${u(NIEDRIG)} in sales a year; in ${liste(MIT_HOCH)} it is ${u(HOCH)}, and New York also requires more than ${z(NY_ZAHL)} transactions. ${liste(MIT_ZAHL)} also accept ${z(ZAHL_GRENZE)} transactions as the test. With a warehouse in the state, the threshold is often not decisive under the rules of many states.` },
+    { f: "Do all US states charge sales tax?", a: `No. Delaware, Montana, New Hampshire and Oregon levy no general sales tax. Instead, Delaware taxes the seller’s gross receipts (gross receipts tax). In Alaska the state levies no sales tax, but local governments do; for remote sellers, a statewide threshold of ${u(W.alaskaUmsatz.wert)} in gross sales a year applies there.` },
+    { f: "What is the sales tax rate in the US?", a: `There is no single rate, and there is no federal sales tax either. Each state sets its own rates, and taxes levied by counties and cities often come on top. Among the states compared, the statewide rate ranges from ${sz(ST_SATZ_MIN.wert)} in ${ST_SATZ_MIN.s.name.en} to ${sz(ST_SATZ_MAX.wert)} in ${ST_SATZ_MAX.s.name.en}; the table on the “US sales tax” page lists each one. Florida’s general rate is ${p(W.flSatz.wert)}, and many counties add a tax of their own. The local tax usually follows the place of delivery.` },
     { f: "Do Amazon sales count towards the sales tax threshold?", a: `That differs from state to state. ${liste(ZAEHLT)} count marketplace sales. ${liste(ZAEHLT_NICHT)} leave out the sales on which the marketplace collects the tax. The tax on those sales is then collected by the marketplace.` },
     { f: "Does an Amazon FBA warehouse create sales tax nexus?", a: "It can. Under the rules of many states, goods in a warehouse in the state count as a physical presence, even if someone else runs the warehouse: Ohio refers to a warehouse whoever operates it, New Jersey to inventory regardless of who owns the facility. The sales threshold is then often not decisive; Texas, however, still applies it to goods held in a marketplace’s warehouse. Whether your FBA goods fall under this is something to clarify with your tax adviser." },
     { f: "What is the difference between sales tax and use tax?", a: "The seller collects sales tax at the point of sale and pays it over to the state. If the seller does not collect it, the buyer in the state owes the same tax at the same rate as use tax. This is how the Supreme Court describes it in the Wayfair decision. Because consumers rarely pay use tax, the states require sellers to collect the tax." },

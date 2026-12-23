@@ -39,7 +39,7 @@ export const PARTNER_SEITE: GlobalSeite = {
     titel: "Vertragspartner und Partnernetz — FIAON Global",
     beschreibung: `Ihr Vertragspartner: ${FIRMA}, London, Companies House Nr. ${NR}. Recht und Steuern liegen bei Partnern mit eigener Zulassung.`,
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   kennung: "FG · 18",
   auge: "Wissen · Vertragspartner und Partner",
   h1: "Ein Vertragspartner.",
@@ -72,7 +72,7 @@ export const PARTNER_SEITE: GlobalSeite = {
     {
       typ: "text", id: "netz", h2: "Das Partnernetz",
       absaetze: [
-        ROLLEN,
+        "Drei Berufe arbeiten zu: Partner-Anwälte für Rechtsfragen, US-Steuerberater (CPA) für die erste jährliche US-Meldung und Partner-Steuerberater für Steuerfragen in Ihrem Wohnsitzland.",
         "Rechts- und Steuerfragen darf nur beantworten, wer dafür zugelassen ist. Diese Fragen liegen deshalb bei den Partnern. FIAON koordiniert und bereitet vor.",
       ],
     },
@@ -88,7 +88,7 @@ export const PARTNER_SEITE: GlobalSeite = {
   fragen: [
     { f: "Wer ist mein Vertragspartner bei FIAON Global?", a: `Die ${FIRMA}, ${FIAON_FIRMA.strasse}, London, eingetragen im Companies House (England und Wales) unter der Nummer ${NR}. Vertrag und Rechnung kommen von ihr.` },
     { f: "Wer ist für Recht und Steuern zuständig?", a: `${satz("S8", "de")} ${HONORARE}` },
-    { f: "Wer reicht die Gründung in den USA ein?", a: `${EINREICHUNG} ${satz("S3", "de")}` },
+    { f: "Wer reicht die Gründung in den USA ein?", a: `${EINREICHUNG} Den Bundesstaat wählen Sie; mit der Eintragung besteht Ihre Gesellschaft.` },
     { f: "Ist die Schwarzott Group unabhängig von FIAON?", a: `Nein. ${GLOBAL_VERBUNDEN}` },
   ],
   weiter: ["/business/miami", "/business/wissen/anbieter-pruefen", "/business/firmenkarten-kapital", "/business/us-firmengruendung"],

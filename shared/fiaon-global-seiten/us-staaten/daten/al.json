@@ -106,13 +106,13 @@
   "de": [
    "Der Start kostet online 228 $: 200 $ Gründung plus 28 $ Namensreservierung, die vorher vorliegen muss.",
    "Im Schnitt fallen 9,46 % Umsatzsteuer an, der fünfthöchste Wert der USA. Der Anteil der Landkreise und Städte ist mit 5,46 % der höchste im Land.",
-   "Die Business Privilege Tax läuft für jedes Jahr weiter, in dem die LLC eingetragen ist, auch ohne Geschäft, bis zur Löschung.",
+   "Die Business Privilege Tax wird für jedes Jahr neu berechnet, in dem die LLC eingetragen ist, auch ohne Geschäft. Zu zahlen ist sie, sobald sie über 100 $ liegt.",
    "Wer mit einer LLC aus einem anderen Staat in Alabama tätig ist und sich zu spät registriert, zahlt 150 $ Strafe für jedes Jahr."
   ],
   "en": [
    "Starting online costs $228: $200 for formation plus $28 for the name reservation, which must be in place first.",
    "Sales tax averages 9.46%, the fifth-highest figure in the US. The county and city share of 5.46% is the highest in the country.",
-   "The business privilege tax applies for every year the LLC is registered, even without trading, until it is dissolved.",
+   "The business privilege tax is calculated for every year the LLC is registered, even without trading. It is payable once it exceeds $100.",
    "An out-of-state LLC that does business in Alabama and registers late pays a $150 penalty for each year."
   ]
  },
@@ -145,7 +145,7 @@
  "besonderheit": {
   "titel_de": "Erst der Name, dann die Gründung",
   "titel_en": "The name first, then the formation",
-  "de": "In Alabama müssen Sie den Firmennamen zuerst reservieren. Ohne das Certificate of Name Reservation nimmt der Secretary of State die Gründung nicht an. Online kostet die Reservierung 28 $ und lässt sich am selben Tag ausdrucken.",
+  "de": "In Alabama müssen Sie den Firmennamen zuerst reservieren. Ohne das Certificate of Name Reservation nimmt der Secretary of State die Gründung nicht an. Online kostet die Reservierung 28 $ und lässt sich danach direkt ausdrucken.",
   "en": "In Alabama you must reserve the company name first. Without the Certificate of Name Reservation the Secretary of State will not accept the formation. Online the reservation costs $28 and can be printed immediately."
  },
  "fragen": [

@@ -90,7 +90,7 @@
   "de": [
    "Eine kleine LLC zahlt dem Staat keine Jahresgebühr. Sie gibt nur den jährlichen Public Information Report ab.",
    "Die Franchise Tax greift 2026 und 2027 erst über 2.650.000 $ Jahresumsatz. Vorher lag die Grenze bei 2.470.000 $.",
-   "Texas erhebt keine Einkommensteuer des Bundesstaats.",
+   "Texas erhebt keine Einkommensteuer auf Personen.",
    "Inhaber brauchen nach texanischem Recht weder US-Staatsbürgerschaft noch Wohnsitz in den USA. Nur das Registered Office muss an einer Straßenadresse in Texas liegen.",
    "Houston, Dallas und Austin liegen in einem Staat: Seehafen, Flugdrehkreuz mit 77 internationalen Direktzielen und Technikstandort.",
    "Die Deutsch-Amerikanische Handelskammer hat ein Texas-Chapter in Houston, Dallas und Austin. In Houston sitzt ein deutsches Generalkonsulat."
@@ -155,7 +155,7 @@
  "fragen": [
   {
    "f_de": "Was kostet eine LLC in Texas?",
-   "a_de": "Die Gründung kostet 300 $ an den Secretary of State. Eine Jahresgebühr gibt es für kleine LLCs nicht, Pflicht ist nur der Public Information Report. Franchise Tax fällt für 2026 und 2027 erst über 2.650.000 $ Jahresumsatz an. Dazu kommt die Kosten für den Registered Agent in Texas.",
+   "a_de": "Die Gründung kostet 300 $ an den Secretary of State. Eine Jahresgebühr gibt es für kleine LLCs nicht, Pflicht ist nur der Public Information Report. Franchise Tax fällt für 2026 und 2027 erst über 2.650.000 $ Jahresumsatz an. Dazu kommen die Kosten für den Registered Agent in Texas.",
    "f_en": "How much does an LLC cost in Texas?",
    "a_en": "Formation costs $300, paid to the Secretary of State. Small LLCs pay no annual fee; only the Public Information Report is mandatory. For 2026 and 2027 franchise tax is only due above $2,650,000 of annual revenue. The cost of a registered agent in Texas comes on top."
   },

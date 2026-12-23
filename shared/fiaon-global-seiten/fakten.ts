@@ -36,7 +36,7 @@ export const STAAT = {
   delaware: {
     gruendung: "110 $", gruendungDetail: "Certificate of Formation",
     jahr: "400 $", jahrName: "Annual Tax der LLC", jahrFrist: "1. Juni des Folgejahres", jahrVerzug: "bei Verzug 200 $ zuzüglich 1,5 % je Monat",
-    jahrAlt: "Ab dem Steuerjahr 2026 (erstmals fällig am 1. Juni 2027); bis zum Steuerjahr 2025 betrug die Steuer 300 $.",
+    jahrAlt: "Die Jahressteuer von 400 $ gilt ab dem Steuerjahr 2026 (erstmals fällig am 1. Juni 2027); bis zum Steuerjahr 2025 betrug sie 300 $.",
     corp: "Corporations: Annual Report 50 $ und Franchise Tax von mindestens 175 $ (Methode nach genehmigten Anteilen) oder 400 $ (Methode nach angenommenem Nennwert), fällig am 1. März",
     agent: "Pflicht, mit Büro in Delaware",
   },

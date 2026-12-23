@@ -44,7 +44,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
   },
   // 06.10.2026 (E-293): H1 und Lead deckungsgleich mit der sichtbaren Startseite für Privatpersonen
   // (GLOBAL_WOERTER.de.privat, business-privat.tsx) — Vorab-HTML und Seite sagen dasselbe.
-  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   kennung: "FG · 29",
   auge: "Für wen · Privatpersonen und Gründer",
   h1: "Ihre eigene US-Gesellschaft.",
@@ -68,7 +68,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
     ["Widerruf", "Gesetzlich vierzehn Tage. Verlangen Sie, dass wir vor Ablauf der Frist beginnen, zahlen Sie bei einem Widerruf einen angemessenen Anteil für das bis dahin Erbrachte"],
     ["Vertragspartner", "FIAON LTD, London"],
   ],
-  kurz: "Ja — Sie beauftragen FIAON Global als Person. Sie brauchen keine eigene Firma: Sie werden persönlich Gesellschafter der US-Gesellschaft, Vertrag und Rechnung laufen auf Ihren Namen. Alle Beträge sind Endpreise. Es gilt das gesetzliche Widerrufsrecht von vierzehn Tagen; mit Ihrer Unterschrift verlangen Sie ausdrücklich, dass wir vor Ablauf der Widerrufsfrist beginnen.",
+  kurz: "Sie beauftragen FIAON Global als Person, eine eigene Firma brauchen Sie dafür nicht. Sie werden persönlich Gesellschafter der US-Gesellschaft, Vertrag und Rechnung laufen auf Ihren Namen. Alle Beträge sind Endpreise. Es gilt das gesetzliche Widerrufsrecht von vierzehn Tagen; mit Ihrer Unterschrift verlangen Sie ausdrücklich, dass wir vor Ablauf der Widerrufsfrist beginnen.",
   bloecke: [
     {
       typ: "karten", id: "fuer-wen", h2: "Für wen das passt", spalten: 3,
@@ -125,7 +125,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
     { f: "Kann ich als Privatperson eine US-Firma gründen?", a: "Ja. Sie brauchen weder eine eigene Firma noch einen Wohnsitz in den USA. Sie werden persönlich Gesellschafter der US-Gesellschaft; Vertrag und Rechnung laufen auf Ihren Namen." },
     { f: "Brauche ich eine Firma, um FIAON Global zu beauftragen?", a: "Nein. Sie beauftragen als Person: Auf Ihrer Angebotsseite tragen Sie Name, Geburtsdatum und Anschrift ein. Registerauszug und Firmendaten entfallen." },
     { f: "Habe ich als Privatperson ein Widerrufsrecht?", a: "Ja — das gesetzliche Widerrufsrecht von vierzehn Tagen ab Vertragsschluss. Mit Ihrer Unterschrift verlangen Sie, dass wir vor Ablauf der Widerrufsfrist beginnen; im Fall des Widerrufs zahlen Sie dann einen angemessenen Anteil für bereits Erbrachtes." },
-    { f: "Was kostet es?", a: P.preisSatzKurz },
+    { f: "Was kostet das Mandat für Privatpersonen?", a: P.preisSatzKurz },
     { f: "Welchen Kapitalrahmen kann ich wählen?", a: P.rahmenSatz },
     // 19.09.2026 (Justin): Das Kapital ist nicht an die USA gebunden — dieselbe Frage wie auf /business (GLOBAL_KAPITAL_FREI).
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },

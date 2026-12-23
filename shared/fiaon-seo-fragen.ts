@@ -199,7 +199,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Muss das Kapital in den USA ausgegeben werden?",
-      "a": "Nein. Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren, etwa in Ihr bestehendes Unternehmen oder in Projekte hier — im Rahmen der Bedingungen des jeweiligen Instituts. Wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen."
+      "a": "Nein. Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren, etwa in Ihr bestehendes Unternehmen oder in Projekte dort — im Rahmen der Bedingungen des jeweiligen Instituts. Wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen."
     }
   ],
   "/en": [
@@ -241,7 +241,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Does the capital have to be spent in the US?",
-      "a": "No. The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe, for example in your existing business or in projects here — within the terms of the institution concerned. Our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes."
+      "a": "No. The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe, for example in your existing business or in projects there — within the terms of the institution concerned. Our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes."
     }
   ],
   "/preise": [

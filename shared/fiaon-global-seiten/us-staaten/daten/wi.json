@@ -21,6 +21,7 @@
  },
  "ausland": {
   "usd": 100,
+  "laufend": 65,
   "name": "Foreign Registration Statement (Form 521)",
   "url": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP521.pdf"
  },
@@ -88,7 +89,7 @@
  ],
  "vorteile": {
   "de": [
-   "Der Annual Report kostet online nur 25 $.",
+   "Der Annual Report kostet online 25 $.",
    "Die Online-Gründung ist mit 130 $ um 40 $ niedriger als auf Papier.",
    "Mit Gemeinden liegt die Umsatzsteuer im Schnitt bei rund 5,7 %. Nur wenige Staaten mit Umsatzsteuer liegen tiefer.",
    "Der Maschinenbau ist stark, und mehr als 100 deutsche Firmen sind schon da.",
@@ -153,7 +154,7 @@
  "fragen": [
   {
    "f_de": "Was kostet eine LLC in Wisconsin?",
-   "a_de": "Die Gründung kostet online 130 $ und auf Papier 170 $. Der Annual Report kostet online 25 $ im Jahr, auf Papier 40 $. Dazu kommt die Kosten für einen Registered Agent in Wisconsin. Eine eigene Mindeststeuer für kleine LLCs gibt es nicht.",
+   "a_de": "Die Gründung kostet online 130 $ und auf Papier 170 $. Der Annual Report kostet online 25 $ im Jahr, auf Papier 40 $. Dazu kommen die Kosten für einen Registered Agent in Wisconsin. Eine eigene Mindeststeuer für kleine LLCs gibt es nicht.",
    "f_en": "How much does an LLC cost in Wisconsin?",
    "a_en": "Formation costs $130 online and $170 on paper. The annual report costs $25 a year online and $40 on paper. The cost of a registered agent in Wisconsin comes on top. There is no separate minimum tax for small LLCs."
   },

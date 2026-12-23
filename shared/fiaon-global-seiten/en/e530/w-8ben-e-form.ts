@@ -17,11 +17,11 @@ import type { GlobalQuelle, GlobalSeite } from "../../typen";
 import { GLOBAL_PFLICHTHINWEIS } from "../../../fiaon-global";
 import { EIN_PRODUKT } from "../../ein-produkt";
 import { QUELLEN_WISSEN_EN as QW } from "../../fakten-en";
-import { SCHRITTE_KOPF, SECHS_SCHRITTE, satz } from "../../../fiaon-global-saetze";
+import { SCHRITTE_KOPF, SECHS_SCHRITTE } from "../../../fiaon-global-saetze";
 import { W8_ZAHLEN as Z } from "../../werkzeuge/w8-w9-formular";
 import { prozentText } from "../../werkzeuge/kern";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.en;
 /** “Your part” and “Condition” and steps 1 and 2 of the fixed narrative (language guide 2.1, 2.2). */
 const TEIL = SCHRITTE_KOPF.en.teile;
@@ -125,7 +125,7 @@ export const SEITE: GlobalSeite = {
       lead: "The example is a German GmbH with no permanent establishment in the US whose income is mainly not passive; a US customer pays it royalties for software it has developed itself and markets with its own staff. The first column gives each line with its label on the form. The form has thirty parts. In this example the GmbH completes four of them: Part I, Part III, its status in Part XXV and the signature in Part XXX.",
       kopf: ["Line (label on the form)", "What to enter", "What to watch"],
       zeilen: [
-        ["1 Name of beneficial owner", "The company’s name as shown in the commercial register, for example “Muster GmbH”", "If your GmbH is the sole owner of a US LLC, the GmbH goes here, not the LLC"],
+        ["1 Name of the beneficial owner", "The company’s name as shown in the commercial register, for example “Muster GmbH”", "If your GmbH is the sole owner of a US LLC, the GmbH goes here, not the LLC"],
         ["2 Country of incorporation", "“Germany”, “Austria” or “Switzerland”", "The country under whose law the company was formed"],
         ["3 Name of disregarded entity receiving the payment", "usually blank", "Only if the LLC has its own GIIN; otherwise the LLC’s name goes on line 10"],
         ["4 Chapter 3 Status (entity type)", "“Corporation”", "Classification under US tax rules: a GmbH or UG without an election, an AG always"],
@@ -212,12 +212,11 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "fiaon", h2: "What FIAON Global handles",
       absaetze: [
         `${GRUENDUNG.satz} ${UNTERLAGEN.satz}`,
-        "US payers ask for these details.",
+        "The EIN and the formation documents supply the details US customers ask for on tax forms.",
       ],
       punkte: [
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
-        "Tax questions: licensed tax advisers from our partner network.",
-        `${TEIL.bedingung}: ${satz("S3", "en")}`,
+        `Tax forms: ${STEUERFRAGEN}.`,
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },

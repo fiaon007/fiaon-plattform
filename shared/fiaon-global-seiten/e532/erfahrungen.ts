@@ -29,7 +29,7 @@ export const SEITE: GlobalSeite = {
     titel: "FIAON Erfahrungen: Ihr Mandat von innen — FIAON Global",
     beschreibung: "FIAON Erfahrungen: Was Klienten von FIAON Global erleben — Erstgespräch, Vertrag vor der Unterschrift, Rechnung, Portal und fester Ansprechpartner.",
   },
-  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: STAND,
   kennung: "FG · 54",
   auge: "FIAON Global · Erfahrungen",
@@ -54,7 +54,7 @@ export const SEITE: GlobalSeite = {
   bloecke: [
     {
       typ: "etappen", id: "weg", h2: "Der Weg eines Mandats — aus Sicht des Klienten",
-      lead: "Sechs Schritte, ein Ansprechpartner. Was Sie selbst tun, steht dabei.",
+      lead: "Sechs Stationen, ein Ansprechpartner. Was Sie selbst tun, steht dabei.",
       etappen: [
         { titel: "Erstgespräch", text: `Dreißig Minuten am Telefon, kostenfrei. Sie schildern Ihr Vorhaben; gemeinsam klären wir, ob das Mandat dazu passt.` },
         { titel: "Persönliches Angebot", text: `${beleg("honorarVorab")} Im Angebot lesen Sie Ihren vollständigen Vertrag — auf Deutsch, nach deutschem Recht.` },
@@ -98,19 +98,19 @@ export const SEITE: GlobalSeite = {
         "Für wen wir arbeiten und wie Sie uns ohne Referenz prüfen, steht auf der Seite „Mandate und Referenzen“.",
       ],
     },
-    { typ: "hinweis", id: "grenzen", h2: "Was Sie wissen müssen", punkte: [satz("S3"), satz("S2"), satz("S10"), KEINE_KREDITE] },
+    { typ: "hinweis", id: "grenzen", h2: "Was Sie wissen müssen", punkte: ["Nach Eingang Ihrer Zahlung und Ihres Reisepasses beginnen wir.", satz("S2"), satz("S10"), KEINE_KREDITE] },
   ],
   fragen: [
     { f: "Welche Erfahrungen machen Klienten mit FIAON Global?", a: `Ein Mandat mit festem Ansprechpartner und klaren Schritten. Sie lesen Ihren vollständigen Vertrag, bevor Sie unterzeichnen, zahlen per Rechnung an die ${F.name} und sehen im Portal „Mein Auftrag“, welcher Schritt gerade läuft. Klienten nennen wir nur mit ihrer schriftlichen Zustimmung.` },
     { f: "Wie sehe ich, was in meinem Mandat gerade passiert?", a: "Im Portal „Mein Auftrag“: Dort stehen Ihre Gesellschaft, Ihr Tresor mit den Dokumenten, was für Sie zu tun ist, und der Verlauf. Neuigkeiten zeigt das Portal beim Öffnen und meldet sie Ihnen per E-Mail." },
     { f: "Wer ist mein Ansprechpartner?", a: `Mit dem Start benennen wir Ihren festen Ansprechpartner. Er koordiniert Ihr Mandat und beantwortet Ihre Fragen telefonisch, per E-Mail und im Portal. ${weitererSatz("ROLLEN")}` },
-    { f: "Warum nennt FIAON keine Namen von Klienten?", a: "Weil wir Klienten nur mit ihrer schriftlichen Zustimmung nennen. Wer eine US-Gesellschaft aufbaut, entscheidet selbst, wann sein Vorhaben öffentlich wird. Wie Sie uns ohne Referenz prüfen, steht auf der Seite „Mandate und Referenzen“." },
+    { f: "Warum nennt FIAON keine Namen von Klienten?", a: "Diskretion gehört zum Mandat: Wer eine US-Gesellschaft aufbaut, entscheidet selbst, wann sein Vorhaben öffentlich wird. Deshalb nennen wir Klienten nur mit ihrer schriftlichen Zustimmung. Wie Sie uns ohne Referenz prüfen, steht auf der Seite „Mandate und Referenzen“." },
     { f: "Erstattet FIAON das Honorar?", a: `Ja. ${satz("S7")}` },
   ],
   weiter: ["/business/referenzen", "/business/ablauf", "/business/mustervertrag", "/business/presse"],
   quellen: [
     { titel: `Companies House (England und Wales): ${F.name}, Nr. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],
-  schluss: { a: "Erleben Sie es selbst. ", b: "Im Erstgespräch.", text: "Dreißig Minuten, kostenfrei — mit Ihrem festen Ansprechpartner." },
+  schluss: { a: "Erleben Sie es selbst. ", b: "Im Erstgespräch.", text: "Dreißig Minuten am Telefon, kostenfrei." },
   prio: 0.7,
 };

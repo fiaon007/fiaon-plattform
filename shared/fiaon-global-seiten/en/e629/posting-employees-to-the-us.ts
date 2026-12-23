@@ -41,7 +41,7 @@ export const SEITE: GlobalSeite = {
   auge: "Knowledge · Posting staff",
   h1: "Posting employees to the US.",
   h1b: "Visa, social security, payroll tax, contract.",
-  lead: "This page shows how to send an employee from Germany, Austria or Switzerland to work in the US for a limited period. Four checks run side by side: visa, social security, payroll tax and employment contract. Each follows its own rules. You will read which visas come into question, what the US company has to do as an employer and which fees the authorities charge.",
+  lead: "This page shows how to send an employee from Germany, Austria or Switzerland to work in the US for a limited period. Four checks run side by side: visa, social security, payroll tax and employment contract. Each follows its own rules. You will read which visas are suitable, what the US company has to do as an employer and which fees the authorities charge.",
   ziffern: [
     { wert: "5 years", label: "longest posting under all three social security agreements" },
     { wert: "$1,495", label: "filing fees for an L-1 petition by a small employer, excluding the visa" },
@@ -52,7 +52,7 @@ export const SEITE: GlobalSeite = {
     ["L-1 requirement", "One year of employment with the company during the last three years"],
     ["B-1 and ESTA", "For meetings and trade fairs, not for ongoing work"],
     ["Social security", "Certificate of Coverage instead of the A1, five years at most"],
-    ["Payroll tax", "183-day rule; it falls away if the US company bears the salary"],
+    ["Payroll tax", "183-day rule; it does not apply if the US company bears the salary"],
     ["Contract", "Written supplementary agreement before departure"],
     ["L-1 fees", "$1,495 for small employers, otherwise $2,485, plus $205 for the visa"],
   ],
@@ -65,7 +65,7 @@ export const SEITE: GlobalSeite = {
         titel: "Reasons for a posting",
         punkte: [
           "The employee stays in the pension system of the home country.",
-          "With the certificate, US social security taxes fall away for both sides.",
+          "With the certificate, no US social security taxes are due for either side.",
           "Duration and return are settled before departure.",
           "Knowledge from the parent company reaches the US company directly.",
         ],
@@ -82,7 +82,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "tabelle", id: "visa", h2: "L-1, E-2, B-1 and H-1B compared",
-      lead: "Four visas come into question for employees. For businesses with their own US company, L-1 and E-2 are the usual routes.",
+      lead: "Four visas are possible for employees. For businesses with their own US company, L-1 and E-2 are the usual routes.",
       kopf: ["Visa", "For whom", "Requirement", "Duration"],
       zeilen: [
         ["L-1A", "Managing directors, executives and managers", "Related US company; one year of employment abroad during the last three years", "Three years, one year for a new office; seven years at most"],
@@ -171,7 +171,7 @@ export const SEITE: GlobalSeite = {
       etappen: [
         { titel: "Define the assignment", dauer: "Before anything else", text: "Set out role, place, start, duration and return. Decide which company bears the salary." },
         { titel: "Prepare the US company", dauer: "Before the visa petition", text: "The company is registered, has an EIN and an operating agreement that shows ownership and control. For a new office, the premises are secured." },
-        { titel: "Choose the visa", dauer: "With an immigration lawyer", text: "Related companies and one year of employment point to L-1. If the US business belongs to nationals of a treaty country, E-2 also comes into question." },
+        { titel: "Choose the visa", dauer: "With an immigration lawyer", text: "Related companies and one year of employment point to L-1. If the US business belongs to nationals of a treaty country, E-2 is also an option." },
         { titel: "Apply for the certificate", dauer: "Before the first working day", text: "The employer applies for the certificate of social security coverage in the home country. The US company keeps a copy for IRS audits." },
         { titel: "Supplement the contract", dauer: "Before departure", text: "For more than four weeks abroad, section 2 NachwG in Germany requires in writing: country, duration, currency, allowances and return. Rules on tax, health insurance and an early end also make sense." },
         { titel: "File the petition", dauer: "Once all evidence is available", text: "For L-1, the US company files Form I-129 with USCIS. From abroad, the employee applies for an E-2 visa directly at the consulate." },
@@ -207,13 +207,13 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "How do I post an employee to the US?", a: "You settle role, duration and payment of the salary, choose the right visa and apply for the certificate of social security coverage in the home country. A written supplementary agreement to the employment contract is added. For an L-1 visa you need a related US company that files the petition with USCIS." },
-    { f: "Which visa does an employee need for the US?", a: "For managers and staff with specialised knowledge from your own business it is usually L-1A or L-1B. If at least half of the US business belongs to nationals of a treaty country, E-2 comes into question; the employee then needs the same nationality. B-1 only covers business trips. H-1B is tied to an annual selection." },
+    { f: "Which visa does an employee need for the US?", a: "For managers and staff with specialised knowledge from your own business it is usually L-1A or L-1B. If at least half of the US business belongs to nationals of a treaty country, E-2 is an option; the employee then needs the same nationality. B-1 only covers business trips. H-1B is tied to an annual selection." },
     { f: "Is the A1 certificate valid in the US?", a: "No. For the US there are separate certificates under each social security agreement, known there as a Certificate of Coverage. In Germany the document is called D/USA 101 and comes from the statutory health insurer or the DVKA. In Austria the health insurance institution issues it, in Switzerland the AHV compensation office." },
     { f: "How long can a posting to the US last?", a: "For social security, five years at most unless an exception has been agreed. The visa has limits of its own: seven years at most with L-1A and five years with L-1B. A new office starts with one year. The shorter limit applies in each case." },
-    { f: "Can an employee work in the US on an ESTA or B-1?", a: "The employee may hold meetings, negotiate contracts and attend conferences there. Ongoing work for the US company is not permitted on this basis. Construction and installation also count as work; the exception is supervising or training others who do it. With an ESTA the stay ends after ninety days at most." },
+    { f: "Can an employee work in the US on an ESTA or B-1?", a: "The employee may hold meetings, negotiate contracts and attend conferences there. Ongoing work for the US company is not permitted on this basis. Construction also counts as work; the exception is supervising or training others who do it. Installing and servicing equipment that the US customer bought abroad is possible on a B-1 under certain conditions. With an ESTA the stay ends after ninety days at most." },
     { f: "How much does an L-1 visa cost?", a: "A small employer pays $1,495 for the first petition: $695 for Form I-129, $300 Asylum Program Fee and $500 Fraud Fee. For larger employers it is $2,485 on paper. The visa at the consulate costs $205. Expedited processing for $2,965 is optional (as at December 2026)." },
     { f: "Can I transfer myself on an L-1 as the owner?", a: "Yes, US law does not exclude owners and major shareholders. You do have to show in addition that your assignment is temporary and that you will return abroad afterwards. The foreign company must remain active in the meantime. Anyone who wants to run their own US business permanently usually looks at the E-2 visa." },
-    { f: "Where does a posted employee pay income tax?", a: "In principle, the US may tax pay for work done in the US. Within the 183-day limit it stays with the home country if no US employer and no US permanent establishment bears the salary. If the US company bears the salary, this exception falls away. An independently licensed tax adviser handles the individual case." },
+    { f: "Where does a posted employee pay income tax?", a: "In principle, the US may tax pay for work done in the US. Within the 183-day limit it stays with the home country if no US employer and no US permanent establishment bears the salary. If the US company bears the salary, this exception does not apply. An independently licensed tax adviser handles the individual case." },
   ],
   paket: "global_struktur",
   weiter: ["/en/business/us-subsidiary", "/en/business/us-company-formation", "/en/business/us-compliance", "/en/business/from-germany"],

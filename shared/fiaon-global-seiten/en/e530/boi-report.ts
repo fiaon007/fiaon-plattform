@@ -69,7 +69,7 @@ export const SEITE: GlobalSeite = {
   schwester: "/business/wissen/boi-meldung",
   art: "wissen",
   seo: {
-    titel: "BOI report 2026: does your LLC still file? — FIAON Global",
+    titel: "BOI report for LLCs: does yours still file? — FIAON Global",
     beschreibung: `BOI report for your LLC: US companies have been permanently exempt since ${IN_KRAFT}. The checker shows who still files, the deadline and scam signs.`,
   },
   stand: S,
@@ -77,7 +77,7 @@ export const SEITE: GlobalSeite = {
   kennung: "FG · 59",
   auge: "Knowledge · Reporting to FinCEN",
   h1: "The BOI report for your LLC.",
-  h1b: "Who still files with FinCEN in 2026.",
+  h1b: "Who still files with FinCEN.",
   lead: `An LLC’s BOI report (beneficial ownership information report) discloses its beneficial owners to FinCEN, a US Treasury agency. For companies formed in a US state, the requirement has not applied since ${IFR} and was permanently abolished with effect from ${IN_KRAFT}. Only a foreign company that registers itself in a US state still has to file, such as the branch of a German GmbH. The checker below shows whether your company files and gives any deadline as a calendar date.`,
   ziffern: [
     { wert: IN_KRAFT, label: `Since this date, companies formed in the US have been permanently exempt; on an interim basis since ${IFR}` },
@@ -143,7 +143,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "new-york", h2: "BOI report in New York: a separate filing for foreign LLCs",
       absaetze: [
         `Separately from FinCEN, the State of New York has required its own filing since ${NY_AB} (New York LLC Law §§ 1106 to 1108). It applies only to LLCs formed under the law of another country and authorised to do business in New York. The rule does not cover an AG, or a GmbH authorised in New York as a corporation. LLCs from New York and from other US states are also exempt, including your LLC from Wyoming, Delaware or Florida.`,
-        `An LLC authorised before ${NY_AB} files by ${NY_ALT}; otherwise the deadline is thirty days from the application for authority. The filing is made every year: either the beneficial owners or a statement that an exemption applies (attestation of exemption). Each filing carries a fee of ${u(Z.nyGebuehr.wert)}. According to the state, the information is not public.`,
+        `For an LLC authorised before ${NY_AB}, ${NY_ALT} is the last day for the first filing; otherwise the deadline is thirty days from the application for authority. The filing is made every year: either the beneficial owners or a statement that an exemption applies (attestation of exemption). Each filing carries a fee of ${u(Z.nyGebuehr.wert)}. According to the state, the information is not public.`,
         `A company more than thirty days late is shown as “past due” in the public register, and as “delinquent” after more than two years. The Attorney General may impose a fine of at most ${u(Z.nyBussgeld.wert)} a day. If no filing follows within thirty days of a notice from the Department of State, the company is shown as “suspended” and may not do business in New York.`,
       ],
     },
@@ -197,7 +197,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        "FinCEN is responsible for the report; in New York, it is the Department of State. The checker on this page classifies your case based on your details and the published rules.",
+        "If you receive a letter about a BOI report, first compare it with the information at fincen.gov/boi. For an LLC formed in the US, any such demand is wrong: send no data and no money.",
         "Whether a foreign company falls under an exemption depends on the details of the rule. That question belongs with a US lawyer before registration.",
         "FinCEN has not yet fully updated its guidance pages for the rules of 2025 and 2026; the final rule in the Federal Register is decisive. Rules as at December 2026. Rules and fees may change. This page explains the fundamentals. Independently licensed tax advisers and lawyers handle your individual case.",
         GLOBAL_PFLICHTHINWEIS.en[0],
@@ -212,8 +212,8 @@ export const SEITE: GlobalSeite = {
     { f: "How much does it cost to file a BOI report with FinCEN?", a: "FinCEN charges no fee for the report and sends no requests for payment. Letters or emails in FinCEN’s name that demand a fee, a penalty or a payment through a link are fraudulent. FinCEN has no “Form 4022” or “Form 5102”." },
     { f: "I filed for my LLC, or never did. Do I need to do anything now?", a: `No. An LLC formed in the US has had no duty to report since ${IFR}. You do not need to withdraw or update an earlier report, or file a missing one. FinCEN states that it intends to delete information provided by US persons. If you hold a FinCEN ID and are not a US person, you still add any changes to it within thirty calendar days.` },
     { f: "Does the exemption apply if all owners of the LLC live in Germany?", a: "Yes. What counts is where the company was formed, not where its owners live. An LLC from a US state is exempt even if its sole member lives in Germany, Austria or Switzerland. Other duties remain, such as Form 5472 with Form 1120 to the IRS and the annual report to the state." },
-    { f: "What applies to a GmbH with a US subsidiary or a US branch?", a: "The US subsidiary, such as an LLC or Inc., is a US company and does not file. If, by contrast, the GmbH registers itself in a US state, for example for a branch, it becomes a reporting company: within thirty calendar days, with all beneficial owners who are not US persons. An exemption may apply, such as “large operating company”, though a new branch usually does not yet qualify." },
-    { f: "What does New York require of foreign LLCs?", a: `Since ${NY_AB}, LLCs formed under the law of another country and authorised in New York report their beneficial owners to the Department of State. An LLC authorised before 2026 files by ${NY_ALT}, otherwise within thirty days of the application for authority. The fee is ${u(Z.nyGebuehr.wert)} per filing, and the filing is annual. The rule does not cover an AG or a GmbH authorised as a corporation, nor LLCs from US states.` },
+    { f: "What applies to a GmbH with a US subsidiary or a US branch?", a: "The US subsidiary, such as an LLC or Inc., is a US company and does not file. If, by contrast, the GmbH registers itself in a US state, for example for a branch, it becomes a reporting company. It files within thirty calendar days and names all beneficial owners who are not US persons. An exemption may apply, such as “large operating company”, though a new branch usually does not yet qualify." },
+    { f: "What does New York require of foreign LLCs?", a: `Since ${NY_AB}, LLCs formed under the law of another country and authorised in New York report their beneficial owners to the Department of State. For an LLC authorised before 2026, ${NY_ALT} is the last day for the first filing; all others file within thirty days of the application for authority. The fee is ${u(Z.nyGebuehr.wert)} per filing, and the filing is annual. The rule does not cover an AG or a GmbH authorised as a corporation, nor LLCs from US states.` },
     { f: "Is the BOI report the same as the beneficial ownership information a bank asks for?", a: `No. The BOI report goes to the authority FinCEN and no longer applies to US companies. Separately, a US institution identifies the beneficial owners of a company when it opens an account, under the customer due diligence rule (31 CFR 1010.230): each individual with at least ${ANTEIL} and one individual with substantial control. This duty of the institution continues.` },
   ],
   paket: "global_struktur",

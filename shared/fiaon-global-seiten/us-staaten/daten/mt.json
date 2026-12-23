@@ -13,8 +13,8 @@
   "usd": 0,
   "turnus": "jaehrlich",
   "name": "Annual Report",
-  "frist_de": "15. April (gebührenfrei ab 1. Januar)",
-  "frist_en": "15 April (free of charge from 1 January)",
+  "frist_de": "zwischen 1. Januar und 15. April",
+  "frist_en": "between 1 January and 15 April",
   "verzug_de": "Nach dem 15. April kostet der Bericht 35 $. Fehlt er einhundertvierzig Tage lang, darf der Staat die LLC auflösen.",
   "verzug_en": "After 15 April the report costs $35. If it is missing for one hundred and forty days, the state may dissolve the LLC.",
   "url": "https://help.sosmt.gov/en/article/how-do-i-file-my-annual-report-ffxyld/"
@@ -88,7 +88,7 @@
  ],
  "vorteile": {
   "de": [
-   "Die Gründung kostet nur 35 $.",
+   "Die Gründung kostet 35 $.",
    "Der Jahresbericht ist gebührenfrei, wenn er zwischen 1. Januar und 15. April eingeht. Das gilt auch 2027.",
    "Montana erhebt keine allgemeine Umsatzsteuer.",
    "Eilbearbeitung kostet wenig: 20 $ für vierundzwanzig Stunden.",
@@ -161,9 +161,9 @@
   },
   {
    "f_de": "Gibt es in Montana eine Umsatzsteuer?",
-   "a_de": "Nein, Montana erhebt keine allgemeine Umsatzsteuer. Verkaufen Sie an Kunden in anderen Staaten, gelten deren Regeln.",
+   "a_de": "Nein, Montana erhebt keine allgemeine Umsatzsteuer. Auf Übernachtungen fallen aber 8 % an, und einzelne Urlaubsorte erheben eine eigene Resort Tax. Verkaufen Sie an Kunden in anderen Staaten, gelten deren Regeln.",
    "f_en": "Is there a sales tax in Montana?",
-   "a_en": "No, Montana has no general sales tax. If you sell to customers in other states, their rules apply."
+   "a_en": "No, Montana has no general sales tax. Overnight stays are taxed at 8%, however, and some resort areas levy a resort tax of their own. If you sell to customers in other states, their rules apply."
   }
  ],
  "quellen": [

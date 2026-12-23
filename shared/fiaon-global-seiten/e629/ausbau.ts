@@ -31,7 +31,7 @@ export const GRUENDUNG_BLOECKE: GlobalBlock[] = [
       ["Gründungsgebühr des Staats", DE.gruendung, FL.gruendung, WY.gruendung],
       ["Jährlich an den Staat", `${DE.jahr}, ${DE.jahrName}`, `${FL.jahr}, ${FL.jahrName}`, `${WY.jahr}, Annual Report`],
       ["Frist", DE.jahrFrist, "1. Januar bis 1. Mai", WY.jahrFrist],
-      ["Eintragung", "mit Express in der Regel ein bis zwei Werktage", "derzeit oft rund zwei Wochen", "in der Regel rund drei Werktage"],
+      ["Eintragung", "mit Express in der Regel ein bis zwei Werktage", "oft rund zwei Wochen (Stand Oktober 2026)", "oft am selben Tag, sonst rund drei Werktage (Stand Oktober 2026)"],
       ["Passt zu", "Beteiligungen, Investoren, Verträge mit großen US-Partnern", "Kunden, Projekte und Termine in Florida", "schlanke Gesellschaft mit niedrigen laufenden Gebühren"],
     ],
     fuss: ["Wer in einem weiteren Bundesstaat Büro, Lager oder Mitarbeiter hat, registriert die Gesellschaft dort zusätzlich."],
@@ -66,13 +66,13 @@ export const GRUENDUNG_BLOECKE: GlobalBlock[] = [
     typ: "text", id: "us-gmbh", h2: "„US-GmbH gründen“: Was damit gemeint ist",
     absaetze: [
       "Eine GmbH nach deutschem Recht gibt es in den USA nicht. Wer nach einer „US-GmbH“ oder „amerikanischen GmbH“ sucht, meint in der Regel die LLC. Auch sie haftet nur mit ihrem eigenen Vermögen. Ein Mindestkapital und einen Notartermin verlangt sie nicht.",
-      "Im Namen steht deshalb „LLC“ und nicht „GmbH“. Den Gesellschaftsvertrag ersetzt das Operating Agreement, den Handelsregisterauszug eine Bescheinigung des Bundesstaats, je nach Staat Certificate of Good Standing oder Certificate of Status genannt. Die Geschäftsführung heißt Manager oder liegt bei den Gesellschaftern selbst, den Members.",
+      "Im Namen steht deshalb „LLC“ und nicht „GmbH“. Den Gesellschaftsvertrag ersetzt das Operating Agreement, den Handelsregisterauszug eine Bescheinigung des Bundesstaats, je nach Staat Certificate of Good Standing oder Certificate of Status genannt. Geführt wird sie von einem Manager oder von den Gesellschaftern selbst, den Members.",
     ],
   },
 ];
 
 export const GRUENDUNG_FRAGEN: Frage[] = [
-  { f: "Wie viel Kapital brauche ich, um eine Firma in den USA zu gründen?", a: `Ein Mindestkapital verlangt die LLC nicht. An den Bundesstaat gehen bei der Gründung ${WY.gruendung} (Wyoming), ${DE.gruendung} (Delaware) oder ${FL.gruendung} (Florida). Jedes weitere Jahr kostet beim Staat ${WY.jahr}, ${FL.jahr} oder ${DE.jahr}. Hinzu kommen der Registered Agent und ein US-Steuerberater.` },
+  { f: "Wie viel Kapital brauche ich, um eine Firma in den USA zu gründen?", a: `Ein Mindestkapital verlangt die LLC nicht. An den Bundesstaat gehen bei der Gründung ${WY.gruendung} (Wyoming), ${DE.gruendung} (Delaware) oder ${FL.gruendung} (Florida). Jedes weitere Jahr kostet beim Staat ${WY.jahr} (Wyoming), ${DE.jahr} (Delaware) oder ${FL.jahr} (Florida). Hinzu kommen der Registered Agent und ein US-Steuerberater.` },
   { f: "Was ist eine US-GmbH?", a: "Das Wort steht umgangssprachlich für die LLC. Eine GmbH nach deutschem Recht lässt sich in den USA nicht gründen. Die LLC beschränkt die Haftung ebenso auf das Vermögen der Gesellschaft, kommt aber ohne Notar und ohne Mindestkapital aus." },
   { f: "Brauche ich ein Visum, um in den USA eine Firma zu gründen?", a: "Für die Gründung nicht. Wer in den USA für die eigene Gesellschaft arbeiten will, braucht einen Aufenthaltsstatus, der das erlaubt, zum Beispiel das E-2-Visum. Die Gesellschaft allein begründet kein Aufenthaltsrecht." },
 ];
@@ -195,7 +195,7 @@ export const FLORIDA_BLOECKE: GlobalBlock[] = [
       ["Gründungsgebühr", FL.gruendung, DE.gruendung],
       ["Jährlich an den Staat", FL.jahr, DE.jahr],
       ["Jahresbericht einer LLC", "ja, mit Namen und Anschrift einer leitenden Person", "nein, nur die feste Jahressteuer"],
-      ["Eintragung", "derzeit oft rund zwei Wochen, kein Express", "mit Express in der Regel ein bis zwei Werktage"],
+      ["Eintragung", "oft rund zwei Wochen (Stand Oktober 2026), kein Express", "mit Express in der Regel ein bis zwei Werktage"],
       ["Geschäft vor Ort", "passt, wenn Kunden, Büro oder Lager in Florida liegen", "zusätzliche Registrierung in Florida nötig"],
       ["Investoren", "möglich, seltener gewünscht", "der gewohnte Staat amerikanischer Investoren"],
     ],
@@ -241,6 +241,6 @@ export const AUFLOESEN_BLOECKE: GlobalBlock[] = [
 ];
 
 export const AUFLOESEN_FRAGEN: Frage[] = [
-  { f: "Kann ich meine LLC aus dem Ausland auflösen?", a: "Ja. Die Unterlagen gehen an den Bundesstaat und an die IRS, eine Reise in die USA ist dafür nicht nötig. Halten Sie die LLC so lange mit Registered Agent und Anschrift aktiv, wie Post eintreffen kann." },
-  { f: "Was passiert, wenn ich meine LLC nicht weiterführe?", a: "Der Bundesstaat löst sie nach einiger Zeit von Amts wegen auf. Die Meldungen an die IRS bleiben trotzdem offen, und für jede fehlende Form 5472 kann die IRS 25.000 $ festsetzen. Eine geordnete Auflösung schließt beide Stellen ab." },
+  { f: "Kann ich meine LLC aus dem Ausland auflösen?", a: "Ja. Die Unterlagen gehen an den Bundesstaat und an die IRS, eine Reise in die USA ist dafür nicht nötig. Behalten Sie eine Postanschrift, bis die IRS das Konto der EIN geschlossen hat." },
+  { f: "Was passiert, wenn ich meine LLC nicht weiterführe?", a: "Der Bundesstaat löst sie nach einiger Zeit von Amts wegen auf. Die Meldungen an die IRS bleiben trotzdem offen, und für jede fehlende Form 5472 kann die IRS 25.000 $ festsetzen. Eine geordnete Auflösung beendet die Pflichten beim Bundesstaat und bei der IRS." },
 ];

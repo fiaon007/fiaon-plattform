@@ -81,7 +81,7 @@ export const SEITE: GlobalSeite = {
     titel: "SBA-Kredit als Ausländer: die Regel seit 2026 — FIAON Global",
     beschreibung: "SBA-Kredit als Ausländer: Seit 1. März 2026 gibt es 7(a) und 504 nur für US-Eigentümer mit US-Wohnsitz. Regel und Alternativen, mit Quellen und Stand.",
   },
-  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 44",
   auge: "Wissen · Finanzierung",
@@ -157,7 +157,7 @@ export const SEITE: GlobalSeite = {
         { titel: "Inkrafttreten", dauer: "1. März 2026", text: "Im delegierten Verfahren gilt die Regel für jede SBA-Kreditnummer, die ab diesem Tag vergeben wird. Im nicht delegierten Verfahren zählt der Tag, an dem der Antrag im System der SBA den Status R1 erreicht. Seitdem sind nur Gesellschaften mit 100 Prozent US-Eigentum zugelassen." },
         { titel: "Entscheidung des US-Rechnungshofs", dauer: "1. Juli 2026", text: "Die GAO stellt in B-338157 fest: Beide Notices sind eine Regel im Sinne des Congressional Review Act. Die SBA hätte sie vor dem Inkrafttreten dem Kongress und dem Leiter der GAO vorlegen müssen. Sie hatte keinen solchen Bericht vorgelegt und auf die Anfrage der GAO inhaltlich nicht geantwortet." },
         { titel: "Neue Fassung SOP 50 10 8.1", dauer: "1. Oktober 2026", text: "Die SBA übernimmt beide Notices in die neue Fassung ihrer Verfahrensordnung. Sie gilt für jeden Antrag, der ab diesem Tag eine SBA-Kreditnummer erhält. Die Eigentümerregel steht dort im selben Wortlaut." },
-        { titel: "Unverändert in Kraft", dauer: "Stand 27. Oktober 2026", text: "Die Regel gilt. Eine Aufhebung durch die SBA oder ein Beschluss des Kongresses ist zu diesem Stand nicht ersichtlich." },
+        { titel: "Unverändert in Kraft", dauer: "Stand 23. Dezember 2026", text: "Die Regel gilt. Im Kongress liegen seit dem 23. Juli 2026 zwei Anträge auf Aufhebung; ein Beschluss ist zu diesem Stand nicht ersichtlich." },
       ],
     },
     {
@@ -165,7 +165,7 @@ export const SEITE: GlobalSeite = {
       lead: "Ein US-Kredit für eine Gesellschaft in ausländischem Besitz bleibt auch nach März 2026 möglich, nur ohne die SBA. Jeder der sechs Wege hat eine eigene Grundlage.",
       karten: [
         { tag: "Firmenbonität", titel: "Business Credit: das Kreditprofil der Gesellschaft", text: "Grundlage sind die D-U-N-S-Nummer der Wirtschaftsauskunftei und erste Lieferantenkonten mit Zahlungsziel. Zahlt die Gesellschaft früh, entsteht ein eigenes Kreditprofil, das Kreditgeber prüfen können.", pfad: "/business/wissen/business-credit-usa" },
-        { tag: "Firmenkarten", titel: "Karten nach Kontostand der Gesellschaft", text: "Manche Herausgeber richten den Kartenrahmen am Kontostand der Gesellschaft aus. In der Regel verlangen sie die persönliche Haftung des Inhabers. Die Bedingungen legt jeder Herausgeber selbst fest.", pfad: "/business/wissen/us-firmenkarte-beantragen" },
+        { tag: "Firmenkarten", titel: "Karten nach Kontostand der Gesellschaft", text: "Manche Herausgeber richten den Kartenrahmen am Kontostand der Gesellschaft aus. Manche verzichten dabei auf die persönliche Haftung des Inhabers, andere verlangen sie. Die Bedingungen legt jeder Herausgeber selbst fest.", pfad: "/business/wissen/us-firmenkarte-beantragen" },
         { tag: "Bank", titel: "Kredit gegen Sicherheiten", text: "Ohne SBA trägt die Bank das Ausfallrisiko allein. Sie bewertet Geschäftsjahre, Umsatz und Sicherheiten. Als Sicherheit kommen eine Einlage, die Haftung der Muttergesellschaft oder eine Immobilie in Betracht.", pfad: "/business/wissen/finanzierungswege-usa" },
         { tag: "Eigenkapital", titel: "Einlage oder Gesellschafterdarlehen", text: "Sie oder Ihre Muttergesellschaft statten die US-Gesellschaft mit eigenen Mitteln aus. Gehört die LLC allein einem ausländischen Eigentümer, meldet sie jede Einlage und jedes Darlehen mit der jährlichen Form 5472.", pfad: "/business/tochtergesellschaft-usa" },
         { tag: "Europa", titel: "Hausbank im Wohnsitzland", text: "Ihre Hausbank kennt Ihre Zahlen aus der laufenden Geschäftsbeziehung. Mit einem Kredit an Sie oder Ihre GmbH können Sie die US-Gesellschaft ausstatten." },
@@ -227,14 +227,14 @@ export const SEITE: GlobalSeite = {
     },
   ],
   fragen: [
-    { f: "Kann ich als Ausländer einen SBA-Kredit bekommen?", a: "Nein. Seit dem 1. März 2026 müssen alle direkten und indirekten Eigentümer US-Bürger oder US-Staatsangehörige mit Hauptwohnsitz in den USA sein. Das gilt für 7(a) und 504 (SBA Procedural Notice 5000-876626). Wer in Deutschland, Österreich oder der Schweiz lebt, erfüllt die Anforderung an den Hauptwohnsitz nicht." },
+    { f: "Kann ich als Ausländer einen SBA-Kredit bekommen?", a: "Nein. Seit dem 1. März 2026 müssen alle direkten und indirekten Eigentümer US-Bürger oder US-Staatsangehörige mit Hauptwohnsitz in den USA sein. Das gilt für 7(a) und 504 (SBA Procedural Notice 5000-876626). Wer seinen Hauptwohnsitz in Europa hat, erfüllt diese Anforderung nicht." },
     { f: "Bekommen Green-Card-Inhaber noch einen SBA-Kredit?", a: "Nein. Seit dem 1. März 2026 dürfen Inhaber einer Green Card keinen Anteil an einer Gesellschaft halten, die einen 7(a)- oder 504-Kredit beantragt. Das gilt auch bei bedingtem Status. Die SBA hat nur noch Anträge im nicht delegierten Verfahren bearbeitet, die bis zum 28. Februar 2026, 23:59 Uhr Ostküstenzeit, den Prüfstatus R1 erreicht hatten." },
-    { f: "Ich bin US-Bürger, wohne aber in Deutschland. Geht es dann?", a: "Nein. Auch US-Bürger und US-Staatsangehörige mit Hauptwohnsitz außerhalb der USA sind ausgeschlossen. Den Hauptwohnsitz bestimmt die SBA nach der IRS Publication 523: Es zählt vor allem die Wohnung, in der Sie die meiste Zeit verbringen." },
+    { f: "Ich bin US-Bürger, wohne aber in Deutschland. Bekomme ich einen SBA-Kredit?", a: "Nein. Auch US-Bürger und US-Staatsangehörige mit Hauptwohnsitz außerhalb der USA sind ausgeschlossen. Den Hauptwohnsitz bestimmt die SBA nach der IRS Publication 523: Es zählt vor allem die Wohnung, in der Sie die meiste Zeit verbringen." },
     { f: "Kann meine GmbH für ihre US-Tochter einen SBA-Kredit beantragen?", a: "Nein. Jede Gesellschaft, die direkt oder indirekt an der Antragstellerin beteiligt ist, muss in den USA gegründet sein. Eine GmbH, AG oder Stiftung aus Europa als Gesellschafterin schließt den Antrag aus." },
     { f: "Hilft ein E-2-Visum mit Wohnsitz in Miami?", a: "Nein, nicht für den SBA-Kredit. Visuminhaber zählen ausdrücklich zu den ausgeschlossenen Personen, auch mit Wohnsitz in den USA. Das E-2-Visum kann für Ihre Arbeit in den USA wichtig sein. An der Eigentümerregel der SBA ändert es nichts. Ob es für Sie in Frage kommt, beurteilen Einwanderungsanwälte im Einzelfall." },
-    { f: "Reicht es, wenn ein US-Partner die Mehrheit hält?", a: "Nein. Die Regel verlangt 100 Prozent; ein einziger nicht berechtigter Eigentümer schließt die Gesellschaft aus. Zulässig wird sie erst, wenn diese Person ihren Anteil vor der Vergabe der SBA-Kreditnummer vollständig abgegeben hat. Ein Inhaber nur auf dem Papier wäre eine Falschangabe." },
-    { f: "Hat der GAO-Entscheid die Regel aufgehoben?", a: "Nein. Der US-Rechnungshof GAO hat am 1. Juli 2026 festgestellt: Die Notices sind eine Regel im Sinne des Congressional Review Act. Die SBA hätte sie dem Kongress vorlegen müssen. Eine Aufhebung ist bis zum 27. Oktober 2026 nicht ersichtlich. Seit dem 1. Oktober 2026 steht die Regel in der Fassung SOP 50 10 8.1 der Verfahrensordnung." },
-    { f: "Welche Finanzierung bleibt meiner US-LLC stattdessen?", a: "In den USA bleiben Firmenbonität mit D-U-N-S-Nummer und Lieferantenkonten, Firmenkarten und ein Bankkredit gegen Sicherheiten. Aus Europa kommen Eigenkapital und Kredite Ihrer Hausbank hinzu. Als Sicherheit kommen eine Einlage, die Haftung der Muttergesellschaft oder eine Immobilie in Betracht." },
+    { f: "Reicht es für einen SBA-Kredit, wenn ein US-Partner die Mehrheit hält?", a: "Nein. Die Regel verlangt 100 Prozent; ein einziger nicht berechtigter Eigentümer schließt die Gesellschaft aus. Zulässig wird sie erst, wenn diese Person ihren Anteil vor der Vergabe der SBA-Kreditnummer vollständig abgegeben hat. Ein Inhaber nur auf dem Papier wäre eine Falschangabe." },
+    { f: "Hat der GAO-Entscheid die SBA-Regel aufgehoben?", a: "Nein. Der US-Rechnungshof GAO hat am 1. Juli 2026 festgestellt: Die Notices sind eine Regel im Sinne des Congressional Review Act. Die SBA hätte sie dem Kongress vorlegen müssen. Eine Aufhebung ist bis zum 23. Dezember 2026 nicht ersichtlich. Seit dem 1. Oktober 2026 steht die Regel in der Fassung SOP 50 10 8.1 der Verfahrensordnung." },
+    { f: "Welche Finanzierung bleibt meiner US-LLC ohne SBA-Kredit?", a: "In den USA bleiben Firmenbonität mit D-U-N-S-Nummer und Lieferantenkonten, Firmenkarten und ein Bankkredit gegen Sicherheiten. Aus Europa kommen Eigenkapital und Kredite Ihrer Hausbank hinzu. Als Sicherheit kommen eine Einlage, die Haftung der Muttergesellschaft oder eine Immobilie in Betracht." },
   ],
   paket: "global_kapital",
   weiter: ["/business/wissen/finanzierungswege-usa", "/business/wissen/business-credit-usa", "/business/wissen/us-funding", "/business/wissen/e2-visum"],

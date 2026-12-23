@@ -8,7 +8,7 @@ export const EIGENE_ABWAEGUNG = {
     "Mit dem Court of Chancery hat Delaware ein eigenes Gericht für Firmenstreitigkeiten.",
     "Investoren kennen den Staat: Über zwei Drittel der Fortune 500 sind hier eingetragen.",
     "Delaware erhebt keine Umsatzsteuer.",
-    "Wer es eilig hat, bekommt die Eintragung gegen Aufschlag in einer Stunde."
+    "Der Staat bearbeitet gegen Eilgebühr früher: 50 $ innerhalb von vierundzwanzig Stunden, 100 $ am selben Tag, 1.000 $ innerhalb einer Stunde."
    ],
    "en": [
     "Members and managers do not appear in the certificate of formation.",
@@ -16,7 +16,7 @@ export const EIGENE_ABWAEGUNG = {
     "Delaware has a dedicated court for company disputes, the Court of Chancery.",
     "Investors know the state: over two-thirds of the Fortune 500 are registered here.",
     "Delaware levies no sales tax.",
-    "Anyone in a hurry can have the filing completed within one hour for an extra fee."
+    "The state processes filings earlier for an expedite fee: $50 within twenty-four hours, $100 on the same day, $1,000 within one hour."
    ]
   },
   "minus": {
@@ -39,7 +39,7 @@ export const EIGENE_ABWAEGUNG = {
  "FL": {
   "plus": {
    "de": [
-    "Seit dem 1. Oktober 2025 fällt auf Miete für Büro, Laden und Lager keine Sales Tax mehr an.",
+    "Seit dem 1. Oktober 2025 fällt auf Miete für Büro, Laden und Lager keine Verkaufssteuer (Sales Tax) mehr an.",
     "Florida erhebt keine Einkommensteuer auf Personen.",
     "Bei Besteuerung als Corporation bleiben die ersten 50.000 $ Gewinn von der Steuer des Staats ausgenommen.",
     "Wer im letzten Quartal gründet, kann den 1. Januar als Starttag eintragen. Der erste Annual Report ist dann ein Jahr später fällig.",
@@ -75,20 +75,20 @@ export const EIGENE_ABWAEGUNG = {
  "WY": {
   "plus": {
    "de": [
-    "Die Gründung kostet 100 $, das laufende Jahr mindestens 60 $. In Virginia sind es ebenfalls 100 $, aber dort kommt Einkommensteuer dazu.",
+    "Die Gründung kostet 100 $, das laufende Jahr mindestens 60 $.",
     "Wyoming erhebt weder Körperschaftsteuer noch Einkommensteuer noch eine Steuer auf Bruttoeinnahmen.",
     "Inhaber und Manager stehen nicht in der Gründungsurkunde.",
-    "Das Gesetz schützt auch LLCs mit nur einem Inhaber: Private Gläubiger des Inhabers kommen nur an Ausschüttungen, nicht an die LLC selbst.",
+    "Das Recht von Wyoming schützt auch LLCs mit nur einem Inhaber: Private Gläubiger des Inhabers kommen nur an Ausschüttungen, nicht an die LLC selbst.",
     "Eine Bescheinigung über den guten Stand der LLC gibt es online gebührenfrei. In Utah kostet sie 12 $.",
-    "Mit Gemeinden liegt die Umsatzsteuer im Schnitt bei nur rund 5,4 %."
+    "Die Umsatzsteuer liegt mit den örtlichen Zuschlägen im Schnitt bei rund 5,4 %."
    ],
    "en": [
-    "Formation costs $100 and each year at least $60. Virginia also charges $100, but it levies an income tax as well.",
+    "Formation costs $100 and each year at least $60.",
     "Wyoming levies no corporate income tax, no individual income tax and no gross receipts tax.",
     "Owners and managers do not appear in the articles of organization.",
-    "The law also protects LLCs with a single owner: an owner’s private creditors can only reach distributions, not the LLC itself.",
+    "Wyoming law also protects LLCs with a single owner: an owner’s private creditors can only reach distributions, not the LLC itself.",
     "A certificate of good standing is available online free of charge. In Utah it costs $12.",
-    "Including local taxes, sales tax averages only around 5.4%."
+    "Sales tax averages around 5.4% including local taxes."
    ]
   },
   "minus": {

@@ -5,8 +5,8 @@
  "slug": "massachusetts",
  "gruendung": {
   "usd": 500,
-  "detail_de": "Certificate of Organization. Auch jede spätere Änderung kostet Geld: 100 $.",
-  "detail_en": "Certificate of Organization. Every later amendment costs money too: $100.",
+  "detail_de": "Certificate of Organization, gesetzliche Gebühr. Für die Einreichung online nennen Fachportale einen Zuschlag von 20 $. Jede spätere Änderung kostet 100 $.",
+  "detail_en": "Certificate of Organization, statutory fee. For online filing, third-party guides cite a $20 surcharge. Every later amendment costs $100.",
   "url": "https://www.mass.gov/info-details/starting-a-limited-liability-company-llc-in-massachusetts"
  },
  "laufend": {
@@ -108,14 +108,14 @@
    "Auch eine LLC aus einem anderen Staat zahlt 500 $ für die Registrierung und 500 $ im Jahr.",
    "Auf Einkommen über 1.107.750 $ kommt 2026 ein Aufschlag von 4 %.",
    "Eine LLC, die als Corporation besteuert wird, zahlt mindestens 456 $ Steuer im Jahr, auch bei Verlust.",
-   "Im Steuervergleich der Tax Foundation liegt der Staat 2026 auf Platz 43 von fünfzig."
+   "Im Steuervergleich der Tax Foundation für 2027 liegt Massachusetts auf Platz 45 von fünfzig."
   ],
   "en": [
    "Formation and each annual report cost $500. Over the first five years that is $3,000 once all five reports have fallen due.",
    "An LLC from another state also pays $500 to register and $500 a year.",
    "In 2026 a 4% surtax applies to income above $1,107,750.",
    "An LLC taxed as a corporation pays at least $456 in tax a year, even when it makes a loss.",
-   "In the Tax Foundation's 2026 tax comparison the state ranks 43rd out of fifty."
+   "In the Tax Foundation's 2027 tax comparison Massachusetts ranks 45th out of fifty."
   ]
  },
  "passt": {

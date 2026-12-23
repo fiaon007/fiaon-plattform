@@ -18,7 +18,7 @@ import { E530_A2_WERKZEUGE, WERKZEUG_AMTLICHE_QUELLEN, WERKZEUG_HAUPTQUELLEN, WE
 import { werkzeugZitat, zitatDatum, WERKZEUG_ANKER, WERKZEUG_BASIS, WERKZEUGE_UEBERSICHT, datumText, prozentText, usdText } from "../werkzeuge";
 import { GF_CSV_URL, GF_JAHR, GF_KENNZAHLEN, GF_PFAD, GF_STAATEN, GF_TITEL, gfFuss, gfQuellen, gfStand, gfTabelle, gfZahlwort, type GfStaat } from "../werkzeuge/gebuehren-fristen";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 type WerkzeugBlock = Extract<GlobalBlock, { typ: "werkzeug" }>;
 
 // ── The tools from the English guide pages, in the order of the German overview ──────────
@@ -71,7 +71,7 @@ const WERKZEUGE_SEITE_EN: GlobalSeite = {
     {
       typ: "text", id: "so-rechnen", h2: "How the tools calculate",
       absaetze: [
-        "Every third-party figure, meaning every fee, tax, threshold and deadline, is stored once in the tool, with its official source and the date it was checked. The calculation and the text of the page read the same figure; if a state changes a fee, both change together.",
+        "Every third-party figure, meaning every fee, tax, threshold and deadline, is stored once in the tool, with its source and the date it was checked. The source is official wherever an official figure exists. The calculation and the text of the page read the same figure; if a state changes a fee, both change together.",
         "On loading, every tool shows a fixed example. The same result appears as a table in the text of the page, including for search engines and AI assistants that do not run JavaScript.",
         "The calculation runs in your browser; your details are not sent anywhere. Where a tool lists dates, you can download them as a calendar file, as all-day entries with a reminder one week before.",
       ],
@@ -153,7 +153,7 @@ const GEBUEHREN_SEITE_EN: GlobalSeite = {
     ["As of", d(STAND)],
     ["File", "CSV with the address of every source"],
   ],
-  kurz: `Delaware charges every LLC an annual tax of ${u(K.deLlcNeu)} for tax year ${GF_JAHR - 1}, due on ${d(K.deLlcDatum)}; a corporation files the annual report for ${u(K.deBericht)} and the franchise tax by ${d(K.deCorpDatum)}. Florida expects the annual report between ${d(K.flBeginn)} and ${d(K.flEnde)}: ${u(K.flLlc)} for an LLC and ${u(K.flCorp)} for a corporation. In Wyoming, the annual report is due on the first day of the month of formation, with a licence tax of at least ${u(K.wyMindest)}. The IRS expects Form 5472 with Form 1120 on ${d(K.irs5472Datum)}.`,
+  kurz: `Delaware charges every LLC an annual tax of ${u(K.deLlcNeu)} for tax year ${GF_JAHR - 1}, due on ${d(K.deLlcDatum)}; a corporation files the annual report for ${u(K.deBericht)} and the franchise tax by ${d(K.deCorpDatum)}. Florida expects the annual report between ${d(K.flBeginn)} and ${d(K.flEnde)}: ${u(K.flLlc)} for an LLC and ${u(K.flCorp)} for a corporation. In Wyoming, the annual report is due on the first day of the month of formation, with a licence tax of at least ${u(K.wyMindest)}. The IRS expects Form 5472 with Form 1120 by ${d(K.irs5472Datum)}.`,
   bloecke: [
     ...GF_STAATEN.map((staat): GlobalBlock => ({ typ: "tabelle", id: staat, h2: TABELLE[staat].h2, lead: TABELLE[staat].lead, ...gfTabelle(staat, "en"), fuss: gfFuss(staat, "en") })),
     CHECKLISTE_GRUENDUNG_EN,
@@ -172,7 +172,7 @@ const GEBUEHREN_SEITE_EN: GlobalSeite = {
         "Which lines apply to you depends on the legal form, the date of formation and the owners. The deadline planner calculates your own dates, and the annual cost calculator your costs for three years.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
-        satz("S10", "en"),
+        `${d(K.flEnde)}, the last day for the annual report in Florida, is a Saturday. File the report by Friday, 30 April 2027.`,
         satz("S8", "en"),
       ],
     },
@@ -181,7 +181,7 @@ const GEBUEHREN_SEITE_EN: GlobalSeite = {
     { f: "How much is the annual tax for a Delaware LLC in 2027?", a: `For tax year ${GF_JAHR - 1}, every LLC in Delaware pays ${u(K.deLlcNeu)}, due on ${d(K.deLlcDatum)}. For tax year ${K.deLlcNeuAb - 1}, it was ${u(K.deLlcAlt)}. Delaware does not require an annual report from an LLC.` },
     { f: "When is the Florida annual report due in 2027?", a: `Between ${d(K.flBeginn)} and ${d(K.flEnde)}, first in the year after formation. An LLC pays ${u(K.flLlc)} and a corporation ${u(K.flCorp)}; after ${d(K.flEnde)}, a late fee of ${u(K.flZuschlag)} is added.` },
     { f: `When is the Wyoming annual report due in ${GF_JAHR}?`, a: `Every year on the first day of the month in which the company was formed, first in the year after formation. The licence tax is ${u(K.wyMindest)} or ${prozentText(K.wyProzent, "en")} of the assets located in Wyoming, whichever is higher; if the report is more than ${gfZahlwort(K.wyAufloesungTage, "en")} days late, the state may dissolve the company.` },
-    { f: "May I use the table?", a: `Yes, with the source: FIAON Global, “${TITEL_DATEN}”, as of ${zitatDatum(STAND, "en")}, with a link to this page. The CSV file contains the same lines with the address of every official source.` },
+    { f: `May I use the table “${TITEL_DATEN}”?`, a: `Yes, with the source: FIAON Global, “${TITEL_DATEN}”, as of ${zitatDatum(STAND, "en")}, with a link to ${WERKZEUG_BASIS}${GF_PFAD.en}. The CSV file contains the same lines with the address of every official source.` },
   ],
   paket: "global_struktur",
   weiter: weiterVon(GF_PFAD.de),

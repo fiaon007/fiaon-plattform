@@ -66,7 +66,7 @@ import { SCHRITTE_KOPF, SECHS_SCHRITTE, satz, type Schritt, type SchrittNr } fro
 import { WERKZEUG, llcSteuer, nennwertKapital, steuerNachAktien, steuerNachKapital } from "../werkzeuge/delaware-franchise-tax";
 import { datumText, prozentText, usdGenau, usdText, zahlText } from "../werkzeuge/kern";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.de;
 /** Schritt 1 der festen Erzählung — Satz und „Ihr Teil“ wortgleich aus der einen Quelle (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.de.find((x) => x.nr === nr)!;
@@ -189,7 +189,7 @@ export const SEITE: GlobalSeite = {
         ["Foreign Corporation (registriert in Delaware)", "keine Franchise Tax", u(DFT_ZAHLEN.auslandBericht.wert), "30. Juni", `${u(DFT_ZAHLEN.auslandStrafe.wert)} Strafe (8 Del. C. § 391(a)(8)); die Seite der Division nennt ${u(DFT_ZAHLEN.auslandStrafeDivision.wert)}`],
       ],
       fuss: [
-        "Quellen: Division of Corporations (Franchise Taxes, How to Calculate Franchise Taxes, Alternative Entity Tax), 8 Del. C. §§ 391(a)(8) und 502 bis 504, 6 Del. C. § 18-1107 und House Bill 400 (85 Del. Laws c. 273); Stand 25. November 2026.",
+        "Quellen: Division of Corporations (Franchise Taxes, How to Calculate Franchise Taxes, Alternative Entity Tax), 8 Del. C. §§ 391(a)(8) und 502 bis 504, 6 Del. C. § 18-1107 und House Bill 400 (85 Del. Laws c. 273); Stand 23. Dezember 2026.",
         `Die Steuer einer Corporation, die nicht das ganze Jahr bestand, wird anteilig berechnet (8 Del. C. § 503(d)). Die Jahressteuer der LLC wird nie anteilig berechnet. Eine GP zahlt sie, wenn sie ein Statement of Partnership Existence eingereicht hat (6 Del. C. § 15-1208(a)). Large Corporate Filer ist nur eine börsennotierte Corporation mit Umsatz oder Vermögen von mindestens ${u(Z.grossSchwelle.wert)}, dazu Umsatz und Vermögen von je mindestens ${u(Z.grossSchwelleJe.wert)} (§ 503(c)).`,
       ],
     },
@@ -216,7 +216,7 @@ export const SEITE: GlobalSeite = {
       ],
     },
     {
-      typ: "text", id: "hohe-rechnung", h2: "Warum die Rechnung aus Delaware oft erschreckend hoch aussieht",
+      typ: "text", id: "hohe-rechnung", h2: "Warum die Rechnung aus Delaware oft so hoch aussieht",
       absaetze: [
         `Eine Mitteilung über ${u(START_AKTIEN_STEUER)} für eine junge Corporation ohne nennenswertes Vermögen ist kein Druckfehler. Die Division of Corporations sagt es auf ihrer Seite zur Berechnung selbst: Die jährliche Festsetzung geht von den genehmigten Aktien aus. Der niedrigere Weg gilt erst, wenn der Jahresbericht die ausgegebenen Aktien und das Bruttovermögen nennt (8 Del. C. § 503(b)). Reicht eine Corporation keinen vollständigen Bericht ein, setzt der Secretary of State die Steuer nach genehmigten Aktien fest (§ 502(c)).`,
         `Ein Beispiel mit den Zahlen, die der Rechner beim Laden zeigt: Eine Corporation hat bei der Gründung ${z(START.aktien)} Aktien zu einem Nennwert von ${usdGenau(START.nennwert, "de")} genehmigt. Nach genehmigten Aktien ergibt das ${u(Z.aktienStufe2.wert)} für die ersten ${z(Z.aktienStufe2Bis.wert)} und ${z(START_BLOECKE)} × ${u(Z.aktienJeBlock.wert)} für den Rest, zusammen ${u(START_AKTIEN_STEUER)}. Hat die Corporation ${z(START.ausgegeben)} Aktien ausgegeben und ${u(START.vermoegen)} Bruttovermögen, liegt der angenommene Nennwert bei ${usdGenau(START_KAP.angenommen, "de")} je Aktie. Das angenommene Kapital beträgt dann ${u(START_KAP.kapitalMikro / 1e6)}, weniger als eine Million: Die Steuer beträgt ${u(START_KAP_STEUER)}.`,
@@ -256,7 +256,7 @@ export const SEITE: GlobalSeite = {
         [d("2028-03-01"), "Corporation", `Jahresbericht und Rest der Steuer für das Steuerjahr ${Z.llcNeuAbJahr.wert + 1}`],
       ],
       fuss: [
-        "Quellen: Division of Corporations (Franchise Taxes, Quarterly Estimated Taxes, Alternative Entity Tax) und 8 Del. C. § 504; Stand 25. November 2026.",
+        "Quellen: Division of Corporations (Franchise Taxes, Quarterly Estimated Taxes, Alternative Entity Tax) und 8 Del. C. § 504; Stand 23. Dezember 2026.",
         "Die Division verlangt den Eingang der Zahlung am oder vor dem Fälligkeitstag.",
       ],
     },
@@ -300,7 +300,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         PFLICHTENKALENDER,
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil}`,
-        `${TEIL.bedingung}: ${satz("S3", "de")} Die Steuer setzt die Division of Corporations fest.`,
+        `${TEIL.bedingung}: Die Jahressteuer der LLC fällt für jedes Kalenderjahr an, in dem sie im Register steht. Wird die Gründung erst im Januar wirksam, beginnt die Steuer mit dem neuen Jahr.`,
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
@@ -309,11 +309,11 @@ export const SEITE: GlobalSeite = {
       punkte: [
         "Der Rechner gibt eine Orientierung nach Ihren Angaben, keine Festsetzung. Die Steuer setzt die Division of Corporations fest; maßgeblich sind Ihr Jahresbericht und ihre Mitteilung. Steuerfragen stimmen Sie mit Ihrem Steuerberater ab.",
         "Der Rechner rechnet mit einem einheitlichen Nennwert für alle genehmigten Aktien, ohne den halben Satz nach § 503(f) und ohne Aufteilung im Gründungsjahr oder nach einer Änderung der Aktien. Die Vorauszahlungen bemessen sich nach der Steuer des Vorjahres; der Rechner nimmt sie als gleich hoch an.",
-        satz("S10", "de"),
+        "Speichern Sie nach jeder Zahlung den Beleg. Eine Bescheinigung über den Status „in good standing“ stellt Delaware erst aus, wenn die Steuer bezahlt ist.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         satz("S8", "de"),
-        "Stand der Zahlen: 25. November 2026, abgeglichen mit den Seiten der Division of Corporations und dem Delaware Code. Delaware kann Beträge und Fristen ändern. Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären Steuerberater und Anwälte mit eigener Zulassung.",
+        "Stand der Zahlen: 23. Dezember 2026, abgeglichen mit den Seiten der Division of Corporations und dem Delaware Code. Delaware kann Beträge und Fristen ändern. Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären Steuerberater und Anwälte mit eigener Zulassung.",
       ],
     },
   ],

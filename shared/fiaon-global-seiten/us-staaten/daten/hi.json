@@ -57,8 +57,8 @@
    "url": "https://tax.hawaii.gov/get/FAQ/"
   },
   "einkommen": {
-   "kurz_de": "1,4 % bis 11 %",
-   "kurz_en": "1.4% to 11%",
+   "kurz_de": "1,4 % bis 11 % (ab 2027: höchstens 13 %)",
+   "kurz_en": "1.4% to 11% (from 2027: 13% at most)",
    "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
   },
   "umsatz": {
@@ -83,30 +83,30 @@
  ],
  "vorteile": {
   "de": [
-   "Der jährliche Bericht kostet online nur 12,50 $.",
-   "Eine vorgezogene Prüfung gibt es schon für 25 $.",
+   "Der jährliche Bericht kostet online 12,50 $.",
+   "Eine vorgezogene Prüfung der Gründung kostet 25 $.",
    "Mit 4,5 % ist der Satz an der Kasse niedriger als in fast allen Staaten mit Sales Tax.",
-   "Großhandel und Herstellung zahlen nur 0,5 % GET, ohne Zuschlag der Countys.",
+   "Großhandel und Herstellung zahlen 0,5 % GET, ohne Zuschlag der Countys.",
    "Besucher gaben 2025 im Schnitt rund 60 Millionen $ am Tag aus. Davon leben Gastronomie, Touren und Handel."
   ],
   "en": [
    "The annual report costs $12.50 online.",
-   "Expedited review is available for just $25.",
+   "Expedited review of the formation costs $25.",
    "At 4.5%, the rate at the till is lower than in almost every state with a sales tax.",
-   "Wholesale and manufacturing pay only 0.5% GET, with no county surcharge.",
+   "Wholesale and manufacturing pay 0.5% GET, with no county surcharge.",
    "Visitors spent around $60 million a day on average in 2025, which feeds restaurants, tours and retail."
   ]
  },
  "nachteile": {
   "de": [
    "Die GET fällt auf den Umsatz an, also auch in einem Jahr mit Verlust.",
-   "Die Einkommensteuer reicht heute an 11 % heran. Ab 2027 gilt für Einwohner ein neuer Satz von 13 % über 500.000 $.",
+   "Der höchste Satz der Einkommensteuer liegt 2026 bei 11 %. Ab 2027 kommt ein Satz von 13 % dazu: für Alleinstehende über 500.000 $, bei gemeinsamer Veranlagung über 1 Mio. $.",
    "Führen die Inhaber die LLC selbst, stehen ihre Namen und Adressen öffentlich in der Gründungsurkunde.",
    "Im Steuervergleich der Tax Foundation für 2027 liegt Hawaii auf Platz 43 von 50."
   ],
   "en": [
    "GET is charged on turnover, so it is due even in a loss-making year.",
-   "Income tax currently runs as high as 11%. From 2027 residents face a new 13% rate above $500,000.",
+   "The top income tax rate is 11% in 2026. From 2027 a 13% rate is added: above $500,000 for single filers and above $1 million for joint filers.",
    "If the owners run the LLC themselves, their names and addresses are public in the articles.",
    "In the Tax Foundation's 2027 tax comparison, Hawaii ranks 43rd out of 50."
   ]

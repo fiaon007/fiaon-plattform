@@ -52,8 +52,8 @@
   },
   "eigene": {
    "ja": true,
-   "de": "Die Net Worth Tax trifft nur Corporations und LLCs, die sich so besteuern lassen. Unter 100.000 $ Eigenkapital fällt keine Steuer an, eine Erklärung schon; höchstens sind es 5.000 $.",
-   "en": "The net worth tax only concerns corporations and LLCs taxed as one. Below $100,000 of net worth no tax is due, though a return is; the maximum is $5,000.",
+   "de": "Die Net Worth Tax trifft nur Corporations und LLCs, die sich so besteuern lassen. Bei höchstens 100.000 $ Eigenkapital fällt keine Steuer an, eine Erklärung schon; der Höchstbetrag ist 5.000 $.",
+   "en": "The net worth tax only concerns corporations and LLCs taxed as one. With net worth of $100,000 or less no tax is due, though a return is; the maximum is $5,000.",
    "url": "https://dor.georgia.gov/taxes/corporate-income-and-net-worth-tax"
   },
   "einkommen": {
@@ -145,7 +145,7 @@
  "besonderheit": {
   "titel_de": "Georgia ist nicht Georgien",
   "titel_en": "Georgia the state, not the country",
-  "de": "Gemeint ist der US-Bundesstaat mit der Hauptstadt Atlanta, nicht das Land Georgien im Kaukasus. Auf Englisch heißen beide „Georgia“. Schreiben Sie in Verträgen und Formularen deshalb immer „State of Georgia, USA“. So landet Post und Zahlung nicht beim falschen Land.",
+  "de": "Gemeint ist der US-Bundesstaat mit der Hauptstadt Atlanta, nicht das Land Georgien im Kaukasus. Auf Englisch heißen beide „Georgia“. Schreiben Sie in Verträgen und Formularen deshalb immer „State of Georgia, USA“. So landen Post und Zahlungen nicht im falschen Land.",
   "en": "This page is about the US state with its capital Atlanta, not the country of Georgia in the Caucasus. In English both share the same name. In contracts and forms it is therefore safer to write “State of Georgia, USA”. That keeps post and payments from ending up in the wrong country."
  },
  "fragen": [
@@ -157,9 +157,9 @@
   },
   {
    "f_de": "Wann ist die Annual Registration in Georgia fällig?",
-   "a_de": "Jedes Jahr zwischen dem 1. Januar und dem 1. April. Die erste ist im Jahr nach der Gründung fällig. Danach kommen 25 $ dazu, und ohne Registrierung löst der Staat die LLC auf.",
+   "a_de": "Jedes Jahr zwischen dem 1. Januar und dem 1. April. Die erste ist im Jahr nach der Gründung fällig. Nach dem 1. April kommen 25 $ dazu, und ohne Registrierung löst der Staat die LLC auf.",
    "f_en": "When is the annual registration due in Georgia?",
-   "a_en": "Every year between 1 January and 1 April. The first one is due in the year after formation. After that a $25 late fee applies, and without registration the state dissolves the LLC."
+   "a_en": "Every year between 1 January and 1 April. The first one is due in the year after formation. After 1 April a $25 late fee applies, and without registration the state dissolves the LLC."
   },
   {
    "f_de": "Muss eine LLC in Georgia die Net Worth Tax zahlen?",

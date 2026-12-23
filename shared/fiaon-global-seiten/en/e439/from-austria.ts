@@ -48,7 +48,7 @@ import { QUELLEN_WISSEN_EN as Q, QUELLEN_STAATEN_EN, IRS_EN, SCHWELLEN_EN, FRIST
 /** Date of first publication (E-439). */
 const S = "2026-10-27";
 /** Date of the last change in substance (E-510, language guide). */
-const STAND = "2026-12-02";
+const STAND = "2026-12-23";
 const P = EIN_PRODUKT.en;
 
 /** Steps 1 and 2 of the fixed narrative — the only ones on the Austria page (language guide 2.8). */
@@ -126,7 +126,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "gruenden", h2: "Forming a US company from Austria: what is settled first",
       absaetze: [
         "If you want to form a US company from Austria, you need neither residence nor citizenship in the US — whether you form an LLC or a corporation. Companies are formed with a state, not with the federal government; every company needs a registered agent with an address in the state of formation, and the US tax authority, the IRS, issues the company’s tax number, the EIN. For owners without a US Social Security Number this is no obstacle: the application then says “foreign” instead of the number, and the application goes to the IRS on Form SS-4 by fax or post — " + IRS_EN.einDauer + ".",
-        "The decisive question arises not in Wyoming, Florida or Delaware but in Austria: where is the company actually managed, how does the tax office classify the LLC, and what has to be reported? These three points belong before formation — because the operating agreement, the LLC’s company agreement, helps determine the outcome of the comparison of legal types.",
+        "The decisive question arises not in Wyoming, Florida or Delaware but in Austria: where is the company actually managed, how does the tax office classify the LLC, and what has to be reported? These three points need to be settled before formation — because the operating agreement, the LLC’s company agreement, helps determine the outcome of the comparison of legal types.",
       ],
       punkte: [
         "A valid passport for each owner",
@@ -149,7 +149,7 @@ export const SEITE: GlobalSeite = {
         "Austrian law has no LLC as a legal form. In the view of the Ministry of Finance, whether a US LLC is comparable to an Austrian corporation cannot be answered in general terms, only case by case on the basis of all the circumstances (EAS 1413 of 4 February 1999). How the company is taxed in the US (for example after an election on Form 8832) is not decisive here. The Federal Fiscal Court puts it the same way: foreign legal entities are classified from the perspective of Austrian law.",
         "Citing the legal literature, the Ministry of Finance lists the features of a corporation: separate legal personality, fixed share capital that does not depend on the company’s results, participation of other persons in the capital, limited liability and decision-making with the involvement of the shareholders (EAS 1107). If the LLC is comparable to a partnership, it counts as transparent: it is not the company that is taxed but its members.",
         "If the LLC belongs to you alone, it cannot correspond to a partnership, because in Austria a partnership requires two or more persons (section 1175 of the Austrian Civil Code, ABGB). It is then treated either like a corporation — or, if it lacks the features of one, not as a taxable entity in its own right, because only corporate bodies are subject to corporate income tax (section 1(1) KStG); its result is then attributed to you personally. Which features are present is determined by the company law of the state of formation and by the operating agreement.",
-        "The Ministry of Finance expressly points out that, under the heightened duty to cooperate in cross-border matters, the analysis of the company’s structure has to come from you — and that classifying it without closer examination can lead to a conflict with taxation in the US (EAS 1413). That is why the classification belongs with your tax adviser authorised in Austria before the operating agreement is written.",
+        "The Ministry of Finance expressly points out that, under the heightened duty to cooperate in cross-border matters, the analysis of the company’s structure has to come from you — and that classifying it without closer examination can lead to a conflict with taxation in the US (EAS 1413). That is why the classification should be settled with your tax adviser authorised in Austria before the operating agreement is written.",
       ],
     },
     {
@@ -165,7 +165,7 @@ export const SEITE: GlobalSeite = {
         ["Annual duty", "Tax return covering all income; notification of new circumstances within one month (sections 120 and 121 BAO)", `Single-member LLC: Form 5472 with Form 1120, deadline ${IRS_EN.frist5472}`],
       ],
       fuss: [
-        `As at October 2026. The penalty for a missing or incomplete Form 5472 is ${IRS_EN.strafe5472}.`,
+        `As at December 2026. The penalty for a missing or incomplete Form 5472 is ${IRS_EN.strafe5472}.`,
         "Whether and how these rules apply in your case is for your tax adviser authorised in Austria to clarify before formation.",
       ],
     },
@@ -173,15 +173,15 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "meldungen", h2: "Reporting duties in Austria and the US",
       absaetze: [
         "In Austria, you notify the tax office of all circumstances that establish, change or end a personal liability to income tax, corporate income tax or VAT (section 120(1) BAO). Anyone who starts a commercial business or another self-employed activity reports this to the competent tax office (section 120(2) BAO) — in each case within one month of the event (section 121 BAO). The income from the US company belongs in your Austrian tax return; whether as a share of profit or as a distribution follows from the comparison of legal types.",
-        `In the US, a single-member LLC with a foreign owner files Form 5472 together with Form 1120 as soon as there are transactions between it and its owner — even the contribution at formation counts, and revenue is not a requirement; the deadline is ${IRS_EN.frist5472}. For a missing or incomplete filing, the US tax authority provides for a penalty of ${IRS_EN.strafe5472} (as at October 2026). Since August 2026, companies formed in the US no longer have to report their beneficial owners to FinCEN.`,
+        `In the US, a single-member LLC with a foreign owner files Form 5472 together with Form 1120 as soon as there are transactions between it and its owner — even the contribution at formation counts, and revenue is not a requirement; the deadline is ${IRS_EN.frist5472}. For a missing or incomplete filing, the US tax authority provides for a penalty of ${IRS_EN.strafe5472} (as at December 2026). Since August 2026, companies formed in the US no longer have to report their beneficial owners to FinCEN.`,
         "If an Austrian GmbH forms the US company, further questions arise. If the US company counts as a corporate body and the GmbH holds more than half of the voting rights or the capital, passive income of the US company, such as interest or royalties, can be attributed to the GmbH. This applies if more than one third of the US company’s income is passive, its actual tax burden abroad is below 15 per cent and it carries on no substantive economic activity (section 10a KStG).",
       ],
     },
     {
       typ: "text", id: "gewerbe", h2: "Trade law and social security: two notes",
       absaetze: [
-        "If the US company itself is to operate in Austria, the Trade Regulation Act applies. Foreign legal entities that have neither a registered office nor an establishment in Austria may not carry on a trade here unless international treaties provide otherwise (section 14(4) of the Austrian Trade Regulation Act, GewO). Whether your plans require an establishment and a trade licence in Austria is clarified case by case by a lawyer admitted in Austria before the company operates here.",
-        "An agreement on social security has been in force between Austria and the US since 1 November 1991. It ensures that the same work is insured in only one of the two systems. Where you are insured as a shareholder or managing director depends on your role and your activity — this belongs in the conversation with your tax adviser before formation.",
+        "If the US company itself is to operate in Austria, the Trade Regulation Act applies. Foreign legal entities that have neither a registered office nor an establishment in Austria may not carry on a trade there unless international treaties provide otherwise (section 14(4) of the Austrian Trade Regulation Act, GewO). Whether your plans require an establishment and a trade licence in Austria is clarified case by case by a lawyer admitted in Austria before the company operates in Austria.",
+        "An agreement on social security has been in force between Austria and the US since 1 November 1991. It ensures that the same work is insured in only one of the two systems. Where you are insured as a shareholder or managing director depends on your role and your activity — raise this with your tax adviser before formation.",
         "And should you later wish to help build the business in the US yourself: Austria is a treaty country for E-1 and E-2 visas, listed by the US Department of State for both since 27 May 1931. Whether the requirements are met is clarified by US immigration lawyers; the visa is issued by the US consulate.",
       ],
     },
@@ -227,7 +227,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `${satz("S10", "en", "AT")} If the company is managed from Austria, it is generally taxable in Austria; you notify the tax office of new circumstances within one month (sections 120 and 121 BAO).`,
         GLOBAL_PFLICHTHINWEIS.en[1],
-        `${STEUERFRAGEN_AT} Your ongoing tax return in Austria is handled by your tax adviser.`,
+        "The ongoing tax return in Austria is not part of your engagement; your tax adviser handles it.",
         satz("S8", "en", "AT"),
         "This page explains the fundamentals. A tax adviser authorised in Austria and a lawyer admitted in Austria handle your individual case.",
       ],
@@ -237,11 +237,11 @@ export const SEITE: GlobalSeite = {
   fragen: [
     { f: "Can I form a US company as an Austrian?", a: `Yes, without residence or citizenship in the US. You need a valid passport and proof of address; if your GmbH is a co-founder, also its extract from the Austrian commercial register (Firmenbuch).` },
     { f: "Do I have to pay tax on my US LLC in Austria?", a: "Generally yes, if you manage it from Austria: the place of management then lies in Austria (section 27(2) BAO). If the LLC counts as a corporate body, it is subject to unlimited tax liability (section 1(2) KStG); if it counts as transparent for tax purposes, its result is attributed to you. Your case is for your tax adviser authorised in Austria to clarify before formation." },
-    { f: "How is a US LLC taxed in Austria?", a: "That depends on the comparison of legal types: if the LLC corresponds to a corporation and is managed from Austria, corporate income tax is due here; distributions to you are subject to the special rate of 27.5 per cent. If it is transparent, the profits are taxed directly in your hands. The US classification does not decide the question (EAS 1413)." },
+    { f: "How is a US LLC taxed in Austria?", a: "That depends on the comparison of legal types: if the LLC corresponds to a corporation and is managed from Austria, corporate income tax is due there; distributions to you are subject to the special rate of 27.5 per cent. If it is transparent, the profits are taxed directly in your hands. The US classification does not decide the question (EAS 1413)." },
     { f: "Do I need a residence in the US for the US LLC?", a: "No. The company needs a registered agent with an address in the state of formation; you can continue to live in Austria. The registered agent, US business address and US telephone number are included for the first year." },
     { f: "What does FIAON Global handle for a US company from Austria?", a: `${WAS_GESCHIEHT} ${BEHOERDEN} ${HONORAR_AT}` },
     { f: "Do I have to report the US company to the Austrian tax office?", a: "Generally yes. You notify the tax office of circumstances that establish or change a liability to tax, and of the start of a commercial or self-employed activity — within one month of the event (sections 120 and 121 BAO). The income belongs in your tax return." },
-    { f: "May my US company operate in Austria?", a: "Foreign legal entities without a registered office or establishment in Austria may not carry on a trade here unless international treaties provide otherwise (section 14(4) GewO). Whether you need an establishment and a trade licence is clarified case by case by a lawyer admitted in Austria." },
+    { f: "May my US company operate in Austria?", a: "Foreign legal entities without a registered office or establishment in Austria may not carry on a trade there unless international treaties provide otherwise (section 14(4) GewO). Whether you need an establishment and a trade licence is clarified case by case by a lawyer admitted in Austria." },
   ],
   paket: "global_struktur",
   weiter: ["/en/business/from-germany", "/en/business/from-switzerland", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/e2-visa-own-us-company"],

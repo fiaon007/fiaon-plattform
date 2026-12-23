@@ -84,7 +84,7 @@ export const SEITE: GlobalSeite = {
   pfad: "/business/wissen/boi-meldung",
   art: "wissen",
   seo: {
-    titel: "BOI Report LLC 2026: Pflicht oder befreit? — FIAON Global",
+    titel: "BOI Report für LLCs: Pflicht oder befreit? — FIAON Global",
     beschreibung: `BOI Report für Ihre LLC: Seit dem ${kurzDatum(Z.regelInKraft.wert)} sind US-Gesellschaften dauerhaft befreit. Der Prüfer zeigt, wer noch meldet, mit Frist und Betrugswarnung.`,
   },
   stand: S,
@@ -92,7 +92,7 @@ export const SEITE: GlobalSeite = {
   kennung: "FG · 59",
   auge: "Wissen · Meldung an FinCEN",
   h1: "Der BOI Report für die LLC.",
-  h1b: "Wer 2026 noch an FinCEN meldet.",
+  h1b: "Wer noch an FinCEN meldet.",
   lead: `Der BOI Report einer LLC (Beneficial Ownership Information Report) ist die Meldung ihrer wirtschaftlich Berechtigten an die US-Behörde FinCEN. Für Gesellschaften, die in einem US-Bundesstaat gegründet wurden, entfällt er seit dem ${IFR}, dauerhaft seit dem ${IN_KRAFT}. Melden muss nur noch eine ausländische Gesellschaft, die sich selbst in einem Bundesstaat registriert, etwa die Zweigniederlassung einer GmbH. Der Prüfer unten zeigt, ob Ihre Gesellschaft meldet, und nennt jede Frist als Kalenderdatum.`,
   ziffern: [
     { wert: kurzDatum(Z.regelInKraft.wert), label: `Seit diesem Tag sind in den USA gegründete Gesellschaften dauerhaft befreit, vorläufig schon seit dem ${kurzDatum(Z.stichtagIfr.wert)}` },
@@ -158,7 +158,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "new-york", h2: "BOI Report in New York: eigene Meldung für ausländische LLCs",
       absaetze: [
         `Unabhängig von FinCEN verlangt der Staat New York seit dem ${NY_AB} eine eigene Meldung (New York LLC Law §§ 1106 bis 1108). Sie betrifft nur LLCs, die nach dem Recht eines anderen Landes gegründet wurden und in New York zugelassen sind. Eine AG und eine in New York als Corporation zugelassene GmbH erfasst die Regel nicht. LLCs aus New York und aus anderen Bundesstaaten sind ebenfalls ausgenommen, also auch Ihre LLC aus Wyoming, Delaware oder Florida.`,
-        `Wer vor dem ${NY_AB} zugelassen war, meldet bis zum ${NY_ALT}; sonst gilt eine Frist von dreißig Tagen ab dem Antrag auf Zulassung (application for authority). Gemeldet wird jedes Jahr: entweder die wirtschaftlich Berechtigten oder eine Erklärung, dass eine Ausnahme greift (attestation of exemption). Für jede Meldung fällt eine Gebühr von ${u(Z.nyGebuehr.wert)} an. Die Angaben sind nach Auskunft des Staats nicht öffentlich.`,
+        `Für LLCs, die vor dem ${NY_AB} zugelassen waren, ist der ${NY_ALT} der letzte Tag für die erste Meldung; sonst gilt eine Frist von dreißig Tagen ab dem Antrag auf Zulassung (application for authority). Gemeldet wird jedes Jahr: entweder die wirtschaftlich Berechtigten oder eine Erklärung, dass eine Ausnahme greift (attestation of exemption). Für jede Meldung fällt eine Gebühr von ${u(Z.nyGebuehr.wert)} an. Die Angaben sind nach Auskunft des Staats nicht öffentlich.`,
         `Wer mehr als dreißig Tage zu spät ist, wird im öffentlichen Register als „past due“ geführt, nach mehr als zwei Jahren als „delinquent“. Der Attorney General kann eine Geldbuße von höchstens ${u(Z.nyBussgeld.wert)} je Tag festsetzen. Bleibt die Meldung nach einer Aufforderung des Department of State dreißig Tage aus, wird die Gesellschaft als „suspended“ geführt und darf in New York keine Geschäfte betreiben.`,
       ],
     },
@@ -212,7 +212,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        "Zuständig für die Meldung ist FinCEN, in New York das Department of State. Der Prüfer auf dieser Seite ordnet Ihren Fall nach Ihren Angaben und den veröffentlichten Regeln ein.",
+        "Bekommen Sie ein Schreiben zu einer BOI-Meldung, vergleichen Sie es zuerst mit den Angaben auf fincen.gov/boi. Für eine in den USA gegründete LLC ist eine solche Aufforderung falsch: Senden Sie keine Daten und kein Geld.",
         "Ob eine ausländische Gesellschaft unter eine Ausnahme fällt, hängt an Einzelheiten der Regel. Diese Frage gehört vor der Registrierung zu einem US-Anwalt.",
         "FinCEN hat seine Hinweisseiten noch nicht vollständig an die Regeln von 2025 und 2026 angepasst; maßgeblich ist die endgültige Regel im Federal Register. Stand der Regeln: Dezember 2026. Regeln und Gebühren können sich ändern. Diese Seite erklärt die Grundlagen. Ihren Einzelfall klären Steuerberater und Anwälte mit eigener Zulassung.",
         GLOBAL_PFLICHTHINWEIS.de[0],
@@ -227,8 +227,8 @@ export const SEITE: GlobalSeite = {
     { f: "Was kostet der BOI Report bei FinCEN?", a: "FinCEN erhebt für die Meldung keine Gebühr und verschickt keine Zahlungsaufforderungen. Briefe oder E-Mails, die im Namen von FinCEN eine Gebühr, eine Strafe oder eine Zahlung über einen Link verlangen, sind Betrug. Ein „Form 4022“ oder „Form 5102“ gibt es bei FinCEN nicht." },
     { f: "Ich habe für meine LLC schon gemeldet oder nie. Muss ich jetzt etwas tun?", a: `Nein. Für eine in den USA gegründete LLC besteht seit dem ${IFR} keine Meldepflicht mehr. Eine frühere Meldung müssen Sie weder zurückziehen noch aktualisieren, eine fehlende nicht nachholen. FinCEN plant nach eigenen Angaben, Daten zu löschen, die von US-Personen stammen. Haben Sie als Nicht-US-Person eine FinCEN ID, tragen Sie Änderungen daran weiterhin binnen dreißig Kalendertagen nach.` },
     { f: "Gilt die Befreiung auch, wenn alle Eigentümer der LLC in Deutschland leben?", a: "Ja. Maßgeblich ist, wo die Gesellschaft gegründet wurde, nicht wo ihre Eigentümer leben. Eine LLC aus einem US-Bundesstaat ist befreit, auch wenn ihr einziger Gesellschafter in Deutschland, Österreich oder der Schweiz wohnt. Andere Pflichten bleiben, etwa Form 5472 mit Form 1120 an die IRS und der Jahresbericht beim Bundesstaat." },
-    { f: "Was gilt für eine GmbH mit US-Tochter oder mit Zweigniederlassung?", a: "Die US-Tochter, etwa eine LLC oder Inc., ist eine US-Gesellschaft und meldet nicht. Registriert sich dagegen die GmbH selbst in einem Bundesstaat, etwa für eine Zweigniederlassung, ist sie meldepflichtig: binnen dreißig Kalendertagen, mit allen wirtschaftlich Berechtigten, die keine US-Personen sind. Eine Ausnahme kann greifen, etwa als „large operating company“, bei einer neuen Zweigniederlassung aber meist noch nicht." },
-    { f: "Was verlangt New York von ausländischen LLCs?", a: `Seit dem ${NY_AB} melden LLCs, die nach dem Recht eines anderen Landes gegründet und in New York zugelassen sind, ihre wirtschaftlich Berechtigten an das Department of State. Wer vor 2026 zugelassen war, meldet bis zum ${NY_ALT}, sonst binnen dreißig Tagen ab dem Antrag auf Zulassung. Die Gebühr beträgt ${u(Z.nyGebuehr.wert)} je Meldung; gemeldet wird jährlich. Eine AG und eine als Corporation zugelassene GmbH erfasst die Regel nicht, LLCs aus US-Bundesstaaten auch nicht.` },
+    { f: "Was gilt für eine GmbH mit US-Tochter oder mit Zweigniederlassung?", a: "Die US-Tochter, etwa eine LLC oder Inc., ist eine US-Gesellschaft und meldet nicht. Registriert sich dagegen die GmbH selbst in einem Bundesstaat, etwa für eine Zweigniederlassung, ist sie meldepflichtig. Sie meldet binnen dreißig Kalendertagen alle wirtschaftlich Berechtigten, die keine US-Personen sind. Eine Ausnahme kann greifen, etwa als „large operating company“, bei einer neuen Zweigniederlassung aber meist noch nicht." },
+    { f: "Was verlangt New York von ausländischen LLCs?", a: `Seit dem ${NY_AB} melden LLCs, die nach dem Recht eines anderen Landes gegründet und in New York zugelassen sind, jährlich ihre wirtschaftlich Berechtigten an das Department of State, für ${u(Z.nyGebuehr.wert)} je Meldung. LLCs mit Zulassung vor 2026 melden erstmals bis ${NY_ALT}, alle anderen binnen dreißig Tagen ab dem Antrag. LLCs aus US-Bundesstaaten, eine AG und eine als Corporation zugelassene GmbH erfasst die Regel nicht.` },
     { f: "Ist der BOI Report dasselbe wie die Angaben zu wirtschaftlich Berechtigten bei der Bank?", a: `Nein. Der BOI Report geht an die Behörde FinCEN und entfällt für US-Gesellschaften. Davon getrennt erfasst ein US-Institut bei der Kontoeröffnung die wirtschaftlich Berechtigten einer Gesellschaft nach der Customer-Due-Diligence-Regel (31 CFR 1010.230): jede Person mit mindestens ${ANTEIL} und eine Person mit maßgeblicher Kontrolle. Diese Pflicht des Instituts gilt weiter.` },
   ],
   paket: "global_struktur",

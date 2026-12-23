@@ -43,7 +43,7 @@ import {
 } from "../werkzeuge/llc-jahreskosten";
 import { datumText, prozentText, usdText, zahlText } from "../werkzeuge/kern";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.de;
 /** Schritt 1 der festen Erzählung — Satz und „Ihr Teil“ wortgleich aus der einen Quelle (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.de.find((x) => x.nr === nr)!;
@@ -77,7 +77,7 @@ export const LJK_SEITE_ZAHLEN = {
 /** Die Quellen des Werkzeugs mit deutschen Zusätzen in den Titeln (Adressen unverändert — der Prüfstand vergleicht sie). */
 const quelleDe = (q: GlobalQuelle): GlobalQuelle => ({
   url: q.url,
-  titel: q.titel.replace("(published fee)", "(veröffentlichte Gebühr)").replace("(effective 1 July 2026)", "(gültig ab 1. Juli 2026)")
+  titel: q.titel.replace("(published fee)", "(veröffentlichte Gebühr)").replace("(published starting fee)", "(veröffentlichte Einstiegsgebühr)").replace("(effective 1 July 2026)", "(gültig ab 1. Juli 2026)")
     .replace("European Central Bank — Euro foreign exchange reference rates: US dollar", "Europäische Zentralbank — Euro-Referenzkurse: US-Dollar")
     .replace("forms and fees", "Formulare und Gebühren"),
 });
@@ -149,7 +149,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "drei-posten", h2: "US LLC jährliche Kosten: drei Posten, jedes Jahr",
       absaetze: [
-        "Eine US-LLC verursacht laufende Kosten, solange sie im Register des Staats steht, auch ohne Geschäft und ohne Umsatz. Drei Posten sind Pflicht. Der Bundesstaat verlangt eine Jahresgebühr oder eine Jahressteuer, meist zusammen mit einem Jahresbericht (Annual Report). Jede LLC braucht einen Registered Agent mit Anschrift im Gründungsstaat, der Post von Behörden und Gerichten für sie annimmt. Und die US-Steuerbehörde IRS erwartet von einer LLC mit einem Eigentümer außerhalb der USA jedes Jahr Form 5472 mit einer Form 1120, die in der Regel ein US-Steuerberater erstellt.",
+        "Eine US-LLC verursacht laufende Kosten, solange sie im Register des Staats steht, auch ohne Geschäft und ohne Umsatz. Drei Posten sind Pflicht. Der Bundesstaat verlangt eine Jahresgebühr oder eine Jahressteuer, meist zusammen mit einem Jahresbericht (Annual Report). In den sechs Staaten dieser Seite braucht jede LLC einen Registered Agent mit Anschrift im Gründungsstaat, der Post von Behörden und Gerichten für sie annimmt. Und die US-Steuerbehörde IRS erwartet von einer LLC mit einem Eigentümer außerhalb der USA jedes Jahr Form 5472 mit einer Form 1120, die in der Regel ein US-Steuerberater erstellt.",
         `Diese Seite ergänzt die Übersicht der Gründungskosten um den Blick nach vorn: Was kostet die Gesellschaft im ersten, zweiten und dritten Jahr, und an welchem Tag wird welcher Betrag fällig? Die Gebühren der Staaten stammen aus deren Gebührenordnungen und Gesetzen, Stand ${d(LJK_STAND)}. Registered Agent und Steuerberater haben keine amtlichen Beträge; hier stehen veröffentlichte Gebühren mehrerer Anbieter, jeweils mit Stand und Quelle.`,
         `Nicht zu den Pflichtposten zählen eine US-Geschäftsadresse, eine Telefonnummer und die Buchhaltung. Sie hängen davon ab, wie Sie die Gesellschaft nutzen; im Rechner tragen Sie sie als weitere Kosten ein. Zwei Posten kosten nichts: Die Steuernummer der Gesellschaft (EIN) vergibt die IRS ohne Gebühr, und eine in den USA gegründete LLC meldet seit März 2025 keine wirtschaftlich Berechtigten mehr an FinCEN; seit dem ${d(LJK_BOI_AB)} gilt das endgültig.`,
       ],
@@ -218,15 +218,15 @@ export const SEITE: GlobalSeite = {
       etappen: [
         { titel: "Gründung", text: `Mit der Eintragung zahlen Sie dem Staat ${u(Z.deGruendung.wert)} für das Certificate of Formation und dem Registered Agent die erste Jahresgebühr. Jahr 1 kostet so ${u(DEL.summen[0])}.` },
         { titel: "Erstes Jahr", text: `Im Gründungsjahr wird noch keine Jahressteuer fällig: Die Steuer für ${J0} zahlt die LLC erst am ${d(DE_ERST)}. In diesem Jahr entstehen die Vorgänge, die später in die erste US-Meldung gehören, etwa Einlagen und bezahlte Gebühren.` },
-        { titel: "Zweites Jahr", text: `Am ${d(irsFaelligkeit(J0))} ist Form 5472 mit Form 1120 für ${J0} fällig, am ${d(DE_ERST)} die Jahressteuer von ${u(Z.deSteuerNeu.wert)}, dazu der Registered Agent: zusammen ${u(LAUFEND)}, zum Referenzkurs rund ${z(EURO_LAUFEND)} €.` },
+        { titel: "Zweites Jahr", text: `Form 5472 mit Form 1120 für ${J0} ist am ${d(irsFaelligkeit(J0))} fällig; der Tag ist ein Samstag, deshalb endet die Frist am nächsten Werktag. Am ${d(DE_ERST)} folgt die Jahressteuer von ${u(Z.deSteuerNeu.wert)}, dazu der Registered Agent: zusammen ${u(LAUFEND)}, zum Referenzkurs rund ${z(EURO_LAUFEND)} €.` },
         { titel: "Drittes Jahr", text: `Dieselben Posten für das Vorjahr: ${u(DEL.summen[2])}. Über drei Jahre sind das ${u(DREI)}, davon ${u(DREI_STAAT)} an den Staat.` },
       ],
     },
     {
       typ: "text", id: "dezember", h2: "Gründung im Dezember: warum der Zeitpunkt Geld kosten kann",
       absaetze: [
-        `In Delaware fällt die Jahressteuer für jedes Jahr an, in dem die LLC im Register steht, und sie wird nicht anteilig berechnet. Wer am ${d("2026-12-15")} gründet, zahlt am ${d("2027-06-01")} volle ${u(Z.deSteuerNeu.wert)} für gut zwei Wochen im Jahr 2026 und am ${d("2028-06-01")} noch einmal ${u(Z.deSteuerNeu.wert)} für 2027. Wer im Januar gründet, zahlt die erste Jahressteuer ein Jahr später.`,
-        `In Kalifornien ist die erste Jahressteuer am fünfzehnten Tag des vierten Monats ab der Eintragung fällig, den Monat der Eintragung mitgezählt. Bei einer Eintragung im Oktober, November oder Dezember liegt dieser Tag im Folgejahr, und am 15. April desselben Jahres folgt bereits die Steuer für das neue Jahr: zweimal ${u(Z.caSteuer.wert)} in einem Kalenderjahr.`,
+        `In Delaware fällt die Jahressteuer für jedes Jahr an, in dem die LLC im Register steht, und sie wird nicht anteilig berechnet. Wer am ${d("2027-12-15")} gründet, zahlt am ${d("2028-06-01")} volle ${u(Z.deSteuerNeu.wert)} für gut zwei Wochen im Jahr 2027 und am ${d("2029-06-01")} noch einmal ${u(Z.deSteuerNeu.wert)} für 2028. Wer im Januar gründet, zahlt die erste Jahressteuer ein Jahr später.`,
+        `In Kalifornien ist die erste Jahressteuer am fünfzehnten Tag des vierten Monats ab der Eintragung fällig, den Monat der Eintragung mitgezählt. Bei einer Eintragung im Oktober, November oder Dezember liegt dieser Tag im Folgejahr, und am 15. April desselben Jahres folgt bereits die Steuer für das neue Jahr: zweimal ${u(Z.caSteuer.wert)} in einem Kalenderjahr. Eine Ausnahme gilt für die zweite Dezemberhälfte: Dauert das erste Steuerjahr höchstens fünfzehn Tage und macht die LLC in dieser Zeit keine Geschäfte in Kalifornien, entfällt die Steuer für dieses Jahr (Revenue and Taxation Code § 17946).`,
         "In Florida ist der erste Annual Report zwischen 1. Januar und 1. Mai des Jahres nach der Gründung fällig; eine LLC aus dem Dezember reicht ihn also wenige Monate nach der Eintragung ein. In Wyoming und Nevada richtet sich der Termin nach dem Gründungsmonat, die Höhe hängt dort nicht am Zeitpunkt. Ob ein späterer Gründungstag zu Ihrem Vorhaben passt, hängt von Ihren Verträgen und Ihrer steuerlichen Lage ab; stimmen Sie das mit Ihrem Steuerberater ab.",
       ],
     },
@@ -256,7 +256,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         "Der Rechner gibt eine Orientierung nach Ihren Angaben, keine Festsetzung. Gebühren und Steuern setzen die Staaten und die IRS fest; maßgeblich sind deren Mitteilungen. Steuerfragen stimmen Sie mit Ihrem Steuerberater ab.",
         "Registered Agent und US-Steuerberater sind veröffentlichte Gebühren mehrerer Anbieter mit Stand, keine amtlichen Werte. Der Rechner rechnet für eine LLC mit einem Eigentümer außerhalb der USA, ohne Gebühren der Portale und ohne Steuern auf den Gewinn.",
-        satz("S10", "de"),
+        "Eine LLC ohne Geschäft kostet weiter, bis sie beim Staat gelöscht ist. Brauchen Sie die LLC nicht mehr, planen Sie die Löschung und die letzte US-Meldung zusammen mit Ihrem Steuerberater.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         satz("S8", "de"),
@@ -268,7 +268,7 @@ export const SEITE: GlobalSeite = {
     { f: "Wie hoch sind die jährlichen Kosten einer US-LLC?", a: `Drei Posten fallen jedes Jahr an: die Gebühr oder Steuer des Staats (Wyoming mindestens ${u(Z.wyMindest.wert)}, Florida ${u(flBericht())}, Nevada ${u(Z.nvListe.wert + Z.nvLizenz.wert)}, Delaware ${u(Z.deSteuerNeu.wert)}, Kalifornien mindestens ${u(Z.caSteuer.wert)}), der Registered Agent (veröffentlicht ${u(Z.raMin.wert)} bis ${u(Z.raMax.wert)}) und Form 5472 mit Form 1120 durch einen US-Steuerberater (veröffentlicht ${u(Z.cpaMin.wert)} bis ${u(Z.cpaMax.wert)}). Im Beispiel Delaware sind das ${u(LAUFEND)} im Jahr.` },
     { f: "Was kostet eine US-LLC ohne Umsatz im Jahr?", a: `Fast genauso viel wie mit Umsatz. Staatsgebühr, Registered Agent und die US-Meldung fallen an, solange die LLC im Register steht. Nur zwei Staaten des Vergleichs verlangen mit dem Umsatz mehr: Texas erhebt über ${u(Z.txSchwelle.wert)} Umsatz eine Franchise Tax, Kalifornien bei Einnahmen von ${u(Z.caStufe1.wert)} oder mehr eine LLC Fee.` },
     { f: "Wann enden die jährlichen Kosten einer US-LLC?", a: `Erst mit der Löschung beim Staat. Kalifornien verlangt die ${u(Z.caSteuer.wert)} jedes Jahr, bis die LLC gelöscht ist, und auch die übrigen Staaten verlangen ihre Berichte und Gebühren, solange die LLC im Register steht. Eine Gesellschaft, die nur ruht, kostet also weiter. Wer die LLC nicht mehr braucht, löst sie förmlich auf, statt Gebühren und Zuschläge auflaufen zu lassen.` },
-    { f: "Was kostet ein Registered Agent für eine LLC im Jahr?", a: `Die veröffentlichten Gebühren reichten am ${d(LJK_STAND)} von ${u(Z.raMin.wert)} bis ${u(Z.raMax.wert)} im Jahr; manche Anbieter verlangen im ersten Jahr ${u(Z.raErstesJahr.wert)} und danach mehr. Ein Registered Agent ist in jedem Staat Pflicht. Er nimmt Post von Behörden und Gerichten für die LLC an und leitet sie weiter.` },
+    { f: "Was kostet ein Registered Agent für eine LLC im Jahr?", a: `Die veröffentlichten Gebühren reichten am ${d(LJK_STAND)} von ${u(Z.raMin.wert)} bis ${u(Z.raMax.wert)} im Jahr; manche Anbieter verlangen im ersten Jahr ${u(Z.raErstesJahr.wert)} und danach mehr. In den sechs Staaten dieser Seite ist ein Registered Agent Pflicht. Er nimmt Post von Behörden und Gerichten für die LLC an und leitet sie weiter.` },
     { f: "Was kostet die jährliche Meldung Form 5472 mit Form 1120?", a: `Veröffentlichte Gebühren von US-Steuerberatern lagen am ${d(LJK_STAND)} bei ${u(Z.cpaMin.wert)} bis ${u(Z.cpaMax.wert)} für das laufende Jahr und einen Eigentümer. Versäumte Jahre kosten mehr Aufwand und sind darin nicht enthalten. Bleibt die Meldung aus, kann die IRS ${u(Z.irsStrafe.wert)} Strafe je Formular festsetzen.` },
     { f: `Muss eine LLC aus Delaware in Kalifornien ${u(Z.caSteuer.wert)} zahlen?`, a: `Ja, wenn sie in Kalifornien Geschäfte macht oder dort registriert ist. Das Franchise Tax Board verlangt die Jahressteuer von ${u(Z.caSteuer.wert)} von jeder LLC, die in Kalifornien gegründet, registriert oder geschäftlich tätig ist, auch ohne Umsatz. Die Jahressteuer in Delaware fällt daneben weiter an.` },
     { f: "Warum kann eine Gründung im Dezember mehr kosten?", a: `Weil manche Staaten die Jahresgebühr für das ganze Gründungsjahr verlangen. In Delaware zahlt eine LLC, die im Dezember gegründet wird, für dieses Jahr volle ${u(Z.deSteuerNeu.wert)}, fällig am 1. Juni des Folgejahres. In Kalifornien werden bei einer Eintragung im Oktober oder später im Folgejahr zwei Jahressteuern von je ${u(Z.caSteuer.wert)} fällig. In Wyoming und Nevada hängt nur der Termin am Gründungsmonat.` },

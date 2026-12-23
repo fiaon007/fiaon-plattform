@@ -190,7 +190,9 @@ const datenblockPruefen = (p: string, html: string, artikelBild = true): number 
   if (artikel && artikelBild) {
     const og = html.match(/<meta property="og:image" content="([^"]*)"/)?.[1]?.replace(/&amp;/g, "&");
     ok(!!og && artikel.image === og, `${p}: Article.image (${artikel.image}) ist nicht das eigene Vorschaubild (${og})`);
-    if (istBusinessPfad(p) && ogBusinessBild(p)) ok(artikel.image === ogBusinessBild(p)!.url, `${p}: Article.image ist nicht das Business-Bild der Adresse`);
+    // Die Überschrift geht mit: Passt das gebaute Bild nicht mehr zu ihr, malt der Server das Bild (E-631) und die feste Datei gilt nicht.
+    const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+    if (istBusinessPfad(p) && ogBusinessBild(p, h1)) ok(artikel.image === ogBusinessBild(p, h1)!.url, `${p}: Article.image ist nicht das Business-Bild der Adresse`);
   }
   return verweise.length;
 };
@@ -255,7 +257,7 @@ abschnitt("A13 · Sitemap-Index mit vier Dateien");
   listeA13.businessArtikelSetzenFuerPruefung(null);
   sm.sitemapSpeicherLeeren();
   const vorLaden = await sm.sitemapStaendeAbgleichen(new Date("2026-11-25T09:00:00Z"));
-  ok(vorLaden.get("/business/kosten") === ("2026-10-01" >= seoSeite("/business/kosten")!.stand ? "2026-10-01" : seoSeite("/business/kosten")!.stand) && vorLaden.get("/business/kosten") !== sm.berlinTag() && !geschrieben.some((z) => z.pfad === "/business/kosten"), `Liste nicht geladen: Global-Seite behält ihren Stand (${vorLaden.get("/business/kosten")}) und wird nicht gespeichert`);
+  ok(vorLaden.get("/business/kosten") === ("2026-10-01" >= seoSeite("/business/kosten")!.stand ? "2026-10-01" : seoSeite("/business/kosten")!.stand) && (vorLaden.get("/business/kosten") !== sm.berlinTag() || seoSeite("/business/kosten")!.stand === sm.berlinTag()) && !geschrieben.some((z) => z.pfad === "/business/kosten"), `Liste nicht geladen: Global-Seite behält ihren Stand (${vorLaden.get("/business/kosten")}) und wird nicht gespeichert`);
   ok(geschrieben.length > 0 && geschrieben.every((z) => !String(seoSeite(z.pfad)?.global ?? "") || seoSeite(z.pfad)?.global === "hub"), "… nur Seiten ohne „Aktuell zum Thema“ werden gespeichert");
   geschrieben.length = 0;
   listeA13.businessArtikelSetzenFuerPruefung([]);

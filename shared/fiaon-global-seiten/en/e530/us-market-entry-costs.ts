@@ -23,7 +23,7 @@ import { datumText, prozentText, usdText, zahlText } from "../../werkzeuge/kern"
 import { verweis } from "../../e530-a2";
 import { MKK_GEHAELTER, MKK_KURS_TIEF, MKK_QUELLEN, mkkBeispiel, mkkWege } from "../../e530/markteintritt-usa-kosten";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.en;
 /** Step 1 of the fixed narrative — sentence and “your part” from the one source (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.en.find((x) => x.nr === nr)!;
@@ -201,7 +201,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         "The calculator works with your assumptions and the official rates. Payroll taxes follow federal and state law; agree your plan with your tax adviser.",
         `Salaries, office, travel, marketing, insurance, accounting and other employer costs are your assumptions. The calculator applies the ${Z.ssGrenzeJahr.wert} wage base to the federal payroll taxes in every planning year; pay rises and inflation are not included.`,
-        satz("S10", "en"),
+        "Check the exchange rate, salaries and wage base once more before you sign contracts. The Social Security Administration sets the base anew each year.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         satz("S8", "en"),
@@ -214,7 +214,7 @@ export const SEITE: GlobalSeite = {
     { f: "How much does a US employer pay on top of salary?", a: `To the federal government in ${Z.ssGrenzeJahr.wert}: Social Security of ${p(Z.ssSatz.wert)} on the first ${u(Z.ssGrenze2027.wert)} of salary, Medicare of ${p(Z.medicareSatz.wert)} without a limit, and FUTA of ${u(FUTA_JE_STELLE)} per position after the full credit. State unemployment insurance, workers’ compensation and benefits such as health insurance and retirement plans come on top. Together, these items cost private industry ${u(ECEC_WEITERE)} per hour worked, or ${p(ECEC_ANTEIL)} of wages including paid leave and supplemental pay (BLS, June 2026).` },
     { f: `What is the Social Security wage base for ${Z.ssGrenzeJahr.wert}?`, a: `${u(Z.ssGrenze2027.wert)} of annual salary, after ${u(Z.ssGrenze2026.wert)} in ${Z.ssGrenzeJahr.wert - 1}. On salary below this limit, employer and employee each pay ${p(Z.ssSatz.wert)}, so no more than ${u(SS_MAX_2027)} per position. The Social Security Administration published the figure in the Federal Register on 26 October 2026; it sets the base anew each year.` },
     { f: "What does an employee cost in the United States?", a: `For wholesale and manufacturing sales representatives without technical products, the median annual salary in May 2025 was ${u(Z.blsVertrieb.wert)} (BLS). With Social Security, Medicare and FUTA for ${Z.ssGrenzeJahr.wert}, the position costs the employer ${u(Z.blsVertrieb.wert + abgaben(Z.blsVertrieb.wert))} a year. Health insurance, state contributions and other benefits come on top. The calculator works with your own figures.` },
-    { f: "What does a US subsidiary cost to run?", a: "Formation is a one-off amount made up of the state fee, the registered agent and documents. Each year, the state’s annual fee, the registered agent, the company’s tax return (Form 1120 with Form 5472) and the state returns come on top, along with bookkeeping and insurance. Once the subsidiary has staff, salaries, payroll taxes and the office determine the budget. The calculator shows both separately, per planning year." },
+    { f: "What does a US subsidiary cost to run?", a: `In the calculator’s example, a subsidiary with two sales positions, the first year comes to ${B.summeJahr1} without buffer. Salaries, payroll taxes and the office make up the largest part. Even without staff, these items fall due every year: the state’s annual fee, the registered agent, the company’s tax return (Form 1120 with Form 5472), the state returns, bookkeeping and insurance. Formation is a one-off cost on top. The calculator shows the items separately, per planning year.` },
     { f: "Which exchange rate should I use to plan a US market entry?", a: `One starting point is the ECB reference rate, $${k(Z.kurs.wert)} per euro on ${d(KURS_DATUM)}. If the rate falls by a tenth, every dollar item becomes a ninth more expensive in euros; amounts in euros stay the same. The calculator uses the rate you enter and shows the capital requirement in dollars and euros; you choose a buffer for exchange rate changes yourself.` },
     { f: "How large should the buffer for a US market entry be?", a: `There is no official size. The buffer covers deviations in salaries, exchange rate and timing. The calculator offers four options: no buffer, ${p(10)}, ${p(20)} or ${p(30)} on all costs, and shows the amount separately. If you enter your funds, you see whether they cover the costs with and without the buffer.` },
     { f: "Can I sell into the United States without forming a company there?", a: "Yes. With export, your company concludes the contracts with US customers itself; no formation or annual state fees arise in the United States. A state can still require you to collect its sales tax once your sales there exceed its threshold. To employ staff in the United States, you need a US company of your own, a branch of your company or a provider that employs them on your behalf (employer of record)." },

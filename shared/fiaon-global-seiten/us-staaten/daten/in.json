@@ -105,13 +105,13 @@
  "nachteile": {
   "de": [
    "Zur Einkommensteuer des Staats kommen Sätze der Countys, die die Last in manchen Orten fast verdoppeln.",
-   "7 % sind der zweithöchste Sales-Tax-Satz auf Staatsebene in den USA.",
+   "Die Sales Tax des Staats ist mit 7 % hoch: Nur Kalifornien liegt darüber, drei weitere Staaten sind gleichauf.",
    "Der Online-Weg kostet 20 $ Zugangsgebühr zusätzlich zur gesetzlichen Gebühr.",
    "Reicht ein Dienstleister den Bericht ein, muss er seit 2026 die Identität der verantwortlichen Person prüfen."
   ],
   "en": [
    "County income taxes come on top of the state rate and nearly double the burden in some places.",
-   "7% is the second-highest state-level sales tax rate in the US.",
+   "At 7% the state sales tax is high: only California charges more, and three other states charge the same.",
    "The online route adds a $20 access fee to the statutory fee.",
    "If a service provider files the report, since 2026 it has to verify the identity of the person responsible."
   ]
@@ -130,8 +130,8 @@
  },
  "passt_weniger": {
   "de": [
-   "Import über einen eigenen Seehafen, denn Indiana liegt im Binnenland am Lake Michigan",
-   "Einzelhandel mit sehr preisbewussten Kunden, wegen 7 % Sales Tax"
+   "Import über einen Seehafen am Meer, denn Indiana liegt im Binnenland am Lake Michigan",
+   "Einzelhandel mit knapper Marge, wegen 7 % Sales Tax"
   ],
   "en": [
    "Imports through an ocean port, as Indiana is inland on Lake Michigan",

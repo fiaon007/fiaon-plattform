@@ -85,6 +85,7 @@ const QUELLEN: Record<string, GlobalQuelle> = {
     titel: "The White House — Executive Order 14406, Restoring Integrity to America’s Financial System (19.05.2026)",
     url: "https://www.whitehouse.gov/presidential-actions/2026/05/restoring-integrity-to-americas-financial-system/",
   },
+  fincenItin: { titel: "FinCEN, FDIC, OCC, NCUA — Joint Advisory zu Executive Order 14406 (05.06.2026)", url: "https://www.fincen.gov/system/files/2026-06/FinCEN-Advisory-Non-Work-Authorized-Populations.pdf" },
   usc1014: { titel: "18 U.S. Code § 1014 — False statements in loan and credit applications", url: "https://www.law.cornell.edu/uscode/text/18/1014" },
   gewo34c: { titel: "§ 34c GewO — Erlaubnispflicht unter anderem für Darlehensvermittler", url: "https://www.gesetze-im-internet.de/gewo/__34c.html" },
   ao10: { titel: "§ 10 AO — Geschäftsleitung", url: "https://www.gesetze-im-internet.de/ao_1977/__10.html" },
@@ -99,7 +100,7 @@ export const SEITE: GlobalSeite = {
     titel: "US Funding: was es ist, was seriös ist — FIAON Global",
     beschreibung: "Finanzierung über eine US-Gesellschaft: drei Ebenen (ITIN-Bonität, Firmenbonität, Sicherheiten), ihre Reihenfolge und die Warnzeichen. Mit Quellen.",
   },
-  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 43",
   auge: "Wissen · Finanzierung",
@@ -150,7 +151,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "ebene1", h2: "Ebene 1: persönliche US-Bonität mit ITIN",
       absaetze: [
         "Die drei landesweiten US-Auskunfteien Equifax, Experian und TransUnion führen eigene Akten. Ihre Einträge bei SCHUFA, KSV1870 oder CRIF stehen dort nicht; Ihre Kredithistorie beginnt in den USA in aller Regel ohne Einträge. Ohne Sozialversicherungsnummer (SSN) beantragen Sie die ITIN. Diese neunstellige Steuernummer vergibt die US-Steuerbehörde IRS an Personen, die keine SSN erhalten können. Einen FICO Score kann es frühestens unter zwei Bedingungen geben: Mindestens ein Konto ist sechs Monate alt oder älter, und mindestens ein Konto wurde in den letzten sechs Monaten an eine Auskunftei gemeldet.",
-        "Bei einer jungen Gesellschaft prüfen Kartenherausgeber die Person des Inhabers und verlangen in der Regel dessen persönliche Haftung. Hinzu kommt die Executive Order 14406 vom 19. Mai 2026. Sie beauftragt das US-Finanzministerium, Institute vor Missbrauch zu warnen. Als möglichen Risikofaktor, der eine vertiefte Prüfung verlangt, nennt sie die Nutzung einer ITIN anstelle einer SSN. Gemeint sind Kredit- und Kontoanträge von Antragstellern ohne nachgewiesenen Aufenthaltsstatus. Wie ein Institut die Vorgabe umsetzt, legt es selbst fest. Wer mit einer ITIN beantragt, sollte Rückfragen des Instituts erwarten und sie mit vollständigen, widerspruchsfreien Angaben beantworten.",
+        "Bei einer jungen Gesellschaft prüfen Kartenherausgeber die Person des Inhabers und verlangen in der Regel dessen persönliche Haftung. Hinzu kommt ein Hinweis der US-Behörden an Finanzinstitute vom 5. Juni 2026, der die Executive Order 14406 umsetzt. Liegt für Konto oder Kredit eine ITIN anstelle einer SSN oder einer Arbeitserlaubnis vor, sind Banken angehalten zu prüfen, ob das ein Risikofaktor ist. Maßgeblich ist das Gesamtbild; ein einzelnes Merkmal gibt nicht den Ausschlag. Wie ein Institut den Hinweis umsetzt, legt es selbst fest. Wer mit einer ITIN beantragt, sollte Rückfragen des Instituts erwarten und sie mit vollständigen, widerspruchsfreien Angaben beantworten.",
       ],
     },
     {
@@ -260,7 +261,7 @@ export const SEITE: GlobalSeite = {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
         satz("S8"),
-        satz("S9"),
+        "Lassen Sie sich die Antworten aus der Prüfliste schriftlich geben, bevor Sie unterzeichnen.",
         "Jeder Kartenantrag hinterlässt in der Regel eine Anfrage in Ihrer Akte; neue Konten senken das Durchschnittsalter Ihrer Historie.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
@@ -273,8 +274,8 @@ export const SEITE: GlobalSeite = {
     { f: "Ist die Finanzierung über eine US-Gesellschaft seriös?", a: "Der Weg selbst ist legal und üblich. Warnzeichen sind zugesagte Rahmen oder Zinsen und ein Honorar, das mit jedem Kartenantrag wächst. Dasselbe gilt für behauptete Beziehungen zu Kreditgebern und das Wort „steuerfrei“. Auf Klage der US-Handelsaufsicht FTC ist einem solchen Anbieter seit 2025 das Finanzierungsgeschäft dauerhaft untersagt." },
     { f: "Bekommt meine US-LLC einen SBA-Kredit, wenn ich in Europa wohne?", a: "Nein. Seit dem 1. März 2026 müssen alle direkten und indirekten Eigentümer US-Staatsbürger oder US-Staatsangehörige mit Hauptwohnsitz in den USA sein (SBA Procedural Notice 5000-876626). Eine Green Card genügt nicht. Eine GmbH oder AG als Gesellschafterin schließt den Kredit ebenfalls aus." },
     { f: "Wie viel Kapital bringt eine US-Gesellschaft?", a: "Eine feste Höhe gibt es nicht. Die Gesellschaft ist der Rechtsträger; Kapital entsteht, wenn Institute auf Grundlage von Historie, Umsatz oder Sicherheiten zusagen. Karten haben meist kleinere Rahmen. Größere Mittel setzen Umsatz, Historie oder eine Sicherheit voraus." },
-    { f: "Bekommt man als Ausländer einen US-Firmenkredit?", a: "SBA-Kredite sind seit dem 1. März 2026 ausgeschlossen. Andere Wege sind nicht an die Staatsangehörigkeit geknüpft: Firmenkarten mit persönlicher Haftung, Lieferantenkredit aus Business Credit und Kreditlinien gegen Sicherheiten. Als Sicherheit kommen eine Einlage, die Haftung einer Muttergesellschaft oder Vermögen in Betracht." },
-    { f: "Wie lange dauert es, bis eine Finanzierung möglich ist?", a: `Für Gründung und EIN gelten die Bearbeitungszeiten von Bundesstaat und US-Steuerbehörde. Einen FICO Score kann es frühestens nach sechs Monaten mit gemeldetem Konto geben. Eine Firmenbonität entsteht über Jahre. Kreditlinien der Bank setzen meist Geschäftsjahre, Umsatz oder eine Sicherheit voraus. ${satz("S15")}` },
+    { f: "Bekommt man als Ausländer einen US-Firmenkredit?", a: "Möglich ist es, mit einem SBA-Kredit aber nicht: Dieser Weg ist seit dem 1. März 2026 geschlossen. Andere Wege sind nicht an die Staatsangehörigkeit geknüpft: Firmenkarten mit persönlicher Haftung, Lieferantenkredit aus Business Credit und Kreditlinien gegen Sicherheiten. Als Sicherheit kommen eine Einlage, die Haftung einer Muttergesellschaft oder Vermögen in Betracht." },
+    { f: "Wie lange dauert es, bis eine Finanzierung möglich ist?", a: `Je nach Weg vergehen Monate bis Jahre. Für Gründung und EIN gelten die Bearbeitungszeiten von Bundesstaat und US-Steuerbehörde. Einen FICO Score kann es frühestens nach sechs Monaten mit gemeldetem Konto geben. Eine Firmenbonität entsteht über Jahre. Kreditlinien der Bank setzen meist Geschäftsjahre, Umsatz oder eine Sicherheit voraus. ${satz("S15")}` },
     { f: "Wie begleitet FIAON Global die Finanzierung?", a: `${FINANZIERUNG.satz} Die Anträge stellt Ihre Gesellschaft selbst; Kredite vergeben und vermitteln wir nicht.` },
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
   ],
@@ -284,7 +285,7 @@ export const SEITE: GlobalSeite = {
     Q.ftcSeek,
     Q.ftcSeekUrteil,
     QUELLEN.sbaNotice,
-    QUELLEN.eo14406,
+    QUELLEN.eo14406, QUELLEN.fincenItin,
     Q.ftcAuskunft,
     Q.ficoMindest,
     Q.ficoFaktoren,

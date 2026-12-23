@@ -33,7 +33,7 @@ const GRUPPEN: { gruppe: MenueGruppe; id: string; h2: string; lead: string }[] =
   { gruppe: "leistungen", id: "leistungen", h2: "Gründung, Steuernummern, Konten und Karten", lead: "Was FIAON Global für Sie übernimmt — und was Sie selbst wählen." },
   { gruppe: "preise", id: "preise", h2: "Honorar und Ablauf", lead: "Wann welches Honorar fällig wird, wie der Ablauf aussieht und wie Sie Ihr Angebot anfordern." },
   { gruppe: "fuerwen", id: "fuerwen", h2: "Für wen", lead: "Mittelstand, Onlinehandel, Dienstleister, Bau — und die Regeln Ihres Wohnsitzlandes." },
-  { gruppe: "wissen", id: "wissen", h2: "Steuern, Bundesstaaten und Rechtsformen", lead: "Die Grundlagen, mit Quellen und Stand." },
+  { gruppe: "wissen", id: "wissen", h2: "Steuern, Bundesstaaten, Konten und Visum", lead: "Die Grundlagen, mit Quellen und Stand, dazu Fragen zu FIAON selbst." },
 ];
 
 export function fragenSeite(alle: GlobalSeite[]): GlobalSeite {
@@ -89,7 +89,7 @@ const GRUPPEN_EN: Record<MenueGruppe, { h2: string; lead: string }> = {
   leistungen: { h2: "Formation, tax identification numbers, accounts and cards", lead: "What FIAON Global handles for you — and what you choose yourself." },
   preise: { h2: "Fees and process", lead: "When each fee falls due, how the process runs and how you request your proposal." },
   fuerwen: { h2: "Who it is for", lead: "SMEs, e-commerce, service providers, construction — and the rules of your country of residence." },
-  wissen: { h2: "Tax, states and legal forms", lead: "The fundamentals, with sources and dates." },
+  wissen: { h2: "Tax, states, accounts and visas", lead: "The fundamentals, with sources and dates, plus questions about FIAON itself." },
 };
 
 export function fragenSeiteEn(alle: GlobalSeite[]): GlobalSeite {

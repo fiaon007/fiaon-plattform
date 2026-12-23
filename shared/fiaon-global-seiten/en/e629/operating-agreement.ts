@@ -186,7 +186,7 @@ export const SEITE: GlobalSeite = {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
         "This page explains the fundamentals. Clauses for several members, inheritance or investments are drafted by an independently licensed lawyer.",
-        "State statutes change. The version in force on the day of signature applies.",
+        "State statutes change. In Delaware, amendments generally apply to existing LLCs as well (6 Del. C. § 18-1106). Review your document from time to time.",
         satz("S8", "en"),
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],

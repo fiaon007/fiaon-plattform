@@ -103,7 +103,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
         absaetze: [
           "Die Wohnadresse ist der Ort, an dem Sie tatsächlich wohnen. Persönliche Kartenanträge fragen fast immer nach ihr. Wer in Europa wohnt, gibt dort wahrheitsgemäß seine europäische Wohnadresse an.",
           "Die Postadresse (Mailing Address) ist der Ort, an dem Ihre Post ankommt. Viele Institute erlauben eine abweichende Postadresse, wenn Sie sie als Postadresse benennen. Die Adresse des Registered Agent gehört der Gesellschaft. Der Registered Agent nimmt im Bundesstaat die amtliche Post der Gesellschaft an; seine Adresse steht im Register. Eine Anschrift Ihrer Person ist sie nicht.",
-          "Ein Dienst, der gewerblich Post für andere annimmt, ist nach den Regeln der US-Post eine Postannahmestelle (Commercial Mail Receiving Agency, CMRA). Er braucht von jedem Kunden das notariell beglaubigte Formular PS Form 1583.",
+          "Ein Dienst, der gewerblich Post für andere annimmt, ist nach den Regeln der US-Post eine Postannahmestelle (Commercial Mail Receiving Agency, CMRA). Er braucht von jedem Kunden das Formular PS Form 1583. Die Unterschrift bestätigen Sie vor der Annahmestelle oder vor einem Notar, vor Ort oder per Video.",
         ],
       },
       {
@@ -157,7 +157,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
           "Ihre Wohnadresse geben Sie in jedem Antrag wahrheitsgemäß an. Eine Postadresse benennen Sie als solche.",
-          "Die Adresse des Registered Agent ist für die amtliche Post der Gesellschaft bestimmt. Eine Anschrift Ihrer Person ist sie nicht.",
+          "Ändert sich die Postanschrift der Gesellschaft, melden Sie das der IRS mit Form 8822-B. Sonst gehen ihre Schreiben an die alte Anschrift.",
           GLOBAL_PFLICHTHINWEIS.de[2],
         ],
       },
@@ -267,19 +267,19 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Beim Verkauf behält der Käufer nach FIRPTA in der Regel 15 Prozent des Kaufpreises für die US-Steuer ein. Bei selbst genutzten Objekten bis 1 Mio. US-Dollar ist es teils weniger. Zu viel Einbehaltenes fordern Sie mit der US-Steuererklärung zurück.",
-          "Hält eine Person das Objekt direkt, kann in den USA Erbschaftsteuer anfallen. Die Struktur ist vor dem Kauf steuerlich zu klären.",
-          "Die Marktzahlen geben den Stand Oktober 2026 wieder.",
+          "Beim Verkauf behält der Käufer nach FIRPTA in der Regel 15 Prozent des Kaufpreises für die US-Steuer ein. Zieht der Käufer selbst in das Haus ein, sind es bei einem Kaufpreis von höchstens 1 Mio. US-Dollar 10 Prozent; bei höchstens 300.000 US-Dollar entfällt der Einbehalt. Zu viel Einbehaltenes fordern Sie mit der US-Steuererklärung zurück.",
+          "Hält eine Person das Objekt direkt, kann in den USA Erbschaftsteuer anfallen. Eine Erklärung (Form 706-NA) verlangt die IRS ab einem US-Vermögen von mehr als 60.000 US-Dollar. Die Struktur ist vor dem Kauf steuerlich zu klären.",
+          "Wer außerhalb der USA wohnt und selbst vermietet, zahlt in der Regel 30 Prozent US-Steuer auf die Bruttomiete. Mit der US-Steuererklärung können Sie beantragen, dass der Betrag nach Abzug der Kosten zählt.",
           GLOBAL_PFLICHTHINWEIS.de[0],
         ],
       },
     ],
     fragen: [
       { f: "Brauche ich eine US-Bonität für einen US-Immobilienkredit?", a: "Für eine Mietdeckungs-Finanzierung (DSCR) oft nicht. Der Kreditgeber prüft vor allem, ob die Miete die Rate deckt. Ein US-Score kann die Konditionen verbessern." },
-      { f: "Wie viel Eigenkapital brauche ich?", a: "Laut Marktangaben 2026 meist 20 bis 35 Prozent des Kaufpreises, dazu Nebenkosten und Reserven in Höhe mehrerer Monatsraten. Die Höhe legt der Kreditgeber fest." },
-      { f: "Kann ich die Anzahlung finanzieren?", a: "Kredite Dritter als Anzahlung lehnen Kreditgeber in der Regel ab. Sie erwarten eigene Mittel, die nachweisbar auf Ihrem Konto liegen. Die Herkunft geben Sie im Antrag an." },
-      { f: "Muss ich zum Notartermin in die USA reisen?", a: "Häufig nicht. Viele Abschlüsse laufen über eine notarielle Vollmacht oder einen Online-Notar. Die Zahlung geht auf das Treuhandkonto der Title Company." },
-      { f: "Was passiert beim Verkauf?", a: "Der Käufer behält nach FIRPTA einen Teil des Kaufpreises für die US-Steuer ein und führt ihn an die US-Steuerbehörde IRS ab. Die endgültige Steuer ergibt sich aus der US-Steuererklärung." },
+      { f: "Wie viel Eigenkapital brauche ich für eine US-Immobilie?", a: "Laut Marktangaben 2026 meist 20 bis 35 Prozent des Kaufpreises, dazu Nebenkosten und Reserven in Höhe mehrerer Monatsraten. Die Höhe legt der Kreditgeber fest." },
+      { f: "Kann ich die Anzahlung für eine US-Immobilie finanzieren?", a: "Kredite Dritter als Anzahlung lehnen Kreditgeber in der Regel ab. Sie erwarten eigene Mittel, die nachweisbar auf Ihrem Konto liegen. Die Herkunft geben Sie im Antrag an." },
+      { f: "Muss ich zum Notartermin für eine US-Immobilie in die USA reisen?", a: "Häufig nicht. Viele Abschlüsse laufen über eine notarielle Vollmacht oder einen Online-Notar. Die Zahlung geht auf das Treuhandkonto der Title Company." },
+      { f: "Was passiert beim Verkauf einer US-Immobilie?", a: "Der Käufer behält nach FIRPTA in der Regel 15 Prozent des Kaufpreises für die US-Steuer ein und führt sie an die US-Steuerbehörde IRS ab. Die endgültige Steuer ergibt sich aus der US-Steuererklärung." },
     ],
     paket: "global_kapital",
     weiter: ["/business/wissen/finanzierungswege-usa", "/business/wissen/llc-gruenden", "/business/wissen/us-llc-steuern", "/business/wissen/bundesstaat-waehlen"],
@@ -295,7 +295,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       titel: "Finanzierungswege einer US-Gesellschaft — FIAON Global",
       beschreibung: "Sechs Finanzierungswege einer US-Gesellschaft, von der Karte bis zur Objektfinanzierung, nach Grundlage und Zeitrahmen. Mit Quellen und Stand.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     erschienen: ERSCHIENEN,
     kennung: "FG · 42",
     auge: "Wissen · Finanzierung",

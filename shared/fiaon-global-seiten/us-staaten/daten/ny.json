@@ -57,8 +57,8 @@
    "url": "https://www.tax.ny.gov/pit/efile/annual_filing_fee.htm"
   },
   "einkommen": {
-   "kurz_de": "3,9 % bis 10,9 %",
-   "kurz_en": "3.9% to 10.9%",
+   "kurz_de": "3,8 % bis 10,9 % (2027)",
+   "kurz_en": "3.8% to 10.9% (2027)",
    "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
   },
   "umsatz": {
@@ -76,9 +76,9 @@
    "url": "https://ustr.gov/map/state-benefits/ny"
   },
   {
-   "de": "Im zweiten Quartal 2026 stand New York beim Wirtschaftswachstum an erster Stelle aller Bundesstaaten.",
-   "en": "In the second quarter of 2026 New York ranked first among all states for economic growth.",
-   "url": "https://www.bea.gov/data/gdp/gdp-state"
+   "de": "Auf kleine und mittlere Firmen entfielen 2023 rund 53 % der Warenausfuhren aus New York.",
+   "en": "Small and medium-sized companies accounted for around 53% of New York's goods exports in 2023.",
+   "url": "https://ustr.gov/map/state-benefits/ny"
   },
   {
    "de": "Die Schweiz ist der größte Abnehmer von Waren aus New York: 53,4 Mrd. $ im Jahr 2025.",
@@ -88,7 +88,7 @@
  ],
  "vorteile": {
   "de": [
-   "Laufend fallen beim Department of State nur 9 $ alle zwei Jahre an.",
+   "Laufend fallen beim Department of State 9 $ alle zwei Jahre an.",
    "Die Namen der Mitglieder stehen nicht in der Gründungsurkunde.",
    "Die Eintragung geht auf Wunsch in zwei Stunden, für 150 $ zusätzlich.",
    "Wer Kunden und Räume in New York hat, spart die zweite Registrierung für 250 $.",
@@ -107,15 +107,15 @@
    "Die Anzeige in zwei Zeitungen über sechs Wochen ist Pflicht und wird von den Zeitungen eigens berechnet.",
    "Fehlt der Nachweis nach einhundertzwanzig Tagen, ruht das Recht der LLC, in New York Geschäfte zu machen.",
    "Eine LLC aus einem anderen Staat zahlt 250 $ und muss ebenfalls in die Zeitung.",
-   "Die Einkommensteuer reicht bei Einkünften aus New York von 3,9 % bis 10,9 %.",
-   "LLCs mit mehreren Mitgliedern zahlen je nach Umsatz eine Filing Fee, die bei 4.500 $ endet."
+   "Die Einkommensteuer reicht bei Einkünften aus New York 2027 von 3,8 % bis 10,9 %.",
+   "LLCs mit mehreren Mitgliedern zahlen je nach Bruttoeinnahmen aus New York eine Filing Fee von 25 $ bis 4.500 $."
   ],
   "en": [
    "The notice in two newspapers for six weeks is compulsory, and the newspapers bill for it separately.",
    "If proof is missing after one hundred and twenty days, the LLC's authority to do business in New York is suspended.",
    "An LLC from another state pays $250 and has to publish in newspapers too.",
-   "Income tax on New York income ranges from 3.9% to 10.9%.",
-   "LLCs with several members pay a filing fee based on income, with a ceiling of $4,500."
+   "Income tax on New York income ranges from 3.8% to 10.9% in 2027.",
+   "LLCs with several members pay a filing fee of $25 to $4,500, based on their New York gross income."
   ]
  },
  "passt": {
@@ -145,8 +145,8 @@
  "besonderheit": {
   "titel_de": "Transparency Act: gilt nur für LLCs aus anderen Ländern",
   "titel_en": "Transparency Act: only for LLCs from other countries",
-  "de": "Seit 1. Januar 2026 gilt der New York LLC Transparency Act. Melden müssen nur LLCs, die außerhalb der USA gegründet und in New York zugelassen wurden. Eine LLC aus New York oder einem anderen US-Staat ist nicht betroffen, auch nicht mit Inhabern aus Deutschland, Österreich oder der Schweiz. Wer betroffen ist und vor 2026 zugelassen wurde, meldet bis 31. Dezember 2026.",
-  "en": "The New York LLC Transparency Act has applied since 1 January 2026. Only LLCs formed outside the US and authorised in New York have to report. An LLC from New York or another US state is not affected, even with owners from Germany, Austria or Switzerland. Those affected and authorised before 2026 must report by 31 December 2026."
+  "de": "Seit 1. Januar 2026 gilt der New York LLC Transparency Act. Melden müssen nur LLCs, die außerhalb der USA gegründet und in New York zugelassen wurden. Eine LLC aus New York oder einem anderen US-Staat ist nicht betroffen, auch nicht mit Inhabern aus Deutschland, Österreich oder der Schweiz. Für LLCs, die vor 2026 zugelassen wurden, ist der 31. Dezember 2026 der Stichtag. Wer später zugelassen wird, meldet innerhalb von dreißig Tagen.",
+  "en": "The New York LLC Transparency Act has applied since 1 January 2026. Only LLCs formed outside the US and authorised in New York have to report. An LLC from New York or another US state is not affected, even with owners from Germany, Austria or Switzerland. For LLCs authorised before 2026 the date is 31 December 2026. Those authorised later report within thirty days."
  },
  "fragen": [
   {

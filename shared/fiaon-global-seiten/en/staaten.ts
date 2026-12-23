@@ -29,7 +29,7 @@ import { staatAbwaegung } from "../us-staaten/abwaegung";
 /** Tag der Erstveröffentlichung der englischen Seiten. */
 const S = "2026-09-24";
 /** Tag der letzten inhaltlichen Änderung (E-510: Wortlaut nach dem Sprachleitfaden). */
-const STAND_SEITE = "2026-12-02";
+const STAND_SEITE = "2026-12-23";
 // E-465 (29.10.2026): Eintragungszeiten als Erfahrungswerte, Express und Delaware als Standard für neue Mandate.
 const ZEIT = STAATEN_STAND_TEXT.en;
 /** Heading of the “One engagement” block (E-509: one product instead of four packages; wording as in the style guide, 4.2 no. 46). */
@@ -56,7 +56,7 @@ function vergleich(hervor: 1 | 2 | 3): GlobalBlock {
       ["Express", ...STAATEN_ZUR_WAHL.map((b) => b.express.kurz.en)],
       ["Formation", STAAT_EN.delaware.gruendung, STAAT_EN.florida.gruendung, STAAT_EN.wyoming.gruendung],
       ["Paid to the state each year", STAAT_EN.delaware.jahr, STAAT_EN.florida.jahr, STAAT_EN.wyoming.jahr],
-      ["Deadline", "1 June", "1 January to 1 May", "Month of formation"],
+      ["Deadline", "1 June", "1 January to 1 May", "first day of the month of formation"],
       ["State tax", "depends on the activity", "5.5% for corporations", "no corporate or personal income tax"],
       ["Strength", "Express service; familiar to banks and investors", "Business and appointments in Florida", "Low running costs"],
     ],
@@ -82,7 +82,7 @@ export const STAATEN_EN: GlobalSeite[] = [
     auge: "Knowledge · US state",
     h1: "Florida LLC.",
     h1b: "For business and appointments in the state.",
-    lead: "Florida suits companies that operate there: with customers, projects or appointments in the state. The fees are set by statute, and the annual report has a fixed deadline in spring. At present Florida takes longer than usual to register a company, and the state offers no express service.",
+    lead: "Florida suits companies that operate there: with customers, projects or appointments in the state. The fees are set by statute, and the annual report has a fixed deadline in spring. Since autumn 2026, registration in Florida has often taken around two weeks, and the state offers no express service.",
     ziffern: [
       { wert: STAAT_EN.florida.gruendung, label: "State formation fee for an LLC" },
       { wert: STAAT_EN.florida.jahr, label: "Annual report, 1 January to 1 May" },
@@ -130,7 +130,7 @@ export const STAATEN_EN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
           `Registration: ${staatEintragung("florida", "en")} With a fixed timetable, Delaware with express or Wyoming are the options to consider.`,
-          `Anyone who files the annual report after 1 May pays ${STAAT_EN.florida.jahrVerzug.replace("after 1 May ", "")}. The deadline is in your compliance calendar.`,
+          `Anyone who files the annual report after 1 May pays ${STAAT_EN.florida.jahrVerzug.replace("after 1 May ", "")}. In 2027, 1 May falls on a Saturday; file the report by Friday, 30 April.`,
           GLOBAL_PFLICHTHINWEIS.en[0],
           `Regardless of the state, the IRS requires Form 5472 with Form 1120 every year; failure to file can result in a penalty of ${IRS_EN.strafe5472}.`,
         ],
@@ -140,9 +140,9 @@ export const STAATEN_EN: GlobalSeite[] = [
     fragen: [
       { f: "How much does a Florida LLC cost?", a: `Formation costs ${STAAT_EN.florida.gruendung} in state fees, and the annual report costs ${STAAT_EN.florida.jahr} a year. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },
       { f: "When is the Florida annual report due?", a: "Between 1 January and 1 May, starting in the year after formation. After 1 May, a late fee of $400 is added." },
-      { f: "Does a Florida LLC pay corporate income tax?", a: "An LLC that is disregarded for tax purposes does not file its own Florida return. If it is owned by a corporation such as a GmbH, the owner files a Florida return; corporations pay 5.5% with a $50,000 exemption." },
+      { f: "Does a Florida LLC pay corporate income tax?", a: "As a rule, not itself. An LLC that is disregarded for tax purposes does not file its own Florida return. If it is owned by a corporation such as a GmbH, the owner files a Florida return; corporations pay 5.5% with a $50,000 exemption." },
       { f: "How long does formation take in Florida?", a: staatEintragung("florida", "en") },
-      { f: "Do I need a Florida address for my LLC?", a: "The company needs a registered agent with an address in Florida. We provide the registered agent and the US business address in the first year." },
+      { f: "Do I need a Florida address for my LLC?", a: "Not you personally. The company needs a registered agent with an address in Florida. We provide the registered agent and the US business address in the first year." },
       ...FLORIDA_FRAGEN_EN,
     ],
     paket: "global_struktur",
@@ -260,7 +260,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       ["Registered agent", STAAT_EN.wyoming.agent],
       ["State tax", STAAT_EN.wyoming.steuer],
     ],
-    kurz: `Forming an LLC in Wyoming costs ${STAAT_EN.wyoming.gruendung}. Every year, an annual report with License Tax is due in the month of formation — $60 or 0.02% of the assets in Wyoming, whichever is higher. Wyoming levies no corporate income tax and no state income tax. The company nevertheless remains taxable where it is actually managed.`,
+    kurz: `Forming an LLC in Wyoming costs ${STAAT_EN.wyoming.gruendung}. Every year, an annual report with License Tax is due on the first day of the month of formation — $60 or 0.02% of the assets in Wyoming, whichever is higher. Wyoming levies no corporate income tax and no state income tax. The company nevertheless remains taxable where it is actually managed.`,
     bloecke: [
       {
         typ: "tabelle", id: "fakten", h2: "Wyoming in figures",
@@ -288,7 +288,7 @@ export const STAATEN_EN: GlobalSeite[] = [
         punkte: [
           `Registration: ${staatEintragung("wyoming", "en")}`,
           STAAT_SEITENTEXT.wyoming.nachteile.en[0],
-          `The annual report is due in the month of formation; ${STAAT_EN.wyoming.jahrVerzug}. The deadline is in your compliance calendar.`,
+          `The annual report is due on the first day of the month of formation; ${STAAT_EN.wyoming.jahrVerzug}. The deadline is in your compliance calendar.`,
           "Wyoming requires a contact person with an address and telephone number for every company — usually you yourself as the owner. We file these details confidentially; they are not publicly visible.",
           GLOBAL_PFLICHTHINWEIS.en[0],
           `Regardless of the state, the IRS requires Form 5472 with Form 1120 every year; failure to file can result in a penalty of ${IRS_EN.strafe5472}.`,
@@ -298,7 +298,7 @@ export const STAATEN_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "How much does a Wyoming LLC cost?", a: `Formation costs ${STAAT_EN.wyoming.gruendung} in state fees; each year, the annual report costs ${STAAT_EN.wyoming.jahr} in License Tax. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },
-      { f: "Does a Wyoming LLC pay any tax?", a: "Wyoming levies no corporate income tax and no state income tax. However, the company is taxable where it is managed — for business owners from Germany, Austria or Switzerland, usually in their home country." },
+      { f: "Does a Wyoming LLC pay any tax?", a: "Yes, as a rule where it is managed. Wyoming itself levies no corporate income tax and no state income tax. The company is taxable where it is managed — for business owners from Germany, Austria or Switzerland, usually in their home country." },
       { f: "When is the Wyoming annual report due?", a: "On the first day of the month in which the company was formed. If the report is more than sixty days overdue, the state may dissolve the company." },
       { f: "Is Wyoming better than Delaware?", a: `Wyoming has the lower running costs: ${STAAT_EN.wyoming.jahr} in License Tax a year compared with ${STAAT_EN.delaware.jahr} in annual tax in Delaware. Delaware is familiar to banks and investors; some institutions look more closely at Wyoming companies with no business in the state. The registration times of both states are set out in the comparison.` },
       { f: "How long does registration take in Wyoming?", a: staatEintragung("wyoming", "en") },

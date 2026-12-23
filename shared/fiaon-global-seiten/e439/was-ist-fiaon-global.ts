@@ -102,7 +102,7 @@ export const SEITE: GlobalSeite = {
     titel: "Was ist FIAON Global? Unternehmensberatung — FIAON Global",
     beschreibung: "FIAON Global ist die Unternehmensberatung der FIAON LTD, London, für Ihre US-Gesellschaft: ein Mandat, klare Rollen, Honorar vorab — mit Quellen.",
   },
-  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 53",
   auge: "FIAON Global · Wer wir sind",
@@ -161,7 +161,7 @@ export const SEITE: GlobalSeite = {
       zeilen: [
         ["Bundesstaat", "Gründung der Gesellschaft, staatliche Gebühr", "Gründungsdienst suchen oder selbst einreichen", "Sie wählen den Bundesstaat, wir melden Ihre Gesellschaft an, Staatsgebühr enthalten"],
         ["Registered Agent", "vorgeschriebene Zustellanschrift im Bundesstaat, dazu US-Geschäftsadresse und US-Telefonnummer", "eigener Vertrag, eigene Jahresgebühr", "im ersten Jahr enthalten; Post, Anrufe und Termine koordiniert Ihr Ansprechpartner"],
-        ["US-Steuerbehörde (IRS)", "EIN der Gesellschaft (Formular SS-4), ITIN für Sie persönlich (Formular W-7)", "englische Formulare; aus dem Ausland nur per Telefon, Fax oder Post, nicht online", "wir beantragen die EIN und, nach unserem ITIN-Check, die ITIN"],
+        ["US-Steuerbehörde (IRS)", "EIN der Gesellschaft (Formular SS-4), ITIN für Sie persönlich (Formular W-7)", "englische Formulare; aus dem Ausland nur per Fax oder Post, nicht online", "wir beantragen die EIN und, nach unserem ITIN-Check, die ITIN"],
         ["Anwalt", "Operating Agreement und Gründungsunterlagen", "eigener Auftrag, eigenes Honorar", "Operating Agreement und Gründungsunterlagen sind enthalten; Rechtsfragen liegen bei Partner-Anwälten aus unserem Partnernetz"],
         ["Steuerberater im Wohnsitzland", "Steuerpflicht im Wohnsitzland, Meldung der Gründung", "eigener Auftrag, eigenes Honorar", "Steuerfragen liegen bei Partner-Steuerberatern aus unserem Partnernetz; Ihre Steuererklärung bleibt bei Ihrem Steuerberater"],
         ["US-Steuerberater (CPA)", "jährliche US-Meldung (Form 5472 mit Form 1120)", "eigener Auftrag, jedes Jahr neu", "die erste jährliche US-Meldung ist enthalten, danach mit der Jahresbetreuung"],
@@ -276,7 +276,7 @@ export const SEITE: GlobalSeite = {
         `Ihre Steuern: ${satz("S10")} Wird die Gesellschaft aus dem Wohnsitzland geführt, ist auch sie dort steuerpflichtig: in Deutschland nach § 10 AO und § 1 KStG. In Österreich zählt der Ort der Geschäftsleitung (§ 27 Abs. 2 BAO, § 1 KStG 1988), in der Schweiz die tatsächliche Verwaltung (Art. 50 DBG).`,
         RECHT_UND_STEUERN,
         "Zinsen und Gebühren: Sie legt jeder Herausgeber und jedes Institut selbst fest.",
-        GLOBAL_PFLICHTHINWEIS.de[0],
+        "Ihre Meldung: In Deutschland melden Sie die Gründung dem Finanzamt nach § 138 AO, zusammen mit Ihrer Steuererklärung.",
         GLOBAL_PFLICHTHINWEIS.de[1],
         GLOBAL_PFLICHTHINWEIS.de[2],
       ],

@@ -44,7 +44,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
     titel: "Form a US company as a private individual — FIAON Global",
     beschreibung: "No company needed: you engage FIAON Global as a person. We form your US company, apply for the EIN and prepare your account applications.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 29",
   auge: "Who it is for · Private individuals and founders",
@@ -69,7 +69,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
     ["Withdrawal", "Fourteen days by law. If you request that we begin before the period expires and then withdraw, you pay a reasonable amount for what has been provided by then"],
     ["Contracting party", "FIAON LTD, London"],
   ],
-  kurz: "Yes — you engage FIAON Global as a person. You do not need a company of your own: you personally become the shareholder of the US company, and the agreement and invoice are issued in your name. All fees are stated in full; nothing is added. The statutory fourteen-day right of withdrawal applies; by signing, you expressly request that we begin before the withdrawal period expires.",
+  kurz: "You engage FIAON Global as a person and do not need a company of your own. You personally become the shareholder of the US company, and the agreement and invoice are issued in your name. All fees are stated in full; nothing is added. The statutory fourteen-day right of withdrawal applies; by signing, you expressly request that we begin before the withdrawal period expires.",
   bloecke: [
     {
       typ: "karten", id: "fuer-wen", h2: "Who this suits", spalten: 3,
@@ -125,7 +125,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
     { f: "Can I form a US company as a private individual?", a: "Yes. You need neither a company of your own nor a residence in the US. You personally become the shareholder of the US company; the agreement and invoice are issued in your name." },
     { f: "Do I need a company to engage FIAON Global?", a: "No. You engage us as a person: on your proposal page you enter your name, date of birth and address. No register extract or company details are needed." },
     { f: "Do I have a right of withdrawal as a private individual?", a: "Yes — the statutory fourteen-day right of withdrawal from the conclusion of the agreement. By signing, you request that we begin before the withdrawal period expires; in that case, if you withdraw, you pay a reasonable amount for what has already been provided." },
-    { f: "What does it cost?", a: P.preisSatzKurz },
+    { f: "What does the engagement cost for private individuals?", a: P.preisSatzKurz },
     { f: "Which funding target can I choose?", a: P.rahmenSatz },
     // Wie auf /business: Das Kapital ist nicht an die USA gebunden (GLOBAL_KAPITAL_FREI).
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },

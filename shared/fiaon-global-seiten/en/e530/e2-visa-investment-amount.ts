@@ -22,7 +22,7 @@ import { E2I_FAM_FASSUNG, GROSS_ANTEIL, WERKZEUG, anrechenbar, anteilProzent } f
 import { datumText, prozentText, usdMio, usdText, zahlText } from "../../werkzeuge/kern";
 import { E2I_QUELLEN, E2I_VERTRAG, E2I_ZAHLEN } from "../../e530/e2-visum-investitionssumme";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.en;
 /** Step 1 of the fixed narrative — sentence and “your part” from the one source (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.en.find((x) => x.nr === nr)!;
@@ -63,7 +63,7 @@ export const SEITE: GlobalSeite = {
   schwester: "/business/wissen/e2-visum-investitionssumme",
   art: "wissen",
   seo: {
-    titel: "E-2 visa investment amount 2026: calculator — FIAON Global",
+    titel: "E-2 visa investment amount: calculator — FIAON Global",
     beschreibung: "E-2 visa investment amount: no fixed minimum; what counts is your share of the total cost. Calculator for your share, marginality and documents.",
   },
   stand: S,
@@ -240,7 +240,7 @@ export const SEITE: GlobalSeite = {
     { f: "Does money in the business account count towards the E-2 investment?", a: "Money sitting uncommitted in an account that could be withdrawn at any time is not enough under the manual. It counts once it has been spent on the business or irrevocably committed, for example in an escrow account that releases the funds when the visa is issued. The manual does not expressly say how the consulate treats operating funds for fixed expenses." },
     { f: "Does the investment have to be spent before the visa?", a: "Not in full. It is enough to be in the process of investing: the funds are irrevocably committed and business operations are about to start. A purchase conditional on the visa can qualify if the funds are held in escrow and released once the visa is issued. A mere intention or signed contracts alone are not enough." },
     { f: "What does marginal mean for the E-2 visa?", a: `A marginal business is one that does not have the present or future capacity to generate more than a minimal living for you and your family. It is not marginal if it can generate more income or make a significant economic contribution, generally within ${JAHRE} years from the start of normal business activity (22 CFR 41.51(b)(10)).` },
-    { f: "Which costs make up the total cost of the business?", a: "For a new business, the actual cost of becoming operational: what you have already acquired, plus estimates for everything still needed. For a purchase, generally the purchase cost, normally the fair market value. This is evidenced through invoices, contracts, appraisals, trade association statistics or chamber of commerce estimates." },
+    { f: "Which costs make up the total cost of the business for the E-2 visa?", a: "For a new business, the actual cost of becoming operational: what you have already acquired, plus estimates for everything still needed. For a purchase, generally the purchase cost, normally the fair market value. This is evidenced through invoices, contracts, appraisals, trade association statistics or chamber of commerce estimates." },
     { f: "Is the investment amount assessed again on renewal?", a: "Generally not. Once the consulate has recognised the investment as substantial, the State Department’s manual says this point generally does not need to be assessed again. The exception is a change in ownership, for example when another company acquires the shares (9 FAM 402.9-6(D))." },
   ],
   paket: "global_struktur",

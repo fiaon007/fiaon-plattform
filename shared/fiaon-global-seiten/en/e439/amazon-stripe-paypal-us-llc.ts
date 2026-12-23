@@ -104,7 +104,7 @@ export const SEITE: GlobalSeite = {
     titel: "Amazon seller US LLC non-resident: checks — FIAON Global",
     beschreibung: "Amazon seller US LLC as a non-resident: what Amazon, Stripe, PayPal and Shopify check — ID, EIN, account, W-8 or W-9, sales tax and common restrictions.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 49",
   auge: "Knowledge · Platforms",
@@ -152,7 +152,7 @@ export const SEITE: GlobalSeite = {
         ["PayPal Business", "Tax details for reporting to the IRS; during reviews, business documents such as supplier details, invoices and bank statements", "Complete tax details; products and services within the Acceptable Use Policy; a sales trend that can be explained"],
         ["Shopify Payments (US)", `Name and EIN of the company; a physical business address in the US where the business operations primarily take place; a US checking account in US dollars that can receive ACH transfers; every owner holding ${AB25} or more`, "Name exactly as in the IRS records. Representatives without an SSN or ITIN who live outside the US verify their identity with a photograph of their valid passport"],
       ],
-      fuss: ["Source: the platforms’ help pages, as at October 2026. Each platform sets its own requirements and may ask for further documents."],
+      fuss: ["Source: the platforms’ help pages, as at December 2026. Each platform sets its own requirements and may ask for further documents."],
     },
     {
       typ: "text", id: "amazon", h2: "Amazon seller registration with a US LLC",
@@ -242,7 +242,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        "This page reflects the platforms’ help pages (as at October 2026). The version in force at the time of your registration governs.",
+        "This page reflects the platforms’ help pages (as at December 2026). The version in force at the time of your registration governs.",
         "Not part of your engagement: accounts with marketplaces and payment services, sales tax registrations and ongoing bookkeeping.",
         GLOBAL_AGENT.en.anschrift,
         satz("S8", "en"),
@@ -256,11 +256,11 @@ export const SEITE: GlobalSeite = {
     { f: "Can I sell on Amazon’s US marketplace as a non-resident from Germany?", a: "Yes. Amazon accepts sellers from Europe on its US marketplace. According to Amazon, a US company is not necessarily required for this. For registration, Amazon requires an ID such as a passport, an internationally chargeable credit card and a bank account. It also requires proof of business registration, proof of address from the last 180 days and your tax details. Identity verification by photo or video call follows." },
     { f: "Do I need a US LLC to sell in the US?", a: `Not necessarily. Amazon also accepts sellers from Europe without a US company. It pays the proceeds to an account in Europe via the Amazon Currency Converter. Shopify Payments in the US, by contrast, is open to individuals only if they reside in the US. An LLC there needs an EIN, a US checking account and a US business address. If you manage the LLC from Germany, it remains taxable there (section 10 AO, section 1 KStG).` },
     { f: "Does my US LLC give Amazon a W-9 or a W-8BEN?", a: "That depends on the tax classification of the LLC. If you own it alone and live abroad, you as the owner submit a Form W-8. That is W-8BEN or, for income effectively connected with a US trade or business, W-8ECI. This applies even if you have an ITIN. An LLC with several members, or one taxed as a corporation, submits a W-9 itself. The classification is stated in the EIN application. Whether income is effectively connected is a matter for a US CPA." },
-    { f: "Can I use Stripe with a US LLC without an SSN?", a: `Stripe provides a route for this. If representatives or owners of a US company have neither an SSN nor an ITIN, Stripe expects a tax number from their country of residence. It also expects documents showing that they are not liable to tax in the US. In addition, Stripe records every person holding ${AB25} or more and one person with significant control, each with name, date of birth and address.` },
-    { f: "Can I use Shopify Payments with a US LLC?", a: "Among other things, Shopify requires a full US checking account in US dollars that can receive ACH transfers. It also requires the physical business address in the US where the business operations primarily take place, and the company’s name exactly as in the IRS records. Representatives without an SSN or ITIN who live outside the US can submit a photograph of their valid passport. Individuals, by contrast, need US residence." },
+    { f: "Can I use Stripe with a US LLC without an SSN?", a: `An SSN is not strictly required for this. If representatives or owners of a US company have neither an SSN nor an ITIN, Stripe expects a tax number from their country of residence. It also expects documents showing that they are not liable to tax in the US. In addition, Stripe records every person holding ${AB25} or more and one person with significant control, each with name, date of birth and address.` },
+    { f: "Can I use Shopify Payments with a US LLC?", a: "Yes, if the company meets Shopify’s requirements. These include a full US checking account in US dollars that can receive ACH transfers. It also requires the physical business address in the US where the business operations primarily take place, and the company’s name exactly as in the IRS records. Representatives without an SSN or ITIN who live outside the US can submit a photograph of their valid passport. Individuals, by contrast, need US residence." },
     { f: "When do platforms report my sales to the IRS?", a: "The threshold for Form 1099-K is more than $20,000 across more than 200 transactions in a year. It applies to payments for goods and services through payment platforms and marketplaces. For card payments through a payment processor, there is no minimum. Some states set lower thresholds. How these reports fit with your returns is a matter for a US CPA." },
     { f: "Do I have to remit sales tax myself as an Amazon seller?", a: "For marketplace sales, the marketplace remits the sales tax where the state so provides. In Florida, it confirms to its sellers that it collects the tax. The seller may then not collect sales tax on those sales itself (section 212.05965 of the Florida Statutes). This does not apply to your own shop. There, your company itself is responsible once it passes a state’s threshold. In Florida, the threshold is more than $100,000 of remote sales outside the marketplace in the previous year." },
-    { f: "Why do Stripe or PayPal restrict an account?", a: "The platforms state several reasons. These include businesses on the list of restricted industries, and many disputes and chargebacks. Stripe classifies a dispute rate above 0.75 per cent as high risk. Further reasons are a sudden rise in sales, new product types and long delivery times. Missing details are another. Stripe can hold back proceeds as a reserve; PayPal can limit the account until the matter is resolved. If Stripe closes an account, it gives the reason by email and offers a further review." },
+    { f: "Why do Stripe or PayPal restrict an account?", a: "According to the platforms, the reasons include businesses on the list of restricted industries, and many disputes and chargebacks. Stripe classifies a dispute rate above 0.75 per cent as high risk. Further reasons are a sudden rise in sales, new product types and long delivery times. Missing details are another. Stripe can hold back proceeds as a reserve; PayPal can limit the account until the matter is resolved. If Stripe closes an account, it gives the reason by email and offers a further review." },
   ],
   paket: "global_banking",
   weiter: ["/en/business/e-commerce", "/en/business/knowledge/us-address-and-phone", "/en/business/knowledge/us-bank-account-documents", "/en/business/knowledge/us-llc-german-resident"],

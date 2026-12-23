@@ -48,7 +48,7 @@ export const KOSTEN: GlobalSeite[] = [
       titel: "LLC gründen: Kosten im Überblick — FIAON Global",
       beschreibung: "Was eine US-LLC kostet: Staatsgebühren in Delaware, Florida und Wyoming, laufende Kosten ab dem zweiten Jahr, unser Honorar — mit Quellen und Stand.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     kennung: "FG · 07",
     auge: "Honorar und Ablauf · Kosten",
     h1: "Was eine US-LLC kostet.",
@@ -113,7 +113,7 @@ export const KOSTEN: GlobalSeite[] = [
         zeilen: [
           ["Gründung", STAAT.delaware.gruendung, STAAT.florida.gruendung, STAAT.wyoming.gruendung],
           ["Jährlich", `${STAAT.delaware.jahr} (${STAAT.delaware.jahrName})`, `${STAAT.florida.jahr} (${STAAT.florida.jahrName})`, `${STAAT.wyoming.jahr} (${STAAT.wyoming.jahrName})`],
-          ["Frist", STAAT.delaware.jahrFrist, "1. Januar bis 1. Mai", "Gründungsmonat"],
+          ["Frist", STAAT.delaware.jahrFrist, "1. Januar bis 1. Mai", "erster Tag des Gründungsmonats"],
           ["Bei Verzug", STAAT.delaware.jahrVerzug.replace(/^bei Verzug /, ""), STAAT.florida.jahrVerzug, STAAT.wyoming.jahrVerzug],
           ["Registered Agent", "Pflicht", "Pflicht", "Pflicht"],
           [`Eintragung, übliche Dauer (Stand ${STAATEN_STAND_TEXT.de})`, BUNDESSTAATEN.delaware.eintragungKurz.de, BUNDESSTAATEN.florida.eintragungKurz.de, BUNDESSTAATEN.wyoming.eintragungKurz.de],

@@ -21,6 +21,7 @@
  },
  "ausland": {
   "usd": 250,
+  "laufend": 150,
   "name": "Statement of Foreign Qualification",
   "url": "https://legislature.maine.gov/statutes/31/title31sec1680.html"
  },

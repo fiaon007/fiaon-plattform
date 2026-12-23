@@ -37,7 +37,7 @@ export function korrigiereBeitrag(z: Zeile, liste: readonly RatgeberKorrektur[] 
 /** Beim Start, einmal je Stand der Liste. Fehler halten den Start nie auf. Gibt die Adressen der geänderten Beiträge zurück. */
 export async function ratgeberKorrigieren(sql: any): Promise<{ slug: string; sprache: string; bereich: string }[]> {
   const stand = korrekturStand();
-  const slugs = [...new Set(RATGEBER_KORREKTUREN.map((k) => k.slug))];
+  const slugs = Array.from(new Set(RATGEBER_KORREKTUREN.map((k) => k.slug)));
   if (!slugs.length) return [];
   await sql`ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS korrektur_stand TEXT`;
   await sql`ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS vorfassung JSONB`;

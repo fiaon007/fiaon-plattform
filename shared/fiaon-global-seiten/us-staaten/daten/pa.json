@@ -44,8 +44,8 @@
  },
  "steuer": {
   "koerperschaft": {
-   "kurz_de": "7,49 %",
-   "kurz_en": "7.49%",
+   "kurz_de": "7,49 % (2027: 6,99 %)",
+   "kurz_en": "7.49% (2027: 6.99%)",
    "de": "Lässt sich die LLC wie eine Kapitalgesellschaft besteuern, zahlt sie 2026 7,49 % und 2027 6,99 %; bis 2031 sinkt der Satz auf 4,99 %.",
    "en": "If the LLC is taxed as a corporation, it pays 7.49% in 2026 and 6.99% in 2027; by 2031 the rate falls to 4.99%.",
    "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/corporation-taxes/corporate-net-income-tax"
@@ -71,8 +71,8 @@
  },
  "wirtschaft": [
   {
-   "de": "Pennsylvania hatte 2025 eine Wirtschaftsleistung von rund 1.056 Milliarden $.",
-   "en": "Pennsylvania's economic output was around $1,056 billion in 2025.",
+   "de": "Pennsylvania hatte 2025 eine Wirtschaftsleistung von rund 1,06 Billionen $.",
+   "en": "Pennsylvania's economic output was around $1.06 trillion in 2025.",
    "url": "https://fred.stlouisfed.org/series/PANGSP"
   },
   {
@@ -88,7 +88,7 @@
  ],
  "vorteile": {
   "de": [
-   "Nur 7 $ im Jahr für den Annual Report, den Sie selbst online einreichen können.",
+   "7 $ im Jahr für den Annual Report, den Sie selbst online einreichen können.",
    "Der Satz für Kapitalgesellschaften sinkt jedes Jahr: 7,49 % in 2026, 6,99 % in 2027, 4,99 % ab 2031.",
    "Die Einkommensteuer hat einen einheitlichen Satz von 3,07 %.",
    "Für die LLC ist keine Zeitungsanzeige nötig, anders als für Kapitalgesellschaften.",
@@ -106,13 +106,13 @@
  },
  "nachteile": {
   "de": [
-   "Philadelphia besteuert Gewinn und Umsatz zusätzlich: für 2025 5,71 % auf den Gewinn und rund 1,41 $ je 1.000 $ Umsatz, ohne den früheren Freibetrag von 100.000 $.",
+   "Philadelphia besteuert Gewinn und Umsatz zusätzlich: für 2026 5,65 % auf den Gewinn und rund 1,40 $ je 1.000 $ Umsatz, ohne den früheren Freibetrag von 100.000 $.",
    "Wer den Bericht für 7 $ vergisst, riskiert ab dem Berichtsjahr 2027 die Auflösung und den Verlust des Namens.",
    "Eine LLC aus einem anderen Staat anzumelden kostet 250 $; nach einer Löschung muss sie sich ganz neu registrieren.",
    "Mindestens eine leitende Person steht mit Namen im jährlichen Bericht."
   ],
   "en": [
-   "Philadelphia taxes profit and turnover on top: for 2025, 5.71% on profit and around $1.41 per $1,000 of turnover, without the former $100,000 exemption.",
+   "Philadelphia taxes profit and turnover on top: for 2026, 5.65% on profit and around $1.40 per $1,000 of turnover, without the former $100,000 exemption.",
    "Anyone who forgets the $7 report risks dissolution and loss of the name from the 2027 reporting year.",
    "Registering an LLC from another state costs $250; after a termination it has to register all over again.",
    "At least one person in charge is named in the annual report."
@@ -163,9 +163,9 @@
   },
   {
    "f_de": "Welche Steuer kommt in Philadelphia dazu?",
-   "a_de": "Die Stadt erhebt die Business Income and Receipts Tax auf Gewinn und Umsatz, auch von LLCs. Für 2025 sind es 5,71 % auf den Gewinn und rund 1,41 $ je 1.000 $ Umsatz. Der frühere Freibetrag von 100.000 $ ist seit 2025 weggefallen.",
+   "a_de": "Die Stadt erhebt die Business Income and Receipts Tax auf Gewinn und Umsatz, auch von LLCs. Für 2026 sind es 5,65 % auf den Gewinn und rund 1,40 $ je 1.000 $ Umsatz. Der frühere Freibetrag von 100.000 $ ist seit 2025 weggefallen.",
    "f_en": "Which extra tax applies in Philadelphia?",
-   "a_en": "The city levies the Business Income and Receipts Tax on profit and turnover, including on LLCs. For 2025 it is 5.71% on profit and around $1.41 per $1,000 of turnover. The former $100,000 exemption ended in 2025."
+   "a_en": "The city levies the Business Income and Receipts Tax on profit and turnover, including on LLCs. For 2026 it is 5.65% on profit and around $1.40 per $1,000 of turnover. The former $100,000 exemption ended in 2025."
   }
  ],
  "quellen": [

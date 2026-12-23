@@ -162,7 +162,7 @@ export const SEITE: GlobalSeite = {
         ["Investment review", "CFIUS reviews certain investments by foreign persons", "U.S. Department of the Treasury"],
         ["Notification in Germany", "Notification of the foreign holding with the tax return", "Section 138(2) and (5) AO"],
       ],
-      fuss: ["Details are in the sections below, sources at the end of the page. As of 25 November 2026."],
+      fuss: ["Details are in the sections below, sources at the end of the page. As at December 2026."],
     },
     {
       typ: "text", id: "struktur", h2: "Structure and state: two decisions",
@@ -301,7 +301,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        satz("S10", "en"),
+        "On the day of registration, note two dates: the BE-13 filing within forty-five calendar days and Form 5472, as a rule by 15 April of the following year.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         GLOBAL_PFLICHTHINWEIS.en[2],

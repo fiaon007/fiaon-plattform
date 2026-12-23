@@ -74,7 +74,7 @@ import {
 } from "../werkzeuge/sales-tax-nexus";
 import { datumText, prozentText, usdText, zahlText } from "../werkzeuge/kern";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.de;
 /** Schritt 1 der festen Erzählung — Satz und „Ihr Teil“ wortgleich aus der einen Quelle (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.de.find((x) => x.nr === nr)!;
@@ -201,7 +201,7 @@ export const SEITE: GlobalSeite = {
   art: "wissen",
   seo: {
     titel: "Sales Tax USA: Schwellen je Bundesstaat — FIAON Global",
-    beschreibung: `Sales Tax USA 2026: Schwellen und Sätze von ${z(STAATEN.length)} Bundesstaaten mit amtlicher Quelle, Marktplatz und Lager — der Prüfer zeigt Ihre Ampel je Staat.`,
+    beschreibung: `Sales Tax in den USA: Schwellen und Sätze von ${z(STAATEN.length)} Bundesstaaten mit amtlicher Quelle, Marktplatz und Lager — der Prüfer zeigt Ihre Ampel je Staat.`,
   },
   stand: S,
   erschienen: S,
@@ -242,7 +242,7 @@ export const SEITE: GlobalSeite = {
       beschreibung: `Vergleicht Umsatz und Zahl der Verkäufe mit der amtlichen Sales-Tax-Schwelle von ${z(STAATEN.length)} US-Bundesstaaten, mit Marktplatz-Anteil und Lager, und zeigt eine Ampel je Staat.`,
     },
     {
-      typ: "tabelle", id: "schwellen", h2: "Sales-Tax-Schwellen und Steuersätze der Bundesstaaten 2026",
+      typ: "tabelle", id: "schwellen", h2: "Sales-Tax-Schwellen und Steuersätze der Bundesstaaten",
       lead: "Die Tabelle nennt die Schwelle, ab der ein Händler ohne physische Präsenz im Staat die Sales Tax erheben muss, den Zeitraum, in dem der Staat misst, ob Verkäufe über Marktplätze für die Schwelle des Händlers zählen, und den landesweiten Steuersatz.",
       kopf: ["Staat", "Schwelle", "Zeitraum", "Marktplatz-Verkäufe", "Landesweiter Satz", "Quelle"],
       zeilen: STAATEN.map((s) => [s.name.de, schwelleText(s, "de"), zeitraumText(s, "de"), marktplatzText(s, "de"), sz(ST_SATZ[s.key].wert), ST_BEHOERDE[s.key]]),
@@ -284,7 +284,7 @@ export const SEITE: GlobalSeite = {
         { titel: "Verkäufe je Staat erfassen", text: "Halten Sie Umsatz und Zahl der Verkäufe je Staat fest, getrennt nach eigenem Shop und Marktplätzen. Michigan zählt einen Verkaufsvorgang einmal, auch wenn er mehrere Artikel umfasst." },
         { titel: "Zeitraum des Staats anwenden", text: "Jeder Staat misst anders: Kalifornien, Ohio und viele andere das laufende oder das vorangegangene Kalenderjahr, Texas die vorangegangenen zwölf Kalendermonate, New York die vier vorangegangenen Steuerquartale von März bis Februar. Illinois prüft vierteljährlich die vorangegangenen zwölf Monate, seit 2026 nur noch nach dem Umsatz." },
         { titel: "Registrieren bis zum Stichtag", text: "Washington verlangt die Erhebung ab dem ersten Tag des Monats, der mindestens dreißig Tage nach Erreichen der Schwelle beginnt; North Carolina nach mindestens sechzig, Colorado nach mindestens neunzig Tagen. Tennessee verlangt sie ab dem ersten Tag des dritten Monats nach dem Monat der Schwelle, Michigan ab dem 1. Januar des Folgejahres. Pennsylvania misst das Kalenderjahr und verlangt die Erhebung ab dem 1. April des Folgejahres. New York verlangt die Registrierung binnen dreißig Tagen." },
-        { titel: "Steuer am Lieferort erheben", text: `Ab dem Stichtag schlagen Sie die Steuer auf die Verkäufe in den Staat auf. Dazu kommen in vielen Staaten örtliche Steuern, die sich nach dem Lieferort richten: in Florida die Steuer des Countys, in das geliefert wird, in Georgia die örtliche Steuer am Lieferort. Texas erlaubt Fernverkäufern stattdessen einen einheitlichen örtlichen Satz (single local use tax rate, derzeit ${sz(W.txOrtSatz.wert)}), nach Meldung an die Behörde mit Formular 01-799.` },
+        { titel: "Steuer am Lieferort erheben", text: `Ab dem Stichtag schlagen Sie die Steuer auf die Verkäufe in den Staat auf. Dazu kommen in vielen Staaten örtliche Steuern, die sich nach dem Lieferort richten: in Florida die Steuer des Countys, in das geliefert wird, in Georgia die örtliche Steuer am Lieferort. Texas erlaubt Fernverkäufern stattdessen einen einheitlichen örtlichen Satz (single local use tax rate, ${sz(W.txOrtSatz.wert)} im Jahr 2026; die Behörde legt ihn jedes Jahr neu fest), nach Meldung an die Behörde mit Formular 01-799.` },
         { titel: "Erklären und abführen", text: "Sie geben die Erklärungen in dem Rhythmus ab, den der Staat festlegt, und führen die erhobene Steuer ab. Florida verlangt von Fernverkäufern Registrierung, Erklärung und Zahlung auf elektronischem Weg." },
         { titel: "Weiter beobachten", text: "Die Pflicht kann wieder entfallen, aber nicht von heute auf morgen. In Michigan besteht sie fort, bis ein ganzes Kalenderjahr unter beiden Grenzen vergangen ist. Illinois verlangt, die Schwelle in jedem Quartal neu zu bestimmen." },
       ],
@@ -315,7 +315,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         "Der Prüfer vergleicht Ihre Angaben mit den veröffentlichten Schwellen. Ob und ab wann Sie sich registrieren, regelt das Gesetz des jeweiligen Staats. Steuerfragen stimmen Sie mit Ihrem Steuerberater ab.",
         `Der Prüfer kennt ${z(STAATEN.length)} Staaten und nimmt Ihren höchsten Jahreswert als vorsichtige Näherung für den Zeitraum des Staats. Digitale Produkte, Leistungen und Verkäufe verbundener Unternehmen berücksichtigt er nicht.`,
-        satz("S10", "de"),
+        "Führen Sie für jeden Staat eine Liste: Umsatz, Zahl der Verkäufe, Marktplatz oder eigener Shop, Ware im Lager. So sehen Sie jedes Quartal, ob Sie sich einer Schwelle nähern.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         satz("S8", "de"),
@@ -324,11 +324,11 @@ export const SEITE: GlobalSeite = {
     },
   ],
   fragen: [
-    { f: "Ab welchem Umsatz muss ich in den USA Sales Tax erheben?", a: `Das legt jeder Bundesstaat selbst fest. In ${z(MIT_NIEDRIG.length)} der ${z(STAATEN.length)} Staaten dieser Seite liegt die Schwelle bei ${u(NIEDRIG)} Umsatz im Jahr, in ${liste(MIT_HOCH)} bei ${u(HOCH)}; New York verlangt zusätzlich mehr als ${z(NY_ZAHL)} Verkäufe. ${liste(MIT_ZAHL)} lassen auch ${z(ZAHL_GRENZE)} Verkäufe genügen. Mit einem Lager im Staat ist die Schwelle nach den Regeln vieler Staaten oft nicht maßgeblich.` },
+    { f: "Ab welchem Umsatz muss ich in den USA Sales Tax erheben?", a: `Das legt jeder Bundesstaat selbst fest. In ${z(MIT_NIEDRIG.length)} der ${z(STAATEN.length)} verglichenen Staaten liegt die Schwelle bei ${u(NIEDRIG)} Umsatz im Jahr, in ${liste(MIT_HOCH)} bei ${u(HOCH)}; New York verlangt zusätzlich mehr als ${z(NY_ZAHL)} Verkäufe. ${liste(MIT_ZAHL)} lassen auch ${z(ZAHL_GRENZE)} Verkäufe genügen. Mit einem Lager im Staat ist die Schwelle nach den Regeln vieler Staaten oft nicht maßgeblich.` },
     { f: "Welche US-Bundesstaaten haben keine Sales Tax?", a: `Delaware, Montana, New Hampshire und Oregon erheben keine allgemeine Sales Tax. Delaware besteuert stattdessen die Bruttoeinnahmen des Verkäufers (gross receipts tax). In Alaska erhebt der Staat keine Sales Tax, wohl aber Gemeinden; für Fernverkäufer gilt dort eine landesweite Schwelle von ${u(W.alaskaUmsatz.wert)} Bruttoumsatz im Jahr.` },
-    { f: "Wie hoch ist die Sales Tax in den USA?", a: `Einen einheitlichen Satz gibt es nicht, und eine Umsatzsteuer des Bundes gibt es auch nicht. Jeder Staat setzt eigene Sätze fest, dazu kommen oft Steuern von Countys und Städten. Unter den Staaten dieser Seite reicht der landesweite Satz von ${sz(ST_SATZ_MIN.wert)} in ${ST_SATZ_MIN.s.name.de} bis ${sz(ST_SATZ_MAX.wert)} in ${ST_SATZ_MAX.s.name.de}; die Tabelle nennt jeden. Florida erhebt allgemein ${p(W.flSatz.wert)}, viele Countys schlagen eine eigene Steuer darauf. Die örtliche Steuer richtet sich meist nach dem Lieferort.` },
+    { f: "Wie hoch ist die Sales Tax in den USA?", a: `Einen einheitlichen Satz gibt es nicht, und eine Umsatzsteuer des Bundes gibt es auch nicht. Jeder Staat setzt eigene Sätze fest, dazu kommen oft Steuern von Countys und Städten. Unter den verglichenen Staaten reicht der landesweite Satz von ${sz(ST_SATZ_MIN.wert)} in ${ST_SATZ_MIN.s.name.de} bis ${sz(ST_SATZ_MAX.wert)} in ${ST_SATZ_MAX.s.name.de}; die Tabelle auf der Seite „Sales Tax USA“ nennt jeden. Florida erhebt allgemein ${p(W.flSatz.wert)}, viele Countys schlagen eine eigene Steuer darauf. Die örtliche Steuer richtet sich meist nach dem Lieferort.` },
     { f: "Zählen Amazon-Verkäufe für die Sales-Tax-Schwelle?", a: `Das regelt jeder Staat selbst. ${liste(ZAEHLT)} zählen Verkäufe über Marktplätze mit. ${liste(ZAEHLT_NICHT)} zählen Verkäufe nicht mit, auf die der Marktplatz die Steuer erhebt. Die Steuer auf diese Verkäufe erhebt dann der Marktplatz.` },
-    { f: "Löst ein Amazon-FBA-Lager Sales Tax Nexus aus?", a: "Es kann. Ware in einem Lager im Staat zählt nach den Regeln vieler Staaten als physische Präsenz, auch wenn ein anderer das Lager betreibt: Ohio nennt ein Lager, gleich wer es betreibt, New Jersey Lagerbestand unabhängig vom Eigentümer. Die Umsatzschwelle ist dann oft nicht maßgeblich; Texas wendet sie bei Ware im Lager eines Marktplatzes aber weiter an. Ob Ihre FBA-Ware darunter fällt, klären Sie mit Ihrem Steuerberater." },
+    { f: "Löst ein Amazon-FBA-Lager Sales Tax Nexus aus?", a: "Ja, das ist möglich. Ware in einem Lager im Staat zählt nach den Regeln vieler Staaten als physische Präsenz, auch wenn ein anderer das Lager betreibt: Ohio nennt ein Lager, gleich wer es betreibt, New Jersey Lagerbestand unabhängig vom Eigentümer. Die Umsatzschwelle ist dann oft nicht maßgeblich; Texas wendet sie bei Ware im Lager eines Marktplatzes aber weiter an. Ob Ihre FBA-Ware darunter fällt, klären Sie mit Ihrem Steuerberater." },
     { f: "Was ist der Unterschied zwischen Sales Tax und Use Tax?", a: "Die Sales Tax erhebt der Verkäufer beim Verkauf und führt sie an den Staat ab. Erhebt er sie nicht, schuldet der Käufer im Staat dieselbe Steuer zum selben Satz als Use Tax. So beschreibt es der Supreme Court im Wayfair-Urteil. Weil Privatkunden die Use Tax selten zahlen, verlangen die Staaten die Erhebung vom Verkäufer." },
     { f: "Muss ich als Händler aus Deutschland in den USA Sales Tax abführen?", a: "Das hängt nicht vom Sitz ab, sondern von den Lieferungen in den einzelnen Staat. Überschreiten Sie dort die Schwelle, verlangt der Staat in der Regel die Erhebung, gleich ob Sie als GmbH, AG oder LLC verkaufen; Michigan nennt ausdrücklich auch Verkäufer außerhalb der USA. Ein Lager im Staat kann schon ohne Schwelle genügen. Wie Sie ohne US-Gesellschaft behandelt werden, regelt der Staat; klären Sie das mit Ihrem Steuerberater." },
     { f: "Wann muss ich mich nach Überschreiten der Sales-Tax-Schwelle registrieren?", a: "Jeder Staat setzt einen eigenen Stichtag. Washington verlangt die Erhebung ab dem ersten Tag des Monats, der mindestens dreißig Tage nach Erreichen der Schwelle beginnt, North Carolina nach mindestens sechzig, Colorado nach mindestens neunzig Tagen. Michigan verlangt sie ab dem 1. Januar des Folgejahres, New York die Registrierung binnen dreißig Tagen." },

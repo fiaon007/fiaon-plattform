@@ -13,8 +13,8 @@
   "usd": 800,
   "turnus": "jaehrlich",
   "name": "LLC Annual Tax",
-  "frist_de": "15. April; im ersten Jahr in der Mitte des vierten Monats nach der Eintragung. Dazu alle zwei Jahre das Statement of Information für 20 $.",
-  "frist_en": "15 April; in the first year on the 15th day of the fourth month after filing. In addition, the Statement of Information for $20 every two years.",
+  "frist_de": "15. April; im ersten Jahr am fünfzehnten Tag des vierten Monats, der Monat der Eintragung zählt mit. Dazu alle zwei Jahre das Statement of Information für 20 $.",
+  "frist_en": "15 April; in the first year on the 15th day of the fourth month, counting the month of filing as the first. In addition, the Statement of Information for $20 every two years.",
   "verzug_de": "Fehlt das Statement of Information, kostet das 250 $ Strafe. Die 800 $ laufen weiter, bis die LLC gelöscht ist.",
   "verzug_en": "A missing Statement of Information costs a $250 penalty. The $800 continues until the LLC is cancelled.",
   "url": "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html"
@@ -89,16 +89,16 @@
  "vorteile": {
   "de": [
    "Kalifornien ist der größte Markt der USA: mehr als 4,5 Billionen $ Wirtschaftsleistung im Jahr.",
-   "Die Eintragung selbst kostet nur 70 $, auch für eine LLC aus einem anderen Staat.",
+   "Die Eintragung selbst kostet 70 $, auch für eine LLC aus einem anderen Staat.",
    "Beginnt das erste Steuerjahr ab dem 1. Januar 2027, beträgt die Jahressteuer im ersten Jahr 400 $ statt 800 $.",
-   "Wer die LLC im ersten Jahr mit dem Kurzformular wieder löscht, schuldet für dieses Jahr keine 800 $.",
+   "Eine LLC ohne Geschäft und ohne Schulden lässt sich in den ersten zwölf Monaten mit dem Kurzformular löschen. Die Jahressteuer für dieses Jahr entfällt dann.",
    "Software und IT ist die stärkste einzelne Branche bei neuen Projekten ausländischer Firmen: 525 seit Mitte 2016."
   ],
   "en": [
    "California is the largest market in the US, with more than $4.5 trillion of output a year.",
    "Registration itself costs $70, even for an LLC from another state.",
    "If the first tax year begins on or after 1 January 2027, the annual tax is $400 instead of $800 in the first year.",
-   "Anyone who cancels the LLC in its first year using the short form does not owe the $800 for that year.",
+   "An LLC with no business activity and no debts can be cancelled with the short form within its first twelve months. The annual tax for that year then falls away.",
    "Software and IT is the strongest single sector for new projects by foreign companies: 525 since mid-2016."
   ]
  },
@@ -107,14 +107,14 @@
    "Jede LLC zahlt 800 $ im Jahr, auch ohne Umsatz und auch bei Verlust.",
    "Ab 250.000 $ Umsatz kommt die LLC-Fee dazu, von 900 $ bis 11.790 $. Sie hängt am Umsatz, nicht am Gewinn.",
    "Die Einkommensteuer reicht bis 13,3 %, und die Körperschaftsteuer liegt bei 8,84 %.",
-   "Der Umsatzsteuersatz des Staats ist mit 7,25 % der höchste der USA.",
+   "Der Umsatzsteuersatz des Staats ist mit 7,25 % der höchste der USA. Ab dem 1. Januar 2027 gilt die Umsatzsteuer auch für Standardsoftware, die online genutzt wird (SaaS).",
    "Manager oder Mitglieder stehen öffentlich im Online-Register."
   ],
   "en": [
    "Every LLC pays $800 a year, even without turnover and even when making a loss.",
    "From $250,000 of turnover the LLC fee is added, from $900 to $11,790. It depends on turnover, not profit.",
    "Personal income tax reaches 13.3%, and corporate income tax is 8.84%.",
-   "The state sales tax rate of 7.25% is the highest in the US.",
+   "The state sales tax rate of 7.25% is the highest in the US. From 1 January 2027 sales tax also applies to standard software used online (SaaS).",
    "Managers or members are shown publicly in the online register."
   ]
  },
@@ -159,9 +159,9 @@
   },
   {
    "f_de": "Muss eine LLC ohne Umsatz in Kalifornien 800 $ zahlen?",
-   "a_de": "Ja. Die Jahressteuer fällt an, solange die LLC in Kalifornien eingetragen ist, auch ohne Umsatz. Sie endet erst mit der Löschung beim Secretary of State. Wer die LLC innerhalb des ersten Jahres mit dem Kurzformular löscht, schuldet die 800 $ für dieses Jahr nicht.",
+   "a_de": "Ja. Die Jahressteuer fällt an, solange die LLC in Kalifornien eingetragen ist, auch ohne Umsatz. Sie endet erst mit der Löschung beim Secretary of State. Eine Ausnahme gibt es für eine LLC, die noch kein Geschäft gemacht und keine Schulden hat: Wird sie in den ersten zwölf Monaten mit dem Kurzformular gelöscht, entfällt die Steuer für dieses Jahr.",
    "f_en": "Does an LLC without turnover have to pay $800 in California?",
-   "a_en": "Yes. The annual tax is due for as long as the LLC is registered in California, even without turnover. It only ends when the LLC is cancelled with the Secretary of State. Anyone who cancels within the first year using the short form does not owe the $800 for that year."
+   "a_en": "Yes. The annual tax is due for as long as the LLC is registered in California, even without turnover. It only ends when the LLC is cancelled with the Secretary of State. There is one exception for an LLC that has not yet done any business and has no debts: if it is cancelled with the short form within its first twelve months, the tax for that year falls away."
   },
   {
    "f_de": "Wie hoch ist die LLC-Fee in Kalifornien?",

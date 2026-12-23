@@ -148,9 +148,9 @@ const de: GlobalSeite = {
       lead: "Vier Grundsätze, an denen sich die Arbeit von FIAON Global messen lässt.",
       karten: [
         { tag: "Klarheit", titel: "Jede Zahl mit Quelle", text: "Gebühren, Steuern und Fristen stehen auf fiaon.com mit amtlicher Quelle und dem Tag der Prüfung." },
-        { tag: "Ausführung", titel: "Erledigen statt erklären", text: "Sein Team meldet die Gesellschaft beim Bundesstaat an, beantragt die Steuernummern und behält die Fristen im Blick." },
+        { tag: "Ausführung", titel: "Erledigen statt erklären", text: "Sein Team meldet die Gesellschaft über Partner in den USA an, beantragt die Steuernummern und behält die Fristen im Blick." },
         { tag: "Offenheit", titel: "Alles nachprüfbar", text: "Register, Vertragspartner, Zahlung und Vertrag stehen offen auf einer Seite.", pfad: SERIOES_PFAD.de },
-        { tag: "Nähe", titel: "Ein Ansprechpartner", text: "Jedes Mandat hat einen festen Ansprechpartner, vom Erstgespräch bis zur laufenden Betreuung." },
+        { tag: "Nähe", titel: "Ein Ansprechpartner", text: "Jedes Mandat hat einen festen Ansprechpartner, vom Start bis zur laufenden Betreuung." },
       ],
     },
     {
@@ -204,7 +204,7 @@ const de: GlobalSeite = {
     },
     {
       typ: "karten", id: "werkzeuge", h2: "Werkzeuge zum Selbstrechnen", spalten: 2,
-      lead: "Rechner und Prüfer von FIAON Global zu diesen Fachgebieten. Sie laufen im Browser, mit amtlichen Zahlen, Quelle und Stand.",
+      lead: "Rechner und Prüfer von FIAON Global zu diesen Fachgebieten. Sie laufen im Browser; jede Zahl nennt Quelle und Stand.",
       karten: [
         { tag: "Fristen", titel: "Fristen-Planer für die US-LLC", text: "Alle Termine von Bund und Bundesstaat als Kalender-Datei.", pfad: "/business/wissen/us-llc-fristen" },
         { tag: "Planung", titel: "Budget für den Markteintritt", text: "Personal, Büro, Reisen und Abgaben als Budget je Monat.", pfad: "/business/wissen/markteintritt-usa-kosten" },
@@ -276,9 +276,9 @@ const en: GlobalSeite = {
       lead: "Four principles by which the work of FIAON Global can be measured.",
       karten: [
         { tag: "Clarity", titel: "Every figure with its source", text: "Fees, taxes and deadlines are shown on fiaon.com with their official source and the date they were checked." },
-        { tag: "Execution", titel: "Doing, not just explaining", text: "His team files the company with the state, applies for the tax numbers and keeps track of the deadlines." },
+        { tag: "Execution", titel: "Doing, not just explaining", text: "His team files the company through partners in the United States, applies for the tax numbers and keeps track of the deadlines." },
         { tag: "Openness", titel: "Everything open to checking", text: "Register, contracting party, payment and agreement are set out openly on one page.", pfad: SERIOES_PFAD.en },
-        { tag: "Proximity", titel: "One dedicated contact", text: "Every engagement has one dedicated contact, from the introductory call to ongoing administration." },
+        { tag: "Proximity", titel: "One dedicated contact", text: "Every engagement has one dedicated contact, from the start of work to ongoing administration." },
       ],
     },
     {
@@ -286,7 +286,7 @@ const en: GlobalSeite = {
       lead: `From the entry on the register to the tools for business owners: the path of ${F.name} under ${F.director}.`,
       etappen: [
         { titel: "Incorporated in London", dauer: "3 July 2026", text: `Companies House registers ${F.name} under number ${F.companyNo}. ${F.director} is its director and company secretary from the first day.` },
-        { titel: "FIAON Global launches", dauer: "September 2026", text: "The business consultancy for a US company of your own goes online, from the introductory call to the engagement on fiaon.com." },
+        { titel: "FIAON Global launches", dauer: "September 2026", text: "The business consultancy for a US company of your own goes online, from the initial call to the engagement on fiaon.com." },
         { titel: "Comment on US business", dauer: "2 November 2026", text: "For an article on industrial companies drawn to the United States, he explains when a US company of your own pays off." },
         { titel: "London and Miami", dauer: "December 2026", text: "Numbers in London and Miami join the German and the Californian telephone numbers." },
         { titel: "Tools for business owners", dauer: "December 2026", text: `${WERKZEUGE_ZAHL.en.charAt(0).toUpperCase()}${WERKZEUGE_ZAHL.en.slice(1)} calculators and checkers with official sources, along with new guides and a data page to download.` },
@@ -330,7 +330,7 @@ const en: GlobalSeite = {
     },
     {
       typ: "karten", id: "werkzeuge", h2: "Tools to run your own figures", spalten: 2,
-      lead: "Calculators and checkers from FIAON Global on these areas. They run in the browser, with official figures, their source and the date checked.",
+      lead: "Calculators and checkers from FIAON Global on these areas. They run in the browser; every figure states its source and the date checked.",
       karten: [
         { tag: "Deadlines", titel: "Deadline planner for a US LLC", text: "All federal and state dates as a calendar file.", pfad: "/en/business/knowledge/us-llc-deadlines" },
         { tag: "Planning", titel: "Budget for US market entry", text: "Staff, office, travel and payroll taxes as a monthly budget.", pfad: "/en/business/knowledge/us-market-entry-costs" },

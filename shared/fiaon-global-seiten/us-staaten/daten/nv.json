@@ -26,8 +26,8 @@
  },
  "express": {
   "ja": false,
-  "de": "Online eingereichte Anträge werden laut Secretary of State noch am selben Tag bearbeitet, auf Papier dauert es rund dreißig Tage.",
-  "en": "According to the Secretary of State, online filings are processed immediately, while paper takes around thirty days.",
+  "de": "Online eingereichte Anträge werden laut Secretary of State gleich nach dem Eingang bearbeitet, auf Papier dauert es rund dreißig Tage.",
+  "en": "According to the Secretary of State, online filings are processed on receipt, while paper takes around thirty days.",
   "url": "https://www.clarkcountynv.gov/adobe/assets/urn:aaid:aem:13f14f8d-6a0d-4e3f-a5e9-0154131438c9/original/as/sidewalk-vendor-sos-presentation.pdf"
  },
  "veroeffentlichung": {
@@ -52,8 +52,8 @@
   },
   "eigene": {
    "ja": true,
-   "de": "Commerce Tax auf den Bruttoumsatz in Nevada, erst ab mehr als 4 Mio. $ im Geschäftsjahr. Arbeitgeber zahlen zusätzlich 1,17 % auf Löhne oberhalb des Freibetrags von 50.000 $.",
-   "en": "Commerce tax on Nevada gross revenue, only above $4 million per fiscal year. Employers also pay 1.17% on wages above the $50,000 allowance.",
+   "de": "Commerce Tax auf den Bruttoumsatz in Nevada, erst ab mehr als 4 Mio. $ im Geschäftsjahr. Arbeitgeber zahlen zusätzlich 1,17 % auf Löhne oberhalb des Freibetrags von 50.000 $ je Quartal.",
+   "en": "Commerce tax on Nevada gross revenue, only above $4 million per fiscal year. Employers also pay 1.17% on wages above the allowance of $50,000 per quarter.",
    "url": "https://tax.nv.gov/tax-types/commerce-tax/"
   },
   "einkommen": {
@@ -90,13 +90,13 @@
   "de": [
    "Nevada erhebt keine Einkommensteuer und keine Gewinnsteuer auf Unternehmen.",
    "Die Commerce Tax greift erst ab mehr als 4 Mio. $ Umsatz in Nevada im Geschäftsjahr.",
-   "Online eingereichte Gründungen werden laut Secretary of State noch am selben Tag bearbeitet.",
+   "Online eingereichte Gründungen werden laut Secretary of State gleich nach dem Eingang bearbeitet.",
    "Führt ein Manager die LLC, steht in der Gründungsurkunde der Manager statt der Inhaber."
   ],
   "en": [
    "Nevada has no personal income tax and no corporate income tax.",
    "The commerce tax only applies above $4 million of Nevada revenue in the fiscal year.",
-   "Formations filed online are processed immediately, according to the Secretary of State.",
+   "Formations filed online are processed on receipt, according to the Secretary of State.",
    "If a manager runs the LLC, the articles name the manager rather than the owners."
   ]
  },

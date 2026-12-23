@@ -129,7 +129,7 @@ export const SEITE: GlobalSeite = {
         ["SSN", "Form SS-5", "With the SSA, with evidence of identity, age and immigration status", "Section on the SSN on this page"],
       ],
       fuss: [
-        "Based on the Instructions for Form SS-4 (December 2026 revision), the IRS pages on the EIN and the ITIN and the instructions for Form W-7; as at 23 December 2026. This table gives no processing time; that is set by the authority.",
+        "Based on the Instructions for Form SS-4 (December 2026 revision), the IRS pages on the EIN and the ITIN and the instructions for Form W-7; as at 23 December 2026. The processing times are set out in the articles on the EIN and the ITIN.",
         "Use only one route to an EIN for each company; the IRS issues one EIN per responsible party per day. The IRS never charges a fee for an EIN.",
       ],
     },

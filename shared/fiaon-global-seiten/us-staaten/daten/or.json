@@ -21,6 +21,7 @@
  },
  "ausland": {
   "usd": 275,
+  "laufend": 275,
   "name": "Application for Authority",
   "url": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf"
  },

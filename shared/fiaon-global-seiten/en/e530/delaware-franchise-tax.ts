@@ -22,7 +22,7 @@ import { WERKZEUG, llcSteuer, nennwertKapital, steuerNachAktien, steuerNachKapit
 import { datumText, prozentText, usdGenau, usdText, zahlText } from "../../werkzeuge/kern";
 import { DFT_HB400, DFT_QUELLEN, DFT_ZAHLEN } from "../../e530/delaware-franchise-tax";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.en;
 /** Step 1 of the fixed narrative — sentence and “your part” from the one source (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.en.find((x) => x.nr === nr)!;
@@ -120,7 +120,7 @@ export const SEITE: GlobalSeite = {
         ["Foreign corporation (registered in Delaware)", "no franchise tax", u(DFT_ZAHLEN.auslandBericht.wert), "30 June", `${u(DFT_ZAHLEN.auslandStrafe.wert)} penalty (8 Del. C. § 391(a)(8)); the Division’s page states ${u(DFT_ZAHLEN.auslandStrafeDivision.wert)}`],
       ],
       fuss: [
-        "Sources: Division of Corporations (Franchise Taxes, How to Calculate Franchise Taxes, Alternative Entity Tax), 8 Del. C. §§ 391(a)(8) and 502 to 504, 6 Del. C. § 18-1107 and House Bill 400 (85 Del. Laws c. 273); figures as at 25 November 2026.",
+        "Sources: Division of Corporations (Franchise Taxes, How to Calculate Franchise Taxes, Alternative Entity Tax), 8 Del. C. §§ 391(a)(8) and 502 to 504, 6 Del. C. § 18-1107 and House Bill 400 (85 Del. Laws c. 273); figures as at 23 December 2026.",
         `A corporation that did not exist for the whole year pays a prorated tax (8 Del. C. § 503(d)). The LLC annual tax is never prorated. A GP pays it if it has filed a statement of partnership existence (6 Del. C. § 15-1208(a)). A large corporate filer is only a listed corporation with revenue or assets of at least ${u(Z.grossSchwelle.wert)}, and with revenue and assets of at least ${u(Z.grossSchwelleJe.wert)} each (§ 503(c)).`,
       ],
     },
@@ -130,7 +130,7 @@ export const SEITE: GlobalSeite = {
         `A corporation pays the lower of two amounts (8 Del. C. § 503(a)). The first is the authorised shares method. It depends solely on the number of authorised shares in the certificate of incorporation, all classes together (§ 503(g)). For ${z(Z.aktienMindestBis.wert)} shares or fewer the tax is ${u(Z.aktienMindest.wert)}; for ${z(Z.aktienMindestBis.wert + 1)} to ${z(Z.aktienStufe2Bis.wert)} shares it is ${u(Z.aktienStufe2.wert)}. Each further ${z(Z.aktienBlock.wert)} shares, or part of that number, adds ${u(Z.aktienJeBlock.wert)}. The Division gives two worked examples: ${z(10_005)} authorised shares give ${u(steuerNachAktien(10_005))}, and ${z(100_000)} shares give ${u(steuerNachAktien(100_000))}. Issued shares play no part in this method.`,
         `The second is the assumed par value capital method. It asks what assets stand behind the shares. The corporation divides its total gross assets by the number of all issued shares to arrive at an assumed par value per share (assumed par). The authorised shares are multiplied by this value. Shares whose own par value is higher count at their own par value. The result, the assumed par value capital, is taxed at ${u(Z.kapitalJeMillion.wert)} per million or part of a million, with a minimum of ${u(Z.kapitalMindest.wert)}. Both methods are capped at ${u(Z.hoechst.wert)}; a large corporate filer pays ${u(Z.grossFiler.wert)} instead of this maximum.`,
         "Total gross assets means the total assets the corporation reports to the US tax authority, the IRS, on Form 1120, Schedule L, for the financial year ending in the tax year (8 Del. C. § 503(i)). The figure is net of allowances for bad debts, depreciation and amortisation; goodwill counts at the value shown in the corporation’s accounts. A corporation using this method states its issued shares, including treasury shares, and its total gross assets in the annual report. Without these figures, the authorised shares method applies (§ 503(b)).",
-        `Shares without par value count at ${u(Z.ohneNennwertJeAktie.wert)} per share under the second method. The tax on that is ${u(Z.ohneNennwertMindest.wert)} for ${u(Z.ohneNennwertMindestBis.wert)} or less, ${u(Z.ohneNennwertStufe2.wert)} above that to ${u(Z.ohneNennwertStufe2Bis.wert)}, and ${u(Z.ohneNennwertJeBlock.wert)} for each further million; the minimum tax for this method remains ${u(Z.kapitalMindest.wert)}. For such shares, the Division states that the authorised shares method always gives the lower amount.`,
+        `Shares without par value count at ${u(Z.ohneNennwertJeAktie.wert)} per share under the second method. The tax on that is ${u(Z.ohneNennwertMindest.wert)} for ${u(Z.ohneNennwertMindestBis.wert)} or less, ${u(Z.ohneNennwertStufe2.wert)} above that to ${u(Z.ohneNennwertStufe2Bis.wert)}, and ${u(Z.ohneNennwertJeBlock.wert)} for each further million or part of one; the minimum tax for this method remains ${u(Z.kapitalMindest.wert)}. For such shares, the Division states that the authorised shares method always gives the lower amount.`,
         "If a corporation has several classes of shares, such as common and preferred, the authorised shares method counts the shares of all classes together (§ 503(g)). Under the assumed par value capital method, each class counts at the higher of the assumed par and its own par value, and the parts are added up (§ 503(a)(2)). The calculator on this page works with a single par value. If all classes have the same par value, enter the total of all authorised shares.",
         "For any period in which a corporation has not carried on any of the activities for which it was incorporated, the statute provides for half the rate. The corporation states this in its annual report; the Secretary of State may require a supplemental affidavit (§ 503(f)). The calculator does not take this special case into account.",
       ],
@@ -147,7 +147,7 @@ export const SEITE: GlobalSeite = {
       ],
     },
     {
-      typ: "text", id: "hohe-rechnung", h2: "Why the Delaware franchise tax bill often looks alarmingly high",
+      typ: "text", id: "hohe-rechnung", h2: "Why the Delaware franchise tax bill often looks so high",
       absaetze: [
         `A notice for ${u(START_AKTIEN_STEUER)} sent to a young corporation with hardly any assets is not a misprint. The Division of Corporations says so itself on its calculation page: the annual assessment is based on the authorised shares. The lower method only applies once the annual report states the issued shares and the gross assets (8 Del. C. § 503(b)). If a corporation does not file a complete report, the Secretary of State assesses the tax under the authorised shares method (§ 502(c)).`,
         `An example using the figures the calculator shows when it loads: a corporation authorised ${z(START.aktien)} shares at a par value of ${usdGenau(START.nennwert, "en")} when it was incorporated. Under the authorised shares method that gives ${u(Z.aktienStufe2.wert)} for the first ${z(Z.aktienStufe2Bis.wert)} and ${z(START_BLOECKE)} × ${u(Z.aktienJeBlock.wert)} for the rest, ${u(START_AKTIEN_STEUER)} in total. If the corporation has issued ${z(START.ausgegeben)} shares and holds ${u(START.vermoegen)} in gross assets, the assumed par is ${usdGenau(START_KAP.angenommen, "en")} per share. The assumed capital is then ${u(START_KAP.kapitalMikro / 1e6)}, less than one million: the tax is ${u(START_KAP_STEUER)}.`,
@@ -187,7 +187,7 @@ export const SEITE: GlobalSeite = {
         [d("2028-03-01"), "Corporation", `Annual report and balance of the tax for tax year ${Z.llcNeuAbJahr.wert + 1}`],
       ],
       fuss: [
-        "Sources: Division of Corporations (Franchise Taxes, Quarterly Estimated Taxes, Alternative Entity Tax) and 8 Del. C. § 504; as at 25 November 2026.",
+        "Sources: Division of Corporations (Franchise Taxes, Quarterly Estimated Taxes, Alternative Entity Tax) and 8 Del. C. § 504; as at 23 December 2026.",
         "The Division requires payment to be received on or before the due date.",
       ],
     },
@@ -231,7 +231,7 @@ export const SEITE: GlobalSeite = {
       punkte: [
         PFLICHTENKALENDER,
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil}`,
-        `${TEIL.bedingung}: ${satz("S3", "en")} The Division of Corporations assesses the tax.`,
+        `${TEIL.bedingung}: The LLC’s annual tax is due for every calendar year in which it is on the register. If the formation takes effect in January, the tax begins with the new year.`,
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
@@ -240,11 +240,11 @@ export const SEITE: GlobalSeite = {
       punkte: [
         "The calculator gives a guide based on your details, not an assessment. The Division of Corporations assesses the tax; your annual report and the Division’s notice are what count. Please discuss tax questions with your tax adviser.",
         "The calculator works with a single par value for all authorised shares, without the half rate under § 503(f) and without apportionment in the year of incorporation or after a change in shares. Estimated payments are based on the previous year’s tax; the calculator assumes it was the same.",
-        satz("S10", "en"),
+        "Save the receipt after every payment. Delaware issues a certificate of good standing once the tax has been paid.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         satz("S8", "en"),
-        "Figures as at 25 November 2026, checked against the Division of Corporations’ pages and the Delaware Code. Delaware may change amounts and deadlines. This page explains the fundamentals. Independently licensed tax advisers and lawyers handle your individual case.",
+        "Figures as at 23 December 2026, checked against the Division of Corporations’ pages and the Delaware Code. Delaware may change amounts and deadlines. This page explains the fundamentals. Independently licensed tax advisers and lawyers handle your individual case.",
       ],
     },
   ],

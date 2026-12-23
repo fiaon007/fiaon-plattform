@@ -25,7 +25,7 @@ export const STAAT_EN = {
   delaware: {
     gruendung: "$110", gruendungDetail: "Certificate of Formation",
     jahr: "$400", jahrName: "annual LLC tax", jahrFrist: "1 June of the following year", jahrVerzug: "if late, $200 plus 1.5% per month",
-    jahrAlt: "From tax year 2026 (first due on 1 June 2027); until tax year 2025 the tax was $300.",
+    jahrAlt: "The annual tax of $400 applies from tax year 2026 (first due on 1 June 2027); until tax year 2025 it was $300.",
     corp: "Corporations: annual report $50 and franchise tax of at least $175 (authorised shares method) or $400 (assumed par value capital method), due on 1 March",
     agent: "required, with an office in Delaware",
   },

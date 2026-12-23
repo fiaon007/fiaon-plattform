@@ -65,8 +65,6 @@ const kurzSchritte = (land: SatzLand): { titel: string; text: string }[] =>
 
 /** Responsibility for tax questions — says who is responsible, not what a partner is currently doing (style guide 5.11). */
 const STEUERFRAGEN = "Tax questions rest with independently licensed partner tax advisers";
-/** E-530 Korb A Teil 2 (review 25.11.): e-commerce, agencies and construction cite section 138 AO — this is the sentence for it. */
-const MELDUNG_138 = "If you live in Germany, your shareholding in the US company must be reported to the tax office (section 138 of the German Fiscal Code, AO).";
 
 export const ZIELGRUPPEN_EN: GlobalSeite[] = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -141,9 +139,9 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Can my GmbH own a US LLC or corporation?", a: "Yes. A GmbH, AG or holding company can be the shareholder of an LLC or corporation just as a natural person can. In that case we need the commercial register extract of the parent company. If you request your proposal via the fee calculator, you personally become the shareholder; if your GmbH is to hold the shares, we agree this with you in a call." },
-      { f: "Is a US subsidiary taxed in the US?", a: `That depends on the legal form, the activity and the place of management. ${STEUERFRAGEN}; your tax adviser handles the ongoing tax return.` },
+      { f: "Is a US subsidiary taxed in the US?", a: `A corporation is: it pays 21% federal tax on its profit in the US. If an LLC belongs solely to your GmbH and makes no election, the GmbH is taxed in the US on profit from business there. ${STEUERFRAGEN}; your tax adviser handles the ongoing tax return.` },
       { f: "Does FIAON also handle visas for employees?", a: "No. Visas, payroll and transfer pricing are not part of your engagement." },
-      { f: "How long does it take to set up a US subsidiary?", a: "That depends on the state and on the parent company’s documents. The usual timings for each step are on the “Process” page." },
+      { f: "How long does it take to set up a US subsidiary?", a: "Delaware usually registers in one or two business days with express, Wyoming in around three business days and Florida often in around two weeks (as at October 2026). The time for the parent company’s documents is added. The usual timings for each step are on the “Process” page." },
     ],
     paket: "global_banking",
     weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten", "/en/business/knowledge/posting-employees-to-the-us"].map(globalEnPfad),
@@ -198,7 +196,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         typ: "hinweis", id: "steuern", h2: "Obligations when selling in the US",
         punkte: [
           "Sales tax: in the US the states levy their own sales taxes with their own thresholds. Whether and where your company has to register is something you clarify with a US certified public accountant (CPA). It is not part of your engagement.",
-          MELDUNG_138,
+          "If you sell through a marketplace, in many states the marketplace collects the sales tax and pays it over. For sales in your own shop, your company is responsible once it passes a state’s threshold and, in many states, also if it holds stock of its own there.",
           `${GLOBAL_AGENT.en.anschrift} Parcels cannot be accepted there.`,
           GLOBAL_PFLICHTHINWEIS.en[0],
           GLOBAL_PFLICHTHINWEIS.en[1],
@@ -275,14 +273,14 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         punkte: [
           GLOBAL_PFLICHTHINWEIS.en[0],
           "If you or your employees work in the US, visas and US employment law must be taken into account. Neither is part of your engagement.",
-          MELDUNG_138,
+          "US clients often ask for a tax form before the first payment. For an LLC wholly owned by one owner abroad, it is generally a W-8 from the owner, not a W-9 from the company.",
           "Your engagement includes your company’s operating agreement, not your client contracts. Have a US lawyer check those.",
         ],
       },
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: KARTE_LEAD, paket: "global_struktur" },
     ],
     fragen: [
-      { f: "Why do US clients ask for a US tax number?", a: "US companies ask suppliers for a tax number and a tax form (W-9 or W-8) because they report payments to the tax authority. With a US company of your own and an EIN, you answer this request as a US business. Which form your company completes is something you clarify with a US certified public accountant (CPA)." },
+      { f: "Why do US clients ask for a US tax number?", a: "US companies ask suppliers for a tax number and a tax form (W-9 or W-8) because they report payments to the tax authority. With a US company of your own, you have an EIN. If the LLC is wholly owned by one owner abroad, that owner generally provides a Form W-8, rather than the company a W-9. You clarify your own case with a US certified public accountant (CPA)." },
       { f: "Do I need a corporation for US investors?", a: "Generally yes. Investors in the US usually expect a corporation. Your engagement provides for an LLC; whether a corporation is an option for your plans is something we discuss in the initial call." },
       { f: "Who reviews my client contracts?", a: "A US lawyer whom you instruct yourself. Your engagement includes the operating agreement and formation documents for your company." },
     ],
@@ -341,7 +339,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
           "Your company decides on every financing offer and enters into the loan agreement in its own name.",
           satz("S11", "en"),
           "Acquiring property in the US brings its own tax and reporting obligations. You clarify these with a US certified public accountant (CPA) and your tax adviser.",
-          MELDUNG_138,
+          "If an owner based abroad sells US property, the buyer generally withholds 15 per cent of the purchase amount for US tax under FIRPTA. You reclaim any excess withheld through the US tax return.",
           GLOBAL_PFLICHTHINWEIS.en[0],
         ],
       },

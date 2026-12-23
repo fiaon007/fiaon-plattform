@@ -244,7 +244,7 @@ const en: GlobalSeite = {
     {
       typ: "karten", id: "mehr", h2: "More facts about FIAON Global", spalten: 3,
       karten: [
-        { tag: "Client experience", titel: "The engagement from the inside", text: "Introductory call, contract, invoice, the portal “My engagement” and one dedicated contact.", pfad: "/en/business/client-experience" },
+        { tag: "Client experience", titel: "The engagement from the inside", text: "Initial call, contract, invoice, the portal “My engagement” and one dedicated contact.", pfad: "/en/business/client-experience" },
         { tag: "Engagements", titel: "Who we work for", text: "The profile of our engagements — and why we name clients only with their consent.", pfad: "/en/business/references" },
         { tag: "Press", titel: "Press and media", text: "The company in a few sentences, the facts for editors and the route to us.", pfad: "/en/business/press" },
         gruenderKarte("en"),

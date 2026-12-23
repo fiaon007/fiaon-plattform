@@ -38,7 +38,7 @@
  },
  "register": {
   "inhaber": "teilweise",
-  "de": "Der Jahresbericht fragt nach Namen und Adressen der Geschäftspartner; Statusauskünfte über jede Firma kann jeder online abrufen (gegen Gebühr).",
+  "de": "Der Jahresbericht fragt nach Namen und Adressen der Gesellschafter; Statusauskünfte über jede Firma kann jeder online abrufen (gegen Gebühr).",
   "en": "The annual report asks for the names and addresses of the business partners; anyone can retrieve status reports on any company online for a fee.",
   "url": "https://account.business.nj.gov/filings/annual-report"
  },
@@ -89,14 +89,14 @@
  "vorteile": {
   "de": [
    "Die Gründung kostet 100 $, halb so viel wie in New York.",
-   "Eine Zeitungsanzeige wie in New York steht nicht im Gebührenverzeichnis.",
+   "Eine Bekanntmachung in Zeitungen wie in New York gehört nicht zu den Schritten der Gründung.",
    "Mit zwei Inhabern oder weniger entfällt die Gebühr von 150 $ je Inhaber.",
    "Die Umsatzsteuer liegt fast überall bei 6,625 %, in New York sind es im Schnitt 8,54 %.",
    "Eine Eintragung in einer Stunde ist möglich, für 1.000 $ zusätzlich."
   ],
   "en": [
    "Formation costs $100, half as much as in New York.",
-   "A newspaper notice as in New York does not appear in the fee schedule.",
+   "A newspaper notice as in New York is not one of the formation steps.",
    "With two owners or fewer, the fee of $150 per owner does not apply.",
    "Sales tax is 6.625% almost everywhere, compared with 8.54% on average in New York.",
    "Registration within one hour is possible for an extra $1,000."
@@ -107,7 +107,7 @@
    "Der Höchstsatz für Corporations ist mit 11,5 % sehr hoch, und er gilt dann auf den ganzen Gewinn.",
    "Die Einkommensteuer steigt auf 10,75 %.",
    "LLCs mit mehr als zwei Inhabern zahlen 150 $ je Inhaber und dazu die Hälfte als Vorauszahlung.",
-   "Der Annual Report kostet 75 $ im Jahr und fragt nach Namen und Adressen der Geschäftspartner."
+   "Der Annual Report kostet 75 $ im Jahr und fragt nach Namen und Adressen der Gesellschafter."
   ],
   "en": [
    "The top rate for corporations is very high at 11.5%, and it then applies to the whole profit.",

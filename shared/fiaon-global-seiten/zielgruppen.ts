@@ -66,8 +66,6 @@ const kurzSchritte = (land: SatzLand): { titel: string; text: string }[] =>
 
 /** Zuständigkeit für Steuerfragen — sagt, wer verantwortet, nicht, was ein Partner gerade tut (Leitfaden 5.11). */
 const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern mit eigener Zulassung";
-/** E-530 Korb A Teil 2 (Prüfung 25.11.): Onlinehandel, Agenturen und Bau nennen § 138 AO als Quelle — hier der Satz dazu. */
-const MELDUNG_138 = "Wohnen Sie in Deutschland, ist die Beteiligung an Ihrer US-Gesellschaft dem Finanzamt zu melden (§ 138 AO).";
 
 export const ZIELGRUPPEN: GlobalSeite[] = [
   // ─────────────────────────────────────────────────────────────────────────
@@ -139,9 +137,9 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Kann meine GmbH Gesellschafterin der US-Gesellschaft sein?", a: "Ja. Gesellschafterin einer LLC oder Corporation kann eine GmbH, AG oder Holding ebenso sein wie eine natürliche Person. Wir benötigen dann den Registerauszug der Muttergesellschaft. Wer sein Angebot über den Honorarrechner anfordert, wird persönlich Gesellschafter; soll Ihre GmbH die Anteile halten, stimmen wir das im Gespräch mit Ihnen ab." },
-      { f: "Muss die US-Tochter in den USA versteuert werden?", a: `Das hängt von Rechtsform, Tätigkeit und Ort der Leitung ab. ${STEUERFRAGEN}; die laufende Steuererklärung übernimmt Ihr Steuerberater.` },
+      { f: "Muss die US-Tochter in den USA versteuert werden?", a: `Eine Corporation ja: Sie zahlt in den USA 21 % Bundessteuer auf ihren Gewinn. Gehört eine LLC allein Ihrer GmbH und trifft sie keine andere Wahl, versteuert die GmbH in den USA den Gewinn aus einem dortigen Geschäft. ${STEUERFRAGEN}; die laufende Steuererklärung übernimmt Ihr Steuerberater.` },
       { f: "Übernimmt FIAON auch Visa für Mitarbeiter?", a: "Nein. Visa, Lohnbuchhaltung und Verrechnungspreise sind nicht Teil Ihres Mandats." },
-      { f: "Wie lange dauert die Gründung der Tochter?", a: "Das hängt vom Bundesstaat und von den Unterlagen der Muttergesellschaft ab. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“." },
+      { f: "Wie lange dauert die Gründung der Tochter?", a: "In Delaware trägt der Staat mit Express in der Regel in ein bis zwei Werktagen ein, in Wyoming in rund drei Werktagen, in Florida oft in rund zwei Wochen (Stand: Oktober 2026). Hinzu kommt die Zeit für die Unterlagen der Muttergesellschaft. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“." },
     ],
     paket: "global_banking",
     weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten", "/business/wissen/mitarbeiter-usa-entsenden"],
@@ -193,7 +191,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         typ: "hinweis", id: "steuern", h2: "Pflichten beim Verkauf in den USA",
         punkte: [
           "Umsatzsteuer (Sales Tax): In den USA erheben die Bundesstaaten eigene Umsatzsteuern mit eigenen Schwellen. Ob und wo Ihre Gesellschaft sich registrieren muss, klären Sie mit einem US-Steuerberater (CPA). Das ist nicht Teil Ihres Mandats.",
-          MELDUNG_138,
+          "Verkaufen Sie über einen Marktplatz, erhebt in vielen Bundesstaaten der Marktplatz die Sales Tax und führt sie ab. Für Verkäufe im eigenen Shop ist Ihre Gesellschaft zuständig, sobald sie die Schwelle eines Bundesstaats überschreitet, in vielen Staaten auch mit einem eigenen Warenlager dort.",
           `${GLOBAL_AGENT.de.anschrift} Warensendungen nimmt sie nicht an.`,
           GLOBAL_PFLICHTHINWEIS.de[0],
           GLOBAL_PFLICHTHINWEIS.de[1],
@@ -267,14 +265,14 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         punkte: [
           GLOBAL_PFLICHTHINWEIS.de[0],
           "Arbeiten Sie selbst oder Ihre Mitarbeiter in den USA, sind Visa und US-Arbeitsrecht zu beachten. Beides ist nicht Teil Ihres Mandats.",
-          MELDUNG_138,
+          "US-Kunden fragen vor der ersten Zahlung oft nach einem Steuerformular. Bei einer LLC, die allein einem Eigentümer aus dem Ausland gehört, ist es in der Regel ein W-8 des Eigentümers, kein W-9 der Gesellschaft.",
           "Ihr Mandat enthält das Operating Agreement Ihrer Gesellschaft, nicht Ihre Kundenverträge. Diese legen Sie einem US-Anwalt vor.",
         ],
       },
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: KARTE_LEAD, paket: "global_struktur" },
     ],
     fragen: [
-      { f: "Warum verlangen US-Kunden eine US-Steuernummer?", a: "US-Unternehmen fragen bei Lieferanten eine Steuernummer und ein Steuerformular ab (W-9 oder W-8), weil sie Zahlungen der Steuerbehörde melden. Mit einer eigenen US-Gesellschaft und EIN beantworten Sie diese Abfrage aus den USA. Welches Formular Ihre Gesellschaft ausfüllt, klären Sie mit einem US-Steuerberater (CPA)." },
+      { f: "Warum verlangen US-Kunden eine US-Steuernummer?", a: "US-Unternehmen fragen bei Lieferanten eine Steuernummer und ein Steuerformular ab (W-9 oder W-8), weil sie Zahlungen der Steuerbehörde melden. Mit einer eigenen US-Gesellschaft haben Sie eine EIN. Gehört die LLC allein einem Eigentümer aus dem Ausland, gibt in der Regel er selbst ein Formular W-8 ab, nicht die Gesellschaft ein W-9. Ihren Fall klären Sie mit einem US-Steuerberater (CPA)." },
       { f: "Brauche ich für US-Investoren eine Corporation?", a: "In der Regel ja. Investoren in den USA erwarten meist eine Corporation. In Ihrem Mandat gründen wir eine LLC; ob eine Corporation für Ihr Vorhaben in Frage kommt, besprechen wir im Erstgespräch." },
       { f: "Wer prüft meine Kundenverträge?", a: "Ein US-Anwalt, den Sie dafür selbst beauftragen. Ihr Mandat enthält das Operating Agreement und die Gründungsunterlagen Ihrer Gesellschaft." },
     ],
@@ -330,7 +328,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
           "Über jedes Angebot entscheidet Ihre Gesellschaft; den Darlehensvertrag schließt sie im eigenen Namen.",
           satz("S11", "de"),
           "Der Erwerb von Immobilien in den USA bringt eigene Steuer- und Meldepflichten mit sich. Das klären Sie mit einem US-Steuerberater (CPA) und Ihrem Steuerberater.",
-          MELDUNG_138,
+          "Verkauft ein Eigentümer aus dem Ausland eine US-Immobilie, behält der Käufer nach FIRPTA in der Regel 15 Prozent des Kaufpreises für die US-Steuer ein. Zu viel Einbehaltenes fordern Sie mit der US-Steuererklärung zurück.",
           GLOBAL_PFLICHTHINWEIS.de[0],
         ],
       },
@@ -388,7 +386,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         typ: "text", id: "typenvergleich", h2: "Der Typenvergleich",
         absaetze: [
           "Das deutsche Steuerrecht kennt keine LLC. Deshalb prüft das Finanzamt anhand ihrer Merkmale, ob sie eher einer Kapitalgesellschaft wie der GmbH oder einer Personengesellschaft entspricht — der sogenannte Typenvergleich. Die Kriterien hat das Bundesfinanzministerium für die US-LLC in einem eigenen Schreiben festgelegt (BMF vom 19. März 2004). Die Einordnung in den USA, das sogenannte Check-the-box-Wahlrecht, spielt dafür keine Rolle.",
-          `Das Ergebnis hängt vom Operating Agreement ab: wer entscheidet, wie Gewinne verteilt werden und ob Anteile übertragbar sind. Deshalb gehört die Einordnung geklärt, bevor das Operating Agreement geschrieben wird. ${STEUERFRAGEN}.`,
+          `Das Ergebnis hängt vom Operating Agreement ab: wer entscheidet, wie Gewinne verteilt werden und ob Anteile übertragbar sind. Deshalb sollte die Einordnung geklärt sein, bevor das Operating Agreement geschrieben wird. ${STEUERFRAGEN}.`,
         ],
       },
       {
@@ -411,7 +409,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Kann ich als Deutscher eine US-LLC gründen?", a: "Ja, ohne Wohnsitz und ohne Staatsbürgerschaft in den USA. Sie brauchen einen Reisepass, einen Adressnachweis und bei einer Firma als Gesellschafterin deren Registerauszug." },
       { f: "Muss ich meine US-LLC in Deutschland versteuern?", a: `In der Regel ja, wenn Sie sie von Deutschland aus leiten: Der Ort der Geschäftsleitung liegt dann in Deutschland (§ 10 AO). ${STEUERFRAGEN}.` },
       { f: "Muss ich die US-Gesellschaft dem Finanzamt melden?", a: "Ja. Nach § 138 AO ist die Gründung oder der Erwerb einer Beteiligung an einer ausländischen Gesellschaft zu melden. Das geschieht elektronisch mit der Steuererklärung, spätestens vierzehn Monate nach Ablauf des Jahres. Versäumnisse können mit einem Bußgeld geahndet werden." },
-      { f: "Wie ordnet das Finanzamt eine LLC ein?", a: "Über einen Typenvergleich: je nach Operating Agreement wie eine Kapitalgesellschaft oder wie eine Personengesellschaft. Deshalb gehört die Einordnung geklärt, bevor das Operating Agreement geschrieben wird." },
+      { f: "Wie ordnet das Finanzamt eine LLC ein?", a: "Über einen Typenvergleich: je nach Operating Agreement wie eine Kapitalgesellschaft oder wie eine Personengesellschaft. Deshalb sollte die Einordnung geklärt sein, bevor das Operating Agreement geschrieben wird." },
     ],
     paket: "global_struktur",
     weiter: ["/business/wissen/us-llc-steuern", "/business/wissen/llc-oder-gmbh", "/business/wissen/llc-gruenden", "/business/wissen/us-llc-wohnsitz-deutschland"],
@@ -434,7 +432,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "US-Gesellschaft gründen aus der Schweiz — FIAON Global",
       beschreibung: "US-Gesellschaft aus der Schweiz: tatsächliche Verwaltung, Steuerpflicht und Meldungen — Gründung und Steuernummern in einem Mandat.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     kennung: "FG · 16",
     auge: "Für wen · Aus der Schweiz",
     h1: "US-Gesellschaft aus der Schweiz.",
@@ -459,7 +457,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         typ: "text", id: "verwaltung", h2: "Die tatsächliche Verwaltung",
         absaetze: [
           "Das Schweizer Recht knüpft die Steuerpflicht einer juristischen Person an ihren Sitz oder den Ort ihrer tatsächlichen Verwaltung (Art. 50 DBG). Wer seine US-Gesellschaft von der Schweiz aus führt, muss deshalb damit rechnen, dass sie hier steuerpflichtig ist.",
-          `Wie die Gesellschaft in der Schweiz eingeordnet wird und welche Pflichten daraus folgen, gehört vor der Gründung geklärt. ${STEUERFRAGEN}; die laufende Erklärung übernimmt Ihre Treuhand.`,
+          `Wie die Gesellschaft in der Schweiz eingeordnet wird und welche Pflichten daraus folgen, sollte vor der Gründung geklärt sein. ${STEUERFRAGEN}; die laufende Erklärung übernimmt Ihre Treuhand.`,
         ],
       },
       {

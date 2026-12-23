@@ -24,7 +24,7 @@ export const SEITE: GlobalSeite = {
     titel: "FIAON Presse: Pressekontakt und Fakten — FIAON Global",
     beschreibung: "Presse und Medien bei FIAON Global: das Unternehmen in wenigen Sätzen, die prüfbaren Fakten der FIAON LTD, London, und der direkte Weg für Anfragen.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: STAND,
   kennung: "FG · 55",
   auge: "FIAON Global · Presse",
@@ -67,7 +67,7 @@ export const SEITE: GlobalSeite = {
         ["Leitung", `${F.director} (Director), Gründer`],
         ["Tätigkeit", "Gründung von US-Gesellschaften, laufende Betreuung und Begleitung auf dem Weg zur Finanzierung"],
         ["Recht und Steuern", "Partner-Anwälte und US-Steuerberater (CPA) mit eigener Zulassung"],
-        ["Zahlung", weitererSatz("ZAHLUNG")],
+        ["Zahlung", `Klienten zahlen per Rechnung und Überweisung an die ${F.name}; kein Abo, keine Abbuchung.`],
       ],
     },
     {
@@ -81,7 +81,7 @@ export const SEITE: GlobalSeite = {
       typ: "hinweis", id: "hinweise", h2: "Hinweise für die Berichterstattung",
       punkte: [
         `FIAON schreibt sich F-I-A-O-N. Die Internetadresse ist fiaon.com, Vertragspartner ist die ${F.name} in London.`,
-        satz("S8"),
+        "FIAON Global ist keine Bank und keine Kanzlei. Das Unternehmen gründet US-Gesellschaften und bereitet die Anträge seiner Klienten vor; Kredite vergibt und vermittelt es nicht. Recht und Steuern liegen bei Partner-Anwälten und US-Steuerberatern (CPA) mit eigener Zulassung.",
         "Klienten nennen wir nur mit ihrer schriftlichen Zustimmung.",
       ],
     },

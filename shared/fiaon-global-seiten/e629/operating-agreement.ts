@@ -196,7 +196,7 @@ export const SEITE: GlobalSeite = {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
         "Diese Seite erklärt die Grundlagen. Klauseln für mehrere Gesellschafter, Erbfälle oder Beteiligungen formuliert ein Anwalt mit eigener Zulassung.",
-        "Die Gesetze der Bundesstaaten ändern sich. Maßgeblich ist die Fassung am Tag der Unterschrift.",
+        "Die Gesetze der Bundesstaaten ändern sich. In Delaware gelten Änderungen grundsätzlich auch für bestehende LLCs (6 Del. C. § 18-1106). Prüfen Sie Ihr Dokument deshalb von Zeit zu Zeit.",
         satz("S8", "de"),
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],

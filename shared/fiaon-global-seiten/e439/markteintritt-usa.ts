@@ -95,7 +95,7 @@ export const SEITE: GlobalSeite = {
     titel: "Markteintritt USA: rechtliche Anforderungen — FIAON Global",
     beschreibung: "Markteintritt USA: die rechtlichen Anforderungen — Gesellschaft, Bundesstaat, Steuernummern, Meldungen, Personal, Visum. Schritt für Schritt, mit Quellen.",
   },
-  stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 48",
   auge: "Wissen · Unternehmensberatung USA",
@@ -136,7 +136,7 @@ export const SEITE: GlobalSeite = {
         { titel: "Gründung", dauer: "Start", text: "Sie reichen die Gründung beim Bundesstaat ein und benennen einen Registered Agent mit Anschrift im Staat; er nimmt amtliche Post entgegen. Den Gesellschaftsvertrag entwirft ein Anwalt: das Operating Agreement der LLC oder die Satzung. Der Bundesstaat trägt die Gesellschaft ein." },
         { titel: "Steuernummern", dauer: "mit der Gründung", text: "Die EIN ist die Steuernummer der Gesellschaft; Konto und Meldungen setzen sie voraus. Bei Bedarf kommt die ITIN hinzu, Ihre persönliche US-Steuernummer (Form W-7). Beide vergibt die US-Steuerbehörde IRS." },
         { titel: "Konto und Zahlungswege", dauer: "nach der EIN", text: "Die Gesellschaft beantragt ein Geschäftskonto bei einem US-Institut und richtet die Zahlungswege für ihre US-Kunden ein." },
-        { titel: "Verträge und Marke", dauer: "vor dem ersten Verkauf", text: "Verträge folgen US-Recht, auch die mit der eigenen GmbH. Bundesweit schützt Ihre Marke die Eintragung beim US-Markenamt USPTO." },
+        { titel: "Verträge und Marke", dauer: "vor dem ersten Verkauf", text: "Verträge folgen US-Recht, auch die mit der eigenen GmbH. Die Eintragung beim US-Markenamt USPTO schützt Ihre Marke bundesweit." },
         { titel: "Personal", dauer: "mit der ersten Einstellung", text: "Der Arbeitgeber prüft die Arbeitserlaubnis, führt Lohnsteuer ab und meldet in der Regel vierteljährlich an die IRS." },
         { titel: "Steuern und Meldungen", dauer: "jedes Jahr", text: "In den USA: Form 5472, Steuererklärung und Staatsgebühr, einmalig die BE-13-Meldung. In Deutschland: die Mitteilung nach § 138 AO und Ihre Steuererklärung." },
         { titel: "Finanzierung", dauer: "laufend", text: "Zuerst Konto und Firmenkarten, dann Lieferantenkonten und Umsatz, später der Bankkredit mit Sicherheiten." },
@@ -164,7 +164,7 @@ export const SEITE: GlobalSeite = {
         ["Investitionskontrolle", "Bestimmte Beteiligungen ausländischer Personen untersucht der Ausschuss CFIUS", "U.S. Department of the Treasury"],
         ["Meldung in Deutschland", "Mitteilung über die ausländische Beteiligung mit der Steuererklärung", "§ 138 Abs. 2 und 5 AO"],
       ],
-      fuss: ["Die Einzelheiten stehen in den Abschnitten unten, die Quellen am Ende der Seite. Stand 25. November 2026."],
+      fuss: ["Die Einzelheiten stehen in den Abschnitten unten, die Quellen am Ende der Seite. Stand Dezember 2026."],
     },
     {
       typ: "text", id: "struktur", h2: "Struktur und Bundesstaat: zwei Entscheidungen",
@@ -303,7 +303,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        satz("S10"),
+        "Notieren Sie am Tag der Eintragung zwei Termine: die BE-13-Meldung binnen fünfundvierzig Kalendertagen und Form 5472, in der Regel zum 15. April des Folgejahres.",
         GLOBAL_PFLICHTHINWEIS.de[0],
         GLOBAL_PFLICHTHINWEIS.de[1],
         GLOBAL_PFLICHTHINWEIS.de[2],

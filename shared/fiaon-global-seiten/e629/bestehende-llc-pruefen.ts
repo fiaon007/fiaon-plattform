@@ -63,7 +63,7 @@ export const SEITE: GlobalSeite = {
     ["Nach dem Wechsel", "Neue verantwortliche Person an die IRS, Form 8822-B binnen sechzig Tagen"],
     ["Mit FIAON Global", UNTERLAGEN_ZUERST],
   ],
-  kurz: `Eine bestehende US-LLC prüfen Sie in drei Bereichen: beim Bundesstaat, bei der IRS und beim Eigentum. Der Bundesstaat belegt, ob die Gesellschaft ordnungsgemäß geführt ist. Fehlende Form 5472 sind dort nicht zu sehen; je Formular kann die IRS 25.000 $ festsetzen. Wechselt der Inhaber, bleiben Verträge, Schulden und versäumte Meldungen bei der Gesellschaft. Deshalb steht die Prüfung vor der Übernahme.`,
+  kurz: `Eine bestehende US-LLC prüfen Sie in drei Bereichen: beim Bundesstaat, bei der IRS und beim Eigentum. Der Bundesstaat belegt, ob die Gesellschaft ordnungsgemäß geführt ist. Fehlende Meldungen mit Form 5472 sind dort nicht zu sehen; je Formular kann die IRS 25.000 $ festsetzen. Wechselt der Inhaber, bleiben Verträge, Schulden und versäumte Meldungen bei der Gesellschaft. Deshalb steht die Prüfung vor der Übernahme.`,
   bloecke: [
     {
       typ: "tabelle", id: "status", h2: "Registerstand in drei Bundesstaaten",
@@ -74,7 +74,7 @@ export const SEITE: GlobalSeite = {
         ["Bezeichnungen", "„Good Standing“; verloren, solange die Jahressteuer offen ist (§ 18-1107)", "„Active“ oder „Inactive“; „INACT/UA“ heißt von Amts wegen aufgelöst", "„Active“; säumig „Delinquent“; danach „Inactive – Administratively Dissolved“"],
         ["Bescheinigung", "Certificate of Good Standing: 50 $, Langform 175 $", "Certificate of Status: 5 $", "Certificate of Good Standing: elektronisch kostenlos"],
         ["Jährliche Pflicht", `${DE.jahrName}: ${DE.jahr}; Frist: ${DE.jahrFrist}`, `${FL.jahrName}: ${FL.jahr}; Frist: ${FL.jahrFrist}`, `${WY.jahrName}: ${WY.jahr}; Frist: ${WY.jahrFrist}`],
-        ["Bei Verzug", DE.jahrVerzug, FL.jahrVerzug, "säumig ab dem zweiten Tag des Folgemonats, Auflösung sechzig Tage nach Fälligkeit"],
+        ["Bei Verzug", DE.jahrVerzug.replace("bei Verzug ", ""), FL.jahrVerzug, "säumig ab dem zweiten Tag des Folgemonats, Auflösung sechzig Tage nach Fälligkeit"],
         ["Registered Agent wechseln", "50 $", "25 $", "5 $"],
       ],
       fuss: [
@@ -172,7 +172,7 @@ export const SEITE: GlobalSeite = {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
         "Eine Bescheinigung des Bundesstaats sagt nichts über Meldungen bei der IRS. Beides wird getrennt geprüft.",
-        `Fehlende Form 5472 bleiben nach einem Inhaberwechsel bei der Gesellschaft; die Strafe beträgt ${IRS.strafe5472}.`,
+        `Fehlende Meldungen mit Form 5472 bleiben nach einem Inhaberwechsel bei der Gesellschaft; die Strafe beträgt ${IRS.strafe5472}.`,
         "Den Kaufvertrag prüft ein Anwalt, die Steuerfolgen in den USA ein US-Steuerberater (CPA), die Folgen im Wohnsitzland ein Steuerberater dort.",
         beleg("eigentum", "de"),
         satz("S8", "de"),

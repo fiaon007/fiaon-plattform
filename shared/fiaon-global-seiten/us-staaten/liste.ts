@@ -95,13 +95,13 @@ export function staatBeschreibung(s: StaatKurz, sp: StaatSprache): string {
   const wahl = sp === "en"
     ? [
         `LLC ${staatIn(s, sp)}: ${g} to form, ${l}. Pros and cons, state taxes, deadlines and a comparison with Delaware — for founders from abroad, with sources.`,
-        `LLC ${staatIn(s, sp)}: ${g} to form, ${l}. Pros and cons, state taxes, deadlines and a comparison with Delaware, with official sources.`,
-        `LLC ${staatIn(s, sp)}: ${g} to form, ${l}. Pros, cons, taxes and deadlines, compared with Delaware and with official sources.`,
+        `LLC ${staatIn(s, sp)}: ${g} to form, ${l}. Pros and cons, state taxes, deadlines and a comparison with Delaware, with sources and date.`,
+        `LLC ${staatIn(s, sp)}: ${g} to form, ${l}. Pros, cons, taxes and deadlines, compared with Delaware and with sources.`,
       ]
     : [
-        `LLC ${staatIn(s, sp)}: ${g} zur Gründung, ${l}. Vorteile, Nachteile, Steuern, Fristen und der Vergleich mit Delaware — mit amtlichen Quellen und Stand.`,
-        `LLC ${staatIn(s, sp)}: ${g} zur Gründung, ${l}. Vorteile, Nachteile, Steuern und der Vergleich mit Delaware — mit amtlichen Quellen.`,
-        `LLC ${staatIn(s, sp)}: ${g} zur Gründung, ${l}. Vorteile, Nachteile, Steuern, Fristen — mit amtlichen Quellen.`,
+        `LLC ${staatIn(s, sp)}: ${g} zur Gründung, ${l}. Vorteile, Nachteile, Steuern, Fristen und der Vergleich mit Delaware — mit Quellen und Stand.`,
+        `LLC ${staatIn(s, sp)}: ${g} zur Gründung, ${l}. Vorteile, Nachteile, Steuern und der Vergleich mit Delaware — mit Quellen und Stand.`,
+        `LLC ${staatIn(s, sp)}: ${g} zur Gründung, ${l}. Vorteile, Nachteile, Steuern, Fristen — mit Quellen und Stand.`,
       ];
   return wahl.find(passtText) ?? wahl[wahl.length - 1];
 }
@@ -110,7 +110,7 @@ export const staatH1 = (s: StaatKurz, sp: StaatSprache): { h1: string; h1b: stri
   ? { h1: `Forming an LLC ${staatIn(s, sp)}.`.replace("..", "."), h1b: "Costs, pros and cons." }
   : { h1: `LLC ${staatIn(s, sp)} gründen.`, h1b: "Kosten, Vorteile und Nachteile." });
 
-export const staatAuge = (s: StaatKurz, sp: StaatSprache): string => `${sp === "en" ? "US state" : "Bundesstaat"} · ${staatKurzname(s, sp)}`;
+export const staatAuge = (s: StaatKurz, sp: StaatSprache): string => `${s.code === "DC" ? (sp === "en" ? "Federal district" : "Bundesbezirk") : sp === "en" ? "US state" : "Bundesstaat"} · ${staatKurzname(s, sp)}`;
 
 /** Was Kacheln und Verzeichnisse über eine Seite brauchen — ohne ihren Text. */
 export interface SeitenVerweis { pfad: string; auge: string; h1: string; h1b?: string; beschreibung: string }

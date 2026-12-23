@@ -388,14 +388,14 @@ export const GLOBAL_KAPITAL_FREI = {
     satz: "Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren — im Rahmen der Bedingungen des jeweiligen Instituts.",
     steuer: "Wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen.",
     frage: "Muss das Kapital in den USA ausgegeben werden?",
-    antwort: "Nein. Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren, etwa in Ihr bestehendes Unternehmen oder in Projekte hier — im Rahmen der Bedingungen des jeweiligen Instituts. Wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen.",
+    antwort: "Nein. Das Kapital ist nicht an die USA gebunden: Ihre Gesellschaft kann Mittel nach Europa überweisen oder damit in Europa investieren, etwa in Ihr bestehendes Unternehmen oder in Projekte dort — im Rahmen der Bedingungen des jeweiligen Instituts. Wie Überweisungen und Investitionen steuerlich zu behandeln sind, klärt unser Partner-Steuerberater vorab mit Ihnen.",
   },
   en: {
     kurz: "Can be used in Europe too",
     satz: "The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe — within the terms of the institution concerned.",
     steuer: "Our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes.",
     frage: "Does the capital have to be spent in the US?",
-    antwort: "No. The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe, for example in your existing business or in projects here — within the terms of the institution concerned. Our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes.",
+    antwort: "No. The capital is not tied to the US: your company can transfer funds to Europe or invest them in Europe, for example in your existing business or in projects there — within the terms of the institution concerned. Our partner tax adviser clarifies with you in advance how transfers and investments are treated for tax purposes.",
   },
 } as const;
 

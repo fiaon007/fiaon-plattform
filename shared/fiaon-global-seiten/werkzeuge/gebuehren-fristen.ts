@@ -240,13 +240,13 @@ function baue(): GfZeile[] {
   neu({ id: "fl-aufloesung", staat: "florida", form: "beide", art: "frist",
     posten: { de: "Auflösung, wenn der Annual Report fehlt", en: "Dissolution if the annual report is missing" },
     betrag: OHNE, min: null, max: null,
-    faellig: { de: `vierter Freitag im September ${GF_JAHR}, wenn der Bericht am dritten Freitag noch fehlt`, en: `fourth Friday in September ${GF_JAHR} if the report is still missing on the third Friday` },
+    faellig: { de: `24. September ${GF_JAHR} (vierter Freitag), wenn der Bericht am 17. September ${GF_JAHR} (dritter Freitag) noch fehlt`, en: `24 September ${GF_JAHR} (fourth Friday) if the report is still missing on 17 September ${GF_JAHR} (third Friday)` },
     datum: null, zahlen: [], extra: [quelle(FRISTEN, "605.0714"), quelle(FRISTEN, "607.1420")] });
   const flF1120 = frist(flCorp, "fl-f1120");
   neu({ id: "fl-corp-f1120", staat: "florida", form: "corp", art: "frist",
     posten: zw((sp) => (sp === "en" ? `Florida corporate income tax return F-1120 (tax year ${steuerjahr}), also when no tax is due` : `Steuererklärung F-1120 (Steuerjahr ${steuerjahr}), auch ohne Steuer`)),
     betrag: OHNE, min: null, max: null,
-    faellig: zw((sp) => d(flF1120, sp)), datum: flF1120, zahlen: [F("flF1120Monat"), F("flF1120Tag")] });
+    faellig: zw((sp) => irsDatum(flF1120, sp)), datum: flF1120, zahlen: [F("flF1120Monat"), F("flF1120Tag")] });
 
   // ── Wyoming ───────────────────────────────────────────────────────────────
   const wyBeispiel = frist(wy, "wy-bericht");

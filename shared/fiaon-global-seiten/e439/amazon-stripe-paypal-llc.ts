@@ -123,7 +123,7 @@ export const SEITE: GlobalSeite = {
     titel: "Amazon Seller US LLC: was Plattformen prüfen — FIAON Global",
     beschreibung: "Amazon Seller US LLC: was Amazon, Stripe, PayPal und Shopify prüfen — Identität, EIN, Konto, W-8 oder W-9, Sales Tax und typische Sperrgründe.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 49",
   auge: "Wissen · Plattformen",
@@ -171,7 +171,7 @@ export const SEITE: GlobalSeite = {
         ["PayPal Business", "Steuerangaben für die Meldung an die IRS; bei Prüfungen Geschäftsunterlagen wie Lieferantenangaben, Rechnungen und Kontoauszüge", "Vollständige Steuerangaben; Waren und Leistungen im Rahmen der Nutzungsrichtlinie; eine nachvollziehbare Entwicklung der Umsätze"],
         ["Shopify Payments (USA)", `Name und EIN der Gesellschaft; physische Geschäftsanschrift in den USA, an der das Geschäft hauptsächlich betrieben wird; US-Girokonto in US-Dollar mit ACH-Empfang; jeder Eigentümer ab ${AB25}`, "Name exakt wie in den IRS-Unterlagen. Vertreter ohne SSN oder ITIN mit Wohnsitz außerhalb der USA weisen sich mit einem Foto ihres gültigen Reisepasses aus"],
       ],
-      fuss: ["Quelle: Hilfeseiten der Plattformen, Stand: Oktober 2026. Jede Plattform legt ihre Anforderungen selbst fest und kann weitere Unterlagen verlangen."],
+      fuss: ["Quelle: Hilfeseiten der Plattformen, Stand: Dezember 2026. Jede Plattform legt ihre Anforderungen selbst fest und kann weitere Unterlagen verlangen."],
     },
     {
       typ: "text", id: "amazon", h2: "Anmeldung als Amazon Seller mit US-LLC",
@@ -261,7 +261,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        "Diese Seite gibt die Hilfeseiten der Plattformen wieder (Stand: Oktober 2026). Maßgeblich ist die Fassung zum Zeitpunkt Ihrer Anmeldung.",
+        "Diese Seite gibt die Hilfeseiten der Plattformen wieder (Stand: Dezember 2026). Maßgeblich ist die Fassung zum Zeitpunkt Ihrer Anmeldung.",
         "Nicht Teil Ihres Mandats sind Konten bei Marktplätzen und Zahlungsdiensten, Registrierungen für die Sales Tax und die laufende Buchhaltung.",
         GLOBAL_AGENT.de.anschrift,
         satz("S8", "de"),
@@ -275,11 +275,11 @@ export const SEITE: GlobalSeite = {
     { f: "Kann ich als Deutscher auf dem US-Marktplatz von Amazon verkaufen?", a: "Ja. Amazon nimmt Händler aus Europa auf dem US-Marktplatz auf. Eine US-Gesellschaft ist dafür nach Amazon nicht unbedingt nötig. Für die Anmeldung verlangt Amazon einen Ausweis wie den Reisepass, eine international belastbare Kreditkarte und ein Konto. Hinzu kommen ein Registrierungsnachweis, ein Adressnachweis aus den letzten 180 Tagen und die Steuerangaben. Danach folgt die Identitätsprüfung per Foto oder Videotermin." },
     { f: "Brauche ich für den Verkauf in den USA eine US-LLC?", a: `Nicht zwingend. Amazon nimmt Händler aus Europa auch ohne US-Gesellschaft auf. Die Erlöse zahlt Amazon über den Amazon Currency Converter auf ein Konto in Europa aus. Shopify Payments in den USA steht Einzelpersonen dagegen nur mit Wohnsitz in den USA offen. Eine LLC braucht dort EIN, US-Girokonto und eine US-Geschäftsanschrift. Führen Sie die LLC aus Deutschland, bleibt sie dort steuerpflichtig (§ 10 AO, § 1 KStG).` },
     { f: "Gibt meine US-LLC bei Amazon ein W-9 oder ein W-8BEN ab?", a: "Das hängt von der steuerlichen Einordnung der LLC ab. Gehört sie Ihnen allein und wohnen Sie im Ausland, geben Sie als Inhaber ein Formular W-8 ab. Das ist W-8BEN oder, bei Einkünften mit effektiver Verbindung zu einem US-Geschäft, W-8ECI. Das gilt auch, wenn Sie eine ITIN haben. Eine LLC mit mehreren Gesellschaftern oder mit Besteuerung als Corporation gibt selbst ein W-9 ab. Die Einordnung steht im EIN-Antrag. Ob Einkünfte effektiv verbunden sind, ist Sache eines US-Steuerberaters (CPA)." },
-    { f: "Kann ich Stripe mit einer US-LLC ohne SSN nutzen?", a: `Stripe sieht dafür einen Weg vor. Haben Vertreter oder Eigentümer einer US-Gesellschaft weder SSN noch ITIN, erwartet Stripe die Steuernummer aus ihrem Wohnsitzland. Hinzu kommen Unterlagen, nach denen sie in den USA nicht steuerpflichtig sind. Stripe erfasst außerdem jede Person ab ${AB25} und eine Person mit maßgeblicher Kontrolle, jeweils mit Name, Geburtsdatum und Anschrift.` },
-    { f: "Kann ich Shopify Payments mit einer US-LLC nutzen?", a: "Shopify verlangt dafür unter anderem ein vollwertiges US-Girokonto in US-Dollar mit ACH-Empfang. Hinzu kommen die physische Geschäftsanschrift in den USA, an der das Geschäft hauptsächlich betrieben wird, und der Name der Gesellschaft exakt wie in den IRS-Unterlagen. Vertreter ohne SSN oder ITIN mit Wohnsitz außerhalb der USA können ein Foto ihres gültigen Reisepasses einreichen. Einzelpersonen brauchen dagegen einen Wohnsitz in den USA." },
+    { f: "Kann ich Stripe mit einer US-LLC ohne SSN nutzen?", a: `Eine SSN ist dafür nicht zwingend nötig. Haben Vertreter oder Eigentümer einer US-Gesellschaft weder SSN noch ITIN, erwartet Stripe die Steuernummer aus ihrem Wohnsitzland. Hinzu kommen Unterlagen, nach denen sie in den USA nicht steuerpflichtig sind. Stripe erfasst außerdem jede Person ab ${AB25} und eine Person mit maßgeblicher Kontrolle, jeweils mit Name, Geburtsdatum und Anschrift.` },
+    { f: "Kann ich Shopify Payments mit einer US-LLC nutzen?", a: "Ja, wenn die Gesellschaft die Anforderungen von Shopify erfüllt. Dazu gehört ein vollwertiges US-Girokonto in US-Dollar mit ACH-Empfang. Hinzu kommen die physische Geschäftsanschrift in den USA, an der das Geschäft hauptsächlich betrieben wird, und der Name der Gesellschaft exakt wie in den IRS-Unterlagen. Vertreter ohne SSN oder ITIN mit Wohnsitz außerhalb der USA können ein Foto ihres gültigen Reisepasses einreichen. Einzelpersonen brauchen dagegen einen Wohnsitz in den USA." },
     { f: "Ab wann melden Plattformen meine Umsätze an die IRS?", a: "Die Schwelle für Form 1099-K liegt bei mehr als 20.000 $ in mehr als 200 Transaktionen im Jahr. Sie gilt für Zahlungen für Waren und Leistungen über Zahlungsplattformen und Marktplätze. Für Kartenzahlungen über einen Zahlungsabwickler gilt keine Mindestgrenze. Einzelne Bundesstaaten setzen niedrigere Schwellen. Wie die Meldungen zu Ihren Erklärungen passen, ist Sache eines US-Steuerberaters (CPA)." },
     { f: "Muss ich als Amazon Seller selbst Sales Tax abführen?", a: "Für Marktplatz-Verkäufe führt der Marktplatz die Sales Tax ab, wo der Bundesstaat es so regelt. In Florida bestätigt er den Händlern die Erhebung. Der Händler darf auf diese Verkäufe dann keine Sales Tax selbst erheben (§ 212.05965 Florida Statutes). Für den eigenen Shop gilt das nicht. Dort ist Ihre Gesellschaft ab der Schwelle eines Bundesstaats selbst zuständig. In Florida liegt sie bei mehr als 100.000 $ Fernverkäufen im Vorjahr außerhalb des Marktplatzes." },
-    { f: "Warum schränken Stripe oder PayPal ein Konto ein?", a: "Die Plattformen nennen dafür mehrere Gründe. Dazu zählen Geschäfte auf der Liste eingeschränkter Branchen, viele Streitfälle und Rückbuchungen. Stripe stuft mehr als 0,75 Prozent Streitfälle als hohes Risiko ein. Weitere Gründe sind ein plötzlicher Umsatzanstieg, neue Produktarten und lange Lieferzeiten. Auch fehlende Angaben zählen dazu. Stripe kann Erlöse als Rücklage zurückhalten; PayPal kann das Konto einschränken, bis der Sachverhalt geklärt ist. Schließt Stripe ein Konto, nennt es den Grund per E-Mail und bietet darin eine erneute Prüfung an." },
+    { f: "Warum schränken Stripe oder PayPal ein Konto ein?", a: "Gründe sind nach Angaben der Plattformen Geschäfte auf der Liste eingeschränkter Branchen, viele Streitfälle und Rückbuchungen. Stripe stuft mehr als 0,75 Prozent Streitfälle als hohes Risiko ein. Weitere Gründe sind ein plötzlicher Umsatzanstieg, neue Produktarten und lange Lieferzeiten. Auch fehlende Angaben zählen dazu. Stripe kann Erlöse als Rücklage zurückhalten; PayPal kann das Konto einschränken, bis der Sachverhalt geklärt ist. Schließt Stripe ein Konto, nennt es den Grund per E-Mail und bietet darin eine erneute Prüfung an." },
   ],
   paket: "global_banking",
   weiter: ["/business/onlinehandel", "/business/wissen/us-adresse-und-telefon", "/business/wissen/us-bankkonto-unterlagen", "/business/wissen/us-llc-wohnsitz-deutschland"],

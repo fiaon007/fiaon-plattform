@@ -26,8 +26,8 @@
  },
  "express": {
   "ja": false,
-  "de": "In den gelesenen amtlichen Unterlagen steht kein bezahlter Eilweg.",
-  "en": "The official documents we read show no expedite fee.",
+  "de": "In den amtlichen Unterlagen steht kein bezahlter Eilweg.",
+  "en": "The official documents show no expedite fee.",
   "url": ""
  },
  "veroeffentlichung": {
@@ -46,8 +46,8 @@
   "koerperschaft": {
    "kurz_de": "6,5 %",
    "kurz_en": "6.5%",
-   "de": "Die Excise Tax von 6,5 % auf den Gewinn trifft auch LLCs, nicht nur Kapitalgesellschaften. Ein Abzug von 50.000 $ gilt seit den Steuerjahren, die ab dem 31. Dezember 2024 enden.",
-   "en": "The 6.5% excise tax on profit also applies to LLCs, not only to corporations. A deduction of $50,000 applies to tax years ending on or after 31 December 2024.",
+   "de": "Die Excise Tax von 6,5 % auf den Gewinn trifft auch LLCs, nicht nur Kapitalgesellschaften. Auf die ersten 50.000 $ Gewinn im Jahr fällt sie nicht an.",
+   "en": "The 6.5% excise tax on profit also applies to LLCs, not only to corporations. It is not due on the first $50,000 of profit a year.",
    "url": "https://www.tn.gov/content/dam/tn/revenue/documents/tax_manuals/june-2026/franchise-tax.pdf"
   },
   "eigene": {
@@ -108,14 +108,14 @@
    "Die Gebühr wächst mit der Zahl der Inhaber: ab dem siebten Inhaber 50 $ mehr je Person, höchstens 3.000 $.",
    "Die Excise Tax von 6,5 % trifft die LLC selbst, auch bei nur einer Person als Inhaber.",
    "Die Sales Tax ist mit Gemeinden im Schnitt rund 9,6 % hoch, Platz zwei der USA.",
-   "Die Franchise Tax von mindestens 100 $ läuft auch dann weiter, wenn die LLC ruht."
+   "Ab 100.000 $ Bruttoumsatz im Jahr kommt in der Regel die Business Tax von Staat und Stadt dazu."
   ],
   "en": [
    "High basic costs: $300 to form and then at least $400 a year.",
    "The fee grows with the number of owners: $50 more per person from the seventh owner, maximum $3,000.",
    "The 6.5% excise tax falls on the LLC itself, even with a single individual as owner.",
    "Including local taxes, sales tax averages around 9.6%, second-highest in the US.",
-   "The franchise tax of at least $100 continues even when the LLC is inactive."
+   "From $100,000 of gross receipts a year, the state and city business tax generally comes on top."
   ]
  },
  "passt": {

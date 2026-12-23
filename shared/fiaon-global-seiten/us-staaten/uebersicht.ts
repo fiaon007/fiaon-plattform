@@ -35,7 +35,7 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
     ...(en ? { sprache: "en" as const, schwester: STAATEN_UEBERSICHT.de } : {}),
     art: "staat",
     seo: en
-      ? { titel: "US states compared for your LLC: all 50 and D.C. — FIAON", beschreibung: "LLC costs, annual fees, taxes, pros and cons for all fifty US states and Washington, D.C. — with map, filter and official sources, as at December 2026." }
+      ? { titel: "US states compared for your LLC: all 50 and D.C. — FIAON", beschreibung: "LLC costs, annual fees, taxes, pros and cons for all fifty US states and Washington, D.C. — with map, filter, sources and date, December 2026." }
       : { titel: "Bundesstaaten der USA im LLC-Vergleich — FIAON Global", beschreibung: "Alle 50 US-Bundesstaaten und Washington, D.C. für Ihre LLC im Vergleich: Gründung, Jahresgebühr, Steuern, Vorteile und Nachteile — mit Karte und Quellen." },
     stand: STAATEN_GEPRUEFT.iso, erschienen: "2026-12-23",
     kennung: "FG · 70",
@@ -43,8 +43,8 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
     h1: en ? "All US states for your LLC." : "Alle US-Bundesstaaten für Ihre LLC.",
     h1b: en ? "Costs, pros and cons compared." : "Kosten, Vorteile und Nachteile im Vergleich.",
     lead: en
-      ? `Fifty states and Washington, D.C.: what formation costs, what falls due each year, which taxes the state levies and what speaks for and against it. Every figure comes from an official source, as at ${STAATEN_GEPRUEFT.en}. Choose a state on the map or sort the table.`
-      : `Fünfzig Bundesstaaten und Washington, D.C.: was die Gründung kostet, was jedes Jahr fällig wird, welche Steuern der Staat erhebt und was für und gegen ihn spricht. Jede Zahl stammt aus einer amtlichen Quelle, Stand ${STAATEN_GEPRUEFT.de}. Wählen Sie einen Staat auf der Karte oder sortieren Sie die Tabelle.`,
+      ? `Fifty states and Washington, D.C.: what formation costs, what falls due each year, which taxes the state levies and what speaks for and against it. The source of every fee is on the page of the state, as at ${STAATEN_GEPRUEFT.en}. Choose a state on the map or sort the table.`
+      : `Fünfzig Bundesstaaten und Washington, D.C.: was die Gründung kostet, was jedes Jahr fällig wird, welche Steuern der Staat erhebt und was für und gegen ihn spricht. Die Quelle jeder Gebühr steht auf der Seite des Staats, Stand ${STAATEN_GEPRUEFT.de}. Wählen Sie einen Staat auf der Karte oder sortieren Sie die Tabelle.`,
     ziffern: [
       { wert: `${usd(guenstigsteGruendung, sp)} – ${usd(teuersteGruendung, sp)}`, label: en ? "formation fee, lowest and highest" : "Gründungsgebühr, niedrigste und höchste" },
       { wert: String(gratis.length), label: en ? "jurisdictions without a recurring fee" : "Staaten ohne wiederkehrende Gebühr" },
@@ -59,7 +59,7 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
       [en ? "As at" : "Stand", STAATEN_GEPRUEFT[sp]],
     ],
     kurz: en
-      ? `An LLC does not have to be formed where you live, and most states accept owners from abroad. Formation costs between ${usd(guenstigsteGruendung, sp)} and ${usd(teuersteGruendung, sp)}, and ${gratis.length} jurisdictions charge no recurring fee. What matters is where the business takes place: with an office, warehouse or staff, registration in that state is generally required. Without a tie to one state, Delaware, Florida and Wyoming are the usual choices.`
+      ? `An LLC does not have to be formed where you live, and owners from abroad are accepted in the US. Formation costs between ${usd(guenstigsteGruendung, sp)} and ${usd(teuersteGruendung, sp)}, and ${gratis.length} jurisdictions charge no recurring fee. What matters is where the business takes place: with an office, warehouse or staff, registration in that state is generally required. Without a tie to one state, Delaware, Florida and Wyoming are the usual choices.`
       : `Eine LLC müssen Sie nicht dort gründen, wo Sie wohnen; auch Inhaber aus dem Ausland sind in den USA zugelassen. Die Gründung kostet zwischen ${usd(guenstigsteGruendung, sp)} und ${usd(teuersteGruendung, sp)}, und ${gratis.length} Staaten verlangen keine wiederkehrende Gebühr. Wichtig ist, wo das Geschäft stattfindet: Mit Büro, Lager oder Mitarbeitern ist die Registrierung in diesem Staat in der Regel Pflicht. Ohne Bindung an einen Staat sind Delaware, Florida und Wyoming die üblichen Wege.`,
     bloecke: [
       {
@@ -98,13 +98,13 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
               { titel: "Where does the business take place?", text: "An office, warehouse, staff or projects in one state generally mean registration there. Then that state is usually the natural choice." },
               { titel: "Who has to know the state?", text: "Investors and banks are familiar with Delaware. If you plan to take on partners, that is a point in its favour." },
               { titel: "What may upkeep cost?", text: `The average annual fee ranges from ${usd(0, sp)} to ${usd(jahresSchnitt(teuerster), sp)}. Over five years the difference adds up.` },
-              { titel: "Which reports can you keep on time?", text: "Every state has its own deadline and its own late fee. A calendar with every date prevents dissolution by the state." },
+              { titel: "Which deadlines suit you?", text: "Every state has its own deadline and its own late fee. A calendar with every date helps you avoid dissolution by the state." },
             ]
           : [
               { titel: "Wo findet das Geschäft statt?", text: "Büro, Lager, Mitarbeiter oder Projekte in einem Staat bedeuten in der Regel Registrierung dort. Dann ist dieser Staat meist die naheliegende Wahl." },
               { titel: "Wer soll den Staat kennen?", text: "Investoren und Banken ist Delaware vertraut. Wer Partner aufnehmen will, hat damit ein Argument mehr." },
               { titel: "Was darf der Unterhalt kosten?", text: `Die Gebühr im Jahresschnitt reicht von ${usd(0, sp)} bis ${usd(jahresSchnitt(teuerster), sp)}. Über fünf Jahre wird daraus ein spürbarer Unterschied.` },
-              { titel: "Welche Fristen passen zu Ihnen?", text: "Jeder Staat hat seine eigene Frist und seine eigene Verspätungsgebühr. Ein Kalender mit allen Terminen verhindert die Auflösung durch den Staat." },
+              { titel: "Welche Fristen passen zu Ihnen?", text: "Jeder Staat hat seine eigene Frist und seine eigene Verspätungsgebühr. Ein Kalender mit allen Terminen beugt der Auflösung durch den Staat vor." },
             ],
       },
       en ? CHECKLISTE_GRUENDUNG_EN : CHECKLISTE_GRUENDUNG,
@@ -127,17 +127,17 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
     fragen: en
       ? [
           { f: "Which US state is cheapest for an LLC?", a: `Measured by state fees over five years, ${staatKurzname(billig[0], sp)} comes first: ${usd(billig[0].gruendung, sp)} to form and ${laufendText(billig[0], sp)}. If you work in another state, its registration and fees are added.` },
-          { f: "Which US states have no income tax?", a: `${reihe(namen(ohneEst, sp), sp)} levy no personal income tax on wages. For an owner who lives abroad this rarely changes anything, because tax liability in the country of residence remains.` },
-          { f: "In which US states can you sell without a statewide sales tax?", a: `${reihe(namen(ohneUst, sp), sp)} levy no statewide sales tax. In Alaska, local authorities may charge their own.` },
+          { f: "Which US states have no income tax?", a: `${reihe(namen(ohneEst, sp), sp)} levy no personal income tax on wages. In Washington, a rate of 9.9% on income above $1 million applies from 2028. For an owner who lives abroad this rarely changes anything, because tax liability in the country of residence remains.` },
+          { f: "Which US states have no sales tax?", a: `${reihe(namen(ohneUst, sp), sp)} levy no statewide sales tax. In Alaska, local authorities may charge their own, as may some resort areas in Montana.` },
           { f: "Do I have to form the LLC where my customers are?", a: "No. An online business with no office, warehouse or staff in a state can usually sell there without forming a company there. Sales tax is a separate matter: it follows the customer." },
-          { f: "Can I form an LLC in any state without living there?", a: "Yes. Residence in the state is not a requirement. Each state does ask for a registered agent with a physical address there." },
+          { f: "Can I form an LLC in any state without living there?", a: "Yes. Residence in the state is not a requirement. Almost every state does ask for a registered agent with a physical address there." },
         ]
       : [
           { f: "Welcher US-Bundesstaat ist der günstigste für eine LLC?", a: `Nach den Gebühren über fünf Jahre steht ${staatKurzname(billig[0], sp)} vorn: ${usd(billig[0].gruendung, sp)} zur Gründung und ${laufendText(billig[0], sp)}. Wer in einem anderen Staat tätig ist, zahlt dort Registrierung und Gebühren zusätzlich.` },
-          { f: "In welchen US-Bundesstaaten gibt es keine Einkommensteuer?", a: `${reihe(namen(ohneEst, sp), sp)} erheben keine eigene Einkommensteuer auf Löhne. Für Inhaber mit Wohnsitz außerhalb der USA ändert das selten etwas, denn die Steuerpflicht im Wohnsitzland bleibt bestehen.` },
-          { f: "In welchen US-Bundesstaaten gibt es keine Sales Tax?", a: `${reihe(namen(ohneUst, sp), sp)} erheben keine landesweite Sales Tax. In Alaska können Gemeinden eine eigene verlangen.` },
+          { f: "In welchen US-Bundesstaaten gibt es keine Einkommensteuer?", a: `${reihe(namen(ohneEst, sp), sp)} erheben keine eigene Einkommensteuer auf Löhne. In Washington gilt ab 2028 ein Satz von 9,9 % auf Einkommen über 1 Mio. $. Für Inhaber mit Wohnsitz außerhalb der USA ändert das selten etwas, denn die Steuerpflicht im Wohnsitzland bleibt bestehen.` },
+          { f: "In welchen US-Bundesstaaten gibt es keine Sales Tax?", a: `${reihe(namen(ohneUst, sp), sp)} erheben als Staat keine Sales Tax. In Alaska können Gemeinden eine eigene verlangen, in Montana einzelne Urlaubsorte.` },
           { f: "Muss ich die LLC dort gründen, wo meine Kunden sitzen?", a: "Nein. Ein Onlinegeschäft ohne Büro, Lager oder Mitarbeiter in einem Staat kann dort in der Regel verkaufen, ohne eine Gesellschaft vor Ort zu gründen. Die Sales Tax ist ein eigenes Thema: Sie richtet sich nach dem Kunden." },
-          { f: "Kann ich ohne Wohnsitz in jedem Bundesstaat eine LLC gründen?", a: "Ja. Ein Wohnsitz im Bundesstaat ist keine Voraussetzung. Jeder Staat verlangt aber einen Registered Agent mit Anschrift vor Ort." },
+          { f: "Kann ich ohne Wohnsitz in jedem Bundesstaat eine LLC gründen?", a: "Ja. Ein Wohnsitz im Bundesstaat ist keine Voraussetzung. Fast jeder Staat verlangt aber einen Registered Agent mit Anschrift vor Ort." },
         ],
     paket: "global_struktur",
     weiter: [p("/business/us-firmengruendung", "/en/business/us-company-formation"), p("/business/wissen/bundesstaat-waehlen", "/en/business/knowledge/choosing-a-state"), p("/business/wissen/llc-gruenden", "/en/business/knowledge/form-a-us-llc"), p("/business/kosten", "/en/business/costs")],

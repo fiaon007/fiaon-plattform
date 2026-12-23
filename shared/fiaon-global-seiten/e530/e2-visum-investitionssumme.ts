@@ -42,7 +42,7 @@ import { SCHRITTE_KOPF, SECHS_SCHRITTE, satz, type Schritt, type SchrittNr } fro
 import { E2I_FAM_FASSUNG, GROSS_ANTEIL, WERKZEUG, anrechenbar, anteilProzent } from "../werkzeuge/e2-investition";
 import { datumText, prozentText, usdMio, usdText, zahlText } from "../werkzeuge/kern";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.de;
 /** Schritt 1 der festen Erzählung — Satz und „Ihr Teil“ wortgleich aus der einen Quelle (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.de.find((x) => x.nr === nr)!;
@@ -102,7 +102,7 @@ export const SEITE: GlobalSeite = {
   pfad: "/business/wissen/e2-visum-investitionssumme",
   art: "wissen",
   seo: {
-    titel: "E2 Visum Investitionssumme 2026: Rechner — FIAON Global",
+    titel: "E2 Visum Investitionssumme: Rechner — FIAON Global",
     beschreibung: "E2 Visum Investitionssumme: keine feste Mindestsumme, es zählt Ihr Anteil an den Gesamtkosten. Rechner für Anteil, Ertrag und Unterlagen.",
   },
   stand: S,
@@ -277,9 +277,9 @@ export const SEITE: GlobalSeite = {
     { f: `Reichen ${z(BEISPIEL_50K)} US-Dollar für ein E2 Visum?`, a: `Das hängt von den Gesamtkosten ab, nicht vom Betrag allein. Kostet das Unternehmen bis zur Betriebsbereitschaft ${u(BEISPIEL_50K)} und tragen Sie sie ganz selbst, liegt Ihr Anteil bei ${p(anteilProzent(BEISPIEL_50K, BEISPIEL_50K))}. Dann prüft das Konsulat zweierlei: ob der Betrag Ihre finanzielle Bindung zeigt und genügt, das Unternehmen aufzubauen und zu lenken (22 CFR 41.51(b)(9)), und ob es mehr als einen minimalen Lebensunterhalt Ihrer Familie erwirtschaftet oder einen erheblichen wirtschaftlichen Beitrag leistet.` },
     { f: "Zählt ein Kredit als Investition für das E2 Visum?", a: "Ja, wenn Sie selbst das Risiko tragen. Darlehen, die Ihr eigenes privates Vermögen sichert, etwa eine Grundschuld auf Ihre Immobilie, und Darlehen allein auf Ihre persönliche Unterschrift zählen. Darlehen, die das Vermögen des Unternehmens sichert, zählen nicht, auch nicht mit zusätzlichen privaten Sicherheiten (9 FAM 402.9-6(B))." },
     { f: "Zählt Geld auf dem Geschäftskonto zur E2-Investition?", a: "Geld, das ungebunden auf einem Konto liegt und jederzeit abgezogen werden könnte, genügt nach dem Handbuch nicht. Es zählt, sobald es für das Unternehmen ausgegeben oder unwiderruflich gebunden ist, etwa auf einem Treuhandkonto mit Freigabe bei Erteilung des Visums. Wie das Konsulat Betriebsmittel für feste Ausgaben einordnet, regelt das Handbuch nicht ausdrücklich." },
-    { f: "Muss die Investition vor dem Visum ausgegeben sein?", a: "Nicht vollständig. Es genügt, im Begriff zu investieren: Die Mittel sind unwiderruflich gebunden, und der Geschäftsbetrieb steht kurz bevor. Ein Kauf unter der Bedingung des Visums kann reichen, wenn die Mittel auf einem Treuhandkonto liegen und mit der Erteilung freigegeben werden. Eine bloße Absicht oder unterzeichnete Verträge allein reichen nicht." },
+    { f: "Muss die Investition vor dem Visum ausgegeben sein?", a: "Nicht vollständig. Es genügt, wenn die Investition schon läuft: Die Mittel sind unwiderruflich gebunden, und der Geschäftsbetrieb steht kurz bevor. Ein Kauf unter der Bedingung des Visums kann reichen, wenn die Mittel auf einem Treuhandkonto liegen und mit der Erteilung freigegeben werden. Eine bloße Absicht oder unterzeichnete Verträge allein reichen nicht." },
     { f: "Was bedeutet marginal beim E2 Visum?", a: `Marginal ist ein Unternehmen, das weder heute noch künftig mehr als einen minimalen Lebensunterhalt für Sie und Ihre Familie erwirtschaften kann. Nicht marginal ist es, wenn es mehr Ertrag erreicht oder einen erheblichen wirtschaftlichen Beitrag leisten kann, in der Regel binnen ${JAHRE} Jahren ab Beginn des normalen Geschäftsbetriebs (22 CFR 41.51(b)(10)).` },
-    { f: "Welche Kosten zählen zu den Gesamtkosten des Unternehmens?", a: "Bei einer Neugründung die tatsächlichen Kosten, bis das Unternehmen betriebsbereit ist: was Sie schon erworben haben, plus Schätzungen für alles, was noch fehlt. Bei einem Kauf in der Regel der Kaufpreis, also der Marktwert. Belegt wird das mit Rechnungen, Verträgen, Gutachten, Statistiken von Branchenverbänden oder Schätzungen von Handelskammern." },
+    { f: "Welche Kosten zählen beim E2 Visum zu den Gesamtkosten des Unternehmens?", a: "Bei einer Neugründung die tatsächlichen Kosten, bis das Unternehmen betriebsbereit ist: was Sie schon erworben haben, plus Schätzungen für alles, was noch fehlt. Bei einem Kauf in der Regel der Kaufpreis, also der Marktwert. Belegt wird das mit Rechnungen, Verträgen, Gutachten, Statistiken von Branchenverbänden oder Schätzungen von Handelskammern." },
     { f: "Wird die Investitionssumme bei einer Verlängerung neu bewertet?", a: "In der Regel nicht. Hat das Konsulat die Investition einmal als erheblich anerkannt, wird dieser Punkt nach dem Handbuch des Außenministeriums meist nicht erneut beurteilt. Eine Ausnahme ist ein Wechsel der Eigentümer, etwa wenn ein anderes Unternehmen die Anteile übernimmt (9 FAM 402.9-6(D))." },
   ],
   paket: "global_struktur",

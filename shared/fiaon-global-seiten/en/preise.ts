@@ -39,7 +39,7 @@ const KOSTEN_SEITE = globalMenuePunkt(globalEnPfad("/business/kosten"))?.titel ?
 /** Timings per step, based on experience (table “How long it takes”) — never a deadline, always with the party that decides. */
 const ERFAHRUNG: Record<number, string> = {
   1: "registration takes a few days to around two weeks, depending on the state",
-  2: "EIN and ITIN on the US tax authority’s own timeline",
+  2: "EIN on the US tax authority’s own timeline; ITIN about seven weeks according to the IRS, nine to eleven from abroad",
   3: "after review by the institution concerned",
   4: "after review by the card issuer",
   5: "the aim and the conditions are set out in your agreement",
@@ -65,7 +65,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     h1b: "Six steps, one sequence.",
     lead: "Six steps, one dedicated contact: at every point you can see what we do and what follows next. Your portal shows the current status.",
     ziffern: [
-      { wert: "6 steps", label: "one dedicated contact" },
+      { wert: "6 steps", label: "from formation to the increase" },
       { wert: "1 engagement", label: "one agreement, one dedicated contact" },
       { wert: "1 portal", label: "status, documents and compliance calendar" },
     ],
@@ -120,7 +120,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { typ: "pakete", id: "mandat", h2: KARTE.h2, lead: KARTE.lead },
     ],
     fragen: [
-      { f: "How long does it take to form my US company?", a: "That depends on the state — Delaware offers express registration. The usual timings for each step are set out above in the table “How long it takes”." },
+      { f: "How long does it take to form my US company?", a: "Registration takes a few days to around two weeks, depending on the state; Delaware offers express registration. The usual timings for each step are set out in the table “How long it takes” on the “Process” page." },
       { f: "When does the work begin?", a: "Once your payment and your passport have been received. From then on you can see the status in your portal at any time." },
       { f: "Where can I see the status of my engagement?", a: "In your portal: current step, next action, documents and compliance calendar. You are given access together with the agreement and the invoice." },
       { f: "What do I have to do myself?", a: `You choose the name, upload your passport and sign the documents we present. ${satz("S2", "en")}` },
@@ -206,8 +206,8 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Is FIAON Global more expensive than a formation service?", a: `Yes, if you need only the formation. Our fees: ${HONORAR_KURZ} In the first year they also cover your company’s documents, its US office, the EIN and ITIN applications and the first US filing.` },
-      { f: "Can I form the company myself and instruct FIAON only for accounts and cards?", a: `Where you already have a US company, we do not form a new one. ${weitererSatz("UNTERLAGEN-ZUERST", "en")} Account and card applications require documents that are consistent from the outset.` },
-      { f: "Does FIAON name its competitors?", a: "No. The comparison describes the usual offering on the market, not individual providers." },
+      { f: "Can I form the company myself and instruct FIAON only for accounts and cards?", a: `Yes. Where you already have a US company, we do not form a new one. ${weitererSatz("UNTERLAGEN-ZUERST", "en")} Account and card applications require documents that are consistent from the outset.` },
+      { f: "What should I look for in a formation service?", a: "Three points: the cost from the second year, who files the annual report with Form 5472, and whether the registered agent and the operating agreement are included. Ask for the answers in writing. This comparison describes the usual offering on the market, not individual providers." },
     ],
     weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"].map(globalEnPfad),
     quellen: [Q.i5472, Q.delawareAgent, quelleA2("ao10", "en")],

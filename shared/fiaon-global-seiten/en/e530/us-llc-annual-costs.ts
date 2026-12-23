@@ -22,7 +22,7 @@ import { WERKZEUG, LJK_KURS_DATUM, LJK_STAAT_NAME, LJK_STAND, LJK_ZAHLEN, flBeri
 import { datumText, eurText, prozentText, usdText } from "../../werkzeuge/kern";
 import { LJK_BOI_AB, LJK_HB400, LJK_SEITE_QUELLEN, LJK_SEITE_ZAHLEN, ljkBeispiel, ljkGruendung, ljkSumme } from "../../e530/us-llc-laufende-kosten";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.en;
 /** Step 1 of the fixed narrative — sentence and “your part” from the one source (E-510). */
 const schritt = (nr: SchrittNr): Schritt => SECHS_SCHRITTE.en.find((x) => x.nr === nr)!;
@@ -100,7 +100,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "drei-posten", h2: "US LLC annual costs: three items, every year",
       absaetze: [
-        "A US LLC incurs running costs for as long as it is on the state register, even if it does no business and has no revenue. Three items are mandatory. The state charges an annual fee or an annual tax, usually together with an annual report. Every LLC needs a registered agent with an address in the state of formation, who accepts post from authorities and courts on its behalf. And the US tax authority, the IRS, expects Form 5472 with a Form 1120 every year from an LLC with one owner outside the United States, normally prepared by a US tax accountant.",
+        "A US LLC incurs running costs for as long as it is on the state register, even if it does no business and has no revenue. Three items are mandatory. The state charges an annual fee or an annual tax, usually together with an annual report. In the six states on this page, every LLC needs a registered agent with an address in the state of formation, who accepts post from authorities and courts on its behalf. And the US tax authority, the IRS, expects Form 5472 with a Form 1120 every year from an LLC with one owner outside the United States, normally prepared by a US tax accountant.",
         `This page builds on the overview of formation costs and looks ahead: what does the company cost in its first, second and third year, and on which day does each amount fall due? The state fees come from the states’ own fee schedules and statutes, as at ${d(LJK_STAND)}. Registered agents and tax accountants have no official amounts; this page shows the published fees of several providers, each with a date and a source.`,
         `A US business address, a telephone number and bookkeeping are not mandatory items. They depend on how you use the company; in the calculator, you enter them as other costs. Two items cost nothing: the IRS issues the company’s tax number (EIN) without a fee, and since March 2025 an LLC formed in the United States no longer reports its beneficial owners to FinCEN; this became final on ${d(LJK_BOI_AB)}.`,
       ],
@@ -169,15 +169,15 @@ export const SEITE: GlobalSeite = {
       etappen: [
         { titel: "Formation", text: `On filing, you pay the state ${u(Z.deGruendung.wert)} for the certificate of formation and the registered agent its first annual fee. Year 1 therefore costs ${u(DEL.summen[0])}.` },
         { titel: "First year", text: `No annual tax falls due in the year of formation: the LLC pays the tax for ${J0} on ${d(DE_ERST)}. During this year, the transactions arise that later go into the first US filing, such as contributions and fees paid.` },
-        { titel: "Second year", text: `Form 5472 with Form 1120 for ${J0} is due on ${d(irsFaelligkeit(J0))}, the ${u(Z.deSteuerNeu.wert)} annual tax on ${d(DE_ERST)}, plus the registered agent: ${u(LAUFEND)} in total, around ${e(EURO_LAUFEND)} at the reference rate.` },
+        { titel: "Second year", text: `Form 5472 with Form 1120 for ${J0} is due on ${d(irsFaelligkeit(J0))}; that day is a Saturday, so the deadline moves to the next business day. The ${u(Z.deSteuerNeu.wert)} annual tax follows on ${d(DE_ERST)}, plus the registered agent: ${u(LAUFEND)} in total, around ${e(EURO_LAUFEND)} at the reference rate.` },
         { titel: "Third year", text: `The same items for the previous year: ${u(DEL.summen[2])}. Over three years, that is ${u(DREI)}, of which ${u(DREI_STAAT)} goes to the state.` },
       ],
     },
     {
       typ: "text", id: "dezember", h2: "Forming in December: why the timing can cost money",
       absaetze: [
-        `In Delaware, the annual tax applies to every year in which the LLC is on the register, and it is not apportioned. An LLC formed on ${d("2026-12-15")} pays the full ${u(Z.deSteuerNeu.wert)} on ${d("2027-06-01")} for just over two weeks in 2026, and another ${u(Z.deSteuerNeu.wert)} on ${d("2028-06-01")} for 2027. An LLC formed in January pays its first annual tax a year later.`,
-        `In California, the first annual tax is due on the fifteenth day of the fourth month from filing, counting the month of filing. For a filing in October, November or December, that day falls in the following year, and the tax for the new year follows on 15 April of the same year: ${u(Z.caSteuer.wert)} twice in one calendar year.`,
+        `In Delaware, the annual tax applies to every year in which the LLC is on the register, and it is not apportioned. An LLC formed on ${d("2027-12-15")} pays the full ${u(Z.deSteuerNeu.wert)} on ${d("2028-06-01")} for just over two weeks in 2027, and another ${u(Z.deSteuerNeu.wert)} on ${d("2029-06-01")} for 2028. An LLC formed in January pays its first annual tax a year later.`,
+        `In California, the first annual tax is due on the fifteenth day of the fourth month from filing, counting the month of filing. For a filing in October, November or December, that day falls in the following year, and the tax for the new year follows on 15 April of the same year: ${u(Z.caSteuer.wert)} twice in one calendar year. There is one exception for the second half of December: if the first tax year lasts fifteen days or less and the LLC does no business in California during that time, no tax is due for that year (Revenue and Taxation Code § 17946).`,
         "In Florida, the first annual report is due between 1 January and 1 May of the year after formation; an LLC formed in December therefore files it a few months after registration. In Wyoming and Nevada, the due date follows the month of formation, and the amount does not depend on the timing. Whether a later formation date suits your plans depends on your contracts and your tax position; please agree this with your tax accountant.",
       ],
     },
@@ -205,9 +205,9 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [
-        "The calculator gives an indication based on your details, not an assessment. Fees and taxes are set by the states and the IRS; their notices are what count. Please agree tax questions with your tax accountant.",
+        "The calculator gives an indication based on your details, not an assessment. Fees and taxes are set by the states and the IRS; their notices are what count. Please discuss tax questions with your tax accountant.",
         "The registered agent and US tax accountant figures are published fees of several providers with a date, not official amounts. The calculator works for an LLC with one owner outside the United States, without portal charges and without taxes on profit.",
-        satz("S10", "en"),
+        "An LLC without business continues to cost money until it is cancelled with the state. If you no longer need the LLC, plan the cancellation and the final US filing together with your tax accountant.",
         GLOBAL_PFLICHTHINWEIS.en[0],
         GLOBAL_PFLICHTHINWEIS.en[1],
         satz("S8", "en"),
@@ -219,7 +219,7 @@ export const SEITE: GlobalSeite = {
     { f: "What are the annual costs of a US LLC?", a: `Three items fall due every year: the state’s fee or tax (Wyoming at least ${u(Z.wyMindest.wert)}, Florida ${u(flBericht())}, Nevada ${u(Z.nvListe.wert + Z.nvLizenz.wert)}, Delaware ${u(Z.deSteuerNeu.wert)}, California at least ${u(Z.caSteuer.wert)}), the registered agent (published ${u(Z.raMin.wert)} to ${u(Z.raMax.wert)}) and Form 5472 with Form 1120 by a US tax accountant (published ${u(Z.cpaMin.wert)} to ${u(Z.cpaMax.wert)}). In the Delaware example, that is ${u(LAUFEND)} a year.` },
     { f: "What does a US LLC cost per year without revenue?", a: `Almost the same as with revenue. The state fee, registered agent and US filing apply for as long as the LLC is on the register. Only two of the states compared charge more with revenue: Texas levies a franchise tax on revenue above ${u(Z.txSchwelle.wert)}, and California charges an LLC fee on income of ${u(Z.caStufe1.wert)} or more.` },
     { f: "When do the annual costs of a US LLC end?", a: `Only when the LLC is cancelled with the state. California charges the ${u(Z.caSteuer.wert)} every year until the LLC is cancelled, and the other states also require their reports and fees for as long as the LLC is on the register. A dormant company therefore still costs money. If you no longer need the LLC, dissolve it formally rather than letting fees and surcharges build up.` },
-    { f: "How much does a registered agent cost per year for an LLC?", a: `Published fees on ${d(LJK_STAND)} ranged from ${u(Z.raMin.wert)} to ${u(Z.raMax.wert)} a year; some providers charge ${u(Z.raErstesJahr.wert)} in the first year and more after that. A registered agent is mandatory in every state. It accepts post from authorities and courts for the LLC and forwards it.` },
+    { f: "How much does a registered agent cost per year for an LLC?", a: `Published fees on ${d(LJK_STAND)} ranged from ${u(Z.raMin.wert)} to ${u(Z.raMax.wert)} a year; some providers charge ${u(Z.raErstesJahr.wert)} in the first year and more after that. A registered agent is mandatory in the six states on this page. It accepts post from authorities and courts for the LLC and forwards it.` },
     { f: "What does the annual Form 5472 with Form 1120 filing cost?", a: `Published fees of US tax accountants on ${d(LJK_STAND)} were ${u(Z.cpaMin.wert)} to ${u(Z.cpaMax.wert)} for the current year and one owner. Missed years take more work and are not included. If the filing is not made, the IRS can impose a ${u(Z.irsStrafe.wert)} penalty per form.` },
     { f: `Does a Delaware LLC have to pay California’s ${u(Z.caSteuer.wert)} annual tax?`, a: `Yes, if it does business in California or is registered there. The Franchise Tax Board charges the ${u(Z.caSteuer.wert)} annual tax to every LLC that is organised, registered or doing business in California, even without revenue. The Delaware annual tax continues to apply alongside it.` },
     { f: "Why can forming an LLC in December cost more?", a: `Because some states charge the annual fee for the whole year of formation. In Delaware, an LLC formed in December pays the full ${u(Z.deSteuerNeu.wert)} for that year, due on 1 June of the following year. In California, a filing in October or later means two annual tax payments of ${u(Z.caSteuer.wert)} each in the following year. In Wyoming and Nevada, only the due date follows the month of formation.` },

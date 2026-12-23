@@ -24,7 +24,7 @@ export const GRUENDUNG_BLOECKE_EN: GlobalBlock[] = [
       ["State formation fee", DE.gruendung, FL.gruendung, WY.gruendung],
       ["Payable to the state each year", `${DE.jahr}, ${DE.jahrName}`, `${FL.jahr}, ${FL.jahrName}`, `${WY.jahr}, annual report`],
       ["Deadline", DE.jahrFrist, "1 January to 1 May", WY.jahrFrist],
-      ["Registration", "with express service, usually one or two business days", "currently often around two weeks", "usually around three business days"],
+      ["Registration", "with express service, usually one or two business days", "often around two weeks (as at October 2026)", "often on the same day, otherwise around three business days (as at October 2026)"],
       ["Suitable for", "shareholdings, investors, contracts with large US partners", "customers, projects and appointments in Florida", "a lean company with low recurring state fees"],
     ],
     fuss: ["If you have an office, a warehouse or employees in another state, the company is registered there as well."],
@@ -65,7 +65,7 @@ export const GRUENDUNG_BLOECKE_EN: GlobalBlock[] = [
 ];
 
 export const GRUENDUNG_FRAGEN_EN: Frage[] = [
-  { f: "How much capital do I need to start a company in the US?", a: `The LLC requires no minimum capital. On formation, ${WY.gruendung} (Wyoming), ${DE.gruendung} (Delaware) or ${FL.gruendung} (Florida) goes to the state. Every further year costs ${WY.jahr}, ${FL.jahr} or ${DE.jahr} at the state. The registered agent and a US accountant are added.` },
+  { f: "How much capital do I need to start a company in the US?", a: `The LLC requires no minimum capital. On formation, ${WY.gruendung} (Wyoming), ${DE.gruendung} (Delaware) or ${FL.gruendung} (Florida) goes to the state. Every further year, the state charges ${WY.jahr} (Wyoming), ${DE.jahr} (Delaware) or ${FL.jahr} (Florida). The registered agent and a US accountant are added.` },
   { f: "What is a US GmbH?", a: "The term is used informally for the LLC. A GmbH under German law cannot be formed in the United States. The LLC likewise limits liability to the assets of the company, but needs neither a notary nor minimum capital." },
   { f: "Do I need a visa to start a company in the US?", a: "Not for the formation. Anyone who wants to work in the United States for their own company needs a status that allows it, for example the E-2 visa. The company alone gives no right of residence." },
 ];
@@ -161,7 +161,7 @@ export const LLC_GMBH_BLOECKE_EN: GlobalBlock[] = [
 ];
 
 export const LLC_GMBH_FRAGEN_EN: Frage[] = [
-  { f: "Is a GmbH the same as an LLC?", a: "Not exactly, but the LLC comes closest to it. Both limit liability to the assets of the company, and both have shareholders with a stake rather than listed shares. The LLC is formed without a notary and without minimum capital." },
+  { f: "What is the US equivalent of a GmbH?", a: "The LLC comes closest to it. Both limit liability to the assets of the company, and both have members rather than stockholders. The LLC is formed without a notary and without minimum capital." },
   { f: "Is a GmbH a corporation in the US?", a: "For tax purposes generally yes, unless it chooses otherwise. On Form 8832 a GmbH can elect to be treated by the United States as a pass-through entity. The Aktiengesellschaft does not have this choice." },
   { f: "Can a GmbH sell in the US without a US company?", a: "Yes, a GmbH can also sell across the border. The GmbH itself is then liable under its US contracts. A warehouse, an office or employees in the United States create tax and reporting duties there; a branch or an LLC then comes into consideration." },
 ];
@@ -188,7 +188,7 @@ export const FLORIDA_BLOECKE_EN: GlobalBlock[] = [
       ["Formation fee", FL.gruendung, DE.gruendung],
       ["Payable to the state each year", FL.jahr, DE.jahr],
       ["Annual report of an LLC", "yes, with the name and address of a person in charge", "no, only the flat annual tax"],
-      ["Registration", "currently often around two weeks, no express service", "with express service, usually one or two business days"],
+      ["Registration", "often around two weeks (as at October 2026), no express service", "with express service, usually one or two business days"],
       ["Local business", "suitable if customers, office or warehouse are in Florida", "additional registration in Florida required"],
       ["Investors", "possible, less often requested", "the state American investors are used to"],
     ],
@@ -234,6 +234,6 @@ export const AUFLOESEN_BLOECKE_EN: GlobalBlock[] = [
 ];
 
 export const AUFLOESEN_FRAGEN_EN: Frage[] = [
-  { f: "Can I dissolve my LLC from abroad?", a: "Yes. The documents go to the state and to the IRS; a trip to the United States is not necessary. Keep the LLC active with a registered agent and an address for as long as post may arrive." },
-  { f: "What happens if I simply stop running my LLC?", a: "After some time the state dissolves it of its own accord. The filings with the IRS remain open all the same, and for every missing Form 5472 the IRS can set $25,000. An orderly dissolution closes both ends." },
+  { f: "Can I dissolve my LLC from abroad?", a: "Yes. The documents go to the state and to the IRS; a trip to the United States is not necessary. Keep a mailing address until the IRS has closed the EIN account." },
+  { f: "What happens if I simply stop running my LLC?", a: "After some time the state dissolves it of its own accord. The filings with the IRS remain open all the same, and for every missing Form 5472 the IRS can assess $25,000. An orderly dissolution ends the duties towards the state and the IRS." },
 ];

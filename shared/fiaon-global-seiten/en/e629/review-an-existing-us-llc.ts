@@ -69,7 +69,7 @@ export const SEITE: GlobalSeite = {
         ["Terms used", "“Good standing”; lost while the annual tax is outstanding (§ 18-1107)", "“Active” or “Inactive”; “INACT/UA” means administratively dissolved", "“Active”; in arrears “Delinquent”; then “Inactive – Administratively Dissolved”"],
         ["Certificate", "Certificate of Good Standing: $50, long form $175", "Certificate of Status: $5", "Certificate of Good Standing: free of charge in electronic form"],
         ["Annual duty", `${gross(DL.jahrName)}: ${DL.jahr}; deadline: ${DL.jahrFrist}`, `${gross(FL.jahrName)}: ${FL.jahr}; deadline: ${FL.jahrFrist}`, `${gross(WY.jahrName)}: ${WY.jahr}; deadline: ${WY.jahrFrist}`],
-        ["If late", gross(DL.jahrVerzug), gross(FL.jahrVerzug), "Delinquent from the second day of the following month, dissolved sixty days after the due date"],
+        ["If late", gross(DL.jahrVerzug.replace("if late, ", "")), gross(FL.jahrVerzug), "Delinquent from the second day of the following month, dissolved sixty days after the due date"],
         ["Changing the registered agent", "$50", "$25", "$5"],
       ],
       fuss: [

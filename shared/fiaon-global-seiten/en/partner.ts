@@ -41,7 +41,7 @@ export const PARTNER_SEITE_EN: GlobalSeite = {
     titel: "Contracting party and partner network — FIAON Global",
     beschreibung: `Your contracting party: ${FIRMA}, London, company number ${NR}. Legal and tax matters rest with independently licensed partners.`,
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 18",
   auge: "Knowledge · Contracting party and partners",
@@ -75,7 +75,7 @@ export const PARTNER_SEITE_EN: GlobalSeite = {
     {
       typ: "text", id: "netz", h2: "The partner network",
       absaetze: [
-        ROLLEN,
+        "Three professions contribute: partner lawyers for legal matters, US certified public accountants (CPAs) for the first annual US filing and partner tax advisers for tax questions in your country of residence.",
         "Only those authorised to do so may answer legal and tax questions. These matters therefore rest with the partners. FIAON coordinates and prepares.",
       ],
     },
@@ -91,7 +91,7 @@ export const PARTNER_SEITE_EN: GlobalSeite = {
   fragen: [
     { f: "Who is my contracting party at FIAON Global?", a: `${FIRMA}, ${FIAON_FIRMA.strasse}, London, registered at ${FIAON_FIRMA.register} under number ${NR}. Your agreement is with this company, and it issues your invoice.` },
     { f: "Who is responsible for legal and tax matters?", a: `${satz("S8", "en")} ${HONORARE}` },
-    { f: "Who files the formation in the United States?", a: `${EINREICHUNG} ${satz("S3", "en")}` },
+    { f: "Who files the formation in the United States?", a: `${EINREICHUNG} You choose the state; once registered, your company exists.` },
     { f: "Is Schwarzott Group independent of FIAON?", a: `No. ${GLOBAL_VERBUNDEN_EN}` },
   ],
   weiter: ["/business/miami", "/business/wissen/anbieter-pruefen", "/business/firmenkarten-kapital", "/business/us-firmengruendung"].map(globalEnPfad),

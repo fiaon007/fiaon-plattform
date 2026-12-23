@@ -28,7 +28,7 @@ import { staatAbwaegung } from "./us-staaten/abwaegung";
 import { STAND_A2 } from "./e530-a2";
 
 /** Tag der letzten inhaltlichen Änderung (E-510: Wortlaut nach dem Sprachleitfaden). */
-const STAND_SEITE = "2026-12-02";
+const STAND_SEITE = "2026-12-23";
 /** Überschrift des Bausteins „Ein Mandat“ (E-509: ein Produkt statt vier Pakete; Wortlaut nach Leitfaden 7.2). */
 const KARTE_H2 = "Ein Mandat";
 // E-465 (29.10.2026): Eintragungszeiten als Erfahrungswerte, Express und Delaware als Standard für neue Mandate —
@@ -56,7 +56,7 @@ function vergleich(hervor: 1 | 2 | 3): GlobalBlock {
       ["Express", ...STAATEN_ZUR_WAHL.map((b) => b.express.kurz.de)],
       ["Gründung", STAAT.delaware.gruendung, STAAT.florida.gruendung, STAAT.wyoming.gruendung],
       ["Jährlich an den Staat", STAAT.delaware.jahr, STAAT.florida.jahr, STAAT.wyoming.jahr],
-      ["Frist", "1. Juni", "1. Januar bis 1. Mai", "Gründungsmonat"],
+      ["Frist", "1. Juni", "1. Januar bis 1. Mai", "erster Tag des Gründungsmonats"],
       ["Steuer des Staats", "je nach Tätigkeit", "5,5 % für Corporations", "keine Körperschaft- und Einkommensteuer"],
       ["Stärke", "Express; Banken und Investoren vertraut", "Geschäft und Termine in Florida", "niedrige laufende Kosten"],
     ],
@@ -79,7 +79,7 @@ export const STAATEN: GlobalSeite[] = [
     auge: "Wissen · Bundesstaat",
     h1: "Florida LLC.",
     h1b: "Für Geschäft und Termine vor Ort.",
-    lead: "Florida passt für Unternehmen, die dort tätig sind: mit Kunden, Projekten oder Terminen im Staat. Die Gebühren stehen im Gesetz, und der Annual Report hat eine feste Frist im Frühjahr. Für die Eintragung braucht Florida derzeit länger als gewohnt; einen Express bietet der Staat nicht an.",
+    lead: "Florida passt für Unternehmen, die dort tätig sind: mit Kunden, Projekten oder Terminen im Staat. Die Gebühren stehen im Gesetz, und der Annual Report hat eine feste Frist im Frühjahr. Für die Eintragung braucht Florida seit Herbst 2026 oft rund zwei Wochen; einen Express bietet der Staat nicht an.",
     ziffern: [
       { wert: STAAT.florida.gruendung, label: "Gründungsgebühr des Staats für eine LLC" },
       { wert: STAAT.florida.jahr, label: "Annual Report, 1. Januar bis 1. Mai" },
@@ -112,7 +112,7 @@ export const STAATEN: GlobalSeite[] = [
       staatAbwaegung("FL", "de"),
       {
         typ: "text", id: "wann", h2: "Wann Florida passt",
-        absaetze: ["Florida ist kein Steuerstaat und kein Investorenstaat. Es ist der Staat für Unternehmen, die dort tätig sind. Florida passt, wenn:"],
+        absaetze: ["Florida wählt man weder der Steuern noch der Investoren wegen. Es ist der Staat für Unternehmen, die dort tätig sind. Florida passt, wenn:"],
         punkte: [
           "Ihre Kunden, Lieferanten oder Projekte in Florida liegen",
           "Ihre Gesellschaft in Florida ein Büro, ein Lager oder Mitarbeiter hat",
@@ -127,7 +127,7 @@ export const STAATEN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
           `Eintragung: ${staatEintragung("florida", "de")} Für einen festen Zeitplan kommen Delaware mit Express oder Wyoming in Betracht.`,
-          `Wer den Annual Report nach dem 1. Mai abgibt, zahlt ${STAAT.florida.jahrVerzug.replace("nach dem 1. Mai ", "")}. Die Frist steht in Ihrem Pflichtenkalender.`,
+          `Wer den Annual Report nach dem 1. Mai abgibt, zahlt ${STAAT.florida.jahrVerzug.replace("nach dem 1. Mai ", "")}. 2027 fällt der 1. Mai auf einen Samstag; reichen Sie den Bericht bis Freitag, 30. April ein.`,
           GLOBAL_PFLICHTHINWEIS.de[0],
           `Unabhängig vom Staat verlangt die IRS jährlich Form 5472 mit Form 1120; bei Versäumnis drohen ${IRS.strafe5472}.`,
         ],
@@ -137,9 +137,9 @@ export const STAATEN: GlobalSeite[] = [
     fragen: [
       { f: "Was kostet eine LLC in Florida?", a: `Die Gründung kostet beim Staat ${STAAT.florida.gruendung}, der jährliche Annual Report ${STAAT.florida.jahr}. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },
       { f: "Wann ist der Annual Report in Florida fällig?", a: "Zwischen 1. Januar und 1. Mai, erstmals im Jahr nach der Gründung. Nach dem 1. Mai kommen 400 $ Verspätungsgebühr hinzu." },
-      { f: "Zahlt eine Florida-LLC Körperschaftsteuer?", a: "Eine LLC, die steuerlich nicht als eigenes Steuersubjekt gilt, gibt keine eigene Florida-Erklärung ab. Gehört sie einer Kapitalgesellschaft wie einer GmbH, gibt diese eine Florida-Erklärung ab; Corporations zahlen 5,5 % mit einem Freibetrag von 50.000 $." },
+      { f: "Zahlt eine Florida-LLC Körperschaftsteuer?", a: "In der Regel nicht selbst. Eine LLC, die steuerlich nicht als eigenes Steuersubjekt gilt, gibt keine eigene Florida-Erklärung ab. Gehört sie einer Kapitalgesellschaft wie einer GmbH, gibt diese eine Florida-Erklärung ab; Corporations zahlen 5,5 % mit einem Freibetrag von 50.000 $." },
       { f: "Wie lange dauert die Gründung in Florida?", a: staatEintragung("florida", "de") },
-      { f: "Brauche ich eine Adresse in Florida?", a: "Die Gesellschaft braucht einen Registered Agent mit Anschrift in Florida. Den Registered Agent und die US-Geschäftsadresse stellen wir im ersten Jahr." },
+      { f: "Brauche ich eine Adresse in Florida?", a: "Sie selbst nicht. Die Gesellschaft braucht einen Registered Agent mit Anschrift in Florida. Den Registered Agent und die US-Geschäftsadresse stellen wir im ersten Jahr." },
       ...FLORIDA_FRAGEN,
     ],
     paket: "global_struktur",
@@ -252,7 +252,7 @@ export const STAATEN: GlobalSeite[] = [
       ["Registered Agent", STAAT.wyoming.agent],
       ["Steuer des Staats", STAAT.wyoming.steuer],
     ],
-    kurz: `Eine LLC in Wyoming kostet bei der Gründung ${STAAT.wyoming.gruendung}. Jedes Jahr ist im Gründungsmonat ein Annual Report mit License Tax fällig — 60 $ oder 0,02 % des Vermögens in Wyoming, der höhere Wert. Wyoming erhebt keine Körperschaft- und keine Einkommensteuer des Staats. Steuerpflichtig bleibt die Gesellschaft trotzdem dort, wo sie tatsächlich geführt wird.`,
+    kurz: `Eine LLC in Wyoming kostet bei der Gründung ${STAAT.wyoming.gruendung}. Jedes Jahr ist am ersten Tag des Gründungsmonats ein Annual Report mit License Tax fällig — 60 $ oder 0,02 % des Vermögens in Wyoming, der höhere Wert. Wyoming erhebt keine Körperschaft- und keine Einkommensteuer des Staats. Steuerpflichtig bleibt die Gesellschaft trotzdem dort, wo sie tatsächlich geführt wird.`,
     bloecke: [
       {
         typ: "tabelle", id: "fakten", h2: "Wyoming in Zahlen",
@@ -280,7 +280,7 @@ export const STAATEN: GlobalSeite[] = [
         punkte: [
           `Eintragung: ${staatEintragung("wyoming", "de")}`,
           STAAT_SEITENTEXT.wyoming.nachteile.de[0],
-          `Der Annual Report ist im Gründungsmonat fällig; ${STAAT.wyoming.jahrVerzug}. Die Frist steht in Ihrem Pflichtenkalender.`,
+          `Der Annual Report ist am ersten Tag des Gründungsmonats fällig; ${STAAT.wyoming.jahrVerzug}. Die Frist steht in Ihrem Pflichtenkalender.`,
           "Wyoming verlangt für jede Gesellschaft eine Kontaktperson mit Anschrift und Telefonnummer — in der Regel Sie selbst als Inhaber. Wir hinterlegen diese Angaben vertraulich; öffentlich einsehbar sind sie nicht.",
           GLOBAL_PFLICHTHINWEIS.de[0],
           `Unabhängig vom Staat verlangt die IRS jährlich Form 5472 mit Form 1120; bei Versäumnis drohen ${IRS.strafe5472}.`,
@@ -290,7 +290,7 @@ export const STAATEN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Was kostet eine LLC in Wyoming?", a: `Die Gründung kostet beim Staat ${STAAT.wyoming.gruendung}, der jährliche Annual Report ${STAAT.wyoming.jahr} License Tax. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },
-      { f: "Zahlt eine Wyoming-LLC keine Steuern?", a: "Wyoming erhebt keine Körperschaft- und keine Einkommensteuer des Staats. Steuerpflichtig ist die Gesellschaft aber dort, wo sie geführt wird — für Unternehmer aus Deutschland, Österreich oder der Schweiz in der Regel zu Hause." },
+      { f: "Zahlt eine Wyoming-LLC keine Steuern?", a: "Doch, in der Regel dort, wo sie geführt wird. Wyoming selbst erhebt keine Körperschaft- und keine Einkommensteuer. Steuerpflichtig ist die Gesellschaft dort, wo sie geführt wird — für Unternehmer aus Deutschland, Österreich oder der Schweiz in der Regel zu Hause." },
       { f: "Wann ist der Annual Report in Wyoming fällig?", a: "Am ersten Tag des Monats, in dem die Gesellschaft gegründet wurde. Nach sechzig Tagen Verzug droht die Auflösung durch den Staat." },
       { f: "Ist Wyoming besser als Delaware?", a: `Wyoming hat die niedrigeren laufenden Kosten: ${STAAT.wyoming.jahr} License Tax im Jahr gegenüber ${STAAT.delaware.jahr} Jahressteuer in Delaware. Banken und Investoren ist Delaware vertraut; manche Institute schauen bei Wyoming-Gesellschaften ohne Geschäft vor Ort genauer hin. Die Eintragungszeiten beider Staaten stehen im Vergleich.` },
       { f: "Wie lange dauert die Eintragung in Wyoming?", a: staatEintragung("wyoming", "de") },

@@ -93,7 +93,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
         absaetze: [
           "Your residential address is where you actually live. Personal credit card applications almost always ask for it. If you live in Europe, you state your European residential address there, truthfully.",
           "Your mailing address is where your post arrives. Many institutions accept a different mailing address if you state it as a mailing address. The registered agent's address belongs to the company. The registered agent receives the company's official post in its state; the agent's address appears on the state register. It is not an address for you personally.",
-          "A service that accepts post for others on a commercial basis is, under US postal rules, a commercial mail receiving agency (CMRA). It needs a notarised PS Form 1583 from every customer.",
+          "A service that accepts post for others on a commercial basis is, under US postal rules, a commercial mail receiving agency (CMRA). It needs PS Form 1583 from every customer. You confirm the signature before the agency or a notary, in person or by video.",
         ],
       },
       {
@@ -147,7 +147,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
           "You give your residential address truthfully in every application. You declare a mailing address as a mailing address.",
-          "The registered agent's address is meant for the company's official post. It is not an address for you personally.",
+          "If the company’s mailing address changes, report this to the IRS on Form 8822-B. Otherwise its letters go to the old address.",
           GLOBAL_PFLICHTHINWEIS.en[2],
         ],
       },
@@ -259,19 +259,19 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "On a sale, the buyer generally withholds 15 per cent of the sale price for US tax under FIRPTA. For owner-occupied property priced at US$1 million or less, it is in some cases less. You reclaim any excess withheld through the US tax return.",
-          "If an individual holds the property directly, US estate tax may apply. The tax aspects of the structure need to be clarified before the purchase.",
-          "The market figures reflect the position as at October 2026.",
+          "On a sale, the buyer generally withholds 15 per cent of the sale price for US tax under FIRPTA. If the buyer moves into the home, the rate is 10 per cent where the price does not exceed US$1 million; where it does not exceed US$300,000, nothing is withheld. You reclaim any excess withheld through the US tax return.",
+          "If an individual holds the property directly, US estate tax may apply. The IRS requires a return (Form 706-NA) where the US assets exceed US$60,000. The tax aspects of the structure need to be clarified before the purchase.",
+          "If you live outside the US and let the property yourself, you generally pay 30 per cent US tax on the gross rent. With the US tax return you can elect to be taxed on the amount after costs.",
           GLOBAL_PFLICHTHINWEIS.en[0],
         ],
       },
     ],
     fragen: [
       { f: "Do I need US credit for a US property loan?", a: "For rent-coverage financing (DSCR), often not. The lender mainly checks whether the rent covers the instalment. A US score can improve the terms." },
-      { f: "How much equity do I need?", a: "According to 2026 market data, usually 20 to 35 per cent of the purchase price, plus closing costs and reserves of several monthly instalments. The lender sets the amount." },
-      { f: "Can I finance the deposit?", a: "Lenders usually decline third-party loans as the deposit. They expect your own funds, verifiably held in your account. You state their source in the application." },
-      { f: "Do I have to travel to the US for the closing?", a: "Often not. Many closings run through a notarised power of attorney or a remote online notary. Payment goes to the title company's escrow account." },
-      { f: "What happens when I sell?", a: "Under FIRPTA, the buyer withholds part of the sale price for US tax and pays it to the US tax authority, the IRS. The final tax follows from the US tax return." },
+      { f: "How much equity do I need for a US property?", a: "According to 2026 market data, usually 20 to 35 per cent of the purchase price, plus closing costs and reserves of several monthly instalments. The lender sets the amount." },
+      { f: "Can I finance the deposit on a US property?", a: "Lenders usually decline third-party loans as the deposit. They expect your own funds, verifiably held in your account. You state their source in the application." },
+      { f: "Do I have to travel to the US for the closing on a property?", a: "Often not. Many closings run through a notarised power of attorney or a remote online notary. Payment goes to the title company's escrow account." },
+      { f: "What happens when I sell a US property?", a: "Under FIRPTA, the buyer generally withholds 15 per cent of the sale price for US tax and pays it to the US tax authority, the IRS. The final tax follows from the US tax return." },
     ],
     paket: "global_kapital",
     weiter: ["/en/business/knowledge/us-financing-routes", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/choosing-a-state"],

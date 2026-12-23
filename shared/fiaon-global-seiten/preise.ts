@@ -39,7 +39,7 @@ const KOSTEN_SEITE = globalMenuePunkt("/business/kosten")?.titel ?? "Kosten im �
 /** Erfahrungswerte je Schritt (Tabelle „Wie lange es dauert“) — nie eine Frist, immer mit dem, der entscheidet. */
 const ERFAHRUNG: Record<number, string> = {
   1: "Eintragung je nach Bundesstaat wenige Tage bis rund zwei Wochen",
-  2: "EIN und ITIN nach der Bearbeitungszeit der US-Steuerbehörde",
+  2: "EIN nach der Bearbeitungszeit der US-Steuerbehörde; ITIN laut IRS etwa sieben Wochen, aus dem Ausland neun bis elf",
   3: "nach der Prüfung durch das jeweilige Institut",
   4: "nach der Prüfung durch den Herausgeber",
   5: "Ziel und Bedingungen stehen in Ihrem Vertrag",
@@ -62,7 +62,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
     h1b: "Sechs Schritte, eine Reihenfolge.",
     lead: "Sechs Schritte, ein Ansprechpartner: Sie sehen jederzeit, was wir tun und was als Nächstes folgt. Den Stand zeigt Ihr Portal.",
     ziffern: [
-      { wert: "6 Schritte", label: "ein Ansprechpartner" },
+      { wert: "6 Schritte", label: "von der Gründung bis zur Aufstockung" },
       { wert: "1 Mandat", label: "ein Vertrag, ein fester Ansprechpartner" },
       { wert: "1 Portal", label: "Stand, Unterlagen und Pflichtenkalender" },
     ],
@@ -117,7 +117,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { typ: "pakete", id: "mandat", h2: KARTE.h2, lead: KARTE.lead },
     ],
     fragen: [
-      { f: "Wie lange dauert die Gründung meiner US-Gesellschaft?", a: "Das hängt vom Bundesstaat ab — Delaware bietet einen Express an. Die üblichen Zeiten je Schritt stehen oben in der Tabelle „Wie lange es dauert“." },
+      { f: "Wie lange dauert die Gründung meiner US-Gesellschaft?", a: "Die Eintragung dauert je nach Bundesstaat wenige Tage bis rund zwei Wochen; Delaware bietet einen Express an. Die üblichen Zeiten je Schritt stehen in der Tabelle „Wie lange es dauert“ auf der Seite „Ablauf“." },
       { f: "Wann beginnt die Arbeit?", a: "Nach Eingang Ihrer Zahlung und Ihres Reisepasses. Den Stand sehen Sie danach jederzeit in Ihrem Portal." },
       { f: "Wo sehe ich den Stand meines Mandats?", a: "In Ihrem Portal: aktueller Schritt, nächste Handlung, Unterlagen und Pflichtenkalender. Den Zugang erhalten Sie mit Vertrag und Rechnung." },
       { f: "Was muss ich selbst tun?", a: `Sie wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen. ${satz("S2")}` },
@@ -201,8 +201,8 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Ist FIAON Global teurer als ein Gründungsdienst?", a: `Ja, wenn Sie nur die Gründung brauchen. Unser Honorar: ${HONORAR_KURZ} Es umfasst im ersten Jahr auch die Unterlagen Ihrer Gesellschaft, Ihr US-Büro, die Anträge für EIN und ITIN und die erste US-Meldung.` },
-      { f: "Kann ich selbst gründen und FIAON nur für Konto und Karten beauftragen?", a: `Haben Sie schon eine US-Gesellschaft, gründen wir nicht neu. ${weitererSatz("UNTERLAGEN-ZUERST")} Konto- und Kartenanträge setzen Unterlagen voraus, die von Anfang an zusammenpassen.` },
-      { f: "Nennt FIAON Namen von Wettbewerbern?", a: "Nein. Der Vergleich beschreibt das übliche Angebot am Markt, nicht einzelne Anbieter." },
+      { f: "Kann ich selbst gründen und FIAON nur für Konto und Karten beauftragen?", a: `Ja. Haben Sie schon eine US-Gesellschaft, gründen wir nicht neu. ${weitererSatz("UNTERLAGEN-ZUERST")} Konto- und Kartenanträge setzen Unterlagen voraus, die von Anfang an zusammenpassen.` },
+      { f: "Worauf achte ich bei einem Gründungsdienst?", a: "Auf drei Punkte: die Kosten ab dem zweiten Jahr, wer die jährliche Meldung mit Form 5472 abgibt, und ob Registered Agent und Operating Agreement enthalten sind. Lassen Sie sich die Antworten schriftlich geben. Dieser Vergleich beschreibt das übliche Angebot am Markt, nicht einzelne Anbieter." },
     ],
     weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"],
     quellen: [Q.i5472, Q.delawareAgent, quelleA2("ao10", "de")],

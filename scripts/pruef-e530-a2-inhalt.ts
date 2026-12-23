@@ -290,9 +290,9 @@ abschnitt("A7d: Schutzsatz gegen Verwechslung im Faktenkasten");
   ok(!/affiliat/i.test(fiaonVerwechslungSatz("en")) && /neither related to nor connected with/.test(fiaonVerwechslungSatz("en")), "/llms.txt EN: „affiliated“ (Wortregel) statt „connected with“ (Anhang 5.1.7)");
   ok(globalWortPruefenEn(fiaonVerwechslungSatz("en")).length === 0 && globalWortPruefenEn(fiaonVerwechslung("en")).length === 0, "Schutzsatz EN verletzt die englischen Wortregeln");
   // /start bleibt Zeichen für Zeichen: Sein Datenblock trägt die Fassung vom 28.10. (e454). Prüfsumme des Vorab-HTML
-  // vom Stand der Hauptlinie a62d2a8b (22.12.2026), auf den diese Runde gesetzt ist — eine gewollte Änderung an /start zieht sie mit.
+  // vom Stand der Hauptlinie 0be8b086 (23.12.2026, E-631: eigenes Vorschaubild), auf den diese Runde gesetzt ist — eine gewollte Änderung an /start zieht sie mit.
   const start = seitenHtml("/start") ?? "";
-  ok(crypto.createHash("sha256").update(start).digest("hex") === "c0eb606c6f70605060bb9b3afd4fb104577c119d57b81b4c2aab5d6e1dc74956", "/start: Vorab-HTML hat sich geändert (Prüfsumme) — /start nie anfassen");
+  ok(crypto.createHash("sha256").update(start).digest("hex") === "a7b0dddbb58aae3fb91aa16a03ccd6fd95a25459d647fe22905574411eddaa97", "/start: Vorab-HTML hat sich geändert (Prüfsumme) — /start nie anfassen");
   ok(start.includes(fiaonVerwechslung("de", undefined, "e454")) && !/Finion|AON World/.test(start), "/start: Datenblock trägt nicht mehr die Fassung vom 28.10.");
 }
 

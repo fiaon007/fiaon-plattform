@@ -46,14 +46,14 @@
   "koerperschaft": {
    "kurz_de": "7,5 % (gilt auch für LLCs)",
    "kurz_en": "7.5% (applies to LLCs too)",
-   "de": "Die Business Profits Tax trifft auch LLCs mit Geschäft in New Hampshire, ab 109.000 $ Umsatz im Jahr.",
-   "en": "The business profits tax also applies to LLCs doing business in New Hampshire, from $109,000 of sales a year.",
+   "de": "Die Business Profits Tax trifft auch LLCs mit Geschäft in New Hampshire, ab 109.000 $ Umsatz im Jahr (Stand 2026).",
+   "en": "The business profits tax also applies to LLCs doing business in New Hampshire, from $109,000 of sales a year (as at 2026).",
    "url": "https://extension.unh.edu/blog/2026/10/farm-income-taxation-beginning-farm-businesses"
   },
   "eigene": {
    "ja": true,
-   "de": "Business Enterprise Tax von 0,55 % auf Löhne, Zinsen und Ausschüttungen, ab 298.000 $ Umsatz. Ab 2027 liegt die Grenze bei 400.000 $.",
-   "en": "Business enterprise tax of 0.55% on wages, interest and distributions, from $298,000 of sales. From 2027 the threshold is $400,000.",
+   "de": "Business Enterprise Tax von 0,55 % auf Löhne, Zinsen und Ausschüttungen, ab 2027 bei mehr als 400.000 $ Umsatz (2026: 298.000 $).",
+   "en": "Business enterprise tax of 0.55% on wages, interest and distributions, from 2027 above $400,000 of sales (2026: $298,000).",
    "url": "https://bills.nhliberty.org/bills/2026/HB155"
   },
   "einkommen": {
@@ -106,13 +106,13 @@
   "de": [
    "Die Business Profits Tax von 7,5 % gilt auch für LLCs, nicht nur für Corporations.",
    "Dazu kommt oberhalb der Grenze die Business Enterprise Tax von 0,55 %.",
-   "Der Annual Report kostet 100 $ im Jahr, im Nachbarstaat New York sind es 9 $ alle zwei Jahre.",
+   "Der Annual Report kostet 100 $ im Jahr, im Nachbarstaat Vermont sind es 45 $.",
    "Wer den 1. April verpasst, zahlt 50 $ zusätzlich."
   ],
   "en": [
    "The business profits tax of 7.5% applies to LLCs as well, not only to corporations.",
    "Above the threshold, the business enterprise tax of 0.55% is added.",
-   "The annual report costs $100 a year, compared with $9 every two years in New York.",
+   "The annual report costs $100 a year, compared with $45 in neighbouring Vermont.",
    "Missing 1 April costs an extra $50."
   ]
  },
@@ -161,9 +161,9 @@
   },
   {
    "f_de": "Was ändert sich 2027 bei der Business Enterprise Tax?",
-   "a_de": "Die Grenze steigt auf 400.000 $. Bisher liegt sie bei 298.000 $ Umsatz. Der Satz beträgt 0,55 % und kann sinken, wenn der Staat hohe Überschüsse hat.",
+   "a_de": "Die Grenze liegt ab 2027 bei 400.000 $ Umsatz, 2026 waren es 298.000 $. Der Satz beträgt 0,55 % und kann sinken, wenn der Staat hohe Überschüsse hat.",
    "f_en": "What changes for the business enterprise tax in 2027?",
-   "a_en": "The threshold rises to $400,000. It has been $298,000 of sales so far. The rate is 0.55% and can fall if the state has large surpluses."
+   "a_en": "The threshold is $400,000 of sales from 2027; in 2026 it was $298,000. The rate is 0.55% and can fall if the state has large surpluses."
   }
  ],
  "quellen": [

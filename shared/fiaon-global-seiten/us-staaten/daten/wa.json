@@ -52,8 +52,8 @@
   },
   "eigene": {
    "ja": true,
-   "de": "Die Business and Occupation Tax (B&O) kostet im Einzelhandel 0,471 % und bei Dienstleistungen 1,5 bis 2,1 % der Einnahmen. Ab dem 1. Januar 2027 steigt der Satz für Handel und Industrie auf 0,5 %.",
-   "en": "The business and occupation tax (B&O) costs 0.471% of receipts in retail and 1.5 to 2.1% for services. From 1 January 2027 the rate for trade and manufacturing rises to 0.5%.",
+   "de": "Die Business and Occupation Tax (B&O) beträgt ab dem 1. Januar 2027 in Handel und Industrie 0,5 % der Einnahmen, bei Dienstleistungen 1,5 bis 2,1 %. 2026 lag der Satz im Einzelhandel bei 0,471 %.",
+   "en": "From 1 January 2027 the business and occupation tax (B&O) is 0.5% of receipts in trade and manufacturing and 1.5 to 2.1% for services. In 2026 the retail rate was 0.471%.",
    "url": "https://dor.wa.gov/taxes-rates/business-occupation-tax/business-occupation-tax-classifications"
   },
   "einkommen": {
@@ -88,14 +88,14 @@
  ],
  "vorteile": {
   "de": [
-   "Washington erhebt heute keine Einkommensteuer und keine Körperschaftsteuer auf den Gewinn.",
+   "Bis Ende 2027 erhebt Washington keine Einkommensteuer. Eine Körperschaftsteuer auf den Gewinn gibt es nicht.",
    "Kleine Firmen erhalten bei der B&O Tax eine Gutschrift: 55 $ im Monat, bei Dienstleistungen 160 $.",
    "Der erste Bericht ist schon in der Online-Gründung enthalten. Getrennt eingereicht kostet er 10 $.",
    "Rund um Seattle sitzen Fachkräfte für Software: Fast 360.000 Menschen arbeiten im Staat in technischen Berufen.",
    "Mehr als 1.500 Zulieferer der Luftfahrt bilden ein dichtes Netz von Partnern und Kunden."
   ],
   "en": [
-   "Washington currently levies no income tax and no corporate income tax on profit.",
+   "Washington levies no income tax until the end of 2027. There is no corporate income tax on profit.",
    "Small companies receive a credit against the B&O tax: $55 a month, or $160 for services.",
    "The initial report is already part of online formation. Filed separately it costs $10.",
    "Software talent is concentrated around Seattle: almost 360,000 people in the state work in technology jobs.",
@@ -105,14 +105,14 @@
  "nachteile": {
   "de": [
    "Die B&O Tax trifft die Einnahmen und nicht den Gewinn. Löhne, Material und Miete lassen sich nicht abziehen.",
-   "Zum 1. Januar 2027 steigt die B&O Tax für Handel und Industrie auf 0,5 %. Städte dürfen eine eigene B&O Tax verlangen.",
+   "Die B&O Tax fällt auf die Einnahmen an, auch ohne Gewinn: ab dem 1. Januar 2027 mit 0,5 % in Handel und Industrie. Städte dürfen eine eigene B&O Tax verlangen.",
    "Ab 2028 gilt eine Einkommensteuer von 9,9 % auf Einkommen über 1 Mio. $.",
    "Mit Gemeinden liegt die Umsatzsteuer im Schnitt bei rund 9,6 %. Das ist der dritthöchste Wert der USA.",
    "Die Namen der Personen, die die LLC führen, stehen jedes Jahr öffentlich im Bericht."
   ],
   "en": [
    "The B&O tax applies to receipts, not to profit. Wages, materials and rent cannot be deducted.",
-   "On 1 January 2027 the B&O tax for trade and manufacturing rises to 0.5%. Cities may charge a B&O tax of their own.",
+   "The B&O tax is due on receipts, even without profit: from 1 January 2027 at 0.5% in trade and manufacturing. Cities may charge a B&O tax of their own.",
    "From 2028 an income tax of 9.9% applies to income above $1 million.",
    "Including local taxes, sales tax averages around 9.6%. That is the third-highest figure in the US.",
    "The names of the people who run the LLC appear publicly in the report every year."
@@ -147,8 +147,8 @@
  "besonderheit": {
   "titel_de": "Steuer auf den Umsatz statt auf den Gewinn",
   "titel_en": "Tax on revenue instead of profit",
-  "de": "Washington besteuert Firmen über die B&O Tax. Sie rechnet mit den gesamten Einnahmen, Ausgaben zählen nicht. Ein Händler mit 500.000 $ Umsatz zahlt 2026 vor Gutschriften rund 2.355 $, ab 2027 sind es 2.500 $. Bei Dienstleistungen gilt der höhere Satz ab 1,5 %.",
-  "en": "Washington taxes companies through the B&O tax. It is based on total receipts; expenses do not count. A retailer with $500,000 of revenue pays around $2,355 before credits in 2026 and $2,500 from 2027. For services the higher rate from 1.5% applies."
+  "de": "Washington besteuert Firmen über die B&O Tax. Sie rechnet mit den gesamten Einnahmen, Ausgaben zählen nicht. Ein Händler mit 500.000 $ Umsatz zahlt 2027 vor Gutschriften rund 2.500 $; 2026 waren es 2.355 $. Bei Dienstleistungen gilt der höhere Satz ab 1,5 %.",
+  "en": "Washington taxes companies through the B&O tax. It is based on total receipts; expenses do not count. A retailer with $500,000 of revenue pays around $2,500 before credits in 2027; in 2026 it was $2,355. For services the higher rate from 1.5% applies."
  },
  "fragen": [
   {
@@ -159,9 +159,9 @@
   },
   {
    "f_de": "Muss meine LLC in Washington die B&O Tax zahlen?",
-   "a_de": "Ja, wenn die LLC in Washington Geschäfte macht. Für Firmen von außerhalb gilt das ab 100.000 $ Einnahmen aus Washington oder sobald sie dort vor Ort sind. Der Einzelhandel zahlt 0,471 %, ab 2027 sind es 0,5 %. Kleine Firmen erhalten eine Gutschrift, die mit steigendem Umsatz ausläuft.",
+   "a_de": "Ja, wenn die LLC in Washington Geschäfte macht. Für Firmen von außerhalb gilt das ab 100.000 $ Einnahmen aus Washington oder sobald sie dort vor Ort sind. Der Einzelhandel zahlt ab 2027 einen Satz von 0,5 % (2026: 0,471 %). Kleine Firmen erhalten eine Gutschrift, die mit steigendem Umsatz ausläuft.",
    "f_en": "Does my LLC have to pay B&O tax in Washington?",
-   "a_en": "Yes, if the LLC does business in Washington. For companies from outside this applies above $100,000 of Washington receipts or as soon as they have a physical presence there. Retail pays 0.471%, and 0.5% from 2027. Small companies receive a credit that phases out as revenue grows."
+   "a_en": "Yes, if the LLC does business in Washington. For companies from outside this applies above $100,000 of Washington receipts or as soon as they have a physical presence there. Retail pays 0.5% from 2027 (2026: 0.471%). Small companies receive a credit that phases out as revenue grows."
   },
   {
    "f_de": "Ist der Staat Washington dasselbe wie Washington, D.C.?",

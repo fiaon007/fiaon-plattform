@@ -29,7 +29,7 @@ import { GRUENDUNG_BLOECKE, GRUENDUNG_FRAGEN } from "./e629/ausbau";
 import { QUELLEN_WISSEN as Q } from "./fakten";
 import { STAND_A2, quelleA2, verweis } from "./e530-a2";
 
-export const STAND_LEISTUNGEN = "2026-12-02";
+export const STAND_LEISTUNGEN = "2026-12-23";
 const S = STAND_LEISTUNGEN;
 /** Die Beträge aus der Preisquelle — Honorar mit dem Auftrag, Mindestbetrag des Erfolgshonorars, Jahresbetreuung, Spanne. */
 const B = SAETZE_BETRAEGE.de;
@@ -175,9 +175,9 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Kann ich eine US-Firma gründen, ohne in den USA zu wohnen?", a: "Ja. Für die Gründung einer LLC brauchen Sie weder einen Wohnsitz noch eine Staatsbürgerschaft in den USA. Die gesetzlich vorgeschriebene Anschrift im Bundesstaat stellt der Registered Agent; US-Geschäftsadresse und US-Telefonnummer sind im ersten Jahr enthalten." },
       { f: "Muss ich für die Gründung in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor. ${weitererSatz("MIAMI")}` },
       { f: "LLC oder Corporation — was passt zu mir?", a: `Ihr Mandat sieht die LLC vor; für Handel und Dienstleistung ist sie meist die schlankere Form. Eine Corporation passt, wenn Investoren einsteigen oder Mitarbeiter Anteile erhalten sollen. ${VERMERK}` },
-      { f: "Wie lange dauert eine US-Firmengründung?", a: "Das hängt vom Bundesstaat ab; Delaware bietet eine Express-Bearbeitung. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“, Ihren eigenen Stand sehen Sie jederzeit in Ihrem Portal." },
+      { f: "Wie lange dauert eine US-Firmengründung?", a: "Die Eintragung dauert je nach Bundesstaat wenige Tage bis rund zwei Wochen; Delaware bietet eine Express-Bearbeitung. Danach folgen EIN und ITIN nach der Bearbeitungszeit der US-Steuerbehörde. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“, Ihren eigenen Stand sehen Sie jederzeit in Ihrem Portal." },
       { f: "Was kostet eine US-Firmengründung bei FIAON?", a: satz("S12") },
-      { f: "Wo zahlt meine US-Gesellschaft Steuern?", a: `${satz("S10")} Wird die Gesellschaft von dort aus geführt, ist sie in der Regel dort steuerpflichtig, und in den USA kommen jährliche Meldepflichten hinzu.` },
+      { f: "Wo zahlt meine US-Gesellschaft Steuern?", a: `In der Regel dort, wo sie tatsächlich geführt wird. ${satz("S10")} In den USA kommen jährliche Meldepflichten hinzu.` },
       ...GRUENDUNG_FRAGEN,
     ],
     paket: "global_struktur",
@@ -234,7 +234,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
         ],
         fuss: [
           "Bearbeitungszeiten laut IRS (Stand Dezember 2026): EIN per Fax etwa vier bis fünf Werktage, per Post etwa vier Wochen; ITIN etwa sieben Wochen, zwischen Mitte Januar und Ende April sowie bei Anträgen aus dem Ausland neun bis elf Wochen.",
-          `Die Zeile „Unsere Erfahrung“ nennt die Zeiten aus unseren Mandaten bis November 2026.`,
+          `Die Zeile „Unsere Erfahrung“ nennt die Zeiten aus unseren Mandaten, Stand November 2026.`,
         ],
       },
       {
@@ -264,9 +264,9 @@ export const LEISTUNGEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Beide Nummern vergibt die IRS. Wir bereiten die Anträge vor, reichen sie ein und verfolgen sie bis zum Bescheid.",
+          "Eine ITIN verfällt zum Jahresende, wenn Sie sie drei Jahre in Folge in keiner US-Steuererklärung angeben. Dann verlängern Sie sie mit Formular W-7.",
           "Die ITIN setzt einen steuerlichen Grund voraus. Ein Konto- oder Kartenwunsch allein ist kein Grund, den die IRS anerkennt.",
-          "Die ITIN ist eine Steuernummer — in der Regel die Voraussetzung dafür, dass ein Herausgeber Ihren Kartenantrag beurteilen kann.",
+          "Eine ITIN verfällt, wenn sie drei Steuerjahre in Folge auf keiner US-Steuererklärung steht. Wechselt die verantwortliche Person Ihrer Gesellschaft, erfährt das die IRS binnen sechzig Tagen mit Form 8822-B.",
         ],
       },
       verweis("steuernummer", "de", "welche-nummer"),
@@ -276,7 +276,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Brauche ich eine US-Sozialversicherungsnummer für die EIN?", a: "Nein. Gesellschafter ohne US-Steuernummer beantragen die EIN schriftlich mit Formular SS-4. Das Online-Verfahren der IRS steht nur Antragstellern mit US-Steuernummer offen." },
       { f: "Was kostet die EIN bei der IRS?", a: "Nichts. Die IRS erhebt für die EIN keine Gebühr. Vorbereitung und Einreichung des Antrags sind Teil Ihres Mandats bei FIAON Global." },
       { f: "Wozu brauche ich eine ITIN?", a: "Für persönliche Steuerpflichten in den USA — und damit ein Herausgeber Sie als Person beurteilen kann, wenn Sie für eine Firmenkreditkarte persönlich haften. Die IRS vergibt die ITIN nur mit einem steuerlichen Grund." },
-      { f: "Welche Rolle spielt die ITIN bei einer Kreditkarte?", a: "Die ITIN ist eine Steuernummer. In der Regel verlangt sie der Herausgeber, um Ihren Kartenantrag zu beurteilen. Den Antrag bereiten wir vollständig vor." },
+      { f: "Welche Rolle spielt die ITIN bei einer Kreditkarte?", a: "In der Regel verlangt sie der Herausgeber, um Ihren Kartenantrag zu beurteilen. Sie selbst ist eine Steuernummer. Den Antrag bereiten wir vollständig vor." },
       { f: "Muss ich meinen Pass in die USA schicken?", a: `In der Regel nicht. ${PASS_WEG}` },
       { f: "Wie lange dauert die ITIN?", a: "Nach Angabe der IRS etwa sieben Wochen; zwischen Mitte Januar und Ende April sowie bei Anträgen aus dem Ausland neun bis elf Wochen. Wir reichen den Antrag vollständig ein, denn unvollständige Anträge verzögern die Bearbeitung." },
     ],
@@ -307,7 +307,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     ziffern: [
       { wert: "vorbereitet", label: "Jeder Kontoantrag, vollständig — den Antrag stellen Sie selbst" },
       { wert: "keine Vollmacht", label: beleg("keinZugriff") },
-      { wert: "Vollständig", label: "jede Unterlage für Ihren Kontoantrag" },
+      { wert: "25 %", label: "ab diesem Anteil stellt das Institut die Identität jedes Gesellschafters fest" },
     ],
     blick: [
       ["Wir übernehmen", "Unterlagen zusammenstellen, Antrag vollständig vorbereiten, Rückfragen begleiten"],
@@ -324,14 +324,14 @@ export const LEISTUNGEN: GlobalSeite[] = [
         typ: "text", id: "unterlagen", h2: "Was ein Institut sehen will",
         absaetze: ["Die Liste ist bei den meisten Instituten ähnlich. Fehlt ein Teil oder widersprechen sich zwei Unterlagen, bleibt der Antrag liegen — deshalb gleichen wir die Unterlagen ab, bevor Sie den Antrag stellen:"],
         punkte: [
-          "Gründungsunterlagen der Gesellschaft (Articles of Organization oder Incorporation)",
+          "Gründungsunterlagen der Gesellschaft (Articles of Organization, in Delaware Certificate of Formation)",
           "Bestätigung der EIN durch die IRS",
           "Operating Agreement oder Satzung",
           "Reisepässe der Gesellschafter und der Geschäftsführung",
           "US-Geschäftsadresse und Telefonnummer",
           "eine klare Beschreibung des Geschäfts: was, für wen, mit welchen Zahlungsströmen",
         ],
-        nach: "Den Antrag bereiten wir vollständig vor; Sie stellen ihn selbst.",
+        nach: "Welche weiteren Unterlagen es verlangt, legt jedes Institut selbst fest.",
       },
       {
         typ: "karten", id: "wege", h2: "Online oder vor Ort", spalten: 2,
@@ -362,8 +362,8 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: "Die Vorbereitung Ihrer Kontoanträge ist Teil Ihres Mandats — privat und für Ihre Gesellschaft.", paket: "global_banking" },
     ],
     fragen: [
-      { f: "Kann ich als Deutscher ein US-Geschäftskonto eröffnen?", a: "Beantragen können Sie es für Ihre US-Gesellschaft. Voraussetzung sind eine eingetragene Gesellschaft, eine EIN und vollständige Unterlagen. Wir stellen sie zusammen und bereiten den Antrag vor; Sie stellen ihn selbst." },
-      { f: "Muss ich dafür in die USA reisen?", a: `Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor. ${weitererSatz("MIAMI")}` },
+      { f: "Kann ich als Deutscher ein US-Geschäftskonto eröffnen?", a: "Ja, beantragen können Sie es für Ihre US-Gesellschaft. Voraussetzung sind eine eingetragene Gesellschaft, eine EIN und vollständige Unterlagen. Wir stellen sie zusammen und bereiten den Antrag vor; Sie stellen ihn selbst." },
+      { f: "Muss ich für das US-Geschäftskonto in die USA reisen?", a: `Nicht immer. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor. ${weitererSatz("MIAMI")}` },
       { f: "Welche Unterlagen braucht die Bank?", a: "In der Regel Gründungsunterlagen, EIN-Bestätigung, Operating Agreement, Reisepässe, US-Geschäftsadresse und eine klare Beschreibung des Geschäfts. Wir stellen sie zusammen und gleichen sie auf Widersprüche ab." },
       { f: "Welche Institute kommen für mich in Frage?", a: "Das hängt von Ihrem Vorhaben ab, und die Anforderungen der Institute ändern sich. Welche passen, nennt Ihnen Ihr Ansprechpartner." },
       { f: "Hat FIAON Zugriff auf mein Konto?", a: `Nein. Kontoinhaber ist Ihre Gesellschaft. ${beleg("keinZugriff")}` },
@@ -431,7 +431,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
         typ: "tabelle", id: "verantwortung", h2: "Wer was verantwortet",
         kopf: WER_KOPF,
         zeilen: [werZeile(4), werZeile(5), werZeile(6)],
-        fuss: ["Die Ziffern in Klammern nennen die Stelle in Ihrem Vertrag."],
+        fuss: ["Die Nummern vor den Schritten folgen der Seite „Ablauf“; die Ziffern in Klammern nennen die Stelle in Ihrem Vertrag."],
       },
       {
         typ: "text", id: "ausbleiben", h2: GELD_ZURUECK.de.auge,
@@ -467,7 +467,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${EIN_MANDAT} ${beleg("honorarVorab")}`, paket: "global_kapital" },
     ],
     fragen: [
-      { f: "Wie begleitet FIAON die Finanzierung?", a: `${satz("S9")} Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. ${satz("S5-C")}` },
+      { f: "Wie begleitet FIAON die Finanzierung?", a: `Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. ${satz("S9")} ${satz("S5-C")}` },
       { f: "Wie groß kann der Kapitalrahmen sein?", a: `${B.rahmen}. ${weitererSatz("MIAMI")} ${satz("S9")} ${satz("S1")}` },
       { f: "Wer haftet für eine Firmenkreditkarte?", a: `${satz("S11")} Wer haftet, steht mit seinem Vermögen für die Abrechnung ein.` },
       { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
@@ -486,7 +486,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "Form 5472 und US-Pflichten der LLC — FIAON Global",
       beschreibung: "Form 5472 mit Form 1120, Jahresmeldung, Registered Agent: Wir führen den Pflichtenkalender Ihrer US-Gesellschaft und erinnern Sie rechtzeitig.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     kennung: "FG · 05",
     auge: "Leistung · US-Pflichten",
     h1: "Ihre US-Pflichten.",
@@ -513,7 +513,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
         kopf: ["Pflicht", "Bei wem", "Frist", "Wer sie übernimmt"],
         zeilen: [
           ["Form 5472 mit Form 1120", "IRS, per Fax oder Post", "15. April, mit Form 7004 bis 15. Oktober", "US-Steuerberater (CPA) aus unserem Partnernetz (erstes Jahr enthalten)"],
-          ["Jahresmeldung oder Jahressteuer", "Bundesstaat", "Florida 1. Januar bis 1. Mai · Delaware 1. Juni · Wyoming im Gründungsmonat", "FIAON (erstes Jahr enthalten, Staatsgebühr eingeschlossen)"],
+          ["Jahresmeldung oder Jahressteuer", "Bundesstaat", "Florida 1. Januar bis 1. Mai · Delaware 1. Juni · Wyoming am ersten Tag des Gründungsmonats", "FIAON (erstes Jahr enthalten, Staatsgebühr eingeschlossen)"],
           ["Registered Agent", "Bundesstaat", "jährlich", "im ersten Jahr enthalten"],
           ["Meldung der Beteiligung (DE: § 138 AO)", "Finanzamt im Wohnsitzland", "mit der Steuererklärung, spätestens vierzehn Monate nach Jahresende", "Ihr Steuerberater"],
           ["Steuererklärung der Gesellschaft", "Finanzamt im Wohnsitzland", "nach dortigem Recht", "Ihr Steuerberater"],
@@ -537,7 +537,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Sie leiten Ihre Gesellschaft, wir halten die US-Fristen im Blick: Jede US-Frist steht in Ihrem Pflichtenkalender, und wir erinnern Sie rechtzeitig.",
+          "Die Verlängerung kommt nicht von selbst: Form 7004 ist bis zum 15. April 2027 bei der IRS einzureichen. Dann läuft die Abgabefrist bis zum 15. Oktober 2027. Eine fällige Steuer verlängert sich dadurch nicht.",
           LAUFEND,
           "Die laufende Buchhaltung und die Steuererklärung im Wohnsitzland sind nicht Teil Ihres Mandats; sie übernimmt Ihr Steuerberater.",
         ],
@@ -545,8 +545,8 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: "Der Pflichtenkalender für alle US-Meldungen und Fristen ist Teil Ihres Mandats.", paket: "global_banking" },
     ],
     fragen: [
-      { f: "Muss ich Form 5472 auch ohne Umsatz abgeben?", a: "Ja. Die Pflicht hängt nicht am Umsatz, sondern daran, dass die Gesellschaft einem ausländischen Gesellschafter gehört. Sie meldet ihre Geschäfte mit ihm; Gründungseinlagen zählen bereits dazu." },
-      { f: "Was passiert, wenn ich die Frist verpasse?", a: "Die IRS kann eine Strafe von 25.000 US-Dollar je Formular und Jahr festsetzen, bei fortdauerndem Versäumnis nach einer Aufforderung zusätzliche Beträge. Deshalb steht die Frist in Ihrem Pflichtenkalender, und wir erinnern rechtzeitig." },
+      { f: "Muss ich Form 5472 auch ohne Umsatz abgeben?", a: "Ja, sobald es im Jahr Vorgänge zwischen der Gesellschaft und ihrem ausländischen Gesellschafter gab. Auf den Umsatz kommt es nicht an; Einlagen bei der Gründung zählen bereits dazu." },
+      { f: "Was passiert, wenn ich die Frist für Form 5472 verpasse?", a: "Die IRS kann eine Strafe von 25.000 US-Dollar je Formular und Jahr festsetzen, bei fortdauerndem Versäumnis nach einer Aufforderung zusätzliche Beträge. Deshalb steht die Frist in Ihrem Pflichtenkalender, und wir erinnern rechtzeitig." },
       { f: "Wer erstellt die jährliche US-Meldung?", a: `Im ersten Jahr ein US-Steuerberater (CPA) aus unserem Partnernetz; sein Honorar dafür trägt FIAON. Ab dem zweiten Jahr ist die Meldung Teil der Jahresbetreuung, die Sie für ${B.jahresbetreuung} im Jahr beauftragen können; sie verlängert sich nicht von selbst.` },
       { f: "Muss ich die US-Gesellschaft dem Finanzamt melden?", a: "In Deutschland ja, nach § 138 AO zusammen mit der Steuererklärung. In Österreich und der Schweiz gelten eigene Regeln; Ihr Steuerberater im Wohnsitzland nennt sie Ihnen." },
       { f: "Was kostet die US-Gesellschaft ab dem zweiten Jahr?", a: `Staatsgebühr, Registered Agent und die jährliche US-Meldung. Mit der Jahresbetreuung übernehmen wir das auf Wunsch für ${B.jahresbetreuung} im Jahr, Staatsgebühr enthalten; die Jahresbetreuung verlängert sich nicht von selbst. Die Einzelbeträge je Bundesstaat stehen auf der Seite „Kosten“.` },
@@ -617,9 +617,9 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${EIN_MANDAT} ${beleg("honorarVorab")}`, paket: "global_vip" },
     ],
     fragen: [
-      { f: "Ab wann treffen wir uns persönlich?", a: `${weitererSatz("MIAMI")} Ihr Angebot erhalten Sie dann nach unserem Gespräch.` },
+      { f: "Ab welchem Kapitalrahmen treffen wir uns persönlich?", a: `${weitererSatz("MIAMI")} Ihr Angebot erhalten Sie dann nach unserem Gespräch.` },
       { f: "Wer organisiert die Reise nach Miami?", a: "Sie selbst — FIAON verkauft keine Reisen. Termin, Reise und Ablauf in Miami stimmen wir vorab mit Ihnen ab." },
-      { f: "Wann findet der Termin statt?", a: "Nach unserem Gespräch — wir stimmen ihn mit Ihnen ab." },
+      { f: "Wann findet der Termin in Miami statt?", a: "Nach unserem Gespräch — wir stimmen ihn mit Ihnen ab." },
       { f: "Was bedeutet der Kapitalrahmen?", a: `Er ist der Zielbetrag der Finanzierung, den Sie für Ihre Gesellschaft wählen. ${satz("S1")}` },
       { f: "Brauche ich für die Gründung überhaupt eine Reise?", a: "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor." },
     ],

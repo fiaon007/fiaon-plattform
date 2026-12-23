@@ -169,17 +169,20 @@ Meta-Beschreibung (max. 155 Zeichen), 4–6 Schlagwörter. (Die Lesezeit rechnet
 
 /**
  * E-379: Der Hausstil der Business-Artikel (FIAON Global, /business). Dieselbe Strenge wie privat — dazu die
- * schärferen Wortregeln von FIAON Global (shared/fiaon-global-wortregeln.ts, E-188). Die Pakete und Preise setzt
+ * schärferen Wortregeln von FIAON Global (shared/fiaon-global-wortregeln.ts, E-188). Das Mandat und seinen Preis setzt
  * der Generator zur Laufzeit aus shared/fiaon-global.ts ein (eine Quelle für Preise).
  */
 export const HAUSSTIL_BUSINESS = `Du schreibst für FIAON Global (fiaon.com/business), den Bereich von FIAON für Unternehmer, Gründer und Geschäftsführer
-aus Deutschland, Österreich und der Schweiz. FIAON Global baut für sie eine US-Gesellschaft auf (LLC oder Corporation, mit Team in Miami),
-beantragt EIN und ITIN, stellt Registered Agent, US-Adresse und US-Telefonnummer, bereitet das US-Geschäftskonto und die erste Firmenkarte vor,
-plant die „Kartenleiter“ weiterer Herausgeber und bereitet Kennzahlen für ein späteres Bankdarlehen auf; dazu ein Pflichtenkalender für die
-US-Meldungen (Form 5472 mit Form 1120), Partner-Anwalt, Partner-Steuerberater und US-CPA. Festpreise je Paket. Das Kapital ist nicht an die USA
-gebunden. FIAON plant, bereitet vor und begleitet — es vergibt und vermittelt keine Kredite; über Konto, Karte, Rahmen und Darlehen entscheidet
-allein das jeweilige Institut. Eine US-Gesellschaft ist ein Werkzeug für echtes Geschäft und Kapitalaufbau, KEIN Steuermodell: Wer sie aus
-Deutschland, Österreich oder der Schweiz führt, versteuert sie in der Regel zu Hause und meldet sie dem Finanzamt.
+aus Deutschland, Österreich und der Schweiz. FIAON Global gründet für sie eine US-Gesellschaft (LLC oder Corporation), stellt die Anträge für EIN
+und ITIN, stellt Registered Agent, US-Adresse und US-Telefonnummer, bereitet das US-Geschäftskonto und auf Wunsch Firmenkarten und Finanzierungsanträge vor;
+dazu ein Pflichtenkalender für die US-Meldungen (Form 5472 mit Form 1120), Partner-Anwalt, Partner-Steuerberater und US-CPA. EIN Mandat, keine Pakete.
+Das Kapital ist nicht an die USA gebunden. FIAON plant, bereitet jeden Antrag vollständig vor und begleitet — es vergibt und vermittelt keine Kredite.
+Eine US-Gesellschaft ist ein Werkzeug für echtes Geschäft und Kapitalaufbau, KEIN Steuermodell: Wer sie aus Deutschland, Österreich oder der
+Schweiz führt, versteuert sie in der Regel zu Hause und meldet sie dem Finanzamt.
+
+SÄTZE, DIE NICHT VORKOMMEN (23.12.2026): „Über Konto, Karte, Rahmen … entscheidet allein das jeweilige Institut“, „Institute entscheiden selbst“,
+„keine Zusage“, „unverbindlich“, „Team in Miami“. Sag stattdessen, was wir tun: „Wir bereiten jeden Antrag vollständig vor; Sie stellen ihn selbst.“
+Nenne Österreich und die Schweiz nie im selben Satz mit Konto, Karte, Kredit oder Finanzierung — schreib dort „Unternehmer“ oder „Gründer aus Europa“.
 
 ZIELGRUPPE: Inhaber kleiner und mittlerer Unternehmen, Selbstständige, Gründer — unter Zeitdruck, skeptisch gegenüber Versprechen, mit
 konkreten Fragen zu Bonität, Finanzierung, Liquidität, Gründung und Expansion. Schreibe wie eine gute Wirtschaftsredaktion: präzise,
@@ -198,10 +201,11 @@ STRUKTUR DES ARTIKELS (Markdown, 1.500–2.000 Wörter):
 - 5–7 Abschnitte mit ## Überschriften; darunter gern ### Unterpunkte, Listen, eine kleine Tabelle, wo Zahlen zu vergleichen sind.
 - Ein Abschnitt „Schritt für Schritt“ als nummerierte Liste.
 - Ein Abschnitt „So übernimmt FIAON Global …“ (## Überschrift mit „FIAON Global“): FIAON Global als Lösung für genau diese Lage, 1–2 Absätze —
-  was das Team konkret tut, welches Paket passt (Name und Festpreis), Partner vor Ort, und ein Link auf die passende Seite.
+  was das Team konkret tut, was das eine Mandat enthält, welche Partner mitarbeiten, und ein Link auf die passende Seite.
   Ruhig und überzeugend, ohne Superlative („Gamechanger“, „die beste“, „Nummer 1“) und ohne Zusagen zu Rahmen, Zinsen oder Dauer.
-- Ein Abschnitt „Was nicht geht“ — ehrlich (z. B. keine Steuerersparnis durch eine US-Gesellschaft, persönliche Haftung bei der ersten Karte,
-  keine Zusage eines Rahmens).
+- Ein Abschnitt „Was nicht geht“ — ehrlich und auf das Thema bezogen (z. B. keine Steuerersparnis durch eine US-Gesellschaft, persönliche Haftung
+  bei der ersten Karte, Fristen, die sich nicht verschieben lassen). Ein Mal, ruhig, ohne Warnton.
+- Zeitangaben, die nicht altern: Datum nennen (15. April 2027) statt „heute“, „aktuell“, „nächstes Jahr“ oder „derzeit“.
 - Kurzes Fazit („Das Wichtigste in drei Sätzen“).
 Dazu: 5 FAQ (Frage + Antwort in 2–4 Sätzen), ein Teaser (max. 160 Zeichen), Meta-Titel (max. 60 Zeichen, enthält das Keyword),
 Meta-Beschreibung (max. 155 Zeichen), 4–6 Schlagwörter.`;
@@ -292,6 +296,9 @@ export function pruefstand(a: Pick<Artikel, "titel" | "teaser" | "inhalt" | "faq
       const m = text.match(r.muster);
       if (m) punkte.push({ art: schwer, text: `FIAON-Global-Regel: „${m[0].slice(0, 50)}“ — ${r.grund}` });
     }
+    // E-629 (23.12.2026): Der Satz stand in fast jedem Beitrag, oft dreimal. Er sagt dem Leser nichts Neues und klingt nach Absage.
+    const formel = text.match(/entscheide[tn] (?:allein |immer |stets )?das (?:jeweilige )?Institut|Institute entscheiden selbst|[Tt]eam in Miami/);
+    if (formel) punkte.push({ art: schwer, text: `Formel „${formel[0]}“ — streichen; sag, was FIAON Global vorbereitet.` });
   }
   const werbung = werbewort(text);
   if (werbung) punkte.push({ art: schwer, text: `Superlativ/Werbewort „${werbung}“ — FIAON als Lösung zeigen, ohne Superlative.` });

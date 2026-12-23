@@ -38,7 +38,7 @@ const STEUERFRAGEN = "Steuerfragen liegen bei Partner-Steuerberatern mit eigener
 /** Der zweite Satz des Rollen-Satzes: wer die Honorare der Partner trägt. */
 const [, HONORARE_DER_PARTNER] = EIN_PRODUKT.de.partner.split(/(?<=\.)\s+/);
 /** Der Absatz über uns in den beiden Rechtsform-Beiträgen: Gründung, Ihr Teil, Bedingung, Zuständigkeit für Steuerfragen. */
-const FIAON_GRUENDUNG = `${FIAON_TITEL}: ${GRUENDUNG.satz} ${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${TEIL.bedingung}: ${GRUENDUNG.bedingung} ${STEUERFRAGEN}`;
+const FIAON_GRUENDUNG = `${FIAON_TITEL}: ${GRUENDUNG.satz} ${GRUENDUNG.bedingung} ${STEUERFRAGEN}`;
 /** Die festen Sätze zu Anträgen, Konto und Karte und zum Steuermodell — je einmal geholt, überall wortgleich. */
 const ANTRAEGE = satz("S2");
 const KEIN_STEUERMODELL = satz("S10");
@@ -218,7 +218,7 @@ export const WISSEN: GlobalSeite[] = [
     },
     // 27.10.2026: Tabelle „Was wo gilt“ mit Österreich als eigener Spalte (Quellen RIS, Findok, Fedlex).
     // 13.11.2026 (E-510): Wortlaut nach Sprachleitfaden; Steuerfragen klären Partner-Steuerberater in eigener Verantwortung.
-    stand: "2026-12-02",
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     kennung: "FG · 23",
     auge: "Wissen · Steuern",
     h1: "US-LLC und Steuern.",
@@ -292,7 +292,7 @@ export const WISSEN: GlobalSeite[] = [
           "Ihren Einzelfall klären Sie vor der Gründung mit einem Steuerberater in Ihrem Wohnsitzland.",
           GLOBAL_PFLICHTHINWEIS.de[0],
           GLOBAL_PFLICHTHINWEIS.de[1],
-          `${FIAON_TITEL}: Die erste jährliche US-Meldung ist im ersten Jahr enthalten. ${STEUERFRAGEN} ${HONORARE_DER_PARTNER} ${TEIL.ihrTeil}: Ihre Steuererklärung und die Meldung im Wohnsitzland liegen bei Ihnen und Ihrem Steuerberater. ${TEIL.bedingung}: Ihre Steuerpflicht im Wohnsitzland bleibt bestehen.`,
+          `${FIAON_TITEL}: Die erste jährliche US-Meldung ist im ersten Jahr enthalten. ${STEUERFRAGEN} ${HONORARE_DER_PARTNER} ${TEIL.ihrTeil}: Ihre Steuererklärung und die Meldung im Wohnsitzland liegen bei Ihnen und Ihrem Steuerberater. ${TEIL.bedingung}: Halten Sie Ort und Datum wichtiger Entscheidungen der Gesellschaft fest. Ihr Steuerberater braucht diese Angaben für die Frage, wo die Geschäftsleitung liegt.`,
         ],
       },
     ],
@@ -441,7 +441,7 @@ export const WISSEN: GlobalSeite[] = [
         punkte: [
           "Die GmbH bleibt die Form für das Geschäft in Deutschland, die LLC die Form für das Geschäft in den USA.",
           GLOBAL_PFLICHTHINWEIS.de[0],
-          "Die GmbH meldet ihre Beteiligung an der LLC dem Finanzamt nach § 138 AO.",
+          "Die GmbH meldet ihre Beteiligung an der LLC mit ihrer Steuererklärung, spätestens vierzehn Monate nach Ablauf des Jahres (§ 138 Abs. 5 AO).",
           FIAON_GRUENDUNG,
         ],
       },
@@ -489,7 +489,7 @@ export const WISSEN: GlobalSeite[] = [
         typ: "text", id: "wer", h2: "Wer melden muss",
         absaetze: [
           "Seit 2017 gilt eine eigene Regel für US-LLCs mit einem einzigen ausländischen Gesellschafter. Gilt die LLC steuerlich nicht als eigenes Steuersubjekt, wird sie für diese Meldung wie eine Corporation behandelt. Sie gibt jedes Jahr Form 5472 ab, zusammen mit einer Form 1120. Diese trägt nur Name, Adresse und EIN, die Steuernummer der Gesellschaft, und heißt Pro-forma-Form 1120.",
-          "Auch Corporations mit ausländischem Anteilseigner melden auf Form 5472, dort als Anlage zu ihrer regulären Steuererklärung.",
+          "Auch Corporations melden auf Form 5472, wenn ein ausländischer Anteilseigner mindestens 25 Prozent hält. Sie fügen das Formular ihrer regulären Steuererklärung bei.",
         ],
       },
       {
@@ -517,13 +517,13 @@ export const WISSEN: GlobalSeite[] = [
         typ: "hinweis", id: "strafe", h2: "Strafen bei Versäumnis",
         punkte: [
           `Für eine fehlende oder wesentlich unvollständige Meldung kann die IRS ${IRS.strafe5472} festsetzen. Dasselbe gilt, wenn die nötigen Aufzeichnungen fehlen.`,
-          "Bleibt die Meldung länger als neunzig Tage nach einer Aufforderung der IRS aus, kommen für jeden weiteren Zeitraum von dreißig Tagen erneut 25.000 $ hinzu.",
+          "Bleibt die Meldung länger als neunzig Tage nach einer Aufforderung der IRS aus, kommen für jeden angefangenen Zeitraum von dreißig Tagen erneut 25.000 $ hinzu.",
           `${FIAON_TITEL}: Im ersten Jahr Ihres Mandats enthalten ist die erste jährliche US-Meldung durch einen US-Steuerberater (CPA) aus unserem Partnernetz. Kopie und Nachweis der Einreichung legen wir in Ihr Portal. ${TEIL.ihrTeil}: Sie halten Einlagen, Entnahmen und Zahlungen Ihrer Gesellschaft mit Belegen fest. ${TEIL.bedingung}: Ihr Pflichtenkalender nennt jede Frist der IRS.`,
         ],
       },
     ],
     fragen: [
-      { f: "Wer muss Form 5472 abgeben?", a: "Eine US-Gesellschaft mit ausländischem Gesellschafter. Das gilt auch für eine LLC, die steuerlich kein eigenes Steuersubjekt ist. Sie reicht Form 5472 mit einer Pro-forma-Form 1120 ein." },
+      { f: "Wer muss Form 5472 abgeben?", a: "Eine LLC, die ganz einem ausländischen Gesellschafter gehört und steuerlich kein eigenes Steuersubjekt ist. Sie reicht Form 5472 mit einer Pro-forma-Form 1120 ein. Auch eine Corporation meldet, wenn ein ausländischer Anteilseigner mindestens 25 Prozent hält. In beiden Fällen muss es im Jahr meldepflichtige Geschäfte gegeben haben." },
       { f: "Muss ich Form 5472 abgeben, wenn meine LLC keinen Umsatz hatte?", a: "Ja, sobald es meldepflichtige Geschäfte gab. Schon die Einlage bei der Gründung zählt dazu." },
       { f: "Kann ich Form 5472 elektronisch einreichen?", a: "Nein. Die Pro-forma-Form 1120 mit Form 5472 geht per Fax oder Post an die IRS." },
       { f: "Wie hoch ist die Strafe für eine vergessene Form 5472?", a: `Die IRS kann ${IRS.strafe5472} festsetzen. Dauert das Versäumnis nach einer Aufforderung an, kommen weitere Beträge hinzu.` },
@@ -548,7 +548,7 @@ export const WISSEN: GlobalSeite[] = [
       // E-510 (13.11.2026): „Honorar“ statt „Preis“; über uns nur: „Honorar und Leistungen stehen fest, bevor Sie unterzeichnen.“ (Leitfaden 5.6 Nr. 12)
       beschreibung: "Seriöse Begleitung bei der US-Gründung erkennen: Vertragspartner im Register, Honorar vorab, keine Steuer- und Kreditversprechen, Partner mit Zulassung.",
     },
-    stand: "2026-12-02",
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     kennung: "FG · 28",
     auge: "Wissen · Anbieter",
     h1: "Seriöse LLC-Anbieter erkennen.",
@@ -594,7 +594,7 @@ export const WISSEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Die Rechtsform eines Anbieters sagt nichts über seine Arbeitsweise. Das gilt für die LLC, die Ltd und die GmbH.",
+          "Lassen Sie sich vor der Unterschrift schriftlich geben, wer ab dem zweiten Jahr Form 5472, Staatsgebühr und Registered Agent übernimmt.",
           "Prüfen Sie Registernummern selbst: im Companies House, in Zefix oder im Handelsregister.",
           GLOBAL_PFLICHTHINWEIS.de[2],
         ],

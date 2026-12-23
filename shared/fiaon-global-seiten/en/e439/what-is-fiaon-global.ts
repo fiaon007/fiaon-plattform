@@ -150,7 +150,7 @@ export const SEITE: GlobalSeite = {
       zeilen: [
         ["State", "Formation of the company, state fee", "find a formation service or file yourself", "you choose the state, we file your company, state fee included"],
         ["Registered agent", "mandatory address for service in the state, plus a US business address and US telephone number", "separate contract, separate annual fee", "included in the first year; your dedicated contact coordinates post, calls and appointments"],
-        ["US tax authority (IRS)", "EIN for the company (Form SS-4), ITIN for you personally (Form W-7)", "English-language forms; from abroad only by phone, fax or post, not online", "we apply for the EIN and, following our ITIN check, for the ITIN"],
+        ["US tax authority (IRS)", "EIN for the company (Form SS-4), ITIN for you personally (Form W-7)", "English-language forms; from abroad only by fax or post, not online", "we apply for the EIN and, following our ITIN check, for the ITIN"],
         ["Lawyer", "Operating agreement and formation documents", "separate instruction, separate fee", "operating agreement and formation documents are included; legal matters rest with partner lawyers from our partner network"],
         ["Tax adviser in your country of residence", "Tax liability in your country of residence, reporting the formation", "separate instruction, separate fee", "tax questions rest with partner tax advisers from our partner network; your tax return remains with your own tax adviser"],
         ["US certified public accountant (CPA)", "Annual US filing (Form 5472 with Form 1120)", "separate instruction, renewed every year", "the first annual US filing is included, later ones with annual administration"],
@@ -265,7 +265,7 @@ export const SEITE: GlobalSeite = {
         `Your taxes: ${satz("S10", "en")} If the company is managed from your country of residence, it is taxable there as well: in Germany under section 10 AO and section 1 KStG. In Austria the place of management is decisive (section 27(2) BAO, section 1 KStG 1988); in Switzerland, the place of effective management (Art. 50 DBG).`,
         RECHT_UND_STEUERN,
         "Interest and charges: each card issuer and each institution sets its own.",
-        GLOBAL_PFLICHTHINWEIS.en[0],
+        "Your report: in Germany you report the formation to the tax office under section 138 of the German Fiscal Code (AO), together with your tax return.",
         GLOBAL_PFLICHTHINWEIS.en[1],
         GLOBAL_PFLICHTHINWEIS.en[2],
       ],

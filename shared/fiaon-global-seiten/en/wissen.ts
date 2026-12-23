@@ -61,7 +61,7 @@ const STEUERFRAGEN = "Tax questions rest with independently licensed partner tax
 /** The second sentence of the roles sentence: who bears the partners’ fees. */
 const [, HONORARE_DER_PARTNER] = EIN_PRODUKT.en.partner.split(/(?<=\.)\s+/);
 /** The paragraph about us in the two legal-form articles: formation, your part, condition, responsibility for tax questions. */
-const FIAON_GRUENDUNG = `${FIAON_TITEL}: ${GRUENDUNG.satz} ${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${TEIL.bedingung}: ${GRUENDUNG.bedingung} ${STEUERFRAGEN}`;
+const FIAON_GRUENDUNG = `${FIAON_TITEL}: ${GRUENDUNG.satz} ${GRUENDUNG.bedingung} ${STEUERFRAGEN}`;
 /** The fixed sentences on applications, accounts and cards and on the tax scheme — fetched once each, verbatim everywhere. */
 const ANTRAEGE = satz("S2", "en");
 const KEIN_STEUERMODELL = satz("S10", "en");
@@ -225,7 +225,7 @@ export const WISSEN_EN: GlobalSeite[] = [
     },
     // 27.10.2026: "What applies where" with Austria as a column of its own (sources RIS, Findok, Fedlex).
     // 13.11.2026 (E-510): wording as in the language guide; tax questions rest with partner tax advisers acting in their own professional capacity.
-    stand: "2026-12-02",
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     erschienen: ERSCHIENEN,
     kennung: "FG · 23",
     auge: "Knowledge · Tax",
@@ -300,7 +300,7 @@ export const WISSEN_EN: GlobalSeite[] = [
           "Before formation, settle your individual case with a tax adviser in your country of residence.",
           GLOBAL_PFLICHTHINWEIS.en[0],
           GLOBAL_PFLICHTHINWEIS.en[1],
-          `${FIAON_TITEL}: The first annual US filing is included in the first year. ${STEUERFRAGEN} ${HONORARE_DER_PARTNER} ${TEIL.ihrTeil}: Your tax return and the report in your country of residence remain with you and your own tax adviser. ${TEIL.bedingung}: Your tax liability in your country of residence remains.`,
+          `${FIAON_TITEL}: The first annual US filing is included in the first year. ${STEUERFRAGEN} ${HONORARE_DER_PARTNER} ${TEIL.ihrTeil}: Your tax return and the report in your country of residence remain with you and your own tax adviser. ${TEIL.bedingung}: Record the place and date of the company’s important decisions. Your tax adviser needs these details to determine where the place of management is.`,
         ],
       },
     ],
@@ -455,7 +455,7 @@ export const WISSEN_EN: GlobalSeite[] = [
         punkte: [
           "The GmbH remains the form for business in Germany, the LLC the form for business in the US.",
           GLOBAL_PFLICHTHINWEIS.en[0],
-          "The GmbH reports its shareholding in the LLC to the tax office under section 138 of the German Fiscal Code (AO).",
+          "The GmbH reports its shareholding in the LLC with its tax return, no later than fourteen months after the end of the year (section 138(5) AO).",
           FIAON_GRUENDUNG,
         ],
       },
@@ -506,7 +506,7 @@ export const WISSEN_EN: GlobalSeite[] = [
         typ: "text", id: "wer", h2: "Who must file",
         absaetze: [
           "A separate rule has applied since 2017 to US LLCs with a single foreign shareholder (member). If the LLC is not regarded as a separate taxable entity, it is treated like a corporation for this filing. Every year it files Form 5472 together with a Form 1120. That form shows only its name, address and EIN, the company’s tax identification number, and is known as the pro forma Form 1120.",
-          "Corporations with a foreign shareholder also report on Form 5472, in their case as an attachment to their regular tax return.",
+          "Corporations also report on Form 5472 where a foreign shareholder holds at least 25 per cent. They attach the form to their regular tax return.",
         ],
       },
       {
@@ -534,13 +534,13 @@ export const WISSEN_EN: GlobalSeite[] = [
         typ: "hinweis", id: "strafe", h2: "Penalties for a missed filing",
         punkte: [
           `For a missing or substantially incomplete filing, the IRS can impose ${IRS_EN.strafe5472}. The same applies if the required records are missing.`,
-          "If the filing is still outstanding more than ninety days after a notice from the IRS, a further $25,000 is added for each additional period of thirty days.",
+          "If the filing is still outstanding more than ninety days after a notice from the IRS, a further $25,000 is added for each period of thirty days or part of one.",
           `${FIAON_TITEL}: The first year of your engagement includes the first annual US filing by a US certified public accountant (CPA) from our partner network. We place a copy and the proof of filing in your portal. ${TEIL.ihrTeil}: You record your company’s contributions, withdrawals and payments with supporting documents. ${TEIL.bedingung}: Your compliance calendar lists every IRS deadline.`,
         ],
       },
     ],
     fragen: [
-      { f: "Who has to file Form 5472?", a: "A US company with a foreign shareholder. This includes an LLC that is not a separate taxable entity. It files Form 5472 with a pro forma Form 1120." },
+      { f: "Who has to file Form 5472?", a: "An LLC that is wholly owned by one foreign shareholder and is not a separate taxable entity. It files Form 5472 with a pro forma Form 1120. A corporation also files where a foreign shareholder holds at least 25 per cent. In both cases there must have been reportable transactions during the year." },
       { f: "Is Form 5472 required if my LLC made no sales?", a: "Yes, as soon as there were reportable transactions. Even the contribution on formation counts." },
       { f: "Can I file Form 5472 electronically?", a: "No. The pro forma Form 1120 with Form 5472 goes to the IRS by fax or post." },
       { f: "What is the penalty for not filing Form 5472?", a: `The IRS can impose ${IRS_EN.strafe5472}. If the failure continues after a notice, further amounts are added.` },
@@ -565,7 +565,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       // E-510 (13.11.2026): “fee” instead of “price”; about ourselves only: fees and services are set out in full before you sign (language guide 5.6 no. 12).
       beschreibung: "How to spot a reputable US formation provider: a contracting party on the register, a fee set in advance, applications prepared in full, admitted partners.",
     },
-    stand: "2026-12-02",
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     erschienen: ERSCHIENEN,
     kennung: "FG · 28",
     auge: "Knowledge · Providers",
@@ -612,7 +612,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "A provider’s legal form says nothing about the way it operates. That applies to the LLC, the Ltd and the GmbH.",
+          "Before you sign, ask for written confirmation of who handles Form 5472, the state fee and the registered agent from the second year.",
           "Check registration numbers yourself: at Companies House, in Zefix or in the German commercial register (Handelsregister).",
           GLOBAL_PFLICHTHINWEIS.en[2],
         ],

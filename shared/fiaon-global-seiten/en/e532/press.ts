@@ -23,7 +23,7 @@ export const SEITE: GlobalSeite = {
     titel: "FIAON press: press contact and facts — FIAON Global",
     beschreibung: "Press and media at FIAON Global: the company in a few sentences, the verifiable facts about FIAON LTD, London, and the direct route for enquiries.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: STAND,
   kennung: "FG · 55",
   auge: "FIAON Global · Press",
@@ -66,7 +66,7 @@ export const SEITE: GlobalSeite = {
         ["Management", `${F.director} (Director), founder`],
         ["Activity", "Formation of US companies, ongoing administration and support on the way to financing"],
         ["Legal and tax", "Independently licensed partner lawyers and US certified public accountants (CPAs)"],
-        ["Payment", weitererSatz("ZAHLUNG", "en")],
+        ["Payment", `Clients pay by invoice and bank transfer to ${F.name}; no subscription, no direct debit.`],
       ],
     },
     {
@@ -80,7 +80,7 @@ export const SEITE: GlobalSeite = {
       typ: "hinweis", id: "hinweise", h2: "Notes for reporting",
       punkte: [
         `FIAON is spelt F-I-A-O-N. The web address is fiaon.com, and the contracting party is ${F.name} in London.`,
-        satz("S8", "en"),
+        "FIAON Global is neither a bank nor a law firm. The company forms US companies and prepares its clients’ applications; it neither lends nor brokers loans. Legal and tax matters rest with independently licensed partner lawyers and US certified public accountants (CPAs).",
         "We name clients only with their written consent.",
       ],
     },
@@ -88,7 +88,7 @@ export const SEITE: GlobalSeite = {
       typ: "karten", id: "mehr", h2: "More about FIAON Global", spalten: 3,
       karten: [
         { tag: "Profile", titel: "What is FIAON Global?", text: "The business consultancy, its responsibilities and the facts, with sources.", pfad: globalEnPfad("/business/was-ist-fiaon-global") },
-        { tag: "Client experience", titel: "The engagement from the inside", text: "Introductory call, contract, invoice, portal and one dedicated contact.", pfad: globalEnPfad("/business/erfahrungen") },
+        { tag: "Client experience", titel: "The engagement from the inside", text: "Initial call, contract, invoice, portal and one dedicated contact.", pfad: globalEnPfad("/business/erfahrungen") },
         { tag: "Contracting party", titel: "Contracting party and partners", text: `${F.name} in London and who is responsible for what.`, pfad: globalEnPfad("/business/partner") },
         gruenderKarte("en"),
       ],

@@ -37,7 +37,7 @@ import { QUELLEN_IRS_EN, QUELLEN_STAATEN_EN } from "./fakten-en";
 import type { GlobalSeite } from "./typen";
 
 /** Tag der letzten inhaltlichen Änderung (E-510: Wortlaut nach dem Sprachleitfaden). */
-const STAND_SEITE = "2026-12-02";
+const STAND_SEITE = "2026-12-23";
 
 const D = BUNDESSTAATEN.delaware;
 const F = BUNDESSTAATEN.florida;
@@ -248,7 +248,7 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
       [en ? "Registration" : "Eintragung", en
         ? `Usual timings, as at ${stand}: Delaware one or two business days with express, Florida around two weeks at present, Wyoming around three business days.`
         : `Übliche Zeiten, Stand ${stand}: Delaware ein bis zwei Werktage mit Express, Florida derzeit rund zwei Wochen, Wyoming rund drei Werktage.`],
-      ["Express", en ? "Delaware yes · Florida no · Wyoming possible, rarely needed" : "Delaware ja · Florida nein · Wyoming möglich, selten nötig"],
+      ["Express", en ? "Delaware yes · Florida no · Wyoming not needed" : "Delaware ja · Florida nein · Wyoming nicht nötig"],
       [en ? "Each year" : "Jährlich", `DE ${D.jahr.betrag[s]} · FL ${F.jahr.betrag[s]} · WY ${W.jahr.betrag[s]}`],
       [en ? "Our standard" : "Unser Standard", en ? "Delaware — unless there is a reason to choose another state" : "Delaware — wenn nichts für einen anderen Staat spricht"],
       ["EIN", en ? "applied for by us after registration" : "nach der Eintragung von uns beantragt"],
@@ -334,19 +334,19 @@ export function bundesstaatWahlSeite(s: Sprache): GlobalSeite {
     ],
     fragen: en
       ? [
-          { f: "In which US state does registration take the least time?", a: `In Delaware with the state’s express service: usually one or two business days. Wyoming usually takes around three business days. Florida often takes around two weeks at present and offers no express service. ${staatErfahrungSatz("en")}` },
+          { f: "In which US state does registration take the least time?", a: `In Wyoming, and in Delaware with express. Wyoming often registers on the same day, otherwise within around three business days. Delaware usually takes one or two business days with the state’s express service. Florida often takes around two weeks at present and offers no express service. ${staatErfahrungSatz("en")}` },
           { f: "Why does registration in Florida take longer at present?", a: `Florida has taken markedly longer to process formations since autumn 2026: registration often takes around two weeks, and the official formation documents follow some twelve business days later. There is no express service. Before that, the times were shorter. ${staatErfahrungSatz("en")}` },
           { f: "Does the state matter for my bank account and cards?", a: "Less than many assume. What counts is a consistent picture: the same US address and telephone number everywhere, a signed operating agreement and your personal credit standing." },
           { f: "When is the EIN applied for?", a: "After registration, and it is the same in every state. We apply for the EIN once the company is registered and follow it through until the IRS issues its notice." },
-          { f: "What about Nevada?", a: NEVADA_SEITENTEXT.en },
+          { f: "Does FIAON Global also form companies in Nevada?", a: `No. ${NEVADA_SEITENTEXT.en}` },
           { f: "Does the state affect my tax at home?", a: "No. Tax liability in your country of residence depends on the place of management, not on the company’s registered office." },
         ]
       : [
-          { f: "In welchem US-Bundesstaat dauert die Eintragung am kürzesten?", a: `In Delaware mit dem Express des Staats: in der Regel ein bis zwei Werktage. Wyoming braucht meist rund drei Werktage. Florida braucht derzeit oft rund zwei Wochen und bietet keinen Express an. ${staatErfahrungSatz("de")}` },
+          { f: "In welchem US-Bundesstaat dauert die Eintragung am kürzesten?", a: `In Wyoming und in Delaware mit Express. Wyoming trägt oft schon am selben Tag ein, sonst in rund drei Werktagen. Delaware braucht mit dem Express des Staats in der Regel ein bis zwei Werktage. Florida braucht derzeit oft rund zwei Wochen und bietet keinen Express an. ${staatErfahrungSatz("de")}` },
           { f: "Warum dauert die Eintragung in Florida derzeit länger?", a: `Florida braucht für Gründungen seit Herbst 2026 deutlich länger: Bis zur Eintragung vergehen oft rund zwei Wochen, die amtlichen Gründungsunterlagen folgen etwa zwölf Werktage später. Einen Express gibt es nicht. Zuvor waren die Zeiten kürzer. ${staatErfahrungSatz("de")}` },
           { f: "Spielt der Bundesstaat für Konto und Karten eine Rolle?", a: "Weniger, als viele denken. Entscheidend ist ein stimmiges Bild: überall dieselbe US-Adresse und Telefonnummer, ein unterzeichnetes Operating Agreement und Ihre persönliche Bonität." },
           { f: "Wann wird die EIN beantragt?", a: "Nach der Eintragung, in jedem Staat gleich. Wir beantragen die EIN, sobald die Gesellschaft eingetragen ist, und verfolgen den Antrag bis zum Bescheid." },
-          { f: "Und Nevada?", a: NEVADA_SEITENTEXT.de },
+          { f: "Gründet FIAON Global auch in Nevada?", a: `Nein. ${NEVADA_SEITENTEXT.de}` },
           { f: "Beeinflusst der Bundesstaat meine Steuern zu Hause?", a: "Nein. Die Steuerpflicht im Wohnsitzland hängt vom Ort der Geschäftsleitung ab, nicht vom Sitz der Gesellschaft." },
         ],
     weiter: en

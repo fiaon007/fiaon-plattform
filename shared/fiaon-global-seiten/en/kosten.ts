@@ -51,7 +51,7 @@ export const KOSTEN_EN: GlobalSeite[] = [
       titel: "US LLC formation costs and annual fees — FIAON Global",
       beschreibung: "What a US LLC costs: state fees in Delaware, Florida and Wyoming, running costs from the second year and our fees — with sources and dates.",
     },
-    stand: "2026-12-02",
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     erschienen: "2026-09-24",
     kennung: "FG · 07",
     auge: "Fees and process · Costs",
@@ -117,7 +117,7 @@ export const KOSTEN_EN: GlobalSeite[] = [
         zeilen: [
           ["Formation", STAAT_EN.delaware.gruendung, STAAT_EN.florida.gruendung, STAAT_EN.wyoming.gruendung],
           ["Annual", `${STAAT_EN.delaware.jahr} (${STAAT_EN.delaware.jahrName})`, `${STAAT_EN.florida.jahr} (${STAAT_EN.florida.jahrName})`, `${STAAT_EN.wyoming.jahr} (${STAAT_EN.wyoming.jahrName})`],
-          ["Deadline", STAAT_EN.delaware.jahrFrist, "1 January to 1 May", "Month of formation"],
+          ["Deadline", STAAT_EN.delaware.jahrFrist, "1 January to 1 May", "first day of the month of formation"],
           ["If late", STAAT_EN.delaware.jahrVerzug.replace(/^if late, /, ""), STAAT_EN.florida.jahrVerzug, STAAT_EN.wyoming.jahrVerzug],
           ["Registered agent", "Required", "Required", "Required"],
           [`Registration, usual timing (as at ${STAATEN_STAND_TEXT.en})`, BUNDESSTAATEN.delaware.eintragungKurz.en, BUNDESSTAATEN.florida.eintragungKurz.en, BUNDESSTAATEN.wyoming.eintragungKurz.en],

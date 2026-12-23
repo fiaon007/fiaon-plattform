@@ -112,7 +112,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       },
       {
         typ: "etappen", id: "schritte", h2: "The ten steps",
-        lead: `The sequence is fixed: each step requires the one before it. ${DAUERN}`,
+        lead: `Keep to the sequence: most steps require the one before them. ${DAUERN}`,
         etappen: [
           { titel: "Plan and tax classification", dauer: "first", text: "You define what the company is for and where it will be managed. A tax adviser with US experience reviews how your country of residence classifies the LLC; in Germany this is a comparison with German legal forms (Typenvergleich). The adviser also identifies the notifications required." },
           { titel: "Choose the legal form", text: "The LLC suits trading, services and a payment record of its own in the United States. The corporation comes into consideration if investors are to join. An LLC can belong to one person, to several people or to your GmbH; each variant has its own tax consequences." },
@@ -121,7 +121,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           { titel: "Appoint a registered agent", text: "Every LLC needs a registered agent with a physical address in the state of formation. The agent accepts official mail and lawsuits. The requirement applies from the first day and without interruption." },
           { titel: "File with the state", dauer: "one or two business days to around two weeks, depending on the state", text: `The formation document goes to the state together with the fee. In Florida it is the Articles of Organization (${STAAT_EN.florida.gruendung}), in Delaware the Certificate of Formation (${STAAT_EN.delaware.gruendung}), in Wyoming the Articles of Organization (${STAAT_EN.wyoming.gruendung}). The state registers the company; from that point it exists.` },
           { titel: "Draw up the operating agreement", text: "The operating agreement is the contract that governs the LLC internally. It sets out ownership, management, profit distribution and succession. You do not file it with the state; institutions generally ask for it. Since 1 June 2026 the US tax authority, the IRS, has also required it for certain ITIN applications. These are applications based on an interest in an LLC with several shareholders (members)." },
-          { titel: "Apply for the EIN", dauer: "by fax or post", text: `The EIN (Employer Identification Number) is the company’s tax identification number. You apply for it with Form SS-4. Without a US Social Security number, the routes are fax or post, not online. ${TELEFON_GRENZE} Processing takes ${IRS_EN.einDauer}. The EIN is required for the account application, the card application and Form 5472, the annual filing with the IRS. The IRS issues the EIN.` },
+          { titel: "Apply for the EIN", dauer: "by fax or post", text: `The EIN (Employer Identification Number) is the company’s tax identification number. You apply for it with Form SS-4. Without a US Social Security number (SSN) or an ITIN, the routes are fax or post, not online. ${TELEFON_GRENZE} Processing time: ${IRS_EN.einDauer}. The EIN is required for the account application, the card application and Form 5472, the annual filing with the IRS.` },
           { titel: "The ITIN, if there is a reason", text: "The ITIN is your personal US tax number. The IRS issues it only for a tax reason (Form W-7). It is not needed for the EIN. For a personal credit history in the US it often is." },
           { titel: "Account application, compliance calendar, notification to your tax office", text: "With the formation document, the EIN and the operating agreement, you submit the account application. The ongoing duties then begin: the annual report to the state, Form 5472 by 15 April and the notification under section 138 of the German Fiscal Code (AO)." },
         ],
@@ -212,7 +212,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     auge: "Knowledge · EIN",
     h1: "Apply for your EIN.",
     h1b: "Without a Social Security number.",
-    lead: "The EIN is your US company’s tax identification number. It is required for account and card applications and for every filing with the US tax authority, the IRS. The online application requires a US Social Security number (SSN) or an ITIN, the personal US tax number. Without either, you apply for the EIN with Form SS-4 by fax or post; by phone only if the company has no place of business or office in the US.",
+    lead: "The EIN is your US company’s tax identification number. It is required for account and card applications and for every filing with the US tax authority, the IRS. The online application requires a US Social Security number (SSN) or an ITIN, the personal US tax number. Without either, you apply for the EIN with Form SS-4 by fax or post; by phone only if the company was formed outside the US.",
     ziffern: [
       { wert: "No fee", label: "charged by the IRS for the EIN" },
       { wert: "3 routes", label: "fax, post, phone only for entities formed outside the US; online only with an SSN or ITIN" },
@@ -239,7 +239,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       {
         typ: "text", id: "online", h2: "Online application: SSN or ITIN required",
         absaetze: [
-          "The IRS offers an online application that issues the number in the same session. It requires the responsible party to have a valid SSN or ITIN. Founders from Germany, Austria or Switzerland generally have neither. Their routes are fax and post; phone only if the company has no place of business or office in the US.",
+          "The IRS offers an online application that issues the number in the same session. It requires the responsible party to have a valid SSN or ITIN. Founders from Germany, Austria or Switzerland generally have neither. Their routes are fax and post; phone only if the company was formed outside the US.",
           "There is no need to apply for an ITIN solely for the EIN. The IRS issues the EIN without an ITIN, and the ITIN requires a tax reason of its own.",
         ],
       },
@@ -263,7 +263,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           ["10", "Reason: new business, stating the activity", "An empty field"],
           ["11", "Date of formation", "The date of the application instead of the registration"],
           ["16–17", "Principal activity, described specifically", "“Other” without explanation"],
-          ["Third Party Designee", "Who receives the number on your behalf and answers questions about the form", "No signature under the authorisation"],
+          ["Third Party Designee", "Who receives the number on your behalf and answers questions about the form", "No handwritten signature; the IRS does not accept a stamped or electronic one"],
         ],
         fuss: ["Based on the IRS Instructions for Form SS-4 (December 2026 edition; lines 7a and 7b now apply only to applicants who are minors). The designee’s authority ends as soon as the EIN has been assigned and communicated."],
       },
@@ -280,7 +280,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         typ: "text", id: "danach", h2: "After the number is assigned",
         absaetze: [
           "The IRS confirms the number with a letter (CP 575). Keep it: institutions ask for it with the account application. If it is lost, the IRS confirms the number again on request (Letter 147C).",
-          "If the address or the responsible party changes, report this to the IRS within sixty days with Form 8822-B.",
+          "If the responsible party changes, report this to the IRS within sixty days with Form 8822-B. You report a new address on the same form.",
         ],
       },
       {
@@ -298,7 +298,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
-          "The EIN is a tax number, not an approval.",
+          "The EIN is a tax number. It does not replace a business licence or a sales tax registration.",
           GLOBAL_PFLICHTHINWEIS.en[1],
           "Whoever signs Form SS-4 declares to the IRS that the information is correct. Spellings and figures must match the formation document.",
         ],
@@ -306,7 +306,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Can I get an EIN without an SSN?", a: `Yes. Without an SSN or ITIN, you apply for the EIN with Form SS-4 by fax or by post. ${TELEFON_GRENZE} Only the online application requires an SSN or ITIN.` },
-      { f: "How long does it take to get an EIN?", a: `${gross(IRS_EN.einDauer)}. ${TELEFON_GRENZE} ${satz("S15", "en")}` },
+      { f: "How long does it take to get an EIN?", a: `${gross(IRS_EN.einDauer)}. ${satz("S15", "en")}` },
       { f: "Does it cost anything to get an EIN?", a: "The IRS charges no fee for the EIN. Costs arise only if you engage a service provider for the application." },
       { f: "Do I need an ITIN to apply for an EIN?", a: "No. If the responsible party has neither an SSN nor an ITIN, line 7d of Form SS-4 reads “foreign” or “N/A”." },
       { f: "What if I have lost my EIN confirmation letter?", a: "The IRS confirms the number again on request (Letter 147C). Many institutions accept this confirmation in place of the original letter (CP 575)." },
@@ -395,15 +395,15 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       {
         typ: "text", id: "verfall", h2: "Expiry of the ITIN",
         absaetze: [
-          "An ITIN that does not appear on any US tax return for three consecutive tax years expires on 31 December of the third year. Accordingly, all ITINs that were not used in the years 2023, 2024 and 2025 expire on 31 December 2026.",
+          "An ITIN that does not appear on any US tax return for three consecutive tax years expires on 31 December after the third of those tax years. Accordingly, all ITINs that appeared on no return for the tax years 2023, 2024 and 2025 expire on 31 December 2026.",
           "You renew an expired ITIN with Form W-7. The effort is the same as for the first application. To keep the number, you therefore need an ongoing tax reason.",
         ],
       },
       {
         typ: "karten", id: "karten", h2: "ITIN, account and cards", spalten: 2,
         karten: [
-          { tag: "Correct", titel: "Some issuers ask for the ITIN", text: "In practice, the US credit bureaus track a personal credit history by SSN or ITIN. Some card issuers consider applications with an ITIN, others require an SSN." },
-          { tag: "Incorrect", titel: "“With an ITIN, cards follow”", text: "An ITIN is a prerequisite. Issuers review every application on history, income and business." },
+          { tag: "Correct", titel: "Some issuers ask for the ITIN", text: "In practice, the US credit bureaus track a personal credit history by SSN or ITIN. Some card issuers consider applications with an ITIN, others require an SSN. Each issuer sets this itself." },
+          { tag: "Incorrect", titel: "“With an ITIN, cards follow”", text: "With some issuers an ITIN makes an application possible, no more than that. Every application is reviewed on history, income and business." },
         ],
       },
       {
@@ -434,7 +434,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "How long does an ITIN application take?", a: `${gross(IRS_EN.itinDauer)}. ${satz("S15", "en")}` },
       { f: "Do I have to send my original passport to get an ITIN?", a: "No, you do not have to send it to the US. A copy certified by the issuing authority is sufficient in place of the original. Alternatively, a Certifying Acceptance Agent authorised by the IRS verifies your passport." },
       { f: "Can I apply for an ITIN just for a credit card?", a: "No. The IRS issues ITINs only for tax purposes; the application needs a tax return or an exception. Some card issuers ask for the ITIN." },
-      { f: "Does an ITIN expire?", a: "Yes, if it does not appear on any US tax return for three consecutive tax years. It then expires on 31 December of the third year. You renew it with Form W-7." },
+      { f: "Does an ITIN expire?", a: "Yes, if it does not appear on any US tax return for three consecutive tax years. It then expires on 31 December after the third of those tax years. You renew it with Form W-7." },
       ...ITIN_FRAGEN_EN,
     ],
     paket: "global_struktur",
@@ -459,9 +459,9 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     auge: "Knowledge · US presence",
     h1: "Registered agent and address.",
     h1b: "Your company’s US presence.",
-    lead: "Every LLC needs a registered agent in the state of formation from the first day. Every state requires this. For an account application and contracts it also needs a business address that the institution concerned accepts. A phone number that someone answers is needed as well.",
+    lead: "An LLC from Delaware, Florida or Wyoming needs a registered agent in the state of formation from the first day. Almost every state requires one; in New York it is optional. For an account application and contracts it also needs a business address that the institution concerned accepts. A phone number that someone answers is needed as well.",
     ziffern: [
-      { wert: "Required", label: "in every state, without interruption" },
+      { wert: "Required", label: "in Delaware, Florida and Wyoming, without interruption" },
       { wert: "3 addresses", label: "agent, business address, mailing address" },
       { wert: "4th Friday in September", label: "dissolution in Florida if the annual report is missing" },
     ],
@@ -474,12 +474,12 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       ["Missing agent", "Delinquent status with the state; administrative dissolution is possible"],
       ["With FIAON Global", "Agent, address and number included in the first year"],
     ],
-    kurz: "The registered agent is the point to which courts and authorities in the state of formation deliver lawsuits and official documents. The agent needs a physical address in that state and must be reachable during business hours. Every state requires one. The agent’s address is not a business address. For an account, institutions require an address at which the company can be reached; a PO box is usually not enough.",
+    kurz: "The registered agent is the point to which courts and authorities in the state of formation deliver lawsuits and official documents. The agent needs a physical address in that state and must be reachable during business hours. Almost every state requires one. The agent’s address is not a business address. For an account, institutions require an address at which the company can be reached; a PO box is usually not enough.",
     bloecke: [
       {
         typ: "text", id: "agent", h2: "The registered agent’s role",
         absaetze: [
-          "In the US, a lawsuit is handed over in person (“service of process”), not delivered by post. Every state therefore requires a registered agent, including for companies without an office in the state. The agent is a person or business with an address in the state. The agent accepts lawsuits and letters from authorities and passes them on without delay.",
+          "In the US, a lawsuit is handed over in person (“service of process”), not delivered by post. Almost every state therefore requires a registered agent, including for companies without an office in the state. The agent is a person or business with an address in the state. The agent accepts lawsuits and letters from authorities and passes them on without delay.",
           "Florida requires one in § 605.0113 of the Florida Statutes, Delaware in the Limited Liability Company Act, Wyoming with a physical address in the state. The agent appears with name and address in the public register.",
           "Only someone who lives in the state or has an office there that is staffed during business hours can act as their own agent. For founders from Europe, a commercial agent is the norm.",
           "At LLC registration with the state, the formation document already names the registered agent with name and address — in Delaware, the certificate of formation (§ 18-201 of the Delaware Code). The agent is therefore appointed before the document is filed.",
@@ -500,7 +500,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         typ: "text", id: "institute", h2: "Physical address: what institutions require",
         absaetze: [
           "US institutions must verify the identity of every customer. For companies, this includes an address: the principal place of business, a local office or another physical location of business (31 CFR 1020.220). An address shared by hundreds of companies does not serve this purpose.",
-          "Many institutions therefore decline account applications where the business address is a registered agent’s address, a PO box or a mere mailbox. Others accept a business address abroad if it fits the business.",
+          "Many institutions therefore decline account applications where the business address is a registered agent’s address, a PO box or a mere mailbox. Others accept a business address abroad if it fits the business. Each institution sets for itself which address is sufficient.",
         ],
       },
       {
@@ -546,7 +546,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       },
     ],
     fragen: [
-      { f: "What is a registered agent?", a: "The registered agent is the point of contact that the law requires a US company to have in its state of formation. The agent accepts lawsuits and official documents and passes them on. Every state requires one." },
+      { f: "What is a registered agent?", a: "The registered agent is the point of contact that the law requires a US company to have in its state of formation. The agent accepts lawsuits and official documents and passes them on. Almost every state requires one." },
       { f: "Can I be my own registered agent?", a: "Only if you live in the state of formation or have an office there that is staffed during business hours. For founders from Europe, a commercial agent is the norm." },
       { f: "Can I use the registered agent’s address as my business address?", a: "Legally it is the agent’s address, not your place of business. Many institutions decline account applications that give this address as the business address. Plan for a business address of your own." },
       { f: "How much does a registered agent cost?", a: `Commercial agents charge ${MARKT_EN.agent}. This is a market rate, not an official figure (as at ${FAKTEN_STAND_EN}).` },
@@ -622,14 +622,14 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         typ: "text", id: "mehrere", h2: "Several shareholders: the LLC as a partnership",
         absaetze: [
           `If the LLC has two or more shareholders, it is treated as a partnership for tax purposes. It files Form 1065 and informs each shareholder of their share. On profit that is connected with business in the US and attributable to foreign shareholders, it withholds tax and pays it over. The rate is ${SCHWELLEN_EN.abzug1446} (Forms 8804, 8805, 8813). This applies even if it distributes nothing.`,
-          "The shareholders then file their own US return and claim a credit for the tax withheld. They need an ITIN for this. Since June 2026, the acceptance agent applies for it with an extract from the partnership agreement.",
+          "The shareholders then file their own US return and claim a credit for the tax withheld. They need an ITIN for this. As a rule, they submit the application (Form W-7) together with this return. The article on the ITIN explains when it can be made earlier.",
         ],
       },
       {
         typ: "text", id: "corporation", h2: "The corporation",
         absaetze: [
           `A corporation is a separate taxable entity. The same applies to an LLC that elects on Form 8832 to be treated as a corporation. It pays federal tax of ${IRS_EN.koerperschaftsteuer} on its profit. State tax is added, in Florida for example ${STAAT_EN.florida.steuer}.`,
-          "If it distributes profits to a shareholder in Germany, the agreement limits the US withholding tax (Article 10). The rate is 5 per cent for companies with at least 10 per cent of the voting rights, otherwise 15 per cent. The corporation reports foreign shareholders with 25 per cent or more on Form 5472 as an attachment to its return.",
+          "If it distributes profits to a shareholder in Germany, the agreement limits the US withholding tax (Article 10). The rate is 5 per cent for companies with at least 10 per cent of the voting rights, otherwise 15 per cent. No withholding tax is due if a company has held at least 80 per cent of the voting rights for twelve months and meets the further conditions of the agreement (Article 10, paragraph 3, and Article 28). The corporation reports foreign shareholders with 25 per cent or more on Form 5472 as an attachment to its return.",
         ],
       },
       {
@@ -653,7 +653,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         ],
         punkte: [
           `${TEIL.ihrTeil}: Your tax return and the notification in your country of residence rest with you and your tax adviser.`,
-          `${TEIL.bedingung}: Your tax liability in your country of residence remains.`,
+          `${TEIL.bedingung}: Form 7004 extends the filing, not the payment. The company pays any tax due by the original date.`,
         ],
       },
       { typ: "paket", id: "mandat", h2: "The first US filing in your engagement", lead: P.karteLead, paket: "global_struktur" },
@@ -698,14 +698,14 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
     lead: "An existing business has three routes into the US: a branch, an LLC as a subsidiary or a corporation as a subsidiary. The choice determines liability, tax in both countries and filings.",
     ziffern: [
       { wert: "3 routes", label: "branch, LLC, corporation" },
-      { wert: "5%", label: "withholding tax under the agreement with at least 10% of the voting rights" },
+      { wert: "5%", label: "withholding tax under the tax treaty with at least 10% of the voting rights" },
       { wert: IRS_EN.koerperschaftsteuer, label: "federal tax of the US corporation" },
     ],
     blick: [
       ["Branch", "The GmbH itself in the US; full liability, Form 1120-F"],
       ["LLC as a subsidiary", "Separate liability; tax-transparent unless it makes an election"],
       ["Corporation as a subsidiary", "Separate taxable entity; familiar to institutions and investors"],
-      ["Agreement", "Withholding tax on dividends 5%; none under certain conditions"],
+      ["Tax treaty", "Withholding tax on dividends 5%; none under certain conditions"],
       ["Filings", "Form 5472, section 138 AO; for the branch, also the BOI report"],
       ["Tax classification", "Before formation, in both countries"],
       ["With FIAON Global", "Formation of an LLC under one engagement; you settle the structure beforehand"],
@@ -726,7 +726,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           ["Liability", "the GmbH is fully liable", "limited to the LLC", "limited to the corporation"],
           ["US tax", "the GmbH with Form 1120-F", "without an election: at the GmbH (Form 1120-F); with an election: like a corporation", `its own return, Form 1120, ${IRS_EN.koerperschaftsteuer} federal`],
           ["Profits to the GmbH", "Branch Profits Tax, limited by the agreement", "depending on the election, like a branch or a corporation", "withholding tax on dividends, limited by the agreement"],
-          ["Filing", "BOI report as a foreign company", "Form 5472 with pro forma 1120", "Form 5472 as an attachment to Form 1120"],
+          ["Filing", "BOI report as a foreign company; Form 5472 as an attachment to Form 1120-F for transactions with related parties", "Form 5472 with pro forma 1120", "Form 5472 as an attachment to Form 1120"],
           ["With US institutions", "application as a foreign company", "application as a US company", "application as a US company; often the usual form for loans"],
         ],
         fuss: [

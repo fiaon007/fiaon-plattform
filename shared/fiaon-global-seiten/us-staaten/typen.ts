@@ -30,7 +30,7 @@ export interface StaatDaten {
   /** Was eine kleine LLC mindestens wiederkehrend an den Staat zahlt. */
   laufend: { usd: number; turnus: Turnus; name: string; frist_de: string; frist_en: string; verzug_de: string; verzug_en: string; url: string };
   /** Zusätzliche Registrierung einer LLC aus einem anderen Staat (foreign qualification). */
-  ausland: { usd: number; name: string; url: string };
+  ausland: { usd: number; /** Laufende Gebühr der registrierten Gesellschaft, falls sie von `laufend.usd` abweicht. */ laufend?: number; name: string; url: string };
   express: { ja: boolean; de: string; en: string; url?: string };
   veroeffentlichung: { pflicht: boolean; de: string; en: string; url?: string };
   register: { inhaber: "ja" | "nein" | "teilweise"; de: string; en: string; url?: string };

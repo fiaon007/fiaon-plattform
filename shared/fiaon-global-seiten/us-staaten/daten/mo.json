@@ -4,9 +4,9 @@
  "name_en": "Missouri",
  "slug": "missouri",
  "gruendung": {
-  "usd": 50,
-  "detail_de": "Articles of Organization online: 45 $ Gebühr plus 5 $ Technik-Zuschlag. Auf Papier sind es 105 $. Der Zuschlag endet nach dem heutigen Gesetzestext am 31. Dezember 2026.",
-  "detail_en": "Articles of Organization online: a $45 fee plus a $5 technology surcharge. On paper it is $105. Under the current wording of the statute the surcharge ends on 31 December 2026.",
+  "usd": 45,
+  "detail_de": "Articles of Organization online ab dem 1. Januar 2027. Auf Papier sind es 100 $. Bis zum 31. Dezember 2026 kommt jeweils ein Technik-Zuschlag von 5 $ dazu.",
+  "detail_en": "Articles of Organization online from 1 January 2027. On paper it is $100. Until 31 December 2026 a $5 technology surcharge is added in each case.",
   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
  },
  "laufend": {
@@ -15,12 +15,12 @@
   "name": "",
   "frist_de": "keine",
   "frist_en": "none",
-  "verzug_de": "Entfällt. Änderungen, etwa beim Registered Agent, müssen Sie trotzdem melden.",
-  "verzug_en": "Not applicable. You still have to report changes, for example of the registered agent.",
+  "verzug_de": "",
+  "verzug_en": "",
   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
  },
  "ausland": {
-  "usd": 105,
+  "usd": 100,
   "name": "Application for Registration of a Foreign Limited Liability Company",
   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
  },
@@ -89,32 +89,32 @@
  "vorteile": {
   "de": [
    "Missouri verlangt von LLCs keinen Jahresbericht. In der Gebührenliste des Gesetzes steht keiner.",
-   "Online kostet die Gründung 50 $, also weniger als die Hälfte des Papierwegs für 105 $.",
+   "Ab 2027 kostet die Gründung online 45 $, weniger als die Hälfte der 100 $ auf Papier.",
    "Die Körperschaftsteuer ist mit 4 % niedrig und hat nur einen Satz.",
    "Seit 2025 erhebt der Staat auf Kapitalgewinne von Privatpersonen keine Einkommensteuer mehr.",
    "Mitglieder müssen nicht in der Gründungsurkunde stehen.",
-   "Im Steuervergleich der Tax Foundation liegt Missouri 2026 auf Platz 12."
+   "Im Steuervergleich der Tax Foundation für 2027 liegt Missouri auf Platz 9 von fünfzig."
   ],
   "en": [
    "Missouri does not ask LLCs for an annual report. None appears in the statutory fee list.",
-   "Online formation costs $50, less than half the $105 charged on paper.",
+   "From 2027 online formation costs $45, less than half the $100 charged on paper.",
    "Corporate tax is low at 4% and has a single rate.",
    "Since 2025 the state has no longer levied income tax on capital gains of individuals.",
    "Members do not have to be named in the articles.",
-   "Missouri ranks 12th in the Tax Foundation's 2026 tax comparison."
+   "Missouri ranks 9th out of fifty in the Tax Foundation's 2027 tax comparison."
   ]
  },
  "nachteile": {
   "de": [
    "St. Louis und Kansas City erheben eine Earnings Tax von 1 % auf Löhne und Gewinne.",
    "Die Gemeinden verdoppeln die Umsatzsteuer fast: von 4,225 % auf im Schnitt 8,44 %.",
-   "Eine LLC aus einem anderen Staat zahlt 105 $ für die Registrierung, mehr als doppelt so viel wie eine neue online.",
+   "Eine LLC aus einem anderen Staat zahlt ab 2027 für die Registrierung 100 $, mehr als doppelt so viel wie eine neue online.",
    "Ohne jährliche Erinnerung veralten Angaben leicht. Um Änderungen beim Registered Agent müssen Sie sich selbst kümmern."
   ],
   "en": [
    "St. Louis and Kansas City levy an earnings tax of 1% on wages and profits.",
    "Local taxes almost double the sales tax, from 4.225% to an average of 8.44%.",
-   "An LLC from another state pays $105 to register, more than twice the cost of a new one online.",
+   "From 2027 an LLC from another state pays $100 to register, more than twice the cost of a new one online.",
    "Without a yearly reminder, details easily go out of date. You have to keep track of changes to the registered agent yourself."
   ]
  },
@@ -151,9 +151,9 @@
  "fragen": [
   {
    "f_de": "Was kostet eine LLC in Missouri?",
-   "a_de": "Online kostet die Gründung 50 $, auf Papier 105 $. Einen Jahresbericht für LLCs gibt es nicht, also fallen beim Register keine laufenden Gebühren an. Dazu kommt der Registered Agent, den jede LLC in Missouri braucht.",
+   "a_de": "Ab dem 1. Januar 2027 kostet die Gründung online 45 $, auf Papier 100 $. Bis dahin kommen jeweils 5 $ Technik-Zuschlag dazu. Einen Jahresbericht für LLCs gibt es nicht, also fallen beim Register keine laufenden Gebühren an. Dazu kommt der Registered Agent, den jede LLC in Missouri braucht.",
    "f_en": "How much does an LLC cost in Missouri?",
-   "a_en": "Formation costs $50 online and $105 on paper. There is no annual report for LLCs, so no recurring registry fees arise. On top comes the registered agent that every LLC in Missouri needs."
+   "a_en": "From 1 January 2027 formation costs $45 online and $100 on paper. Until then a $5 technology surcharge is added in each case. There is no annual report for LLCs, so no recurring registry fees arise. On top comes the registered agent that every LLC in Missouri needs."
   },
   {
    "f_de": "Muss eine LLC in Missouri einen Annual Report abgeben?",

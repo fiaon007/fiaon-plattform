@@ -95,7 +95,7 @@ export const SEITE: GlobalSeite = {
     titel: "US LLC German resident: the obligations — FIAON Global",
     beschreibung: "US LLC, German resident: tax office, section 138 AO notification, trade registration, VAT and bookkeeping — each duty with its legal reference.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 47",
   auge: "Knowledge · Tax and obligations",
@@ -257,7 +257,7 @@ export const SEITE: GlobalSeite = {
         GLOBAL_PFLICHTHINWEIS.en[1],
         `Not included in your engagement: ${NICHT_IM_PREIS}.`,
         satz("S8", "en"),
-        `${satz("S10", "en")} If the LLC is managed from Germany, its profit is, as a rule, taxable in Germany.`,
+        "Two deadlines belong in your calendar: you report the opening of the business and the tax registration within one month. You report the interest in the LLC with your tax return, no later than 14 months after the end of the year of formation (section 138 AO).",
       ],
     },
   ],

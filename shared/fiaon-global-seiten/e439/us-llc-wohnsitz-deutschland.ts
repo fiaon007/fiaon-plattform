@@ -97,7 +97,7 @@ export const SEITE: GlobalSeite = {
     titel: "US-LLC mit Wohnsitz in Deutschland: Pflichten — FIAON Global",
     beschreibung: "US-LLC mit Wohnsitz in Deutschland: Finanzamt, Meldung nach § 138 AO, Gewerbe, Umsatzsteuer und Buchführung — jede Pflicht mit Fundstelle.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 47",
   auge: "Wissen · Steuern und Pflichten",
@@ -259,7 +259,7 @@ export const SEITE: GlobalSeite = {
         GLOBAL_PFLICHTHINWEIS.de[1],
         `Nicht in Ihrem Mandat enthalten: ${NICHT_IM_MANDAT}.`,
         satz("S8", "de"),
-        `${satz("S10", "de")} Wird die LLC von Deutschland aus geleitet, ist ihr Gewinn in der Regel in Deutschland zu versteuern.`,
+        "Zwei Fristen gehören in Ihren Kalender: Die Eröffnung des Betriebs und die steuerliche Erfassung melden Sie binnen eines Monats. Die Beteiligung an der LLC melden Sie mit der Steuererklärung, spätestens 14 Monate nach Ablauf des Gründungsjahres (§ 138 AO).",
       ],
     },
   ],

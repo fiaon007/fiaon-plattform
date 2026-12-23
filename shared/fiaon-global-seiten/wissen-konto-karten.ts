@@ -85,14 +85,14 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
         typ: "text", id: "warum", h2: "Die Identifizierungspflicht der Institute",
         absaetze: [
           "Jedes US-Institut muss vor der Kontoeröffnung die Identität seines Kunden feststellen (Customer Identification Program, 31 CFR 1020.220). Es erhebt Name, Anschrift und eine Identifikationsnummer. Bei Personen ohne US-Staatsbürgerschaft ist das etwa die Passnummer mit dem Ausstellungsland. Bei Gesellschaften sind es die EIN und ein physischer Ort der Geschäftstätigkeit.",
-          `Bei Gesellschaften erfasst das Institut zusätzlich die wirtschaftlich Berechtigten (31 CFR 1010.230). Das sind jede Person, die mindestens ${SCHWELLEN.eigentuemer} hält, und eine Person, die die Gesellschaft maßgeblich lenkt. Seit Februar 2026 müssen Institute diese Angaben nur noch bei der ersten Kontoeröffnung und bei Zweifeln prüfen, nicht mehr bei jedem weiteren Konto.`,
+          `Bei Gesellschaften erfasst das Institut zusätzlich die wirtschaftlich Berechtigten (31 CFR 1010.230). Dazu zählen jede Person, die mindestens ${SCHWELLEN.eigentuemer} hält, und zusätzlich eine Person, die die Gesellschaft maßgeblich lenkt. Seit Februar 2026 müssen Institute diese Angaben nur noch bei der ersten Kontoeröffnung und bei Zweifeln prüfen, nicht mehr bei jedem weiteren Konto.`,
         ],
       },
       {
         typ: "tabelle", id: "unterlagen", h2: "Die sieben Unterlagen",
         kopf: ["Unterlage", "Zweck", "Anforderung"],
         zeilen: [
-          ["Gründungsdokument (Articles of Organization)", "Nachweis, dass die Gesellschaft besteht", "vom Bundesstaat eingetragene Fassung; Name genau wie im Antrag"],
+          ["Gründungsdokument (Articles of Organization, in Delaware Certificate of Formation)", "Nachweis, dass die Gesellschaft besteht", "vom Bundesstaat eingetragene Fassung; Name genau wie im Antrag"],
           ["EIN-Bestätigung (CP 575 oder Letter 147C)", "Steuernummer der Gesellschaft", "Name und Anschrift wie im Gründungsdokument"],
           ["Operating Agreement (Gesellschaftsvertrag der LLC)", "Wer beteiligt ist und wer handeln darf", "unterzeichnet; die Beteiligungen ergeben zusammen 100 Prozent"],
           ["Pässe", "Identität der Gesellschafter ab 25 % und der lenkenden Person", "gültig, lesbar, Namen wie im Operating Agreement"],
@@ -155,13 +155,13 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          `Hält Ihre US-Gesellschaft Konten außerhalb der USA mit zusammen mehr als ${SCHWELLEN.fbar}, meldet sie diese jährlich an die US-Behörde FinCEN (FBAR).`,
+          `Hält Ihre US-Gesellschaft Konten außerhalb der USA mit zusammen mehr als ${SCHWELLEN.fbar}, meldet sie diese jährlich an die US-Behörde FinCEN (FBAR). Die Frist ist der 15. April; sie verlängert sich ohne Antrag bis zum 15. Oktober.`,
           GLOBAL_PFLICHTHINWEIS.de[1],
         ],
       },
     ],
     fragen: [
-      { f: "Kann ich für meine LLC ein US-Konto eröffnen, ohne in die USA zu reisen?", a: "Bei vielen Instituten ja. Diese Institute eröffnen Konten für Gesellschaften mit Gesellschaftern im Ausland online. Andere verlangen einen Termin vor Ort. Den Weg der Eröffnung legt jedes Institut selbst fest." },
+      { f: "Kann ich für meine LLC ein US-Konto eröffnen, ohne in die USA zu reisen?", a: "Bei manchen Instituten ja. Diese eröffnen Konten für Gesellschaften mit Gesellschaftern im Ausland online. Andere verlangen einen Termin vor Ort. Den Weg der Eröffnung legt jedes Institut selbst fest." },
       { f: "Welche Unterlagen brauche ich für ein US-Geschäftskonto?", a: "In der Regel sieben: Gründungsdokument, EIN-Bestätigung, Operating Agreement, Pässe, Adressnachweise, Geschäftsbeschreibung und einen Beleg zur ersten Einlage. Die Pässe betreffen alle Gesellschafter ab 25 Prozent und die lenkende Person. Welche weiteren Unterlagen es verlangt, legt jedes Institut selbst fest." },
       { f: "Brauche ich eine SSN oder ITIN für das Konto meiner LLC?", a: "Die Gesellschaft braucht ihre Steuernummer (EIN). Für Gesellschafter ohne US-Sozialversicherungsnummer (SSN) genügt vielen Instituten der Pass. Manche Institute fragen nach der persönlichen Steuernummer (ITIN)." },
       { f: "Warum wurde mein Kontoantrag abgelehnt?", a: "Häufige Gründe sind eine unklare Geschäftsbeschreibung, widersprüchliche Angaben oder eine Anschrift, die das Institut nicht annimmt. Institute nennen ihre Gründe oft nicht. Deshalb kommt es auf einen vollständigen ersten Antrag an." },
@@ -211,9 +211,9 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "text", id: "null", h2: "Auskunfteien arbeiten national",
         absaetze: [
-          "Auskunfteien arbeiten national. Die SCHUFA in Deutschland, die KSV1870 in Österreich und die CRIF in der Schweiz melden nicht an die US-Auskunfteien Equifax, Experian und TransUnion. Eine einwandfreie Kredithistorie in Europa zählt beim ersten US-Antrag deshalb in aller Regel nicht. Ein alter Eintrag zählt dort ebenfalls nicht.",
+          "Die SCHUFA in Deutschland, die KSV1870 in Österreich und die CRIF in der Schweiz melden nicht an die US-Auskunfteien Equifax, Experian und TransUnion. Eine einwandfreie Kredithistorie in Europa zählt beim ersten US-Antrag deshalb in aller Regel nicht. Ein alter Eintrag zählt dort ebenfalls nicht.",
           "Die US-Auskunfteien führen persönliche Kreditakten in der Praxis über die Sozialversicherungsnummer (SSN) oder die persönliche Steuernummer (ITIN). Hinzu kommen Name, Anschrift und Geburtsdatum. Ohne eine dieser Nummern entsteht kaum eine Akte, der sich Zahlungen zuordnen lassen.",
-          "Am 19. Mai 2026 kam für die ITIN ein weiterer Punkt hinzu. Die Executive Order 14406 „Restoring Integrity to America’s Financial System“ beauftragt den US-Finanzminister, Finanzinstituten in einem Hinweis (Advisory) Warnsignale zu beschreiben. Dazu zählt die Nutzung einer ITIN, um Kreditprodukte zu erhalten oder Einlagenkonten zu eröffnen, wenn kein geprüfter rechtmäßiger Aufenthaltsstatus vorliegt. Die Order hält fest, dass die ITIN der Erfüllung der Steuerpflicht dient. Ihre Nutzung anstelle einer Sozialversicherungsnummer oder eines gültigen Visums mit Arbeitserlaubnis kann aber als Risikofaktor gelten, der eine vertiefte Prüfung verlangt. Die vertiefte Prüfung soll verhindern, dass ein Konto der Beschäftigung ohne Arbeitserlaubnis dient. Rechnen Sie bei einem Antrag mit ITIN deshalb mit Rückfragen.",
+          "Seit dem 5. Juni 2026 gibt es für die ITIN einen weiteren Punkt. An diesem Tag veröffentlichten die US-Behörde FinCEN und die US-Bankenaufsicht einen Hinweis an Finanzinstitute; er setzt die Executive Order 14406 vom 19. Mai 2026 um und richtet sich gegen illegale Beschäftigung in den USA. Legt jemand für ein Konto oder einen Kredit eine ITIN statt einer Sozialversicherungsnummer oder einer Arbeitserlaubnis vor, sind Banken angehalten zu prüfen, ob das ein Risikofaktor ist. Sie berücksichtigen dabei alle übrigen Angaben; ein einzelnes Merkmal gibt nicht den Ausschlag. Die Regeln zur Identifizierung bleiben gleich: Wer keine US-Staatsbürgerschaft hat, kann sich weiterhin etwa mit dem Reisepass ausweisen. Rechnen Sie bei einem Antrag mit ITIN mit Rückfragen.",
         ],
       },
       {
@@ -249,7 +249,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "karten", id: "irrwege", h2: "Drei verbreitete Irrtümer", spalten: 3,
         karten: [
-          { tag: "Irrtum", titel: "Viele Anträge in kurzer Zeit", text: "Die Auskunftei vermerkt jede Anfrage, und jedes neue Konto senkt das Durchschnittsalter Ihrer Konten. Mehrere Ablehnungen in Folge belasten die Kreditakte zusätzlich." },
+          { tag: "Irrtum", titel: "Viele Anträge in kurzer Zeit", text: "Die Auskunftei vermerkt jede Anfrage, und jedes neue Konto senkt das Durchschnittsalter Ihrer Konten. Eine Ablehnung selbst steht nicht in der Akte, die Anfrage dazu schon." },
           { tag: "Irrtum", titel: "Gekaufte Historie", text: "Manche Anbieter tragen Sie gegen Gebühr als Zusatznutzer fremder Karten ein. Herausgeber können solche Konten schließen; der Nutzen ist ungewiss." },
           { tag: "Irrtum", titel: "„Credit Repair“ gegen Vorkasse", text: "Zutreffende Einträge kann niemand entfernen lassen. Die US-Handelsaufsicht FTC warnt vor Diensten, die das zusagen." },
         ],
@@ -282,16 +282,16 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Der Score folgt den Daten, die Herausgeber melden.",
+          "Fragen Sie vor dem ersten Antrag, ob der Herausgeber an die US-Auskunfteien meldet. Ohne Meldung entsteht kein Score.",
           GLOBAL_PFLICHTHINWEIS.de[2],
-          "Die ITIN dient steuerlichen Zwecken. Wer sie hat, übernimmt die zugehörigen Pflichten.",
+          "Eine ITIN verfällt zum Jahresende, wenn Sie sie drei Jahre in Folge in keiner US-Steuererklärung angeben. Dann verlängern Sie sie mit Form W-7.",
         ],
       },
     ],
     fragen: [
       { f: "Zählt meine SCHUFA in den USA?", a: "Nein. US-Auskunfteien lesen keine SCHUFA-Daten ein. Ihre US-Kredithistorie beginnt bei null: ohne Vorteil aus guten Einträgen und ohne Nachteil aus alten." },
       { f: "Wie bekomme ich einen US Credit Score ohne SSN?", a: "Über die ITIN. Auskunfteien führen persönliche Kreditakten in der Praxis über SSN oder ITIN. Einen ersten FICO Score gibt es, sobald ein Konto mindestens sechs Monate besteht und in den letzten sechs Monaten gemeldet wurde." },
-      { f: "Was ändert die Executive Order 14406 für Anträge mit ITIN?", a: "Sie beauftragt den US-Finanzminister, Finanzinstituten Warnsignale zu beschreiben. Dazu zählt die Nutzung einer ITIN statt einer Sozialversicherungsnummer oder eines Visums mit Arbeitserlaubnis bei Konto- und Kreditanträgen, wenn kein geprüfter rechtmäßiger Aufenthaltsstatus vorliegt. Diese Nutzung kann als Risikofaktor gelten, der eine vertiefte Prüfung verlangt. Rechnen Sie mit Rückfragen und beantworten Sie jede vollständig und ohne Widerspruch zum Antrag." },
+      { f: "Was ändert die Executive Order 14406 für Anträge mit ITIN?", a: "Banken sind seit dem 5. Juni 2026 angehalten, bei Konto- und Kreditanträgen genauer hinzusehen, wenn eine ITIN statt einer Sozialversicherungsnummer oder einer Arbeitserlaubnis vorliegt. Das steht im Hinweis der US-Behörden, der die Anordnung umsetzt. Maßgeblich ist das Gesamtbild; ein einzelnes Merkmal gibt nicht den Ausschlag. Rechnen Sie mit Rückfragen und beantworten Sie jede vollständig und ohne Widerspruch zum Antrag." },
       { f: "Wie lange dauert es, eine US-Kredithistorie aufzubauen?", a: "Einen ersten Score gibt es nach etwa sechs Monaten. Eine Kredithistorie, auf die Herausgeber höhere Rahmen stützen, entsteht über Jahre. Sie setzt fristgerechte Zahlungen und wenige Anträge nach Plan voraus." },
       { f: "Wie hoch sollte die Auslastung meiner Karten sein?", a: "So niedrig wie möglich. Die Auslastung macht rund 30 Prozent des FICO Score aus. Herausgeber melden meist den Saldo am Abrechnungsstichtag." },
       { f: "Hilft eine Firmenkarte meinem persönlichen Score?", a: "Das legt jeder Herausgeber selbst fest. Manche melden Firmenkarten in der persönlichen Kreditakte, manche nur bei Verzug, manche nicht." },
@@ -304,6 +304,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       { titel: "Nova Credit — Credit Passport: Herkunftsländer und Nutzer", url: "https://www.novacredit.com/company" },
       { titel: "Nova Credit — Credit Passport API v4: Auskunfteien je Land", url: "https://docs.novacredit.com/credit-passport/v4" },
       { titel: "Weißes Haus — Executive Order 14406 „Restoring Integrity to America’s Financial System“ (19.05.2026)", url: "https://www.whitehouse.gov/presidential-actions/2026/05/restoring-integrity-to-americas-financial-system/" },
+      { titel: "FinCEN, FDIC, OCC, NCUA — Joint Advisory zu Executive Order 14406 (05.06.2026)", url: "https://www.fincen.gov/system/files/2026-06/FinCEN-Advisory-Non-Work-Authorized-Populations.pdf" },
     ],
   },
 
@@ -316,7 +317,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       titel: "Business Credit aufbauen: D-U-N-S, PAYDEX — FIAON Global",
       beschreibung: "Firmenbonität in den USA: D-U-N-S-Nummer, PAYDEX, Experian, Equifax, Lieferantenkonten — und was Herausgeber bei jungen Gesellschaften prüfen.",
     },
-    stand: "2026-12-08", // E-553: „mit/ab Vertragsschluss“
+    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
     erschienen: ERSCHIENEN,
     kennung: "FG · 36",
     auge: "Wissen · Firmenbonität",
@@ -363,7 +364,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
         zeilen: [
           ["80 – 100", "gering", "die Gesellschaft zahlt fristgerecht oder früher"],
           ["50 – 79", "mittel", "Zahlungen kommen teils verspätet"],
-          ["0 – 49", "hoch", "Zahlungen kommen regelmäßig verspätet"],
+          ["unter 50", "hoch", "Zahlungen kommen regelmäßig verspätet"],
         ],
         fuss: ["Einteilung nach Dun & Bradstreet. Ein Wert entsteht erst, wenn genügend Zahlungserfahrungen gemeldet sind."],
       },
@@ -400,7 +401,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       {
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
-          "Scores legen die Auskunfteien fest, Rahmen die Institute.",
+          "Fragen Sie jeden Lieferanten vor der ersten Bestellung, ob er Zahlungen an eine Wirtschaftsauskunftei meldet. Ohne Meldung entsteht kein Eintrag.",
           GLOBAL_PFLICHTHINWEIS.de[2],
           "Bei jungen Gesellschaften ersetzt die Historie der Gesellschaft nicht die persönliche Haftung des Inhabers.",
         ],
@@ -409,8 +410,8 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
     fragen: [
       { f: "Was ist eine D-U-N-S-Nummer?", a: "Die D-U-N-S-Nummer ist die neunstellige Kennung von Dun & Bradstreet für Unternehmen, vergeben je Standort. Dun & Bradstreet vergibt sie ohne Gebühr. Sie ist die Grundlage für den PAYDEX und die Akte Ihrer Gesellschaft bei Dun & Bradstreet." },
       { f: "Was ist ein guter PAYDEX?", a: "Ab 80 gilt das Risiko eines Zahlungsverzugs als gering, von 50 bis 79 als mittel, darunter als hoch." },
-      { f: "Wie lange dauert es, Business Credit aufzubauen?", a: "Einen PAYDEX gibt es erst, wenn genügend Zahlungserfahrungen gemeldet sind. Das ist meist nach einigen Monaten mit mehreren Geschäftspartnern der Fall. Eine Historie, die Herausgebern ohne persönliche Haftung genügt, entsteht erst über Jahre." },
-      { f: "Brauche ich Business Credit für eine Firmenkarte?", a: "Bei jungen Gesellschaften prüfen Herausgeber vor allem die persönliche Kredithistorie des Inhabers und verlangen seine persönliche Haftung. Die Historie der Gesellschaft gewinnt mit den Jahren an Gewicht." },
+      { f: "Wie lange dauert es, Business Credit aufzubauen?", a: "Für einen ersten PAYDEX meist einige Monate, für eine belastbare Historie Jahre. Ein PAYDEX entsteht, sobald mehrere Geschäftspartner genügend Zahlungen gemeldet haben. Bis die Historie einem Herausgeber ohne persönliche Haftung genügt, vergehen in der Regel Jahre." },
+      { f: "Brauche ich Business Credit für eine Firmenkarte?", a: "In der Regel nicht. Bei jungen Gesellschaften prüfen Herausgeber vor allem die persönliche Kredithistorie des Inhabers und verlangen seine persönliche Haftung. Die Historie der Gesellschaft gewinnt mit den Jahren an Gewicht." },
       // 19.09.2026 (Justin): Das Kapital ist nicht an die USA gebunden — Wortlaut aus GLOBAL_KAPITAL_FREI (eine Quelle); seit E-510 als Frage statt im Abschnitt über uns.
       { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
     ],
@@ -523,7 +524,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
           GLOBAL_PFLICHTHINWEIS.de[2],
-          "Ein Einführungszeitraum endet zu einem festen Datum; danach gilt der reguläre Zins des Herausgebers.",
+          "Notieren Sie am Tag der Zusage, wann der Einführungszeitraum endet. Planen Sie die Rückzahlung bis dahin aus dem laufenden Geschäft.",
           satz("S8"),
         ],
       },
@@ -531,7 +532,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
     fragen: [
       { f: "Kann meine LLC eine US-Firmenkarte beantragen?", a: "Ja. Bei jungen Gesellschaften prüft der Herausgeber vor allem die persönliche US-Kredithistorie des Inhabers und verlangt dessen persönliche Haftung. Ohne SSN oder ITIN kommen nur wenige Herausgeber in Betracht." },
       { f: "Hafte ich persönlich für die Firmenkarte meiner LLC?", a: "In der Regel ja. Fast alle Herausgeber verlangen bei jungen Gesellschaften die persönliche Haftung des Inhabers. Die beschränkte Haftung der LLC schützt Sie in diesem Fall nicht." },
-      { f: "Was passiert nach dem Einführungszeitraum?", a: "Er endet zu einem festen Datum. Danach gilt der reguläre Zins des Herausgebers auf den offenen Saldo. Höhe und Bedingungen legt jeder Herausgeber selbst fest." },
+      { f: "Was passiert nach dem Einführungszeitraum einer Firmenkarte?", a: "Er endet zu einem festen Datum. Danach gilt der reguläre Zins des Herausgebers auf den offenen Saldo. Höhe und Bedingungen legt jeder Herausgeber selbst fest." },
       { f: "Gilt der US-Verbraucherschutz für Firmenkarten?", a: "Nur eingeschränkt. Für Karten zu geschäftlichen Zwecken gelten aus Regulation Z vor allem die Regeln zur Ausgabe der Karte und zur Haftung bei Missbrauch. Die Schutzregeln des CARD Act, etwa bei Zinserhöhungen, gelten in der Regel nicht." },
       { f: "Woran erkenne ich unseriöse Anbieter für Firmenkarten?", a: "An sechs Warnzeichen: zugesagte Rahmen, ein Honorar, das mit jedem Kartenantrag wächst, und „Darlehen“, die Kartenanträge sind. Hinzu kommen viele Anträge an einem Tag, kein Hinweis auf die persönliche Haftung und ein Verbot von Bewertungen im Vertrag." },
     ],

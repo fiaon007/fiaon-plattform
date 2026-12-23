@@ -139,7 +139,7 @@ export const SEITE: GlobalSeite = {
         ["SSN", "Form SS-5", "bei der SSA, mit Nachweisen zu Identität, Alter und Aufenthaltsstatus", "Abschnitt zur SSN auf dieser Seite"],
       ],
       fuss: [
-        "Nach den Instructions for Form SS-4 (Fassung Dezember 2026), den Seiten der IRS zu EIN und ITIN und der Anleitung zu Form W-7; Stand 23. Dezember 2026. Eine Bearbeitungszeit nennt diese Tabelle nicht; sie bestimmt die Behörde.",
+        "Nach den Instructions for Form SS-4 (Fassung Dezember 2026), den Seiten der IRS zu EIN und ITIN und der Anleitung zu Form W-7; Stand 23. Dezember 2026. Die Bearbeitungszeiten stehen in den Beiträgen zu EIN und ITIN.",
         "Wählen Sie für eine Gesellschaft nur einen Weg zur EIN; je verantwortlicher Person vergibt die IRS eine EIN am Tag. Für die EIN verlangt die IRS nie eine Gebühr.",
       ],
     },

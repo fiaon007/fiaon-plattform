@@ -88,14 +88,14 @@
  ],
  "vorteile": {
   "de": [
-   "Die Gründung kostet nur 40 $.",
+   "Die Gründung kostet 40 $.",
    "Zwei große Luftfracht-Drehkreuze in einem Staat: DHL bei Cincinnati und UPS in Louisville.",
    "Die Einkommensteuer ist zum 1. Januar 2026 von 4 % auf 3,5 % gesunken.",
    "6 % Sales Tax im ganzen Staat, ohne Aufschlag der Gemeinden.",
    "Deutsche Firmen beschäftigten 2023 in Kentucky 17.500 Menschen."
   ],
   "en": [
-   "Formation costs just $40.",
+   "Formation costs $40.",
    "Two major air cargo hubs in one state: DHL near Cincinnati and UPS in Louisville.",
    "Personal income tax fell from 4% to 3.5% on 1 January 2026.",
    "6% sales tax across the state, with no local add-on.",
@@ -105,7 +105,7 @@
  "nachteile": {
   "de": [
    "Jede in Kentucky gegründete LLC zahlt mindestens 175 $ LLET im Jahr, auch ohne einen Dollar Umsatz.",
-   "Zusammen mit dem Annual Report sind es 190 $ im Jahr. Das übersteigt die Gründungsgebühr um mehr als das Vierfache.",
+   "Zusammen mit dem Annual Report sind es 190 $ im Jahr. Das ist mehr als das Vierfache der Gründungsgebühr.",
    "Für die LLET ist jedes Jahr eine eigene Steuererklärung nötig.",
    "Zwei getrennte Fristen: 15. April für die LLET, 30. Juni für den Annual Report."
   ],
@@ -141,8 +141,8 @@
  "besonderheit": {
   "titel_de": "Die LLET: 175 $ auch ohne Umsatz",
   "titel_en": "The LLET: $175 even with no turnover",
-  "de": "Kentucky wirbt mit 40 $ Gründungsgebühr, die eigentliche Rechnung kommt danach. Die Limited Liability Entity Tax trifft jede LLC, die im Staat geschäftlich tätig ist. Laut Gesetz genügt dafür schon, dass sie nach dem Recht von Kentucky gegründet wurde. Der Mindestbetrag ist 175 $ im Jahr, und dazu gehört eine eigene Erklärung.",
-  "en": "Kentucky's formation fee is $40, but the real bill comes later. The limited liability entity tax applies to every LLC doing business in the state. Under the statute, being formed under Kentucky law is enough. The minimum is $175 a year, and it comes with its own return."
+  "de": "Die Gründungsgebühr in Kentucky beträgt 40 $, die größeren Beträge kommen danach. Die Limited Liability Entity Tax trifft jede LLC, die im Staat geschäftlich tätig ist. Laut Gesetz genügt dafür schon, dass sie nach dem Recht von Kentucky gegründet wurde. Der Mindestbetrag ist 175 $ im Jahr, und dazu gehört eine eigene Erklärung.",
+  "en": "Kentucky's formation fee is $40; the larger amounts come later. The limited liability entity tax applies to every LLC doing business in the state. Under the statute, being formed under Kentucky law is enough. The minimum is $175 a year, and it comes with its own return."
  },
  "fragen": [
   {

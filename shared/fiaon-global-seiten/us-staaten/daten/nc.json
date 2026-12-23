@@ -46,8 +46,8 @@
   "koerperschaft": {
    "kurz_de": "2 % (2030 läuft sie aus)",
    "kurz_en": "2% (phased out in 2030)",
-   "de": "Für 2026 gilt ein fester Satz von 2,00 %, der niedrigste Höchstsatz der USA. Bis 2030 soll die Steuer auslaufen.",
-   "en": "A flat rate of 2.00% applies for 2026, the lowest top rate in the US. The tax is due to be phased out by 2030.",
+   "de": "Für 2026 und 2027 gilt ein fester Satz von 2,00 %, der niedrigste Höchstsatz der USA. Bis 2030 soll die Steuer auslaufen.",
+   "en": "A flat rate of 2.00% applies for 2026 and 2027, the lowest top rate in the US. The tax is due to be phased out by 2030.",
    "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
   },
   "eigene": {
@@ -88,14 +88,14 @@
  ],
  "vorteile": {
   "de": [
-   "Der Satz für Corporations liegt 2026 bei 2 % und soll 2030 auf null sinken.",
+   "Der Satz für Corporations liegt 2026 und 2027 bei 2 %, sinkt 2028 auf 1 % und 2030 auf null.",
    "Die Einkommensteuer ist ein fester Satz: 3,99 % im Jahr 2026 und 3,49 % im Jahr 2027.",
    "Mehr als 200 deutsche Firmen sind schon vor Ort.",
    "Die Eintragung geht auf Wunsch noch am selben Tag, für 200 $ zusätzlich.",
    "Online eingereichte Jahresberichte werden unmittelbar eingetragen."
   ],
   "en": [
-   "The rate for corporations is 2% in 2026 and is due to fall to zero in 2030.",
+   "The rate for corporations is 2% in 2026 and 2027, falls to 1% in 2028 and to zero in 2030.",
    "Income tax is a flat rate: 3.99% in 2026 and 3.49% in 2027.",
    "More than 200 German companies are already there.",
    "Registration is possible on the same day for an extra $200.",
@@ -143,8 +143,8 @@
  "besonderheit": {
   "titel_de": "Der Jahresbericht kostet mehr als die Gründung",
   "titel_en": "The annual report costs more than the formation",
-  "de": "Die Gründung kostet einmal 125 $, der Annual Report danach jedes Jahr 200 $. Online sind es 202 $ per Bankeinzug und 203 $ per Karte. Dafür sind die Steuersätze niedrig: Corporations zahlen 2026 nur 2 %. Auf Deutsch heißt der Staat manchmal auch Nordkarolina.",
-  "en": "Formation costs $125 once, while the annual report then costs $200 every year. Online it is $202 by bank debit and $203 by card. In return, tax rates are low: corporations pay only 2% in 2026. In German the state is sometimes called Nordkarolina."
+  "de": "Die Gründung kostet einmal 125 $, der Annual Report danach jedes Jahr 200 $. Online sind es 202 $ per Bankeinzug und 203 $ per Karte. Dafür sind die Steuersätze niedrig: Corporations zahlen in den Jahren 2026 und 2027 einen Satz von 2 %.",
+  "en": "Formation costs $125 once, while the annual report then costs $200 every year. Online it is $202 by bank debit and $203 by card. In return, tax rates are low: corporations pay 2% in 2026 and 2027."
  },
  "fragen": [
   {
@@ -161,9 +161,9 @@
   },
   {
    "f_de": "Schafft North Carolina die Unternehmenssteuer ab?",
-   "a_de": "Ja, nach geltendem Recht soll die Steuer für Corporations 2030 auslaufen. 2026 liegt der Satz bei 2 %. Für eine LLC mit Standardbesteuerung zählt stattdessen die Einkommensteuer, 2027 sind das 3,49 %.",
+   "a_de": "Ja, nach geltendem Recht soll die Steuer für Corporations 2030 auslaufen. 2026 und 2027 liegt der Satz bei 2 %, 2028 bei 1 %. Für eine LLC mit Standardbesteuerung zählt stattdessen die Einkommensteuer, 2027 sind das 3,49 %.",
    "f_en": "Is North Carolina abolishing corporate income tax?",
-   "a_en": "Yes, under current law the tax on corporations is due to end in 2030. The rate is 2% in 2026. For an LLC with default tax treatment, income tax matters instead, at 3.49% in 2027."
+   "a_en": "Yes, under current law the tax on corporations is due to end in 2030. The rate is 2% in 2026 and 2027 and 1% in 2028. For an LLC with default tax treatment, income tax matters instead, at 3.49% in 2027."
   }
  ],
  "quellen": [

@@ -63,6 +63,7 @@ const QUELLEN: Record<string, GlobalQuelle> = {
   cfpbAnfrage: { titel: "Consumer Financial Protection Bureau — What is a credit inquiry?", url: "https://www.consumerfinance.gov/ask-cfpb/what-is-a-credit-inquiry-en-1317/" },
   usc1014: { titel: "18 U.S. Code § 1014 — Loan and credit applications generally", url: "https://www.law.cornell.edu/uscode/text/18/1014" },
   eo14406: { titel: "The White House — Executive Order 14406, Restoring Integrity to America’s Financial System (19 May 2026)", url: "https://www.whitehouse.gov/presidential-actions/2026/05/restoring-integrity-to-americas-financial-system/" },
+  fincenItin: { titel: "FinCEN, FDIC, OCC, NCUA — Joint Advisory implementing Executive Order 14406 (5 June 2026)", url: "https://www.fincen.gov/system/files/2026-06/FinCEN-Advisory-Non-Work-Authorized-Populations.pdf" },
   gewo34c: { titel: "Section 34c German Trade Regulation Act (GewO) — licence requirement, including for arranging loan agreements", url: "https://www.gesetze-im-internet.de/gewo/__34c.html" },
   regZ3Auslegung: { titel: "CFPB — Regulation Z § 1026.3 with official interpretation (comment 3-1: § 1026.12(a) and (b) apply to all credit cards)", url: "https://www.consumerfinance.gov/rules-policy/regulations/1026/3/" },
 };
@@ -76,7 +77,7 @@ export const SEITE: GlobalSeite = {
     titel: "Credit card “stacking”: the risks — FIAON Global",
     beschreibung: "Many card applications in a short period for a US LLC: the effect on your credit file and liability, the US ruling on Seek Capital, an orderly build-up.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: S,
   kennung: "FG · 45",
   auge: "Knowledge · Business credit cards",
@@ -164,7 +165,7 @@ export const SEITE: GlobalSeite = {
       absaetze: [
         "For business credit cards issued to young companies, issuers as a rule require the owner to accept personal liability (a “personal guarantee”). If the company fails to pay a statement, the owner is liable personally. The LLC’s limited liability then offers no protection. With several cards, this applies to each one.",
         "The consumer protection rules of US Regulation Z do not apply to credit extended primarily for business purposes (12 CFR 1026.3(a)). For business credit cards, the main rules that still apply are those on issuing a card and on liability for unauthorised use (12 CFR 1026.12(a) and (b); official interpretation of § 1026.3, comment 3-1). Anything beyond that is set out in the card agreement. The issuer sets its terms.",
-        "Anyone who knowingly makes false statements in an application to a federally insured institution commits a crime under 18 U.S.C. § 1014. One example is stating revenue or income as higher than it is. The statute provides for a fine of not more than one million US dollars, imprisonment of not more than thirty years, or both. Executive Order 14406 of 19 May 2026 instructs the US Department of the Treasury to alert financial institutions to warning signs. Under it, using a personal tax number (ITIN) instead of a Social Security number (SSN) for credit products can count as a risk factor where US immigration status is unverified. Such a risk factor calls for enhanced review.",
+        "Anyone who knowingly makes false statements in an application to a federally insured institution commits a crime under 18 U.S.C. § 1014. One example is stating revenue or income as higher than it is. The statute provides for a fine of not more than one million US dollars, imprisonment of not more than thirty years, or both. In addition, there is an advisory from the US authorities to financial institutions of 5 June 2026, which implements Executive Order 14406. Where a personal tax number (ITIN) is presented for a credit product instead of a Social Security number (SSN) or a work authorisation document, banks are encouraged to assess whether this is a risk factor. The overall picture of all the information counts.",
         "In Germany, anyone who arranges the conclusion of loan agreements on a commercial basis needs a licence from the competent authority. The basis is section 34c(1), first sentence, no. 2 of the German Trade Regulation Act (GewO). Anyone selling you financing should be able to say whether they arrange loans and under which licence.",
       ],
     },
@@ -236,15 +237,15 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "What does applying for many credit cards at once involve?", a: "The applicant applies for many credit cards from different issuers in a short period and uses their combined limits as start-up capital. They are cards, not loans, and each has its own terms. The owner is, as a rule, personally liable for business credit cards. When an issuer checks the credit file for an application, a hard enquiry appears there." },
-    { f: "Is it legal in the US to apply for many credit cards at once?", a: "Applying for several cards is not prohibited in itself. Knowingly false statements in credit applications are a crime (18 U.S.C. § 1014). The FTC pursues deceptive promises by providers: Seek Capital has been permanently barred from business financing since October 2025. Banks take a critical view of serial applications. In 2022 one US bank demanded in writing that Seek stop its application practice." },
+    { f: "Is it legal in the US to apply for many credit cards at once?", a: "Yes. Applying for several cards is not prohibited in itself. Knowingly false statements in credit applications are a crime (18 U.S.C. § 1014). The FTC pursues deceptive promises by providers: Seek Capital has been permanently barred from business financing since October 2025. Banks take a critical view of serial applications. In 2022 one US bank demanded in writing that Seek stop its application practice." },
     { f: "What was the outcome of the FTC case against Seek Capital?", a: "At the FTC’s request, a US federal court found in September 2025 that Seek Capital had deceived customers with several claims. They concerned relationships with lenders, a line-of-credit function of the cards and periods without interest. Added to these were the claims “no fee until funded” and “no hard enquiries”. Since October 2025, Seek and its founder have been permanently barred from business financing. The $48.28 million monetary judgment is partly suspended." },
     { f: "How much do hard enquiries affect the score?", a: "According to myFICO, one additional enquiry costs most people fewer than five points. Hard enquiries can stay in the file for two years and count in the FICO Score for one year. Many new accounts in a short period, by contrast, are seen as a sign of higher risk. Every further issuer sees them in its review." },
     { f: "Am I personally liable for my US LLC’s credit cards?", a: "As a rule, yes. For business credit cards issued to young companies, issuers require a personal guarantee from the owner. The LLC’s limited liability then offers you no protection. With several cards, this applies to each one." },
-    { f: "Can a US LLC obtain credit cards if its owner lives in Europe?", a: "That depends on the issuer. With young companies, it usually reviews the owner’s personal US history via SSN or ITIN. It also requires a personal guarantee from the owner. Under Executive Order 14406 of 19 May 2026, using an ITIN instead of an SSN without verified US immigration status can count as a risk factor. Such a risk factor calls for enhanced review. A carefully prepared file therefore counts for more than the number of applications." },
+    { f: "Can a US LLC obtain credit cards if its owner lives in Europe?", a: "That depends on the issuer. With young companies, it usually reviews the owner’s personal US history via SSN or ITIN. It also requires a personal guarantee from the owner. Since 5 June 2026, banks have also been encouraged to assess whether an ITIN presented instead of an SSN is a risk factor; the overall picture of all the information counts. A carefully prepared file therefore counts for more than the number of applications." },
     { f: "What does FIAON Global cost — is there a success fee?", a: `Yes. ${P.preisSatz} ${satz("S4", "en")}` },
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
   ],
   paket: "global_kapital",
   weiter: ["/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/checking-providers"],
-  quellen: [Q.ftcSeek, Q.ftcSeekUrteil, Q.ficoFaktoren, QUELLEN.ficoAnfragen, QUELLEN.cfpbAnfrage, Q.regZ3, QUELLEN.regZ3Auslegung, Q.regZ12, QUELLEN.usc1014, QUELLEN.eo14406, QUELLEN.gewo34c],
+  quellen: [Q.ftcSeek, Q.ftcSeekUrteil, Q.ficoFaktoren, QUELLEN.ficoAnfragen, QUELLEN.cfpbAnfrage, Q.regZ3, QUELLEN.regZ3Auslegung, Q.regZ12, QUELLEN.usc1014, QUELLEN.eo14406, QUELLEN.fincenItin, QUELLEN.gewo34c],
 };

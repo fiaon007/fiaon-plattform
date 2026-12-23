@@ -137,11 +137,11 @@ export const SEITE: GlobalSeite = {
     ["Wiederherstellen", "Reinstatement mit allen offenen Berichten und Gebühren, beim Bundesstaat beantragt"],
     ["Übergeben", "Neuer Registered Agent, neue Anschrift bei der IRS"],
     ["Auflösen", "Auflösung beim Bundesstaat, Schlusserklärung an die IRS, Schließung des Kontos der EIN"],
-    ["Offene Meldungen", "Fehlende Form 5472 bleiben nach der Löschung offen"],
+    ["Offene Meldungen", "Fehlende Meldungen mit Form 5472 bleiben nach der Löschung offen"],
     ["Im Wohnsitzland", "Mitteilung nach § 138 AO und steuerliche Folgen der Auflösung"],
     ["Mit FIAON Global", UNTERLAGEN_ZUERST],
   ],
-  kurz: `Eine US-LLC auflösen heißt: Auflösung beim Bundesstaat einreichen, Schlusserklärung bei der US-Steuerbehörde IRS abgeben, Konto der EIN per Brief schließen lassen. Eine von Amts wegen aufgelöste LLC lässt sich wiederherstellen: in Florida jederzeit, in Wyoming nur in den ersten zwei Jahren. Fehlende Form 5472 bleiben auch nach der Löschung offen; die IRS kann ${IRS.strafe5472} festsetzen.`,
+  kurz: `Eine US-LLC auflösen heißt: Auflösung beim Bundesstaat einreichen, Schlusserklärung bei der US-Steuerbehörde IRS abgeben, Konto der EIN per Brief schließen lassen. Eine von Amts wegen aufgelöste LLC lässt sich wiederherstellen: in Florida jederzeit, in Wyoming nur in den ersten zwei Jahren. Fehlende Meldungen mit Form 5472 bleiben auch nach der Löschung offen; die IRS kann ${IRS.strafe5472} festsetzen.`,
   bloecke: [
     {
       typ: "text", id: "lage", h2: "Bestehende LLC: drei Wege",
@@ -211,7 +211,7 @@ export const SEITE: GlobalSeite = {
       etappen: [
         { titel: "Bestandsaufnahme", text: "Am Anfang steht eine Liste: Status im Register, offene Jahresberichte und Gebühren, fehlende Meldungen bei der IRS. Hinzu kommen Konten, Händlerkonten und laufende Verträge auf den Namen der Gesellschaft." },
         { titel: "Beschluss und Abwicklung", text: "Die Gesellschafter beschließen die Auflösung nach dem Operating Agreement, dem Gesellschaftsvertrag der LLC. Danach wickelt die Gesellschaft ab: Sie zieht Forderungen ein, begleicht Verbindlichkeiten und schließt ihre Konten. Das restliche Vermögen verteilt sie an die Gesellschafter." },
-        { titel: "Meldungen bei der IRS", text: "Die Gesellschaft holt alle offenen Jahre nach und gibt die Erklärung für das letzte Jahr als Schlusserklärung ab. Hat die LLC mehrere Gesellschafter, ist das Form 1065, mit einem „final K-1“ für jeden Gesellschafter. Ist sie per Form 8832 als Corporation eingeordnet, kommt Form 966 hinzu." },
+        { titel: "Meldungen bei der IRS", text: "Die Gesellschaft holt alle offenen Jahre nach. Die Erklärung für das letzte Jahr kennzeichnet sie als Schlusserklärung; sie folgt nach der Auflösung beim Bundesstaat. Hat die LLC mehrere Gesellschafter, ist das Form 1065, mit einem „final K-1“ für jeden Gesellschafter. Ist sie per Form 8832 als Corporation eingeordnet, kommt Form 966 hinzu." },
         { titel: "Auflösung beim Bundesstaat", text: "Florida und Wyoming verlangen Articles of Dissolution (Florida: § 605.0707). Delaware verlangt nach abgeschlossener Abwicklung das Certificate of Cancellation (§ 18-203), zusammen mit der Jahressteuer bis einschließlich des laufenden Jahres (§ 18-1107). Ist die LLC schon von Amts wegen aufgelöst, ist vorab mit dem Bundesstaat zu klären, welcher Weg offensteht." },
         { titel: "Konto der EIN schließen", text: "Die Gesellschaft schreibt an die IRS in Cincinnati, OH 45999. Der Brief nennt den vollständigen Namen der Gesellschaft, die EIN, die Anschrift und den Grund. Liegt das Schreiben zur Vergabe der EIN noch vor, gehört eine Kopie dazu. Die IRS schließt das Konto erst, wenn alle nötigen Erklärungen vorliegen und alle Steuern beglichen sind." },
         { titel: "Abschluss im Wohnsitzland", text: "Drei Punkte bleiben: die steuerlichen Folgen der Auflösung klären, die Mitteilung nach § 138 AO abgeben und alle Unterlagen aufbewahren. Aufzubewahren sind sie, solange Fristen in den USA und im Wohnsitzland laufen." },
@@ -240,7 +240,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "fiaon", h2: "Was FIAON Global dabei übernimmt",
       absaetze: [
         `${UNTERLAGEN_ZUERST} Es nennt die offenen Wege, die Staatsgebühren und Ihr Honorar, bevor wir etwas einreichen.`,
-        `Mit Ihrer Vollmacht reichen wir ein, was Sie beauftragen. Beim Bundesstaat sind das Wiederherstellung, Wechsel des Registered Agent und offene Jahresberichte, bei der IRS Änderungen mit Form 8822-B. Eine Auflösung reichen wir nur auf Ihre Weisung in Textform ein. Offene Form 5472 liegen bei einem US-Steuerberater (CPA) aus unserem Partnernetz, Rechtsfragen bei Partner-Anwälten. ${STEUERFRAGEN}; Ihre Steuererklärung bleibt bei Ihrem Steuerberater.`,
+        `Mit Ihrer Vollmacht reichen wir ein, was Sie beauftragen. Beim Bundesstaat sind das Wiederherstellung, Wechsel des Registered Agent und offene Jahresberichte, bei der IRS Änderungen mit Form 8822-B. Eine Auflösung reichen wir nur auf Ihre Weisung in Textform ein. Offene Meldungen mit Form 5472 liegen bei einem US-Steuerberater (CPA) aus unserem Partnernetz, Rechtsfragen bei Partner-Anwälten. ${STEUERFRAGEN}; Ihre Steuererklärung bleibt bei Ihrem Steuerberater.`,
       ],
       punkte: [
         `${TEIL.ihrTeil}: Sie übergeben Gründungsunterlagen, das Schreiben zur EIN und die Behördenpost. Konten der Gesellschaft schließen Sie selbst.`,
@@ -251,7 +251,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [
-        "Offene Pflichten bei der IRS bestehen nach einer Löschung beim Bundesstaat fort. Fehlende Form 5472 bleiben offen. Die Frist für eine Festsetzung endet frühestens drei Jahre nach Eingang der Angaben.",
+        "Offene Pflichten bei der IRS bestehen nach einer Löschung beim Bundesstaat fort. Fehlende Meldungen mit Form 5472 bleiben offen. Die Frist für eine Festsetzung endet frühestens drei Jahre nach Eingang der Angaben.",
         "Einer verspäteten Form 5472 kann die Gesellschaft eine Begründung beifügen; die IRS prüft sie im Einzelfall.",
         "Wyoming schließt die Wiederherstellung nach zwei Jahren aus. In Florida kann ein inzwischen vergebener Name einen neuen Namen erfordern.",
         `${beleg("keinZugriff", "de")} Konten bei Instituten und Zahlungsdienstleistern schließen Sie deshalb selbst.`,
@@ -263,7 +263,7 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "Wie löse ich eine US-LLC auf?", a: "In dieser Reihenfolge. Erstens holen Sie offene Jahresberichte, Gebühren und Meldungen nach und wickeln die Gesellschaft ab. Zweitens reichen Sie die Auflösung beim Bundesstaat ein: in Florida und Wyoming Articles of Dissolution, in Delaware ein Certificate of Cancellation. Drittens geben Sie die Schlusserklärung bei der IRS ab und beantragen per Brief, das Konto der EIN zu schließen." },
-    { f: "Was kostet es, eine US-LLC aufzulösen?", a: "Die Gebühr des Bundesstaats beträgt in Florida 25 $, in Wyoming 60 $ und in Delaware 220 $. In Delaware kommt die Jahressteuer bis einschließlich des laufenden Jahres hinzu (Stand: Dezember 2026). Offen sein können außerdem Jahresberichte und Gebühren aus früheren Jahren. Für fehlende Form 5472 kann die IRS je Formular und Jahr 25.000 $ festsetzen." },
+    { f: "Was kostet es, eine US-LLC aufzulösen?", a: "Die Gebühr des Bundesstaats beträgt in Florida 25 $, in Wyoming 60 $ und in Delaware 220 $. In Delaware kommt die Jahressteuer bis einschließlich des laufenden Jahres hinzu (Stand: Dezember 2026). Offen sein können außerdem Jahresberichte und Gebühren aus früheren Jahren. Für eine fehlende Form 5472 kann die IRS je Formular und Jahr 25.000 $ festsetzen." },
     { f: "Kann ich eine aufgelöste LLC reaktivieren?", a: "In vielen Fällen ja. Florida lässt die Wiederherstellung jederzeit zu, gegen 100 $ und alle offenen Gebühren. In Florida wirkt sie auf den Tag der Auflösung zurück. Wyoming lässt sie nur in den ersten zwei Jahren zu. Delaware stellt eine gelöschte LLC mit einem Certificate of Revival wieder her, gegen 220 $ und die offene Jahressteuer samt Strafen und Zinsen." },
     { f: "Ich habe die Form 5472 vergessen — was jetzt?", a: `Sie reichen die Meldung nach, für jedes offene Jahr mit einer Pro-forma-Form 1120 und einer Begründung. Dafür führt die IRS ein Verfahren für verspätete internationale Meldungen. Voraussetzung: Sie werden nicht geprüft, gegen Sie wird nicht ermittelt, und die IRS hat Sie dazu noch nicht angeschrieben. Die IRS kann die Strafe von ${IRS.strafe5472} trotzdem festsetzen; Ihre Begründung prüft sie im Einzelfall.` },
     { f: "Muss ich die EIN löschen lassen, wenn ich die LLC auflöse?", a: "Die EIN lässt sich nicht löschen: Nach Angabe der IRS bleibt sie die dauerhafte Steuernummer der Gesellschaft. Auf Antrag schließt die IRS das Konto der EIN. Der Antrag ist ein Brief an die IRS in Cincinnati mit Name, EIN, Anschrift und Grund. Die IRS schließt das Konto erst, wenn alle Erklärungen vorliegen und alle Steuern beglichen sind." },

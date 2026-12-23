@@ -35,11 +35,11 @@ import type { GlobalQuelle, GlobalSeite } from "../typen";
 import { GLOBAL_PFLICHTHINWEIS } from "../../fiaon-global";
 import { EIN_PRODUKT } from "../ein-produkt";
 import { QUELLEN_WISSEN as QW } from "../fakten";
-import { SCHRITTE_KOPF, SECHS_SCHRITTE, satz } from "../../fiaon-global-saetze";
+import { SCHRITTE_KOPF, SECHS_SCHRITTE } from "../../fiaon-global-saetze";
 import { W8_ZAHLEN as Z } from "../werkzeuge/w8-w9-formular";
 import { prozentText } from "../werkzeuge/kern";
 
-const S = "2026-11-25";
+const S = "2026-12-23";
 const P = EIN_PRODUKT.de;
 /** „Ihr Teil“ und „Bedingung“ sowie die Schritte 1 und 2 der festen Erzählung (Leitfaden 2.1, 2.2). */
 const TEIL = SCHRITTE_KOPF.de.teile;
@@ -233,7 +233,6 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `${TEIL.ihrTeil}: ${GRUENDUNG.ihrTeil} ${UNTERLAGEN.ihrTeil}`,
         `Steuerformulare: ${STEUERFRAGEN}.`,
-        `${TEIL.bedingung}: ${satz("S3", "de")}`,
       ],
     },
     { typ: "paket", id: "mandat", h2: P.karteH2, lead: P.karteLead, paket: "global_struktur" },
@@ -255,7 +254,7 @@ export const SEITE: GlobalSeite = {
     { f: "Muss ich das W-8BEN-E an die IRS schicken?", a: `Nein. Das Formular geht an den Zahlenden oder an die Stelle, die es anfordert, etwa Ihren US-Kunden oder einen Zahlungsdienst. Die IRS erhält es nicht. Geben Sie es vor der ersten Zahlung ab; sonst kann der Zahlende ${p(Z.gesetzlich.wert)} einbehalten.` },
     { f: "Wie lange ist das W-8BEN-E gültig?", a: "In der Regel bis zum Ende des dritten Kalenderjahres nach der Unterschrift: Ein Formular vom 25. November 2026 gilt bis 31. Dezember 2029. Ändert sich eine Angabe, geben Sie binnen dreißig Tagen ein neues Formular ab. Unter bestimmten Bedingungen gilt ein Formular ohne Ablaufdatum weiter." },
     { f: "Welcher Name steht im W-8BEN-E, wenn meiner GmbH eine US-LLC gehört?", a: "Der Name Ihrer GmbH in Zeile 1, nicht der Name der LLC: Eine LLC mit einem Gesellschafter ist ohne Wahl für das US-Steuerrecht transparent. Den Namen der LLC nennen Sie als Referenz in Zeile 10. Zeile 3 bleibt leer, solange die LLC keine eigene GIIN hat. Wählt die LLC die Besteuerung als Corporation, gibt sie selbst ein W-9 mit ihrer EIN ab." },
-    { f: "Ist meine GmbH eine Active NFFE oder eine Passive NFFE?", a: `Active NFFE ist sie, wenn weniger als ${p(Z.passivGrenze.wert)} ihrer Bruttoeinkünfte im Vorjahr passiv waren und weniger als ${p(Z.passivGrenze.wert)} ihres Vermögens passive Einkünfte erzielt. Lizenzgebühren aus aktivem Geschäft, das zumindest teilweise eigene Mitarbeiter betreiben, zählen nicht dazu. Bei einer Holding sind Dividenden operativ tätiger Töchter aus deren aktiven Einkünften nicht passiv; sie kann Active NFFE sein oder Teil XVIII nutzen. Den Status stimmen Sie mit Ihrem Steuerberater ab.` },
+    { f: "Ist meine GmbH eine Active NFFE oder eine Passive NFFE?", a: `Active NFFE ist sie, wenn weniger als ${p(Z.passivGrenze.wert)} ihrer Bruttoeinkünfte im Vorjahr passiv waren und weniger als ${p(Z.passivGrenze.wert)} ihres Vermögens passive Einkünfte erzielt. Lizenzgebühren aus aktivem Geschäft, das zumindest teilweise eigene Mitarbeiter betreiben, gelten nicht als passiv. Bei einer Holding sind Dividenden operativ tätiger Töchter aus deren aktiven Einkünften nicht passiv; sie kann Active NFFE sein oder Teil XVIII nutzen. Den Status stimmen Sie mit Ihrem Steuerberater ab.` },
     { f: "Welche Steuernummer gehört in Zeile 9b des W-8BEN-E?", a: "Die Steuernummer, die der Staat Ihres Sitzes Ihrer Gesellschaft für Steuerzwecke erteilt hat (Foreign TIN), nie die Nummer eines Gesellschafters. Laut IRS genügt sie für den Satz laut Abkommen, wenn Zeile 8 keine EIN enthält. Die Umsatzsteuer-Identifikationsnummer dient der Umsatzsteuer in der EU. Welche Nummer Ihre Steuerbehörde als Steuernummer der Gesellschaft führt, stimmen Sie mit Ihrem Steuerberater ab." },
   ],
   paket: "global_struktur",

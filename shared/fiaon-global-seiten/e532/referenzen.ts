@@ -24,7 +24,7 @@ export const SEITE: GlobalSeite = {
     titel: "Mandate und Referenzen: für wen wir arbeiten — FIAON Global",
     beschreibung: "Für wen FIAON Global arbeitet: Unternehmen, Gründer und Privatpersonen mit US-Gesellschaft. Referenzen nennen wir nur mit schriftlicher Zustimmung.",
   },
-  stand: "2026-12-02",
+  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
   erschienen: STAND,
   kennung: "FG · 56",
   auge: "FIAON Global · Mandate und Referenzen",
@@ -89,7 +89,7 @@ export const SEITE: GlobalSeite = {
   ],
   fragen: [
     { f: "Für wen arbeitet FIAON Global?", a: `Für Unternehmen, Gründer und Privatpersonen, die eine US-Gesellschaft aufbauen. Mit Stand ${STAND_TEXT} leben unsere Klienten in Deutschland und in der Schweiz; ihre Gesellschaften gründen wir in Delaware und Florida. Namen nennen wir nur mit schriftlicher Zustimmung.` },
-    { f: "Warum nennt FIAON keine Referenzen mit Namen?", a: "Weil wir Klienten nur mit ihrer schriftlichen Zustimmung nennen. Wer eine US-Gesellschaft aufbaut, entscheidet selbst, wann sein Vorhaben öffentlich wird. Klienten, die zustimmen, erscheinen auf dieser Seite." },
+    { f: "Warum nennt FIAON keine Referenzen mit Namen?", a: "Diskretion gehört zum Mandat: Wer eine US-Gesellschaft aufbaut, entscheidet selbst, wann sein Vorhaben öffentlich wird. Deshalb nennen wir Klienten nur mit ihrer schriftlichen Zustimmung. Klienten, die zustimmen, erscheinen auf dieser Seite." },
     { f: "Wie prüfe ich FIAON ohne Referenz?", a: `Am Registereintrag der ${F.name} im Companies House (Nr. ${F.companyNo}), am vollständigen Vertrag, den Sie vor der Unterschrift lesen, und an der Zahlung: ${beleg("zahlung")}` },
     { f: "Ist das Mandat für jedes Vorhaben geeignet?", a: `Nein. ${beleg("fuerWenNicht")}` },
   ],
@@ -97,6 +97,6 @@ export const SEITE: GlobalSeite = {
   quellen: [
     { titel: `Companies House (England und Wales): ${F.name}, Nr. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],
-  schluss: { a: "Prüfen Sie uns. ", b: "Dann sprechen wir.", text: "Dreißig Minuten, kostenfrei — mit Ihrem festen Ansprechpartner." },
+  schluss: { a: "Prüfen Sie uns. ", b: "Dann sprechen wir.", text: "Dreißig Minuten am Telefon, kostenfrei." },
   prio: 0.6,
 };

@@ -129,7 +129,7 @@ export const LANDINGPAGES: GlobalLandingpage[] = [
     ],
     paket: "global_struktur",
     fragen: [
-      { f: "Muss ich Form 5472 auch ohne Umsatz abgeben?", a: "Ja. Die Pflicht hängt nicht am Umsatz, sondern daran, dass die LLC einem einzigen ausländischen Gesellschafter gehört." },
+      { f: "Muss ich Form 5472 auch ohne Umsatz abgeben?", a: "Ja, sobald es im Jahr Vorgänge zwischen der LLC und ihrem ausländischen Gesellschafter gab. Auf den Umsatz kommt es nicht an; Einlagen bei der Gründung zählen bereits dazu." },
       ...GRUND_FRAGEN,
     ],
   },

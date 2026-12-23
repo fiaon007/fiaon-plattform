@@ -13,8 +13,8 @@
   "usd": 0,
   "turnus": "jaehrlich",
   "name": "Annual Report",
-  "frist_de": "einmal im Jahr, gebührenfrei; der Staat schickt eine Erinnerung",
-  "frist_en": "once a year, free of charge; the state sends a reminder",
+  "frist_de": "einmal im Jahr, bis zum Ende des Monats, in dem die LLC gegründet wurde; der Staat schickt eine Erinnerung",
+  "frist_en": "once a year, by the end of the month in which the LLC was formed; the state sends a reminder",
   "verzug_de": "Bleibt der Bericht sechzig Tage aus, folgt eine Warnung. Danach löst der Staat die LLC auf.",
   "verzug_en": "If the report is sixty days overdue, a warning follows. After that the state dissolves the LLC.",
   "url": "https://business.idaho.gov/register-a-business/"
@@ -91,7 +91,7 @@
    "Auf dem Formular von 2026 darf die Adresse des Commercial Registered Agent als Hauptsitz stehen, wenn er zustimmt."
   ],
   "en": [
-   "The annual report is free of charge. After formation the state charges no recurring fee.",
+   "There is no fee for the annual report. After formation the state charges nothing on a recurring basis.",
    "For an extra $40 the formation is typically processed within eight business hours.",
    "Individuals and corporations pay the same rate of 5.3%.",
    "Sales tax is 6% almost everywhere, so a retailer rarely needs a second rate.",
@@ -137,7 +137,7 @@
  },
  "besonderheit": {
   "titel_de": "Der Jahresbericht ist gebührenfrei",
-  "titel_en": "The annual report is free of charge",
+  "titel_en": "No fee for the annual report",
   "de": "Idaho verlangt für den Annual Report kein Geld. Einreichen müssen Sie ihn trotzdem jedes Jahr, sonst löst der Staat die LLC auf. Das Wirtschaftsportal des Staats warnt ausdrücklich vor Briefen, die dafür eine Zahlung fordern. Solche Schreiben kommen nicht vom Staat.",
   "en": "Idaho charges nothing for the annual report. You still have to file it every year, otherwise the state dissolves the LLC. The state's business portal expressly warns about letters demanding payment for it. Such letters do not come from the state."
  },
@@ -146,7 +146,7 @@
    "f_de": "Was kostet eine LLC in Idaho?",
    "a_de": "Die Gründung kostet online 100 $, auf Papier 120 $. Der jährliche Bericht ist gebührenfrei. Eine laufende Gebühr des Staats gibt es nicht.",
    "f_en": "How much does an LLC in Idaho cost?",
-   "a_en": "Formation costs $100 online and $120 on paper. The annual report is free of charge. There is no recurring state fee."
+   "a_en": "Formation costs $100 online and $120 on paper. The annual report carries no fee, and there is no other recurring state fee."
   },
   {
    "f_de": "Muss ich in Idaho für den Annual Report bezahlen?",

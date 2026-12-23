@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-635: FIAON Global als internationale Unternehmensberatung — 31 neue Seiten, Übersicht „Leistungen“, Banner auf der Startseite
+
+- **Warum:** Justin 23./24.12.: „Wir starten mit ALLEN“ Leistungen, „für JEDE Leistung eine eigene Seite“, die Startseite bleibt und bekommt nur Banner, Zeile und Menüpunkt; Suchmaschinen und KI-Antworten sollen FIAON Global als internationale Unternehmensberatung nennen.
+- **Was jetzt gilt:** 23 Leistungen in sieben Feldern (Gesellschaften, Markteintritt, Finanzierung, Strategie, Prüfung, Nachfolge, Digitales) und acht weitere Seiten (Arbeitsweise, Über uns, Erstgespräch, für Steuerberater, vier Branchen), jede auf Deutsch und Englisch, jede mit einem Werkzeug zum Ausprobieren. Übersicht unter `/business/leistungen` und `/en/business/services`. Auf diesen Seiten stehen keine Honorare. Die Startseite zeigt direkt unter dem Hero die Glas-Karte „Ein Haus. Dreiundzwanzig Leistungen.“, über der Überschrift das Etikett „Internationale Unternehmensberatung · London“, im Kopf den Link „Leistungen“, im Menü „Alle Leistungen“.
+- **Für Suchmaschinen und KI:** Jede neue Seite steht in Sitemap, llms.txt, Vorab-HTML und Link-Vorschau, mit Service-Datenblock ohne Preis. Fuß-Satz, Definition, Firmen-Datenblock, die Seite „Was ist FIAON Global“ und die Beschreibung der Startseite sagen „internationale Unternehmensberatung“ (nicht auf der Österreich-Seite).
+- **Bewusst nicht geändert:** `/start`, Verträge, Preise, Honorarrechner und alle übrigen Abschnitte der Startseite. Die Adressen US-Firmengründung, Finanzierung und Kreditkarten sowie US-Pflichten bleiben und zeigen jetzt die neue Fassung.
+- **Wo:** `shared/fiaon-felder/` (Seiten, Register, Worte, Pfade), `client/src/components/felder/`, `client/src/pages/site/feld-seite.tsx`, `client/src/pages/site/business.tsx`, `shared/fiaon-global-pfade.ts`, `shared/fiaon-global-saetze.ts`, `server/lib/fiaon-seiten-seo.ts`, Bilder `client/public/felder/`, Prüfstände `scripts/pruef-felder.ts`, `scripts/pruef-felder-en.ts`, `scripts/felder-koepfe.ts`.
+
 ## 23.12.2026 — E-632: § 31 BDSG ist weg — alle öffentlichen Privat-Texte nennen jetzt § 37a BDSG
 
 - **Warum:** Seit dem 20.11.2026 ist § 31 BDSG weggefallen; die Regel, welche offenen Forderungen in einen Score dürfen, steht in § 37a Abs. 3 BDSG. Rund 230 Stellen nannten noch den alten Paragrafen, viele dazu den falschen Satz „zwei Mahnungen mit vier Wochen Abstand“ (richtig: die ERSTE Mahnung mindestens vier Wochen her).

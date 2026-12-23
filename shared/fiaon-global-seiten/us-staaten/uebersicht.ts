@@ -109,6 +109,10 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
       },
       en ? CHECKLISTE_GRUENDUNG_EN : CHECKLISTE_GRUENDUNG,
       {
+        typ: "einbetten", id: "verwenden", h2: en ? "Use the map and the data" : "Karte und Daten verwenden",
+        lead: en ? "For newsrooms, universities and blogs: the picture with its source line, and the table behind it." : "Für Redaktionen, Hochschulen und Blogs: das Bild mit Quellenzeile und die Tabelle dahinter.",
+      },
+      {
         typ: "hinweis", id: "wissen", h2: en ? "What you need to know" : "Was Sie wissen müssen",
         punkte: en
           ? ["The state of formation does not change your tax liability at home; what counts there is the place of management.", "Federal filings such as Form 5472 apply in every state.", "Forming a company in a low-fee state and working in another generally means paying both.", satz("S3", "en")]

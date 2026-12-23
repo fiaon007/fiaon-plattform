@@ -61,6 +61,8 @@ import { BUSINESS_START, PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { businessArtikelPfad, REDAKTION_WORTE } from "@shared/fiaon-business-artikel";
 import { businessArtikel, businessArtikelGruppen } from "./fiaon-business-artikel-liste";
 // E-530 Korb A2 (A8): der Datenblock „Dataset“ der Datenseite US-Gebühren und Fristen (Google Dataset Search).
+import { STAATEN_UEBERSICHT } from "@shared/fiaon-global-seiten/us-staaten/liste";
+import { staatenDatensatz } from "@shared/fiaon-global-seiten/us-staaten/einbetten";
 import { GF_PFAD, gfDatensatz } from "@shared/fiaon-global-seiten/werkzeuge/gebuehren-fristen";
 // E-530 Korb A2: Datenblock „Aktuell zum Thema“ und „Zuletzt geprüft am“ im Vorab-HTML der Register-Seiten (siehe seitenHtml).
 import { redaktionDatenBlock, pruefZeileEinsetzen } from "./fiaon-global-seo";
@@ -455,6 +457,10 @@ function strukturierteDaten(s: SeoSeite, url: string, bild?: string): unknown[] 
   // ohne „free“; Name, usageInfo (#zitieren) und Quellen kommen aus dem Baustein (shared/fiaon-global-seiten/werkzeuge).
   if (s.pfad === GF_PFAD.de || s.pfad === GF_PFAD.en) {
     ld.push(gfDatensatz(sp, { beschreibung: s.beschreibung, erschienen: globalSeite(s.pfad)?.erschienen ?? s.erschienen ?? s.stand }));
+  }
+  // E-634: Die Übersicht der Bundesstaaten trägt ihre Tabelle ebenso als Datensatz.
+  if (s.pfad === STAATEN_UEBERSICHT.de || s.pfad === STAATEN_UEBERSICHT.en) {
+    ld.push(staatenDatensatz(sp, { beschreibung: s.beschreibung, erschienen: globalSeite(s.pfad)?.erschienen ?? s.erschienen ?? s.stand }));
   }
   if (s.global === "hub") {
     const en = s.sprache === "en";

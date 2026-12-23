@@ -97,6 +97,8 @@ export type GlobalBlock =
   | { typ: "staaten"; id: string; h2: string; lead?: string }
   /** E-629: Checkliste zum Mitnehmen (PDF) — Karte aus fiaon-global-checklisten-karte.ts. */
   | { typ: "checkliste"; id: string; h2: string; lead?: string; welche: ChecklistenId }
+  /** E-634: Karte und Tabelle der 51 Staaten zum Verwenden mit Quelle (us-staaten/einbetten.ts). */
+  | { typ: "einbetten"; id: string; h2: string; lead?: string }
   /** Fragen einer Gruppe — für die Seite „Fragen & Antworten“. */
   | { typ: "fragen"; id: string; h2: string; lead?: string; fragen: { f: string; a: string }[] }
   /**

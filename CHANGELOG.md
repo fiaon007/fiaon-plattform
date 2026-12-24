@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, Nachbesserung 2: Diagramme in den Musterblättern am Handy wieder da
+
+- **Warum:** Seit der zweiten Scheibe (24.12., 23:07) fehlten am Handy in den Musterblättern die Balken; Ampel-Zeilen standen untereinander statt in einer Zeile. Gefunden von der Sicht-Runde der englischen Seiten, betroffen waren beide Sprachen und alle Seiten mit einem Balken- oder Ampel-Blatt.
+- **Ursache:** Die Handy-Regel für die Blatt-Liste (`.ex-liste li`) traf auch die Zeilen im Blatt selbst und nahm ihnen ihr Raster.
+- **Was geändert:** Die Regel gilt nur noch für die Listenpunkte selbst (`.ex-liste>li`). Dazu Kleinigkeiten aus derselben Runde: Spaltenköpfe im Standort-Werkzeug am Handy in zwei Reihen (englisch liefen sie ineinander), Beschriftung „Null“ im Handwerk-Werkzeug links (rechts lief die Kurve durch), englisch „Form SS-4“ und „§ 138 AO“ ohne Trennung, englische Überschrift der verwandten Seiten („Closely related.“), Wahl-Knöpfe am Handy etwas schmaler gepolstert.
+- **Wo:** `client/src/styles/felder.css`, `client/src/components/felder/werkzeuge/gesellschaften-international.css`, `client/src/components/felder/werkzeuge/handwerk.css`, `shared/fiaon-felder/worte.ts`, `shared/fiaon-felder/seiten/en/us-firmengruendung.ts`.
+
 ## 24.12.2026 — E-645, Nachbesserung: Werkzeug auf „Strategie-Mandat“ wieder zweispaltig
 
 - **Warum:** Seit der zweiten Scheibe (23:07) stand das Werkzeug „Passen Ihre Vorhaben in zwölf Wochen?“ falsch: Auswahl, Regler und Ergebnis stapelten sich in der linken Spalte, rechts blieb ein leeres Feld. Gefunden von der Sicht-Runde der englischen Seiten, betroffen waren beide Sprachen.

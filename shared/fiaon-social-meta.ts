@@ -46,6 +46,10 @@ export const AUTO_HOECHSTVERSUCHE = 3;
 
 /** Steht am Ende jedes automatischen Facebook-Beitrags — Justins Wortlaut (15.10.2026). */
 export const FB_KI_SATZ = "(Bild und Textmaterial teilweise mit KI erstellt)";
+/** Derselbe Satz für Beiträge auf Englisch (24.12.2026). */
+export const FB_KI_SATZ_EN = "(Images and text created in part with AI)";
+/** Englischer Beitrag: Der KI-Hinweis im Text steht nur auf Englisch. Zweisprachige Beiträge tragen auch den deutschen. */
+export const istEnglischerText = (t: string | null | undefined): boolean => /(?:created|made) with AI/i.test(String(t ?? "")) && !/mit KI erstellt/i.test(String(t ?? ""));
 
 export const AUTO_KANAELE = ["instagram", "facebook"] as const;
 export type AutoKanal = (typeof AUTO_KANAELE)[number];
@@ -53,7 +57,7 @@ export const AUTO_FORMATE = ["bild", "karussell", "reel", "story"] as const;
 /** Was im Profilraster steht. Storys (E-639) stehen dort nicht: Sie zählen nicht im Hell/Dunkel-Wechsel. */
 export const RASTER_FORMATE = ["bild", "karussell", "reel"] as const;
 /** Steht im Bild ein KI-Hinweis? Für Storys nennt Meta kein sicheres KI-Feld, deshalb muss er sichtbar im Bild stehen. */
-export const KI_HINWEIS_IM_BILD = /mit KI erstellt|(?:Bild|Film|Video): KI/i;
+export const KI_HINWEIS_IM_BILD = /mit KI erstellt|(?:Bild|Film|Video): KI|(?:created|made) with AI/i;
 
 export interface PostingRechte { instagram: boolean; facebook: boolean; kommentare: boolean }
 
@@ -150,19 +154,19 @@ export function fbTextMitLink(text: string, link: string | null | undefined): st
   }
   const teile = text.split("\n\n");
   const tags = /^#\S+(?:\s+#\S+)*$/.test(teile[teile.length - 1] ?? "") ? teile.pop()! : null;
-  return [...teile, `Mehr dazu: ${ziel}`, ...(tags ? [tags] : [])].filter(Boolean).join("\n\n");
+  return [...teile, `${istEnglischerText(text) ? "Read more" : "Mehr dazu"}: ${ziel}`, ...(tags ? [tags] : [])].filter(Boolean).join("\n\n");
 }
 
 /**
  * Die Bildunterschrift so, wie sie im Studio steht (Hashtags stehen schon darin); höchstens 2.200 Zeichen.
- * Facebook: am Ende immer FB_KI_SATZ — gekürzt wird vorher der Text, nie der Satz.
+ * Facebook: am Ende immer FB_KI_SATZ, unter englischen Beiträgen FB_KI_SATZ_EN — gekürzt wird vorher der Text, nie der Satz.
  */
 export function captionFuerMeta(caption: string | null | undefined, kanal: AutoKanal = "instagram", link?: string | null): string {
   const roh = String(caption ?? "").replace(/\r\n/g, "\n").trim();
   if (kanal !== "facebook") return roh.slice(0, 2200);
-  const text = fbTextMitLink(roh, link);
-  if (text.endsWith(FB_KI_SATZ)) return text.slice(-2200);
-  return `${text.slice(0, 2200 - FB_KI_SATZ.length - 2)}\n\n${FB_KI_SATZ}`.trim();
+  const text = fbTextMitLink(roh, link), satz = istEnglischerText(roh) ? FB_KI_SATZ_EN : FB_KI_SATZ;
+  if (text.endsWith(satz)) return text.slice(-2200);
+  return `${text.slice(0, 2200 - satz.length - 2)}\n\n${satz}`.trim();
 }
 
 // ── ANZEIGEN-PARAMETER ─────────────────────────────────────────────────────

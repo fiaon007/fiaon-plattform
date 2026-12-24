@@ -32,7 +32,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { SozialFeedMarke, SozialFeedPost } from "@shared/fiaon-sozial-feed";
 import type { SozialesProfil } from "@shared/fiaon-sozial";
-import { useWoerter } from "@/i18n/sprache";
+import { useSprache, useWoerter } from "@/i18n/sprache";
 import { SOZIAL_WOERTER, type SozialWoerter } from "@/i18n/sozial";
 import { beobachteSichtbar, ruhigGewuenscht, useEinmalSichtbar, useNeigung } from "@/components/site/global/bewegung";
 import { anzeigeText, bildMasse, sozialDatum, useSozialFeed } from "./sozial-daten";
@@ -406,7 +406,7 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
   const ref = useRef<HTMLElement>(null);
   const titelId = useId();
   const ohne = useRef<HTMLElement>(null);
-  const daten = useSozialFeed(ref, { marke, n: PROFIL_MAX, ersatz, mindestens });
+  const daten = useSozialFeed(ref, { marke, n: PROFIL_MAX, ersatz, mindestens, sprache: useSprache() });
   const [offen, setOffen] = useState<SozialFeedPost | null>(null);
   // Die Einblendung gilt dem, was wirklich kommt (Band oder Handy) — nicht dem unsichtbaren Platzhalter beim Laden.
   const bereit = daten.stand !== "wartet";

@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-643: Social-Beiträge auf Englisch — eigener KI-Hinweis und das Profil auf der Website in der Sprache der Seite
+
+- **Warum:** Justin 24.12.: „Wir brauchen zusätzlich den Content auch auf Englisch.“ Dasselbe Instagram- und Facebook-Profil trägt ab heute jeden Beitrag auf Deutsch und auf Englisch, dazu einen zweisprachigen Film am Tag.
+- **Was jetzt gilt:** Der KI-Hinweis zählt auch auf Englisch („created with AI“), im Bild einer Story und im Text. Unter englischen Beiträgen auf Facebook steht der Schlusssatz auf Englisch und die Zeile zum Link heißt „Read more“ statt „Mehr dazu“. Steht der Hinweis in beiden Sprachen im Text, bleibt es beim deutschen Satz.
+- **Website:** Die deutsche Startseite zeigt im Handy alle Beiträge außer den englischen. Die englische Seite zeigt die englischen und zweisprachigen; solange es weniger als zwölf sind, füllen die neuesten deutschen auf. Gesteuert wird das über das Thema `englisch` oder `zweisprachig` am Beitrag; ein Beitrag ohne Kennzeichen ist deutsch.
+- **Bewusst nicht geändert:** Der Ablauf der Meta-Automatik, die Obergrenzen je Tag und der Ratgeber-Baustein. Keine neue Tabelle, keine Migration.
+- **Wo:** `shared/fiaon-social-meta.ts`, `shared/fiaon-social.ts`, `server/lib/fiaon-social-meta.ts`, `server/lib/fiaon-sozial-feed.ts`, `client/src/components/site/sozial/`, Prüfstand `scripts/pruef-e643.ts`.
+
 ## 24.12.2026 — E-642: Kopfbild für die Weihnachtsmails (zwei Bilddateien, kein Code)
 
 - **Warum:** Die persönlichen Weihnachtsmails des Gründers an Klienten, Interessenten und Partner zeigen oben ein Bild (verschneite Hütte, „Frohe Weihnachten“ bzw. „Merry Christmas“). Bilder in Mails laden wir immer von fiaon.com, weil eingebettete Bilder beim Speichern in Gmail verloren gehen (E-541).

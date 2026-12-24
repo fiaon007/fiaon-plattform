@@ -80,5 +80,5 @@ export interface SozialFeedAntwort {
   anzahl: number;
 }
 
-/** Anfrage: ?marke=fiaon|global|alle (Standard alle) · &thema=<slug> (passende zuerst) · &n=1…24 (Standard 9). */
+/** Anfrage: ?marke=fiaon|global|alle (Standard alle) · &thema=<slug> (passende zuerst) · &n=1…24 (Standard 9) · &sprache=de|en (ohne: beide). */
 export const SOZIAL_FEED_MAX = 24;

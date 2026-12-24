@@ -49,13 +49,13 @@ import { EIN_PRODUKT } from "../ein-produkt";
 import { FIAON_FIRMA as F, fiaonVerwechslung, hotlinesText } from "../../fiaon-firma";
 // E-530 Korb A Teil 2 (25.11.2026): der Schutzsatz gegen Verwechslung sichtbar im Faktenkasten — wortgleich mit dem Datenblock
 // (disambiguatingDescription), dieselben Namen wie in /llms.txt; eine Quelle: shared/fiaon-firma.ts und der Name des Gründers als Link auf seine Seite.
-import { GRUENDER_BLOCK_H2, STAND_A2, gruenderKarte } from "../e530-a2";
+import { GRUENDER_BLOCK_H2, gruenderKarte } from "../e530-a2";
 import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, IRS } from "../fakten";
 
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden) — erschienen bleibt der 27.10. */
-const STAND = STAND_A2;
+const STAND = "2026-12-24"; // E-641: Aussage zur Meldepflicht an der Quelle nachgeprüft
 const P = EIN_PRODUKT.de;
 /** Die Beträge aus der Preisquelle — nie getippt. */
 const B = SAETZE_BETRAEGE.de;
@@ -102,7 +102,7 @@ export const SEITE: GlobalSeite = {
     titel: "Was ist FIAON Global? Unternehmensberatung — FIAON Global",
     beschreibung: "FIAON Global ist die Unternehmensberatung der FIAON LTD, London, für Ihre US-Gesellschaft: ein Mandat, klare Rollen, Honorar vorab — mit Quellen.",
   },
-  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
+  stand: STAND,
   erschienen: S,
   kennung: "FG · 53",
   auge: "FIAON Global · Wer wir sind",
@@ -200,7 +200,7 @@ export const SEITE: GlobalSeite = {
         "wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die vorgelegten Unterlagen",
         "stellen die Anträge bei Institut und Kartenherausgeber selbst",
         "wählen Ihren Kapitalrahmen; Ihre Gesellschaft entscheidet über jedes Angebot des Instituts",
-        "melden die Gründung beim Finanzamt — in Deutschland nach § 138 AO, mit Ihrem Steuerberater",
+        "melden in Deutschland die Gründung beim Finanzamt nach § 138 AO, mit Ihrem Steuerberater",
       ],
     },
     {
@@ -287,7 +287,7 @@ export const SEITE: GlobalSeite = {
     { f: "Wie hilft FIAON Global bei Konto, Karten und Finanzierung?", a: `${satz("S2")} ${satz("S9")} ${satz("S1")} Kredite vergeben und vermitteln wir nicht.` },
     { f: "Wer steht hinter FIAON Global?", a: `Vertragspartner ist die ${F.name}, eine Private Limited Company mit Sitz ${F.strasse} in London. Sie ist eingetragen im Companies House unter Nr. ${F.companyNo}, seit dem 3. Juli 2026. Director ist ${F.director}. Den Eintrag können Sie ohne Anmeldung einsehen.` },
     { f: "Was kostet FIAON Global?", a: satz("S12") },
-    { f: "Spart man mit einer US-Gesellschaft über FIAON Global Steuern?", a: `Nein. ${satz("S10")} Die Gründung melden Sie dem Finanzamt, in Deutschland nach § 138 AO mit Ihrer Steuererklärung. ${beleg("fuerWenNicht")}` },
+    { f: "Spart man mit einer US-Gesellschaft über FIAON Global Steuern?", a: `Nein. ${satz("S10")} In Deutschland melden Sie die Gründung dem Finanzamt nach § 138 AO mit Ihrer Steuererklärung; in Österreich und der Schweiz gelten eigene Regeln. ${beleg("fuerWenNicht")}` },
     { f: "Was unterscheidet FIAON Global von einem Gründungsdienst?", a: "Ein Gründungsdienst meldet die Gesellschaft beim Bundesstaat an. FIAON Global arbeitet in einem Mandat: Gründung, Unterlagen und Steuernummern, dazu vollständig vorbereitete Anträge für Konten, Kreditkarten auf Wunsch und Finanzierung. Wer nur die Gründung braucht, zahlt bei einem Gründungsdienst weniger." },
     { f: "Muss ich für FIAON Global in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. ${weitererSatz("UEBERGANG-EINREICHUNG")} ${PASS_WEG} Verlangt ein Institut einen Termin vor Ort, bereiten wir ihn vor. ${MIAMI}` },
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: `Nein. ${MITTEL_IN_EUROPA}` },

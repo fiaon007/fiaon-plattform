@@ -42,7 +42,7 @@ import { STAND_A2, quelleA2, verweis } from "./e530-a2";
 /** Tag der Erstveröffentlichung (E-232). */
 const ERSCHIENEN = "2026-09-23";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const S = "2026-12-02";
+const S = "2026-12-24";
 const P = EIN_PRODUKT.de;
 const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -201,7 +201,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       titel: "EIN beantragen aus dem Ausland: Form SS-4 — FIAON Global",
       beschreibung: "EIN für Ihre LLC ohne SSN beantragen: Form SS-4 Zeile für Zeile, die Wege per Fax, Post oder Telefon und typische Fehler — mit Quellen und Stand.",
     },
-    stand: STAND_A2,
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     erschienen: ERSCHIENEN,
     kennung: "FG · 31",
     auge: "Wissen · EIN",
@@ -266,7 +266,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
         typ: "karten", id: "wege", h2: "Drei Wege zur Nummer", spalten: 3,
         lead: DAUERN,
         karten: [
-          { tag: "Fax", titel: "Laut IRS etwa vier bis fünf Werktage", text: `Mit Geschäftsadresse in den USA faxen Sie den Antrag an ${EIN_WEG.faxInland}; ohne Sitz und Geschäftsstelle in den USA aus dem Ausland an ${EIN_WEG.faxAusland}. Geben Sie eine Faxnummer für die Antwort an; die IRS sendet die Nummer dann auf demselben Weg zurück. Bearbeitungszeit: ${EIN_FAX}.` },
+          { tag: "Fax", titel: "Laut IRS in der Regel vier Werktage", text: `Mit Geschäftsadresse in den USA faxen Sie den Antrag an ${EIN_WEG.faxInland}; ohne Sitz und Geschäftsstelle in den USA aus dem Ausland an ${EIN_WEG.faxAusland}. Geben Sie eine Faxnummer für die Antwort an; die IRS sendet die Nummer dann auf demselben Weg zurück. Bearbeitungszeit: ${EIN_FAX}.` },
           { tag: "Post", titel: "Laut IRS etwa vier Wochen", text: `Mit Geschäftsadresse in den USA lautet die Anschrift: ${EIN_WEG.postInland}. Ohne Sitz und Geschäftsstelle in den USA: ${EIN_WEG.post}. Fehlt eine Angabe, kommt die Zeit für die Rückfrage hinzu.` },
           { tag: "Telefon", titel: "Nur für im Ausland gegründete Gesellschaften", text: `Die IRS nimmt den Antrag unter ${EIN_WEG.telefon} an, ${EIN_WEG.telefonZeit}. ${TELEFON_GRENZE} Anrufen darf, wer für die Gesellschaft unterzeichnen darf oder als Designee befugt ist.` },
         ],
@@ -631,7 +631,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       {
         typ: "text", id: "zuhause", h2: "Pflichten im Wohnsitzland",
         absaetze: [
-          "Dieser Artikel behandelt die Pflichten in den USA. Unabhängig davon ist die Gesellschaft dort steuerpflichtig, wo sie geführt wird, und dem Finanzamt zu melden, in Deutschland nach § 138 AO. Ihr Steuerberater klärt, welche Erklärungen im Wohnsitzland anfallen und wie eine in den USA gezahlte Steuer angerechnet wird. Die Erklärungen in beiden Ländern müssen zueinander passen.",
+          "Dieser Artikel behandelt die Pflichten in den USA. Unabhängig davon ist die Gesellschaft dort steuerpflichtig, wo sie geführt wird. In Deutschland ist sie dem Finanzamt nach § 138 AO zu melden; in Österreich und der Schweiz gelten eigene Regeln. Ihr Steuerberater klärt, welche Erklärungen im Wohnsitzland anfallen und wie eine in den USA gezahlte Steuer angerechnet wird. Die Erklärungen in beiden Ländern müssen zueinander passen.",
         ],
       },
       {

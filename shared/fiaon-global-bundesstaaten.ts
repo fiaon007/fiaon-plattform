@@ -338,26 +338,26 @@ export function staatenAufzaehlung(s: Sprache = "de"): string {
 }
 
 // ── EIN (Steuernummer der Gesellschaft) — unabhängig vom Staat, erst nach der Eintragung ──
-// Laut IRS per Fax etwa vier Werktage (fakten.ts IRS.einDauer); in der Praxis derzeit oft rund
-// zwei Wochen bis zur Nummer, der Bestätigungsbrief (CP 575) kommt vier bis fünf Wochen später.
-// Antragsteller aus dem Ausland können telefonisch beantragen — die Nummer gibt es im Gespräch.
+// Laut IRS per Fax in der Regel vier Werktage (fakten.ts IRS.einDauer); in unseren Akten kam die Nummer zuletzt
+// innerhalb von zwei Wochen, der Bestätigungsbrief (CP 575) kommt vier bis fünf Wochen später.
 export const EIN_ZEITEN: Record<Sprache, { telefon: string; fax: string; brief: string; satz: string; kurz: string }> = {
   // E-629 (23.12.2026): Laut SS-4-Anleitung vom Dezember 2026 gilt der Telefonweg nur für Gesellschaften, die außerhalb der USA
-  // gegründet wurden (vorher: ohne Sitz oder Geschäftsadresse in den USA) — für eine US-LLC also nie. Die Fax-Zeit ist der
-  // Erfahrungswert vom November 2026 (vorher stand hier „Telefon am selben Tag, Fax rund zwei Wochen“).
+  // gegründet wurden (vorher: ohne Sitz oder Geschäftsadresse in den USA) — für eine US-LLC also nie.
+  // E-641 (24.12.2026): Die Fax-Zeit ist jetzt aus den eigenen Akten gemessen (Antrag bis Nummer, November und Dezember 2026).
+  // Vorher stand hier „eher sechs bis acht Wochen“, eine Auskunft des Gründungspartners, die sich nicht bestätigt hat.
   de: {
     telefon: "den Telefonweg sieht die US-Steuerbehörde nur für Gesellschaften vor, die außerhalb der USA gegründet wurden",
-    fax: "per Fax derzeit eher sechs bis acht Wochen bis zur Nummer",
+    fax: "per Fax zuletzt innerhalb von zwei Wochen bis zur Nummer, über Feiertage auch länger",
     brief: "der Bestätigungsbrief der US-Steuerbehörde kommt rund vier bis fünf Wochen später per Post",
-    satz: "Die EIN — die Steuernummer der Gesellschaft — hängt nicht vom Bundesstaat ab und wird erst nach der Eintragung beantragt: per Fax, derzeit eher mit sechs bis acht Wochen Bearbeitungszeit der US-Steuerbehörde; der Bestätigungsbrief kommt rund vier bis fünf Wochen später per Post. Den Telefonweg sieht die US-Steuerbehörde nur für Gesellschaften vor, die außerhalb der USA gegründet wurden.",
-    kurz: "nach der Eintragung: per Fax, derzeit eher sechs bis acht Wochen",
+    satz: "Die EIN — die Steuernummer der Gesellschaft — hängt nicht vom Bundesstaat ab und wird erst nach der Eintragung beantragt: per Fax, zuletzt innerhalb von zwei Wochen, über Feiertage auch länger; der Bestätigungsbrief kommt rund vier bis fünf Wochen später per Post. Den Telefonweg sieht die US-Steuerbehörde nur für Gesellschaften vor, die außerhalb der USA gegründet wurden.",
+    kurz: "nach der Eintragung: per Fax, zuletzt innerhalb von zwei Wochen",
   },
   en: {
     telefon: "the US tax authority provides the telephone route only for entities formed outside the US",
-    fax: "by fax currently closer to six to eight weeks to the number",
+    fax: "by fax, most recently within two weeks to the number, longer over public holidays",
     brief: "the US tax authority’s confirmation letter follows by post some four to five weeks later",
-    satz: "The EIN — the company’s tax number — does not depend on the state and can only be applied for after registration: by fax, currently with a processing time at the US tax authority closer to six to eight weeks; the confirmation letter follows by post some four to five weeks later. The US tax authority provides the telephone route only for entities formed outside the US.",
-    kurz: "after registration: by fax, currently closer to six to eight weeks",
+    satz: "The EIN — the company’s tax number — does not depend on the state and can only be applied for after registration: by fax, most recently within two weeks, longer over public holidays; the confirmation letter follows by post some four to five weeks later. The US tax authority provides the telephone route only for entities formed outside the US.",
+    kurz: "after registration: by fax, most recently within two weeks",
   },
 };
 

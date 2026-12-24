@@ -77,7 +77,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       titel: "Set up a US subsidiary for SMEs — FIAON Global",
       beschreibung: "A US subsidiary for SMEs: when it is appropriate, LLC or corporation, reporting duties at home. Formation and tax numbers under one engagement.",
     },
-    stand: STAND_A2,
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     erschienen: ERSCHIENEN,
     kennung: "FG · 11",
     auge: "Who it is for · SMEs",
@@ -131,7 +131,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [
           "If the US subsidiary is in fact managed from Germany, Austria or Switzerland, it may be taxable there. Clarify with your tax adviser before formation who manages the subsidiary, and from where.",
-          "A shareholding in a foreign company must be reported to the tax office — in Germany under section 138 of the German Fiscal Code (AO). If a Florida LLC is owned by a GmbH or AG, that company also files its own tax return in Florida (Form F-1120).",
+          "In Germany, a shareholding in a foreign company must be reported to the tax office under section 138 of the German Fiscal Code (AO); Austria and Switzerland have their own rules. If a Florida LLC is owned by a GmbH or AG, that company also files its own tax return in Florida (Form F-1120).",
           "Transfer pricing between parent and subsidiary, payroll in the US and visas are not part of your engagement.",
         ],
       },

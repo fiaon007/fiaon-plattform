@@ -48,7 +48,7 @@ import { QUELLEN_WISSEN_EN as Q, QUELLEN_STAATEN_EN, IRS_EN, SCHWELLEN_EN, FRIST
 /** Date of first publication (E-439). */
 const S = "2026-10-27";
 /** Date of the last change in substance (E-510, language guide). */
-const STAND = "2026-12-23";
+const STAND = "2026-12-24"; // E-641: Aussage zur Meldepflicht an der Quelle nachgeprüft
 const P = EIN_PRODUKT.en;
 
 /** Steps 1 and 2 of the fixed narrative — the only ones on the Austria page (language guide 2.8). */
@@ -240,7 +240,7 @@ export const SEITE: GlobalSeite = {
     { f: "How is a US LLC taxed in Austria?", a: "That depends on the comparison of legal types: if the LLC corresponds to a corporation and is managed from Austria, corporate income tax is due there; distributions to you are subject to the special rate of 27.5 per cent. If it is transparent, the profits are taxed directly in your hands. The US classification does not decide the question (EAS 1413)." },
     { f: "Do I need a residence in the US for the US LLC?", a: "No. The company needs a registered agent with an address in the state of formation; you can continue to live in Austria. The registered agent, US business address and US telephone number are included for the first year." },
     { f: "What does FIAON Global handle for a US company from Austria?", a: `${WAS_GESCHIEHT} ${BEHOERDEN} ${HONORAR_AT}` },
-    { f: "Do I have to report the US company to the Austrian tax office?", a: "Generally yes. You notify the tax office of circumstances that establish or change a liability to tax, and of the start of a commercial or self-employed activity — within one month of the event (sections 120 and 121 BAO). The income belongs in your tax return." },
+    { f: "Do I have to report the US company to the Austrian tax office?", a: "That depends on your case. The Austrian Federal Fiscal Code (BAO) does not specifically mention the formation of a foreign company. You notify the tax office of circumstances that establish, change or end your personal liability to tax, and of the start of a business or self-employed activity — within one month of the event (sections 120 and 121 BAO). Whether your LLC is covered is something to settle with your tax adviser beforehand. The income belongs in your tax return." },
     { f: "May my US company operate in Austria?", a: "Foreign legal entities without a registered office or establishment in Austria may not carry on a trade there unless international treaties provide otherwise (section 14(4) GewO). Whether you need an establishment and a trade licence is clarified case by case by a lawyer admitted in Austria." },
   ],
   paket: "global_struktur",

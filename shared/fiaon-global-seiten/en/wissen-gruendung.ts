@@ -43,7 +43,7 @@ import { STAND_A2, quelleA2, verweis } from "../e530-a2";
 /** Date of first publication (E-234). */
 const ERSCHIENEN = "2026-09-24";
 /** Date of the last change in substance (E-510, language guide). */
-const S = "2026-12-02";
+const S = "2026-12-24";
 const P = EIN_PRODUKT.en;
 const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -206,7 +206,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       titel: "Get an EIN without an SSN: Form SS-4 — FIAON Global",
       beschreibung: "Apply for an EIN for your LLC without an SSN: Form SS-4 line by line, the routes by fax, post or phone and typical mistakes — with sources and dates.",
     },
-    stand: STAND_A2,
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     erschienen: ERSCHIENEN,
     kennung: "FG · 31",
     auge: "Knowledge · EIN",
@@ -271,7 +271,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
         typ: "karten", id: "wege", h2: "Three routes to the number", spalten: 3,
         lead: DAUERN,
         karten: [
-          { tag: "Fax", titel: "About four to five business days according to the IRS", text: `With a business address in the US, you fax the application to ${EIN_WEG_EN.faxInland}; without a place of business or office in the US, from abroad to ${EIN_WEG_EN.faxAusland}. Give a fax number for the reply; the IRS then returns the number by the same route. Processing time: ${EIN_FAX}.` },
+          { tag: "Fax", titel: "Generally four business days according to the IRS", text: `With a business address in the US, you fax the application to ${EIN_WEG_EN.faxInland}; without a place of business or office in the US, from abroad to ${EIN_WEG_EN.faxAusland}. Give a fax number for the reply; the IRS then returns the number by the same route. Processing time: ${EIN_FAX}.` },
           { tag: "Post", titel: "About four weeks according to the IRS", text: `With a business address in the US, the address is: ${EIN_WEG_EN.postInland}. Without a place of business or office in the US: ${EIN_WEG_EN.post}. If a detail is missing, the time for the query is added.` },
           { tag: "Phone", titel: "Only for entities formed abroad", text: `The IRS takes the application on ${EIN_WEG_EN.telefon}, ${EIN_WEG_EN.telefonZeit}. ${TELEFON_GRENZE} The call may be made by anyone authorised to sign for the company or authorised as designee.` },
         ],
@@ -642,7 +642,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       {
         typ: "text", id: "zuhause", h2: "Duties in your country of residence",
         absaetze: [
-          "This article covers the duties in the US. Separately, the company is taxable where it is managed and must be reported to the tax office, in Germany under section 138 of the German Fiscal Code (AO). Your tax adviser clarifies which returns are due in your country of residence and how tax paid in the US is credited. The returns in both countries must be consistent with each other.",
+          "This article covers the duties in the US. Separately, the company is taxable where it is managed. In Germany, it must be reported to the tax office under section 138 of the German Fiscal Code (AO); Austria and Switzerland have their own rules. Your tax adviser clarifies which returns are due in your country of residence and how tax paid in the US is credited. The returns in both countries must be consistent with each other.",
         ],
       },
       {

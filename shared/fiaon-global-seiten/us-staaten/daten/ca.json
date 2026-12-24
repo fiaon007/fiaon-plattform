@@ -90,14 +90,14 @@
   "de": [
    "Kalifornien ist der größte Markt der USA: mehr als 4,5 Billionen $ Wirtschaftsleistung im Jahr.",
    "Die Eintragung selbst kostet 70 $, auch für eine LLC aus einem anderen Staat.",
-   "Beginnt das erste Steuerjahr ab dem 1. Januar 2027, beträgt die Jahressteuer im ersten Jahr 400 $ statt 800 $.",
+   "Beginnt das erste Steuerjahr 2027, 2028 oder 2029, beträgt die Jahressteuer im ersten Jahr 400 $ statt 800 $.",
    "Eine LLC ohne Geschäft und ohne Schulden lässt sich in den ersten zwölf Monaten mit dem Kurzformular löschen. Die Jahressteuer für dieses Jahr entfällt dann.",
    "Software und IT ist die stärkste einzelne Branche bei neuen Projekten ausländischer Firmen: 525 seit Mitte 2016."
   ],
   "en": [
    "California is the largest market in the US, with more than $4.5 trillion of output a year.",
    "Registration itself costs $70, even for an LLC from another state.",
-   "If the first tax year begins on or after 1 January 2027, the annual tax is $400 instead of $800 in the first year.",
+   "If the first tax year begins in 2027, 2028 or 2029, the annual tax is $400 instead of $800 in the first year.",
    "An LLC with no business activity and no debts can be cancelled with the short form within its first twelve months. The annual tax for that year then falls away.",
    "Software and IT is the strongest single sector for new projects by foreign companies: 525 since mid-2016."
   ]
@@ -153,9 +153,9 @@
  "fragen": [
   {
    "f_de": "Was kostet eine LLC in Kalifornien?",
-   "a_de": "Im ersten Jahr sind es in der Regel 890 $: 70 $ Gründung, 20 $ Statement of Information und 800 $ Jahressteuer. Beginnt das erste Steuerjahr ab dem 1. Januar 2027, sind es 490 $, weil die Jahressteuer dann einmalig 400 $ beträgt. Danach zahlen Sie jedes Jahr 800 $ und alle zwei Jahre 20 $.",
+   "a_de": "Beginnt das erste Steuerjahr 2027, 2028 oder 2029, sind es 490 $: 70 $ Gründung, 20 $ Statement of Information und einmalig 400 $ Jahressteuer. Begann es noch 2026, sind es 890 $, weil dann auch für das erste Jahr 800 $ gelten. Danach zahlen Sie jedes Jahr 800 $ und alle zwei Jahre 20 $.",
    "f_en": "How much does an LLC cost in California?",
-   "a_en": "The first year usually comes to $890: $70 formation, $20 Statement of Information and $800 annual tax. If the first tax year begins on or after 1 January 2027, it is $490, because the annual tax is then $400 for that one year. After that you pay $800 every year and $20 every two years."
+   "a_en": "If the first tax year begins in 2027, 2028 or 2029, it is $490: $70 formation, $20 Statement of Information and a one-off annual tax of $400. If it began in 2026, it is $890, because the full $800 then applies to the first year too. After that you pay $800 every year and $20 every two years."
   },
   {
    "f_de": "Muss eine LLC ohne Umsatz in Kalifornien 800 $ zahlen?",

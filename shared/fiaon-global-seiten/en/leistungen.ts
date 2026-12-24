@@ -30,7 +30,7 @@ import { STAND_A2, quelleA2, verweis } from "../e530-a2";
 import type { GlobalSeite } from "../typen";
 import { GRUENDUNG_BLOECKE_EN, GRUENDUNG_FRAGEN_EN } from "./e629/ausbau";
 
-const S = "2026-12-02";
+const S = "2026-12-24";
 const ERSCHIENEN = "2026-09-24";
 /** The amounts from the price source — fee on engagement, minimum success fee, annual administration, range. */
 const B = SAETZE_BETRAEGE.en;
@@ -202,7 +202,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       titel: "Apply for an EIN and ITIN as a non-resident — FIAON Global",
       beschreibung: "EIN for your US company, ITIN for you personally: we prepare both applications in full and file them on your behalf.",
     },
-    stand: STAND_A2,
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     erschienen: ERSCHIENEN,
     kennung: "FG · 02",
     auge: "Service · EIN and ITIN",
@@ -235,13 +235,13 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
           ["Requirement", "a registered company", "a tax reason that the IRS recognises"],
           ["IRS fee", "none", "none"],
           ["Issued by", "the IRS", "the IRS"],
-          ["IRS processing time", "fax about four to five working days, post about four weeks", "about seven weeks, from abroad nine to eleven weeks"],
-          // E-465 (29.10.2026): current practice next to the IRS figure.
-          ["Our experience, autumn 2026", "closer to six to eight weeks by fax", "as stated by the IRS"],
+          ["IRS processing time", "fax generally within four working days, post about four weeks", "about seven weeks, from abroad nine to eleven weeks"],
+          // Our own experience next to the IRS figure, measured from our files (E-641, 24.12.2026).
+          ["Our experience, autumn 2026", "by fax within two weeks", "as stated by the IRS"],
         ],
         fuss: [
-          "Processing times according to the IRS (as at December 2026): EIN by fax about four to five working days, by post about four weeks; ITIN about seven weeks, and between mid-January and the end of April as well as for applications from abroad nine to eleven weeks.",
-          `The row “Our experience” gives the timings from our own engagements, as at November 2026.`,
+          "Processing times according to the IRS (as at December 2026): EIN by fax generally within four working days, by post about four weeks; ITIN about seven weeks, and between mid-January and the end of April as well as for applications from abroad nine to eleven weeks.",
+          `The row “Our experience” gives the timings from our own engagements, as at December 2026.`,
         ],
       },
       {
@@ -522,7 +522,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       ["State", "Annual report or annual fee, with its own deadline depending on the state"],
       ["Registered agent", "Annually — without one, no valid address in the state"],
     ],
-    kurz: "A US company with a foreign shareholder (member) must file Form 5472 together with Form 1120 with the IRS every year — even without revenue. The state’s annual report or annual fee and the registered agent come in addition. In the country of residence, the shareholding must be reported; if the company is managed from there, it is generally taxable there. FIAON Global keeps the compliance calendar; the first annual US filing is included in the first year.",
+    kurz: "A US company with a foreign shareholder (member) must file Form 5472 together with Form 1120 with the IRS every year — even without revenue. The state’s annual report or annual fee and the registered agent come in addition. In Germany, the shareholding must be reported to the tax office; Austria and Switzerland have their own rules. If the company is managed from your country of residence, it is generally taxable there. FIAON Global keeps the compliance calendar; the first annual US filing is included in the first year.",
     bloecke: [
       {
         typ: "tabelle", id: "kalender", h2: "A US company’s duties over the year",

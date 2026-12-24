@@ -66,7 +66,7 @@ const V = await import("../server/lib/fiaon-global-angebot-vertrag");
 const A = await import("../server/lib/fiaon-global-angebot");
 const { wandPruefen } = await import("../shared/fiaon-wortverbote");
 const { GLOBAL_SCHAERFER } = await import("../shared/fiaon-global-wortregeln");
-const { GLOBAL_PFLICHTHINWEIS, GLOBAL_KAPITAL_FREI, GLOBAL_GELD_ZURUECK } = await import("../shared/fiaon-global");
+const { GLOBAL_PFLICHTHINWEIS_VERTRAG, GLOBAL_KAPITAL_FREI, GLOBAL_GELD_ZURUECK } = await import("../shared/fiaon-global");
 // E-309: Mail und Nummer der Gesellschafter stehen seit 08.10.2026 in shared/fiaon-visitenkarte.ts; Team.tsx liest von dort.
 const { visitenkarte } = await import("../shared/fiaon-visitenkarte");
 const { globalWiderrufsbelehrung } = await import("../shared/fiaon-global-widerruf");
@@ -146,7 +146,7 @@ titel("1. Ziffern und Vertragssprache");
   ok(mit.includes("699 € je Betreuungsjahr") && mit.includes("verlängert sich nicht von selbst") && ohne.includes("ist nicht Teil dieses Vertrags"), "Jahresbetreuung nur gebucht im Vertrag, sonst „nicht Teil“");
   // E-271: die Hauspflichthinweise ohne den Institut-Satz (ANGEBOT_PFLICHTHINWEIS) — sonst wörtlich.
   for (const h of S.ANGEBOT_PFLICHTHINWEIS) ok(ohne.includes(h), `Pflichthinweis wörtlich: ${h.slice(0, 40)}`);
-  ok(S.ANGEBOT_PFLICHTHINWEIS[0] === GLOBAL_PFLICHTHINWEIS.de[0] && S.ANGEBOT_PFLICHTHINWEIS[1] === GLOBAL_PFLICHTHINWEIS.de[1] && GLOBAL_PFLICHTHINWEIS.de[2].startsWith(S.ANGEBOT_PFLICHTHINWEIS[2]) && /persönliche Haftung/.test(S.ANGEBOT_PFLICHTHINWEIS[2]) && !/Institut/.test(S.ANGEBOT_PFLICHTHINWEIS[2]), "Individual-Hinweise aus der Hausquelle — nur der Institut-Satz fehlt", S.ANGEBOT_PFLICHTHINWEIS);
+  ok(S.ANGEBOT_PFLICHTHINWEIS[0] === GLOBAL_PFLICHTHINWEIS_VERTRAG.de[0] && S.ANGEBOT_PFLICHTHINWEIS[1] === GLOBAL_PFLICHTHINWEIS_VERTRAG.de[1] && GLOBAL_PFLICHTHINWEIS_VERTRAG.de[2].startsWith(S.ANGEBOT_PFLICHTHINWEIS[2]) && /persönliche Haftung/.test(S.ANGEBOT_PFLICHTHINWEIS[2]) && !/Institut/.test(S.ANGEBOT_PFLICHTHINWEIS[2]), "Individual-Hinweise aus der Hausquelle — nur der Institut-Satz fehlt", S.ANGEBOT_PFLICHTHINWEIS);
   for (const b of ["4.650,00 €", "6.850,00 €", "11.500,00 €", "Kreditrahmen von 800.000 US-Dollar und drei Business-Kreditkarten", "Höchstbetrag von insgesamt 800.000 US-Dollar", "zwölf Wochen", "binnen vierzehn Tagen nach Fristende", "binnen sieben Tagen nach Zugang", "Eine Mindesthöhe gilt nicht"]) ok(ohne.includes(b), `Vertrag enthält „${b}“`);
   // Nachtrag (h): erstes Jahr alles inklusive, Mitwirkung nur Unterschriften, Reisepass, wahre Angaben.
   for (const b of ["Versteckte Gebühren gibt es nicht", "im ersten Jahr nichts selbst zu veranlassen", "beschränkt sich auf drei Dinge", "Alles Weitere erledigt FIAON", "eine der drei Mitwirkungen nach Ziffer 7 Absatz 1"]) ok(ohne.includes(b), `Vertrag (Nachtrag h) enthält „${b}“`);
@@ -214,7 +214,7 @@ titel("2b. „Kredit garantiert“ (E-271, Justin 01.10.2026 abends) und „Ihre
   // Gegenproben: die Hausregel bleibt scharf, die übrigen Global-Texte bleiben ohne Garantie.
   ok(wandPruefen("Ihr Kredit ist garantiert.").length >= 1 && wandPruefen("Wir garantieren Ihnen die Karte.").length >= 1, "Hauswortwand unverändert: „garantiert/garantieren“ bleibt verboten");
   ok(/garant/i.test(ohneGarantie("Ihr Kredit ist garantiert.")), "ein nicht freigegebener Garantie-Satz bleibt rot");
-  ok(!/garant/i.test(JSON.stringify([GLOBAL_PFLICHTHINWEIS, GLOBAL_KAPITAL_FREI, GLOBAL_GELD_ZURUECK])), "Haus-Pflichthinweise, Kapital-frei- und Geld-zurück-Bausteine ohne Garantie (die vier Pakete bleiben ohne)");
+  ok(!/garant/i.test(JSON.stringify([GLOBAL_PFLICHTHINWEIS_VERTRAG, GLOBAL_KAPITAL_FREI, GLOBAL_GELD_ZURUECK])), "Haus-Pflichthinweise, Kapital-frei- und Geld-zurück-Bausteine ohne Garantie (die vier Pakete bleiben ohne)");
   // Gegenprüfung (vertrag-1/2/4/5/6): ausschließliche Folge, Ablehnung durch den Kunden, Bürgschaftsfenster, Definitionen, Kündigung.
   ok(/ausschließlich die Rechte nach Absatz 2/.test(G.vertragEigeneZusage) && /Schadensersatz statt der Leistung/.test(G.vertragEigeneZusage) && /vorbehaltlich Absatz 4/.test(G.vertragEigeneZusage), "Ziffer 6 Abs. 5: ausschließlich Erstattung, weitergehende Ansprüche ausgeschlossen, vorbehaltlich Abs. 4");
   ok(!/steht FIAON nach der Garantie|steht für das Garantieziel/.test(V.angebotText(D, AUS)) && V.angebotText(D, AUS).includes("Die Erstattung nach Ziffer 6 Absatz 2 bleibt von dieser Ziffer unberührt."), "Haftung: kein offenes „steht ein“; Ziffer 12 nimmt nur die Erstattung aus");

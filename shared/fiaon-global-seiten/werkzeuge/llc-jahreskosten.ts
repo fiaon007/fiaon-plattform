@@ -32,7 +32,9 @@
 //   · Kalifornien: FTB (Limited liability company) — 800 $ Jahressteuer für jede LLC, die in Kalifornien Geschäfte macht,
 //     dort gegründet oder registriert ist, auch ohne Geschäft, bis zur Löschung; erste am 15. Tag des 4. Monats ab Eintragung,
 //     der Monat der Eintragung zählt mit (Beispiel 18.06.2020 → 15.09.2020), danach am 15. Tag des 4. Monats des
-//     Steuerjahres; erste-Jahr-Befreiung nur für Steuerjahre 2021–2023; LLC Fee 900 $ / 2.500 $ / 6.000 $ / 11.790 $ ab
+//     Steuerjahres; erste-Jahr-Befreiung nur für Steuerjahre 2021–2023. Nachtrag 24.12.2026 (E-641): Senate Bill 122
+//     (unterzeichnet 29.06.2026, Revenue and Taxation Code § 17941(g)) — für das ERSTE Steuerjahr 400 $ statt 800 $, wenn es
+//     am oder nach dem 01.01.2027 und vor dem 01.01.2030 beginnt; bestätigt in den FTB Tax News August 2026. LLC Fee 900 $ / 2.500 $ / 6.000 $ / 11.790 $ ab
 //     250.000 $ / 500.000 $ / 1 Mio. $ / 5 Mio. $ Einnahmen aus Kalifornien im Steuerjahr, nicht anteilig, Vorauszahlung am
 //     15. Tag des 6. Monats des laufenden Steuerjahres (FTB 3536). Auch das kürzere Gründungsjahr ist ein Steuerjahr: Erreicht
 //     der Jahresumsatz die Schwelle, steht die Fee für Jahr 1 als „nicht berechnet“ (Einnahmen dieses Jahres unbekannt).
@@ -82,6 +84,7 @@ export const LJK_QUELLEN = {
   txBericht: { titel: "Texas Comptroller — Franchise Tax FAQ: Reports and Payments", url: "https://comptroller.texas.gov/taxes/franchise/faq/reports-payments.php" },
   txPir: { titel: "Texas Comptroller — Public Information Report and Ownership Information Report", url: "https://comptroller.texas.gov/taxes/franchise/pir-oir-filing-req.php" },
   caFtb: { titel: "California Franchise Tax Board — Limited liability company", url: "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html" },
+  caErst: { titel: "California Franchise Tax Board — Tax News, August 2026: First Year Annual or Minimum Tax Reduction (Senate Bill 122)", url: "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/08.html" },
   caSos: { titel: "California Secretary of State — Limited Liability Companies, California (domestic): forms and fees", url: "https://www.sos.ca.gov/business-programs/business-entities/forms/limited-liability-companies-california-domestic" },
   flSteuer: { titel: "Florida Department of Revenue — Corporate Income Tax", url: "https://floridarevenue.com/taxes/taxesfees/Pages/corporate.aspx" },
   irs5472: { titel: "IRS — Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
@@ -140,6 +143,10 @@ export const LJK_ZAHLEN = {
   caSoiTage: { wert: 90, quelle: Q.caSos.url, stand: STAND },
   caSoiStrafe: { wert: 250, quelle: Q.caFtb.url, stand: STAND },
   caSteuer: { wert: 800, quelle: Q.caFtb.url, stand: STAND },
+  // Senate Bill 122: ermäßigte Steuer nur für das erste Steuerjahr, wenn es in diesen Jahren beginnt (geprüft 24.12.2026).
+  caSteuerErst: { wert: 400, quelle: Q.caErst.url, stand: "2026-12-24" },
+  caErstVon: { wert: 2027, quelle: Q.caErst.url, stand: "2026-12-24" },
+  caErstBis: { wert: 2029, quelle: Q.caErst.url, stand: "2026-12-24" },
   caMonat: { wert: 4, quelle: Q.caFtb.url, stand: STAND },
   caTag: { wert: 15, quelle: Q.caFtb.url, stand: STAND },
   caGebuehrMonat: { wert: 6, quelle: Q.caFtb.url, stand: STAND },
@@ -202,6 +209,8 @@ export function caErsteFaelligkeit(gruendung: string): string {
   const m = monatVon(gruendung) + Z.caMonat.wert - 1;
   return m <= 12 ? iso(jahrVon(gruendung), m, Z.caTag.wert) : iso(jahrVon(gruendung) + 1, m - 12, Z.caTag.wert);
 }
+/** Kalifornien: Jahressteuer für das erste Steuerjahr — ermäßigt, wenn es 2027, 2028 oder 2029 beginnt (Senate Bill 122). */
+export const caErsteSteuer = (jahr: number): number => (jahr >= Z.caErstVon.wert && jahr <= Z.caErstBis.wert ? Z.caSteuerErst.wert : Z.caSteuer.wert);
 /** Kalifornien: LLC Fee nach den Einnahmen aus Kalifornien (gerundet auf ganze Dollar). */
 export function caGebuehr(einnahmen: number): number {
   const e = Math.round(einnahmen);
@@ -279,18 +288,19 @@ export function kostenJahre(e: LjkEingabe): LjkKosten {
       const soiErst = tagePlus(e.gruendung, Z.caSoiTage.wert);
       const soiSpaet = jahrVon(soiErst) > j0;
       const f = caGebuehr(e.umsatz);
+      const s0 = caErsteSteuer(j0); const s = Z.caSteuer.wert;
       posten.push(
         { key: "gruendung", betraege: [Z.caGruendung.wert, 0, 0] },
-        { key: "jahr", betraege: spaet ? [0, 2 * Z.caSteuer.wert, Z.caSteuer.wert] : [Z.caSteuer.wert, Z.caSteuer.wert, Z.caSteuer.wert] },
+        { key: "jahr", betraege: spaet ? [0, s0 + s, s] : [s0, s, s] },
         { key: "ca-soi", betraege: soiSpaet ? [0, Z.caSoi.wert, Z.caSoi.wert] : [Z.caSoi.wert, 0, Z.caSoi.wert] },
       );
       // Auch das kürzere Gründungsjahr ist ein Steuerjahr; seine Einnahmen kennt der Rechner nicht → Jahr 1 „nicht berechnet“.
       if (f > 0) posten.push({ key: "ca-gebuehr", betraege: [null, f, f] });
-      t("ca-steuer", "ca-1", erste, Z.caSteuer.wert, j0);
+      t("ca-steuer", "ca-1", erste, s0, j0);
       t("ca-soi", "ca-soi", soiErst, Z.caSoi.wert, j0);
-      t("ca-steuer", "ca-2", iso(j1, Z.caMonat.wert, Z.caTag.wert), Z.caSteuer.wert, j1);
+      t("ca-steuer", "ca-2", iso(j1, Z.caMonat.wert, Z.caTag.wert), s, j1);
       if (f > 0) t("ca-gebuehr", "ca-fee-1", iso(j1, Z.caGebuehrMonat.wert, Z.caTag.wert), f, j1);
-      t("ca-steuer", "ca-3", iso(j2, Z.caMonat.wert, Z.caTag.wert), Z.caSteuer.wert, j2);
+      t("ca-steuer", "ca-3", iso(j2, Z.caMonat.wert, Z.caTag.wert), s, j2);
       if (f > 0) t("ca-gebuehr", "ca-fee-2", iso(j2, Z.caGebuehrMonat.wert, Z.caTag.wert), f, j2);
       break;
     }
@@ -326,6 +336,12 @@ export const LJK_STAAT_NAME: Record<LjkStaat, Zweisprachig> = {
   kalifornien: { de: "Kalifornien", en: "California" },
 };
 
+/** „2027, 2028 oder 2029“ — die Jahre des ermäßigten ersten Steuerjahrs in Kalifornien, aus den Zahlen gebaut. */
+export const CA_ERST = {
+  de: `${Z.caErstVon.wert}, ${Z.caErstVon.wert + 1} oder ${Z.caErstBis.wert}`,
+  en: `${Z.caErstVon.wert}, ${Z.caErstVon.wert + 1} or ${Z.caErstBis.wert}`,
+} as const;
+
 const T = {
   de: {
     gruendung: {
@@ -354,8 +370,8 @@ const T = {
     fiaonWert: (b: string) => `${b} im Jahr`,
     fiaonHinweis: "Auf Wunsch beauftragt. Enthalten sind Staatsgebühr, Registered Agent, US-Geschäftsadresse, US-Telefonnummer und die jährliche US-Meldung (Form 5472); sie verlängert sich nicht von selbst.",
     ampelGruen: (staat: string, j1: number, u: string, e: string) => `Nach Ihren Angaben kostet die LLC in ${staat} im zweiten Jahr (${j1}) ${u} (${e}).`,
-    ampelKalifornien: (j1: number, u: string, e: string) => `Kalifornien verlangt ${de.u(Z.caSteuer.wert)} im Jahr, auch ohne Umsatz. Nach Ihren Angaben kostet die LLC im zweiten Jahr (${j1}) ${u} (${e}).`,
-    ampelKalifornienSpaet: (j0: number, j1: number) => `Gründung ab Oktober: ${j1} sind zwei Jahressteuern von je ${de.u(Z.caSteuer.wert)} fällig, für ${j0} und für ${j1}. Ausnahme: Dauert das erste Steuerjahr höchstens fünfzehn Tage und macht die LLC in dieser Zeit kein Geschäft in Kalifornien, entfällt die Steuer für ${j0}.`,
+    ampelKalifornien: (j0: number, j1: number, u: string, e: string) => `Kalifornien verlangt ${de.u(Z.caSteuer.wert)} im Jahr, auch ohne Umsatz${caErsteSteuer(j0) < Z.caSteuer.wert ? `; für das erste Steuerjahr ${j0} sind es ${de.u(caErsteSteuer(j0))}` : ""}. Nach Ihren Angaben kostet die LLC im zweiten Jahr (${j1}) ${u} (${e}).`,
+    ampelKalifornienSpaet: (j0: number, j1: number) => `Gründung ab Oktober: ${j1} sind zwei Jahressteuern fällig, ${de.u(caErsteSteuer(j0))} für ${j0} und ${de.u(Z.caSteuer.wert)} für ${j1}. Ausnahme: Dauert das erste Steuerjahr höchstens fünfzehn Tage und macht die LLC in dieser Zeit kein Geschäft in Kalifornien, entfällt die Steuer für ${j0}.`,
     ampelDezember: (j0: number, s: string, faellig: string) => `Gründung im Dezember: Delaware berechnet die Jahressteuer nicht anteilig. Für ${j0} fallen volle ${s} an, fällig am ${faellig}.`,
     ampelTexas: `Franchise Tax nicht berechnet: Ihr Umsatz liegt über ${de.u(Z.txSchwelle.wert)}. Stimmen Sie die Steuer mit Ihrem Steuerberater ab; die übrigen Kosten stehen unten.`,
     hZuordnung: (j2: number) => `Jeder Betrag steht im Kalenderjahr, in dem er fällig wird. Was für Jahr 3 anfällt, aber erst danach fällig wird, etwa die US-Meldung für ${j2}, steht nicht in der Tabelle.`,
@@ -366,10 +382,10 @@ const T = {
       florida: `Florida: Der Annual Report kostet ${de.u(Z.flBericht.wert)} Gebühr und ${de.u(Z.flZusatz.wert)} Zusatzgebühr, zusammen ${de.u(flBericht())}. Er ist zwischen 1. Januar und 1. Mai fällig, erstmals im Jahr nach der Gründung; nach dem 1. Mai kommen ${de.u(Z.flZuschlag.wert)} hinzu. Gehört die LLC einer Kapitalgesellschaft, etwa einer GmbH, gibt diese in Florida eine eigene Erklärung ab (Form F-1120), auch wenn sie dort nur die LLC hält; das Honorar dafür ist im Rechner nicht enthalten.`,
       nevada: `Nevada: Mit der Gründung sind Initial List (${de.u(Z.nvListe.wert)}) und State Business License (${de.u(Z.nvLizenz.wert)}) fällig, danach jedes Jahr bis zum Ende des Gründungsmonats Annual List und License, zusammen ${de.u(Z.nvListe.wert + Z.nvLizenz.wert)}. Bei Verzug ${de.u(Z.nvListeVerzug.wert)} und ${de.u(Z.nvLizenzVerzug.wert)}.`,
       texas: `Texas: Bei einem Umsatz bis ${de.u(Z.txSchwelle.wert)} fällt keine Franchise Tax an. Diese Schwelle gilt für die am 15. Mai ${Z.txSchwelleVon.wert} und ${Z.txSchwelleBis.wert} fälligen Berichte; für spätere Berichte nimmt der Rechner dieselbe Schwelle an, bis der Comptroller sie neu festlegt. Die LLC reicht trotzdem jedes Jahr bis zum 15. Mai einen Public Information Report ein; ohne ihn droht der Verlust des Rechts, in Texas Geschäfte zu führen. Fällt der 15. Mai auf ein Wochenende oder einen Feiertag, gilt der nächste Werktag; der Kalender zeigt den gesetzlichen Tag.`,
-      kalifornien: `Kalifornien: Die Jahressteuer von ${de.u(Z.caSteuer.wert)} fällt jedes Jahr an, auch ohne Geschäft, bis die LLC gelöscht ist; die erste am fünfzehnten Tag des vierten Monats ab der Eintragung, der Monat der Eintragung zählt mit, danach am 15. April. Bei Einnahmen aus Kalifornien von ${de.u(Z.caStufe1.wert)} oder mehr im Steuerjahr kommt die LLC Fee hinzu (${de.u(Z.caGebuehr1.wert)} bis ${de.u(Z.caGebuehr4.wert)}). Auch das kürzere Gründungsjahr ist ein Steuerjahr; die Fee dafür richtet sich nach den Einnahmen dieses Jahres, ist mit der Vorauszahlung oder spätestens mit der Erklärung (Form 568) fällig und steht im Rechner als „nicht berechnet“. Das Statement of Information (${de.u(Z.caSoi.wert)}) ist binnen neunzig Tagen nach der Eintragung fällig, danach alle zwei Jahre.`,
+      kalifornien: `Kalifornien: Die Jahressteuer von ${de.u(Z.caSteuer.wert)} fällt jedes Jahr an, auch ohne Geschäft, bis die LLC gelöscht ist; die erste am fünfzehnten Tag des vierten Monats ab der Eintragung, der Monat der Eintragung zählt mit, danach am 15. April. Beginnt das erste Steuerjahr ${CA_ERST.de}, sind für dieses Jahr ${de.u(Z.caSteuerErst.wert)} fällig. Bei Einnahmen aus Kalifornien von ${de.u(Z.caStufe1.wert)} oder mehr im Steuerjahr kommt die LLC Fee hinzu (${de.u(Z.caGebuehr1.wert)} bis ${de.u(Z.caGebuehr4.wert)}). Auch das kürzere Gründungsjahr ist ein Steuerjahr; die Fee dafür richtet sich nach den Einnahmen dieses Jahres, ist mit der Vorauszahlung oder spätestens mit der Erklärung (Form 568) fällig und steht im Rechner als „nicht berechnet“. Das Statement of Information (${de.u(Z.caSoi.wert)}) ist binnen neunzig Tagen nach der Eintragung fällig, danach alle zwei Jahre.`,
     } satisfies Record<LjkStaat, string>,
-    hKalifornienAuswaerts: `Die ${de.u(Z.caSteuer.wert)} gelten auch für eine LLC aus einem anderen Staat, die in Kalifornien Geschäfte macht oder dort registriert ist. Die Erklärung an den Staat (Form 568) erstellt meist derselbe Steuerberater, gegen ein eigenes Honorar.`,
-    hKalifornienAndere: `Macht die LLC in Kalifornien Geschäfte oder ist sie dort registriert, verlangt Kalifornien zusätzlich ${de.u(Z.caSteuer.wert)} im Jahr, auch von einer LLC aus einem anderen Staat. Wann eine LLC dort als geschäftlich tätig gilt, legt das Franchise Tax Board fest; im Rechner ist das nicht enthalten.`,
+    hKalifornienAuswaerts: `Die Jahressteuer gilt auch für eine LLC aus einem anderen Staat, die in Kalifornien Geschäfte macht oder dort registriert ist. Die Erklärung an den Staat (Form 568) erstellt meist derselbe Steuerberater, gegen ein eigenes Honorar.`,
+    hKalifornienAndere: `Macht die LLC in Kalifornien Geschäfte oder ist sie dort registriert, verlangt Kalifornien zusätzlich ${de.u(Z.caSteuer.wert)} im Jahr, auch von einer LLC aus einem anderen Staat; für das erste Steuerjahr sind es ${de.u(Z.caSteuerErst.wert)}, wenn es ${CA_ERST.de} beginnt. Wann eine LLC dort als geschäftlich tätig gilt, legt das Franchise Tax Board fest; im Rechner ist das nicht enthalten.`,
     hMarkt: `Registered Agent und US-Steuerberater: Tragen Sie Ihre eigenen Gebühren ein. Veröffentlichte Gebühren mehrerer Anbieter, Stand ${de.d(STAND)}: Registered Agent ${de.u(Z.raMin.wert)} bis ${de.u(Z.raMax.wert)} im Jahr, Form 5472 mit Form 1120 ${de.u(Z.cpaMin.wert)} bis ${de.u(Z.cpaMax.wert)}.`,
     hKurs: (k: string) => `Euro zum Kurs 1 € = ${k} $, auf ganze Euro gerundet. Referenzkurs der EZB vom ${de.d(LJK_KURS_DATUM)}: 1 € = ${de.k(Z.kurs.wert)} $.`,
     hNicht: "Nicht enthalten: Steuern auf den Gewinn in den USA und im Wohnsitzland, Buchhaltung, der Steuerberater im Wohnsitzland sowie Karten- und Bearbeitungsgebühren der Portale. Steuerfragen stimmen Sie mit Ihrem Steuerberater ab.",
@@ -426,8 +442,8 @@ const T = {
     fiaonWert: (b: string) => `${b} a year`,
     fiaonHinweis: "Optional. It includes the state fee, registered agent, US business address, US telephone number and the annual US filing (Form 5472); it does not renew automatically.",
     ampelGruen: (staat: string, j1: number, u: string, e: string) => `With your details, the LLC in ${staat} costs ${u} (${e}) in the second year (${j1}).`,
-    ampelKalifornien: (j1: number, u: string, e: string) => `California charges ${en.u(Z.caSteuer.wert)} a year, even without revenue. With your details, the LLC costs ${u} (${e}) in the second year (${j1}).`,
-    ampelKalifornienSpaet: (j0: number, j1: number) => `Formed in October or later: in ${j1}, two annual tax payments of ${en.u(Z.caSteuer.wert)} each fall due, for ${j0} and for ${j1}. One exception: if the first tax year lasts fifteen days or less and the LLC does no business in California during that time, the tax for ${j0} is not due.`,
+    ampelKalifornien: (j0: number, j1: number, u: string, e: string) => `California charges ${en.u(Z.caSteuer.wert)} a year, even without revenue${caErsteSteuer(j0) < Z.caSteuer.wert ? `; for the first tax year, ${j0}, it is ${en.u(caErsteSteuer(j0))}` : ""}. With your details, the LLC costs ${u} (${e}) in the second year (${j1}).`,
+    ampelKalifornienSpaet: (j0: number, j1: number) => `Formed in October or later: in ${j1}, two annual tax payments fall due, ${en.u(caErsteSteuer(j0))} for ${j0} and ${en.u(Z.caSteuer.wert)} for ${j1}. One exception: if the first tax year lasts fifteen days or less and the LLC does no business in California during that time, the tax for ${j0} is not due.`,
     ampelDezember: (j0: number, s: string, faellig: string) => `Formed in December: Delaware does not apportion the annual tax. The full ${s} is charged for ${j0}, due on ${faellig}.`,
     ampelTexas: `Franchise tax not calculated: your revenue is above ${en.u(Z.txSchwelle.wert)}. Please agree the tax with your tax accountant; the other costs are shown below.`,
     hZuordnung: (j2: number) => `Each amount appears in the calendar year in which it falls due. Anything incurred for year 3 that falls due later, such as the US filing for ${j2}, is not in the table.`,
@@ -438,10 +454,10 @@ const T = {
       florida: `Florida: the annual report costs a ${en.u(Z.flBericht.wert)} fee and a ${en.u(Z.flZusatz.wert)} supplemental fee, together ${en.u(flBericht())}. It is due between 1 January and 1 May, for the first time in the year after formation; after 1 May, ${en.u(Z.flZuschlag.wert)} is added. If the LLC is owned by a corporation, such as a German GmbH, that corporation files its own Florida return (Form F-1120), even if its only activity there is holding the LLC; the fee for this is not included in the calculator.`,
       nevada: `Nevada: the initial list (${en.u(Z.nvListe.wert)}) and State Business License (${en.u(Z.nvLizenz.wert)}) are due on formation, then each year by the end of the month of formation the annual list and licence, together ${en.u(Z.nvListe.wert + Z.nvLizenz.wert)}. If late, ${en.u(Z.nvListeVerzug.wert)} and ${en.u(Z.nvLizenzVerzug.wert)}.`,
       texas: `Texas: no franchise tax is due on revenue at or below ${en.u(Z.txSchwelle.wert)}. This threshold applies to the reports due on 15 May ${Z.txSchwelleVon.wert} and ${Z.txSchwelleBis.wert}; for later reports, the calculator assumes the same threshold until the Comptroller sets a new one. The LLC still files a Public Information Report by 15 May each year; without it, the LLC risks losing its right to transact business in Texas. If 15 May falls on a weekend or public holiday, the next business day applies; the calendar shows the statutory date.`,
-      kalifornien: `California: the ${en.u(Z.caSteuer.wert)} annual tax is charged every year, even if the LLC does no business, until it is cancelled; the first by the fifteenth day of the fourth month from the date of filing, counting the month of filing, then on 15 April. With California income of ${en.u(Z.caStufe1.wert)} or more in the tax year, the LLC fee is added (${en.u(Z.caGebuehr1.wert)} to ${en.u(Z.caGebuehr4.wert)}). The shorter year of formation is also a tax year; its fee depends on that year’s income, is due with the estimated payment or at the latest with the return (Form 568), and is shown in the calculator as “not calculated”. The Statement of Information (${en.u(Z.caSoi.wert)}) is due within ninety days of filing, then every two years.`,
+      kalifornien: `California: the ${en.u(Z.caSteuer.wert)} annual tax is charged every year, even if the LLC does no business, until it is cancelled; the first by the fifteenth day of the fourth month from the date of filing, counting the month of filing, then on 15 April. If the first tax year begins in ${CA_ERST.en}, the tax for that year is ${en.u(Z.caSteuerErst.wert)}. With California income of ${en.u(Z.caStufe1.wert)} or more in the tax year, the LLC fee is added (${en.u(Z.caGebuehr1.wert)} to ${en.u(Z.caGebuehr4.wert)}). The shorter year of formation is also a tax year; its fee depends on that year’s income, is due with the estimated payment or at the latest with the return (Form 568), and is shown in the calculator as “not calculated”. The Statement of Information (${en.u(Z.caSoi.wert)}) is due within ninety days of filing, then every two years.`,
     } satisfies Record<LjkStaat, string>,
-    hKalifornienAuswaerts: `The ${en.u(Z.caSteuer.wert)} also applies to an LLC from another state that does business in California or is registered there. The state return (Form 568) is usually prepared by the same tax accountant for a separate fee.`,
-    hKalifornienAndere: `If the LLC does business in California or is registered there, California also charges ${en.u(Z.caSteuer.wert)} a year, even to an LLC from another state. When an LLC counts as doing business there is defined by the Franchise Tax Board; this is not included in the calculator.`,
+    hKalifornienAuswaerts: `The annual tax also applies to an LLC from another state that does business in California or is registered there. The state return (Form 568) is usually prepared by the same tax accountant for a separate fee.`,
+    hKalifornienAndere: `If the LLC does business in California or is registered there, California also charges ${en.u(Z.caSteuer.wert)} a year, even to an LLC from another state; for the first tax year it is ${en.u(Z.caSteuerErst.wert)} if that year begins in ${CA_ERST.en}. When an LLC counts as doing business there is defined by the Franchise Tax Board; this is not included in the calculator.`,
     hMarkt: `Registered agent and US tax accountant: enter your own fees. Published fees of several providers, as at ${en.d(STAND)}: registered agent ${en.u(Z.raMin.wert)} to ${en.u(Z.raMax.wert)} a year, Form 5472 with Form 1120 ${en.u(Z.cpaMin.wert)} to ${en.u(Z.cpaMax.wert)}.`,
     hKurs: (k: string) => `Euros at a rate of €1 = $${k}, rounded to whole euros. ECB reference rate of ${en.d(LJK_KURS_DATUM)}: €1 = $${en.k(Z.kurs.wert)}.`,
     hNicht: "Not included: taxes on profit in the United States and in your country of residence, bookkeeping, the tax accountant in your country of residence, and card and processing charges of the online portals. Please agree tax questions with your tax accountant.",
@@ -520,7 +536,7 @@ function rechne(e: WerkzeugEingabe, sp: WerkzeugSprache): WerkzeugErgebnis {
   const ampel: WerkzeugErgebnis["ampel"] = staat === "texas" && offenGesamt ? { stufe: "rot", text: t.ampelTexas }
     : staat === "delaware" && monat === 12 ? { stufe: "gelb", text: t.ampelDezember(k.j0, f.u(llcSteuer(k.j0)), f.d(iso(k.j0 + 1, Z.deMonat.wert, Z.deTag.wert))) }
     : staat === "kalifornien" && monat >= 10 ? { stufe: "gelb", text: t.ampelKalifornienSpaet(k.j0, k.j0 + 1) }
-    : staat === "kalifornien" ? { stufe: "gelb", text: t.ampelKalifornien(j1, s1, e1) }
+    : staat === "kalifornien" ? { stufe: "gelb", text: t.ampelKalifornien(k.j0, j1, s1, e1) }
     : { stufe: "gruen", text: t.ampelGruen(LJK_STAAT_NAME[staat][sp], j1, s1, e1) };
 
   return {
@@ -611,10 +627,14 @@ export const WERKZEUG = definiereWerkzeug({
     { staat: "texas", gruendung: "2027-07-01", umsatz: 2_650_000, agent: 150, steuerberater: 500, weitere: 0, kurs: 1.0963 },
     // Texas über der Schwelle: Franchise Tax nicht berechnet, Einschätzung rot.
     { staat: "texas", gruendung: "2026-09-15", umsatz: 3_000_000, agent: 150, steuerberater: 500, weitere: 1_000, kurs: 1.0963 },
-    // Kalifornien, Gründung im Februar 2027, ohne LLC Fee.
+    // Kalifornien, Gründung im Februar 2027, ohne LLC Fee: erstes Steuerjahr 400 $ (Senate Bill 122).
     { staat: "kalifornien", gruendung: "2027-02-01", umsatz: 100_000, agent: 150, steuerberater: 500, weitere: 0, kurs: 1.0963 },
     // Kalifornien, Gründung im November 2026: zwei Jahressteuern 2027, LLC Fee 2.500 $.
     { staat: "kalifornien", gruendung: "2026-11-20", umsatz: 600_000, agent: 150, steuerberater: 800, weitere: 0, kurs: 1.0963 },
+    // Kalifornien, Gründung im Februar 2026: erstes Steuerjahr noch 800 $.
+    { staat: "kalifornien", gruendung: "2026-02-01", umsatz: 100_000, agent: 150, steuerberater: 500, weitere: 0, kurs: 1.0963 },
+    // Kalifornien, Gründung im November 2027: 2028 sind 400 $ für 2027 und 800 $ für 2028 fällig.
+    { staat: "kalifornien", gruendung: "2027-11-15", umsatz: 100_000, agent: 150, steuerberater: 500, weitere: 0, kurs: 1.0963 },
     // Kalifornien, Höchststufe der LLC Fee (5 Mio. $ → 11.790 $), Statement of Information im Folgejahr fällig.
     { staat: "kalifornien", gruendung: "2025-10-10", umsatz: 5_000_000, agent: 199, steuerberater: 1_500, weitere: 5_000, kurs: 1.2 },
     // Ränder: alles 0 $, Kurs an der unteren Grenze; Höchstwerte.
@@ -643,6 +663,14 @@ export const WERKZEUG = definiereWerkzeug({
         const titel = (umsatz: number) => { const x = WERKZEUG.rechne({ ...WERKZEUG.vorgabe, staat: "texas", gruendung: "2025-06-01", umsatz }, "de").termine?.find((m) => m.schluessel === "tx-1"); return `${x?.datum} ${x?.titel}`; };
         const r = `${titel(3_000_000)} | ${titel(100_000)}`;
         return r === "2026-05-15 Texas: Franchise Tax Report 2026 (Geschäftsjahr 2025) mit Public Information Report | 2026-05-15 Texas: Public Information Report 2026" ? null : r;
+      },
+    },
+    {
+      name: "Senate Bill 122: erstes Steuerjahr 2026 → 800 $, 2027 bis 2029 → 400 $, 2030 → 800 $; Gründung Februar 2027 → 400/800/800, November 2027 → 0/1.200/800, November 2026 → 0/1.600/800",
+      pruefe: () => {
+        const jahr = (gruendung: string) => kostenJahre({ staat: "kalifornien", gruendung, vermoegenWy: 0, umsatz: 0, agent: 0, steuerberater: 0, weitere: 0 }).posten.find((x) => x.key === "jahr")!.betraege.join("/");
+        const r = [[2026, 2027, 2028, 2029, 2030].map(caErsteSteuer).join(), jahr("2027-02-01"), jahr("2027-11-15"), jahr("2026-11-20")].join(" | ");
+        return r === "800,400,400,400,800 | 400/800/800 | 0/1200/800 | 0/1600/800" ? null : r;
       },
     },
     { name: "FTB: LLC Fee auch im kürzeren Gründungsjahr (Einnahmen unbekannt → Jahr 1 „nicht berechnet“), danach je Steuerjahr", pruefe: () => { const k = kostenJahre({ staat: "kalifornien", gruendung: "2027-02-01", vermoegenWy: 0, umsatz: 600_000, agent: 0, steuerberater: 0, weitere: 0 }); const p = k.posten.find((x) => x.key === "ca-gebuehr"); return p && p.betraege.join() === ",2500,2500" && k.offen.join() === "true,false,false" ? null : `${p?.betraege.join()} / ${k.offen.join()}`; } },

@@ -114,7 +114,9 @@ pruef("E-465: Florida ehrlich (rund zwei Wochen, kein Express)", flText.includes
 pruef("E-465: Florida ohne Express-Hinweis", !fl.flatMap((b) => b.schritte).some((s) => (s.hinweise ?? []).some((h) => /Expedite/.test(h.text))));
 // E-510 Runde 2 (13.11.2026) vorher → nachher: geprüft wurde „rund zwei Wochen“ und „Telefon noch im Gespräch“ (E-465). Nach dem Befund
 // E-485 gilt der Telefonweg der IRS nicht für Gesellschaften mit US-Adresse, und das Fax braucht derzeit eher sechs bis acht Wochen.
-pruef("E-510: EIN-Zeiten nach Befund E-485 (Fax sechs bis acht Wochen, kein Telefonweg)", flText.includes("sechs bis acht Wochen") && /Es bleibt beim Fax/.test(flText) && !/Telefon noch im Gespräch/.test(flText));
+// E-641 (24.12.2026) vorher → nachher: „sechs bis acht Wochen“ war eine Auskunft des Gründungspartners. In den eigenen Akten kam die Nummer
+// zuletzt immer innerhalb von zwei Wochen; der alte Wert darf nicht zurückkommen.
+pruef("E-641: EIN-Zeiten gemessen (Fax innerhalb von zwei Wochen, kein Telefonweg)", flText.includes("zuletzt innerhalb von zwei Wochen") && !flText.includes("sechs bis acht Wochen") && /Es bleibt beim Fax/.test(flText) && !/Telefon noch im Gespräch/.test(flText));
 pruef("E-465: Delaware-Werte ohne Florida-Anschrift", !deText.includes("St. Petersburg, FL"));
 const wDe = ablaufWerte({ gesellschaftName: "Muster LLC", bundesstaatName: "Delaware", jetzt });
 pruef("E-465: Werte DE ohne RA-Anschrift (Leerstelle)", wDe.raAnschrift === "" && ablaufEinsetzen("{raAnschrift}", wDe).fehlt);

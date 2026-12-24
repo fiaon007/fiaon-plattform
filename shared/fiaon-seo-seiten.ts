@@ -402,10 +402,10 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     rahmenTitel: "Ihr Kapitalrahmen",
     // garantie.text, zweiter Satz (der erste ist S7)
     garantieNicht: "Für Konten und Karten gilt das nicht.",
-    // GLOBAL_WOERTER.de.wissenTitel (client/src/i18n/global.ts) · GLOBAL_PFLICHTHINWEIS.de (shared/fiaon-global.ts, Wortlaut wie im Vertrag)
+    // GLOBAL_WOERTER.de.wissenTitel (client/src/i18n/global.ts) · GLOBAL_PFLICHTHINWEIS.de (shared/fiaon-global.ts)
     wissenH2: "Ihre Pflichten als Inhaber",
     wissen: [
-      "Eine US-Gesellschaft, die aus Deutschland, Österreich oder der Schweiz geführt wird, bleibt dort steuerpflichtig; die Gründung ist dem Finanzamt zu melden (in Deutschland nach § 138 AO).",
+      "Eine US-Gesellschaft, die aus Deutschland, Österreich oder der Schweiz geführt wird, bleibt dort steuerpflichtig. In Deutschland ist die Gründung dem Finanzamt zu melden (§ 138 AO); in Österreich und der Schweiz gelten eigene Regeln.",
       "In den USA gelten jährliche Meldepflichten, auch ohne Umsatz (Form 5472 mit Form 1120), dazu Staatsgebühren und die Kosten des Registered Agent.",
       "US-Firmenkarten setzen in der Regel die persönliche Haftung des Inhabers voraus.",
     ],
@@ -456,7 +456,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     garantieNicht: "This does not apply to accounts and cards.",
     wissenH2: "Your duties as the owner",
     wissen: [
-      "A US company that is managed from Germany, Austria or Switzerland remains taxable there; its formation must be reported to the tax office (in Germany under section 138 of the German Fiscal Code, AO).",
+      "A US company that is managed from Germany, Austria or Switzerland remains taxable there. In Germany, its formation must be reported to the tax office (section 138 of the German Fiscal Code, AO); Austria and Switzerland have their own rules.",
       "Annual filing duties apply in the United States even without revenue (Form 5472 with Form 1120), along with state fees and the cost of the registered agent.",
       "US business credit cards generally require a personal guarantee from the owner.",
     ],

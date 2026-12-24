@@ -97,7 +97,7 @@ export const SEITE: GlobalSeite = {
     titel: "US-LLC mit Wohnsitz in Deutschland: Pflichten — FIAON Global",
     beschreibung: "US-LLC mit Wohnsitz in Deutschland: Finanzamt, Meldung nach § 138 AO, Gewerbe, Umsatzsteuer und Buchführung — jede Pflicht mit Fundstelle.",
   },
-  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
+  stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
   erschienen: S,
   kennung: "FG · 47",
   auge: "Wissen · Steuern und Pflichten",

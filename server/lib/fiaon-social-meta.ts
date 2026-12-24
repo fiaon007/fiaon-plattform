@@ -465,7 +465,7 @@ const FREIGABE = "social_auto_freigabe";
 const WARTEND = "social_wechsel_wartend";
 const LETZTER_TON = "social_letzter_ton";
 /** Steht in der Bildunterschrift schon ein KI-Hinweis („Szene mit KI erstellt", „KI-Figur")? */
-const KI_HINWEIS_IM_TEXT = /mit KI erstellt|KI-Figur|KI-generiert|teilweise mit KI/i;
+const KI_HINWEIS_IM_TEXT = /mit KI erstellt|KI-Figur|KI-generiert|teilweise mit KI|(?:created|made) (?:in part )?with AI/i;
 
 interface ProfilBeitrag { id: string; text: string; zeitMs: number; permalink: string | null; ki: boolean | null }
 

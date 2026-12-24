@@ -32,7 +32,7 @@ import {
   type SozialFeedAntwort, type SozialFeedPost, type SozialFeedBild,
 } from "@shared/fiaon-sozial-feed";
 import {
-  feedBildEintraege, captionOhneHashtags, feedTextKuerzen, feedHashtags, feedSortierung, feedNachThema,
+  feedBildEintraege, captionOhneHashtags, feedTextKuerzen, feedHashtags, feedSortierung, feedNachThema, feedNachSprache, feedSprache,
   feedThemaSlug, feedAnzahl, feedMarke, permalinkPruefen, istSocialKanal, textNormal, socialWortcheck,
   type FeedDateiEintrag, type SocialKanal,
 } from "@shared/fiaon-social";
@@ -208,16 +208,16 @@ async function vorratHolen(): Promise<Vorrat> {
 }
 
 /**
- * GET /api/fiaon/social/feed?marke=fiaon|global|alle&thema=<slug>&n=1…24.
+ * GET /api/fiaon/social/feed?marke=fiaon|global|alle&thema=<slug>&n=1…24&sprache=de|en.
  * Wirft bei Datenbankfehlern — die Route antwortet dann 200 mit leerer Liste.
  */
-export async function sozialFeed(q: { marke?: unknown; thema?: unknown; n?: unknown }): Promise<SozialFeedAntwort> {
+export async function sozialFeed(q: { marke?: unknown; thema?: unknown; n?: unknown; sprache?: unknown }): Promise<SozialFeedAntwort> {
   const marke = feedMarke(q.marke);
   const thema = feedThemaSlug(q.thema);
   const n = feedAnzahl(q.n);
   const alle = (await vorratHolen()).liste;
-  const liste = marke === "alle" ? alle : alle.filter((e) => e.post.marke === marke);
-  const posts = feedNachThema(liste.map((e) => e.post), thema).slice(0, n);
+  const liste = feedNachSprache((marke === "alle" ? alle : alle.filter((e) => e.post.marke === marke)).map((e) => e.post), feedSprache(q.sprache));
+  const posts = feedNachThema(liste, thema).slice(0, n);
   return { profile: SOZIALE_PROFILE, posts, anzahl: liste.length };
 }
 

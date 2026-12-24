@@ -48,9 +48,10 @@ function gueltig(p: unknown): p is SozialFeedPost {
 const zwischenspeicher = new Map<string, Promise<SozialFeedAntwort | null>>();
 
 /** Eine Anfrage je Adresse und Seitenaufruf — mehrere Abschnitte mit derselben Frage teilen sich die Antwort. */
-function holen(marke: SozialFeedMarke, n: number, thema?: string): Promise<SozialFeedAntwort | null> {
+function holen(marke: SozialFeedMarke, n: number, thema?: string, sprache?: "de" | "en"): Promise<SozialFeedAntwort | null> {
   const q = new URLSearchParams({ marke, n: String(Math.max(1, Math.min(SOZIAL_FEED_MAX, n))) });
   if (thema) q.set("thema", thema);
+  if (sprache) q.set("sprache", sprache);
   const adresse = `${SOZIAL_FEED_PFAD}?${q}`;
   let p = zwischenspeicher.get(adresse);
   if (!p) {
@@ -123,10 +124,11 @@ export function imLeerlauf(los: () => void): () => void {
 
 /**
  * Holt den Feed, sobald die Seite Luft hat oder `ref` in die Nähe kommt — was zuerst eintritt, genau einmal.
+ * `sprache`: Beiträge in der Sprache der Seite (24.12.2026: dasselbe Profil trägt deutsche und englische Beiträge).
  * `mindestens`: Liefert die Marke weniger Posts, fragt der Hook noch einmal mit `ersatz` (z. B. global → alle).
  */
-export function useSozialFeed(ref: RefObject<Element | null>, opt: { marke: SozialFeedMarke; n?: number; thema?: string; ersatz?: SozialFeedMarke; mindestens?: number }): SozialDaten {
-  const { marke, n = 9, thema, ersatz, mindestens = 1 } = opt;
+export function useSozialFeed(ref: RefObject<Element | null>, opt: { marke: SozialFeedMarke; n?: number; thema?: string; ersatz?: SozialFeedMarke; mindestens?: number; sprache?: "de" | "en" }): SozialDaten {
+  const { marke, n = 9, thema, ersatz, mindestens = 1, sprache } = opt;
   const [daten, setDaten] = useState<SozialDaten>(() => ({ ...LEER(marke), stand: "wartet" }));
   useEffect(() => {
     const el = ref.current;
@@ -136,10 +138,10 @@ export function useSozialFeed(ref: RefObject<Element | null>, opt: { marke: Sozi
       if (gestartet) return;
       gestartet = true;
       stoppNaehe(); stoppLeerlauf();
-      let a = await holen(marke, n, thema);
+      let a = await holen(marke, n, thema, sprache);
       let geliefert: SozialFeedMarke = marke;
       if (ersatz && ersatz !== marke && (a?.posts.length ?? 0) < mindestens) {
-        const b = await holen(ersatz, n, thema);
+        const b = await holen(ersatz, n, thema, sprache);
         if ((b?.posts.length ?? 0) > (a?.posts.length ?? 0)) { a = b; geliefert = ersatz; }
       }
       if (!aktiv) return;
@@ -149,7 +151,7 @@ export function useSozialFeed(ref: RefObject<Element | null>, opt: { marke: Sozi
     const stoppNaehe = beiNaehe(el, () => void los());
     const stoppLeerlauf = imLeerlauf(() => void los());
     return () => { aktiv = false; stoppNaehe(); stoppLeerlauf(); };
-  }, [ref, marke, n, thema, ersatz, mindestens]);
+  }, [ref, marke, n, thema, ersatz, mindestens, sprache]);
   return daten;
 }
 

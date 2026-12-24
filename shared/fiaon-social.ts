@@ -1083,6 +1083,22 @@ export function feedSortierung(a: { zeit_ms: number; reihenfolge: number | null;
   return b.id - a.id;
 }
 
+/** Themen-Kennzeichen der Sprache (24.12.2026): Ein Beitrag ohne Kennzeichen ist deutsch. */
+export const FEED_ENGLISCH = "englisch", FEED_ZWEISPRACHIG = "zweisprachig";
+/** So viele Beiträge braucht die englische Seite für ein volles Handy; fehlen welche, füllen die neuesten deutschen auf. */
+export const FEED_SPRACHE_MIN = 12;
+/** ?sprache=… de | en, sonst alle. */
+export const feedSprache = (roh: unknown): "de" | "en" | null => (roh === "de" || roh === "en" ? roh : null);
+/** Deutsche Seite: alles außer Englisch. Englische Seite: Englisch und Zweisprachig, notfalls mit deutschen aufgefüllt. Die Reihenfolge der Liste bleibt. */
+export function feedNachSprache<T extends { themen: readonly string[] }>(liste: readonly T[], sprache: "de" | "en" | null, mindestens = FEED_SPRACHE_MIN): T[] {
+  if (!sprache) return [...liste];
+  const hat = (p: T, k: string) => p.themen.some((t) => String(t).toLowerCase() === k);
+  if (sprache === "de") return liste.filter((p) => !hat(p, FEED_ENGLISCH));
+  const passt = liste.filter((p) => hat(p, FEED_ENGLISCH) || hat(p, FEED_ZWEISPRACHIG));
+  if (passt.length >= mindestens) return passt;
+  const nimm = new Set<T>([...passt, ...liste.filter((p) => !passt.includes(p)).slice(0, mindestens - passt.length)]);
+  return liste.filter((p) => nimm.has(p));
+}
 /** Passende zuerst (Thema im Post), sonst die Reihenfolge behalten. */
 export function feedNachThema<T extends { themen: readonly string[] }>(liste: readonly T[], thema: string | null): T[] {
   if (!thema) return [...liste];

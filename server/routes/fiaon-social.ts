@@ -522,7 +522,7 @@ const bildZuViel = fensterDrossel(1200, 60_000);
 router.get(FEED_ROUTE, async (req: Request, res: Response) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   try {
-    const antwort = await sozialFeed({ marke: req.query.marke, thema: req.query.thema, n: req.query.n });
+    const antwort = await sozialFeed({ marke: req.query.marke, thema: req.query.thema, n: req.query.n, sprache: req.query.sprache });
     res.setHeader("Cache-Control", "public, max-age=300");
     return res.json(antwort);
   } catch (e) {

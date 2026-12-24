@@ -100,7 +100,7 @@ export const SEITE: GlobalSeite = {
     titel: "US Funding: was es ist, was seriös ist — FIAON Global",
     beschreibung: "Finanzierung über eine US-Gesellschaft: drei Ebenen (ITIN-Bonität, Firmenbonität, Sicherheiten), ihre Reihenfolge und die Warnzeichen. Mit Quellen.",
   },
-  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
+  stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
   erschienen: S,
   kennung: "FG · 43",
   auge: "Wissen · Finanzierung",
@@ -173,7 +173,7 @@ export const SEITE: GlobalSeite = {
       typ: "etappen", id: "reihenfolge", h2: "Die Reihenfolge in der Praxis",
       lead: `Die Finanzierung entsteht in der Regel in dieser Reihenfolge. ${satz("S15")}`,
       etappen: [
-        { titel: "Gründung und EIN", dauer: "erste Wochen", text: `Sie gründen die Gesellschaft im passenden Bundesstaat, mit Registered Agent (vorgeschriebene Zustellanschrift im Bundesstaat) und Operating Agreement (Gesellschaftsvertrag der LLC). Die EIN beantragen Sie aus dem Ausland bei der IRS: ${IRS.einDauer}. Die Gründung melden Sie Ihrem Finanzamt, in Deutschland nach § 138 AO zusammen mit der Steuererklärung.` },
+        { titel: "Gründung und EIN", dauer: "erste Wochen", text: `Sie gründen die Gesellschaft im passenden Bundesstaat, mit Registered Agent (vorgeschriebene Zustellanschrift im Bundesstaat) und Operating Agreement (Gesellschaftsvertrag der LLC). Die EIN beantragen Sie aus dem Ausland bei der IRS: ${IRS.einDauer}. In Deutschland melden Sie die Gründung dem Finanzamt nach § 138 AO, zusammen mit der Steuererklärung.` },
         { titel: "ITIN und US-Anschrift", dauer: "parallel", text: `Sie beantragen die ITIN mit Form W-7 und richten US-Anschrift und US-Telefonnummer ein. Beide stehen in jedem Antrag in derselben Schreibweise. Für die ITIN nennt die IRS ${IRS.itinDauer}.` },
         { titel: "Konto und Stammdaten", dauer: "nach der EIN", text: "Die Gesellschaft beantragt ein Geschäftskonto und die D-U-N-S-Nummer. Ihre Stammdaten lauten bei allen Stellen gleich. Zahlungsplattformen zahlen auf das Konto aus, und Umsätze werden dort sichtbar." },
         { titel: "Erste Karte und Lieferantenkonten", dauer: "erste Monate", text: "Es folgen ein erster Kartenantrag und Lieferantenkonten aus dem tatsächlichen Geschäft. Sie begleichen jede Abrechnung pünktlich und nutzen jeden Rahmen nur zu einem kleinen Teil." },

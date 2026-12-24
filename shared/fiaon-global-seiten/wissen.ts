@@ -75,7 +75,7 @@ export const WISSEN: GlobalSeite[] = [
     // 23.09.2026 (E-232): zehn Praxis-Beiträge dazu (wissen-gruendung.ts, wissen-konto-karten.ts), nach Themen geordnet.
     // 13.11.2026 (E-510): Wortlaut nach Sprachleitfaden — „mit Quellen und Stand“ statt Beteuerung, „Finanzierung“ statt Jargon.
     // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug dazu (wissen-e530.ts) eingereiht nach Themen; die Zahl steht in fiaon-global-wissen-zahl.ts.
-    stand: "2026-12-23",
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     kennung: "FG · 22",
     auge: "Wissen",
     h1: "Wissen vor der Gründung.",
@@ -95,7 +95,7 @@ export const WISSEN: GlobalSeite[] = [
       ["Anbieter", "Die Prüfliste in acht Punkten"],
       ["Redaktion", "FIAON Global — Quellen am Ende jedes Beitrags"],
     ],
-    kurz: `Eine US-Gesellschaft dient dem Geschäft in den USA und der Finanzierung Ihres Vorhabens. ${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer} ${KEIN_STEUERMODELL} Wird die Gesellschaft aus dem Wohnsitzland geführt, ist sie in der Regel dort steuerpflichtig. Sie melden die Gründung dem Finanzamt; in den USA gibt die Gesellschaft jährlich Form 5472 ab. Die Beiträge erklären den Ablauf von der Gründung bis zur Steuererklärung.`,
+    kurz: `Eine US-Gesellschaft dient dem Geschäft in den USA und der Finanzierung Ihres Vorhabens. ${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer} ${KEIN_STEUERMODELL} Wird die Gesellschaft aus dem Wohnsitzland geführt, ist sie in der Regel dort steuerpflichtig. In Deutschland melden Sie die Gründung dem Finanzamt; in den USA gibt die Gesellschaft jährlich Form 5472 ab. Die Beiträge erklären den Ablauf von der Gründung bis zur Steuererklärung.`,
     bloecke: [
       {
         typ: "verzeichnis", id: "gruendung", h2: "Vor der Gründung",
@@ -548,7 +548,7 @@ export const WISSEN: GlobalSeite[] = [
       // E-510 (13.11.2026): „Honorar“ statt „Preis“; über uns nur: „Honorar und Leistungen stehen fest, bevor Sie unterzeichnen.“ (Leitfaden 5.6 Nr. 12)
       beschreibung: "Seriöse Begleitung bei der US-Gründung erkennen: Vertragspartner im Register, Honorar vorab, keine Steuer- und Kreditversprechen, Partner mit Zulassung.",
     },
-    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     kennung: "FG · 28",
     auge: "Wissen · Anbieter",
     h1: "Seriöse LLC-Anbieter erkennen.",
@@ -576,7 +576,7 @@ export const WISSEN: GlobalSeite[] = [
           { titel: "Honorar vorab, mit Leistungsverzeichnis", text: "Der Vertrag nennt schriftlich, was enthalten ist und was ab dem zweiten Jahr anfällt. Laufende Entgelte, die erst nach der Unterschrift auftauchen, sind ein Warnzeichen." },
           { titel: "Aussagen zu Steuern", text: "Die Aussagen „steuerfrei“ oder „ohne Steuern“ lassen den Ort der Geschäftsleitung außer Acht. Ein seriöser Anbieter nennt die Steuerpflicht im Wohnsitzland und die Meldepflichten." },
           { titel: "Anträge zu Konto, Karte und Kredit", text: "Das Leistungsverzeichnis nennt jeden Antrag, den der Anbieter vorbereitet, und jeden, den Sie selbst stellen. Ein vorab zugesagter Rahmen ist ein Warnzeichen." },
-          { titel: "Zuständigkeit für Steuer- und Rechtsfragen", text: "Steuer- und Rechtsfragen beantworten nur Steuerberater, US-Steuerberater (CPA) und Anwälte mit eigener Zulassung. Ein Gründungsdienst selbst ist dazu nicht befugt." },
+          { titel: "Zuständigkeit für Steuer- und Rechtsfragen", text: "Ihren Einzelfall darf in Deutschland nur prüfen, wer gesetzlich dazu befugt ist: bei Steuern etwa Steuerberater, Rechtsanwälte und Wirtschaftsprüfer (§ 3 StBerG), bei Rechtsfragen in der Regel Rechtsanwälte (§ 3 RDG). Vor der US-Steuerbehörde IRS vertreten Sie US-Steuerberater (CPA), Enrolled Agents und US-Anwälte. Ein Gründungsdienst ohne diese Befugnis erklärt Abläufe, prüft aber nicht Ihren Einzelfall." },
           { titel: "Die US-Pflichten", text: "Ein seriöser Anbieter nennt Form 5472, Staatsgebühr und Registered Agent vor der Unterschrift. Für eine versäumte Meldung kann die IRS eine Strafe festsetzen." },
           { titel: "Zugriff auf Ihr Geld", text: "Kontoinhaberin ist Ihre Gesellschaft. Ein Anbieter braucht keine Vollmacht über Ihr Konto und nimmt kein Geld für Sie entgegen." },
           { titel: "Offene Verbindungen", text: "Gehören Partner zum selben Eigentümer wie der Anbieter, steht das offen auf seiner Seite." },
@@ -609,6 +609,10 @@ export const WISSEN: GlobalSeite[] = [
     quellen: [
       { titel: "Companies House — FIAON LTD", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" },
       { titel: "Zefix — Zentraler Firmenindex der Schweiz", url: "https://www.zefix.ch/de/search/entity/welcome" },
+      // E-641 (24.12.2026): Punkt 5 nannte nur Steuerberater, CPA und Anwälte; befugt sind auch andere Berufe (§ 3 StBerG, IRS: Enrolled Agents).
+      { titel: "§ 3 StBerG — Befugnis zu unbeschränkter Hilfeleistung in Steuersachen", url: "https://www.gesetze-im-internet.de/stberg/__3.html" },
+      { titel: "§ 3 RDG — Befugnis zur Erbringung außergerichtlicher Rechtsdienstleistungen", url: "https://www.gesetze-im-internet.de/rdg/__3.html" },
+      { titel: "IRS — Understanding tax return preparer credentials and qualifications", url: "https://www.irs.gov/tax-professionals/understanding-tax-return-preparer-credentials-and-qualifications" },
     ],
   },
 ];

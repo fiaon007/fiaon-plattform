@@ -95,7 +95,7 @@ export const SEITE: GlobalSeite = {
     titel: "US LLC German resident: the obligations — FIAON Global",
     beschreibung: "US LLC, German resident: tax office, section 138 AO notification, trade registration, VAT and bookkeeping — each duty with its legal reference.",
   },
-  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
+  stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
   erschienen: S,
   kennung: "FG · 47",
   auge: "Knowledge · Tax and obligations",

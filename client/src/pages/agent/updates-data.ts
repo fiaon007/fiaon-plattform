@@ -84,6 +84,24 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-641 (24.12.2026): EIN-Dauer im Arbeitsablauf und im Fachwissen berichtigt.
+    id: "2026-12-24-e641-ein-dauer",
+    date: "2026-12-24",
+    category: "Geändert",
+    title: "EIN: Die Nummer kommt per Fax zuletzt innerhalb von zwei Wochen",
+    summary:
+      "Im Arbeitsablauf der Gründung standen noch sechs bis acht Wochen. In unseren Akten ging es zuletzt deutlich schneller. "
+      + "Die Webseiten sagen jetzt dasselbe.",
+    changes: [
+      "Arbeitsablauf, Schritt „EIN“: zuletzt innerhalb von zwei Wochen, über Feiertage auch länger. Der EIN-Brief kommt vier bis fünf Wochen später.",
+      "Die US-Steuerbehörde IRS nennt für das Fax in der Regel vier Werktage.",
+      "Telefonisch gibt es die EIN nur für Gesellschaften, die außerhalb der USA gegründet wurden. Für unsere Gesellschaften bleibt es beim Fax.",
+    ],
+    howto: [
+      "Fragt ein Klient nach der Dauer, sag: „zuletzt innerhalb von zwei Wochen, über Feiertage auch länger“. Sonst ist nichts zu tun.",
+    ],
+  },
+  {
     // E-567/E-607 (21.12.2026): Schlussrunde Office-Neubau. Nur was das Team merkt.
     id: "2026-12-21-e567-office-fertig",
     date: "2026-12-21",

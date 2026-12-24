@@ -90,7 +90,7 @@ export const SEITE: GlobalSeite = {
     titel: "US funding for foreign-owned companies — FIAON Global",
     beschreibung: "Financing for foreign-owned US companies: three levels (ITIN credit, business credit, collateral), their sequence and the warning signs. With sources.",
   },
-  stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
+  stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
   erschienen: S,
   kennung: "FG · 43",
   auge: "Knowledge · Financing",
@@ -163,7 +163,7 @@ export const SEITE: GlobalSeite = {
       typ: "etappen", id: "reihenfolge", h2: "The sequence in practice",
       lead: `Financing generally comes about in this sequence. ${satz("S15", "en")}`,
       etappen: [
-        { titel: "Formation and EIN", dauer: "first weeks", text: `You form the company in the appropriate state, with a registered agent (the required address for service in that state) and an operating agreement (the LLC’s company agreement). You apply to the IRS for the EIN from abroad: ${IRS_EN.einDauer}. You report the formation to your tax office at home; in Germany under section 138 of the German Fiscal Code (AO), together with the tax return.` },
+        { titel: "Formation and EIN", dauer: "first weeks", text: `You form the company in the appropriate state, with a registered agent (the required address for service in that state) and an operating agreement (the LLC’s company agreement). You apply to the IRS for the EIN from abroad: ${IRS_EN.einDauer}. In Germany, you report the formation to the tax office under section 138 of the German Fiscal Code (AO), together with the tax return.` },
         { titel: "ITIN and US address", dauer: "in parallel", text: `You apply for the ITIN with Form W-7 and set up a US address and a US phone number. Both are written identically in every application. For the ITIN, the IRS quotes ${IRS_EN.itinDauer}.` },
         { titel: "Account and company details", dauer: "after the EIN", text: "The company applies for a business account and the D-U-N-S Number. Its company details are the same with every organisation involved. Payment platforms pay out to the account, and revenue becomes visible there." },
         { titel: "First card and supplier accounts", dauer: "first months", text: "A first card application follows, along with supplier accounts arising from your actual business. You pay every statement on time and use only a small share of each limit." },

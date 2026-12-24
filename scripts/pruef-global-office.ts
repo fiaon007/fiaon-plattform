@@ -54,7 +54,7 @@ import {
   type GlobalZeile,
 } from "../client/src/pages/agent/global-logik";
 import { GLOBAL_SCHAERFER, globalWortPruefen } from "../shared/fiaon-global-wortregeln";
-import { GLOBAL_PFLICHTHINWEIS } from "../shared/fiaon-global";
+import { GLOBAL_PFLICHTHINWEIS_VERTRAG } from "../shared/fiaon-global";
 import { RUNDGAENGE } from "../client/src/pages/agent/rundgaenge";
 // E-556 (08.12.2026): die festen Sätze, die Garantie-Sätze des Individualangebots und die Wände für den Kasten je Vertrag.
 import { FESTE_SAETZE, WEITERE_SAETZE, GELD_ZURUECK, beleg } from "../shared/fiaon-global-saetze";
@@ -254,7 +254,7 @@ titel("7. „Was ich dem Kunden NICHT zusage“ — aus dem Leitfaden, nichts er
   ok("die erste nennt Karte, Rahmen, Zinssatz, Frist, Steuerersparnis, Darlehen, Banknamen", ["Karte", "Rahmen", "Zinssatz", "Frist", "Steuerersparnis", "Darlehen", "Banknamen"].every((w) => n.verbote[0]?.includes(w)));
   ok("zwei Kundensätze (Karte/Rahmen und Steuern) gefunden", n.saetze.length === 2, String(n.saetze.length));
   ok("die Kundensätze bestehen die Wand", n.saetze.every((s) => globalWortPruefen(s).length === 0), n.saetze.map((s) => globalWortPruefen(s).map((f) => f.treffer).join()).join(" | "));
-  ok("drei Pflichthinweise, wörtlich aus shared/fiaon-global.ts", n.pflicht.length === 3 && n.pflicht.every((s, i) => s === GLOBAL_PFLICHTHINWEIS.de[i]));
+  ok("drei Pflichthinweise, wörtlich aus shared/fiaon-global.ts", n.pflicht.length === 3 && n.pflicht.every((s, i) => s === GLOBAL_PFLICHTHINWEIS_VERTRAG.de[i]));
   ok("drei Rollen-Sätze", n.rollen.length === 3 && n.rollen.every((s) => s.length > 40));
   ok("Paket-Reichweite: Struktur 2, Banking 3, Kapital 4, VIP 4, Unbekanntes 4", etappenImPaket("global_struktur") === 2 && etappenImPaket("global_banking") === 3 && etappenImPaket("global_kapital") === 4 && etappenImPaket("global_vip") === 4 && etappenImPaket("") === 4);
 

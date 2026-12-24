@@ -37,7 +37,7 @@ import { deflateSync } from "node:zlib";
 process.env.DATABASE_URL = "postgres://pruefstand:ohne@127.0.0.1:1/keine-datenbank";
 
 const { PAKETE, paketPreisCents } = await import("../shared/fiaon-pakete");
-const { GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS, GLOBAL_GELD_ZURUECK, GLOBAL_VERTRAG_VERSION, GLOBAL_INKLUSIVE, GLOBAL_LAUFEND_VERTRAG, globalPlanungText, inVertragssprache } = await import("../shared/fiaon-global");
+const { GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS_VERTRAG, GLOBAL_GELD_ZURUECK, GLOBAL_VERTRAG_VERSION, GLOBAL_INKLUSIVE, GLOBAL_LAUFEND_VERTRAG, globalPlanungText, inVertragssprache } = await import("../shared/fiaon-global");
 const { wandPruefen } = await import("../shared/fiaon-wortverbote");
 const vertrag = await import("../server/lib/fiaon-global-vertrag");
 const { mailRendern } = await import("../server/mail/motor");
@@ -105,7 +105,7 @@ for (const p of GLOBAL_PAKETE) {
     ok(!fremdePreise.some((f) => text.includes(f)), "Im Vertrag steht der Preis eines ANDEREN Pakets");
 
     // 3 · Wörtliche Sätze
-    for (const satz of GLOBAL_PFLICHTHINWEIS[sprache]) ok(text.includes(satz), `Pflichthinweis fehlt: „${satz.slice(0, 60)}…“`);
+    for (const satz of GLOBAL_PFLICHTHINWEIS_VERTRAG[sprache]) ok(text.includes(satz), `Pflichthinweis fehlt: „${satz.slice(0, 60)}…“`);
     ok(text.includes(globalPlanungText(p.key, sprache)), `Planungsgröße ${globalPlanungText(p.key, sprache)} fehlt`);
     ok(sprache === "de" ? text.includes("ein bestimmtes Ergebnis ist nicht geschuldet") : text.includes("no particular result is owed"), "Satz „kein bestimmtes Ergebnis geschuldet“ fehlt");
     if (GLOBAL_GELD_ZURUECK.aktiv) {
@@ -374,7 +374,7 @@ ok(auftrag.globalAuftragPruefen(firmaOhneArt).ok === true && (auftrag.globalAuft
 
   abschnitt("Jahresbetreuung: Fassung");
   ok(GLOBAL_VERTRAG_VERSION >= NEUE_FASSUNG, `Vertragsfassung ist „${GLOBAL_VERTRAG_VERSION}“ — der Vertrag mit Jahresbetreuung ist eine neue Fassung und braucht „${NEUE_FASSUNG}“ oder später (shared/fiaon-global.ts, GLOBAL_VERTRAG_VERSION)`);
-  ok(!/\bbusiness cards?\b/i.test(GLOBAL_PFLICHTHINWEIS.en.join(" ")) && GLOBAL_PFLICHTHINWEIS.en[2].startsWith("US business credit cards") && GLOBAL_PFLICHTHINWEIS.en[0].includes("German Fiscal Code, AO"), "Englischer Pflichthinweis: „business credit cards“ (nicht „business cards“ = Visitenkarte) und „German Fiscal Code, AO“ (E-234, Fassung 2026-09-24)");
+  ok(!/\bbusiness cards?\b/i.test(GLOBAL_PFLICHTHINWEIS_VERTRAG.en.join(" ")) && GLOBAL_PFLICHTHINWEIS_VERTRAG.en[2].startsWith("US business credit cards") && GLOBAL_PFLICHTHINWEIS_VERTRAG.en[0].includes("German Fiscal Code, AO"), "Englischer Pflichthinweis: „business credit cards“ (nicht „business cards“ = Visitenkarte) und „German Fiscal Code, AO“ (E-234, Fassung 2026-09-24)");
   ok(GLOBAL_JAHRESBETREUUNG.preisCents === 69900 && globalJahresbetreuungPreisText("de") === "699 €" && globalJahresbetreuungPreisText("en") === "€699", `Preis der Quelle: ${GLOBAL_JAHRESBETREUUNG.preisCents} / ${globalJahresbetreuungPreisText("de")} / ${globalJahresbetreuungPreisText("en")}`);
 
   let faelle = 0;

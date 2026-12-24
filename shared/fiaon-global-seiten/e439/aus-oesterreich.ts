@@ -50,7 +50,7 @@ import { QUELLEN_WISSEN as Q, QUELLEN_STAATEN, IRS, SCHWELLEN, FRISTEN } from ".
 /** Tag der Erstveröffentlichung (E-439). */
 const S = "2026-10-27";
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). */
-const STAND = "2026-12-23";
+const STAND = "2026-12-24"; // E-641: Aussage zur Meldepflicht an der Quelle nachgeprüft
 
 /** Österreichische und weitere Primärquellen dieser Seite (gelesen am 27.10.2026). */
 const QUELLEN: Record<string, GlobalQuelle> = {
@@ -241,7 +241,7 @@ export const SEITE: GlobalSeite = {
     { f: "Wie wird eine US-LLC in Österreich besteuert?", a: "Das hängt vom Typenvergleich ab: Entspricht die LLC einer Kapitalgesellschaft und wird sie von Österreich aus geleitet, fällt dort Körperschaftsteuer an; Ausschüttungen an Sie unterliegen dem besonderen Satz von 27,5 %. Ist sie transparent, werden die Gewinne direkt bei Ihnen besteuert. Die Einordnung in den USA ist dafür nicht entscheidend (EAS 1413)." },
     { f: "Brauche ich für die US-LLC einen Wohnsitz in den USA?", a: "Nein. Die Gesellschaft braucht einen Registered Agent mit Anschrift im Gründungsstaat; Sie selbst können in Österreich wohnen bleiben. Registered Agent, US-Geschäftsadresse und US-Telefonnummer sind im ersten Jahr enthalten." },
     { f: "Was übernimmt FIAON Global bei einer US-Firma aus Österreich?", a: `${WAS_GESCHIEHT} ${BEHOERDEN} ${HONORAR_AT}` },
-    { f: "Muss ich die US-Gesellschaft dem österreichischen Finanzamt melden?", a: "In der Regel ja. Umstände, die eine Abgabepflicht begründen oder ändern, und den Beginn einer gewerblichen oder selbständigen Tätigkeit zeigen Sie dem Finanzamt an — binnen einem Monat ab dem Ereignis (§§ 120, 121 BAO). Die Einkünfte gehören in Ihre Steuererklärung." },
+    { f: "Muss ich die US-Gesellschaft dem österreichischen Finanzamt melden?", a: "Das hängt vom Einzelfall ab. Die Bundesabgabenordnung nennt die Gründung einer ausländischen Gesellschaft nicht eigens. Anzuzeigen sind Umstände, die Ihre persönliche Abgabepflicht begründen, ändern oder beenden, und der Beginn eines Betriebs oder einer selbständigen Tätigkeit — binnen einem Monat ab dem Ereignis (§§ 120, 121 BAO). Ob Ihre LLC dazugehört, klären Sie vorab mit Ihrem Steuerberater. Die Einkünfte gehören in Ihre Steuererklärung." },
     { f: "Darf meine US-Gesellschaft in Österreich tätig werden?", a: "Ausländische Rechtsträger ohne Sitz oder Niederlassung in Österreich dürfen dort kein Gewerbe ausüben, soweit Staatsverträge nichts anderes vorsehen (§ 14 Abs. 4 GewO). Ob Sie eine Niederlassung und eine Gewerbeberechtigung brauchen, klärt im Einzelfall ein in Österreich zugelassener Rechtsanwalt." },
   ],
   paket: "global_struktur",

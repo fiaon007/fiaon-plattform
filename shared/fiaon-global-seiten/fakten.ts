@@ -50,11 +50,11 @@ export const STAAT = {
 } as const;
 
 export const IRS = {
-  // E-465 (29.10.2026): laut IRS per Fax etwa vier Werktage — in der Praxis derzeit oft rund zwei Wochen (Gründungspartner, schriftlich 29.10.);
-  // per Telefon (Antragsteller aus dem Ausland) wird die Nummer im Gespräch vergeben. Einzelheiten: shared/fiaon-global-bundesstaaten.ts (EIN_ZEITEN).
-  // E-510 Runde 2 (13.11.2026): Der Telefonweg der IRS gilt laut SS-4-Anleitung nur für Antragsteller ohne Sitz oder Geschäftsadresse in den USA —
-  // also nicht für eine Gesellschaft mit US-Adresse. Die Praxis-Zeit per Fax ist der Stand November 2026.
-  einDauer: "per Fax laut IRS etwa vier bis fünf Werktage, nach unserer Erfahrung im Herbst 2026 eher sechs bis acht Wochen; per Post laut IRS etwa vier Wochen",
+  // E-641 (24.12.2026), an der Anleitung zu Form SS-4 (Dezember 2026) geprüft: Fax „generally within 4 business days“, Post „approximately
+  // 4 weeks“. Die eigene Erfahrung ist aus den Akten gemessen (Antrag bis Nummer, Herbst 2026). Vorher standen hier „etwa vier bis fünf
+  // Werktage“ und „eher sechs bis acht Wochen“ — das zweite war eine Auskunft des Gründungspartners vom Herbst, keine eigene Messung.
+  // Den Telefonweg gibt es nur für Gesellschaften, die außerhalb der USA gegründet wurden (EIN_ZEITEN in shared/fiaon-global-bundesstaaten.ts).
+  einDauer: "per Fax laut IRS in der Regel innerhalb von vier Werktagen, nach unserer Erfahrung im Herbst 2026 innerhalb von zwei Wochen; per Post laut IRS etwa vier Wochen",
   itinDauer: "etwa sieben Wochen; zwischen Mitte Januar und Ende April sowie bei Anträgen aus dem Ausland neun bis elf Wochen",
   strafe5472: "25.000 US-Dollar je Formular und Jahr",
   frist5472: "15. April, mit Form 7004 verlängerbar bis 15. Oktober",

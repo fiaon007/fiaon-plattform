@@ -97,7 +97,7 @@
 //
 // Diese Datei fasst keine Datenbank an — Server, Oberfläche und Prüfstand lesen sie.
 // ═══════════════════════════════════════════════════════════════════════════
-import { GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, GLOBAL_JAHRESBETREUUNG, GLOBAL_KAPITAL_FREI, globalAgentVertrag } from "./fiaon-global";
+import { GLOBAL_PFLICHTHINWEIS_VERTRAG, GLOBAL_ROLLEN, GLOBAL_JAHRESBETREUUNG, GLOBAL_KAPITAL_FREI, globalAgentVertrag } from "./fiaon-global";
 import { FIAON_FIRMA } from "./fiaon-firma";
 import { geburtsdatumIso } from "./fiaon-geburtsdatum";
 import { BEFUGNISSE_TITEL, befugnisseAbsaetze } from "./fiaon-global-befugnisse";
@@ -452,13 +452,13 @@ export const ANGEBOT_GARANTIE_FEST = {
 /** Kurze Etiketten, die als Ganzes „Garantie“ tragen — der Prüfstand nimmt sie mit heraus. */
 export const ANGEBOT_GARANTIE_ETIKETTEN = ["Ihre Garantie", "Ihrer Garantie", "Kredit garantiert", "Garantie erfüllt"] as const;
 /**
- * Pflichthinweise DIESES Angebots: wörtlich GLOBAL_PFLICHTHINWEIS.de, nur ohne den Institut-Satz (E-271) — der
- * Vertrag garantiert Kreditrahmen und Karten. GLOBAL_PFLICHTHINWEIS selbst bleibt unverändert (vier Pakete, ~40 Seiten).
+ * Pflichthinweise DIESES Angebots: wörtlich GLOBAL_PFLICHTHINWEIS_VERTRAG.de, nur ohne den Institut-Satz (E-271) — der
+ * Vertrag garantiert Kreditrahmen und Karten. Der Hauswortlaut selbst bleibt unverändert (vier Pakete, ~40 Seiten).
  */
 export const ANGEBOT_PFLICHTHINWEIS: readonly string[] = [
-  GLOBAL_PFLICHTHINWEIS.de[0],
-  GLOBAL_PFLICHTHINWEIS.de[1],
-  GLOBAL_PFLICHTHINWEIS.de[2].replace(/\s*Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut\.\s*$/, ""),
+  GLOBAL_PFLICHTHINWEIS_VERTRAG.de[0],
+  GLOBAL_PFLICHTHINWEIS_VERTRAG.de[1],
+  GLOBAL_PFLICHTHINWEIS_VERTRAG.de[2].replace(/\s*Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut\.\s*$/, ""),
 ];
 
 /** „Herr Hildbrand" / „Frau …" / voller Name — für Begrüßung und Anrede auf der Seite. */

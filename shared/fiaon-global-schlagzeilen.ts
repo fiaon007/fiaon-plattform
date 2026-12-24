@@ -35,12 +35,14 @@ export interface GlobalSchlagzeile {
 // Federal Reserve im Wortlaut, Census als Seite CB26-200, Produktivität laut BLS-Meldung vom 08.12.). Raus, weil überholt: die
 // Fed-Erklärung vom 16.09., der Arbeitsmarkt im August, die Firmengewinne und die Produktivität des zweiten Quartals.
 // Raus, weil der Stand offen ist: der EU-US-Handelsrahmen (15-Prozent-Deckel, laufende Prüfung nach Section 301).
-// Die Summen Januar–August stammen aus den amtlichen Monatswerten (Census, bfs_monthly.csv, Reihe BA_BA, nicht
-// saisonbereinigt, 19.09. selbst nachgerechnet). Bewusst NICHT aufgenommen: „Fed senkt Zinsen“ (falsch — sie hob am 16.09. und
+// Die Summen Januar–November stammen aus den amtlichen Monatswerten (Census, bfs_monthly.csv, Reihe BA_BA, nicht
+// saisonbereinigt). E-641, 24.12.2026 nachgerechnet: Der Census hat die Monatswerte überarbeitet, deshalb passten die Summen vom
+// September nicht mehr (2025: USA 5.671.836 → 5.696.742, Florida 647.734 → 649.821). Beide Meldungen laufen jetzt bis November
+// statt bis August. Bei der nächsten Durchsicht wieder ganz neu rechnen, nie nur eine Zahl tauschen. Bewusst NICHT aufgenommen: „Fed senkt Zinsen“ (falsch — sie hob am 16.09. und
 // am 09.12. an), der Arbeitsmarkt im November (−6.000 Stellen, keine positive Meldung), SBA-Kredite (seit 01.03.2026 nur für
 // US-Eigentümer), Floridas Steuer auf Gewerbemieten (klingt nach „Steuern sparen“).
 export const GLOBAL_SCHLAGZEILEN: { stand: string; meldungen: GlobalSchlagzeile[] } = {
-  stand: "2026-12-23",
+  stand: "2026-12-24",
   meldungen: [
   {
     datum: "2026-12-23", quelle: "U.S. Bureau of Economic Analysis",
@@ -83,19 +85,19 @@ export const GLOBAL_SCHLAGZEILEN: { stand: string; meldungen: GlobalSchlagzeile[
     url: "https://www.bls.gov/news.release/archives/prod2_12082026.htm",
   },
   {
-    datum: "2026-09-11", quelle: "U.S. Census Bureau",
-    de: "USA: 13,5 Prozent mehr Gründungsanträge in den ersten acht Monaten",
-    en: "US business applications up 13.5% in the first eight months",
-    kurzDe: "Von Januar bis August 2026 gingen in den USA 4.345.310 Anträge für neue Unternehmen ein, 13,5 Prozent mehr als im Vorjahreszeitraum. Schon 2025 war mit 5.671.836 Anträgen das stärkste Jahr seit Beginn der Statistik (Summe der amtlichen Monatswerte).",
-    kurzEn: "From January to August 2026, 4,345,310 applications for new businesses were filed in the US, 13.5% more than a year earlier. 2025 was already the strongest year on record, with 5,671,836 (sum of the official monthly figures).",
+    datum: "2026-12-11", quelle: "U.S. Census Bureau",
+    de: "USA: 9,5 Prozent mehr Gründungsanträge in den ersten elf Monaten",
+    en: "US business applications up 9.5% in the first eleven months",
+    kurzDe: "Von Januar bis November 2026 gingen in den USA 5.763.799 Anträge für neue Unternehmen ein, 9,5 Prozent mehr als im Vorjahreszeitraum. Das sind schon mehr als im gesamten Jahr 2025 mit 5.696.742 Anträgen (Summe der amtlichen Monatswerte).",
+    kurzEn: "From January to November 2026, 5,763,799 applications for new businesses were filed in the US, 9.5% more than a year earlier. That already exceeds the whole of 2025, with 5,696,742 (sum of the official monthly figures).",
     url: "https://www.census.gov/econ/bfs/current/index.html",
   },
   {
-    datum: "2026-09-11", quelle: "U.S. Census Bureau",
+    datum: "2026-12-11", quelle: "U.S. Census Bureau",
     de: "Florida bleibt Spitzenreiter bei US-Gründungsanträgen",
     en: "Florida leads all US states in new business applications",
-    kurzDe: "Mit 514.279 Anträgen von Januar bis August 2026, 14,4 Prozent mehr als im Vorjahreszeitraum, liegt Florida vor Kalifornien und Texas. Auch im Gesamtjahr 2025 lag der Bundesstaat mit 647.734 Anträgen vorn.",
-    kurzEn: "With 514,279 applications from January to August 2026, up 14.4% on the year before, Florida is ahead of California and Texas. It also ranked first for 2025 as a whole, with 647,734.",
+    kurzDe: "Mit 674.772 Anträgen von Januar bis November 2026, 11,1 Prozent mehr als im Vorjahreszeitraum, liegt Florida vor Kalifornien und Texas. Auch im Gesamtjahr 2025 lag der Bundesstaat mit 649.821 Anträgen vorn.",
+    kurzEn: "With 674,772 applications from January to November 2026, up 11.1% on the year before, Florida is ahead of California and Texas. It also ranked first for 2025 as a whole, with 649,821.",
     url: "https://www.census.gov/econ/bfs/current/index.html",
   },
   {

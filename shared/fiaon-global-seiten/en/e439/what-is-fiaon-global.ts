@@ -39,13 +39,13 @@ import { EIN_PRODUKT } from "../../ein-produkt";
 import { FIAON_FIRMA as F, fiaonVerwechslung, hotlinesText } from "../../../fiaon-firma";
 // E-530 Korb A Teil 2 (25.11.2026): the disambiguation sentence visible in the facts box — word for word as in the structured data
 // (disambiguatingDescription), the same names as in /llms.txt; one source: shared/fiaon-firma.ts and the founder’s name as a link to his page.
-import { GRUENDER_BLOCK_H2, STAND_A2, gruenderKarte } from "../../e530-a2";
+import { GRUENDER_BLOCK_H2, gruenderKarte } from "../../e530-a2";
 import { QUELLEN_WISSEN_EN as Q, QUELLEN_STAATEN_EN, QUELLEN_RECHT_EN as R, IRS_EN } from "../../fakten-en";
 
 /** Day of first publication (E-439). */
 const S = "2026-10-27";
 /** Day of the last change in substance (E-510, style guide) — first published remains 27 October. */
-const STAND = STAND_A2;
+const STAND = "2026-12-24"; // E-641: Aussage zur Meldepflicht an der Quelle nachgeprüft
 const P = EIN_PRODUKT.en;
 /** The amounts from the price source — never typed. */
 const B = SAETZE_BETRAEGE.en;
@@ -189,7 +189,7 @@ export const SEITE: GlobalSeite = {
         "choose the name, upload your passport and sign the documents presented to you",
         "submit the applications to the institution and the card issuer yourself",
         "choose your funding target; your company decides on any financing offer from the lender",
-        "report the formation to the tax office — in Germany under section 138 of the German Fiscal Code (AO), with your tax adviser",
+        "in Germany, report the formation to the tax office under section 138 of the German Fiscal Code (AO), with your tax adviser",
       ],
     },
     {
@@ -276,7 +276,7 @@ export const SEITE: GlobalSeite = {
     { f: "How does FIAON Global help with accounts, cards and financing?", a: `${satz("S2", "en")} ${satz("S9", "en")} ${satz("S1", "en")} We neither lend nor broker loans.` },
     { f: "Who is behind FIAON Global?", a: `Your contracting party is ${F.name}, a private limited company with its registered office at ${F.strasse} in London. It is registered in England and Wales under company number ${F.companyNo} and was incorporated on 3 July 2026. The Director is ${F.director}. You can view the entry without an account.` },
     { f: "What does FIAON Global cost?", a: satz("S12", "en") },
-    { f: "Does a US company set up through FIAON Global lower my taxes?", a: `No. ${satz("S10", "en")} You report the formation to the tax office, in Germany under section 138 of the German Fiscal Code (AO) with your tax return. ${beleg("fuerWenNicht", "en")}` },
+    { f: "Does a US company set up through FIAON Global lower my taxes?", a: `No. ${satz("S10", "en")} In Germany, you report the formation to the tax office under section 138 of the German Fiscal Code (AO) with your tax return; Austria and Switzerland have their own rules. ${beleg("fuerWenNicht", "en")}` },
     { f: "How does FIAON Global differ from a formation service?", a: "A formation service files the company with the state. FIAON Global works under one engagement: formation, documents and tax identification numbers, plus fully prepared applications for accounts, credit cards on request and financing. Formation alone costs less with a formation service." },
     { f: "Do I have to travel to the US for FIAON Global?", a: `Not for the formation or for your company’s tax identification number. ${weitererSatz("UEBERGANG-EINREICHUNG", "en")} ${PASS_WEG} If an institution requires a meeting, we prepare it. ${MIAMI}` },
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: `No. ${MITTEL_IN_EUROPA}` },

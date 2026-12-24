@@ -79,7 +79,7 @@ export const WISSEN_EN: GlobalSeite[] = [
     },
     // 13.11.2026 (E-510): wording as in the language guide — sources and dates instead of assurances, “financing” instead of jargon.
     // 25.11.2026 (E-530): ten guides with a tool added (en/wissen-e530.ts) same order as the German hub; the number is in fiaon-global-wissen-zahl.ts.
-    stand: "2026-12-23",
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     erschienen: ERSCHIENEN,
     kennung: "FG · 22",
     auge: "Knowledge",
@@ -100,7 +100,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       ["Providers", "The checklist in eight points"],
       ["Editorial team", "FIAON Global — sources at the end of every article"],
     ],
-    kurz: `A US company serves business in the US and the financing of your plans. ${KAPITAL} ${KEIN_STEUERMODELL} If the company is managed from your country of residence, it is generally taxable there. You report the formation to the tax office; in the US, the company files Form 5472 every year. The articles explain the process from formation to the tax return.`,
+    kurz: `A US company serves business in the US and the financing of your plans. ${KAPITAL} ${KEIN_STEUERMODELL} If the company is managed from your country of residence, it is generally taxable there. In Germany, you report the formation to the tax office; in the US, the company files Form 5472 every year. The articles explain the process from formation to the tax return.`,
     bloecke: [
       {
         typ: "verzeichnis", id: "gruendung", h2: "Before formation",
@@ -565,7 +565,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       // E-510 (13.11.2026): “fee” instead of “price”; about ourselves only: fees and services are set out in full before you sign (language guide 5.6 no. 12).
       beschreibung: "How to spot a reputable US formation provider: a contracting party on the register, a fee set in advance, applications prepared in full, admitted partners.",
     },
-    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     erschienen: ERSCHIENEN,
     kennung: "FG · 28",
     auge: "Knowledge · Providers",
@@ -594,7 +594,7 @@ export const WISSEN_EN: GlobalSeite[] = [
           { titel: "Fee and schedule of services in advance", text: "The contract states in writing what is included and what is charged from the second year. Recurring charges that only appear after signing are a warning sign." },
           { titel: "Statements on tax", text: "The claims “tax-free” or “no tax” leave the place of management out of account. A reputable provider names the tax liability in your country of residence and the reporting duties." },
           { titel: "Applications for accounts, cards and loans", text: "The schedule of services names every application the provider prepares and every one you submit yourself. A limit promised in advance is a warning sign." },
-          { titel: "Responsibility for tax and legal questions", text: "Tax and legal questions are answered only by tax advisers, US certified public accountants (CPAs) and lawyers admitted to practise. A formation service itself is not permitted to answer them." },
+          { titel: "Responsibility for tax and legal questions", text: "In Germany, only those authorised by law may assess your individual case: on tax, for example, tax advisers, lawyers and auditors (section 3 StBerG, the German Tax Advisory Act), and on legal questions generally lawyers (section 3 RDG, the German Legal Services Act). Before the US tax authority, the IRS, you can be represented by US certified public accountants (CPAs), enrolled agents and US attorneys. A formation service without this authorisation explains the process but does not assess your case." },
           { titel: "The US obligations", text: "A reputable provider names Form 5472, the state fee and the registered agent before you sign. For a missed filing, the IRS can impose a penalty." },
           { titel: "Access to your money", text: "The account holder is your company. A provider needs no power of attorney over your account and does not accept money on your behalf." },
           { titel: "Connections disclosed", text: "If partners have the same owner as the provider, its website says so openly." },
@@ -627,6 +627,10 @@ export const WISSEN_EN: GlobalSeite[] = [
     quellen: [
       { titel: "Companies House — FIAON LTD", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" },
       { titel: "Zefix — Swiss Central Business Name Index", url: "https://www.zefix.ch/de/search/entity/welcome" },
+      // E-641 (24.12.2026): see wissen.ts — other professions are authorised too (section 3 StBerG; IRS: enrolled agents).
+      { titel: "Section 3 StBerG — German Tax Advisory Act, authority to provide assistance in tax matters", url: "https://www.gesetze-im-internet.de/stberg/__3.html" },
+      { titel: "Section 3 RDG — German Legal Services Act, authority to provide out-of-court legal services", url: "https://www.gesetze-im-internet.de/rdg/__3.html" },
+      { titel: "IRS — Understanding tax return preparer credentials and qualifications", url: "https://www.irs.gov/tax-professionals/understanding-tax-return-preparer-credentials-and-qualifications" },
     ],
   },
 ];

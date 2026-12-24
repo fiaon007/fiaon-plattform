@@ -196,7 +196,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "EIN und ITIN beantragen — FIAON Global",
       beschreibung: "EIN für Ihre US-Gesellschaft, ITIN für Sie persönlich: Wir bereiten beide Anträge vollständig vor und reichen sie für Sie ein.",
     },
-    stand: STAND_A2,
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     kennung: "FG · 02",
     auge: "Leistung · EIN und ITIN",
     h1: "EIN und ITIN.",
@@ -228,13 +228,13 @@ export const LEISTUNGEN: GlobalSeite[] = [
           ["Voraussetzung", "eine eingetragene Gesellschaft", "ein steuerlicher Grund, den die IRS anerkennt"],
           ["Gebühr der IRS", "keine", "keine"],
           ["Wer die Nummer vergibt", "die IRS", "die IRS"],
-          ["Dauer laut IRS", "Fax etwa vier bis fünf Werktage, Post etwa vier Wochen", "etwa sieben Wochen, aus dem Ausland neun bis elf Wochen"],
-          // E-465 (29.10.2026): die heutige Praxis neben der Angabe der IRS (shared/fiaon-global-bundesstaaten.ts, EIN_ZEITEN).
-          ["Unsere Erfahrung, Herbst 2026", "Fax eher sechs bis acht Wochen", "wie laut IRS"],
+          ["Dauer laut IRS", "Fax in der Regel innerhalb von vier Werktagen, Post etwa vier Wochen", "etwa sieben Wochen, aus dem Ausland neun bis elf Wochen"],
+          // Eigene Erfahrung neben der Angabe der IRS; aus den Akten gemessen (E-641, 24.12.2026; vorher „eher sechs bis acht Wochen“).
+          ["Unsere Erfahrung, Herbst 2026", "Fax innerhalb von zwei Wochen", "wie laut IRS"],
         ],
         fuss: [
-          "Bearbeitungszeiten laut IRS (Stand Dezember 2026): EIN per Fax etwa vier bis fünf Werktage, per Post etwa vier Wochen; ITIN etwa sieben Wochen, zwischen Mitte Januar und Ende April sowie bei Anträgen aus dem Ausland neun bis elf Wochen.",
-          `Die Zeile „Unsere Erfahrung“ nennt die Zeiten aus unseren Mandaten, Stand November 2026.`,
+          "Bearbeitungszeiten laut IRS (Stand Dezember 2026): EIN per Fax in der Regel innerhalb von vier Werktagen, per Post etwa vier Wochen; ITIN etwa sieben Wochen, zwischen Mitte Januar und Ende April sowie bei Anträgen aus dem Ausland neun bis elf Wochen.",
+          `Die Zeile „Unsere Erfahrung“ nennt die Zeiten aus unseren Mandaten, Stand Dezember 2026.`,
         ],
       },
       {
@@ -486,7 +486,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       titel: "Form 5472 und US-Pflichten der LLC — FIAON Global",
       beschreibung: "Form 5472 mit Form 1120, Jahresmeldung, Registered Agent: Wir führen den Pflichtenkalender Ihrer US-Gesellschaft und erinnern Sie rechtzeitig.",
     },
-    stand: "2026-12-23", // E-629: gegengelesen, Zahlen 2027
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     kennung: "FG · 05",
     auge: "Leistung · US-Pflichten",
     h1: "Ihre US-Pflichten.",
@@ -506,7 +506,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       ["Bundesstaat", "Jahresmeldung oder Jahresgebühr, je nach Staat mit eigener Frist"],
       ["Registered Agent", "Jährlich — ohne ihn keine gültige Anschrift im Bundesstaat"],
     ],
-    kurz: "Eine US-Gesellschaft mit einem ausländischen Gesellschafter muss der IRS jedes Jahr Form 5472 zusammen mit Form 1120 übermitteln — auch ohne Umsatz. Hinzu kommen Jahresmeldung oder Jahresgebühr des Bundesstaats und der Registered Agent. Im Wohnsitzland ist die Beteiligung zu melden; wird die Gesellschaft von dort aus geführt, ist sie in der Regel dort steuerpflichtig. FIAON Global führt den Pflichtenkalender; die erste jährliche US-Meldung ist im ersten Jahr enthalten.",
+    kurz: "Eine US-Gesellschaft mit einem ausländischen Gesellschafter muss der IRS jedes Jahr Form 5472 zusammen mit Form 1120 übermitteln — auch ohne Umsatz. Hinzu kommen Jahresmeldung oder Jahresgebühr des Bundesstaats und der Registered Agent. In Deutschland ist die Beteiligung dem Finanzamt zu melden, in Österreich und der Schweiz gelten eigene Regeln; wird die Gesellschaft vom Wohnsitzland aus geführt, ist sie in der Regel dort steuerpflichtig. FIAON Global führt den Pflichtenkalender; die erste jährliche US-Meldung ist im ersten Jahr enthalten.",
     bloecke: [
       {
         typ: "tabelle", id: "kalender", h2: "Die Pflichten einer US-Gesellschaft im Jahr",

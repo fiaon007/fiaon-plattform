@@ -76,7 +76,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       titel: "Tochtergesellschaft in den USA gründen — FIAON Global",
       beschreibung: "Tochtergesellschaft in den USA: wann sie passt, LLC oder Corporation, Meldepflichten zu Hause. Gründung und Steuernummern in einem Mandat.",
     },
-    stand: STAND_A2,
+    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
     kennung: "FG · 11",
     auge: "Für wen · Mittelstand",
     h1: "Tochtergesellschaft in den USA.",
@@ -129,7 +129,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
         punkte: [
           "Wird die US-Tochter tatsächlich aus Deutschland, Österreich oder der Schweiz geleitet, kann sie dort steuerpflichtig sein. Wer die Tochter von wo aus leitet, klären Sie deshalb vor der Gründung mit Ihrem Steuerberater.",
-          "Die Beteiligung an einer ausländischen Gesellschaft ist dem Finanzamt zu melden — in Deutschland nach § 138 AO. Gehört eine Florida-LLC einer GmbH oder AG, gibt diese in Florida zudem eine eigene Steuererklärung ab (Form F-1120).",
+          "In Deutschland ist die Beteiligung an einer ausländischen Gesellschaft dem Finanzamt nach § 138 AO zu melden; in Österreich und der Schweiz gelten eigene Regeln. Gehört eine Florida-LLC einer GmbH oder AG, gibt diese in Florida zudem eine eigene Steuererklärung ab (Form F-1120).",
           "Verrechnungspreise zwischen Mutter und Tochter, Lohnbuchhaltung in den USA und Visa sind nicht Teil Ihres Mandats.",
         ],
       },

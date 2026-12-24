@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-641: Ratgeber auf Stand — EIN-Dauer, Kalifornien 400 $, neue Census-Zahlen, Meldepflicht Österreich, Anbieter-Prüfung
+
+- **Warum:** Fünf Angaben auf den Global-Seiten waren veraltet oder nicht belegt. Jede ist an der amtlichen Quelle nachgeprüft und auf Deutsch und Englisch berichtigt.
+- **EIN per Fax:** vorher „laut IRS etwa vier bis fünf Werktage, nach unserer Erfahrung eher sechs bis acht Wochen“, jetzt „laut IRS in der Regel innerhalb von vier Werktagen, nach unserer Erfahrung im Herbst 2026 innerhalb von zwei Wochen“ (Anleitung zu Form SS-4, Dezember 2026; eigene Akten). Die sechs bis acht Wochen waren eine Auskunft des Gründungspartners, keine eigene Messung. Der Telefonweg gilt nur für Gesellschaften, die außerhalb der USA gegründet wurden; im Fachwissen stand das noch anders.
+- **Kalifornien:** Beginnt das erste Steuerjahr 2027, 2028 oder 2029, kostet die Jahressteuer in diesem Jahr 400 $ statt 800 $ (Senate Bill 122). Steht jetzt im Kosten-Beitrag; auch der Rechner rechnet damit (er nahm vorher immer 800 $). Die Kalifornien-Seite nennt das Ende der Regel und beide Fälle.
+- **Census:** USA 2025 vorher 5.671.836, jetzt 5.696.742; Florida 2025 vorher 647.734, jetzt 649.821. Beide Meldungen reichen jetzt bis November 2026 (USA 5.763.799, Florida 674.772) und tragen das Datum 11.12.2026.
+- **Meldepflicht:** Der gemeinsame Hinweis sagte auch für Österreich und die Schweiz, die Gründung sei dem Finanzamt zu melden. Belegt ist das für Deutschland (§ 138 AO). Jetzt: „in Österreich und der Schweiz gelten eigene Regeln“; die Österreich-Seite erklärt §§ 120 und 121 BAO.
+- **Anbieter prüfen, Punkt 5:** nennt jetzt auch Wirtschaftsprüfer und Enrolled Agents, mit § 3 StBerG, § 3 RDG und der IRS-Seite als Quelle.
+- **Bewusst nicht geändert:** `/start`, Preise, Verträge und Angebote. Vertrag und Angebot behalten den bisherigen Hinweis wortgleich (neue Konstante `GLOBAL_PFLICHTHINWEIS_VERTRAG`).
+- **Wo:** `shared/fiaon-global-seiten/` (Fakten, Leistungen, Wissen, `werkzeuge/llc-jahreskosten.ts`, `us-staaten/daten/ca.json`), `shared/fiaon-global.ts`, `shared/fiaon-global-bundesstaaten.ts`, `shared/fiaon-global-arbeitsablauf.ts`, `shared/fiaon-global-fach-steuern.ts`, `shared/fiaon-global-schlagzeilen.ts`; Prüfstände `pruef-global-arbeitsablauf`, `pruef-e530-a2-werkzeuge`, `pruef-e530-a2-inhalt`, `pruef-global-vertrag`, `pruef-individualangebot`, `pruef-global-office`.
+
 ## 24.12.2026 — E-642: Kopfbild für die Weihnachtsmails (zwei Bilddateien, kein Code)
 
 - **Warum:** Die persönlichen Weihnachtsmails des Gründers an Klienten, Interessenten und Partner zeigen oben ein Bild (verschneite Hütte, „Frohe Weihnachten“ bzw. „Merry Christmas“). Bilder in Mails laden wir immer von fiaon.com, weil eingebettete Bilder beim Speichern in Gmail verloren gehen (E-541).

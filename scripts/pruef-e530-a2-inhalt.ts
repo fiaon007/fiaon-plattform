@@ -104,7 +104,8 @@ abschnitt("A5a: US-Steuernummer — eine Zielseite");
       // Tag und Augenzeile tragen „EIN“/„ITIN“, nicht „Steuernummer“ (die Tag-Zeile steht im Browser im Link des Verzeichnisses).
       ok(!/steuernummer|tax (id|number)/i.test(s.auge), `${s.pfad}: Augenzeile „${s.auge}“ nennt „Steuernummer“`);
       verweisDa(s, "steuernummer");
-      ok(s.stand === STAND_A2, `${s.pfad}: Stand ${s.stand}, erwartet ${STAND_A2}`);
+      // E-641 (24.12.2026) vorher → nachher: „=== STAND_A2“ hätte jede spätere Nachprüfung einer einzelnen Seite verboten.
+      ok(s.stand >= STAND_A2, `${s.pfad}: Stand ${s.stand}, erwartet mindestens ${STAND_A2}`);
       wortregeln(s);
     }
   }

@@ -31,7 +31,7 @@
 // Rechnung für das zweite Betreuungsjahr gestellt wird. Die Marke dafür steht
 // hier EINMAL (JAHRESBETREUUNG_MARKE) — Liste, Akte und Chefbüro lesen sie.
 // ═══════════════════════════════════════════════════════════════════════════
-import { GLOBAL_PFLICHTHINWEIS, globalKatalog, globalPaket } from "@shared/fiaon-global";
+import { GLOBAL_PFLICHTHINWEIS_VERTRAG, globalKatalog, globalPaket } from "@shared/fiaon-global";
 import { globalLeitfaden } from "@shared/fiaon-global-vertrieb";
 import { globalWortPruefen, type GlobalWorthinweis } from "@shared/fiaon-global-wortregeln";
 import { ANGEBOT_GARANTIE_FEST, ANGEBOT_PFLICHTHINWEIS } from "@shared/fiaon-global-angebot";
@@ -555,7 +555,7 @@ export function nichtZusagen(opts: { angebot?: boolean } & { art?: string | null
     verbote: anweisungen(/^(NIE zusagen|Steuer und Recht)/),
     // Die zwei Antworten, mit denen er es dem Kunden sagt (Sie-Form) — wörtlich aus den Einwänden.
     saetze: kundensaetze(/^„(Bekomme ich dann sicher|Spare ich damit Steuern)/),
-    pflicht: [...GLOBAL_PFLICHTHINWEIS.de],
+    pflicht: [...GLOBAL_PFLICHTHINWEIS_VERTRAG.de],
     rollen: [...ROLLEN_SAETZE],
   };
 }

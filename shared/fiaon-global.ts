@@ -267,16 +267,39 @@ export function globalKapitalSpanne(sprache: "de" | "en" = "de"): string {
 // US-Gesellschaft verkauft, ohne die Steuerpflicht zu Hause, die jährlichen
 // US-Meldungen und die persönliche Haftung bei Firmenkarten zu nennen,
 // verschweigt, was der Kunde für seine Entscheidung braucht.
+//
+// E-641 (24.12.2026): Der erste Satz behauptete eine Meldepflicht „der Gründung“ auch für Österreich und die Schweiz. Belegt ist sie
+// nur für Deutschland (§ 138 Abs. 2 AO). In Österreich sind nach §§ 120, 121 BAO Umstände anzuzeigen, die eine Abgabepflicht begründen,
+// ändern oder beenden, und der Beginn eines Betriebs — die Gründung einer Auslandsgesellschaft nennt das Gesetz nicht.
+// Vorher → nachher: „…; die Gründung ist dem Finanzamt zu melden (in Deutschland nach § 138 AO).“ → der Satz unten.
+// Verträge, Angebote und die Akte im Office behalten ihren Wortlaut: GLOBAL_PFLICHTHINWEIS_VERTRAG.
 export const GLOBAL_PFLICHTHINWEIS = {
   de: [
-    "Eine US-Gesellschaft, die aus Deutschland, Österreich oder der Schweiz geführt wird, bleibt dort steuerpflichtig; die Gründung ist dem Finanzamt zu melden (in Deutschland nach § 138 AO).",
+    "Eine US-Gesellschaft, die aus Deutschland, Österreich oder der Schweiz geführt wird, bleibt dort steuerpflichtig. In Deutschland ist die Gründung dem Finanzamt zu melden (§ 138 AO); in Österreich und der Schweiz gelten eigene Regeln.",
     "In den USA gelten jährliche Meldepflichten, auch ohne Umsatz (Form 5472 mit Form 1120), dazu Staatsgebühren und die Kosten des Registered Agent.",
     "US-Firmenkarten setzen in der Regel die persönliche Haftung des Inhabers voraus.",
   ],
   en: [
-    "A US company that is managed from Germany, Austria or Switzerland remains taxable there; its formation must be reported to the tax office (in Germany under section 138 of the German Fiscal Code, AO).",
+    "A US company that is managed from Germany, Austria or Switzerland remains taxable there. In Germany, its formation must be reported to the tax office (section 138 of the German Fiscal Code, AO); Austria and Switzerland have their own rules.",
     "Annual filing duties apply in the United States even without revenue (Form 5472 with Form 1120), along with state fees and the cost of the registered agent.",
     "US business credit cards generally require a personal guarantee from the owner.",
+  ],
+} as const;
+
+/**
+ * Dieselben drei Sätze im Wortlaut der Verträge und Angebote. Er ändert sich NICHT still mit der Webseite: Ein neuer Vertragstext braucht
+ * Justins Entscheidung (E-641, offen: Satz 1 auf den belegten Wortlaut der Webseite bringen).
+ */
+export const GLOBAL_PFLICHTHINWEIS_VERTRAG = {
+  de: [
+    "Eine US-Gesellschaft, die aus Deutschland, Österreich oder der Schweiz geführt wird, bleibt dort steuerpflichtig; die Gründung ist dem Finanzamt zu melden (in Deutschland nach § 138 AO).",
+    GLOBAL_PFLICHTHINWEIS.de[1],
+    GLOBAL_PFLICHTHINWEIS.de[2],
+  ],
+  en: [
+    "A US company that is managed from Germany, Austria or Switzerland remains taxable there; its formation must be reported to the tax office (in Germany under section 138 of the German Fiscal Code, AO).",
+    GLOBAL_PFLICHTHINWEIS.en[1],
+    GLOBAL_PFLICHTHINWEIS.en[2],
   ],
 } as const;
 

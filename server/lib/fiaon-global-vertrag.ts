@@ -70,7 +70,7 @@ import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
 import { FIAON_ENTITY } from "../fiaon-invoice";
 import { paketPreisCents } from "@shared/fiaon-pakete";
 import {
-  GLOBAL_AGENT, GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN, GLOBAL_GELD_ZURUECK, GLOBAL_VERTRAG_VERSION, GLOBAL_INKLUSIVE, GLOBAL_LAUFEND_VERTRAG, GLOBAL_VIP_REISE, inVertragssprache,
+  GLOBAL_AGENT, GLOBAL_PAKETE, GLOBAL_PFLICHTHINWEIS_VERTRAG, GLOBAL_ROLLEN, GLOBAL_GELD_ZURUECK, GLOBAL_VERTRAG_VERSION, GLOBAL_INKLUSIVE, GLOBAL_LAUFEND_VERTRAG, GLOBAL_VIP_REISE, inVertragssprache,
   GLOBAL_JAHRESBETREUUNG, globalPaket, globalKapital, type GlobalSchluessel,
 } from "@shared/fiaon-global";
 import { befugnisseHtml } from "@shared/fiaon-global-befugnisse";
@@ -139,7 +139,7 @@ const VERTRAG_PFLICHT_INSTITUT: Record<VertragSprache, string> = {
   en: "The institution alone decides on the account, the card and the limit.",
 };
 export function globalVertragPflichthinweise(sprache: VertragSprache): string[] {
-  const h = GLOBAL_PFLICHTHINWEIS[sprache];
+  const h = GLOBAL_PFLICHTHINWEIS_VERTRAG[sprache];
   return [h[0], h[1], `${h[2]} ${VERTRAG_PFLICHT_INSTITUT[sprache]}`];
 }
 

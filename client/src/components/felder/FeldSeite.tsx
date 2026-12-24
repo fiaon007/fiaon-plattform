@@ -30,7 +30,7 @@ function Verwandt({ slugs }: { slugs: string[] }) {
   const vz = useVz(); const w = useWelt(); const t = useWorte(); const b = useBild(); const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>();
   return (
     <section className="fl-verwandt" data-ton="nacht"><div className="fl-kopf gleit" ref={da}><p className="fl-auge">{t.auge.verwandt}</p><h2>{t.passt}</h2></div>
-      <div className="fl-tri gleit" ref={da2}>{slugs.map((k) => { const v = vz.feld(k); return <a key={k} href={w.zu(k)}><img src={b(v.bild)} alt="" style={{ objectPosition: v.lage }} loading="lazy" /><div><b>{v.name}</b><span>{v.zeile}</span><i aria-hidden="true"><Pfeil /></i></div></a>; })}</div>
+      <div className="fl-tri gleit" ref={da2}>{slugs.map((k) => { const v = vz.feld(k); return <a key={k} href={w.zu(k)}><img src={b(v.bild)} alt="" style={{ objectPosition: v.lage }} loading="lazy" /><div><b><Saetze text={v.name} /></b><span>{v.zeile}</span><i aria-hidden="true"><Pfeil /></i></div></a>; })}</div>
     </section>
   );
 }

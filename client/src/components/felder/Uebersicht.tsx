@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Schluss } from "./FeldSeite";
 import { Fuss, Kopf } from "./Rahmen";
-import { Pfeil, Szene, Worte, ruhig, springe, useBild, useDa, useMitte, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
+import { Pfeil, Saetze, Szene, Worte, ruhig, springe, useBild, useDa, useMitte, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
 import { ANLASS_LEISTUNGEN } from "@shared/fiaon-felder/worte";
 import { UEBERSICHT_TEXTE } from "@shared/fiaon-felder/global";
 import { AbschnittAnsicht } from "./Abschnitte";
@@ -29,7 +29,7 @@ function Felder() {
   return (
     <section className="ub-felder" id="felder" data-ton="nacht"><div className="ub-schau" aria-hidden="true">{Array.from(new Set([...GRUPPEN.map((g) => g.bild), ...(blick ? [feld(blick).bild] : [])])).map((x) => <img key={x} src={b(x, true)} srcSet={`${b(x, true)} 960w, ${b(x)} 2200w`} sizes="(max-width: 900px) 100vw, 43vw" alt="" loading="lazy" className={x === gezeigt ? "an" : ""} />)}
         <p className="ub-zahl"><b key={aktiv}>{aktiv + 1}</b><span>{tw.von} {GRUPPEN.length}</span><i>{GRUPPEN.map((g, i) => <u key={g.id} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></p></div>
-      <div className="ub-liste">{GRUPPEN.map((g, i) => <div key={g.id} ref={ref(i) as never} className={i === aktiv ? "an" : ""}><p className="fl-auge">{g.satz}</p><h2>{g.name}</h2><ul>{felderVon(g.id).map((x) => <li key={x.slug}><a href={w.zu(x.slug)} onMouseEnter={() => setBlick(x.slug)} onMouseLeave={() => setBlick(null)} onFocus={() => setBlick(x.slug)} onBlur={() => setBlick(null)}><b>{x.name}</b><span>{x.zeile}</span><Pfeil /></a></li>)}</ul></div>)}</div>
+      <div className="ub-liste">{GRUPPEN.map((g, i) => <div key={g.id} ref={ref(i) as never} className={i === aktiv ? "an" : ""}><h2>{g.name}</h2><p className="ub-satz">{g.satz}</p><ul>{felderVon(g.id).map((x) => <li key={x.slug}><a href={w.zu(x.slug)} onMouseEnter={() => setBlick(x.slug)} onMouseLeave={() => setBlick(null)} onFocus={() => setBlick(x.slug)} onBlur={() => setBlick(null)}><b><Saetze text={x.name} /></b><span>{x.zeile}</span><Pfeil /></a></li>)}</ul></div>)}</div>
     </section>
   );
 }
@@ -49,7 +49,7 @@ export default function Uebersicht({ fuss }: { fuss?: ReactNode }) {
         <Haupt /><Wegweiser /><Felder />
         <section className="fl-ab a-grenzen t-tiefe" data-ton="tiefe"><div className="fl-kopf gleit" ref={da3}><p className="fl-auge">{tw.auge.grenzen}</p><h2>{t.gilt}</h2></div><ul className="gleit ub-vier" ref={da}>{t.grundsaetze.map(([a, s]) => <li key={a} data-zl=""><h3>{a}</h3><p>{s}</p></li>)}</ul></section>
         <section className="fl-ab ub-weitere t-papier" data-ton="papier"><div className="fl-kopf gleit" ref={da4}><p className="fl-auge">{tw.auge.verwandt}</p><h2>{u.weitereH2}</h2></div><div className="ub-tafel gleit" ref={da2}>{vz.gruppenWeitere.map((g) => <div key={g.id}><h3>{g.name}</h3><ul>{vz.felderVon(g.id).map((x) => <li key={x.slug}><a href={w.zu(x.slug)}><span>{x.name}</span><em>{x.zeile}</em><Pfeil /></a></li>)}</ul></div>)}</div></section>
-        <AbschnittAnsicht a={{ art: "fragen", ton: "nacht", h2: u.fragenH2, fragen: u.fragen.map((x) => ({ ...x })) }} slug="leistungen" />
+        <AbschnittAnsicht a={{ art: "fragen", ton: "nacht", auge: "", h2: u.fragenH2, fragen: u.fragen.map((x) => ({ ...x })) }} slug="leistungen" />
         <Schluss h2={t.schlussH2} text={t.schlussText} bild="fassade" />
       </main>{fuss ?? <Fuss />}
     </div>

@@ -46,7 +46,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "Gut zu wissen", punkte: ["Per Telefon oder Video", "Auf Deutsch oder Englisch", "Ihr Steuerberater darf gern dabei sein", "Vertraulich, auch wenn kein Mandat daraus wird"] },
     },
-    { art: "bildband", bild: "tisch", alt: "Ein leeres Blatt und ein Stift auf einer dunklen Schieferplatte, darüber das Schattenmuster eines Fensters.", satz: "Was ist? Was soll werden? Was steht im Weg?", zeile: "Drei Sätze auf einem Blatt. Damit fangen wir an." },
+    { art: "bildband", bild: "tisch", lage: "68% 50%", alt: "Ein leeres Blatt und ein Stift auf einer dunklen Schieferplatte, darüber das Schattenmuster eines Fensters.", satz: "Was ist? Was soll werden? Was steht im Weg?", zeile: "Drei Sätze auf einem Blatt. Damit fangen wir an." },
     {
       art: "fragen", ton: "tiefe", h2: "Vor dem Termin.",
       fragen: [

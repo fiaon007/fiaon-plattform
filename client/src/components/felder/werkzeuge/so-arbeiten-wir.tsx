@@ -33,7 +33,7 @@ const AM = { wir: "Am Zug: FIAON", sie: "Am Zug: Sie", beide: "Am Zug: beide" };
 export default function Mandatslinie() {
   const [a, setA] = useState(0); const [i, setI] = useState(0); const [von, setVon] = useState(false); const ref = useRef<HTMLDivElement>(null);
   // Die Linie läuft einmal von selbst, sobald sie im Bild ist, und hört auf, wenn jemand klickt.
-  useEffect(() => { if (ruhig() || von) return; const el = ref.current; if (!el) return; let t = 0; const io = new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = window.setInterval(() => setI((x) => (x + 1) % 5), 3200); }, { threshold: 0.4 }); io.observe(el); return () => { io.disconnect(); clearInterval(t); }; }, [von]);
+  useEffect(() => { if (ruhig() || von) return; const el = ref.current; if (!el) return; let t = 0; const io = new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = window.setInterval(() => setI((x) => { if (x >= 4) { clearInterval(t); return x; } return x + 1; }), 3200); }, { threshold: 0.4 }); io.observe(el); return () => { io.disconnect(); clearInterval(t); }; }, [von]);
   const s = ARTEN[a].s[i];
   return (
     <div className="saw" ref={ref}>

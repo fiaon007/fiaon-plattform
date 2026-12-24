@@ -5,6 +5,19 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-645, vierte Scheibe: letzte Funde der Sicht-Prüfung (Übersicht, Handy, einzelne Werkzeuge und Blätter)
+
+- **Warum:** Die acht Sicht-Prüfer haben nach der zweiten Scheibe ihre letzten Seiten abgeschlossen (148 Funde über alle 32 deutschen Seiten). Diese Scheibe behebt, was davon noch offen war.
+- **Übersicht der Leistungen:** Der Satz zu jeder Gruppe steht als ruhige Zeile unter dem Namen statt als gesperrte Großbuchstaben darüber. Über „Kurz gefragt.“ steht nicht mehr fast dasselbe noch einmal. Am Handy bleibt die Pfad-Pille in einer Zeile, und über dem stehenden Bild läuft kein Text mehr durch.
+- **Naht unter der Bühne:** Die Unterkante der Bühne schnitt ein Licht des Seitengrunds mittendurch und ließ rechts eine waagerechte Naht stehen. Das oberste Licht liegt jetzt ganz hinter der Bühne.
+- **Titel in Karten:** „US-Gesellschaft“ und ähnliche Wörter brechen in den Karten „Das passt dazu“ und in der Übersicht nicht mehr am Bindestrich.
+- **Handy:** Im Ablauf mit stehendem Bild ist jeder Schritt voll lesbar (vorher blass, bis er die Bildschirmmitte erreichte). Im Standort-Werkzeug sind die Achsennamen des Profils lesbar groß. Im Kapital-Werkzeug ist „Reserve“ nicht mehr abgeschnitten. Auf „Erstgespräch“ zeigt das große Bild Blatt und Stift statt nur einer leeren Fläche.
+- **Musterblätter:** Auf „Industrie“ waren die vier Balken nur Stummel (Stückzahlen als Prozent gelesen); sie zeigen jetzt die Verhältnisse. Drei Blätter in einem Band stehen als Gruppe mittig.
+- **Werkzeug „So sieht Ihr Mandat aus“:** Es lief endlos im Kreis weiter, während man las. Jetzt läuft es einmal bis zur letzten Station und bleibt dort.
+- **Bilder:** „So arbeiten wir“ zeigt am Schluss das Bühnenbild statt desselben Sessels wie die Karte direkt darüber.
+- **Bewusst nicht geändert:** Texte, Angebote, Rechnungen der Werkzeuge. Keine Migration.
+- **Wo:** `client/src/styles/felder.css`, `felder-uebersicht.css`, `client/src/components/felder/` (`Uebersicht.tsx`, `FeldSeite.tsx`, `werkzeuge/so-arbeiten-wir.tsx` + `en/`, `werkzeuge/*.css`), `shared/fiaon-felder/seiten/` (`industrie`, `erstgespraech`, `so-arbeiten-wir`, je mit `en/`: nur Bildangaben und Balkenbreiten).
+
 ## 24.12.2026 — E-645, dritte Scheibe: Bedienung mit der Tastatur, Zählwerk, Druck, englische Musterblätter
 
 - **Warum:** Der Prüfer für den Code der Leistungsseiten hat 19 Stellen gefunden, die Sicht-Prüfer weitere Kleinigkeiten. Alles davon betrifft, wie sich die Seiten bedienen und lesen lassen.

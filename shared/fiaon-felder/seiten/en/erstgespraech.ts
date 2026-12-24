@@ -46,7 +46,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "Good to know", punkte: ["By telephone or video", "In German or English", "Your tax adviser is welcome to join", "Confidential, even if no engagement follows"] },
     },
-    { art: "bildband", bild: "tisch", alt: "A blank sheet of paper and a pen on a dark slate surface, with the shadow pattern of a window falling across it.", satz: "Where do things stand? What should change? What is in the way?", zeile: "Three sentences on one sheet. That is where we begin." },
+    { art: "bildband", bild: "tisch", lage: "68% 50%", alt: "A blank sheet of paper and a pen on a dark slate surface, with the shadow pattern of a window falling across it.", satz: "Where do things stand? What should change? What is in the way?", zeile: "Three sentences on one sheet. That is where we begin." },
     {
       art: "fragen", ton: "tiefe", h2: "Before the appointment.",
       fragen: [

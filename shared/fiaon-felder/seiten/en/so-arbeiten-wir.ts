@@ -62,6 +62,6 @@ const s: FeldSeite = {
     },
   ],
   verwandt: ["erstgespraech", "standortbestimmung", "us-firmengruendung"],
-  schluss: { h2: "What should be different in a year?", text: "We begin with this question. Thirty minutes are enough for a first answer.", bild: "sessel" },
+  schluss: { h2: "What should be different in a year?", text: "We begin with this question. Thirty minutes are enough for a first answer.", bild: "treppe" },
 };
 export default s;

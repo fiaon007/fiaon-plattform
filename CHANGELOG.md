@@ -16,6 +16,8 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Klienten-Portal:** Wer ein Hausporträt hat (Justin, Florentine, Daniel und das Team der Seite /team), erscheint im Portal mit diesem Bild statt mit dem selbst hochgeladenen; bei Justins Porträt steht der KI-Hinweis. Überall im Portal dieselbe Schrift. Die Hotline-Nummern auf „Nachrichten“ waren weiß auf hellem Grund und sind jetzt lesbar. Die Kontakt-Kachel der Übersicht ist aufgebaut wie die Kacheln daneben.
 - **Bewusst nicht geändert:** `/start`, die Startseite (bis auf die Fotos), Verträge, Honorare, Rechner-Logik, Zugänge und Daten im Portal. Keine Migration.
 - **Wo:** `client/src/styles/felder.css`, `felder-uebersicht.css`, `client/src/components/felder/`, `shared/fiaon-felder/worte.ts`, `client/public/portraits/`, `client/public/felder/`, `shared/fiaon-portraits.ts`, `shared/fiaon-global-team.ts`, `server/lib/fiaon-global-bereich.ts`, `client/src/pages/global-portal.tsx`, `client/src/styles/global-portal-glas.css`, Vorschau `portal-vorschau/`.
+- **Prüfstand:** `scripts/pruef-kapital-fassung-c.ts` erwartet die Adresse eines Hausporträts jetzt mit dem neuen Stand (`/portraits/<kürzel>.jpg?v=…`). Vorher verglich er die Adresse ohne Stand und wäre mit den neuen Fotos an zwei Stellen rot geworden, obwohl das Angebot richtig ist.
+
 ## 24.12.2026 — E-641: Ratgeber auf Stand — EIN-Dauer, Kalifornien 400 $, neue Census-Zahlen, Meldepflicht Österreich, Anbieter-Prüfung
 
 - **Warum:** Fünf Angaben auf den Global-Seiten waren veraltet oder nicht belegt. Jede ist an der amtlichen Quelle nachgeprüft und auf Deutsch und Englisch berichtigt.

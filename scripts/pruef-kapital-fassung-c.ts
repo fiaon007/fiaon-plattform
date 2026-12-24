@@ -549,7 +549,9 @@ abschnitt("7b Ihr Team — Einlesen, Fotos nur hinter dem Link, Prüfsumme unver
   const sT = C.kapitalCSeite(DT, TOKEN);
   const tm = sT.ansprechpartner.team;
   ok(tm.length === 7 && tm.map((t) => t.name).join("|") === parT.team.map((t) => t.name).join("|"), "Seite: das ganze Team in der Reihenfolge der Datei");
-  ok(tm[0].foto === "/portraits/muster.jpg", "haus:<kürzel> → echtes Porträt des Hauses (/portraits/<kürzel>.jpg)", tm[0].foto);
+  // E-645 (24.12.2026): Alle Hausporträts tragen einen Stand (?v=…), damit der Browser neu gesetzte Bilder holt.
+  const HAUSBILD = /^\/portraits\/muster\.jpg(\?v=[\d-]+)?$/;
+  ok(HAUSBILD.test(String(tm[0].foto)), "haus:<kürzel> → echtes Porträt des Hauses (/portraits/<kürzel>.jpg)", tm[0].foto);
   ok(tm[1].foto === `/api/fiaon/global/angebot/${T_ENC}/bild/team-konrad-kontrollmann.webp` && tm[2].foto === `/api/fiaon/global/angebot/${T_ENC}/bild/team-petra-pruefling.webp`,
     "Bildname → Adresse hinter dem persönlichen Link (Token kodiert)", [tm[1].foto, tm[2].foto]);
   ok(tm[3].foto === null && tm[4].foto === null && tm[5].foto === null && tm[6].foto === null, "ohne Foto, KI-Porträt, fremde Adresse, Pfad → Initialen (foto null)", tm.slice(3).map((t) => t.foto));
@@ -559,7 +561,7 @@ abschnitt("7b Ihr Team — Einlesen, Fotos nur hinter dem Link, Prüfsumme unver
     && sT.ansprechpartner.titel === "Ihr Ansprechpartner", "Texte wie Fassung A/B: „Ihr Team“ / „Diese Menschen arbeiten an Ihrem Auftrag mit.“ unter „Ihr Ansprechpartner“");
   ok(sT.bildnachweis === "Bildnachweis: Teamfotos teils Symbolbilder." && sT.bildnachweis === K.kapitalBildnachweis(parT), "Bildnachweis wie A/B, sobald ein Foto am Angebot liegt");
   const ohneToken = C.kapitalCSeite(DT).ansprechpartner.team;
-  ok(ohneToken[0].foto === "/portraits/muster.jpg" && ohneToken[1].foto === null && ohneToken[2].foto === null, "ohne Link (kein Token): Fotos am Angebot → Initialen, Porträt des Hauses bleibt");
+  ok(HAUSBILD.test(String(ohneToken[0].foto)) && ohneToken[1].foto === null && ohneToken[2].foto === null, "ohne Link (kein Token): Fotos am Angebot → Initialen, Porträt des Hauses bleibt");
   const nurHaus = C.kapitalCSeite({ ...D, parameter: C.kapitalCParameterAus({ ...PAR, team: [{ name: "Paula Probehaus", rolle: "Muster", foto: "haus:muster" }] }) }, TOKEN);
   ok(nurHaus.bildnachweis === "" && nurHaus.ansprechpartner.team.length === 1, "nur Porträts des Hauses → kein Bildnachweis");
   const leer = C.kapitalCSeite(D, TOKEN);

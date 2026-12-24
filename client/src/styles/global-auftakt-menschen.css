@@ -99,7 +99,7 @@
 .at-g-team[data-n="2"] .at-team-reihe { padding: 0 calc(var(--e) * 4); }
 .at-g-team[data-n="2"] .at-mensch { width: 50%; }
 .at-g-team[data-n="2"] .at-mensch-glas { width: calc(var(--e) * 43); }
-.at-g-team[data-n="2"] .at-mensch-bild:not([data-wer="justin"]) { --ty: .46; --th: .72; }
+.at-g-team[data-n="2"] .at-mensch-bild { --ty: .46; --th: .72; }
 .at-g-team[data-n="2"] .at-mensch:nth-child(1) .at-mensch-glas { transform: perspective(1200px) rotateY(6deg); }
 .at-g-team[data-n="2"] .at-mensch:nth-child(2) .at-mensch-glas { transform: perspective(1200px) rotateY(-6deg); }
 .at-g-team:is([data-n="1"], [data-n="2"]) .at-mensch-name { font-size: max(13px, calc(var(--e) * 3.6)); }

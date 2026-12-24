@@ -14,16 +14,10 @@
   left: calc(100cqw * var(--tx) - var(--s) * var(--fx)); top: calc(100cqh * var(--ty) - var(--s) * var(--fy));
 }
 .at-mensch-bild { --tx: .5; --ty: .42; --th: .66; }
-/* die mittleren Bilder (/portraits/mittel) */
-:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="justin"] { --fx: .6; --fy: .488; --fh: .834; --ty: .486; --th: .836; }
-:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="florentine"] { --fx: .45; --fy: .363; --fh: .573; }
-:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="daniel"] { --fx: .553; --fy: .39; --fh: .576; }
-/* dieselbe Abfrage wie <source> in Menschen.tsx: hier kommt das große, weiter gefasste Bild */
-@media (min-width: 761px) and (min-resolution: 1.5dppx) {
-  .at-mensch-bild[data-wer="justin"] { --fx: .6; --fy: .482; --fh: .831; --ty: .48; --th: .833; }
-  .at-mensch-bild[data-wer="florentine"] { --fx: .49; --fy: .3125; --fh: .4875; }
-  .at-mensch-bild[data-wer="daniel"] { --fx: .539; --fy: .35; --fh: .405; }
-}
-/* Daniels Aufnahme ist sehr farbstark — eine Spur ruhiger, damit die drei zusammengehören. */
-:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="daniel"] img { filter: saturate(.82) contrast(.96); }
-:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="florentine"] img { filter: saturate(.92); }
+/* 24.12.2026 (E-645): Die Porträts sind seit heute einheitlich aufgenommen-gesetzt (Navy-Studio, gleicher Ausschnitt, gleiche
+   Farbstimmung) — in allen Größen (mittel 344 px, groß 800 px) sitzt die Augenmitte auf 39 % der Höhe und der Kopf misst die
+   halbe Bildhöhe. Gemessen je Bild (Apple Vision); die Sonderwerte je Aufnahme und die Farbfilter für Daniel und Florentine
+   entfallen. */
+:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="justin"] { --fx: .526; --fy: .383; --fh: .5; }
+:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="florentine"] { --fx: .487; --fy: .381; --fh: .5; }
+:is(.at-mensch-bild, .tl-foto, .at-w-foto)[data-wer="daniel"] { --fx: .485; --fy: .388; --fh: .5; }

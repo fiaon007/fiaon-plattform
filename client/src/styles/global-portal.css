@@ -323,6 +323,7 @@ textarea.gp-eingabe { resize: vertical; min-height: 88px; }
 .gp-person b { display: block; font: 500 16px/1.3 var(--sans); color: var(--tinte); }
 .gp-person a { display: flex; align-items: center; gap: 6px; margin-top: 5px; font: 400 13px/1.3 var(--sans); color: var(--blau); text-decoration: none; overflow-wrap: anywhere; }
 .gp-person a:hover { text-decoration: underline; }
+.gp-person-ki { display: block; margin-top: 6px; font: 400 12px/1.3 var(--sans); color: var(--leise); } /* E-645: Hinweis am KI-Porträt (Art. 50 Abs. 4 KI-VO) */
 .gp-daten { margin: 0; display: flex; flex-direction: column; }
 .gp-zeile { display: grid; grid-template-columns: 1fr; gap: 3px; padding: 10px 0; border-bottom: 1px solid var(--stein-2); }
 .gp-zeile:last-child { border-bottom: 0; }

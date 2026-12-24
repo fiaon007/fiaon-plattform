@@ -37,7 +37,7 @@ function Winkel() {
 export default function PortalNav<K extends string>({ gruppen, seite, geh, marke, titel, person, texte, aktuellTitel }: {
   gruppen: NavGruppe<K>[]; seite: K; geh: (k: K) => void;
   marke: ReactNode; titel: string; aktuellTitel: string;
-  person: { name: string; rolle: string; bild?: string | null; onKlick: () => void } | null;
+  person: { name: string; rolle: string; bild?: string | null; bildHinweis?: string; onKlick: () => void } | null;
   texte: { navTitel: string; menue: string; schliessen: string; sicher: string; schreiben: string };
 }) {
   const [offen, setOffen] = useState<string | null>(null);
@@ -152,7 +152,7 @@ export default function PortalNav<K extends string>({ gruppen, seite, geh, marke
           <div className="gpn-rechts">
             {person && (
               <button type="button" className="gpn-person" onClick={person.onKlick} title={texte.schreiben}>
-                {person.bild ? <img src={person.bild} alt="" /> : <span aria-hidden="true">{person.name.slice(0, 1)}</span>}
+                {person.bild ? <img src={person.bild} alt="" title={person.bildHinweis} /> : <span aria-hidden="true">{person.name.slice(0, 1)}</span>}
                 <b>{person.name}</b>
               </button>
             )}
@@ -221,7 +221,7 @@ export default function PortalNav<K extends string>({ gruppen, seite, geh, marke
           {person && (
             <div className="gpn-mobil-fuss">
               <div className="gpn-mobil-person">
-                {person.bild ? <img src={person.bild} alt="" /> : <span aria-hidden="true">{person.name.slice(0, 1)}</span>}
+                {person.bild ? <img src={person.bild} alt="" title={person.bildHinweis} /> : <span aria-hidden="true">{person.name.slice(0, 1)}</span>}
                 <div><small>{person.rolle}</small><b>{person.name}</b></div>
               </div>
               <button type="button" className="gpn-mobil-knopf" onClick={() => { setMobil(false); person.onKlick(); }}>{texte.schreiben}</button>

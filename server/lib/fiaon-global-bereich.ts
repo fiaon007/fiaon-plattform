@@ -53,6 +53,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { createHash } from "node:crypto";
 import { sqlPool } from "./db-pool";
+import { hausPortraitFuer, portraitMitKi, portraitUrl } from "@shared/fiaon-portraits";
+import { visitenkarteFuerAgent } from "@shared/fiaon-visitenkarte";
 import { berlinToday, berlinDatum, berlinOffsetMinutes } from "./fiaon-time";
 import { isoTag } from "./fiaon-kuendigung-mitarbeiter";
 import { escapeHtml } from "./fiaon-html-pdf";
@@ -293,7 +295,7 @@ function dokumenteOffice(l: { status: GlobalBereichStatus; akte: any }): boolean
 }
 
 // ── Der Ansprechpartner, wie ihn der Kunde sieht ─────────────────────────────
-async function ansprechpartnerFuer(agentId: number | null): Promise<{ name: string; vorname: string; email: string; bild?: string; telefon?: string } | undefined> {
+async function ansprechpartnerFuer(agentId: number | null): Promise<{ name: string; vorname: string; email: string; bild?: string; bildKi?: boolean; telefon?: string } | undefined> {
   if (!agentId) return undefined;
   const [a] = (await sqlPool`
     SELECT name, first_name, email, avatar FROM fiaon_agents
@@ -301,7 +303,10 @@ async function ansprechpartnerFuer(agentId: number | null): Promise<{ name: stri
   if (!a) return undefined;
   const name = String(a.name || "").trim();
   const mail = String(a.email || "").trim().toLowerCase();
-  const bild = typeof a.avatar === "string" && a.avatar.startsWith("data:image/") ? a.avatar : undefined;
+  // E-645 (24.12.2026): Wer ein Hausporträt hat, zeigt im Portal dieses — einheitlicher Stil wie auf der Website. Sonst wie bisher das
+  // Bild aus dem eigenen Profil. Ein mit KI erstelltes Porträt (Justin) trägt den Hinweis mit (Art. 50 Abs. 4 KI-VO).
+  const haus = visitenkarteFuerAgent(agentId)?.kuerzel ?? hausPortraitFuer(name);
+  const bild = haus ? portraitUrl(haus) : typeof a.avatar === "string" && a.avatar.startsWith("data:image/") ? a.avatar : undefined;
   // E-451 (28.10.2026): Ist die zuständige Person einer der Ansprechpartner der Angebotsseite (gleiche Hausadresse), reist ihre
   // Geschäftsnummer mit — der Kunde behält beim Setzen der Zuständigkeit im Chefbüro dieselbe Nummer wie vorher (angebotsAnsprechpartner).
   const { ANGEBOT_ANSPRECHPARTNER } = await import("@shared/fiaon-global-angebot");
@@ -313,7 +318,7 @@ async function ansprechpartnerFuer(agentId: number | null): Promise<{ name: stri
     name, vorname: String(a.first_name || name.split(" ")[0] || "").trim(),
     // Nur eine Adresse des Hauses geht an den Kunden — nie die private eines Mitarbeiters.
     email: bekannt ? bekannt.email : mail.endsWith("@fiaon.com") ? mail : "welcome@fiaon.com",
-    ...(bild ? { bild } : {}), ...(telefon ? { telefon } : {}),
+    ...(bild ? { bild } : {}), ...(haus && portraitMitKi(haus) ? { bildKi: true } : {}), ...(telefon ? { telefon } : {}),
   };
 }
 

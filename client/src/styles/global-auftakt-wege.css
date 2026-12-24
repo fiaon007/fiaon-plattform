@@ -120,8 +120,7 @@ html .at[data-at-kurz] :is(.at-g-bahn, .at-g-ebenen, .at-g-ring, .at-g-konto, .a
   box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(40, 141, 250, .22), 0 calc(var(--e) * 1.6) calc(var(--e) * 2.6) calc(var(--e) * -1.2) rgba(18, 40, 74, .45);
 }
 .at-w-mensch[data-wer="justin"] .at-w-foto { width: calc(var(--e) * 9.2); height: calc(var(--e) * 9.2); }
-.at-w-foto[data-wer="justin"] { --tx: .6; }
-.at-w-foto:not([data-wer="justin"]) { --tx: .5; --ty: .46; --th: .74; }
+.at-w-foto { --tx: .5; --ty: .46; --th: .74; } /* E-645: alle drei Porträts haben denselben Ausschnitt */
 /* Art. 50 Abs. 4 KI-VO: direkt unter Justins Bild, gut lesbar (wie .at-mensch-ki, ≈ 9 : 1). */
 .at-w-ki { position: absolute; left: 50%; top: calc(100% + var(--e) * .55); transform: translateX(-50%); white-space: nowrap; font-weight: 400; font-size: max(calc(var(--e) * 1.02), 10.5px); line-height: 1.25; letter-spacing: .015em; color: #2c4166; }
 .at-w-zeile { margin-top: calc(var(--e) * 2.9); text-align: center; white-space: nowrap; font-weight: 400; font-size: max(calc(var(--e) * 1.3), 11px); line-height: 1.3; color: var(--at-w-tinte); }

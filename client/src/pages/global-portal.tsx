@@ -28,6 +28,7 @@ import { ChevronDown, Loader2 } from "lucide-react";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
 import { GLOBAL_AGENT, GLOBAL_JAHRESBETREUUNG, globalAgentKontakt, globalPreisText } from "@shared/fiaon-global";
 import { ANGEBOT_MEIN_AUFTRAG } from "@shared/fiaon-global-angebot";
+import { KI_PORTRAIT_HINWEIS } from "@shared/fiaon-portraits";
 import { GLOBAL_FAHRPLAN, GLOBAL_TRESOR, globalJetztStation, globalNaechsterSchritt, globalUsd, type GlobalTresorKategorie } from "@shared/fiaon-global-mandat";
 import { GLOBAL_ETAPPE_FUSSNOTE, usBundesstaatName, istHeimatMeldungSatz } from "@shared/fiaon-global-bereich";
 // 22.10.2026: die Werte der Stationen (EIN, ITIN-Maske, D-U-N-S, Telefon, Adressen, Konto) — eine Quelle mit dem Editor.
@@ -786,7 +787,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
       {/* ── Navigation (22.10.2026): schwebende Glasleiste mit Themen und Panel; am Telefon ein ganzseitiges Menü ── */}
       <PortalNav gruppen={navGruppen} seite={seite} geh={geh} titel={w.buero} aktuellTitel={w.seiten[seite]}
         marke={<a className="gp-logo" href="#uebersicht" onClick={(e) => { e.preventDefault(); geh("uebersicht"); }} aria-label={`FIAON Global · ${w.seiten.uebersicht}`}><FiaonWortmarke variante="global" hoehe="22px" /></a>}
-        person={ap ? { name: String(ap.name ?? apVorname), rolle: w.rolle, bild: ap.bild ?? null, onKlick: () => geh("anfragen", "schreiben") } : null}
+        person={ap ? { name: String(ap.name ?? apVorname), rolle: w.rolle, bild: ap.bild ?? null, bildHinweis: ap.bildKi ? KI_PORTRAIT_HINWEIS[s === "en" ? "en" : "de"] : undefined, onKlick: () => geh("anfragen", "schreiben") } : null}
         texte={{ navTitel: w.navTitel, menue: w.menue, schliessen: w.schliessen, sicher: w.sicher, schreiben: w.schreiben }} />
 
       <div className="gp-app">
@@ -851,7 +852,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   </div>
                   {ap && (
                     <div className="gp-widget gp-w-kontakt">
-                      {ap.bild ? <img src={ap.bild} alt="" /> : <span className="gp-w-mono" aria-hidden="true">{(ap.vorname || ap.name || "F").slice(0, 1)}</span>}
+                      {ap.bild ? <img src={ap.bild} alt="" title={ap.bildKi ? KI_PORTRAIT_HINWEIS[s === "en" ? "en" : "de"] : undefined} /> : <span className="gp-w-mono" aria-hidden="true">{(ap.vorname || ap.name || "F").slice(0, 1)}</span>}
                       <div><b>{ap.name}</b><small>{w.rolle}</small>
                         {/* E-585 (18.12.2026): unsere Hotlines — ein Tipp ruft an. */}
                         <small className="gp-w-tel"><HotlineNummern en={s === "en"} /></small></div>
@@ -1235,6 +1236,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   <b>{ap.name}</b>
                   {ap.email && <a href={`mailto:${ap.email}`}>{ap.email}</a>}
                   {ap.telefon && <a href={`tel:${String(ap.telefon).replace(/\s/g, "")}`}>{ap.telefon}</a>}
+                  {ap.bildKi && <small className="gp-person-ki">{KI_PORTRAIT_HINWEIS[s === "en" ? "en" : "de"]}</small>}
                 </div>
               </div>
             ) : <p className="gp-leise">{a.status === "offen" ? t.seiteAnsprechLeer : t.seiteAnsprechTeam}</p>}

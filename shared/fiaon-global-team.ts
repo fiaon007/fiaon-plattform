@@ -36,9 +36,12 @@ export const GLOBAL_TEAM: readonly GlobalTeamPerson[] = [
   { kuerzel: "hermann-hakut", name: "Hermann Hakut", rolle: { de: "Logistik und Produktion", en: "Logistics and production" }, ki: true },
 ];
 
+/** Stand der Fotos: Die Dateien liegen 30 Tage im Browser-Speicher — neue Bilder unter altem Namen brauchen einen neuen Stand (E-645: einheitlicher Navy-Studio-Stil). */
+const FOTO_STAND = "2026-12-24";
+
 /** Kleines Porträt (168 × 168 px, WebP) — für Kacheln und Avatare. */
 export function teamFoto(kuerzel: string): string {
-  return `/portraits/klein/${kuerzel}.webp`;
+  return `/portraits/klein/${kuerzel}.webp?v=${FOTO_STAND}`;
 }
 
 /**
@@ -47,7 +50,7 @@ export function teamFoto(kuerzel: string): string {
  * nur weiter gefasst; die Angaben zu echt/KI oben gelten unverändert.
  */
 export function teamFotoMittel(kuerzel: string): string {
-  return `/portraits/mittel/${kuerzel}.webp`;
+  return `/portraits/mittel/${kuerzel}.webp?v=${FOTO_STAND}`;
 }
 
 /** Wie lange jede Person in der Kachel steht, bevor die nächste kommt (Justin: „2-Sekunden-Takt oder so“). */

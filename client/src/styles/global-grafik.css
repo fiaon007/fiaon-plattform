@@ -765,7 +765,7 @@
 /* Atmen: ein weicher Hof, der alle paar Sekunden einmal aufgeht — „hier ist ein Mensch“. */
 .fg-visitenkarte-bild::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(18,40,74,.18);opacity:0;animation:fg-vk-atmen 4.8s ease-out 1.6s 1 both} /* E-510: der Hof geht EINMAL auf — keine Schleife */
 .fg-visitenkarte-bild .innen{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#e8eef7;box-shadow:0 0 0 2px #fff}
-.fg-visitenkarte-bild img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 32%;transform:scale(1.32);transform-origin:50% 36%;
+.fg-visitenkarte-bild img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.08);transform-origin:50% 40%;
   animation:fg-vk-bild 1s var(--fg-ease) .2s both;transition:transform .7s var(--fg-ease)}
 .fg-visitenkarte-bild .monogramm{width:100%;height:100%;flex:none}
 .fg-visitenkarte-name{display:grid;gap:5px;min-width:0}
@@ -783,7 +783,7 @@
 .fg-visitenkarte-kontakt a:nth-child(2){animation:fg-vk-zeile .6s var(--fg-ease) .65s both}
 @media(hover:hover) and (pointer:fine){
   .fg-visitenkarte.mit-bild:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(12,26,46,.06),0 34px 60px -30px rgba(12,26,46,.5)}
-  .fg-visitenkarte.mit-bild:hover .fg-visitenkarte-bild img{transform:scale(1.4)}
+  .fg-visitenkarte.mit-bild:hover .fg-visitenkarte-bild img{transform:scale(1.16)}
   .fg-visitenkarte-kontakt a:hover{background:rgba(18,40,74,.05)}
   .fg-visitenkarte-kontakt a:hover span{background-size:100% 1px}
   .fg-visitenkarte-kontakt a:hover svg{transform:translateX(2px)}

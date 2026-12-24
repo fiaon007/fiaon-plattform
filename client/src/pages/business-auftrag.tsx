@@ -56,7 +56,7 @@ type Auftrag = {
   zahlung?: { status: string; zahlungsseite?: string };
   etappe: number; etappen: Etappe[]; stichtag?: string | null;
   naechsterSchritt?: { text: string; bis?: string | null } | null;
-  ansprechpartner?: { name: string; vorname?: string; email?: string; telefon?: string; bild?: string } | null;
+  ansprechpartner?: { name: string; vorname?: string; email?: string; telefon?: string; bild?: string; bildKi?: boolean } | null;
   gesellschaft?: { name?: string; form?: string; bundesstaat?: string; gegruendetAm?: string } | null;
   // E-443 (28.10.2026): „bitte neu“ — der Grund für eine fehlende Unterlage und was zusätzlich neu einzureichen ist.
   unterlagen: { art: string; titel: string; hinweis?: string; vorhanden: boolean; abgelehnt?: { grund: string } }[];

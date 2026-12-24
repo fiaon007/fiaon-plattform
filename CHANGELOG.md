@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-645: Leistungsseiten in der zweiten Fassung („Nachtglas“), Team-Fotos im einheitlichen Stil, Klienten-Portal aufgeräumt
+
+- **Warum:** Justin 24.12.: „Jede Seite viel hochwertiger, mehr Animationen, Farbverläufe passen noch nicht“, dazu „die Bilder der Mitarbeiter im einheitlichen Stil, auch im Klienten-Portal, und das Portal gleich mit optimieren“.
+- **Leistungsseiten (64 Adressen, Deutsch und Englisch):** Die Seiten tragen jetzt die Farben des Hauses (Navy und Glasblau statt fast Schwarz). Ein weicher Lichtgrund läuft durch die ganze Seite, dunkle Abschnitte haben keine Kante mehr. Helle Abschnitte sind runde Flächen. Knöpfe sind Pillen, Karten sind Glas. Jeder Abschnitt hat eine kleine Zeile über der Überschrift, die sagt, was er beantwortet. Unter der Bühne steht „Auf dieser Seite“ mit Sprüngen zu den Kapiteln, oben läuft eine feine Linie mit, die zeigt, wie weit man gelesen hat.
+- **Bewegung:** Inhalte gleiten nacheinander ein (30 px, 0,9 Sekunden, je Stück 0,12 Sekunden später, genau einmal). Zahlen zählen einmal hoch. Linien zeichnen sich. Nichts hängt mehr per JavaScript am Bildlauf; die Tiefe der Filme bewegt allein der Browser. Mit der Einstellung „weniger Bewegung“ steht alles sofort.
+- **Werkzeuge:** Jedes der 31 Werkzeuge sitzt in einem runden Glasrahmen. Die Rechnungen selbst sind unverändert.
+- **Handy:** Das Menü klappt die Leistungen direkt unter ihrem Feld auf. Der Knopf „Gespräch vereinbaren“ schwebt nur zwischen Bühne und Schluss.
+- **Team-Fotos:** Alle 19 Porträts haben denselben Navy-Studio-Grund, denselben Ausschnitt und dieselbe Farbstimmung. Es sind dieselben Aufnahmen wie vorher; getauscht ist nur der Hintergrund (auf dem Mac freigestellt, nichts neu erzeugt). Justins Dateien tragen weiter die maschinenlesbare KI-Kennzeichnung. Alle Foto-Adressen haben einen neuen Stand, damit Browser die neuen Bilder holen.
+- **Klienten-Portal:** Wer ein Hausporträt hat (Justin, Florentine, Daniel und das Team der Seite /team), erscheint im Portal mit diesem Bild statt mit dem selbst hochgeladenen; bei Justins Porträt steht der KI-Hinweis. Überall im Portal dieselbe Schrift. Die Hotline-Nummern auf „Nachrichten“ waren weiß auf hellem Grund und sind jetzt lesbar. Die Kontakt-Kachel der Übersicht ist aufgebaut wie die Kacheln daneben.
+- **Bewusst nicht geändert:** `/start`, die Startseite (bis auf die Fotos), Verträge, Honorare, Rechner-Logik, Zugänge und Daten im Portal. Keine Migration.
+- **Wo:** `client/src/styles/felder.css`, `felder-uebersicht.css`, `client/src/components/felder/`, `shared/fiaon-felder/worte.ts`, `client/public/portraits/`, `client/public/felder/`, `shared/fiaon-portraits.ts`, `shared/fiaon-global-team.ts`, `server/lib/fiaon-global-bereich.ts`, `client/src/pages/global-portal.tsx`, `client/src/styles/global-portal-glas.css`, Vorschau `portal-vorschau/`.
+
 ## 24.12.2026 — E-643: Social-Beiträge auf Englisch — eigener KI-Hinweis und das Profil auf der Website in der Sprache der Seite
 
 - **Warum:** Justin 24.12.: „Wir brauchen zusätzlich den Content auch auf Englisch.“ Dasselbe Instagram- und Facebook-Profil trägt ab heute jeden Beitrag auf Deutsch und auf Englisch, dazu einen zweisprachigen Film am Tag.

@@ -343,3 +343,24 @@
   .gp.gp-glas::before { display: none; }
   .gp-glas .gp-sperr { width: auto; margin: 0; padding: 24px; border-radius: 0; background: #12284a; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   E-645 (24.12.2026) — AUFRÄUMEN (Justin: „mehr als perfekt, clean, strukturiert“)
+   · Eine Schrift im ganzen Portal: Karten-Titel, Zahlen und Anfangsbuchstaben standen noch in der Serife der alten Fassung,
+     Seitentitel und Text in der Apple-Schrift. Jetzt überall die Apple-Schrift.
+   · Kontakt-Kachel der Übersicht: Augenzeile oben, Porträt und Name, Nummern in zwei Spalten, Knopf unten — wie die
+     Kacheln daneben. Das Porträt ist das einheitliche Hausporträt (56 px).
+   · Die Hotline-Zeile auf „Nachrichten“ war weiß auf hellem Grund und damit unsichtbar.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.gp.gp-glas { --serif: var(--ap); }
+.gp-glas .gp-w-kontakt { flex-direction: column; align-items: stretch; gap: 14px; }
+.gp-glas .gp-w-wer { display: flex; align-items: center; gap: 14px; flex: 1 1 auto; min-width: 0; }
+.gp-glas .gp-w-wer > div { flex: 1; min-width: 0; }
+.gp-glas .gp-w-kontakt img, .gp-glas .gp-w-mono { width: 56px; height: 56px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .46), 0 14px 26px -14px rgba(3, 12, 40, .8); }
+.gp-glas .gp-w-kontakt b { font: 400 18px/1.2 var(--ap); letter-spacing: -.01em; }
+.gp-glas .gp-w-kontakt small.gp-w-tel { display: grid; grid-template-columns: repeat(2, max-content); gap: 4px 16px; margin-top: 8px; }
+.gp-glas .gp-w-kontakt .gp-w-knopf { align-self: flex-start; }
+.gp-glas .gp-tel-zeile a { color: var(--blau); }
+.gp-glas .gp-tel-zeile a:hover { color: var(--navy); }
+.gp-glas .gp-person img, .gp-glas .gp-person-mono { box-shadow: 0 0 0 2px #fff, 0 12px 24px -14px rgba(12, 26, 46, .55); }
+@media (max-width: 420px) { .gp-glas .gp-w-kontakt small.gp-w-tel { grid-template-columns: 1fr; } }

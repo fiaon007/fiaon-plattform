@@ -1,0 +1,491 @@
+{
+ "ref": "FIAON-E456-MY1ZZ0YA-BILD2",
+ "token": "vorschau",
+ "auftrag": {
+  "ref": "FIAON-E456-MY1ZZ0YA-BILD2",
+  "status": "gestartet",
+  "sprache": "de",
+  "paket": "global_individuell",
+  "paketName": "Begleitvertrag",
+  "auftraggeber": "unternehmen",
+  "jahresbetreuung": false,
+  "jahresbetreuungPreisCents": null,
+  "firma": {
+   "name": "Prüfmuster Nordlicht GmbH",
+   "ort": "Musterstadt",
+   "land": "DE"
+  },
+  "zahlung": {
+   "status": "bezahlt"
+  },
+  "etappe": 0,
+  "etappen": [
+   {
+    "nr": 0,
+    "titel": "Auftrag angelegt",
+    "text": "Ihr Auftrag ist unterschrieben; Vertrag und Rechnung finden Sie auf dieser Seite. Mit dem Zahlungseingang beginnt die Arbeit, und Ihr Ansprechpartner vereinbart das Startgespräch.",
+    "stand": "jetzt",
+    "seit": "2026-12-16T20:11:37.941Z",
+    "imPaket": true
+   },
+   {
+    "nr": 1,
+    "titel": "Ihre LLC und Ihr Konto",
+    "text": "Anmeldung Ihrer Gesellschaft, Registered Agent, US-Adresse und Steuernummer (EIN) — danach bereiten wir die Eröffnung Ihres US-Geschäftskontos vor und begleiten sie.",
+    "stand": "offen",
+    "imPaket": true
+   },
+   {
+    "nr": 2,
+    "titel": "Erste Business-Karten",
+    "text": "Zum Start kleinere Rahmen. Wir bereiten jeden Antrag vollständig vor; Sie unterschreiben ihn.",
+    "stand": "offen",
+    "imPaket": true
+   },
+   {
+    "nr": 3,
+    "titel": "Weitere Karten und Kreditlinien",
+    "text": "Mit wachsender Kredithistorie Ihrer Gesellschaft folgen höhere Rahmen und erste Kreditlinien.",
+    "stand": "offen",
+    "imPaket": true
+   },
+   {
+    "nr": 4,
+    "titel": "Größere Finanzierungen",
+    "text": "Schritt für Schritt zum gemeinsamen Plan — jeder Antrag vollständig vorbereitet und begleitet bis zur Entscheidung.",
+    "stand": "offen",
+    "imPaket": true
+   },
+   {
+    "nr": 5,
+    "titel": "Abgeschlossen",
+    "text": "Die vereinbarte Begleitung ist abgeschlossen. Ihre Dokumente und Ihr Pflichtenkalender bleiben auf dieser Seite für Sie erreichbar.",
+    "stand": "offen",
+    "imPaket": true
+   }
+  ],
+  "gesellschaft": {
+   "name": "NORDLICHT HOLDINGS LLC",
+   "form": "LLC",
+   "bundesstaat": "Wyoming",
+   "bundesstaatCode": "WY",
+   "gegruendetAm": "2026-10-14",
+   "einVorhanden": true
+  },
+  "unterlagen": [
+   {
+    "art": "reisepass",
+    "titel": "Reisepass",
+    "hinweis": "Farbkopie der Seite mit Foto — für jede Gesellschafterin, jeden Gesellschafter und die Geschäftsführung ein eigenes Dokument.",
+    "vorhanden": false
+   }
+  ],
+  "dokumente": [
+   {
+    "id": 2,
+    "art": "gruendungsurkunde",
+    "artText": "Gründungsurkunde der US-Gesellschaft",
+    "name": "Articles_of_Organization.pdf",
+    "groesse": 352,
+    "von": "fiaon",
+    "am": "2026-12-24T20:11:38.075Z",
+    "url": "/api/fiaon/global/mein-auftrag/FIAON-E456-MY1ZZ0YA-BILD2/dokument/2?t=vorschau"
+   }
+  ],
+  "fristen": [
+   {
+    "id": 1,
+    "titel": "Jährliche US-Meldung der Gesellschaft (Form 5472 mit Form 1120)",
+    "faelligAm": "2027-04-15",
+    "erledigt": false,
+    "hinweis": "Allgemeiner gesetzlicher Termin für Gesellschaften in ausländischer Hand mit dem Kalenderjahr als Steuerjahr — die Meldung ist auch ohne Umsatz abzugeben. Fällt der Tag auf ein Wochenende oder einen Feiertag, gilt der nächste Werktag; eine Verlängerung ist auf Antrag möglich. Ihr Steuerberater bzw. US-CPA bestätigt die für Sie geltenden Fristen."
+   },
+   {
+    "id": 2,
+    "titel": "Jahresbericht des Bundesstaats Wyoming",
+    "faelligAm": "2027-10-01",
+    "erledigt": false,
+    "hinweis": "Wyoming erwartet den Jahresbericht am ersten Tag des Monats, in dem die Gesellschaft gegründet wurde. Ihr Steuerberater bzw. US-CPA bestätigt die für Sie geltenden Fristen."
+   },
+   {
+    "id": 3,
+    "titel": "Verlängerung des Registered Agent",
+    "faelligAm": "2027-10-14",
+    "erledigt": false,
+    "hinweis": "Der Registered Agent verlängert sich jedes Jahr zum Jahrestag der Gründung — mit der Jahresbetreuung kümmern wir uns darum. Möchten Sie ihn nicht fortführen, sagen Sie uns das spätestens sechs Wochen vorher: Eine US-Gesellschaft braucht durchgehend einen Registered Agent. Ihr Steuerberater bzw. US-CPA bestätigt die für Sie geltenden Fristen."
+   },
+   {
+    "id": 4,
+    "titel": "Jährliche US-Meldung der Gesellschaft (Form 5472 mit Form 1120)",
+    "faelligAm": "2028-04-15",
+    "erledigt": false,
+    "hinweis": "Allgemeiner gesetzlicher Termin für Gesellschaften in ausländischer Hand mit dem Kalenderjahr als Steuerjahr — die Meldung ist auch ohne Umsatz abzugeben. Fällt der Tag auf ein Wochenende oder einen Feiertag, gilt der nächste Werktag; eine Verlängerung ist auf Antrag möglich. Ihr Steuerberater bzw. US-CPA bestätigt die für Sie geltenden Fristen."
+   }
+  ],
+  "verlauf": [
+   {
+    "am": "2026-12-24T20:11:38.099Z",
+    "text": "Neues Dokument in Ihrem Tresor: Gründungsurkunde der US-Gesellschaft."
+   },
+   {
+    "am": "2026-12-24T20:11:38.031Z",
+    "text": "EIN erteilt."
+   },
+   {
+    "am": "2026-12-24T20:11:38.030Z",
+    "text": "Ihre EIN ist da."
+   },
+   {
+    "am": "2026-12-24T20:11:38.028Z",
+    "text": "Ihr Pflichtenkalender wurde um 4 Termine ergänzt."
+   },
+   {
+    "am": "2026-12-24T20:11:37.980Z",
+    "text": "Die Angaben zu Ihrer US-Gesellschaft wurden aktualisiert."
+   },
+   {
+    "am": "2026-12-24T20:11:37.969Z",
+    "text": "Erledigt: US-Adresse und Telefonnummer."
+   },
+   {
+    "am": "2026-12-24T20:11:37.969Z",
+    "text": "Ihre US-Telefonnummer ist eingerichtet."
+   },
+   {
+    "am": "2026-12-16T20:11:37.941Z",
+    "text": "Auftrag erteilt und unterschrieben — Begleitvertrag."
+   },
+   {
+    "am": "2026-12-16T20:11:37.941Z",
+    "text": "Ihr Auftrag ist gestartet."
+   }
+  ],
+  "uploadOffen": true,
+  "dokumentArten": [
+   {
+    "art": "reisepass",
+    "titel": "Reisepass"
+   },
+   {
+    "art": "adressnachweis",
+    "titel": "Adressnachweis"
+   },
+   {
+    "art": "registerauszug",
+    "titel": "Handelsregisterauszug"
+   },
+   {
+    "art": "gesellschafterliste",
+    "titel": "Gesellschafterliste"
+   },
+   {
+    "art": "namenswunsch",
+    "titel": "Namenswunsch für die US-Gesellschaft"
+   },
+   {
+    "art": "taetigkeitsbeschreibung",
+    "titel": "Beschreibung der Geschäftstätigkeit"
+   },
+   {
+    "art": "bank_unterlage",
+    "titel": "Unterlage für Bank oder Kartenherausgeber"
+   },
+   {
+    "art": "bank_vertrag",
+    "titel": "Bankvertrag oder Kontounterlage"
+   },
+   {
+    "art": "karten_unterlage",
+    "titel": "Kartenantrag oder -zusage"
+   },
+   {
+    "art": "kapital_vertrag",
+    "titel": "Kredit- oder Finanzierungsvertrag"
+   },
+   {
+    "art": "steuer",
+    "titel": "Steuerunterlage"
+   },
+   {
+    "art": "personalausweis",
+    "titel": "Personalausweis"
+   },
+   {
+    "art": "einkommensnachweis",
+    "titel": "Einkommensnachweis (z. B. Gehaltsnachweis)"
+   },
+   {
+    "art": "kontoauszug",
+    "titel": "Kontoauszug"
+   },
+   {
+    "art": "sonstiges",
+    "titel": "Sonstiges Dokument"
+   }
+  ],
+  "angebotUnterlagen": [],
+  "vertragUrl": "/api/fiaon/global/auftrag/FIAON-E456-MY1ZZ0YA-BILD2/vertrag.pdf?t=vorschau",
+  "rechnungUrl": "/api/fiaon/global/auftrag/FIAON-E456-MY1ZZ0YA-BILD2/rechnung.pdf?t=vorschau",
+  "portalNeu": true,
+  "gruss": {
+   "anrede": "Herr",
+   "nachname": "Prüfmann",
+   "vorname": "Max",
+   "name": "Max Prüfmann"
+  },
+  "vorschau": true,
+  "schritte": [
+   {
+    "schluessel": "name",
+    "etappe": 1,
+    "titel": "Name geprüft",
+    "text": "Hier prüfen wir Ihren Wunschnamen im Register des Bundesstaats.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "articles",
+    "etappe": 1,
+    "titel": "Gründung eingereicht",
+    "text": "Hier reichen wir die Gründungsunterlagen beim Bundesstaat ein.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "eingetragen",
+    "etappe": 1,
+    "titel": "Gesellschaft eingetragen",
+    "text": "Hier trägt der Bundesstaat Ihre Gesellschaft in sein Register ein.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "agent",
+    "etappe": 1,
+    "titel": "Registered Agent bestellt",
+    "text": "Der Registered Agent wird mit der Gründung bestellt und nimmt dann amtliche Post für Ihre Gesellschaft entgegen.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "adresse",
+    "etappe": 1,
+    "titel": "US-Adresse und Telefonnummer",
+    "text": "Ihre Gesellschaft hat eine Geschäftsadresse und eine Telefonnummer in den USA.",
+    "status": "erledigt",
+    "datum": "2026-12-24",
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "ein",
+    "etappe": 1,
+    "titel": "EIN der Gesellschaft",
+    "text": "Die US-Steuerbehörde hat Ihrer Gesellschaft die Steuernummer (EIN) erteilt.",
+    "status": "erledigt",
+    "datum": "2026-12-24",
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "operating_agreement",
+    "etappe": 1,
+    "titel": "Operating Agreement unterschrieben",
+    "text": "Der Gesellschaftsvertrag Ihrer LLC. Er kommt zur digitalen Unterschrift in Ihren Tresor.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "itin",
+    "etappe": 1,
+    "titel": "ITIN",
+    "text": "Die persönliche US-Steuernummer. Beantragt wird sie, sobald ein US-Steuergrund dafür vorliegt.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "konto",
+    "etappe": 1,
+    "titel": "US-Geschäftskonto",
+    "text": "Das Geschäftskonto Ihrer Gesellschaft: Antrag, Prüfung, Eröffnung.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "duns",
+    "etappe": 1,
+    "titel": "D-U-N-S-Nummer",
+    "text": "Die Nummer Ihrer Gesellschaft im Firmenverzeichnis — die Grundlage für ein Firmenprofil in den USA.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "karte_1",
+    "etappe": 2,
+    "titel": "Erste Firmenkarte",
+    "text": "Der erste Kartenantrag Ihrer Gesellschaft.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "kartenleiter",
+    "etappe": 3,
+    "titel": "Weitere Karten",
+    "text": "Die weiteren Kartenanträge in abgestimmter Reihenfolge.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   },
+   {
+    "schluessel": "kreditrahmen",
+    "etappe": 4,
+    "titel": "Kreditrahmen und Darlehen",
+    "text": "Die Anträge für Kreditrahmen und Darlehen Ihrer Gesellschaft.",
+    "status": "offen",
+    "datum": null,
+    "beantragtAm": null,
+    "hinweis": null
+   }
+  ],
+  "kapital": [],
+  "nachrichten": [],
+  "dienste": {
+   "gebucht": [],
+   "enthalten": [],
+   "freigegeben": [
+    "domain"
+   ]
+  },
+  "akte": {
+   "rechnungen": [],
+   "vertraege": [],
+   "pflicht": {
+    "vollstaendig": false,
+    "offen": 2,
+    "eintraege": [
+     {
+      "key": "fiaon_befugnisse",
+      "titel": "Ergänzung zu Ihrem Auftrag – Ihre Befugnisse für FIAON",
+      "text": "Was FIAON für Sie und Ihre Gesellschaft erledigen darf — einmal digital bestätigen.",
+      "art": "vollmacht",
+      "formular": true,
+      "stand": "wartet",
+      "dokumentId": 3,
+      "modus": "digital"
+     },
+     {
+      "key": "us_operating_agreement",
+      "titel": "Operating Agreement",
+      "text": "Der Gesellschaftsvertrag Ihrer LLC — vollständig vorbereitet, Sie unterschreiben digital.",
+      "art": "operating_agreement",
+      "formular": true,
+      "stand": "fehlt",
+      "dokumentId": null,
+      "modus": "digital"
+     }
+    ]
+   },
+   "zipUrl": "/api/fiaon/global/mein-auftrag/FIAON-E456-MY1ZZ0YA-BILD2/akte.zip?t=vorschau&vorschau=1"
+  },
+  "gesellschaftPlus": {
+   "ein": "12-3456789",
+   "usTelefon": "+13075550148"
+  },
+  "dokumentZusatz": {
+   "2": {
+    "kategorie": "gesellschaft",
+    "gelesen": false,
+    "istPdf": true
+   },
+   "3": {
+    "kategorie": "vollmacht",
+    "titel": "Ergänzung zu Ihrem Auftrag – Ihre Befugnisse für FIAON",
+    "gelesen": false,
+    "unterschrift": {
+     "gefordert": true,
+     "unterschrieben": false,
+     "am": null,
+     "name": null,
+     "modus": "digital"
+    },
+    "istPdf": true,
+    "pflichtKey": "fiaon_befugnisse"
+   }
+  },
+  "unterschriften": {
+   "3": {
+    "ansichtId": 3,
+    "namen": [
+     "Max Prüfmann"
+    ]
+   }
+  },
+  "neuigkeiten": {
+   "liste": [
+    {
+     "art": "unterschrift",
+     "titel": "Ein Dokument wartet auf Ihre Unterschrift",
+     "satz": "Ergänzung zu Ihrem Auftrag – Ihre Befugnisse für FIAON. Liegt bereit — Sie unterschreiben direkt hier im Portal.",
+     "ziel": "tresor",
+     "am": "2026-12-24T20:12:04.120Z",
+     "handeln": true,
+     "id": "unterschrift:3"
+    },
+    {
+     "art": "urkunde",
+     "titel": "Ihre Gründungsurkunde liegt bereit",
+     "satz": "Die amtliche Urkunde des Bundesstaats — sicher in Ihrem Tresor.",
+     "ziel": "tresor",
+     "am": "2026-12-24T20:11:38.075Z",
+     "id": "urkunde"
+    },
+    {
+     "art": "ein",
+     "titel": "Ihre EIN ist da",
+     "satz": "Die US-Steuernummer Ihrer Gesellschaft — zum Kopieren in Ihren Firmendaten.",
+     "ziel": "gesellschaft",
+     "am": "2026-12-24T20:11:38.031Z",
+     "gross": {
+      "titel": "EIN Ihrer Gesellschaft",
+      "wert": "12-3456789"
+     },
+     "id": "ein"
+    },
+    {
+     "art": "telefon",
+     "titel": "Ihre US-Telefonnummer ist da",
+     "satz": "Sie steht in Ihrem Portal unter „Nummer & Adressen“.",
+     "ziel": "adressen",
+     "am": "2026-12-24T20:11:37.969Z",
+     "gross": {
+      "titel": "Ihre US-Nummer",
+      "wert": "+1 307 555 0148"
+     },
+     "id": "telefon"
+    }
+   ],
+   "weitere": 0,
+   "stand": "2026-12-24T20:12:04.214Z",
+   "seit": "2026-12-16T20:11:37.941Z"
+  }
+ }
+}

@@ -100,7 +100,7 @@
 .gp-sprung button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--linie); background: var(--papier);
   font: 400 13px/1 var(--sans); color: var(--text); cursor: pointer; transition: border-color .2s, color .2s, transform .2s, box-shadow .2s; }
 .gp-sprung button:hover { color: var(--tinte); border-color: var(--blau-rand); transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgba(12,26,46,.35); }
-.gp-sprung i { min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font: 600 10.5px/1 var(--sans); font-style: normal; background: var(--licht); color: #fff; }
+.gp-sprung i { min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font: 500 10.5px/1 var(--sans); font-style: normal; background: var(--licht); color: #fff; }
 
 /* ── Raster ── */
 .gp-raster { max-width: 1240px; margin: 22px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
@@ -274,7 +274,7 @@ textarea.gp-eingabe { resize: vertical; min-height: 88px; }
 /* E-604: „Name ist dem Chat beigetreten“ — leise Zeile mittig, wie in Messengern; fette Wörter in Antworten. */
 .gp-beitritt { align-self: center; display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0 2px; font: 400 12px/1.3 var(--sans); color: var(--leise); text-align: center; }
 .gp-beitritt::before, .gp-beitritt::after { content: ""; flex: 1; height: 1px; background: var(--linie); }
-.gp-blase p strong { font-weight: 600; }
+.gp-blase p strong { font-weight: 500; }
 .gp-schreiben { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-top: 14px; }
 
 /* ── Kapital ── */

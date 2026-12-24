@@ -852,10 +852,14 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                   </div>
                   {ap && (
                     <div className="gp-widget gp-w-kontakt">
-                      {ap.bild ? <img src={ap.bild} alt="" title={ap.bildKi ? KI_PORTRAIT_HINWEIS[s === "en" ? "en" : "de"] : undefined} /> : <span className="gp-w-mono" aria-hidden="true">{(ap.vorname || ap.name || "F").slice(0, 1)}</span>}
-                      <div><b>{ap.name}</b><small>{w.rolle}</small>
-                        {/* E-585 (18.12.2026): unsere Hotlines — ein Tipp ruft an. */}
-                        <small className="gp-w-tel"><HotlineNummern en={s === "en"} /></small></div>
+                      {/* E-645: dieselbe Ordnung wie die beiden Kacheln daneben — Augenzeile oben, Inhalt, Knopf unten. */}
+                      <span className="gp-widget-auge">{w.rolle}</span>
+                      <div className="gp-w-wer">
+                        {ap.bild ? <img src={ap.bild} alt="" title={ap.bildKi ? KI_PORTRAIT_HINWEIS[s === "en" ? "en" : "de"] : undefined} /> : <span className="gp-w-mono" aria-hidden="true">{(ap.vorname || ap.name || "F").slice(0, 1)}</span>}
+                        <div><b>{ap.name}</b>
+                          {/* E-585 (18.12.2026): unsere Hotlines — ein Tipp ruft an. */}
+                          <small className="gp-w-tel"><HotlineNummern en={s === "en"} /></small></div>
+                      </div>
                       <button type="button" className="gp-w-knopf" onClick={() => geh("anfragen", "schreiben")}>{w.nachricht}</button>
                     </div>
                   )}

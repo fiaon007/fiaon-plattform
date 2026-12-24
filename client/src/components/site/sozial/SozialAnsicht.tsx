@@ -5,7 +5,8 @@
 // Instagram — der Link dorthin steht unten im Text). Folien
 // wischen (Scroll-Snap), Pfeiltasten und Knöpfe blättern, Escape schließt,
 // der Fokus bleibt im Dialog und kehrt danach zum Auslöser zurück. Erst hier
-// lädt das große Bild. KI-Inhalte tragen den Hinweis sichtbar (Art. 50 KI-VO).
+// lädt das große Bild. Der KI-Hinweis steht
+// oben neben dem Datum, immer im Blick (Art. 50 KI-VO) — nicht mehr auf dem Bild (E-640).
 //
 // Der Dialog hängt per Portal an <body>: Die Abschnitte der Bühne tragen
 // transform (Einblenden), darin wäre position:fixed an den Abschnitt gebunden.
@@ -120,7 +121,6 @@ export function SozialAnsicht({ post, w, aussehen, onSchliessen }: { post: Sozia
           </div>
           {/* Kein großes Abspiel-Zeichen: Videos laufen auf der Website nicht — ein Knopf, der nichts tut, wäre eine Falle. */}
           {istReel && <span className="sz-reel-marke"><ReelZeichen groesse={14} />{w.reel}</span>}
-          {post.ki && <span className="sz-ki gross">{w.kiHinweis}</span>}
           {n > 1 && (
             <>
               {/* aria-disabled statt disabled (Prüfung 06.10.2026): Ein deaktivierter Knopf verliert den Fokus — der fiele
@@ -134,7 +134,7 @@ export function SozialAnsicht({ post, w, aussehen, onSchliessen }: { post: Sozia
         <div className="sz-ansicht-text">
           <div className="sz-ansicht-kopf">
             <Profilbild groesse={36} ring={false} />
-            <div><b>fiaon.ltd</b>{datum && <small>{datum}</small>}</div>
+            <div><b>fiaon.ltd</b><small>{[datum, post.ki ? w.kiHinweis : ""].filter(Boolean).join(" · ")}</small></div>
             <button ref={zu} type="button" className="sz-ansicht-zu" onClick={schliessen} aria-label={w.schliessen}><SchliessenZeichen /></button>
           </div>
           {/* Der Titel ist der Arbeitsname aus dem Studio und steht meist wörtlich am Anfang der Caption — er benennt den
@@ -143,7 +143,6 @@ export function SozialAnsicht({ post, w, aussehen, onSchliessen }: { post: Sozia
           {post.text && <p className="sz-ansicht-caption" lang={lang}>{anzeigeText(post.text)}</p>}
           {post.hashtags.length > 0 && <p className="sz-ansicht-tags" lang={lang}>{post.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}</p>}
           {istReel && <p className="sz-ansicht-hinweis">{w.reelHinweis}</p>}
-          {post.ki && <p className="sz-ansicht-ki"><span className="sz-ki">{w.kiHinweis}</span></p>}
           {n > 1 && <p className="sz-ansicht-zaehler zahl" aria-live="polite">{w.folieVon(folie + 1, n)}</p>}
           {(post.links.instagram || post.links.facebook) && (
             <div className="sz-ansicht-links">

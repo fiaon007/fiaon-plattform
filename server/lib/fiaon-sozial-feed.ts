@@ -42,7 +42,7 @@ interface FeedEintrag { post: SozialFeedPost; zeit_ms: number; reihenfolge: numb
 
 /** Wie lange der Vorrat gilt. Die Antwort selbst trägt Cache-Control: public, max-age=300. */
 export const FEED_VORRAT_MS = 60_000;
-/** Mehr Posts liest der Feed nie (die Seite zeigt höchstens 12). */
+/** Mehr Posts liest der Feed nie (die Seite zeigt höchstens 24). */
 const FEED_ZEILEN_MAX = 500;
 /** Alt-Text auf der Website höchstens so lang (Karussell-Alt-Texte beschreiben alle Folien). */
 const ALT_MAX = 1000;
@@ -198,7 +198,7 @@ async function vorratHolen(): Promise<Vorrat> {
 }
 
 /**
- * GET /api/fiaon/social/feed?marke=fiaon|global|alle&thema=<slug>&n=1…12.
+ * GET /api/fiaon/social/feed?marke=fiaon|global|alle&thema=<slug>&n=1…24.
  * Wirft bei Datenbankfehlern — die Route antwortet dann 200 mit leerer Liste.
  */
 export async function sozialFeed(q: { marke?: unknown; thema?: unknown; n?: unknown }): Promise<SozialFeedAntwort> {

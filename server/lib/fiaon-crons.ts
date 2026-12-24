@@ -543,6 +543,11 @@ export const LAUF_FOLGEN: Record<string, { zweck: string; folge: string; fenster
     folge: "Geplante Posts gehen nicht raus — Instagram und Facebook bleiben still, obwohl im Studio alles freigegeben ist.",
     fenster: 2,
   },
+  social_web_bilder: {
+    zweck: "Kleine Bilder (480 px) für das Instagram-Fenster der Website rechnen",
+    folge: "Neue Beiträge laden auf der Startseite als großes Original — die Seite wird am Handy langsam.",
+    fenster: 3,
+  },
   meta_utm: {
     zweck: "Jede laufende Meta-Anzeige, die auf fiaon.com führt, bekommt einmal die utm-Parameter (Kampagne, Anzeigengruppe, Anzeige)",
     folge: "Neue Website-Anzeigen landen in Chefbüro › Besucher nur als „Facebook/Instagram“ — Kampagne und Kosten je Kauf sind nicht zuzuordnen.",

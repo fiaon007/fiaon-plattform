@@ -246,7 +246,7 @@ async function main() {
     ok(`Hashtags: ohne „#“, ohne Doppelte, höchstens ${FEED_HASHTAGS_MAX}`, h.join() === "Bonität,SCHUFA,Finanzwissen,KSV,FIAON", h);
     ok("Hashtags ohne Liste: aus der Caption", feedHashtags([], cap01).join() === "Bonität,SCHUFA,Finanzwissen,KSV,FIAON", feedHashtags([], cap01));
     ok("thema: klein, nur a–z0–9-_, sonst keins", feedThemaSlug("SCHUFA") === "schufa" && feedThemaSlug("../x") === null && feedThemaSlug("") === null && feedThemaSlug("a".repeat(41)) === null && feedThemaSlug("p-konto") === "p-konto");
-    ok("n: Standard 9, 1…12", feedAnzahl(undefined) === 9 && feedAnzahl("") === 9 && feedAnzahl("abc") === 9 && feedAnzahl("0") === 1 && feedAnzahl("99") === 12 && feedAnzahl("4") === 4);
+    ok("n: Standard 9, 1…24", feedAnzahl(undefined) === 9 && feedAnzahl("") === 9 && feedAnzahl("abc") === 9 && feedAnzahl("0") === 1 && feedAnzahl("99") === 24 && feedAnzahl("4") === 4);
     ok("marke: fiaon | global | sonst alle", feedMarke("fiaon") === "fiaon" && feedMarke("global") === "global" && feedMarke("FIAON") === "alle" && feedMarke(undefined) === "alle");
     const sort = [
       { id: 1, zeit_ms: 1000, reihenfolge: 2 }, { id: 2, zeit_ms: 3000, reihenfolge: null }, { id: 3, zeit_ms: 1000, reihenfolge: 7 }, { id: 4, zeit_ms: 1000, reihenfolge: 7 },

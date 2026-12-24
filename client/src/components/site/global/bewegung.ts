@@ -46,8 +46,10 @@ export function useEinmalSichtbar(ref: RefObject<Element | null>, schwelle = 0.3
     // 06.10.2026 (E-293, Scheibe B): Erst jetzt — mit JS und erlaubter Bewegung — steht der Startzustand (data-an="0":
     // Linien ungezeichnet, Knoten klein). Ohne JS, im Vorab-HTML und bei „weniger Bewegung“ bleibt der Endzustand.
     if (el.getAttribute("data-an") !== "0") el.setAttribute("data-an", "0");
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { an(); io.disconnect(); }
+    // E-640: ALLE Meldungen lesen, nicht nur die erste — nach einem schnellen Sprung kommen „draußen“ und „drin“ gebündelt;
+    // wer nur die erste liest, lässt den Abschnitt für immer unsichtbar.
+    const io = new IntersectionObserver((alle) => {
+      if (alle.some((e) => e.isIntersecting)) { an(); io.disconnect(); }
     }, { threshold: schwelle, rootMargin: rand });
     io.observe(el);
     // 06.10.2026 (E-293): Wer per Tastatur hineinkommt (Wegknoten sind Knöpfe), sieht sofort den Endzustand —
@@ -71,7 +73,7 @@ export function useEinmalSichtbar(ref: RefObject<Element | null>, schwelle = 0.3
 export function beobachteSichtbar(el: Element, bei: (sichtbar: boolean) => void): () => void {
   let imBild = false;
   const melden = () => bei(imBild && document.visibilityState === "visible");
-  const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([e]) => { imBild = e.isIntersecting; melden(); }, { threshold: 0.05 });
+  const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((alle) => { imBild = alle[alle.length - 1].isIntersecting; melden(); }, { threshold: 0.05 });
   if (io) io.observe(el); else { imBild = true; melden(); }
   document.addEventListener("visibilitychange", melden);
   return () => { io?.disconnect(); document.removeEventListener("visibilitychange", melden); };

@@ -1062,7 +1062,7 @@ export function feedThemaSlug(roh: unknown): string | null {
   const s = String(roh ?? "").trim().toLowerCase();
   return /^[a-z0-9][a-z0-9_-]{0,39}$/.test(s) ? s : null;
 }
-/** ?n=… 1…12, Standard 9. */
+/** ?n=… 1…24, Standard 9. */
 export function feedAnzahl(roh: unknown): number {
   const n = Number(roh);
   if (roh == null || roh === "" || !Number.isFinite(n)) return 9;

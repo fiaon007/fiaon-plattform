@@ -86,6 +86,11 @@ export function UnterleisteZeichen({ art }: { art: "start" | "suche" | "neu" | "
   return <svg {...svg(20)} strokeWidth={1.7}>{p}</svg>;
 }
 
+/** Der blaue Haken: Das Profil @fiaon.ltd ist auf Instagram verifiziert (24.12.2026 nachgesehen). */
+export function HakenZeichen() {
+  return <svg className="sz-haken" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0095f6" d="m12 1 2.7 2.3 3.5-.4 1.3 3.3 3.2 1.5-.5 3.5L24 14l-2.400 2.600-.2 3.500-3.500.5L15.700 23 12 21.900 8.300 23l-2.200-2.400-3.500-.5-.2-3.500L0 14l1.800-2.800-.5-3.500 3.200-1.500 1.300-3.300 3.500.4z" /><path d="m7.500 12.200 3.100 3.100 5.900-6.300" fill="none" stroke="#fff" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
 export function KettenZeichen() {
   return <svg {...svg(11)} strokeWidth={2}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" /></svg>;
 }

@@ -469,18 +469,20 @@ const KI_HINWEIS_IM_TEXT = /mit KI erstellt|KI-Figur|KI-generiert|teilweise mit 
 
 interface ProfilBeitrag { id: string; text: string; zeitMs: number; permalink: string | null; ki: boolean | null }
 
+/** So viele Beiträge liest der Abgleich je Kanal. */
+const PROFIL_LIMIT = 50;
 /** Das Profil lesen: die letzten 50 Beiträge auf Instagram und auf der Facebook-Seite (nur lesen). */
 async function profilLesen(g: GraphFn, seite: Seite, rechte: PostingRechte): Promise<{ instagram: ProfilBeitrag[]; facebook: ProfilBeitrag[] }> {
   const instagram: ProfilBeitrag[] = [];
   const facebook: ProfilBeitrag[] = [];
   if (rechte.instagram && seite.igId) {
-    const j = await g(`${seite.igId}/media`, { params: { fields: "id,caption,timestamp,permalink,is_ai_generated", limit: 50 } });
+    const j = await g(`${seite.igId}/media`, { params: { fields: "id,caption,timestamp,permalink,is_ai_generated", limit: PROFIL_LIMIT } });
     for (const m of (j?.data ?? []) as any[]) {
       instagram.push({ id: String(m.id), text: String(m.caption ?? ""), zeitMs: Date.parse(String(m.timestamp)), permalink: m.permalink ? String(m.permalink) : null, ki: typeof m.is_ai_generated === "boolean" ? m.is_ai_generated : null });
     }
   }
   if (rechte.facebook) {
-    const j = await g(`${seite.pageId}/feed`, { token: seite.pageToken, params: { fields: "id,message,created_time,permalink_url", limit: 50 } });
+    const j = await g(`${seite.pageId}/feed`, { token: seite.pageToken, params: { fields: "id,message,created_time,permalink_url", limit: PROFIL_LIMIT } });
     for (const m of (j?.data ?? []) as any[]) {
       facebook.push({ id: String(m.id), text: String(m.message ?? ""), zeitMs: Date.parse(String(m.created_time)), permalink: fbLink(m.permalink_url), ki: null });
     }
@@ -525,7 +527,48 @@ export async function profilAbgleich(g: GraphFn, seite: Seite, rechte: PostingRe
       await imStudioMelden(Number(p.id), kanal, m.permalink, m.id, kiBelegt);
     }
   }
+  try { await geloeschteVonDerWebsite(g, profil.instagram); }
+  catch (e: any) { console.warn(`[SOCIAL-META] Gelöschte Beiträge abgleichen: ${String(e?.message ?? e).slice(0, 200)}`); }
   return { eingetragen, letzter };
+}
+
+/** „https://www.instagram.com/reel/DffTYgQE883/“ → „DffTYgQE883“ (Beiträge und Reels tragen dasselbe Kürzel). */
+const igKuerzel = (url: unknown): string => /instagram\.com\/(?:[^/]+\/)?(?:p|reel|tv)\/([A-Za-z0-9_-]+)/.exec(String(url ?? ""))?.[1] ?? "";
+
+/**
+ * E-640: Was auf Instagram gelöscht wurde, verschwindet auch von der Website. Vorher zeigte die Startseite acht
+ * gelöschte Beiträge weiter, ihr Link endete auf „Dieser Beitrag ist nicht verfügbar“.
+ * Zwei Belege, beide nötig: Der Beitrag fehlt in der Profil-Liste (und müsste nach seiner Zeit darin stehen), UND
+ * Meta sagt zu seiner Kennung „gibt es nicht“ (Code 100/33). Netzfehler, Bremse oder fehlendes Recht zählen nicht.
+ * Geschaltet wird über die Studio-Aktion „website“ (Verlaufszeile, wieder einschaltbar); der Post selbst bleibt.
+ */
+export async function geloeschteVonDerWebsite(g: GraphFn, instagram: { id: string; permalink: string | null; zeitMs: number }[], jetztMs = Date.now()): Promise<number> {
+  // Leere oder winzige Liste: eher ein Leseproblem als ein leeres Profil.
+  if (instagram.length < 3) return 0;
+  const ids = new Set(instagram.map((m) => m.id));
+  const kuerzel = new Set(instagram.map((m) => igKuerzel(m.permalink)).filter(Boolean));
+  // Volle Liste = es gibt ältere Beiträge, die nicht drinstehen. Nur prüfen, was sicher hineingehört.
+  const abMs = instagram.length >= PROFIL_LIMIT ? Math.min(...instagram.map((m) => m.zeitMs)) + 86_400_000 : 0;
+  const sichtbar = (await sqlPool`
+    SELECT id, version, plattform_ids, veroeffentlicht, veroeffentlicht_am FROM fiaon_social_posts
+     WHERE website_sichtbar AND status = 'veroeffentlicht' AND format <> 'story' AND 'instagram' = ANY(kanaele)
+     ORDER BY veroeffentlicht_am DESC NULLS LAST, id DESC LIMIT 200`) as any[];
+  let weg = 0, gefragt = 0;
+  for (const p of sichtbar) {
+    const ig = (json(p.veroeffentlicht) ?? {}).instagram;
+    const kennung = String((json(p.plattform_ids) ?? {}).instagram ?? ig?.plattform_id ?? "");
+    const am = Date.parse(p.veroeffentlicht_am);
+    if (!/^\d+$/.test(kennung) || !Number.isFinite(am) || am < abMs || am > jetztMs - 60 * 60_000) continue;
+    if (ids.has(kennung) || kuerzel.has(igKuerzel(ig?.permalink))) continue;
+    if (++gefragt > 12) break; // sparsam mit Meta: der Rest kommt beim nächsten Lauf
+    try { await g(kennung, { params: { fields: "id" } }); continue; }
+    catch (e: any) { if (!(e instanceof MetaFehler && e.code === 100 && e.subcode === 33)) continue; }
+    await socialAktion(Number(p.id), "website", { version: Number(p.version), sichtbar: false }, AUTOMATIK);
+    weg++;
+    console.log(`[SOCIAL-META] Post ${p.id} ist auf Instagram gelöscht — von der Website genommen.`);
+  }
+  if (weg) sozialFeedLeeren();
+  return weg;
 }
 
 /** Freigabe nach Justins Auftrag (16.10.2026): „zur Freigabe" mit nicht-rotem Wort-Check → freigegeben. Schalter social_auto_freigabe. */

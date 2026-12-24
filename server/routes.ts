@@ -347,6 +347,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // E-380 (15.10.2026): Meta-Automatik — freigegebene Studio-Posts zur Planzeit auf Instagram und Facebook
     // (nur mit Posting-Rechten, nie nachholen, nie doppelt) und utm-Parameter an jede laufende Website-Anzeige.
     tageslauf('social_meta_posten', async () => await (await import('./lib/fiaon-social-meta')).metaPostenLauf(), 5 * 60 * 1000, { beimStartNach: 240_000 });
+    // E-640: kleine Web-Bilder (480 px) für das Instagram-Fenster der Website — sonst lädt jede Kachel das große Original.
+    tageslauf('social_web_bilder', async () => await (await import('./lib/fiaon-social-webbild')).webBilderNachziehen(), 10 * 60 * 1000, { beimStartNach: 180_000 });
     tageslauf('meta_utm', async () => await (await import('./lib/fiaon-meta-utm')).utmLauf(), 60 * 60 * 1000, { beimStartNach: 420_000 });
     // Maras WhatsApp-Antworten gehen mit menschlicher Verzögerung raus — der
     // Takt schickt, was fällig ist (23.09.2026).

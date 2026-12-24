@@ -5,9 +5,9 @@
    .sz-kanzlei (Papier von FIAON Global: /business). Dazu .sz-beitrag (ein
    Beitrag im hellen Leseraum des Ratgebers) und .sz-ansicht (der Dialog).
 
-   Bewegung: nur transform, opacity, clip-path. Schleifen (Raster, Schein)
-   laufen nur mit data-laeuft="1" (im Bild, Tab sichtbar) und nur, wenn das
-   Raster treibt; das Raster hält bei Hover an, Fokus stellt es oben still,
+   Bewegung: nur transform, opacity, clip-path. Schleifen (Fahrt durchs
+   Profil, Schein) laufen nur mit data-laeuft="1" (im Bild, Tab sichtbar);
+   wer das Handy anfasst, übernimmt das Scrollen an derselben Stelle,
    „Bewegung anhalten“ (WCAG 2.2.2) stoppt beides. Der Ring dreht sich einmal
    (unter 5 s). „Weniger Bewegung“: Endzustand, keine Schleife.
    Kein backdrop-filter, kein großer Weichzeichner (iPhone).
@@ -107,9 +107,8 @@
 .sz-schein{position:absolute;left:50%;top:50%;width:min(680px,150%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(37,99,235,.46),rgba(59,130,246,.16) 46%,rgba(37,99,235,0) 72%);animation:szAtmen 9s ease-in-out infinite alternate}
 @keyframes szAtmen{from{transform:translate(-50%,-50%) scale(.9);opacity:.8}to{transform:translate(-50%,-50%) scale(1.06);opacity:1}}
-.sz-handy-ort:not(.treibt) .sz-schein{animation:none}
 .sz-kanzlei .sz-schein{top:auto;bottom:6px;width:72%;aspect-ratio:auto;height:44px;transform:translate(-50%,0);background:radial-gradient(closest-side,rgba(18,40,74,.26),rgba(18,40,74,0));animation:none}
-.sz-kanzlei .sz-handy-ort.treibt .sz-schein{bottom:62px}
+.sz-kanzlei .sz-schein{bottom:78px}
 .sz-neigung{position:relative;--nx:0;--ny:0;--ruhe-y:0deg;--ruhe-x:0deg;transform:perspective(1600px) rotateY(calc(var(--ruhe-y) + var(--nx)*7deg)) rotateX(calc(var(--ruhe-x) + var(--ny)*-5deg));transition:transform .9s cubic-bezier(.16,1,.3,1)}
 @media(min-width:961px){.sz-dunkel .sz-neigung{--ruhe-y:-8deg;--ruhe-x:2deg}}
 .sz-handy{--hb:300px;--e:calc(var(--hb) / 300);position:relative;width:var(--hb);aspect-ratio:300/620;border-radius:calc(var(--e)*50);padding:calc(var(--e)*10);
@@ -138,12 +137,14 @@
 .sz-status .rechts svg{width:auto;height:calc(var(--e)*10)}
 .sz-insel{position:absolute;left:50%;top:calc(var(--e)*9);width:calc(var(--e)*86);height:calc(var(--e)*25);border-radius:999px;background:#000;transform:translateX(-50%)}
 .sz-oben{flex:0 0 auto;height:calc(var(--e)*38);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--e)*14)}
-.sz-oben b{font-weight:700;font-size:calc(var(--e)*17);letter-spacing:-.02em}
+.sz-oben b{display:inline-flex;align-items:center;gap:calc(var(--e)*4);font-weight:700;font-size:calc(var(--e)*17);letter-spacing:-.02em}
+.sz-haken{width:calc(var(--e)*13);height:calc(var(--e)*13)}
 .sz-oben-rechts{display:inline-flex;gap:calc(var(--e)*16)}
 .sz-oben-rechts svg{width:calc(var(--e)*21);height:calc(var(--e)*21)}
 .sz-profilkopf{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--e)*16);padding:calc(var(--e)*6) calc(var(--e)*14) 0}
 .sz-profilkopf .sz-avatar{width:calc(var(--e)*72) !important;height:calc(var(--e)*72) !important}
 .sz-profil-zahlen{display:flex;flex-direction:column;gap:calc(var(--e)*4);min-width:0}
+.sz-profil-zahlen span{font-size:calc(var(--e)*12);line-height:1.35}
 .sz-profil-name{font-weight:600;font-size:calc(var(--e)*13.5);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sz-bio{flex:0 0 auto;padding:calc(var(--e)*10) calc(var(--e)*14) 0;font-size:calc(var(--e)*12)}
 .sz-bio small{display:block;font-size:calc(var(--e)*11.5);color:var(--sz-schirm-leise)}
@@ -161,18 +162,19 @@
 .sz-reiter span.an{color:var(--sz-schirm-text);box-shadow:inset 0 calc(var(--e)*-1.5) 0 var(--sz-schirm-text)}
 .sz-reiter svg{width:calc(var(--e)*20);height:calc(var(--e)*20)}
 
-/* Das Raster: zwei gleiche Hälften untereinander, die Spur wandert um genau eine Hälfte — nahtlos. */
-.sz-raster-fenster{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
-.sz-spur{will-change:auto}
-.sz-raster-fenster.treibt .sz-spur{will-change:transform;animation:szTreiben var(--sz-dauer,20s) linear 2.2s infinite}
+/* E-640 (24.12.2026): Der Bildschirm zum Selbstscrollen. Bis ihn jemand anfasst, FÄHRT der Inhalt (transform, der
+   Bildschirm steht still); danach (data-frei) ist es echtes Scrollen. Mit dem Finger darf nur gescrollt werden, wenn das
+   ganze Handy im Bild steht (data-greifbar) — wer die Seite wischt, bleibt nicht am Handy hängen. Logik: useFeedFahrt. */
+.sz-rolle{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sz-rolle::-webkit-scrollbar{display:none}
+.sz-rolle[data-frei="1"]{overflow-y:auto}
+@media(pointer:coarse){.sz-rolle[data-greifbar="0"]{overflow:hidden}.sz-rolle[data-greifbar="1"]{overflow-y:auto}}
+.sz-rolle:not([data-frei="1"]) .sz-spur{animation:szFahren var(--sz-dauer,40s) linear var(--sz-ab,2.4s) infinite alternate}
+@keyframes szFahren{0%,3%{transform:translate3d(0,0,0)}97%,100%{transform:translate3d(0,calc(var(--weg,0px) * -1),0)}}
 .sz-raster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--e)*1.5);padding-bottom:calc(var(--e)*1.5)}
-@keyframes szTreiben{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-50%,0)}}
 .sz:not([data-laeuft="1"]) :is(.sz-spur,.sz-ring,.sz-schein),.sz[data-an="0"] .sz-spur,
-.sz-raster-fenster:hover .sz-spur,.sz-handy-ort[data-angehalten="1"] .sz-schein{animation-play-state:paused}
-/* Fokus im Raster (Tastatur): nicht anhalten, sondern still oben hinstellen — sonst läge die fokussierte Kachel
-   oft außerhalb des Fensters (WCAG 2.4.7/2.4.11). „Bewegung anhalten“: ebenso still (Prüfung 06.10.2026). */
-.sz-raster-fenster:focus-within .sz-spur,.sz-handy-ort[data-angehalten="1"] .sz-spur{animation:none}
-.sz-kachel{position:relative;display:block;width:100%;aspect-ratio:4/5;overflow:hidden;padding:0;margin:0;border:0;border-radius:0;background:var(--sz-kachel);cursor:pointer;color:#fff;
+.sz-handy-ort[data-angehalten="1"] .sz-schein{animation-play-state:paused}
+.sz-kachel{position:relative;display:block;width:100%;aspect-ratio:3/4;overflow:hidden;padding:0;margin:0;border:0;border-radius:0;background:var(--sz-kachel);cursor:pointer;color:#fff;
   transition:opacity .6s ease,transform .7s cubic-bezier(.16,1,.3,1);transition-delay:calc(.75s + var(--i,0)*45ms)}
 .sz[data-an="0"] .sz-kachel{opacity:0;transform:scale(.9)}
 .sz-kachel img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1)}
@@ -182,11 +184,6 @@
 .sz-kachel .sz-art svg{width:calc(var(--e)*13);height:calc(var(--e)*13)}
 .sz-ki{position:absolute;left:calc(var(--e,1px)*4);bottom:calc(var(--e,1px)*4);padding:calc(var(--e,1px)*2) calc(var(--e,1px)*4);border-radius:calc(var(--e,1px)*4);background:rgba(10,15,25,.78);color:#fff;
   font:500 max(9.5px,calc(var(--e,1px)*8))/1.2 'Inter',sans-serif;letter-spacing:.01em;white-space:nowrap;pointer-events:none}
-/* In der Kachel OBEN links (Prüfung 06.10.2026): Das Handy zeigt knapp zwei Reihen — unten wäre der Hinweis bei
-   stehendem Raster unter der Unterleiste verschwunden. Mindestens 9,5 px (Art. 50 KI-VO: klar erkennbar); bricht
-   bei schmalen Kacheln um, statt unter das Karussell-Zeichen zu laufen. */
-.sz-kachel .sz-ki{top:calc(var(--e)*4);bottom:auto;max-width:calc(100% - var(--e)*8);white-space:normal;padding:calc(var(--e)*2) calc(var(--e)*3.5)}
-.sz-kachel:has(.sz-art) .sz-ki{max-width:calc(100% - var(--e)*26)}
 .sz-bild-ersatz{display:block;width:100%;height:100%;background:radial-gradient(circle at 30% 25%,#22427a,#12284a 55%,#0c1a2e)}
 .sz-mehr{display:flex;flex-direction:column;align-items:center;gap:calc(var(--e)*8);padding:calc(var(--e)*22) calc(var(--e)*16) calc(var(--e)*12);text-align:center;color:var(--sz-schirm-leise);font-size:calc(var(--e)*11.5);text-decoration:none}
 .sz-mehr-ring{width:calc(var(--e)*46);height:calc(var(--e)*46);border-radius:50%;display:grid;place-items:center;border:calc(var(--e)*1.5) solid var(--sz-schirm-text);color:var(--sz-schirm-text)}
@@ -207,7 +204,9 @@
 @media(max-width:720px){.sz-handy{--hb:280px}}
 @media(max-width:400px){.sz-handy{--hb:262px}}
 
-/* „Bewegung anhalten“ unter dem Handy (nur, wenn das Raster treibt; bei „weniger Bewegung“ gar nicht). */
+/* Unter dem Handy: „Bewegung anhalten“ (bei „weniger Bewegung“ gar nicht) und der eine Satz zu KI-Bildern. */
+.sz-handy-fuss{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:36px}
+.sz .sz-ki-satz{margin:0;font:400 12.5px/1.4 'Inter',sans-serif;color:var(--sz-leise);text-align:center}
 .sz-bewegung{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 11px;border-radius:999px;border:1px solid var(--sz-linie);background:var(--sz-flaeche);color:var(--sz-leise);font:400 12.5px/1 'Inter',sans-serif;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
 .sz-bewegung:hover{color:var(--sz-weiss);border-color:var(--sz-linie-2);background:var(--sz-flaeche-2)}
 .sz-bewegung:focus-visible{outline:2px solid var(--sz-hell);outline-offset:3px}
@@ -238,14 +237,17 @@
   transition:transform .4s cubic-bezier(.22,1,.36,1),border-color .3s,background .3s}
 .sz-karte-flaeche:hover{transform:translateY(-4px);border-color:var(--sz-linie-2);background:var(--sz-flaeche-2)}
 .sz-karte-kopf{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1;padding:2px 2px 0}
-.sz-karte-kopf .sz-avatar{width:24px !important;height:24px !important}
+.sz-karte-kopf .sz-avatar{width:30px !important;height:30px !important}
+.sz-karte-wer{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sz-karte-wer small{font-size:11px;color:var(--sz-leise)}
 .sz-karte-kopf b{font-weight:500;color:var(--sz-weiss)}
 .sz-karte-kopf time{margin-left:auto;color:var(--sz-leise);font-size:11.5px;white-space:nowrap}
 .sz-karte-bild{position:relative;display:block;aspect-ratio:4/5;border-radius:13px;overflow:hidden;background:#0b1220}
 .sz-karte-bild img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.22,1,.36,1)}
 .sz-karte-flaeche:hover .sz-karte-bild img{transform:scale(1.045)}
+/* Titelbilder von Reels sind 9:16: etwas höher angesetzt, sonst klebt der Titel am oberen Rand der Karte. */
+.sz-karte-bild.reel img{object-position:50% 26%}
 .sz-karte-bild .sz-art{top:10px;right:10px}
-.sz-karte-bild .sz-ki{left:10px;bottom:10px;padding:4px 9px;border-radius:999px;font-size:10.5px}
 .sz-karte-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(1.55em * 3);font-size:13.5px;line-height:1.55;font-weight:300;color:var(--sz-leise);padding:0 2px}
 .sz-karte-mehr{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sz-hell);padding:0 2px}
 .sz-karte-mehr svg{transition:transform .25s}
@@ -259,6 +261,8 @@
 .sz-kanzlei .sz-karte-text{color:var(--text,#3b4658)}
 .sz-kanzlei .sz-karte-mehr{color:var(--navy,#12284a)}
 .sz-kanzlei .sz-fortschritt i{background:var(--navy,#12284a)}
+/* E-640: Auf der Startseite sind die Karten so hoch wie das Handy — vorher blieb rechts unten ein Loch. */
+@media(min-width:1100px){.sz-kanzlei .sz-reihe-ort{padding-top:20px}.sz-kanzlei .sz-reihe{grid-auto-columns:clamp(320px,28vw,404px);gap:20px}.sz-kanzlei .sz-karte-kopf time{font-size:12px}}
 /* Am Desktop läuft die Reihe bis an den rechten Rand des Fensters — die nächste Karte schaut herein. */
 @media(min-width:961px){
   .sz .sz-reihe{margin-right:calc(-1 * (max(0px, (100vw - 1200px) / 2) + 24px));padding-right:calc(max(0px, (100vw - 1200px) / 2) + 24px);scroll-padding-right:calc(max(0px, (100vw - 1200px) / 2) + 24px)}
@@ -299,7 +303,6 @@
 .sz-punkte{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:6px;pointer-events:none;z-index:2}
 .sz-punkte i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.45;transition:opacity .25s,transform .25s}
 .sz-punkte i.an{opacity:1;transform:scale(1.3)}
-.sz-ansicht-bild>.sz-ki.gross{left:14px;top:14px;bottom:auto;padding:5px 10px;border-radius:999px;font-size:11px;z-index:2}
 .sz-reel-marke{position:absolute;right:14px;top:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;background:rgba(10,15,25,.72);color:#fff;font-size:11px;pointer-events:none}
 .sz-unsichtbar{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .sz-ansicht-text{display:flex;flex-direction:column;gap:14px;padding:20px 22px 24px;overflow-y:auto;min-height:0;contain:size}
@@ -315,8 +318,6 @@
 .sz-ansicht-caption{margin:0;font-size:14px;line-height:1.65;font-weight:300;white-space:pre-line;color:#cbd5e1}
 .sz-ansicht-tags{margin:0;font-size:13px;line-height:1.6;color:#93c5fd;word-break:break-word}
 .sz-ansicht-hinweis,.sz-ansicht-zaehler{margin:0;font-size:12.5px;color:#9ca3af}
-.sz-ansicht-ki{margin:0}
-.sz-ansicht-ki .sz-ki{position:static;display:inline-block;padding:5px 10px;border-radius:999px;font-size:11.5px;background:rgba(96,165,250,.14);color:#bfdbfe}
 .sz-ansicht-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px}
 .sz-link-knopf{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-size:13.5px;text-decoration:none;transition:transform .2s}
 .sz-link-knopf:hover{transform:translateY(-1px)}
@@ -329,7 +330,6 @@
 .sz-kanzlei-ansicht .sz-ansicht-kopf small,.sz-hell-ansicht .sz-ansicht-kopf small,.sz-kanzlei-ansicht .sz-ansicht-hinweis,.sz-hell-ansicht .sz-ansicht-hinweis,.sz-kanzlei-ansicht .sz-ansicht-zaehler,.sz-hell-ansicht .sz-ansicht-zaehler{color:#5d6678}
 .sz-kanzlei-ansicht .sz-ansicht-zu,.sz-hell-ansicht .sz-ansicht-zu{border-color:#cdd5e0}
 .sz-kanzlei-ansicht .sz-ansicht-zu:hover,.sz-hell-ansicht .sz-ansicht-zu:hover{background:#f5f7fa}
-.sz-kanzlei-ansicht .sz-ansicht-ki .sz-ki,.sz-hell-ansicht .sz-ansicht-ki .sz-ki{background:#eef3fe;color:#12284a}
 .sz-kanzlei-ansicht .sz-link-knopf{border-radius:8px;background:#12284a}
 .sz-kanzlei-ansicht .sz-link-knopf.still,.sz-hell-ansicht .sz-link-knopf.still{background:#fff;border:1px solid #cdd5e0;color:#12284a}
 @media(max-width:760px){

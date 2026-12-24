@@ -11,10 +11,11 @@
 // Drei Zustände:
 //   · mit Beiträgen: ein iPhone aus CSS mit dem Profil @fiaon.ltd — Ring,
 //     Name, „Folgen“ (KEINE Beitragszahl: die echte steht nur auf Instagram,
-//     Prüfung 06.10.2026) —, darin das Raster, das langsam nach oben treibt
-//     (nur im Bild, nie bei Hover/Fokus/weniger Bewegung, abschaltbar über
-//     „Bewegung anhalten“, WCAG 2.2.2); daneben (am Handy darunter) die
-//     neuesten Beiträge als Karten. Im Feed stehen nur Beiträge, die auf
+//     Prüfung 06.10.2026) — und dem Raster, durch das man selbst scrollt
+//     (E-640: Justin „ich möchte darin scrollen können“). Bis jemand das
+//     Handy anfasst, fährt es langsam von selbst (nur im Bild, nie bei
+//     weniger Bewegung, abschaltbar über „Bewegung anhalten“, WCAG 2.2.2);
+//     daneben (am Handy darunter) die neuesten Beiträge als Karten. Im Feed stehen nur Beiträge, die auf
 //     Instagram als veröffentlicht gemeldet sind (Vertrag).
 //   · ohne Beiträge (Stand heute in Produktion): kein Handy, nur die beiden
 //     Profile als Band — nichts, was so tut, als gäbe es Inhalte.
@@ -28,7 +29,7 @@
 // Bild und bei sichtbarem Tab (beobachteSichtbar); „weniger Bewegung“ zeigt
 // den Endzustand ohne Schleife. Der Ring dreht sich einmal (unter 5 s).
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { SozialFeedMarke, SozialFeedPost } from "@shared/fiaon-sozial-feed";
 import type { SozialesProfil } from "@shared/fiaon-sozial";
 import { useWoerter } from "@/i18n/sprache";
@@ -36,14 +37,17 @@ import { SOZIAL_WOERTER, type SozialWoerter } from "@/i18n/sozial";
 import { beobachteSichtbar, ruhigGewuenscht, useEinmalSichtbar, useNeigung } from "@/components/site/global/bewegung";
 import { anzeigeText, bildMasse, sozialDatum, useSozialFeed } from "./sozial-daten";
 import { SozialAnsicht, type SozialAussehen } from "./SozialAnsicht";
-import { KanalZeichen, KarussellZeichen, KettenZeichen, NachAussenZeichen, PfeilZeichen, Profilbild, RasterZeichen, ReelZeichen, Statusleiste, UnterleisteZeichen } from "./SozialZeichen";
+import { KanalZeichen, KarussellZeichen, HakenZeichen, KettenZeichen, NachAussenZeichen, PfeilZeichen, Profilbild, RasterZeichen, ReelZeichen, Statusleiste, UnterleisteZeichen } from "./SozialZeichen";
 import { SozialBild } from "./SozialBild";
 import "@/styles/sozial-fenster.css";
 
 /** Wie viele Karten das Karussell höchstens zeigt — die neuesten. */
 const KARTEN_MAX = 8;
-/** Ab so vielen Kacheln treibt das Raster (drei volle Reihen füllen den Bildschirm des Handys). */
-const TREIBEN_AB = 9;
+/** So viele Beiträge zeigt das Profil im Handy (acht volle Reihen). */
+const PROFIL_MAX = 24;
+/** So schnell fährt der Feed von selbst (Pixel je Sekunde) und so lange ruht er, nachdem jemand gescrollt hat. */
+const FAHRT_PX = 20;
+const RUHE_MS = 5000;
 
 const neuesteZuerst = (a: SozialFeedPost, b: SozialFeedPost) => (a.datum < b.datum ? 1 : a.datum > b.datum ? -1 : b.id - a.id);
 /** Gemerkt je Besucher: „Bewegung anhalten“ (nur Bequemlichkeit — ohne Speicher läuft es eben wieder). */
@@ -67,54 +71,131 @@ function Vorlesen({ p, w }: { p: SozialFeedPost; w: SozialWoerter }) {
 }
 
 // ── Die Kachel im Handy ─────────────────────────────────────────────────────
-function Kachel({ p, w, onOeffnen, doppel, i }: { p: SozialFeedPost; w: SozialWoerter; onOeffnen: (p: SozialFeedPost) => void; doppel?: boolean; i: number }) {
+// Ein Tab-Halt für das ganze Raster (E-640): 24 Kacheln einzeln wären 24 Halte. Darin führen die Pfeiltasten.
+function Kachel({ p, w, onOeffnen, i, halt }: { p: SozialFeedPost; w: SozialWoerter; onOeffnen: (p: SozialFeedPost) => void; i: number; halt: boolean }) {
   const b = p.bilder[0].klein;
   const m = bildMasse(b);
-  const inhalt = (
-    <>
+  return (
+    <button type="button" className="sz-kachel" data-i={i} tabIndex={halt ? 0 : -1} style={{ ["--i" as string]: Math.min(i, 9) } as CSSProperties} onClick={() => onOeffnen(p)}>
       <SozialBild src={b.url} width={m.width} height={m.height} />
       {p.format === "karussell" && p.bilder.length > 1 && <span className="sz-art" aria-hidden="true"><KarussellZeichen groesse={13} /></span>}
       {p.format === "reel" && <span className="sz-art" aria-hidden="true"><ReelZeichen groesse={13} /></span>}
-      {/* Oben links: Im stehenden Raster ist der obere Teil jeder Kachel sichtbar, im treibenden taucht er zuerst auf. */}
-      {p.ki && <span className="sz-ki" aria-hidden="true">{w.kiHinweis}</span>}
-    </>
+      <Vorlesen p={p} w={w} />
+    </button>
   );
-  const stil = { ["--i" as string]: i } as CSSProperties;
-  // Die zweite Hälfte der Schleife ist nur Bild: kein Tab-Halt, kein zweites Vorlesen.
-  if (doppel) return <span className="sz-kachel" style={stil} aria-hidden="true">{inhalt}</span>;
-  return <button type="button" className="sz-kachel" style={stil} onClick={() => onOeffnen(p)}>{inhalt}<Vorlesen p={p} w={w} /></button>;
+}
+
+/**
+ * Das Scrollen im Handy (E-640). Zwei Zustände:
+ *   · fährt: Der Bildschirm steht still (overflow hidden), der Inhalt wandert per transform — ruckelfrei, ohne Rechenlast.
+ *   · frei:  Jemand hat das Handy angefasst. Die Fahrt endet genau dort, wo sie war, ab jetzt ist es echtes Scrollen.
+ * Die Seite bleibt nie hängen: Mit der Maus übernimmt das Handy erst, wenn sich der ZEIGER darin bewegt (nicht, wenn die
+ * Seite unter einem ruhenden Zeiger durchläuft); mit dem Finger nur, wenn das Handy ganz im Bild steht (data-greifbar).
+ * Am Ende des Feeds scrollt die Seite weiter (kein overscroll-behavior: contain).
+ */
+function useFeedFahrt(angehalten: boolean) {
+  const rolle = useRef<HTMLDivElement>(null);
+  const spur = useRef<HTMLDivElement>(null);
+  const uhr = useRef(0);
+  const zeigerDrin = useRef(false);
+  const fest = useRef(angehalten);
+  fest.current = angehalten;
+
+  const masse = useCallback(() => {
+    const r = rolle.current, s = spur.current;
+    if (!r || !s) return { weg: 0, dauer: 0 };
+    const weg = Math.max(0, s.offsetHeight - r.clientHeight);
+    return { weg, dauer: Math.max(12, weg / FAHRT_PX) };
+  }, []);
+  const uebernehmen = useCallback(() => {
+    const r = rolle.current, s = spur.current;
+    window.clearTimeout(uhr.current);
+    if (!r || !s || r.dataset.frei === "1") return;
+    const y = Math.max(0, -new DOMMatrixReadOnly(getComputedStyle(s).transform).m42);
+    r.dataset.frei = "1";
+    r.scrollTop = y;
+  }, []);
+  const weiterfahren = useCallback(() => {
+    const r = rolle.current; if (!r || fest.current || zeigerDrin.current || r.contains(document.activeElement) || ruhigGewuenscht()) return;
+    const { weg, dauer } = masse();
+    const y = Math.min(weg, r.scrollTop);
+    // Dieselbe Stelle in der Fahrt: 3 % Ruhe am Anfang und am Ende (szFahren).
+    r.style.setProperty("--sz-ab", `${-(0.03 + 0.94 * (weg ? y / weg : 0)) * dauer}s`);
+    r.scrollTop = 0;
+    delete r.dataset.frei;
+  }, [masse]);
+  const ruhen = useCallback(() => {
+    window.clearTimeout(uhr.current);
+    uhr.current = window.setTimeout(weiterfahren, RUHE_MS);
+  }, [weiterfahren]);
+
+  useEffect(() => {
+    const r = rolle.current, s = spur.current; if (!r || !s) return;
+    const messen = () => {
+      const { weg, dauer } = masse();
+      r.style.setProperty("--weg", `${weg}px`);
+      r.style.setProperty("--sz-dauer", `${dauer}s`);
+    };
+    messen();
+    if (ruhigGewuenscht()) r.dataset.frei = "1";
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(messen);
+    ro?.observe(r); ro?.observe(s);
+    // Mit dem Finger: nur, wenn das ganze Handy im Bild steht — sonst wischt man die Seite, wie gewohnt.
+    const io = typeof IntersectionObserver === "undefined" ? null
+      : new IntersectionObserver((alle) => { r.dataset.greifbar = alle[alle.length - 1].intersectionRatio > 0.97 ? "1" : "0"; }, { threshold: [0, 0.9, 0.98, 1] });
+    io?.observe(r);
+    const finger = () => { if (r.dataset.greifbar === "1") uebernehmen(); };
+    const gescrollt = () => { if (r.dataset.frei === "1") ruhen(); };
+    r.addEventListener("touchstart", finger, { passive: true });
+    r.addEventListener("scroll", gescrollt, { passive: true });
+    return () => { ro?.disconnect(); io?.disconnect(); window.clearTimeout(uhr.current); r.removeEventListener("touchstart", finger); r.removeEventListener("scroll", gescrollt); };
+  }, [masse, ruhen, uebernehmen]);
+
+  // „Bewegung anhalten“: stehen bleiben, wo der Feed gerade ist (nichts springt); „fortsetzen“ fährt von dort weiter.
+  useEffect(() => { if (angehalten) uebernehmen(); else if (rolle.current?.dataset.frei === "1") weiterfahren(); }, [angehalten, uebernehmen, weiterfahren]);
+
+  return {
+    rolle, spur,
+    griffe: {
+      onPointerMove: (e: PointerEvent) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) { zeigerDrin.current = true; uebernehmen(); } },
+      onPointerLeave: (e: PointerEvent) => { if (e.pointerType === "mouse") { zeigerDrin.current = false; ruhen(); } },
+      onFocus: uebernehmen,
+      onBlur: ruhen,
+    },
+  };
 }
 
 // ── Das Handy ───────────────────────────────────────────────────────────────
 function Handy({ posts, profile, w, aussehen, onOeffnen }: { posts: SozialFeedPost[]; profile: SozialesProfil[]; w: SozialWoerter; aussehen: SozialAussehen; onOeffnen: (p: SozialFeedPost) => void }) {
   const neigung = useRef<HTMLDivElement>(null);
-  const fenster = useRef<HTMLDivElement>(null);
   useNeigung(neigung);
   const ig = profile.find((x) => x.kanal === "instagram");
   const fb = profile.find((x) => x.kanal === "facebook");
-  // Treiben nur mit drei vollen Reihen (sonst bliebe unten eine Lücke in der Schleife) — 9 oder 12 Kacheln.
-  const treibt = posts.length >= TREIBEN_AB;
-  const satz = treibt ? posts.slice(0, Math.floor(Math.min(posts.length, 12) / 3) * 3) : posts.slice(0, 12);
-  const reihen = Math.ceil(satz.length / 3);
+  // Nur volle Reihen (ab zwei Reihen) — eine halbe Reihe sähe nach „fehlt etwas“ aus; der Rest steht auf Instagram.
+  const satz = posts.length >= 6 ? posts.slice(0, Math.floor(Math.min(posts.length, PROFIL_MAX) / 3) * 3) : posts;
   // WCAG 2.2.2: Was sich länger als fünf Sekunden von selbst bewegt, lässt sich anhalten — sichtbar, für alle.
   const [angehalten, setAngehalten] = useState(() => { try { return localStorage.getItem(BEWEGUNG_SCHLUESSEL) === "aus"; } catch { return false; } });
   const umschalten = () => setAngehalten((a) => {
     try { if (a) localStorage.removeItem(BEWEGUNG_SCHLUESSEL); else localStorage.setItem(BEWEGUNG_SCHLUESSEL, "aus"); } catch { /* ohne Speicher */ }
     return !a;
   });
+  const { rolle, spur, griffe } = useFeedFahrt(angehalten);
   // Der Knopf hält auch das selbst blätternde Karussell an (Reihe liest denselben Schlüssel) — darum schon ab zwei Beiträgen.
-  const knopfZeigen = (treibt || posts.length >= 2) && !ruhigGewuenscht();
-  // Tastatur im treibenden Raster (WCAG 2.4.7/2.4.11): Fokus hält das Treiben an (CSS: animation none, das Raster
-  // steht oben) und holt die Kachel ins Fenster; wer das Fenster verlässt, bekommt es wieder von oben.
-  const beimFokus = (e: FocusEvent<HTMLDivElement>) => {
-    const ziel = e.target as HTMLElement;
-    requestAnimationFrame(() => ziel.scrollIntoView?.({ block: "nearest", inline: "nearest" }));
+  const knopfZeigen = posts.length >= 2 && !ruhigGewuenscht();
+  const [halt, setHalt] = useState(0);
+  const tasten = (e: KeyboardEvent<HTMLDivElement>) => {
+    const schritt = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 } as Record<string, number>)[e.key];
+    const von = Number((e.target as HTMLElement).dataset?.i);
+    if (!schritt || !Number.isInteger(von)) return;
+    e.preventDefault();
+    const nach = Math.max(0, Math.min(satz.length - 1, von + schritt));
+    setHalt(nach);
+    rolle.current?.querySelector<HTMLElement>(`.sz-kachel[data-i="${nach}"]`)?.focus();
   };
-  const beimVerlassen = (e: FocusEvent<HTMLDivElement>) => {
-    if (fenster.current && !fenster.current.contains(e.relatedTarget as Node | null)) fenster.current.scrollTop = 0;
-  };
+  const ki = satz.filter((p) => p.ki).length;
+  const kanzlei = aussehen === "kanzlei";
   return (
-    <div className={`sz-handy-ort${treibt ? " treibt" : ""}`} data-angehalten={angehalten ? "1" : undefined}>
+    <div className="sz-handy-ort" data-angehalten={angehalten ? "1" : undefined}>
       <div className="sz-schein" aria-hidden="true" />
       <div ref={neigung} className="sz-neigung">
         <div className="sz-handy" role="group" aria-label={w.handyLabel}>
@@ -123,39 +204,39 @@ function Handy({ posts, profile, w, aussehen, onOeffnen }: { posts: SozialFeedPo
             <div className="sz-schirm-inhalt">
               <Statusleiste />
               <div className="sz-oben" aria-hidden="true">
-                <b>fiaon.ltd</b>
+                <b>fiaon.ltd<HakenZeichen /></b>
                 <span className="sz-oben-rechts"><UnterleisteZeichen art="neu" /><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg></span>
               </div>
-              <div className="sz-profilkopf">
-                <Profilbild groesse={62} />
-                {/* Keine Zahl der Beiträge: Die echte steht nur auf Instagram — eine Zahl an dieser Stelle läse sich als Profil-Kennzahl. */}
-                <div className="sz-profil-zahlen">
-                  <b className="sz-profil-name">{aussehen === "kanzlei" ? w.profilNameKanzlei : w.profilName}</b>
+              <div ref={rolle} className="sz-rolle" {...griffe}>
+                <div ref={spur} className="sz-spur">
+                  <div className="sz-profilkopf">
+                    <Profilbild groesse={62} />
+                    {/* Keine Zahl der Beiträge: Die echte steht nur auf Instagram — eine Zahl an dieser Stelle läse sich als Profil-Kennzahl. */}
+                    <div className="sz-profil-zahlen">
+                      <b className="sz-profil-name">{kanzlei ? w.profilNameKanzlei : w.profilName}</b>
+                      {kanzlei && <span>{w.bioKanzlei}</span>}
+                    </div>
+                  </div>
+                  <div className="sz-bio">
+                    {!kanzlei && <><small>{w.kategorie}</small><p>{w.bio}</p></>}
+                    <span className="sz-bio-link"><KettenZeichen /> {kanzlei ? "fiaon.com/business" : "fiaon.com"}</span>
+                  </div>
+                  <div className="sz-profil-knoepfe">
+                    {ig && <a className="sz-folgen" href={ig.href} target="_blank" rel="noopener noreferrer" aria-label={w.folgenAria}>{w.folgen}</a>}
+                    {fb && <a className="sz-zweit" href={fb.href} target="_blank" rel="noopener noreferrer" aria-label={w.facebookAria}>{w.facebook}</a>}
+                  </div>
+                  <div className="sz-reiter" aria-hidden="true"><span className="an"><RasterZeichen /></span><span><UnterleisteZeichen art="reels" /></span></div>
+                  <div className="sz-raster" role="group" aria-label={w.rasterLabel} onKeyDown={tasten}>
+                    {satz.map((p, i) => <Kachel key={p.id} p={p} w={w} onOeffnen={onOeffnen} i={i} halt={i === Math.min(halt, satz.length - 1)} />)}
+                  </div>
+                  {ig && (
+                    <a className="sz-mehr" href={ig.href} target="_blank" rel="noopener noreferrer">
+                      <span className="sz-mehr-ring" aria-hidden="true"><KanalZeichen kanal="instagram" /></span>
+                      <b>{w.mehrTitel}</b>
+                      <span className="blau">{w.mehrLink}</span>
+                    </a>
+                  )}
                 </div>
-              </div>
-              <div className="sz-bio">
-                <small>{w.kategorie}</small>
-                {aussehen !== "kanzlei" && <p>{w.bio}</p>}
-                <span className="sz-bio-link"><KettenZeichen /> fiaon.com</span>
-              </div>
-              <div className="sz-profil-knoepfe">
-                {ig && <a className="sz-folgen" href={ig.href} target="_blank" rel="noopener noreferrer" aria-label={w.folgenAria}>{w.folgen}</a>}
-                {fb && <a className="sz-zweit" href={fb.href} target="_blank" rel="noopener noreferrer" aria-label={w.facebookAria}>{w.facebook}</a>}
-              </div>
-              <div className="sz-reiter" aria-hidden="true"><span className="an"><RasterZeichen /></span><span><UnterleisteZeichen art="reels" /></span></div>
-              <div ref={fenster} className={`sz-raster-fenster${treibt ? " treibt" : ""}`} onFocus={beimFokus} onBlur={beimVerlassen}>
-                <div className="sz-spur" style={{ ["--sz-dauer" as string]: `${reihen * 6.5}s` } as CSSProperties}>
-                  <div className="sz-raster">{satz.map((p, i) => <Kachel key={p.id} p={p} w={w} onOeffnen={onOeffnen} i={i} />)}</div>
-                  {treibt && <div className="sz-raster" aria-hidden="true">{satz.map((p, i) => <Kachel key={`d${p.id}`} p={p} w={w} onOeffnen={onOeffnen} doppel i={i} />)}</div>}
-                </div>
-                {/* Wenige Beiträge: kein leerer Bildschirm, sondern der Weg zu allen — wie Instagram unter einem jungen Profil. */}
-                {!treibt && ig && (
-                  <a className="sz-mehr" href={ig.href} target="_blank" rel="noopener noreferrer">
-                    <span className="sz-mehr-ring" aria-hidden="true"><KanalZeichen kanal="instagram" /></span>
-                    <b>{w.mehrTitel}</b>
-                    <span className="blau">{w.mehrLink}</span>
-                  </a>
-                )}
               </div>
               <div className="sz-unterleiste" aria-hidden="true">
                 <UnterleisteZeichen art="start" /><UnterleisteZeichen art="suche" /><UnterleisteZeichen art="neu" /><UnterleisteZeichen art="reels" /><Profilbild groesse={22} ring={false} className="klein" />
@@ -166,12 +247,17 @@ function Handy({ posts, profile, w, aussehen, onOeffnen }: { posts: SozialFeedPo
           </div>
         </div>
       </div>
-      {knopfZeigen && (
-        <button type="button" className="sz-bewegung" onClick={umschalten}>
-          <span className="sz-bewegung-zeichen" aria-hidden="true">{angehalten ? <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.8v8.4L10 6z" /></svg> : <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2.4" y="2" width="2.4" height="8" rx=".6" /><rect x="7.2" y="2" width="2.4" height="8" rx=".6" /></svg>}</span>
-          {angehalten ? w.bewegungAn : w.bewegungAus}
-        </button>
-      )}
+      <div className="sz-handy-fuss">
+        {knopfZeigen && (
+          <button type="button" className="sz-bewegung" onClick={umschalten}>
+            <span className="sz-bewegung-zeichen" aria-hidden="true">{angehalten ? <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.8v8.4L10 6z" /></svg> : <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2.4" y="2" width="2.4" height="8" rx=".6" /><rect x="7.2" y="2" width="2.4" height="8" rx=".6" /></svg>}</span>
+            {angehalten ? w.bewegungAn : w.bewegungAus}
+          </button>
+        )}
+        {/* E-640: EIN lesbarer Satz statt eines schwarzen Etiketts auf jeder Kachel, das den Titel verdeckte (Art. 50 KI-VO:
+            klar erkennbar, beim ersten Blick). Jede Kachel nennt es zusätzlich im Namen für Vorleser, jede Karte im Kopf. */}
+        {ki > 0 && <p className="sz-ki-satz">{ki === satz.length ? w.kiSatzAlle : w.kiSatzEinige}</p>}
+      </div>
     </div>
   );
 }
@@ -180,19 +266,20 @@ function Handy({ posts, profile, w, aussehen, onOeffnen }: { posts: SozialFeedPo
 function Karte({ p, w, onOeffnen, i }: { p: SozialFeedPost; w: SozialWoerter; onOeffnen: (p: SozialFeedPost) => void; i: number }) {
   const textId = useId();
   const nameId = useId();
-  const b = p.bilder[0].klein;
-  const m = bildMasse(b);
+  const { klein, gross } = p.bilder[0];
+  const m = bildMasse(gross);
+  // Die Karte ist breiter als das kleine Web-Bild (480 px): Der Browser wählt selbst, was sein Bildschirm braucht.
+  const stufen = klein.url !== gross.url && klein.breite && gross.breite ? `${klein.url} ${klein.breite}w, ${gross.url} ${gross.breite}w` : undefined;
   const datum = sozialDatum(p.datum, w.locale);
   const stil = { ["--i" as string]: i } as CSSProperties;
   return (
     <li className="sz-karte" style={stil}>
       <button type="button" className="sz-karte-flaeche" onClick={() => onOeffnen(p)} aria-labelledby={nameId} aria-describedby={textId}>
-        <span className="sz-karte-kopf" aria-hidden="true"><Profilbild groesse={24} ring={false} /><b>fiaon.ltd</b>{datum && <time dateTime={p.datum}>{datum}</time>}</span>
-        <span className="sz-karte-bild">
-          <SozialBild src={b.url} width={m.width} height={m.height} />
+        <span className="sz-karte-kopf" aria-hidden="true"><Profilbild groesse={30} ring={false} /><span className="sz-karte-wer"><b>fiaon.ltd</b>{p.ki && <small>{w.kiHinweis}</small>}</span>{datum && <time dateTime={p.datum}>{datum}</time>}</span>
+        <span className={`sz-karte-bild${p.format === "reel" ? " reel" : ""}`}>
+          <SozialBild src={klein.url} srcSet={stufen} sizes="(max-width: 720px) 72vw, 380px" width={m.width} height={m.height} />
           {p.format === "karussell" && p.bilder.length > 1 && <span className="sz-art" aria-hidden="true"><KarussellZeichen groesse={15} /></span>}
           {p.format === "reel" && <span className="sz-art" aria-hidden="true"><ReelZeichen groesse={15} /></span>}
-          {p.ki && <span className="sz-ki" aria-hidden="true">{w.kiHinweis}</span>}
         </span>
         <span id={textId} className="sz-karte-text" lang={w.inhaltLang || undefined}>{anzeigeText(p.text || p.titel)}</span>
         <span className="sz-karte-mehr" aria-hidden="true">{w.ansehen}<PfeilZeichen groesse={14} /></span>
@@ -319,7 +406,7 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
   const ref = useRef<HTMLElement>(null);
   const titelId = useId();
   const ohne = useRef<HTMLElement>(null);
-  const daten = useSozialFeed(ref, { marke, n: 12, ersatz, mindestens });
+  const daten = useSozialFeed(ref, { marke, n: PROFIL_MAX, ersatz, mindestens });
   const [offen, setOffen] = useState<SozialFeedPost | null>(null);
   // Die Einblendung gilt dem, was wirklich kommt (Band oder Handy) — nicht dem unsichtbaren Platzhalter beim Laden.
   const bereit = daten.stand !== "wartet";

@@ -2,13 +2,13 @@
 import type { Blatt as BlattDaten, BlattTeil } from "@shared/fiaon-felder/typen";
 import { useWelt, useWorte } from "./welt";
 
-const AMPEL = { gruen: "unauffällig", gelb: "klären", rot: "kritisch" } as const;
 function Teil({ x }: { x: BlattTeil }) {
+  const { ampel } = useWorte();
   switch (x.t) {
     case "text": return <p>{x.s}</p>;
     case "zwischen": return <h4>{x.s}</h4>;
     case "liste": return <ul className="bl-liste">{x.z.map((z) => <li key={z}>{z}</li>)}</ul>;
-    case "ampel": return <ul className="bl-ampel">{x.z.map(([n, f]) => <li key={n}><span>{n}</span><i className={f}>{AMPEL[f]}</i></li>)}</ul>;
+    case "ampel": return <ul className="bl-ampel">{x.z.map(([n, f]) => <li key={n}><span>{n}</span><i className={f}>{ampel[f]}</i></li>)}</ul>;
     case "balken": return <ul className="bl-balken">{x.z.map(([n, w, l]) => <li key={n}><span>{n}</span><b><i style={{ width: `${w}%` }} /></b><em>{l}</em></li>)}</ul>;
     case "tabelle": return (
       <table className="bl-tab">{x.kopf && <thead><tr>{x.kopf.map((k, i) => <th key={i}>{k}</th>)}</tr></thead>}<tbody>{x.z.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table>
@@ -32,13 +32,13 @@ function Teil({ x }: { x: BlattTeil }) {
   }
 }
 export function Blatt({ d, nr, von }: { d: BlattDaten; nr?: number; von?: number }) {
-  const { bilder } = useWelt(); const { muster } = useWorte();
+  const { bilder } = useWelt(); const { muster, erfunden } = useWorte();
   return (
     <div className="bl"><div className="bl-in">
       <div className="bl-kopf"><img src={`${bilder}/fiaon-global-wortmarke-navy.svg`} alt="" /><span>{muster}</span></div>
       <h3>{d.titel}</h3>{d.unter && <p className="bl-unter">{d.unter}</p>}
       <div className="bl-teile">{d.teile.map((x, i) => <Teil key={i} x={x} />)}</div>
-      <div className="bl-fuss"><span>Erfundene Angaben</span>{nr && <span>{nr} / {von}</span>}</div>
+      <div className="bl-fuss"><span>{erfunden}</span>{nr && <span>{nr} / {von}</span>}</div>
     </div></div>
   );
 }

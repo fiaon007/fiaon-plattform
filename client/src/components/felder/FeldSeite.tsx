@@ -5,7 +5,7 @@ import { mitPortraitStand } from "@shared/fiaon-portraits";
 import { AbschnittAnsicht } from "./Abschnitte";
 import Held from "./Held";
 import { Fuss, Kopf } from "./Rahmen";
-import { Pfeil, Saetze, Szene, ruhig, useBild, useDa, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
+import { Pfeil, Saetze, Szene, springe, useBild, useDa, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
 import "@/styles/felder.css";
 
 const TEAM = [["justin", "Justin Schwarzott"], ["florentine", "Florentine Lombardi"], ["daniel", "Daniel Stripling"]] as const;
@@ -16,7 +16,7 @@ export function sprungziele(abschnitte: Abschnitt[]): (string | undefined)[] {
   const gehabt = new Set<string>();
   return abschnitte.map((a) => { if (!ZIEL[a.art] || gehabt.has(a.art)) return undefined; gehabt.add(a.art); return ZIEL[a.art]; });
 }
-const hin = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth" }); };
+const hin = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); springe(document.getElementById(id)); };
 
 /** „Auf dieser Seite“: die Kapitel in der Reihenfolge der Seite. Steht einmal unter der Bühne und klebt nicht. */
 function Inhalt({ abschnitte, ziele }: { abschnitte: Abschnitt[]; ziele: (string | undefined)[] }) {

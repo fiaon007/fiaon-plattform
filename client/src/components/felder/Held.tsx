@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from "react";
 import type { FeldSeite } from "@shared/fiaon-felder/typen";
 import { Blatt } from "./Blatt";
-import { Pfeil, Szene, Worte, ruhig, useBild, useDa, useWelt, useWorte } from "./welt";
+import { Pfeil, Szene, Worte, springe, useBild, useDa, useWelt, useWorte } from "./welt";
 
 /** Wörter steigen nacheinander auf; die Schriftgröße richtet sich nach dem längsten Wort. */
 function Haupt({ h1, h1b }: { h1: string; h1b?: string }) {
@@ -14,7 +14,7 @@ function Felder({ s }: { s: FeldSeite }) {
   return (
     <div className="fl-zwei">
       <a className="hell" href={s.handlung === "angebot" ? w.angebot : w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}><span className="t"><b>{h.titel}</b><span>{h.zeile}</span></span><i aria-hidden="true"><Pfeil /></i></a>
-      <a className="dunkel" href="#werkzeug" onClick={(e) => { e.preventDefault(); document.getElementById("werkzeug")?.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth" }); }}><span className="t"><em>{t.auge.werkzeug}</em><b>{s.held.werkzeug.titel}</b><span>{s.held.werkzeug.zeile}</span></span><i aria-hidden="true"><Pfeil runter /></i></a>
+      <a className="dunkel" href="#werkzeug" onClick={(e) => { e.preventDefault(); springe(document.getElementById("werkzeug")); }}><span className="t"><em>{t.auge.werkzeug}</em><b>{s.held.werkzeug.titel}</b><span>{s.held.werkzeug.zeile}</span></span><i aria-hidden="true"><Pfeil runter /></i></a>
     </div>
   );
 }
@@ -27,7 +27,7 @@ export default function Held({ s, krume }: { s: FeldSeite; krume: { gruppe: stri
         <div className="fl-tafeln">{h.bilder.map((x, i) => {
           const inhalt = <><img src={b(x.bild)} alt="" /><span className="t"><b>{x.name}</b><em>{x.zeile}</em></span>{x.nachweis && <small>{x.nachweis}</small>}</>;
           const p = { className: i === offen ? "auf" : "", onMouseEnter: () => setOffen(i), onFocus: () => setOffen(i), style: { "--i": i } as CSSProperties };
-          return x.ziel ? <a {...p} key={x.name} href={x.ziel} onClick={(e) => { if (x.ziel!.startsWith("#")) { e.preventDefault(); document.querySelector(x.ziel!)?.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth" }); } }}>{inhalt}</a> : <div {...p} key={x.name}>{inhalt}</div>;
+          return x.ziel ? <a {...p} key={x.name} href={x.ziel} onClick={(e) => { if (x.ziel!.startsWith("#")) { e.preventDefault(); springe(document.querySelector(x.ziel!)); } }}>{inhalt}</a> : <div {...p} key={x.name}>{inhalt}</div>;
         })}</div>
       ) : <Szene bild={h.bild} film={h.film} alt={h.alt} lage={h.lage} eilig klasse="held-bild" />}
       {h.form === "akte" && erstes && erstes.art === "exponat" && <div className="fl-akte" ref={da} aria-hidden="true">{erstes.punkte.slice(0, 3).reverse().map((p, i, a) => <div key={p.titel} style={{ "--i": a.length - 1 - i } as CSSProperties}><Blatt d={p.blatt} /></div>)}</div>}

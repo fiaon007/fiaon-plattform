@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Schluss } from "./FeldSeite";
 import { Fuss, Kopf } from "./Rahmen";
-import { Pfeil, Szene, Worte, ruhig, useBild, useDa, useMitte, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
+import { Pfeil, Szene, Worte, ruhig, springe, useBild, useDa, useMitte, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
 import { ANLASS_LEISTUNGEN } from "@shared/fiaon-felder/worte";
 import { UEBERSICHT_TEXTE } from "@shared/fiaon-felder/global";
 import { AbschnittAnsicht } from "./Abschnitte";
@@ -24,10 +24,10 @@ function Haupt() {
   return <section className="ub-haupt gleit" ref={da} data-ton="nacht">{vz.felder.filter((x) => x.haupt).map((x) => <a key={x.slug} href={w.zu(x.slug)}><Szene bild={x.bild} film={x.film ?? x.bild} /><div><p className="fl-auge">{t.banner.haupt}</p><h2>{x.name}</h2><p>{x.zeile}</p><span>{t.ansehen}<i aria-hidden="true"><Pfeil /></i></span></div></a>)}</section>;
 }
 function Felder() {
-  const w = useWelt(); const tw = useWorte(); const vz = useVz(); const { gruppen: GRUPPEN, felder: FELDER, feld, felderVon } = vz; const b = useBild(); const [aktiv, ref] = useMitte(GRUPPEN.length); const [blick, setBlick] = useState<string | null>(null);
+  const w = useWelt(); const tw = useWorte(); const vz = useVz(); const { gruppen: GRUPPEN, feld, felderVon } = vz; const b = useBild(); const [aktiv, ref] = useMitte(GRUPPEN.length); const [blick, setBlick] = useState<string | null>(null);
   const gezeigt = blick ? feld(blick).bild : GRUPPEN[aktiv].bild;
   return (
-    <section className="ub-felder" id="felder" data-ton="nacht"><div className="ub-schau" aria-hidden="true">{Array.from(new Set([...GRUPPEN.map((g) => g.bild), ...FELDER.map((x) => x.bild)])).map((x) => <img key={x} src={b(x)} alt="" loading="lazy" className={x === gezeigt ? "an" : ""} />)}
+    <section className="ub-felder" id="felder" data-ton="nacht"><div className="ub-schau" aria-hidden="true">{Array.from(new Set([...GRUPPEN.map((g) => g.bild), ...(blick ? [feld(blick).bild] : [])])).map((x) => <img key={x} src={b(x, true)} srcSet={`${b(x, true)} 960w, ${b(x)} 2200w`} sizes="(max-width: 900px) 100vw, 43vw" alt="" loading="lazy" className={x === gezeigt ? "an" : ""} />)}
         <p className="ub-zahl"><b key={aktiv}>{aktiv + 1}</b><span>{tw.von} {GRUPPEN.length}</span><i>{GRUPPEN.map((g, i) => <u key={g.id} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></p></div>
       <div className="ub-liste">{GRUPPEN.map((g, i) => <div key={g.id} ref={ref(i) as never} className={i === aktiv ? "an" : ""}><p className="fl-auge">{g.satz}</p><h2>{g.name}</h2><ul>{felderVon(g.id).map((x) => <li key={x.slug}><a href={w.zu(x.slug)} onMouseEnter={() => setBlick(x.slug)} onMouseLeave={() => setBlick(null)} onFocus={() => setBlick(x.slug)} onBlur={() => setBlick(null)}><b>{x.name}</b><span>{x.zeile}</span><Pfeil /></a></li>)}</ul></div>)}</div>
     </section>
@@ -35,7 +35,7 @@ function Felder() {
 }
 export default function Uebersicht({ fuss }: { fuss?: ReactNode }) {
   const w = useWelt(); const tw = useWorte(); const t = tw.uebersicht; const vz = useVz(); const u = UEBERSICHT_TEXTE[w.sprache]; const da = useDa<HTMLUListElement>(); const da2 = useDa<HTMLDivElement>(); const da3 = useDa<HTMLDivElement>(); const da4 = useDa<HTMLDivElement>(); const licht = useZeigerlicht<HTMLDivElement>(); const ziel = w.extern ? { target: "_blank", rel: "noopener" } : {};
-  const hin = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth" }); };
+  const hin = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); springe(document.getElementById(id)); };
   const lang = Math.max(9, ...`${t.h1a} ${t.h1b}`.split(/\s+/).map((x) => x.length));
   return (
     <div className="fl" lang={w.sprache} ref={licht}><Kopf />

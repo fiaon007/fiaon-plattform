@@ -5,6 +5,22 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-645, dritte Scheibe: Bedienung mit der Tastatur, Zählwerk, Druck, englische Musterblätter
+
+- **Warum:** Der Prüfer für den Code der Leistungsseiten hat 19 Stellen gefunden, die Sicht-Prüfer weitere Kleinigkeiten. Alles davon betrifft, wie sich die Seiten bedienen und lesen lassen.
+- **Zählwerk:** In einer schon sichtbaren Zahlenkarte stand kurz „0“, bis man weiterrollte. Jetzt steht der echte Wert da, bis die Zahl läuft, und der Lauf beginnt mit dem Einblenden der Karte. Ein Datum („15. April“) zählt nicht mehr hoch. Beim Drucken sind alle Zahlen fertig.
+- **Menü mit der Tastatur:** Vorher wechselte die Gruppe schon beim Fokus, erreichbar war darum nur die letzte Gruppe. Jetzt wählt Enter die Gruppe und der Fokus springt in ihre Liste. Escape schließt und gibt den Fokus an den Knopf zurück. Solange das Menü offen ist, ist die Seite dahinter stillgelegt. Am Handy ist die Kopfleiste im Menü deckend.
+- **Sprünge in der Seite:** „Auf dieser Seite“ und der Sprung zum Werkzeug nehmen den Fokus mit. Vorher warf der nächste Tab nach oben zurück.
+- **Englische Seiten:** Auf den Musterblättern standen die Fußzeile „Erfundene Angaben“ und die Ampel-Wörter auf Deutsch. Jetzt „Invented details“, „clear“, „to clarify“, „critical“.
+- **Fokus-Ring:** behält die Form des Elements (Pillen bleiben Pillen) und ist auf hellen Flächen dunkelblau, damit man ihn sieht.
+- **Druck:** Das Werkzeug druckte als leerer Rahmen, der große Satz blass. Beim Drucken steht jetzt alles voll sichtbar da.
+- **Weniger Bewegung:** Mit der Einstellung „Bewegung reduzieren“ pulsierte ein Punkt im Pflichten-Werkzeug weiter. Jetzt steht er still.
+- **Übersicht:** Die Bildtafel lud am Handy 23 große Bilder auf einmal (4,6 MB). Jetzt nur die sieben Gruppenbilder in kleiner Größe.
+- **Über uns am Handy:** In „Die Menschen“ lag der Text über der unteren Gesichtshälfte. Der Text steht jetzt unter dem Bild.
+- **Kleineres:** Lesbarkeit kleiner Schrift über Fotos (Pfad-Pille in der Bühne, Schluss, Übersicht). Die offene Zeile blendet mit ihrer Gruppe ein. Der schwebende Knopf ist versteckt auch für die Tastatur versteckt. Eine kopierte Zahl steht nicht mehr doppelt in der Zwischenablage. Ältere Safari bekommen eine feste Schriftgröße für die Musterblätter. Hinweis unter den Werkzeugen gleichmäßig hell. Zwei Wahlknöpfe mit Unterzeile stehen am Handy untereinander.
+- **Bewusst nicht geändert:** Texte, Angebote, Rechnungen der Werkzeuge. Keine Migration.
+- **Wo:** `client/src/components/felder/` (`welt.tsx`, `Rahmen.tsx`, `Held.tsx`, `FeldSeite.tsx`, `Uebersicht.tsx`, `Blatt.tsx`), `client/src/styles/felder.css`, `felder-uebersicht.css`, `shared/fiaon-felder/worte.ts`, `werkzeuge/us-pflichten.css`.
+
 ## 24.12.2026 — E-645, zweite Scheibe: überarbeitete Texte der Leistungsseiten, Nachbesserungen aus der Gegenprüfung, Filme ohne Doppelbilder
 
 - **Warum:** Justin 24.12.: „bessere Texte … verständlicher von der Logik … Nichts soll nach KI aussehen … jede Seite perfekt“. Nach dem Livegang der ersten Scheibe haben 14 unabhängige Prüfer jede Textänderung, den neuen Code und jede Seite am PC und am Handy durchgesehen. Diese Scheibe bringt die Texte und behebt, was sie fanden.

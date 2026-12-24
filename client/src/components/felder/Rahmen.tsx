@@ -1,5 +1,5 @@
 // KOPF, MENÜ, FUSS UND HANDLUNGSLEISTE DER LEISTUNGSSEITEN (E-633; zweisprachig seit E-635; Glaslinie und Lesefortschritt seit E-645)
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { Pfeil, useBild, useVz, useWelt, useWorte } from "./welt";
 
 export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "angebot" }) {
@@ -17,7 +17,17 @@ export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "ang
     const io = new IntersectionObserver((es) => { es.forEach((e) => sicht.set(e.target, e.isIntersecting)); setHand(scrollY > 200 && !Array.from(sicht.values()).some(Boolean)); }, { rootMargin: "-8% 0px" });
     ziele.forEach((z) => io.observe(z)); return () => io.disconnect();
   }, []);
-  useEffect(() => { document.documentElement.style.overflow = offen ? "hidden" : ""; const k = (e: KeyboardEvent) => e.key === "Escape" && setOffen(false); addEventListener("keydown", k); return () => { removeEventListener("keydown", k); document.documentElement.style.overflow = ""; }; }, [offen]);
+  // Das offene Menü ist ein eigener Raum: Die Seite dahinter ist stillgelegt (kein Tab hinein), Escape schließt und gibt den Fokus an den Knopf zurück.
+  const knopf = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    document.documentElement.style.overflow = offen ? "hidden" : ""; const hinten = Array.from(document.querySelectorAll<HTMLElement>(".fl > main, .fl > footer, .fg-fuss"));
+    hinten.forEach((x) => x.toggleAttribute("inert", offen));
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && offen) { setOffen(false); knopf.current?.focus(); } };
+    addEventListener("keydown", k); return () => { removeEventListener("keydown", k); document.documentElement.style.overflow = ""; hinten.forEach((x) => x.removeAttribute("inert")); };
+  }, [offen]);
+  // Eine Gruppe wechselt beim Zeigen mit der Maus und beim Auslösen, nicht schon beim Fokus: sonst erreicht die Tastatur nur die letzte Gruppe.
+  // Mit der Tastatur ausgelöst, springt der Fokus in die Liste der Gruppe (am PC rechts, am Handy direkt darunter).
+  const wahl = (i: number, e: MouseEvent<HTMLButtonElement>) => { setG(i); if (e.detail !== 0) return; const m = e.currentTarget.closest(".fl-menue"); requestAnimationFrame(() => Array.from(m?.querySelectorAll<HTMLAnchorElement>(".rechts li a, .gr.an .innen a") ?? []).find((a) => a.offsetParent)?.focus()); };
   const ziel = w.extern ? { target: "_blank", rel: "noopener" } : {}; const adresse = handlung === "angebot" ? w.angebot : w.gespraech; const tun = t.handlung[handlung].titel;
   const nr = (i: number) => ({ "--i": i } as CSSProperties);
   return (
@@ -26,14 +36,14 @@ export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "ang
       <div className="fl-lese" aria-hidden="true"><i /></div>
       <div className={`fl-leiste ${weg && !offen ? "weg" : ""} ${glas && !offen ? "glas" : ""} ${offen ? "im-menue" : ""}`}>
         <a className="marke" href={w.start} aria-label={t.marke}><img src={`${w.bilder}/fiaon-global-wortmarke-weiss.svg`} alt="FIAON Global" /></a>
-        <button type="button" className="wahl" aria-expanded={offen} aria-controls="fl-menue" onClick={() => setOffen(!offen)}><span>{offen ? t.schliessen : t.leistungen}</span><i aria-hidden="true" /></button>
+        <button type="button" className="wahl" ref={knopf} aria-expanded={offen} aria-controls="fl-menue" onClick={() => setOffen(!offen)}><span>{offen ? t.schliessen : t.leistungen}</span><i aria-hidden="true" /></button>
         <a className="ruf" href={adresse} {...ziel}>{tun}</a>
       </div>
       <nav id="fl-menue" className={`fl-menue ${offen ? "offen" : ""}`} aria-label={t.menue} aria-hidden={!offen}>
         <div className="gruppen">
           {menue.map((x, i) => (
             <div className={`gr ${i === g ? "an" : ""}`} key={x.id} style={nr(i)}>
-              <button type="button" aria-expanded={i === g} onPointerEnter={(e) => e.pointerType === "mouse" && setG(i)} onFocus={() => setG(i)} onClick={() => setG(i)}>{x.name}</button>
+              <button type="button" aria-expanded={i === g} onPointerEnter={(e) => e.pointerType === "mouse" && setG(i)} onClick={(e) => wahl(i, e)}>{x.name}</button>
               {/* Am Handy klappt die Liste direkt unter ihrem Feld auf; am PC steht sie rechts im Bild. */}
               <div className="innen"><ul>{vz.felderVon(x.id).map((f) => <li key={f.slug}><a href={w.zu(f.slug)} tabIndex={i === g ? 0 : -1} onClick={() => setOffen(false)}><b>{f.name}</b><span>{f.zeile}</span></a></li>)}</ul></div>
             </div>

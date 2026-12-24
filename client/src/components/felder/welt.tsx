@@ -93,8 +93,9 @@ export function useZeigerlicht<T extends HTMLElement>(): RefObject<T> {
       if (z) { const r = z.getBoundingClientRect(); z.style.setProperty("--kx", `${(x - r.left).toFixed(0)}px`); z.style.setProperty("--ky", `${(y - r.top).toFixed(0)}px`); z.style.setProperty("--kl", "1"); letzte = z; }
     };
     const f = (e: PointerEvent) => { x = e.clientX; y = e.clientY; ziel = e.target as Element; if (!bild) bild = requestAnimationFrame(zeichne); };
-    wurzel.addEventListener("pointermove", f, { passive: true }); wurzel.addEventListener("pointerleave", aus);
-    return () => { wurzel.removeEventListener("pointermove", f); wurzel.removeEventListener("pointerleave", aus); if (bild) cancelAnimationFrame(bild); };
+    const weg = () => { if (bild) { cancelAnimationFrame(bild); bild = 0; } ziel = null; aus(); };
+    wurzel.addEventListener("pointermove", f, { passive: true }); wurzel.addEventListener("pointerleave", weg);
+    return () => { wurzel.removeEventListener("pointermove", f); wurzel.removeEventListener("pointerleave", weg); if (bild) cancelAnimationFrame(bild); };
   }, []);
   return ref;
 }
@@ -106,10 +107,11 @@ export function Worte({ text, ab = 0 }: { text: string; ab?: number }) {
 
 // Eine Zahl im Text finden, die sich hochzählen lässt: „545.000“, „375.000 €“, „1,9 Mio. €“, „12 %“ (englisch „545,000“, „1.9“).
 // Jahre, Formularnummern, Spannen und Brüche bleiben stehen, wie sie sind.
+const MONAT = /^\.?\s*(Jan|Feb|Mär|Mar|Apr|Mai|May|Jun|Jul|Aug|Sep|Okt|Oct|Nov|Dez|Dec)/i;
 function zaehlbar(wert: string, en: boolean) {
   const m = wert.match(/\d[\d.,]*\d|\d/); if (!m || m.index === undefined) return null;
   const roh = m[0]; const vor = wert.slice(0, m.index); const nach = wert.slice(m.index + roh.length);
-  if (/\d/.test(nach) || /^\d{4,}$/.test(roh) || /^[/:–-]/.test(nach) || /[/:§#–-]\s*$/.test(vor)) return null;
+  if (/\d/.test(nach) || /^\d{4,}$/.test(roh) || /^[/:–-]/.test(nach) || /[/:§#–-]\s*$/.test(vor) || MONAT.test(nach)) return null;
   const tausend = en ? "," : "."; const komma = en ? "." : ",";
   const teile = roh.split(komma); if (teile.length > 2 || (teile[1] !== undefined && !/^\d{1,2}$/.test(teile[1]))) return null;
   const gruppen = teile[0].includes(tausend);
@@ -124,17 +126,23 @@ export function Zaehl({ wert, dauer = 1500 }: { wert: string; dauer?: number }) 
   const { sprache } = useWelt(); const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = ref.current; const z = zaehlbar(wert, sprache === "en"); if (!el || !z || ruhig() || typeof IntersectionObserver === "undefined") return;
-    let bild = 0; el.textContent = z.setze(0); const huelle = el.parentElement; huelle?.classList.add("laeuft");
+    // Bis die Zahl läuft, steht der echte Wert da (vorher stand in einer schon sichtbaren Karte kurz „0“). Der Lauf beginnt mit dem
+    // Einblenden der Karte (gleiches Element, gleiche Schwelle wie useDa) und ist beim Drucken sofort fertig.
+    let bild = 0; const huelle = el.parentElement;
+    const fertig = () => { io.disconnect(); if (bild) cancelAnimationFrame(bild); bild = 0; el.textContent = wert; huelle?.classList.remove("laeuft"); };
     const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now();
-      const lauf = (t: number) => { const p = Math.min(1, (t - t0) / dauer); el.textContent = p < 1 ? z.setze(z.ziel * (1 - Math.pow(1 - p, 4))) : wert; if (p < 1) bild = requestAnimationFrame(lauf); else huelle?.classList.remove("laeuft"); };
+      if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now(); el.textContent = z.setze(0); huelle?.classList.add("laeuft");
+      const lauf = (t: number) => { const p = Math.min(1, (t - t0) / dauer); if (p < 1) { el.textContent = z.setze(z.ziel * (1 - Math.pow(1 - p, 4))); bild = requestAnimationFrame(lauf); } else fertig(); };
       bild = requestAnimationFrame(lauf);
-    }, { rootMargin: "0px 0px -14% 0px" });
-    io.observe(el);
-    return () => { io.disconnect(); if (bild) cancelAnimationFrame(bild); el.textContent = wert; huelle?.classList.remove("laeuft"); };
+    }, { rootMargin: "0px 0px -12% 0px" });
+    io.observe(el.closest<HTMLElement>(".gleit,.auf") ?? el); addEventListener("beforeprint", fertig);
+    return () => { removeEventListener("beforeprint", fertig); fertig(); };
   }, [wert, sprache, dauer]);
   return <span className="fl-zaehl"><span ref={ref} aria-hidden="true">{wert}</span><span className="fl-nur">{wert}</span></span>;
 }
+
+/** Sprung zu einem Abschnitt der Seite: rollt hin und setzt den Fokus dorthin, damit Tastatur und Vorlese-Programm am Ziel weitermachen. */
+export const springe = (ziel: Element | null) => { if (!(ziel instanceof HTMLElement)) return; ziel.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth" }); if (!ziel.hasAttribute("tabindex")) ziel.tabIndex = -1; ziel.focus({ preventScroll: true }); };
 
 export const Pfeil = ({ runter = false }: { runter?: boolean }) => (
   <svg className="fl-pfeil" viewBox="0 0 24 24" aria-hidden="true" style={runter ? { transform: "rotate(90deg)" } : undefined}><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>

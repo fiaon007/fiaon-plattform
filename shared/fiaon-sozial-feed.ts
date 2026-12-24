@@ -24,6 +24,13 @@ import type { SozialesProfil } from "./fiaon-sozial";
 /** Öffentliche Adressen (NICHT unter /api/admin — dort fängt der ARAS-Router mit requireAdmin alles ab). */
 export const SOZIAL_FEED_PFAD = "/api/fiaon/social/feed";
 export const sozialBildPfad = (dateiId: number) => `/api/fiaon/social/bild/${dateiId}`;
+export const sozialFilmPfad = (dateiId: number) => `/api/fiaon/social/film/${dateiId}`;
+
+/** Kleine Filmfassung für die Website (E-640): hochkant, höchstens 720 px breit, höchstens 6 MB. */
+export const WEB_FILM_MAX_BREITE = 720;
+export const WEB_FILM_MAX_BYTES = 6 * 1024 * 1024;
+/** Fehlt die kleine Fassung, darf das Original laufen, wenn es höchstens so schwer ist. */
+export const FILM_ORIGINAL_MAX_BYTES = 6 * 1024 * 1024;
 
 /** Status, die auf der Website stehen dürfen (zusammen mit website_sichtbar, Instagram-Kanal und erreichtem Plantag). */
 export const SOZIAL_WEBSITE_STATUS = ["freigegeben", "eingeplant", "veroeffentlicht", "ausgewertet"] as const;
@@ -41,7 +48,7 @@ export interface SozialFeedBild {
 export interface SozialFeedPost {
   id: number;
   titel: string;
-  /** reel → nur das Titelbild (cover) mit Abspiel-Zeichen; Videos laufen auf der Website nicht. */
+  /** reel → Titelbild (cover) mit Abspiel-Zeichen; der Film (falls da) läuft in der großen Ansicht. */
   format: "reel" | "karussell" | "bild" | "story" | "dokument" | "text";
   marke: "fiaon" | "global";
   themen: string[];
@@ -59,6 +66,8 @@ export interface SozialFeedPost {
   ki: boolean;
   /** Folien in Reihenfolge (Karussell), bei Bild/Reel genau eines. Nie leer — Posts ohne Bild kommen nicht in den Feed. */
   bilder: SozialFeedBild[];
+  /** Nur bei Reels mit web-tauglichem Film (E-640) — sonst zeigt die große Ansicht das Titelbild. */
+  film?: { url: string; sekunden: number | null };
 }
 
 export interface SozialFeedAntwort {

@@ -35,6 +35,16 @@ export function ReelZeichen({ groesse = 16, className }: Z) {
   return <svg {...svg(groesse, className)} strokeWidth={1.8}><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><path d="M10.2 8.8v6.4l5.2-3.2z" fill="currentColor" /></svg>;
 }
 
+export function AbspielZeichen({ groesse = 24, className }: Z) {
+  return <svg {...svg(groesse, className)}><path d="M8 5.6v12.800l10.400-6.400z" fill="currentColor" strokeWidth={1.600} strokeLinejoin="round" /></svg>;
+}
+export function PauseZeichen({ groesse = 20, className }: Z) {
+  return <svg {...svg(groesse, className)} strokeWidth={2.600}><path d="M9 6.500v11M15 6.500v11" /></svg>;
+}
+/** Lautsprecher: mit Wellen (Ton an) oder mit Kreuz (stumm). */
+export function TonZeichen({ an, groesse = 18, className }: Z & { an: boolean }) {
+  return <svg {...svg(groesse, className)} strokeWidth={1.800}><path d="M4 9.500v5h3.200l4.300 3.600V5.900L7.200 9.500z" fill="currentColor" />{an ? <path d="M15 9.200a4 4 0 0 1 0 5.600M17.600 6.700a7.500 7.500 0 0 1 0 10.600" /> : <path d="m15.500 9.700 4.600 4.600M20.100 9.700l-4.600 4.600" />}</svg>;
+}
 export function PfeilZeichen({ richtung = "rechts", groesse = 16, className }: Z & { richtung?: "links" | "rechts" }) {
   return <svg {...svg(groesse, className)} strokeWidth={1.8}>{richtung === "rechts" ? <path d="m9 5 7 7-7 7" /> : <path d="m15 5-7 7 7 7" />}</svg>;
 }

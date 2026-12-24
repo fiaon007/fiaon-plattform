@@ -75,6 +75,10 @@ const de = {
   folieWeiter: "Nächste Folie",
   schliessen: "Schließen",
   reelHinweis: "Sie sehen das Titelbild des Reels.",
+  filmAn: "Film abspielen",
+  filmAus: "Film anhalten",
+  tonAn: "Ton einschalten",
+  tonAus: "Ton ausschalten",
   locale: "de-DE",
   /** Sprache der Beiträge selbst (immer Deutsch) — leer, wenn sie der Seitensprache entspricht (WCAG 3.1.2). */
   inhaltLang: "",
@@ -142,6 +146,10 @@ const en: typeof de = {
   folieWeiter: "Next slide",
   schliessen: "Close",
   reelHinweis: "This is the cover of the reel.",
+  filmAn: "Play film",
+  filmAus: "Pause film",
+  tonAn: "Turn sound on",
+  tonAus: "Turn sound off",
   locale: "en-GB",
   inhaltLang: "de",
 

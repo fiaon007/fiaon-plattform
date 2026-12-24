@@ -32,7 +32,7 @@
 // nacheinander, Dateien eine nach der anderen; Auslieferung ohne Range und ZIP in
 // 8-MB-Stücken mit Rückdruck — nie eine ganze große Datei samt Hex-Kopie im RAM.
 // ═══════════════════════════════════════════════════════════════════════════
-import { Router, type Request, type Response, type NextFunction } from "express";
+import express, { Router, type Request, type Response, type NextFunction } from "express";
 import { timingSafeEqual, createHash } from "crypto";
 import { Readable } from "stream";
 import multer from "multer";
@@ -46,8 +46,9 @@ import {
 } from "../lib/fiaon-social";
 import { dateiKopf, dateiLesen, dateiStuecke, downloadName, STUECK_BYTES } from "../lib/fiaon-social-dateien";
 import { metaAutomatikStand, postenSchalten, medienSignaturPruefen } from "../lib/fiaon-social-meta";
-import { sozialFeed, sozialFeedLeer, sozialFeedLeeren, websiteBild } from "../lib/fiaon-sozial-feed";
-import { SOZIAL_FEED_PFAD } from "@shared/fiaon-sozial-feed";
+import { sozialFeed, sozialFeedLeer, sozialFeedLeeren, websiteBild, websiteFilm } from "../lib/fiaon-sozial-feed";
+import { webFilmSpeichern } from "../lib/fiaon-social-webfilm";
+import { SOZIAL_FEED_PFAD, WEB_FILM_MAX_BYTES } from "@shared/fiaon-sozial-feed";
 import { fensterDrossel } from "../lib/fiaon-global-bereich-regeln";
 import { aufrufClientIp } from "../lib/fiaon-global-angebot-aufrufe";
 import {
@@ -240,6 +241,21 @@ router.post("/social/import", importZugang, importAnnehmen, async (req: Request,
   }
 });
 
+// E-640: die kleine Filmfassung eines Reels (bau/web_film.py). Rohes MP4 im Rumpf, derselbe Zugang wie der Import.
+router.post("/social/import/web-film/:externId", importZugang, express.raw({ type: "video/mp4", limit: WEB_FILM_MAX_BYTES }), async (req: Request, res: Response) => {
+  try {
+    if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ ok: false, code: "UNGUELTIG", error: "Erwartet: ein MP4 im Rumpf (Content-Type: video/mp4)." });
+    const wer = (req as any).socialWer as SocialHandelnder;
+    const r = await webFilmSpeichern(String(req.params.externId), req.body, wer.von);
+    if (r.neu) {
+      sozialFeedLeeren();
+      if (wer.von === "import-token") await protokollSchreiben(null, "import", "POST", "/api/fiaon/social/import/web-film", `social:${r.post_id}`, `web-film ${r.id} (Token)`);
+      else void chefProtokoll(req, `social:${r.post_id}`, `web-film ${r.id}`);
+    }
+    return res.json({ ok: true, ...r });
+  } catch (e) { return fehlerSenden(res, e, "Web-Film"); }
+}, (err: any, _req: Request, res: Response, next: NextFunction) => (err?.type === "entity.too.large" ? res.status(413).json({ ok: false, code: "ZU_GROSS", error: `Höchstens ${WEB_FILM_MAX_BYTES / 1024 / 1024} MB.` }) : next(err)));
+
 // ═══════════════════════════════════════════════════════════════════════════
 // STUDIO — /chef/social/*
 // ═══════════════════════════════════════════════════════════════════════════
@@ -291,7 +307,7 @@ router.get("/chef/social/vorschau/instagram", wache, async (req: ChefRequest, re
  *   · Download-Name aus dem jsonb-Eintrag des Posts (pos/rolle), nicht aus der
  *     Datei-Zeile — die zeigt bei doppelter sha256 den letzten Eintrag.
  */
-async function dateiAusliefern(req: ChefRequest, res: Response, nurKopf: boolean) {
+async function dateiAusliefern(req: ChefRequest, res: Response, nurKopf: boolean, oeffentlich = false) {
   const id = idAus(req);
   if (!id) return res.status(400).json({ ok: false, code: "UNGUELTIG", error: "Ungültige Datei-Nummer." });
   try {
@@ -300,12 +316,13 @@ async function dateiAusliefern(req: ChefRequest, res: Response, nurKopf: boolean
     if (!k || k.geleert || k.ablage !== "db") return res.status(404).json({ ok: false, code: "NICHT_GEFUNDEN", error: "Diese Datei gibt es nicht (mehr)." });
     const etag = `"${k.sha256}"`;
     res.setHeader("ETag", etag);
-    res.setHeader("Cache-Control", "private, no-cache");
+    res.setHeader("Cache-Control", oeffentlich ? "public, max-age=86400" : "private, no-cache");
+    if (oeffentlich) res.setHeader("Cross-Origin-Resource-Policy", "same-site");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'; img-src 'self'; media-src 'self'");
     res.setHeader("Accept-Ranges", "bytes");
     res.setHeader("Content-Type", k.mime);
-    if (req.query.download === "1") {
+    if (!oeffentlich && req.query.download === "1") {
       let name = k.dateiname;
       if (k.post_id) {
         const z = await postDateienFuerZip(k.post_id);
@@ -567,5 +584,19 @@ async function websiteBildAusliefern(req: Request, res: Response, nurKopf: boole
 }
 router.head("/social/bild/:id", (req: Request, res: Response) => websiteBildAusliefern(req, res, true));
 router.get("/social/bild/:id", (req: Request, res: Response) => websiteBildAusliefern(req, res, false));
+
+// E-640: Reels als Film in der großen Ansicht. Safari und Chrome holen sie in Spannen (206) — deshalb dieselbe
+// Auslieferung wie im Studio, davor die Website-Regel und dieselbe Drossel wie bei den Bildern.
+async function websiteFilmAusliefern(req: Request, res: Response, nurKopf: boolean) {
+  const nichtDa = () => { res.setHeader("Cache-Control", "no-store"); return res.status(404).json({ ok: false, error: "Diesen Film gibt es nicht." }); };
+  const id = idAus(req);
+  if (!id) return nichtDa();
+  if (bildZuViel(aufrufClientIp(req) || "—")) { res.setHeader("Retry-After", "60"); res.setHeader("Cache-Control", "no-store"); return res.status(429).json({ ok: false, error: "Zu viele Anfragen — bitte kurz warten." }); }
+  try { if (!(await websiteFilm(id))) return nichtDa(); }
+  catch (e) { console.error("[SOCIAL] Website-Film:", e); return nichtDa(); }
+  return dateiAusliefern(req as ChefRequest, res, nurKopf, true);
+}
+router.head("/social/film/:id", (req: Request, res: Response) => websiteFilmAusliefern(req, res, true));
+router.get("/social/film/:id", (req: Request, res: Response) => websiteFilmAusliefern(req, res, false));
 
 export default router;

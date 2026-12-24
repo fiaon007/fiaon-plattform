@@ -19,6 +19,7 @@ import type { SozialWoerter } from "@/i18n/sozial";
 import { anzeigeText, bildMasse, sozialDatum } from "./sozial-daten";
 import { KanalZeichen, NachAussenZeichen, PfeilZeichen, Profilbild, ReelZeichen, SchliessenZeichen } from "./SozialZeichen";
 import { SozialBild } from "./SozialBild";
+import { SozialFilm } from "./SozialFilm";
 
 export type SozialAussehen = "dunkel" | "kanzlei" | "hell";
 
@@ -41,7 +42,7 @@ export function SozialAnsicht({ post, w, aussehen, onSchliessen }: { post: Sozia
   const [folie, setFolie] = useState(0);
   const [weg, setWeg] = useState(false);
   const n = post.bilder.length;
-  const istReel = post.format === "reel";
+  const istReel = post.format === "reel", film = istReel ? post.film : undefined;
   const erstes = post.bilder[0].gross;
   // Ein Rahmen für alle Folien: das Format des ersten Bildes, zwischen 9:16 und 1:1 (Reel-Titelbild steht hoch).
   const { width: bw, height: bh } = bildMasse(erstes, 1080, istReel ? 1920 : 1350);
@@ -114,13 +115,15 @@ export function SozialAnsicht({ post, w, aussehen, onSchliessen }: { post: Sozia
               const m = bildMasse(b.gross, bw, bh);
               return (
                 <figure key={b.gross.url + i} className="sz-folie" aria-hidden={n > 1 && i !== folie ? true : undefined}>
-                  <SozialBild src={b.gross.url} alt={alt(i)} lang={lang} width={m.width} height={m.height} laden={i === 0 ? "eager" : "lazy"} />
+                  {film
+                    ? <SozialFilm src={film.url} bild={b.gross.url} titel={alt(i)} lang={lang} w={w} />
+                    : <SozialBild src={b.gross.url} alt={alt(i)} lang={lang} width={m.width} height={m.height} laden={i === 0 ? "eager" : "lazy"} />}
                 </figure>
               );
             })}
           </div>
-          {/* Kein großes Abspiel-Zeichen: Videos laufen auf der Website nicht — ein Knopf, der nichts tut, wäre eine Falle. */}
-          {istReel && <span className="sz-reel-marke"><ReelZeichen groesse={14} />{w.reel}</span>}
+          {/* Ohne Film kein Abspiel-Zeichen: Ein Knopf, der nichts tut, wäre eine Falle. */}
+          {istReel && !film && <span className="sz-reel-marke"><ReelZeichen groesse={14} />{w.reel}</span>}
           {n > 1 && (
             <>
               {/* aria-disabled statt disabled (Prüfung 06.10.2026): Ein deaktivierter Knopf verliert den Fokus — der fiele
@@ -142,7 +145,7 @@ export function SozialAnsicht({ post, w, aussehen, onSchliessen }: { post: Sozia
           <h2 id={titelId} className="sz-unsichtbar" lang={lang}>{anzeigeText(post.titel)}</h2>
           {post.text && <p className="sz-ansicht-caption" lang={lang}>{anzeigeText(post.text)}</p>}
           {post.hashtags.length > 0 && <p className="sz-ansicht-tags" lang={lang}>{post.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}</p>}
-          {istReel && <p className="sz-ansicht-hinweis">{w.reelHinweis}</p>}
+          {istReel && !film && <p className="sz-ansicht-hinweis">{w.reelHinweis}</p>}
           {n > 1 && <p className="sz-ansicht-zaehler zahl" aria-live="polite">{w.folieVon(folie + 1, n)}</p>}
           {(post.links.instagram || post.links.facebook) && (
             <div className="sz-ansicht-links">

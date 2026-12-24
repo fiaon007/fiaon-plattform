@@ -302,9 +302,9 @@ export interface DateiNeu {
   von: string;
   /**
    * E-296: abgeleitete Fassung — „web_480“ (480 px JPEG für die Website-Kacheln) mit
-   * `quelle_id` = id des Originals. Ohne Angabe: „original“ (Import, wie bisher).
+   * `quelle_id` = id des Originals; „web_loop“ (E-640) = kleine Reel-Fassung. Ohne Angabe: „original“ (Import, wie bisher).
    */
-  variante?: "original" | "web_480";
+  variante?: "original" | "web_480" | "web_loop";
   quelle_id?: number | null;
 }
 
@@ -389,6 +389,22 @@ export async function webVarianten(quelleIds: number[]): Promise<Map<number, { i
        AND mime = 'image/jpeg'
      ORDER BY quelle_id, id DESC`) as any[];
   for (const x of r) m.set(Number(x.quelle_id), { id: Number(x.id), breite: x.breite == null ? null : Number(x.breite), hoehe: x.hoehe == null ? null : Number(x.hoehe), bytes: Number(x.bytes) });
+  return m;
+}
+
+/**
+ * E-640: der Film, den die Website je Reel zeigen darf — die kleine Fassung (web_loop), sonst das Original,
+ * wenn es höchstens `maxBytes` wiegt. Liest nie die Spalte inhalt.
+ */
+export async function webFilme(quelleIds: number[], maxBytes: number): Promise<Map<number, { id: number; post_id: number; sekunden: number | null }>> {
+  const m = new Map<number, { id: number; post_id: number; sekunden: number | null }>();
+  if (!quelleIds.length) return m;
+  const r = (await sqlPool`
+    SELECT id, post_id, sekunden, CASE WHEN variante = 'web_loop' THEN quelle_id ELSE id END AS quelle FROM fiaon_social_dateien
+     WHERE mime = 'video/mp4' AND rolle = 'video' AND geloescht_am IS NULL AND inhalt_geleert_am IS NULL AND ablage = 'db'
+       AND ((variante = 'web_loop' AND quelle_id = ANY(${quelleIds}::bigint[])) OR (variante = 'original' AND id = ANY(${quelleIds}::bigint[]) AND bytes <= ${maxBytes}))
+     ORDER BY (variante = 'web_loop') ASC, id ASC`) as any[];
+  for (const x of r) m.set(Number(x.quelle), { id: Number(x.id), post_id: Number(x.post_id), sekunden: x.sekunden == null ? null : Number(x.sekunden) });
   return m;
 }
 

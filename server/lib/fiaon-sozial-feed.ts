@@ -25,10 +25,10 @@
 import { sqlPool } from "./db-pool";
 import { berlinToday, berlinDatum, berlinZeitpunkt } from "./fiaon-time";
 import { ensureSocialTabellen } from "./fiaon-social";
-import { webVarianten } from "./fiaon-social-dateien";
+import { webFilme, webVarianten } from "./fiaon-social-dateien";
 import { SOZIALE_PROFILE } from "@shared/fiaon-sozial";
 import {
-  SOZIAL_WEBSITE_STATUS, SOZIAL_WEBSITE_KANAL, sozialBildPfad,
+  SOZIAL_WEBSITE_STATUS, SOZIAL_WEBSITE_KANAL, FILM_ORIGINAL_MAX_BYTES, sozialBildPfad, sozialFilmPfad,
   type SozialFeedAntwort, type SozialFeedPost, type SozialFeedBild,
 } from "@shared/fiaon-sozial-feed";
 import {
@@ -48,7 +48,7 @@ const FEED_ZEILEN_MAX = 500;
 const ALT_MAX = 1000;
 
 /** Der Vorrat: die sichtbaren Posts und die ids ALLER Bilddateien, die der Feed gerade zeigt (klein und groß). */
-interface Vorrat { liste: FeedEintrag[]; bildIds: Set<number> }
+interface Vorrat { liste: FeedEintrag[]; bildIds: Set<number>; filmIds: Set<number> }
 let vorrat: { tag: string; seit: number; daten: Vorrat } | null = null;
 let laufend: Promise<Vorrat> | null = null;
 let generation = 0;
@@ -107,8 +107,8 @@ async function sichtbareLaden(heute: string): Promise<Vorrat> {
        AND ${SOZIAL_WEBSITE_KANAL} = ANY(p.kanaele)
      ORDER BY p.plan_datum DESC, p.id DESC
      LIMIT ${FEED_ZEILEN_MAX}`) as any[];
-  const bildIds = new Set<number>();
-  if (!rows.length) return { liste: [], bildIds };
+  const bildIds = new Set<number>(), filmIds = new Set<number>();
+  if (!rows.length) return { liste: [], bildIds, filmIds };
 
   // Welche Dateien braucht die Website? Je Post die Folien bzw. das Titelbild (shared: feedBildEintraege).
   const jePost = new Map<number, FeedDateiEintrag[]>();
@@ -127,7 +127,13 @@ async function sichtbareLaden(heute: string): Promise<Vorrat> {
          AND variante = 'original' AND mime IN ('image/jpeg', 'image/png')`) as any[];
     for (const x of k) koepfe.set(Number(x.id), { post_id: Number(x.post_id), breite: x.breite == null ? null : Number(x.breite), hoehe: x.hoehe == null ? null : Number(x.hoehe) });
   }
-  const web = await webVarianten(Array.from(koepfe.keys()));
+  // Reels (E-640): welcher Film gehört zum Post, und gibt es eine Fassung, die leicht genug ist?
+  const filmQuelle = new Map<number, number>();
+  for (const r of rows) {
+    const v = r.format === "reel" && Array.isArray(r.dateien) ? r.dateien.find((d: any) => d?.rolle === "video") : null;
+    if (v && Number(v.datei_id) > 0) filmQuelle.set(Number(r.id), Number(v.datei_id));
+  }
+  const [web, filme] = await Promise.all([webVarianten(Array.from(koepfe.keys())), webFilme(Array.from(filmQuelle.values()), FILM_ORIGINAL_MAX_BYTES)]);
 
   const out: FeedEintrag[] = [];
   for (const r of rows) {
@@ -146,6 +152,9 @@ async function sichtbareLaden(heute: string): Promise<Vorrat> {
     // Posts ohne Bild kommen nicht in den Feed (Vertrag: bilder ist nie leer).
     if (!bilder.length) continue;
     for (const b of bilder) { bildIds.add(idAusPfad(b.klein.url)); bildIds.add(idAusPfad(b.gross.url)); }
+    const f = filme.get(filmQuelle.get(id) ?? 0);
+    const film = f && f.post_id === id ? { url: sozialFilmPfad(f.id), sekunden: f.sekunden } : undefined;
+    if (f && film) filmIds.add(f.id);
     const pd = String(r.pd);
     const veroeffAm = r.veroeffentlicht_am ? new Date(r.veroeffentlicht_am) : null;
     const planAm = r.plan_zeitpunkt ? new Date(r.plan_zeitpunkt) : null;
@@ -166,11 +175,12 @@ async function sichtbareLaden(heute: string): Promise<Vorrat> {
         links,
         ki: !!r.ki_noetig,
         bilder,
+        ...(film ? { film } : {}),
       },
     });
   }
   bildIds.delete(0);
-  return { liste: out.sort(feedSortierung), bildIds };
+  return { liste: out.sort(feedSortierung), bildIds, filmIds };
 }
 
 /** „/api/fiaon/social/bild/123“ → 123 (0, wenn es keine Bild-Adresse ist). */
@@ -213,6 +223,23 @@ export async function sozialFeed(q: { marke?: unknown; thema?: unknown; n?: unkn
 
 /** Die Antwort, wenn etwas schiefgeht: nur die Profile — die Seite zeigt dann ihren leeren Zustand. */
 export const sozialFeedLeer = (): SozialFeedAntwort => ({ profile: SOZIALE_PROFILE, posts: [], anzahl: 0 });
+
+/**
+ * E-640: Darf dieser Film JETZT öffentlich laufen? Wie bei den Bildern: Der Feed zeigt ihn gerade, und der Post ist
+ * bei DIESER Anfrage noch sichtbar (Schalter, Status, Plantag) und führt das Original in seiner aktuellen Dateiliste.
+ */
+export async function websiteFilm(dateiId: number): Promise<boolean> {
+  if (!(await vorratHolen()).filmIds.has(dateiId)) return false;
+  const r = (await sqlPool`
+    SELECT 1 FROM fiaon_social_dateien d JOIN fiaon_social_posts p ON p.id = d.post_id
+     WHERE d.id = ${dateiId} AND d.geloescht_am IS NULL AND d.inhalt_geleert_am IS NULL AND d.mime = 'video/mp4' AND d.rolle = 'video'
+       AND d.variante IN ('original', 'web_loop') AND p.format = 'reel'
+       AND p.website_sichtbar AND p.status = ANY(${[...SOZIAL_WEBSITE_STATUS] as string[]}::text[]) AND p.plan_datum <= ${berlinToday()}::date
+       AND ${SOZIAL_WEBSITE_KANAL} = ANY(p.kanaele)
+       AND p.dateien @> jsonb_build_array(jsonb_build_object('datei_id', CASE WHEN d.variante = 'web_loop' THEN d.quelle_id ELSE d.id END, 'rolle', 'video'))
+     LIMIT 1`) as any[];
+  return !!r[0];
+}
 
 /**
  * Darf diese Datei JETZT öffentlich ausgeliefert werden? Zwei Prüfungen, beide müssen passen:

@@ -49,7 +49,11 @@ export const FB_KI_SATZ = "(Bild und Textmaterial teilweise mit KI erstellt)";
 
 export const AUTO_KANAELE = ["instagram", "facebook"] as const;
 export type AutoKanal = (typeof AUTO_KANAELE)[number];
-export const AUTO_FORMATE = ["bild", "karussell", "reel"] as const;
+export const AUTO_FORMATE = ["bild", "karussell", "reel", "story"] as const;
+/** Was im Profilraster steht. Storys (E-639) stehen dort nicht: Sie zählen nicht im Hell/Dunkel-Wechsel. */
+export const RASTER_FORMATE = ["bild", "karussell", "reel"] as const;
+/** Steht im Bild ein KI-Hinweis? Für Storys nennt Meta kein sicheres KI-Feld, deshalb muss er sichtbar im Bild stehen. */
+export const KI_HINWEIS_IM_BILD = /mit KI erstellt|(?:Bild|Film|Video): KI/i;
 
 export interface PostingRechte { instagram: boolean; facebook: boolean; kommentare: boolean }
 
@@ -99,7 +103,8 @@ export interface AutoDatei { datei_id: number; pos: number; rolle: string; mime:
 export type MedienPlan =
   | { art: "bild"; bild: AutoDatei }
   | { art: "karussell"; bilder: AutoDatei[] }
-  | { art: "reel"; video: AutoDatei; cover: AutoDatei | null };
+  | { art: "reel"; video: AutoDatei; cover: AutoDatei | null }
+  | { art: "story"; datei: AutoDatei; video: boolean };
 
 /** Welche Dateien gehen wohin? Instagram nimmt nur JPEG und MP4; ein Karussell hat 2–10 Bilder. */
 export function medienPlan(format: string, dateien: readonly AutoDatei[]): MedienPlan | { fehler: string } {
@@ -120,16 +125,42 @@ export function medienPlan(format: string, dateien: readonly AutoDatei[]): Medie
     const cover = nach("cover").find((d) => d.mime === "image/jpeg") ?? null;
     return { art: "reel", video, cover };
   }
+  if (format === "story") {
+    // Eine Story = eine Datei (JPEG oder MP4, 3–60 s). Mehrere Storys am Tag sind mehrere Posts mit eigener Uhrzeit.
+    const alle = dateien.filter((d) => ["story", "bild", "video"].includes(d.rolle) && (d.mime === "image/jpeg" || d.mime === "video/mp4"));
+    if (alle.length !== 1) return { fehler: "Eine Story braucht genau eine Datei (JPEG oder MP4)." };
+    return { art: "story", datei: alle[0], video: alle[0].mime === "video/mp4" };
+  }
   return { fehler: `Format „${format}“ geht nur von Hand.` };
+}
+
+/**
+ * Facebook macht Adressen im Text anklickbar, Instagram nicht (E-639). Trägt der Post einen Link auf fiaon.com,
+ * steht er auf Facebook vollständig (mit utm) im Text: an der Stelle, an der die kurze Adresse schon steht, sonst
+ * als eigene Zeile vor den Hashtags. Fremde Adressen werden nie eingesetzt.
+ */
+export function fbTextMitLink(text: string, link: string | null | undefined): string {
+  const ziel = String(link ?? "").trim();
+  if (!/^https:\/\/(?:www\.)?fiaon\.com\/\S*$/i.test(ziel) || text.includes(ziel)) return text;
+  const kurz = ziel.replace(/^https:\/\//i, "").replace(/[?#].*$/, "");
+  for (const form of [`https://${kurz}`, kurz]) {
+    const i = text.indexOf(form);
+    // Nur die ganze Adresse ersetzen, nicht den Anfang einer längeren.
+    if (i >= 0 && !/[\w/?#-]/.test(text[i + form.length] ?? "")) return text.slice(0, i) + ziel + text.slice(i + form.length);
+  }
+  const teile = text.split("\n\n");
+  const tags = /^#\S+(?:\s+#\S+)*$/.test(teile[teile.length - 1] ?? "") ? teile.pop()! : null;
+  return [...teile, `Mehr dazu: ${ziel}`, ...(tags ? [tags] : [])].filter(Boolean).join("\n\n");
 }
 
 /**
  * Die Bildunterschrift so, wie sie im Studio steht (Hashtags stehen schon darin); höchstens 2.200 Zeichen.
  * Facebook: am Ende immer FB_KI_SATZ — gekürzt wird vorher der Text, nie der Satz.
  */
-export function captionFuerMeta(caption: string | null | undefined, kanal: AutoKanal = "instagram"): string {
-  const text = String(caption ?? "").replace(/\r\n/g, "\n").trim();
-  if (kanal !== "facebook") return text.slice(0, 2200);
+export function captionFuerMeta(caption: string | null | undefined, kanal: AutoKanal = "instagram", link?: string | null): string {
+  const roh = String(caption ?? "").replace(/\r\n/g, "\n").trim();
+  if (kanal !== "facebook") return roh.slice(0, 2200);
+  const text = fbTextMitLink(roh, link);
   if (text.endsWith(FB_KI_SATZ)) return text.slice(-2200);
   return `${text.slice(0, 2200 - FB_KI_SATZ.length - 2)}\n\n${FB_KI_SATZ}`.trim();
 }

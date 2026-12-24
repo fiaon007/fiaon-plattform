@@ -15,6 +15,8 @@
 //      → warten, bis Meta ihn verarbeitet hat (Reels dauern Minuten; der nächste
 //      Lauf sieht wieder nach) → media_publish GENAU EINMAL.
 //      Facebook: Seiten-Token aus /me/accounts → Foto, Mehrbild-Beitrag oder Video.
+//      Storys (24.12.2026, E-639): dieselben Stufen, Container STORIES bzw. photo_stories/video_stories; ohne
+//      Text und ohne Link (die Schnittstelle kann beides nicht), der KI-Hinweis steht sichtbar im Bild.
 //   3. Danach meldet die Automatik den Post im Studio als veröffentlicht — über
 //      denselben Weg wie ein Mensch (socialAktion „veroeffentlicht"), mit Link.
 //
@@ -38,7 +40,7 @@ import { socialAktion, ensureSocialTabellen } from "./fiaon-social";
 import { sozialFeedLeeren } from "./fiaon-sozial-feed";
 import { KI_PUNKT, type SocialIch } from "@shared/fiaon-social";
 import {
-  AUFTRAG_HAENGT_MS, AUTO_FENSTER_MS, AUTO_FORMATE, AUTO_HOECHSTVERSUCHE, CONTAINER_VERFALL_MS, IG_TAGESGRENZE,
+  AUFTRAG_HAENGT_MS, AUTO_FENSTER_MS, AUTO_HOECHSTVERSUCHE, CONTAINER_VERFALL_MS, IG_TAGESGRENZE, KI_HINWEIS_IM_BILD, RASTER_FORMATE,
   autoKanaele, captionFuerMeta, istDerselbe, istFaellig, medienPlan, rechteAusScopes, wechselPlanen, weltTon,
   type AutoDatei, type AutoKanal, type MedienPlan, type MetaAutomatikStand, type PlanPost, type PostingRechte, type Ton,
 } from "@shared/fiaon-social-meta";
@@ -171,7 +173,7 @@ async function uebergang(id: number, von: string[], nach: string, felder: Partia
 /** Die Post-Zeile, wie die Automatik sie braucht. */
 async function postLesen(id: number): Promise<any | null> {
   const [r] = (await sqlPool`
-    SELECT id, version, fassung, status, format, kanaele, ki_noetig, caption, erster_kommentar, dateien, veroeffentlicht, plattform_ids, plan_zeitpunkt, titel
+    SELECT id, version, fassung, status, format, kanaele, ki_noetig, caption, erster_kommentar, link, bildtexte, dateien, veroeffentlicht, plattform_ids, plan_zeitpunkt, titel
       FROM fiaon_social_posts WHERE id = ${id}`) as any[];
   return r ?? null;
 }
@@ -194,6 +196,17 @@ async function igContainer(g: GraphFn, igId: string, plan: MedienPlan, caption: 
       caption, share_to_feed: "true", ...kiFeld,
     } });
     return { container: String(j.id), kinder: null };
+  }
+  if (plan.art === "story") {
+    const u = medienUrl(plan.datei.datei_id);
+    const params = { media_type: "STORIES", ...(plan.video ? { video_url: u } : { image_url: u }) };
+    try {
+      return { container: String((await g(`${igId}/media`, { methode: "POST", zeitMs: 60_000, params: { ...params, ...kiFeld } })).id), kinder: null };
+    } catch (e) {
+      // is_ai_generated ist für Storys nicht dokumentiert. Lehnt Meta es ab: ohne das Feld — der Hinweis steht im Bild.
+      if (!ki || !eindeutig(e)) throw e;
+      return { container: String((await g(`${igId}/media`, { methode: "POST", zeitMs: 60_000, params })).id), kinder: null };
+    }
   }
   // Karussell: erst die Kinder (ohne Text, die KI-Info gehört an den Karussell-Container), dann — wenn alle fertig — der Rahmen.
   if (!kinder) {
@@ -223,6 +236,13 @@ async function igSuchen(g: GraphFn, igId: string, caption: string, seitMs: numbe
   return m ? { id: String(m.id), permalink: m.permalink ? String(m.permalink) : null } : null;
 }
 
+/** Dasselbe für Storys: Sie haben keinen Text — gesucht wird eine Story, die nach dem Anstoßen entstanden ist. */
+async function igStorySuchen(g: GraphFn, igId: string, seitMs: number): Promise<{ id: string; permalink: string | null } | null> {
+  const j = await g(`${igId}/stories`, { params: { fields: "id,timestamp,permalink", limit: 25 } });
+  const m = ((j?.data ?? []) as any[]).find((x) => Date.parse(String(x?.timestamp)) >= seitMs - 60_000);
+  return m ? { id: String(m.id), permalink: m.permalink ? String(m.permalink) : null } : null;
+}
+
 // ── Facebook ───────────────────────────────────────────────────────────────
 const fbLink = (u: unknown): string | null => {
   const s = String(u ?? "").trim();
@@ -232,6 +252,17 @@ const fbLink = (u: unknown): string | null => {
 
 /** Facebook in einem Zug: Vorarbeiten (unveröffentlichte Fotos) dürfen wiederholt werden, der Beitrag selbst nur einmal. */
 async function fbVorbereiten(g: GraphFn, seite: Seite, plan: MedienPlan): Promise<string[]> {
+  if (plan.art === "story") {
+    // Jede Story braucht ein eigenes Hochladen — Meta nimmt kein Foto aus einem früheren Beitrag.
+    if (!plan.video) {
+      const j = await g(`${seite.pageId}/photos`, { methode: "POST", token: seite.pageToken, params: { url: medienUrl(plan.datei.datei_id), published: "false" } });
+      return [String(j.id)];
+    }
+    const j = await g(`${seite.pageId}/video_stories`, { methode: "POST", token: seite.pageToken, params: { upload_phase: "start" } });
+    if (!j?.video_id || !j?.upload_url) throw new Error("Facebook hat für die Video-Story keine Hochlade-Adresse genannt.");
+    await storyHochladen(String(j.upload_url), seite.pageToken, medienUrl(plan.datei.datei_id));
+    return [String(j.video_id)];
+  }
   if (plan.art !== "karussell") return [];
   const ids: string[] = [];
   for (const b of plan.bilder) {
@@ -240,8 +271,40 @@ async function fbVorbereiten(g: GraphFn, seite: Seite, plan: MedienPlan): Promis
   }
   return ids;
 }
-async function fbVeroeffentlichen(g: GraphFn, seite: Seite, plan: MedienPlan, caption: string, fotos: string[]): Promise<{ id: string; permalink: string | null }> {
+/**
+ * Facebook holt das Story-Video selbst von unserer signierten Adresse (Kopfzeile file_url). Der Seiten-Token geht
+ * nur an Metas eigenen Hochlade-Server; jede andere Adresse wird abgelehnt.
+ */
+export const _storyHochladenPruefen = async (uploadUrl: string, pageToken: string, dateiUrl: string): Promise<void> => {
+  const u = new URL(uploadUrl);
+  if (u.protocol !== "https:" || !/(^|\.)facebook\.com$/.test(u.hostname)) throw new Error("Unerwartete Hochlade-Adresse von Facebook.");
+  const r = await fetch(u, { method: "POST", headers: { Authorization: `OAuth ${pageToken}`, file_url: dateiUrl }, signal: AbortSignal.timeout(120_000) });
+  const j: any = await r.json().catch(() => null);
+  if (!r.ok || j?.success === false) throw new Error(`Facebook hat das Story-Video nicht angenommen (${r.status}).`);
+};
+let storyHochladen = _storyHochladenPruefen;
+/** Nur für den Prüfstand: das Hochladen ersetzen. */
+export function _storyHochladenSetzen(f: typeof storyHochladen): void { storyHochladen = f; }
+
+async function fbStorySuchen(g: GraphFn, seite: Seite, treffer: (s: any) => boolean): Promise<{ id: string; permalink: string | null } | null> {
+  const j = await g(`${seite.pageId}/stories`, { token: seite.pageToken, params: { fields: "post_id,status,creation_time,media_type,media_id,url", limit: 25 } });
+  const m = ((j?.data ?? []) as any[]).find(treffer);
+  return m ? { id: String(m.post_id), permalink: fbLink(m.url) } : null;
+}
+/** Metas creation_time kommt je nach Weg als Unix-Sekunden oder als Datum. */
+const fbZeitMs = (x: unknown): number => (/^\d+$/.test(String(x ?? "")) ? Number(x) * 1000 : Date.parse(String(x ?? "")));
+
+async function fbVeroeffentlichen(g: GraphFn, seite: Seite, plan: MedienPlan, caption: string, fotos: string[], ki: boolean): Promise<{ id: string; permalink: string | null }> {
   let objekt: string;
+  if (plan.art === "story") {
+    const j = plan.video
+      ? await g(`${seite.pageId}/video_stories`, { methode: "POST", token: seite.pageToken, einmal: true, zeitMs: 60_000, params: { upload_phase: "finish", video_id: fotos[0], ...(ki ? { is_ai_generated: "true" } : {}) } })
+      : await g(`${seite.pageId}/photo_stories`, { methode: "POST", token: seite.pageToken, einmal: true, params: { photo_id: fotos[0] } });
+    const id = String(j?.post_id ?? "");
+    if (!id) throw new Error("Facebook hat die Story ohne Kennung bestätigt.");
+    const s = await fbStorySuchen(g, seite, (x) => String(x?.post_id) === id).catch(() => null);
+    return { id, permalink: s?.permalink ?? `https://www.facebook.com/stories/${seite.pageId}/` };
+  }
   if (plan.art === "bild") {
     const j = await g(`${seite.pageId}/photos`, { methode: "POST", token: seite.pageToken, einmal: true, params: { url: medienUrl(plan.bild.datei_id), caption, published: "true" } });
     objekt = String(j.post_id ?? j.id);
@@ -312,7 +375,13 @@ async function auftragBearbeiten(g: GraphFn, a: Auftrag, rechte: PostingRechte, 
     await sqlPool`UPDATE fiaon_social_meta_auftraege SET versuche = ${AUTO_HOECHSTVERSUCHE} WHERE id = ${a.id}`;
     return "fehler";
   }
-  const caption = captionFuerMeta(p.caption, a.kanal);
+  const story = plan.art === "story";
+  if (story && ki && !(Array.isArray(json(p.bildtexte)) ? json(p.bildtexte) : []).some((t: unknown) => KI_HINWEIS_IM_BILD.test(String(t)))) {
+    await uebergang(a.id, ["laeuft", "warten"], "fehler", { fehler: "Die Story ist als KI-Inhalt markiert, aber der Hinweis „Mit KI erstellt“ steht nicht im Bild (bildtexte)." });
+    await sqlPool`UPDATE fiaon_social_meta_auftraege SET versuche = ${AUTO_HOECHSTVERSUCHE} WHERE id = ${a.id}`;
+    return "fehler";
+  }
+  const caption = captionFuerMeta(p.caption, a.kanal, p.link);
   const seite = await seiteLesen(g);
 
   if (a.kanal === "instagram") {
@@ -345,7 +414,7 @@ async function auftragBearbeiten(g: GraphFn, a: Auftrag, rechte: PostingRechte, 
         await uebergang(a.id, ["unklar"], "fehler", { fehler: `Instagram lehnt ab: ${(e as MetaFehler).klartext}`.slice(0, 500), container_id: null, kinder: null });
         return "fehler";
       }
-      const gefunden = await igSuchen(g, seite.igId, caption, seit).catch(() => null);
+      const gefunden = await (story ? igStorySuchen(g, seite.igId, seit) : igSuchen(g, seite.igId, caption, seit)).catch(() => null);
       if (!gefunden) { await uebergang(a.id, ["unklar"], "unklar", { fehler: `Antwort fehlt, Beitrag nicht gefunden — nicht erneut gepostet. ${String((e as any)?.message ?? e).slice(0, 200)}` }); return "unklar"; }
       mediaId = gefunden.id;
     }
@@ -356,14 +425,15 @@ async function auftragBearbeiten(g: GraphFn, a: Auftrag, rechte: PostingRechte, 
       permalink = m?.permalink ? String(m.permalink) : null;
       if (ki) kiGesetzt = m?.is_ai_generated === true ? true : m?.is_ai_generated === false ? false : null;
     } catch { /* Link fehlt — unten Ersatz */ }
-    if (ki && kiGesetzt === false) await einstellungSetzen(KI_STOPP, new Date().toISOString());
+    // Bei Storys steht der Hinweis im Bild (oben geprüft) — ein fehlendes KI-Feld hält dort nichts an.
+    if (ki && kiGesetzt === false && !story) await einstellungSetzen(KI_STOPP, new Date().toISOString());
     // Erster Kommentar (z. B. der Link) — nur, wenn der Zugang kommentieren darf; ein Fehler hier stört den Post nicht.
-    if (p.erster_kommentar && rechte.kommentare) {
+    if (p.erster_kommentar && rechte.kommentare && !story) {
       try { await g(`${mediaId}/comments`, { methode: "POST", einmal: true, params: { message: String(p.erster_kommentar).slice(0, 2200) } }); } catch { /* egal */ }
     }
     const link = permalink ?? `https://www.instagram.com/fiaon.ltd/`;
-    const meldung = permalink ? await imStudioMelden(a.post_id, "instagram", permalink, mediaId, ki && kiGesetzt !== false) : "Online, aber ohne Link — im Studio nicht gemeldet.";
-    const kiHinweis = ki && kiGesetzt === false ? "Meta hat die KI-Info NICHT bestätigt — weitere KI-Posts angehalten." : ki && kiGesetzt === null ? "KI-Info gesetzt, Rückmeldung von Meta fehlt." : null;
+    const meldung = permalink ? await imStudioMelden(a.post_id, "instagram", permalink, mediaId, ki && (story || kiGesetzt !== false)) : "Online, aber ohne Link — im Studio nicht gemeldet.";
+    const kiHinweis = story ? null : ki && kiGesetzt === false ? "Meta hat die KI-Info NICHT bestätigt — weitere KI-Posts angehalten." : ki && kiGesetzt === null ? "KI-Info gesetzt, Rückmeldung von Meta fehlt." : null;
     await uebergang(a.id, ["unklar"], "ok", { media_id: mediaId, permalink: link, ki_gesetzt: ki ? kiGesetzt : null, fehler: [meldung, kiHinweis].filter(Boolean).join(" · ") || null, fertig: true });
     return "ok";
   }
@@ -374,13 +444,13 @@ async function auftragBearbeiten(g: GraphFn, a: Auftrag, rechte: PostingRechte, 
   const seit = Date.now();
   let ergebnis: { id: string; permalink: string | null };
   try {
-    ergebnis = await fbVeroeffentlichen(g, seite, plan, caption, fotos);
+    ergebnis = await fbVeroeffentlichen(g, seite, plan, caption, fotos, ki);
   } catch (e) {
     if (eindeutig(e)) {
       await uebergang(a.id, ["unklar"], "fehler", { fehler: `Facebook lehnt ab: ${(e as MetaFehler).klartext}`.slice(0, 500) });
       return "fehler";
     }
-    const gefunden = await fbSuchen(g, seite, caption, seit).catch(() => null);
+    const gefunden = await (story ? fbStorySuchen(g, seite, (x) => fbZeitMs(x?.creation_time) >= seit - 60_000) : fbSuchen(g, seite, caption, seit)).catch(() => null);
     if (!gefunden) { await uebergang(a.id, ["unklar"], "unklar", { fehler: `Antwort fehlt, Beitrag nicht gefunden — nicht erneut gepostet. ${String((e as any)?.message ?? e).slice(0, 200)}` }); return "unklar"; }
     ergebnis = gefunden;
   }
@@ -430,7 +500,7 @@ export async function profilAbgleich(g: GraphFn, seite: Seite, rechte: PostingRe
   const profil = await profilLesen(g, seite, rechte);
   const posts = (await sqlPool`
     SELECT id, status, titel, caption, welt, ki_noetig, kanaele, veroeffentlicht, plattform_ids, plan_zeitpunkt
-      FROM fiaon_social_posts WHERE status IN ('zur_freigabe', 'freigegeben', 'eingeplant', 'veroeffentlicht')`) as any[];
+      FROM fiaon_social_posts WHERE status IN ('zur_freigabe', 'freigegeben', 'eingeplant', 'veroeffentlicht') AND format <> 'story'`) as any[];
   let eingetragen = 0;
   let letzter: { ton: Ton | null; planMs: number | null } | null = null;
   for (const kanal of ["instagram", "facebook"] as const) {
@@ -503,7 +573,7 @@ export async function wechselAbgleichen(letzterProfil: { ton: Ton | null; planMs
   let letzter = letzterProfil;
   const [unterwegs] = (await sqlPool`
     SELECT p.welt, p.plan_zeitpunkt FROM fiaon_social_meta_auftraege a JOIN fiaon_social_posts p ON p.id = a.post_id
-     WHERE a.kanal = 'instagram' AND a.zustand IN ('laeuft', 'warten', 'unklar', 'ok') AND a.begonnen_am > NOW() - INTERVAL '26 hours'
+     WHERE a.kanal = 'instagram' AND p.format <> 'story' AND a.zustand IN ('laeuft', 'warten', 'unklar', 'ok') AND a.begonnen_am > NOW() - INTERVAL '26 hours'
      ORDER BY a.begonnen_am DESC LIMIT 1`) as any[];
   if (unterwegs?.plan_zeitpunkt && weltTon(unterwegs.welt)) {
     const ms = Date.parse(unterwegs.plan_zeitpunkt);
@@ -517,7 +587,7 @@ export async function wechselAbgleichen(letzterProfil: { ton: Ton | null; planMs
     SELECT p.id, p.version, p.status, p.format, p.kanaele, p.ki_noetig, p.welt, p.veroeffentlicht, p.plattform_ids,
            p.plan_zeitpunkt, p.plan_datum::text AS pd
       FROM fiaon_social_posts p
-     WHERE p.status IN ('freigegeben', 'eingeplant') AND 'instagram' = ANY(p.kanaele) AND p.format = ANY(${[...AUTO_FORMATE]}::text[])
+     WHERE p.status IN ('freigegeben', 'eingeplant') AND 'instagram' = ANY(p.kanaele) AND p.format = ANY(${[...RASTER_FORMATE]}::text[])
        AND NOT EXISTS (SELECT 1 FROM fiaon_social_meta_auftraege a WHERE a.post_id = p.id AND a.kanal = 'instagram')`) as any[];
   const offen = zeilen.filter((r) => autoKanaele({
     status: r.status, format: r.format, kanaele: r.kanaele ?? [], ki_noetig: !!r.ki_noetig, veroeffentlicht: json(r.veroeffentlicht), plattform_ids: json(r.plattform_ids),
@@ -657,12 +727,15 @@ export async function metaAutomatikStand(g: GraphFn = graph): Promise<MetaAutoma
   const [schalter, aktivSeit, rechte] = await Promise.all([einstellung(SCHALTER), einstellung(AKTIV_SEIT), postingRechte(g)]);
   const naechsteRoh = (await sqlPool`
     SELECT id, titel, plan_zeitpunkt, status, format, kanaele, ki_noetig, veroeffentlicht, plattform_ids, welt FROM fiaon_social_posts
-     WHERE status IN ('freigegeben', 'eingeplant') AND plan_zeitpunkt > NOW() ORDER BY plan_zeitpunkt, id LIMIT 10`) as any[];
+     WHERE status IN ('freigegeben', 'eingeplant') AND plan_zeitpunkt > NOW() ORDER BY plan_zeitpunkt, id LIMIT 20`) as any[];
   let naechster: MetaAutomatikStand["naechster"] = null;
   let naechsterTon: Ton | null = null;
   for (const r of naechsteRoh) {
     const k = autoKanaele({ status: r.status, format: r.format, kanaele: Array.isArray(r.kanaele) ? r.kanaele.map(String) : [], ki_noetig: !!r.ki_noetig, veroeffentlicht: json(r.veroeffentlicht), plattform_ids: json(r.plattform_ids) }, rechte);
-    if (k.length) { naechster = { id: Number(r.id), titel: String(r.titel ?? ""), plan_zeitpunkt: new Date(r.plan_zeitpunkt).toISOString(), kanaele: k }; naechsterTon = weltTon(r.welt); break; }
+    if (!k.length) continue;
+    if (!naechster) naechster = { id: Number(r.id), titel: String(r.titel ?? ""), plan_zeitpunkt: new Date(r.plan_zeitpunkt).toISOString(), kanaele: k };
+    // Hell/dunkel zählt nur fürs Profilraster — eine Story davor ändert daran nichts (E-639).
+    if (r.format !== "story") { naechsterTon = weltTon(r.welt); break; }
   }
   const [heute] = (await sqlPool`
     SELECT COUNT(*)::int AS n FROM fiaon_social_meta_auftraege

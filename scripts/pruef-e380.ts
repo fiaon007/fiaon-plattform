@@ -30,7 +30,8 @@ async function main() {
   ok(R.captionFuerMeta("Text #FIAON", "instagram") === "Text #FIAON", "Instagram: Text unverändert");
   ok(R.captionFuerMeta("x".repeat(3000), "facebook").length === 2200 && R.captionFuerMeta("x".repeat(3000), "facebook").endsWith(R.FB_KI_SATZ), "Facebook zu lang: der Text wird gekürzt, nie der Satz");
   ok(R.autoKanaele({ ...basis, status: "zur_freigabe" }, alle).length === 0, "nicht freigegeben → nichts");
-  ok(R.autoKanaele({ ...basis, format: "story" }, alle).length === 0, "Story → nur von Hand");
+  ok(R.autoKanaele({ ...basis, format: "story" }, alle).join(",") === "instagram,facebook", "Story → Instagram und Facebook (seit E-639, Einzelheiten in pruef-e639)");
+  ok(R.autoKanaele({ ...basis, format: "dokument" }, alle).length === 0, "Dokument → nur von Hand");
   ok(R.autoKanaele({ ...basis, veroeffentlicht: { instagram: { permalink: "x" } } }, alle).join(",") === "facebook", "schon auf Instagram gemeldet → nur noch Facebook");
   ok(R.autoKanaele(basis, { instagram: false, facebook: false, kommentare: false }).length === 0, "ohne Rechte → nichts");
   const d = (id: number, pos: number, rolle: string, mime = "image/jpeg") => ({ datei_id: id, pos, rolle, mime });

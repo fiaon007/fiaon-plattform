@@ -283,7 +283,7 @@ export async function instagramVorschau(tageRoh: unknown, markeRoh: unknown, ich
   // @> statt = ANY(): so trifft die Abfrage den GIN-Index fiaon_social_posts_kanaele_idx.
   const rows = (await sqlPool.unsafe(
     `SELECT ${POST_SPALTEN} FROM fiaon_social_posts p
-      WHERE p.kanaele @> ARRAY['instagram']::text[] AND ($1 = 'alle' OR p.marke = $1) AND p.status <> 'verworfen' AND p.plan_datum <= $2::date
+      WHERE p.kanaele @> ARRAY['instagram']::text[] AND ($1 = 'alle' OR p.marke = $1) AND p.status <> 'verworfen' AND p.format <> 'story' AND p.plan_datum <= $2::date
       ORDER BY p.plan_datum DESC, p.plan_zeit DESC NULLS LAST, p.reihenfolge DESC NULLS LAST, p.id DESC LIMIT 120`, [marke, stichtag])) as any[];
   const kacheln: SocialRasterKachel[] = rows.map((r) => {
     const dateien = (Array.isArray(r.dateien) ? r.dateien : []) as PostDatei[];
@@ -644,7 +644,7 @@ export async function socialAktion(id: number, aktion: SocialAktion, body: any, 
         // Schalter für DIESE Fassung schon einmal von Hand geschaltet (Verlauf „website“), bleibt Justins Wahl —
         // ein bewusstes Aus vor der ersten Meldung wird nicht überschrieben.
         const ersteMeldung = status !== "veroeffentlicht";
-        let webAn = ersteMeldung && !r.website_sichtbar && kanaele.includes("instagram")
+        let webAn = ersteMeldung && r.format !== "story" && !r.website_sichtbar && kanaele.includes("instagram")
           && feedBildEintraege(r.format, (Array.isArray(r.dateien) ? r.dateien : []) as FeedDateiEintrag[]).length > 0 && wortcheckFuer(r).ergebnis !== "rot";
         if (webAn) {
           const geschaltet = (await tx`

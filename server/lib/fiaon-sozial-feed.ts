@@ -93,7 +93,7 @@ function istRot(r: any): boolean {
   }).ergebnis === "rot";
 }
 
-/** Liest die sichtbaren Posts (alle Marken) samt Bildern — EINE Abfrage für die Posts, eine für die Bilder, eine für die Web-Bilder. */
+/** (E-639: ohne Storys — sie verschwinden nach 24 Stunden, ihr Link liefe ins Leere.) Liest die sichtbaren Posts (alle Marken) samt Bildern — EINE Abfrage für die Posts, eine für die Bilder, eine für die Web-Bilder. */
 async function sichtbareLaden(heute: string): Promise<Vorrat> {
   await ensureSocialTabellen();
   const status = [...SOZIAL_WEBSITE_STATUS] as string[];
@@ -103,6 +103,7 @@ async function sichtbareLaden(heute: string): Promise<Vorrat> {
            p.veroeffentlicht, p.veroeffentlicht_am, p.plan_zeitpunkt, p.plan_datum::text AS pd, p.reihenfolge
       FROM fiaon_social_posts p
      WHERE p.website_sichtbar AND p.status = ANY(${status}::text[]) AND p.plan_datum <= ${heute}::date
+       AND p.format <> 'story'
        AND ${SOZIAL_WEBSITE_KANAL} = ANY(p.kanaele)
      ORDER BY p.plan_datum DESC, p.id DESC
      LIMIT ${FEED_ZEILEN_MAX}`) as any[];
@@ -235,6 +236,7 @@ export async function websiteBild(dateiId: number): Promise<{ id: number; mime: 
        AND d.mime IN ('image/jpeg', 'image/png') AND d.rolle IN ('bild', 'cover') AND d.variante IN ('original', 'web_480')
        AND (d.variante = 'original' OR d.quelle_id IS NOT NULL)
        AND p.website_sichtbar AND p.status = ANY(${status}::text[]) AND p.plan_datum <= ${heute}::date
+       AND p.format <> 'story'
        AND ${SOZIAL_WEBSITE_KANAL} = ANY(p.kanaele)
        AND p.dateien @> jsonb_build_array(jsonb_build_object(
              'datei_id', CASE WHEN d.variante = 'web_480' THEN d.quelle_id ELSE d.id END,

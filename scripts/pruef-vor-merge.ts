@@ -37,9 +37,10 @@ import { readFileSync, readdirSync } from "node:fs";
 // Backticks und das Protokoll stürzten ab, bevor sie eine Zeile geprüft
 // hatten. Keine der drei braucht die Datenbank.
 //
-// In der CI bekommt nur Schritt 2 das Geheimnis. Schritt 1 brach deshalb in
-// unter einer Sekunde mit „DATABASE_URL fehlt" ab, und die Schritte danach
-// wurden übersprungen: 895 Läufe seit dem 21.08.2026, kein einziger grün. Auf
+// In der CI bekam nur Schritt 2 das Geheimnis (seit dem 24.12.2026 liest sie
+// es gar nicht mehr). Schritt 1 brach deshalb in unter einer Sekunde mit
+// „DATABASE_URL fehlt" ab, und die Schritte danach wurden übersprungen:
+// 895 Läufe seit dem 21.08.2026, kein einziger grün. Auf
 // dem Rechner des Entwicklers fiel es nie auf, weil dort eine .env liegt —
 // dieselbe Fehlerklasse wie der Anlass dieser Wand („läuft bei mir").
 //

@@ -30,12 +30,29 @@
 #
 # ── WAS HIER NICHT PASSIERT ───────────────────────────────────────────────
 # Keine Migration wird eingespielt, keine Mail verschickt, kein Kunde
-# angefasst. Der Migrationsschritt läuft in einer Transaktion, die
-# zurückgerollt wird — deshalb braucht er die echte Datenbank und deshalb
-# steht sie in einem Geheimnis (`DATABASE_URL`).
+# angefasst.
 #
-# Ohne dieses Geheimnis überspringt sich der Schritt SELBST und sagt es. Ein
-# Ablauf, der ohne Zugangsdaten grün wird, wäre die gefährlichere Variante.
+# ── WAND 2 LÄUFT BEI GITHUB NICHT (Entscheidung 24.12.2026) ───────────────
+# Der Trockenlauf der Migrationen braucht die echte Datenbank. Sie bekommt
+# hier KEINEN Zugang: Dieser Ablauf liest kein Geheimnis `DATABASE_URL`.
+#
+# Der Grund: Der Trockenlauf nimmt für ein ALTER TABLE die stärkste
+# Tabellensperre und wartet darauf ohne kurze Zeitgrenze. Stellt er sich
+# hinter eine lange Lesung, steht jede weitere Abfrage auf dieser Tabelle
+# dahinter — der Ausfall vom 28.09.2026. Bei einem Push auf main liefe er
+# außerdem im selben Augenblick, in dem der Deploy dieselben Migrationen
+# wirklich einspielt.
+#
+# Schritt 2 SAGT deshalb, dass er nichts geprüft hat, und wird nicht rot:
+# gelb, wenn der Push Migrationen mitbringt, sonst als schlichter Hinweis.
+# Ein Gelb bei jedem Push wäre dasselbe wie das Rot bei jedem Push — niemand
+# liest es mehr.
+#
+# Die Wand selbst bleibt, wo sie schützt — am Rechner, VOR dem Push:
+#   npx tsx scripts/pruef-vor-merge.ts --nur=migration
+#
+# „Nicht geprüft" ist kein Grün für die Migrationen. Es ist die ehrliche
+# Auskunft, dass GitHub diese eine Frage nicht beantwortet.
 # ═══════════════════════════════════════════════════════════════════════════
 name: Wand vor dem Merge
 
@@ -80,20 +97,37 @@ jobs:
         run: npx tsx scripts/pruef-vor-merge.ts --nur=bau
 
       # ── 2 ─────────────────────────────────────────────────────────────
-      # Ohne DATABASE_URL kann nichts trocken eingespielt werden. Der Schritt
-      # sagt das und wird NICHT still grün.
-      - name: "2 · Migrationen trocken einspielen"
-        if: ${{ !cancelled() && steps.werkzeuge.outcome == 'success' }}
+      # Bei GitHub nicht geprüft (siehe Kopf). Der Schritt bleibt stehen,
+      # damit in der Zusammenfassung alle vier Wände vorkommen und niemand aus
+      # drei grünen Zeilen auf vier schließt. Er liest kein Geheimnis.
+      - name: "2 · Migrationen (bei GitHub nicht geprüft, läuft am Rechner vor dem Push)"
+        if: ${{ !cancelled() }}
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PRUEF_BASIS_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: |
-          if [ -z "${DATABASE_URL}" ]; then
-            echo "::error title=Kein DATABASE_URL::Die Migrationsprüfung braucht die Datenbank."
-            echo "Sie läuft in einer Transaktion, die zurückgerollt wird — es wird nichts geschrieben."
-            echo "Geheimnis DATABASE_URL im Repository setzen."
-            exit 1
+          BASIS="${PRUEF_BASIS_REF}"
+          if ! git rev-parse --verify --quiet "${BASIS}^{commit}" >/dev/null 2>&1; then BASIS="HEAD~1"; fi
+          NEU="$(git diff --name-only "${BASIS}...HEAD" -- db/migrations | grep '\.sql$' || true)"
+          BEFEHL="npx tsx scripts/pruef-vor-merge.ts --nur=migration"
+          {
+            echo "### Wand 2 · Migrationen: bei GitHub NICHT geprüft"
+            echo ""
+            echo "GitHub hat keinen Zugang zur Datenbank. Der Trockenlauf läuft am Rechner vor dem Push: \`${BEFEHL}\`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${NEU}" ]; then
+            ANZAHL="$(printf '%s\n' "${NEU}" | wc -l | tr -d ' ')"
+            LISTE="$(printf '%s\n' "${NEU}" | tr '\n' ' ')"
+            echo "::warning title=Wand 2 · ${ANZAHL} Migration(en) NICHT geprüft::Dieser Stand bringt Migrationen mit, die GitHub nicht trocken einspielen kann: ${LISTE}— am Rechner prüfen: ${BEFEHL}"
+            {
+              echo "**Dieser Stand bringt ${ANZAHL} Migration(en) mit, die hier nicht geprüft wurden:**"
+              echo ""
+              printf '%s\n' "${NEU}" | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::notice title=Wand 2 · Migrationen nicht geprüft::Dieser Stand bringt keine neue Migration mit. GitHub prüft Migrationen nicht; der Trockenlauf läuft am Rechner vor dem Push."
+            echo "Dieser Stand bringt keine neue Migration mit." >> "$GITHUB_STEP_SUMMARY"
           fi
-          npx tsx scripts/pruef-vor-merge.ts --nur=migration
 
       # ── 3 ─────────────────────────────────────────────────────────────
       - name: "3 · Backticks in SQL- und CSS-Kommentaren"
@@ -114,11 +148,12 @@ jobs:
       # In jedem Lauf mitzulaufen würde die Dauer verdoppeln, ohne dass sich
       # etwas ändert — aber sie müssen aufrufbar sein, sonst weiß niemand, ob
       # die Wände noch greifen.
+      #
+      # Die Rot-Probe der Migrationswand braucht die Datenbank und läuft
+      # deshalb wie die Wand selbst nur am Rechner:
+      #   npx tsx scripts/pruef-vor-merge.ts --nur=migration --rot-probe=migration
       - name: "Rot-Proben (nur bei manuellem Start)"
         if: github.event_name == 'workflow_dispatch'
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          npx tsx scripts/pruef-vor-merge.ts --nur=migration --rot-probe=migration
           npx tsx scripts/pruef-vor-merge.ts --nur=backticks --rot-probe=backticks
           npx tsx scripts/pruef-vor-merge.ts --nur=protokoll --rot-probe=protokoll

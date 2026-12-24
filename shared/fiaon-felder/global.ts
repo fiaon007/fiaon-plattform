@@ -14,7 +14,9 @@ import type { Abschnitt, FeldSeite } from "./typen";
 import { FELD_SLUGS, FELD_UEBERSICHT, feldPfad, type FeldSprache } from "./pfade";
 import { verzeichnisIn } from "./register-en";
 
-export const FELD_STAND = "2026-12-23";
+/** Stand = zuletzt überarbeitet (24.12.2026: Texte und Gestaltung, E-645); erschienen sind die Seiten am 23.12.2026 (E-635). */
+export const FELD_STAND = "2026-12-24";
+export const FELD_ERSCHIENEN = "2026-12-23";
 const ohneTrenner = (t: string) => t.replace(/\u00ad/g, "");
 
 const WORT = {
@@ -58,7 +60,7 @@ export function feldAlsGlobalSeite(s: FeldSeite, sp: FeldSprache, nr: number): G
   const lead = ohneTrenner(s.held.lead);
   return {
     pfad: feldPfad(s.slug, sp), ...(sp === "en" ? { sprache: "en" as const, schwester: feldPfad(s.slug, "de") } : {}),
-    art: "feld", seo: s.seo, stand: FELD_STAND, erschienen: FELD_STAND, kennung: `LS · ${String(nr).padStart(2, "0")}`,
+    art: "feld", seo: s.seo, stand: FELD_STAND, erschienen: FELD_ERSCHIENEN, kennung: `LS · ${String(nr).padStart(2, "0")}`,
     auge: g.name, h1: ohneTrenner(s.held.h1), ...(s.held.h1b ? { h1b: ohneTrenner(s.held.h1b) } : {}), lead,
     blick: [[w.feld, g.name], [w.ergebnis, f.zeile], [w.beginn, s.handlung === "angebot" ? w.angebot : w.gespraech]],
     kurz: lead.length >= 120 ? lead : `${lead} ${f.zeile}`,
@@ -104,7 +106,7 @@ export function uebersichtAlsGlobalSeite(sp: FeldSprache, kopf: { marke: string;
   const vz = verzeichnisIn(sp); const t = UEBERSICHT_TEXTE[sp]; const eintrag = (slug: string): VerzeichnisEintrag => ({ pfad: feldPfad(slug, sp) });
   return {
     pfad: feldPfad(FELD_UEBERSICHT, sp), ...(sp === "en" ? { sprache: "en" as const, schwester: feldPfad(FELD_UEBERSICHT, "de") } : {}),
-    art: "feld", seo: t.seo, stand: FELD_STAND, erschienen: FELD_STAND, kennung: "LS · 00", prio: 0.9,
+    art: "feld", seo: t.seo, stand: FELD_STAND, erschienen: FELD_ERSCHIENEN, kennung: "LS · 00", prio: 0.9,
     auge: kopf.marke, h1: kopf.h1a, h1b: kopf.h1b, lead: kopf.lead, blick: t.blick.map(([a, b]) => [a, b] as [string, string]), kurz: t.kurz,
     bloecke: [
       { typ: "karten", id: "anlaesse", h2: kopf.wegH2, karten: kopf.anlaesse.map(([titel, text]) => ({ titel, text })) },

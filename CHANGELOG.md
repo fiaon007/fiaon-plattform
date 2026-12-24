@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-638: Die GitHub-Prüfung „Wand vor dem Merge“ prüft wieder — sie war seit ihrem ersten Tag rot
+
+- **Warum:** Die Prüfung war in allen 895 Läufen seit dem 21.08.2026 rot. Eine Prüfung, die immer rot ist, warnt niemanden mehr.
+- **Ursache:** Das Prüf-Skript lud beim Start die Datenbank-Verbindung, und die bricht ohne `DATABASE_URL` sofort ab. Bei GitHub bekommt nur Schritt 2 diesen Zugang. Schritt 1 (der Bau) stürzte deshalb in unter einer Sekunde ab, bevor irgendetwas gebaut wurde, und GitHub übersprang die Schritte 2 bis 4. Auf dem Entwickler-Rechner fiel es nie auf, weil dort eine `.env` liegt.
+- **Was jetzt gilt:** Das Skript holt die Datenbank erst, wenn eine Wand sie braucht; das ist nur die Migrationsprüfung. Bau, Backticks und Protokoll laufen ohne Datenbank. Fehlt der Zugang bei der Migrationsprüfung, meldet sie das als Rot mit Namen statt mit einem Absturz. Bei GitHub läuft jede der vier Wände für sich, auch wenn eine davor rot ist; in der Zusammenfassung steht damit, welche Wand gefallen ist.
+- **Bewusst nicht geändert:** Was die Wände prüfen und wann sie rot werden. Die Migrationsprüfung bleibt bei GitHub rot, solange dort kein `DATABASE_URL` hinterlegt ist. Die Protokoll-Wand bleibt rot, wenn ein Push `CHANGELOG.md` nicht ändert.
+- **Wo:** `scripts/pruef-vor-merge.ts`, `.github/workflows/vor-merge.yml`.
+
 ## 24.12.2026 — E-635: FIAON Global als internationale Unternehmensberatung — 31 neue Seiten, Übersicht „Leistungen“, Banner auf der Startseite
 
 - **Warum:** Justin 23./24.12.: „Wir starten mit ALLEN“ Leistungen, „für JEDE Leistung eine eigene Seite“, die Startseite bleibt und bekommt nur Banner, Zeile und Menüpunkt; Suchmaschinen und KI-Antworten sollen FIAON Global als internationale Unternehmensberatung nennen.

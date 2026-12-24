@@ -29,7 +29,31 @@
 import "dotenv/config";
 import { execSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
-import { sqlPool } from "../server/lib/db-pool";
+
+// ── DIE DATENBANK WIRD ERST GEHOLT, WENN EINE WAND SIE BRAUCHT (24.12.2026) ─
+// Bis heute stand hier `import { sqlPool } from "../server/lib/db-pool"`. Diese
+// Datei wirft beim Laden, wenn DATABASE_URL fehlt — zu Recht, der Server kann
+// ohne Datenbank nicht starten. Hier hieß das aber: Auch der Bau, die
+// Backticks und das Protokoll stürzten ab, bevor sie eine Zeile geprüft
+// hatten. Keine der drei braucht die Datenbank.
+//
+// In der CI bekommt nur Schritt 2 das Geheimnis. Schritt 1 brach deshalb in
+// unter einer Sekunde mit „DATABASE_URL fehlt" ab, und die Schritte danach
+// wurden übersprungen: 895 Läufe seit dem 21.08.2026, kein einziger grün. Auf
+// dem Rechner des Entwicklers fiel es nie auf, weil dort eine .env liegt —
+// dieselbe Fehlerklasse wie der Anlass dieser Wand („läuft bei mir").
+//
+// Eine Wand, die immer rot ist, sagt nichts mehr. Darum: holen bei Bedarf.
+type Pool = (typeof import("../server/lib/db-pool"))["sqlPool"];
+let pool: Pool | null = null;
+async function holePool(): Promise<Pool> {
+  if (!pool) pool = (await import("../server/lib/db-pool")).sqlPool;
+  return pool;
+}
+/** Schließt nur, was geöffnet wurde. Drei von fünf Wänden öffnen nichts. */
+async function schliessePool(): Promise<void> {
+  if (pool) await pool.end().catch(() => {});
+}
 
 const ROT_ALLE = process.argv.includes("--rot-probe");
 const ROT_EINE = (process.argv.find((a) => a.startsWith("--rot-probe=")) ?? "").split("=")[1] ?? "";
@@ -80,6 +104,17 @@ function pruefeBau(): void {
 // ═══════════════════════════════════════════════════════════════════════════
 async function pruefeMigrationen(): Promise<void> {
   titel("2 — MIGRATIONEN TROCKEN EINSPIELEN (Transaktion, dann Rollback)");
+  // Ohne Datenbank kann diese Wand nichts prüfen. Das ist ein ROT mit Namen
+  // und kein Absturz mit Stapelspur: Wer das Protokoll liest, soll in einer
+  // Zeile sehen, was fehlt.
+  let sqlPool: Pool;
+  try {
+    sqlPool = await holePool();
+  } catch (e: any) {
+    pruef("Die Datenbank ist erreichbar", false,
+      `${String(e?.message ?? e).split("\n")[0]} — diese Wand hat NICHTS geprüft`);
+    return;
+  }
   const ordner = "db/migrations";
   const dateien = readdirSync(ordner).filter((f) => f.endsWith(".sql")).sort();
 
@@ -327,7 +362,7 @@ async function main(): Promise<void> {
   } else {
     console.log("  Der Merge ist sicher. Das ist keine Vermutung, sondern derselbe Weg.");
   }
-  await sqlPool.end();
+  await schliessePool();
   process.exit(nichtOk > 0 ? 1 : 0);
 }
-main().catch(async (e) => { console.error(e); await sqlPool.end(); process.exit(1); });
+main().catch(async (e) => { console.error(e); await schliessePool(); process.exit(1); });

@@ -16,6 +16,18 @@
 # einzelner roter Schritt „pruef-vor-merge" verlangt, dass jemand ein Protokoll
 # liest.
 #
+# ── JEDE WAND LÄUFT FÜR SICH (24.12.2026) ─────────────────────────────────
+# GitHub überspringt nach einem roten Schritt alle folgenden. Damit stand in
+# der Zusammenfassung nie, WELCHE Wand gefallen ist, sondern nur die erste —
+# vier Monate lang Schritt 1, und der fiel nicht am Bau, sondern weil das
+# Prüf-Skript ohne DATABASE_URL schon beim Laden abstürzte (behoben in
+# `scripts/pruef-vor-merge.ts`). Die Schritte 2 bis 4 sind in 895 Läufen kein
+# einziges Mal gelaufen.
+#
+# Deshalb tragen sie jetzt eine eigene Bedingung: Sie laufen, sobald die
+# Werkzeuge installiert sind — auch wenn eine Wand davor rot ist. Der Lauf als
+# Ganzes bleibt rot, wenn EINE Wand rot ist.
+#
 # ── WAS HIER NICHT PASSIERT ───────────────────────────────────────────────
 # Keine Migration wird eingespielt, keine Mail verschickt, kein Kunde
 # angefasst. Der Migrationsschritt läuft in einer Transaktion, die
@@ -60,6 +72,7 @@ jobs:
       # Nur für die Prüfstände selbst (tsx). Der BAU läuft in einer eigenen,
       # sauberen Kopie mit `npm ci --omit=dev` — genau wie bei Render.
       - name: Werkzeuge installieren
+        id: werkzeuge
         run: npm ci
 
       # ── 1 ─────────────────────────────────────────────────────────────
@@ -70,6 +83,7 @@ jobs:
       # Ohne DATABASE_URL kann nichts trocken eingespielt werden. Der Schritt
       # sagt das und wird NICHT still grün.
       - name: "2 · Migrationen trocken einspielen"
+        if: ${{ !cancelled() && steps.werkzeuge.outcome == 'success' }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
@@ -83,12 +97,14 @@ jobs:
 
       # ── 3 ─────────────────────────────────────────────────────────────
       - name: "3 · Backticks in SQL- und CSS-Kommentaren"
+        if: ${{ !cancelled() && steps.werkzeuge.outcome == 'success' }}
         run: npx tsx scripts/pruef-vor-merge.ts --nur=backticks
 
       # ── 4 ─────────────────────────────────────────────────────────────
       # Bei einem Push auf main gibt es keinen Zweig zum Vergleichen; dann
       # zählt der letzte Commit (das Skript fällt selbst darauf zurück).
       - name: "4 · CHANGELOG.md und updates-data.ts"
+        if: ${{ !cancelled() && steps.werkzeuge.outcome == 'success' }}
         env:
           PRUEF_BASIS_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
         run: npx tsx scripts/pruef-vor-merge.ts --nur=protokoll

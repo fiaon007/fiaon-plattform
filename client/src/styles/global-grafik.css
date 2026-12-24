@@ -791,7 +791,8 @@
 @keyframes fg-vk-ein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes fg-vk-kante{from{transform:scaleX(0);opacity:0}40%{opacity:1}to{transform:scaleX(1);opacity:1}}
 @keyframes fg-vk-ring{from{opacity:0;transform:rotate(-60deg) scale(.9)}to{opacity:1;transform:none}}
-@keyframes fg-vk-bild{from{opacity:0;filter:blur(6px);transform:scale(1.5)}to{opacity:1;filter:none;transform:scale(1.32)}}
+/* Ohne Endwert für transform: Nach der Bewegung gilt der Ausschnitt des Bilds selbst (1.08, bei Hover 1.16). Mit dem alten Endwert 1.32 schnitt der Kreis das Haar an. */
+@keyframes fg-vk-bild{from{opacity:0;filter:blur(6px);transform:scale(1.26)}to{opacity:1;filter:none}}
 @keyframes fg-vk-atmen{0%{opacity:.0;transform:scale(1)}12%{opacity:1}45%,100%{opacity:0;transform:scale(1.18)}}
 @keyframes fg-vk-zeile{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){

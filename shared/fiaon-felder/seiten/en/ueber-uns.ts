@@ -9,9 +9,9 @@ const s: FeldSeite = {
   held: {
     form: "geteilt", bild: "strasse", alt: "Three people lead FIAON Global.",
     bilder: [
-      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Client calls and client care", ziel: "#menschen" },
-      { bild: "p-justin", name: "Justin Schwarzott", zeile: "Founder and director", nachweis: "Portrait created with AI", ziel: "#menschen" },
-      { bild: "p-daniel", name: "Daniel Stripling", zeile: "Your first contact on the telephone", ziel: "#menschen" },
+      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Client calls and client care", ziel: "#k-anlaesse" },
+      { bild: "p-justin", name: "Justin Schwarzott", zeile: "Founder and director", nachweis: "Portrait created with AI", ziel: "#k-anlaesse" },
+      { bild: "p-daniel", name: "Daniel Stripling", zeile: "Your first contact on the telephone", ziel: "#k-anlaesse" },
     ],
     h1: "Three names,", h1b: "one firm.",
     lead: "FIAON Global is an international business consultancy based in London. We are young, we are few, and you know who you are speaking to.",
@@ -20,7 +20,7 @@ const s: FeldSeite = {
   abschnitte: [
     { art: "satz", ton: "nacht", text: "We help entrepreneurs across borders. From one market into the next, from one generation to another, from the idea to the financing.", dazu: "The focus is on the United States: a company of your own, business credit cards, capital. Around that has grown what owners need along the way." },
     {
-      art: "lagen", ton: "tiefe", form: "streifen", h2: "Who carries your engagement.",
+      art: "lagen", ton: "tiefe", form: "streifen", auge: "The people", h2: "Who looks after your engagement.",
       punkte: [
         { titel: "Justin Schwarzott", text: "Founded FIAON and is entered as director in the UK companies register. Holds initial calls and is responsible for every engagement. Portrait created with AI.", bild: "p-justin" },
         { titel: "Florentine Lombardi", text: "Holds calls with clients and stays with them after signature. Anyone who has an engagement with us knows her voice.", bild: "p-florentine" },
@@ -28,14 +28,14 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "werkzeug", ton: "papier", h2: "Check us first.", lead: "Six details about us. For each, the place where it is stated by someone other than us, or where you can hold us to it.",
+      art: "werkzeug", ton: "papier", auge: "Register and legal notice", h2: "Check us first.", lead: "Six details about us, each with its source: the UK register, which we do not keep, or the legal notice, which you can hold us to.",
       hinweis: "Register details read on 23 December 2026. The UK register records the details filed with it but does not verify that they are correct.",
       klartext: "Company: FIAON LTD, private limited company. Companies House number: 17318250. Incorporated on 3 July 2026, status active. Address: 128 City Road, London EC1V 2NX. Director: Justin Schwarzott. Telephone: +49 89 41434379. The full legal notice is on fiaon.com.",
     },
     {
-      art: "text", ton: "nacht", h2: "Why we exist.",
+      art: "text", ton: "tiefe", h2: "Why we exist.",
       absaetze: [
-        "For these questions a large firm sends you a team and an invoice to match. A form-filling service sends you a link. In between lies the business with ten, thirty or eighty people, whose owner has no use for either.",
+        "A large firm sends you a team and an invoice to match. A form-filling service sends you a link. In between lies the business with ten, thirty or eighty people, whose owner has no use for either.",
         "That owner is who we work for. With a fixed fee, with a person on the telephone and with partners who are licensed for law and tax.",
         "The company was incorporated in July 2026. We write that here because you will find it in the register anyway.",
       ],
@@ -56,12 +56,12 @@ const s: FeldSeite = {
         { f: "Who answers legal and tax questions?", a: "Partners who hold their own licence and whom you instruct yourself. We are a business consultancy, not a law firm." },
         { f: "Why a British company?", a: "London lies between Europe and America, and that is where we work. The register is public and can be viewed without signing in." },
         { f: "Are you also based in Munich or Miami?", a: "We have telephone numbers there, not offices. The company’s registered office is London. We arrange meetings wherever it makes sense for your project." },
-        { f: "Are the pictures on this page real?", a: "The portraits of Florentine Lombardi and Daniel Stripling are based on photographs; the one of Justin Schwarzott was created with AI from photographs of him. All three are tinted midnight blue. The scenes and buildings on our service pages are created with AI." },
+        { f: "Are the pictures on this page real?", a: "The portraits of Florentine Lombardi and Daniel Stripling are based on photographs; the one of Justin Schwarzott was created with AI from photographs of him. All three are set against the same midnight-blue studio background, which was added afterwards. The scenes and buildings on our service pages are created with AI." },
       ],
     },
   ],
   verwandt: ["so-arbeiten-wir", "erstgespraech", "us-firmengruendung"],
-  schluss: { h2: "Get to know us.", text: "Thirty minutes on the telephone or by video. You speak to one of the three people on this page.", bild: "strasse" },
+  schluss: { h2: "Get to know us.", text: "Thirty minutes on the telephone or by video. You speak to one of the three people on this page.", bild: "london" },
   quellen: [{ titel: "Companies House, FIAON LTD, company number 17318250", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" }],
 };
 export default s;

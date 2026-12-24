@@ -27,7 +27,7 @@ export default function KlassenRechner() {
       <div className="markenblatt-rechts" aria-live="polite">
         <span>USPTO fee on application</span><b className="markenblatt-summe"><Lauf wert={anmeldung} format={dollar} /></b>
         {n ? <ul>{wahl.map((k) => <li key={k}><i>{k}</i>{K[k - 1]}</li>)}</ul> : <p className="markenblatt-leer">Tap at least one class.</p>}
-        <Zeilen z={[[`Base fee, ${n} × US$350`, dollar(n * GEBUEHR.klasse)], ...(id ? [] : [["Surcharge for a description in your own words", dollar(n * GEBUEHR.frei)] as [string, string]]), ...(spaeter ? [["Later: proof of use", dollar(spaeter)] as [string, string]] : []), ["Maintenance, fifth to sixth year", dollar(n * GEBUEHR.erhalt)], ["Maintenance, ninth to tenth year", dollar(n * GEBUEHR.zehn)]]} />
+        <Zeilen z={[[`Base fee, ${n}\u00a0×\u00a0US$350`, dollar(n * GEBUEHR.klasse)], ...(id ? [] : [["Surcharge for a description in your own words", dollar(n * GEBUEHR.frei)] as [string, string]]), ...(spaeter ? [["Later: proof of use", dollar(spaeter)] as [string, string]] : []), ["Maintenance, fifth to sixth year", dollar(n * GEBUEHR.erhalt)], ["Maintenance, ninth to tenth year", dollar(n * GEBUEHR.zehn)]]} />
       </div>
     </div>
   );

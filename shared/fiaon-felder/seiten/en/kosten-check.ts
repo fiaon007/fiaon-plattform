@@ -14,8 +14,8 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "lagen", ton: "tiefe", form: "streifen", h2: "Costs grow where nobody is responsible.",
-      lead: "A new supplier is negotiated. A running contract is debited. Four places where something builds up over the years.",
+      art: "lagen", ton: "tiefe", form: "streifen", auge: "The cause", h2: "Costs grow where nobody is responsible.",
+      lead: "A new supplier is negotiated; a running contract is simply debited. Four places where something builds up over the years.",
       punkte: [
         { titel: "After the move", text: "The old line keeps running, the new meter sits on the default supply tariff, and the two invoices go to different people.", bild: "eingang" },
         { titel: "After growth", text: "One site becomes three. Each has its own contract for telephone, till and maintenance; none knows the terms of the others.", bild: "halle" },
@@ -65,7 +65,7 @@ const s: FeldSeite = {
       vermerk: "Worked example with an invented company: maintenance €4,720, policy €2,300, card terminals €1,680, lines €1,140. Another business gives a different picture, including one with no change at all.",
     },
     {
-      art: "vergleich", ton: "nacht", h2: "Five blocks, five different questions.",
+      art: "vergleich", ton: "tiefe", auge: "In detail", h2: "Five blocks, five different questions.",
       kopf: ["Cost block", "What we read", "What we look for", "Who acts afterwards"],
       zeilen: [
         ["Energy", "Annual statement, meters, term", "Default supply after a move or the end of a contract", "You, with our side-by-side comparison"],
@@ -95,7 +95,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Frequently asked questions.",
+      art: "fragen", ton: "tiefe", h2: "Questions before the review.",
       fragen: [
         { f: "Do I have to sort the invoices first?", a: "No. A box, a folder or access to your document archive is enough. If anything is missing, we tell you what the gap is and which provider will send a copy." },
         { f: "Are you paid by the providers you name?", a: "No. We are paid for the review, and by nobody else. The broker settles with the insurers under the broker’s own rules and discloses this." },
@@ -106,6 +106,6 @@ const s: FeldSeite = {
     },
   ],
   verwandt: ["finanzleitung-auf-zeit", "standortbestimmung", "ki-im-unternehmen"],
-  schluss: { h2: "A box of invoices is enough to begin.", text: "Tell us which contracts you have gone longest without reading. That is where we start.", bild: "leitungen" },
+  schluss: { h2: "A box of invoices is enough to begin.", text: "Tell us which contracts you have gone longest without reading. That is where we start.", bild: "archiv" },
 };
 export default s;

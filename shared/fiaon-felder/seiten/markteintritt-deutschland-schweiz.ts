@@ -22,9 +22,17 @@ const s: FeldSeite = {
       ],
       seite: { titel: "Was Geschäftspartner hier zuerst prüfen", punkte: ["Eintrag im Handelsregister", "Impressum und Datenschutzhinweis", "Umsatzsteuer-Nummer auf der Rechnung", "Ansprechpartner mit deutscher Telefonnummer", "Vertrag und Unterlagen auf Deutsch"] },
     },
-    { art: "werkzeug", ton: "tiefe", h2: "Welche Form trägt Ihr Vorhaben?", lead: "Land, Vorhaben, Größe des Teams. Der Vergleich ordnet die Möglichkeiten und nennt je einen Grund dafür und einen dagegen.", hinweis: "Der Vergleich zeigt die kaufmännische Seite, die Gewichtung ist unsere Einschätzung. Ihren Einzelfall klären Anwalt und Steuerberater vor Ort.", klartext: "Verglichen werden Handelsvertretung, Zweigniederlassung, deutsche GmbH sowie Schweizer GmbH und AG. Für erste Tests spricht die Vertretung, für ein festes Team und große Aufträge die eigene Gesellschaft. Eine deutsche GmbH verlangt 25.000 € Stammkapital, eine Schweizer GmbH 20.000 Franken, eine Schweizer AG 100.000 Franken." },
     {
-      art: "fakten", ton: "nacht", h2: "Vier Vorgaben des Gesetzes.",
+      art: "lagen", ton: "nacht", form: "paar", h2: "Für wen sich der Markteintritt lohnt.",
+      punkte: [
+        { titel: "Sie haben bereits Kunden hier.", text: "Aufträge kommen über das Internet oder von einer Messe. Jetzt verlangt der erste Konzern einen Lieferanten mit Sitz im Land." },
+        { titel: "Sie möchten jemanden einstellen.", text: "Ein Vertriebsleiter in München oder Zürich braucht einen Arbeitgeber, der Lohnsteuer und Versicherungen hier abführt." },
+        { titel: "Ihr Vertriebspartner genügt nicht mehr.", text: "Er hat den Markt geöffnet, kennt aber alle Kunden besser als Sie. Mit eigener Gesellschaft rücken Sie näher." },
+        { titel: "Sie brauchen einen Standort in der EU.", text: "Seit dem Brexit gilt das besonders für britische Anbieter: Ware, Daten und Zulassungen verlangen oft eine Adresse in der Union." },
+      ],
+    },
+    {
+      art: "fakten", ton: "papier", h2: "Vier Vorgaben des Gesetzes.",
       punkte: [
         { wert: "Halb", label: "eingezahlt genügt zur Anmeldung einer deutschen GmbH: mindestens 12.500 € von 25.000 € Stammkapital.", quelle: "§§ 5 und 7 GmbHG", url: "https://www.gesetze-im-internet.de/gmbhg/BJNR004770892.html" },
         { wert: "Voll", label: "einbezahlt sein muss das Stammkapital einer Schweizer GmbH schon bei der Gründung, mindestens 20.000 CHF.", quelle: "KMU-Portal des Bundes", url: "https://www.kmu.admin.ch/de/gmbh-haftung-stammkapital-gruendung" },
@@ -32,16 +40,7 @@ const s: FeldSeite = {
         { wert: "Weltweit", label: "zählt der Umsatz: Ab 100.000 CHF im Jahr werden ausländische Unternehmen mit Leistungen in der Schweiz in der Regel mehrwertsteuerpflichtig. Für bestimmte Dienstleistungen gelten Ausnahmen.", quelle: "Eidgenössische Steuerverwaltung", url: "https://www.estv.admin.ch/de/mwst-steuerpflicht-auslaendische-unternehmen" },
       ],
     },
-    {
-      art: "weg", ton: "tiefe", form: "klebend", h2: "Vom Handschlag zum Handelsregister.", lead: "Der Ablauf am Beispiel einer deutschen GmbH mit einer Muttergesellschaft in den USA.",
-      schritte: [
-        { titel: "Vorhaben und Form", zeit: "Monat eins", text: "Wir klären mit Ihnen Ziel, Budget und Rechtsform und holen die Einschätzung von Anwalt und Steuerberater ein.", bild: "saal" },
-        { titel: "Papiere der Mutter", zeit: "Monat eins", text: "Registerauszug, Vollmacht, Nachweis der Zeichnungsberechtigten, mit Apostille und Übersetzung. Diese Unterlagen dauern am längsten, deshalb beginnen sie zuerst.", bild: "mappe" },
-        { titel: "Notar und Kapital", zeit: "Monat zwei", text: "Der Notar beurkundet, das Konto der Gesellschaft in Gründung nimmt das Stammkapital auf. Ein Bevollmächtigter kann Sie vertreten.", bild: "praegung" },
-        { titel: "Register und Ämter", zeit: "Monat drei", text: "Eintragung, Gewerbeanmeldung, Fragebogen des Finanzamts. Wir halten die Fristen und beantworten Rückfragen, soweit sie kaufmännisch sind.", bild: "archiv" },
-        { titel: "Erster Auftrag", zeit: "Monat vier", text: "Rechnungsvorlage, Verträge auf Deutsch, Liste der ersten Gesprächspartner. Ab hier spricht Ihr Vertrieb.", bild: "empfang" },
-      ],
-    },
+    { art: "werkzeug", ton: "tiefe", h2: "Welche Form trägt Ihr Vorhaben?", lead: "Wählen Sie Land, Vorhaben und Größe des Teams. Der Vergleich ordnet die Möglichkeiten und nennt je einen Grund dafür und einen dagegen.", hinweis: "Der Vergleich zeigt die kaufmännische Seite, die Gewichtung ist unsere Einschätzung. Ihren Einzelfall klären Anwalt und Steuerberater vor Ort.", klartext: "Verglichen werden Handelsvertretung, Zweigniederlassung, deutsche GmbH sowie Schweizer GmbH und AG. Für erste Tests spricht die Vertretung, für ein festes Team und große Aufträge die eigene Gesellschaft. Eine deutsche GmbH verlangt 25.000 € Stammkapital, eine Schweizer GmbH 20.000 Franken, eine Schweizer AG 100.000 Franken." },
     {
       art: "exponat", ton: "nacht", form: "stapel", bild: "tisch", h2: "Der Eintrittsplan, Blatt für Blatt.",
       lead: "Zweisprachig, damit Ihr Stammhaus und Ihre Partner hier dieselbe Seite aufschlagen.",
@@ -50,21 +49,22 @@ const s: FeldSeite = {
         { titel: "Die Entscheidung über die Rechtsform", text: "Drei Möglichkeiten nebeneinander, mit der Begründung, die Ihr Aufsichtsgremium lesen will.", blatt: { titel: "GmbH, Niederlassung oder Vertretung", unter: "Beispiel: Softwarehaus aus Austin, sechs Mitarbeiter geplant", teile: [{ t: "tabelle", kopf: ["", "GmbH", "Niederl."], z: [["Eigene Haftung", "ja", "nein"], ["Kapital", "25.000 €", "keines"], ["Notar", "ja", "ja"], ["Wirkung auf Bewerber", "stark", "mittel"], ["Laufender Aufwand", "höher", "mittel"]] }, { t: "zwischen", s: "Begründung" }, { t: "text", s: "Sechs Anstellungen und zwei Konzerne als Zielkunden sprechen für die GmbH. Die Vertretung schließt zu wenige Verträge selbst ab." }, { t: "stempel", s: "Gewählt: GmbH" }] } },
         { titel: "Kosten der ersten zwölf Monate", text: "Was einmalig anfällt und was jeden Monat bleibt, getrennt nach Deutschland und Schweiz.", blatt: { titel: "Budget für das erste Jahr", unter: "Standort Frankfurt, in Euro", teile: [{ t: "balken", z: [["Personal", 88, "412.000"], ["Büro", 26, "38.000"], ["Notar, Anwalt", 14, "9.500"], ["Buchhaltung", 16, "14.400"], ["Vertrieb", 34, "61.000"]] }, { t: "zahl", w: "534.900 €", l: "Gesamtbedarf im ersten Jahr, ohne Stammkapital" }, { t: "text", s: "Personal trägt mehr als drei Viertel. Jede Stelle ist einem Umsatzziel zugeordnet." }] } },
         { titel: "Die Landkarte der Ämter", text: "Wer zuständig ist, was er sehen will und in welcher Reihenfolge.", blatt: { titel: "Von Stelle zu Stelle", unter: "Reihenfolge für eine GmbH", teile: [{ t: "plan", spalten: ["Jan", "Feb", "Mär", "Apr"], z: [["Apostille, Übersetzung", 1, 1], ["Notar und Konto", 2, 1], ["Handelsregister", 2, 2], ["Gewerbeamt", 3, 1], ["Finanzamt", 3, 2], ["Sozialversicherung", 4, 1]] }, { t: "text", s: "Das Finanzamt prüft Neugründungen mit ausländischer Mutter genauer. Mietvertrag und erster Kundenvertrag helfen." }] } },
-        { titel: "Die ersten zwanzig Gespräche", text: "Unternehmen, Ansprechpartner, Anlass. Kein Adressbestand, sondern eine begründete Auswahl.", blatt: { titel: "Zielkunden Rhein-Main", unter: "Auswahl nach Branche und Bedarf", teile: [{ t: "tabelle", kopf: ["Branche", "Betriebe", "Anlass"], z: [["Maschinenbau", "7", "Systemwechsel"], ["Logistik", "6", "neuer Standort"], ["Handel", "4", "US-Lieferant"], ["Verbände", "3", "Vortrag"]] }, { t: "haken", z: [["Anschreiben auf Deutsch", true], ["Gesprächsleitfaden", true], ["Termine der ersten Woche", false]] }] } },
+        { titel: "Die ersten zwanzig Gespräche", text: "Eine begründete Auswahl mit Unternehmen, Ansprechpartner und Anlass.", blatt: { titel: "Zielkunden Rhein-Main", unter: "Auswahl nach Branche und Bedarf", teile: [{ t: "tabelle", kopf: ["Branche", "Betriebe", "Anlass"], z: [["Maschinenbau", "7", "Systemwechsel"], ["Logistik", "6", "neuer Standort"], ["Handel", "4", "US-Lieferant"], ["Verbände", "3", "Vortrag"]] }, { t: "haken", z: [["Anschreiben auf Deutsch", true], ["Gesprächsleitfaden", true], ["Termine der ersten Woche", false]] }] } },
       ],
     },
     {
-      art: "lagen", ton: "papier", form: "paar", h2: "Für wen sich der Schritt lohnt.",
-      punkte: [
-        { titel: "Sie haben bereits Kunden hier.", text: "Aufträge kommen über das Internet oder von einer Messe. Jetzt verlangt der erste Konzern einen Lieferanten mit Sitz im Land." },
-        { titel: "Sie möchten jemanden einstellen.", text: "Ein Vertriebsleiter in München oder Zürich braucht einen Arbeitgeber, der Lohnsteuer und Versicherungen hier abführt." },
-        { titel: "Ihr Vertriebspartner genügt nicht mehr.", text: "Er hat den Markt geöffnet, kennt aber alle Kunden besser als Sie. Mit eigener Gesellschaft rücken Sie näher." },
-        { titel: "Sie brauchen einen Standort in der EU.", text: "Seit dem Brexit gilt das besonders für britische Anbieter: Ware, Daten und Zulassungen verlangen oft eine Adresse in der Union." },
+      art: "weg", ton: "tiefe", form: "klebend", h2: "Vom Handschlag zum Handelsregister.", lead: "Am Beispiel einer deutschen GmbH mit einer Muttergesellschaft in den USA.",
+      schritte: [
+        { titel: "Vorhaben und Form", zeit: "Monat eins", text: "Wir klären mit Ihnen Ziel, Budget und Rechtsform und holen die Einschätzung von Anwalt und Steuerberater ein.", bild: "saal" },
+        { titel: "Papiere der Mutter", zeit: "Monat eins", text: "Registerauszug, Vollmacht, Nachweis der Zeichnungsberechtigten, mit Apostille und Übersetzung. Diese Unterlagen dauern am längsten, deshalb stehen sie am Anfang.", bild: "mappe" },
+        { titel: "Notar und Kapital", zeit: "Monat zwei", text: "Der Notar beurkundet, das Konto der Gesellschaft in Gründung nimmt das Stammkapital auf. Ein Bevollmächtigter kann Sie vertreten.", bild: "praegung" },
+        { titel: "Register und Ämter", zeit: "Monat drei", text: "Eintragung, Gewerbeanmeldung, Fragebogen des Finanzamts. Wir halten die Fristen und beantworten Rückfragen, soweit sie kaufmännisch sind.", bild: "archiv" },
+        { titel: "Erster Auftrag", zeit: "Monat vier", text: "Rechnungsvorlage, Verträge auf Deutsch, Liste der ersten Gesprächspartner. Ab hier spricht Ihr Vertrieb.", bild: "empfang" },
       ],
     },
     { art: "bildband", bild: "zuerich", film: "zuerich", alt: "Zürich am frühen Morgen, der Fluss zwischen Kirchtürmen und Bergen.", lage: "50% 60%", satz: "Zwei Länder, eine Sprache, zwei Rechtsordnungen.", zeile: "Die Schweiz gehört nicht zur EU. Wer beides will, plant beides getrennt." },
     {
-      art: "rollen", ton: "nacht", h2: "Von drüben steuern, hier vertreten sein.", lead: "Notar, Anwalt und Steuerberater arbeiten mit eigener Zulassung und eigener Rechnung. Wir halten den Ablauf zusammen.", partner: "Notar, Anwalt, Steuerberater",
+      art: "rollen", ton: "tiefe", h2: "Von drüben steuern, hier vertreten sein.", lead: "Notar, Anwalt und Steuerberater arbeiten mit eigener Zulassung und eigener Rechnung. Wir halten den Ablauf zusammen.", partner: "Notar, Anwalt, Steuerberater",
       aufgaben: [["Ziel, Budget und Zeitrahmen festlegen", "sie"], ["Unterlagen der Muttergesellschaft beschaffen", "sie"], ["Rechtsformen kaufmännisch vergleichen", "fiaon"], ["Rechtsform rechtlich und steuerlich prüfen", "partner"], ["Apostillen und Übersetzungen anstoßen", "fiaon"], ["Gesellschaftsvertrag entwerfen und beurkunden", "partner"], ["Kontounterlagen vorbereiten", "fiaon"], ["Fragebogen des Finanzamts einreichen", "partner"], ["Zielkunden auswählen und Gespräche anbahnen", "fiaon"], ["Geschäftsführung ernennen", "sie"], ["Wöchentlicher Stand auf Deutsch und Englisch", "fiaon"]],
     },
     {
@@ -82,12 +82,12 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Was Gründer aus Übersee wissen möchten.",
+      art: "fragen", ton: "nacht", h2: "Was Gründer aus dem Ausland wissen möchten.",
       fragen: [
         { f: "Muss ich zum Notar nach Deutschland reisen?", a: "In vielen Fällen nicht. Eine notariell beglaubigte Vollmacht mit Apostille genügt, damit ein Bevollmächtigter für Sie handelt. Was in Ihrem Fall geht, bestätigt der Notar vorab." },
         { f: "Kann meine US-Gesellschaft Alleingesellschafterin sein?", a: "Ja. Eine LLC oder Corporation kann alle Anteile an einer GmbH halten. Notar und Institut wollen dann die ganze Kette sehen, bis zur natürlichen Person am Ende." },
         { f: "Deutschland oder Schweiz?", a: "Deutschland, wenn Ihre Kunden in der EU sitzen. Die Schweiz, wenn dort Ihre Zielbranche liegt, etwa Pharma, Handel mit Rohstoffen oder Vermögensverwaltung. Beides geht, dann mit zwei Gesellschaften." },
-        { f: "Wie lange dauert es bis zum ersten Mitarbeiter?", a: "Rechnen Sie bei einer GmbH mit drei bis vier Monaten, wenn die Unterlagen der Mutter vorliegen. Dringende Einstellungen lassen sich vorübergehend über einen zugelassenen Personaldienst abbilden." },
+        { f: "Wie lange dauert es bis zum ersten Mitarbeiter?", a: "Rechnen Sie bei einer GmbH mit drei bis vier Monaten, wenn die Unterlagen der Mutter vorliegen. Dringende Einstellungen können bis dahin über einen zugelassenen Personaldienst laufen." },
         { f: "In welcher Sprache arbeiten wir zusammen?", a: "Auf Englisch oder Deutsch, wie Sie möchten. Verträge und Eingaben an deutsche Stellen entstehen auf Deutsch, dazu erhalten Sie eine englische Lesefassung." },
       ],
     },

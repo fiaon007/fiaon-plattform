@@ -24,6 +24,16 @@ const s: FeldSeite = {
       ],
     },
     {
+      art: "text", ton: "tiefe", h2: "Was am anderen Ende des Tisches geschieht.",
+      absaetze: [
+        "Ihr Gesprächspartner in der Filiale beurteilt Ihr Vorhaben nicht allein. Nach dem Termin schreibt er eine Vorlage, und eine zweite Abteilung liest sie, ohne Sie je getroffen zu haben. Was in Ihrer Mappe steht, steht dort in seinen Worten. Was fehlt, steht dort als offene Frage.",
+        "Deshalb schreiben wir für zwei Leser. Die erste Seite überzeugt am Tisch. Die übrigen halten stand, wenn jemand sie an einem Dienstagnachmittag mit dem Taschenrechner durchgeht.",
+        "Eine Mappe, die beiden genügt, verkürzt vor allem eines: die Wochen, in denen Unterlagen einzeln nachgereicht werden.",
+      ],
+      seite: { titel: "Woran Mappen hängen bleiben", punkte: ["Die Auswertung ist älter als drei Monate.", "Planung und Abschluss rechnen mit verschiedenen Umsätzen.", "Private Entnahmen fehlen in der Rechnung.", "Es gibt nur einen Verlauf, den guten.", "Laufende Leasingverträge tauchen erst im Gespräch auf."] },
+    },
+    { art: "werkzeug", ton: "nacht", h2: "Wie weit ist Ihre Mappe?", lead: "Haken Sie ab, was schon vorliegt, und stellen Sie drei Zahlen ein. Das Ergebnis zeigt, wonach zuerst gefragt wird und ob Ihr Überschuss die Raten trägt.", hinweis: "Alle Angaben bleiben auf Ihrem Gerät. Die Rechnung zeigt eine Größenordnung und ersetzt nicht die Planung mit Ihren vollständigen Zahlen.", klartext: "Eine Bankmappe enthält acht Unterlagen: Jahresabschlüsse, aktuelle Auswertung, Beschreibung des Vorhabens, Kostennachweise, Finanzplan, Übersicht der laufenden Verträge, Aufstellung der Sicherheiten und Gesellschaftsunterlagen. Die Deckung der Raten ergibt sich aus dem verfügbaren Jahresüberschuss geteilt durch alle Raten eines Jahres." },
+    {
       art: "exponat", ton: "papier", form: "stapel", h2: "Fünf Blätter aus einer fertigen Mappe.",
       lead: "Jede Zahl steht nur an einer Stelle und wird von dort übernommen. So stimmen Plan, Rechnung und Gespräch überein.",
       vermerk: "Musterblätter mit erfundener Firma: Metallbau, 18 Mitarbeiter, Kauf eines Fräszentrums.",
@@ -35,18 +45,8 @@ const s: FeldSeite = {
         { titel: "Das Gespräch, vorbereitet", text: "Zwölf Fragen, mit denen zu rechnen ist, je mit Antwort und Fundstelle in der Mappe. Zwei davon sind unangenehm; gerade die üben wir.", blatt: { titel: "Ihre Antworten für den Termin", unter: "Auszug: drei von zwölf Fragen", teile: [{ t: "zwischen", s: "Warum sank das Ergebnis 2024?" }, { t: "text", s: "Umzug der Lackiererei, einmalig 41.000 €. Beleg: Anlage 3, Seite 2." }, { t: "zwischen", s: "Was, wenn der größte Auftrag ausbleibt?" }, { t: "text", s: "Die Raten bleiben gedeckt, Faktor 1,04. Rechnung: Blatt 2, zweiter Verlauf." }, { t: "zwischen", s: "Wer vertritt Sie bei Krankheit?" }, { t: "text", s: "Der Betriebsleiter hat seit März Prokura." }, { t: "stempel", s: "Geübt" }] } },
       ],
     },
-    { art: "werkzeug", ton: "nacht", h2: "Wie weit ist Ihre Mappe?", lead: "Haken Sie ab, was schon vorliegt, und stellen Sie drei Zahlen ein. Rechts sehen Sie, wonach zuerst gefragt wird und ob Ihr Überschuss die Raten trägt.", hinweis: "Alle Angaben bleiben auf Ihrem Gerät. Die Rechnung zeigt eine Größenordnung und ersetzt nicht die Planung mit Ihren vollständigen Zahlen.", klartext: "Eine Bankmappe enthält acht Unterlagen: Jahresabschlüsse, aktuelle Auswertung, Beschreibung des Vorhabens, Kostennachweise, Finanzplan, Übersicht der laufenden Verträge, Aufstellung der Sicherheiten und Gesellschaftsunterlagen. Die Deckung der Raten ergibt sich aus dem verfügbaren Jahresüberschuss geteilt durch alle Raten eines Jahres." },
     {
-      art: "text", ton: "tiefe", h2: "Was am anderen Ende des Tisches geschieht.",
-      absaetze: [
-        "Ihr Gesprächspartner in der Filiale beurteilt Ihr Vorhaben nicht allein. Nach dem Termin schreibt er eine Vorlage, und eine zweite Abteilung liest sie, ohne Sie je getroffen zu haben. Was in Ihrer Mappe steht, steht dort in seinen Worten. Was fehlt, steht dort als offene Frage.",
-        "Deshalb schreiben wir für zwei Leser. Die erste Seite überzeugt am Tisch. Die übrigen halten stand, wenn jemand sie an einem Dienstagnachmittag mit dem Taschenrechner durchgeht.",
-        "Eine Mappe, die beiden genügt, verkürzt vor allem eines: die Wochen, in denen Unterlagen einzeln nachgereicht werden.",
-      ],
-      seite: { titel: "Woran Mappen hängen bleiben", punkte: ["Die Auswertung ist älter als drei Monate.", "Planung und Abschluss rechnen mit verschiedenen Umsätzen.", "Private Entnahmen fehlen in der Rechnung.", "Es gibt nur einen Verlauf, den guten.", "Laufende Leasingverträge tauchen erst im Gespräch auf."] },
-    },
-    {
-      art: "weg", ton: "papier", form: "leiter", h2: "Von der Schublade bis zum Termin.",
+      art: "weg", ton: "tiefe", form: "leiter", h2: "Von der Schublade bis zum Termin.",
       schritte: [
         { titel: "Vorhaben schärfen", zeit: "Erste Woche", text: "Ein Gespräch über Zweck, Betrag und Zeitpunkt. Am Ende steht ein Satz, der das Vorhaben erklärt, und eine Liste dessen, was Ihr Steuerberater liefern kann." },
         { titel: "Zahlen zusammenführen", zeit: "Zweite Woche", text: "Wir gleichen Abschlüsse, Auswertung und laufende Verträge ab. Widersprüche klären wir mit Ihnen, bevor sie jemand anderem auffallen." },
@@ -77,7 +77,7 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "frankfurt", film: "frankfurt", alt: "Hochhäuser am Fluss in der Dämmerung, einzelne Fenster sind beleuchtet.", satz: "Die beste Antwort steht schon auf Seite vier.", zeile: "Zu jeder erwartbaren Frage nennt die Mappe Blatt und Zeile." },
     {
-      art: "rollen", ton: "nacht", h2: "Wer liefert was.", partner: "Ihr Steuerberater",
+      art: "rollen", ton: "tiefe", auge: "Mit Ihrem Steuerberater", h2: "Wer liefert was.", partner: "Ihr Steuerberater",
       aufgaben: [["Vorhaben, Betrag und Zeitpunkt nennen", "sie"], ["Zwei Jahresabschlüsse bereitstellen", "partner"], ["Aktuelle Auswertung erstellen", "partner"], ["Laufende Verträge und Raten auflisten", "sie"], ["Unterlagen abgleichen, Widersprüche klären", "fiaon"], ["Finanzplan in zwei Verläufen rechnen", "fiaon"], ["Kapitaldienst belegen", "fiaon"], ["Geschäftsplan und Übersichtsseite schreiben", "fiaon"], ["Zwölf Fragen mit Antworten vorbereiten", "fiaon"], ["Gespräch mit Ihnen üben", "fiaon"], ["Das Gespräch bei Ihrer Hausbank führen", "sie"]],
     },
     {
@@ -87,11 +87,11 @@ const s: FeldSeite = {
       nicht: ["Vergabe oder Beschaffung von Krediten", "Jahresabschluss und laufende Buchführung, dafür Ihr Steuerberater", "Gutachten für Immobilien oder Maschinen", "Anträge auf Zuschüsse, dafür die Leistung Fördermittel"],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen zur Bankmappe.",
       fragen: [
         { f: "Für welche Unternehmen eignet sich die Bankmappe?", a: "Für Unternehmen, die seit mindestens zwei Jahren Umsatz machen und Abschlüsse vorlegen können. Bei einer Gründung sind die Fragen andere; das besprechen wir im Erstgespräch." },
         { f: "Sprechen Sie selbst mit der Bank?", a: "Nein. Das Gespräch führen Sie, denn Ihre Hausbank möchte mit dem Inhaber sprechen und nicht mit einem Vertreter. Wir sorgen dafür, dass Sie jede Zahl erklären können." },
-        { f: "Mein Steuerberater hat schon eine Planung. Brauche ich Sie noch?", a: "Dann beginnen wir dort. Eine Planungsrechnung ist die Hälfte der Mappe. Es fehlen meist der zweite Verlauf, die Erklärung des Vorhabens und die Vorbereitung auf die Rückfragen." },
+        { f: "Mein Steuerberater hat schon eine Planung. Brauche ich Sie noch?", a: "Dann beginnen wir dort. Eine Planungsrechnung ist die Hälfte der Mappe. Dazu kommen der zweite Verlauf, die Erklärung des Vorhabens und die Vorbereitung auf die Rückfragen." },
         { f: "Was geschieht, wenn die Rechnung nicht aufgeht?", a: "Dann wissen Sie es vor dem Termin. Wir zeigen, welche Stellschrauben es gibt: mehr eigene Mittel, längere Laufzeit, ein kleinerer erster Schritt. Manchmal ist auch Warten die bessere Wahl, und auch das sagen wir." },
         { f: "Gilt die Mappe auch für Leasing oder Förderkredite?", a: "Ja. Förderkredite laufen in der Regel über Ihre Hausbank, die Unterlagen sind weitgehend dieselben. Für Leasing kürzen wir die Mappe auf das, was dort gelesen wird." },
       ],

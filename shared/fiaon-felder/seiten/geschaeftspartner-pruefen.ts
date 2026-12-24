@@ -27,15 +27,15 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Vier Momente, in denen sich die Prüfung lohnt.",
+      art: "lagen", ton: "nacht", form: "zeilen", h2: "Vier Anlässe für eine Prüfung.",
       punkte: [
         { titel: "Sie zahlen im Voraus.", text: "Maschinen aus dem Ausland, Ware aus Übersee, eine Anzahlung für ein Bauvorhaben. Nach der Überweisung bleibt nur der Klageweg.", bild: "hafen" },
-        { titel: "Sie liefern auf Rechnung.", text: "Ein neuer Großkunde mit großem Volumen und langem Zahlungsziel. Vor der ersten Lieferung zeigt der Bericht, wie er andere bezahlt.", bild: "halle" },
+        { titel: "Sie liefern auf Rechnung.", text: "Ein neuer Kunde mit großem Volumen und langem Zahlungsziel. Vor der ersten Lieferung zeigt der Bericht, wie er andere bezahlt.", bild: "halle" },
         { titel: "Sie beteiligen sich.", text: "Ein Anteil, ein Darlehen, eine gemeinsame Gesellschaft. Hier zählen Eigentümer, Altlasten und die Vorgeschichte der Personen.", bild: "saal" },
         { titel: "Sie binden sich für Jahre.", text: "Mietvertrag, Lizenz, Vertriebsrecht, Franchise. Je länger die Bindung, desto wichtiger ist, wer am anderen Ende steht.", bild: "steg" },
       ],
     },
-    { art: "werkzeug", ton: "tiefe", h2: "Welche Prüfung braucht Ihr Geschäft?", lead: "Vier Angaben. Rechts sehen Sie, was wir für diesen Fall lesen würden, und welche Fragen Sie schon heute stellen können.", hinweis: "Die Auswahl läuft nur auf Ihrem Gerät. Es werden keine Angaben gesendet.", klartext: "Der Prüfumfang richtet sich nach Art des Geschäfts, Höhe des Betrags, Land des Gegenübers und Warnzeichen. Bei Vorkasse, Beteiligungen und hohen Beträgen ist die ausführliche Prüfung angemessen, bei laufenden Lieferungen reicht oft die kurze." },
+    { art: "werkzeug", ton: "tiefe", h2: "Welche Prüfung braucht Ihr Geschäft?", lead: "Vier Angaben. Danach sehen Sie, was wir für diesen Fall lesen würden und welche Fragen Sie schon heute stellen können.", hinweis: "Die Auswahl läuft nur auf Ihrem Gerät. Es werden keine Angaben gesendet.", klartext: "Der Prüfumfang richtet sich nach Art des Geschäfts, Höhe des Betrags, Land des Gegenübers und Warnzeichen. Bei Vorkasse, Beteiligungen und hohen Beträgen ist die ausführliche Prüfung angemessen, bei laufenden Lieferungen reicht oft die kurze." },
     {
       art: "weg", ton: "papier", form: "linie", h2: "Vom Anlass bis zur Entscheidung.",
       schritte: [
@@ -63,9 +63,9 @@ const s: FeldSeite = {
       aufgaben: [["Firma, Geschäft und Betrag nennen", "sie"], ["Berechtigten Anlass dokumentieren", "fiaon"], ["Register in Deutschland, der Schweiz und Großbritannien abrufen", "fiaon"], ["Abschlüsse im Verlauf auswerten", "fiaon"], ["Sanktionslisten der EU, der USA und Großbritanniens abgleichen", "fiaon"], ["Frühere Gesellschaften der handelnden Personen nachzeichnen", "fiaon"], ["Bericht mit Ampel, Quellen und Bedingungen schreiben", "fiaon"], ["Ergebnis mit Ihnen besprechen", "fiaon"], ["Bedingungen in den Vertrag aufnehmen", "partner"], ["Unterzeichnen, nachverhandeln oder ablehnen", "sie"]],
     },
     {
-      art: "umfang", h2: "Zwei Umfänge, je nach Anlass.",
-      text: "Der Umfang steht vor Beginn fest. Unser Honorar hängt nicht vom Ergebnis ab, damit der Bericht es auch nicht tut.",
-      stufen: [{ name: "Kurzprüfung", text: "Eine Firma, ein Sitzland, Bericht auf vier bis sechs Seiten." }, { name: "Ausführliche Prüfung", text: "Mehrere Länder, Eigentümerkette, Personen, Rückfragen, Besprechung." }],
+      art: "umfang", h2: "Zwei Prüfungen, je nach Anlass.",
+      text: "Welche der beiden Prüfungen es wird, steht vor Beginn fest. Unser Honorar hängt nicht vom Ergebnis ab, damit der Bericht es auch nicht tut.",
+      stufenArt: "wahl", stufen: [{ name: "Kurzprüfung", text: "Eine Firma, ein Sitzland, Bericht auf vier bis sechs Seiten." }, { name: "Ausführliche Prüfung", text: "Mehrere Länder, Eigentümerkette, Personen, Rückfragen, Besprechung." }],
       enthalten: ["Registerauszüge der beteiligten Länder", "Bericht mit Ampel, Quellen und Abrufdatum", "Fragenliste für Ihr nächstes Gespräch", "Besprechung des Ergebnisses"],
       nicht: ["Prüfung des Vertragstextes, dafür Ihr Anwalt", "Bewertung eines Kaufpreises", "Laufende Überwachung nach dem Bericht"],
     },
@@ -78,7 +78,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen vor der Prüfung.",
       fragen: [
         { f: "Erfährt die andere Seite von der Prüfung?", a: "Bei der Kurzprüfung nicht. Bei der ausführlichen Prüfung stellen wir Rückfragen nur, wenn Sie zustimmen. Sie können die Prüfung auch ankündigen: Wer es ernst meint, legt Unterlagen dann oft von sich aus vor." },
         { f: "Ist es erlaubt, einen Geschäftsführer zu prüfen?", a: "Ja, soweit ein berechtigter Anlass besteht und nur zulässige Quellen genutzt werden. Den Anlass halten wir vor Beginn schriftlich fest, und wir speichern nur, was für ihn nötig ist." },

@@ -1,11 +1,11 @@
 // Prüfstand der Beratungsfelder (E-633): Aufbau, Längen, Bilder, Verweise, Wortregeln — für jede Seite und jedes Werkzeug.
 // Aufruf: node_modules/.bin/tsx scripts/pruef-felder.ts [slug …]   Rückgabe 1 bei Fehlern.
 import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { execFileSync } from "node:child_process"; import ts from "typescript";
-import { FELDER as LEISTUNGEN, GRUPPEN, GRUPPEN_WEITERE, WEITERE } from "../shared/fiaon-felder/register"; import type { FeldSeite } from "../shared/fiaon-felder/typen"; import { globalWortPruefen } from "../shared/fiaon-global-wortregeln";
+import { FELDER as LEISTUNGEN, GRUPPEN, GRUPPEN_WEITERE, WEITERE } from "../shared/fiaon-felder/register"; import type { FeldSeite } from "../shared/fiaon-felder/typen"; import { WORTE } from "../shared/fiaon-felder/worte"; import { globalWortPruefen } from "../shared/fiaon-global-wortregeln";
 const W = path.resolve(import.meta.dirname, ".."); const B = path.join(W, "felder-vorschau/public/b"); const nur = process.argv.slice(2);
 const fehler: string[] = [], hinweis: string[] = []; const F = (s: string, t: string) => fehler.push(`${s}: ${t}`);
 const texte: { ort: string; t: string }[] = [];
-const TECHNISCH = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "ziel", "t", "handlung", "verwandt", "quelle"]);
+const TECHNISCH = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "ziel", "t", "handlung", "verwandt", "quelle", "stufenArt"]);
 const sammle = (x: unknown, ort: string): void => { if (typeof x === "string") { if (x.trim()) texte.push({ ort, t: x }); } else if (Array.isArray(x)) x.forEach((y, i) => sammle(y, `${ort}[${i}]`)); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!TECHNISCH.has(k)) sammle(v, `${ort}.${k}`); };
 const aus = (datei: string, ort: string) => { const q = ts.createSourceFile(datei, fs.readFileSync(datei, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const geh = (n: ts.Node): void => { if (ts.isImportDeclaration(n) || ts.isLiteralTypeNode(n)) return; if (ts.isJsxAttribute(n) && ["className", "key", "d", "viewBox", "type", "points", "klasse", "transform"].includes(n.name.getText())) return;
@@ -33,7 +33,7 @@ for (const f of FELDER.filter((f) => !nur.length || nur.includes(f.slug))) {
   const vor = texte.length; sammle(x, s); for (const q of texte.slice(vor)) if (q.t.split(/\s+/).length >= 7) { const o = saetze.get(q.t); if (o && o !== s) F(s, `derselbe Text steht schon auf ${o}: „${q.t.slice(0, 80)}“`); saetze.set(q.t, s); } sammle([f.name, f.kurz, f.zeile], `${s} (Verzeichnis)`);
 }
 // Gemeinsame Bauteile und Verzeichnis: nur beim vollen Lauf
-if (!nur.length) { for (const k of ["Uebersicht", "Banner", "FeldSeite", "Rahmen", "Held", "Abschnitte"]) aus(path.join(W, `client/src/components/felder/${k}.tsx`), k); sammle([...GRUPPEN, ...GRUPPEN_WEITERE].map((g) => [g.name, g.satz]), "Gruppen"); sammle(LEISTUNGEN.map((f) => f.verb), "Banner-Satz"); }
+if (!nur.length) { for (const k of ["Uebersicht", "Banner", "FeldSeite", "Rahmen", "Held", "Abschnitte"]) aus(path.join(W, `client/src/components/felder/${k}.tsx`), k); sammle([...GRUPPEN, ...GRUPPEN_WEITERE].map((g) => [g.name, g.satz]), "Gruppen"); sammle(LEISTUNGEN.map((f) => f.verb), "Banner-Satz"); sammle(WORTE.de, "worte.de"); }
 // Aussagen über Erfahrung oder Menge, die FIAON nicht belegen kann (E-633, 23.12.2026)
 const UNBELEGT = /\bviele[rn]? (klienten|kunden von uns|inhaber|unternehmer|betriebe|unternehmen|firmen)\b|\bdie meisten (klienten|inhaber|betriebe|unternehmen|firmen|anträge|schäden|verzögerungen)\b|erfahrungsgemäß|unsere[r]? erfahrung|häufigere fall|scheitern viele|fragen uns oft|hat sich bewährt/i;
 for (const q of texte) { const u = q.t.match(UNBELEGT); if (u) F(q.ort, `Aussage ohne Beleg: „${u[0]}“`); }

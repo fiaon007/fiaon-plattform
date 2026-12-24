@@ -857,6 +857,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden }: {
                       <div className="gp-w-wer">
                         {ap.bild ? <img src={ap.bild} alt="" title={ap.bildKi ? KI_PORTRAIT_HINWEIS[s === "en" ? "en" : "de"] : undefined} /> : <span className="gp-w-mono" aria-hidden="true">{(ap.vorname || ap.name || "F").slice(0, 1)}</span>}
                         <div><b>{ap.name}</b>
+                          {ap.bildKi && <small className="gp-w-ki">{KI_PORTRAIT_HINWEIS[s === "en" ? "en" : "de"]}</small>}
                           {/* E-585 (18.12.2026): unsere Hotlines — ein Tipp ruft an. */}
                           <small className="gp-w-tel"><HotlineNummern en={s === "en"} /></small></div>
                       </div>

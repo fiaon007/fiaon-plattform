@@ -9,12 +9,12 @@ const s: FeldSeite = {
   held: {
     form: "mitte", bild: "lager", film: "lager", alt: "Endloser Gang eines Hochregallagers, in der Mitte steht ein einzelner Karton im Licht.", lage: "50% 60%",
     h1: "Was bleibt", h1b: "vom Karton?",
-    lead: "Der Verkauf nach Amerika sieht auf dem Bildschirm gut aus. Danach kommen Zoll, Versand, Gebühren und Rücksendungen. Rechnen Sie nach, bevor Sie auszeichnen.",
+    lead: "Der Verkauf nach Amerika sieht auf dem Bildschirm gut aus, dann kommen Zoll, Versand, Gebühren und Rücksendungen. Rechnen Sie nach, bevor Sie auszeichnen.",
     werkzeug: { titel: "Karton aufschneiden", zeile: "Schicht für Schicht in US-Dollar" },
   },
   abschnitte: [
     {
-      art: "werkzeug", ton: "nacht", h2: "Ein Karton im Querschnitt.", lead: "Tragen Sie ein Produkt ein. Der Karton füllt sich mit dem, was abgeht. Oben bleibt, was Ihnen gehört.",
+      art: "werkzeug", ton: "nacht", h2: "Ein Karton im Querschnitt.", lead: "Tragen Sie ein Produkt ein: Der Karton füllt sich mit dem, was abgeht. Oben bleibt, was Ihnen gehört.",
       hinweis: "Vereinfachte Rechnung ohne Umsatzsteuer der Bundesstaaten und ohne Werbung. Beim Einzelversand ist der Zoll hier vom Verkaufswert gerechnet, bei der Palette vom Wert der Übergabe an Ihre US-Gesellschaft. Den Zollwert Ihrer Ware bestimmt ein Zollagent.",
       klartext: "Aus Verkaufswert, Wareneinsatz, Versand, Zollsatz, Gebühren und Rücksendungen ergibt sich, was je Karton übrig bleibt. Zwei Wege lassen sich vergleichen: jeden Verkauf einzeln aus Europa versenden oder Ware auf Paletten an die eigene Gesellschaft in den USA liefern und von dort ausliefern.",
     },
@@ -22,16 +22,16 @@ const s: FeldSeite = {
       art: "fakten", ton: "papier", h2: "Eine Regel hat sich geändert.",
       punkte: [
         { wert: "800 $", label: "Unter diesem Warenwert kamen Sendungen lange zollfrei ins Land. Diese Befreiung ruht, seit Juni 2026 ohne Enddatum. Auch die kleine Sendung wird nun verzollt.", quelle: "Federal Register, 24.06.2026", url: "https://www.federalregister.gov/documents/2026/06/24/2026-12670/indefinite-suspension-of-the-de-minimis-exemption-for-merchandise-arriving-through-all-modes-other" },
-        { wert: "HTS", label: "So heißt das amerikanische Zolltarifverzeichnis. Dort steht der Grundsatz für Ihre Ware. Zusatzzölle können hinzukommen und ändern sich.", quelle: "U.S. International Trade Commission", url: "https://hts.usitc.gov/" },
+        { wert: "HTS", label: "So heißt das amerikanische Zolltarifverzeichnis. Dort steht der Grundzollsatz für Ihre Ware. Zusatzzölle können hinzukommen und ändern sich.", quelle: "U.S. International Trade Commission", url: "https://hts.usitc.gov/" },
       ],
     },
     { art: "satz", ton: "nacht", text: "Wer einzeln aus Europa verschickt, verzollt den Verkauf. Wer Paletten liefert, verzollt die Ware.", dazu: "Der Unterschied steckt in jedem einzelnen Karton. Bei Kleidung, Kosmetik oder Zubehör entscheidet er oft, ob sich der Markt trägt." },
     {
-      art: "lagen", ton: "tiefe", form: "streifen", h2: "Von der ersten Sendung zum eigenen Lager.",
+      art: "lagen", ton: "tiefe", auge: "Vier Phasen", form: "streifen", h2: "Von der ersten Sendung zum eigenen Lager.",
       punkte: [
         { titel: "Erste Verkäufe", text: "Sie versenden einzeln, sammeln Erfahrungen und prüfen, welche Artikel zurückkommen. Eine Gesellschaft brauchen Sie dafür noch nicht.", bild: "lager" },
         { titel: "Eigene US-Gesellschaft", text: "Sie wird Importeurin, hält das Geschäftskonto in US-Dollar und ist Vertragspartnerin von Marktplatz und Lager.", bild: "ankunft" },
-        { titel: "Ware im Land", text: "Ein Dienstleister lagert und versendet. Ihre Kunden haben die Ware nach wenigen Tagen und schicken sie an eine amerikanische Adresse zurück.", bild: "hafen" },
+        { titel: "Ware im Land", text: "Ein Dienstleister lagert und versendet. Ihre Kunden haben die Ware nach wenigen Tagen, und Rücksendungen gehen an eine amerikanische Adresse.", bild: "hafen" },
         { titel: "Marke und Regal", text: "Der Name ist in den USA geschützt, der Händler vor Ort fragt nach Mengen. Jetzt geht es um Kapital für die nächste Saison.", bild: "schaufenster" },
       ],
     },
@@ -51,13 +51,13 @@ const s: FeldSeite = {
     { art: "bildband", bild: "hafen", film: "hafen", alt: "Containerhafen im Morgennebel, ein Schiff läuft ein.", satz: "Drei Wochen auf See, sechs Monate im Lager.", zeile: "Handel ist gebundenes Geld. Darum planen wir Ware und Finanzierung zusammen." },
     {
       art: "beispiel", ton: "nacht", h2: "Derselbe Artikel, zwei Ergebnisse.", lead: "Eine Ledertasche für 180 US-Dollar, Wareneinsatz 48 Euro, Zollsatz fünfzehn Prozent, zwölf Prozent Rücksendungen.",
-      zahlen: [{ wert: "35 $", label: "bleiben je Verkauf beim Einzelversand aus Europa" }, { wert: "67 $", label: "bleiben bei Lieferung auf Paletten" }, { wert: "38.000 $", label: "rund, Unterschied im Jahr bei hundert Taschen im Monat" }],
-      text: ["Dem gegenüber stehen die Kosten der Gesellschaft, der Versicherung und des Lagers. Bei zehn Taschen im Monat lohnt es sich nicht. Bei hundert ist es eine Unterredung wert."],
+      zahlen: [{ wert: "35 $", label: "bleiben je Verkauf beim Einzelversand aus Europa" }, { wert: "67 $", label: "bleiben bei Lieferung auf Paletten" }, { wert: "38.000 $", label: "Unterschied im Jahr bei hundert Taschen im Monat, gerundet" }],
+      text: ["Dem gegenüber stehen die Kosten der Gesellschaft, der Versicherung und des Lagers. Bei zehn Taschen im Monat lohnt es sich nicht. Bei hundert ist es ein Gespräch wert."],
       vermerk: "Rechenbeispiel mit erfundenem Artikel, gerechnet mit den Annahmen des Rechners oben.",
     },
     {
-      art: "rollen", ton: "tiefe", h2: "Wer sich worum kümmert.", partner: "Zollagent, US-Steuerberater",
-      aufgaben: [["Artikel für den Start auswählen", "sie"], ["Rechnung je Artikel aufstellen", "fiaon"], ["Zolltarifnummer und Zollwert bestimmen", "partner"], ["US-Gesellschaft anmelden und einrichten", "fiaon"], ["Umsatzsteuer der Bundesstaaten klären", "partner"], ["Lager und Rücksendeadresse vergleichen", "fiaon"], ["Marktplatz und Shop pflegen", "sie"], ["Finanzierung der Ware vorbereiten", "fiaon"]],
+      art: "rollen", ton: "tiefe", h2: "Ihr Geschäft bleibt der Verkauf.", partner: "Zollagent, US-Steuerberater",
+      aufgaben: [["Artikel für den Start auswählen", "sie"], ["Kalkulation je Artikel aufstellen", "fiaon"], ["Zolltarifnummer und Zollwert bestimmen", "partner"], ["US-Gesellschaft anmelden und einrichten", "fiaon"], ["Umsatzsteuer der Bundesstaaten klären", "partner"], ["Lager und Rücksendeadresse vergleichen", "fiaon"], ["Marktplatz und Shop pflegen", "sie"], ["Finanzierung der Ware vorbereiten", "fiaon"]],
     },
     {
       art: "fragen", ton: "nacht", h2: "Aus dem Versandraum gefragt.",

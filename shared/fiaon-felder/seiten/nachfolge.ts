@@ -14,7 +14,7 @@ const s: FeldSeite = {
     werkzeug: { titel: "Wertspanne ansehen", zeile: "Fünf Punkte, die sie bewegen" },
   },
   abschnitte: [
-    { art: "satz", ton: "nacht", text: "Irgendwann stellt sich die Frage, wer morgens aufschließt, wenn Sie es nicht mehr tun. Sie verdient mehr als einen Verkaufsprospekt. Sie verdient Zeit, Zahlen und jemanden, der zuhört.", dazu: "Fünf Jahre vorher ist kein früher Zeitpunkt, sondern ein guter. Aber auch wer in diesem Jahr übergeben möchte, hat mehr Möglichkeiten, als es zunächst scheint." },
+    { art: "satz", ton: "nacht", text: "Irgendwann stellt sich die Frage, wer morgens aufschließt, wenn Sie es nicht mehr tun. Sie verdient mehr als einen Verkaufsprospekt. Sie verdient Zeit, Zahlen und jemanden, der zuhört.", dazu: "Fünf Jahre vor der Übergabe ist ein guter Zeitpunkt, um zu beginnen. Aber auch wer in diesem Jahr übergeben möchte, hat mehr Möglichkeiten, als es zunächst scheint." },
     {
       art: "fakten", ton: "papier", h2: "Sie sind mit dieser Frage nicht allein.",
       punkte: [
@@ -24,7 +24,34 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "vergleich", ton: "tiefe", h2: "Drei Wege, ein Betrieb.", lead: "Wer übernimmt, bestimmt fast alles Weitere. Wir gehen mit Ihnen jeden Weg zu Ende, bevor Sie einen wählen.",
+      art: "lagen", ton: "tiefe", auge: "Was Inhaber bewegt", form: "paar", h2: "Worüber wir zuerst sprechen.", lead: "Vor den Zahlen kommen Fragen, die in keiner Bilanz stehen.",
+      punkte: [
+        { titel: "Was wird aus meinen Leuten?", text: "Die Arbeitsverhältnisse gehen beim Betriebsübergang mit allen Rechten auf den neuen Inhaber über. Darüber hinaus lässt sich vieles vereinbaren, wenn man es früh anspricht." },
+        { titel: "Bleibt mein Name an der Tür?", text: "Das können Sie festlegen. Für manche Inhaber ist es eine Bedingung, für andere eine Erleichterung, wenn er abgenommen wird." },
+        { titel: "Reicht es für die Zeit danach?", text: "Wir rechnen vom Leben her: was Sie im Monat brauchen, was die Steuer nimmt, was der Betrieb einbringen müsste." },
+        { titel: "Und wenn sich niemand findet?", text: "Auch eine geordnete Schließung ist ein würdiger Abschluss. Wir sagen Ihnen früh, wenn dieser Weg der bessere ist." },
+      ],
+    },
+    {
+      art: "werkzeug", ton: "nacht", h2: "Was Ihr Betrieb wert sein könnte.",
+      lead: "Käufer zahlen für das, was nach Ihrem Weggang weiter verdient wird. Deshalb rechnen wir zuerst Ihr eigenes Gehalt heraus und sehen dann, was den Betrieb trägt.",
+      hinweis: "Annahme zur Orientierung: das Zwei- bis Dreifache des bereinigten Ergebnisses, je erfülltem Punkt 0,4 mehr. Der tatsächliche Kaufpreis entsteht in der Verhandlung und hängt von Branche, Region und Zeitpunkt ab. Es werden keine Angaben gesendet.",
+      klartext: "Der Rechner bereinigt den Gewinn um das Gehalt des Inhabers, multipliziert ihn mit einer angenommenen Faktor-Spanne und zieht Bankschulden ab. Fünf Punkte verschieben die Spanne: Führung ohne den Inhaber, breite Kundschaft, wiederkehrende Aufträge, geordnete Zahlen und ein Team, das bleibt.",
+    },
+    {
+      art: "exponat", ton: "tiefe", auge: "Die Verkaufsmappe", form: "stapel", bild: "werkstatt", h2: "Was für Ihren Betrieb spricht.",
+      lead: "Wer übernehmen will, stellt immer dieselben Fragen. Gut vorbereitet beantworten Sie sie einmal, schriftlich und in Ruhe.",
+      vermerk: "Musterblätter mit erfundenem Betrieb.",
+      punkte: [
+        { titel: "Das bereinigte Ergebnis", text: "Was der Betrieb verdient, wenn man Privates, Einmaliges und Ihr Gehalt herausrechnet. Diese Zahl trägt jede weitere.", blatt: { titel: "Bereinigtes Ergebnis", unter: "Musterschreinerei, Mittel aus drei Jahren", teile: [{ t: "tabelle", z: [["Gewinn vor Steuern", "142.000 €"], ["+ Gehalt des Inhabers", "48.000 €"], ["+ Privat genutztes Fahrzeug", "11.000 €"], ["+ Einmalige Dachreparatur", "19.000 €"], ["− Marktübliches Gehalt Geschäftsführung", "90.000 €"]] }, { t: "zahl", w: "130.000 €", l: "verdient der Betrieb unter neuer Führung" }] } },
+        { titel: "Die Wertspanne", text: "Keine einzelne Zahl, sondern ein Bereich mit Begründung: was ihn nach oben zieht und was nach unten.", blatt: { titel: "Wertspanne mit Begründung", unter: "Annahme: das Drei- bis Viereinhalbfache", teile: [{ t: "tabelle", kopf: ["", "untere", "obere"], z: [["Ergebnis mal Faktor", "390.000 €", "585.000 €"], ["Abzüglich Bankdarlehen", "60.000 €", "60.000 €"], ["Wertspanne", "330.000 €", "525.000 €"]] }, { t: "zwischen", s: "Was die Spanne bewegt" }, { t: "balken", z: [["Volle Auftragsbücher", 84, "hebt"], ["Eingespieltes Team", 76, "hebt"], ["Alles läuft über den Chef", 41, "senkt"], ["Mietvertrag nur bis 2028", 33, "senkt"]] }] } },
+        { titel: "Das Kurzprofil ohne Namen", text: "Eine Seite, mit der wir Interessenten ansprechen. Erst nach einer Verschwiegenheitserklärung erfahren sie, um wen es geht.", blatt: { titel: "Schreinerei mit Tradition", unter: "Süddeutschland, Kennziffer 14", teile: [{ t: "text", s: "Innenausbau für Praxen und Hotels, seit 1987. Vierzehn Mitarbeiter, davon drei Meister. Eigene Halle zur Miete." }, { t: "tabelle", z: [["Umsatz", "1,9 Mio. €"], ["Aufträge im Bestand", "sieben Monate"], ["Grund der Abgabe", "Alter"], ["Einarbeitung", "zwölf Monate angeboten"]] }, { t: "stempel", s: "Vertraulich" }] } },
+        { titel: "Die Liste der Interessenten", text: "Wer angefragt hat, wie ernst es ist und was fehlt. Sie sehen jeden Namen, bevor der Interessent Ihren erfährt.", blatt: { titel: "Interessenten, Stand der Gespräche", unter: "Namen nur für den Inhaber", teile: [{ t: "ampel", z: [["Meister aus dem eigenen Haus", "gruen"], ["Betrieb aus dem Nachbarlandkreis", "gruen"], ["Ingenieurin, erste Übernahme", "gelb"], ["Finanzinvestor", "gelb"], ["Anfrage ohne Kapitalnachweis", "rot"]] }, { t: "text", s: "Zwei Gespräche in der engeren Wahl. Mit beiden sprechen Sie zuerst über Menschen, danach über Zahlen." }] } },
+        { titel: "Der Übergabeplan", text: "Was am ersten Tag geschieht, was im ersten Jahr und wann Sie den Schlüssel endgültig abgeben.", blatt: { titel: "Zwölf Monate Übergabe", unter: "Vereinbart im Kaufvertrag", teile: [{ t: "plan", spalten: ["Q1", "Q2", "Q3", "Q4"], z: [["Kunden vorstellen", 1, 2], ["Kalkulation zeigen", 1, 1], ["Lieferanten", 2, 1], ["Nur noch auf Zuruf", 3, 2]] }, { t: "haken", z: [["Team persönlich informiert", true], ["Vollmachten bei der Bank geändert", true], ["Letzter Schlüssel übergeben", false]] }] } },
+      ],
+    },
+    {
+      art: "vergleich", ton: "papier", h2: "Drei Wege, ein Betrieb.", lead: "Wer übernimmt, bestimmt fast alles Weitere. Wir denken mit Ihnen jeden Weg zu Ende, bevor Sie einen wählen.",
       kopf: ["", "Familie", "Mitarbeiter", "Käufer von außen"],
       zeilen: [
         ["Kennt den Betrieb", "seit der Kindheit", "aus täglicher Arbeit", "aus den Unterlagen"],
@@ -36,39 +63,12 @@ const s: FeldSeite = {
       fuss: "Zu Erbrecht und Steuern sprechen Sie mit Ihrem Anwalt und Ihrem Steuerberater. Wir bereiten die Zahlen dafür vor.",
     },
     {
-      art: "werkzeug", ton: "nacht", h2: "Was Ihr Betrieb wert sein könnte.",
-      lead: "Käufer zahlen für das, was nach Ihrem Weggang weiter verdient wird. Deshalb rechnen wir zuerst Ihr eigenes Gehalt heraus und sehen dann, was den Betrieb trägt.",
-      hinweis: "Annahme zur Orientierung: das Zwei- bis Dreifache des bereinigten Ergebnisses, je erfülltem Punkt 0,4 mehr. Der tatsächliche Kaufpreis entsteht in der Verhandlung und hängt von Branche, Region und Zeitpunkt ab. Es werden keine Angaben gesendet.",
-      klartext: "Der Rechner bereinigt den Gewinn um das Gehalt des Inhabers, multipliziert ihn mit einer angenommenen Faktor-Spanne und zieht Bankschulden ab. Fünf Punkte verschieben die Spanne: Führung ohne den Inhaber, breite Kundschaft, wiederkehrende Aufträge, geordnete Zahlen und ein Team, das bleibt.",
-    },
-    {
-      art: "exponat", ton: "tiefe", form: "stapel", bild: "werkstatt", h2: "Die Mappe, die für Ihren Betrieb spricht.",
-      lead: "Wer übernehmen will, stellt immer dieselben Fragen. Gut vorbereitet beantworten Sie sie einmal, schriftlich und in Ruhe.",
-      vermerk: "Musterblätter mit erfundenem Betrieb.",
-      punkte: [
-        { titel: "Das bereinigte Ergebnis", text: "Was der Betrieb verdient, wenn man Privates, Einmaliges und Ihr Gehalt herausrechnet. Diese Zahl trägt jede weitere.", blatt: { titel: "Bereinigtes Ergebnis", unter: "Musterschreinerei, Mittel aus drei Jahren", teile: [{ t: "tabelle", z: [["Gewinn vor Steuern", "142.000 €"], ["+ Gehalt des Inhabers", "48.000 €"], ["+ Privat genutztes Fahrzeug", "11.000 €"], ["+ Einmalige Dachreparatur", "19.000 €"], ["− Marktübliches Gehalt Geschäftsführung", "90.000 €"]] }, { t: "zahl", w: "130.000 €", l: "verdient der Betrieb unter neuer Führung" }] } },
-        { titel: "Die Wertspanne", text: "Keine einzelne Zahl, sondern ein Bereich mit Begründung: was ihn nach oben zieht und was nach unten.", blatt: { titel: "Wertspanne mit Begründung", unter: "Annahme: das Drei- bis Viereinhalbfache", teile: [{ t: "tabelle", kopf: ["", "untere", "obere"], z: [["Ergebnis mal Faktor", "390.000 €", "585.000 €"], ["Abzüglich Bankdarlehen", "60.000 €", "60.000 €"], ["Wertspanne", "330.000 €", "525.000 €"]] }, { t: "zwischen", s: "Was die Spanne bewegt" }, { t: "balken", z: [["Volle Auftragsbücher", 84, "hebt"], ["Eingespieltes Team", 76, "hebt"], ["Alles läuft über den Chef", 41, "senkt"], ["Mietvertrag nur bis 2028", 33, "senkt"]] }] } },
-        { titel: "Das Kurzprofil ohne Namen", text: "Eine Seite, mit der wir Interessenten ansprechen. Erst nach einer Verschwiegenheitserklärung erfahren sie, um wen es geht.", blatt: { titel: "Schreinerei mit Tradition", unter: "Süddeutschland, Kennziffer 14", teile: [{ t: "text", s: "Innenausbau für Praxen und Hotels, seit 1987. Vierzehn Mitarbeiter, davon drei Meister. Eigene Halle zur Miete." }, { t: "tabelle", z: [["Umsatz", "1,9 Mio. €"], ["Aufträge im Bestand", "sieben Monate"], ["Grund der Abgabe", "Alter"], ["Einarbeitung", "zwölf Monate angeboten"]] }, { t: "stempel", s: "Vertraulich" }] } },
-        { titel: "Die Liste der Interessenten", text: "Wer angefragt hat, wie ernst es ist und was fehlt. Sie sehen jeden Namen, bevor er Ihren erfährt.", blatt: { titel: "Interessenten, Stand der Gespräche", unter: "Namen nur für den Inhaber", teile: [{ t: "ampel", z: [["Meister aus dem eigenen Haus", "gruen"], ["Betrieb aus dem Nachbarlandkreis", "gruen"], ["Ingenieurin, erste Übernahme", "gelb"], ["Finanzinvestor", "gelb"], ["Anfrage ohne Kapitalnachweis", "rot"]] }, { t: "text", s: "Zwei Gespräche in der engeren Wahl. Mit beiden sprechen Sie zuerst über Menschen, danach über Zahlen." }] } },
-        { titel: "Der Übergabeplan", text: "Was am ersten Tag geschieht, was im ersten Jahr und wann Sie den Schlüssel endgültig abgeben.", blatt: { titel: "Zwölf Monate Übergabe", unter: "Vereinbart im Kaufvertrag", teile: [{ t: "plan", spalten: ["Q1", "Q2", "Q3", "Q4"], z: [["Kunden vorstellen", 1, 2], ["Kalkulation zeigen", 1, 1], ["Lieferanten", 2, 1], ["Nur noch auf Zuruf", 3, 2]] }, { t: "haken", z: [["Team persönlich informiert", true], ["Vollmachten bei der Bank geändert", true], ["Letzter Schlüssel übergeben", false]] }] } },
-      ],
-    },
-    {
-      art: "lagen", ton: "papier", form: "paar", h2: "Worüber wir zuerst sprechen.", lead: "Vor den Zahlen kommen Fragen, die in keiner Bilanz stehen.",
-      punkte: [
-        { titel: "Was wird aus meinen Leuten?", text: "Die Arbeitsverhältnisse gehen beim Betriebsübergang mit allen Rechten auf den neuen Inhaber über. Darüber hinaus lässt sich vieles vereinbaren, wenn man es früh anspricht." },
-        { titel: "Bleibt mein Name an der Tür?", text: "Das können Sie festlegen. Für manche Inhaber ist es eine Bedingung, für andere eine Erleichterung, wenn er abgenommen wird." },
-        { titel: "Reicht es für die Zeit danach?", text: "Wir rechnen vom Leben her: was Sie im Monat brauchen, was die Steuer nimmt, was der Betrieb einbringen müsste." },
-        { titel: "Und wenn sich niemand findet?", text: "Auch eine geordnete Schließung ist ein würdiger Abschluss. Wir sagen Ihnen früh, wenn dieser Weg der bessere ist." },
-      ],
-    },
-    {
       art: "weg", ton: "nacht", form: "klebend", h2: "Von der ersten Tasse Kaffee bis zum Schlüssel.", lead: "Wie lange es dauert, hängt von Ihnen, dem Betrieb und den Interessenten ab. Rechnen Sie eher in Quartalen als in Wochen.",
       schritte: [
         { titel: "Ordnen", zeit: "Die Vorbereitung", text: "Wir lesen drei Jahresabschlüsse, Verträge und Personalunterlagen. Was ein Käufer beanstanden würde, bringen Sie vorher in Ordnung, nicht während der Verhandlung.", bild: "werkstatt" },
         { titel: "Suchen", zeit: "Die Ansprache", text: "Zuerst im eigenen Haus und im Bekanntenkreis, dann bei passenden Betrieben und über Unternehmensbörsen. Immer anonym, bis Sie zustimmen.", bild: "frankfurt" },
-        { titel: "Kennen und verhandeln", zeit: "Die Gespräche", text: "Wir bereiten jedes Treffen vor, prüfen, ob das Geld belegt ist, und halten fest, was besprochen wurde. Den Kaufvertrag schreibt Ihr Anwalt.", bild: "saal" },
-        { titel: "Übergeben", zeit: "Das erste Jahr", text: "Kunden, Lieferanten und Mitarbeiter erfahren es in der richtigen Reihenfolge. Wir begleiten den vereinbarten Plan, bis Sie nicht mehr gebraucht werden.", bild: "pass" },
+        { titel: "Treffen und verhandeln", zeit: "Die Gespräche", text: "Wir bereiten jedes Treffen vor, prüfen, ob das Geld belegt ist, und halten fest, was besprochen wurde. Den Kaufvertrag schreibt Ihr Anwalt.", bild: "saal" },
+        { titel: "Übergeben", zeit: "Das erste Jahr", text: "Kunden, Lieferanten und Mitarbeiter erfahren es in der richtigen Reihenfolge. Wir begleiten die Übergabe nach dem vereinbarten Plan, bis Sie nicht mehr gebraucht werden.", bild: "pass" },
       ],
     },
     {
@@ -84,7 +84,7 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "pass", film: "pass", alt: "Eine Straße windet sich über einen Bergpass in das nächste Tal.", satz: "Ein guter Abschied ist einer, bei dem am Montag alle zur Arbeit kommen." },
     {
-      art: "grenzen", ton: "tiefe", h2: "Was wir Ihnen offen sagen.",
+      art: "grenzen", ton: "tiefe", auge: "Drei Grenzen", h2: "Was wir Ihnen offen sagen.",
       punkte: [
         { titel: "Nicht jeder Betrieb findet jemanden", text: "Manche Betriebe finden in Monaten einen Nachfolger, manche nie. Nach der Vorbereitung geben wir Ihnen eine Einschätzung, bevor weitere Kosten entstehen." },
         { titel: "Keine Verkäufe aus der Krise", text: "Ist ein Betrieb zahlungsunfähig oder steht kurz davor, gehört er zuerst zu einem Fachanwalt für Insolvenzrecht. Das sagen wir im ersten Gespräch." },
@@ -92,7 +92,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Häufige Fragen.",
+      art: "fragen", ton: "nacht", h2: "Fragen vor der Übergabe.",
       fragen: [
         { f: "Erfährt jemand, dass ich verkaufen möchte?", a: "Nur, wen Sie freigeben. Das Kurzprofil nennt weder Namen noch Ort. Jeder Interessent gibt eine Verschwiegenheitserklärung ab, und Sie sehen seinen Namen, bevor er Ihren sieht." },
         { f: "Wann sage ich es meinen Mitarbeitern?", a: "Meist kurz vor oder kurz nach der Unterschrift, persönlich und durch Sie. Schlüsselpersonen können Sie früher einbeziehen. Den Zeitpunkt legen wir gemeinsam fest." },

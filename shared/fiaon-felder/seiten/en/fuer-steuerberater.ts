@@ -9,7 +9,7 @@ const s: FeldSeite = {
   held: {
     form: "weit", bild: "bibliothek", film: "bibliothek", alt: "A two-storey library at dusk, a single lamp lit on the long table.", lage: "50% 60%",
     h1: "Your client", h1b: "wants to go to the US.",
-    lead: "And you are expected to say by Friday what that means. We take on the American part: company, address, deadlines, documents. The tax engagement stays where it is. With you.",
+    lead: "And you are expected to say by Friday what that means. We take on the company, address, deadlines and documents in the US; the tax engagement stays with you.",
     werkzeug: { titel: "Divide up the work", zeile: "Four cases, three desks" },
   },
   abschnitte: [
@@ -20,7 +20,7 @@ const s: FeldSeite = {
     },
     { art: "satz", ton: "nacht", text: "The most difficult clients are those who have already formed a company. Online, on a Sunday, for ninety-nine dollars.", dazu: "We help then too: we establish what exists, what is missing and by when it has to be made good." },
     {
-      art: "exponat", ton: "tiefe", form: "stapel", h2: "What you receive from us for your file.", lead: "Four documents per company. Summarised in German, with the original enclosed.", vermerk: "Samples from an invented case.",
+      art: "exponat", ton: "tiefe", form: "stapel", h2: "What goes into your file.", lead: "Four documents per company. Summarised in German, with the original enclosed.", vermerk: "Samples from an invented case.",
       punkte: [
         { titel: "The company data sheet", text: "Everything you need for the notification to the tax office and for your master data, on one page.", blatt: { titel: "Company data sheet", unter: "Subsidiary in Delaware", teile: [{ t: "tabelle", z: [["Legal form", "LLC"], ["Formed", "4 February 2027"], ["Shareholding", "100%"], ["Contribution", "US$25,000"], ["EIN tax number", "on file"], ["US classification", "please clarify with the CPA"]] }, { t: "stempel", s: "Complete" }] } },
         { titel: "The registration", text: "Certificate of Formation and Operating Agreement, with a reading guide for each section.", blatt: { titel: "Reading guide", unter: "To the Operating Agreement", teile: [{ t: "liste", z: ["Section 2: Purpose of the company", "Section 4: Contributions", "Section 6: Distributions", "Section 9: Authority to act"] }, { t: "text", s: "Section 6 can matter for the classification at home. Please take a look." }] } },
@@ -29,12 +29,12 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "paar", h2: "What you can rely on.",
+      art: "lagen", ton: "nacht", form: "paar", auge: "Working together", h2: "What you can rely on.",
       punkte: [
-        { titel: "We do not poach your clients.", text: "We do not offer ongoing bookkeeping, annual accounts or tax returns. If your client asks for them, we refer them to you." },
+        { titel: "We do not poach your clients.", text: "We do not take on ongoing bookkeeping, annual accounts or tax returns. If your client asks for them, we refer them to you." },
         { titel: "We note what you need.", text: "You tell us once how you would like documents: file name, language, date. From then on, that is how they arrive." },
         { titel: "No money passes between us.", text: "If you name a client to us, we pay nothing for it and ask for nothing. Your independence is worth more to that client." },
-        { titel: "Confidential, with you too.", text: "We speak to you about a case once your client has given us written permission. Before that, only in general terms." },
+        { titel: "Confidential, even from you.", text: "We speak to you about a case once your client has given us written permission. Before that, only in general terms." },
       ],
     },
     {

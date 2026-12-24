@@ -13,7 +13,7 @@ const s: FeldSeite = {
     werkzeug: { titel: "Liquiditäts-Cockpit", zeile: "Dreizehn Wochen vorausschauen" },
   },
   abschnitte: [
-    { art: "satz", ton: "nacht", text: "Den Umsatz von gestern zeigt jede Kasse. Den Kontostand in neun Wochen zeigt nur eine Vorschau.", dazu: "Dabei entscheidet er, ob Sie eine Chance annehmen können oder absagen müssen." },
+    { art: "satz", ton: "nacht", text: "Den Umsatz von gestern zeigt jede Kasse. Den Kontostand in neun Wochen zeigt nur eine Vorschau.", dazu: "An diesem Kontostand hängt, ob Sie eine Chance annehmen können oder absagen müssen." },
     { art: "werkzeug", ton: "tiefe", h2: "Dreizehn Wochen auf einen Blick.", lead: "Stellen Sie ein, was Woche für Woche hereinkommt und hinausgeht. Dann lassen Sie eine große Rechnung fällig werden und sehen, wann es eng wird.", hinweis: "Das Cockpit rechnet mit gleichbleibenden Wochen. Im Mandat arbeiten wir mit Ihren offenen Posten, Löhnen, Steuerterminen und Verträgen. Ihre Eingaben bleiben auf diesem Gerät.", klartext: "Das Liquiditäts-Cockpit zeigt den Kontostand über dreizehn Wochen. Eingaben sind Kontostand, wöchentliche Einnahmen und Ausgaben, die Verzögerung bis zum ersten Zahlungseingang und eine einmalige große Rechnung. Ergebnis sind der tiefste Punkt, die Woche, in der er eintritt, und die Wirkung von Teilzahlungen und früheren Eingängen." },
     {
       art: "lagen", ton: "papier", form: "zeilen", h2: "Vier Momente, in denen jemand fehlt.",
@@ -22,16 +22,6 @@ const s: FeldSeite = {
         { titel: "Eine große Entscheidung steht an", text: "Zweiter Standort, neue Linie, Übernahme. Jemand muss rechnen, bevor alle dafür sind.", bild: "halle" },
         { titel: "Die Stelle ist unbesetzt", text: "Die kaufmännische Leitung ist gegangen, die Nachfolge kommt im Herbst. Bis dahin braucht der Betrieb jemanden am Steuer.", bild: "etage" },
         { titel: "Sie möchten Widerspruch", text: "Allein zu entscheiden, macht müde. Ein Beirat fragt nach, wo im Haus niemand mehr fragt.", bild: "terrasse" },
-      ],
-    },
-    {
-      art: "weg", ton: "nacht", form: "linie", h2: "So sieht ein Monat aus.", lead: "Der Ablauf wiederholt sich, die Fragen nicht. Zwei feste Termine, dazwischen sind wir erreichbar.",
-      schritte: [
-        { titel: "Zahlen kommen", zeit: "Bis zum zehnten Werktag", text: "Auswertung, Kontostände, offene Rechnungen. Fehlt etwas, holen wir es bei Ihrer Buchhaltung ab." },
-        { titel: "Wir rechnen", zeit: "Zwei Tage später", text: "Abgleich mit dem Plan, neue Vorschau über dreizehn Wochen, drei Punkte, die auffallen." },
-        { titel: "Erster Termin", zeit: "Mitte des Monats", text: "Neunzig Minuten zu einem Blatt. Am Ende stehen Beschlüsse mit Namen und Datum." },
-        { titel: "Umsetzen", zeit: "Dritte Woche", text: "Gespräch mit einem Lieferanten, Vorlage für die Hausbank, neue Zahlungsziele. Wir bereiten vor, Sie führen." },
-        { titel: "Zweiter Termin", zeit: "Vor Monatsende", text: "Kurz und am Telefon: Was wurde erledigt, was hängt, was ändert sich im nächsten Blatt?" },
       ],
     },
     {
@@ -47,7 +37,17 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "text", ton: "papier", h2: "Finanzleitung oder Beirat?",
+      art: "weg", ton: "nacht", form: "linie", h2: "So sieht ein Monat aus.", lead: "Der Ablauf wiederholt sich, die Fragen nicht. Zwei feste Termine, dazwischen sind wir erreichbar.",
+      schritte: [
+        { titel: "Zahlen kommen", zeit: "Bis zum zehnten Werktag", text: "Auswertung, Kontostände, offene Rechnungen. Fehlt etwas, holen wir es bei Ihrer Buchhaltung ab." },
+        { titel: "Wir rechnen", zeit: "Zwei Tage später", text: "Abgleich mit dem Plan, neue Vorschau über dreizehn Wochen, drei Punkte, die auffallen." },
+        { titel: "Erster Termin", zeit: "Mitte des Monats", text: "Neunzig Minuten zu einem Blatt. Am Ende stehen Beschlüsse mit Namen und Datum." },
+        { titel: "Umsetzen", zeit: "Dritte Woche", text: "Gespräch mit einem Lieferanten, Vorlage für die Hausbank, neue Zahlungsziele. Wir bereiten vor, Sie führen." },
+        { titel: "Zweiter Termin", zeit: "Vor Monatsende", text: "Kurz und am Telefon: Was wurde erledigt, was hängt, was ändert sich im nächsten Blatt?" },
+      ],
+    },
+    {
+      art: "text", ton: "papier", auge: "Ihre Wahl", h2: "Finanzleitung oder Beirat?",
       absaetze: [
         "Beide Rollen beginnen mit denselben Zahlen. Danach trennen sich die Wege. Die Finanzleitung arbeitet mit: Sie baut die Vorschau, bereitet Gespräche vor und achtet darauf, dass Beschlüsse umgesetzt werden.",
         "Der Beirat hält Abstand. Er liest die Mappe, stellt unbequeme Fragen und sagt, was er an Ihrer Stelle prüfen würde. Er eignet sich für Unternehmen, in denen das Rechnungswesen steht und ein Gegenüber fehlt.",
@@ -57,7 +57,15 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "steg", film: "steg", alt: "Verglaster Übergang zwischen einem Backsteinbau und einem Neubau am Abend.", satz: "Wir bleiben, bis jemand im Haus es kann.", zeile: "Ab dem vierten Monat erstellt Ihr Büro die Mappe mit, im sechsten erstellt es sie allein." },
     {
-      art: "vergleich", ton: "nacht", h2: "Drei Wege zu geführten Zahlen.", betont: 2,
+      art: "fakten", ton: "tiefe", auge: "Drei Paragrafen", h2: "Was das Gesetz von Ihnen erwartet.",
+      punkte: [
+        { wert: "Fortlaufend", label: "müssen Geschäftsleiter über Entwicklungen wachen, die den Fortbestand gefährden können, und Gegenmaßnahmen ergreifen. Das gilt auch für die kleine GmbH.", quelle: "§ 1 Unternehmensstabilisierungsgesetz (StaRUG)", url: "https://www.gesetze-im-internet.de/starug/__1.html" },
+        { wert: "Die Hälfte", label: "des Stammkapitals ist verloren? Dann muss die Geschäftsführung unverzüglich die Gesellschafter einberufen. Wer nur einmal im Jahr bilanziert, merkt es spät.", quelle: "§ 49 Absatz 3 GmbH-Gesetz", url: "https://www.gesetze-im-internet.de/gmbhg/__49.html" },
+        { wert: "Drei Wochen", label: "bleiben nach Eintritt der Zahlungsunfähigkeit höchstens, um den Insolvenzantrag zu stellen. Eine Vorschau zeigt die Enge, solange noch Zeit zum Handeln ist.", quelle: "§ 15a Insolvenzordnung", url: "https://www.gesetze-im-internet.de/inso/__15a.html" },
+      ],
+    },
+    {
+      art: "vergleich", ton: "nacht", h2: "Drei Wege, die Finanzen zu führen.", betont: 2,
       kopf: ["", "Eigene Stelle", "Auf Zeit", "Nur Steuerberater"],
       zeilen: [
         ["Beginn", "Nach Monaten der Suche", "Mit dem nächsten Monatsabschluss", "Besteht bereits"],
@@ -69,22 +77,14 @@ const s: FeldSeite = {
       fuss: "Der Steuerberater bleibt in jedem Fall. Finanzleitung ersetzt weder Buchführung noch Steuererklärung.",
     },
     {
-      art: "fakten", ton: "tiefe", h2: "Was das Gesetz von Ihnen erwartet.",
-      punkte: [
-        { wert: "Fortlaufend", label: "müssen Geschäftsleiter über Entwicklungen wachen, die den Fortbestand gefährden können, und Gegenmaßnahmen ergreifen. Das gilt auch für die kleine GmbH.", quelle: "§ 1 Unternehmensstabilisierungsgesetz (StaRUG)", url: "https://www.gesetze-im-internet.de/starug/__1.html" },
-        { wert: "Die Hälfte", label: "des Stammkapitals ist verloren? Dann muss die Geschäftsführung unverzüglich die Gesellschafter einberufen. Wer nur einmal im Jahr bilanziert, merkt es spät.", quelle: "§ 49 Absatz 3 GmbH-Gesetz", url: "https://www.gesetze-im-internet.de/gmbhg/__49.html" },
-        { wert: "Drei Wochen", label: "bleiben nach Eintritt der Zahlungsunfähigkeit höchstens, um den Insolvenzantrag zu stellen. Eine Vorschau zeigt die Enge, solange noch Zeit zum Handeln ist.", quelle: "§ 15a Insolvenzordnung", url: "https://www.gesetze-im-internet.de/inso/__15a.html" },
-      ],
-    },
-    {
-      art: "rollen", ton: "nacht", h2: "Wer führt, wer rechnet, wer verbucht.", partner: "Ihr Steuerberater",
+      art: "rollen", ton: "tiefe", auge: "Die Arbeitsteilung", h2: "Wer führt, wer rechnet, wer verbucht.", partner: "Ihr Steuerberater",
       aufgaben: [["Laufende Buchführung und Auswertung", "partner"], ["Kontostände und offene Posten bereitstellen", "sie"], ["Monatsblatt und Vorschau erstellen", "fiaon"], ["Abweichungen erklären, Vorschläge rechnen", "fiaon"], ["Entscheiden", "sie"], ["Beschlüsse nachhalten", "fiaon"], ["Gespräche mit Bank und Lieferanten vorbereiten", "fiaon"], ["Gespräche führen und Verträge unterzeichnen", "sie"], ["Jahresabschluss und Steuererklärung", "partner"], ["Büro einarbeiten und Mappe übergeben", "fiaon"]],
     },
     {
-      art: "umfang", h2: "Sechs Monate, klar umrissen.",
+      art: "umfang", h2: "Sechs Monate, dann übernimmt Ihr Büro.",
       text: "Finanzleitung und Beirat haben denselben Umfang. Nach sechs Monaten endet das Mandat von selbst, es sei denn, Sie möchten es ausdrücklich fortsetzen.",
       enthalten: ["Monatsmappe mit fünf Blättern", "Vorschau über dreizehn Wochen, jeden Monat neu", "Zwei Termine im Monat", "Entscheidungsvorlagen mit Rechnung", "Vorbereitung auf Gespräche mit Bank und Lieferanten", "Einarbeitung und Übergabe an Ihr Büro"],
-      nicht: ["Buchführung, Lohnabrechnung und Steuererklärung", "Zeichnungsberechtigung und Kontozugriff", "Organstellung als Geschäftsführer", "Unterlagen für eine Finanzierung, dafür die Bankmappe"],
+      nicht: ["Buchführung, Lohnabrechnung und Steuererklärung", "Zeichnungsberechtigung und Kontozugriff", "Organstellung als Geschäftsführer", "Unterlagen für eine Finanzierung, dafür die Leistung Bankmappe"],
     },
     {
       art: "grenzen", ton: "tiefe", h2: "Damit es keine Missverständnisse gibt.",
@@ -95,7 +95,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "papier", h2: "Häufige Fragen.",
+      art: "fragen", ton: "papier", h2: "Fragen vor dem ersten Monat.",
       fragen: [
         { f: "Ab welcher Größe lohnt sich das?", a: "Meist ab etwa zehn Mitarbeitern oder sobald mehrere große Zahlungen im Monat zusammentreffen. Darunter genügt oft eine Standortbestimmung mit einer Vorschau, die Sie selbst weiterführen." },
         { f: "Wie viel Zeit brauche ich dafür?", a: "Zwei Termine, zusammen gut zwei Stunden im Monat. Ihr Büro stellt die Unterlagen zusammen, nach dem dritten Monat dauert das kaum eine Stunde." },

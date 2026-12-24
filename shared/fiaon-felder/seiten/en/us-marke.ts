@@ -9,21 +9,30 @@ const s: FeldSeite = {
   held: {
     form: "mitte", bild: "praegung", film: "praegung", alt: "A steel embossing stamp presses a round mark into dark paper.", lage: "50% 45%",
     h1: "Your name,", h1b: "yours in America.",
-    lead: "With you we determine the mark and the classes, compile the documents and hand the application to the USPTO over to a US-licensed partner attorney.",
+    lead: "With you we determine the mark and the classes and compile the documents. A US-licensed partner attorney files the application with the USPTO.",
     werkzeug: { titel: "Determine the classes", zeile: "With the official fee per class" },
   },
   abschnitte: [
     {
-      art: "text", ton: "tiefe", h2: "An entry in the register is not yet a trade mark.",
+      art: "text", ton: "tiefe", h2: "Company registered, trade mark not yet.",
       absaetze: [
-        "On formation, Delaware only checks whether another company in the same state has exactly the same name. Whether someone in Texas has long been selling under that name is checked by nobody there.",
+        "On formation, Delaware only checks whether another company in the same state has exactly the same name. Nobody there checks whether someone in Texas has long been selling under that name.",
         "The right to the name follows other rules. In the US it arises through use alone, limited to a locality. It takes effect nationwide only with registration at the trade mark office, the USPTO.",
         "That is why the trade mark belongs at the beginning: before the packaging, before the domain and before the first container.",
       ],
       seite: { titel: "What can be protected", punkte: ["The name, regardless of typeface and colour", "The logo in its drawn form", "A slogan, if it points to your business", "In each case only for the goods and services named"] },
     },
     {
-      art: "werkzeug", ton: "nacht", h2: "Your classes, your official fee.", lead: "The USPTO charges per class. Choose an example or tap the classes in the register yourself.",
+      art: "lagen", ton: "nacht", form: "streifen", auge: "Why register early", h2: "Four moments when the mark is missing.",
+      punkte: [
+        { titel: "The retailer asks", text: "Before listing, the purchasing department wants to know who owns the name. A USPTO number answers that in one line.", bild: "saal" },
+        { titel: "The marketplace blocks you", text: "Someone else reports your name as theirs. Without registration you argue your case from the weaker position.", bild: "schaufenster" },
+        { titel: "The investor checks", text: "In due diligence the trade mark is on the list of assets. Often it still belongs to the founder personally.", bild: "empfang" },
+        { titel: "The packaging has been printed", text: "Then a letter arrives from Ohio. New labels, new photographs, a new domain: the cost falls on whoever did not check beforehand.", bild: "halle" },
+      ],
+    },
+    {
+      art: "werkzeug", ton: "tiefe", h2: "Your classes, your official fee.", lead: "The USPTO charges per class. Choose an example or tap the classes in the register yourself.",
       hinweis: "USPTO fees for electronic applications, as at 23 December 2026. The attorney’s fee and FIAON’s fee are added. The attorney determines the final classes.",
       klartext: "The class calculator shows the 45 classes of the international classification. The USPTO charges US$350 per class. Added to this are US$200 per class if goods or services are described in your own words instead of being chosen from the official manual, and US$150 for the proof of use if the mark is only planned at the time of application. For maintenance, US$325 per class falls due between the fifth and sixth year, and US$650 per class between the ninth and tenth year.",
     },
@@ -72,16 +81,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "streifen", h2: "Four moments when the trade mark is missing.",
-      punkte: [
-        { titel: "The retailer asks", text: "Before listing, the purchasing department wants to know who owns the name. A USPTO number answers that in one line.", bild: "saal" },
-        { titel: "The marketplace blocks you", text: "Someone else reports your name as theirs. Without registration you conduct the dispute from the weaker position.", bild: "schaufenster" },
-        { titel: "The investor checks", text: "In due diligence the trade mark is on the list of assets. Often it still belongs to the founder personally.", bild: "empfang" },
-        { titel: "The packaging has been printed", text: "Then a letter arrives from Ohio. New labels, new photographs, a new domain: that is borne by whoever did not look beforehand.", bild: "halle" },
-      ],
-    },
-    {
-      art: "rollen", ton: "tiefe", h2: "Before the office, the attorney speaks.", partner: "US-licensed partner attorney",
+      art: "rollen", ton: "nacht", h2: "Before the office, the attorney speaks.", partner: "US-licensed partner attorney",
       aufgaben: [["Describe name, logo and what you sell", "sie"], ["Look through the register for similar marks", "fiaon"], ["Assess the findings in law", "partner"], ["Assign goods and services to the classes", "fiaon"], ["Confirm classes and filing basis", "partner"], ["Approve the application and pay the fee", "sie"], ["File with the USPTO and represent", "partner"], ["Respond to the examiner’s objections", "partner"], ["Collect evidence of use", "fiaon"], ["Keep the dates for maintenance and renewal", "fiaon"]],
     },
     {
@@ -91,12 +91,12 @@ const s: FeldSeite = {
       nicht: ["Official USPTO fees", "The partner attorney’s fee", "Disputes with holders of earlier rights", "Design of the logo"],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Frequently asked questions.",
+      art: "fragen", ton: "nacht", h2: "Questions about the US trade mark.",
       fragen: [
-        { f: "Is my German or European trade mark enough?", a: "Not in the US. It can, however, be the basis of the application, and anyone who follows in the US within six months of the first application as a rule keeps its date. The attorney examines which route fits." },
-        { f: "Who should own the trade mark, me or the LLC?", a: "Mostly the company that uses it. If you hold several companies, a holding company can hold the mark and grant licences. You settle this before the application, because a wrong applicant can hardly be corrected later." },
-        { f: "Do I need all the classes right at the start?", a: "No. What is applied for is what you sell or seriously plan. If goods are added, a further application follows. A pending one cannot be extended afterwards." },
-        { f: "When may I use the ® symbol?", a: "Only after registration, and only for the registered goods and services. Before that the ™ symbol is open to you." },
+        { f: "Is my German or European trade mark enough?", a: "Not in the US. It can, however, be the basis of the application, and anyone who files in the US within six months of the first application generally keeps its date. The attorney examines which route fits." },
+        { f: "Who should own the trade mark, me or the LLC?", a: "Usually the company that uses it. If you hold several companies, a holding company can hold the mark and grant licences. You settle this before the application, because a wrong applicant can hardly be corrected later." },
+        { f: "Do I need all the classes right at the start?", a: "No. You apply for what you sell or seriously plan to sell. If goods are added, a further application follows. A pending one cannot be extended afterwards." },
+        { f: "When may I use the ® symbol?", a: "Only after registration, and only for the registered goods and services. Until then you may use the ™ symbol." },
         { f: "I have received post with an invoice. Is it from the office?", a: "Applications are public, and private firms then send letters that look official. The USPTO itself warns against them. Show us the post before you transfer anything." },
       ],
     },

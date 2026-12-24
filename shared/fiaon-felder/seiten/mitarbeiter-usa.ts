@@ -9,19 +9,37 @@ const s: FeldSeite = {
   held: {
     form: "spalte", bild: "loft", film: "loft", alt: "Backsteinbüro mit hohen Fenstern, dahinter die Skyline einer amerikanischen Stadt.", lage: "40% 50%",
     h1: "Der erste Kollege", h1b: "in Amerika.",
-    lead: "Eine Einstellung in den USA verlangt Anmeldungen in zwei Ebenen, Fristen ab dem ersten Arbeitstag und eine Versicherung je Bundesstaat. Wir ordnen alles, bevor die Zusage hinausgeht.",
+    lead: "Eine Einstellung in den USA verlangt Anmeldungen auf zwei Ebenen, Fristen ab dem ersten Arbeitstag und eine Versicherung je Bundesstaat. Wir ordnen alles, bevor die Zusage hinausgeht.",
     werkzeug: { titel: "Kosten berechnen", zeile: "Gehalt, Abgaben, Versicherung" },
   },
   abschnitte: [
-    { art: "werkzeug", ton: "nacht", h2: "Was eine Stelle wirklich kostet.", lead: "Das Gehalt ist der größte Teil, nicht der ganze. Bewegen Sie die Regler; die gesetzlichen Abgaben rechnen mit den Werten für 2027.", hinweis: "Sozialabgaben nach Social Security Administration und Internal Revenue Service, Florida nach Department of Revenue. Alles Übrige sind Annahmen, die Sie selbst einstellen.", klartext: "Arbeitgeber zahlen 2027 in den USA 6,2 % für Social Security auf Löhne zur Grenze von 192.300 US-Dollar und 1,45 % für Medicare auf den ganzen Lohn. Dazu kommen die Arbeitslosenversicherung des Bundes auf die ersten 7.000 US-Dollar, die des Bundesstaats, die Versicherung gegen Arbeitsunfälle und, je nach Zusage, Krankenversicherung und Altersvorsorge." },
     {
-      art: "text", ton: "tiefe", h2: "Vieles ist freier. Manches ist strenger.",
+      art: "lagen", ton: "nacht", form: "zeilen", auge: "Vier Möglichkeiten", h2: "Wen stellen Sie zuerst ein?",
+      punkte: [
+        { titel: "Eine Person im Vertrieb.", text: "Sie kennt die Branche, wohnt in der Zielregion und arbeitet von zu Hause. Ein Büro kommt später.", bild: "stadt" },
+        { titel: "Jemanden für den Service.", text: "Ihre Maschinen stehen in drei Staaten. Ein Techniker vor Ort spart jeden Flug und hält die Kunden.", bild: "halle" },
+        { titel: "Die Leitung des Standorts.", text: "Sie verhandelt mit Vermietern, Lieferanten und Banken. Hier zählt Erfahrung mehr als das Gehalt.", bild: "saal" },
+        { titel: "Einen Kollegen aus dem Stammhaus.", text: "Er bringt Wissen mit, braucht aber ein Visum. Den Antrag stellt ein Einwanderungsanwalt, wir planen seine Zeit ein.", bild: "flugsteig" },
+      ],
+    },
+    {
+      art: "text", ton: "tiefe", auge: "Arbeiten in den USA", h2: "Vieles ist freier. Manches ist strenger.",
       absaetze: [
-        "In den meisten Bundesstaaten kann ein Arbeitsverhältnis von beiden Seiten ohne lange Frist beendet werden. Bezahlter Urlaub und Lohnfortzahlung stehen selten im Gesetz, sie stehen im Angebot. Wer gute Leute gewinnen will, regelt sie dort.",
+        "In den meisten Bundesstaaten kann ein Arbeitsverhältnis von beiden Seiten ohne lange Frist beendet werden. Bezahlter Urlaub und Lohnfortzahlung stehen selten im Gesetz, sie stehen im Angebotsschreiben. Wer gute Leute gewinnen will, regelt sie dort.",
         "Strenger ist die Dokumentation. Die Arbeitsberechtigung wird mit einem eigenen Formular geprüft, jede Einstellung dem Bundesstaat gemeldet, jede Überstunde nach festen Regeln vergütet. Fehler zeigen sich oft erst, wenn jemand das Unternehmen verlässt.",
       ],
-      seite: { titel: "Steht im guten Angebot", punkte: ["Jahresgehalt und Auszahlung alle zwei Wochen", "Beitrag zur Krankenversicherung", "Bezahlte Urlaubstage", "Altersvorsorge mit Arbeitgeberanteil", "Ort der Arbeit, auch bei Tätigkeit von zu Hause"] },
+      seite: { titel: "Was ein gutes Angebot enthält", punkte: ["Jahresgehalt und Auszahlung alle zwei Wochen", "Beitrag zur Krankenversicherung", "Bezahlte Urlaubstage", "Altersvorsorge mit Arbeitgeberanteil", "Ort der Arbeit, auch bei Tätigkeit von zu Hause"] },
     },
+    {
+      art: "fakten", ton: "papier", h2: "Woran kein Arbeitgeber vorbeikommt.",
+      punkte: [
+        { wert: "7,65 %", label: "vom Lohn zahlt der Arbeitgeber für Social Security und Medicare. Der größere Teil endet 2027 bei 192.300 US-$ Jahreslohn.", quelle: "Social Security Administration", url: "https://www.ssa.gov/oact/cola/cbb.html" },
+        { wert: "7.000 $", label: "je Person und Jahr sind die Grundlage der Arbeitslosenversicherung des Bundes. Nach Anrechnung der Staatsabgabe bleiben in der Regel 0,6 %.", quelle: "Internal Revenue Service, Topic 759", url: "https://www.irs.gov/taxtopics/tc759" },
+        { wert: "Drei", label: "Geschäftstage nach dem ersten Arbeitstag muss Teil zwei des Formulars I-9 ausgefüllt sein.", quelle: "U.S. Citizenship and Immigration Services", url: "https://www.uscis.gov/i-9-central/completing-form-i-9/completing-section-2-employer-review-and-attestation" },
+        { wert: "Zwanzig", label: "Tage lässt das Bundesrecht höchstens für die Meldung einer Einstellung. Einige Staaten verlangen sie früher.", quelle: "Administration for Children and Families", url: "https://acf.gov/css/employers/employer-responsibilities/new-hire-reporting" },
+      ],
+    },
+    { art: "werkzeug", ton: "nacht", h2: "Was eine Stelle wirklich kostet.", lead: "Das Gehalt ist der größte Teil, nicht der ganze. Bewegen Sie die Regler; gerechnet wird mit den gesetzlichen Abgaben für 2027.", hinweis: "Sozialabgaben nach Social Security Administration und Internal Revenue Service, Florida nach Department of Revenue. Alles Übrige sind Annahmen, die Sie selbst einstellen.", klartext: "Arbeitgeber zahlen 2027 in den USA 6,2 % für Social Security auf Löhne zur Grenze von 192.300 US-Dollar und 1,45 % für Medicare auf den ganzen Lohn. Dazu kommen die Arbeitslosenversicherung des Bundes auf die ersten 7.000 US-Dollar, die des Bundesstaats, die Versicherung gegen Arbeitsunfälle und, je nach Zusage, Krankenversicherung und Altersvorsorge." },
     {
       art: "vergleich", ton: "papier", h2: "Drei Wege zur ersten Einstellung.", betont: 1,
       kopf: ["", "Personaldienst als Arbeitgeber", "Eigene US-Gesellschaft", "Freie Mitarbeit"],
@@ -42,16 +60,7 @@ const s: FeldSeite = {
         { titel: "Das Stellenprofil für den US-Markt", text: "Ein deutscher Stellentitel sagt drüben wenig. Wir beschreiben Aufgabe, Gehaltsspanne und Ort so, wie sie dort gelesen werden.", blatt: { titel: "Regional Sales Manager", unter: "Standort Atlanta, Reisen im Südosten", teile: [{ t: "tabelle", z: [["Grundgehalt", "92.000 US-$"], ["Zielbonus", "18.000 US-$"], ["Berichtet an", "Vertrieb, Stuttgart"], ["Beginn", "1. April"]] }, { t: "zwischen", s: "Aufgaben im ersten Halbjahr" }, { t: "liste", z: ["Zwölf Fachhändler besuchen", "Zwei Rahmenverträge vorbereiten", "Messestand in Chicago betreuen"] }, { t: "text", s: "Vergleichbare Stellen im Raum Atlanta liegen zwischen 84.000 und 101.000 US-$." }] } },
         { titel: "Das Angebotsschreiben", text: "Der „offer letter“ ist kürzer als ein deutscher Arbeitsvertrag. Umso genauer muss jeder Satz sitzen.", blatt: { titel: "Angebotsschreiben, Eckpunkte", unter: "Zur Freigabe durch den US-Anwalt", teile: [{ t: "haken", z: [["Gehalt und Auszahlungstage", true], ["Beendigung nach dem Recht von Georgia", true], ["Krankenversicherung ab dem ersten Monat", true], ["Vertraulichkeit und Erfindungen", true], ["Wettbewerbsklausel", false]] }, { t: "text", s: "Offen: Wettbewerbsklauseln gelten je Bundesstaat unterschiedlich. Der Anwalt entscheidet über den Wortlaut." }] } },
         { titel: "Der Kalender der ersten dreißig Tage", text: "Was am ersten Tag, was in der ersten Woche und was bis Monatsende erledigt sein muss.", blatt: { titel: "Vom ersten Arbeitstag an", unter: "Fristen des Bundes", teile: [{ t: "plan", spalten: ["Tag 1", "Tag 4", "W. 2", "W. 3"], z: [["Formular I-9, Teil eins", 1, 1], ["Formular I-9, Teil zwei", 1, 2], ["Formular W-4", 1, 1], ["Meldung an den Staat", 1, 4], ["Erste Lohnabrechnung", 3, 1]] }, { t: "text", s: "Der Arbeitgeber prüft die Ausweise selbst und bewahrt das Formular auf. Eingereicht wird es nur auf Verlangen." }] } },
-        { titel: "Die Kosten im Jahresverlauf", text: "Die Arbeitslosenversicherung fällt nur auf die ersten Dollar an, also im Januar. Bei hohen Gehältern endet später im Jahr auch Social Security.", blatt: { titel: "Arbeitgeberkosten je Monat", unter: "Gehalt 92.000 US-$, Florida, ohne Bonus", teile: [{ t: "kurve", p: [91, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89], von: "Januar", bis: "Dezember" }, { t: "tabelle", kopf: ["Posten", "US-$ im Jahr"], z: [["Gehalt", "92.000"], ["Social Security, Medicare", "7.038"], ["Arbeitslosenversicherung", "231"], ["Krankenversicherung", "7.200"], ["Unfallversicherung", "460"], ["Summe", "106.929"]] }] } },
-      ],
-    },
-    {
-      art: "fakten", ton: "tiefe", h2: "Vier Zahlen, an denen niemand vorbeikommt.",
-      punkte: [
-        { wert: "7,65 %", label: "vom Lohn zahlt der Arbeitgeber für Social Security und Medicare. Der größere Teil endet 2027 bei 192.300 US-$ Jahreslohn.", quelle: "Social Security Administration", url: "https://www.ssa.gov/oact/cola/cbb.html" },
-        { wert: "7.000 $", label: "je Person und Jahr sind die Grundlage der Arbeitslosenversicherung des Bundes. Nach Anrechnung der Staatsabgabe bleiben in der Regel 0,6 %.", quelle: "Internal Revenue Service, Topic 759", url: "https://www.irs.gov/taxtopics/tc759" },
-        { wert: "Drei", label: "Geschäftstage nach dem ersten Arbeitstag muss Teil zwei des Formulars I-9 ausgefüllt sein.", quelle: "U.S. Citizenship and Immigration Services", url: "https://www.uscis.gov/i-9-central/completing-form-i-9/completing-section-2-employer-review-and-attestation" },
-        { wert: "Zwanzig", label: "Tage lässt das Bundesrecht höchstens für die Meldung einer Einstellung. Einige Staaten verlangen sie früher.", quelle: "Administration for Children and Families", url: "https://acf.gov/css/employers/employer-responsibilities/new-hire-reporting" },
+        { titel: "Die Kosten im Jahresverlauf", text: "Die Arbeitslosenversicherung fällt nur auf die ersten Dollar an, also im Januar. Bei hohen Gehältern endet später im Jahr auch Social Security.", blatt: { titel: "Arbeitgeberkosten je Monat", unter: "Gehalt 92.000 US-$, Florida, ohne Bonus", teile: [{ t: "balken", z: [["Januar", 100, "9.123"], ["Februar bis Dezember", 97, "je 8.892"]] }, { t: "tabelle", kopf: ["Posten", "US-$ im Jahr"], z: [["Gehalt", "92.000"], ["Social Security, Medicare", "7.038"], ["Arbeitslosenversicherung", "231"], ["Krankenversicherung", "7.200"], ["Unfallversicherung", "460"], ["Summe", "106.929"]] }] } },
       ],
     },
     {
@@ -66,16 +75,7 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "stadt", film: "stadt", alt: "Straßenschlucht zwischen Glasfassaden, am Ende das Meer.", satz: "Wer drüben jemanden hat, wird drüben zurückgerufen.", zeile: "Eine Person in der richtigen Zeitzone verändert mehr als jede Anzeige." },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Womit die erste Stelle beginnt.",
-      punkte: [
-        { titel: "Eine Person im Vertrieb.", text: "Sie kennt die Branche, wohnt in der Zielregion und arbeitet von zu Hause. Ein Büro kommt später.", bild: "stadt" },
-        { titel: "Jemanden für den Service.", text: "Ihre Maschinen stehen in drei Staaten. Ein Techniker vor Ort spart jeden Flug und hält die Kunden.", bild: "halle" },
-        { titel: "Die Leitung des Standorts.", text: "Sie verhandelt mit Vermietern, Lieferanten und Banken. Hier zählt Erfahrung mehr als das Gehalt.", bild: "saal" },
-        { titel: "Einen Kollegen aus dem Stammhaus.", text: "Er bringt Wissen mit, braucht aber ein Visum. Den Antrag stellt ein Einwanderungsanwalt, wir planen seine Zeit ein.", bild: "flugsteig" },
-      ],
-    },
-    {
-      art: "rollen", ton: "papier", h2: "Eingestellt wird von Ihnen.", lead: "Lohnabrechnung, Arbeitsrecht und Versicherung liegen bei Anbietern mit Zulassung im jeweiligen Bundesstaat.", partner: "Personaldienst, US-Anwalt",
+      art: "rollen", ton: "tiefe", h2: "Eingestellt wird von Ihnen.", lead: "Lohnabrechnung, Arbeitsrecht und Versicherung liegen bei Anbietern mit Zulassung im jeweiligen Bundesstaat.", partner: "Personaldienst, US-Anwalt",
       aufgaben: [["Stelle, Gehaltsrahmen und Bundesstaat nennen", "sie"], ["Bewerbungsgespräche führen und auswählen", "sie"], ["Stellenprofil für den US-Markt schreiben", "fiaon"], ["Angebote der Personaldienste vergleichen", "fiaon"], ["Arbeitgeberkosten für das erste Jahr rechnen", "fiaon"], ["Angebotsschreiben prüfen", "partner"], ["Beim Bundesstaat als Arbeitgeber anmelden", "partner"], ["Unfall- und Krankenversicherung einrichten", "partner"], ["Lohn berechnen und Abgaben abführen", "partner"], ["Fristenkalender führen, die ersten drei Monate", "fiaon"], ["Arbeit anweisen und Ziele setzen", "sie"]],
     },
     {

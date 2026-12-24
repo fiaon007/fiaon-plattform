@@ -22,10 +22,10 @@ const s: FeldSeite = {
         { wert: "US$220", label: "is the cost of the Certificate of Revival in Delaware, plus the outstanding annual taxes with penalty and interest", quelle: "Delaware, fee schedule August 2026", url: "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf" },
       ],
     },
-    { art: "werkzeug", ton: "tiefe", h2: "What condition is your company in?", lead: "Tick what you have to hand. On the right, the sequence appears in which we would work through the open points.", hinweis: "Your entries stay on your device. Only the state register and the information from the IRS show the binding position.", klartext: "The condition check asks for the state, the status in the register, open years with the IRS and five documents: EIN confirmation, operating agreement, registered agent, address on file with the IRS and last annual report. The result is a traffic light with a sorted list of the next steps." },
+    { art: "werkzeug", ton: "tiefe", h2: "What condition is your company in?", lead: "Tick what you have to hand. The result shows the sequence in which we would work through the open points.", hinweis: "Your entries stay on your device. Only the state register and the information from the IRS show the binding position.", klartext: "The condition check asks for the state, the status in the register, open years with the IRS and five documents: EIN confirmation, operating agreement, registered agent, address on file with the IRS and last annual report. The result is a traffic light with a sorted list of the next steps." },
     { art: "satz", ton: "nacht", text: "An LLC that nobody looks after does not disappear. It is struck from the register, and the filings to the IRS remain outstanding all the same, year after year.", dazu: "Putting it in order therefore means two things: restoring the status with the state and submitting the outstanding filings to the IRS." },
     {
-      art: "exponat", ton: "tiefe", form: "stapel", bild: "mappe", h2: "The file that is complete afterwards.",
+      art: "exponat", ton: "tiefe", form: "stapel", bild: "mappe", h2: "A file without gaps.",
       lead: "At the end your company has an orderly file that institutions, tax advisers and later buyers can work with.",
       vermerk: "Sample sheets with an invented company and invented details.",
       punkte: [
@@ -37,7 +37,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Where such companies come from.",
+      art: "lagen", ton: "nacht", form: "zeilen", auge: "Four starting points", h2: "How an LLC is left unattended.",
       punkte: [
         { titel: "Formed online.", text: "One form, one fee, one certificate as a PDF. It said nothing about the filing to the IRS, and in the second year no reminder came.", bild: "loft" },
         { titel: "The service no longer replies.", text: "The former provider was registered agent and postal address in one. With it, the letters from the authorities and the documents have gone.", bild: "nacht" },
@@ -58,24 +58,24 @@ const s: FeldSeite = {
       fuss: "Being struck from the register does not settle the filings to the IRS. They remain outstanding until they have been filed.",
     },
     {
-      art: "weg", ton: "nacht", form: "leiter", h2: "Five steps to a settled position.",
+      art: "weg", ton: "nacht", form: "leiter", h2: "Five steps to put things right.",
       schritte: [
         { titel: "Establish the position", zeit: "First", text: "Register extract, list of missing reports, information from the IRS under your authorisation. After that you know which routes are open and what the state requires." },
         { titel: "Choose the route", zeit: "With you", text: "Reinstate, hand over or dissolve. You receive the state fees and our fee in one proposal before we file anything." },
         { titel: "File with the state", zeit: "After your go-ahead", text: "New registered agent, missing reports, application for reinstatement. In Florida it takes effect back to the day of dissolution." },
         { titel: "File late with the IRS", zeit: "In parallel", text: "The US accountant prepares the missing filings, each with its explanation. They are filed on paper or by fax; there is no electronic filing for these companies." },
-        { titel: "Enter into the calendar", zeit: "From then on", text: "Your company is given a complete file and a calendar. Before every deadline we contact you, not the other way round." },
+        { titel: "Add to the calendar", zeit: "From then on", text: "Your company is given a complete file and a calendar. Before every deadline we contact you, not the other way round." },
       ],
     },
-    { art: "bildband", bild: "eingang", alt: "Entrance of an office building of steel and glass.", satz: "Good standing.", zeile: "That is the name of the condition in which your LLC is issued certificates, concludes contracts and can make applications." },
+    {
+      art: "beispiel", ton: "tiefe", h2: "A Florida LLC, three years without post.", lead: "Formed in 2023 for an online shop, with no report and no filing since. The owner now needs the company for a contract with a US retailer.",
+      zahlen: [{ wert: "US$516.25", label: "to the state: reinstatement and the annual reports for 2024, 2025 and 2026" }, { wert: "3", label: "filings to the IRS for 2023, 2024 and 2025, each with its explanation" }, { wert: "US$0", label: "late charge: in Florida it does not apply when the missing report was the reason for the dissolution" }],
+      vermerk: "Worked example with an invented company. Fees under Florida Statutes 2026, §§ 605.0213 and 605.0715: US$100 for reinstatement, three times US$138.75 for annual reports. The example says nothing about possible IRS penalties.",
+    },
+    { art: "bildband", bild: "eingang", alt: "Entrance of an office building of steel and glass.", satz: "Good standing.", zeile: "That is the name of the status in which your LLC is issued certificates, concludes contracts and can make applications." },
     {
       art: "rollen", ton: "tiefe", h2: "Who closes the gaps.", partner: "US accountant (CPA)",
       aufgaben: [["Hand over existing documents and official post", "sie"], ["Grant authorisation for the register and the IRS", "sie"], ["Establish status and missing reports in the register", "fiaon"], ["Ask the IRS about open years", "fiaon"], ["Name a new registered agent", "fiaon"], ["File reports and reinstatement", "fiaon"], ["Change address and responsible party with Form 8822-B", "fiaon"], ["Prepare Form 5472 with Form 1120 for each open year", "partner"], ["Draft the explanation for the omission", "partner"], ["Confirm and sign the facts in the explanation", "sie"], ["Build the file and keep the deadline calendar", "fiaon"]],
-    },
-    {
-      art: "beispiel", ton: "nacht", h2: "An LLC from Florida, three years without post.", lead: "Formed in 2023 for an online shop, with no report and no filing since. The owner now needs the company for a contract with a US retailer.",
-      zahlen: [{ wert: "US$516.25", label: "to the state: reinstatement and the annual reports for 2024, 2025 and 2026" }, { wert: "3", label: "filings to the IRS for 2023, 2024 and 2025, each with its explanation" }, { wert: "US$0", label: "late charge: in Florida it does not apply when the missing report was the reason for the dissolution" }],
-      vermerk: "Worked example with an invented company. Fees under Florida Statutes 2026, §§ 605.0213 and 605.0715: US$100 for reinstatement, three times US$138.75 for annual reports. The example says nothing about possible IRS penalties.",
     },
     {
       art: "umfang", h2: "Takeover and administration.",
@@ -88,18 +88,18 @@ const s: FeldSeite = {
       art: "grenzen", ton: "nacht", h2: "What must be settled beforehand.",
       punkte: [
         { titel: "The company belongs to you", text: "We work for owners and authorised representatives. You prove your right to the LLC with the formation documents or the operating agreement." },
-        { titel: "The IRS sets penalties", text: "An explanation can avert or reduce a penalty. Whether it is accepted is examined by the authority in each individual case." },
+        { titel: "The IRS sets penalties", text: "An explanation can avert or reduce a penalty. The authority examines in each individual case whether to accept it." },
         { titel: "Pending proceedings go to an attorney", text: "If there is already a penalty notice, a lawsuit or an audit, a partner attorney takes on the case. We supply the file." },
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Frequently asked questions.",
+      art: "fragen", ton: "tiefe", h2: "Questions about the takeover.",
       fragen: [
         { f: "My LLC never had any revenue. Do I still have to file?", a: "Yes, as soon as there was a transaction between you and the company in the year. The contribution on formation already counts. That is why a Form 5472 is almost always due for the first year." },
-        { f: "The LLC has been struck from the register. Is a new one worthwhile?", a: "That depends on what is in the old one’s name. If it holds accounts, contracts or a trade mark, much speaks for reinstatement. If it holds none of these, a clean close followed by a new formation can be the shorter route. In both cases the outstanding filings have to be settled." },
+        { f: "The LLC has been struck from the register. Is a new one worthwhile?", a: "That depends on what is in the old one’s name. If it holds accounts, contracts or a trade mark, there is much to be said for reinstatement. If it holds none of these, a clean close followed by a new formation can be the shorter route. In both cases the outstanding filings have to be settled." },
         { f: "I have lost the EIN. What now?", a: "The IRS issues a confirmation of the existing number when the responsible party requests it. Applying for a second EIN would be the wrong step: the open years are tied to the first." },
         { f: "The previous service will not release the documents.", a: "Most of it can be had without the service: certificate of formation and reports are in the register, and the IRS confirms the EIN. Only an individually drafted operating agreement may have to be drawn up again." },
-        { f: "Do you also check LLCs with several members?", a: "Yes. Instead of Form 5472, a partnership return on Form 1065 is as a rule due there. We state scope and fee after looking through the documents." },
+        { f: "Do you also check LLCs with several members?", a: "Yes. Instead of Form 5472, a partnership return on Form 1065 is generally due in that case. We state scope and fee after looking through the documents." },
       ],
     },
   ],

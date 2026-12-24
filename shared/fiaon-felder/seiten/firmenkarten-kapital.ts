@@ -16,19 +16,19 @@ const s: FeldSeite = {
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "Ein Institut liest keine Absichten. Es liest Unterlagen: ob sie vollständig sind, ob sie zusammenpassen und ob jemand Rückfragen beantwortet.", dazu: "Genau diese drei Dinge sind unser Teil der Arbeit." },
-    { art: "werkzeug", ton: "tiefe", h2: "Ihr Rahmen, Ihre Verwendung.", lead: "Der Kapitalrahmen ist das Ziel Ihres Mandats. Ein Institut fragt zuerst, wofür er gedacht ist. Wählen Sie Rahmen und Schwerpunkt, dann sehen Sie die erste Seite Ihrer Mappe.", hinweis: "Die Aufteilung ist ein Ausgangspunkt für das Gespräch. In Ihrer Mappe steht die Verwendung, die zu Ihrem Vorhaben gehört, mit einem Nachweis je Posten.", klartext: "Sie wählen einen Kapitalrahmen zwischen 50.000 und 1.000.000 US-Dollar und einen Schwerpunkt: Ware, Personal, Vertrieb oder ausgewogen. Das Werkzeug teilt den Rahmen auf vier Posten auf, nämlich Ware und Lager, Personal, Vertrieb und Reserve, und nennt zu jedem Posten den Nachweis, den ein Institut dazu lesen will." },
     {
-      art: "weg", ton: "nacht", form: "leiter", h2: "Vier Stufen bis zum Angebot des Instituts.",
-      schritte: [
-        { titel: "Rahmen wählen", zeit: "Ihre Wahl", text: "Sie legen fest, wie viel Ihre Gesellschaft aufnehmen soll und wofür. Ab einer Million US-Dollar begleiten wir Sie persönlich in Miami." },
-        { titel: "Angaben abgleichen", zeit: "Unsere Pflicht", text: "Wir stellen Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab. Beides schreibt Ihr Vertrag in Ziffer 8 fest." },
-        { titel: "Anträge vorbereiten", zeit: "Unsere Arbeit", text: "Gesellschaftspapiere, Zahlen, Vorhaben, Nachweise: Wir bringen alles in eine Fassung, in der kein Dokument dem anderen widerspricht." },
-        { titel: "Angebot prüfen", zeit: "Ihre Unterschrift", text: "Ihre Gesellschaft stellt den Antrag und wählt, welches Angebot sie annimmt. Den Darlehensvertrag schließt sie im eigenen Namen." },
+      art: "lagen", ton: "tiefe", auge: "Vor dem Antrag", form: "zeilen", h2: "Worauf ein Institut achtet.",
+      punkte: [
+        { titel: "Umsatz und Zahlungsströme", text: "Regelmäßige Eingänge wiegen mehr als ein einzelner großer Monat. Wir stellen dar, woher das Geld kommt und wann.", bild: "muenzen" },
+        { titel: "Bezug zu den USA", text: "Kunden, Lieferanten, Lager oder Verträge in den USA. Ein nachvollziehbares Geschäft ist die Grundlage jedes Antrags.", bild: "hafen" },
+        { titel: "Bisherige Zahlungen", text: "Dauer und Pünktlichkeit. Eine junge Gesellschaft baut sie mit kleinen, pünktlich bezahlten Verpflichtungen auf.", bild: "archiv" },
+        { titel: "Der Inhaber", text: "In der Regel haftet er persönlich, und seine Kreditwürdigkeit fließt ein. Darauf stellen wir Sie vor dem Antrag ein.", bild: "saal" },
       ],
     },
+    { art: "werkzeug", ton: "nacht", h2: "Ihr Rahmen, Ihre Verwendung.", lead: "Der Kapitalrahmen ist das Ziel Ihres Mandats, und ein Institut fragt zuerst, wofür er gedacht ist. Wählen Sie Rahmen und Schwerpunkt, dann sehen Sie die erste Seite Ihrer Mappe.", hinweis: "Die Aufteilung ist ein Ausgangspunkt für das Gespräch. In Ihrer Mappe steht die Verwendung, die zu Ihrem Vorhaben gehört, mit einem Nachweis je Posten.", klartext: "Sie wählen einen Kapitalrahmen zwischen 50.000 und 1.000.000 US-Dollar und einen Schwerpunkt: Ware, Personal, Vertrieb oder ausgewogen. Das Werkzeug teilt den Rahmen auf vier Posten auf, nämlich Ware und Lager, Personal, Vertrieb und Reserve, und nennt zu jedem Posten den Nachweis, den ein Institut dazu lesen will." },
     {
       art: "exponat", ton: "papier", form: "tisch", h2: "Die Mappe, die beim Institut liegt.",
-      lead: "Vier Teile, ein Bild. Wer sie aufschlägt, soll nach wenigen Minuten verstehen, was Ihre Gesellschaft tut und wofür sie Kapital braucht.",
+      lead: "Wer sie aufschlägt, soll nach wenigen Minuten verstehen, was Ihre Gesellschaft tut und wofür sie Kapital braucht.",
       vermerk: "Musterblätter mit erfundener Gesellschaft und erfundenen Zahlen.",
       punkte: [
         { titel: "Das Vorhaben", text: "Eine Seite: Geschäft, Markt, Verwendung.", blatt: { titel: "Vorhaben und Verwendung", unter: "Example Harbor LLC, Delaware", teile: [{ t: "zahl", w: "250.000 US-$", l: "gewählter Kapitalrahmen" }, { t: "balken", z: [["Warenlager", 78, "120.000"], ["Personal", 46, "70.000"], ["Vertrieb", 26, "40.000"], ["Reserve", 13, "20.000"]] }, { t: "text", s: "Beträge in US-Dollar. Die Verwendung folgt dem Fahrplan der ersten zwölf Monate." }] } },
@@ -38,17 +38,17 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Worauf ein Institut achtet.",
-      punkte: [
-        { titel: "Umsatz und Zahlungsströme", text: "Regelmäßige Eingänge wiegen mehr als ein einzelner großer Monat. Wir stellen dar, woher das Geld kommt und wann.", bild: "muenzen" },
-        { titel: "Bezug zu den USA", text: "Kunden, Lieferanten, Lager oder Verträge in den USA. Ein nachvollziehbares Geschäft ist die Grundlage jedes Antrags.", bild: "hafen" },
-        { titel: "Bisherige Zahlungen", text: "Dauer und Pünktlichkeit. Eine junge Gesellschaft baut sie mit kleinen, pünktlich bezahlten Verpflichtungen auf.", bild: "archiv" },
-        { titel: "Der Inhaber", text: "In der Regel haftet er persönlich, und seine Kreditwürdigkeit fließt ein. Darauf stellen wir Sie vor dem Antrag ein.", bild: "saal" },
+      art: "weg", ton: "tiefe", form: "leiter", h2: "Vier Stufen bis zum Angebot des Instituts.",
+      schritte: [
+        { titel: "Rahmen wählen", zeit: "Ihre Wahl", text: "Sie legen fest, wie viel Ihre Gesellschaft aufnehmen soll und wofür. Ab einer Million US-Dollar begleiten wir Sie persönlich in Miami." },
+        { titel: "Angaben abgleichen", zeit: "Unsere Pflicht", text: "Wir stellen Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab. Beides schreibt Ihr Vertrag in Ziffer 8 fest." },
+        { titel: "Anträge vorbereiten", zeit: "Unsere Arbeit", text: "Gesellschaftspapiere, Zahlen, Vorhaben, Nachweise: Wir bringen alles in eine Fassung, in der kein Dokument dem anderen widerspricht." },
+        { titel: "Angebot prüfen", zeit: "Ihre Unterschrift", text: "Ihre Gesellschaft stellt den Antrag und wählt, welches Angebot sie annimmt. Den Darlehensvertrag schließt sie im eigenen Namen." },
       ],
     },
     { art: "bildband", bild: "terrasse", film: "terrasse", alt: "Leere Terrasse über einer Küstenstadt in Florida, dahinter das Meer.", satz: "Ab einer Million US-Dollar sitzen wir in Miami neben Ihnen.", zeile: "Termine, Unterlagen, Übersetzung im Gespräch: Ihr Ansprechpartner begleitet Sie persönlich." },
     {
-      art: "text", ton: "nacht", h2: "Kommt die Auszahlung nicht, zahlen wir zurück.",
+      art: "text", ton: "papier", auge: "Die Erstattung", h2: "Kommt die Auszahlung nicht, zahlen wir zurück.",
       absaetze: ["Kommt die Auszahlung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir alles, was Sie an uns gezahlt haben. So steht es in Ziffer 4 Ihres Vertrags, mit allen Bedingungen.", "Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Die Erstattung folgt binnen vierzehn Tagen nach Fristende. Ihre Gesellschaft behalten Sie; auf Ihren Wunsch lösen wir sie auf und tragen die Kosten dafür."],
       seite: { titel: "Kurz gefasst", punkte: ["Frist: acht Wochen ab Vertragsschluss", "Erstattung: alles, was Sie an uns gezahlt haben", "Die Gesellschaft bleibt Ihnen", "Gilt für die Finanzierung, nicht für Konto und Karten"] },
     },
@@ -66,7 +66,7 @@ const s: FeldSeite = {
       fuss: "Kosten und Zinsen legen Institut und Herausgeber selbst fest; Sie tragen sie. Jeden Kartenantrag bereiten wir einzeln vor.",
     },
     {
-      art: "rollen", ton: "papier", h2: "Wer bei der Finanzierung was tut.", partner: "US-Steuerberater",
+      art: "rollen", ton: "nacht", h2: "Wir bereiten vor, Ihre Gesellschaft beantragt.", partner: "US-Steuerberater",
       aufgaben: [["Kapitalrahmen wählen", "sie"], ["Verwendung des Geldes beschreiben", "sie"], ["Unterlagen der Gesellschaft zusammenführen", "fiaon"], ["Zahlen und Planung aufbereiten", "fiaon"], ["Steuerliche Nachweise bestätigen", "partner"], ["Anträge vollständig vorbereiten", "fiaon"], ["Antrag im Namen der Gesellschaft stellen", "sie"], ["Rückfragen des Instituts beantworten", "fiaon"], ["Darlehensvertrag schließen", "sie"], ["Ab dem achtzehnten Monat Umschuldung oder Aufstockung prüfen", "fiaon"]],
     },
     {
@@ -84,13 +84,13 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen zur US-Finanzierung.",
       fragen: [
         { f: "Brauche ich für die Finanzierung zuerst eine US-Gesellschaft?", a: "Ja. Den Antrag stellt die Gesellschaft, nicht Sie als Privatperson. Gründung und Finanzierung laufen deshalb in einem Mandat, mit einem Vertrag. Haben Sie bereits eine LLC, prüfen wir zuerst ihren Zustand." },
         { f: "Welche Unterlagen brauchen Sie von mir?", a: "Zu Beginn Ihren Reisepass und eine Beschreibung des Vorhabens. Was danach nötig ist, hängt vom gewählten Rahmen ab; Ihr Portal zeigt jeden Punkt einzeln an." },
         { f: "Hafte ich persönlich?", a: "Bei jungen Gesellschaften in der Regel ja. Das gilt für die Finanzierung und für Firmenkreditkarten. Wie weit die Haftung reicht, steht im Vertrag des Instituts." },
-        { f: "Kann ich den Rahmen später ändern?", a: "Vor der Unterschrift jederzeit. Danach ist er das vereinbarte Ziel des Mandats. Ob später ein größerer Rahmen in Frage kommt, besprechen wir mit Ihnen im Rahmen der Jahresbetreuung." },
-        { f: "Wird das Kapital in Dollar oder in Euro ausgezahlt?", a: "In US-Dollar, an die Gesellschaft. Wie Sie davon Ausgaben in Euro bezahlen, ohne beim Tausch zu verlieren, ordnen wir auf Wunsch in der Leistung Zahlungsverkehr und Währung." },
+        { f: "Kann ich den Rahmen später ändern?", a: "Vor der Unterschrift jederzeit. Danach ist er das vereinbarte Ziel des Mandats. Ob später ein größerer Rahmen in Frage kommt, besprechen wir mit Ihnen in der Jahresbetreuung." },
+        { f: "Wird das Kapital in Dollar oder in Euro ausgezahlt?", a: "In US-Dollar, an die Gesellschaft. Wie Sie davon Ausgaben in Euro bezahlen und dabei seltener tauschen, ordnen wir auf Wunsch in der Leistung Zahlungsverkehr und Währung." },
         // Wortgleich mit der Startseite (shared/fiaon-global.ts) — scripts/pruef-global-seiten.ts vergleicht.
         { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
       ],

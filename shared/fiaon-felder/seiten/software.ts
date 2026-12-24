@@ -14,20 +14,20 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "werkzeug", ton: "papier", h2: "Könnten Sie heute antworten?", lead: "Neun Zeilen aus dem Bogen, mit dem Firmen in den USA neue Lieferanten aufnehmen. Antworten Sie so, wie es heute ist.",
+      art: "werkzeug", ton: "papier", auge: "Der Selbsttest", h2: "Könnten Sie heute antworten?", lead: "Neun Zeilen aus dem Bogen, mit dem Firmen in den USA neue Lieferanten aufnehmen. Antworten Sie so, wie es heute ist.",
       hinweis: "Der Bogen ist nachgestellt. Jede Firma hat ihren eigenen, die Themen ähneln sich.",
       klartext: "Neun Themen: Steuerformular W-9 oder W-8BEN-E, Konto in US-Dollar, Haftpflicht mit Deckung in den USA, Rahmenvertrag nach dem Recht eines Bundesstaats, Nachweis zur Informationssicherheit, Vereinbarung zur Datenverarbeitung, Erreichbarkeit zu US-Zeiten, Anschrift in den USA und Rechnungen mit Auftragsnummer. Zu jedem Thema steht, was gemeint ist und wer dabei hilft.",
     },
     { art: "satz", ton: "nacht", text: "Kein Kunde in Amerika bezahlt für Ihren Quelltext. Er bezahlt dafür, dass morgen noch jemand abhebt.", dazu: "Eine Gesellschaft im Land, ein Vertrag in seiner Sprache und eine Nummer mit seiner Vorwahl erzählen ihm genau das." },
     {
-      art: "fakten", ton: "tiefe", h2: "Zwei Formulare, ein Unterschied.",
+      art: "fakten", ton: "tiefe", auge: "W-9 und W-8BEN-E", h2: "Zwei Formulare, ein Unterschied.",
       punkte: [
         { wert: "W-9", label: "Damit teilt ein Zahlungsempfänger seinem Kunden die amerikanische Steuernummer mit. Üblich, wenn Ihre US-Gesellschaft die Rechnung schreibt.", quelle: "IRS, Form W-9", url: "https://www.irs.gov/forms-pubs/about-form-w-9" },
         { wert: "W-8BEN-E", label: "Damit weist ein ausländisches Unternehmen seinen Status für die US-Quellensteuer nach. Üblich, wenn Ihre Firma aus Europa direkt abrechnet.", quelle: "IRS, Form W-8BEN-E", url: "https://www.irs.gov/forms-pubs/about-form-w-8-ben-e" },
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Wo Softwarehäuser zu uns kommen.",
+      art: "lagen", ton: "nacht", form: "zeilen", h2: "Womit Softwarehäuser zu uns kommen.",
       punkte: [
         { titel: "Der erste große US-Kunde verlangt einen Vertrag.", text: "Mit einer Gesellschaft in den USA, bitte bis Monatsende. Wir sagen Ihnen, was bis dahin machbar ist und was nicht.", bild: "stadt" },
         { titel: "Investoren fragen nach einer Delaware-Gesellschaft.", text: "Bevor Sie umziehen, gehört die Steuer im Inland auf den Tisch. Danach folgen Präsentation, Modell und Datenraum.", bild: "saal" },

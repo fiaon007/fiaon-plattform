@@ -358,9 +358,19 @@
 .gp-glas .gp-w-wer > div { flex: 1; min-width: 0; }
 .gp-glas .gp-w-kontakt img, .gp-glas .gp-w-mono { width: 56px; height: 56px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .46), 0 14px 26px -14px rgba(3, 12, 40, .8); }
 .gp-glas .gp-w-kontakt b { font: 400 18px/1.2 var(--ap); letter-spacing: -.01em; }
-.gp-glas .gp-w-kontakt small.gp-w-tel { display: grid; grid-template-columns: repeat(2, max-content); gap: 4px 16px; margin-top: 8px; }
+/* Zwei Spalten, wo 270 px Platz sind, sonst eine: Feste Spalten ragten am Tablet und kleinen Laptop aus der Kachel (Nummern abgeschnitten). */
+.gp-glas .gp-w-kontakt small.gp-w-tel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 4px 10px; margin-top: 8px; }
+/* Hinweis am KI-Porträt sichtbar, nicht nur als Tooltip (Art. 50 KI-Verordnung): am Handy gibt es keinen Tooltip. */
+.gp-glas .gp-w-kontakt small.gp-w-ki { display: block; margin-top: 4px; font: 400 12px/1.3 var(--ap); color: #fff; opacity: .86; }
+.gp-glas .gp-w-tel a { color: #fff; }
+.gp-glas .gp-w-tel a > span { opacity: .85 !important; }
+.gp-glas .gp-tel-zeile a > span { opacity: .9 !important; }
+/* Eine Schrift heißt auch: keine schräg gestellte Ersatzschrift, wo früher die Serife kursiv war. */
+.gp-glas .gpf-kapitel-kurz { font: 400 17px/1.55 var(--ap); }
+.gp-glas .tk-info { font: 500 14px/1 var(--ap); }
+.gp-glas .gpu-vorschau span { font-family: "Snell Roundhand", "Apple Chancery", "Brush Script MT", 'Newsreader', Georgia, serif; }
 .gp-glas .gp-w-kontakt .gp-w-knopf { align-self: flex-start; }
 .gp-glas .gp-tel-zeile a { color: var(--blau); }
 .gp-glas .gp-tel-zeile a:hover { color: var(--navy); }
 .gp-glas .gp-person img, .gp-glas .gp-person-mono { box-shadow: 0 0 0 2px #fff, 0 12px 24px -14px rgba(12, 26, 46, .55); }
-@media (max-width: 420px) { .gp-glas .gp-w-kontakt small.gp-w-tel { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .gp-glas .gp-w-kontakt small.gp-w-tel { grid-template-columns: 1fr; gap: 0; } .gp-glas .gp-w-tel a { padding: 5px 0; } }

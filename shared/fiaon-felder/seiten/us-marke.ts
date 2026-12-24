@@ -9,12 +9,12 @@ const s: FeldSeite = {
   held: {
     form: "mitte", bild: "praegung", film: "praegung", alt: "Prägestempel aus Stahl drückt ein rundes Zeichen in dunkles Papier.", lage: "50% 45%",
     h1: "Ihr Name,", h1b: "in Amerika Ihrer.",
-    lead: "Wir bestimmen mit Ihnen Zeichen und Klassen, stellen die Unterlagen zusammen und übergeben die Anmeldung beim USPTO an einen Partner-Anwalt mit US-Zulassung.",
+    lead: "Wir bestimmen mit Ihnen Zeichen und Klassen und stellen die Unterlagen zusammen. Beim USPTO reicht ein Partner-Anwalt mit US-Zulassung die Anmeldung ein.",
     werkzeug: { titel: "Klassen bestimmen", zeile: "Mit Amtsgebühr je Klasse" },
   },
   abschnitte: [
     {
-      art: "text", ton: "tiefe", h2: "Ein Eintrag im Register ist noch keine Marke.",
+      art: "text", ton: "tiefe", h2: "Firma eingetragen, Marke noch nicht.",
       absaetze: [
         "Delaware prüft bei der Gründung nur, ob eine andere Firma im selben Staat genauso heißt. Ob in Texas längst jemand unter diesem Namen verkauft, prüft dort niemand.",
         "Das Recht am Namen folgt anderen Regeln. In den USA entsteht es schon durch Benutzung, örtlich begrenzt. Bundesweit wirkt es erst mit der Eintragung beim Markenamt USPTO.",
@@ -23,7 +23,16 @@ const s: FeldSeite = {
       seite: { titel: "Was sich schützen lässt", punkte: ["Der Name, unabhängig von Schrift und Farbe", "Das Logo in seiner gezeichneten Form", "Ein Slogan, wenn er auf Ihre Firma hinweist", "Jeweils nur für die benannten Waren und Dienste"] },
     },
     {
-      art: "werkzeug", ton: "nacht", h2: "Ihre Klassen, Ihre Amtsgebühr.", lead: "Das USPTO rechnet je Klasse. Wählen Sie ein Beispiel oder tippen Sie die Klassen im Register selbst an.",
+      art: "lagen", ton: "nacht", form: "streifen", auge: "Warum früh anmelden", h2: "Vier Momente, in denen die Marke fehlt.",
+      punkte: [
+        { titel: "Der Händler fragt nach", text: "Vor der Listung will die Einkaufsabteilung wissen, wem der Name gehört. Eine Nummer des USPTO beantwortet das in einer Zeile.", bild: "saal" },
+        { titel: "Der Marktplatz sperrt", text: "Ein anderer meldet Ihren Namen als seinen. Ohne Eintragung führen Sie den Streit aus der schwächeren Lage.", bild: "schaufenster" },
+        { titel: "Der Investor prüft", text: "In der Unternehmensprüfung steht die Marke auf der Liste der Vermögenswerte. Oft gehört sie noch dem Gründer selbst.", bild: "empfang" },
+        { titel: "Die Verpackung ist gedruckt", text: "Dann kommt ein Schreiben aus Ohio. Neue Etiketten, neue Fotos, neue Domain: Das trägt, wer vorher nicht nachgesehen hat.", bild: "halle" },
+      ],
+    },
+    {
+      art: "werkzeug", ton: "tiefe", h2: "Ihre Klassen, Ihre Amtsgebühr.", lead: "Das USPTO rechnet je Klasse. Wählen Sie ein Beispiel oder tippen Sie die Klassen im Register selbst an.",
       hinweis: "Gebühren des USPTO für elektronische Anmeldungen, Stand 23. Dezember 2026. Honorare für Anwalt und FIAON kommen hinzu. Die endgültigen Klassen bestimmt der Anwalt.",
       klartext: "Der Klassen-Rechner zeigt die 45 Klassen des internationalen Verzeichnisses. Das USPTO verlangt 350 US-$ je Klasse. Hinzu kommen je Klasse 200 US-$, wenn Waren oder Dienste frei beschrieben statt aus dem amtlichen Verzeichnis gewählt werden, und 150 US-$ für den Nachweis der Benutzung, wenn die Marke bei der Anmeldung erst geplant ist. Für den Erhalt fallen zwischen dem fünften und sechsten Jahr 325 US-$ je Klasse an, zwischen dem neunten und zehnten Jahr 650 US-$ je Klasse.",
     },
@@ -72,16 +81,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "streifen", h2: "Vier Momente, in denen die Marke fehlt.",
-      punkte: [
-        { titel: "Der Händler fragt nach", text: "Vor der Listung will die Einkaufsabteilung wissen, wem der Name gehört. Eine Nummer des USPTO beantwortet das in einer Zeile.", bild: "saal" },
-        { titel: "Der Marktplatz sperrt", text: "Ein anderer meldet Ihren Namen als seinen. Ohne Eintragung führen Sie den Streit aus der schwächeren Lage.", bild: "schaufenster" },
-        { titel: "Der Investor prüft", text: "In der Unternehmensprüfung steht die Marke auf der Liste der Vermögenswerte. Oft gehört sie noch dem Gründer selbst.", bild: "empfang" },
-        { titel: "Die Verpackung ist gedruckt", text: "Dann kommt ein Schreiben aus Ohio. Neue Etiketten, neue Fotos, neue Domain: Das trägt, wer vorher nicht nachgesehen hat.", bild: "halle" },
-      ],
-    },
-    {
-      art: "rollen", ton: "tiefe", h2: "Vor dem Amt spricht der Anwalt.", partner: "Partner-Anwalt mit US-Zulassung",
+      art: "rollen", ton: "nacht", h2: "Vor dem Amt spricht der Anwalt.", partner: "Partner-Anwalt mit US-Zulassung",
       aufgaben: [["Namen, Logo und Angebot beschreiben", "sie"], ["Register auf ähnliche Zeichen durchsehen", "fiaon"], ["Funde rechtlich bewerten", "partner"], ["Waren und Dienste den Klassen zuordnen", "fiaon"], ["Klassen und Grundlage bestätigen", "partner"], ["Anmeldung freigeben und Gebühr bezahlen", "sie"], ["Beim USPTO einreichen und vertreten", "partner"], ["Einwände des Prüfers beantworten", "partner"], ["Nachweise der Benutzung sammeln", "fiaon"], ["Termine für Erhalt und Verlängerung führen", "fiaon"]],
     },
     {
@@ -91,7 +91,7 @@ const s: FeldSeite = {
       nicht: ["Amtsgebühren des USPTO", "Honorar des Partner-Anwalts", "Streit mit Inhabern älterer Rechte", "Gestaltung des Logos"],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Häufige Fragen.",
+      art: "fragen", ton: "nacht", h2: "Fragen zur US-Marke.",
       fragen: [
         { f: "Reicht meine deutsche oder europäische Marke?", a: "In den USA nicht. Sie kann aber die Grundlage der Anmeldung sein, und wer innerhalb von sechs Monaten nach der ersten Anmeldung in den USA nachzieht, behält in der Regel deren Datum. Der Anwalt prüft, welcher Weg passt." },
         { f: "Wem soll die Marke gehören, mir oder der LLC?", a: "Meist der Gesellschaft, die sie benutzt. Halten Sie mehrere Firmen, kann eine Holding die Marke halten und Lizenzen vergeben. Das legen Sie vor der Anmeldung fest, denn ein falscher Anmelder lässt sich später kaum berichtigen." },

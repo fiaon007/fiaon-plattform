@@ -27,7 +27,7 @@ export default function KlassenRechner() {
       <div className="markenblatt-rechts" aria-live="polite">
         <span>Gebühr des USPTO bei der Anmeldung</span><b className="markenblatt-summe"><Lauf wert={anmeldung} format={dollar} /></b>
         {n ? <ul>{wahl.map((k) => <li key={k}><i>{k}</i>{K[k - 1]}</li>)}</ul> : <p className="markenblatt-leer">Tippen Sie mindestens eine Klasse an.</p>}
-        <Zeilen z={[[`Grundgebühr, ${n} × 350 US-$`, dollar(n * GEBUEHR.klasse)], ...(id ? [] : [["Zuschlag für freie Beschreibung", dollar(n * GEBUEHR.frei)] as [string, string]]), ...(spaeter ? [["Später: Nachweis der Benutzung", dollar(spaeter)] as [string, string]] : []), ["Erhalt, fünftes bis sechstes Jahr", dollar(n * GEBUEHR.erhalt)], ["Erhalt, neuntes bis zehntes Jahr", dollar(n * GEBUEHR.zehn)]]} />
+        <Zeilen z={[[`Grundgebühr, ${n}\u00a0×\u00a0350\u00a0US-$`, dollar(n * GEBUEHR.klasse)], ...(id ? [] : [["Zuschlag für freie Beschreibung", dollar(n * GEBUEHR.frei)] as [string, string]]), ...(spaeter ? [["Später: Nachweis der Benutzung", dollar(spaeter)] as [string, string]] : []), ["Erhalt, fünftes bis sechstes Jahr", dollar(n * GEBUEHR.erhalt)], ["Erhalt, neuntes bis zehntes Jahr", dollar(n * GEBUEHR.zehn)]]} />
       </div>
     </div>
   );

@@ -14,8 +14,8 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "lagen", ton: "tiefe", form: "streifen", h2: "Kosten wachsen dort, wo niemand zuständig ist.",
-      lead: "Ein neuer Lieferant wird verhandelt. Ein laufender Vertrag wird abgebucht. Vier Stellen, an denen sich über die Jahre etwas ansammelt.",
+      art: "lagen", ton: "tiefe", form: "streifen", auge: "Die Ursache", h2: "Kosten wachsen dort, wo niemand zuständig ist.",
+      lead: "Ein neuer Lieferant wird verhandelt, ein laufender Vertrag nur abgebucht. Vier Stellen, an denen sich über die Jahre etwas ansammelt.",
       punkte: [
         { titel: "Nach dem Umzug", text: "Der alte Anschluss läuft weiter, der neue Zähler hängt in der Grundversorgung, und beide Rechnungen gehen an verschiedene Personen.", bild: "eingang" },
         { titel: "Nach dem Wachstum", text: "Aus einem Standort werden drei. Jeder hat seinen eigenen Vertrag für Telefon, Kasse und Wartung, keiner kennt die Bedingungen des anderen.", bild: "halle" },
@@ -65,7 +65,7 @@ const s: FeldSeite = {
       vermerk: "Rechenbeispiel mit erfundener Firma: Wartung 4.720 €, Police 2.300 €, Kartengeräte 1.680 €, Anschlüsse 1.140 €. Ein anderer Betrieb ergibt ein anderes Bild, auch eines ohne Änderung.",
     },
     {
-      art: "vergleich", ton: "nacht", h2: "Fünf Blöcke, fünf verschiedene Fragen.",
+      art: "vergleich", ton: "tiefe", auge: "Im Einzelnen", h2: "Fünf Blöcke, fünf verschiedene Fragen.",
       kopf: ["Kostenblock", "Was wir lesen", "Worauf wir achten", "Wer danach handelt"],
       zeilen: [
         ["Energie", "Jahresabrechnung, Zähler, Laufzeit", "Grundversorgung nach Umzug oder Vertragsende", "Sie, mit unserer Gegenüberstellung"],
@@ -95,7 +95,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen vor der Durchsicht.",
       fragen: [
         { f: "Muss ich die Rechnungen vorher ordnen?", a: "Nein. Ein Karton, ein Ordner oder der Zugang zu Ihrem Belegarchiv genügt. Fehlt etwas, nennen wir Ihnen die Lücke und den Anbieter, der ein Doppel schickt." },
         { f: "Erhalten Sie Geld von den Anbietern, die Sie nennen?", a: "Nein. Wir werden für die Durchsicht bezahlt und von niemandem sonst. Der Makler rechnet mit den Versicherern nach seinen eigenen Regeln ab und legt das offen." },
@@ -106,6 +106,6 @@ const s: FeldSeite = {
     },
   ],
   verwandt: ["finanzleitung-auf-zeit", "standortbestimmung", "ki-im-unternehmen"],
-  schluss: { h2: "Ein Karton Rechnungen genügt für den Anfang.", text: "Sagen Sie uns, welche Verträge Sie am längsten nicht gelesen haben. Dort fangen wir an.", bild: "leitungen" },
+  schluss: { h2: "Ein Karton Rechnungen genügt für den Anfang.", text: "Sagen Sie uns, welche Verträge Sie am längsten nicht gelesen haben. Dort fangen wir an.", bild: "archiv" },
 };
 export default s;

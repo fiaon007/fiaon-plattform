@@ -9,16 +9,16 @@ const s: FeldSeite = {
   held: {
     form: "spalte", bild: "sessel", film: "sessel", alt: "Zwei Ledersessel an einem runden Tisch vor einem hohen Fenster, darunter die Stadt am Morgen.", lage: "70% 60%",
     h1: "Dreißig Minuten,", h1b: "gut vorbereitet.",
-    lead: "Sie sagen uns vorher, worum es geht. Wir kommen mit einer Tagesordnung und den richtigen Fragen. Am Ende wissen Sie, was der nächste Schritt wäre, mit uns oder ohne uns.",
+    lead: "Sie sagen uns vorher, worum es geht, und wir kommen mit einer Tagesordnung und unseren Fragen. Am Ende wissen Sie, was der nächste Schritt wäre, mit uns oder ohne uns.",
     werkzeug: { titel: "Anliegen wählen", zeile: "Und die Tagesordnung ansehen" },
   },
   abschnitte: [
     {
-      art: "werkzeug", ton: "papier", h2: "Worum geht es bei Ihnen?", lead: "Wählen Sie ein Anliegen. Daneben entsteht der Ablauf Ihres Gesprächs, mit den Unterlagen, die Sie zur Hand haben sollten.",
+      art: "werkzeug", ton: "papier", auge: "Ihre Tagesordnung", h2: "Worum geht es bei Ihnen?", lead: "Wählen Sie ein Anliegen. Daneben entsteht der Ablauf Ihres Gesprächs, mit den Unterlagen, die Sie zur Hand haben sollten.",
       hinweis: "Die Liste können Sie kopieren und zum Gespräch neben das Telefon legen.",
       klartext: "Sieben Anliegen stehen zur Wahl: US-Gesellschaft gründen, Kapital oder Firmenkarten in den USA, Markteintritt, Finanzierung im Inland, Nachfolge oder Kauf, einen Geschäftspartner prüfen, Standort bestimmen. Zu jedem gehört eine Tagesordnung über dreißig Minuten: Ihre Lage, unsere Fragen, die Einordnung und der nächste Schritt.",
     },
-    { art: "satz", ton: "nacht", text: "Das erste Gespräch ist kein Vortrag über uns. Zwei Drittel der Zeit gehören Ihnen.", dazu: "Wir brauchen Ihre Lage, bevor wir etwas dazu sagen können." },
+    { art: "satz", ton: "nacht", text: "Das erste Gespräch ist kein Vortrag über uns. Zwei Drittel der Zeit gehören Ihnen.", dazu: "Wir müssen Ihre Lage kennen, bevor wir etwas dazu sagen können." },
     {
       art: "weg", ton: "tiefe", form: "leiter", h2: "Vor, während und nach dem Gespräch.",
       schritte: [
@@ -30,7 +30,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "paar", h2: "Was Sie von uns nicht hören werden.",
+      art: "lagen", ton: "nacht", form: "paar", auge: "Unser Ton", h2: "Was Sie von uns nicht hören werden.",
       punkte: [
         { titel: "„Sie müssen sich jetzt entscheiden.“", text: "Eine Unternehmensentscheidung verträgt eine Nacht Schlaf. Unser Angebot trägt ein Datum, und bis dahin gilt es." },
         { titel: "„Das bekommen wir auf jeden Fall hin.“", text: "Über Eintragungen, Förderungen und Finanzierungen befinden andere Stellen. Wir sagen Ihnen, was dafür spricht und was dagegen." },
@@ -38,15 +38,15 @@ const s: FeldSeite = {
         { titel: "„Dazu schicke ich Ihnen einen Link.“", text: "Fragen beantworten wir im Gespräch. Unterlagen kommen danach, wenn sie Ihnen nützen." },
       ],
     },
-    { art: "bildband", bild: "tisch", alt: "Ein leeres Blatt und ein Stift auf einer dunklen Schieferplatte, darüber das Schattenmuster eines Fensters.", satz: "Was ist? Was soll werden? Was steht im Weg?", zeile: "Drei Sätze auf einem Blatt. Damit fangen wir an." },
     {
-      art: "text", ton: "papier", h2: "Wer mit Ihnen spricht.",
+      art: "text", ton: "papier", auge: "Ihr Gegenüber", h2: "Wer mit Ihnen spricht.",
       absaetze: [
         "Florentine Lombardi oder Justin Schwarzott führen das Erstgespräch. Wer übernimmt, richtet sich nach Ihrem Anliegen und Ihrem Termin.",
         "Beide können Ihnen am Ende sagen, ob wir das Mandat annehmen würden. Sie werden nicht weitergereicht, um dasselbe noch einmal zu erzählen.",
       ],
       seite: { titel: "Gut zu wissen", punkte: ["Per Telefon oder Video", "Auf Deutsch oder Englisch", "Ihr Steuerberater darf gern dabei sein", "Vertraulich, auch wenn kein Mandat daraus wird"] },
     },
+    { art: "bildband", bild: "tisch", alt: "Ein leeres Blatt und ein Stift auf einer dunklen Schieferplatte, darüber das Schattenmuster eines Fensters.", satz: "Was ist? Was soll werden? Was steht im Weg?", zeile: "Drei Sätze auf einem Blatt. Damit fangen wir an." },
     {
       art: "fragen", ton: "tiefe", h2: "Vor dem Termin.",
       fragen: [

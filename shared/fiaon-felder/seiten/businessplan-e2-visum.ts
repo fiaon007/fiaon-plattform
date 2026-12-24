@@ -15,6 +15,25 @@ const s: FeldSeite = {
   abschnitte: [
     { art: "satz", ton: "tiefe", text: "Im Konsulat liest jemand Ihren Plan, der Sie nicht kennt, Ihre Branche nicht kennt und an diesem Tag noch viele Akten vor sich hat. Gesucht werden drei Antworten: Ist das Geld gebunden? Trägt sich der Betrieb? Schafft er Arbeit?", dazu: "Danach richten wir den Aufbau aus. Jede der drei Antworten steht vorn, der Beleg dahinter." },
     {
+      art: "lagen", ton: "nacht", form: "streifen", auge: "Nach Art des Betriebs", h2: "Was der Plan zeigen muss.", lead: "Das Visum ist an keine Branche gebunden. Entscheidend ist, dass Sie den Betrieb aufbauen und leiten.",
+      punkte: [
+        { titel: "Gastronomie und Handel", text: "Hohe Anfangskosten, sichtbare Investition, Personal ab der Eröffnung. Der Mietvertrag ist das wichtigste Dokument.", bild: "schaufenster" },
+        { titel: "Handwerk und Produktion", text: "Maschinen belegen die Investition. Fachkräfte vor Ort zu finden, ist der Teil, den der Plan am besten erklären muss.", bild: "werkstatt" },
+        { titel: "Agentur und Dienstleistung", text: "Wenig Geräte, viel Können. Hier zählt, was außer Laptop und Büro gebunden ist, etwa Personal und Verträge.", bild: "loft" },
+        { titel: "Übernahme eines Betriebs", text: "Umsatz und Personal bestehen schon. Der Plan zeigt, was Sie besser machen, und stützt sich auf echte Abschlüsse.", bild: "steg" },
+      ],
+    },
+    {
+      art: "fakten", ton: "tiefe", h2: "Woran der Antrag gemessen wird.",
+      punkte: [
+        { wert: "Fünf Jahre", label: "In diesem Zeitraum soll der Betrieb mehr abwerfen als den bloßen Lebensunterhalt der Familie. Deshalb rechnet der Plan über fünf Jahre.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
+        { wert: "50 %", label: "der Anteile hält der Antragsteller mindestens, oder er führt den Betrieb nachweislich in leitender Stellung.", quelle: "USCIS, E-2 Treaty Investors", url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/e-2-treaty-investors" },
+        { wert: "Ohne Zahl", label: "„Substanziell“ muss der Einsatz sein, eine Mindestsumme nennt die Vorschrift nicht. Gemessen wird am Bedarf des Betriebs, und das Geld muss gebunden sein.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
+        { wert: "1956", label: "trat der Vertrag mit Deutschland in Kraft, auf dem das E-2-Visum beruht. Der Vertrag mit der Schweiz gilt seit 1855.", quelle: "U.S. Department of State, Treaty Countries", url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/treaty.html" },
+      ],
+    },
+    { art: "werkzeug", ton: "nacht", h2: "Wie weit ist Ihre Mappe?", lead: "Haken Sie ab, was vorliegt. Der Stand zeigt, welche Kapitel vollständig belegt sind und worauf die übrigen warten.", hinweis: "Die Liste ist ein üblicher Umfang. Welche Unterlagen das Konsulat in Ihrem Fall sehen will, legt Ihr Einwanderungsanwalt fest.", klartext: "Zehn Unterlagen führen zu sieben Kapiteln: Unternehmen, Inhaber, Investition, Herkunft der Mittel, Markt, Zahlen für fünf Jahre und Personal. Vom Klienten kommen Pass, Lebenslauf, Nachweise über Mittel und Zahlungen, vom Anwalt die Einschätzung zur Eignung und das Antragsformular, von FIAON Markt, Zahlen und Personalplan." },
+    {
       art: "exponat", ton: "papier", form: "tisch", h2: "Ein Plan, den man prüfen kann.",
       lead: "Auf Englisch, mit Anlagenverzeichnis, jede Zahl auf ein Dokument zurückgeführt.",
       vermerk: "Musterseiten für einen erfundenen Betrieb. Namen und Beträge sind frei gewählt.",
@@ -26,21 +45,11 @@ const s: FeldSeite = {
         { titel: "Das Anlagenverzeichnis", text: "Die Brücke zum Antrag: Ihr Anwalt findet jeden Beleg nach Nummer.", blatt: { titel: "List of Exhibits", unter: "Zuordnung zu den Aussagen im Plan", teile: [{ t: "haken", z: [["A Gesellschaftsunterlagen", true], ["B Herkunft der Mittel", true], ["C Rechnungen und Zahlungsbelege", true], ["D Mietvertrag", true], ["E Lebenslauf und Zeugnisse", true], ["F Arbeitsverträge", false]] }, { t: "text", s: "F folgt nach der ersten Einstellung." }, { t: "stempel", s: "An den Anwalt" }] } },
       ],
     },
-    { art: "werkzeug", ton: "nacht", h2: "Wie weit ist Ihre Mappe?", lead: "Haken Sie ab, was vorliegt. Der Stand zeigt, welche Kapitel vollständig belegt sind und worauf die übrigen warten.", hinweis: "Die Liste ist ein üblicher Umfang. Welche Unterlagen das Konsulat in Ihrem Fall sehen will, legt Ihr Einwanderungsanwalt fest.", klartext: "Zehn Unterlagen führen zu sieben Kapiteln: Unternehmen, Inhaber, Investition, Herkunft der Mittel, Markt, Zahlen für fünf Jahre und Personal. Vom Klienten kommen Pass, Lebenslauf, Nachweise über Mittel und Zahlungen, vom Anwalt die Einschätzung zur Eignung und das Antragsformular, von FIAON Markt, Zahlen und Personalplan." },
     {
-      art: "fakten", ton: "tiefe", h2: "Woran der Antrag gemessen wird.",
-      punkte: [
-        { wert: "Fünf Jahre", label: "In diesem Zeitraum soll der Betrieb mehr abwerfen als den bloßen Lebensunterhalt der Familie. Deshalb rechnet der Plan über fünf Jahre.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
-        { wert: "50 %", label: "der Anteile hält der Antragsteller mindestens, oder er führt den Betrieb nachweislich in leitender Stellung.", quelle: "USCIS, E-2 Treaty Investors", url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/e-2-treaty-investors" },
-        { wert: "Ohne Zahl", label: "„Substanziell“ muss der Einsatz sein, eine Mindestsumme nennt die Vorschrift nicht. Gemessen wird am Bedarf des Betriebs, und das Geld muss gebunden sein.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
-        { wert: "1956", label: "trat der Vertrag mit Deutschland in Kraft, auf dem das E-2-Visum beruht. Der Vertrag mit der Schweiz gilt seit 1855.", quelle: "U.S. Department of State, Treaty Countries", url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/treaty.html" },
-      ],
-    },
-    {
-      art: "text", ton: "nacht", h2: "Vier Schwächen, die wir zuerst suchen.",
+      art: "text", ton: "nacht", auge: "Bevor wir schreiben", h2: "Vier Schwächen, die wir zuerst suchen.",
       absaetze: [
         "Schwache Pläne erkennt man an vier Stellen. Das Geld liegt noch auf dem Konto, statt in Miete, Umbau und Geräten zu stecken. Oder die Zahlen steigen Jahr für Jahr um denselben Satz, ohne dass jemand sagt, woher die Kunden kommen.",
-        "Ebenso verbreitet: Der Inhaber macht laut Plan alles selbst. Dann sieht der Betrieb nach einem Arbeitsplatz aus und nicht nach einem Unternehmen. Oder der Lebenslauf passt nicht zur Branche, und niemand erklärt, wer die fehlende Erfahrung mitbringt.",
+        "Die dritte Schwäche: Der Inhaber macht laut Plan alles selbst. Dann sieht der Betrieb nach einem Arbeitsplatz aus und nicht nach einem Unternehmen. Die vierte: Der Lebenslauf passt nicht zur Branche, und niemand erklärt, wer die fehlende Erfahrung mitbringt.",
         "Diese vier Punkte prüfen wir, bevor das erste Kapitel entsteht. Lässt sich einer nicht lösen, sagen wir es Ihnen, solange ein anderer Weg noch offen ist.",
       ],
       seite: { titel: "Unsere ersten vier Fragen", punkte: ["Welche Rechnungen sind schon bezahlt?", "Wer ist in zwölf Monaten angestellt?", "Woher stammt jeder eingesetzte Dollar?", "Was haben Sie in dieser Branche getan?"] },
@@ -58,15 +67,6 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "florida", film: "florida", alt: "Hochhäuser am ruhigen Wasser in Florida nach Sonnenuntergang, links Palmen.", satz: "Sie ziehen um. Ihr Betrieb auch.", zeile: "Der Plan beschreibt beides: das Unternehmen und die Person, die es führt." },
     {
-      art: "lagen", ton: "nacht", form: "streifen", h2: "Betriebe, für die Pläne geschrieben werden.", lead: "Das Visum ist an keine Branche gebunden. Entscheidend ist, dass Sie den Betrieb aufbauen und leiten.",
-      punkte: [
-        { titel: "Gastronomie und Handel", text: "Hohe Anfangskosten, sichtbare Investition, Personal ab der Eröffnung. Der Mietvertrag ist das wichtigste Dokument.", bild: "schaufenster" },
-        { titel: "Handwerk und Produktion", text: "Maschinen belegen den Einsatz. Fachkräfte vor Ort zu finden, ist der Teil, den der Plan am besten erklären muss.", bild: "werkstatt" },
-        { titel: "Agentur und Dienstleistung", text: "Wenig Geräte, viel Können. Hier zählt, was außer Laptop und Büro gebunden ist, etwa Personal und Verträge.", bild: "loft" },
-        { titel: "Übernahme eines Betriebs", text: "Umsatz und Personal bestehen schon. Der Plan zeigt, was Sie besser machen, und stützt sich auf echte Abschlüsse.", bild: "steg" },
-      ],
-    },
-    {
       art: "rollen", ton: "tiefe", h2: "Drei Beteiligte, klar getrennt.", lead: "Der Anwalt arbeitet mit eigener Zulassung und eigener Rechnung. Er vertritt Sie, nicht uns.", partner: "US-Einwanderungsanwalt",
       aufgaben: [["Eignung für das Visum prüfen", "partner"], ["Pass, Lebenslauf und Zeugnisse bereitstellen", "sie"], ["Herkunft der Mittel belegen", "sie"], ["US-Gesellschaft gründen, als eigener Auftrag", "fiaon"], ["Liste der Investitionen mit Belegen führen", "fiaon"], ["Markt und Standort auswerten", "fiaon"], ["Fünf-Jahres-Zahlen rechnen und begründen", "fiaon"], ["Geschäftsplan auf Englisch schreiben", "fiaon"], ["Antrag ausfüllen und einreichen", "partner"], ["Auf das Konsulat vorbereiten", "partner"], ["Zahlen im Gespräch erklären", "sie"]],
     },
@@ -77,7 +77,7 @@ const s: FeldSeite = {
       nicht: ["Honorar des US-Einwanderungsanwalts", "Visumgebühren des Konsulats", "Gründung der US-Gesellschaft", "Beglaubigte Übersetzungen"],
     },
     {
-      art: "grenzen", ton: "nacht", h2: "Was wir Ihnen vorher sagen.",
+      art: "grenzen", ton: "nacht", auge: "Unsere Grundsätze", h2: "Was wir Ihnen vorher sagen.",
       punkte: [
         { titel: "Plan und Antrag sind zweierlei", text: "Wir schreiben den Geschäftsplan. Antrag, Verfahren und Vertretung gegenüber dem Konsulat liegen bei Ihrem Einwanderungsanwalt." },
         { titel: "Nur mit Anwalt", text: "Ohne zugelassenen US-Einwanderungsanwalt nehmen wir den Auftrag nicht an. Plan und Antrag müssen zusammenpassen." },

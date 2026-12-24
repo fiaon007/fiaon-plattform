@@ -16,10 +16,10 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Four tasks that come back every day.",
+      art: "lagen", ton: "nacht", auge: "Where the AI starts", form: "zeilen", h2: "Four tasks that come back every day.",
       punkte: [
         { titel: "Calls", text: "Opening hours, appointments, how far a job has got. The AI also answers after closing time and files every conversation as a short note.", bild: "empfang" },
-        { titel: "Emails and messages", text: "It sorts what comes in and writes a draft. What goes out is what you approve, or only what you have allowed beforehand.", bild: "nacht" },
+        { titel: "Emails and messages", text: "It sorts what comes in and writes a draft. Nothing goes out unless you approve it or have allowed it beforehand.", bild: "nacht" },
         { titel: "Receipts", text: "Read the invoice, take over amount and date, assign it to the right file. Whatever is unclear ends up on a list instead of in the wrong drawer.", bild: "archiv" },
         { titel: "Quotes", text: "An enquiry and your own templates become a first draft. Costing and signature stay with you.", bild: "mappe" },
       ],
@@ -31,7 +31,7 @@ const s: FeldSeite = {
       klartext: "From calls, receipts and quotes per week, the calculator works out how many hours of recurring work arise each month. The sample conversation shows how an AI identifies itself on the telephone, enters an appointment, takes down a request for a quote and hands over to a person.",
     },
     {
-      art: "exponat", ton: "nacht", form: "stapel", bild: "empfang", h2: "What you receive from us before the AI speaks.",
+      art: "exponat", ton: "nacht", auge: "The groundwork", form: "stapel", bild: "empfang", h2: "What you receive before the AI speaks.",
       lead: "An AI is as good as its instructions. So five sheets come first, which everybody in your firm understands.",
       vermerk: "Sample sheets with invented details.",
       punkte: [
@@ -44,7 +44,7 @@ const s: FeldSeite = {
     },
     { art: "satz", ton: "papier", text: "An AI is not a member of staff. It never tires, but neither does it bear any responsibility. Whoever keeps the two apart gains hours without losing trust.", dazu: "In our own office AI works alongside us every day, in correspondence and in filing. What we set up for you, we know from our own daily work." },
     {
-      art: "vergleich", ton: "tiefe", h2: "What it takes on. What stays with you.", betont: 2,
+      art: "vergleich", ton: "tiefe", h2: "What the AI takes on. What stays with you.", betont: 2,
       kopf: ["", "The AI", "A person"],
       zeilen: [
         ["On the telephone", "answers, asks questions, enters appointments", "settles disputes, consoles, negotiates"],
@@ -59,7 +59,7 @@ const s: FeldSeite = {
       art: "weg", ton: "nacht", form: "leiter", h2: "Begin small, then extend.",
       schritte: [
         { titel: "Listen", zeit: "The check", text: "For one week we count calls, messages and receipts. At the end it is settled which one task goes to the AI first. Sometimes it is none." },
-        { titel: "Set up", zeit: "The preparation", text: "Script, handover and data protection, then the connection to calendar, telephone and inbox. Your team calls in and tries to throw it off balance." },
+        { titel: "Set up", zeit: "The preparation", text: "Script, handover and data protection, then the connection to calendar, telephone and inbox. Your team calls in and tries to throw the AI off balance." },
         { titel: "Run alongside", zeit: "The trial", text: "At first the AI takes only the calls nobody else picks up: at lunchtime, in the evening, when the line is engaged. Every conversation is read." },
         { titel: "Operate", zeit: "Day to day", text: "Once a month we go through the mistakes and change the rules. New tasks are added once the old ones run reliably." },
       ],
@@ -73,21 +73,21 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "text", ton: "nacht", h2: "Three rules that apply from the start.",
+      art: "text", ton: "tiefe", auge: "Law and data protection", h2: "Three rules that apply from the start.",
       absaetze: ["Anyone speaking to an AI must be told so. That is required by Article 50 of the EU Artificial Intelligence Act, applicable since 2 August 2026. Our calls therefore begin with that sentence, not with a footnote.", "Anyone who has customer data processed by a service provider needs a contract with that provider under Article 28 of the General Data Protection Regulation. It is in place before the first number is diverted.", "And anyone who records a conversation needs the caller’s consent. Without it there is only a written note, just as your own reception would make one."],
       seite: { titel: "Settled before the first call", punkte: ["Who in your firm is responsible for data protection", "Where the data is processed", "When notes are deleted", "What has to be added to your privacy notice", "How every caller reaches a person"] },
     },
     { art: "bildband", bild: "etage", film: "etage", alt: "A tower block in the evening; on one floor the lights are on.", satz: "The last call of the day often comes when everybody has gone.", zeile: "That is exactly where the trial begins: with the conversations nobody has today." },
+    {
+      art: "rollen", ton: "tiefe", h2: "Who instructs the AI.", partner: "Your data protection lead",
+      aufgaben: [["Show typical enquiries and templates", "sie"], ["Count for one week and evaluate", "fiaon"], ["Write the script", "fiaon"], ["Approve the script", "sie"], ["Connect calendar, telephone and inbox", "fiaon"], ["Check the data processing and record it", "partner"], ["Run the trial with the team", "fiaon"], ["Name the contacts for handovers", "sie"], ["Evaluate and readjust every month", "fiaon"]],
+    },
     {
       art: "umfang", h2: "First the check, then the set-up.",
       text: "If the check shows that an AI does not yet pay its way in your business, the work together ends there. The report is yours to keep.",
       stufen: [{ name: "Check", text: "One week of counting, evaluation, a proposal for the first task." }, { name: "Set-up", text: "Script, connection, data protection documents, a trial with your team." }, { name: "Operation", text: "Ongoing, with evaluation, upkeep of the rules and one point of contact." }],
       enthalten: ["Stocktake of the recurring work", "Call script in your tone", "Handover to your staff", "Data processing agreement", "Briefing for your team"],
       nicht: ["Call minutes and charges of the telephone providers", "A new telephone system or stock control system", "Legal review: that is for your lawyer or data protection officer"],
-    },
-    {
-      art: "rollen", ton: "nacht", h2: "Who instructs the AI.", partner: "Your data protection lead",
-      aufgaben: [["Show typical enquiries and templates", "sie"], ["Count for one week and evaluate", "fiaon"], ["Write the script", "fiaon"], ["Approve the script", "sie"], ["Connect calendar, telephone and inbox", "fiaon"], ["Check the data processing and record it", "partner"], ["Run the trial with the team", "fiaon"], ["Name the contacts for handovers", "sie"], ["Evaluate and readjust every month", "fiaon"]],
     },
     {
       art: "grenzen", ton: "tiefe", h2: "What we do not set up AI for.",
@@ -98,7 +98,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Frequently asked questions.",
+      art: "fragen", ton: "nacht", h2: "Questions about AI in your business.",
       fragen: [
         { f: "Do callers notice that they are speaking to an AI?", a: "Yes, because it says so in its first sentence. After that, what counts is whether the request is understood. Anyone who would rather speak to a person says so and is put through or called back." },
         { f: "What happens if it misunderstands something?", a: "It asks once more. If it still does not understand, it hands over with a note. We go through every mistake in the monthly report and change the rule behind it." },

@@ -222,7 +222,7 @@ export default function PortalNav<K extends string>({ gruppen, seite, geh, marke
             <div className="gpn-mobil-fuss">
               <div className="gpn-mobil-person">
                 {person.bild ? <img src={person.bild} alt="" title={person.bildHinweis} /> : <span aria-hidden="true">{person.name.slice(0, 1)}</span>}
-                <div><small>{person.rolle}</small><b>{person.name}</b></div>
+                <div><small>{person.rolle}</small><b>{person.name}</b>{person.bildHinweis && <small className="gpn-mobil-ki">{person.bildHinweis}</small>}</div>
               </div>
               <button type="button" className="gpn-mobil-knopf" onClick={() => { setMobil(false); person.onKlick(); }}>{texte.schreiben}</button>
               <p className="gpn-mobil-sicher">{texte.sicher}</p>

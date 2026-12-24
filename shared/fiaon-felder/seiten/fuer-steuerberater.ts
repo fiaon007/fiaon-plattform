@@ -9,7 +9,7 @@ const s: FeldSeite = {
   held: {
     form: "weit", bild: "bibliothek", film: "bibliothek", alt: "Zweigeschossige Bibliothek in der Dämmerung, auf dem langen Tisch brennt eine einzelne Lampe.", lage: "50% 60%",
     h1: "Ihr Klient", h1b: "will in die USA.",
-    lead: "Und Sie sollen bis Freitag sagen, was das bedeutet. Wir übernehmen den amerikanischen Teil: Gesellschaft, Anschrift, Fristen, Unterlagen. Das Steuermandat bleibt, wo es ist. Bei Ihnen.",
+    lead: "Und Sie sollen bis Freitag sagen, was das bedeutet. Gesellschaft, Anschrift, Fristen und Unterlagen in den USA übernehmen wir, das Steuermandat bleibt bei Ihnen.",
     werkzeug: { titel: "Aufgaben verteilen", zeile: "Vier Fälle, drei Schreibtische" },
   },
   abschnitte: [
@@ -20,7 +20,7 @@ const s: FeldSeite = {
     },
     { art: "satz", ton: "nacht", text: "Am schwierigsten sind die Klienten, die schon gegründet haben. Online, an einem Sonntag, für neunundneunzig Dollar.", dazu: "Auch dann helfen wir: Wir stellen fest, was es gibt, was fehlt und bis wann es nachgeholt werden muss." },
     {
-      art: "exponat", ton: "tiefe", form: "stapel", h2: "Was Sie von uns in die Akte bekommen.", lead: "Vier Unterlagen je Gesellschaft. Auf Deutsch zusammengefasst, das Original liegt bei.", vermerk: "Muster aus einem erfundenen Fall.",
+      art: "exponat", ton: "tiefe", form: "stapel", h2: "Was in Ihre Akte kommt.", lead: "Vier Unterlagen je Gesellschaft. Auf Deutsch zusammengefasst, das Original liegt bei.", vermerk: "Muster aus einem erfundenen Fall.",
       punkte: [
         { titel: "Das Stammblatt", text: "Alles, was Sie für die Anzeige beim Finanzamt und für Ihre Stammdaten brauchen, auf einer Seite.", blatt: { titel: "Stammblatt", unter: "Tochtergesellschaft in Delaware", teile: [{ t: "tabelle", z: [["Rechtsform", "LLC"], ["Eingetragen", "4. Februar 2027"], ["Beteiligung", "100 %"], ["Einlage", "25.000 US-$"], ["Steuernummer EIN", "liegt vor"], ["US-Einordnung", "bitte mit CPA klären"]] }, { t: "stempel", s: "Vollständig" }] } },
         { titel: "Die Eintragung", text: "Certificate of Formation und Operating Agreement, mit einer Lesehilfe je Abschnitt.", blatt: { titel: "Lesehilfe", unter: "Zum Operating Agreement", teile: [{ t: "liste", z: ["Abschnitt 2: Zweck der Gesellschaft", "Abschnitt 4: Einlagen", "Abschnitt 6: Ausschüttungen", "Abschnitt 9: Vertretung"] }, { t: "text", s: "Abschnitt 6 kann für die Einordnung im Inland wichtig sein. Bitte ansehen." }] } },
@@ -29,12 +29,12 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "paar", h2: "Worauf Sie sich verlassen können.",
+      art: "lagen", ton: "nacht", form: "paar", auge: "Die Zusammenarbeit", h2: "Worauf Sie sich verlassen können.",
       punkte: [
         { titel: "Wir werben Ihnen niemanden ab.", text: "Laufende Buchführung, Abschlüsse und Erklärungen bieten wir nicht an. Fragt Ihr Klient danach, verweisen wir auf Sie." },
         { titel: "Wir schreiben auf, was Sie brauchen.", text: "Sie nennen uns einmal, wie Sie Unterlagen möchten: Dateiname, Sprache, Termin. Danach kommen sie so." },
         { titel: "Zwischen uns fließt kein Geld.", text: "Wenn Sie uns einen Klienten nennen, zahlen wir dafür nichts und verlangen nichts. Ihre Unabhängigkeit ist für ihn mehr wert." },
-        { titel: "Vertraulich, auch mit Ihnen.", text: "Wir sprechen mit Ihnen über einen Fall, sobald Ihr Klient uns das schriftlich erlaubt hat. Vorher nur allgemein." },
+        { titel: "Vertraulich, auch Ihnen gegenüber.", text: "Wir sprechen mit Ihnen über einen Fall, sobald Ihr Klient uns das schriftlich erlaubt hat. Vorher nur allgemein." },
       ],
     },
     {

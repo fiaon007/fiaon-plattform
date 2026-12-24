@@ -14,7 +14,16 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "text", ton: "nacht", h2: "Drei Dokumente, dieselben Zahlen.",
+      art: "lagen", ton: "tiefe", auge: "Vier Anlässe", form: "zeilen", h2: "Wann Sie diese Unterlagen brauchen.",
+      punkte: [
+        { titel: "Die erste Runde", text: "Es gibt ein Produkt, erste Kunden und einen Plan im Kopf. Jetzt muss er auf Papier, das ein Fremder versteht.", bild: "loft" },
+        { titel: "Ein stiller Gesellschafter", text: "Ein Geschäftsfreund möchte sich beteiligen. Gerade unter Bekannten schützt eine saubere Rechnung beide Seiten.", bild: "terrasse" },
+        { titel: "Wachstum mit fremdem Kapital", text: "Der Betrieb verdient Geld und könnte doppelt so groß sein. Investoren fragen dann anders als eine Hausbank.", bild: "halle" },
+        { titel: "Ein Partner aus den USA", text: "Dort erwartet man eine andere Reihenfolge, andere Begriffe und eine Fassung auf Englisch. Die schreiben wir mit.", bild: "stadt" },
+      ],
+    },
+    {
+      art: "text", ton: "nacht", auge: "So lesen Investoren", h2: "Drei Dokumente, dieselben Zahlen.",
       absaetze: [
         "Investoren lesen in einer festen Reihenfolge. Zuerst die Präsentation, meist am Telefon zwischen zwei Terminen. Wer neugierig wird, öffnet das Zahlenmodell. Wer ernsthaft prüft, verlangt den Datenraum.",
         "An jedem Übergang kann das Vertrauen verloren gehen. Steht auf Folie sechs ein anderer Umsatz als im Modell, endet das Gespräch oft ohne Begründung. Deshalb entstehen die drei Dokumente bei uns gemeinsam, aus einer einzigen Rechnung.",
@@ -23,7 +32,7 @@ const s: FeldSeite = {
     },
     { art: "werkzeug", ton: "tiefe", h2: "Acht Folien. Zu jeder eine Frage.", lead: "Blättern Sie durch die Präsentation einer erfundenen Firma. Schalten Sie um zwischen der ersten Fassung und der überarbeiteten, und lesen Sie, was ein Investor an dieser Stelle fragt.", hinweis: "Fahrwerk Software ist erfunden, ebenso alle Zahlen. Die Folien zeigen, wie wir arbeiten, und sind keine Aufforderung zu einer Beteiligung.", klartext: "Die acht Folien einer Investorenpräsentation: Problem, Lösung, Markt, Geschäftsmodell, bisherige Entwicklung, Team, Zahlen und Bedarf. Zu jeder Folie gehört eine typische Rückfrage, etwa wer heute schon für die Lösung zahlt, wie die Marktgröße berechnet ist oder wie lange das Geld reicht." },
     {
-      art: "exponat", ton: "papier", form: "tisch", h2: "Hinter der Präsentation.",
+      art: "exponat", ton: "papier", auge: "Modell und Datenraum", form: "tisch", h2: "Hinter der Präsentation.",
       lead: "Die Folien öffnen die Tür. Diese Blätter liegen dahinter und beantworten, was im zweiten Gespräch gefragt wird.",
       vermerk: "Musterblätter mit erfundenen Angaben zu einer erfundenen Firma.",
       punkte: [
@@ -51,15 +60,6 @@ const s: FeldSeite = {
       vermerk: "Rechenbeispiel mit erfundener Firma und erfundenen Marktzahlen: 9.500 mal 410 € mal zwölf Monate.",
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Wann Sie diese Unterlagen brauchen.",
-      punkte: [
-        { titel: "Die erste Runde", text: "Es gibt ein Produkt, erste Kunden und einen Plan im Kopf. Jetzt muss er auf Papier, das ein Fremder versteht.", bild: "loft" },
-        { titel: "Ein stiller Gesellschafter", text: "Ein Geschäftsfreund möchte sich beteiligen. Gerade unter Bekannten schützt eine saubere Rechnung beide Seiten.", bild: "terrasse" },
-        { titel: "Wachstum mit fremdem Kapital", text: "Der Betrieb verdient Geld und könnte doppelt so groß sein. Investoren fragen dann anders als eine Hausbank.", bild: "halle" },
-        { titel: "Ein Partner aus den USA", text: "Dort erwartet man eine andere Reihenfolge, andere Begriffe und eine Fassung auf Englisch. Die schreiben wir mit.", bild: "stadt" },
-      ],
-    },
-    {
       art: "vergleich", ton: "tiefe", h2: "Bank oder Investor: zwei Leser, zwei Mappen.", lead: "Ein Unternehmen kann beides brauchen, aber nie dasselbe Dokument.",
       kopf: ["", "Bankmappe", "Unterlagen für Investoren"], betont: 2,
       zeilen: [
@@ -73,7 +73,7 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "schaufenster", film: "schaufenster", alt: "Beleuchtetes, leeres Schaufenster an einer Straße in der Dämmerung.", satz: "Wer Ihr Dokument weiterleitet, trägt nicht vor.", zeile: "Darum gibt es zwei Fassungen: eine für den Raum, eine für die Weitergabe." },
     {
-      art: "rollen", ton: "nacht", h2: "Die Aufteilung.", partner: "Ihr Anwalt",
+      art: "rollen", ton: "tiefe", h2: "Wir schreiben und rechnen, Ihr Anwalt verhandelt.", partner: "Ihr Anwalt",
       aufgaben: [["Geschäft, Ziel und bisherige Zahlen offenlegen", "sie"], ["Aussagen und Belege ordnen", "fiaon"], ["Zahlenmodell mit Annahmen bauen", "fiaon"], ["Präsentation in zwei Fassungen schreiben", "fiaon"], ["Datenraum gliedern und Lücken benennen", "fiaon"], ["Beteiligungsliste vor und nach der Runde rechnen", "fiaon"], ["Rückfragen vorbereiten und Vortrag proben", "fiaon"], ["Beteiligungsvertrag entwerfen und verhandeln", "partner"], ["Rechte und Gesellschaftsvertrag prüfen", "partner"], ["Investoren ansprechen und auswählen", "sie"]],
     },
     {
@@ -91,9 +91,9 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen zu den Unterlagen.",
       fragen: [
-        { f: "Wir haben schon eine Präsentation. Überarbeiten Sie auch?", a: "Ja. Wir beginnen mit dem Zahlenmodell, weil sich dort zeigt, welche Folie nicht hält. Am Ende bleibt von der alten Fassung meist die Idee und wenig vom Text." },
+        { f: "Wir haben schon eine Präsentation. Überarbeiten Sie auch?", a: "Ja. Wir beginnen mit dem Zahlenmodell, weil sich dort zeigt, welche Folie nicht hält. Rechnen Sie damit, dass von der alten Fassung die Idee bleibt und wenig vom Text." },
         { f: "In welcher Sprache entstehen die Unterlagen?", a: "Deutsch oder Englisch, je nachdem, wer lesen soll. Eine zweite Sprachfassung der Präsentation vereinbaren wir im Angebot." },
         { f: "Wie viele Folien brauchen wir?", a: "Zwölf für den Vortrag sind ein guter Rahmen. Alles Weitere gehört in den Anhang oder in den Datenraum. Eine Folie, zu der niemand eine Frage hat, streichen wir." },
         { f: "Welche Zahlen müssen wir mitbringen?", a: "Rechnungen der letzten zwölf Monate, die laufenden Kosten, die Kundenliste und den Gesellschaftsvertrag. Fehlt etwas, tragen wir es als offene Annahme ein und sagen, wie man sie belegt." },

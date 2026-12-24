@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Abschnitt, Wer } from "@shared/fiaon-felder/typen";
 import { Blatt } from "./Blatt";
-import { Szene, Pfeil, Zaehl, ruhig, useBild, useDa, useMitte, useWelt, useWorte } from "./welt";
+import { Saetze, Szene, Pfeil, Zaehl, ruhig, useBild, useDa, useMitte, useWelt, useWorte } from "./welt";
 import { werkzeugVon } from "./werkzeuge";
 
 type A<K extends Abschnitt["art"]> = Extract<Abschnitt, { art: K }>;
@@ -12,7 +12,7 @@ const Rahmen = ({ ton, art, id, children, klasse = "" }: { ton: string; art: str
 /** Kopf eines Abschnitts: Augenzeile, Überschrift, Vorspann — gleiten nacheinander ein. */
 function Kopf({ a, lead }: { a: Abschnitt & { h2: string }; lead?: string }) {
   const da = useDa<HTMLDivElement>(); const wt = useWorte(); const auge = a.auge ?? wt.auge[a.art];
-  return <div className="fl-kopf gleit" ref={da}>{auge && <p className="fl-auge">{auge}</p>}<h2>{a.h2}</h2>{lead && <p className="vor">{lead}</p>}</div>;
+  return <div className={lead ? "fl-kopf gleit" : "fl-kopf ohne gleit"} ref={da}>{auge && <p className="fl-auge">{auge}</p>}<h2><Saetze text={a.h2} /></h2>{lead && <p className="vor">{lead}</p>}</div>;
 }
 
 function Satz({ a, id }: { a: A<"satz">; id?: string }) {
@@ -41,10 +41,11 @@ function Exponat({ a, id }: { a: A<"exponat">; id?: string }) {
 }
 function Blaettern({ band }: { band: React.RefObject<HTMLElement> }) {
   const wt = useWorte();
-  const [p, setP] = useState(0);
-  useEffect(() => { const el = band.current; if (!el) return; const f = () => setP(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)); el.addEventListener("scroll", f, { passive: true }); return () => el.removeEventListener("scroll", f); }, [band]);
+  const [p, setP] = useState(0); const [kann, setKann] = useState(true);
+  // Passt alles ins Bild (drei Karten am PC), gibt es nichts zu blättern: Linie und Pfeile bleiben dann weg.
+  useEffect(() => { const el = band.current; if (!el) return; const f = () => { const weit = el.scrollWidth - el.clientWidth; setKann(weit > 8); setP(el.scrollLeft / Math.max(1, weit)); }; f(); el.addEventListener("scroll", f, { passive: true }); const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(f) : null; ro?.observe(el); return () => { el.removeEventListener("scroll", f); ro?.disconnect(); }; }, [band]);
   const los = (d: number) => band.current?.scrollBy({ left: d * Math.min(innerWidth * 0.7, 620), behavior: ruhig() ? "auto" : "smooth" });
-  return <div className="fl-blaettern"><i><b style={{ transform: `scaleX(${0.12 + p * 0.88})` }} /></i><button type="button" onClick={() => los(-1)} disabled={p < 0.01} aria-label={wt.zurueck} className="zurueck"><Pfeil /></button><button type="button" onClick={() => los(1)} disabled={p > 0.99} aria-label={wt.weiter}><Pfeil /></button></div>;
+  return <div className="fl-blaettern" hidden={!kann}><i><b style={{ transform: `scaleX(${0.12 + p * 0.88})` }} /></i><button type="button" onClick={() => los(-1)} disabled={p < 0.01} aria-label={wt.zurueck} className="zurueck"><Pfeil /></button><button type="button" onClick={() => los(1)} disabled={p > 0.99} aria-label={wt.weiter}><Pfeil /></button></div>;
 }
 
 function Lagen({ a, id }: { a: A<"lagen">; id?: string }) {
@@ -83,7 +84,7 @@ function Weg({ a, id }: { a: A<"weg">; id?: string }) {
   if (a.form === "klebend") return (
     <Rahmen ton={a.ton} art="weg" klasse="klebend" id={id}>
       <div className="wg-halt">{a.schritte.map((s, i) => { const bild = s.bild ?? a.bild; return bild && (i === 0 || s.bild) ? <Szene key={i} bild={bild} klasse={(a.schritte.slice(0, aktiv + 1).reduce((v, x, j) => (j === 0 || x.bild ? j : v), 0)) === i ? "an" : ""} /> : null; })}
-        <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em>{a.schritte[aktiv].zeit ?? `${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
+        <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em>{`${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}{a.schritte[aktiv].zeit ? ` · ${a.schritte[aktiv].zeit}` : ""}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
       <div className="wg-lauf"><Kopf a={a} lead={a.lead} /><ol>{a.schritte.map((s, i) => <li key={s.titel} ref={ref(i)} className={i === aktiv ? "an" : ""}><span className="zeit">{s.zeit ?? `${wt.schritt} ${i + 1}`}</span><h3>{s.titel}</h3><p>{s.text}</p></li>)}</ol></div>
     </Rahmen>
   );
@@ -125,7 +126,7 @@ function Beispiel({ a, id }: { a: A<"beispiel">; id?: string }) {
 }
 function Bildband({ a }: { a: A<"bildband"> }) {
   const da = useDa<HTMLDivElement>("0px 0px -22% 0px");
-  return <section className="fl-ab a-bildband" data-ton="nacht"><Szene bild={a.bild} film={a.film} alt={a.alt} lage={a.lage} /><div className="gleit" ref={da}><p className="gross">{a.satz}</p>{a.zeile && <p>{a.zeile}</p>}</div></section>;
+  return <section className="fl-ab a-bildband" data-ton="nacht"><div className="band-bild"><Szene bild={a.bild} film={a.film} alt={a.alt} lage={a.lage} /></div><div className="gleit" ref={da}><p className="gross"><Saetze text={a.satz} /></p>{a.zeile && <p>{a.zeile}</p>}</div></section>;
 }
 function Fakten({ a, id }: { a: A<"fakten">; id?: string }) {
   const da = useDa<HTMLUListElement>();
@@ -139,8 +140,10 @@ function Umfang({ a, id }: { a: A<"umfang">; id?: string }) {
   const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>(); const wt = useWorte(); const auge = a.auge ?? wt.auge.umfang;
   return (
     <Rahmen ton="papier" art="umfang" id={id ?? "umfang"}>
-      <div className="ho"><div className="ho-links gleit" ref={da}>{auge && <p className="fl-auge">{auge}</p>}<h2>{a.h2}</h2><p className="ho-satz">{a.text}</p></div>
-        <div className="ho-rechts gleit" ref={da2}>{a.stufen && <ol className="ho-stufen">{a.stufen.map((s, i) => <li key={s.name} style={nr(i)}><b>{s.name}</b><span>{s.text}</span></li>)}</ol>}
+      <div className="ho"><div className="ho-links gleit" ref={da}>{auge && <p className="fl-auge">{auge}</p>}<h2><Saetze text={a.h2} /></h2><p className="ho-satz">{a.text}</p></div>
+        <div className="ho-rechts gleit" ref={da2}>{a.stufen && (a.stufenArt === "wahl"
+          ? <ul className="ho-stufen wahl">{a.stufen.map((s, i) => <li key={s.name} style={nr(i)}><b>{s.name}</b><span>{s.text}</span></li>)}</ul>
+          : <ol className="ho-stufen">{a.stufen.map((s, i) => <li key={s.name} style={nr(i)}><b>{s.name}</b><span>{s.text}</span></li>)}</ol>)}
           <div className="ho-listen"><div><h3>{wt.enthalten}</h3><ul className="ja">{a.enthalten.map((x, i) => <li key={x} style={nr(i)}>{x}</li>)}</ul></div><div><h3>{wt.nichtEnthalten}</h3><ul className="nein">{a.nicht.map((x, i) => <li key={x} style={nr(i)}>{x}</li>)}</ul></div></div></div></div>
     </Rahmen>
   );

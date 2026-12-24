@@ -13,8 +13,19 @@ const s: FeldSeite = {
     werkzeug: { titel: "Plan zusammenstellen", zeile: "Aus Ihren Vorhaben und Stunden" },
   },
   abschnitte: [
+    { art: "satz", ton: "nacht", text: "Strategie heißt zuerst: weglassen. Sieben Projekte gleichzeitig ergeben sieben angefangene Projekte. Drei, die fertig werden, verändern ein Unternehmen.", dazu: "Darum steht am Anfang keine Vision, sondern eine Streichliste." },
     {
-      art: "exponat", ton: "tiefe", form: "stapel", bild: "saal", h2: "Ein Plan, der jede Woche benutzt wird.",
+      art: "lagen", ton: "tiefe", form: "zeilen", auge: "Mögliche Vorhaben", h2: "Was sich in einem Quartal bewegen lässt.",
+      punkte: [
+        { titel: "Die Kasse atmet wieder.", text: "Zahlungsziele, Abschläge, Mahnwesen. Kein aufregendes Thema, aber eines, das man auf dem Konto sieht.", bild: "muenzen" },
+        { titel: "Es läuft auch ohne Sie.", text: "Eine zweite Führungsebene, klare Befugnisse, ein Urlaub ohne Anrufe. Voraussetzung für fast alles Weitere.", bild: "empfang" },
+        { titel: "Der nächste Markt wird vorbereitet.", text: "Vom Entschluss zur entscheidungsreifen Vorlage: Kunden, Kosten, Rechtsform, Zeitplan.", bild: "hafen" },
+        { titel: "Das Angebot wird schärfer.", text: "Weniger Artikel, bessere Marge, eine Kalkulation, die jeder im Vertrieb versteht.", bild: "werkstatt" },
+      ],
+    },
+    { art: "werkzeug", ton: "papier", h2: "Passen Ihre Vorhaben in zwölf Wochen?", lead: "Wählen Sie höchstens drei Vorhaben und die Stunden, die Sie und Ihr Team je Woche wirklich haben. Der Plan rechnet nach.", hinweis: "Stunden je Vorhaben sind Annahmen für Betriebe mit fünf bis fünfzig Mitarbeitern. Im Mandat schätzen wir sie mit Ihnen.", klartext: "Zur Wahl stehen acht Vorhaben, etwa Zahlungsziele verkürzen, zweite Führungsebene, Verkaufspreise neu kalkulieren oder Markteintritt vorbereiten. Aus Stundenbedarf und verfügbaren Wochenstunden entsteht ein Plan über zwölf Wochen mit sechs Gesprächen. Reicht die Zeit nicht, nennt der Plan die fehlenden Stunden." },
+    {
+      art: "exponat", ton: "tiefe", form: "stapel", bild: "saal", auge: "Die Arbeitsmappe", h2: "Ein Plan, der jede Woche benutzt wird.",
       lead: "Vier Blätter, die sich mit dem Fortschritt ändern. Sie finden sie jederzeit in Ihrem Kundenbereich.",
       vermerk: "Muster aus einem erfundenen Mandat. Betrieb und Zahlen gibt es nicht.",
       punkte: [
@@ -24,8 +35,6 @@ const s: FeldSeite = {
         { titel: "Die Messwerte", text: "Zwei Zahlen je Vorhaben. Mehr liest nach vier Wochen niemand mehr.", blatt: { titel: "Bewegt sich etwas?", unter: "Woche eins im Vergleich zu Woche zehn", teile: [{ t: "kurve", p: [52, 51, 49, 46, 44, 41, 38, 36, 35, 34], von: "Woche eins", bis: "Woche zehn" }, { t: "text", s: "Durchschnittliche Dauer, bis Rechnungen bezahlt sind, in Tagen." }, { t: "tabelle", kopf: ["", "Beginn", "Heute"], z: [["Artikel im Lager", "4.180", "3.410"], ["Entscheidungen beim Inhaber", "11 je Tag", "4 je Tag"]] }] } },
       ],
     },
-    { art: "satz", ton: "nacht", text: "Strategie heißt zuerst: weglassen. Sieben Projekte gleichzeitig ergeben sieben angefangene Projekte. Drei, die fertig werden, verändern ein Unternehmen.", dazu: "Darum steht am Anfang keine Vision, sondern eine Streichliste." },
-    { art: "werkzeug", ton: "papier", h2: "Passt Ihr Vorhaben in zwölf Wochen?", lead: "Wählen Sie höchstens drei Vorhaben und die Stunden, die Sie und Ihr Team je Woche wirklich haben. Der Plan rechnet nach.", hinweis: "Stunden je Vorhaben sind Annahmen für Betriebe mit fünf bis fünfzig Mitarbeitern. Im Mandat schätzen wir sie mit Ihnen.", klartext: "Zur Wahl stehen acht Vorhaben, etwa Zahlungsziele verkürzen, zweite Führungsebene, Verkaufspreise neu kalkulieren oder Markteintritt vorbereiten. Aus Stundenbedarf und verfügbaren Wochenstunden entsteht ein Plan über zwölf Wochen mit sechs Gesprächen. Reicht die Zeit nicht, nennt der Plan die fehlenden Stunden." },
     {
       art: "weg", ton: "nacht", form: "linie", h2: "Der Takt.", lead: "Zwei Gespräche im Monat, immer am selben Wochentag. Dazwischen arbeiten Sie, und wir auch.",
       schritte: [
@@ -34,15 +43,6 @@ const s: FeldSeite = {
         { titel: "Umsetzen", zeit: "Woche drei bis zehn", text: "Vier Gespräche, je eine Seite Protokoll. Was zweimal offen bleibt, wird zum ersten Punkt der Tagesordnung." },
         { titel: "Festigen", zeit: "Woche elf", text: "Neue Abläufe werden aufgeschrieben, Zuständigkeiten übergeben. Es soll ohne uns weiterlaufen." },
         { titel: "Bilanz", zeit: "Woche zwölf", text: "Was hat sich verändert, gemessen an den Zahlen vom Anfang? Danach enden wir oder wählen neu." },
-      ],
-    },
-    {
-      art: "lagen", ton: "tiefe", form: "zeilen", h2: "Vorhaben, die in drei Monate passen.",
-      punkte: [
-        { titel: "Die Kasse atmet wieder.", text: "Zahlungsziele, Abschläge, Mahnwesen. Kein aufregendes Thema, aber häufig das wirksamste.", bild: "muenzen" },
-        { titel: "Es läuft auch ohne Sie.", text: "Eine zweite Führungsebene, klare Befugnisse, ein Urlaub ohne Anrufe. Voraussetzung für fast alles Weitere.", bild: "empfang" },
-        { titel: "Der nächste Markt wird vorbereitet.", text: "Vom Entschluss zur entscheidungsreifen Vorlage: Kunden, Kosten, Rechtsform, Zeitplan.", bild: "hafen" },
-        { titel: "Das Angebot wird schärfer.", text: "Weniger Artikel, bessere Marge, eine Kalkulation, die jeder im Vertrieb versteht.", bild: "werkstatt" },
       ],
     },
     {
@@ -56,9 +56,8 @@ const s: FeldSeite = {
         ["Gut, wenn", "Eine Frage zu klären ist", "Das Führungsteam sich finden muss", "Alle wissen, was zu tun wäre, und es trotzdem liegen bleibt"],
       ],
     },
-    { art: "bildband", bild: "bruecke", film: "bruecke", alt: "Kommandobrücke eines Schiffs in der Dämmerung, leuchtende Instrumente vor weiter See.", satz: "Zwischen Beschluss und Ergebnis liegt ein Kalender.", zeile: "Wir halten ihn. Mit Datum, Namen und der Frage, was dazwischenkam." },
     {
-      art: "beispiel", ton: "nacht", h2: "Was drei Monate verschoben haben.", lead: "Der Dachbaustoff-Großhandel von den Musterblättern: volle Lager, voller Terminkalender, ein Inhaber, der jede Rechnung über 500 € selbst freigab.",
+      art: "beispiel", ton: "nacht", h2: "Was drei Monate bewegt haben.", lead: "Der Dachbaustoff-Großhandel von den Musterblättern: volle Lager, voller Terminkalender, ein Inhaber, der jede Rechnung über 500 € selbst freigab.",
       zahlen: [{ wert: "770", label: "Artikel weniger im Lager, die zusammen kaum Umsatz brachten" }, { wert: "7", label: "Entscheidungen am Tag, die nun andere treffen" }, { wert: "324.000 €", label: "mehr auf dem Konto, weil Kunden achtzehn Tage früher zahlen" }],
       text: ["Der schwierigste Teil war das Gespräch über die neue Leitung im Einkauf. Es stand dreimal auf der Tagesordnung, bevor es geführt wurde."],
       vermerk: "Rechenbeispiel mit erfundener Firma: 18.000 € Umsatz am Tag mal achtzehn Tage. Ihr Ergebnis hängt von Ausgangslage und Umsetzung ab.",
@@ -67,21 +66,12 @@ const s: FeldSeite = {
       art: "rollen", ton: "tiefe", h2: "Die Arbeit bleibt im Haus. Der Takt kommt von uns.", partner: "Steuerberater, Anwalt",
       aufgaben: [["Alle offenen Ideen auf den Tisch legen", "sie"], ["Vorhaben nach Wirkung und Aufwand ordnen", "fiaon"], ["Drei Vorhaben auswählen", "sie"], ["Schritte, Stunden und Messwerte festlegen", "fiaon"], ["Zwei Gespräche im Monat vorbereiten und führen", "fiaon"], ["Monatliche Zahlen bereitstellen", "sie"], ["Aufgaben im Betrieb umsetzen", "sie"], ["Vorlagen, Rechnungen und Vergleiche ausarbeiten", "fiaon"], ["Steuerliche und rechtliche Folgen prüfen", "partner"], ["Offenes nachhalten und benennen", "fiaon"], ["Bilanz ziehen und Übergabe aufschreiben", "fiaon"]],
     },
+    { art: "bildband", bild: "bruecke", film: "bruecke", alt: "Kommandobrücke eines Schiffs in der Dämmerung, leuchtende Instrumente vor weiter See.", satz: "Zwischen Beschluss und Ergebnis liegt ein Kalender.", zeile: "Wir halten ihn. Mit Datum, Namen und der Frage, was dazwischenkam." },
     {
       art: "umfang", h2: "Drei Monate, ein Mandat.",
       text: "Das Mandat endet nach zwölf Wochen von selbst. Eine Fortsetzung vereinbaren wir neu, wenn beide Seiten sie für sinnvoll halten.",
       enthalten: ["Auswahl der Vorhaben mit Streichliste", "Zwölf-Wochen-Plan mit Stunden und Zuständigen", "Sechs Gespräche mit Protokoll", "Ausarbeitungen zwischen den Terminen", "Messwerte und Bilanz zum Abschluss", "Alle Unterlagen in Ihrem Kundenbereich"],
-      nicht: ["Vorhaben, die über drei hinausgehen", "Arbeiten Ihres Teams", "Steuer- und Rechtsfragen, dafür Ihre Partner", "Reisekosten bei Terminen in Ihrem Haus"],
-    },
-    {
-      art: "fragen", ton: "nacht", h2: "Bevor Sie zusagen.",
-      fragen: [
-        { f: "Brauche ich vorher eine Standortbestimmung?", a: "Sie hilft, ist aber keine Bedingung. Ohne sie beginnen wir mit einem halben Tag an Ihren Zahlen und Verträgen. Mit ihr steht die Auswahl der Vorhaben oft schon nach dem ersten Gespräch." },
-        { f: "Wie viel Zeit kostet mich das?", a: "Zwei Gespräche im Monat von je einer Stunde, dazu die Arbeit an den Vorhaben. Rechnen Sie mit mindestens vier Stunden in der Woche für Sie und Ihr Team. Darunter bewegt sich zu wenig, und wir raten Ihnen, mit nur einem Vorhaben zu beginnen." },
-        { f: "Was, wenn ein Auftrag dazwischenkommt?", a: "Dann verschieben wir innerhalb der zwölf Wochen. Fällt ein ganzer Monat aus, setzen wir das Mandat einmal aus und machen danach weiter." },
-        { f: "Mit wem spreche ich?", a: "Mit einer festen Person, von der Auswahl bis zur Bilanz. Sie kennt Ihre Zahlen und muss nicht jedes Mal neu anfangen." },
-        { f: "Nehmen auch meine Führungskräfte teil?", a: "Gern, sobald sie ein Vorhaben verantworten. Das erste Gespräch führen wir mit Ihnen allein, damit alles gesagt werden kann." },
-      ],
+      nicht: ["Vorhaben, die über drei hinausgehen", "Arbeiten Ihres Teams", "Steuer- und Rechtsfragen, dafür Ihr Steuerberater und Ihr Anwalt", "Reisekosten bei Terminen in Ihrem Haus"],
     },
     {
       art: "grenzen", ton: "tiefe", h2: "Wann wir abraten.",
@@ -89,6 +79,16 @@ const s: FeldSeite = {
         { titel: "Bei akuter Geldnot", text: "Reicht die Liquidität nur noch wenige Wochen, gehört ein Fachanwalt an den Tisch, kein Quartalsplan." },
         { titel: "Bei offenen Gesellschafterfragen", text: "Solange sich die Eigentümer nicht einig sind, fehlt jedem Vorhaben der Boden. Dann klären wir zuerst das." },
         { titel: "Wenn niemand Zeit hat", text: "Ein Plan ohne Stunden ist ein Wunschzettel. Lieber beginnen wir später, dafür richtig." },
+      ],
+    },
+    {
+      art: "fragen", ton: "nacht", h2: "Bevor Sie zusagen.",
+      fragen: [
+        { f: "Brauche ich vorher eine Standortbestimmung?", a: "Sie hilft, ist aber keine Bedingung. Ohne sie beginnen wir mit einem halben Tag an Ihren Zahlen und Verträgen. Mit ihr kann die Auswahl der Vorhaben schon nach dem ersten Gespräch stehen." },
+        { f: "Wie viel Zeit kostet mich das?", a: "Zwei Gespräche im Monat von je einer Stunde, dazu die Arbeit an den Vorhaben. Rechnen Sie mit mindestens vier Stunden in der Woche für Sie und Ihr Team. Darunter bewegt sich zu wenig, und wir raten Ihnen, mit nur einem Vorhaben zu beginnen." },
+        { f: "Was, wenn ein Auftrag dazwischenkommt?", a: "Dann verschieben wir innerhalb der zwölf Wochen. Fällt ein ganzer Monat aus, setzen wir das Mandat einmal aus und machen danach weiter." },
+        { f: "Mit wem spreche ich?", a: "Mit einer festen Person, von der Auswahl bis zur Bilanz. Sie kennt Ihre Zahlen und muss nicht jedes Mal neu anfangen." },
+        { f: "Nehmen auch meine Führungskräfte teil?", a: "Gern, sobald sie ein Vorhaben verantworten. Das erste Gespräch führen wir mit Ihnen allein, damit alles gesagt werden kann." },
       ],
     },
   ],

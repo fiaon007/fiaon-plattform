@@ -15,7 +15,7 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "text", ton: "tiefe", h2: "Eine Unterzeichnung am falschen Tag.",
+      art: "text", ton: "tiefe", auge: "Die wichtigste Regel", h2: "Eine Unterschrift am falschen Tag.",
       absaetze: [
         "Ein Betrieb findet die richtige Maschine, der Händler hält das Angebot bis Freitag. Der Inhaber unterzeichnet. Am Montag erzählt ihm jemand von einem Zuschuss. Für diese Maschine ist es dann meist zu spät, und zwar unabhängig davon, wie gut das Vorhaben ist.",
         "Als Beginn gilt bei den meisten Programmen der erste verbindliche Vertrag, nicht die Lieferung und nicht die Rechnung. Planung, Bodengutachten und Genehmigungen dürfen Sie in der Regel vorher beauftragen.",
@@ -23,7 +23,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "Was als Beginn zählt", punkte: ["Kaufvertrag über eine Maschine", "Auftrag an einen Handwerker", "Erster Spatenstich", "Leasingvertrag, je nach Programm", "Meist unschädlich: Angebot, Planung, Genehmigung"] },
     },
-    { art: "werkzeug", ton: "nacht", h2: "Was für Ihr Vorhaben offensteht.", lead: "Vier Angaben genügen für eine erste Auswahl. Zu jedem Programm sehen Sie den Grund, die amtliche Quelle und, wo es eine feste Quote gibt, die Rechnung dazu.", hinweis: "Stand Dezember 2026, geprüft an den Seiten der zuständigen Stellen. Für die Unternehmensgröße zählen neben den Beschäftigten auch Umsatz und Bilanzsumme. Die Auswahl ist nicht vollständig, Programme ändern sich. Über einen Antrag entscheidet allein die zuständige Stelle.", klartext: "Der Förder-Check fragt nach Vorhaben, Bundesland, Unternehmensgröße und Stand. Die wichtigste Regel: Bei den meisten Programmen muss der Antrag vor dem ersten verbindlichen Vertrag gestellt sein. Eine Ausnahme ist die steuerliche Forschungszulage, die auch für laufende und abgeschlossene Vorhaben beantragt werden kann." },
+    { art: "werkzeug", ton: "nacht", h2: "Was für Ihr Vorhaben offensteht.", lead: "Vier Angaben genügen für eine erste Auswahl. Zu jedem Programm sehen Sie den Grund, die amtliche Quelle und, wo es eine feste Quote gibt, die Rechnung dazu.", hinweis: "Stand Dezember 2026, geprüft an den Seiten der zuständigen Stellen. Für die Unternehmensgröße zählen neben den Beschäftigten auch Umsatz und Bilanzsumme. Die Auswahl ist nicht vollständig, Programme ändern sich. Den Bescheid über einen Antrag erteilt die zuständige Stelle.", klartext: "Der Förder-Check fragt nach Vorhaben, Bundesland, Unternehmensgröße und Stand. Die wichtigste Regel: Bei den meisten Programmen muss der Antrag vor dem ersten verbindlichen Vertrag gestellt sein. Eine Ausnahme ist die steuerliche Forschungszulage, die auch für laufende und abgeschlossene Vorhaben beantragt werden kann." },
     {
       art: "fakten", ton: "papier", h2: "Vier Regeln, die über Geld entscheiden.",
       punkte: [
@@ -78,13 +78,13 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "werkstatt", film: "werkstatt", alt: "Alte Werkbank im Licht eines Fensters, darauf ein Schlüsselbund.", satz: "Das Angebot darf auf dem Tisch liegen. Der Stift noch nicht.", zeile: "Ein einziger Tag Abstand zwischen Antrag und Vertrag kann über den Zuschuss entscheiden." },
     {
-      art: "beispiel", ton: "papier", h2: "Eine Tischlerei, zwei Anträge.", lead: "Eine neue Druckluftanlage und eine selbst entwickelte Verbindung für Schallschutztüren. Zwei Vorhaben, zwei Programme, zwei verschiedene Zeitpunkte.",
+      art: "beispiel", ton: "papier", h2: "Eine Tischlerei, zwei Anträge.", lead: "Eine neue Druckluftanlage und eine selbst entwickelte Verbindung für Schallschutztüren. Für die eine muss der Antrag vor dem Auftrag gestellt sein, für die andere nicht.",
       zahlen: [{ wert: "20.000 €", label: "Zuschuss für die Druckluft: 25 % von 80.000 € förderfähigen Kosten" }, { wert: "50.400 €", label: "Forschungszulage: 35 % von 144.000 €, also 120.000 € Personalkosten und pauschal 20 % Gemeinkosten" }, { wert: "70.400 €", label: "zusammen, bei Kosten von 200.000 €" }],
       text: ["Die Druckluft wurde beantragt, bevor der Auftrag hinausging. Die Entwicklung lief schon seit Januar, und das schadet bei der Forschungszulage nicht."],
       vermerk: "Rechenbeispiel mit erfundenem Betrieb nach den Quoten von Dezember 2026. Es setzt voraus, dass beide Stellen die Kosten anerkennen und das kleine Unternehmen die höhere Forschungszulage beantragt.",
     },
     {
-      art: "rollen", ton: "nacht", h2: "Wer wofür verantwortlich ist.", partner: "Ihr Steuerberater",
+      art: "rollen", ton: "nacht", h2: "Wir schreiben, Sie prüfen und unterzeichnen.", partner: "Ihr Steuerberater",
       aufgaben: [["Vorhaben und Zeitwunsch beschreiben", "sie"], ["Programme suchen und Bedingungen prüfen", "fiaon"], ["Unternehmensgröße mit Beteiligungen ermitteln", "fiaon"], ["Bestätigungen zu Zahlen und Personalkosten", "partner"], ["Kostenplan und Beschreibung verfassen", "fiaon"], ["Angaben prüfen und Antrag unterzeichnen", "sie"], ["Rückfragen der Förderstelle vorbereiten", "fiaon"], ["Forschungszulage in der Steuererklärung ansetzen", "partner"], ["Fristen und Nachweise überwachen", "fiaon"]],
     },
     {
@@ -95,7 +95,7 @@ const s: FeldSeite = {
       nicht: ["Entscheidung über den Antrag, sie liegt bei der Förderstelle", "Steuererklärung und Bilanz, dafür Ihr Steuerberater", "Technische Gutachten und Energieaudits", "Förderprogramme außerhalb Deutschlands"],
     },
     {
-      art: "grenzen", ton: "nacht", h2: "Drei Dinge, die Sie wissen sollten.",
+      art: "grenzen", ton: "nacht", h2: "Was Sie vor dem Antrag wissen sollten.",
       punkte: [
         { titel: "Falsche Angaben sind strafbar.", text: "Subventionsbetrug beginnt bei leichtfertig unrichtigen Angaben (§ 264 Strafgesetzbuch). Deshalb schreiben wir nur, was belegt ist, und Sie bestätigen jede Zahl." },
         { titel: "Auf viele Zuschüsse besteht kein Anspruch.", text: "Mittel können ausgeschöpft sein, Programme können pausieren. Ihr Vorhaben sollte sich deshalb auch ohne Förderung rechnen." },
@@ -103,7 +103,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen zu Fördermitteln.",
       fragen: [
         { f: "Ich habe schon unterzeichnet. Ist alles verloren?", a: "Für die meisten Zuschüsse zu genau diesem Vertrag: ja. Offen bleibt die Forschungszulage, wenn eigene Entwicklung enthalten ist. Und ein zweiter, klar getrennter Abschnitt des Vorhabens kann eigene Anträge erlauben." },
         { f: "Was ist ein kleines Unternehmen im Sinn der Förderung?", a: "Weniger als fünfzig Beschäftigte und höchstens zehn Millionen Euro Jahresumsatz oder Bilanzsumme. Beteiligungen werden mitgezählt; das wird leicht übersehen und kann den Antrag zu Fall bringen." },

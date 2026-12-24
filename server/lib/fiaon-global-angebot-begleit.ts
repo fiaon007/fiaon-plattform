@@ -23,6 +23,7 @@
 //     ausdrücklich über die Fassung aus (fiaon-global-akte-komplett.ts, begleitAngebotVerknuepfen).
 //   · Das Altabo storniert dieser Code NICHT selbst (Geld nur über die vorhandenen Wege) — die Aufgabe nennt es als ersten Schritt.
 // ═══════════════════════════════════════════════════════════════════════════
+import { portraitUrl } from "@shared/fiaon-portraits";
 import { randomBytes } from "node:crypto";
 import { sqlPool } from "./db-pool";
 import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
@@ -247,7 +248,7 @@ export async function begleitKundenSicht(token: string, z: AngebotZeile, opts: {
     kunde: { anrede: k.anrede, vorname: k.vorname, nachname: k.nachname, email: k.email },
     kundeAnrede: begleitKundeAnrede(k),
     seite: begleitSeite(d),
-    ansprechpartner: begleitAnsprechpartner(d.parameter).map((p) => ({ ...p, portrait: `/portraits/${p.kuerzel}.jpg` })),
+    ansprechpartner: begleitAnsprechpartner(d.parameter).map((p) => ({ ...p, portrait: portraitUrl(p.kuerzel) })),
     uebersicht: begleitBestellUebersicht(d),
     annahme,
     annahmeBereit: fehlt.length === 0 && !opts.leitung,
@@ -494,7 +495,7 @@ export async function begleitZahlungsKontext(a: { ref?: unknown; person_id?: unk
       ]
       : [],
     ansprechTitel: "Ihre Ansprechpartner",
-    ansprechpartner: begleitAnsprechpartner(d.parameter).map((p) => ({ ...p, portrait: `/portraits/${p.kuerzel}.jpg` })),
+    ansprechpartner: begleitAnsprechpartner(d.parameter).map((p) => ({ ...p, portrait: portraitUrl(p.kuerzel) })),
   };
 }
 
@@ -540,10 +541,9 @@ export async function angebotTeilZahlungsKontext(a: { ref?: unknown; payment_ref
   // ist dort nicht „zugesagt“) und nur die Ansprechpartner aus dem Angebot (nicht das ganze Team).
   const { istKapitalCFassung } = await import("@shared/fiaon-global-angebot-kapital");
   const KC = istKapitalCFassung(t.fassung) ? await import("@shared/fiaon-global-angebot-kapital-c") : null;
-  const { portraitUrl } = await import("@shared/fiaon-portraits");
   const ansprechpartner = KC
     ? KC.kapitalCAnsprechpartner(KC.kapitalCParameterAus(json<any>(t.parameter, {}))).map((p) => ({ ...p, portrait: portraitUrl(p.kuerzel) }))
-    : ANGEBOT_ANSPRECHPARTNER.map((p) => ({ ...p, portrait: `/portraits/${p.kuerzel}.jpg` }));
+    : ANGEBOT_ANSPRECHPARTNER.map((p) => ({ ...p, portrait: portraitUrl(p.kuerzel) }));
   const ansprechTitel = KC && ansprechpartner.length === 1 ? "Ihr Ansprechpartner" : "Ihre Ansprechpartner";
   if (KC && Number(t.nr) >= 2) {
     const c = KC.kapitalCZahlungsseiteTeil2({
@@ -605,7 +605,7 @@ export async function angebotTeilZahlungsKontext(a: { ref?: unknown; payment_ref
           : { titel: "Begleitung läuft weiter", text: "Wir begleiten Ihre Gesellschaft weiter — Pflichtenkalender, Meldungen und die nächsten Schritte mit Ihnen." },
       ],
       ansprechTitel: "Ihre Ansprechpartner",
-      ansprechpartner: ANGEBOT_ANSPRECHPARTNER.map((p) => ({ ...p, portrait: `/portraits/${p.kuerzel}.jpg` })),
+      ansprechpartner: ANGEBOT_ANSPRECHPARTNER.map((p) => ({ ...p, portrait: portraitUrl(p.kuerzel) })),
     };
   }
   return {

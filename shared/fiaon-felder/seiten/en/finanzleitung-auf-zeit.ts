@@ -25,16 +25,6 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "weg", ton: "nacht", form: "linie", h2: "What a month looks like.", lead: "The routine repeats; the questions do not. Two fixed meetings, and we can be reached in between.",
-      schritte: [
-        { titel: "Figures arrive", zeit: "By the tenth working day", text: "Management accounts, bank balances, unpaid invoices. If anything is missing, we collect it from your accounts department." },
-        { titel: "We do the sums", zeit: "Two days later", text: "Comparison with the plan, a new forecast over thirteen weeks, three points that stand out." },
-        { titel: "First meeting", zeit: "Mid-month", text: "Ninety minutes on one sheet. It ends with decisions that carry a name and a date." },
-        { titel: "Acting on it", zeit: "Third week", text: "A conversation with a supplier, a paper for your bank, new payment terms. We prepare; you take the lead." },
-        { titel: "Second meeting", zeit: "Before month end", text: "Brief and by telephone: what has been done, what is stuck, what changes in the next sheet?" },
-      ],
-    },
-    {
       art: "exponat", ton: "tiefe", form: "stapel", h2: "One month’s pack.",
       lead: "Five sheets, arranged the same way every month. After two rounds you find every figure without searching.",
       vermerk: "Sample sheets with an invented company: a wholesaler, 32 employees, the month of March.",
@@ -47,7 +37,17 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "text", ton: "papier", h2: "Finance lead or advisory board?",
+      art: "weg", ton: "nacht", form: "linie", h2: "What a month looks like.", lead: "The routine repeats; the questions do not. Two fixed meetings, and we can be reached in between.",
+      schritte: [
+        { titel: "Figures arrive", zeit: "By the tenth working day", text: "Management accounts, bank balances, unpaid invoices. If anything is missing, we collect it from your accounts department." },
+        { titel: "We do the sums", zeit: "Two days later", text: "Comparison with the plan, a new forecast over thirteen weeks, three points that stand out." },
+        { titel: "First meeting", zeit: "Mid-month", text: "Ninety minutes on one sheet. It ends with decisions that carry a name and a date." },
+        { titel: "Acting on it", zeit: "Third week", text: "A conversation with a supplier, a paper for your bank, new payment terms. We prepare; you take the lead." },
+        { titel: "Second meeting", zeit: "Before month end", text: "Brief and by telephone: what has been done, what is stuck, what changes in the next sheet?" },
+      ],
+    },
+    {
+      art: "text", ton: "papier", auge: "Your choice", h2: "Finance lead or advisory board?",
       absaetze: [
         "Both roles begin with the same figures. After that their paths part. The finance lead works alongside you: it builds the forecast, prepares meetings and makes sure that decisions are carried out.",
         "The advisory board keeps its distance. It reads the pack, asks uncomfortable questions and says what it would check in your place. It suits companies where the accounting function is in place and a sounding board is missing.",
@@ -57,7 +57,15 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "steg", film: "steg", alt: "Glazed walkway between a brick building and a new building in the evening.", satz: "We stay until someone in-house can do it.", zeile: "From the fourth month your office helps produce the pack; in the sixth it produces it alone." },
     {
-      art: "vergleich", ton: "nacht", h2: "Three ways to have your figures managed.", betont: 2,
+      art: "fakten", ton: "tiefe", auge: "Three provisions", h2: "What German law expects of you.",
+      punkte: [
+        { wert: "Continuously", label: "managing directors must watch for developments that could endanger the company’s survival, and take countermeasures. That applies to a small GmbH as well.", quelle: "§ 1 Unternehmensstabilisierungsgesetz (StaRUG)", url: "https://www.gesetze-im-internet.de/starug/__1.html" },
+        { wert: "Half", label: "of the share capital lost? Then the management must call a shareholders’ meeting without delay. Those who draw up accounts only once a year notice late.", quelle: "§ 49(3) GmbH-Gesetz", url: "https://www.gesetze-im-internet.de/gmbhg/__49.html" },
+        { wert: "Three weeks", label: "at most remain, once the company can no longer pay its debts, to file for insolvency. A forecast shows the squeeze while there is still time to act.", quelle: "§ 15a Insolvenzordnung", url: "https://www.gesetze-im-internet.de/inso/__15a.html" },
+      ],
+    },
+    {
+      art: "vergleich", ton: "nacht", h2: "Three ways to run your finances.", betont: 2,
       kopf: ["", "Your own hire", "Interim", "Tax adviser only"],
       zeilen: [
         ["Start", "After months of searching", "With the next month-end close", "Already in place"],
@@ -69,19 +77,11 @@ const s: FeldSeite = {
       fuss: "The tax adviser stays in every case. A finance lead replaces neither bookkeeping nor the tax return.",
     },
     {
-      art: "fakten", ton: "tiefe", h2: "What German law expects of you.",
-      punkte: [
-        { wert: "Continuously", label: "managing directors must watch for developments that could endanger the company’s survival, and take countermeasures. That applies to a small GmbH as well.", quelle: "§ 1 Unternehmensstabilisierungsgesetz (StaRUG)", url: "https://www.gesetze-im-internet.de/starug/__1.html" },
-        { wert: "Half", label: "of the share capital lost? Then the management must call a shareholders’ meeting without delay. Those who draw up accounts only once a year notice late.", quelle: "§ 49(3) GmbH-Gesetz", url: "https://www.gesetze-im-internet.de/gmbhg/__49.html" },
-        { wert: "Three weeks", label: "at most remain, once the company can no longer pay its debts, to file for insolvency. A forecast shows the squeeze while there is still time to act.", quelle: "§ 15a Insolvenzordnung", url: "https://www.gesetze-im-internet.de/inso/__15a.html" },
-      ],
-    },
-    {
-      art: "rollen", ton: "nacht", h2: "Who leads, who calculates, who keeps the books.", partner: "Your tax adviser",
+      art: "rollen", ton: "tiefe", auge: "The division of work", h2: "Who leads, who calculates, who keeps the books.", partner: "Your tax adviser",
       aufgaben: [["Ongoing bookkeeping and management accounts", "partner"], ["Provide bank balances and open items", "sie"], ["Produce the monthly sheet and the forecast", "fiaon"], ["Explain variances, cost out proposals", "fiaon"], ["Decide", "sie"], ["Follow up on decisions", "fiaon"], ["Prepare meetings with the bank and suppliers", "fiaon"], ["Hold the meetings and sign the contracts", "sie"], ["Annual accounts and tax return", "partner"], ["Train your office and hand over the pack", "fiaon"]],
     },
     {
-      art: "umfang", h2: "Six months, clearly defined.",
+      art: "umfang", h2: "Six months, then your office takes over.",
       text: "Finance lead and advisory board have the same scope. After six months the engagement ends by itself, unless you expressly wish to continue it.",
       enthalten: ["Monthly pack of five sheets", "Forecast over thirteen weeks, renewed every month", "Two meetings a month", "Decision papers with the calculation", "Preparation for meetings with the bank and suppliers", "Training and handover to your office"],
       nicht: ["Bookkeeping, payroll and tax return", "Signing authority and access to bank accounts", "Appointment as a company director", "Documents for financing: that is the service Bank file and business financing"],
@@ -95,7 +95,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "papier", h2: "Frequently asked questions.",
+      art: "fragen", ton: "papier", h2: "Questions before the first month.",
       fragen: [
         { f: "From what size is this worthwhile?", a: "Usually from about ten employees, or as soon as several large payments coincide in a month. Below that, a business review with a forecast you keep going yourself is often enough." },
         { f: "How much time do I need for it?", a: "Two meetings, together a good two hours a month. Your office puts the documents together; after the third month that takes barely an hour." },

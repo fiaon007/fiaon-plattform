@@ -6,6 +6,7 @@ import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef
 import { FELD_UEBERSICHT, feldPfad, type FeldSprache } from "@shared/fiaon-felder/pfade";
 import { verzeichnisIn } from "@shared/fiaon-felder/register-en";
 import { WORTE } from "@shared/fiaon-felder/worte";
+import { mitPortraitStand } from "@shared/fiaon-portraits";
 
 export interface FeldWeltWerte {
   sprache: FeldSprache;
@@ -32,7 +33,22 @@ export const useWelt = () => useContext(FeldWelt);
 /** Die Wörter der Bauteile und das Verzeichnis in der Sprache der Seite. */
 export const useWorte = () => WORTE[useWelt().sprache];
 export const useVz = () => verzeichnisIn(useWelt().sprache);
-export const useBild = () => { const { bilder } = useWelt(); return (n: string, klein = false) => `${bilder}/${n}${klein ? "-s" : ""}.webp`; };
+// Porträts (p-…) tragen den Stand der Team-Fotos: Sie liegen unter festem Namen und werden 30 Tage zwischengespeichert (E-645).
+/** Überschrift satzweise (E-645): Jeder Satz wird ein eigenes Stück, das beisammen bleibt. Getrennt wird nur an „Satzzeichen, Leerzeichen,
+ *  Großbuchstabe“ — ohne Rückblick im Suchmuster, den ältere Safari nicht lesen. Der Text bleibt Zeichen für Zeichen derselbe. */
+export function Saetze({ text }: { text: string }) {
+  const t: string[] = []; let von = 0;
+  for (let i = 0; i < text.length - 2; i++) if (".?!".includes(text[i]) && text[i + 1] === " " && /\p{Lu}/u.test(text[i + 2])) { t.push(text.slice(von, i + 1)); von = i + 2; }
+  t.push(text.slice(von));
+  // „US-Gesellschaft“, „E-2-Visum“: Nach einer kurzen Vorsilbe mit Bindestrich bricht die Zeile nicht (am Handy doch, dort zählt die Breite).
+  const fest = (x: string) => x.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}{/^\p{L}{1,3}-\p{L}/u.test(w) ? <span className="nb">{w}</span> : w}</Fragment>);
+  return t.length < 2 ? <>{fest(text)}</> : <>{t.map((x, i) => <Fragment key={i}>{i > 0 && " "}<span className="st">{fest(x)}</span></Fragment>)}</>;
+}
+/** Bilder, die unter altem Namen neu gesetzt wurden: Der Stand sorgt dafür, dass der Browser die neue Datei holt (30 Tage Zwischenspeicher). */
+const BILD_STAND: Record<string, string> = { delaware: "2026-12-24", stadt: "2026-12-24", terrasse: "2026-12-24", etage: "2026-12-24", schaufenster: "2026-12-24" };
+/** Filme, die am 24.12.2026 neu geschnitten wurden (vor und zurück statt Überblendung am Schleifen-Ende, die Doppelbilder zeigte). */
+const FILM_STAND = new Set(["delaware", "florida", "ankunft", "stadt", "terrasse", "miami", "wyoming", "bibliothek", "dachstuhl", "lager", "rechner", "sessel", "strasse", "treppe", "zahnrad"]);
+export const useBild = () => { const { bilder } = useWelt(); return (n: string, klein = false) => { const u = `${bilder}/${n}${klein ? "-s" : ""}.webp`; return n.startsWith("p-") ? mitPortraitStand(u) : BILD_STAND[n] ? `${u}?v=${BILD_STAND[n]}` : u; }; };
 
 export const ruhig = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -129,7 +145,7 @@ export function Szene({ bild, film, alt = "", lage, eilig = false, klasse = "" }
   const b = useBild(); const { bilder } = useWelt(); const v = useRef<HTMLVideoElement>(null); const [laeuft, setLaeuft] = useState(false);
   useEffect(() => {
     const el = v.current; if (!el || ruhig()) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!el.src) el.src = `${bilder}/${film}.mp4`; el.play().then(() => setLaeuft(true)).catch(() => {}); } else el.pause(); }, { rootMargin: "10% 0px" });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!el.src) el.src = `${bilder}/${film}.mp4${film && FILM_STAND.has(film) ? "?v=2026-12-24" : ""}`; el.play().then(() => setLaeuft(true)).catch(() => {}); } else el.pause(); }, { rootMargin: "10% 0px" });
     io.observe(el); return () => io.disconnect();
   }, [film, bilder]);
   const stil = lage ? { objectPosition: lage } : undefined;

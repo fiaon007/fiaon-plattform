@@ -9,9 +9,9 @@ const s: FeldSeite = {
   held: {
     form: "geteilt", bild: "strasse", alt: "Drei Menschen führen FIAON Global.",
     bilder: [
-      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Gespräche und Betreuung der Klienten", ziel: "#menschen" },
-      { bild: "p-justin", name: "Justin Schwarzott", zeile: "Gründer und Director", nachweis: "Porträt mit KI erstellt", ziel: "#menschen" },
-      { bild: "p-daniel", name: "Daniel Stripling", zeile: "Ihr erster Kontakt am Telefon", ziel: "#menschen" },
+      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Gespräche und Betreuung der Klienten", ziel: "#k-anlaesse" },
+      { bild: "p-justin", name: "Justin Schwarzott", zeile: "Gründer und Director", nachweis: "Porträt mit KI erstellt", ziel: "#k-anlaesse" },
+      { bild: "p-daniel", name: "Daniel Stripling", zeile: "Ihr erster Kontakt am Telefon", ziel: "#k-anlaesse" },
     ],
     h1: "Drei Namen,", h1b: "ein Haus.",
     lead: "FIAON Global ist eine internationale Unternehmensberatung mit Sitz in London. Wir sind jung, wir sind wenige, und Sie wissen, mit wem Sie sprechen.",
@@ -20,7 +20,7 @@ const s: FeldSeite = {
   abschnitte: [
     { art: "satz", ton: "nacht", text: "Wir helfen Unternehmern über Grenzen. Von einem Markt in den nächsten, von einer Generation zur anderen, von der Idee zur Finanzierung.", dazu: "Der Schwerpunkt liegt in den USA: eigene Gesellschaft, Firmenkarten, Kapital. Darum herum ist gewachsen, was Inhaber auf diesem Weg brauchen." },
     {
-      art: "lagen", ton: "tiefe", form: "streifen", h2: "Wer Ihr Mandat trägt.",
+      art: "lagen", ton: "tiefe", form: "streifen", auge: "Die Menschen", h2: "Wer Ihr Mandat trägt.",
       punkte: [
         { titel: "Justin Schwarzott", text: "Hat FIAON gegründet und ist als Director im britischen Handelsregister eingetragen. Führt Erstgespräche und verantwortet jedes Mandat. Porträt mit KI erstellt.", bild: "p-justin" },
         { titel: "Florentine Lombardi", text: "Führt Gespräche mit Klienten und begleitet sie nach der Unterschrift weiter. Wer bei uns ein Mandat hat, kennt ihre Stimme.", bild: "p-florentine" },
@@ -28,14 +28,14 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "werkzeug", ton: "papier", h2: "Prüfen Sie uns zuerst.", lead: "Sechs Angaben über uns. Zu jeder die Stelle, an der sie nicht von uns steht oder an der Sie uns darauf festlegen können.",
+      art: "werkzeug", ton: "papier", auge: "Register und Impressum", h2: "Prüfen Sie uns zuerst.", lead: "Sechs Angaben über uns, jede mit Fundstelle: im britischen Register, das nicht wir führen, oder im Impressum, auf das Sie uns festlegen können.",
       hinweis: "Registerangaben gelesen am 23. Dezember 2026. Das britische Register führt die gemeldeten Angaben, prüft sie aber nicht auf Richtigkeit.",
       klartext: "Firma: FIAON LTD, private limited company. Nummer im Companies House: 17318250. Eingetragen am 3. Juli 2026, Status aktiv. Anschrift: 128 City Road, London EC1V 2NX. Director: Justin Schwarzott. Telefon: +49 89 41434379. Das vollständige Impressum steht auf fiaon.com.",
     },
     {
-      art: "text", ton: "nacht", h2: "Warum es uns gibt.",
+      art: "text", ton: "tiefe", h2: "Warum es uns gibt.",
       absaetze: [
-        "Ein großes Haus schickt Ihnen für diese Fragen ein Team und eine Rechnung, die dazu passt. Ein Formulardienst schickt Ihnen einen Link. Dazwischen liegt der Betrieb mit zehn, dreißig oder achtzig Menschen, dessen Inhaber beides nicht gebrauchen kann.",
+        "Ein großes Haus schickt Ihnen ein Team und eine Rechnung, die dazu passt. Ein Formulardienst schickt Ihnen einen Link. Dazwischen liegt der Betrieb mit zehn, dreißig oder achtzig Menschen, dessen Inhaber beides nicht gebrauchen kann.",
         "Für ihn arbeiten wir. Mit festem Honorar, mit einem Menschen am Telefon und mit Partnern, die für Recht und Steuern zugelassen sind.",
         "Gegründet wurde die Gesellschaft im Juli 2026. Wir schreiben das hin, weil Sie es ohnehin im Register finden.",
       ],
@@ -56,12 +56,12 @@ const s: FeldSeite = {
         { f: "Wer beantwortet rechtliche und steuerliche Fragen?", a: "Partner mit eigener Zulassung, die Sie selbst beauftragen. Wir sind eine Unternehmensberatung, keine Kanzlei." },
         { f: "Warum eine britische Gesellschaft?", a: "London liegt zwischen Europa und Amerika, und dort arbeiten wir. Das Register ist öffentlich und ohne Anmeldung einsehbar." },
         { f: "Sitzen Sie auch in München oder Miami?", a: "Dort haben wir Rufnummern, keine Büros. Sitz der Gesellschaft ist London. Treffen vereinbaren wir, wo es für Ihr Vorhaben sinnvoll ist." },
-        { f: "Sind die Bilder auf dieser Seite echt?", a: "Die Porträts von Florentine Lombardi und Daniel Stripling beruhen auf Fotos, das von Justin Schwarzott entstand mit KI aus Fotos von ihm. Alle drei sind in Nachtblau eingefärbt. Die Szenen und Gebäude auf unseren Leistungsseiten sind mit KI erstellt." },
+        { f: "Sind die Bilder auf dieser Seite echt?", a: "Die Porträts von Florentine Lombardi und Daniel Stripling beruhen auf Fotos, das von Justin Schwarzott entstand mit KI aus Fotos von ihm. Alle drei stehen vor demselben nachtblauen Studio-Hintergrund, der nachträglich eingesetzt wurde. Die Szenen und Gebäude auf unseren Leistungsseiten sind mit KI erstellt." },
       ],
     },
   ],
   verwandt: ["so-arbeiten-wir", "erstgespraech", "us-firmengruendung"],
-  schluss: { h2: "Lernen Sie uns kennen.", text: "Dreißig Minuten am Telefon oder per Video. Sie sprechen mit einem der drei Menschen von dieser Seite.", bild: "strasse" },
+  schluss: { h2: "Lernen Sie uns kennen.", text: "Dreißig Minuten am Telefon oder per Video. Sie sprechen mit einem der drei Menschen von dieser Seite.", bild: "london" },
   quellen: [{ titel: "Companies House, FIAON LTD, Nummer 17318250", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" }],
 };
 export default s;

@@ -10,12 +10,12 @@ const s: FeldSeite = {
   held: {
     form: "spalte", bild: "halle", film: "halle", alt: "Bright, empty production hall with a single new machine.", lage: "42% 50%",
     h1: "First the application,", h1b: "then the contract.",
-    lead: "A sales contract signed too early can cost you the entire grant. We check which programmes fit your project and put the steps in the right sequence.",
+    lead: "A purchase contract signed too early can cost you the entire grant. We check which programmes fit your project and put the steps in the right sequence.",
     werkzeug: { titel: "Grant check", zeile: "Project, federal state, size, progress" },
   },
   abschnitte: [
     {
-      art: "text", ton: "tiefe", h2: "A signature on the wrong day.",
+      art: "text", ton: "tiefe", auge: "The most important rule", h2: "A signature on the wrong day.",
       absaetze: [
         "A business finds the right machine; the supplier holds the quotation until Friday. The owner signs. On Monday someone mentions a grant. For this machine it is then usually too late, however good the project may be.",
         "In most programmes the start is the first binding contract, not the delivery and not the invoice. Planning, soil surveys and permits may as a rule be commissioned beforehand.",
@@ -23,9 +23,9 @@ const s: FeldSeite = {
       ],
       seite: { titel: "What counts as the start", punkte: ["Purchase contract for a machine", "Job awarded to a tradesperson", "Breaking ground", "Lease contract, depending on the programme", "Usually harmless: quotation, planning, permit"] },
     },
-    { art: "werkzeug", ton: "nacht", h2: "What is open to your project.", lead: "Four details are enough for a first selection. For each programme you see the reason, the official source and, where there is a fixed rate, the calculation that goes with it.", hinweis: "As at December 2026, checked against the websites of the bodies responsible. For company size, turnover and balance sheet total count alongside the number of employees. The selection is not complete, and programmes change. The body responsible alone decides on an application.", klartext: "The grant check asks for the project, the federal state, the company size and the progress made. The most important rule: in most programmes the application must be filed before the first binding contract. One exception is the tax-based research allowance, which can also be applied for when a project is under way or already completed." },
+    { art: "werkzeug", ton: "nacht", h2: "What is open to your project.", lead: "Four details are enough for a first selection. For each programme you see the reason, the official source and, where there is a fixed rate, the calculation that goes with it.", hinweis: "As at December 2026, checked against the websites of the bodies responsible. For company size, turnover and balance sheet total count alongside the number of employees. The selection is not complete, and programmes change. The decision notice on an application is issued by the body responsible.", klartext: "The grant check asks for the project, the federal state, the company size and the progress made. The most important rule: in most programmes the application must be filed before the first binding contract. One exception is the tax-based research allowance, which can also be applied for when a project is under way or already completed." },
     {
-      art: "fakten", ton: "papier", h2: "Four rules that decide about money.",
+      art: "fakten", ton: "papier", h2: "Four rules the money depends on.",
       punkte: [
         { wert: "25%", label: "of the investment is the federal rate for small companies on efficient motors, pumps, fans and compressed air; for medium-sized companies it is 20%. Each measure must come to at least €2,000.", quelle: "BAFA, Energy and Resource Efficiency, Module 1, as at December 2026", url: "https://www.bafa.de/DE/Energie/Energieeffizienz/Energieeffizienz_und_Prozesswaerme/Modul1_Querschnittstechnologien/modul1_querschnittstechnologien_node.html" },
         { wert: "35%", label: "is the rate of the tax-based research allowance for small and medium-sized companies on application; in all other cases it is 25%. The application to the tax office remains possible for four years after the financial year.", quelle: "Certification Body for Research Allowance, as at December 2026", url: "https://www.bescheinigung-forschungszulage.de/neu-hier" },
@@ -44,7 +44,7 @@ const s: FeldSeite = {
     },
     { art: "satz", ton: "nacht", text: "Grants are not a gift. They are a contract with deadlines, evidence and an audit at the end.", dazu: "Those who know this beforehand receive no post that surprises them." },
     {
-      art: "exponat", ton: "papier", form: "stapel", h2: "What is in your folder at the end.",
+      art: "exponat", ton: "papier", form: "stapel", h2: "What your folder holds at the end.",
       lead: "Five sheets accompany a project from the first check to the last piece of evidence.",
       vermerk: "Sample sheets with an invented business: a joinery, 24 employees, a new compressed-air system and a development of its own.",
       punkte: [
@@ -61,7 +61,7 @@ const s: FeldSeite = {
         { titel: "Check", zeit: "Two weeks", text: "Project, location, size and funding already received. After that it is settled what fits." },
         { titel: "Apply", zeit: "Two to four weeks", text: "Quotations, cost plan and description. You confirm the details and submit." },
         { titel: "Wait", zeit: "The body sets the duration", text: "During this time we answer queries and make sure that no contract comes into being too early." },
-        { titel: "Carry out", zeit: "To your plan", text: "Orders may now go out. We report changes to the project before they happen." },
+        { titel: "Carry out", zeit: "To your plan", text: "Contracts may now be signed. We report changes to the project before they happen." },
         { titel: "Provide evidence", zeit: "After completion", text: "Invoices, payments, photographs. In most programmes the grant is paid only after that." },
       ],
     },
@@ -78,13 +78,13 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "werkstatt", film: "werkstatt", alt: "Old workbench in the light of a window, a bunch of keys lying on it.", satz: "The quotation may be on the table. The pen not yet.", zeile: "A single day between application and contract can decide whether there is a grant." },
     {
-      art: "beispiel", ton: "papier", h2: "One joinery, two applications.", lead: "A new compressed-air system and a joint for soundproof doors developed in-house. Two projects, two programmes, two different points in time.",
+      art: "beispiel", ton: "papier", h2: "One joinery, two applications.", lead: "A new compressed-air system and a joint for soundproof doors developed in-house. For one, the application must be filed before the contract; for the other, it need not be.",
       zahlen: [{ wert: "€20,000", label: "grant for the compressed air: 25% of €80,000 in eligible costs" }, { wert: "€50,400", label: "research allowance: 35% of €144,000, that is €120,000 in staff costs and a flat 20% for overheads" }, { wert: "€70,400", label: "together, on costs of €200,000" }],
       text: ["The compressed air was applied for before the contract was signed. The development had been running since January, and with the research allowance that does no harm."],
       vermerk: "Worked example with an invented business, using the rates of December 2026. It assumes that both bodies accept the costs and that the small company applies for the higher research allowance.",
     },
     {
-      art: "rollen", ton: "nacht", h2: "Who is responsible for what.", partner: "Your tax adviser",
+      art: "rollen", ton: "nacht", h2: "We write, you check and sign.", partner: "Your tax adviser",
       aufgaben: [["Describe the project and the timing you want", "sie"], ["Search for programmes and check the conditions", "fiaon"], ["Determine company size including shareholdings", "fiaon"], ["Confirmations of figures and staff costs", "partner"], ["Write the cost plan and the description", "fiaon"], ["Check the details and sign the application", "sie"], ["Prepare answers to queries from the funding body", "fiaon"], ["Claim the research allowance in the tax return", "partner"], ["Monitor deadlines and evidence", "fiaon"]],
     },
     {
@@ -95,7 +95,7 @@ const s: FeldSeite = {
       nicht: ["The decision on the application; it rests with the funding body", "Tax return and annual accounts; these are for your tax adviser", "Technical surveys and energy audits", "Support programmes outside Germany"],
     },
     {
-      art: "grenzen", ton: "nacht", h2: "Three things you should know.",
+      art: "grenzen", ton: "nacht", h2: "What you should know before applying.",
       punkte: [
         { titel: "False statements are a criminal offence.", text: "Subsidy fraud begins with recklessly incorrect statements (§ 264 Strafgesetzbuch, the German Criminal Code). That is why we write only what is evidenced, and you confirm every figure." },
         { titel: "There is no entitlement to many grants.", text: "Budgets can be exhausted, programmes can pause. Your project should therefore pay its way without funding as well." },
@@ -103,11 +103,11 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Frequently asked questions.",
+      art: "fragen", ton: "tiefe", h2: "Questions about grants.",
       fragen: [
         { f: "I have already signed. Is everything lost?", a: "For most grants relating to exactly this contract: yes. The research allowance remains open if the project includes development of your own. And a second, clearly separate phase of the project can allow applications of its own." },
-        { f: "What is a small company for the purposes of funding?", a: "Fewer than fifty employees and no more than ten million euros in annual turnover or balance sheet total. Shareholdings are counted in; this is often overlooked and can bring the application down." },
-        { f: "When does the money arrive?", a: "With a grant, as a rule after completion and evidence. So you pay first. How that works without a squeeze is something we calculate in the timetable." },
+        { f: "What is a small company for the purposes of funding?", a: "Fewer than fifty employees and no more than ten million euros in annual turnover or balance sheet total. Shareholdings are counted in; this is easily overlooked and can bring the application down." },
+        { f: "When does the money arrive?", a: "With a grant, as a rule after completion and evidence. So you pay first. We work out in the timetable how that goes without a cash squeeze." },
         { f: "Are there grants in Austria or Switzerland too?", a: "Yes, but under rules of their own. Our service covers programmes for sites in Germany. For other countries we name the public body responsible." },
         { f: "Can we file the application ourselves?", a: "Yes, at any time. You can commission the check alone and then submit by yourselves. The result is written so that this is possible." },
       ],

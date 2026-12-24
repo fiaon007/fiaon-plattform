@@ -14,8 +14,8 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "exponat", ton: "papier", form: "tisch", h2: "Five documents for a calm year.",
-      lead: "Administration can be seen on paper: for every duty there is, in the end, a proof in the file of your company.",
+      art: "exponat", ton: "papier", form: "tisch", auge: "The file at year end", h2: "Five documents for a calm year.",
+      lead: "Administration shows on paper: in the end, your company’s file holds proof for every duty.",
       vermerk: "Sample sheets with an invented company. Fees and dates according to official sources, as at December 2026.",
       punkte: [
         { titel: "The deadline calendar", text: "Every duty with its date, its authority and the person responsible.", blatt: { titel: "Deadlines 2027", unter: "Nordlicht Goods LLC, Delaware, formed in March 2025", teile: [{ t: "tabelle", kopf: ["Date", "Duty", "Body"], z: [["15 April", "Form 5472 with Form 1120", "IRS"], ["1 June", "Annual tax for 2026", "Delaware"], ["March", "Registered Agent", "Delaware"], ["with the tax return", "Shareholding abroad", "Tax office"]] }, { t: "zwischen", s: "Responsible" }, { t: "text", s: "We look after the first three lines. The fourth is taken on by your tax adviser; we supply the documents." }] } },
@@ -25,8 +25,17 @@ const s: FeldSeite = {
         { titel: "The annual overview", text: "One page for you and your tax adviser at home.", blatt: { titel: "The year on one page", unter: "As at 31 December", teile: [{ t: "haken", z: [["Filing with the IRS", true], ["Delaware annual tax", true], ["Registered Agent renewed", true], ["Addresses checked", true], ["Documents to the tax adviser", true]] }, { t: "text", s: "Status in the register: good standing. Open items: none." }] } },
       ],
     },
-    { art: "werkzeug", ton: "tiefe", h2: "The year of your company.", lead: "Choose the state and the month of formation. The ring shows the dates; the centre names the next one.", hinweis: "Calculated for an LLC that was formed in the previous year or earlier and uses the calendar year. If an IRS date falls on a weekend or a public holiday, the next working day applies.", klartext: "The deadline ring shows the annual dates of a US LLC: Form 5472 with Form 1120 on 15 April, or Form 1065 on 15 March where there are several members. Florida requires the Annual Report between 1 January and 1 May, Delaware the annual tax on 1 June, Wyoming the Annual Report on the first day of the month of formation. Where there are accounts outside the US, the FBAR may be added on 15 April; where payments go to US contractors, Form 1099-NEC on 31 January." },
+    { art: "werkzeug", ton: "tiefe", h2: "Your company’s year.", lead: "Choose the state and the month of formation. The ring shows the dates; the centre names the next one.", hinweis: "Calculated for an LLC that was formed in the previous year or earlier and uses the calendar year. If an IRS date falls on a weekend or a public holiday, the next working day applies.", klartext: "The deadline ring shows the annual dates of a US LLC: Form 5472 with Form 1120 on 15 April, or Form 1065 on 15 March where there are several members. Florida requires the Annual Report between 1 January and 1 May, Delaware the annual tax on 1 June, Wyoming the Annual Report on the first day of the month of formation. Where there are accounts outside the US, the FBAR may be added on 15 April; where payments go to US contractors, Form 1099-NEC on 31 January." },
     { art: "satz", ton: "nacht", text: "Nobody misses a deadline on purpose. It is missed because the letter went to an address you no longer have, in a language that sounds like advertising.", dazu: "That is why the administration is half dates and half post." },
+    {
+      art: "fakten", ton: "tiefe", h2: "Why the dates matter.",
+      punkte: [
+        { wert: "US$25,000", label: "is what the IRS can assess for a missing or substantially incomplete Form 5472", quelle: "IRS, Instructions for Form 5472, December 2026", url: "https://www.irs.gov/instructions/i5472" },
+        { wert: "October", label: "The extended deadline ends on the fifteenth, provided Form 7004 was filed by 15 April at the latest", quelle: "IRS, Instructions for Form 7004", url: "https://www.irs.gov/instructions/i7004" },
+        { wert: "US$10,000", label: "in accounts outside the US: if the total is above that on a single day, the FBAR falls due for the LLC", quelle: "IRS, page on the FBAR, as at July 2026", url: "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar" },
+        { wert: "Exempt", label: "Companies formed in the US have been exempt from reporting their owners to FinCEN since March 2025, and for good since August 2026", quelle: "FinCEN, Beneficial Ownership Information", url: "https://www.fincen.gov/boi" },
+      ],
+    },
     {
       art: "vergleich", ton: "papier", h2: "What your state requires.", lead: "Three states, three rules. The filing with the IRS comes on top in every case.",
       kopf: ["", "Delaware", "Florida", "Wyoming"],
@@ -49,16 +58,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fakten", ton: "tiefe", h2: "Why the dates matter.",
-      punkte: [
-        { wert: "US$25,000", label: "is what the IRS can assess for a missing or substantially incomplete Form 5472", quelle: "IRS, Instructions for Form 5472, December 2026", url: "https://www.irs.gov/instructions/i5472" },
-        { wert: "October", label: "The extended deadline ends on the fifteenth, provided Form 7004 was filed by 15 April at the latest", quelle: "IRS, Instructions for Form 7004", url: "https://www.irs.gov/instructions/i7004" },
-        { wert: "US$10,000", label: "in accounts outside the US: if the total is above that on a single day, the FBAR falls due for the LLC", quelle: "IRS, page on the FBAR, as at July 2026", url: "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar" },
-        { wert: "Exempt", label: "Companies formed in the US have been exempt from reporting their owners to FinCEN since March 2025, and for good since August 2026", quelle: "FinCEN, Beneficial Ownership Information", url: "https://www.fincen.gov/boi" },
-      ],
-    },
-    {
-      art: "lagen", ton: "nacht", form: "paar", h2: "Who hands the deadlines to us.",
+      art: "lagen", ton: "tiefe", form: "paar", auge: "Who it is for", h2: "Who hands the deadlines to us.",
       punkte: [
         { titel: "Clients in their second year", text: "In the first year, annual administration is part of the formation engagement. After that you decide afresh whether we carry on." },
         { titel: "Owners with no time for official post", text: "The business is running; the company is a means to an end. Forms from Ogden, Utah, should not get in the way." },
@@ -78,13 +78,13 @@ const s: FeldSeite = {
       nicht: ["Running bookkeeping for the company", "Income tax in the US, should the LLC earn profits there", "Tax return and reporting in your country of residence", "Catching up on earlier years"],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Frequently asked questions.",
+      art: "fragen", ton: "nacht", h2: "Questions about annual administration.",
       fragen: [
         { f: "What is a Registered Agent?", a: "The point of receipt in the state that the law requires. Courts and authorities may serve documents there. Without a Registered Agent the LLC loses its good standing, and documents served reach nobody." },
         { f: "Do I have to pay tax in the US?", a: "Form 5472 is an information filing, not a tax return with a payment. Whether tax arises in the US or at home depends on where and how you do business. The US accountant and your tax adviser clarify that together." },
-        { f: "What applies if the LLC has two owners?", a: "Then the IRS as a rule treats it as a partnership. Instead of Form 5472, Form 1065 is due, and as early as 15 March. The ring above shows the difference." },
+        { f: "What applies if the LLC has two owners?", a: "Then the IRS generally treats it as a partnership. Instead of Form 5472, Form 1065 is due, and as early as 15 March. The ring above shows the difference." },
         { f: "Does the administration renew by itself?", a: "No. In good time before the end we ask whether you wish to continue. If you do not reply, we remind you of the open duties but do not carry them out without an instruction." },
-        { f: "Can I take on deadlines myself?", a: "Yes. You can file the annual report yourself and leave only the filing with the IRS to us. We settle the scope in the call." },
+        { f: "Can I take on deadlines myself?", a: "Yes. You can file the annual report yourself and leave only the filing with the IRS to us. We agree the division of tasks in the call." },
         { f: "How long do you keep the documents?", a: "The file stays in your portal for the duration of the administration. After that you receive it complete as a download. Keep it for as long as audit periods are running in the US or at home." },
       ],
     },

@@ -10,26 +10,26 @@ const s: FeldSeite = {
   held: {
     form: "weit", bild: "ankunft", film: "ankunft", alt: "Dark sea in the early morning, the outline of an American coastal city on the horizon.", lage: "60% 40%",
     h1: "Your company", h1b: "in the US.",
-    lead: "You choose the state and the name. We file your LLC, gather every document and apply for the tax numbers. The company belongs to you alone.",
+    lead: "You choose the state and the name; we file your LLC, gather every document and apply for the tax numbers. The company belongs to you alone.",
     werkzeug: { titel: "Choose your state", zeile: "Three states, for and against" },
   },
   abschnitte: [
-    { art: "satz", ton: "nacht", text: "A US company comes into being at a counter you cannot see from Europe. We stand at it, with your documents in the right sequence.", dazu: "No residence, no minimum capital, no notary appointment. Instead: deadlines, forms and an authority in another time zone." },
+    { art: "satz", ton: "nacht", text: "A US company comes into being at a counter you cannot see from Europe. We stand at that counter, with your documents in the right sequence.", dazu: "No residence, no minimum capital, no notary appointment. Instead: deadlines, forms and an authority in another time zone." },
     { art: "werkzeug", ton: "tiefe", h2: "Delaware, Florida or Wyoming.", lead: "The state determines fees, deadlines and how banks read your company. Three entries are enough to see the differences.", hinweis: "State fees in US dollars, as at December 2026. The choice is yours; through the fee calculator you form in Delaware, and we agree a formation in Florida or Wyoming with you in a call.", klartext: "Delaware: US$110 formation fee, US$400 annual tax due on 1 June, with the express service generally registered after one to two working days, familiar to banks and investors. Florida: US$125 formation fee, US$138.75 annual report by 1 May, registration at present often after about two weeks, the natural choice for business in Florida. Wyoming: US$100 formation fee, at least US$60 a year, often registered the same day, members are not listed in the public register." },
     {
-      art: "exponat", ton: "nacht", form: "stapel", bild: "tisch", h2: "Five documents. After that, your company exists.",
+      art: "exponat", ton: "nacht", form: "stapel", bild: "tisch", auge: "The formation file", h2: "Five documents. After that, your company exists.",
       lead: "Banks, payment services and contracting parties in the US ask for the same papers. They are in your portal as soon as they have been issued.",
       vermerk: "Sample sheets with an invented company. The structure follows the documents of your engagement.",
       punkte: [
         { titel: "The certificate of formation", text: "The Certificate of Formation, called Articles of Organization in Florida. With it, the state registers your company.", blatt: { titel: "Certificate of Formation", unter: "State of Delaware, Limited Liability Company", teile: [{ t: "tabelle", z: [["Name", "Example Harbor LLC"], ["State", "Delaware"], ["Registered agent", "named"], ["Filed", "12 January 2027"], ["File number", "0000000"]] }, { t: "text", s: "The name of the limited liability company is Example Harbor LLC." }, { t: "stempel", s: "Filed" }] } },
-        { titel: "The operating agreement", text: "The company agreement: who decides, who is entitled to the profit, what applies when a member leaves. As a rule the bank asks for it too.", blatt: { titel: "Operating Agreement", unter: "Example Harbor LLC", teile: [{ t: "liste", z: ["Member: 100% with the owner", "Management: by the member", "Contribution: US$10,000", "Distributions: by resolution", "Liability: limited to the company’s assets", "Dissolution: by written resolution"] }, { t: "text", s: "Eleven articles, in English, with a German reading version for your records." }] } },
+        { titel: "The operating agreement", text: "The company agreement: who decides, who is entitled to the profit, what applies when a member leaves. The bank usually asks for it too.", blatt: { titel: "Operating Agreement", unter: "Example Harbor LLC", teile: [{ t: "liste", z: ["Member: 100% with the owner", "Management: by the member", "Contribution: US$10,000", "Distributions: by resolution", "Liability: limited to the company’s assets", "Dissolution: by written resolution"] }, { t: "text", s: "Eleven articles, in English, with a German reading version for your records." }] } },
         { titel: "The EIN tax number", text: "Your company’s identification number at the US tax authority. Without it, no business account. We file the application on Form SS-4 and follow it through.", blatt: { titel: "Employer Identification Number", unter: "Internal Revenue Service", teile: [{ t: "zahl", w: "00-0000000", l: "The company’s EIN, sample" }, { t: "haken", z: [["Form SS-4 prepared", true], ["Signed by the owner", true], ["Filed", true], ["Letter from the authority received", true]] }] } },
-        { titel: "Agent, address, telephone", text: "Every state requires an address for service within the state, the registered agent. Added to that are your US business address and a US telephone number.", blatt: { titel: "Your US office", unter: "Included in the first year", teile: [{ t: "tabelle", z: [["Registered agent", "active"], ["US business address", "active"], ["US telephone number", "+1 000 000 0000"], ["Incoming post", "2 letters, scanned"]] }, { t: "zwischen", s: "Most recently received" }, { t: "liste", z: ["Letter from the tax authority", "Confirmation from the state"] }] } },
-        { titel: "The calendar of duties", text: "Every deadline of the first year, with its date and the person responsible. Those who know it pay no late fees.", blatt: { titel: "Your deadlines in the first year", unter: "Company in Delaware", teile: [{ t: "plan", spalten: ["I", "II", "III", "IV"], z: [["Formation and EIN", 1, 1], ["US filing", 2, 1], ["Annual tax", 2, 1], ["Registered agent", 4, 1]] }, { t: "tabelle", z: [["15 April", "Form 5472 with Form 1120"], ["1 June", "Annual tax, US$400"]] }] } },
+        { titel: "Agent, address, telephone", text: "Every state requires an address for service within the state, the registered agent. To this we add your US business address and a US telephone number.", blatt: { titel: "Your US office", unter: "Included in the first year", teile: [{ t: "tabelle", z: [["Registered agent", "active"], ["US business address", "active"], ["US telephone number", "+1 000 000 0000"], ["Incoming post", "2 letters, scanned"]] }, { t: "zwischen", s: "Most recently received" }, { t: "liste", z: ["Letter from the tax authority", "Confirmation from the state"] }] } },
+        { titel: "The compliance calendar", text: "Every deadline of the first year, with its date and the person responsible. Those who know it pay no late fees.", blatt: { titel: "Your deadlines in the first year", unter: "Company in Delaware", teile: [{ t: "plan", spalten: ["I", "II", "III", "IV"], z: [["Formation and EIN", 1, 1], ["US filing", 2, 1], ["Annual tax", 2, 1], ["Registered agent", 4, 1]] }, { t: "tabelle", z: [["15 April", "Form 5472 with Form 1120"], ["1 June", "Annual tax, US$400"]] }] } },
       ],
     },
     {
-      art: "lagen", ton: "tiefe", form: "streifen", h2: "What entrepreneurs use it for.",
+      art: "lagen", ton: "tiefe", form: "streifen", h2: "What entrepreneurs use their US company for.",
       punkte: [
         { titel: "Selling in the US", text: "Large US customers prefer to contract with a US company. Invoices in dollars, liability in the US, a contracting party in the same jurisdiction.", bild: "hafen" },
         { titel: "Online retail", text: "Marketplaces, payment services and warehousing partners often work with a US company and its EIN without detours.", bild: "schaufenster" },
@@ -39,17 +39,17 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "weg", ton: "nacht", form: "klebend", h2: "From choosing the name to the tax number.", lead: "You see each status in your portal. Questions are answered by one person who has known your project from the start.",
+      art: "weg", ton: "nacht", form: "klebend", h2: "From the name to the tax number.", lead: "You see each status in your portal. Questions are answered by one person who has known your project from the start.",
       schritte: [
         { titel: "Proposal and agreement", zeit: "At the start", text: "You request your proposal, read the full agreement and sign online. We begin once your payment has arrived.", bild: "mappe" },
         { titel: "Name and passport", zeit: "Your details", text: "You give us three preferred names and upload your passport. We check in the state register whether the first name can still be taken.", bild: "eingang" },
-        { titel: "Filing with the state", zeit: "At the state", text: "We file the formation through our partners in the US, state fee included. Delaware offers an express service, Florida does not.", bild: "delaware" },
+        { titel: "Filing with the state", zeit: "At the state", text: "We file the formation through our partners in the US, state fee included. Delaware has an express service, Florida does not.", bild: "delaware" },
         { titel: "Operating agreement and address", zeit: "After registration", text: "You receive the operating agreement, registered agent, US business address and telephone number. Every document arrives ready for your signature.", bild: "archiv" },
-        { titel: "EIN and, where needed, ITIN", zeit: "At the tax authority", text: "We apply for the company’s tax number. Your personal tax number follows after our ITIN check, if you need one.", bild: "nacht" },
+        { titel: "EIN, and ITIN if needed", zeit: "At the tax authority", text: "We apply for the company’s tax number. Your personal tax number follows after our ITIN check, if you need one.", bild: "nacht" },
       ],
     },
     {
-      art: "vergleich", ton: "papier", h2: "Seen beside the GmbH.", lead: "The two can be run side by side: the GmbH for Europe, the LLC for the US.", betont: 2,
+      art: "vergleich", ton: "papier", h2: "The LLC beside the GmbH.", lead: "The two can be run side by side: the GmbH for Europe, the LLC for the US.", betont: 2,
       kopf: ["", "German GmbH", "US LLC"],
       zeilen: [
         ["Minimum capital", "€25,000", "none"],
@@ -79,26 +79,26 @@ const s: FeldSeite = {
       art: "umfang", h2: "Formation and first year in one engagement.",
       text: "Your personal proposal sets out services, fee and the full agreement before you sign.",
       stufen: [{ name: "Formation and first year", text: "State fee, registered agent, address and telephone are included." }, { name: "Annual administration", text: "From the second year, on request. It does not renew automatically." }],
-      enthalten: ["Filing with the state, including the state fee", "Operating agreement and formation documents", "Applications for the EIN and, after the ITIN check, the ITIN", "Registered agent, US business address and US telephone number", "First annual US filing by a US accountant (CPA)", "Calendar of duties and first annual report to the state"],
+      enthalten: ["Filing with the state, including the state fee", "Operating agreement and formation documents", "Applications for the EIN and, after the ITIN check, the ITIN", "Registered agent, US business address and US telephone number", "First annual US filing by a US accountant (CPA)", "Compliance calendar and first annual report to the state"],
       nicht: ["Fees and interest charged by issuers and institutions", "Taxes in the US and in your country of residence", "Priority handling, on request", "A second registration in a further state"],
     },
     {
       art: "grenzen", ton: "tiefe", h2: "What a US company does not change.",
       punkte: [
-        { titel: "Your tax liability", text: "If you manage the company from home, it is as a rule liable to tax there. In Germany you report the formation to the tax office under § 138 AO." },
+        { titel: "Your tax liability", text: "If you manage the company from home, it is generally liable to tax there. In Germany you report the formation to the tax office under § 138 AO." },
         { titel: "Your right of residence", text: "An LLC is not a visa. Anyone who wants to work in the US for their own company needs a suitable status, such as E-2." },
-        { titel: "Your business idea", text: "The engagement is meant for projects with real activity. Whether it suits yours is something we clarify in the initial call." },
+        { titel: "Your business idea", text: "The engagement is meant for projects with real activity. We clarify in the initial call whether it suits yours." },
       ],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Frequently asked questions.",
+      art: "fragen", ton: "nacht", h2: "Questions about formation.",
       fragen: [
         { f: "Do I have to travel to the US for the formation?", a: "No, neither for the formation nor for the company’s tax number. Some banks accept account applications online, others require an appointment in person. We prepare both with you." },
         { f: "How long does registration take?", a: "That is set by the state: Wyoming online generally the same day, Delaware with the express service generally after one to two working days, Florida at present often after about two weeks. The EIN follows once the tax authority has processed the application." },
         { f: "What is the difference between an LLC and a corporation?", a: "The LLC is lean and can be drafted freely; it suits trade, services and holding stakes in other companies. The corporation has a board and shares and is often expected by investors. Our engagement provides for the LLC." },
         { f: "Can I change the state later?", a: "It is possible, but it takes effort: depending on the state, the company is moved or formed anew. That is why the choice comes first, and we go through it with you." },
-        { f: "I already have an LLC. Can FIAON take it over?", a: "Yes. We check its condition, make up what was missed and look after it from then on. There is a separate service for this: “Take over an existing US company”." },
-        { f: "Am I listed as owner in the public register?", a: "In Wyoming and Delaware the certificate of formation does not, as a rule, name the members. Florida publishes the persons who manage the company. To the bank and the tax authority you identify yourself in every case." },
+        { f: "I already have an LLC. Can FIAON take it over?", a: "Yes. We check its condition, catch up on what was missed and look after it from then on. There is a separate service for this: “Take over an existing US company”." },
+        { f: "Am I listed as owner in the public register?", a: "In Wyoming and Delaware the certificate of formation does not, as a rule, name the members. Florida publishes the persons who manage the company. You identify yourself to the bank and the tax authority in every case." },
       ],
     },
   ],

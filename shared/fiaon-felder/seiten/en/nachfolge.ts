@@ -14,9 +14,9 @@ const s: FeldSeite = {
     werkzeug: { titel: "See the value range", zeile: "Five points that move it" },
   },
   abschnitte: [
-    { art: "satz", ton: "nacht", text: "At some point the question arises of who unlocks the door in the morning when you no longer do. It deserves more than a sales brochure. It deserves time, figures and someone who listens.", dazu: "Five years ahead is not early; it is a good time. But even those who want to hand over this year have more options than it first appears." },
+    { art: "satz", ton: "nacht", text: "At some point the question arises of who unlocks the door in the morning when you no longer do. It deserves more than a sales brochure. It deserves time, figures and someone who listens.", dazu: "Five years before the handover is a good time to begin. But even those who want to hand over this year have more options than it first appears." },
     {
-      art: "fakten", ton: "papier", h2: "You are not alone with this question.",
+      art: "fakten", ton: "papier", h2: "You are not alone in asking.",
       punkte: [
         { wert: "545,000", label: "small and medium-sized companies in Germany want to settle their succession by the end of 2029.", quelle: "KfW Research, 9 January 2026", url: KFW },
         { wert: "569,000", label: "do not plan for the business to continue in the same period. For the first time, that is more than those looking for a successor.", quelle: "KfW Research, 9 January 2026", url: KFW },
@@ -24,16 +24,13 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "vergleich", ton: "tiefe", h2: "Three routes, one business.", lead: "Who takes over determines almost everything that follows. We think each route through to the end with you before you choose one.",
-      kopf: ["", "Family", "Employees", "Outside buyer"],
-      zeilen: [
-        ["Knows the business", "since childhood", "from daily work", "from the documents"],
-        ["Where the money comes from", "gift, instalments or an annuity", "own funds, bank, instalments to you", "own funds and bank"],
-        ["What it needs most", "an open conversation with all the children", "time to learn to lead", "confidentiality to the very end"],
-        ["What tends to be overlooked", "compulsory shares of the estate and taxes", "who fills the gap in the team", "how long you will still be needed"],
-        ["Your role afterwards", "point of contact for a time", "mentor with a fixed end date", "agreed handover period"],
+      art: "lagen", ton: "tiefe", auge: "On an owner’s mind", form: "paar", h2: "What we talk about first.", lead: "Before the figures come questions that appear on no balance sheet.",
+      punkte: [
+        { titel: "What becomes of my people?", text: "When a business is transferred, the employment relationships pass to the new owner with all their rights. Beyond that, much can be agreed if it is raised early." },
+        { titel: "Does my name stay on the door?", text: "That is yours to decide. For some owners it is a condition; for others it is a relief when the name comes down." },
+        { titel: "Will it be enough for the years afterwards?", text: "We calculate from life backwards: what you need each month, what tax takes, what the business would have to bring in." },
+        { titel: "And if nobody is found?", text: "An orderly closure is a dignified ending too. We tell you early if that route is the better one." },
       ],
-      fuss: "On inheritance law and taxes you speak to your lawyer and your tax adviser. We prepare the figures for those conversations.",
     },
     {
       art: "werkzeug", ton: "nacht", h2: "What your business might be worth.",
@@ -42,7 +39,7 @@ const s: FeldSeite = {
       klartext: "The calculator adjusts the profit for the owner’s salary, multiplies it by an assumed range of multiples and deducts bank debt. Five points shift the range: management without the owner, a broad customer base, recurring work, tidy accounts and a team that stays.",
     },
     {
-      art: "exponat", ton: "tiefe", form: "stapel", bild: "werkstatt", h2: "The file that speaks for your business.",
+      art: "exponat", ton: "tiefe", auge: "The sales file", form: "stapel", bild: "werkstatt", h2: "What speaks for your business.",
       lead: "Anyone who wants to take over asks the same questions every time. Well prepared, you answer them once, in writing and without haste.",
       vermerk: "Sample sheets with an invented business.",
       punkte: [
@@ -54,26 +51,29 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "papier", form: "paar", h2: "What we talk about first.", lead: "Before the figures come questions that appear on no balance sheet.",
-      punkte: [
-        { titel: "What becomes of my people?", text: "When a business is transferred, the employment relationships pass to the new owner with all their rights. Beyond that, much can be agreed if it is raised early." },
-        { titel: "Does my name stay on the door?", text: "That is yours to decide. For some owners it is a condition; for others it is a relief when the name comes down." },
-        { titel: "Will it be enough for the years afterwards?", text: "We calculate from life backwards: what you need each month, what tax takes, what the business would have to bring in." },
-        { titel: "And if nobody is found?", text: "An orderly closure is a dignified ending too. We tell you early if that route is the better one." },
+      art: "vergleich", ton: "papier", h2: "Three routes, one business.", lead: "Who takes over determines almost everything that follows. We think each route through to the end with you before you choose one.",
+      kopf: ["", "Family", "Employees", "Outside buyer"],
+      zeilen: [
+        ["Knows the business", "since childhood", "from daily work", "from the documents"],
+        ["Where the money comes from", "gift, instalments or an annuity", "own funds, bank, instalments to you", "own funds and bank"],
+        ["What it needs most", "an open conversation with all the children", "time to learn to lead", "confidentiality to the very end"],
+        ["What tends to be overlooked", "compulsory shares of the estate and taxes", "who fills the gap in the team", "how long you will still be needed"],
+        ["Your role afterwards", "point of contact for a time", "mentor with a fixed end date", "agreed handover period"],
       ],
+      fuss: "On inheritance law and taxes you speak to your lawyer and your tax adviser. We prepare the figures for those conversations.",
     },
     {
-      art: "weg", ton: "nacht", form: "klebend", h2: "From the first cup of coffee to the key.", lead: "How long it takes depends on you, the business and the interested parties. Think in quarters more than in weeks.",
+      art: "weg", ton: "nacht", form: "klebend", h2: "From the first cup of coffee to the key.", lead: "How long it takes depends on you, the business and the interested parties. Think in quarters rather than weeks.",
       schritte: [
         { titel: "Sort out", zeit: "Preparation", text: "We read three sets of annual accounts, the contracts and the personnel records. Whatever a buyer would object to, you put right beforehand, not during the negotiation.", bild: "werkstatt" },
         { titel: "Search", zeit: "The approach", text: "First within the business and among people you know, then among suitable businesses and through business transfer platforms. Always anonymous until you agree.", bild: "frankfurt" },
         { titel: "Meet and negotiate", zeit: "The talks", text: "We prepare every meeting, check that the funding is evidenced and record what was discussed. Your lawyer drafts the purchase agreement.", bild: "saal" },
-        { titel: "Hand over", zeit: "The first year", text: "Customers, suppliers and employees learn of it in the right sequence. We accompany the agreed plan until you are no longer needed.", bild: "pass" },
+        { titel: "Hand over", zeit: "The first year", text: "Customers, suppliers and employees learn of it in the right sequence. We see the agreed plan through until you are no longer needed.", bild: "pass" },
       ],
     },
     {
       art: "rollen", ton: "tiefe", h2: "You run the business. We run the project.", partner: "Lawyer and tax adviser",
-      aufgaben: [["Say what matters to you in the handover", "sie"], ["Provide three sets of annual accounts, contracts and the lease", "sie"], ["Adjust the earnings and give reasons for the value range", "fiaon"], ["Write the short profile and the full file", "fiaon"], ["Approach interested parties and ask for proof of funds", "fiaon"], ["Collect and file confidentiality agreements", "fiaon"], ["Calculate the tax consequences", "partner"], ["Draft and negotiate the purchase agreement", "partner"], ["Draw up the handover plan and accompany it", "fiaon"], ["Choose the successor", "sie"]],
+      aufgaben: [["Say what matters to you in the handover", "sie"], ["Provide three sets of annual accounts, contracts and the lease", "sie"], ["Adjust the earnings and give reasons for the value range", "fiaon"], ["Write the short profile and the full file", "fiaon"], ["Approach interested parties and ask for proof of funds", "fiaon"], ["Collect and file confidentiality agreements", "fiaon"], ["Calculate the tax consequences", "partner"], ["Draft and negotiate the purchase agreement", "partner"], ["Draw up the handover plan and see it through", "fiaon"], ["Choose the successor", "sie"]],
     },
     {
       art: "umfang", h2: "Three parts, each on its own.",
@@ -84,7 +84,7 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "pass", film: "pass", alt: "A road winds over a mountain pass into the next valley.", satz: "A good farewell is one after which everyone comes to work on Monday." },
     {
-      art: "grenzen", ton: "tiefe", h2: "What we tell you plainly.",
+      art: "grenzen", ton: "tiefe", auge: "Three limits", h2: "What we tell you plainly.",
       punkte: [
         { titel: "Not every business finds someone", text: "Some businesses find a successor within months, some never do. After the preparation we give you our assessment before any further costs arise." },
         { titel: "No sales out of a crisis", text: "If a business cannot pay its debts or is close to that point, it belongs first with an insolvency lawyer. We say so in the initial call." },
@@ -92,7 +92,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Frequently asked questions.",
+      art: "fragen", ton: "nacht", h2: "Questions before the handover.",
       fragen: [
         { f: "Will anyone find out that I want to sell?", a: "Only those you approve. The short profile gives neither name nor place. Every interested party signs a confidentiality agreement, and you see their name before they see yours." },
         { f: "When do I tell my employees?", a: "Usually shortly before or shortly after signing, in person and by you. Key people can be brought in earlier. We set the timing together." },

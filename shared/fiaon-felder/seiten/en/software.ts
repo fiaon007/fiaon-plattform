@@ -14,20 +14,20 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "werkzeug", ton: "papier", h2: "Could you answer today?", lead: "Nine lines from the form with which companies in the US take on new suppliers. Answer as things stand today.",
+      art: "werkzeug", ton: "papier", auge: "The self-test", h2: "Could you answer today?", lead: "Nine lines from the form with which companies in the US take on new suppliers. Answer as things stand today.",
       hinweis: "The form is a reconstruction. Every company has its own, and the subjects resemble one another.",
       klartext: "Nine subjects: tax form W-9 or W-8BEN-E, an account in US dollars, liability insurance with cover in the US, a master agreement under the law of a state, evidence of information security, a data processing agreement, availability during US hours, an address in the US and invoices carrying a PO number. For each subject it says what is meant and who helps with it.",
     },
     { art: "satz", ton: "nacht", text: "No customer in America pays for your source code. They pay for someone still picking up the telephone tomorrow.", dazu: "A company in the country, a contract in their language and a number with their area code tell them exactly that." },
     {
-      art: "fakten", ton: "tiefe", h2: "Two forms, one difference.",
+      art: "fakten", ton: "tiefe", auge: "W-9 and W-8BEN-E", h2: "Two forms, one difference.",
       punkte: [
         { wert: "W-9", label: "With this form a payee gives its customer the US tax number. Usual when your US company issues the invoice.", quelle: "IRS, Form W-9", url: "https://www.irs.gov/forms-pubs/about-form-w-9" },
         { wert: "W-8BEN-E", label: "With this form a foreign company documents its status for US withholding tax. Usual when your business invoices directly from Europe.", quelle: "IRS, Form W-8BEN-E", url: "https://www.irs.gov/forms-pubs/about-form-w-8-ben-e" },
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Where software firms come to us.",
+      art: "lagen", ton: "nacht", form: "zeilen", h2: "What software firms come to us with.",
       punkte: [
         { titel: "The first large US customer asks for a contract.", text: "With a company in the US, by the end of the month please. We tell you what is feasible by then and what is not.", bild: "stadt" },
         { titel: "Investors ask for a Delaware company.", text: "Before you move, tax at home has to be on the table. Presentation, model and data room follow after that.", bild: "saal" },

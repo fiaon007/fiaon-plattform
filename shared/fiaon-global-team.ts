@@ -37,7 +37,7 @@ export const GLOBAL_TEAM: readonly GlobalTeamPerson[] = [
 ];
 
 /** Stand der Fotos: Die Dateien liegen 30 Tage im Browser-Speicher — neue Bilder unter altem Namen brauchen einen neuen Stand (E-645: einheitlicher Navy-Studio-Stil). */
-const FOTO_STAND = "2026-12-24";
+const FOTO_STAND = "2026-12-24-2";
 
 /** Kleines Porträt (168 × 168 px, WebP) — für Kacheln und Avatare. */
 export function teamFoto(kuerzel: string): string {

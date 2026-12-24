@@ -14,19 +14,32 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "text", ton: "tiefe", h2: "You take over more than a balance sheet.",
+      art: "text", ton: "tiefe", auge: "Instead of starting up", h2: "You take over more than a balance sheet.",
       absaetze: ["Whoever founds a company starts with a blank sheet. Whoever takes one over is handed a written one: customers who keep coming back, people who know how things are done, contracts nobody reads any more, and habits that are written down nowhere.", "That is the advantage and, at the same time, the task. A business you take over earns money from the first day. It also brings with it everything the previous owner left undone.", "That is why, with us, the review comes before the negotiation and the arithmetic before the enthusiasm."],
       seite: { titel: "What passes with the keys", punkte: ["Employment relationships with all their rights", "Orders in hand and warranty obligations", "Tenancy, leasing and supply contracts", "The reputation, for better and for worse", "Knowledge, for as long as the people stay"] },
     },
     {
-      art: "weg", ton: "nacht", form: "linie", h2: "Five steps to taking over.",
-      schritte: [
-        { titel: "Search profile", zeit: "What fits", text: "Sector, region, size, your own funds and the question of what you yourself can bring to it." },
-        { titel: "Selection", zeit: "Who is worth a look", text: "Business sale platforms, direct approaches and the network of our partners. You see a short list, not a long one." },
-        { titel: "Review", zeit: "What adds up", text: "Accounts, customers, staff, contracts, owner. Every open question goes to the other side in writing." },
-        { titel: "Structure", zeit: "What holds up", text: "Purchase sum, instalments and funds put together so that the business can service them even in a weak year." },
-        { titel: "Taking over", zeit: "What remains", text: "Your lawyer writes the contract; we write the plan for the first hundred days." },
+      art: "lagen", ton: "nacht", auge: "Who it is for", form: "streifen", h2: "Four buyers, four starting points.",
+      punkte: [
+        { titel: "The master craftsman already in the firm", text: "You know every customer, but not yet a balance sheet. We translate the figures and prepare the conversation with the owner that nobody else starts.", bild: "werkstatt" },
+        { titel: "The business that wants to grow", text: "A second site, a missing trade, a team with experience. What matters is whether the two firms fit each other.", bild: "bruecke" },
+        { titel: "The professional with a plan", text: "Twenty years in industry, funds of your own, the wish for something of your own. Here the work begins with the search profile.", bild: "terrasse" },
+        { titel: "The company from abroad", text: "An acquisition in Germany or Switzerland replaces the laborious work of building up locally. We take on registers, language and local custom.", bild: "zuerich" },
       ],
+    },
+    {
+      art: "fakten", ton: "tiefe", auge: "Liability by law", h2: "What the new owner answers for.",
+      punkte: [
+        { wert: "§ 25 HGB", label: "Whoever continues a commercial business under its previous name is liable for its existing debts. A different agreement is effective against creditors only if it has been entered in the commercial register and published, or notified to them.", quelle: "German Commercial Code (Handelsgesetzbuch), as at December 2026", url: "https://www.gesetze-im-internet.de/hgb/__25.html" },
+        { wert: "§ 75 AO", label: "For business taxes arising since the start of the previous year, the acquirer is liable with the assets taken over if the business passes as a whole.", quelle: "Fiscal Code of Germany (Abgabenordnung), as at December 2026", url: "https://www.gesetze-im-internet.de/ao_1977/__75.html" },
+        { wert: "§ 613a BGB", label: "The employment relationships pass to the new owner with all rights and obligations.", quelle: "German Civil Code (Bürgerliches Gesetzbuch), as at December 2026", url: "https://www.gesetze-im-internet.de/bgb/__613a.html" },
+      ],
+    },
+    {
+      art: "werkzeug", ton: "nacht", h2: "Does the business earn what it costs?",
+      lead: "Spread the purchase sum across three sources and set how long repayment runs. The business answers year by year.",
+      hinweis: "The calculation uses equal repayments and leaves out interest; the financing institution will tell you what that comes to. The result is a test calculation based on your assumptions. No data is sent.",
+      klartext: "The calculator divides the purchase sum into own funds, a bank loan and a seller’s loan, and sets the yearly repayment against the earnings of the business, including for a weak year. This shows whether the structure holds up or whether the term, the funds or the purchase sum have to change.",
     },
     {
       art: "exponat", ton: "papier", form: "tisch", h2: "Four sheets before you say yes.",
@@ -40,37 +53,31 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "werkzeug", ton: "nacht", h2: "Does the business earn what it costs?",
-      lead: "Spread the purchase sum across three sources and set how long repayment runs. The business answers year by year.",
-      hinweis: "The calculation uses equal repayments and leaves out interest; the financing institution will tell you what that comes to. The result is a test calculation based on your assumptions. No data is sent.",
-      klartext: "The calculator divides the purchase sum into own funds, a bank loan and a seller’s loan, and sets the yearly repayment against the earnings of the business, including for a weak year. This shows whether the structure holds up or whether the term, the funds or the purchase sum have to change.",
-    },
-    {
-      art: "fakten", ton: "tiefe", h2: "What the new owner answers for.",
-      punkte: [
-        { wert: "§ 25 HGB", label: "Whoever continues a commercial business under its previous name is liable for its existing debts. A different agreement is effective against creditors only if it has been entered in the commercial register and published, or notified to them.", quelle: "German Commercial Code (Handelsgesetzbuch), as at December 2026", url: "https://www.gesetze-im-internet.de/hgb/__25.html" },
-        { wert: "§ 75 AO", label: "For business taxes arising since the start of the previous year, the acquirer is liable with the assets taken over if the business passes as a whole.", quelle: "Fiscal Code of Germany (Abgabenordnung), as at December 2026", url: "https://www.gesetze-im-internet.de/ao_1977/__75.html" },
-        { wert: "§ 613a BGB", label: "The employment relationships pass to the new owner with all rights and obligations.", quelle: "German Civil Code (Bürgerliches Gesetzbuch), as at December 2026", url: "https://www.gesetze-im-internet.de/bgb/__613a.html" },
+      art: "weg", ton: "nacht", form: "linie", h2: "Five steps to taking over.",
+      schritte: [
+        { titel: "Search profile", zeit: "What fits", text: "Sector, region, size, your own funds and the question of what you yourself can bring to it." },
+        { titel: "Selection", zeit: "Who is worth a look", text: "Business sale platforms, direct approaches and the network of our partners. You see a short list, not a long one." },
+        { titel: "Review", zeit: "What adds up", text: "Accounts, customers, staff, contracts, owner. Every open question goes to the other side in writing." },
+        { titel: "Structure", zeit: "What holds up", text: "Purchase sum, instalments and funds put together so that the business can service them even in a weak year." },
+        { titel: "Taking over", zeit: "What remains", text: "Your lawyer writes the contract; we write the plan for the first hundred days." },
       ],
     },
     { art: "satz", ton: "papier", text: "The most important figure is in no sales brochure: what is left when the previous owner leaves, the largest customer hesitates and the old press has to be replaced?", dazu: "If the business still holds up then, you have found the right company." },
-    {
-      art: "lagen", ton: "nacht", form: "streifen", h2: "Four buyers, four starting points.",
-      punkte: [
-        { titel: "The master craftsman already in the firm", text: "You know every customer, but not yet a balance sheet. We translate the figures and prepare the conversation with the owner that nobody else starts.", bild: "werkstatt" },
-        { titel: "The business that wants to grow", text: "A second site, a missing trade, a team with experience. What matters is whether the two firms fit each other.", bild: "bruecke" },
-        { titel: "The professional with a plan", text: "Twenty years in industry, funds of your own, the wish for something of your own. Here the work begins with the search profile.", bild: "terrasse" },
-        { titel: "The company from abroad", text: "An acquisition in Germany or Switzerland replaces the laborious build-up on the spot. We take on registers, language and local custom.", bild: "zuerich" },
-      ],
-    },
     {
       art: "beispiel", ton: "tiefe", h2: "Business B was bigger. Business A holds up.", lead: "An engineer is torn between two metalworking firms. The larger one turns over almost twice as much, half of it with a single customer.",
       zahlen: [{ wert: "€82,000", label: "is left at business A each year after repayment, for interest, taxes and reserves" }, { wert: "€63,000", label: "would be left at business B, as long as the large customer stays" }, { wert: "−€79,000", label: "is the gap there as soon as that customer leaves while repayment carries on" }],
       vermerk: "Worked example with invented companies. The same structure for both: one fifth own funds, three fifths from the bank over ten years, one fifth as a seller’s loan over five years. The assumption is that half the turnover goes when the customer does, and the earnings with it.",
     },
     {
-      art: "rollen", ton: "papier", h2: "Who reads which page at the table.", partner: "Your lawyer",
+      art: "rollen", ton: "nacht", h2: "Who reads which page at the table.", partner: "Your lawyer",
       aufgaben: [["Set the search profile and your own funds", "sie"], ["Search for suitable businesses and approach them", "fiaon"], ["Adjust and compare the accounts", "fiaon"], ["Assess customers, staff and machinery", "fiaon"], ["Check owner and company in the registers", "fiaon"], ["Propose purchase sum and structure", "fiaon"], ["Prepare the documents for the bank", "fiaon"], ["Settle liability, warranties and rights of withdrawal", "partner"], ["Draft the purchase agreement", "partner"], ["Talk to the owner about the handover period", "sie"], ["Sign or keep searching", "sie"]],
+    },
+    {
+      art: "umfang", h2: "Support through to signature.",
+      text: "If you walk away from a company after the review, our work ends at that point. A no at the right moment is part of the service.",
+      stufen: [{ name: "Search and review", text: "Search profile, selection, review report for the shortlist, structure of the purchase sum." }, { name: "Completion", text: "Negotiation, the meeting with the bank and the handover through to your first day as owner." }],
+      enthalten: ["Search via sale platforms and direct approaches", "Review report with traffic light and effect on the purchase sum", "Documents for the meeting with your bank", "Support during the negotiation", "Plan for the first hundred days"],
+      nicht: ["Purchase agreement: that is for your lawyer", "Tax structuring: that is for your tax adviser", "Technical surveys of machinery and buildings", "Notary and register costs"],
     },
     {
       art: "grenzen", ton: "nacht", h2: "What we do not take on.",
@@ -81,14 +88,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "umfang", h2: "Support through to signature.",
-      text: "If you walk away from a company after the review, our work ends at that point. A no at the right moment is part of the service.",
-      stufen: [{ name: "Search and review", text: "Search profile, selection, review report for the shortlist, structure of the purchase sum." }, { name: "Completion", text: "Negotiation, the meeting with the bank and the handover through to your first day as owner." }],
-      enthalten: ["Search via sale platforms and direct approaches", "Review report with traffic light and effect on the purchase sum", "Documents for the meeting with your bank", "Support during the negotiation", "Plan for the first hundred days"],
-      nicht: ["Purchase agreement: that is for your lawyer", "Tax structuring: that is for your tax adviser", "Technical surveys of machinery and buildings", "Notary and register costs"],
-    },
-    {
-      art: "fragen", ton: "tiefe", h2: "Frequently asked questions.",
+      art: "fragen", ton: "tiefe", h2: "Questions before the acquisition.",
       fragen: [
         { f: "How much money of my own do I need?", a: "There is no fixed threshold. The more funds of your own, the calmer the instalments and the better the conversation with the bank. The tool above shows how each split affects the business." },
         { f: "What is a seller’s loan?", a: "The previous owner leaves part of the purchase sum outstanding and receives it in instalments. That eases your financing and shows that the owner, too, believes in the business. The lawyer settles the security for it." },

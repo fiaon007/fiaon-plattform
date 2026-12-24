@@ -71,7 +71,7 @@ type AbschnittArt =
   | { art: "fakten"; ton: Ton; h2: string; punkte: { wert: string; label: string; quelle: string; url: string }[] }
   | { art: "text"; ton: Ton; h2: string; absaetze: string[]; seite?: { titel: string; punkte: string[] } }
   /** Was zur Leistung gehört und was nicht — ohne Beträge (Justin, 23.12.2026: „Keine Honorare“). */
-  | { art: "umfang"; h2: string; text: string; stufen?: { name: string; text: string }[]; enthalten: string[]; nicht: string[] }
+  | { art: "umfang"; h2: string; text: string; stufen?: { name: string; text: string }[]; /** „wahl“: Die Stufen sind Varianten, kein Nacheinander: Punkte statt Ziffern. */ stufenArt?: "wahl"; enthalten: string[]; nicht: string[] }
   | { art: "grenzen"; ton: Ton; h2: string; punkte: { titel: string; text: string }[] }
   | { art: "fragen"; ton: Ton; h2: string; fragen: { f: string; a: string }[] };
 /** Jeder Abschnitt darf eine eigene Augenzeile tragen (kleine Zeile über der Überschrift). Fehlt sie, steht dort das Wort

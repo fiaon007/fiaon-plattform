@@ -1,10 +1,11 @@
 // EINE LEISTUNGSSEITE IM A-STIL (E-633): Bühne, Wegweiser „Auf dieser Seite“, Abschnitte aus den Daten, verwandte Leistungen, Schluss mit Team.
 import type { CSSProperties, ReactNode } from "react";
 import type { Abschnitt, FeldSeite as Daten } from "@shared/fiaon-felder/typen";
+import { mitPortraitStand } from "@shared/fiaon-portraits";
 import { AbschnittAnsicht } from "./Abschnitte";
 import Held from "./Held";
 import { Fuss, Kopf } from "./Rahmen";
-import { Pfeil, Szene, ruhig, useBild, useDa, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
+import { Pfeil, Saetze, Szene, ruhig, useBild, useDa, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
 import "@/styles/felder.css";
 
 const TEAM = [["justin", "Justin Schwarzott"], ["florentine", "Florentine Lombardi"], ["daniel", "Daniel Stripling"]] as const;
@@ -20,7 +21,8 @@ const hin = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); docum
 /** „Auf dieser Seite“: die Kapitel in der Reihenfolge der Seite. Steht einmal unter der Bühne und klebt nicht. */
 function Inhalt({ abschnitte, ziele }: { abschnitte: Abschnitt[]; ziele: (string | undefined)[] }) {
   const t = useWorte(); const da = useDa<HTMLOListElement>("0px 0px -4% 0px");
-  const kapitel = abschnitte.flatMap((a, i) => (ziele[i] ? [{ id: ziele[i]!, name: t.kapitel[a.art] }] : []));
+  // Trägt ein Abschnitt eine eigene Augenzeile („Die Menschen“), heißt auch sein Sprung so; sonst das Wort seiner Art.
+  const kapitel = abschnitte.flatMap((a, i) => (ziele[i] ? [{ id: ziele[i]!, name: a.auge || t.kapitel[a.art] }] : []));
   if (kapitel.length < 3) return null;
   return <nav className="fl-inhalt" aria-label={t.inhalt}><p className="fl-auge">{t.inhalt}</p><ol className="gleit eng" ref={da}>{kapitel.map((k) => <li key={k.id}><a href={`#${k.id}`} onClick={hin(k.id)}>{k.name}</a></li>)}</ol></nav>;
 }
@@ -35,9 +37,9 @@ function Verwandt({ slugs }: { slugs: string[] }) {
 export function Schluss({ h2, text, bild, handlung = "gespraech" }: { h2: string; text: string; bild: string; handlung?: "gespraech" | "angebot" }) {
   const w = useWelt(); const t = useWorte(); const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>();
   return (
-    <section className="fl-schluss" data-ton="nacht"><Szene bild={bild} />
-      <div className="worte gleit" ref={da}><p className="fl-auge">{t.auge.schluss}</p><h2>{h2}</h2><p>{text}</p><a className="fl-knopf" href={handlung === "angebot" ? w.angebot : w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>{t.handlung[handlung].titel}<i aria-hidden="true"><Pfeil /></i></a><small>{t.handlung[handlung].zeile}</small></div>
-      <div className="fl-team gleit" ref={da2}>{TEAM.map(([k, n], i) => <figure key={k} style={{ "--i": i } as CSSProperties}><img src={`${w.bilder}/${k}.jpg`} alt={t.portraet(n, k === "justin")} loading="lazy" /><figcaption><b>{n}</b>{t.team[k].split(" · ").map((z) => <span key={z}>{z}</span>)}{k === "justin" && <span>{t.portraetKi}</span>}</figcaption></figure>)}</div>
+    <section className="fl-schluss" data-ton="nacht"><div className="band-bild"><Szene bild={bild} /></div>
+      <div className="worte gleit" ref={da}><p className="fl-auge">{t.auge.schluss}</p><h2 className={h2.length > 30 ? "lang" : undefined}><Saetze text={h2} /></h2><p>{text}</p><a className="fl-knopf" href={handlung === "angebot" ? w.angebot : w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>{t.handlung[handlung].titel}<i aria-hidden="true"><Pfeil /></i></a><small>{t.handlung[handlung].zeile}</small></div>
+      <div className="fl-team gleit" ref={da2}>{TEAM.map(([k, n], i) => <figure key={k} style={{ "--i": i } as CSSProperties}><img src={mitPortraitStand(`${w.bilder}/${k}.jpg`)} alt={t.portraet(n, k === "justin")} loading="lazy" /><figcaption><b>{n}</b>{t.team[k].split(" · ").map((z) => <span key={z}>{z}</span>)}{k === "justin" && <span>{t.portraetKi}</span>}</figcaption></figure>)}</div>
     </section>
   );
 }

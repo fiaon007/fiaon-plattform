@@ -13,8 +13,19 @@ const s: FeldSeite = {
     werkzeug: { titel: "Draw up your plan", zeile: "From your projects and hours" },
   },
   abschnitte: [
+    { art: "satz", ton: "nacht", text: "Strategy means, first of all, leaving things out. Seven projects at once make seven projects begun. Three that are finished change a company.", dazu: "That is why we begin not with a vision but with a list of what to drop." },
     {
-      art: "exponat", ton: "tiefe", form: "stapel", bild: "saal", h2: "A plan that is used every week.",
+      art: "lagen", ton: "tiefe", form: "zeilen", auge: "Possible projects", h2: "What can be shifted in one quarter.",
+      punkte: [
+        { titel: "The cash position can breathe again.", text: "Payment terms, interim payments, reminders. Not an exciting subject, but one that shows in the bank balance.", bild: "muenzen" },
+        { titel: "It runs without you too.", text: "A second management level, clear authority, a holiday without phone calls. The precondition for almost everything else.", bild: "empfang" },
+        { titel: "The next market is being prepared.", text: "From the intention to a decision paper: customers, costs, legal form, timetable.", bild: "hafen" },
+        { titel: "The offering becomes sharper.", text: "Fewer items, a better margin, a costing that everyone in sales understands.", bild: "werkstatt" },
+      ],
+    },
+    { art: "werkzeug", ton: "papier", h2: "Do your projects fit into twelve weeks?", lead: "Choose at most three projects and the hours you and your team really have each week. The plan does the sums.", hinweis: "Hours per project are assumptions for businesses with five to fifty employees. In the engagement we estimate them with you.", klartext: "There are eight projects to choose from, such as shortening payment terms, a second management level, recalculating what you charge or preparing a market entry. The hours needed and the weekly hours available produce a plan over twelve weeks with six sessions. If time runs short, the plan names the missing hours." },
+    {
+      art: "exponat", ton: "tiefe", form: "stapel", bild: "saal", auge: "The working file", h2: "A plan that is used every week.",
       lead: "Four sheets that change as progress is made. You will find them in your client portal at any time.",
       vermerk: "Samples from an invented engagement. Neither the business nor the figures exist.",
       punkte: [
@@ -24,8 +35,6 @@ const s: FeldSeite = {
         { titel: "The measures", text: "Two figures per project. After four weeks nobody reads more than that.", blatt: { titel: "Is anything moving?", unter: "Week one compared with week ten", teile: [{ t: "kurve", p: [52, 51, 49, 46, 44, 41, 38, 36, 35, 34], von: "Week one", bis: "Week ten" }, { t: "text", s: "Average time until invoices are paid, in days." }, { t: "tabelle", kopf: ["", "Start", "Today"], z: [["Items in stock", "4,180", "3,410"], ["Decisions landing with the owner", "11 a day", "4 a day"]] }] } },
       ],
     },
-    { art: "satz", ton: "nacht", text: "Strategy means, first of all, leaving things out. Seven projects at once make seven projects begun. Three that are finished change a company.", dazu: "That is why we begin not with a vision but with a list of what to drop." },
-    { art: "werkzeug", ton: "papier", h2: "Do your projects fit into twelve weeks?", lead: "Choose at most three projects and the hours you and your team really have each week. The plan does the sums.", hinweis: "Hours per project are assumptions for businesses with five to fifty employees. In the engagement we estimate them with you.", klartext: "There are eight projects to choose from, such as shortening payment terms, a second management level, recalculating what you charge or preparing a market entry. The hours needed and the weekly hours available produce a plan over twelve weeks with six sessions. If time runs short, the plan names the missing hours." },
     {
       art: "weg", ton: "nacht", form: "linie", h2: "The rhythm.", lead: "Two sessions a month, always on the same weekday. In between you work, and so do we.",
       schritte: [
@@ -34,15 +43,6 @@ const s: FeldSeite = {
         { titel: "Doing the work", zeit: "Weeks three to ten", text: "Four sessions, one page of minutes each. Whatever stays open twice becomes the first item on the agenda." },
         { titel: "Making it stick", zeit: "Week eleven", text: "New processes are written down, responsibilities handed over. It should carry on without us." },
         { titel: "Taking stock", zeit: "Week twelve", text: "What has changed, measured against the figures from the start? After that we finish or choose afresh." },
-      ],
-    },
-    {
-      art: "lagen", ton: "tiefe", form: "zeilen", h2: "Projects that fit into three months.",
-      punkte: [
-        { titel: "The cash position can breathe again.", text: "Payment terms, interim payments, reminders. Not an exciting subject, but often the most effective.", bild: "muenzen" },
-        { titel: "It runs without you too.", text: "A second management level, clear authority, a holiday without phone calls. The precondition for almost everything else.", bild: "empfang" },
-        { titel: "The next market is being prepared.", text: "From the resolve to a paper ready for decision: customers, costs, legal form, timetable.", bild: "hafen" },
-        { titel: "The offering becomes sharper.", text: "Fewer items, a better margin, a costing that everyone in sales understands.", bild: "werkstatt" },
       ],
     },
     {
@@ -56,7 +56,6 @@ const s: FeldSeite = {
         ["Good when", "One question needs settling", "The management team needs to find common ground", "Everyone knows what ought to be done, and it still does not happen"],
       ],
     },
-    { art: "bildband", bild: "bruecke", film: "bruecke", alt: "Bridge of a ship at dusk, instruments glowing before the open sea.", satz: "Between decision and result lies a calendar.", zeile: "We keep it. With dates, names and the question of what got in the way." },
     {
       art: "beispiel", ton: "nacht", h2: "What three months shifted.", lead: "The roofing materials wholesaler from the sample sheets: full warehouses, a full diary, and an owner who personally approved every invoice above €500.",
       zahlen: [{ wert: "770", label: "fewer items in stock, which together brought in hardly any turnover" }, { wert: "7", label: "decisions a day that others now take" }, { wert: "€324,000", label: "more in the bank, because customers pay eighteen days sooner" }],
@@ -67,6 +66,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "tiefe", h2: "The work stays in-house. The rhythm comes from us.", partner: "Tax adviser, lawyer",
       aufgaben: [["Put all open ideas on the table", "sie"], ["Rank the projects by effect and effort", "fiaon"], ["Choose three projects", "sie"], ["Set steps, hours and measures", "fiaon"], ["Prepare and run two sessions a month", "fiaon"], ["Provide the monthly figures", "sie"], ["Carry out the tasks in the business", "sie"], ["Work out papers, calculations and comparisons", "fiaon"], ["Check the tax and legal consequences", "partner"], ["Follow up and name what is open", "fiaon"], ["Take stock and write up the handover", "fiaon"]],
     },
+    { art: "bildband", bild: "bruecke", film: "bruecke", alt: "Bridge of a ship at dusk, instruments glowing before the open sea.", satz: "Between decision and result lies a calendar.", zeile: "We keep it. With dates, names and the question of what got in the way." },
     {
       art: "umfang", h2: "Three months, one engagement.",
       text: "The engagement ends of its own accord after twelve weeks. A continuation is agreed afresh if both sides think it worthwhile.",
@@ -74,21 +74,21 @@ const s: FeldSeite = {
       nicht: ["Projects beyond the three", "Work done by your team", "Tax and legal questions: those go to your tax adviser and your lawyer", "Travel costs for meetings at your premises"],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Before you say yes.",
-      fragen: [
-        { f: "Do I need a business review first?", a: "It helps, but it is not a condition. Without one we begin with half a day on your figures and contracts. With one, the choice of projects is often settled after the first session." },
-        { f: "How much of my time does it take?", a: "Two sessions a month of one hour each, plus the work on the projects. Allow at least four hours a week for you and your team. Below that too little moves, and we suggest beginning with a single project." },
-        { f: "What if a big job gets in the way?", a: "Then we move things within the twelve weeks. If a whole month is lost, we pause the engagement once and carry on afterwards." },
-        { f: "Who do I speak to?", a: "One point of contact, from the selection to the final review. That person knows your figures and does not have to start from scratch each time." },
-        { f: "Do my managers take part as well?", a: "Gladly, as soon as they are responsible for a project. The first session is with you alone, so that everything can be said." },
-      ],
-    },
-    {
-      art: "grenzen", ton: "tiefe", h2: "When we say: not now.",
+      art: "grenzen", ton: "tiefe", h2: "When the answer is: not now.",
       punkte: [
         { titel: "When cash is acutely short", text: "If liquidity lasts only a few more weeks, an insolvency lawyer belongs at the table, not a quarterly plan." },
         { titel: "When shareholder questions are open", text: "As long as the owners do not agree, every project lacks firm ground. Then we settle that first." },
         { titel: "When nobody has time", text: "A plan without hours is a wish list. We would rather begin later and do it properly." },
+      ],
+    },
+    {
+      art: "fragen", ton: "nacht", h2: "Before you say yes.",
+      fragen: [
+        { f: "Do I need a business review first?", a: "It helps, but it is not a condition. Without one we begin with half a day on your figures and contracts. With one, the choice of projects can be settled after the first session." },
+        { f: "How much of my time does it take?", a: "Two sessions a month of one hour each, plus the work on the projects. Allow at least four hours a week for you and your team. Below that too little moves, and we suggest beginning with a single project." },
+        { f: "What if a big job gets in the way?", a: "Then we move things within the twelve weeks. If a whole month is lost, we pause the engagement once and carry on afterwards." },
+        { f: "Who do I speak to?", a: "One point of contact, from the selection to the final review. That person knows your figures and does not have to start from scratch each time." },
+        { f: "Do my managers take part as well?", a: "Gladly, as soon as they are responsible for a project. The first session is with you alone, so that everything can be said." },
       ],
     },
   ],

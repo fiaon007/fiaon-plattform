@@ -9,13 +9,22 @@ const s: FeldSeite = {
   held: {
     form: "horizont", bild: "zahnrad", film: "zahnrad", alt: "Großes geschliffenes Zahnrad in einer dunklen Halle, an den Zähnen läuft ein kaltes Licht entlang.", lage: "70% 50%",
     h1: "Ihre Maschine", h1b: "steht in Ohio.",
-    lead: "Und heute Nacht steht sie still. Wer ist morgen früh dort? Ab einer bestimmten Zahl von Anlagen trägt sich die Antwort selbst.",
+    lead: "Und heute Nacht steht sie still: Wer ist morgen früh dort? Ab einer bestimmten Zahl von Anlagen trägt sich die Antwort selbst.",
     werkzeug: { titel: "Wendepunkt berechnen", zeile: "Entsenden oder vor Ort sein" },
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "Verkauft wird die erste Maschine vom Vertrieb. Die zweite verkauft der Service.", dazu: "Amerikanische Kunden fragen nach Ersatzteilen, Rufbereitschaft und einem Vertragspartner im eigenen Land. Oft schon vor der Vorführung." },
     {
-      art: "werkzeug", ton: "tiefe", h2: "Ab wann lohnt sich ein eigener Standort?", lead: "Zwei Linien. Die eine steigt mit jedem Einsatz, den Sie aus Europa schicken. Die andere beginnt hoch und bleibt flach. Wo sie sich treffen, ändert sich Ihre Rechnung.",
+      art: "lagen", ton: "papier", auge: "Mehr als eine Adresse", form: "paar", h2: "Was ein eigener Standort verändert.",
+      punkte: [
+        { titel: "Der Vertrag", text: "Ihr Kunde schließt mit einer amerikanischen Gesellschaft ab, in US-Dollar, nach dem Recht eines Bundesstaats. Viele Einkaufsabteilungen kennen nur diesen Weg." },
+        { titel: "Die Haftung", text: "Eine eigene Gesellschaft kann Risiken aus dem US-Geschäft vom Stammhaus trennen. Wie weit das reicht, klärt ein US-Anwalt." },
+        { titel: "Die Ersatzteile", text: "Ein Lager im Land macht aus fünf Tagen einen. Dafür liegt Geld im Regal, das geplant sein will." },
+        { titel: "Das Personal", text: "Ein Techniker aus Ohio braucht kein Visum. Er braucht einen Arbeitgeber mit Anmeldung, Lohnabrechnung und Versicherung." },
+      ],
+    },
+    {
+      art: "werkzeug", ton: "tiefe", h2: "Ab wann lohnt sich ein eigener Standort?", lead: "Zwei Linien: Die eine steigt mit jedem Einsatz, den Sie aus Europa schicken, die andere beginnt hoch und bleibt flach. Wo sie sich treffen, ändert sich Ihre Rechnung.",
       hinweis: "Modellrechnung mit Ihren Annahmen. Ein Einsatz durch Ihre Leute im Land ist mit 1.400 € angesetzt. Stillstand beim Kunden, Zölle und Steuern sind nicht enthalten.",
       klartext: "Aus der Zahl der Maschinen in den USA, den Einsätzen je Maschine, den Kosten je Entsendung und den Jahreskosten eines eigenen Standorts entsteht der Wendepunkt: die Zahl der Maschinen, ab der eigene Leute im Land weniger kosten als die Entsendung aus Europa.",
     },
@@ -29,17 +38,8 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "paar", h2: "Was ein eigener Standort verändert.",
-      punkte: [
-        { titel: "Der Vertrag", text: "Ihr Kunde schließt mit einer amerikanischen Gesellschaft ab, in US-Dollar, nach dem Recht eines Bundesstaats. Viele Einkaufsabteilungen kennen nur diesen Weg." },
-        { titel: "Die Haftung", text: "Eine eigene Gesellschaft kann Risiken aus dem US-Geschäft vom Stammhaus trennen. Wie weit das reicht, klärt ein US-Anwalt." },
-        { titel: "Die Ersatzteile", text: "Ein Lager im Land macht aus fünf Tagen einen. Dafür liegt Geld im Regal, das geplant sein will." },
-        { titel: "Das Personal", text: "Ein Techniker aus Ohio braucht kein Visum. Er braucht einen Arbeitgeber mit Anmeldung, Lohnabrechnung und Versicherung." },
-      ],
-    },
-    {
       art: "beispiel", ton: "tiefe", h2: "Vierundzwanzig Anlagen, achtundfünfzig Flüge.", lead: "Das Unternehmen von den Musterblättern hat jahrelang Techniker aus Schwaben geschickt. Dann hat es nachgerechnet.",
-      zahlen: [{ wert: "458.200 €", label: "kosten achtundfünfzig Einsätze aus Europa im Jahr" }, { wert: "381.200 €", label: "kostet dieselbe Arbeit mit zwei Technikern im Land" }, { wert: "20", label: "Maschinen, ab hier ist der eigene Standort die kleinere Zahl" }],
+      zahlen: [{ wert: "458.200 €", label: "kosten achtundfünfzig Einsätze aus Europa im Jahr" }, { wert: "381.200 €", label: "kostet dieselbe Arbeit mit zwei Technikern im Land" }, { wert: "20", label: "Maschinen, ab hier kostet der eigene Standort weniger" }],
       text: ["Den Ausschlag gab am Ende ein Kunde in Texas. Er wollte die dritte Anlage nur nehmen, wenn jemand am selben Tag kommen kann."],
       vermerk: "Rechenbeispiel mit erfundener Firma: Standort 300.000 € im Jahr, 1.400 € je Einsatz vor Ort, 7.900 € je Entsendung, rund 2,4 Einsätze je Maschine.",
     },

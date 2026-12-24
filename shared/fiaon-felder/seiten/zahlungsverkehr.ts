@@ -19,21 +19,9 @@ const s: FeldSeite = {
       text: ["Bei zwölf solchen Rechnungen im Jahr sind es rund 6.900 €. Die ausgewiesene Gebühr je Überweisung kommt noch dazu, sie ist meist der kleinere Teil."],
       vermerk: "Rechenbeispiel mit erfundenem Hersteller und angenommenen Kursen.",
     },
-    { art: "werkzeug", ton: "tiefe", h2: "Was der Tausch Sie im Jahr kostet.", lead: "Links stellen Sie ein, was in fremder Währung hereinkommt und hinausgeht. Rechts sehen Sie zwei Wege: jeden Betrag tauschen oder nur den Rest.", hinweis: "Der Aufschlag ist Ihre Annahme. Die Kurse sind die Referenzkurse der Europäischen Zentralbank vom 23. Dezember 2026; sie dienen der Orientierung und sind kein Angebot zum Tausch.", klartext: "Der Rechner vergleicht zwei Wege. Beim ersten wird jede Einnahme in Euro getauscht und jede Ausgabe wieder zurück. Beim zweiten bleiben die Einnahmen in ihrer Währung, daraus werden die Ausgaben bezahlt, und nur der Rest wird getauscht. Der Unterschied entspricht dem doppelten Aufschlag auf den kleineren der beiden Beträge." },
+    { art: "werkzeug", ton: "tiefe", h2: "Was der Tausch Sie im Jahr kostet.", lead: "Stellen Sie ein, was in fremder Währung hereinkommt und hinausgeht. Das Ergebnis zeigt zwei Wege: jeden Betrag tauschen oder nur den Rest.", hinweis: "Der Aufschlag ist Ihre Annahme. Die Kurse sind die Referenzkurse der Europäischen Zentralbank vom 23. Dezember 2026; sie dienen der Orientierung und sind kein Angebot zum Tausch.", klartext: "Der Rechner vergleicht zwei Wege. Beim ersten wird jede Einnahme in Euro getauscht und jede Ausgabe wieder zurück. Beim zweiten bleiben die Einnahmen in ihrer Währung, daraus werden die Ausgaben bezahlt, und nur der Rest wird getauscht. Der Unterschied entspricht dem doppelten Aufschlag auf den kleineren der beiden Beträge." },
     {
-      art: "exponat", ton: "papier", form: "tisch", h2: "Die Akte zu Ihrem Zahlungsverkehr.",
-      lead: "Am Ende halten Sie fünf Blätter in der Hand. Das erste zeigt, wie es heute läuft, das letzte, was sich geändert hat.",
-      vermerk: "Musterblätter mit erfundenem Unternehmen, erfundenen Beträgen und angenommenen Kursen.",
-      punkte: [
-        { titel: "Die Karte der Zahlungen", text: "Woher Geld kommt, wohin es geht, wo es die Währung wechselt.", blatt: { titel: "Wo Ihr Geld die Währung wechselt", unter: "Maschinenbauer, Zahlen für ein Jahr", teile: [{ t: "tabelle", kopf: ["Strom", "Währung", "Betrag"], z: [["Verkauf Nordamerika", "US-$", "600.000"], ["Teile aus Asien", "US-$", "180.000"], ["Messe und Reisen", "US-$", "24.000"], ["Verkauf Schweiz", "CHF", "210.000"], ["Löhne und Miete", "€", "890.000"]] }, { t: "zwischen", s: "Auffällig" }, { t: "text", s: "Dollar werden bei Eingang in Euro getauscht und für die Teile aus Asien wieder zurück." }] } },
-        { titel: "Der Kursvergleich", text: "Drei Abrechnungen, nachgerechnet gegen den Referenzkurs desselben Tages.", blatt: { titel: "Abgerechnet und verglichen", unter: "Drei Zahlungen in US-Dollar", teile: [{ t: "tabelle", kopf: ["Betrag", "Referenz", "Abrechnung", "Mehr"], z: [["40.000", "1,0820", "1,0690", "450 €"], ["62.000", "1,0750", "1,0620", "706 €"], ["35.000", "1,0690", "1,0570", "372 €"]] }, { t: "zahl", w: "1.528 €", l: "in drei Zahlungen, ohne Gebühren" }, { t: "text", s: "Der Aufschlag lag jedes Mal nahe 1,2 % und wurde auf keiner Abrechnung ausgewiesen." }] } },
-        { titel: "Der Kontenplan", text: "Welches Konto welche Währung hält und was von dort bezahlt wird.", blatt: { titel: "Drei Konten, klare Aufgaben", unter: "Vorschlag", teile: [{ t: "tabelle", kopf: ["Konto", "Eingang", "Ausgang"], z: [["Euro", "Inland, EU", "Löhne, Miete, Steuern"], ["US-Dollar", "Nordamerika", "Teile, Messe"], ["Franken", "Schweiz", "Vertrieb Zürich"]] }, { t: "zwischen", s: "Regel für den Rest" }, { t: "text", s: "Am ersten Werktag des Monats wird getauscht, was die nächsten sechs Wochen nicht in Dollar gebraucht wird." }] } },
-        { titel: "Die Zahlungsregeln", text: "Wer freigibt, wer prüft und woran man eine gefälschte Rechnung erkennt.", blatt: { titel: "Bevor Geld hinausgeht", unter: "Für jede Zahlung ins Ausland", teile: [{ t: "haken", z: [["Zwei Personen geben frei", true], ["Neue Kontodaten telefonisch bestätigt", true], ["Währung der Rechnung geprüft", true], ["Wer trägt die Gebühren, steht fest", true], ["Meldepflicht geprüft", true]] }, { t: "text", s: "Kontodaten, die per E-Mail geändert werden, gelten erst nach einem Kontrollanruf unter der bekannten Nummer." }, { t: "stempel", s: "Eingeführt" }] } },
-        { titel: "Der Blick nach einem Jahr", text: "Was getauscht wurde, was es gekostet hat und was noch besser geht.", blatt: { titel: "Kosten des Tauschs", unter: "Vorher und nachher, ein Jahr", teile: [{ t: "balken", z: [["Vorher", 92, "9.020 €"], ["Nachher", 45, "4.440 €"]] }, { t: "tabelle", z: [["Getauscht, vorher", "804.000 US-$"], ["Getauscht, nachher", "396.000 US-$"], ["Annahme: Aufschlag, Kurs", "1,2 %, 1,07"]] }, { t: "text", s: "Der Rest entsteht, weil Löhne und Miete in Euro anfallen. Er lässt sich nicht vermeiden, nur planen." }] } },
-      ],
-    },
-    {
-      art: "lagen", ton: "nacht", form: "streifen", h2: "Vier Stellen, an denen Geld liegen bleibt.",
+      art: "lagen", ton: "nacht", auge: "Im Tagesgeschäft", form: "streifen", h2: "Vier Stellen, an denen Geld liegen bleibt.",
       punkte: [
         { titel: "Einkauf in Übersee", text: "Der Lieferant nennt einen Betrag in Dollar, Ihre Buchhaltung rechnet in Euro. Dazwischen liegt ein Kurs, den niemand ausgewählt hat.", bild: "hafen" },
         { titel: "Verkauf in Nordamerika", text: "Einnahmen werden bei Eingang getauscht, obwohl die nächste Dollar-Rechnung schon auf dem Tisch liegt.", bild: "stadt" },
@@ -50,11 +38,23 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "weg", ton: "papier", form: "leiter", h2: "Von zwölf Kontoauszügen zu einer Regel.",
+      art: "exponat", ton: "papier", form: "tisch", h2: "Die Akte zu Ihrem Zahlungsverkehr.",
+      lead: "Am Ende halten Sie fünf Blätter in der Hand. Das erste zeigt, wie es heute läuft, das letzte, was sich geändert hat.",
+      vermerk: "Musterblätter mit erfundenem Unternehmen, erfundenen Beträgen und angenommenen Kursen.",
+      punkte: [
+        { titel: "Die Karte der Zahlungen", text: "Woher Geld kommt, wohin es geht, wo es die Währung wechselt.", blatt: { titel: "Wo Ihr Geld die Währung wechselt", unter: "Maschinenbauer, Zahlen für ein Jahr", teile: [{ t: "tabelle", kopf: ["Strom", "Währung", "Betrag"], z: [["Verkauf Nordamerika", "US-$", "600.000"], ["Teile aus Asien", "US-$", "180.000"], ["Messe und Reisen", "US-$", "24.000"], ["Verkauf Schweiz", "CHF", "210.000"], ["Löhne und Miete", "€", "890.000"]] }, { t: "zwischen", s: "Auffällig" }, { t: "text", s: "Dollar werden bei Eingang in Euro getauscht und für die Teile aus Asien wieder zurück." }] } },
+        { titel: "Der Kursvergleich", text: "Drei Abrechnungen, nachgerechnet gegen den Referenzkurs desselben Tages.", blatt: { titel: "Abgerechnet und verglichen", unter: "Drei Zahlungen in US-Dollar", teile: [{ t: "tabelle", kopf: ["Betrag", "Referenz", "Abrechnung", "Mehr"], z: [["40.000", "1,0820", "1,0690", "450 €"], ["62.000", "1,0750", "1,0620", "706 €"], ["35.000", "1,0690", "1,0570", "372 €"]] }, { t: "zahl", w: "1.528 €", l: "in drei Zahlungen, ohne Gebühren" }, { t: "text", s: "Der Aufschlag lag jedes Mal nahe 1,2 % und wurde auf keiner Abrechnung ausgewiesen." }] } },
+        { titel: "Der Kontenplan", text: "Welches Konto welche Währung hält und was von dort bezahlt wird.", blatt: { titel: "Drei Konten, klare Aufgaben", unter: "Vorschlag", teile: [{ t: "tabelle", kopf: ["Konto", "Eingang", "Ausgang"], z: [["Euro", "Inland, EU", "Löhne, Miete, Steuern"], ["US-Dollar", "Nordamerika", "Teile, Messe"], ["Franken", "Schweiz", "Vertrieb Zürich"]] }, { t: "zwischen", s: "Regel für den Rest" }, { t: "text", s: "Am ersten Werktag des Monats wird getauscht, was die nächsten sechs Wochen nicht in Dollar gebraucht wird." }] } },
+        { titel: "Die Zahlungsregeln", text: "Wer freigibt, wer prüft und woran man eine gefälschte Rechnung erkennt.", blatt: { titel: "Bevor Geld hinausgeht", unter: "Für jede Zahlung ins Ausland", teile: [{ t: "haken", z: [["Zwei Personen geben frei", true], ["Neue Kontodaten telefonisch bestätigt", true], ["Währung der Rechnung geprüft", true], ["Wer trägt die Gebühren, steht fest", true], ["Meldepflicht geprüft", true]] }, { t: "text", s: "Kontodaten, die per E-Mail geändert werden, gelten erst nach einem Kontrollanruf unter der bekannten Nummer." }, { t: "stempel", s: "Eingeführt" }] } },
+        { titel: "Der Blick nach einem Jahr", text: "Was getauscht wurde, was es gekostet hat und was noch besser geht.", blatt: { titel: "Kosten des Tauschs", unter: "Vorher und nachher, ein Jahr", teile: [{ t: "balken", z: [["Vorher", 92, "9.020 €"], ["Nachher", 45, "4.440 €"]] }, { t: "tabelle", z: [["Getauscht, vorher", "804.000 US-$"], ["Getauscht, nachher", "396.000 US-$"], ["Annahme: Aufschlag, Kurs", "1,2 %, 1,07"]] }, { t: "text", s: "Der Rest entsteht, weil Löhne und Miete in Euro anfallen. Er lässt sich nicht vermeiden, nur planen." }] } },
+      ],
+    },
+    {
+      art: "weg", ton: "tiefe", form: "leiter", h2: "Von zwölf Kontoauszügen zu einer Regel.",
       schritte: [
         { titel: "Auszüge lesen", zeit: "Erste Woche", text: "Sie geben uns die Kontoauszüge und Abrechnungen eines Jahres. Wir ziehen jede Zahlung heraus, die eine Währungsgrenze überschritten hat." },
         { titel: "Kurse vergleichen", zeit: "Zweite Woche", text: "Jeder abgerechnete Kurs wird neben den Referenzkurs desselben Tages gestellt. Daraus entsteht der tatsächliche Aufschlag, in Euro und in Prozent." },
-        { titel: "Ströme ordnen", zeit: "Dritte Woche", text: "Welche Einnahme kann welche Ausgabe decken, ohne getauscht zu werden? Häufig genügt ein zusätzliches Konto und ein fester Tag im Monat." },
+        { titel: "Ströme ordnen", zeit: "Dritte Woche", text: "Welche Einnahme kann welche Ausgabe decken, ohne getauscht zu werden? Dafür können ein zusätzliches Konto und ein fester Tag im Monat genügen." },
         { titel: "Umstellen", zeit: "Vierte bis sechste Woche", text: "Rechnungsvorlagen, Kontodaten, Freigaben, Buchhaltung. Wir begleiten die Umstellung, bis die erste volle Runde gelaufen ist." },
         { titel: "Nachmessen", zeit: "Nach einem Quartal", text: "Dieselbe Rechnung noch einmal, mit neuen Auszügen. Stimmt das Ergebnis nicht, ändern wir die Regel." },
       ],
@@ -72,7 +72,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "rollen", ton: "papier", h2: "Was Sie tun, was wir tun.", partner: "Ihre Buchhaltung",
+      art: "rollen", ton: "papier", auge: "Mit Ihrer Buchhaltung", h2: "Was Sie tun, was wir tun.", partner: "Ihre Buchhaltung",
       aufgaben: [["Auszüge und Abrechnungen eines Jahres bereitstellen", "sie"], ["Zahlungen mit Währungstausch herausziehen", "fiaon"], ["Kurse gegen den Referenzkurs prüfen", "fiaon"], ["Kontenplan und Tauschregel entwerfen", "fiaon"], ["Institut auswählen und Konto eröffnen", "sie"], ["Rechnungsvorlagen und Kontodaten umstellen", "partner"], ["Freigaben und Kontrollanruf einführen", "fiaon"], ["Fremdwährung laufend verbuchen", "partner"], ["Meldungen an die Bundesbank abgeben", "partner"], ["Nach einem Quartal nachmessen", "fiaon"]],
     },
     { art: "bildband", bild: "hafen", film: "hafen", alt: "Containerhafen aus der Luft, ein Schiff liegt an der Kaimauer.", satz: "Die Ware fährt einmal über den Atlantik. Das Geld oft dreimal.", zeile: "Verkauf, Rücktausch, Einkauf: Jeder Wechsel kostet, auch wenn ihn niemand verbucht." },
@@ -91,11 +91,11 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen zu Währung und Zahlungen.",
       fragen: [
         { f: "Wie erkenne ich den Aufschlag auf meiner Abrechnung?", a: "Suchen Sie den Umrechnungskurs und vergleichen Sie ihn mit dem Referenzkurs der Europäischen Zentralbank vom selben Tag. Der Abstand, geteilt durch den Referenzkurs, ist der Aufschlag. Er steht selten als eigene Zeile da." },
         { f: "Lohnt sich das auch bei kleinen Beträgen?", a: "Unter etwa 50.000 in fremder Währung im Jahr ist der Aufwand meist größer als der Nutzen. Rechnen Sie es oben nach; die Zahl beantwortet die Frage besser als wir." },
-        { f: "Brauchen wir dafür eine Gesellschaft im Ausland?", a: "In der Regel nicht. Ein Konto in fremder Währung können auch Unternehmen in Deutschland oder der Schweiz führen. Welches Institut dafür infrage kommt, hängt von Ihrem Geschäft ab." },
+        { f: "Brauchen wir dafür eine Gesellschaft im Ausland?", a: "In der Regel nicht. Ein Konto in fremder Währung lässt sich auch im eigenen Land führen. Das gilt für Unternehmen in Deutschland ebenso wie in der Schweiz. Welches Institut dafür infrage kommt, hängt von Ihrem Geschäft ab." },
         { f: "Was ändert sich für die Buchhaltung?", a: "Ein weiteres Konto, das in fremder Währung geführt und zum Stichtag bewertet wird. Wir stimmen die Umstellung vorab mit Ihrer Buchhaltung und dem Steuerberater ab." },
         { f: "Wie schützen Sie uns vor gefälschten Rechnungen?", a: "Mit einer Regel, die niemand überspringen darf: Geänderte Kontodaten werden unter einer bereits bekannten Nummer zurückgerufen, und zwei Personen geben frei. Das kostet drei Minuten." },
       ],

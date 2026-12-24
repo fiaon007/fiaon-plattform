@@ -11,7 +11,7 @@ const de = {
   weiter: "Weiter", zurueck: "Zurück", werkzeugFolgt: "Werkzeug folgt.", muster: "Muster",
   inhalt: "Auf dieser Seite", start: "Startseite", blatt: "Blatt", von: "von", schritt: "Schritt", frei: "frei wählbar",
   kapitel: { werkzeug: "Werkzeug", exponat: "Ergebnis", weg: "Ablauf", rollen: "Aufgaben", umfang: "Umfang", vergleich: "Vergleich", fakten: "Zahlen", beispiel: "Beispiel", lagen: "Anlässe", grenzen: "Grenzen", fragen: "Fragen" } as Record<string, string>,
-  auge: { werkzeug: "Zum Ausprobieren", exponat: "Das Ergebnis", weg: "Der Ablauf", rollen: "Wer was übernimmt", umfang: "Der Umfang", vergleich: "Im Vergleich", fakten: "Zahlen mit Quelle", beispiel: "Ein Rechenbeispiel", lagen: "Wann es passt", grenzen: "Offen gesagt", fragen: "Kurz geklärt", text: "Hintergrund", verwandt: "Weiter im Haus", schluss: "Der nächste Schritt" } as Record<string, string>,
+  auge: { werkzeug: "Zum Ausprobieren", exponat: "Das Ergebnis", weg: "Der Ablauf", rollen: "Wer was übernimmt", umfang: "Der Umfang", vergleich: "Im Vergleich", fakten: "Zahlen mit Quelle", beispiel: "Ein Rechenbeispiel", lagen: "Wann es passt", grenzen: "Zur Einordnung", fragen: "Kurz geklärt", text: "Hintergrund", verwandt: "Weiter im Haus", schluss: "Der nächste Schritt" } as Record<string, string>,
   zahlwort: ["Keine", "Eine", "Zwei", "Drei", "Vier", "Fünf", "Sechs", "Sieben", "Acht", "Neun", "Zehn", "Elf", "Zwölf"],
   team: { justin: "Gründer · Geschäftsführer", florentine: "Geschäftsführerin", daniel: "Gesellschafter · Leitung Vertrieb" } as Record<string, string>,
   portraet: (n: string, ki: boolean) => (ki ? `Porträt ${n}, mit KI aus echten Fotos erstellt` : `Porträt ${n}`), portraetKi: "Porträt mit KI erstellt",

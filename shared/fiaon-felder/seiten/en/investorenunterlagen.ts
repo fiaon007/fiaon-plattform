@@ -14,7 +14,16 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "text", ton: "nacht", h2: "Three documents, the same figures.",
+      art: "lagen", ton: "tiefe", auge: "Four occasions", form: "zeilen", h2: "When you need these documents.",
+      punkte: [
+        { titel: "The first round", text: "There is a product, there are first customers and a plan in your head. Now it has to go on paper that a stranger understands.", bild: "loft" },
+        { titel: "A silent partner", text: "A business acquaintance would like to take a stake. Among people who know each other, a clean calculation protects both sides.", bild: "terrasse" },
+        { titel: "Growth with outside capital", text: "The business earns money and could be twice the size. Investors then ask different questions from a bank.", bild: "halle" },
+        { titel: "A partner from the US", text: "There, a different sequence, different terms and an English version are expected. We write that version too.", bild: "stadt" },
+      ],
+    },
+    {
+      art: "text", ton: "nacht", auge: "How investors read", h2: "Three documents, the same figures.",
       absaetze: [
         "Investors read in a fixed sequence. First the presentation, usually on their phone between two meetings. Those who become curious open the financial model. Those who examine in earnest ask for the data room.",
         "Trust can be lost at each of these steps. If slide six shows a different revenue figure from the model, the conversation often ends without a reason being given. That is why, with us, the three documents are built together, from one single calculation.",
@@ -23,7 +32,7 @@ const s: FeldSeite = {
     },
     { art: "werkzeug", ton: "tiefe", h2: "Eight slides. A question for each.", lead: "Leaf through the presentation of an invented company. Switch between the first draft and the revised version, and read what an investor asks at this point.", hinweis: "Fahrwerk Software is invented, as are all the figures. The slides show how we work and are not an invitation to invest.", klartext: "The eight slides of an investor presentation: problem, solution, market, business model, progress to date, team, figures and funding need. Each slide comes with a typical follow-up question, such as who already pays for the solution today, how the market size is calculated or how long the money will last." },
     {
-      art: "exponat", ton: "papier", form: "tisch", h2: "Behind the presentation.",
+      art: "exponat", ton: "papier", auge: "Model and data room", form: "tisch", h2: "Behind the presentation.",
       lead: "The slides open the door. These sheets lie behind them and answer what is asked in the second meeting.",
       vermerk: "Sample sheets with invented details of an invented company.",
       punkte: [
@@ -51,15 +60,6 @@ const s: FeldSeite = {
       vermerk: "Worked example with an invented company and invented market figures: 9,500 times €410 times twelve months.",
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "When you need these documents.",
-      punkte: [
-        { titel: "The first round", text: "There is a product, there are first customers and a plan in your head. Now it has to go on paper that a stranger understands.", bild: "loft" },
-        { titel: "A silent partner", text: "A business acquaintance would like to take a stake. Among people who know each other, a clean calculation protects both sides.", bild: "terrasse" },
-        { titel: "Growth with outside capital", text: "The business earns money and could be twice the size. Investors then ask different questions from a bank.", bild: "halle" },
-        { titel: "A partner from the US", text: "There, a different sequence, different terms and an English version are expected. We write that version too.", bild: "stadt" },
-      ],
-    },
-    {
       art: "vergleich", ton: "tiefe", h2: "Bank or investor: two readers, two files.", lead: "A company may need both, but never the same document.",
       kopf: ["", "Bank file", "Documents for investors"], betont: 2,
       zeilen: [
@@ -73,29 +73,29 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "schaufenster", film: "schaufenster", alt: "A lit, empty shop window on a street at dusk.", satz: "Whoever forwards your document does not present it.", zeile: "That is why there are two versions: one for the room, one for passing on." },
     {
-      art: "rollen", ton: "nacht", h2: "The division of work.", partner: "Your lawyer",
+      art: "rollen", ton: "tiefe", h2: "We write and calculate, your lawyer negotiates.", partner: "Your lawyer",
       aufgaben: [["Disclose the business, the goal and the figures to date", "sie"], ["Put statements and evidence in order", "fiaon"], ["Build the financial model with its assumptions", "fiaon"], ["Write the presentation in two versions", "fiaon"], ["Structure the data room and name the gaps", "fiaon"], ["Calculate the cap table before and after the round", "fiaon"], ["Prepare follow-up questions and rehearse the presentation", "fiaon"], ["Draft and negotiate the investment agreement", "partner"], ["Review rights and articles of association", "partner"], ["Approach and select investors", "sie"]],
     },
     {
       art: "umfang", h2: "All three documents in one engagement.",
       text: "You commission the work on the documents. We receive no share of the round and no stake in your company, which is why we can also speak in favour of a smaller round.",
       enthalten: ["Presentation for delivering in person and for sending", "Financial model over three years, editable by you", "Structure and index of the data room", "Cap table before and after the round", "Thirty follow-up questions with answers", "One rehearsal of the presentation"],
-      nicht: ["Searching for and approaching investors", "Contracts and legal review; that is for your lawyer", "Setting the value of the company", "Securities prospectus or public offers"],
+      nicht: ["Searching for and approaching investors", "Contracts and legal review; that is for your lawyer", "Setting the value of the company", "Securities prospectus or public offerings"],
     },
     {
       art: "grenzen", ton: "nacht", h2: "What we deliberately do not do.",
       punkte: [
         { titel: "We do not bring investors.", text: "We do not broker investments and accept no money for doing so. You choose whom to approach; we make sure you are prepared." },
         { titel: "We do not dress up a figure.", text: "An assumption remains an assumption and is shown as such in the model. Anyone who checks the sums later should arrive at the same result." },
-        { titel: "We write nothing for private savers.", text: "Our documents are addressed to business partners and investors who carry out their own checks. Public offers to private individuals need a different framework and a lawyer." },
+        { titel: "We write nothing for private savers.", text: "Our documents are addressed to business partners and investors who carry out their own checks. Public offerings to private individuals need a different framework and a lawyer." },
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Frequently asked questions.",
+      art: "fragen", ton: "tiefe", h2: "Questions about the documents.",
       fragen: [
-        { f: "We already have a presentation. Do you revise as well?", a: "Yes. We begin with the financial model, because that is where it shows which slide does not hold. In the end, what usually remains of the old version is the idea and little of the text." },
+        { f: "We already have a presentation. Do you revise as well?", a: "Yes. We begin with the financial model, because that is where it shows which slide does not hold up. Expect the idea to remain from the old version, and little of the text." },
         { f: "In which language are the documents written?", a: "German or English, depending on who is to read them. A second language version of the presentation is agreed in the proposal." },
-        { f: "How many slides do we need?", a: "Twelve for the presentation in person is a good frame. Everything else belongs in the appendix or in the data room. A slide nobody has a question about is cut." },
+        { f: "How many slides do we need?", a: "Twelve is a good number for the presentation in person. Everything else belongs in the appendix or in the data room. A slide nobody has a question about is cut." },
         { f: "Which figures do we need to bring?", a: "Invoices for the last twelve months, the running costs, the customer list and the articles of association. If something is missing, we enter it as an open assumption and say how it can be evidenced." },
         { f: "Do you sign a confidentiality agreement?", a: "Yes, before the first document. On completion you receive all files in editable form, and we delete our working copies on request." },
       ],

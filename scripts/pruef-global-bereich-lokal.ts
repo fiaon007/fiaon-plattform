@@ -87,7 +87,9 @@ const titel = (t: string) => console.log(`\n── ${t}`);
   ok(s.etappen.length === 6 && s.etappen[0].stand === "jetzt" && s.etappen[1].stand === "offen", "Etappen offen", s.etappen.map((e: any) => e.stand));
   ok(s.unterlagen.length === 5 && s.unterlagen.every((u: any) => !u.vorhanden), "fünf Unterlagen fehlen");
   ok(s.verlauf.length === 1 && /Auftrag erteilt/.test(s.verlauf[0].text), "Verlauf: Auftrag erteilt (abgeleitet)", s.verlauf);
-  ok(s.ansprechpartner?.name === "Daniel Stripling" && s.ansprechpartner.email === "welcome@fiaon.com" && s.ansprechpartner.bild?.startsWith("data:image/"), "Ansprechpartner ohne private Adresse", s.ansprechpartner);
+  // E-645 (24.12.2026): Wer ein Hausporträt hat, erscheint im Portal mit diesem Bild (mit Stand), nicht mit dem Profilbild aus dem Konto.
+  // Die Hausadresse kommt seit E-451 über den Namen (daniel@), nicht mehr als Sammeladresse.
+  ok(s.ansprechpartner?.name === "Daniel Stripling" && s.ansprechpartner.email === "daniel@fiaon.com" && /^\/portraits\/daniel\.jpg\?v=[\d-]+$/.test(String(s.ansprechpartner.bild)) && !s.ansprechpartner.bildKi, "Ansprechpartner: Hausadresse und Hausporträt, nie die private Adresse oder das Profilbild", s.ansprechpartner);
   ok(s.vertragUrl.includes("/global/auftrag/") && s.vertragUrl.endsWith("?t=TOK"), "vertragUrl");
   ok(Array.isArray(s.dokumentArten) && s.dokumentArten.length === 8, "dokumentArten Kunde");
   ok(!("_verlaufAlles" in s) && !("intern" in s) && !("kontakt" in s), "nichts Internes in der Kundensicht");

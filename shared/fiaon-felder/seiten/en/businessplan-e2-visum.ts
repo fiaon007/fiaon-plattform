@@ -15,6 +15,25 @@ const s: FeldSeite = {
   abschnitte: [
     { art: "satz", ton: "tiefe", text: "At the consulate, your plan is read by someone who does not know you, does not know your sector and still has many files ahead of them that day. They are looking for three answers: Is the money committed? Can the business sustain itself? Does it create jobs?", dazu: "We build the structure around that. Each of the three answers comes first, the evidence behind it." },
     {
+      art: "lagen", ton: "nacht", form: "streifen", auge: "By type of business", h2: "What the plan has to show.", lead: "The visa is not tied to any sector. What matters is that you build and direct the business.",
+      punkte: [
+        { titel: "Hospitality and retail", text: "High start-up costs, a visible investment, staff from opening day. The lease is the most important document.", bild: "schaufenster" },
+        { titel: "Trades and manufacturing", text: "Machinery documents the investment. Finding skilled staff locally is the part the plan has to explain best.", bild: "werkstatt" },
+        { titel: "Agency and services", text: "Little equipment, a great deal of skill. What counts here is what is committed beyond laptop and office, such as staff and contracts.", bild: "loft" },
+        { titel: "Taking over a business", text: "Revenue and staff already exist. The plan shows what you will do better and rests on real accounts.", bild: "steg" },
+      ],
+    },
+    {
+      art: "fakten", ton: "tiefe", h2: "What the application is measured against.",
+      punkte: [
+        { wert: "Five years", label: "Within this period the business should generate more than a bare living for the family. That is why the plan projects over five years.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
+        { wert: "50 per cent", label: "of the shares, at the least, are held by the applicant, or the applicant demonstrably runs the business from a senior managing position.", quelle: "USCIS, E-2 Treaty Investors", url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/e-2-treaty-investors" },
+        { wert: "No figure", label: "The investment must be “substantial”; the regulation names no minimum sum. It is measured against what the business needs, and the money must be committed.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
+        { wert: "1956", label: "is the year in which the treaty with Germany, on which the E-2 visa rests, entered into force. The treaty with Switzerland has applied since 1855.", quelle: "U.S. Department of State, Treaty Countries", url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/treaty.html" },
+      ],
+    },
+    { art: "werkzeug", ton: "nacht", h2: "How far along is your file?", lead: "Tick what you already have. The status shows which chapters are fully documented and what the others are waiting for.", hinweis: "The list reflects a typical scope. Which documents the consulate wants to see in your case is determined by your immigration attorney.", klartext: "Ten documents lead to seven chapters: company, owner, investment, source of funds, market, figures for five years and staff. The client supplies passport, CV and evidence of funds and payments; the attorney supplies the assessment of eligibility and the application form; FIAON supplies market, figures and hiring plan." },
+    {
       art: "exponat", ton: "papier", form: "tisch", h2: "A plan that can be checked.",
       lead: "In English, with a list of exhibits, every figure traced back to a document.",
       vermerk: "Sample pages for an invented business. Names and amounts are made up.",
@@ -26,21 +45,11 @@ const s: FeldSeite = {
         { titel: "The list of exhibits", text: "The bridge to the application: your attorney finds every piece of evidence by its number.", blatt: { titel: "List of Exhibits", unter: "Matched to the statements in the plan", teile: [{ t: "haken", z: [["A Company documents", true], ["B Source of funds", true], ["C Invoices and proof of payment", true], ["D Lease", true], ["E CV and certificates", true], ["F Employment contracts", false]] }, { t: "text", s: "F follows after the first hire." }, { t: "stempel", s: "To the attorney" }] } },
       ],
     },
-    { art: "werkzeug", ton: "nacht", h2: "How far along is your file?", lead: "Tick what you already have. The status shows which chapters are fully documented and what the others are waiting for.", hinweis: "The list reflects a typical scope. Which documents the consulate wants to see in your case is determined by your immigration attorney.", klartext: "Ten documents lead to seven chapters: company, owner, investment, source of funds, market, figures for five years and staff. The client supplies passport, CV and evidence of funds and payments; the attorney supplies the assessment of eligibility and the application form; FIAON supplies market, figures and hiring plan." },
     {
-      art: "fakten", ton: "tiefe", h2: "What the application is measured against.",
-      punkte: [
-        { wert: "Five years", label: "Within this period the business should generate more than a bare living for the family. That is why the plan projects over five years.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
-        { wert: "50 per cent", label: "of the shares, at the least, are held by the applicant, or the applicant demonstrably runs the business from a senior managing position.", quelle: "USCIS, E-2 Treaty Investors", url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/e-2-treaty-investors" },
-        { wert: "No figure", label: "The investment must be “substantial”; the regulation names no minimum sum. It is measured against what the business needs, and the money must be committed.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
-        { wert: "1956", label: "is the year in which the treaty with Germany, on which the E-2 visa rests, entered into force. The treaty with Switzerland has applied since 1855.", quelle: "U.S. Department of State, Treaty Countries", url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/treaty.html" },
-      ],
-    },
-    {
-      art: "text", ton: "nacht", h2: "Four weaknesses we look for first.",
+      art: "text", ton: "nacht", auge: "Before we write", h2: "Four weaknesses we look for first.",
       absaetze: [
         "Weak plans show themselves in four places. The money is still sitting in the account instead of being tied up in rent, fit-out and equipment. Or the figures rise by the same percentage year after year, without anyone saying where the customers come from.",
-        "Just as common: according to the plan, the owner does everything personally. The business then looks like a job and not like a company. Or the CV does not match the sector, and nobody explains who brings the missing experience.",
+        "The third weakness: according to the plan, the owner does everything personally. The business then looks like a job and not like a company. The fourth: the CV does not match the sector, and nobody explains who brings the missing experience.",
         "We check these four points before the first chapter is written. If one of them cannot be resolved, we tell you while another route is still open.",
       ],
       seite: { titel: "Our first four questions", punkte: ["Which invoices have already been paid?", "Who will be on the payroll in twelve months?", "Where does every dollar invested come from?", "What have you done in this sector?"] },
@@ -58,15 +67,6 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "florida", film: "florida", alt: "High-rise buildings beside calm water in Florida after sunset, palm trees on the left.", satz: "You are moving. So is your business.", zeile: "The plan describes both: the company and the person who runs it." },
     {
-      art: "lagen", ton: "nacht", form: "streifen", h2: "Businesses that plans are written for.", lead: "The visa is not tied to any sector. What matters is that you build and direct the business.",
-      punkte: [
-        { titel: "Hospitality and retail", text: "High start-up costs, a visible investment, staff from opening day. The lease is the most important document.", bild: "schaufenster" },
-        { titel: "Trades and manufacturing", text: "Machinery documents the investment. Finding skilled staff locally is the part the plan has to explain best.", bild: "werkstatt" },
-        { titel: "Agency and services", text: "Little equipment, a great deal of skill. What counts here is what is committed beyond laptop and office, such as staff and contracts.", bild: "loft" },
-        { titel: "Taking over a business", text: "Revenue and staff already exist. The plan shows what you will do better and rests on real accounts.", bild: "steg" },
-      ],
-    },
-    {
       art: "rollen", ton: "tiefe", h2: "Three parties, clearly separated.", lead: "The attorney works under their own licence and issues their own invoice. They represent you, not us.", partner: "US immigration attorney",
       aufgaben: [["Check eligibility for the visa", "partner"], ["Provide passport, CV and certificates", "sie"], ["Document the source of funds", "sie"], ["Form the US company, as a separate engagement", "fiaon"], ["Keep the list of investments with receipts", "fiaon"], ["Analyse market and location", "fiaon"], ["Calculate the five-year figures and give the reasons", "fiaon"], ["Write the business plan in English", "fiaon"], ["Complete and file the application", "partner"], ["Prepare you for the consulate", "partner"], ["Explain the figures at the interview", "sie"]],
     },
@@ -77,7 +77,7 @@ const s: FeldSeite = {
       nicht: ["The US immigration attorney’s fee", "The consulate’s visa charges", "Formation of the US company", "Certified translations"],
     },
     {
-      art: "grenzen", ton: "nacht", h2: "What we tell you beforehand.",
+      art: "grenzen", ton: "nacht", auge: "Our ground rules", h2: "What we tell you beforehand.",
       punkte: [
         { titel: "Plan and application are two different things", text: "We write the business plan. The application, the procedure and representation before the consulate rest with your immigration attorney." },
         { titel: "Only with an attorney", text: "Without a licensed US immigration attorney we do not accept the engagement. Plan and application have to fit together." },

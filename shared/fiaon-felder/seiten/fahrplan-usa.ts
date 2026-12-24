@@ -14,7 +14,7 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "lagen", ton: "nacht", form: "streifen", h2: "Vier Fragen vor dem ersten Container.", lead: "An jeder davon kann auch ein sehr gutes Produkt hängen bleiben. Der Fahrplan beantwortet sie der Reihe nach.",
+      art: "lagen", ton: "nacht", form: "streifen", auge: "Die Ausgangslage", h2: "Vier Fragen vor dem ersten Container.", lead: "An jeder davon kann auch ein sehr gutes Produkt hängen bleiben. Der Fahrplan beantwortet sie der Reihe nach.",
       punkte: [
         { titel: "Wer zahlt dafür?", text: "Die USA sind fünfzig Märkte. Wir grenzen Region, Branche und Betriebsgröße so weit ein, dass eine Liste mit Namen daraus wird.", bild: "stadt" },
         { titel: "Was bleibt übrig?", text: "Zoll, Fracht, Händleraufschlag, Versicherung, Rücksendungen. Aus dem Verkaufspreis im Regal rechnen wir zurück auf Ihre Marge.", bild: "muenzen" },
@@ -22,11 +22,19 @@ const s: FeldSeite = {
         { titel: "Wer ist vor Ort?", text: "Lager, Service, Vertrieb, ein Ansprechpartner in der richtigen Zeitzone. Der Plan nennt für jede Aufgabe eine Person oder einen Partner.", bild: "miami" },
       ],
     },
-    { art: "werkzeug", ton: "tiefe", h2: "Was wartet worauf?", lead: "Wählen Sie Ihre Art von Geschäft und den Monat, in dem es losgehen soll. Die Achse zeigt, welche Aufgabe den Termin bestimmt und wo Luft ist.", hinweis: "Die Dauer jeder Aufgabe ist eine Annahme. Im Fahrplan ersetzen wir sie durch die Auskünfte der beteiligten Stellen.", klartext: "Die Zeitachse ordnet die Aufgaben eines Markteintritts nach ihren Abhängigkeiten. Beim Online-Handel bestimmen Gesellschaft, Steuernummer, Konto und Shop den Termin, bei Maschinen die Abnahme nach US-Normen, bei Dienstleistungen die Suche nach den ersten Auftraggebern, bei Software der Weg über Gesellschaft, Konto und Zahlungsabwicklung." },
-    { art: "satz", ton: "nacht", text: "Verzögerungen entstehen, weil eine Aufgabe auf eine andere wartet und niemand es aufgeschrieben hat. Ohne Steuernummer kein Konto. Ohne Einreihung kein Zollsatz. Ohne Norm keine Versicherung.", dazu: "Ein Fahrplan macht aus vierzig Einzelthemen eine Reihenfolge, die jeder im Betrieb versteht." },
     {
-      art: "exponat", ton: "papier", form: "tisch", h2: "Fünf Blätter, mit denen Sie arbeiten.",
-      lead: "Der Fahrplan ist kein Gutachten für die Schublade. Er hängt an der Wand der Leute, die ihn umsetzen.",
+      art: "fakten", ton: "papier", h2: "Was neue Anbieter überrascht.",
+      punkte: [
+        { wert: "800 $", label: "Unterhalb dieser Grenze blieben Sendungen früher zollfrei. Die Ausnahme ist seit 2025 für die meisten Einfuhren ausgesetzt, seit Juni 2026 auf unbestimmte Zeit.", quelle: "Federal Register, 24.06.2026", url: "https://www.federalregister.gov/documents/2026/06/24/2026-12670/indefinite-suspension-of-the-de-minimis-exemption-for-merchandise-arriving-through-all-modes-other" },
+        { wert: "100.000 $", label: "steuerpflichtiger Umsatz mit Kunden in Florida im Vorjahr: Darüber führen auch Anbieter ohne Sitz im Staat dort Verkaufssteuer ab. Andere Bundesstaaten haben eigene Schwellen.", quelle: "Florida Department of Revenue", url: "https://floridarevenue.com/taxes/taxesfees/Pages/sales_tax.aspx" },
+        { wert: "2.400", label: "Unternehmen hat die Deutsche Industrie- und Handelskammer für 2026 befragt. Von denen mit US-Geschäft kürzt oder vertagt die Hälfte dort Investitionen.", quelle: "DIHK, Going International 2026", url: "https://www.dihk.de/resource/blob/172214/3ca837426223e746bef65829de46f22c/going-international-2026-sonderauswertung-us-geschaeft-data.pdf" },
+      ],
+    },
+    { art: "satz", ton: "nacht", text: "Verzögerungen entstehen, weil eine Aufgabe auf eine andere wartet und niemand es aufgeschrieben hat. Ohne Steuernummer kein Konto. Ohne Einreihung kein Zollsatz. Ohne Norm keine Versicherung.", dazu: "Ein Fahrplan macht aus vierzig Einzelthemen eine Reihenfolge, die jeder im Betrieb versteht." },
+    { art: "werkzeug", ton: "tiefe", h2: "Was wartet worauf?", lead: "Wählen Sie Ihre Art von Geschäft und den Monat, in dem es losgehen soll. Die Achse zeigt, welche Aufgabe den Termin bestimmt und wo Luft ist.", hinweis: "Die Dauer jeder Aufgabe ist eine Annahme. Im Fahrplan ersetzen wir sie durch die Auskünfte der beteiligten Stellen.", klartext: "Die Zeitachse ordnet die Aufgaben eines Markteintritts nach ihren Abhängigkeiten. Beim Online-Handel bestimmen Gesellschaft, Steuernummer, Konto und Shop den Termin, bei Maschinen die Abnahme nach US-Normen, bei Dienstleistungen die Suche nach den ersten Auftraggebern, bei Software der Weg über Gesellschaft, Konto und Zahlungsabwicklung." },
+    {
+      art: "exponat", ton: "papier", form: "tisch", auge: "Der Fahrplan", h2: "Fünf Blätter, mit denen Sie arbeiten.",
+      lead: "Der Plan hängt an der Wand der Leute, die ihn umsetzen.",
       vermerk: "Musterblätter mit erfundenen Angaben. Alle Beträge sind Beispiele.",
       punkte: [
         { titel: "Zwölf Monate auf einer Seite", text: "Jede Aufgabe mit Beginn, Dauer und Vorgänger.", blatt: { titel: "Der Fahrplan im Überblick", unter: "Hersteller für Labortechnik, Start in North Carolina", teile: [{ t: "plan", spalten: ["Q1", "Q2", "Q3", "Q4"], z: [["Gesellschaft, Konto", 1, 1], ["Einreihung, Zoll", 1, 1], ["Abnahme nach Norm", 1, 3], ["Vertriebspartner", 2, 2], ["Lager, Ersatzteile", 3, 1], ["Erste Auslieferung", 4, 1]] }, { t: "zwischen", s: "Bestimmt den Termin" }, { t: "text", s: "Die Abnahme nach US-Norm. Jeder Monat, den sie früher beginnt, zieht die erste Auslieferung vor." }] } },
@@ -37,17 +45,9 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fakten", ton: "nacht", h2: "Drei Regeln, die neue Anbieter überraschen.",
-      punkte: [
-        { wert: "800 $", label: "Unterhalb dieser Grenze blieben Sendungen früher zollfrei. Die Ausnahme ist seit 2025 für die meisten Einfuhren ausgesetzt, seit Juni 2026 auf unbestimmte Zeit.", quelle: "Federal Register, 24.06.2026", url: "https://www.federalregister.gov/documents/2026/06/24/2026-12670/indefinite-suspension-of-the-de-minimis-exemption-for-merchandise-arriving-through-all-modes-other" },
-        { wert: "100.000 $", label: "steuerpflichtiger Umsatz mit Kunden in Florida im Vorjahr: Darüber führen auch Anbieter ohne Sitz im Staat dort Verkaufssteuer ab. Andere Bundesstaaten haben eigene Schwellen.", quelle: "Florida Department of Revenue", url: "https://floridarevenue.com/taxes/taxesfees/Pages/sales_tax.aspx" },
-        { wert: "2.400", label: "Unternehmen hat die Deutsche Industrie- und Handelskammer für 2026 befragt. Von denen mit US-Geschäft kürzt oder vertagt die Hälfte dort Investitionen.", quelle: "DIHK, Going International 2026", url: "https://www.dihk.de/resource/blob/172214/3ca837426223e746bef65829de46f22c/going-international-2026-sonderauswertung-us-geschaeft-data.pdf" },
-      ],
-    },
-    {
       art: "weg", ton: "tiefe", form: "leiter", h2: "Sechs Wochen bis zum fertigen Plan.",
       schritte: [
-        { titel: "Aufnahme", zeit: "Woche eins", text: "Produktliste, Kalkulation, zwei Jahre Zahlen. Wir fragen nach, wo ein Posten fehlt, den es in Europa nicht gibt." },
+        { titel: "Aufnahme", zeit: "Woche eins", text: "Sie geben uns Produktliste, Kalkulation und die Zahlen von zwei Jahren. Wir fragen nach, wo ein Posten fehlt, den es in Europa nicht gibt." },
         { titel: "Markt eingrenzen", zeit: "Woche zwei", text: "Region, Branche, Wettbewerber, übliche Verkaufspreise. Am Ende steht eine Liste mit dreißig möglichen Kunden oder Händlern." },
         { titel: "Grenze und Haftung", zeit: "Woche drei", text: "Einreihung mit einem Zollagenten, Normen, Versicherungsbedarf. Jede Auskunft wird schriftlich abgelegt." },
         { titel: "Rechnen", zeit: "Woche vier", text: "Kalkulation je Produkt, Budget für zwölf Monate, eine vorsichtige und eine mittlere Annahme." },
@@ -57,7 +57,7 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "atlantik", alt: "Der Atlantik aus großer Höhe, am Horizont die gekrümmte Linie der Atmosphäre.", satz: "Fünfzig Staaten. Beginnen Sie mit einem.", zeile: "Ein Bundesstaat, eine Kundengruppe, ein Vertriebsweg. Was dort trägt, trägt auch die nächsten Schritte." },
     {
-      art: "vergleich", ton: "nacht", h2: "Drei Arten, in den USA zu verkaufen.", betont: 2,
+      art: "vergleich", ton: "papier", h2: "Drei Arten, in den USA zu verkaufen.", betont: 2,
       kopf: ["", "Direkt aus Europa", "Eigene US-Gesellschaft", "Über einen Vertriebspartner"],
       zeilen: [
         ["Passt zu", "Ersten Tests und Einzelstücken", "Dauerhaftem Verkauf an Firmenkunden", "Erklärungsbedürftiger Ware mit Service"],
@@ -69,7 +69,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "rollen", ton: "papier", h2: "Viele Hände, eine Reihenfolge.", partner: "Zollagent, US-Anwalt, Makler",
+      art: "rollen", ton: "tiefe", h2: "Viele Hände, eine Reihenfolge.", partner: "Zollagent, US-Anwalt, Versicherungsmakler",
       aufgaben: [["Produktliste und Zahlen von zwei Jahren bereitstellen", "sie"], ["Zielregion und Kundengruppe auswählen", "sie"], ["Markt eingrenzen und mögliche Kunden auflisten", "fiaon"], ["Ware einreihen und Zollsätze bestätigen", "partner"], ["Verkaufspreise vom Regal zurückrechnen", "fiaon"], ["Haftungsfragen und Verträge prüfen", "partner"], ["Versicherungsbedarf beschreiben und Angebote einholen", "fiaon"], ["Policen vermitteln", "partner"], ["Budget und Zeitachse aufstellen", "fiaon"], ["Fahrplan im Haus vorstellen", "fiaon"], ["Budget freigeben und Beginn festlegen", "sie"]],
     },
     {
@@ -79,7 +79,7 @@ const s: FeldSeite = {
       nicht: ["Zollgebühren und verbindliche Auskünfte der Behörden", "Verträge und Rechtsfragen, dafür ein US-Anwalt", "Prüfungen und Abnahmen durch Normstellen", "Umsetzung der Aufgaben"],
     },
     {
-      art: "grenzen", ton: "nacht", h2: "Was im Plan offen stehen bleibt.",
+      art: "grenzen", ton: "nacht", h2: "Was der Plan offenlässt.",
       punkte: [
         { titel: "Zollsätze ändern sich", text: "Der Fahrplan nennt den Satz am Tag der Auskunft und das Datum dazu. Vor jeder größeren Lieferung wird er neu abgefragt." },
         { titel: "Umsatz bleibt eine Annahme", text: "Wir rechnen vorsichtig und zeigen, bei welcher Menge sich der Schritt trägt. Den Verkauf übernimmt Ihr Team." },
@@ -87,13 +87,13 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen zum Fahrplan.",
       fragen: [
         { f: "Brauchen wir für den Start eine US-Gesellschaft?", a: "Für einen Test mit wenigen Lieferungen meist nicht. Sobald regelmäßig Aufträge von Firmenkunden kommen, ein Lager entsteht oder Mitarbeiter dazukommen, spricht viel dafür. Der Fahrplan nennt den Monat, in dem sie gebraucht wird." },
         { f: "Lohnt sich das trotz der Zölle?", a: "Das zeigt die Kalkulation je Produkt. Bei manchen Waren verschwindet die Marge, bei anderen lässt sich der Zoll im Verkaufspreis unterbringen, weil kaum jemand das Produkt vor Ort herstellt. Beides ist ein brauchbares Ergebnis." },
         { f: "Wir sind ein Betrieb mit zwölf Leuten. Ist das zu klein?", a: "Nein. Kleine Betriebe brauchen den Plan eher, weil dieselbe Person Vertrieb, Versand und Buchhaltung macht. Wir achten darauf, dass nie drei Aufgaben zugleich an ihr hängen." },
         { f: "Welche Unterlagen geben wir Ihnen?", a: "Eine Produktliste mit Kalkulation, die letzten beiden Jahresabschlüsse und, falls vorhanden, bisherige Anfragen aus den USA. Gerade diese Anfragen sagen viel darüber, wo Sie beginnen sollten." },
-        { f: "Begleiten Sie auch die Umsetzung?", a: "Auf Wunsch, im Rahmen eines Strategie-Mandats. Sie können den Fahrplan ebenso mit dem eigenen Team umsetzen; er ist so geschrieben, dass das möglich ist." },
+        { f: "Begleiten Sie auch die Umsetzung?", a: "Auf Wunsch, im Rahmen eines Strategie-Mandats. Sie können den Fahrplan ebenso mit dem eigenen Team umsetzen. Genau dafür ist er geschrieben." },
       ],
     },
   ],

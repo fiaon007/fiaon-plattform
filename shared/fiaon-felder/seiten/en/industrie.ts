@@ -9,13 +9,22 @@ const s: FeldSeite = {
   held: {
     form: "horizont", bild: "zahnrad", film: "zahnrad", alt: "A large ground gear wheel in a dark hall, a cold light running along its teeth.", lage: "70% 50%",
     h1: "Your machine", h1b: "stands in Ohio.",
-    lead: "And tonight it stands still. Who will be there tomorrow morning? Above a certain number of installations, the answer pays for itself.",
+    lead: "And tonight it stands still: who will be there tomorrow morning? Above a certain number of installations, the answer pays for itself.",
     werkzeug: { titel: "Calculate the break-even point", zeile: "Send people over or be there" },
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "The first machine is sold by your sales team. The second is sold by your service.", dazu: "American customers ask about spare parts, on-call cover and a contracting party in their own country. Often before the demonstration." },
     {
-      art: "werkzeug", ton: "tiefe", h2: "When does a site of your own pay off?", lead: "Two lines. One rises with every call-out you send from Europe. The other starts high and stays flat. Where they meet, your calculation changes.",
+      art: "lagen", ton: "papier", auge: "More than an address", form: "paar", h2: "What a site of your own changes.",
+      punkte: [
+        { titel: "The contract", text: "Your customer contracts with an American company, in US dollars, under the law of a state. Many purchasing departments know no other way." },
+        { titel: "The liability", text: "A company of your own can separate the risks of the US business from the parent. How far that goes is a matter for a US attorney." },
+        { titel: "The spare parts", text: "A store in the country turns five days into one. In return, money sits on the shelf, and that needs planning." },
+        { titel: "The staff", text: "A technician from Ohio needs no visa. What that technician needs is an employer with registration, payroll and insurance." },
+      ],
+    },
+    {
+      art: "werkzeug", ton: "tiefe", h2: "When does a site of your own pay off?", lead: "Two lines: one rises with every call-out you send from Europe, the other starts high and stays flat. Where they meet, your calculation changes.",
       hinweis: "Model calculation based on your assumptions. A call-out by your own people in the country is set at €1,400. Downtime at the customer, customs duties and taxes are not included.",
       klartext: "The number of machines in the US, the call-outs per machine, the cost of each call-out from Europe and the annual cost of a site of your own produce the break-even point: the number of machines above which your own people in the country cost less than sending engineers from Europe.",
     },
@@ -29,17 +38,8 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "paar", h2: "What a site of your own changes.",
-      punkte: [
-        { titel: "The contract", text: "Your customer contracts with an American company, in US dollars, under the law of a state. Many purchasing departments know no other way." },
-        { titel: "The liability", text: "A company of your own can separate the risks of the US business from the parent. How far that goes is a matter for a US attorney." },
-        { titel: "The spare parts", text: "A store in the country turns five days into one. In return, money sits on the shelf, and that needs planning." },
-        { titel: "The staff", text: "A technician from Ohio needs no visa. What that technician needs is an employer with registration, payroll and insurance." },
-      ],
-    },
-    {
       art: "beispiel", ton: "tiefe", h2: "Twenty-four installations, fifty-eight flights.", lead: "The company from the sample sheets sent technicians from Swabia for years. Then it did the sums.",
-      zahlen: [{ wert: "€458,200", label: "is what fifty-eight call-outs from Europe cost per year" }, { wert: "€381,200", label: "is what the same work costs with two technicians in the country" }, { wert: "20", label: "machines: from here on, the site of your own is the smaller figure" }],
+      zahlen: [{ wert: "€458,200", label: "is what fifty-eight call-outs from Europe cost per year" }, { wert: "€381,200", label: "is what the same work costs with two technicians in the country" }, { wert: "20", label: "machines: from here on, a site of your own costs less" }],
       text: ["In the end a customer in Texas tipped the balance. That customer would only take the third installation if someone could come on the same day."],
       vermerk: "Worked example with an invented company: site €300,000 per year, €1,400 per local call-out, €7,900 per call-out from Europe, around 2.4 call-outs per machine.",
     },

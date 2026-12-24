@@ -24,6 +24,16 @@ const s: FeldSeite = {
       ],
     },
     {
+      art: "text", ton: "tiefe", h2: "On the other side of the table.",
+      absaetze: [
+        "The person you speak to at the branch does not assess your project alone. After the meeting they write a credit paper, and a second department reads it without ever having met you. What is in your file appears there in their words. What is missing appears there as an open question.",
+        "That is why we write for two readers. The first page convinces at the table. The others hold up when someone goes through them with a calculator on a Tuesday afternoon.",
+        "A file that satisfies both shortens one thing above all: the weeks in which documents are sent in one at a time.",
+      ],
+      seite: { titel: "Where files get stuck", punkte: ["The management accounts are more than three months old.", "Plan and annual accounts work with different revenue figures.", "Private drawings are missing from the calculation.", "There is only one scenario, the good one.", "Current lease agreements only surface in the meeting."] },
+    },
+    { art: "werkzeug", ton: "nacht", h2: "How complete is your bank file?", lead: "Tick what you already have and set three figures. The result shows what will be asked first and whether your surplus carries the instalments.", hinweis: "All entries stay on your device. The calculation gives a rough indication and does not replace planning with your complete figures.", klartext: "A bank file contains eight documents: annual accounts, current management accounts, a description of the project, evidence of costs, a financial plan, an overview of current contracts, a schedule of collateral and the company documents. Instalment cover is the surplus available for the year divided by all instalments due in a year." },
+    {
       art: "exponat", ton: "papier", form: "stapel", h2: "Five sheets from a finished file.",
       lead: "Every figure appears in one place only and is taken from there. That way plan, calculation and conversation agree.",
       vermerk: "Sample sheets with an invented company: metal fabrication, 18 employees, acquisition of a machining centre.",
@@ -35,18 +45,8 @@ const s: FeldSeite = {
         { titel: "The meeting, prepared", text: "Twelve questions to be expected, each with an answer and its place in the file. Two of them are uncomfortable; those are the ones we rehearse.", blatt: { titel: "Your answers for the meeting", unter: "Extract: three of twelve questions", teile: [{ t: "zwischen", s: "Why did profit fall in 2024?" }, { t: "text", s: "Relocation of the paint shop, a one-off €41,000. Evidence: enclosure 3, page 2." }, { t: "zwischen", s: "What if the largest contract fails to materialise?" }, { t: "text", s: "The instalments remain covered, factor 1.04. Calculation: sheet 2, second scenario." }, { t: "zwischen", s: "Who stands in for you if you are ill?" }, { t: "text", s: "The works manager has held full signing authority (Prokura) since March." }, { t: "stempel", s: "Rehearsed" }] } },
       ],
     },
-    { art: "werkzeug", ton: "nacht", h2: "How complete is your bank file?", lead: "Mark what is already to hand and set three figures. On the right you see what will be asked first and whether your surplus carries the instalments.", hinweis: "All entries stay on your device. The calculation gives a rough indication and does not replace planning with your complete figures.", klartext: "A bank file contains eight documents: annual accounts, current management accounts, a description of the project, evidence of costs, a financial plan, an overview of current contracts, a schedule of collateral and the company documents. Instalment cover is the surplus available for the year divided by all instalments due in a year." },
     {
-      art: "text", ton: "tiefe", h2: "What happens on the other side of the table.",
-      absaetze: [
-        "The person you speak to at the branch does not assess your project alone. After the meeting they write a credit paper, and a second department reads it without ever having met you. What is in your file appears there in their words. What is missing appears there as an open question.",
-        "That is why we write for two readers. The first page convinces at the table. The others hold when someone goes through them with a calculator on a Tuesday afternoon.",
-        "A file that satisfies both shortens one thing above all: the weeks in which documents are sent in one at a time.",
-      ],
-      seite: { titel: "Where files get stuck", punkte: ["The management accounts are more than three months old.", "Plan and annual accounts work with different revenue figures.", "Private drawings are missing from the calculation.", "There is only one scenario, the good one.", "Current lease agreements only surface in the meeting."] },
-    },
-    {
-      art: "weg", ton: "papier", form: "leiter", h2: "From the drawer to the meeting.",
+      art: "weg", ton: "tiefe", form: "leiter", h2: "From the drawer to the meeting.",
       schritte: [
         { titel: "Sharpen the project", zeit: "First week", text: "A conversation about purpose, amount and timing. It ends with one sentence that explains the project, and a list of what your tax adviser can supply." },
         { titel: "Bring the figures together", zeit: "Second week", text: "We reconcile annual accounts, management accounts and current contracts. We resolve contradictions with you before anyone else notices them." },
@@ -77,21 +77,21 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "frankfurt", film: "frankfurt", alt: "High-rise buildings by the river at dusk, a few windows lit.", satz: "The best answer is already on page four.", zeile: "For every question that can be expected, the file names the sheet and the line." },
     {
-      art: "rollen", ton: "nacht", h2: "Who supplies what.", partner: "Your tax adviser",
+      art: "rollen", ton: "tiefe", auge: "With your tax adviser", h2: "Who supplies what.", partner: "Your tax adviser",
       aufgaben: [["State the project, amount and timing", "sie"], ["Provide two sets of annual accounts", "partner"], ["Prepare current management accounts", "partner"], ["List current contracts and instalments", "sie"], ["Reconcile the documents, resolve contradictions", "fiaon"], ["Calculate the financial plan in two scenarios", "fiaon"], ["Document the debt service", "fiaon"], ["Write the business plan and summary page", "fiaon"], ["Prepare twelve questions with answers", "fiaon"], ["Rehearse the meeting with you", "fiaon"], ["Hold the meeting at your bank", "sie"]],
     },
     {
       art: "umfang", h2: "One file for one project.",
-      text: "Our work is on the file and does not depend on how the meeting turns out. You can present the same file to several institutions.",
+      text: "Our work is the file, and it does not depend on how the meeting turns out. You can present the same file to several institutions.",
       enthalten: ["Business plan with summary page", "Financial plan over thirty-six months, two scenarios", "Debt service calculation", "List and check of all enclosures", "Meeting preparation with twelve questions", "One revision after the first meeting"],
       nicht: ["Granting or arranging loans", "Annual accounts and day-to-day bookkeeping; these stay with your tax adviser", "Valuations of property or machinery", "Grant applications; these belong to our service Grants in Germany"],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Questions we are often asked.",
+      art: "fragen", ton: "tiefe", h2: "Questions about the bank file.",
       fragen: [
         { f: "Which companies is the bank file suited to?", a: "Companies that have been generating revenue for at least two years and can present annual accounts. For a start-up the questions are different; we discuss that in the initial call." },
         { f: "Do you speak to the bank yourselves?", a: "No. You hold the meeting, because your bank wants to speak to the owner and not to a representative. We make sure that you can explain every figure." },
-        { f: "My tax adviser has already prepared a forecast. Do I still need you?", a: "Then we start from there. A forecast is half of the file. What is usually missing is the second scenario, the explanation of the project and the preparation for follow-up questions." },
+        { f: "My tax adviser has already prepared a forecast. Do I still need you?", a: "Then we start from there. A forecast is half of the file. We add the second scenario, the explanation of the project and the preparation for follow-up questions." },
         { f: "What happens if the calculation does not work out?", a: "Then you know before the meeting. We show which levers there are: more funds of your own, a longer term, a smaller first step. Sometimes waiting is the better choice, and we say that too." },
         { f: "Does the file also work for leasing or promotional loans?", a: "Yes. Promotional loans generally run through your own bank, and the documents are largely the same. For leasing we shorten the file to what is read there." },
       ],

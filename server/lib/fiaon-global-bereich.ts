@@ -327,7 +327,7 @@ async function ansprechpartnerFuer(agentId: number | null): Promise<{ name: stri
  * ersten Ansprechpartner seines Angebots — dieselben Menschen, Adressen und Nummern, die der Kunde auf seiner Angebotsseite sah.
  * Nur lesen; die Zuständigkeit selbst setzt weiter das Chefbüro (dort mit Aufgabe und Mail).
  */
-async function angebotsAnsprechpartner(ref: string): Promise<{ name: string; vorname: string; email: string; telefon: string } | undefined> {
+async function angebotsAnsprechpartner(ref: string): Promise<{ name: string; vorname: string; email: string; telefon: string; bild?: string; bildKi?: boolean } | undefined> {
   const [o] = (await sqlPool`
     SELECT o.parameter->'ansprechpartner' AS ap FROM fiaon_global_auftraege a JOIN fiaon_global_angebote o ON o.id = a.angebot_id
      WHERE a.ref = ${ref} LIMIT 1`.catch(() => [])) as any[];
@@ -335,7 +335,8 @@ async function angebotsAnsprechpartner(ref: string): Promise<{ name: string; vor
   if (!kuerzel) return undefined;
   const { ANGEBOT_ANSPRECHPARTNER } = await import("@shared/fiaon-global-angebot");
   const p = ANGEBOT_ANSPRECHPARTNER.find((x) => x.kuerzel === kuerzel);
-  return p ? { name: p.name, vorname: p.name.split(" ")[0], email: p.email, telefon: p.telefon } : undefined;
+  // E-645: auch dieser Weg zeigt das Hausporträt (vorher nur ein Anfangsbuchstabe, bis das Chefbüro jemanden eintrug).
+  return p ? { name: p.name, vorname: p.name.split(" ")[0], email: p.email, telefon: p.telefon, bild: portraitUrl(p.kuerzel), ...(portraitMitKi(p.kuerzel) ? { bildKi: true } : {}) } : undefined;
 }
 
 // ── Lesen: Dokumente, Fristen, Verlauf ───────────────────────────────────────

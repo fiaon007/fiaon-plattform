@@ -14,8 +14,8 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "exponat", ton: "papier", form: "tisch", h2: "Fünf Belege für ein ruhiges Jahr.",
-      lead: "Betreuung sieht man an Papier: Für jede Pflicht liegt am Ende ein Nachweis in der Akte Ihrer Gesellschaft.",
+      art: "exponat", ton: "papier", form: "tisch", auge: "Die Akte am Jahresende", h2: "Fünf Belege für ein ruhiges Jahr.",
+      lead: "Betreuung zeigt sich auf Papier: Für jede Pflicht liegt am Ende ein Nachweis in der Akte Ihrer Gesellschaft.",
       vermerk: "Musterblätter mit erfundener Gesellschaft. Gebühren und Termine nach amtlichem Stand Dezember 2026.",
       punkte: [
         { titel: "Der Fristenkalender", text: "Jede Pflicht mit Datum, Behörde und Zuständigem.", blatt: { titel: "Fristen 2027", unter: "Nordlicht Goods LLC, Delaware, gegründet im März 2025", teile: [{ t: "tabelle", kopf: ["Termin", "Pflicht", "Stelle"], z: [["15. April", "Form 5472 mit Form 1120", "IRS"], ["1. Juni", "Jahressteuer für 2026", "Delaware"], ["März", "Registered Agent", "Delaware"], ["mit der Erklärung", "Beteiligung im Ausland", "Finanzamt"]] }, { t: "zwischen", s: "Zuständig" }, { t: "text", s: "Die ersten drei Zeilen führen wir. Die vierte übernimmt Ihr Steuerberater, wir liefern ihm die Unterlagen." }] } },
@@ -27,6 +27,15 @@ const s: FeldSeite = {
     },
     { art: "werkzeug", ton: "tiefe", h2: "Das Jahr Ihrer Gesellschaft.", lead: "Wählen Sie Bundesstaat und Gründungsmonat. Der Ring zeigt die Termine, die Mitte nennt den nächsten.", hinweis: "Gerechnet für eine LLC, die im Vorjahr oder früher gegründet wurde und nach dem Kalenderjahr rechnet. Fällt ein Termin der IRS auf ein Wochenende oder einen Feiertag, gilt der nächste Werktag.", klartext: "Der Fristen-Ring zeigt die jährlichen Termine einer US-LLC: Form 5472 mit Form 1120 am 15. April, bei mehreren Gesellschaftern Form 1065 am 15. März. Florida verlangt den Annual Report vom 1. Januar bis 1. Mai, Delaware die Jahressteuer am 1. Juni, Wyoming den Annual Report am ersten Tag des Gründungsmonats. Bei Konten außerhalb der USA kann der FBAR am 15. April hinzukommen, bei Zahlungen an US-Auftragnehmer Form 1099-NEC am 31. Januar." },
     { art: "satz", ton: "nacht", text: "Niemand verpasst eine Frist mit Absicht. Man verpasst sie, weil der Brief an eine Adresse ging, die man nicht mehr hat, in einer Sprache, die nach Werbung klingt.", dazu: "Darum besteht die Betreuung zur Hälfte aus Terminen und zur anderen Hälfte aus Post." },
+    {
+      art: "fakten", ton: "tiefe", h2: "Weshalb die Termine zählen.",
+      punkte: [
+        { wert: "25.000 $", label: "kann die IRS für eine fehlende oder wesentlich unvollständige Form 5472 festsetzen", quelle: "IRS, Anleitung zu Form 5472, Dezember 2026", url: "https://www.irs.gov/instructions/i5472" },
+        { wert: "Oktober", label: "Am Fünfzehnten endet die verlängerte Frist, wenn Form 7004 spätestens am 15. April eingereicht wurde", quelle: "IRS, Anleitung zu Form 7004", url: "https://www.irs.gov/instructions/i7004" },
+        { wert: "10.000 $", label: "auf Konten außerhalb der USA: Liegt die Summe an einem einzigen Tag darüber, ist für die LLC der FBAR fällig", quelle: "IRS, Seite zum FBAR, Stand Juli 2026", url: "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar" },
+        { wert: "Befreit", label: "sind in den USA gegründete Gesellschaften seit März 2025 von der Meldung ihrer Eigentümer an FinCEN, seit August 2026 endgültig", quelle: "FinCEN, Beneficial Ownership Information", url: "https://www.fincen.gov/boi" },
+      ],
+    },
     {
       art: "vergleich", ton: "papier", h2: "Was Ihr Bundesstaat verlangt.", lead: "Drei Staaten, drei Regeln. Die Meldung an die IRS kommt in jedem Fall hinzu.",
       kopf: ["", "Delaware", "Florida", "Wyoming"],
@@ -49,16 +58,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fakten", ton: "tiefe", h2: "Weshalb die Termine zählen.",
-      punkte: [
-        { wert: "25.000 $", label: "kann die IRS für eine fehlende oder wesentlich unvollständige Form 5472 festsetzen", quelle: "IRS, Anleitung zu Form 5472, Dezember 2026", url: "https://www.irs.gov/instructions/i5472" },
-        { wert: "Oktober", label: "Am Fünfzehnten endet die verlängerte Frist, wenn Form 7004 spätestens am 15. April eingereicht wurde", quelle: "IRS, Anleitung zu Form 7004", url: "https://www.irs.gov/instructions/i7004" },
-        { wert: "10.000 $", label: "auf Konten außerhalb der USA: Liegt die Summe an einem einzigen Tag darüber, ist für die LLC der FBAR fällig", quelle: "IRS, Seite zum FBAR, Stand Juli 2026", url: "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar" },
-        { wert: "Befreit", label: "sind in den USA gegründete Gesellschaften seit März 2025 von der Meldung ihrer Eigentümer an FinCEN, seit August 2026 endgültig", quelle: "FinCEN, Beneficial Ownership Information", url: "https://www.fincen.gov/boi" },
-      ],
-    },
-    {
-      art: "lagen", ton: "nacht", form: "paar", h2: "Wer uns die Fristen übergibt.",
+      art: "lagen", ton: "tiefe", form: "paar", auge: "Für wen", h2: "Wer uns die Fristen übergibt.",
       punkte: [
         { titel: "Klienten im zweiten Jahr", text: "Im ersten Jahr gehört die Betreuung zum Gründungsmandat. Danach entscheiden Sie neu, ob wir weiterführen." },
         { titel: "Inhaber ohne Zeit für Behördenpost", text: "Das Geschäft läuft, die Gesellschaft ist Mittel zum Zweck. Formulare aus Ogden, Utah, sollen dabei nicht stören." },
@@ -78,13 +78,13 @@ const s: FeldSeite = {
       nicht: ["Laufende Buchhaltung der Gesellschaft", "Einkommensteuer in den USA, falls die LLC dort Gewinne erzielt", "Steuererklärung und Meldung im Wohnsitzland", "Nachholen früherer Jahre"],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Häufige Fragen.",
+      art: "fragen", ton: "nacht", h2: "Fragen zur Jahresbetreuung.",
       fragen: [
         { f: "Was ist ein Registered Agent?", a: "Die gesetzlich vorgeschriebene Empfangsstelle im Bundesstaat. Dort dürfen Gerichte und Behörden zustellen. Ohne Registered Agent verliert die LLC ihren ordentlichen Status, und Zustellungen gehen ins Leere." },
         { f: "Muss ich in den USA Steuern zahlen?", a: "Form 5472 ist eine Meldung, keine Steuererklärung mit Zahlung. Ob in den USA oder zu Hause Steuern anfallen, hängt davon ab, wo und wie Sie Geschäfte machen. Das klären der US-Steuerberater und Ihr Steuerberater gemeinsam." },
         { f: "Was gilt, wenn die LLC zwei Eigentümer hat?", a: "Dann behandelt die IRS sie in der Regel als Personengesellschaft. Statt Form 5472 steht Form 1065 an, und zwar schon am 15. März. Der Ring oben zeigt den Unterschied." },
         { f: "Verlängert sich die Betreuung von selbst?", a: "Nein. Rechtzeitig vor dem Ende fragen wir, ob Sie weitermachen möchten. Antworten Sie nicht, erinnern wir an die offenen Pflichten, führen sie aber nicht ohne Auftrag aus." },
-        { f: "Kann ich Fristen auch selbst übernehmen?", a: "Ja. Sie können den Jahresbericht selbst einreichen und nur die Meldung an die IRS bei uns lassen. Den Zuschnitt legen wir im Gespräch fest." },
+        { f: "Kann ich Fristen auch selbst übernehmen?", a: "Ja. Sie können den Jahresbericht selbst einreichen und nur die Meldung an die IRS bei uns lassen. Die Aufteilung legen wir im Gespräch fest." },
         { f: "Wie lange bewahren Sie die Unterlagen auf?", a: "Die Akte bleibt für die Dauer der Betreuung in Ihrem Portal. Danach erhalten Sie sie vollständig als Datei. Bewahren Sie sie auf, solange in den USA oder zu Hause Prüfungsfristen laufen." },
       ],
     },

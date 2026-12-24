@@ -9,12 +9,12 @@ const s: FeldSeite = {
   held: {
     form: "mitte", bild: "lager", film: "lager", alt: "An endless aisle in a high-bay warehouse, a single box standing in the light at its centre.", lage: "50% 60%",
     h1: "What is left", h1b: "of the box?",
-    lead: "A sale to America looks good on the screen. Then come customs duty, shipping, fees and returns. Do the sums before you label your goods.",
+    lead: "A sale to America looks good on the screen; then come customs duty, shipping, fees and returns. Do the sums before you label your goods.",
     werkzeug: { titel: "Cut the box open", zeile: "Layer by layer in US dollars" },
   },
   abschnitte: [
     {
-      art: "werkzeug", ton: "nacht", h2: "A box in cross-section.", lead: "Enter a product. The box fills with everything that comes off. What remains at the top belongs to you.",
+      art: "werkzeug", ton: "nacht", h2: "A box in cross-section.", lead: "Enter a product and the box fills with everything that comes off. What remains at the top belongs to you.",
       hinweis: "A simplified calculation without state sales tax and without advertising. For single shipments, duty is calculated here on the sale value; for pallets, on the value at which the goods pass to your US company. The customs value of your goods is determined by a customs broker.",
       klartext: "Sale value, cost of goods, shipping, duty rate, fees and returns determine what is left per box. Two routes can be compared: shipping every sale individually from Europe, or delivering goods on pallets to your own company in the US and dispatching from there.",
     },
@@ -27,7 +27,7 @@ const s: FeldSeite = {
     },
     { art: "satz", ton: "nacht", text: "Ship one by one from Europe and you pay duty on the sale. Deliver pallets and you pay duty on the goods.", dazu: "The difference sits in every single box. For clothing, cosmetics or accessories it often settles whether the market pays its way." },
     {
-      art: "lagen", ton: "tiefe", form: "streifen", h2: "From the first shipment to your own warehouse.",
+      art: "lagen", ton: "tiefe", auge: "Four phases", form: "streifen", h2: "From the first shipment to your own warehouse.",
       punkte: [
         { titel: "First sales", text: "You ship individually, gain experience and see which items come back. You do not need a company for this yet.", bild: "lager" },
         { titel: "A US company of your own", text: "It becomes the importer, holds the business account in US dollars and is the contracting party for marketplace and warehouse.", bild: "ankunft" },
@@ -51,12 +51,12 @@ const s: FeldSeite = {
     { art: "bildband", bild: "hafen", film: "hafen", alt: "A container port in the morning mist, a ship coming in.", satz: "Three weeks at sea, six months in the warehouse.", zeile: "Trade is money tied up. That is why we plan goods and financing together." },
     {
       art: "beispiel", ton: "nacht", h2: "The same item, two results.", lead: "A leather bag at US$180, cost of goods €48, a duty rate of fifteen per cent, twelve per cent returns.",
-      zahlen: [{ wert: "US$35", label: "left per sale when shipping individually from Europe" }, { wert: "US$67", label: "left when delivering on pallets" }, { wert: "US$38,000", label: "roughly, the difference per year at a hundred bags a month" }],
+      zahlen: [{ wert: "US$35", label: "left per sale when shipping individually from Europe" }, { wert: "US$67", label: "left when delivering on pallets" }, { wert: "US$38,000", label: "the difference per year at a hundred bags a month, rounded" }],
       text: ["Set against this are the costs of the company, the insurance and the warehouse. At ten bags a month it is not worth it. At a hundred it is worth a conversation."],
       vermerk: "Worked example with an invented item, calculated with the assumptions of the calculator above.",
     },
     {
-      art: "rollen", ton: "tiefe", h2: "Who looks after what.", partner: "Customs broker, US accountant (CPA)",
+      art: "rollen", ton: "tiefe", h2: "Selling stays your business.", partner: "Customs broker, US accountant (CPA)",
       aufgaben: [["Choose the items to start with", "sie"], ["Draw up the calculation for each item", "fiaon"], ["Determine tariff number and customs value", "partner"], ["File and set up the US company", "fiaon"], ["Clarify state sales tax", "partner"], ["Compare warehouses and return addresses", "fiaon"], ["Maintain marketplace and shop", "sie"], ["Prepare the financing of the goods", "fiaon"]],
     },
     {

@@ -10,15 +10,15 @@ const s: FeldSeite = {
   held: {
     form: "weit", bild: "ankunft", film: "ankunft", alt: "Dunkle See am frühen Morgen, am Horizont die Umrisse einer amerikanischen Küstenstadt.", lage: "60% 40%",
     h1: "Ihre Gesellschaft", h1b: "in den USA.",
-    lead: "Sie wählen Bundesstaat und Namen. Wir melden Ihre LLC an, holen jede Unterlage ein und beantragen die Steuernummern. Die Gesellschaft gehört allein Ihnen.",
+    lead: "Sie wählen Bundesstaat und Namen; wir melden Ihre LLC an, holen jede Unterlage ein und beantragen die Steuernummern. Die Gesellschaft gehört allein Ihnen.",
     werkzeug: { titel: "Bundesstaat bestimmen", zeile: "Drei Staaten, Vor- und Nachteile" },
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "Eine US-Gesellschaft entsteht an einem Schalter, den man von Europa aus nicht sieht. Wir stehen davor, mit Ihren Unterlagen in der richtigen Reihenfolge.", dazu: "Kein Wohnsitz, kein Mindestkapital, kein Notartermin. Dafür Fristen, Formulare und eine Behörde in einer anderen Zeitzone." },
     { art: "werkzeug", ton: "tiefe", h2: "Delaware, Florida oder Wyoming.", lead: "Der Bundesstaat bestimmt Gebühren, Fristen und wie Banken Ihre Gesellschaft lesen. Drei Angaben genügen, um die Unterschiede zu sehen.", hinweis: "Gebühren der Staaten in US-Dollar, Stand Dezember 2026. Die Wahl treffen Sie; über den Honorarrechner gründen Sie in Delaware. Florida und Wyoming stimmen wir mit Ihnen im Gespräch ab.", klartext: "Delaware: 110 $ Gründungsgebühr, 400 $ Annual Tax zum 1. Juni, mit Express in der Regel nach ein bis zwei Werktagen eingetragen, Banken und Investoren vertraut. Florida: 125 $ Gründungsgebühr, 138,75 $ Annual Report bis 1. Mai, Eintragung derzeit oft nach rund zwei Wochen, naheliegend für Geschäft in Florida. Wyoming: 100 $ Gründungsgebühr, mindestens 60 $ im Jahr, oft am selben Tag eingetragen, Gesellschafter stehen nicht im öffentlichen Register." },
     {
-      art: "exponat", ton: "nacht", form: "stapel", bild: "tisch", h2: "Fünf Dokumente. Danach gibt es Ihre Gesellschaft.",
-      lead: "Banken, Zahlungsdienste und Vertragspartner fragen in den USA nach denselben Papieren. Sie liegen in Ihrem Portal, sobald sie vorliegen.",
+      art: "exponat", ton: "nacht", form: "stapel", bild: "tisch", auge: "Die Gründungsakte", h2: "Fünf Dokumente. Danach gibt es Ihre Gesellschaft.",
+      lead: "Banken, Zahlungsdienste und Vertragspartner fragen in den USA nach denselben Papieren. Sie stehen in Ihrem Portal, sobald sie vorliegen.",
       vermerk: "Musterblätter mit erfundener Gesellschaft. Der Aufbau folgt den Unterlagen Ihres Mandats.",
       punkte: [
         { titel: "Die Gründungsurkunde", text: "Das Certificate of Formation, in Florida Articles of Organization genannt. Damit trägt der Staat Ihre Gesellschaft ein.", blatt: { titel: "Certificate of Formation", unter: "State of Delaware, Limited Liability Company", teile: [{ t: "tabelle", z: [["Name", "Example Harbor LLC"], ["Bundesstaat", "Delaware"], ["Registered Agent", "benannt"], ["Eingereicht", "12. Januar 2027"], ["Aktennummer", "0000000"]] }, { t: "text", s: "The name of the limited liability company is Example Harbor LLC." }, { t: "stempel", s: "Filed" }] } },
@@ -29,27 +29,27 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "tiefe", form: "streifen", h2: "Wofür Unternehmer sie einsetzen.",
+      art: "lagen", ton: "tiefe", form: "streifen", h2: "Wofür Unternehmer ihre US-Gesellschaft nutzen.",
       punkte: [
-        { titel: "Verkaufen in den USA", text: "Große US-Kunden schließen Verträge lieber mit einer US-Gesellschaft. Rechnungen in Dollar, Haftung in den USA, ein Ansprechpartner im selben Rechtsraum.", bild: "hafen" },
-        { titel: "Online-Handel", text: "Marktplätze, Zahlungsdienste und Lagerpartner arbeiten mit einer US-Gesellschaft und EIN oft ohne Umwege zusammen.", bild: "schaufenster" },
+        { titel: "Verkaufen in den USA", text: "Große US-Kunden schließen Verträge lieber mit einer US-Gesellschaft. Rechnungen in Dollar, Haftung in den USA, ein Vertragspartner im selben Rechtsraum.", bild: "hafen" },
+        { titel: "Online-Handel", text: "Marktplätze, Zahlungsdienste und Lagerpartner arbeiten mit einer US-Gesellschaft samt EIN oft ohne Umwege zusammen.", bild: "schaufenster" },
         { titel: "Dienstleistung und Software", text: "Projekte und Lizenzen laufen über die Gesellschaft, getrennt vom europäischen Geschäft und seinen Risiken.", bild: "loft" },
         { titel: "Finanzierung aufnehmen", text: "Kapital, das eine US-Gesellschaft selbst aufnimmt, setzt eine geordnete Gründung und vollständige Unterlagen voraus.", bild: "stadt" },
         { titel: "Beteiligungen halten", text: "Anteile an US-Unternehmen lassen sich unter einem Dach bündeln, mit klaren Regeln im Operating Agreement.", bild: "delaware" },
       ],
     },
     {
-      art: "weg", ton: "nacht", form: "klebend", h2: "Von der Wahl des Namens bis zur Steuernummer.", lead: "Sie sehen jeden Stand in Ihrem Portal. Fragen beantwortet eine Person, die Ihr Vorhaben von Anfang an kennt.",
+      art: "weg", ton: "nacht", form: "klebend", h2: "Vom Namen bis zur Steuernummer.", lead: "Sie sehen jeden Stand in Ihrem Portal. Fragen beantwortet eine Person, die Ihr Vorhaben von Anfang an kennt.",
       schritte: [
         { titel: "Angebot und Vertrag", zeit: "Zu Beginn", text: "Sie fordern Ihr Angebot an, lesen den vollständigen Vertrag und unterzeichnen online. Wir beginnen nach Eingang Ihrer Zahlung.", bild: "mappe" },
         { titel: "Name und Reisepass", zeit: "Ihre Angaben", text: "Sie nennen drei Wunschnamen und laden Ihren Reisepass hoch. Wir sehen im Register des Staats nach, ob der erste Name frei ist.", bild: "eingang" },
         { titel: "Anmeldung beim Bundesstaat", zeit: "Beim Staat", text: "Wir reichen die Gründung über unsere Partner in den USA ein, Staatsgebühr enthalten. Delaware bietet einen Express an, Florida nicht.", bild: "delaware" },
         { titel: "Operating Agreement und Adresse", zeit: "Nach der Eintragung", text: "Sie erhalten Gesellschaftsvertrag, Registered Agent, US-Geschäftsadresse und Telefonnummer. Jede Unterlage kommt unterschriftsreif.", bild: "archiv" },
-        { titel: "EIN und, bei Bedarf, ITIN", zeit: "Bei der Steuerbehörde", text: "Wir beantragen die Steuernummer der Gesellschaft. Ihre persönliche Steuernummer folgt nach unserem ITIN-Check, wenn Sie eine brauchen.", bild: "nacht" },
+        { titel: "EIN und bei Bedarf ITIN", zeit: "Bei der Steuerbehörde", text: "Wir beantragen die Steuernummer der Gesellschaft. Ihre persönliche Steuernummer folgt nach unserem ITIN-Check, wenn Sie eine brauchen.", bild: "nacht" },
       ],
     },
     {
-      art: "vergleich", ton: "papier", h2: "Neben der GmbH betrachtet.", lead: "Beides lässt sich nebeneinander führen: die GmbH für Europa, die LLC für die USA.", betont: 2,
+      art: "vergleich", ton: "papier", h2: "Die LLC neben der GmbH.", lead: "Beides lässt sich nebeneinander führen: die GmbH für Europa, die LLC für die USA.", betont: 2,
       kopf: ["", "Deutsche GmbH", "US-LLC"],
       zeilen: [
         ["Mindestkapital", "25.000 €", "keines"],
@@ -91,7 +91,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Häufige Fragen.",
+      art: "fragen", ton: "nacht", h2: "Fragen zur Gründung.",
       fragen: [
         { f: "Muss ich für die Gründung in die USA reisen?", a: "Nein, weder für die Gründung noch für die Steuernummer der Gesellschaft. Manche Banken nehmen Kontoanträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor." },
         { f: "Wie lange dauert die Eintragung?", a: "Das legt der Bundesstaat fest: Wyoming online in der Regel am selben Tag, Delaware mit Express in der Regel nach ein bis zwei Werktagen, Florida derzeit oft nach rund zwei Wochen. Die EIN folgt nach der Bearbeitungszeit der Steuerbehörde." },

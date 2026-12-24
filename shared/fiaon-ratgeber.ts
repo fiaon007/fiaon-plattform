@@ -28,6 +28,7 @@
 // TAGESARTIKEL_BEREICHE (Business). Die Privat-Artikel bleiben online: Seiten,
 // Sitemap und Links lesen weiter BEREICHE — diese Liste bleibt, wie sie ist.
 // ═══════════════════════════════════════════════════════════════════════════
+import { portraitUrl } from "./fiaon-portraits";
 import { worthygiene } from "./fiaon-onboarding-agenda";
 import { wandPruefen } from "./fiaon-wortverbote";
 import { GLOBAL_SCHAERFER } from "./fiaon-global-wortregeln";
@@ -78,7 +79,7 @@ export function kategorienFuer(b: Bereich): Kategorie[] {
 export const AUTORIN = {
   name: "Johanna Brecht",
   rolle: "Redakteurin für Verbraucherfinanzen",
-  bild: "/portraits/johanna.jpg",
+  bild: portraitUrl("johanna"),
   kurz: "Schreibt bei FIAON über Auskunfteien, Verbraucherrecht und den Weg zurück zu guter Bonität – verständlich, geprüft, ohne Versprechen.",
   lang: "Johanna Brecht schreibt seit über zehn Jahren über Verbraucherfinanzen. Bei FIAON verantwortet sie den Ratgeber: Jeder Text wird gegen Gesetzestexte, die Verhaltensregeln der Auskunfteien und die Praxis aus FIAON-Akten geprüft, bevor er erscheint. Sie erklärt, was geht – und sagt klar, was nicht geht.",
 };

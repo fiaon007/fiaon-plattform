@@ -27,15 +27,15 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Four moments when the check is worthwhile.",
+      art: "lagen", ton: "nacht", form: "zeilen", h2: "Four reasons for a check.",
       punkte: [
         { titel: "You pay in advance.", text: "Machines from abroad, goods from overseas, a deposit for a building project. After the transfer, only the courts remain.", bild: "hafen" },
-        { titel: "You deliver on account.", text: "A new major customer with large volume and long payment terms. Before the first delivery, the report shows how this customer pays others.", bild: "halle" },
+        { titel: "You deliver on account.", text: "A new customer with a large volume and long payment terms. Before the first delivery, the report shows how this customer pays others.", bild: "halle" },
         { titel: "You take a stake.", text: "A share, a loan, a joint company. What counts here are the owners, legacy liabilities and the history of the people.", bild: "saal" },
         { titel: "You commit for years.", text: "Lease, licence, distribution rights, franchise. The longer the commitment, the more it matters who is at the other end.", bild: "steg" },
       ],
     },
-    { art: "werkzeug", ton: "tiefe", h2: "Which check does your transaction need?", lead: "Four details. On the right you see what we would read for this case, and which questions you can already ask today.", hinweis: "The selection runs only on your device. No details are sent.", klartext: "The scope of the check depends on the type of transaction, the size of the amount, the country of the counterparty and warning signs. For advance payments, shareholdings and large amounts the in-depth check is appropriate; for regular deliveries the short check is often enough." },
+    { art: "werkzeug", ton: "tiefe", h2: "Which check does your transaction need?", lead: "Four details. Then you see what we would read for this case, and which questions you can already ask today.", hinweis: "The selection runs only on your device. No details are sent.", klartext: "The scope of the check depends on the type of transaction, the size of the amount, the country of the counterparty and warning signs. For advance payments, shareholdings and large amounts the in-depth check is appropriate; for regular deliveries the short check is often enough." },
     {
       art: "weg", ton: "papier", form: "linie", h2: "From the reason to the decision.",
       schritte: [
@@ -63,9 +63,9 @@ const s: FeldSeite = {
       aufgaben: [["Name the company, the transaction and the amount", "sie"], ["Document the legitimate reason", "fiaon"], ["Retrieve registers in Germany, Switzerland and the United Kingdom", "fiaon"], ["Analyse the accounts over time", "fiaon"], ["Screen against the sanctions lists of the EU, the US and the United Kingdom", "fiaon"], ["Trace earlier companies of the people acting", "fiaon"], ["Write the report with traffic light, sources and conditions", "fiaon"], ["Discuss the result with you", "fiaon"], ["Write the conditions into the contract", "partner"], ["Sign, renegotiate or decline", "sie"]],
     },
     {
-      art: "umfang", h2: "Two scopes, depending on the reason.",
-      text: "The scope is settled before we begin. Our fee does not depend on the result, so that the report does not either.",
-      stufen: [{ name: "Short check", text: "One company, one country, a report of four to six pages." }, { name: "In-depth check", text: "Several countries, chain of owners, people, queries, discussion." }],
+      art: "umfang", h2: "Two checks, depending on the reason.",
+      text: "Which of the two checks it will be is settled before we begin. Our fee does not depend on the result, so that the report does not either.",
+      stufenArt: "wahl", stufen: [{ name: "Short check", text: "One company, one country, a report of four to six pages." }, { name: "In-depth check", text: "Several countries, chain of owners, people, queries, discussion." }],
       enthalten: ["Register extracts from the countries involved", "Report with traffic light, sources and date of retrieval", "List of questions for your next conversation", "Discussion of the result"],
       nicht: ["Review of the contract wording; that is for your lawyer", "Assessing the amount asked in an acquisition", "Ongoing monitoring after the report"],
     },
@@ -74,11 +74,11 @@ const s: FeldSeite = {
       punkte: [
         { titel: "Lawful sources only", text: "We read public registers, publications and information we are entitled to. No covert enquiries, no private data." },
         { titel: "Only with a reason", text: "We check companies and the people acting for them when a specific transaction is pending. We do not check private individuals without that connection." },
-        { titel: "A position with a date", text: "The report reflects the day of retrieval. What happens afterwards, or is published nowhere, it cannot show." },
+        { titel: "A snapshot with a date", text: "The report reflects the day of retrieval. What happens afterwards, or is published nowhere, it cannot show." },
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Frequently asked questions.",
+      art: "fragen", ton: "tiefe", h2: "Questions before the check.",
       fragen: [
         { f: "Does the other side find out about the check?", a: "Not with the short check. In the in-depth check we put queries to them only if you agree. You can also announce the check: those who are serious then often produce documents of their own accord." },
         { f: "Is it permitted to check a managing director?", a: "Yes, provided there is a legitimate reason and only permissible sources are used. We record the reason in writing before we begin, and we store only what is needed for it." },

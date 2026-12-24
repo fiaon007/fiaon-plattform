@@ -10,7 +10,7 @@ const s: FeldSeite = {
     form: "geteilt", bild: "london", alt: "Die Hochhäuser der Londoner City im Abendlicht über den Dächern der Altstadt.",
     bilder: [{ bild: "london", name: "Großbritannien", zeile: "Limited" }, { bild: "tallinn", name: "Estland", zeile: "OÜ" }, { bild: "zuerich", name: "Schweiz", zeile: "GmbH" }, { bild: "dubai", name: "Emirate", zeile: "Free Zone oder Mainland" }],
     h1: "Das Land folgt", h1b: "dem Geschäft.",
-    lead: "Nicht jedes Vorhaben gehört in die USA. Wir prüfen mit Ihnen den passenden Standort und führen die Gründung mit Partnern vor Ort.",
+    lead: "Nicht jedes Vorhaben gehört in die USA. Wir klären mit Ihnen, welcher Standort passt, und führen die Gründung mit Partnern vor Ort.",
     werkzeug: { titel: "Länder vergleichen", zeile: "Ziel, Kapital, Anwesenheit, Fristen" },
   },
   abschnitte: [
@@ -28,16 +28,16 @@ const s: FeldSeite = {
     },
     { art: "werkzeug", ton: "tiefe", h2: "Welcher Standort kommt infrage?", lead: "Wählen Sie Ihr Ziel und haken Sie an, was möglich ist. Die Länder ordnen sich nach vier Kriterien neu.", hinweis: "Die Reihung zeigt, wie viele Ihrer Angaben ein Land erfüllt. Steuerliche Folgen sind nicht enthalten: Sie hängen davon ab, von wo aus die Gesellschaft geführt wird.", klartext: "Der Ländervergleich ordnet fünf Standorte nach Ziel, Kapital, Anwesenheit und jährlichem Aufwand: USA mit LLC, Großbritannien mit Limited, Estland mit OÜ, Schweiz mit GmbH und 20.000 CHF Stammkapital, Emirate mit Free-Zone- oder Mainland-Gesellschaft. Zu jedem Land nennt er Kapital, Vertretung, Jahrespflichten und den ersten Schritt." },
     {
-      art: "text", ton: "nacht", h2: "Der Briefkasten genügt nicht.",
+      art: "text", ton: "nacht", auge: "Die Steuerfrage", h2: "Der Briefkasten genügt nicht.",
       absaetze: [
-        "Eine Gesellschaft kann in Tallinn eingetragen sein und trotzdem in Deutschland steuerpflichtig. Das Körperschaftsteuergesetz fragt nicht nur nach dem Sitz, sondern auch nach dem Ort der Geschäftsleitung, also danach, wo die laufenden Entscheidungen fallen.",
-        "Wer in München wohnt und dort allein über die Firma bestimmt, führt sie in der Regel aus München. Deshalb steht am Anfang nicht das Formular, sondern die Frage, wer die Gesellschaft leitet, von wo aus und mit welchen Mitteln vor Ort.",
+        "Eine Gesellschaft kann in Tallinn eingetragen sein und trotzdem in Deutschland steuerpflichtig. Das Körperschaftsteuergesetz fragt neben dem Sitz nach dem Ort der Geschäftsleitung, also danach, wo die laufenden Entscheidungen fallen.",
+        "Wer in München wohnt und dort allein über die Firma bestimmt, führt sie in der Regel aus München. Deshalb steht am Anfang die Frage, wer die Gesellschaft leitet, von wo aus und mit welchen Mitteln vor Ort.",
         "Die Antwort gibt Ihr Steuerberater gemeinsam mit einem Kollegen im Zielland. Wir bereiten den Sachverhalt auf und richten die Gründung danach aus.",
       ],
       seite: { titel: "Vor der Gründung geklärt", punkte: ["Wer entscheidet im Tagesgeschäft?", "Wo wohnt diese Person?", "Welche Räume, Mitarbeiter und Verträge gibt es im Land?", "Wo sitzt die Kundschaft, wo lagert die Ware?", "Welche Meldungen verlangt das Wohnsitzland?"] },
     },
     {
-      art: "exponat", ton: "tiefe", form: "stapel", bild: "saeule", h2: "Vom Vergleich zur eingetragenen Firma.",
+      art: "exponat", ton: "tiefe", form: "stapel", bild: "saeule", auge: "Ihre Unterlagen", h2: "Vom Vergleich zur eingetragenen Firma.",
       lead: "Fünf Dokumente begleiten das Mandat. Das erste erhalten Sie, bevor die Entscheidung für ein Land fällt.",
       vermerk: "Musterblätter mit erfundener Firma. Amtliche Gebühren mit Stand Dezember 2026.",
       punkte: [
@@ -60,7 +60,7 @@ const s: FeldSeite = {
     },
     { art: "bildband", bild: "zuerich", film: "zuerich", alt: "Altstadt von Zürich mit Grossmünster und Limmat in der Dämmerung.", satz: "Vermögen braucht einen Ort. Verantwortung auch.", zeile: "In der Schweiz muss mindestens eine vertretungsberechtigte Person im Land wohnen. Das prägt die Gründung mehr als jede Gebühr." },
     {
-      art: "fakten", ton: "tiefe", h2: "Vier Zahlen aus amtlicher Hand.",
+      art: "fakten", ton: "tiefe", h2: "Vier Länder, vier Zahlen.",
       punkte: [
         { wert: "100 £", label: "verlangt Companies House für die Eintragung einer Limited auf elektronischem Weg", quelle: "GOV.UK, Companies House fees, Stand September 2026", url: "https://www.gov.uk/government/publications/companies-house-fees/companies-house-fees" },
         { wert: "30. Juni", label: "endet in Estland die Frist für den Jahresbericht, wenn das Geschäftsjahr dem Kalenderjahr folgt", quelle: "Zentrum für Register, Estland", url: "https://www.rik.ee/en/e-business-register/annual-report" },
@@ -73,21 +73,21 @@ const s: FeldSeite = {
       aufgaben: [["Vorhaben, Kundschaft und Kapital beschreiben", "sie"], ["Länder vergleichen und Ausschlüsse begründen", "fiaon"], ["Sachverhalt für die Steuerberater aufbereiten", "fiaon"], ["Steuerliche Folgen beurteilen", "partner"], ["Land festlegen", "sie"], ["Satzung und Gründungsdokumente entwerfen", "partner"], ["Unterlagen einsammeln, prüfen und übersetzen lassen", "fiaon"], ["Identitätsprüfung ablegen, Kapital einzahlen", "sie"], ["Eintragung einreichen", "partner"], ["Kontounterlagen vorbereiten", "fiaon"], ["Fristenkalender für alle Länder führen", "fiaon"]],
     },
     {
-      art: "umfang", h2: "Je Land ein klarer Umfang.",
+      art: "umfang", h2: "Was je Land dazugehört.",
       text: "Der Standortvergleich gehört zum Mandat. Welche Kosten im Land hinzukommen, steht im Angebot, bevor etwas eingereicht wird.",
-      stufen: [{ name: "Großbritannien oder Estland", text: "Vergleich, Unterlagen, Eintragung mit dem Partner, Fristenkalender." }, { name: "Schweiz", text: "Zusätzlich Abstimmung mit Notar und Handelsregister sowie die Suche nach einer Vertretung mit Wohnsitz im Land." }, { name: "Emirate", text: "Abhängig von Zone, Lizenz und Zahl der Aufenthaltsbewilligungen." }],
+      stufenArt: "wahl", stufen: [{ name: "Großbritannien oder Estland", text: "Vergleich, Unterlagen, Eintragung mit dem Partner, Fristenkalender." }, { name: "Schweiz", text: "Zusätzlich Abstimmung mit Notar und Handelsregister sowie die Suche nach einer Vertretung mit Wohnsitz im Land." }, { name: "Emirate", text: "Abhängig von Zone, Lizenz und Zahl der Aufenthaltsbewilligungen." }],
       enthalten: ["Standortvergleich mit Begründung", "Sachverhalt für die Steuerberater", "Koordination der Partner im Land", "Vorbereitete Unterlagen für das Konto", "Fristenkalender für das erste Jahr"],
       nicht: ["Staatsgebühren, Notar und Übersetzungen", "Stammkapital", "Honorar der Steuerberater", "Kontaktperson, Adresse und Vertretung im Land"],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen zur Gründung im Ausland.",
       fragen: [
         { f: "Warum nicht gleich eine US-LLC?", a: "Für Kundschaft in den USA, Zahlungen in Dollar oder ein Vorhaben mit amerikanischem Kapital ist sie oft der passende Weg. Verkaufen Sie vor allem in der EU oder brauchen Sie Mitarbeiter in Zürich, spricht mehr für einen Standort dort. Der Vergleich oben führt die USA deshalb mit auf." },
         { f: "Was ist e-Residency?", a: "Eine digitale Identität des estnischen Staats. Sie erlaubt es, eine Firma aus dem Ausland elektronisch zu gründen und zu führen. Ein Aufenthaltsrecht oder ein steuerlicher Wohnsitz entsteht dadurch nicht. Die Karte holen Sie persönlich an einer Ausgabestelle ab." },
         { f: "Muss ich als Director einer Limited in Großbritannien leben?", a: "Nein. Die Gesellschaft braucht aber eine eingetragene Anschrift im Land, und jeder Director muss seine Identität bei Companies House bestätigen lassen." },
         { f: "Kann FIAON die Vertretung in der Schweiz übernehmen?", a: "Nein. Wir helfen bei der Suche nach einer geeigneten Person oder einem Treuhänder. Wer diese Aufgabe übernimmt, trägt Verantwortung als Organ und wird im Handelsregister eingetragen." },
         { f: "Welche Meldungen kommen zu Hause hinzu?", a: "In Deutschland ist die Beteiligung an einer ausländischen Gesellschaft dem Finanzamt anzuzeigen, in der Regel mit der Steuererklärung. In der Schweiz gehört sie ins Wertschriftenverzeichnis. Einzelheiten bestimmt Ihr Steuerberater." },
-        { f: "Führen Sie auch Gesellschaften in mehreren Ländern?", a: "Ja. Der Fristenkalender nimmt jede weitere Firma auf, und Sie behalten einen Ansprechpartner. Die Betreuung im Jahr bieten wir je Land an." },
+        { f: "Betreuen Sie auch Gesellschaften in mehreren Ländern?", a: "Ja. Der Fristenkalender nimmt jede weitere Firma auf, und Sie behalten einen Ansprechpartner. Die Jahresbetreuung bieten wir je Land an." },
       ],
     },
   ],

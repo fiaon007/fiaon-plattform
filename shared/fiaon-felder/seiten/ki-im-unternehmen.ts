@@ -16,10 +16,10 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Vier Arbeiten, die jeden Tag wiederkommen.",
+      art: "lagen", ton: "nacht", auge: "Wo die KI anfängt", form: "zeilen", h2: "Vier Arbeiten, die jeden Tag wiederkommen.",
       punkte: [
         { titel: "Anrufe", text: "Öffnungszeiten, Termine, der Stand eines Auftrags. Die KI antwortet auch nach Feierabend und legt jedes Gespräch als kurze Notiz ab.", bild: "empfang" },
-        { titel: "E-Mails und Nachrichten", text: "Sie sortiert, was hereinkommt, und schreibt einen Entwurf. Abgeschickt wird, was Sie freigeben, oder nur das, was Sie vorher erlaubt haben.", bild: "nacht" },
+        { titel: "E-Mails und Nachrichten", text: "Sie sortiert, was hereinkommt, und schreibt einen Entwurf. Abgeschickt wird nur, was Sie freigeben oder vorab erlaubt haben.", bild: "nacht" },
         { titel: "Belege", text: "Rechnung lesen, Betrag und Datum übernehmen, der richtigen Akte zuordnen. Was unklar ist, landet auf einer Liste statt in der falschen Schublade.", bild: "archiv" },
         { titel: "Angebote", text: "Aus einer Anfrage und Ihren eigenen Vorlagen entsteht ein erster Entwurf. Kalkulation und Unterschrift bleiben bei Ihnen.", bild: "mappe" },
       ],
@@ -31,7 +31,7 @@ const s: FeldSeite = {
       klartext: "Der Rechner ermittelt aus Anrufen, Belegen und Angeboten je Woche, wie viele Stunden wiederkehrender Arbeit im Monat anfallen. Das Beispielgespräch zeigt, wie sich eine KI am Telefon zu erkennen gibt, einen Termin einträgt, ein Angebot aufnimmt und an einen Menschen übergibt.",
     },
     {
-      art: "exponat", ton: "nacht", form: "stapel", bild: "empfang", h2: "Was Sie von uns bekommen, bevor die KI spricht.",
+      art: "exponat", ton: "nacht", auge: "Die Grundlage", form: "stapel", bild: "empfang", h2: "Was Sie erhalten, bevor die KI spricht.",
       lead: "Eine KI ist so gut wie ihre Anweisungen. Deshalb entstehen zuerst fünf Blätter, die jeder in Ihrem Haus versteht.",
       vermerk: "Musterblätter mit erfundenen Angaben.",
       punkte: [
@@ -44,7 +44,7 @@ const s: FeldSeite = {
     },
     { art: "satz", ton: "papier", text: "Eine KI ist kein Mitarbeiter. Sie wird nie müde, aber sie trägt auch keine Verantwortung. Wer beides auseinanderhält, gewinnt Stunden, ohne Vertrauen zu verlieren.", dazu: "In unserem eigenen Büro arbeitet KI täglich mit, in der Korrespondenz und in der Ablage. Was wir Ihnen einrichten, kennen wir aus dem eigenen Alltag." },
     {
-      art: "vergleich", ton: "tiefe", h2: "Was sie übernimmt. Was bei Ihnen bleibt.", betont: 2,
+      art: "vergleich", ton: "tiefe", h2: "Was die KI übernimmt. Was bei Ihnen bleibt.", betont: 2,
       kopf: ["", "Die KI", "Ein Mensch"],
       zeilen: [
         ["Am Telefon", "nimmt ab, fragt nach, trägt Termine ein", "klärt Streit, tröstet, verhandelt"],
@@ -58,8 +58,8 @@ const s: FeldSeite = {
     {
       art: "weg", ton: "nacht", form: "leiter", h2: "Klein beginnen, dann erweitern.",
       schritte: [
-        { titel: "Zuhören", zeit: "Der Check", text: "Eine Woche lang zählen wir Anrufe, Nachrichten und Belege. Am Ende steht fest, welche eine Arbeit zuerst an die KI geht. Manchmal ist es keine." },
-        { titel: "Einrichten", zeit: "Die Vorbereitung", text: "Leitfaden, Übergabe und Datenschutz, dann die Verbindung zu Kalender, Telefon und Postfach. Ihr Team ruft an und versucht, sie aus der Fassung zu bringen." },
+        { titel: "Zuhören", zeit: "Der Check", text: "Eine Woche lang zählen wir Anrufe, Nachrichten und Belege. Am Ende steht fest, welche Arbeit zuerst an die KI geht. Manchmal ist es keine." },
+        { titel: "Einrichten", zeit: "Die Vorbereitung", text: "Leitfaden, Übergabe und Datenschutz, dann die Verbindung zu Kalender, Telefon und Postfach. Ihr Team ruft an und versucht, die KI aus der Fassung zu bringen." },
         { titel: "Mitlaufen lassen", zeit: "Die Probe", text: "Zuerst übernimmt die KI nur die Anrufe, die sonst niemand annimmt: mittags, abends, wenn besetzt ist. Jedes Gespräch wird gelesen." },
         { titel: "Betreiben", zeit: "Im Alltag", text: "Einmal im Monat sehen wir die Irrtümer durch und ändern die Regeln. Neue Aufgaben kommen dazu, wenn die alten sitzen." },
       ],
@@ -73,21 +73,21 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "text", ton: "nacht", h2: "Drei Regeln, die von Anfang an gelten.",
+      art: "text", ton: "tiefe", auge: "Recht und Datenschutz", h2: "Drei Regeln, die von Anfang an gelten.",
       absaetze: ["Wer mit einer KI spricht, muss es erfahren. Das verlangt Artikel 50 der europäischen KI-Verordnung, anwendbar seit dem 2. August 2026. Unsere Anrufe beginnen deshalb mit diesem Satz, nicht mit einer Fußnote.", "Wer Daten von Kunden durch einen Dienstleister verarbeiten lässt, braucht mit ihm einen Vertrag nach Artikel 28 der Datenschutz-Grundverordnung. Er liegt vor, bevor die erste Nummer umgeleitet wird.", "Und wer ein Gespräch aufzeichnet, braucht die Einwilligung des Anrufers. Ohne sie entsteht nur eine schriftliche Notiz, so wie sie auch Ihre Zentrale anlegen würde."],
       seite: { titel: "Vor dem ersten Anruf geklärt", punkte: ["Wer im Haus für den Datenschutz zuständig ist", "Wo die Daten verarbeitet werden", "Wann Notizen gelöscht werden", "Was Ihre Datenschutzhinweise ergänzen müssen", "Wie jeder Anrufer einen Menschen erreicht"] },
     },
     { art: "bildband", bild: "etage", film: "etage", alt: "Hochhaus am Abend, in einem Stockwerk brennt Licht.", satz: "Der letzte Anruf des Tages kommt oft, wenn alle gegangen sind.", zeile: "Genau dort beginnt die Probe: bei den Gesprächen, die heute niemand führt." },
+    {
+      art: "rollen", ton: "tiefe", h2: "Wer die KI anleitet.", partner: "Ihr Datenschutz",
+      aufgaben: [["Typische Anfragen und Vorlagen zeigen", "sie"], ["Eine Woche mitzählen und auswerten", "fiaon"], ["Leitfaden schreiben", "fiaon"], ["Leitfaden freigeben", "sie"], ["Kalender, Telefon und Postfach anbinden", "fiaon"], ["Verarbeitung der Daten prüfen und eintragen", "partner"], ["Mit dem Team die Probe führen", "fiaon"], ["Ansprechpartner für Übergaben benennen", "sie"], ["Monatlich auswerten und nachstellen", "fiaon"]],
+    },
     {
       art: "umfang", h2: "Erst der Check, dann die Einrichtung.",
       text: "Zeigt der Check, dass sich eine KI bei Ihnen noch nicht trägt, endet die Zusammenarbeit dort. Den Bericht behalten Sie.",
       stufen: [{ name: "Check", text: "Eine Woche mitzählen, Auswertung, Vorschlag für die erste Aufgabe." }, { name: "Einrichtung", text: "Leitfaden, Anbindung, Datenschutzunterlagen, Probe mit Ihrem Team." }, { name: "Betrieb", text: "Laufend, mit Auswertung, Pflege der Regeln und Ansprechpartner." }],
       enthalten: ["Aufnahme der wiederkehrenden Arbeit", "Gesprächsleitfaden in Ihrem Ton", "Übergabe an Ihre Mitarbeiter", "Vertrag zur Auftragsverarbeitung", "Einweisung Ihres Teams"],
       nicht: ["Gesprächsminuten und Gebühren der Telefonanbieter", "Neue Telefonanlage oder Warenwirtschaft", "Rechtliche Prüfung, dafür Ihr Anwalt oder Datenschutzbeauftragter"],
-    },
-    {
-      art: "rollen", ton: "nacht", h2: "Wer die KI anleitet.", partner: "Ihr Datenschutz",
-      aufgaben: [["Typische Anfragen und Vorlagen zeigen", "sie"], ["Eine Woche mitzählen und auswerten", "fiaon"], ["Leitfaden schreiben", "fiaon"], ["Leitfaden freigeben", "sie"], ["Kalender, Telefon und Postfach anbinden", "fiaon"], ["Verarbeitung der Daten prüfen und eintragen", "partner"], ["Mit dem Team die Probe führen", "fiaon"], ["Ansprechpartner für Übergaben benennen", "sie"], ["Monatlich auswerten und nachstellen", "fiaon"]],
     },
     {
       art: "grenzen", ton: "tiefe", h2: "Wofür wir keine KI einrichten.",
@@ -98,7 +98,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "nacht", h2: "Häufige Fragen.",
+      art: "fragen", ton: "nacht", h2: "Fragen zur KI im Betrieb.",
       fragen: [
         { f: "Merken Anrufer, dass sie mit einer KI sprechen?", a: "Ja, weil sie es im ersten Satz sagt. Danach zählt, ob das Anliegen verstanden wird. Wer lieber mit einem Menschen spricht, sagt das und wird verbunden oder zurückgerufen." },
         { f: "Was geschieht, wenn sie etwas falsch versteht?", a: "Sie fragt einmal nach. Versteht sie es wieder nicht, übergibt sie mit einer Notiz. Jeden Irrtum sehen wir im Monatsbericht durch und ändern die Regel dahinter." },

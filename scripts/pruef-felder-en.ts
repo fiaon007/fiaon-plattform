@@ -7,7 +7,7 @@ import { FELDER_EN, GRUPPEN_EN } from "../shared/fiaon-felder/register-en"; impo
 import { globalWortPruefenEn } from "../shared/fiaon-global-wortregeln";
 const W = path.resolve(import.meta.dirname, ".."); const fehler: string[] = [], hinweis: string[] = []; const F = (s: string, t: string) => fehler.push(`${s}: ${t}`);
 const texte: { ort: string; t: string }[] = [];
-const TECHNISCH = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "ziel", "t", "handlung", "verwandt", "quelle"]);
+const TECHNISCH = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "ziel", "t", "handlung", "verwandt", "quelle", "stufenArt"]);
 const sammle = (x: unknown, ort: string): void => { if (typeof x === "string") { if (x.trim()) texte.push({ ort, t: x }); } else if (Array.isArray(x)) x.forEach((y, i) => sammle(y, `${ort}[${i}]`)); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!TECHNISCH.has(k) && typeof v !== "function") sammle(v, `${ort}.${k}`); };
 const aus = (datei: string, ort: string) => { const q = ts.createSourceFile(datei, fs.readFileSync(datei, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const geh = (n: ts.Node): void => { if (ts.isImportDeclaration(n) || ts.isLiteralTypeNode(n)) return; if (ts.isJsxAttribute(n) && ["className", "key", "d", "viewBox", "type", "points", "klasse", "transform"].includes(n.name.getText())) return;

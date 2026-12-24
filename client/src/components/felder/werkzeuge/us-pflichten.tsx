@@ -34,7 +34,7 @@ export default function FristenRing() {
       <div className="ring-wahl">
         <Wahl label="Bundesstaat" wert={staat} onChange={setStaat} optionen={[{ w: "de", t: "Delaware" }, { w: "fl", t: "Florida" }, { w: "wy", t: "Wyoming" }]} />
         <Wahl label="Eigentümer der LLC" wert={mehrere ? "m" : "e"} onChange={(x) => setMehrere(x === "m")} optionen={[{ w: "e", t: "Eine Person oder Firma" }, { w: "m", t: "Mehrere Gesellschafter" }]} />
-        <div><p className="ring-frage">Trifft das zu?</p><Haken label="Konten außerhalb der USA" zeile="im Jahr zusammen mehr als 10.000 $" an={konten} onChange={setKonten} /><Haken label="Zahlungen an Auftragnehmer in den USA" zeile="etwa freie Mitarbeiter oder Agenturen" an={helfer} onChange={setHelfer} /></div>
+        <div><p className="ring-frage">Trifft das zu?</p><Haken label="Konten außerhalb der USA" zeile={"im Jahr zusammen mehr als 10.000\u00a0$"} an={konten} onChange={setKonten} /><Haken label="Zahlungen an Auftragnehmer in den USA" zeile="etwa freie Mitarbeiter oder Agenturen" an={helfer} onChange={setHelfer} /></div>
       </div>
       <div className="ring-bild">
         <svg viewBox="0 0 400 400" role="group" aria-label="Gründungsmonat wählen, Termine im Jahreskreis">

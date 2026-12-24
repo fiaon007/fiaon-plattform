@@ -19,7 +19,7 @@
  * erzeugt). Justins Datei trägt weiter die XMP-Kennzeichnung. Werkzeug: FIAON/10_Nacharbeit/werkzeuge/team-portraits.
  */
 /** Stand aller Porträts; ein einzelnes Bild mit eigenem Stand steht in STAND. */
-const STAND_ALLE = "2026-12-24";
+const STAND_ALLE = "2026-12-24-2";
 const STAND: Record<string, string> = {};
 const KI: Record<string, true> = { justin: true };
 const ALT: Record<string, { de: string; en: string }> = {
@@ -33,16 +33,27 @@ export function portraitUrl(kuerzel: string): string {
 }
 
 /**
+ * Hängt den Stand der Porträts an eine Bild-Adresse, die nicht unter /portraits liegt (die Team-Bilder der Leistungsseiten
+ * unter /felder). Die Dateien werden 30 Tage zwischengespeichert; ohne Stand sähe ein Besucher nach einem Tausch so lange das alte Bild.
+ */
+export function mitPortraitStand(adresse: string): string {
+  return `${adresse}?v=${STAND_ALLE}`;
+}
+
+/**
  * Wer im Haus ein einheitliches Porträt hat — erkannt am vollen Namen. Portal und Akte kennen nur das Konto eines Mitarbeiters;
  * dort lag bisher ein selbst hochgeladenes Bild (jedes anders) oder nur ein Anfangsbuchstabe. Seit E-645 zeigt das Klienten-Portal
  * für diese Namen das Hausporträt: dieselbe Person, derselbe Stil wie auf der Website.
  */
-const HAUS_PORTRAIT: Record<string, string> = {
-  "justin schwarzott": "justin", "florentine lombardi": "florentine", "daniel stripling": "daniel", "diana zeller": "diana",
-  "lucas böhnert": "lucas", "angelique laukert": "angelique", "viktoria reichert": "viktoria", "hans-jürgen gerhold": "hans-juergen",
-};
+/** Schlüssel eines Namens: ohne Akzente und Umlaut-Punkte, klein, nur Buchstaben. So trifft auch „Lucas Boehnert“, „Hans Jürgen Gerhold“ oder ein Titel davor. */
+const nameSchluessel = (n: unknown): string => String(n ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ß/g, "ss").replace(/\b(dr|prof|dipl|ing|mag)\b\.?/g, " ").replace(/[^a-z]+/g, " ").trim();
+const HAUS_PORTRAIT = new Map<string, string>([
+  ["justin schwarzott", "justin"], ["florentine lombardi", "florentine"], ["daniel stripling", "daniel"], ["diana zeller", "diana"],
+  ["lucas bohnert", "lucas"], ["lucas boehnert", "lucas"], ["angelique laukert", "angelique"], ["viktoria reichert", "viktoria"],
+  ["hans jurgen gerhold", "hans-juergen"], ["hans juergen gerhold", "hans-juergen"],
+]);
 export function hausPortraitFuer(name: string | null | undefined): string | null {
-  return HAUS_PORTRAIT[String(name ?? "").trim().toLowerCase().replace(/\s+/g, " ")] ?? null;
+  return HAUS_PORTRAIT.get(nameSchluessel(name)) ?? null;
 }
 
 export function portraitMitKi(kuerzel: string): boolean {

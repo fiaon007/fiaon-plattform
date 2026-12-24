@@ -9,7 +9,7 @@ const s: FeldSeite = {
   held: {
     form: "spalte", bild: "archiv", film: "archiv", alt: "Archivsaal mit hohen Schubladenschränken, eine Schublade mit Karteikarten steht offen.", lage: "60% 60%",
     h1: "Ihre LLC,", h1b: "wieder in Ordnung.",
-    lead: "Sie haben Ihre US-Gesellschaft selbst gegründet oder über einen Dienst, der sich nicht mehr meldet. Wir stellen fest, was bei Bundesstaat und IRS offen ist, holen es nach und führen die Gesellschaft weiter.",
+    lead: "Sie haben Ihre US-Gesellschaft selbst gegründet oder über einen Dienst, der sich nicht mehr meldet. Wir stellen fest, was bei Bundesstaat und IRS offen ist, holen es nach und betreuen die Gesellschaft danach.",
     werkzeug: { titel: "Zustand prüfen", zeile: "Acht Angaben, eine Reihenfolge" },
   },
   abschnitte: [
@@ -23,13 +23,13 @@ const s: FeldSeite = {
       ],
     },
     { art: "werkzeug", ton: "tiefe", h2: "In welchem Zustand ist Ihre Gesellschaft?", lead: "Haken Sie ab, was Ihnen vorliegt. Rechts entsteht die Reihenfolge, in der wir die offenen Punkte abarbeiten würden.", hinweis: "Die Angaben bleiben auf Ihrem Gerät. Den verbindlichen Stand zeigen erst das Register des Bundesstaats und die Auskunft der IRS.", klartext: "Die Zustandsprüfung fragt Bundesstaat, Status im Register, offene Jahre bei der IRS und fünf Unterlagen ab: EIN-Bestätigung, Operating Agreement, Registered Agent, Anschrift bei der IRS und letzter Jahresbericht. Das Ergebnis ist eine Ampel mit einer geordneten Liste der nächsten Schritte." },
-    { art: "satz", ton: "nacht", text: "Eine LLC, um die sich niemand kümmert, verschwindet nicht. Sie wird im Register gelöscht, und die Meldungen an die IRS bleiben trotzdem offen, Jahr für Jahr.", dazu: "Ordnung schaffen heißt deshalb zweierlei: den Status beim Bundesstaat herstellen und die Meldungen an die IRS nachreichen." },
+    { art: "satz", ton: "nacht", text: "Eine LLC, um die sich niemand kümmert, verschwindet nicht. Sie wird im Register gelöscht, und die Meldungen an die IRS bleiben trotzdem offen, Jahr für Jahr.", dazu: "Ordnung schaffen heißt deshalb zweierlei: den Status beim Bundesstaat wiederherstellen und die Meldungen an die IRS nachreichen." },
     {
-      art: "exponat", ton: "tiefe", form: "stapel", bild: "mappe", h2: "Die Akte, die danach vollständig ist.",
+      art: "exponat", ton: "tiefe", form: "stapel", bild: "mappe", h2: "Eine Akte ohne Lücken.",
       lead: "Am Ende besitzt Ihre Gesellschaft eine geordnete Akte, mit der Institute, Steuerberater und spätere Käufer arbeiten können.",
       vermerk: "Musterblätter mit erfundener Gesellschaft und erfundenen Angaben.",
       punkte: [
-        { titel: "Zustandsbericht", text: "Was das Register sagt, was die IRS kennt, was Ihnen vorliegt. Jede Lücke mit Folge und Weg.", blatt: { titel: "Zustand der Gesellschaft", unter: "Seeblick Trading LLC, Florida, gegründet 2023", teile: [{ t: "ampel", z: [["Status im Register", "rot"], ["Registered Agent", "gelb"], ["Meldungen an die IRS", "rot"], ["EIN-Bestätigung", "gruen"], ["Operating Agreement", "gelb"], ["Anschrift bei der IRS", "rot"]] }, { t: "zwischen", s: "Befund" }, { t: "text", s: "Von Amts wegen aufgelöst, weil der Jahresbericht fehlte. Die Wiederherstellung steht offen. Der Name ist noch frei." }] } },
+        { titel: "Zustandsbericht", text: "Was das Register sagt, was die IRS kennt, was Ihnen vorliegt. Jede Lücke mit ihrer Folge und dem Weg, sie zu schließen.", blatt: { titel: "Zustand der Gesellschaft", unter: "Seeblick Trading LLC, Florida, gegründet 2023", teile: [{ t: "ampel", z: [["Status im Register", "rot"], ["Registered Agent", "gelb"], ["Meldungen an die IRS", "rot"], ["EIN-Bestätigung", "gruen"], ["Operating Agreement", "gelb"], ["Anschrift bei der IRS", "rot"]] }, { t: "zwischen", s: "Befund" }, { t: "text", s: "Von Amts wegen aufgelöst, weil der Jahresbericht fehlte. Die Wiederherstellung steht offen. Der Name ist noch frei." }] } },
         { titel: "Antrag an den Bundesstaat", text: "Wiederherstellung oder Jahresbericht, je nach Befund. Der neue Registered Agent nimmt sein Amt schriftlich an.", blatt: { titel: "Wiederherstellung beantragt", unter: "Division of Corporations, Florida", teile: [{ t: "haken", z: [["Name und Hauptsitz der Gesellschaft", true], ["Neuer Registered Agent, Annahme unterzeichnet", true], ["Jahresberichte 2024, 2025, 2026", true], ["Gebühren angewiesen", true]] }, { t: "tabelle", z: [["Wiederherstellung", "100,00 $"], ["Drei Jahresberichte", "416,25 $"], ["Summe an den Bundesstaat", "516,25 $"]] }, { t: "stempel", s: "Active" }] } },
         { titel: "Meldungen an die IRS", text: "Je offenes Jahr eine Form 5472 mit Form 1120 und einer schriftlichen Begründung, erstellt von einem US-Steuerberater.", blatt: { titel: "Offene Jahre, nachgereicht", unter: "Form 5472 mit Pro-forma-Form 1120", teile: [{ t: "tabelle", kopf: ["Jahr", "Vorgang", "Status"], z: [["2023", "Einlage bei Gründung", "eingereicht"], ["2024", "Entnahme", "eingereicht"], ["2025", "Darlehen, Rückzahlung", "eingereicht"]] }, { t: "zwischen", s: "Begründung des Versäumnisses" }, { t: "text", s: "Die Gesellschaft kannte die Pflicht nicht, hat sie nach dem Hinweis umgehend erfüllt und legt die Tatsachen schriftlich dar." }] } },
         { titel: "Neue Anschrift, neue Zuständigkeit", text: "Die IRS schreibt an die Adresse, die sie kennt. Mit Form 8822-B kennt sie wieder Ihre.", blatt: { titel: "Änderung bei der IRS", unter: "Form 8822-B", teile: [{ t: "tabelle", kopf: ["Feld", "bisher", "neu"], z: [["Postanschrift", "früherer Dienst", "Miami, FL"], ["Verantwortliche Person", "unbekannt", "Inhaber"], ["Telefon", "keines", "US-Nummer"]] }, { t: "text", s: "Der Wechsel der verantwortlichen Person muss der IRS binnen sechzig Tagen vorliegen." }] } },
@@ -37,7 +37,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "lagen", ton: "nacht", form: "zeilen", h2: "Woher solche Gesellschaften kommen.",
+      art: "lagen", ton: "nacht", form: "zeilen", auge: "Vier Ausgangslagen", h2: "Wie eine LLC liegen bleibt.",
       punkte: [
         { titel: "Im Internet gegründet.", text: "Ein Formular, eine Gebühr, eine Urkunde als PDF. Von der Meldung an die IRS stand darin nichts, und im zweiten Jahr kam keine Erinnerung.", bild: "loft" },
         { titel: "Der Dienst antwortet nicht mehr.", text: "Der frühere Anbieter war zugleich Registered Agent und Postadresse. Mit ihm sind Briefe der Behörden und die Unterlagen verschwunden.", bild: "nacht" },
@@ -58,7 +58,7 @@ const s: FeldSeite = {
       fuss: "Eine Löschung im Register erledigt die Meldungen an die IRS nicht. Sie bleiben offen, bis sie eingereicht sind.",
     },
     {
-      art: "weg", ton: "nacht", form: "leiter", h2: "Fünf Schritte bis zum ruhigen Stand.",
+      art: "weg", ton: "nacht", form: "leiter", h2: "In fünf Schritten wieder in Ordnung.",
       schritte: [
         { titel: "Stand feststellen", zeit: "Zuerst", text: "Registerauszug, Liste der fehlenden Berichte, Auskunft der IRS mit Ihrer Vollmacht. Danach wissen Sie, welche Wege offenstehen und was der Bundesstaat verlangt." },
         { titel: "Weg wählen", zeit: "Mit Ihnen", text: "Wiederherstellen, übergeben oder auflösen. Sie erhalten die Staatsgebühren und unser Honorar in einem Angebot, bevor wir etwas einreichen." },
@@ -67,15 +67,15 @@ const s: FeldSeite = {
         { titel: "In den Kalender übernehmen", zeit: "Ab dann", text: "Ihre Gesellschaft erhält eine vollständige Akte und einen Kalender. Vor jeder Frist melden wir uns, nicht umgekehrt." },
       ],
     },
+    {
+      art: "beispiel", ton: "tiefe", h2: "Eine Florida-LLC, drei Jahre ohne Post.", lead: "Gegründet 2023 für einen Onlinehandel, seither kein Bericht und keine Meldung. Der Inhaber braucht die Gesellschaft jetzt für einen Vertrag mit einem US-Händler.",
+      zahlen: [{ wert: "516,25 $", label: "an den Bundesstaat: Wiederherstellung und die Jahresberichte für 2024, 2025 und 2026" }, { wert: "3", label: "Meldungen an die IRS für 2023, 2024 und 2025, jede mit Begründung" }, { wert: "0 $", label: "Verspätungszuschlag: Er entfällt in Florida, wenn der fehlende Bericht der Grund der Auflösung war" }],
+      vermerk: "Rechenbeispiel mit erfundener Gesellschaft. Gebühren nach Florida Statutes 2026, §§ 605.0213 und 605.0715: 100 $ für die Wiederherstellung, dreimal 138,75 $ für Jahresberichte. Über mögliche Strafen der IRS sagt das Beispiel nichts aus.",
+    },
     { art: "bildband", bild: "eingang", alt: "Eingang eines Bürohauses aus Stahl und Glas.", satz: "Good standing.", zeile: "So heißt der Zustand, in dem Ihre LLC Bescheinigungen erhält, Verträge schließt und Anträge stellen kann." },
     {
       art: "rollen", ton: "tiefe", h2: "Wer die Lücken schließt.", partner: "US-Steuerberater (CPA)",
       aufgaben: [["Vorhandene Unterlagen und Behördenpost übergeben", "sie"], ["Vollmacht für Register und IRS erteilen", "sie"], ["Status und fehlende Berichte im Register feststellen", "fiaon"], ["Offene Jahre bei der IRS erfragen", "fiaon"], ["Neuen Registered Agent benennen", "fiaon"], ["Berichte und Wiederherstellung einreichen", "fiaon"], ["Anschrift und verantwortliche Person mit Form 8822-B ändern", "fiaon"], ["Form 5472 mit Form 1120 für jedes offene Jahr erstellen", "partner"], ["Begründung des Versäumnisses verfassen", "partner"], ["Tatsachen der Begründung bestätigen und unterzeichnen", "sie"], ["Akte aufbauen und Fristenkalender führen", "fiaon"]],
-    },
-    {
-      art: "beispiel", ton: "nacht", h2: "Eine LLC aus Florida, drei Jahre ohne Post.", lead: "Gegründet 2023 für einen Onlinehandel, seither kein Bericht und keine Meldung. Der Inhaber braucht die Gesellschaft jetzt für einen Vertrag mit einem US-Händler.",
-      zahlen: [{ wert: "516,25 $", label: "an den Bundesstaat: Wiederherstellung und die Jahresberichte für 2024, 2025 und 2026" }, { wert: "3", label: "Meldungen an die IRS für 2023, 2024 und 2025, jede mit Begründung" }, { wert: "0 $", label: "Verspätungszuschlag: Er entfällt in Florida, wenn der fehlende Bericht der Grund der Auflösung war" }],
-      vermerk: "Rechenbeispiel mit erfundener Gesellschaft. Gebühren nach Florida Statutes 2026, §§ 605.0213 und 605.0715: 100 $ für die Wiederherstellung, dreimal 138,75 $ für Jahresberichte. Über mögliche Strafen der IRS sagt das Beispiel nichts aus.",
     },
     {
       art: "umfang", h2: "Übernahme und Betreuung.",
@@ -93,7 +93,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "tiefe", h2: "Häufige Fragen.",
+      art: "fragen", ton: "tiefe", h2: "Fragen zur Übernahme.",
       fragen: [
         { f: "Meine LLC hatte nie Umsatz. Muss ich trotzdem melden?", a: "Ja, sobald es im Jahr einen Vorgang zwischen Ihnen und der Gesellschaft gab. Schon die Einlage bei der Gründung zählt dazu. Deshalb ist für das erste Jahr fast immer eine Form 5472 fällig." },
         { f: "Die LLC ist im Register gelöscht. Lohnt sich eine neue?", a: "Das hängt davon ab, was auf die alte lautet. Hat sie Konten, Verträge oder eine Marke, spricht viel für die Wiederherstellung. Hat sie nichts davon, kann ein sauberer Abschluss mit anschließender Neugründung der kürzere Weg sein. Die offenen Meldungen gehören in beiden Fällen erledigt." },

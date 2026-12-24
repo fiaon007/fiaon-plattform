@@ -28,7 +28,8 @@
 .fl h3{font-family:var(--titel);font-weight:400;font-size:clamp(22px,1.8vw,31px);line-height:1.16;letter-spacing:-.018em;text-wrap:balance}
 .fl p{text-wrap:pretty}
 /* Überschrift satzweise: Jeder Satz bleibt beisammen. Reicht die Zeile nicht für beide, beginnt der zweite auf einer neuen. */
-.fl .st{display:inline-block}.fl .nb{white-space:nowrap}
+/* Eigene, eindeutige Namen: „st“ ist die Wurzel des Strategie-Werkzeugs (der kurze Name hatte dessen Raster zerlegt). */
+.fl .fl-satz{display:inline-block}.fl .fl-fest{white-space:nowrap}
 .fl-pfeil{width:24px;height:24px;flex:none}
 .fl-nur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fl-zaehl{font-variant-numeric:lining-nums}.fl-zaehl .fl-nur{-webkit-user-select:none;user-select:none}.fl-zaehl.laeuft{font-variant-numeric:lining-nums tabular-nums}
@@ -389,7 +390,7 @@
   /* Porträts neben dem Text, damit keine Schrift über einem Gesicht liegt */
   .f-geteilt.portraet .fl-tafeln{left:42%}.f-geteilt.portraet .fl-tafeln>*{flex:1 1 0}.f-geteilt.portraet .fl-tafeln>.auf{flex-grow:1.25}.f-geteilt.portraet .fl-held-text{max-width:39%}.f-geteilt.portraet .fl-held-text h1{font-size:clamp(48px,5.6vw,112px)}}
 @media(max-width:900px){.f-geteilt.portraet .fl-tafeln{flex-direction:row;min-height:300px}.f-geteilt.portraet .fl-tafeln>.auf{flex-grow:1}.f-geteilt.portraet{min-height:max(720px,100svh)}.f-geteilt.portraet .fl-tafeln img{object-position:50% 20%}.f-geteilt.portraet .fl-tafeln .t b{font-size:17px;line-height:1.15;white-space:normal}.f-geteilt.portraet .fl-tafeln .t{left:10px;right:6px}.f-geteilt.portraet .fl-tafeln small{font-size:12px;line-height:1.25;top:8px;left:10px;right:6px}}
-@media(max-width:560px){.wz-wahl>div[data-n="2"]:has(span){grid-template-columns:minmax(0,1fr)}.wz-regler{grid-template-columns:minmax(0,1fr)}.wz-regler output{justify-self:start}.fl .nb{white-space:normal}.ro-liste li{grid-template-columns:minmax(0,1fr);gap:10px;padding:15px 0}.ro-liste li>span{overflow-wrap:break-word}.ro-liste em{justify-self:start;white-space:normal;line-height:1.35;border-radius:14px}
+@media(max-width:560px){.wz-wahl>div[data-n="2"]:has(span){grid-template-columns:minmax(0,1fr)}.wz-regler{grid-template-columns:minmax(0,1fr)}.wz-regler output{justify-self:start}.fl .fl-fest{white-space:normal}.ro-liste li{grid-template-columns:minmax(0,1fr);gap:10px;padding:15px 0}.ro-liste li>span{overflow-wrap:break-word}.ro-liste em{justify-self:start;white-space:normal;line-height:1.35;border-radius:14px}
   .fl-team{grid-template-columns:minmax(0,1fr);gap:12px}.fl-team figure{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;align-items:center}.fl-team figcaption{padding:0}}
 /* Tablet und kleiner Laptop: vier Zahlenkarten als 2 × 2 statt 3 + 1; die beiden Umfang-Listen untereinander statt zwei zu schmaler Spalten */
 @media(min-width:561px) and (max-width:1180px){.a-fakten ul.vier{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-team figcaption{font-size:13px}}

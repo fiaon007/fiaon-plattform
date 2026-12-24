@@ -41,8 +41,8 @@ export function Saetze({ text }: { text: string }) {
   for (let i = 0; i < text.length - 2; i++) if (".?!".includes(text[i]) && text[i + 1] === " " && /[A-ZÄÖÜ]/.test(text[i + 2])) { t.push(text.slice(von, i + 1)); von = i + 2; }
   t.push(text.slice(von));
   // „US-Gesellschaft“, „E-2-Visum“: Nach einer kurzen Vorsilbe mit Bindestrich bricht die Zeile nicht (am Handy doch, dort zählt die Breite).
-  const fest = (x: string) => x.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}{/^[A-Za-zÄÖÜäöü]{1,3}-[A-Za-zÄÖÜäöü0-9]/.test(w) ? <span className="nb">{w}</span> : w}</Fragment>);
-  return t.length < 2 ? <>{fest(text)}</> : <>{t.map((x, i) => <Fragment key={i}>{i > 0 && " "}<span className="st">{fest(x)}</span></Fragment>)}</>;
+  const fest = (x: string) => x.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}{/^[A-Za-zÄÖÜäöü]{1,3}-[A-Za-zÄÖÜäöü0-9]/.test(w) ? <span className="fl-fest">{w}</span> : w}</Fragment>);
+  return t.length < 2 ? <>{fest(text)}</> : <>{t.map((x, i) => <Fragment key={i}>{i > 0 && " "}<span className="fl-satz">{fest(x)}</span></Fragment>)}</>;
 }
 /** Bilder, die unter altem Namen neu gesetzt wurden: Der Stand sorgt dafür, dass der Browser die neue Datei holt (30 Tage Zwischenspeicher). */
 const BILD_STAND: Record<string, string> = { delaware: "2026-12-24", stadt: "2026-12-24", terrasse: "2026-12-24", etage: "2026-12-24", schaufenster: "2026-12-24" };

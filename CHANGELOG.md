@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-645, Nachbesserung: Werkzeug auf „Strategie-Mandat“ wieder zweispaltig
+
+- **Warum:** Seit der zweiten Scheibe (23:07) stand das Werkzeug „Passen Ihre Vorhaben in zwölf Wochen?“ falsch: Auswahl, Regler und Ergebnis stapelten sich in der linken Spalte, rechts blieb ein leeres Feld. Gefunden von der Sicht-Runde der englischen Seiten, betroffen waren beide Sprachen.
+- **Ursache:** Die neue Hilfsklasse für satzweise umbrochene Überschriften hieß `st`. So heißt auch die Wurzel dieses Werkzeugs; die neue Regel überschrieb dessen Raster.
+- **Was geändert:** Die zwei Hilfsklassen heißen jetzt eindeutig `fl-satz` und `fl-fest`. Sonst nichts.
+- **Wo:** `client/src/components/felder/welt.tsx`, `client/src/styles/felder.css`.
+
 ## 24.12.2026 — E-645, vierte Scheibe: letzte Funde der Sicht-Prüfung (Übersicht, Handy, einzelne Werkzeuge und Blätter)
 
 - **Warum:** Die acht Sicht-Prüfer haben nach der zweiten Scheibe ihre letzten Seiten abgeschlossen (148 Funde über alle 32 deutschen Seiten). Diese Scheibe behebt, was davon noch offen war.

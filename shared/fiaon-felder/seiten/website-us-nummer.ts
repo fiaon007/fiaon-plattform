@@ -29,7 +29,7 @@ const s: FeldSeite = {
         { wert: "ADA", label: "Das Justizministerium erwartet von Unternehmen mit Publikumsverkehr, dass ihre Websites barrierefrei nutzbar sind", quelle: "U.S. Department of Justice, Web Guidance", url: "https://www.ada.gov/resources/web-guidance/" },
         { wert: "4,5 : 1", label: "ist das Mindestverhältnis von Schrift zu Hintergrund für normalen Text im Standard WCAG, Stufe AA", quelle: "W3C, WCAG 2.1, Kriterium 1.4.3", url: "https://www.w3.org/TR/WCAG21/#contrast-minimum" },
         { wert: "Adresse", label: "Eine gültige Postanschrift muss in jeder Werbemail an Empfänger in den USA stehen", quelle: "15 U.S.C. § 7704, CAN-SPAM Act", url: "https://www.law.cornell.edu/uscode/text/15/7704" },
-        { wert: "Zehn", label: "Werktage bleiben, um eine Abmeldung von Werbemails umzusetzen", quelle: "Federal Trade Commission, CAN-SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
+        { wert: "Zehn", label: "Werktage bleiben, um eine Abmeldung von Werbemails umzusetzen", quelle: "Federal Trade Commission, CAN\u2011SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
       ],
     },
     {
@@ -104,7 +104,7 @@ const s: FeldSeite = {
   quellen: [
     { titel: "U.S. Department of Justice, ADA Web Guidance", url: "https://www.ada.gov/resources/web-guidance/" },
     { titel: "W3C, WCAG 2.1", url: "https://www.w3.org/TR/WCAG21/" },
-    { titel: "FTC, CAN-SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
+    { titel: "FTC, CAN\u2011SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
   ],
 };
 export default s;

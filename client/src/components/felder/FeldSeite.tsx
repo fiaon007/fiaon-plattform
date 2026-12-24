@@ -52,7 +52,7 @@ export default function FeldSeite({ s, fuss }: { s: Daten; fuss?: ReactNode }) {
         {s.abschnitte.map((a, i) => <AbschnittAnsicht key={i} a={a} slug={s.slug} id={ziele[i]} />)}
         <Verwandt slugs={s.verwandt} />
         <Schluss {...s.schluss} handlung={s.handlung} />
-        {s.quellen && <section className="fl-quellen"><p>{t.quellen}</p><ul>{s.quellen.map((q) => <li key={q.url}><a href={q.url} target="_blank" rel="noopener">{q.titel}</a></li>)}</ul></section>}
+        {s.quellen && <section className="fl-quellen"><p>{t.quellen}</p><ul>{s.quellen.map((q) => { const z = q.titel.indexOf("; "); return <li key={q.url}><a href={q.url} target="_blank" rel="noopener">{z < 0 ? q.titel : q.titel.slice(0, z)}</a>{z >= 0 && q.titel.slice(z)}</li>; })}</ul></section>}
       </main>{fuss ?? <Fuss />}
     </div>
   );

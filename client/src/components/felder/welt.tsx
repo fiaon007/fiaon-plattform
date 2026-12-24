@@ -122,6 +122,15 @@ function zaehlbar(wert: string, en: boolean) {
   return { ziel, setze };
 }
 /** Eine Zahl, die einmal von null zu ihrem Wert läuft, sobald sie im Bild steht. Vorlesende Programme hören nur den Endwert. */
+// Breite der Zeichen in der Titelschrift, in Geviert (Newsreader 300 mit Laufweite −0,045 em; im Browser gemessen, je Gruppe der größte Wert).
+const ZEICHEN_BREITE: [string, number][] = [["MW", .955], ["m", .815], ["w%", .75], ["OQHNUGDÖÜ", .744], ["AXKCVYTÄ", .672], ["REZBßLPF", .602], ["0123456789$€£", .555],
+  ["pdn+×−hvboöquüykxS§", .532], ["gaäe–cz", .465], ["srf", .355], ["tJI-\u2011", .288], ["/;i()l:j \u00a0.’,'·!", .221]];
+/** Für die großen Werte einer Kartenreihe: Breite des längsten untrennbaren Teils aller Werte (ganz = jeder Wert bleibt in einer Zeile) als --b.
+ *  Die Karten verkleinern die Schrift nur dann, wenn ein Wert sonst über den Rand liefe, und dann alle gleich (felder.css, .fl-mass und .fl-eng). */
+export function mass(werte: string[], ganz = false): CSSProperties {
+  const b = (t: string) => { let s = 0; for (let i = 0; i < t.length; i++) s += ZEICHEN_BREITE.find(([z]) => z.includes(t[i]))?.[1] ?? .56; return s; };
+  return { "--b": Math.max(...werte.flatMap((w) => (ganz ? [w] : w.split(" "))).map(b)).toFixed(2) } as CSSProperties;
+}
 export function Zaehl({ wert, dauer = 1500 }: { wert: string; dauer?: number }) {
   const { sprache } = useWelt(); const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {

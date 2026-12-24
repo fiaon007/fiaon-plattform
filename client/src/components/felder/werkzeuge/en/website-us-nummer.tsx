@@ -13,9 +13,9 @@ const FACH: Record<Fach, { t: string; bild: string; zeile: string; unter: string
 const TEILE: { k: Teil; t: string; z: string; takt: string; sie: string }[] = [
   { k: "domain", t: "Domain and email", z: "Mailboxes under your own name", takt: "yearly", sie: "the name you want and two alternatives" },
   { k: "mobil", t: "US mobile number", z: "eSIM in your name, for codes", takt: "one-off", sie: "a phone that supports eSIM" },
-  { k: "digital", t: "Digital telephone answering", z: "round the clock, with a note", takt: "monthly", sie: "the questions your callers ask most" },
-  { k: "mensch", t: "Personal telephone answering", z: "during US business hours", takt: "monthly", sie: "a calendar for appointments, rules for putting calls through" },
-  { k: "adresse", t: "Private US address", z: "for post addressed to you personally", takt: "one-off", sie: "proof of identity and proof of address" },
+  { k: "digital", t: "Digital telephone answering", z: "Round the clock, with a note", takt: "monthly", sie: "the questions your callers ask most" },
+  { k: "mensch", t: "Personal telephone answering", z: "During US business hours", takt: "monthly", sie: "a calendar for appointments, rules for putting calls through" },
+  { k: "adresse", t: "Private US address", z: "For post addressed to you personally", takt: "one-off", sie: "proof of identity and proof of address" },
 ];
 export const adresse = (n: string) => n.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 24) || "yourname";
 

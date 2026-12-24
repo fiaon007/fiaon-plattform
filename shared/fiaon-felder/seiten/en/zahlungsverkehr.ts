@@ -21,7 +21,7 @@ const s: FeldSeite = {
     },
     { art: "werkzeug", ton: "tiefe", h2: "What exchange costs you in a year.", lead: "Set what comes in and what goes out in foreign currency. The result shows two routes: exchanging every amount, or only the remainder.", hinweis: "The mark-up is your assumption. The rates are the reference rates of the European Central Bank of 23 December 2026; they serve as orientation and are not a quotation for an exchange.", klartext: "The calculator compares two routes. In the first, every receipt is exchanged into euros and every outgoing payment back again. In the second, receipts stay in their currency, the outgoings are paid from them, and only the remainder is exchanged. The difference equals twice the mark-up on the smaller of the two amounts." },
     {
-      art: "lagen", ton: "nacht", auge: "In day-to-day business", form: "streifen", h2: "Four places where money is left behind.",
+      art: "lagen", ton: "nacht", auge: "Day to day", form: "streifen", h2: "Four places where money is left behind.",
       punkte: [
         { titel: "Buying overseas", text: "The supplier quotes an amount in dollars, your accounts team works in euros. In between lies a rate that nobody chose.", bild: "hafen" },
         { titel: "Selling in North America", text: "Receipts are exchanged on arrival, although the next dollar invoice is already on the desk.", bild: "stadt" },

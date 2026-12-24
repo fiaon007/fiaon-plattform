@@ -111,6 +111,6 @@ const s: FeldSeite = {
   ],
   verwandt: ["website-us-nummer", "kosten-check", "strategie-mandat"],
   schluss: { h2: "Das erste Gespräch führt ein Mensch.", text: "Erzählen Sie uns, was bei Ihnen jeden Tag wiederkommt. Danach wissen wir beide, ob ein Check sich lohnt.", bild: "empfang" },
-  quellen: [{ titel: "Verordnung (EU) 2024/1689 (KI-Verordnung), Artikel 50, Fassung vom 27. Juli 2026", url: KIVO }, { titel: "Verordnung (EU) 2016/679 (DSGVO), Artikel 28, auf EUR-Lex", url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu" }, { titel: "§ 201 Strafgesetzbuch, Vertraulichkeit des Wortes", url: "https://www.gesetze-im-internet.de/stgb/__201.html" }],
+  quellen: [{ titel: "Verordnung (EU) 2024/1689 (KI-Verordnung), Artikel 50, Fassung vom 27. Juli 2026", url: KIVO }, { titel: "Verordnung (EU) 2016/679 (DSGVO), Artikel 28, auf EUR\u2011Lex", url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu" }, { titel: "§ 201 Strafgesetzbuch, Vertraulichkeit des Wortes", url: "https://www.gesetze-im-internet.de/stgb/__201.html" }],
 };
 export default s;

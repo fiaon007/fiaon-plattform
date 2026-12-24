@@ -29,7 +29,7 @@ const s: FeldSeite = {
         { wert: "ADA", label: "The Department of Justice expects businesses open to the public to make their websites accessible", quelle: "U.S. Department of Justice, Web Guidance", url: "https://www.ada.gov/resources/web-guidance/" },
         { wert: "4.5:1", label: "is the minimum contrast of text against background for normal text in the WCAG standard, level AA", quelle: "W3C, WCAG 2.1, Success Criterion 1.4.3", url: "https://www.w3.org/TR/WCAG21/#contrast-minimum" },
         { wert: "Address", label: "A valid postal address must appear in every marketing email to recipients in the United States", quelle: "15 U.S.C. § 7704, CAN-SPAM Act", url: "https://www.law.cornell.edu/uscode/text/15/7704" },
-        { wert: "Ten", label: "business days remain to act on an opt-out from marketing emails", quelle: "Federal Trade Commission, CAN-SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
+        { wert: "Ten", label: "business days remain to act on an opt-out from marketing emails", quelle: "Federal Trade Commission, CAN\u2011SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
       ],
     },
     {
@@ -46,7 +46,7 @@ const s: FeldSeite = {
         { titel: "Texts in English", text: "Written afresh for the American reader. Shorter, more concrete and with the answer at the start.", blatt: { titel: "Rethought from the German", unter: "Home page, first paragraph", teile: [{ t: "zwischen", s: "Before, translated word for word" }, { t: "text", s: "For generations we have stood for the highest quality and have made our planes by hand in the traditional way." }, { t: "zwischen", s: "New" }, { t: "text", s: "Hand planes for cabinetmakers. Sharp out of the box. Ships from Ohio in two days." }] } },
         { titel: "Greeting on the telephone", text: "What callers hear when nobody is there to pick up, and what happens to the message afterwards.", blatt: { titel: "Announcement and procedure", unter: "Digital telephone answering", teile: [{ t: "text", s: "“Thank you for calling Nordhobel Tools. You’ve reached our automated assistant. How can I help you today?”" }, { t: "liste", z: ["Take down name, company and request", "Suggest a time for the conversation with you", "Send a note to service@"] }] } },
         { titel: "Note of the call", text: "Every call becomes a short message, including the one at three in the morning German time.", blatt: { titel: "Call at 9:04 pm ET", unter: "Note from the telephone answering", teile: [{ t: "tabelle", z: [["Caller", "Joinery in Columbus, Ohio"], ["Number", "(614) 555-0127"], ["Request", "Twelve planes, delivery time"], ["Asked for", "A call tomorrow, 10 am ET"]] }, { t: "stempel", s: "Done" }] } },
-        { titel: "Handover", text: "Domain, mailboxes and number are held in the name of your company or in your own name. The access details are with you.", blatt: { titel: "Handover of the presence", unter: "Holders and access", teile: [{ t: "tabelle", kopf: ["Component", "Holder"], z: [["Domain", "the company"], ["Mailboxes", "the company"], ["US mobile number", "you personally"], ["Website", "the company"]] }, { t: "haken", z: [["Access details handed over", true], ["Tested on phone and keyboard", true], ["Renewal in the calendar", true]] }] } },
+        { titel: "Handover", text: "Domain, mailboxes and number are held in the name of your company or in your own name. The access details are with you.", blatt: { titel: "Handover of the presence", unter: "Holders and access", teile: [{ t: "tabelle", kopf: ["Component", "Holder"], z: [["Domain", "The company"], ["Mailboxes", "The company"], ["US mobile number", "You personally"], ["Website", "The company"]] }, { t: "haken", z: [["Access details handed over", true], ["Tested on phone and keyboard", true], ["Renewal in the calendar", true]] }] } },
       ],
     },
     {
@@ -63,17 +63,17 @@ const s: FeldSeite = {
       art: "vergleich", ton: "papier", h2: "Three ways of being reachable.", lead: "You need the mobile number for codes and accounts. For callers, one of the two answering services is added.",
       kopf: ["", "US mobile number", "Digital answering", "Personal answering"],
       zeilen: [
-        ["Who picks up", "you yourself", "a digital voice in the name of the company", "a person in the United States"],
-        ["Hours", "whenever you wish", "round the clock", "during American business hours"],
-        ["Good for", "confirmation codes, sign-ups, short calls", "first questions, messages, night hours", "appointments, follow-up questions, call transfer"],
-        ["Afterwards", "a message on your phone", "a note of every call", "a note, an appointment or a transfer"],
-        ["Charged", "once", "monthly", "monthly"],
+        ["Who picks up", "You yourself", "A digital voice in the name of the company", "A person in the United States"],
+        ["Hours", "Whenever you wish", "Round the clock", "During American business hours"],
+        ["Good for", "Confirmation codes, sign-ups, short calls", "First questions, messages, night hours", "Appointments, follow-up questions, call transfer"],
+        ["Afterwards", "A message on your phone", "A note of every call", "A note, an appointment or a transfer"],
+        ["Charged", "Once", "Monthly", "Monthly"],
       ],
       fuss: "The mobile number runs as an eSIM in your name. Codes reach only you; we cannot read them either.",
     },
     {
       art: "beispiel", ton: "tiefe", auge: "Example: two time zones", h2: "A toolmaker answers calls from Ohio.", lead: "Two people in Solingen, an LLC in Delaware, stock held with a service provider. The presence is meant to win retailers without keeping anyone on the phone in the evening.",
-      zahlen: [{ wert: "One", label: "website in English, with measurements in inches and amounts in US dollars" }, { wert: "At night", label: "the digital telephone answering takes calls from Ohio and writes a note of each" }, { wert: "In the morning", label: "two people in Solingen read who called and what it was about" }],
+      zahlen: [{ wert: "One", label: "website in English, with measurements in inches and amounts in US dollars" }, { wert: "At night", label: "the digital telephone answering takes calls from Ohio and writes a note of each" }, { wert: "Next morning", label: "two people in Solingen read who called and what it was about" }],
       vermerk: "Example with an invented company.",
     },
     {
@@ -84,7 +84,7 @@ const s: FeldSeite = {
       art: "umfang", h2: "Each component on its own.",
       text: "You choose what you need. Everything else can be added later without the website having to be rebuilt.",
       stufenArt: "wahl", stufen: [{ name: "US mobile number", text: "As an eSIM in your name, for codes and calls." }, { name: "Digital telephone answering", text: "Round the clock, with a note of every call." }, { name: "Personal telephone answering", text: "During US business hours, with appointments and call transfer." }, { name: "Private US address", text: "We discuss the running costs beforehand." }, { name: "Domain and email", text: "The domain you want and the company’s mailboxes." }, { name: "Website upkeep", text: "Small changes, backups and updates." }],
-      enthalten: ["Opening conversation and structure", "English texts for all pages", "Design for phone and computer", "Contact form and domain set-up", "Handover of the access details"],
+      enthalten: ["Opening conversation and structure", "English texts for all pages", "Design for phone and computer", "Contact form and domain set\u2011up", "Handover of the access details"],
       nicht: ["Online shop with payment and stock", "Photography on location", "Legal texts: they come from the partner attorney", "Advertising and ongoing content"],
     },
     {
@@ -104,7 +104,7 @@ const s: FeldSeite = {
   quellen: [
     { titel: "U.S. Department of Justice, ADA Web Guidance", url: "https://www.ada.gov/resources/web-guidance/" },
     { titel: "W3C, WCAG 2.1", url: "https://www.w3.org/TR/WCAG21/" },
-    { titel: "FTC, CAN-SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
+    { titel: "FTC, CAN\u2011SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
   ],
 };
 export default s;

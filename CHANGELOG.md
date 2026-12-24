@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, fünfte Scheibe: Funde der englischen Sicht-Runde
+
+- **Warum:** Vier unabhängige Prüfer haben alle 32 englischen Leistungsseiten am PC und zwölf am Handy durchgesehen (54 Funde). Die drei eiligen sind schon einzeln live; hier folgt der Rest.
+- **Deutsches Wort im englischen Werkzeug:** Im Werkzeug „What is waiting for what?“ (Fahrplan USA) stand das Etikett „wird gebraucht“; es kam aus dem gemeinsamen Stylesheet. Englisch steht dort jetzt „needed first“.
+- **Große Werte in Karten:** Zahlen und Wörter in den Zahlen- und Beispiel-Karten passen jetzt immer in ihre Karte („US$25,000“ und „Continuously“ stießen an den Rand). Die Schrift einer Kartenreihe schrumpft nur bei Bedarf und dann für alle Karten gleich; die Werte stehen auf einer Linie. Der Pfeil der Quellenzeile bleibt beim letzten Wort.
+- **Englische Texte:** Dollar-Werte einheitlich mit „US$“; Tabellen-Zellen einheitlich mit großem Anfangsbuchstaben (178 Zellen); zu wörtliche Übersetzungen ersetzt („Basis towards“, „losing the overview“, „occasions“, „Secondary“, „Half 1“, „there is remains“, „US duties“ in Menü und Fußzeile); „are decided by other bodies“ heißt jetzt „rest with other bodies“ (Hausregel); drei EU-Quellen der englischen Seiten führen zur englischen Fassung.
+- **Beide Sprachen:** Musterblatt „Mitarbeiter USA“ nennt durchgehend Florida (vorher Atlanta und Georgia neben Florida-Zahlen); Minuszeichen statt Bindestrich im Kalkulationsblatt; Quartalsköpfe „Q1 bis Q4“ auf allen Kalender-Blättern; Zusatz „alle abgerufen …“ steht nicht mehr im unterstrichenen Quellen-Link; Beschriftungen der Plan-Blätter mit Abstand zum Balken; Achsen-Mitte im Industrie-Werkzeug sitzt in der Mitte; Schritt-Zeile am Handy trennt nicht mehr mitten in der Zeitangabe; Kopfzeile am Handy auf hellen Bühnenbildern besser lesbar; Netz-Diagramm der Standortbestimmung mit mehr Rand (englisch war „Customers“ abgeschnitten).
+- **Bewusst nicht geändert:** Schnellwahl unter dem Regler im Kapital-Werkzeug (gleichmäßig verteilt, am Handy die einzige stabile Anordnung); Rechnungen und Stufen der Werkzeuge.
+- **Wo:** `client/src/components/felder/` (`Abschnitte.tsx`, `FeldSeite.tsx`, `Held.tsx`, `welt.tsx`, zwölf Werkzeug-Dateien), `client/src/styles/felder.css`, `shared/fiaon-felder/` (`worte.ts`, `register-en.ts`, 24 englische und 6 deutsche Seitendateien).
+
 ## 25.12.2026 — E-645, Nachbesserung 2: Diagramme in den Musterblättern am Handy wieder da
 
 - **Warum:** Seit der zweiten Scheibe (24.12., 23:07) fehlten am Handy in den Musterblättern die Balken; Ampel-Zeilen standen untereinander statt in einer Zeile. Gefunden von der Sicht-Runde der englischen Seiten, betroffen waren beide Sprachen und alle Seiten mit einem Balken- oder Ampel-Blatt.

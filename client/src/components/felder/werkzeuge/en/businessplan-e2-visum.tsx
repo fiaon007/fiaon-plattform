@@ -17,7 +17,7 @@ const U: { id: string; n: string; z: string; wer: Wer }[] = [
   { id: "rechnung", n: "Cost plan and what you will charge", z: "Calculated from your details", wer: "fiaon" },
 ];
 const K: { n: string; en: string; braucht: string[] }[] = [
-  { n: "The business", en: "Company", braucht: ["eignung", "firma"] }, { n: "The owner", en: "Investor", braucht: ["pass", "lebenslauf"] }, { n: "The investment", en: "Investment", braucht: ["zahlung", "miete"] }, { n: "Where the money comes from", en: "Source of Funds", braucht: ["mittel", "liste"] },
+  { n: "The business", en: "Company", braucht: ["eignung", "firma"] }, { n: "The owner", en: "Investor", braucht: ["pass", "lebenslauf"] }, { n: "The investment", en: "Investment", braucht: ["zahlung", "miete"] }, { n: "Origin of the money", en: "Source of Funds", braucht: ["mittel", "liste"] },
   { n: "Market and location", en: "Market", braucht: ["standort", "miete"] }, { n: "Five years in figures", en: "Projections", braucht: ["rechnung", "zahlung", "standort"] }, { n: "Staff", en: "Hiring Plan", braucht: ["rechnung", "firma"] },
 ];
 const WER: Record<Wer, string> = { sie: "You", partner: "Your US immigration attorney", fiaon: "FIAON, once you engage us" };

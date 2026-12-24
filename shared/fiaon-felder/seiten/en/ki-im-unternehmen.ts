@@ -1,7 +1,7 @@
 import type { FeldSeite } from "../../typen";
 
 const BITKOM = "https://www.bitkom.org/Presse/Presseinformation/Erstmals-nutzt-Mehrheit-Unternehmen-KI";
-const KIVO = "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:02024R1689-20260727";
+const KIVO = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727";
 const s: FeldSeite = {
   slug: "ki-im-unternehmen",
   seo: {
@@ -47,12 +47,12 @@ const s: FeldSeite = {
       art: "vergleich", ton: "tiefe", h2: "What the AI takes on. What stays with you.", betont: 2,
       kopf: ["", "The AI", "A person"],
       zeilen: [
-        ["On the telephone", "answers, asks questions, enters appointments", "settles disputes, consoles, negotiates"],
-        ["In the post", "sorts, summarises, drafts", "approves and signs"],
-        ["With receipts", "reads amount, date, supplier", "judges what is unclear"],
-        ["With a quote", "fills in your template", "costs it and commits"],
-        ["With staff", "reminds of deadlines", "hires and holds the conversations"],
-        ["When it gets it wrong", "stops and hands over", "corrects it and changes the rule"],
+        ["On the telephone", "Answers, asks questions, enters appointments", "Settles disputes, consoles, negotiates"],
+        ["In the post", "Sorts, summarises, drafts", "Approves and signs"],
+        ["With receipts", "Reads amount, date, supplier", "Judges what is unclear"],
+        ["With a quote", "Fills in your template", "Costs it and commits"],
+        ["With staff", "Reminds of deadlines", "Hires and holds the conversations"],
+        ["When it gets it wrong", "Stops and hands over", "Corrects it and changes the rule"],
       ],
     },
     {
@@ -111,6 +111,6 @@ const s: FeldSeite = {
   ],
   verwandt: ["website-us-nummer", "kosten-check", "strategie-mandat"],
   schluss: { h2: "The first conversation is with a person.", text: "Tell us what comes back every day in your business. After that we both know whether a check is worthwhile.", bild: "empfang" },
-  quellen: [{ titel: "Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 50, version of 27 July 2026", url: KIVO }, { titel: "Regulation (EU) 2016/679 (GDPR), Article 28, on EUR-Lex", url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu" }, { titel: "§ 201 Strafgesetzbuch (German Criminal Code), violation of the privacy of the spoken word", url: "https://www.gesetze-im-internet.de/stgb/__201.html" }],
+  quellen: [{ titel: "Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 50, version of 27 July 2026", url: KIVO }, { titel: "Regulation (EU) 2016/679 (GDPR), Article 28, on EUR\u2011Lex", url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng" }, { titel: "§ 201 Strafgesetzbuch (German Criminal Code), violation of the privacy of the spoken word", url: "https://www.gesetze-im-internet.de/stgb/__201.html" }],
 };
 export default s;

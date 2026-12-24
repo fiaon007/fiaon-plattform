@@ -17,7 +17,7 @@ const ARTEN: { t: string; z: string; s: S[] }[] = [
     { n: "Work", zeit: "Four to six weeks", wir: "Calculate, write, design", sie: "Check one draft", hand: "The first draft", am: "wir" },
     { n: "Handover", zeit: "Before your appointment", wir: "Rehearse the follow-up questions with you", sie: "Present it aloud once", hand: "The finished file in digital form", am: "beide" } ] },
   { t: "Review with a report", z: "a business review or partner check, for instance", s: [
-    { n: "Call", zeit: "Thirty minutes", wir: "Work out the occasion and the real question", sie: "Say what is troubling you", hand: "A clear question for the review", am: "beide" },
+    { n: "Call", zeit: "Thirty minutes", wir: "Work out what prompted it and the real question", sie: "Say what is troubling you", hand: "A clear question for the review", am: "beide" },
     { n: "Proposal", zeit: "Afterwards, in writing", wir: "Propose depth and sources of the review", sie: "Choose the scope", hand: "The review plan", am: "wir" },
     { n: "Contract", zeit: "When you say yes", wir: "Agree confidentiality in writing", sie: "Release access and documents", hand: "Contract and confidentiality", am: "sie" },
     { n: "Work", zeit: "Two to four weeks", wir: "Read sources, calculate, ask about gaps", sie: "Answer follow-up questions", hand: "Interim status with open points", am: "wir" },

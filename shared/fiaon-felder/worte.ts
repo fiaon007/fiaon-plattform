@@ -5,7 +5,7 @@ import type { FeldSprache } from "./pfade";
 
 const de = {
   leistungen: "Leistungen", schliessen: "Schließen", menue: "Alle Leistungen", marke: "FIAON Global, zur Startseite",
-  handlung: { gespraech: { titel: "Gespräch vereinbaren", zeile: "Dreißig Minuten mit uns. Kostenfrei." }, angebot: { titel: "Angebot anfordern", zeile: "Ihr Honorar, Ihr Vertrag, online lesbar." } },
+  handlung: { gespraech: { titel: "Gespräch vereinbaren", zeile: "Dreißig Minuten mit uns. Kostenfrei." }, angebot: { titel: "Angebot anfordern", zeile: "Ihr Honorar, Ihr Vertrag, online\u00a0lesbar." } },
   ansehen: "Leistung ansehen", alle: "Alle Leistungen", passt: "Das passt dazu.", quellen: "Quellen dieser Seite, Stand Dezember 2026",
   enthalten: "Enthalten", nichtEnthalten: "Nicht enthalten", filtern: "Aufgaben filtern", aufgabe: ["Aufgabe", "Aufgaben"] as [string, string], sie: "Sie",
   weiter: "Weiter", zurueck: "Zurück", werkzeugFolgt: "Werkzeug folgt.", muster: "Muster", erfunden: "Erfundene Angaben", ampel: { gruen: "unauffällig", gelb: "klären", rot: "kritisch" } as Record<"gruen" | "gelb" | "rot", string>,
@@ -47,7 +47,7 @@ const de = {
 };
 const en: typeof de = {
   leistungen: "Services", schliessen: "Close", menue: "All services", marke: "FIAON Global, to the home page",
-  handlung: { gespraech: { titel: "Arrange a call", zeile: "Thirty minutes with us. Free of charge." }, angebot: { titel: "Request your proposal", zeile: "Your fee, your contract, readable online." } },
+  handlung: { gespraech: { titel: "Arrange a call", zeile: "Thirty minutes with us. Free\u00a0of\u00a0charge." }, angebot: { titel: "Request your proposal", zeile: "Your fee, your contract, readable\u00a0online." } },
   ansehen: "View service", alle: "All services", passt: "Closely related.", quellen: "Sources for this page, as at December 2026",
   enthalten: "Included", nichtEnthalten: "Not included", filtern: "Filter tasks", aufgabe: ["task", "tasks"], sie: "You",
   weiter: "Next", zurueck: "Back", werkzeugFolgt: "Tool to follow.", muster: "Sample", erfunden: "Invented details", ampel: { gruen: "clear", gelb: "to clarify", rot: "critical" },
@@ -67,7 +67,7 @@ const en: typeof de = {
       ["I want to sell in the US.", "First the route, then the company. The roadmap shows which parts of it you need."],
       ["I need capital.", "Two routes: through your US company or through your bank at home."],
       ["I already have a US company.", "We check whether every filing has been made, and keep the deadlines from then on."],
-      ["My company is growing and I am losing the overview.", "A business review sets the starting point. After that comes what is really missing."],
+      ["My company is growing and I am losing track of things.", "A business review sets the starting point. After that comes what is really missing."],
       ["I want to hand over or to acquire.", "Whoever hands over and whoever takes on must answer the same questions. Preparation begins here."],
       ["Too much is left undone.", "Calls, receipts, quotes: part of it can be handed off without hiring anyone."],
     ],

@@ -33,7 +33,7 @@ const s: FeldSeite = {
       vermerk: "Worked example with an invented business: 86% costs on a contract value of €96,000, materials forty per cent of the contract value, excluding VAT.",
     },
     {
-      art: "lagen", ton: "tiefe", form: "zeilen", h2: "Where businesses like yours begin.", lead: "Five occasions. For each of them we have a service of its own, which you will find in the menu.",
+      art: "lagen", ton: "tiefe", form: "zeilen", h2: "Where businesses like yours begin.", lead: "Five situations. For each of them we have a service of its own, which you will find in the menu.",
       punkte: [
         { titel: "The premises are too small.", text: "A bank file your bank can work with and, before that, the question of which grant you have to apply for before you award any contract.", bild: "halle" },
         { titel: "The master craftsman is stepping down. That is you.", text: "Your children, your own craftsmen or an outside buyer: succession takes years, not weeks. The earlier you start, the more options you have.", bild: "werkstatt" },

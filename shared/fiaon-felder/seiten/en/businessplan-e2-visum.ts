@@ -27,7 +27,7 @@ const s: FeldSeite = {
       art: "fakten", ton: "tiefe", h2: "What the application is measured against.",
       punkte: [
         { wert: "Five years", label: "Within this period the business should generate more than a bare living for the family. That is why the plan projects over five years.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
-        { wert: "50 per cent", label: "of the shares, at the least, are held by the applicant, or the applicant demonstrably runs the business from a senior managing position.", quelle: "USCIS, E-2 Treaty Investors", url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/e-2-treaty-investors" },
+        { wert: "50%", label: "of the shares, at the least, are held by the applicant, or the applicant demonstrably runs the business from a senior managing position.", quelle: "USCIS, E-2 Treaty Investors", url: "https://www.uscis.gov/working-in-the-united-states/temporary-workers/e-2-treaty-investors" },
         { wert: "No figure", label: "The investment must be “substantial”; the regulation names no minimum sum. It is measured against what the business needs, and the money must be committed.", quelle: "8 CFR 214.2(e), eCFR", url: "https://www.ecfr.gov/current/title-8/chapter-I/subchapter-B/part-214/subpart-A/section-214.2" },
         { wert: "1956", label: "is the year in which the treaty with Germany, on which the E-2 visa rests, entered into force. The treaty with Switzerland has applied since 1855.", quelle: "U.S. Department of State, Treaty Countries", url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/treaty.html" },
       ],

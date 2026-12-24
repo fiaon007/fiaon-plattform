@@ -26,7 +26,7 @@ export default function Wendepunkt() {
         <div className="achse"><span>0</span><span>{zahl(max / 2)}</span><span>{zahl(max)} machines</span></div>
       </div>
       <div className="ind-paar"><div className={besser ? "" : "gut"}><span><i className="flug" />Sending from Europe</span><b><Lauf wert={flug} format={euro} /></b></div><div className={besser ? "gut" : ""}><span><i className="stand" />Team in the country</span><b><Lauf wert={stand} format={euro} /></b></div></div>
-      <Zeilen z={[["Call-outs per year", zahl(n * e, n * e % 1 ? 1 : 0)], [besser ? "Difference in favour of the site" : "Difference in favour of sending from Europe", `${euro(Math.abs(flug - stand))} per year`]]} />
+      <Zeilen z={[["Call-outs per year", zahl(n * e, n * e % 1 ? 1 : 0)], [besser ? "Difference in favour of the site" : "Difference in favour of sending from Europe", `${euro(Math.abs(flug - stand))}\u00a0per\u00a0year`]]} />
     </>} />
   );
 }

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Abschnitt, Wer } from "@shared/fiaon-felder/typen";
 import { Blatt } from "./Blatt";
-import { Saetze, Szene, Pfeil, Zaehl, ruhig, useBild, useDa, useMitte, useWelt, useWorte } from "./welt";
+import { Saetze, Szene, Pfeil, Zaehl, mass, ruhig, useBild, useDa, useMitte, useWelt, useWorte } from "./welt";
 import { werkzeugVon } from "./werkzeuge";
 
 type A<K extends Abschnitt["art"]> = Extract<Abschnitt, { art: K }>;
@@ -84,7 +84,7 @@ function Weg({ a, id }: { a: A<"weg">; id?: string }) {
   if (a.form === "klebend") return (
     <Rahmen ton={a.ton} art="weg" klasse="klebend" id={id}>
       <div className="wg-halt">{a.schritte.map((s, i) => { const bild = s.bild ?? a.bild; return bild && (i === 0 || s.bild) ? <Szene key={i} bild={bild} klasse={(a.schritte.slice(0, aktiv + 1).reduce((v, x, j) => (j === 0 || x.bild ? j : v), 0)) === i ? "an" : ""} /> : null; })}
-        <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em>{`${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}{a.schritte[aktiv].zeit ? ` · ${a.schritte[aktiv].zeit}` : ""}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
+        <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em>{`${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}{a.schritte[aktiv].zeit ? <> · <b>{a.schritte[aktiv].zeit}</b></> : ""}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
       <div className="wg-lauf"><Kopf a={a} lead={a.lead} /><ol>{a.schritte.map((s, i) => <li key={s.titel} ref={ref(i)} className={i === aktiv ? "an" : ""}><span className="zeit">{s.zeit ?? `${wt.schritt} ${i + 1}`}</span><h3>{s.titel}</h3><p>{s.text}</p></li>)}</ol></div>
     </Rahmen>
   );
@@ -116,10 +116,10 @@ function Vergleich({ a, id }: { a: A<"vergleich">; id?: string }) {
   );
 }
 function Beispiel({ a, id }: { a: A<"beispiel">; id?: string }) {
-  const da = useDa<HTMLDListElement>(); const da2 = useDa<HTMLDivElement>();
+  const da = useDa<HTMLDListElement>(); const da2 = useDa<HTMLDivElement>(); const m = mass(a.zahlen.map((z) => z.wert), true);
   return (
     <Rahmen ton={a.ton} art="beispiel" id={id}><Kopf a={a} lead={a.lead} />
-      <dl className="bs gleit" ref={da}>{a.zahlen.map((z) => <div key={z.label}><dt>{z.label}</dt><dd><Zaehl wert={z.wert} /></dd></div>)}</dl>
+      <dl className="bs gleit" ref={da}>{a.zahlen.map((z) => <div key={z.label}><dt>{z.label}</dt><dd className="fl-mass"><span className="fl-eng" style={m}><Zaehl wert={z.wert} /></span></dd></div>)}</dl>
       {a.text && <div className="bs-text gleit" ref={da2}>{a.text.map((t) => <p key={t}>{t}</p>)}</div>}<p className="fl-vermerk">{a.vermerk}</p>
     </Rahmen>
   );
@@ -130,7 +130,12 @@ function Bildband({ a }: { a: A<"bildband"> }) {
 }
 function Fakten({ a, id }: { a: A<"fakten">; id?: string }) {
   const da = useDa<HTMLUListElement>();
-  return <Rahmen ton={a.ton} art="fakten" id={id}><Kopf a={a} /><ul className={a.punkte.length > 3 ? "gleit vier" : "gleit"} ref={da}>{a.punkte.map((p) => <li key={p.label} data-zl=""><b><Zaehl wert={/\d/.test(p.wert) && p.wert.length < 11 ? p.wert.replace(/ /g, "\u00a0") : p.wert} /></b><span>{p.label}</span><a href={p.url} target="_blank" rel="noopener">{p.quelle}<Pfeil /></a></li>)}</ul></Rahmen>;
+  // Kurze Zahlenwerte bleiben in einer Zeile; alle Werte der Reihe tragen dasselbe Maß und sind deshalb gleich groß.
+  const wert = (w: string) => (/\d/.test(w) && w.length < 11 ? w.replace(/ /g, "\u00a0") : w); const m = mass(a.punkte.map((p) => wert(p.wert)));
+  return <Rahmen ton={a.ton} art="fakten" id={id}><Kopf a={a} /><ul className={a.punkte.length > 3 ? "gleit vier" : "gleit"} ref={da}>{a.punkte.map((p) => {
+    const w = wert(p.wert); const e = p.quelle.lastIndexOf(" ") + 1; // das letzte Wort der Quelle bleibt beim Pfeil, damit er nie allein in der nächsten Zeile steht
+    return <li key={p.label} data-zl=""><b className="fl-mass"><span className="fl-eng" style={m}><Zaehl wert={w} /></span></b><span>{p.label}</span><a href={p.url} target="_blank" rel="noopener">{p.quelle.slice(0, e)}<span className="fa-ende">{p.quelle.slice(e)}<Pfeil /></span></a></li>;
+  })}</ul></Rahmen>;
 }
 function Text({ a, id }: { a: A<"text">; id?: string }) {
   const da = useDa<HTMLDivElement>();

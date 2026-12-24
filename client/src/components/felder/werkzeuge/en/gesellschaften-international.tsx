@@ -29,7 +29,7 @@ export default function Laendervergleich() { const bild = useBild();
         <Wahl label="What is the company for?" wert={ziel} onChange={mach(setZiel)} optionen={[{ w: "eu", t: "Digital business", z: "Customers in the EU" }, { w: "usa", t: "Selling into the US", z: "Dollars, US contracts" }, { w: "uk", t: "Selling into the United Kingdom", z: "Pounds, British contracts" }, { w: "ch", t: "Business in Switzerland", z: "Team or customers there" }, { w: "golf", t: "Business in the Gulf", z: "Trade, projects, services" }, { w: "halten", t: "Holding stakes", z: "Holding company above subsidiaries" }]} />
         <div className="lv-haken"><p>What is possible?</p>
           <Haken label="Pay in CHF 20,000 share capital" an={kapital} onChange={mach(setKapital)} /><Haken label="A person resident in Switzerland represents the company" an={person} onChange={mach(setPerson)} /><Haken label="Travel for appointments" an={reise} onChange={mach(setReise)} /></div>
-        <Wahl label="Administration each year" wert={wenig} onChange={mach(setWenig)} optionen={[{ w: "w", t: "As little as possible" }, { w: "z", t: "Secondary" }]} />
+        <Wahl label="Administration each year" wert={wenig} onChange={mach(setWenig)} optionen={[{ w: "w", t: "As little as possible" }, { w: "z", t: "Not a priority" }]} />
       </div>
       <div className="lv-plaetze">
         <div className="lv-kopf" aria-hidden="true"><span>Location</span>{KRIT.map((k) => <span key={k}>{k}</span>)}</div>

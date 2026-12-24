@@ -22,7 +22,7 @@ export default function Held({ s, krume }: { s: FeldSeite; krume: { gruppe: stri
   const h = s.held; const w = useWelt(); const t = useWorte(); const b = useBild(); const da = useDa<HTMLDivElement>(); const [offen, setOffen] = useState(0);
   const erstes = s.abschnitte.find((a) => a.art === "exponat");
   return (
-    <header className={`fl-held f-${h.form}${h.bilder?.some((x) => x.nachweis) ? " portraet" : ""}${Math.max(h.h1.length, h.h1b?.length ?? 0) > 16 ? " lang" : ""}`} data-ton="nacht">
+    <header className={`fl-held f-${h.form}${h.bilder?.some((x) => x.nachweis) ? " portraet" : ""}${Math.max(h.h1.length, h.h1b?.length ?? 0) > 16 ? " lang" : ""}`} data-ton="nacht" data-bild={h.bild}>
       {h.form === "geteilt" && h.bilder ? (
         <div className="fl-tafeln">{h.bilder.map((x, i) => {
           const inhalt = <><img src={b(x.bild)} alt="" /><span className="t"><b>{x.name}</b><em>{x.zeile}</em></span>{x.nachweis && <small>{x.nachweis}</small>}</>;

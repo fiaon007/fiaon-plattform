@@ -45,7 +45,7 @@ const s: FeldSeite = {
       punkte: [
         { wert: "Ein Monat", label: "Frist genügt bei Telefon- und Internetverträgen, sobald die erste Laufzeit vorbei ist und der Vertrag stillschweigend weiterläuft.", quelle: "§ 56 Abs. 3 Telekommunikationsgesetz, Stand Dezember 2026", url: "https://www.gesetze-im-internet.de/tkg_2021/__56.html" },
         { wert: "Drei Jahre", label: "Länger bindet eine Versicherung den Betrieb in der Regel nicht. Zum Ende des dritten und jedes folgenden Jahres ist sie kündbar, drei Monate vorher. Für Großrisiken kann der Vertrag anderes vorsehen.", quelle: "§ 11 Abs. 4 Versicherungsvertragsgesetz, Stand Dezember 2026", url: "https://www.gesetze-im-internet.de/vvg_2008/__11.html" },
-        { wert: "0,3 %", label: "vom Umsatz dürfen Banken untereinander bei Kreditkarten von Verbrauchern höchstens berechnen, bei Debitkarten 0,2 %. Den Rest der Gebühr legt Ihr Anbieter fest.", quelle: "EU-Verordnung 2015/751, Zusammenfassung auf EUR-Lex", url: "https://eur-lex.europa.eu/summary/DE/24040603_1" },
+        { wert: "0,3 %", label: "vom Umsatz dürfen Banken untereinander bei Kreditkarten von Verbrauchern höchstens berechnen, bei Debitkarten 0,2 %. Den Rest der Gebühr legt Ihr Anbieter fest.", quelle: "EU-Verordnung 2015/751, Zusammenfassung auf EUR\u2011Lex", url: "https://eur-lex.europa.eu/summary/DE/24040603_1" },
       ],
     },
     {

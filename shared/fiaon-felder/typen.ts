@@ -49,7 +49,7 @@ export interface Schritt { titel: string; zeit?: string; text: string; bild?: st
 
 export type Wer = "fiaon" | "partner" | "sie";
 
-export type Abschnitt =
+type AbschnittArt =
   /** Ein großer Satz, der beim Lesen Wort für Wort heller wird. */
   | { art: "satz"; ton: Ton; text: string; dazu?: string }
   /** Das Arbeitsergebnis als Musterblätter. form „stapel“: klebend mit Liste; „tisch“: nebeneinander zum Wischen. */
@@ -74,6 +74,9 @@ export type Abschnitt =
   | { art: "umfang"; h2: string; text: string; stufen?: { name: string; text: string }[]; enthalten: string[]; nicht: string[] }
   | { art: "grenzen"; ton: Ton; h2: string; punkte: { titel: string; text: string }[] }
   | { art: "fragen"; ton: Ton; h2: string; fragen: { f: string; a: string }[] };
+/** Jeder Abschnitt darf eine eigene Augenzeile tragen (kleine Zeile über der Überschrift). Fehlt sie, steht dort das Wort
+ *  seiner Art aus worte.ts („Der Ablauf“, „Zum Ausprobieren“ …). Leerer Text: keine Augenzeile. */
+export type Abschnitt = AbschnittArt & { auge?: string };
 
 export interface FeldSeite {
   /** Kennung = Dateiname = letzter Teil der Adresse. */

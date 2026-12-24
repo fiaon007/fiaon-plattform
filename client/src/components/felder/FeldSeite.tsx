@@ -1,30 +1,54 @@
-// EINE LEISTUNGSSEITE IM A-STIL (E-633): Bühne, Abschnitte aus den Daten, verwandte Leistungen, Schluss mit Team.
-import type { ReactNode } from "react";
-import type { FeldSeite as Daten } from "@shared/fiaon-felder/typen";
+// EINE LEISTUNGSSEITE IM A-STIL (E-633): Bühne, Wegweiser „Auf dieser Seite“, Abschnitte aus den Daten, verwandte Leistungen, Schluss mit Team.
+import type { CSSProperties, ReactNode } from "react";
+import type { Abschnitt, FeldSeite as Daten } from "@shared/fiaon-felder/typen";
 import { AbschnittAnsicht } from "./Abschnitte";
 import Held from "./Held";
 import { Fuss, Kopf } from "./Rahmen";
-import { Pfeil, Szene, useBild, useDa, useVz, useWelt, useWorte } from "./welt";
+import { Pfeil, Szene, ruhig, useBild, useDa, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
 import "@/styles/felder.css";
 
 const TEAM = [["justin", "Justin Schwarzott"], ["florentine", "Florentine Lombardi"], ["daniel", "Daniel Stripling"]] as const;
+/** Abschnittsarten mit eigenem Sprungziel; „werkzeug“ und „umfang“ behalten ihre alten Namen (Verweise von außen). */
+const ZIEL: Record<string, string> = { werkzeug: "werkzeug", exponat: "k-ergebnis", weg: "k-ablauf", rollen: "k-aufgaben", umfang: "umfang", vergleich: "k-vergleich", fakten: "k-zahlen", beispiel: "k-beispiel", lagen: "k-anlaesse", grenzen: "k-grenzen", fragen: "k-fragen" };
+/** Je Abschnitt das Sprungziel (nur das erste seiner Art bekommt eines). */
+export function sprungziele(abschnitte: Abschnitt[]): (string | undefined)[] {
+  const gehabt = new Set<string>();
+  return abschnitte.map((a) => { if (!ZIEL[a.art] || gehabt.has(a.art)) return undefined; gehabt.add(a.art); return ZIEL[a.art]; });
+}
+const hin = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth" }); };
 
+/** „Auf dieser Seite“: die Kapitel in der Reihenfolge der Seite. Steht einmal unter der Bühne und klebt nicht. */
+function Inhalt({ abschnitte, ziele }: { abschnitte: Abschnitt[]; ziele: (string | undefined)[] }) {
+  const t = useWorte(); const da = useDa<HTMLOListElement>("0px 0px -4% 0px");
+  const kapitel = abschnitte.flatMap((a, i) => (ziele[i] ? [{ id: ziele[i]!, name: t.kapitel[a.art] }] : []));
+  if (kapitel.length < 3) return null;
+  return <nav className="fl-inhalt" aria-label={t.inhalt}><p className="fl-auge">{t.inhalt}</p><ol className="gleit eng" ref={da}>{kapitel.map((k) => <li key={k.id}><a href={`#${k.id}`} onClick={hin(k.id)}>{k.name}</a></li>)}</ol></nav>;
+}
+function Verwandt({ slugs }: { slugs: string[] }) {
+  const vz = useVz(); const w = useWelt(); const t = useWorte(); const b = useBild(); const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>();
+  return (
+    <section className="fl-verwandt" data-ton="nacht"><div className="fl-kopf gleit" ref={da}><p className="fl-auge">{t.auge.verwandt}</p><h2>{t.passt}</h2></div>
+      <div className="fl-tri gleit" ref={da2}>{slugs.map((k) => { const v = vz.feld(k); return <a key={k} href={w.zu(k)}><img src={b(v.bild)} alt="" style={{ objectPosition: v.lage }} loading="lazy" /><div><b>{v.name}</b><span>{v.zeile}</span><i aria-hidden="true"><Pfeil /></i></div></a>; })}</div>
+    </section>
+  );
+}
 export function Schluss({ h2, text, bild, handlung = "gespraech" }: { h2: string; text: string; bild: string; handlung?: "gespraech" | "angebot" }) {
-  const w = useWelt(); const t = useWorte(); const da = useDa<HTMLDivElement>();
+  const w = useWelt(); const t = useWorte(); const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>();
   return (
     <section className="fl-schluss" data-ton="nacht"><Szene bild={bild} />
-      <div className="worte auf" ref={da}><h2>{h2}</h2><p>{text}</p><a className="fl-knopf" href={handlung === "angebot" ? w.angebot : w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>{t.handlung[handlung].titel}<Pfeil /></a></div>
-      <div className="fl-team">{TEAM.map(([k, n]) => <figure key={k}><img src={`${w.bilder}/${k}.jpg`} alt={t.portraet(n, k === "justin")} loading="lazy" /><figcaption><b>{n}</b>{t.team[k].split(" · ").map((z) => <span key={z}>{z}</span>)}{k === "justin" && <span>{t.portraetKi}</span>}</figcaption></figure>)}</div>
+      <div className="worte gleit" ref={da}><p className="fl-auge">{t.auge.schluss}</p><h2>{h2}</h2><p>{text}</p><a className="fl-knopf" href={handlung === "angebot" ? w.angebot : w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>{t.handlung[handlung].titel}<i aria-hidden="true"><Pfeil /></i></a><small>{t.handlung[handlung].zeile}</small></div>
+      <div className="fl-team gleit" ref={da2}>{TEAM.map(([k, n], i) => <figure key={k} style={{ "--i": i } as CSSProperties}><img src={`${w.bilder}/${k}.jpg`} alt={t.portraet(n, k === "justin")} loading="lazy" /><figcaption><b>{n}</b>{t.team[k].split(" · ").map((z) => <span key={z}>{z}</span>)}{k === "justin" && <span>{t.portraetKi}</span>}</figcaption></figure>)}</div>
     </section>
   );
 }
 export default function FeldSeite({ s, fuss }: { s: Daten; fuss?: ReactNode }) {
-  const vz = useVz(); const f = vz.feld(s.slug); const w = useWelt(); const t = useWorte(); const b = useBild();
+  const vz = useVz(); const f = vz.feld(s.slug); const w = useWelt(); const t = useWorte(); const licht = useZeigerlicht<HTMLDivElement>(); const ziele = sprungziele(s.abschnitte);
   return (
-    <div className="fl" lang={w.sprache}><Kopf handlung={s.handlung} />
+    <div className="fl" lang={w.sprache} ref={licht}><Kopf handlung={s.handlung} />
       <main id="inhalt"><Held s={s} krume={{ gruppe: vz.gruppe(f.gruppe).name, name: f.name }} />
-        {s.abschnitte.map((a, i) => <AbschnittAnsicht key={i} a={a} slug={s.slug} />)}
-        <section className="fl-verwandt" data-ton="nacht"><h2>{t.passt}</h2><div className="fl-tri">{s.verwandt.map((k) => { const v = vz.feld(k); return <a key={k} href={w.zu(k)}><img src={b(v.bild)} alt="" style={{ objectPosition: v.lage }} loading="lazy" /><div><b>{v.name}</b><span>{v.zeile}</span></div></a>; })}</div></section>
+        <Inhalt abschnitte={s.abschnitte} ziele={ziele} />
+        {s.abschnitte.map((a, i) => <AbschnittAnsicht key={i} a={a} slug={s.slug} id={ziele[i]} />)}
+        <Verwandt slugs={s.verwandt} />
         <Schluss {...s.schluss} handlung={s.handlung} />
         {s.quellen && <section className="fl-quellen"><p>{t.quellen}</p><ul>{s.quellen.map((q) => <li key={q.url}><a href={q.url} target="_blank" rel="noopener">{q.titel}</a></li>)}</ul></section>}
       </main>{fuss ?? <Fuss />}

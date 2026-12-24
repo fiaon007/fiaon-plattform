@@ -1,5 +1,8 @@
 // BERATUNGSFELDER — gemeinsame Welt der Leistungsseiten (E-633): Verweise, Schalter, Bewegung.
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+// Bewegung seit E-645 (24.12.2026): Jede läuft genau einmal, wenn ihr Abschnitt ins Bild kommt — nichts hängt mehr per
+// JavaScript an der Scrollposition (Justin: Scroll-gekoppelte Effekte „ruckeln“). Tiefe am Bildlauf macht nur noch CSS
+// (animation-timeline in felder.css), das Licht unter dem Zeiger eine Messung je Bild.
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { FELD_UEBERSICHT, feldPfad, type FeldSprache } from "@shared/fiaon-felder/pfade";
 import { verzeichnisIn } from "@shared/fiaon-felder/register-en";
 import { WORTE } from "@shared/fiaon-felder/worte";
@@ -33,43 +36,20 @@ export const useBild = () => { const { bilder } = useWelt(); return (n: string, 
 
 export const ruhig = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Setzt die Klasse „da“, sobald das Element ins Bild kommt (einmal). */
+/** Setzt die Klasse „da“, sobald das Element ins Bild kommt (einmal). Wer per Tastatur hineinkommt oder druckt, sieht sofort den Endzustand. */
 export function useDa<T extends HTMLElement>(rand = "0px 0px -12% 0px"): RefObject<T> {
   const ref = useRef<T>(null);
   useLayoutEffect(() => {
     const el = ref.current; if (!el) return;
-    if (ruhig()) { el.classList.add("da"); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("da"); io.unobserve(e.target); } }), { rootMargin: rand });
+    const an = () => el.classList.add("da");
+    if (ruhig() || typeof IntersectionObserver === "undefined") { an(); return; }
+    // Alle Meldungen lesen: Nach einem schnellen Sprung kommen „draußen“ und „drin“ gebündelt (E-640).
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { an(); io.disconnect(); } }, { rootMargin: rand });
     io.observe(el);
-    return () => io.disconnect();
+    const sofort = () => { an(); io.disconnect(); };
+    el.addEventListener("focusin", sofort, { once: true }); addEventListener("beforeprint", sofort);
+    return () => { io.disconnect(); el.removeEventListener("focusin", sofort); removeEventListener("beforeprint", sofort); };
   }, [rand]);
-  return ref;
-}
-
-// Eine Messung je Bild für alle Elemente mit Fahrt: --f läuft von 0 (Oberkante am unteren Bildrand) bis 1 (Unterkante am oberen Bildrand),
-// --k von 0 bis 1, während das Element am oberen Rand klebt.
-const fahrer = new Map<HTMLElement, ((f: number, k: number) => void) | undefined>();
-let bild = 0;
-function messen() {
-  bild = 0; const h = window.innerHeight;
-  fahrer.forEach((ruf, el) => {
-    const r = el.getBoundingClientRect();
-    const f = Math.min(1, Math.max(0, (h - r.top) / (h + r.height)));
-    const k = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - h)));
-    if (r.bottom < -h || r.top > 2 * h) return;
-    el.style.setProperty("--f", f.toFixed(4)); el.style.setProperty("--k", k.toFixed(4)); ruf?.(f, k);
-  });
-}
-const planen = () => { if (!bild) bild = requestAnimationFrame(messen); };
-export function useFahrt<T extends HTMLElement>(ruf?: (f: number, k: number) => void): RefObject<T> {
-  const ref = useRef<T>(null); const letzter = useRef(ruf); letzter.current = ruf;
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    if (ruhig()) { el.style.setProperty("--f", ".5"); el.style.setProperty("--k", "1"); letzter.current?.(0.5, 1); return; }
-    if (!fahrer.size) { addEventListener("scroll", planen, { passive: true }); addEventListener("resize", planen); }
-    fahrer.set(el, (f, k) => letzter.current?.(f, k)); planen();
-    return () => { fahrer.delete(el); if (!fahrer.size) { removeEventListener("scroll", planen); removeEventListener("resize", planen); } };
-  }, []);
   return ref;
 }
 
@@ -82,6 +62,62 @@ export function useMitte(anzahl: number): [number, (i: number) => (el: HTMLEleme
     return () => io.disconnect();
   }, [anzahl]);
   return [aktiv, (i) => (el) => { els.current[i] = el; }];
+}
+
+/** Licht unter dem Zeiger: setzt --kx/--ky/--kl auf der Fläche mit data-zl, über der der Zeiger steht. Eine Messung je Bild, nur mit Maus. */
+export function useZeigerlicht<T extends HTMLElement>(): RefObject<T> {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const wurzel = ref.current; if (!wurzel || ruhig() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let bild = 0; let x = 0, y = 0; let ziel: Element | null = null; let letzte: HTMLElement | null = null;
+    const aus = () => { letzte?.style.setProperty("--kl", "0"); letzte = null; };
+    const zeichne = () => {
+      bild = 0; const z = ziel?.closest?.<HTMLElement>("[data-zl]") ?? null;
+      if (letzte && letzte !== z) aus();
+      if (z) { const r = z.getBoundingClientRect(); z.style.setProperty("--kx", `${(x - r.left).toFixed(0)}px`); z.style.setProperty("--ky", `${(y - r.top).toFixed(0)}px`); z.style.setProperty("--kl", "1"); letzte = z; }
+    };
+    const f = (e: PointerEvent) => { x = e.clientX; y = e.clientY; ziel = e.target as Element; if (!bild) bild = requestAnimationFrame(zeichne); };
+    wurzel.addEventListener("pointermove", f, { passive: true }); wurzel.addEventListener("pointerleave", aus);
+    return () => { wurzel.removeEventListener("pointermove", f); wurzel.removeEventListener("pointerleave", aus); if (bild) cancelAnimationFrame(bild); };
+  }, []);
+  return ref;
+}
+
+/** Wörter, die nacheinander aufsteigen (Bühne). `ab`: Platz des ersten Wortes in der Reihe. */
+export function Worte({ text, ab = 0 }: { text: string; ab?: number }) {
+  return <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="w"><span style={{ "--i": ab + i } as CSSProperties}>{w}</span></span></Fragment>)}</>;
+}
+
+// Eine Zahl im Text finden, die sich hochzählen lässt: „545.000“, „375.000 €“, „1,9 Mio. €“, „12 %“ (englisch „545,000“, „1.9“).
+// Jahre, Formularnummern, Spannen und Brüche bleiben stehen, wie sie sind.
+function zaehlbar(wert: string, en: boolean) {
+  const m = wert.match(/\d[\d.,]*\d|\d/); if (!m || m.index === undefined) return null;
+  const roh = m[0]; const vor = wert.slice(0, m.index); const nach = wert.slice(m.index + roh.length);
+  if (/\d/.test(nach) || /^\d{4,}$/.test(roh) || /^[/:–-]/.test(nach) || /[/:§#–-]$/.test(vor)) return null;
+  const tausend = en ? "," : "."; const komma = en ? "." : ",";
+  const teile = roh.split(komma); if (teile.length > 2 || (teile[1] !== undefined && !/^\d{1,2}$/.test(teile[1]))) return null;
+  const gruppen = teile[0].includes(tausend);
+  if (gruppen ? !new RegExp(`^\\d{1,3}(\\${tausend}\\d{3})+$`).test(teile[0]) : !/^\d+$/.test(teile[0])) return null;
+  const stellen = teile[1]?.length ?? 0; const ziel = parseFloat(teile[0].split(tausend).join("") + (stellen ? `.${teile[1]}` : ""));
+  if (!isFinite(ziel) || ziel === 0) return null;
+  const setze = (v: number) => { const [g, d] = v.toFixed(stellen).split("."); return vor + (gruppen ? g.replace(/\B(?=(\d{3})+(?!\d))/g, tausend) : g) + (d ? komma + d : "") + nach; };
+  return { ziel, setze };
+}
+/** Eine Zahl, die einmal von null zu ihrem Wert läuft, sobald sie im Bild steht. Vorlesende Programme hören nur den Endwert. */
+export function Zaehl({ wert, dauer = 1500 }: { wert: string; dauer?: number }) {
+  const { sprache } = useWelt(); const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current; const z = zaehlbar(wert, sprache === "en"); if (!el || !z || ruhig() || typeof IntersectionObserver === "undefined") return;
+    let bild = 0; el.textContent = z.setze(0);
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now();
+      const lauf = (t: number) => { const p = Math.min(1, (t - t0) / dauer); el.textContent = p < 1 ? z.setze(z.ziel * (1 - Math.pow(1 - p, 4))) : wert; if (p < 1) bild = requestAnimationFrame(lauf); };
+      bild = requestAnimationFrame(lauf);
+    }, { rootMargin: "0px 0px -14% 0px" });
+    io.observe(el);
+    return () => { io.disconnect(); if (bild) cancelAnimationFrame(bild); el.textContent = wert; };
+  }, [wert, sprache, dauer]);
+  return <span className="fl-zaehl"><span ref={ref} aria-hidden="true">{wert}</span><span className="fl-nur">{wert}</span></span>;
 }
 
 export const Pfeil = ({ runter = false }: { runter?: boolean }) => (

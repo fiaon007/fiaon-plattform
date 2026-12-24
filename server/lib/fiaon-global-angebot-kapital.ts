@@ -13,7 +13,6 @@
 //   bestaetigungen.firmenangebot (E-301: keine automatische Kundenmail; E-350: Mara schweigt), Reverse Charge, Rechnung →
 //   Aufgabe + Mail an Justin. Hängt ein Schritt, holt der Stundenlauf des Individualangebots ihn nach (auftrag_ref gesetzt).
 // ═══════════════════════════════════════════════════════════════════════════
-import { portraitUrl } from "@shared/fiaon-portraits";
 import { randomBytes } from "node:crypto";
 import { sqlPool } from "./db-pool";
 import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
@@ -229,7 +228,7 @@ export async function kapitalKundenSicht(token: string, z: AngebotZeile, opts: {
     kundeAnrede: kapitalAnrede(k),
     seite: kapitalSeite(d, token),
     compliance: d.compliance,
-    ansprechpartner: kapitalAnsprechpartner(d.parameter).map((p) => ({ ...p, portrait: portraitUrl(p.kuerzel) })),
+    ansprechpartner: kapitalAnsprechpartner(d.parameter).map((p) => ({ ...p, portrait: `/portraits/${p.kuerzel}.jpg` })),
     uebersicht: kapitalBestellUebersicht(d),
     annahme,
     annahmeBereit: fehlt.length === 0 && !opts.leitung,

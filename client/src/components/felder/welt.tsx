@@ -35,13 +35,13 @@ export const useWorte = () => WORTE[useWelt().sprache];
 export const useVz = () => verzeichnisIn(useWelt().sprache);
 // Porträts (p-…) tragen den Stand der Team-Fotos: Sie liegen unter festem Namen und werden 30 Tage zwischengespeichert (E-645).
 /** Überschrift satzweise (E-645): Jeder Satz wird ein eigenes Stück, das beisammen bleibt. Getrennt wird nur an „Satzzeichen, Leerzeichen,
- *  Großbuchstabe“ — ohne Rückblick im Suchmuster, den ältere Safari nicht lesen. Der Text bleibt Zeichen für Zeichen derselbe. */
+ *  Großbuchstabe“ — ohne Rückblick und ohne Unicode-Klassen im Suchmuster (ältere Safari, Typprüfung mit altem Ziel). Der Text bleibt Zeichen für Zeichen derselbe. */
 export function Saetze({ text }: { text: string }) {
   const t: string[] = []; let von = 0;
-  for (let i = 0; i < text.length - 2; i++) if (".?!".includes(text[i]) && text[i + 1] === " " && /\p{Lu}/u.test(text[i + 2])) { t.push(text.slice(von, i + 1)); von = i + 2; }
+  for (let i = 0; i < text.length - 2; i++) if (".?!".includes(text[i]) && text[i + 1] === " " && /[A-ZÄÖÜ]/.test(text[i + 2])) { t.push(text.slice(von, i + 1)); von = i + 2; }
   t.push(text.slice(von));
   // „US-Gesellschaft“, „E-2-Visum“: Nach einer kurzen Vorsilbe mit Bindestrich bricht die Zeile nicht (am Handy doch, dort zählt die Breite).
-  const fest = (x: string) => x.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}{/^\p{L}{1,3}-\p{L}/u.test(w) ? <span className="nb">{w}</span> : w}</Fragment>);
+  const fest = (x: string) => x.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}{/^[A-Za-zÄÖÜäöü]{1,3}-[A-Za-zÄÖÜäöü0-9]/.test(w) ? <span className="nb">{w}</span> : w}</Fragment>);
   return t.length < 2 ? <>{fest(text)}</> : <>{t.map((x, i) => <Fragment key={i}>{i > 0 && " "}<span className="st">{fest(x)}</span></Fragment>)}</>;
 }
 /** Bilder, die unter altem Namen neu gesetzt wurden: Der Stand sorgt dafür, dass der Browser die neue Datei holt (30 Tage Zwischenspeicher). */
@@ -109,7 +109,7 @@ export function Worte({ text, ab = 0 }: { text: string; ab?: number }) {
 function zaehlbar(wert: string, en: boolean) {
   const m = wert.match(/\d[\d.,]*\d|\d/); if (!m || m.index === undefined) return null;
   const roh = m[0]; const vor = wert.slice(0, m.index); const nach = wert.slice(m.index + roh.length);
-  if (/\d/.test(nach) || /^\d{4,}$/.test(roh) || /^[/:–-]/.test(nach) || /[/:§#–-]$/.test(vor)) return null;
+  if (/\d/.test(nach) || /^\d{4,}$/.test(roh) || /^[/:–-]/.test(nach) || /[/:§#–-]\s*$/.test(vor)) return null;
   const tausend = en ? "," : "."; const komma = en ? "." : ",";
   const teile = roh.split(komma); if (teile.length > 2 || (teile[1] !== undefined && !/^\d{1,2}$/.test(teile[1]))) return null;
   const gruppen = teile[0].includes(tausend);
@@ -124,14 +124,14 @@ export function Zaehl({ wert, dauer = 1500 }: { wert: string; dauer?: number }) 
   const { sprache } = useWelt(); const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = ref.current; const z = zaehlbar(wert, sprache === "en"); if (!el || !z || ruhig() || typeof IntersectionObserver === "undefined") return;
-    let bild = 0; el.textContent = z.setze(0);
+    let bild = 0; el.textContent = z.setze(0); const huelle = el.parentElement; huelle?.classList.add("laeuft");
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now();
-      const lauf = (t: number) => { const p = Math.min(1, (t - t0) / dauer); el.textContent = p < 1 ? z.setze(z.ziel * (1 - Math.pow(1 - p, 4))) : wert; if (p < 1) bild = requestAnimationFrame(lauf); };
+      const lauf = (t: number) => { const p = Math.min(1, (t - t0) / dauer); el.textContent = p < 1 ? z.setze(z.ziel * (1 - Math.pow(1 - p, 4))) : wert; if (p < 1) bild = requestAnimationFrame(lauf); else huelle?.classList.remove("laeuft"); };
       bild = requestAnimationFrame(lauf);
     }, { rootMargin: "0px 0px -14% 0px" });
     io.observe(el);
-    return () => { io.disconnect(); if (bild) cancelAnimationFrame(bild); el.textContent = wert; };
+    return () => { io.disconnect(); if (bild) cancelAnimationFrame(bild); el.textContent = wert; huelle?.classList.remove("laeuft"); };
   }, [wert, sprache, dauer]);
   return <span className="fl-zaehl"><span ref={ref} aria-hidden="true">{wert}</span><span className="fl-nur">{wert}</span></span>;
 }

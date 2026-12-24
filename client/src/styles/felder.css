@@ -31,7 +31,7 @@
 .fl .st{display:inline-block}.fl .nb{white-space:nowrap}
 .fl-pfeil{width:24px;height:24px;flex:none}
 .fl-nur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.fl-zaehl{font-variant-numeric:lining-nums tabular-nums}
+.fl-zaehl{font-variant-numeric:lining-nums}.fl-zaehl.laeuft{font-variant-numeric:lining-nums tabular-nums}
 
 /* Der Lichtgrund: vier weiche Lichter, alle 4400 px wiederholt. Jedes Licht endet vor dem Rand seiner Kachel — keine Naht. */
 .fl main{position:relative;background-image:
@@ -192,6 +192,7 @@
 .lg-zeilen{margin-inline:calc(var(--pad)*-1);border-bottom:1px solid var(--linie)}
 .lg-zeilen button{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 clamp(28px,6vw,120px);align-items:end;width:100%;padding:clamp(20px,3.2vh,34px) var(--pad);border-top:1px solid var(--linie);overflow:hidden;isolation:isolate;transition:padding var(--d4) var(--aus),color var(--d2)}
 .lg-zeilen .titel{text-wrap:balance;font:300 clamp(27px,3.7vw,66px)/1.04 var(--titel);letter-spacing:-.032em;color:var(--stark);transition:translate var(--d3) var(--aus)}.lg-zeilen .mehr{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d4) var(--aus),opacity var(--d3);opacity:0}.lg-zeilen .mehr>span{overflow:hidden;color:var(--mut)}
+.lg-zeilen button::after{content:"";position:absolute;right:var(--pad);top:calc(clamp(20px,3.2vh,34px) + .5em);width:20px;height:20px;color:var(--mut);background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;transition:opacity var(--d2),rotate var(--d3) var(--aus)}.lg-zeilen button.auf::after{opacity:0;rotate:90deg}
 .lg-zeilen .fl-szene{z-index:-1;clip-path:inset(50% 0);transition:clip-path var(--d4) var(--aus)}.lg-zeilen .fl-szene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(7 18 38/.9),rgb(7 18 38/.55) 42%,rgb(7 18 38/.86) 66%)}
 .lg-zeilen .auf{opacity:1;padding-block:clamp(60px,13vh,150px) clamp(26px,4.4vh,46px)}.lg-zeilen .auf .fl-szene{clip-path:inset(0)}.lg-zeilen .auf:has(.fl-szene) .titel{color:#fff}.lg-zeilen .auf:has(.fl-szene) .mehr>span{color:#dbe7f2}.lg-zeilen .auf .mehr{grid-template-rows:1fr;opacity:1}
 @media(hover:hover){.lg-zeilen button:not(.auf):hover .titel{translate:10px 0}}
@@ -246,7 +247,7 @@
 .a-bildband{min-height:min(104svh,1100px);display:flex;align-items:flex-end;padding-bottom:clamp(60px,11vh,130px);color:#fff}
 /* Das Bild blendet oben und unten in den Seitengrund aus. Die Blende steht still, nur das Bild dahinter wandert. Vorher saß der Verlauf am wandernden Bild und ließ am Rand des Abschnitts eine harte Kante stehen. */
 .band-bild{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 17%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 17%,#000 82%,transparent)}
-.band-bild::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(7 18 38/.3),transparent 34%,rgb(7 18 38/.4) 60%,rgb(7 18 38/.88))}
+.band-bild::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(7 18 38/.3),rgb(7 18 38/.06) 30%,rgb(7 18 38/.52) 56%,rgb(7 18 38/.8) 76%,rgb(7 18 38/.92))}
 .a-bildband .fl-szene{inset:-9% 0}
 .a-bildband>div:last-child{position:relative}.a-bildband .gross{font-size:clamp(36px,6vw,112px);line-height:.99;letter-spacing:-.036em;max-width:15em}.a-bildband p+p{margin-top:22px;max-width:38em;color:#dbe7f2}
 @supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
@@ -298,7 +299,7 @@
 .wz-wahl [aria-pressed=true]{background:var(--stark);box-shadow:none}.wz-wahl [aria-pressed=true] b{color:var(--bg)}.wz-wahl [aria-pressed=true] span{color:var(--bg);opacity:.75}
 .wz-haken{display:grid;grid-template-columns:26px 1fr;gap:16px;align-items:start;padding:15px 0;border-top:1px solid var(--linie);width:100%;min-height:56px}.wz-haken i{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px var(--mut);position:relative;margin-top:1px;transition:background var(--d2),box-shadow var(--d2)}.wz-haken i::after{content:"";position:absolute;inset:5px;background:var(--bg);clip-path:polygon(0 45%,18% 28%,38% 52%,82% 5%,100% 22%,40% 92%);transform:scale(0);transition:transform var(--d3) var(--aus)}
 .wz-haken[aria-checked=true] i{background:var(--stark);box-shadow:none}.wz-haken[aria-checked=true] i::after{transform:none}.wz-haken b{font-weight:500;color:var(--stark);display:block;line-height:1.35}.wz-haken em{font-style:normal;font-size:15px;line-height:1.45;color:var(--mut);display:block;margin-top:3px}
-.wz-ergebnis span{display:block;color:var(--mut)}.wz-ergebnis b{display:block;font:300 clamp(48px,6.2vw,112px)/.96 var(--titel);letter-spacing:-.05em;color:var(--stark);margin:8px 0 10px;font-variant-numeric:lining-nums tabular-nums}.wz-ergebnis em{font-style:normal;color:var(--mut);display:block;max-width:32em}
+.wz-ergebnis span{display:block;color:var(--mut)}.wz-ergebnis b{display:block;font:300 clamp(48px,6.2vw,112px)/.96 var(--titel);letter-spacing:-.05em;color:var(--stark);margin:8px 0 10px;font-variant-numeric:lining-nums}.wz-ergebnis em{font-style:normal;color:var(--mut);display:block;max-width:32em}
 .wz-zeilen>div{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-top:1px solid var(--linie)}.wz-zeilen dt{color:var(--mut)}.wz-zeilen dd{color:var(--stark);text-align:right;font-variant-numeric:tabular-nums}
 .wz-rechts>.wz-hinweis{margin-top:auto;padding-top:20px;border-top:1px solid var(--linie);color:var(--mut);font-size:16px}
 
@@ -360,7 +361,7 @@
   .f-mitte .held-bild::after{background:linear-gradient(180deg,rgb(7 18 38/.64),rgb(7 18 38/.56) 70%,var(--grund))}
   .fl-inhalt{gap:10px}.fl-inhalt ol{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--rand)*-1);padding-inline:var(--rand);scrollbar-width:none;width:100vw}.fl-inhalt ol::-webkit-scrollbar{display:none}.fl-inhalt a{white-space:nowrap}
   .ex-buehne,.a-exponat.stapel .ex-buehne{display:none}.ex-liste{padding:0;display:grid;gap:56px}.ex-liste li{min-height:0;opacity:1;display:flex;flex-direction:column}.ex-liste .klein{order:9;display:block;margin:24px 0 0;padding:30px 12%;border-radius:var(--r-karte);background:var(--karte);box-shadow:inset 0 0 0 1px var(--linie)}
-  .ex-band{padding-inline:max(18px,calc(var(--pad) - var(--fuge)));scroll-padding:18px}.ex-band figure{flex-basis:76vw}.lg-band article{flex-basis:80vw;min-height:460px}.lg-zeilen button{grid-template-columns:1fr;gap:14px}.lg-paar{grid-template-columns:1fr}
+  .ex-band{padding-inline:max(18px,calc(var(--pad) - var(--fuge)));scroll-padding:18px}.ex-band figure{flex-basis:76vw}.lg-band article{flex-basis:80vw;min-height:460px}.lg-zeilen button{grid-template-columns:1fr;gap:14px}.lg-zeilen .titel{padding-right:40px}.sz .gross{text-wrap:pretty}.lg-paar{grid-template-columns:1fr}
   .a-weg.klebend{grid-template-columns:1fr}.wg-halt{height:42svh;z-index:2;margin:var(--fuge);top:var(--fuge);box-shadow:0 calc(var(--fuge)*-1 - 2px) 0 0 var(--grund)}.wg-nr span{font-size:104px}.wg-lauf{padding-bottom:70px;padding-top:50px}.wg-lauf li{min-height:26svh}
   .wg-linie{grid-template-columns:1fr;gap:34px;padding-left:30px}.wg-linie::before,.wg-linie::after{width:1px;height:auto;bottom:0;right:auto}.wg-linie::after{width:2px;transform:scaleY(0);background:linear-gradient(180deg,var(--tief),var(--glas))}.wg-linie li{padding:0}.wg-linie li::before{left:-36px;top:6px}
   .wg-leiter li{grid-template-columns:1fr;top:calc(60px + var(--i)*10px);min-height:380px;align-content:start;border-radius:20px}.wg-leiter li>*{grid-column:1!important;grid-row:auto!important;padding-top:0!important}

@@ -20,7 +20,6 @@
 //     Kontakt zum Monatsende. auftrag_ref bleibt leer — Stundenlauf, Startgespräch und Nachholen fassen das Angebot nicht an.
 //   · Keine Kundenmail: Justin schickt den Vertrag persönlich (wie beim Begleitvertrag).
 // ═══════════════════════════════════════════════════════════════════════════
-import { portraitUrl } from "@shared/fiaon-portraits";
 import { randomBytes } from "node:crypto";
 import { sqlPool } from "./db-pool";
 import { berlinToday } from "./fiaon-time";
@@ -209,7 +208,7 @@ export async function koopKundenSicht(token: string, z: AngebotZeile, opts: { le
     partner: { anrede: k.anrede, vorname: k.vorname, nachname: k.nachname, email: k.email },
     partnerAnrede: koopPartnerAnrede(k),
     seite: koopSeite(d),
-    ansprechpartner: koopAnsprechpartner(d.parameter).map((p) => ({ ...p, portrait: portraitUrl(p.kuerzel) })),
+    ansprechpartner: koopAnsprechpartner(d.parameter).map((p) => ({ ...p, portrait: `/portraits/${p.kuerzel}.jpg` })),
     uebersicht: koopBestellUebersicht(d),
     annahme,
     annahmeBereit: fehlt.length === 0 && !opts.leitung,

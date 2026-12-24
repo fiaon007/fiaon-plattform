@@ -80,7 +80,9 @@ export function dateiTypAusBytes(b: Buffer): DateiAnalyse | null {
 export function rolleTypFehler(rolle: SocialRolle, a: DateiAnalyse, name: string): string | null {
   const bild = a.mime === "image/jpeg" || a.mime === "image/png";
   const video = a.mime === "video/mp4" || a.mime === "video/quicktime";
-  if ((rolle === "bild" || rolle === "cover" || rolle === "story") && !bild) return `„${name}“ hat die Rolle „${rolle}“, ist aber kein JPEG- oder PNG-Bild.`;
+  // E-639: Eine Story ist ein Foto oder ein MP4-Film (dieselbe Regel wie medienPlan in shared/fiaon-social-meta.ts).
+  if (rolle === "story" && !bild && a.mime !== "video/mp4") return `„${name}“ hat die Rolle „story“, ist aber weder JPEG-/PNG-Bild noch MP4-Film.`;
+  if ((rolle === "bild" || rolle === "cover") && !bild) return `„${name}“ hat die Rolle „${rolle}“, ist aber kein JPEG- oder PNG-Bild.`;
   if (rolle === "video" && !video) return `„${name}“ hat die Rolle „video“, ist aber kein MP4/MOV.`;
   if (rolle === "dokument" && a.mime !== "application/pdf") return `„${name}“ hat die Rolle „dokument“, ist aber kein PDF.`;
   return null;
@@ -91,7 +93,8 @@ export function metaHinweise(rolle: SocialRolle, a: DateiAnalyse, bytes: number,
   const h: string[] = [];
   if ((rolle === "bild" || rolle === "cover") && a.mime !== "image/jpeg") h.push(`„${name}“ ist kein JPEG — die Meta-Schnittstelle nimmt nur JPEG.`);
   if ((rolle === "bild" || rolle === "cover") && bytes > 8 * 1024 * 1024) h.push(`„${name}“ ist größer als 8 MB — zu groß für die Meta-Schnittstelle.`);
-  if (rolle === "video" && a.moovVorne === false) h.push(`„${name}“: Der moov-Block liegt hinten — Meta verlangt ihn vorne (faststart).`);
+  if (rolle === "story" && a.mime === "image/png") h.push(`„${name}“ ist ein PNG — als Story nimmt die Meta-Schnittstelle nur JPEG oder MP4.`);
+  if ((rolle === "video" || rolle === "story") && a.moovVorne === false) h.push(`„${name}“: Der moov-Block liegt hinten — Meta verlangt ihn vorne (faststart).`);
   return h;
 }
 

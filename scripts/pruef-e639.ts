@@ -14,6 +14,13 @@ async function main() {
   ok(foto.art === "story" && foto.video === false && film.video === true, "Story: Foto und Film erkannt");
   ok("fehler" in (R.medienPlan("story", []) as any) && "fehler" in (R.medienPlan("story", [d(1, "story"), d(2, "story")]) as any) && "fehler" in (R.medienPlan("story", [d(1, "story", "image/png")]) as any), "Story ohne Datei, mit zwei Dateien oder PNG → Fehler statt Post");
   ok(!(R.RASTER_FORMATE as readonly string[]).includes("story") && (R.AUTO_FORMATE as readonly string[]).includes("story"), "Story geht automatisch, zählt aber nicht im Raster");
+  // Die Eingangsprüfung beim Hochladen muss dasselbe annehmen, was die Automatik später posten kann.
+  const D = await import("../server/lib/fiaon-social-dateien");
+  const typ = (mime: string, moovVorne: boolean | null = true) => ({ mime, endung: "", breite: 1080, hoehe: 1920, sekunden: 8, moovVorne }) as any;
+  ok(D.rolleTypFehler("story", typ("video/mp4"), "a.mp4") === null && D.rolleTypFehler("story", typ("image/jpeg"), "a.jpg") === null, "Upload: Story als MP4-Film und als Foto angenommen");
+  ok(!!D.rolleTypFehler("story", typ("video/quicktime"), "a.mov") && !!D.rolleTypFehler("story", typ("application/pdf"), "a.pdf"), "Upload: MOV und PDF als Story abgelehnt");
+  ok(!!D.rolleTypFehler("bild", typ("video/mp4"), "a.mp4") && !!D.rolleTypFehler("cover", typ("video/mp4"), "a.mp4"), "Upload: Film als Folie oder Titelbild weiter abgelehnt");
+  ok(D.metaHinweise("story", typ("video/mp4", false), 1, "a.mp4").length === 1 && D.metaHinweise("story", typ("image/png", null), 1, "a.png").length === 1, "Hinweise: moov hinten und PNG als Story");
   const L = "https://fiaon.com/business/wissen/ein-beantragen?utm_source=facebook&utm_medium=social";
   const mit = "Los.\n\nAnleitung: fiaon.com/business/wissen/ein-beantragen\n\n#a #b";
   ok(R.captionFuerMeta(mit, "facebook", L) === `Los.\n\nAnleitung: ${L}\n\n#a #b\n\n${R.FB_KI_SATZ}`, "Facebook: kurze Adresse wird zum vollständigen Link");
@@ -107,6 +114,17 @@ async function main() {
     await sqlPool`UPDATE fiaon_social_posts SET website_sichtbar = TRUE WHERE extern_id LIKE 'pruef-e639-%'`; F.sozialFeedLeeren();
     ok(!(await F.sozialFeed({ marke: "alle", n: 12 })).posts.some((x) => x.format === "story"), "Website-Feed zeigt keine Storys");
     const vs = await S.instagramVorschau(7, "alle", { stufe: "geschaeftsfuehrung", agentId: null, name: "Prüf", darfTrotzdem: false } as any); ok(!JSON.stringify(vs).includes('"format":"story"'), "Profilraster im Studio ohne Storys");
+    // Der ganze Weg einer Film-Story: Upload → gespeichert → Automatik erkennt sie; im Studio kein <img> auf ein MP4.
+    const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypisom"), Buffer.alloc(12), Buffer.from([0, 0, 0, 8]), Buffer.from("moov"), Buffer.from([0, 0, 0, 8]), Buffer.from("mdat")]);
+    const sha = (await import("node:crypto")).createHash("sha256").update(mp4).digest("hex");
+    const morgen = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const roh = { schema: "fiaon-social-post/1", id: "pruef-e639-upload", serie: "Prüf", titel: "Film-Story aus dem Upload", format: "story", welt: "buehne", marke: "global", kanaele: ["instagram", "facebook"], plan: { datum: morgen, zeit: "09:00", zeitzone: "Europe/Berlin", reihenfolge: 1 }, status: "zur_freigabe", dateien: [{ datei: "s.mp4", rolle: "story", sekunden: 8, sha256: sha }], caption_datei: "CAPTION.txt", alt_text_datei: "ALT-TEXT.txt", hashtags: [], ki_kennzeichnung: { noetig: true, grund: "Prüf-Film mit KI" }, wortcheck: { ergebnis: "offen", ausnahmen: [] }, bildtexte: ["Film mit KI erstellt."], themen: ["global"] };
+    const So = await import("../shared/fiaon-social"); const pm = So.manifestPruefen(roh) as any;
+    ok(pm.ok, "Upload: meta.json der Film-Story ist gültig", JSON.stringify(pm).slice(0, 300));
+    const auf = await S.socialImport({ manifest: pm.manifest, metaRoh: roh, warnungen: [], caption: "Film mit KI erstellt.", altText: "Prüfbild", dateien: [{ name: "s.mp4", inhalt: mp4 }], ordner: null, probe: false, wer: { von: "Prüf", name: "Prüf", agentId: null, stufe: "import" } as any }).catch((x: any) => ({ status: 0, antwort: { fehler: x.message } })) as any;
+    const [im] = (await sqlPool`SELECT id, status, dateien FROM fiaon_social_posts WHERE extern_id = 'pruef-e639-upload'`) as any[];
+    const pl = im ? R.medienPlan("story", im.dateien.map((x: any) => ({ ...x, mime: x.mime ?? "video/mp4" }))) as any : null;
+    ok(auf.status >= 200 && auf.status < 300 && pl?.art === "story" && pl.video === true, "Upload → gespeichert → Automatik erkennt die Film-Story", JSON.stringify(auf).slice(0, 300));
     await sqlPool`DELETE FROM fiaon_social_meta_auftraege`; await sqlPool`DELETE FROM fiaon_social_posts WHERE extern_id LIKE 'pruef-e639-%'`; await sqlPool.end();
   }
   console.log(`\n${schlecht ? "✗" : "✓"} ${gut}/${gut + schlecht} Prüfungen bestanden${lokal ? "" : " (offline)"}`); process.exit(schlecht ? 1 : 0);

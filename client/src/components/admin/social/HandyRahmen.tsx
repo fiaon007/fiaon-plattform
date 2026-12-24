@@ -220,7 +220,9 @@ export function InstaReel({ video, cover, handle, text, ki, titelbild }: {
 export function InstaStory({ bild }: { bild: SocialDatei | null }) {
   return (
     <div className="so-story">
-      {bild && <img src={bild.url} alt="Story" />}
+      {bild && (bild.mime.startsWith("video/")
+        ? <video src={bild.url} autoPlay muted loop playsInline aria-label="Story als Film" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        : <img src={bild.url} alt="Story" />)}
       <span className="frei oben">frei halten: Profil und Fortschritt</span>
       <span className="sticker">Sticker-Zone</span>
       <span className="frei unten">frei halten: Antworten-Feld</span>

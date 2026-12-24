@@ -99,7 +99,7 @@ const iso = (d: any) => (d ? new Date(d).toISOString() : null);
 const arr = (x: any): string[] => (Array.isArray(x) ? x.map(String) : []);
 
 function vorschauAus(dateien: PostDatei[]): SocialPostKarte["vorschau"] {
-  const d = dateien.find((x) => x.rolle === "cover") ?? dateien.find((x) => x.rolle === "bild" || x.rolle === "story");
+  const d = dateien.find((x) => x.rolle === "cover") ?? dateien.find((x) => x.rolle === "bild" || (x.rolle === "story" && String(x.mime).startsWith("image/"))); // Film-Story: kein <img>
   return d ? { datei_id: d.datei_id, url: dateiUrl(d.datei_id), breite: d.breite, hoehe: d.hoehe } : null;
 }
 

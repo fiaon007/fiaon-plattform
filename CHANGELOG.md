@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 24.12.2026 — E-642: Kopfbild für die Weihnachtsmails (zwei Bilddateien, kein Code)
+
+- **Warum:** Die persönlichen Weihnachtsmails des Gründers an Klienten, Interessenten und Partner zeigen oben ein Bild (verschneite Hütte, „Frohe Weihnachten“ bzw. „Merry Christmas“). Bilder in Mails laden wir immer von fiaon.com, weil eingebettete Bilder beim Speichern in Gmail verloren gehen (E-541).
+- **Was geändert:** Zwei neue Bilddateien, je rund 150 KB. Sonst nichts: kein Code, keine Seite, keine Datenbank.
+- **Wo:** `client/public/mail/weihnachten-2026.jpg`, `client/public/mail/weihnachten-2026-en.jpg` (erreichbar unter `fiaon.com/mail/…`).
+
 ## 24.12.2026 — E-638: Die GitHub-Prüfung „Wand vor dem Merge“ prüft wieder — sie war seit ihrem ersten Tag rot
 
 - **Warum:** Die Prüfung war in allen 895 Läufen seit dem 21.08.2026 rot. Eine Prüfung, die immer rot ist, warnt niemanden mehr.

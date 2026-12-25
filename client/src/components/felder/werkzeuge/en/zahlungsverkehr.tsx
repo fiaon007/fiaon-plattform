@@ -41,7 +41,7 @@ export default function Waehrungsrechner() {
         <div><h3>Exchange every amount</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt={false} k={k} /></Feld><p><b><Lauf wert={alles} format={euro} /></b> per year</p></div>
         <div><h3>Exchange only the remainder</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt k={k} /></Feld><p><b><Lauf wert={rest} format={euro} /></b> per year</p></div>
       </div>
-      <Zeilen z={[["Exchanged, first route", f(ein + aus)], ["Exchanged, second route", f(Math.abs(ein - aus))], ["Reference rate of 23 December 2026", `€1 = ${mit(k, zahl(kurs, 4))}`], ["Calculated over five years", euro(spart * 5)]]} />
+      <Zeilen z={[["Exchanged, first route", f(ein + aus)], ["Exchanged, second\u00a0route", f(Math.abs(ein - aus))], ["Reference rate of 23 December 2026", `€1 = ${mit(k, zahl(kurs, 4))}`], ["Calculated over five years", euro(spart * 5)]]} />
     </>} />
   );
 }

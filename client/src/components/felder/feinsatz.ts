@@ -8,7 +8,8 @@ const EINHEIT = "€|%|\\$|US-\\$|US-Dollar|US\\$|CHF|AED|GBP|EUR|USD|Franken|Eu
 const LEER: [RegExp, string][] = [
   [new RegExp(`(\\d) (?=(?:${EINHEIT})(?![A-Za-zÄÖÜäöüß]))`, "g"), `$1${NB}`],
   [/(Mio\.|Mrd\.) (?=€|US|\$|Euro|Dollar)/g, `$1${NB}`],
-  [/\b(CHF|AED|EUR|GBP|USD|Blatt|Seite|Schritt|[Ss]heet|[Pp]age|[Ss]tep) (?=\d)/g, `$1${NB}`],
+  [/\b(CHF|AED|EUR|GBP|USD|Blatt|Seite|Schritt|[Ss]heet|[Pp]age|[Ss]tep|Faktor|[Ff]actor) (?=\d)/g, `$1${NB}`],
+  [/\b(Anlage|Abschnitt|Ziffer|Kennziffer|Modul|Klassen?|Wochen?|Monate?|Jahr|Folie|Fassung|Topic|[Ee]nclosure|[Mm]odule|[Cc]lause|[Cc]lass(?:es)?|[Ww]eeks?|[Mm]onths?|Year|[Ss]lide|[Vv]ersion|[Rr]eference) (?=\d{1,3}(?!\d|[.,]\d))/g, `$1${NB}`],
   [/\bUS (?=[a-z]{3,11}(?![A-Za-z]))/g, `US${NB}`],
   [/(§§?|\bArt\.|\bArtikel|\bArticle|\bNr\.|\bNo\.|\bAbs\.|\bAbsatz|\bSection|\bForm|\bFormular) (?=\d|SS-|W-|I-\d)/g, `$1${NB}`],
   [new RegExp(`(\\d\\.?) (?=(?:${MONATE})(?![A-Za-zäöüß]))`, "g"), `$1${NB}`],
@@ -29,8 +30,8 @@ const STRICH: [RegExp, string][] = [
   [/(\d{4})-(?=[A-Z]{1,3}(?![A-Za-z]))/g, `$1${BH}`],
   [/\bEUR-(?=Lex)/g, `EUR${BH}`],
 ];
-/** Überschriften und Fragen: nur geschützte Leerzeichen. */
-const TITEL = new Set(["h1", "h1b", "h2", "titel", "name", "f", "auge"]);
+/** Überschriften: nur geschützte Leerzeichen. Die Fragen („f“) sind kleiner gesetzt und bekommen beides. */
+const TITEL = new Set(["h1", "h1b", "h2", "titel", "name", "auge"]);
 /** Keine Fließtexte: technische Werte, große Zahlen (eigenes Maß, siehe welt.tsx) und Musterblätter (eigener Satzspiegel). */
 const TECHNIK = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "ziel", "handlung", "verwandt", "betont", "stufenArt", "wert", "blatt", "seo"]);
 

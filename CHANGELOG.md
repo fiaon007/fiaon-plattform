@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, zehnte Scheibe: jede Textzeile gut lesbar, Werkzeuge auf sehr schmalen Handys
+
+- **Warum:** Der letzte Gegenprüfer fand am englischen Handy zwei offene Stellen. Danach zwei neue Messungen: ein Programm drückt in jedem Werkzeug jeden Knopf und zieht jeden Regler ans Ende, ein zweites misst den Kontrast jeder Textzeile (bisher wurden nur Texte über Bildern und Filmen gemessen).
+- **Lesbarkeit:** Schritte, die noch nicht dran sind, waren zum Vorauslesen zu blass (28 und 36 % Deckkraft); jetzt mindestens 3 : 1, der aktive Schritt bleibt klar vorn. Wer am Gerät „weniger Bewegung“ eingestellt hat, sieht alle Schritte voll. Kräftiger sind auch die Fußzeilen der Musterblätter, Bildtexte und Vermerke auf hellem Grund, die Balken-Beschriftung im Kapital-Werkzeug, „Rücksendungen“ im Handels-Werkzeug, die Prägung im Marken-Werkzeug und nicht gewählte Prüfpunkte.
+- **Schmale Handys (320 bis 389 px):** Im Ländervergleich zerfielen Namen („Groß-bri-tan-nien“) und lagen übereinander; im Kapital-Werkzeug klebten „50.000100.000“ zusammen, in der Wochenleiste „10111213“. Alles getrennt lesbar.
+- **Englisch:** „Representation“ liegt am Handy nicht mehr über seinem Wert; die Browser trennen englische Wörter in den Werkzeugen nicht mehr selbst („compet-ition“).
+- **Feinsatz:** „Anlage 3“, „Klasse 30“, „Woche 6“, „clause 4“ bleiben am Zeilenende zusammen; Fragen brechen nicht mehr in „mark-up“ oder „US-Steuerberater“.
+- **Wo:** `client/src/styles/felder.css` (neu: `--wartend`), `felder-uebersicht.css`, `client/src/components/felder/feinsatz.ts`, elf Werkzeuge.
+
 ## 25.12.2026 — E-645, neunte Scheibe: letzte Sprachstellen und Werkzeug-Zustände
 
 - **Warum:** Schlussberichte der letzten Gegenprüfer; sie haben jeden Zustand der Werkzeuge am Handy durchgeklickt.

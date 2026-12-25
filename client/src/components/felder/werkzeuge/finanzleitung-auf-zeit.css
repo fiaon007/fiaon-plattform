@@ -8,4 +8,5 @@
 .fl .faw-griffe>p{color:var(--mut);margin-bottom:10px}.faw .wz-rechts .wz-haken i::after{background:#fff}
 @media(min-width:901px){.faw-griffe{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}.fl .faw-griffe>p{grid-column:1/-1}}
 @media(max-width:900px){.faw-wochen button{font-size:13px}}
+@media(max-width:350px){.faw-wochen button{font-size:11.5px;letter-spacing:-.03em}}
 .faw .wz-zeilen dd{white-space:nowrap}

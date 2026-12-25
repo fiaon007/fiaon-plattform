@@ -1,7 +1,7 @@
 .fl .wz-frage{color:var(--mut);font-size:16.5px;margin-bottom:12px}
 
 .gp-kopf span,.gp-kopf em{display:block;font-style:normal;color:var(--mut)}.gp-kopf b{display:block;font:300 clamp(38px,4.2vw,76px)/1 var(--titel);letter-spacing:-.04em;color:var(--stark);margin:8px 0 14px;animation:sanft .7s var(--ruhe)}
-.gp-quellen li{position:relative;display:grid;grid-template-columns:20px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--linie);opacity:.36;transition:opacity .5s}.gp-quellen li.an{opacity:1;color:var(--stark)}
+.gp-quellen li{position:relative;display:grid;grid-template-columns:20px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--linie);opacity:.76;transition:opacity .5s}.gp-quellen li.an{opacity:1;color:var(--stark)}
 .gp-quellen i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--mut);transition:background .4s,box-shadow .6s,border-color .4s}.gp-quellen .an i{background:#2c9a68;border-color:#2c9a68;box-shadow:0 0 0 5px rgb(44 154 104/.16)}
 .fl .gp-frage{font:300 clamp(23px,1.9vw,33px)/1.2 var(--titel);letter-spacing:-.02em;color:var(--stark);margin-top:10px;animation:sanft .7s var(--ruhe)}
 @media(max-width:350px){.gp-quellen li{grid-template-columns:20px minmax(0,1fr)}.gp-quellen li>*{overflow-wrap:anywhere}}

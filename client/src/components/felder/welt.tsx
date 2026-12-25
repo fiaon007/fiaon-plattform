@@ -124,11 +124,11 @@ function zaehlbar(wert: string, en: boolean) {
 /** Eine Zahl, die einmal von null zu ihrem Wert läuft, sobald sie im Bild steht. Vorlesende Programme hören nur den Endwert. */
 // Breite der Zeichen in der Titelschrift, in Geviert (Newsreader 300 mit Laufweite −0,045 em; im Browser gemessen, je Gruppe der größte Wert).
 const ZEICHEN_BREITE: [string, number][] = [["MW", .955], ["m", .815], ["w%", .75], ["OQHNUGDÖÜ", .744], ["AXKCVYTÄ", .672], ["REZBßLPF", .602], ["0123456789$€£", .555],
-  ["pdn+×−hvboöquüykxS§", .532], ["gaäe–cz", .465], ["srf", .355], ["tJI-\u2011", .288], ["/;i()l:j \u00a0.’,'·!", .221]];
+  ["pdn+×−hvboöquüykxS§", .532], ["gaäe–cz", .465], ["srf/", .36], ["tJI-\u2011", .288], [";i()l:j \u00a0.’,'·!", .221]];
 /** Für die großen Werte einer Kartenreihe: Breite des längsten untrennbaren Teils aller Werte (ganz = jeder Wert bleibt in einer Zeile) als --b.
  *  Die Karten verkleinern die Schrift nur dann, wenn ein Wert sonst über den Rand liefe, und dann alle gleich (felder.css, .fl-mass und .fl-eng). */
 export function mass(werte: string[], ganz = false): CSSProperties {
-  const b = (t: string) => { let s = 0; for (let i = 0; i < t.length; i++) s += ZEICHEN_BREITE.find(([z]) => z.includes(t[i]))?.[1] ?? .56; return s; };
+  const b = (t: string) => { let s = 0; for (let i = 0; i < t.length; i++) s += ZEICHEN_BREITE.find(([z]) => z.includes(t[i]))?.[1] ?? .96; return s; };
   return { "--b": Math.max(...werte.flatMap((w) => (ganz ? [w] : w.split(" "))).map(b)).toFixed(2) } as CSSProperties;
 }
 export function Zaehl({ wert, dauer = 1500 }: { wert: string; dauer?: number }) {
@@ -158,6 +158,9 @@ export const Pfeil = ({ runter = false }: { runter?: boolean }) => (
 );
 
 /** Bild oder stiller Film (läuft nur im Bild und nur mit erlaubter Bewegung). */
+/** Filme, deren Anfang einen anderen Ausschnitt zeigt als das Standbild gleichen Namens. Dort steht beim Laden das erste Filmbild (…-f.webp), sonst
+ *  blendet der Film über ein verschobenes Bild und man sieht kurz beide. Neuer Film: Versatz messen, bei Bedarf Startbild ablegen und hier eintragen. */
+const FILM_ANFANG = new Set(["bibliothek", "dachstuhl", "delaware", "lager", "muenzen", "praegung", "rechner", "sessel", "treppe", "wyoming"]);
 export function Szene({ bild, film, alt = "", lage, eilig = false, klasse = "" }: { bild: string; film?: string; alt?: string; lage?: string; eilig?: boolean; klasse?: string }) {
   const b = useBild(); const { bilder } = useWelt(); const v = useRef<HTMLVideoElement>(null); const [laeuft, setLaeuft] = useState(false);
   useEffect(() => {
@@ -165,10 +168,10 @@ export function Szene({ bild, film, alt = "", lage, eilig = false, klasse = "" }
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!el.src) el.src = `${bilder}/${film}.mp4${film && FILM_STAND.has(film) ? "?v=2026-12-24" : ""}`; el.play().then(() => setLaeuft(true)).catch(() => {}); } else el.pause(); }, { rootMargin: "10% 0px" });
     io.observe(el); return () => io.disconnect();
   }, [film, bilder]);
-  const stil = lage ? { objectPosition: lage } : undefined;
+  const stil = lage ? { objectPosition: lage } : undefined; const start = film && FILM_ANFANG.has(film) ? `${film}-f` : bild;
   return (
     <div className={`fl-szene ${klasse}`}>
-      <img src={b(bild)} srcSet={`${b(bild, true)} 960w, ${b(bild)} 2200w`} sizes="100vw" alt={alt} style={stil} loading={eilig ? "eager" : "lazy"} decoding="async" {...(eilig ? { fetchpriority: "high" } as object : {})} />
+      <img src={b(start)} srcSet={`${b(start, true)} 960w, ${b(start)} ${start === bild ? 2200 : 1600}w`} sizes="100vw" alt={alt} style={stil} loading={eilig ? "eager" : "lazy"} decoding="async" {...(eilig ? { fetchpriority: "high" } as object : {})} />
       {film && <video ref={v} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} style={stil} className={laeuft ? "an" : ""} />}
     </div>
   );

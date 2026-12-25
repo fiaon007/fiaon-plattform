@@ -1,3 +1,4 @@
+import { fein } from "../feinsatz";
 import { useState } from "react";
 import { useWelt } from "../welt";
 import "./software.css";
@@ -20,13 +21,13 @@ export default function Fragebogen() {
   const n = a.filter(Boolean).length, ja = a.filter((x) => x === "ja").length; const fehlt = Z.map((z, i) => ({ ...z, a: a[i] })).filter((z) => z.a === "nein" || z.a === "offen");
   return (
     <div className="sfw">
-      <ol className="sfw-bogen">{Z.map((z, i) => <li key={z.f} className={a[i] ?? ""}><div className="sfw-frage"><b lang="en">{z.f}</b><span>{z.d}</span></div>
-        <div className="sfw-wahl" role="group" aria-label={z.d}>{(["ja", "offen", "nein"] as const).map((x) => <button type="button" key={x} aria-pressed={a[i] === x} onClick={() => setze(i, x)}>{WORT[x]}</button>)}</div><p>{z.was}</p></li>)}</ol>
+      <ol className="sfw-bogen">{Z.map((z, i) => <li key={z.f} className={a[i] ?? ""}><div className="sfw-frage"><b lang="en">{fein(z.f)}</b><span>{fein(z.d)}</span></div>
+        <div className="sfw-wahl" role="group" aria-label={z.d}>{(["ja", "offen", "nein"] as const).map((x) => <button type="button" key={x} aria-pressed={a[i] === x} onClick={() => setze(i, x)}>{WORT[x]}</button>)}</div><p>{fein(z.was)}</p></li>)}</ol>
       <aside className="sfw-stand" aria-live="polite"><div>
         <span className="kopf">Ihr Bogen</span><b className="zahl">{ja}<small> von {Z.length}</small></b>
         <div className="sfw-felder" aria-hidden="true">{a.map((x, i) => <i key={i} className={x ?? ""} />)}</div>
         <p>{n === 0 ? "Der Bogen füllt sich mit jeder Antwort." : n < Z.length ? `Noch ${Z.length - n} ${Z.length - n === 1 ? "Zeile" : "Zeilen"}.` : fehlt.length === 0 ? "Sie könnten den Bogen heute zurücksenden." : fehlt.length <= 3 ? "Das ist nah dran. Den Rest können Sie parallel klären." : "Beginnen Sie mit Gesellschaft, Konto und Versicherung. Daran hängt der Rest."}</p>
-        {fehlt.length > 0 && <ul>{fehlt.map((z) => <li key={z.f}><span>{z.d}</span>{z.ziel ? <a href={w.zu(z.ziel)}>{z.wer}</a> : <em>{z.wer}</em>}</li>)}</ul>}
+        {fehlt.length > 0 && <ul>{fehlt.map((z) => <li key={z.f}><span>{fein(z.d)}</span>{z.ziel ? <a href={w.zu(z.ziel)}>{z.wer}</a> : <em>{z.wer}</em>}</li>)}</ul>}
         {n > 0 && <button type="button" className="neu" onClick={() => setA(Z.map(() => null))}>Von vorn</button>}
       </div></aside>
     </div>

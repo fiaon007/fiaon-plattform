@@ -84,7 +84,7 @@ function Weg({ a, id }: { a: A<"weg">; id?: string }) {
   if (a.form === "klebend") return (
     <Rahmen ton={a.ton} art="weg" klasse="klebend" id={id}>
       <div className="wg-halt">{a.schritte.map((s, i) => { const bild = s.bild ?? a.bild; return bild && (i === 0 || s.bild) ? <Szene key={i} bild={bild} klasse={(a.schritte.slice(0, aktiv + 1).reduce((v, x, j) => (j === 0 || x.bild ? j : v), 0)) === i ? "an" : ""} /> : null; })}
-        <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em>{`${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}{a.schritte[aktiv].zeit ? <> · <b>{a.schritte[aktiv].zeit}</b></> : ""}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
+        <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em><small>{`${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}</small>{a.schritte[aktiv].zeit && <b>{a.schritte[aktiv].zeit}</b>}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
       <div className="wg-lauf"><Kopf a={a} lead={a.lead} /><ol>{a.schritte.map((s, i) => <li key={s.titel} ref={ref(i)} className={i === aktiv ? "an" : ""}><span className="zeit">{s.zeit ?? `${wt.schritt} ${i + 1}`}</span><h3>{s.titel}</h3><p>{s.text}</p></li>)}</ol></div>
     </Rahmen>
   );

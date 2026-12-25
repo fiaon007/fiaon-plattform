@@ -92,7 +92,7 @@ const s: FeldSeite = {
       text: "The scope is fixed beforehand and does not depend on the decision notice. If no programme fits, the work ends after the check.",
       stufen: [{ name: "Check", text: "Suitable programmes with conditions, deadlines, calculated amount and a clear sequence of steps." }, { name: "Application", text: "Per programme: cost plan, description, documents, queries from the body and the list for the evidence." }],
       enthalten: ["Check at federal, state and regional level", "Written result with sources", "Timetable with standstill period", "Cross-check against funding already received", "One call about the result"],
-      nicht: ["The decision on the application; it rests with the funding body", "Tax return and annual accounts; these are for your tax adviser", "Technical surveys and energy audits", "Support programmes outside Germany"],
+      nicht: ["Approval of the application", "Tax return and annual accounts; these are for your tax adviser", "Technical surveys and energy audits", "Support programmes outside Germany"],
     },
     {
       art: "grenzen", ton: "nacht", h2: "What you should know before applying.",

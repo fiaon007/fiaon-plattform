@@ -1,8 +1,9 @@
 // EINE LEISTUNGSSEITE IM A-STIL (E-633): Bühne, Wegweiser „Auf dieser Seite“, Abschnitte aus den Daten, verwandte Leistungen, Schluss mit Team.
-import type { CSSProperties, ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import type { Abschnitt, FeldSeite as Daten } from "@shared/fiaon-felder/typen";
 import { mitPortraitStand } from "@shared/fiaon-portraits";
 import { AbschnittAnsicht } from "./Abschnitte";
+import { feinsatz } from "./feinsatz";
 import Held from "./Held";
 import { Fuss, Kopf } from "./Rahmen";
 import { Pfeil, Saetze, Szene, springe, useBild, useDa, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
@@ -43,7 +44,8 @@ export function Schluss({ h2, text, bild, handlung = "gespraech" }: { h2: string
     </section>
   );
 }
-export default function FeldSeite({ s, fuss }: { s: Daten; fuss?: ReactNode }) {
+export default function FeldSeite({ s: daten, fuss }: { s: Daten; fuss?: ReactNode }) {
+  const s = useMemo(() => feinsatz(daten), [daten]);
   const vz = useVz(); const f = vz.feld(s.slug); const w = useWelt(); const t = useWorte(); const licht = useZeigerlicht<HTMLDivElement>(); const ziele = sprungziele(s.abschnitte);
   return (
     <div className="fl" lang={w.sprache} ref={licht}><Kopf handlung={s.handlung} />
@@ -52,7 +54,7 @@ export default function FeldSeite({ s, fuss }: { s: Daten; fuss?: ReactNode }) {
         {s.abschnitte.map((a, i) => <AbschnittAnsicht key={i} a={a} slug={s.slug} id={ziele[i]} />)}
         <Verwandt slugs={s.verwandt} />
         <Schluss {...s.schluss} handlung={s.handlung} />
-        {s.quellen && <section className="fl-quellen"><p>{t.quellen}</p><ul>{s.quellen.map((q) => { const z = q.titel.indexOf("; "); return <li key={q.url}><a href={q.url} target="_blank" rel="noopener">{z < 0 ? q.titel : q.titel.slice(0, z)}</a>{z >= 0 && q.titel.slice(z)}</li>; })}</ul></section>}
+        {s.quellen && <section className="fl-quellen"><p>{t.quellen}</p><ul>{s.quellen.map((q) => { const z = q.titel.indexOf("; "); return <li key={q.url}><a href={q.url} target="_blank" rel="noopener">{z < 0 ? q.titel : q.titel.slice(0, z)}</a>{z >= 0 && ` (${q.titel.slice(z + 2)})`}</li>; })}</ul></section>}
       </main>{fuss ?? <Fuss />}
     </div>
   );

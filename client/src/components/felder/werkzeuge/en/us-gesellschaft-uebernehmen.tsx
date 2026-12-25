@@ -24,7 +24,7 @@ export default function Zustandspruefung() {
   if (!hat("post")) s.push(["post", "Change the address at the IRS", "With Form 8822-B, together with the responsible party."]);
   if (jahre > 0) s.push(["irs", jahre === 1 ? "Submit one late filing to the IRS" : `Submit ${["", "", "two", "three", "four", "five", "six"][jahre]} late filings to the IRS`, "Form 5472 with Form 1120, for each year with a written explanation by the US accountant."]);
   if (!hat("vertrag")) s.push(["vertrag", "Draw up the operating agreement anew", "Institutions ask for it, and it governs who represents the company."]);
-  s.push(["kalender", "Set up the deadline calendar", "From here on every duty has its date and its person responsible."]);
+  s.push(["kalender", "Set up the deadline calendar", "From here on every obligation has its date and its person responsible."]);
   const last = (status === "weg" ? 3 : status === "saeumig" ? 2 : status === "offen" ? 1 : 0) + Math.min(3, jahre) + (hat("agent") ? 0 : 2) + (hat("bericht") ? 0 : 1) + (hat("post") ? 0 : 1) + (hat("ein") ? 0 : 1);
   const amt = (l: string[]) => s.filter(([k]) => l.includes(k)).length; const summe: [string, number][] = [["State", amt(["status", "agent", "zurueck", "bericht"])], ["IRS", amt(["ein", "post", "irs"])], ["Your file", amt(["vertrag", "kalender"])]];
   const farbe = last >= 5 || status === "weg" ? 2 : last >= 1 || !hat("vertrag") ? 1 : 0;

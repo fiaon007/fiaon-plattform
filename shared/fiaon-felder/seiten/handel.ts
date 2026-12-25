@@ -56,7 +56,7 @@ const s: FeldSeite = {
       vermerk: "Rechenbeispiel mit erfundenem Artikel, gerechnet mit den Annahmen des Rechners oben.",
     },
     {
-      art: "rollen", ton: "tiefe", h2: "Ihr Geschäft bleibt der Verkauf.", partner: "Zollagent, US-Steuerberater",
+      art: "rollen", ton: "tiefe", h2: "Ihr Geschäft bleibt der Verkauf.", partner: "Zollagent, US\u2011Steuerberater",
       aufgaben: [["Artikel für den Start auswählen", "sie"], ["Kalkulation je Artikel aufstellen", "fiaon"], ["Zolltarifnummer und Zollwert bestimmen", "partner"], ["US-Gesellschaft anmelden und einrichten", "fiaon"], ["Umsatzsteuer der Bundesstaaten klären", "partner"], ["Lager und Rücksendeadresse vergleichen", "fiaon"], ["Marktplatz und Shop pflegen", "sie"], ["Finanzierung der Ware vorbereiten", "fiaon"]],
     },
     {

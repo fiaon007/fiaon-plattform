@@ -15,7 +15,7 @@ const s: FeldSeite = {
   abschnitte: [
     { art: "satz", ton: "nacht", text: "In day-to-day business every owner sees what is burning today. A business review shows what would be burning in twelve months and still goes unnoticed.", dazu: "It is the way into every larger project: market entry, financing, succession. If you know your starting point, planning takes less time." },
     {
-      art: "lagen", ton: "papier", form: "paar", h2: "Four good moments.",
+      art: "lagen", ton: "papier", form: "paar", h2: "Four good reasons.",
       punkte: [
         { titel: "The company is growing, the bank balance is not.", text: "More orders tie up more money. The business review shows where it sits and how it comes back." },
         { titel: "A large project is coming up.", text: "A new market, a new production hall, a new company. Before the step is taken, what counts is how much the business can carry." },

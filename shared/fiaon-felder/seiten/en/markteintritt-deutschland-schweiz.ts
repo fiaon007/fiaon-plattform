@@ -35,9 +35,9 @@ const s: FeldSeite = {
       art: "fakten", ton: "papier", h2: "Four requirements of the law.",
       punkte: [
         { wert: "Half", label: "paid in is enough to register a German GmbH: at least €12,500 of the €25,000 share capital.", quelle: "§§ 5 and 7 GmbHG", url: "https://www.gesetze-im-internet.de/gmbhg/BJNR004770892.html" },
-        { wert: "In full", label: "is how the share capital of a Swiss GmbH must be paid in as early as formation, at least CHF 20,000.", quelle: "Swiss Confederation, SME Portal", url: "https://www.kmu.admin.ch/de/gmbh-haftung-stammkapital-gruendung" },
-        { wert: "One", label: "person resident in Switzerland must be able to represent the Swiss company.", quelle: "Arts. 814 and 718, Swiss Code of Obligations", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de" },
-        { wert: "Worldwide", label: "turnover is what counts: from CHF 100,000 a year, foreign companies supplying in Switzerland generally become liable for VAT. Exceptions apply to certain services.", quelle: "Swiss Federal Tax Administration", url: "https://www.estv.admin.ch/de/mwst-steuerpflicht-auslaendische-unternehmen" },
+        { wert: "In full", label: "is how the share capital of a Swiss GmbH must be paid in as early as formation, at least CHF 20,000.", quelle: "Swiss Confederation, SME Portal", url: "https://www.kmu.admin.ch/en/llc-responsibility-share-capital-establishment" },
+        { wert: "One", label: "person resident in Switzerland must be able to represent the Swiss company.", quelle: "Arts. 814 and 718, Swiss Code of Obligations", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en" },
+        { wert: "Worldwide", label: "turnover is what counts: from CHF 100,000 a year, foreign companies supplying in Switzerland generally become liable for VAT. Exceptions apply to certain services.", quelle: "Swiss Federal Tax Administration", url: "https://www.estv.admin.ch/en/vat-liability-foreign-companies" },
       ],
     },
     { art: "werkzeug", ton: "tiefe", h2: "Which form will carry your plans?", lead: "Choose country, plans and team size. The comparison ranks the options and gives one reason for and one against each.", hinweis: "The comparison shows the commercial side; the weighting is our assessment. Your individual case is a matter for a local lawyer and tax adviser.", klartext: "The comparison covers commercial agency, branch, German GmbH, and Swiss GmbH and AG. An agency suits first tests; a company of your own suits a permanent team and large contracts. A German GmbH requires €25,000 in share capital, a Swiss GmbH 20,000 francs, a Swiss AG 100,000 francs." },
@@ -49,7 +49,7 @@ const s: FeldSeite = {
         { titel: "The decision on the legal form", text: "Three options side by side, with the reasoning your board wants to read.", blatt: { titel: "GmbH, branch or agency", unter: "Example: software firm from Austin, six employees planned", teile: [{ t: "tabelle", kopf: ["", "GmbH", "Branch"], z: [["Own liability", "Yes", "No"], ["Capital", "€25,000", "None"], ["Notary", "Yes", "Yes"], ["Effect on applicants", "Strong", "Medium"], ["Running effort", "Higher", "Medium"]] }, { t: "zwischen", s: "Reasoning" }, { t: "text", s: "Six hires and two corporate groups as target customers speak for the GmbH. The agency concludes too few contracts itself." }, { t: "stempel", s: "Chosen: GmbH" }] } },
         { titel: "Costs of the first twelve months", text: "What is incurred once and what remains every month, shown separately for Germany and Switzerland.", blatt: { titel: "Budget for the first year", unter: "Frankfurt location, in euros", teile: [{ t: "balken", z: [["Staff", 88, "412,000"], ["Office", 26, "38,000"], ["Notary, lawyer", 14, "9,500"], ["Bookkeeping", 16, "14,400"], ["Sales", 34, "61,000"]] }, { t: "zahl", w: "€534,900", l: "Total requirement in the first year, excluding share capital" }, { t: "text", s: "Staff accounts for more than three quarters. Every position is tied to a revenue target." }] } },
         { titel: "The map of the offices", text: "Who is responsible, what they want to see and in which sequence.", blatt: { titel: "From office to office", unter: "Sequence for a GmbH", teile: [{ t: "plan", spalten: ["Jan", "Feb", "Mar", "Apr"], z: [["Apostille, translation", 1, 1], ["Notary and account", 2, 1], ["Commercial register", 2, 2], ["Trade office", 3, 1], ["Tax office", 3, 2], ["Social insurance", 4, 1]] }, { t: "text", s: "The tax office looks more closely at new companies with a foreign parent. A lease and a first customer contract help." }] } },
-        { titel: "The first twenty conversations", text: "A reasoned selection with company, contact and the trigger for the approach.", blatt: { titel: "Target customers, Rhine-Main", unter: "Selected by sector and need", teile: [{ t: "tabelle", kopf: ["Sector", "Firms", "Trigger"], z: [["Mechanical engineering", "7", "Change of system"], ["Logistics", "6", "New site"], ["Retail", "4", "US supplier"], ["Associations", "3", "Talk"]] }, { t: "haken", z: [["Covering letter in German", true], ["Conversation guide", true], ["Appointments for the first week", false]] }] } },
+        { titel: "The first twenty conversations", text: "A considered selection with company, contact and the reason for getting in touch.", blatt: { titel: "Target customers, Rhine-Main", unter: "Selected by sector and need", teile: [{ t: "tabelle", kopf: ["Sector", "Firms", "Reason"], z: [["Mechanical engineering", "7", "Change of system"], ["Logistics", "6", "New site"], ["Retail", "4", "US supplier"], ["Associations", "3", "Guest talk"]] }, { t: "haken", z: [["Covering letter in German", true], ["Conversation guide", true], ["Appointments for the first week", false]] }] } },
       ],
     },
     {
@@ -97,11 +97,11 @@ const s: FeldSeite = {
   quellen: [
     { titel: "GmbH-Gesetz (German Limited Liability Companies Act), §§ 5 and 7", url: "https://www.gesetze-im-internet.de/gmbhg/BJNR004770892.html" },
     { titel: "Handelsgesetzbuch (German Commercial Code), § 13e, branches of foreign corporations", url: "https://www.gesetze-im-internet.de/hgb/__13e.html" },
-    { titel: "Swiss Code of Obligations, Arts. 621, 632, 718, 773, 814 and 931", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de" },
-    { titel: "Swiss Federal Act on Private International Law, Art. 160", url: "https://www.fedlex.admin.ch/eli/cc/1988/1776_1776_1776/de" },
-    { titel: "Swiss Confederation, SME Portal, GmbH", url: "https://www.kmu.admin.ch/de/gmbh-haftung-stammkapital-gruendung" },
-    { titel: "Swiss Confederation, SME Portal, AG", url: "https://www.kmu.admin.ch/de/rechtsform-aktiengesellschaft-ag" },
-    { titel: "Swiss Federal Tax Administration, tax liability of foreign companies; all accessed 23 December 2026", url: "https://www.estv.admin.ch/de/mwst-steuerpflicht-auslaendische-unternehmen" },
+    { titel: "Swiss Code of Obligations, Arts. 621, 632, 718, 773, 814 and 931", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/en" },
+    { titel: "Swiss Federal Act on Private International Law, Art. 160", url: "https://www.fedlex.admin.ch/eli/cc/1988/1776_1776_1776/en" },
+    { titel: "Swiss Confederation, SME Portal, GmbH", url: "https://www.kmu.admin.ch/en/llc-responsibility-share-capital-establishment" },
+    { titel: "Swiss Confederation, SME Portal, AG", url: "https://www.kmu.admin.ch/en/legal-form-the-limited-company" },
+    { titel: "Swiss Federal Tax Administration, tax liability of foreign companies; all accessed 23 December 2026", url: "https://www.estv.admin.ch/en/vat-liability-foreign-companies" },
   ],
 };
 export default s;

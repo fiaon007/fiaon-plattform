@@ -59,7 +59,7 @@ const s: FeldSeite = {
     {
       art: "fakten", ton: "tiefe", auge: "Three provisions", h2: "What German law expects of you.",
       punkte: [
-        { wert: "Continuously", label: "managing directors must watch for developments that could endanger the company’s survival, and take countermeasures. That applies to a small GmbH as well.", quelle: "§ 1 Unternehmensstabilisierungsgesetz (StaRUG)", url: "https://www.gesetze-im-internet.de/starug/__1.html" },
+        { wert: "Continuously", label: "managing directors must watch for developments that could endanger the company’s survival, and take countermeasures. That applies to a small GmbH as well.", quelle: "§ 1 Unternehmens\u00adstabilisierungs\u00adgesetz (StaRUG)", url: "https://www.gesetze-im-internet.de/starug/__1.html" },
         { wert: "Half", label: "of the share capital lost? Then the management must call a shareholders’ meeting without delay. Those who draw up accounts only once a year notice late.", quelle: "§ 49(3) GmbH-Gesetz", url: "https://www.gesetze-im-internet.de/gmbhg/__49.html" },
         { wert: "Three weeks", label: "at most remain, once the company can no longer pay its debts, to file for insolvency. A forecast shows the squeeze while there is still time to act.", quelle: "§ 15a Insolvenzordnung", url: "https://www.gesetze-im-internet.de/inso/__15a.html" },
       ],

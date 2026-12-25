@@ -59,7 +59,7 @@ const s: FeldSeite = {
     {
       art: "fakten", ton: "tiefe", auge: "Drei Paragrafen", h2: "Was das Gesetz von Ihnen erwartet.",
       punkte: [
-        { wert: "Fortlaufend", label: "müssen Geschäftsleiter über Entwicklungen wachen, die den Fortbestand gefährden können, und Gegenmaßnahmen ergreifen. Das gilt auch für die kleine GmbH.", quelle: "§ 1 Unternehmensstabilisierungsgesetz (StaRUG)", url: "https://www.gesetze-im-internet.de/starug/__1.html" },
+        { wert: "Fortlaufend", label: "müssen Geschäftsleiter über Entwicklungen wachen, die den Fortbestand gefährden können, und Gegenmaßnahmen ergreifen. Das gilt auch für die kleine GmbH.", quelle: "§ 1 Unternehmens\u00adstabilisierungs\u00adgesetz (StaRUG)", url: "https://www.gesetze-im-internet.de/starug/__1.html" },
         { wert: "Die Hälfte", label: "des Stammkapitals ist verloren? Dann muss die Geschäftsführung unverzüglich die Gesellschafter einberufen. Wer nur einmal im Jahr bilanziert, merkt es spät.", quelle: "§ 49 Absatz 3 GmbH-Gesetz", url: "https://www.gesetze-im-internet.de/gmbhg/__49.html" },
         { wert: "Drei Wochen", label: "bleiben nach Eintritt der Zahlungsunfähigkeit höchstens, um den Insolvenzantrag zu stellen. Eine Vorschau zeigt die Enge, solange noch Zeit zum Handeln ist.", quelle: "§ 15a Insolvenzordnung", url: "https://www.gesetze-im-internet.de/inso/__15a.html" },
       ],

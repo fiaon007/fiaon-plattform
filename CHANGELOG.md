@@ -5,6 +5,19 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, sechste Scheibe: Filme starten ohne Sprung, Schrift bleibt lesbar, nichts läuft mehr aus seiner Karte
+
+- **Warum:** Gegenprüfung der fünften Scheibe durch unabhängige Prüfer (Code, Texte, alle deutschen und englischen Seiten) und drei eigene Messungen über alle Seiten: Filmstart, Lesbarkeit über Bildern, Überläufe bei Breiten von 320 bis 1920 px.
+- **Filmstart:** Bei zehn Filmen zeigte das Standbild einen anderen Ausschnitt als der Film; beim Start sah man kurz zwei Bilder übereinander („Münzen“ und „Prägung“ am stärksten). Dort steht beim Laden jetzt das erste Filmbild (`…-f.webp`). Die schärferen Standbilder bleiben überall, wo kein Film läuft.
+- **Lesbarkeit:** Manche Filme werden im Lauf deutlich heller; die weiße Kopfzeile war dann auf fünf Seiten am Handy zu schwach (3,5 : 1). Hinter der Kopfzeile liegt jetzt ein weicher Verlauf. Gemessen: rund 9.600 Textzeilen, drei Filmzeitpunkte, PC und Handy, beide Sprachen.
+- **Überläufe:** Auf sehr schmalen Handys (320 px) ragten Werkzeuge aus ihrem Rahmen, auf kleinen Laptops zwei Knopf-Beschriftungen, bei 360 px eine Zeitangabe im Ablauf. Jetzt läuft auf keiner Seite mehr ein Text aus seiner Karte (gemessen bei 14 Breiten).
+- **Feinsatz (neu, `feinsatz.ts`):** Zahl und Einheit, Tag und Monat, „§“ und Nummer, „Form“ und Nummer, „US-Dollar“ und Formularnamen werden am Zeilenende nicht mehr getrennt. Wirkt nur auf die Anzeige; Daten, Suchmaschinen-Texte und Server-HTML bleiben unverändert.
+- **Texte:** Hausregel „nie sagen, dass jemand anders entscheidet“ auf den Seiten Erstgespräch und Fördermittel eingehalten; englisch „duty“ nur noch für Zoll, sonst „obligation“ (Seitentitel „US LLC compliance“); Tabellenköpfe englisch groß; Schweizer Behörden-Quellen führen auf den englischen Seiten zur englischen Fassung; Minuszeichen und Quartalsköpfe überall gleich.
+- **Kapital-Werkzeug:** Die fünf Zahlen unter dem Regler stehen genau unter der Knopfstellung (Stufen neu verteilt, Endwerte und Rechnung unverändert).
+- **Kleinigkeiten:** Titelzeilen mit etwas mehr Luft (das „g“ stieß an das „b“ darunter), „Schritt 1 von 4“ und Zeitangabe in zwei Zeilen, Netz-Diagramm der deutschen Standortbestimmung wieder in alter Größe.
+- **Prüf-Skripte:** `pruef-felder.ts` meldet fehlende Startbilder und fehlende kleine Bildfassungen; `pruef-felder-en.ts` kennt die Sprachfassungen von EUR-Lex, Fedlex und vier Schweizer Behörden-Seiten und prüft sie in beide Richtungen. Beide mit eingebauten Fehlern gegengeprüft.
+- **Wo:** `client/src/components/felder/`, `client/src/styles/felder.css`, `client/src/styles/felder-uebersicht.css`, `client/public/felder/` (20 Startbilder), `shared/fiaon-felder/`, `scripts/pruef-felder.ts`, `scripts/pruef-felder-en.ts`.
+
 ## 25.12.2026 — E-645, fünfte Scheibe: Funde der englischen Sicht-Runde
 
 - **Warum:** Vier unabhängige Prüfer haben alle 32 englischen Leistungsseiten am PC und zwölf am Handy durchgesehen (54 Funde). Die drei eiligen sind schon einzeln live; hier folgt der Rest.

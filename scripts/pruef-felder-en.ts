@@ -16,9 +16,25 @@ const aus = (datei: string, ort: string) => { const q = ts.createSourceFile(date
 /** Der Aufbau einer Seite ohne ihre Wörter: Arten, Formen, Bilder, Anzahlen. */
 // Übersetzt werden auch: Quelle einer Zahl (Name und Stand), Sprungziel-Beschriftung, Werte in Tabellen — sie zählen hier nicht zum Gerüst.
 const FEST = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "t", "handlung", "verwandt", "betont"]);
-// EU-Texte haben auf EUR-Lex je Sprache eine eigene Adresse. Die Nummer des Textes muss auf beiden Seiten gleich sein, nur das Sprachkürzel darf
-// abweichen; die englische Seite muss zur englischen Fassung führen (geprüft unten je Seite).
-const EU = "https://eur-lex.europa.eu/"; const ohneSprache = (u: string) => u.startsWith(EU) ? u.replace(/\/(DE|EN)\//, "/··/").replace(/\/(deu|eng)$/, "/···") : u;
+// Amtliche Texte haben je Sprache eine eigene Adresse. EUR-Lex und Fedlex: Die Nummer des Textes muss auf beiden Seiten gleich sein, nur das
+// Sprachkürzel darf abweichen (auch mit Sprungmarke, Dateiform oder Parameter). Andere Schweizer Behörden: feste Paare. Jede Seite muss zur
+// Fassung in ihrer Sprache führen (geprüft unten je Seite).
+const EU = "https://eur-lex.europa.eu/", FEDLEX = "https://www.fedlex.admin.ch/eli/";
+const CH: Record<string, string> = {
+  "https://www.kmu.admin.ch/en/llc-responsibility-share-capital-establishment": "https://www.kmu.admin.ch/de/gmbh-haftung-stammkapital-gruendung",
+  "https://www.kmu.admin.ch/en/legal-form-the-limited-company": "https://www.kmu.admin.ch/de/rechtsform-aktiengesellschaft-ag",
+  "https://www.kmu.admin.ch/en/legal-form-limited-liability-company": "https://www.kmu.admin.ch/de/rechtsform-gesellschaft-mit-beschraenkter-haftung-gmbh",
+  "https://www.estv.admin.ch/en/vat-liability-foreign-companies": "https://www.estv.admin.ch/de/mwst-steuerpflicht-auslaendische-unternehmen",
+};
+const ohneSprache = (u: string) => CH[u] ?? (u.startsWith(FEDLEX) ? u.replace(/\/(de|en)(?=$|[\/?#])/, "/··") : u.startsWith(EU)
+  ? u.replace(/\/(DE|EN)\//i, "/··/").replace(/\/(deu|eng)(?=$|[\/?#])/, "/···").replace(/([?&]locale=)(de|en)\b/, "$1··").replace(/:(DE|EN):/i, ":··:") : u);
+/** In welcher Sprache liegt die Fassung hinter einer amtlichen Adresse? Leer, wenn die Adresse keine Sprache verrät. */
+const fassung = (u: string): "de" | "en" | "" => {
+  if (CH[u]) return "en"; if (Object.values(CH).includes(u)) return "de";
+  if (u.startsWith(FEDLEX)) return (/\/(de|en)(?=$|[\/?#])/.exec(u)?.[1] ?? "") as "de" | "en" | "";
+  if (!u.startsWith(EU)) return "";
+  return /\/DE\/|\/deu(?=$|[\/?#])|[?&]locale=de\b|:DE:/i.test(u) ? "de" : /\/EN\/|\/eng(?=$|[\/?#])|[?&]locale=en\b|:EN:/i.test(u) ? "en" : "";
+};
 const adressen = (x: unknown): string[] => Array.isArray(x) ? x.flatMap(adressen) : x && typeof x === "object" ? Object.entries(x).flatMap(([k, v]) => k === "url" && typeof v === "string" ? [v] : adressen(v)) : [];
 const geruest = (x: unknown): unknown => typeof x === "string" ? "" : Array.isArray(x) ? x.map(geruest) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, FEST.has(k) ? (k === "url" && typeof v === "string" ? ohneSprache(v) : v) : typeof v === "number" || typeof v === "boolean" ? v : geruest(v)])) : x;
 const verzeichnis = [...FELDER, ...WEITERE].map((f) => f.slug);
@@ -29,7 +45,8 @@ for (const s of FELD_SLUGS) {
   if (!en) { F(s, "englische Seite fehlt"); continue; } if (!fs.existsSync(w)) F(s, "englisches Werkzeug fehlt"); else aus(w, `${s} (tool)`);
   if (!FELDER_EN[s]) F(s, "fehlt in register-en.ts"); if (en.slug !== s) F(s, `Slug in der Datei ist ${en.slug}`);
   if (JSON.stringify(geruest(de)) !== JSON.stringify(geruest(en))) { const a = de.abschnitte.map((x) => x.art).join(","), b = en.abschnitte.map((x) => x.art).join(","); F(s, a !== b ? `Abschnitte weichen ab: ${b}` : "Aufbau weicht vom deutschen ab (Form, Bild, Anzahl oder technische Werte)"); }
-  for (const u of adressen(en)) if (u.startsWith(EU) && /\/DE\/|\/deu$/.test(u)) F(s, `EU-Quelle führt zur deutschen Fassung: ${u}`);
+  for (const u of adressen(en)) if (fassung(u) === "de") F(s, `amtliche Quelle führt zur deutschen Fassung: ${u}`);
+  for (const u of adressen(de)) if (fassung(u) === "en") F(s, `deutsche Seite: amtliche Quelle führt zur englischen Fassung: ${u}`);
   if (en.seo.titel.length > 60 || !/ — FIAON Global$/.test(en.seo.titel)) F(s, `Titel ${en.seo.titel.length} Zeichen oder falsches Ende`); if (en.seo.beschreibung.length < 120 || en.seo.beschreibung.length > 155) F(s, `Beschreibung ${en.seo.beschreibung.length} Zeichen (120–155)`);
   if (en.held.lead.length > 260) F(s, `Einleitung ${en.held.lead.length} Zeichen (höchstens 260)`); if (Math.max(en.held.h1.length, en.held.h1b?.length ?? 0) > 40) hinweis.push(`${s}: Hauptzeile lang (${en.held.h1} / ${en.held.h1b ?? ""})`);
   for (const a of en.abschnitte) { if (a.art === "exponat" && !/sample|invented/i.test(a.vermerk)) F(s, "Exponat ohne Vermerk „Sample … invented“"); if (a.art === "beispiel" && !/invented/i.test(a.vermerk)) F(s, "Beispiel ohne Vermerk „invented“"); }

@@ -102,7 +102,7 @@
   font:500 12px/1.3 var(--lauf);letter-spacing:.16em;text-transform:uppercase;color:#eaf2ff;margin-bottom:clamp(20px,3.4vh,34px);animation:sanft 1s .3s var(--aus) both}
 .fl-krume i{width:6px;height:6px;border-radius:50%;background:#6fb0ff;box-shadow:0 0 0 4px rgb(111 176 255/.24)}
 .fl-krume a{position:relative;padding:15px 0;margin:-15px 0;transition:color var(--d2)}.fl-krume a:hover{color:#fff}.fl-krume span::before{content:"·";margin-right:10px;opacity:.6}
-.fl h1{color:#fff;letter-spacing:-.042em;line-height:.94;font-size:min(clamp(44px,8.6vw,160px),calc((100vw - 2*var(--rand))/(var(--lang)*.475)));padding-bottom:.08em;margin-left:-.03em}
+.fl h1{color:#fff;letter-spacing:-.042em;line-height:1;font-size:min(clamp(44px,8.6vw,160px),calc((100vw - 2*var(--rand))/(var(--lang)*.475)));padding-bottom:.08em;margin-left:-.03em}
 .fl h1 .w{display:inline-block;overflow:hidden;padding:.14em .05em .16em .03em;margin:-.14em -.05em -.16em -.03em;vertical-align:top}
 .fl h1 .w>span{display:inline-block;animation:wort 1.1s var(--aus) calc(.2s + var(--i,0)*70ms) both}@keyframes wort{from{transform:translateY(112%) rotate(3deg)}}
 .fl h1 .h1b{display:block;color:#a8ccff}
@@ -211,7 +211,7 @@
 /* ── Weg ── */
 .a-weg.klebend{display:grid;grid-template-columns:1fr 1fr;padding:0}
 .wg-halt{position:sticky;top:var(--fuge);height:calc(100svh - 2*var(--fuge));margin:var(--fuge) 0 var(--fuge) var(--fuge);overflow:hidden;border-radius:var(--r-flaeche);background:#0d1f3c;color:#fff}.wg-halt .fl-szene{opacity:0;transform:scale(1.07);transition:opacity 1s,transform 2s var(--aus)}.wg-halt .fl-szene.an{opacity:1;transform:none}.wg-halt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(7 18 38/.12) 36%,rgb(7 18 38/.86))}
-.wg-nr{position:absolute;z-index:1;left:clamp(22px,3vw,54px);right:clamp(22px,3vw,54px);bottom:clamp(20px,4vh,40px);display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px 22px;overflow:hidden}.wg-nr span{font:300 clamp(120px,18vw,320px)/.82 var(--titel);letter-spacing:-.06em;padding:.12em .06em 0 0;animation:wort .8s var(--aus) both}.wg-nr em{font-style:normal;font-size:clamp(17px,1.4vw,23px);padding-bottom:.5em}.wg-nr em b{font-weight:inherit;white-space:nowrap}
+.wg-nr{position:absolute;z-index:1;left:clamp(22px,3vw,54px);right:clamp(22px,3vw,54px);bottom:clamp(20px,4vh,40px);display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px 22px;overflow:hidden}.wg-nr span{font:300 clamp(120px,18vw,320px)/.82 var(--titel);letter-spacing:-.06em;padding:.12em .06em 0 0;animation:wort .8s var(--aus) both}.wg-nr em{font-style:normal;font-size:clamp(17px,1.4vw,23px);padding-bottom:.5em}.wg-nr em b{display:block;font-weight:inherit;text-wrap:balance}.wg-nr em small{display:block;font-size:.8em;line-height:1.5}.wg-nr em small:only-child{font-size:1em}
 .wg-nr i{grid-column:1/-1;display:flex;gap:6px}.wg-nr u{flex:1;height:2px;border-radius:2px;background:rgb(255 255 255/.24);transition:background var(--d3)}.wg-nr u.war{background:rgb(255 255 255/.6)}.wg-nr u.an{background:#fff}
 .wg-lauf{padding:clamp(92px,15vh,190px) var(--rand) 26svh}.wg-lauf .fl-kopf{display:block}.wg-lauf .fl-kopf h2{font-size:clamp(36px,4.1vw,74px);margin-top:20px}.wg-lauf .fl-kopf .vor{margin-top:22px}.wg-lauf li{padding:clamp(30px,6vh,64px) 0;border-top:1px solid var(--linie);opacity:.36;transition:opacity var(--d3)}.wg-lauf li.an{opacity:1}.wg-lauf h3{font-size:clamp(25px,2.4vw,42px);font-weight:300;letter-spacing:-.028em;margin:8px 0 12px}.wg-lauf li p{color:var(--mut);max-width:34em}
 .zeit{color:var(--akz);font:500 12px/1.3 var(--lauf);letter-spacing:.16em;text-transform:uppercase}
@@ -267,7 +267,7 @@
 .a-fakten b{font:300 clamp(44px,4.9vw,92px)/.95 var(--titel);letter-spacing:-.045em;color:var(--stark)}.a-fakten .vier b{font-size:clamp(40px,4vw,78px)}
 /* Große Werte passen immer in ihre Karte: --b ist die Breite des längsten untrennbaren Teils in Geviert (welt.tsx, mass). Die Schrift schrumpft nur, wenn er sonst über den Rand liefe; die Werte einer Reihe stehen auf einer Grundlinie. */
 @supports (width:1cqw){.fl-mass{container-type:inline-size}.fl-eng{display:block;font-size:min(1em,calc(100cqw / var(--b)))}}
-.a-fakten b{align-self:end;text-wrap:balance}.a-fakten .fa-ende{white-space:nowrap}
+.a-fakten li{grid-template-columns:minmax(0,1fr)}.a-fakten a{overflow-wrap:anywhere}.a-fakten b{align-self:end;text-wrap:balance}.a-fakten .fa-ende{white-space:nowrap}
 .a-fakten li>span{max-width:24em}
 .a-fakten a{display:inline-block;padding:13px 0;margin-top:2px;justify-self:start;font-size:14px;line-height:1.4;color:var(--mut);transition:color var(--d2)}.a-fakten a .fl-pfeil{display:inline-block;vertical-align:-2px;margin-left:8px;width:15px;height:15px;rotate:-45deg;transition:translate var(--d2) var(--aus)}.a-fakten a:hover{color:var(--akz)}.a-fakten a:hover .fl-pfeil{translate:2px -2px}
 .tx{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:40px clamp(28px,6vw,120px)}.tx>div{display:grid;align-content:start;gap:1.1em;font-size:clamp(18px,1.36vw,22px);line-height:1.56;max-width:38em}
@@ -334,6 +334,8 @@
 .fl-lese{position:fixed;z-index:62;inset:0 0 auto;height:2px;pointer-events:none;display:none}.fl-lese i{display:block;height:100%;background:linear-gradient(90deg,var(--tief),var(--glas) 60%,#9cc4ff);transform-origin:0 50%;transform:scaleX(0)}
 @supports (animation-timeline:scroll()){.fl-lese{display:block}.fl-lese i{animation:lese 1ms linear both;animation-timeline:scroll(root block)}@keyframes lese{to{transform:none}}}
 .fl-leiste{position:fixed;z-index:60;inset:0 0 auto;display:flex;align-items:center;gap:clamp(6px,1vw,14px);padding:0 var(--rand);height:76px;color:#fff;transition:transform var(--d3) var(--aus),background var(--d2),box-shadow var(--d2);animation:sanft 1s .1s var(--aus) both}
+/* Weicher Verlauf hinter der Kopfzeile: Manche Filme werden im Lauf deutlich heller, die weiße Schrift bleibt so in jedem Augenblick lesbar. Mit Glas oder offenem Menü braucht es ihn nicht. */
+.fl-leiste::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:150%;background:linear-gradient(rgb(7 18 38/.48),rgb(7 18 38/.3) 46%,transparent);pointer-events:none;transition:opacity var(--d2)}.fl-leiste.glas::before,.fl-leiste.im-menue::before{opacity:0}
 .fl-leiste.weg{transform:translateY(calc(-100% - 44px))}.fl-leiste.glas{background:rgb(9 22 44/.72);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);box-shadow:inset 0 -1px 0 rgb(176 204 245/.14)}
 .fl-leiste .marke{margin-right:auto;min-height:44px;display:flex;align-items:center}.fl-leiste .marke img{height:21px;width:auto}
 .fl-leiste .wahl,.fl-leiste .ruf{min-height:44px;display:flex;align-items:center;font-size:15px;border-radius:var(--r-pille);transition:background var(--d2),color var(--d2),box-shadow var(--d2)}
@@ -396,6 +398,9 @@
 @media(max-width:900px){.f-geteilt.portraet .fl-tafeln{flex-direction:row;min-height:300px}.f-geteilt.portraet .fl-tafeln>.auf{flex-grow:1}.f-geteilt.portraet{min-height:max(720px,100svh)}.f-geteilt.portraet .fl-tafeln img{object-position:50% 20%}.f-geteilt.portraet .fl-tafeln .t b{font-size:17px;line-height:1.15;white-space:normal}.f-geteilt.portraet .fl-tafeln .t{left:10px;right:6px}.f-geteilt.portraet .fl-tafeln small{font-size:12px;line-height:1.25;top:8px;left:10px;right:6px}}
 @media(max-width:560px){.wz-wahl>div[data-n="4"] button{padding-inline:14px}.wz-wahl>div[data-n="2"]:has(span){grid-template-columns:minmax(0,1fr)}.wz-regler{grid-template-columns:minmax(0,1fr)}.wz-regler output{justify-self:start}.fl .fl-fest{white-space:normal}.ro-liste li{grid-template-columns:minmax(0,1fr);gap:10px;padding:15px 0}.ro-liste li>span{overflow-wrap:break-word}.ro-liste em{justify-self:start;white-space:normal;line-height:1.35;border-radius:14px}
   .fl-team{grid-template-columns:minmax(0,1fr);gap:12px}.fl-team figure{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;align-items:center}.fl-team figcaption{padding:0}}
+/* Sehr schmale Geräte (bis 350 px): Auswahl-Knöpfe untereinander, jedes Werkzeug einspaltig und nie breiter als sein Rahmen, lange Wörter werden getrennt */
+@media(max-width:350px){.wz-wahl>div,.wz-wahl>div[data-n]{grid-template-columns:minmax(0,1fr)!important}.wz-wahl button{min-height:50px}.wz-rahmen{hyphens:auto}.wz-rahmen>div{grid-template-columns:minmax(0,1fr)!important}.wz-rahmen>div>*{min-width:0}.wz-rahmen p{flex-wrap:wrap}
+  .wz-zeilen>div{flex-wrap:wrap;gap:2px 20px}.wz-zeilen dd{margin-left:auto}.wz-ergebnis b{font-size:clamp(38px,12.4vw,46px)}.fl-krume{letter-spacing:0;font-size:10.5px}.fl-krume i{flex:none}}
 /* Tablet und kleiner Laptop: vier Zahlenkarten als 2 × 2 statt 3 + 1; die beiden Umfang-Listen untereinander statt zwei zu schmaler Spalten */
 @media(min-width:561px) and (max-width:1180px){.a-fakten ul.vier{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-team figcaption{font-size:13px}}
 @media(min-width:901px) and (max-width:1180px){.ho-listen{grid-template-columns:minmax(0,1fr)}}

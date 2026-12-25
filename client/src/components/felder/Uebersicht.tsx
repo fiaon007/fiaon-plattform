@@ -1,6 +1,7 @@
 // DIE ÜBERSICHT „BERATUNGSFELDER“ (E-633): Haus der 23 Leistungen — zwei Hauptthemen, Wegweiser, sieben Felder. Ohne Honorare (Justin, 23.12.2026).
 // Seit E-645 im Nachtglas der Leistungsseiten: runde Filmtafeln, Glasfelder, gestaffelte Bewegung.
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { feinsatz } from "./feinsatz";
 import { Schluss } from "./FeldSeite";
 import { Fuss, Kopf } from "./Rahmen";
 import { Pfeil, Saetze, Szene, Worte, ruhig, springe, useBild, useDa, useMitte, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
@@ -34,7 +35,7 @@ function Felder() {
   );
 }
 export default function Uebersicht({ fuss }: { fuss?: ReactNode }) {
-  const w = useWelt(); const tw = useWorte(); const t = tw.uebersicht; const vz = useVz(); const u = UEBERSICHT_TEXTE[w.sprache]; const da = useDa<HTMLUListElement>(); const da2 = useDa<HTMLDivElement>(); const da3 = useDa<HTMLDivElement>(); const da4 = useDa<HTMLDivElement>(); const licht = useZeigerlicht<HTMLDivElement>(); const ziel = w.extern ? { target: "_blank", rel: "noopener" } : {};
+  const w = useWelt(); const tw = useWorte(); const t = tw.uebersicht; const vz = useVz(); const u = useMemo(() => feinsatz(UEBERSICHT_TEXTE[w.sprache]), [w.sprache]); const da = useDa<HTMLUListElement>(); const da2 = useDa<HTMLDivElement>(); const da3 = useDa<HTMLDivElement>(); const da4 = useDa<HTMLDivElement>(); const licht = useZeigerlicht<HTMLDivElement>(); const ziel = w.extern ? { target: "_blank", rel: "noopener" } : {};
   const hin = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); springe(document.getElementById(id)); };
   const lang = Math.max(9, ...`${t.h1a} ${t.h1b}`.split(/\s+/).map((x) => x.length));
   return (

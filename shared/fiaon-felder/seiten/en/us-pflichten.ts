@@ -3,7 +3,7 @@ import type { FeldSeite } from "../../typen";
 const s: FeldSeite = {
   slug: "us-pflichten",
   seo: {
-    titel: "US LLC duties: annual administration — FIAON Global",
+    titel: "US LLC compliance: annual administration — FIAON Global",
     beschreibung: "Form 5472, annual report, Registered Agent: we keep the deadline calendar for your US LLC, submit the filings and place every proof in your file.",
   },
   held: {
@@ -15,10 +15,10 @@ const s: FeldSeite = {
   abschnitte: [
     {
       art: "exponat", ton: "papier", form: "tisch", auge: "The file at year end", h2: "Five documents for a calm year.",
-      lead: "Administration shows on paper: in the end, your company’s file holds proof for every duty.",
+      lead: "Administration shows on paper: in the end, your company’s file holds proof for every obligation.",
       vermerk: "Sample sheets with an invented company. Fees and dates according to official sources, as at December 2026.",
       punkte: [
-        { titel: "The deadline calendar", text: "Every duty with its date, its authority and the person responsible.", blatt: { titel: "Deadlines 2027", unter: "Nordlicht Goods LLC, Delaware, formed in March 2025", teile: [{ t: "tabelle", kopf: ["Date", "Duty", "Body"], z: [["15 April", "Form 5472 with Form 1120", "IRS"], ["1 June", "Annual tax for 2026", "Delaware"], ["March", "Registered Agent", "Delaware"], ["with the tax return", "Shareholding abroad", "Tax office"]] }, { t: "zwischen", s: "Responsible" }, { t: "text", s: "We look after the first three lines. The fourth is taken on by your tax adviser; we supply the documents." }] } },
+        { titel: "The deadline calendar", text: "Every obligation with its date, its authority and the person responsible.", blatt: { titel: "Deadlines 2027", unter: "Nordlicht Goods LLC, Delaware, formed in March 2025", teile: [{ t: "tabelle", kopf: ["Date", "Obligation", "Body"], z: [["15 April", "Form 5472 with Form 1120", "IRS"], ["1 June", "Annual tax for 2026", "Delaware"], ["March", "Registered Agent", "Delaware"], ["With the tax return", "Shareholding abroad", "Tax office"]] }, { t: "zwischen", s: "Responsible" }, { t: "text", s: "We look after the first three lines. The fourth is taken on by your tax adviser; we supply the documents." }] } },
         { titel: "The filing with the IRS", text: "Transactions between you and the company, prepared by a US accountant.", blatt: { titel: "Form 5472, year 2026", unter: "Summary of the reportable transactions", teile: [{ t: "tabelle", kopf: ["Transaction", "Amount"], z: [["Contribution by the owner", "US$12,000"], ["Withdrawals", "US$31,500"], ["Invoices paid", "US$4,280"], ["Loans", "None"]] }, { t: "haken", z: [["Form 1120 as cover sheet", true], ["Marked “Foreign-owned U.S. DE”", true], ["Signed by the owner", true]] }] } },
         { titel: "The proof", text: "What was filed, when and with which confirmation.", blatt: { titel: "Filing evidenced", unter: "Transmission to the IRS by fax", teile: [{ t: "zahl", w: "7 pages", l: "transmitted in full" }, { t: "tabelle", z: [["Sent on", "18 March 2027"], ["Recipient", "IRS, Ogden"], ["Confirmation", "In the file"]] }, { t: "stempel", s: "On time" }] } },
         { titel: "The post", text: "Letters to the Registered Agent, scanned and filed away.", blatt: { titel: "Incoming post of the company", unter: "Items received in the first quarter", teile: [{ t: "ampel", z: [["Notice about the annual tax", "gruen"], ["Advertising from a service provider", "gruen"], ["IRS query about the address", "gelb"]] }, { t: "zwischen", s: "On line three" }, { t: "text", s: "The IRS asks for confirmation of the postal address. Reply drafted, ready for signature." }] } },
@@ -40,7 +40,7 @@ const s: FeldSeite = {
       art: "vergleich", ton: "papier", h2: "What your state requires.", lead: "Three states, three rules. The filing with the IRS comes on top in every case.",
       kopf: ["", "Delaware", "Florida", "Wyoming"],
       zeilen: [
-        ["Annual duty", "Annual Tax of the LLC", "Annual Report", "Annual Report with License Tax"],
+        ["Annual obligation", "Annual Tax of the LLC", "Annual Report", "Annual Report with License Tax"],
         ["Date", "1 June for the previous year", "1 January to 1 May", "First day of the month of formation"],
         ["Amount to the state", "US$400, first due on 1 June 2027", "US$138.75", "At least US$60"],
         ["If late", "US$200 plus 1.5% a month", "A further US$400 after 1 May", "Dissolution after sixty days"],
@@ -83,7 +83,7 @@ const s: FeldSeite = {
         { f: "What is a Registered Agent?", a: "The point of receipt in the state that the law requires. Courts and authorities may serve documents there. Without a Registered Agent the LLC loses its good standing, and documents served reach nobody." },
         { f: "Do I have to pay tax in the US?", a: "Form 5472 is an information filing, not a tax return with a payment. Whether tax arises in the US or at home depends on where and how you do business. The US accountant and your tax adviser clarify that together." },
         { f: "What applies if the LLC has two owners?", a: "Then the IRS generally treats it as a partnership. Instead of Form 5472, Form 1065 is due, and as early as 15 March. The ring above shows the difference." },
-        { f: "Does the administration renew by itself?", a: "No. In good time before the end we ask whether you wish to continue. If you do not reply, we remind you of the open duties but do not carry them out without an instruction." },
+        { f: "Does the administration renew by itself?", a: "No. In good time before the end we ask whether you wish to continue. If you do not reply, we remind you of the open obligations but do not act on them without an instruction." },
         { f: "Can I take on deadlines myself?", a: "Yes. You can file the annual report yourself and leave only the filing with the IRS to us. We agree the division of tasks in the call." },
         { f: "How long do you keep the documents?", a: "The file stays in your portal for the duration of the administration. After that you receive it complete as a download. Keep it for as long as audit periods are running in the US or at home." },
       ],

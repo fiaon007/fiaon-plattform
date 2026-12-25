@@ -26,7 +26,7 @@ const s: FeldSeite = {
       ],
       fuss: "As at December 2026, according to Companies House, the e-Residency programme, the Swiss Confederation’s SME portal and the government portal of the Emirates.",
     },
-    { art: "werkzeug", ton: "tiefe", h2: "Which location is worth considering?", lead: "Choose your purpose and tick what is possible. The countries rearrange themselves by four criteria.", hinweis: "The ranking shows how many of your entries a country meets. Tax consequences are not included: they depend on where the company is managed from.", klartext: "The country comparison ranks five locations by purpose, capital, presence and annual effort: the US with an LLC, the United Kingdom with a limited company, Estonia with an OÜ, Switzerland with a GmbH and CHF 20,000 share capital, the Emirates with a free-zone or mainland company. For each country it names capital, representation, annual duties and the first step." },
+    { art: "werkzeug", ton: "tiefe", h2: "Which location is worth considering?", lead: "Choose your purpose and tick what is possible. The countries rearrange themselves by four criteria.", hinweis: "The ranking shows how many of your entries a country meets. Tax consequences are not included: they depend on where the company is managed from.", klartext: "The country comparison ranks five locations by purpose, capital, presence and annual effort: the US with an LLC, the United Kingdom with a limited company, Estonia with an OÜ, Switzerland with a GmbH and CHF 20,000 share capital, the Emirates with a free-zone or mainland company. For each country it names capital, representation, annual obligations and the first step." },
     {
       art: "text", ton: "nacht", auge: "The tax question", h2: "A letterbox is not enough.",
       absaetze: [
@@ -45,14 +45,14 @@ const s: FeldSeite = {
         { titel: "Statement of facts for tax", text: "Two pages that your tax adviser and their colleague abroad can read together.", blatt: { titel: "Management and substance", unter: "Basis for the tax assessment", teile: [{ t: "liste", z: ["Management: one person, resident in Hamburg", "Decisions: product and contracts in Hamburg", "In the country: contact person, no staff"] }, { t: "ampel", z: [["Place of management", "rot"], ["Permanent establishment in Germany", "gelb"], ["VAT in the EU", "gelb"]] }, { t: "text", s: "Open points go to the tax advisers of both countries before registration." }] } },
         { titel: "Formation documents", text: "Articles, shares, representation. Drafted by the partner in the country, explained in German.", blatt: { titel: "Documents for registration", unter: "Osaühing, commercial register, Tallinn", teile: [{ t: "haken", z: [["Name checked and reserved", true], ["Articles in two languages", true], ["Shareholder’s digital ID card", true], ["Contact person named", true], ["Activity chosen under EMTAK", true]] }, { t: "tabelle", z: [["State fee for registration", "€265"], ["Filed", "Electronically"]] }] } },
         { titel: "Register extract", text: "Proof that the company exists and of who represents it.", blatt: { titel: "Extract from the register", unter: "Certified translation enclosed", teile: [{ t: "tabelle", z: [["Company name", "Lumenwerk OÜ"], ["Seat", "Tallinn"], ["Management board", "One person, acting alone"], ["Financial year", "Calendar year"]] }, { t: "stempel", s: "Registered" }] } },
-        { titel: "The company’s calendar", text: "Reports, fees and returns in the country and at home, in one sequence.", blatt: { titel: "Duties in the first year", unter: "Country and residence together", teile: [{ t: "plan", spalten: ["Q1", "Q2", "Q3", "Q4"], z: [["Report in the country of residence", 1, 2], ["Estonian annual report", 1, 2], ["VAT", 1, 4], ["Renew the contact person", 4, 1]] }, { t: "text", s: "The annual report is due even if the company has not yet been active." }] } },
+        { titel: "The company’s calendar", text: "Reports, fees and returns in the country and at home, in one sequence.", blatt: { titel: "Obligations in the first year", unter: "Country and residence together", teile: [{ t: "plan", spalten: ["Q1", "Q2", "Q3", "Q4"], z: [["Report in the country of residence", 1, 2], ["Estonian annual report", 1, 2], ["VAT", 1, 4], ["Renew the contact person", 4, 1]] }, { t: "text", s: "The annual report is due even if the company has not yet been active." }] } },
       ],
     },
     {
       art: "weg", ton: "nacht", form: "linie", h2: "How the company comes into being.",
       schritte: [
         { titel: "Purpose and country", text: "We go through your project: customers, goods, staff, capital. Two countries remain, sometimes none." },
-        { titel: "Tax assessment", text: "Your tax adviser and a colleague in the target country assess management, permanent establishment and reporting duties. Only then do we proceed." },
+        { titel: "Tax assessment", text: "Your tax adviser and a colleague in the target country assess management, permanent establishment and reporting obligations. Only then do we proceed." },
         { titel: "Documents", text: "Identity document, proof of address and business plan from you. Articles, shares and representation from the partner in the country." },
         { titel: "Registration", text: "Identity verification, notary or digital signature, depending on the register. After that the extract is issued." },
         { titel: "Operation", text: "Prepare the account, have the tax numbers registered, enter the deadlines. We remain your contact for all countries." },
@@ -64,7 +64,7 @@ const s: FeldSeite = {
       punkte: [
         { wert: "£100", label: "is what Companies House charges to register a limited company electronically", quelle: "GOV.UK, Companies House fees, as at September 2026", url: "https://www.gov.uk/government/publications/companies-house-fees/companies-house-fees" },
         { wert: "30 June", label: "is when the deadline for the annual report ends in Estonia, if the financial year follows the calendar year", quelle: "Centre of Registers and Information Systems, Estonia", url: "https://www.rik.ee/en/e-business-register/annual-report" },
-        { wert: "20,000", label: "francs of share capital must be paid in full by a Swiss GmbH on formation", quelle: "SME Portal of the Swiss Confederation", url: "https://www.kmu.admin.ch/de/rechtsform-gesellschaft-mit-beschraenkter-haftung-gmbh" },
+        { wert: "20,000", label: "francs of share capital must be paid in full by a Swiss GmbH on formation", quelle: "SME Portal of the Swiss Confederation", url: "https://www.kmu.admin.ch/en/legal-form-limited-liability-company" },
         { wert: "9%", label: "corporate tax is levied by the Emirates on profits above AED 375,000", quelle: "Government portal u.ae, as at October 2026", url: "https://u.ae/en/information-and-services/finance-and-investment/taxation/corporate-tax" },
       ],
     },

@@ -59,7 +59,7 @@ const s: FeldSeite = {
         ["What for", "Stock, machinery, staff, growth", "Running expenses, travel, advertising"],
         ["Range", "Chosen by you", "Set by the issuer"],
         ["Repayment", "In instalments under the loan agreement", "With the statement"],
-        ["Liability", "As a rule personal, by the owner", "As a rule personal, by the owner"],
+        ["Liability", "As a rule the owner is personally liable", "As a rule the owner is personally liable"],
         ["Our part", "Applications, support, queries", "Application prepared in full"],
         ["Refund under clause 4", "Yes", "No"],
       ],

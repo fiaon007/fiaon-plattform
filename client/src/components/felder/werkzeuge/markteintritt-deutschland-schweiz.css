@@ -5,3 +5,4 @@
 .mk-zwei{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.6vw,46px);margin-top:26px}.mk-zwei b{display:block;font-weight:500;color:#a9cdf5;margin-bottom:6px}
 @media(max-width:1000px){.mk{grid-template-columns:1fr}}
 @media(max-width:560px){.mk-aus li button{grid-template-columns:1fr auto;gap:4px 14px;padding:12px 0}.mk-aus li i{grid-column:1/-1;grid-row:2}.mk-blatt dl>div{grid-template-columns:96px 1fr;gap:14px}.mk-zwei{grid-template-columns:1fr}}
+@media(max-width:350px){.mk-aus{grid-template-columns:minmax(0,1fr)}.mk-aus li button{grid-template-columns:minmax(0,1fr)}.mk-aus li i{grid-row:auto}.mk-aus li small{text-align:left}}

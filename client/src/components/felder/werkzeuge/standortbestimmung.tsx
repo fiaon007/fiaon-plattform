@@ -30,7 +30,7 @@ export default function Selbsttest() {
         <div className="so-stand" role="group" aria-label="Bereiche">{B.map((b, k) => <button type="button" key={b.name} aria-label={`${b.name}${a[k] === null ? "" : ", beantwortet"}`} aria-current={k === i && !fertig} className={a[k] === null ? "" : "ja"} onClick={() => { if (fertig) { const c = [...a]; c[k] = null; setA(c); } setI(k); }} />)}</div>
       </div>
       <div className="so-profil" aria-live="polite">
-        <svg viewBox="-84 -10 568 420" role="img" aria-label={gesetzt.length ? `Profil: ${gesetzt.map(([v, k]) => `${B[k].name} ${v + 1} von 4`).join(", ")}` : "Profil, noch leer"}>
+        <svg viewBox="-60 -10 520 420" role="img" aria-label={gesetzt.length ? `Profil: ${gesetzt.map(([v, k]) => `${B[k].name} ${v + 1} von 4`).join(", ")}` : "Profil, noch leer"}>
           {[50, 90, 130, 170].map((r) => <polygon key={r} className="netzring" points={B.map((_, k) => punkt(k, r).map((z) => z.toFixed(1)).join(",")).join(" ")} />)}
           {B.map((b, k) => { const [x, y] = punkt(k, 170), [tx, ty] = punkt(k, 190); return <g key={b.name}><line x1="200" y1="200" x2={x} y2={y} className="achse" /><text x={tx} y={ty + 5} textAnchor={tx > 215 ? "start" : tx < 185 ? "end" : "middle"} className={a[k] === null ? "" : "ja"}>{b.name}</text></g>; })}
           <polygon className="flaeche" points={flaeche} style={{ opacity: n ? 1 : 0 }} />

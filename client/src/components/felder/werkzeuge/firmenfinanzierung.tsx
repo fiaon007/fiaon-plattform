@@ -30,7 +30,7 @@ export default function Bankmappe() {
       </>} rechts={<>
         <Ergebnis label="So oft trägt der Überschuss alle Raten eines Jahres" zeile={deckung < 1 ? "Der Überschuss reicht rechnerisch nicht für alle Raten. Eine längere Laufzeit, ein kleinerer erster Schritt oder mehr eigene Mittel verändern das Bild." : eng < 1 ? "Heute geht die Rechnung auf. Fällt der Überschuss um ein Fünftel, reicht er nicht mehr. Diese Frage kommt im Gespräch." : "Die Rechnung hält auch dann, wenn der Überschuss um ein Fünftel sinkt. Das ist der Satz, der auf die erste Seite gehört."}><Lauf wert={deckung} format={(z) => `${zahl(z, 2)}-mal`} /></Ergebnis>
         <div className="ffw-waage" aria-hidden="true"><p><span>Überschuss</span><i style={{ width: `${(ueber / max) * 100}%` }} /></p><p className={deckung < 1 ? "eng" : ""}><span>Raten</span><i style={{ width: `${((alt * 12) / max) * 100}%` }} /><i className="neu" style={{ width: `${((neu * 12) / max) * 100}%` }} /></p></div>
-        <Zeilen z={[["Raten im Jahr, bestehend", euro(alt * 12)], ["Raten im Jahr, neu", euro(neu * 12)], [ueber >= raten ? "Es bleiben im Jahr" : "Es fehlen im Jahr", euro(Math.abs(ueber - raten))], ["Bei einem Fünftel weniger Überschuss", `${zahl(eng, 2)}-mal`]]} />
+        <Zeilen z={[["Raten im Jahr, bestehend", euro(alt * 12)], ["Raten im Jahr, neu", euro(neu * 12)], [ueber >= raten ? "Es bleiben im Jahr" : "Es fehlen im Jahr", euro(Math.abs(ueber - raten))], ["Bei einem Fünftel weniger Überschuss", <>{zahl(eng, 2)}<span style={{ fontVariantNumeric: "normal" }}>-mal</span></>]]} />
       </>} />
     </div>
   );

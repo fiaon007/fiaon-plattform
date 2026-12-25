@@ -59,7 +59,7 @@ export default function FoerderCheck() {
       {(v === "energie" || v === "forschung") && <Regler label={v === "forschung" ? "Staff costs of the development" : "Eligible costs"} wert={k} min={5000} max={1000000} schritt={5000} format={euro} onChange={setK} />}
     </>} rechts={<>
       <div className={`fkw-bahn ${zu ? "zu" : ""}`}><ol aria-hidden="true">{["Idea", "Quotation", "Application", "Contract"].map((x, i) => <li key={x} className={`${i === ort ? "hier" : ""} ${i === 2 && zu ? "fehlt" : ""}`}><i />{x}</li>)}</ol>
-        <p>{zu ? "The contract came before the application. That rules out most programmes." : ort === 1 ? "A good moment. The application now belongs between quotation and contract." : "The best moment. Every route is still open."}</p></div>
+        <p>{zu ? "The contract came before the application. That rules out most programmes." : ort === 1 ? "A good moment. The application now belongs between quotation and contract." : "The best moment. Timing has not ruled anything out yet."}</p></div>
       <h3 className="fkw-zahl" key={`${offen}`}>{WZ[offen]} {offen === 1 ? "route" : offen === 0 ? "route open" : "routes"}{offen > 1 ? " worth checking." : offen === 1 ? " worth checking." : "."}</h3>
       <ul className="fkw-liste">{t.map((x) => <li key={x.name} className={x.stand}><p className="fkw-kopf"><b>{x.name}</b><span><i />{WORT[x.stand]}</span></p><p>{x.grund}</p>{x.zuschuss && <p className="fkw-rechnung">{x.zuschuss}</p>}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.stelle}</a></li>)}</ul>
     </>} />

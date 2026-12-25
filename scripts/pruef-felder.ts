@@ -11,7 +11,10 @@ const aus = (datei: string, ort: string) => { const q = ts.createSourceFile(date
   const geh = (n: ts.Node): void => { if (ts.isImportDeclaration(n) || ts.isLiteralTypeNode(n)) return; if (ts.isJsxAttribute(n) && ["className", "key", "d", "viewBox", "type", "points", "klasse", "transform"].includes(n.name.getText())) return;
     if (ts.isJsxText(n)) { const t = n.text.replace(/\s+/g, " ").trim(); if (/\p{L}{3}/u.test(t)) texte.push({ ort, t }); }
     else if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) && /\p{L}{3}/u.test(n.text) && (/\s/.test(n.text.trim()) || /^\p{Lu}/u.test(n.text))) texte.push({ ort, t: n.text.trim() }); ts.forEachChild(n, geh); }; geh(q); };
-const FELDER = [...LEISTUNGEN, ...WEITERE]; const weitere = new Set(WEITERE.map((f) => f.slug)); const slugs = new Set(FELDER.map((f) => f.slug)); const bild = (s: string, b?: string, was = "Bild") => { if (b && !fs.existsSync(path.join(B, `${b}.webp`))) F(s, `${was} fehlt: ${b}`); };
+const FELDER = [...LEISTUNGEN, ...WEITERE]; const weitere = new Set(WEITERE.map((f) => f.slug)); const slugs = new Set(FELDER.map((f) => f.slug)); const bild = (s: string, b?: string, was = "Bild") => { if (b && !fs.existsSync(path.join(B, `${b}.webp`))) F(s, `${was} fehlt: ${b}`); if (b && !b.startsWith("p-") && !fs.existsSync(path.join(B, `${b}-s.webp`))) F(s, `${was} fehlt in klein (Handy): ${b}-s`); };
+// Startbilder der Filme (welt.tsx, FILM_ANFANG): je Film zwei Größen, sonst bleibt die Bühne beim Laden leer.
+const anfang = [...(/FILM_ANFANG = new Set\(\[([^\]]+)\]\)/.exec(fs.readFileSync(path.join(W, "client/src/components/felder/welt.tsx"), "utf8"))?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+if (!anfang.length) F("welt.tsx", "Liste FILM_ANFANG nicht gefunden"); for (const n of anfang) for (const e of [".mp4", "-f.webp", "-f-s.webp"]) if (!fs.existsSync(path.join(B, n + e))) F("welt.tsx", `Film oder Startbild fehlt: ${n}${e}`);
 const helden: string[] = [], saetze = new Map<string, string>();
 for (const f of FELDER.filter((f) => !nur.length || nur.includes(f.slug))) {
   const s = f.slug, d = path.join(W, `shared/fiaon-felder/seiten/${s}.ts`), w = path.join(W, `client/src/components/felder/werkzeuge/${s}.tsx`);

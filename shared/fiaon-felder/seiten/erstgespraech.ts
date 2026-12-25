@@ -33,7 +33,7 @@ const s: FeldSeite = {
       art: "lagen", ton: "nacht", form: "paar", auge: "Unser Ton", h2: "Was Sie von uns nicht hören werden.",
       punkte: [
         { titel: "„Sie müssen sich jetzt entscheiden.“", text: "Eine Unternehmensentscheidung verträgt eine Nacht Schlaf. Unser Angebot trägt ein Datum, und bis dahin gilt es." },
-        { titel: "„Das bekommen wir auf jeden Fall hin.“", text: "Über Eintragungen, Förderungen und Finanzierungen befinden andere Stellen. Wir sagen Ihnen, was dafür spricht und was dagegen." },
+        { titel: "„Das bekommen wir auf jeden Fall hin.“", text: "Das kann im ersten Gespräch niemand wissen. Wir sagen Ihnen, was für Ihr Vorhaben spricht und was dagegen." },
         { titel: "„Dazu brauchen Sie keinen Steuerberater.“", text: "Doch. Bei Vorhaben über die Grenze gehört er an den Tisch, und wir arbeiten ihm zu." },
         { titel: "„Dazu schicke ich Ihnen einen Link.“", text: "Fragen beantworten wir im Gespräch. Unterlagen kommen danach, wenn sie Ihnen nützen." },
       ],

@@ -4,7 +4,7 @@ import "../handel.css";
 
 const KURS = 1.0678; // US-Dollar je Euro, Referenzkurs der Europäischen Zentralbank vom 23.12.2026
 type W = "einzeln" | "palette";
-const dl = (n: number) => { const r = Math.round(n); return `${r < 0 ? "-" : ""}US$${zahl(Math.abs(r))}`; };
+const dl = (n: number) => { const r = Math.round(n); return `${r < 0 ? "−" : ""}US$${zahl(Math.abs(r))}`; };
 /** Annahmen je Weg: Versand an den Kunden, Fracht und Lager je Stück, Kosten einer Rücksendung, Aufschlag der Mutter auf den Wareneinsatz. */
 const WEG = { einzeln: { versand: 27, lager: 0, rueck: 31 }, palette: { versand: 9, lager: 6, rueck: 10 } } as const;
 function rechne(vk: number, ware: number, zoll: number, geb: number, ret: number, w: W) {

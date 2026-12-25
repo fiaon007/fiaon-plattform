@@ -42,3 +42,5 @@
 @media(hover:hover){.ub-tafel li a:hover{padding-left:10px}.ub-tafel li a:hover span{color:var(--akz)}.ub-tafel li a:hover svg{opacity:1;translate:0}}
 @media(max-width:900px){.ub-haupt,.ub-gitter,.ub-felder,.ub-tafel{grid-template-columns:minmax(0,1fr)}.ub-antwort .erste::after{background:linear-gradient(180deg,rgb(7 18 38/.3),rgb(7 18 38/.78) 45%,rgb(7 18 38/.95))}.ub-haupt a{min-height:70svh}.ub-antwort{min-height:560px}.ub-schau{height:40svh;z-index:2;margin:var(--fuge);top:var(--fuge);box-shadow:0 calc(var(--fuge)*-1 - 2px) 0 0 var(--grund)}.ub-held .fl-krume{flex-wrap:nowrap;white-space:nowrap;font-size:10.5px;letter-spacing:.09em;max-width:100%}.ub-zahl b{font-size:44px}
   .ub-liste{padding:20px var(--rand) 60px}.ub-liste>div{padding:40px 0;opacity:1}.fl .ub-vier{grid-template-columns:minmax(0,1fr)}}
+/* Sehr schmale Geräte: Die Zeile über der Überschrift passt in Normalschrift in ihre Pille */
+@media(max-width:350px){.ub-held .fl-krume{text-transform:none;letter-spacing:0;font-size:12.5px}}

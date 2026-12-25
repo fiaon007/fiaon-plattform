@@ -11,13 +11,13 @@ const ARTEN: { t: string; z: string; s: S[] }[] = [
     { n: "Work", zeit: "Depending on the state", wir: "Filing, operating agreement, address and tax number", sie: "Sign the forms presented to you", hand: "The certificate of formation", am: "wir" },
     { n: "Handover", zeit: "After the tax number", wir: "Sort the documents, enter the deadlines", sie: "Look through the file, ask questions", hand: "Your company with all its papers", am: "beide" } ] },
   { t: "Produce a document", z: "a bank file or business plan, for instance", s: [
-    { n: "Call", zeit: "Thirty minutes", wir: "Clarify who will read the document and what they want to know", sie: "Name the occasion and the date", hand: "An outline", am: "beide" },
+    { n: "Call", zeit: "Thirty minutes", wir: "Clarify who will read the document and what they want to know", sie: "Say what it is for and when you need it", hand: "An outline", am: "beide" },
     { n: "Proposal", zeit: "Afterwards, in writing", wir: "Set scope, pages and date", sie: "Add what is missing", hand: "The brief on one page", am: "wir" },
     { n: "Contract", zeit: "When you say yes", wir: "Send the list of figures needed", sie: "Upload accounts and contracts", hand: "A list with nothing missing", am: "sie" },
     { n: "Work", zeit: "Four to six weeks", wir: "Calculate, write, design", sie: "Check one draft", hand: "The first draft", am: "wir" },
     { n: "Handover", zeit: "Before your appointment", wir: "Rehearse the follow-up questions with you", sie: "Present it aloud once", hand: "The finished file in digital form", am: "beide" } ] },
   { t: "Review with a report", z: "a business review or partner check, for instance", s: [
-    { n: "Call", zeit: "Thirty minutes", wir: "Work out what prompted it and the real question", sie: "Say what is troubling you", hand: "A clear question for the review", am: "beide" },
+    { n: "Call", zeit: "Thirty minutes", wir: "Establish the reason for the review and the real question", sie: "Say what is troubling you", hand: "A clear question for the review", am: "beide" },
     { n: "Proposal", zeit: "Afterwards, in writing", wir: "Propose depth and sources of the review", sie: "Choose the scope", hand: "The review plan", am: "wir" },
     { n: "Contract", zeit: "When you say yes", wir: "Agree confidentiality in writing", sie: "Release access and documents", hand: "Contract and confidentiality", am: "sie" },
     { n: "Work", zeit: "Two to four weeks", wir: "Read sources, calculate, ask about gaps", sie: "Answer follow-up questions", hand: "Interim status with open points", am: "wir" },

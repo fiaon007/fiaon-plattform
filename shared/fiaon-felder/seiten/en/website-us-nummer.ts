@@ -28,7 +28,7 @@ const s: FeldSeite = {
       punkte: [
         { wert: "ADA", label: "The Department of Justice expects businesses open to the public to make their websites accessible", quelle: "U.S. Department of Justice, Web Guidance", url: "https://www.ada.gov/resources/web-guidance/" },
         { wert: "4.5:1", label: "is the minimum contrast of text against background for normal text in the WCAG standard, level AA", quelle: "W3C, WCAG 2.1, Success Criterion 1.4.3", url: "https://www.w3.org/TR/WCAG21/#contrast-minimum" },
-        { wert: "Address", label: "A valid postal address must appear in every marketing email to recipients in the United States", quelle: "15 U.S.C. § 7704, CAN-SPAM Act", url: "https://www.law.cornell.edu/uscode/text/15/7704" },
+        { wert: "Address", label: "A valid postal address must appear in every marketing email to recipients in the United States", quelle: "15 U.S.C. § 7704, CAN\u2011SPAM Act", url: "https://www.law.cornell.edu/uscode/text/15/7704" },
         { wert: "Ten", label: "business days remain to act on an opt-out from marketing emails", quelle: "Federal Trade Commission, CAN\u2011SPAM Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" },
       ],
     },

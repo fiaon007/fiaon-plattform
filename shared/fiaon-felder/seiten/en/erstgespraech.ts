@@ -33,7 +33,7 @@ const s: FeldSeite = {
       art: "lagen", ton: "nacht", form: "paar", auge: "Our tone", h2: "What you will not hear from us.",
       punkte: [
         { titel: "“You have to decide now.”", text: "A business decision can stand a night’s sleep. Our proposal carries a date, and it holds until then." },
-        { titel: "“We will manage that whatever happens.”", text: "Registrations, grants and financing rest with other bodies. We tell you what speaks for your plan and what speaks against it." },
+        { titel: "“We will manage that whatever happens.”", text: "Nobody can know that in the first call. We tell you what speaks for your plan and what speaks against it." },
         { titel: "“You do not need a tax adviser for that.”", text: "You do. On a cross-border project your tax adviser belongs at the table, and we supply what they need from us." },
         { titel: "“I will send you a link about that.”", text: "We answer questions during the call. Documents follow afterwards, if they are of use to you." },
       ],

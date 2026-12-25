@@ -8,3 +8,5 @@
 @media(max-width:900px){.so{grid-template-columns:1fr}.so-frage{min-height:560px}}
 /* Handy: Die Achsennamen sind der Schlüssel zum Bild und waren nur rund 9 px groß (das Bild wird verkleinert). */
 @media(max-width:900px){.so text{font-size:22px;fill:#5b6f86}.so-profil svg{overflow:visible}}
+/* Tablet: Das Netz füllt sonst die ganze Breite, und die Achsennamen werden riesig */
+@media(min-width:561px) and (max-width:900px){.so-profil svg{max-width:430px;margin-inline:auto}}

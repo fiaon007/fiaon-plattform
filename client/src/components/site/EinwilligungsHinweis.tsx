@@ -13,13 +13,17 @@
 // Google und Meta (wer „Alle erlauben" drückt, sieht die Schalter nie), die
 // Marketing-Zeile nennt Meta Platforms Ireland und die USA. FASSUNG in
 // lib/werbung.ts steht deshalb auf 2: Jeder wird einmal neu gefragt.
-// Englische Fassung: gibt es noch nicht — der Hinweis erscheint auch auf /en/ deutsch.
+// Englische Fassung: seit 25.12.2026 (E-645) auf allen Adressen unter /en/, vorher erschien der Hinweis dort deutsch.
 //
 // 03.12.2026 (E-542 Nachtrag 1): Im Bereich von FIAON Global meldet die Karte ihre Höhe als --ew-h an <html> — der Fuß bekommt so viel Platz
 // (global-rahmen.css), dass Impressum, Datenschutz und Widerrufsbelehrung frei liegen, solange der Hinweis offen ist. Dort gibt es zusätzlich
 // „Ganzen Text zeigen“ und eine feste Zeile „Cookie-Einstellungen · Datenschutz“; sichtbar sind beide nur am Handy auf den Seiten mit dem
 // Hero „Die Überfahrt“, wo der Text in sich rollt (global-ueberfahrt.css). Wortlaut und die zwei gleichen Knöpfe sind unverändert; auf den
 // Privat-Seiten und auf /start steht Zeichen für Zeichen dieselbe Karte wie vorher.
+//
+// 25.12.2026 (E-645): Auf den Leistungsseiten lag die Karte beim ersten Besuch am Handy auf allen 32 Seiten über der Überschrift, am PC auf
+// 13 bis 23. Dort trägt sie jetzt das Nachtglas dieser Seiten und nimmt am PC den Platz des rechten Feldes der Bühne ein
+// (styles/felder-einwilligung.css). Rollt der Text in sich, steht data-kurz an der Karte: Dann zeigen die Regeln dort „Ganzen Text zeigen“.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -42,6 +46,31 @@ const INTERN = /^\/(agent|admin|chef|akte|Admindashboard|admindashboard|onboardi
 // stehen Namen, Nummern und Themen von Kunden im Bild, und der Link in der Adresse ist der Schlüssel.
 const OHNE_MESSUNG = /^\/(business\/angebot|business\/gruendung|zugang\/uebergabe|auszahlung-ausfuehren|datenraum\/(zugang|raum)|gespraech|vorsorge|partner\/FIAON-IA-[^/]+)(\/|$)/;
 
+/**
+ * Der Wortlaut je Sprache. Die englische Fassung sagt Satz für Satz dasselbe wie die deutsche. Wer einen Empfänger oder Zweck ergänzt, ändert
+ * beide Fassungen und zählt FASSUNG in lib/werbung.ts eins weiter.
+ */
+const WORTE = {
+  de: {
+    titel: "Ihre Wahl zu Cookies",
+    text: "Nur mit Ihrer Einwilligung messen wir, welche Seiten gelesen werden (Microsoft Clarity, Google Analytics), und ob ein Antrag, Gespräch oder Kauf aus einer Anzeige bei Google, Facebook oder Instagram kam, um unsere Anzeigen zu optimieren (Google Ads, Meta). Dafür gehen Daten an diese Anbieter, auch in die USA, an Meta auch Ihre Kontaktdaten aus Antrag oder Buchung in gehashter Form. Ohne Einwilligung funktioniert fiaon.com genauso. Einzelheiten stehen in den ",
+    einstellungen: "Cookie-Einstellungen", undDer: " und der ", datenschutz: "Datenschutzerklärung", festEinstellungen: "Cookie-Einstellungen", festDatenschutz: "Datenschutz",
+    notwendig: "Notwendig", notwendigText: "Anmeldung, Sicherheit, diese Entscheidung. Immer aktiv.",
+    statistik: "Statistik", statistikText: "Microsoft Clarity und Google Analytics: welche Seiten gelesen werden, wo Besucher hängen bleiben.",
+    marketing: "Marketing", marketingText: "Google Ads und Meta (Facebook, Instagram): ob ein Antrag, Gespräch oder Kauf aus einer Anzeige kam, und die Optimierung unserer Anzeigen. Meta Platforms Ireland erhält dafür auch Ihre Kontaktdaten aus Antrag oder Buchung, gehasht (SHA-256); Übermittlung auch in die USA.",
+    nurNotwendige: "Nur notwendige", speichern: "Auswahl speichern", alle: "Alle erlauben", einzeln: "Einzeln auswählen", ganz: "Ganzen Text zeigen",
+  },
+  en: {
+    titel: "Your cookie choices",
+    text: "Only with your consent do we measure which pages are read (Microsoft Clarity, Google Analytics) and whether an application, call or purchase came from an advert on Google, Facebook or Instagram, so that we can optimise our adverts (Google Ads, Meta). For this, data goes to these providers, including to the USA; Meta also receives your contact details from the application or booking in hashed form. Without your consent, fiaon.com works just the same. Details are in the ",
+    einstellungen: "cookie settings", undDer: " and the ", datenschutz: "privacy policy", festEinstellungen: "Cookie settings", festDatenschutz: "Privacy",
+    notwendig: "Necessary", notwendigText: "Sign-in, security and this choice. Always active.",
+    statistik: "Statistics", statistikText: "Microsoft Clarity and Google Analytics: which pages are read, where visitors get stuck.",
+    marketing: "Marketing", marketingText: "Google Ads and Meta (Facebook, Instagram): whether an application, call or purchase came from an advert, and the optimisation of our adverts. For this, Meta Platforms Ireland also receives your contact details from the application or booking, hashed (SHA-256); data is also transferred to the USA.",
+    nurNotwendige: "Necessary only", speichern: "Save selection", alle: "Allow all", einzeln: "Choose individually", ganz: "Show full text",
+  },
+} as const;
+
 export default function EinwilligungsHinweis() {
   // Auf Business-Seiten öffnen die Rechtsseiten im Rahmen von FIAON Global (lib/bereich.ts).
   const verweis = (href: string) => (typeof window !== "undefined" && istBusinessBereich(window.location.pathname, window.location.search) ? mitBereich(href) : href);
@@ -51,20 +80,38 @@ export default function EinwilligungsHinweis() {
   const [marketing, setMarketing] = useState(false);
   const [ganz, setGanz] = useState(false);
   const [pfadJetzt] = useLocation();
+  const t = /^\/en(\/|$)/.test(pfadJetzt) ? WORTE.en : WORTE.de;
   const karte = useRef<HTMLDivElement>(null);
   const imGlobal = typeof window !== "undefined" && istBusinessBereich(window.location.pathname, window.location.search);
   const zuSehen = offen && !OHNE_MESSUNG.test(pfadJetzt);
 
   // Die Höhe der Karte für den Fuß (nur FIAON Global) — sie ändert sich mit Breite, Auswahl und „Ganzen Text zeigen“.
+  // data-kurz: Der Text passt nicht ganz hinein und rollt in sich.
   useEffect(() => {
     const el = karte.current;
     if (!zuSehen || !imGlobal || !el || typeof ResizeObserver === "undefined") return;
     const stil = document.documentElement.style;
-    const messen = () => stil.setProperty("--ew-h", `${Math.round(el.offsetHeight)}px`);
+    const text = el.querySelector("p");
+    const messen = () => {
+      stil.setProperty("--ew-h", `${Math.round(el.offsetHeight)}px`);
+      el.toggleAttribute("data-kurz", !!text && text.scrollHeight > text.clientHeight + 2);
+    };
     const beobachter = new ResizeObserver(messen);
     beobachter.observe(el);
     messen();
     return () => { beobachter.disconnect(); stil.removeProperty("--ew-h"); };
+  }, [zuSehen, imGlobal]);
+
+  // Leistungsseiten (E-645): Die Karte steht am Ende des Dokuments, mit der Tastatur lagen über 150 Stationen davor. Der erste Tab führt dort
+  // darum auf den ersten Knopf der Karte; nach der Wahl geht es oben auf der Seite weiter.
+  useEffect(() => {
+    if (!zuSehen || !imGlobal) return;
+    const tab = (e: KeyboardEvent) => {
+      const k = karte.current; if (e.key !== "Tab" || e.shiftKey || document.activeElement !== document.body || !k || !document.querySelector(".fl") || getComputedStyle(k).visibility === "hidden") return;
+      e.preventDefault(); k.querySelector<HTMLElement>(".ew-knopf")?.focus();
+    };
+    window.addEventListener("keydown", tab);
+    return () => window.removeEventListener("keydown", tab);
   }, [zuSehen, imGlobal]);
 
   // Ein Einseiter lädt nie neu — ohne diese Meldung sähe Meta nur die erste Seite.
@@ -115,25 +162,25 @@ export default function EinwilligungsHinweis() {
         .ew-schalter:disabled{opacity:.6;cursor:default}
       `}</style>
       {imGlobal && <style>{".ew-mehr,.ew-fest{display:none}"}</style>}
-      <h2 id="ew-titel">Ihre Wahl zu Cookies</h2>
-      <p>Nur mit Ihrer Einwilligung messen wir, welche Seiten gelesen werden (Microsoft Clarity, Google Analytics), und ob ein Antrag, Gespräch oder Kauf aus einer Anzeige bei Google, Facebook oder Instagram kam, um unsere Anzeigen zu optimieren (Google Ads, Meta). Dafür gehen Daten an diese Anbieter, auch in die USA, an Meta auch Ihre Kontaktdaten aus Antrag oder Buchung in gehashter Form. Ohne Einwilligung funktioniert fiaon.com genauso. Einzelheiten stehen in den <a href={verweis("/cookie-einstellungen")}>Cookie-Einstellungen</a> und der <a href={verweis("/datenschutz")}>Datenschutzerklärung</a>.</p>
+      <h2 id="ew-titel">{t.titel}</h2>
+      <p>{t.text}<a href={verweis("/cookie-einstellungen")}>{t.einstellungen}</a>{t.undDer}<a href={verweis("/datenschutz")}>{t.datenschutz}</a>.</p>
       {auswahl && (
         <div className="ew-wahl">
-          <label className="ew-zeile"><span><b>Notwendig</b><small>Anmeldung, Sicherheit, diese Entscheidung. Immer aktiv.</small></span><input className="ew-schalter" type="checkbox" checked disabled aria-label="Notwendig" /></label>
-          <label className="ew-zeile"><span><b>Statistik</b><small>Microsoft Clarity und Google Analytics: welche Seiten gelesen werden, wo Besucher hängen bleiben.</small></span><input className="ew-schalter" type="checkbox" checked={statistik} onChange={(e) => setStatistik(e.target.checked)} aria-label="Statistik" /></label>
-          <label className="ew-zeile"><span><b>Marketing</b><small>Google Ads und Meta (Facebook, Instagram): ob ein Antrag, Gespräch oder Kauf aus einer Anzeige kam, und die Optimierung unserer Anzeigen. Meta Platforms Ireland erhält dafür auch Ihre Kontaktdaten aus Antrag oder Buchung, gehasht (SHA-256); Übermittlung auch in die USA.</small></span><input className="ew-schalter" type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} aria-label="Marketing" /></label>
+          <label className="ew-zeile"><span><b>{t.notwendig}</b><small>{t.notwendigText}</small></span><input className="ew-schalter" type="checkbox" checked disabled aria-label={t.notwendig} /></label>
+          <label className="ew-zeile"><span><b>{t.statistik}</b><small>{t.statistikText}</small></span><input className="ew-schalter" type="checkbox" checked={statistik} onChange={(e) => setStatistik(e.target.checked)} aria-label={t.statistik} /></label>
+          <label className="ew-zeile"><span><b>{t.marketing}</b><small>{t.marketingText}</small></span><input className="ew-schalter" type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} aria-label={t.marketing} /></label>
         </div>
       )}
       <div className="ew-knoepfe">
         {/* Beide Knöpfe sehen gleich aus — keine Lenkung zur Zustimmung (DSK-Orientierungshilfe, EDSA-Leitlinien 03/2022). */}
-        <button type="button" className="ew-knopf" onClick={() => fertig({ statistik: false, marketing: false })}>Nur notwendige</button>
+        <button type="button" className="ew-knopf" onClick={() => fertig({ statistik: false, marketing: false })}>{t.nurNotwendige}</button>
         {auswahl
-          ? <button type="button" className="ew-knopf" onClick={() => fertig({ statistik, marketing })}>Auswahl speichern</button>
-          : <button type="button" className="ew-knopf" onClick={() => fertig({ statistik: true, marketing: true })}>Alle erlauben</button>}
+          ? <button type="button" className="ew-knopf" onClick={() => fertig({ statistik, marketing })}>{t.speichern}</button>
+          : <button type="button" className="ew-knopf" onClick={() => fertig({ statistik: true, marketing: true })}>{t.alle}</button>}
       </div>
-      {!auswahl && <button type="button" className="ew-text" onClick={() => setAuswahl(true)}>Einzeln auswählen</button>}
-      {imGlobal && !ganz && <button type="button" className="ew-text ew-mehr" onClick={() => setGanz(true)}>Ganzen Text zeigen</button>}
-      {imGlobal && <div className="ew-fest"><a href={verweis("/cookie-einstellungen")}>Cookie-Einstellungen</a> · <a href={verweis("/datenschutz")}>Datenschutz</a></div>}
+      {!auswahl && <button type="button" className="ew-text" onClick={() => setAuswahl(true)}>{t.einzeln}</button>}
+      {imGlobal && !ganz && <button type="button" className="ew-text ew-mehr" onClick={() => setGanz(true)}>{t.ganz}</button>}
+      {imGlobal && <div className="ew-fest"><a href={verweis("/cookie-einstellungen")}>{t.festEinstellungen}</a> · <a href={verweis("/datenschutz")}>{t.festDatenschutz}</a></div>}
     </div>
   );
 }

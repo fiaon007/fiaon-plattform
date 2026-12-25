@@ -1007,8 +1007,27 @@ const musterDaten = (() => {
       && /max-height: calc\(100dvh - 32px/.test(heldStil) && /position: sticky; bottom: 0;/.test(heldStil) && /grid-row: 1 \/ span 3; position: sticky;/.test(heldStil),
       "Einwilligungs-Hinweis: Platz im Fuß (--ew-h), Karte nie höher als das Fenster, beide Knöpfe immer im Bild");
     // Der ganze Text ist am Handy mit einem Tipp da; Wortlaut und die zwei gleichen Knöpfe bleiben, auf Privat-Seiten und /start ändert sich nichts.
-    ok(/\{imGlobal && !ganz && <button type="button" className="ew-text ew-mehr" onClick=\{\(\) => setGanz\(true\)\}>Ganzen Text zeigen<\/button>\}/.test(hinweis) && /\{imGlobal && <div className="ew-fest">/.test(hinweis) && /\{imGlobal && <style>/.test(hinweis) && (hinweis.match(/className="ew-knopf"/g) ?? []).length === 3,
+    ok(/\{imGlobal && !ganz && <button type="button" className="ew-text ew-mehr" onClick=\{\(\) => setGanz\(true\)\}>\{t\.ganz\}<\/button>\}/.test(hinweis) && /\{imGlobal && <div className="ew-fest">/.test(hinweis) && /\{imGlobal && <style>/.test(hinweis) && (hinweis.match(/className="ew-knopf"/g) ?? []).length === 3,
       "Einwilligungs-Hinweis: „Ganzen Text zeigen“ und die feste Zeile nur im Bereich von FIAON Global, die zwei Knöpfe gleich");
+    // E-645 (25.12.2026): Der Wortlaut steht je Sprache in WORTE. Deutsch bleibt Zeichen für Zeichen, Englisch nennt dieselben Empfänger und Zwecke.
+    {
+      const roh = quelle("client/src/components/site/EinwilligungsHinweis.tsx"); const ab = roh.indexOf("const WORTE = {"); const bis = roh.indexOf("} as const;", ab);
+      const W = ab > 0 && bis > ab ? new Function(`return ${roh.slice(ab + "const WORTE = ".length, bis + 1)};`)() as Record<"de" | "en", Record<string, string>> : null;
+      ok(!!W && W.de.titel === "Ihre Wahl zu Cookies" && W.de.ganz === "Ganzen Text zeigen" && W.de.nurNotwendige === "Nur notwendige" && W.de.alle === "Alle erlauben" && W.de.speichern === "Auswahl speichern" && W.de.einzeln === "Einzeln auswählen"
+        && W.de.text === "Nur mit Ihrer Einwilligung messen wir, welche Seiten gelesen werden (Microsoft Clarity, Google Analytics), und ob ein Antrag, Gespräch oder Kauf aus einer Anzeige bei Google, Facebook oder Instagram kam, um unsere Anzeigen zu optimieren (Google Ads, Meta). Dafür gehen Daten an diese Anbieter, auch in die USA, an Meta auch Ihre Kontaktdaten aus Antrag oder Buchung in gehashter Form. Ohne Einwilligung funktioniert fiaon.com genauso. Einzelheiten stehen in den "
+        && W.de.marketingText === "Google Ads und Meta (Facebook, Instagram): ob ein Antrag, Gespräch oder Kauf aus einer Anzeige kam, und die Optimierung unserer Anzeigen. Meta Platforms Ireland erhält dafür auch Ihre Kontaktdaten aus Antrag oder Buchung, gehasht (SHA-256); Übermittlung auch in die USA.",
+        "Einwilligungs-Hinweis: der deutsche Wortlaut ist unverändert (Fassung 2)");
+      const EMPFAENGER = ["Microsoft Clarity", "Google Analytics", "Google Ads", "Meta", "Facebook", "Instagram", "USA"];
+      ok(!!W && Object.keys(W.de).join() === Object.keys(W.en).join() && Object.values(W.en).every((x) => x.length > 1 && !/[äöüß]/i.test(x)) && EMPFAENGER.every((x) => W.de.text.includes(x) && W.en.text.includes(x)) && ["Google Ads", "Meta Platforms Ireland", "SHA-256", "USA"].every((x) => W.de.marketingText.includes(x) && W.en.marketingText.includes(x))
+        && /^Only with your consent /.test(W.en.text) && /Without your consent, fiaon\.com works just the same\./.test(W.en.text) && /const t = \/\^\\\/en\(\\\/\|\$\)\/\.test\(pfadJetzt\) \? WORTE\.en : WORTE\.de;/.test(roh),
+        "Einwilligungs-Hinweis: unter /en/ englisch, mit denselben Empfängern, Zwecken und Knöpfen wie die deutsche Fassung");
+      // Leistungsseiten: Die Karte liegt auf dem rechten Feld der Bühne, nie über der Überschrift; Platz im Fuß; Kennung für gekürzten Text; beide Knöpfe eine Regel.
+      const feldStil = quelle("client/src/styles/felder-einwilligung.css"); const K = "html\\.fg-dokument:has\\(\\.fl\\) \\.ew-karte"; const hat = (x: string) => new RegExp(x).test(feldStil);
+      ok(/import "@\/styles\/felder-einwilligung\.css";/.test(quelle("client/src/pages/site/feld-seite.tsx")) && /el\.toggleAttribute\("data-kurz", !!text && text\.scrollHeight > text\.clientHeight \+ 2\)/.test(roh) && hat(`${K}\\{left:calc\\(50% \\+ \\.5\\*var\\(--fuge\\)\\)`) && hat("max-height:calc\\(100dvh - 2\\*var\\(--fuge\\)")
+        && hat(`${K}\\[data-kurz\\] \\.ew-mehr\\{display:inline-block`) && hat(`${K}\\[data-kurz\\] \\.ew-fest\\{display:block`) && hat("html\\.fg-dokument:has\\(\\.fl\\):has\\(\\.ew-karte\\) \\.gf\\{padding-bottom:calc\\(var\\(--ew-h") && !/\.ew-knopf:(first|last|nth)/.test(feldStil)
+        && /e\.key !== "Tab" \|\| e\.shiftKey \|\| document\.activeElement !== document\.body \|\| !k \|\| !document\.querySelector\("\.fl"\)/.test(roh),
+        "Einwilligungs-Hinweis auf den Leistungsseiten: auf dem rechten Feld der Bühne, höchstens fensterhoch, Fuß frei, beide Knöpfe mit derselben Regel, mit dem ersten Tab erreichbar (nur dort)");
+    }
     // Nichts liegt vor der Wahl auf dem Gerät; die Kurzfassung hängt an Modul, Navigationsart und Herkunft.
     ok(!/sessionStorage|localStorage|document\.cookie/.test(heldBuehne) && /art === "reload" \|\| art === "back_forward"/.test(heldBuehne), "Hero: kein Eintrag im Browser-Speicher (Kurzfassung ohne Speicher)");
     // Stil der Urkunde im Startseiten-Stilblatt; ein Neulade-Versuch je Seitenaufruf; der Staat reist mit jeder Wahl ins Gespräch.

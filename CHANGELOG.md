@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, elfte Scheibe: das Cookie-Fenster verdeckt keine Überschrift mehr, jede Bühne passt in jedes Fenster
+
+- **Ausfall:** Wer eine Leistungsseite zum ersten Mal öffnete, sah das weiße Cookie-Fenster mitten auf der Überschrift: am Handy auf allen 32 Seiten, am PC je nach Fenster auf 13 bis 23. Auf den englischen Seiten war es deutsch. Auf flachen Bildschirmen ragte die Bühne unten aus dem Fenster, auf sehr schmalen Handys lief weiße Schrift über weiße Papierbögen.
+- **Ursache:** Die Vorschauen beim Bauen haben kein Cookie-Fenster, und die Bühnen waren mindestens 700 px hoch. Das fällt nur auf der echten Seite als Erstbesucher auf.
+- **Cookie-Fenster:** Auf den Leistungsseiten trägt es jetzt deren Nachtblau und liegt am PC genau auf dem rechten Feld der Bühne; Überschrift, Vorspann und „Gespräch vereinbaren“ sind frei. Am Handy ist es halb so hoch wie vorher. „Nur notwendige“ und „Alle erlauben“ sind gleich groß und gleich gestaltet. Wer mit der Tastatur arbeitet, ist mit dem ersten Tab dort (vorher über 150 Schritte).
+- **Englisch:** Unter `/en/` erscheint das Fenster auf Englisch, mit denselben Empfängern und Zwecken. Der deutsche Wortlaut ist Zeichen für Zeichen gleich, niemand wird neu gefragt.
+- **Bühnen:** Höhe, Schriftgröße, Bilder und Papierbögen richten sich auch nach der Fensterhöhe, ebenso am quer gehaltenen Handy. Am Handy liegt der Schleier jetzt am Text statt am Bild; dadurch ist jede Überschrift auf jeder Bildstelle gut lesbar.
+- **Unverändert:** Startseite, `/start` und alle Privatseiten zeigen dasselbe Fenster wie vorher (74 Zustände Punkt für Punkt verglichen, 0 Unterschiede; auf Englisch nur der Text).
+- **Abnahme:** Mit dem eigenen Bau auf der echten Adresse gemessen: 64 Seiten in 15 Fenstergrößen, die Überschrift ist ab 360 px Breite überall frei, ab 901 px ist nichts verdeckt; 34.089 Textzeilen auf Lesbarkeit; 158 Zustände des Fensters. `scripts/pruef-verkaufsmotor.ts` prüft den Wortlaut beider Sprachen und findet neun absichtlich eingebaute Fehler.
+- **Wo:** `client/src/components/site/EinwilligungsHinweis.tsx`, `client/src/styles/felder-einwilligung.css` (neu), `client/src/styles/felder.css`, `client/src/pages/site/feld-seite.tsx`, `scripts/pruef-verkaufsmotor.ts`.
+
 ## 25.12.2026 — E-645, zehnte Scheibe: jede Textzeile gut lesbar, Werkzeuge auf sehr schmalen Handys
 
 - **Warum:** Der letzte Gegenprüfer fand am englischen Handy zwei offene Stellen. Danach zwei neue Messungen: ein Programm drückt in jedem Werkzeug jeden Knopf und zieht jeden Regler ans Ende, ein zweites misst den Kontrast jeder Textzeile (bisher wurden nur Texte über Bildern und Filmen gemessen).

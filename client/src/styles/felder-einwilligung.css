@@ -1,0 +1,74 @@
+/* DAS COOKIE-FENSTER AUF DEN LEISTUNGSSEITEN (E-645, 25.12.2026) — components/site/EinwilligungsHinweis.tsx, liegt außerhalb von .fl (App.tsx).
+   Ausfall: Beim ersten Besuch lag die weiße Karte (420 × 375 px) am Handy auf allen 32 Seiten über der Überschrift, am PC auf 13 bis 23.
+   Jetzt: Nachtglas wie die Seite. Am PC nimmt sie den Platz des rechten Feldes der Bühne ein, am Handy den der zwei Felder. Überschrift,
+   Vorspann und (am PC) „Gespräch vereinbaren“ bleiben frei. Wortlaut, Reihenfolge und die zwei gleichen Knöpfe sind unverändert (E-191).
+   data-kurz: Der Text rollt in sich; dann stehen „Ganzen Text zeigen“ und die feste Zeile mit beiden Verweisen da (wie E-542 Nachtrag 1). */
+html.fg-dokument:has(.fl) .ew-karte{
+  --fuge:clamp(8px,1.25vw,20px);--ew-grund:#10233f;
+  box-sizing:border-box;left:var(--fuge);right:var(--fuge);bottom:calc(var(--fuge) + env(safe-area-inset-bottom));width:auto;
+  max-height:calc(100vh - 2*var(--fuge) - env(safe-area-inset-bottom));max-height:calc(100dvh - 2*var(--fuge) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgb(176 204 245/.34) transparent;
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;padding:13px 16px 8px;border:0;border-radius:20px;
+  background:var(--ew-grund);color:#c9d8ec;box-shadow:inset 0 0 0 1px rgb(176 204 245/.26),inset 0 1px 0 rgb(255 255 255/.2),0 34px 70px -24px rgb(0 6 26/.85);
+  font:400 13px/1.5 Inter,system-ui,sans-serif;animation:ew-dock .9s .9s cubic-bezier(.22,1,.36,1) both}
+/* Erst steigt die Überschrift auf, dann legt sich die Karte auf ihr Feld. Wer sie selbst öffnet, wartet nicht. */
+@keyframes ew-dock{from{opacity:0;visibility:hidden;transform:translateY(36px)}}
+html.fg-dokument:has(.fl) .ew-karte:has(.ew-wahl){animation-delay:0s}
+html.fg-dokument:has(.fl-menue.offen) .ew-karte{visibility:hidden;animation:none}
+html.fg-dokument:has(.fl) .ew-karte>*{grid-column:1/-1}
+html.fg-dokument:has(.fl) .ew-karte h2{grid-row:1;grid-column:1;font:400 18px/1.2 Newsreader,Georgia,serif;letter-spacing:-.012em;color:#fff}
+html.fg-dokument:has(.fl) .ew-karte p{grid-row:2;margin:3px 0 0}
+html.fg-dokument:has(.fl) .ew-karte .ew-wahl{grid-row:3;gap:12px;margin-top:12px;border-top-color:rgb(176 204 245/.2)}
+html.fg-dokument:has(.fl) .ew-karte .ew-knoepfe{grid-row:4;gap:8px;margin-top:9px}
+html.fg-dokument:has(.fl) .ew-karte .ew-text{grid-row:5;grid-column:1;justify-self:start;min-height:28px;margin-top:5px;color:#a8ccff}
+html.fg-dokument:has(.fl) .ew-karte a{color:#a8ccff}
+html.fg-dokument:has(.fl) .ew-karte :is(a,.ew-text){transition:color .16s}
+@media(hover:hover){html.fg-dokument:has(.fl) .ew-karte :is(a,.ew-text):hover{color:#fff}}
+/* Beide Knöpfe gleich, auch nach dem Tippen (am Touchscreen bleibt ein „Überfahren“ hängen und sähe empfohlen aus). */
+html.fg-dokument:has(.fl) .ew-karte .ew-knopf{min-height:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px rgb(196 218 248/.54);color:#fff;font:500 14px/1.2 Inter,system-ui,sans-serif;transition:background .16s,color .16s,box-shadow .16s}
+@media(hover:hover){html.fg-dokument:has(.fl) .ew-karte .ew-knopf:hover{background:#fff;box-shadow:inset 0 0 0 1px #fff;color:#0c1a2e}}
+html.fg-dokument:has(.fl) .ew-karte :is(a,button,input):focus-visible{outline:2px solid #8fc1ff;outline-offset:2px;border-radius:6px}
+html.fg-dokument:has(.fl) .ew-karte :is(.ew-knopf,.ew-schalter):focus-visible{border-radius:999px}
+html.fg-dokument:has(.fl) .ew-karte .ew-zeile b{color:#fff}html.fg-dokument:has(.fl) .ew-karte .ew-zeile small{font-size:12.5px;color:#b4c6de}
+html.fg-dokument:has(.fl) .ew-karte .ew-schalter{background:rgb(176 204 245/.5)}html.fg-dokument:has(.fl) .ew-karte .ew-schalter:checked{background:#288dfa}
+/* Nur so viel Text, dass die Überschrift frei bleibt; der Rest rollt oder kommt mit „Ganzen Text zeigen“. */
+html.fg-dokument:has(.fl) .ew-karte:not([data-ganz]) p{max-height:62px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgb(176 204 245/.34) transparent}
+html.fg-dokument:has(.fl) .ew-karte[data-kurz]:not([data-ganz]) p{padding-bottom:14px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-mehr{display:inline-block;white-space:nowrap;grid-row:1;grid-column:2;justify-self:end;min-height:24px;margin:0;font-size:12.5px}
+html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-fest{display:block;grid-row:5;grid-column:1/-1;justify-self:end;margin-top:5px;font-size:0;white-space:nowrap}
+html.fg-dokument:has(.fl) .ew-karte .ew-fest a{font-size:12.5px;line-height:28px}html.fg-dokument:has(.fl) .ew-karte .ew-fest a+a::before{content:"·";display:inline-block;margin:0 7px}
+@media(max-width:389px){html.fg-dokument:has(.fl) .ew-karte .ew-fest a:first-child{display:none}html.fg-dokument:has(.fl) .ew-karte .ew-fest a+a::before{content:none}html.fg-dokument:has(.fl) .ew-karte h2{font-size:17px}}
+/* Offen und ganz: Die Karte wächst bis zum Fensterrand und rollt dann selbst, die Knöpfe bleiben stehen. */
+html.fg-dokument:has(.fl) .ew-karte:is([data-ganz],:has(.ew-wahl)) .ew-knoepfe{position:sticky;bottom:0;z-index:1;margin-inline:-15px;padding:9px 15px;margin-top:4px;background:var(--ew-grund)}
+
+@media(min-width:561px) and (max-width:900px){html.fg-dokument:has(.fl) .ew-karte{padding:18px 24px 12px}html.fg-dokument:has(.fl) .ew-karte:is([data-ganz],:has(.ew-wahl)) .ew-knoepfe{margin-inline:-23px;padding-inline:23px}}
+/* PC und Tablet quer: genau das rechte Feld der Bühne */
+@media(min-width:901px){
+  html.fg-dokument:has(.fl) .ew-karte{left:calc(50% + .5*var(--fuge));padding:15px 20px 11px 24px;border-radius:22px;line-height:1.55}
+  html.fg-dokument:has(.fl) .ew-karte:is([data-ganz],:has(.ew-wahl)) .ew-knoepfe{margin-inline:-23px -19px;padding-inline:23px 19px}
+}
+/* ab 1000 px flach: Text links, die zwei Knöpfe rechts übereinander. So ist die Karte kaum höher als das Feld und lässt auf jeder Bühne den Vorspann frei. */
+@media(min-width:1000px){
+  html.fg-dokument:has(.fl) .ew-karte{grid-template-columns:auto minmax(0,1fr) 150px;column-gap:clamp(14px,1.55vw,22px);align-items:start;font-size:13.5px}
+  html.fg-dokument:has(.fl) .ew-karte h2{font-size:clamp(18px,1.78vw,19.5px);line-height:24px}
+  html.fg-dokument:has(.fl) .ew-karte :is(p,.ew-wahl){grid-column:1/3}
+  html.fg-dokument:has(.fl) .ew-karte:not([data-ganz]) p{max-height:max(63px,calc(100vh - 816px));max-height:max(63px,calc(100svh - 816px))}
+  html.fg-dokument:has(.fl) .ew-karte .ew-knoepfe,html.fg-dokument:has(.fl) .ew-karte:is([data-ganz],:has(.ew-wahl)) .ew-knoepfe{position:sticky;top:0;bottom:auto;grid-column:3;grid-row:1/span 2;grid-template-columns:1fr;gap:6px;margin:1px 0 34px;padding:0}
+  html.fg-dokument:has(.fl) .ew-karte .ew-text:not(.ew-mehr){grid-column:3;grid-row:1/span 2;align-self:end;justify-self:center;margin:0;min-height:24px}
+  html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-text:not(.ew-mehr){grid-row:4;margin-top:3px}html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-knoepfe{margin-bottom:0}
+  html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-mehr{margin-top:1px}
+  html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-fest{grid-row:4;grid-column:1/3;justify-self:start;margin-top:3px}html.fg-dokument:has(.fl) .ew-karte .ew-fest a{line-height:24px}
+}
+/* Handy quer und sehr flache Fenster: Text links, Knöpfe rechts */
+@media(min-width:561px) and (max-width:999px) and (max-height:500px){
+  html.fg-dokument:has(.fl) .ew-karte{left:var(--fuge);grid-template-columns:auto minmax(0,1fr) 288px;column-gap:20px;padding:12px 18px 10px}
+  html.fg-dokument:has(.fl) .ew-karte p{grid-column:1/3}
+  html.fg-dokument:has(.fl) .ew-karte .ew-wahl{grid-column:1/3}
+  html.fg-dokument:has(.fl) .ew-karte .ew-knoepfe,html.fg-dokument:has(.fl) .ew-karte:is([data-ganz],:has(.ew-wahl)) .ew-knoepfe{position:sticky;top:0;bottom:auto;grid-column:3;grid-row:1/span 2;align-self:start;justify-self:stretch;grid-template-columns:1fr 1fr;margin:0;padding:0}
+  html.fg-dokument:has(.fl) .ew-karte .ew-text:not(.ew-mehr),html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-text:not(.ew-mehr){grid-column:3;grid-row:1/span 2;align-self:end;justify-self:start;margin:0;min-height:24px}
+  html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-fest{grid-column:3;grid-row:1/span 2;align-self:end;justify-self:end;margin:0}html.fg-dokument:has(.fl) .ew-karte .ew-fest a{line-height:24px}
+  html.fg-dokument:has(.fl) .ew-karte .ew-fest a:first-child{display:none}html.fg-dokument:has(.fl) .ew-karte .ew-fest a+a::before{content:none}
+}
+/* Solange das Fenster offen ist, bekommt der Fuß Platz darunter: Impressum, Datenschutz und Widerrufsbelehrung liegen frei (E-542 Nachtrag 1). */
+html.fg-dokument:has(.fl):has(.ew-karte) .gf{padding-bottom:calc(var(--ew-h,240px) + 40px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){html.fg-dokument:has(.fl) .ew-karte{animation:none}}
+@media print{html.fg-dokument:has(.fl) .ew-karte{display:none}}

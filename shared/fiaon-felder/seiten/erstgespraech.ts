@@ -14,7 +14,7 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "werkzeug", ton: "papier", auge: "Ihre Tagesordnung", h2: "Worum geht es bei Ihnen?", lead: "Wählen Sie ein Anliegen. Daneben entsteht der Ablauf Ihres Gesprächs, mit den Unterlagen, die Sie zur Hand haben sollten.",
+      art: "werkzeug", ton: "papier", auge: "Ihre Tagesordnung", h2: "Worum geht es bei Ihnen?", lead: "Wählen Sie ein Anliegen und sehen Sie den Ablauf Ihres Gesprächs, mit den Unterlagen, die Sie zur Hand haben sollten.",
       hinweis: "Die Liste können Sie kopieren und zum Gespräch neben das Telefon legen.",
       klartext: "Sieben Anliegen stehen zur Wahl: US-Gesellschaft gründen, Kapital oder Firmenkarten in den USA, Markteintritt, Finanzierung im Inland, Nachfolge oder Kauf, einen Geschäftspartner prüfen, Standort bestimmen. Zu jedem gehört eine Tagesordnung über dreißig Minuten: Ihre Lage, unsere Fragen, die Einordnung und der nächste Schritt.",
     },

@@ -51,7 +51,7 @@ export default function Stunden() {
       </>} rechts={<>
         <div className="wz-ergebnis"><span>Recurring work per month</span><b><Lauf wert={wieder} format={(n) => `${zahl(Math.round(n))} hours`} /></b><em>{wieder < 1 ? "An AI is not yet worthwhile here." : `That is ${zahl(Math.round(tage))} working days, out of ${zahl(Math.round(alle))} hours in total.`}</em></div>
         <div className="ki-balken">{teile.map(([n, h]) => <div key={n}><span>{n}</span><i><u style={{ width: `${(h / max) * 100}%` }} /><b style={{ width: `${((h * anteil) / 100 / max) * 100}%` }} /></i><em>{zahl(Math.round(h))} hrs</em></div>)}</div>
-        <div className="wz-hinweis"><p>{teile[0][1] >= teile[1][1] && teile[0][1] >= teile[2][1] ? "Most of yours lies on the telephone. That is where we would count first." : teile[1][1] >= teile[2][1] ? "Most of yours lies in the receipts. That is the calmest way in, because it stays entirely in-house." : "Most of yours lies in the quotes. There a good template helps first, and the AI after that."}</p></div>
+        {alle >= 1 && <div className="wz-hinweis"><p>{teile[0][1] >= teile[1][1] && teile[0][1] >= teile[2][1] ? "Most of yours lies on the telephone. That is where we would count first." : teile[1][1] >= teile[2][1] ? "Most of yours lies in the receipts. That is the calmest way in, because it stays entirely in-house." : "Most of yours lies in the quotes. There a good template helps first, and the AI after that."}</p></div>}
       </>} />
       <Beispielgespraech />
     </div>

@@ -401,6 +401,8 @@
 @media(min-width:381px) and (max-width:560px){.wz-wahl>div[data-n="4"] button{padding-inline:14px}}
 @media(max-width:560px){.wz-wahl>div[data-n="2"]:has(span){grid-template-columns:minmax(0,1fr)}.wz-regler{grid-template-columns:minmax(0,1fr)}.wz-regler output{justify-self:start}.fl .fl-fest{white-space:normal}.ro-liste li{grid-template-columns:minmax(0,1fr);gap:10px;padding:15px 0}.ro-liste li>span{overflow-wrap:break-word}.ro-liste em{justify-self:start;white-space:normal;line-height:1.35;border-radius:14px}
   .fl-team{grid-template-columns:minmax(0,1fr);gap:12px}.fl-team figure{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;align-items:center}.fl-team figcaption{padding:0}}
+/* Ablauf-Bild am Handy: Der Schleier ist unten kräftiger, dort steht „Schritt 1 von 4“ auch über hellen Bildern */
+@media(max-width:900px){.fl .wg-halt::after{background:linear-gradient(180deg,rgb(7 18 38/.12) 30%,rgb(7 18 38/.6) 68%,rgb(7 18 38/.9))}}
 /* Sehr schmale Geräte (bis 350 px): Auswahl-Knöpfe untereinander, jedes Werkzeug einspaltig und nie breiter als sein Rahmen, lange Wörter werden getrennt */
 @media(max-width:350px){.wz-wahl>div,.wz-wahl>div[data-n]{grid-template-columns:minmax(0,1fr)!important}.wz-wahl button{min-height:50px}.wz-rahmen{hyphens:auto}.wz-rahmen>div{grid-template-columns:minmax(0,1fr)!important}.wz-rahmen>div>*{min-width:0}.wz-rahmen p{flex-wrap:wrap}
   .wz-ergebnis b{font-size:clamp(38px,12.4vw,46px)}.fl-krume{letter-spacing:0;font-size:10.5px}.fl-krume i{flex:none}}

@@ -76,7 +76,7 @@ const en: typeof de = {
       ["One person", "Your contact knows your project from the start and stays, even when several services come together."],
       ["Something in your hands", "Every service ends with a result you can look at, pass on and check: report, file, plan, company."],
       ["Clear responsibility", "Law and tax rest with partner lawyers and tax advisers who hold their own licences. We prepare and bring it together."],
-      ["A no, too", "If a project is not worth it, we tell you in the initial call. That costs thirty minutes instead of six months."],
+      ["We also say no", "If a project is not worth it, we tell you in the initial call. That costs thirty minutes instead of six months."],
     ],
     schlussH2: "Tell us what you have in mind.", schlussText: "You do not need to know the right service. That is what the initial call is for.",
   },

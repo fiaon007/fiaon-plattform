@@ -14,7 +14,7 @@ const s: FeldSeite = {
   },
   abschnitte: [
     {
-      art: "werkzeug", ton: "papier", auge: "Your agenda", h2: "What would you like to discuss?", lead: "Choose a subject. Beside it, the outline of your call takes shape, with the documents you should have to hand.",
+      art: "werkzeug", ton: "papier", auge: "Your agenda", h2: "What would you like to discuss?", lead: "Choose a subject and see the outline of your call, with the documents you should have to hand.",
       hinweis: "You can copy the list and keep it next to the telephone during the call.",
       klartext: "There are seven subjects to choose from: forming a US company, capital or business credit cards in the US, market entry, financing at home, succession or acquisition, checking a business partner, a business review. Each comes with an agenda for thirty minutes: your situation, our questions, our assessment and the next step.",
     },

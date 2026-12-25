@@ -7,3 +7,4 @@
 @media(max-width:900px){.fst-faelle{grid-template-columns:1fr 1fr}.fst-faelle button{padding:16px}.fl .fst-zuerst{grid-template-columns:1fr}.fst-akte{grid-template-columns:1fr}}
 @media(max-width:380px){.fst-faelle{grid-template-columns:1fr}.fst-faelle button{min-height:72px}}
 @media(prefers-reduced-motion:reduce){.fst *{animation:none!important;transition:none!important}}
+.fst-faelle b,.fst-faelle span{text-wrap:balance}

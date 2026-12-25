@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, neunte Scheibe: letzte Sprachstellen und Werkzeug-Zustände
+
+- **Warum:** Schlussberichte der letzten Gegenprüfer; sie haben jeden Zustand der Werkzeuge am Handy durchgeklickt.
+- **KI-Rechner (beide Sprachen):** Stehen alle Regler auf null, behauptet er nicht mehr, das meiste liege am Telefon.
+- **Erstgespräch:** Der Einleitungssatz stimmt jetzt auch am Handy (der Ablauf steht dort unter der Liste, nicht daneben).
+- **Ablauf-Bild am Handy:** kräftigerer Schleier unter „Schritt 1 von 4“.
+- **Englisch:** „We also say no“, „want to sell there“, „the first lines of your contract“; „self-assessment“ und „ninety-nine“ brechen nicht mehr am Bindestrich; Kacheln auf der Seite für Steuerberater ohne einzelnes Schlusswort.
+- **Wo:** `client/src/components/felder/` (`feinsatz.ts`, drei Werkzeuge), `shared/fiaon-felder/` (`worte.ts`, `register-en.ts`, `seiten/erstgespraech.ts` und englisch).
+
 ## 25.12.2026 — E-645, achte Scheibe: Musterblätter stimmen in sich, letzte Funde vom englischen Handy
 
 - **Warum:** Die letzten Gegenprüfer lasen auch die Inhalte der Musterblätter. Danach alle 244 Blätter mit einem Programm geprüft (Balken gegen Beträge, Kurven mit Erklärung, Summen).

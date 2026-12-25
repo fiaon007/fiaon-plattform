@@ -18,6 +18,8 @@ const LEER: [RegExp, string][] = [
 /** Geschützte Bindestriche: nur im Fließtext. Überschriften sind am Handy groß, dort muss „US-Steuerberater“ umbrechen dürfen (am PC hält Saetze sie zusammen). */
 const STRICH: [RegExp, string][] = [
   [/\bday-to-day\b/g, `day${BH}to${BH}day`],
+  [/\b([Ss]elf)-(?=[a-z])/g, `$1${BH}`],
+  [/\b((?:[Tt]wen|[Tt]hir|[Ff]or|[Ff]if|[Ss]ix|[Ss]even|[Ee]igh|[Nn]ine)ty)-(?=(?:one|two|three|four|five|six|seven|eight|nine)\b)/g, `$1${BH}`],
   [/\bUS-(?=\$)/g, `US${BH}`],
   // Kurze Vorsilbe (bis drei Buchstaben) bleibt bei ihrem Wort: „US-Recht“, „EU-Text“, „E-Mail“, „in-house“, „opt-out“
   [/(^|[^A-Za-zÄÖÜäöüß-])([A-Za-z]{1,3})-(?=[A-Za-zÄÖÜäöüß]{2,13}(?![A-Za-zÄÖÜäöüß-]))/g, `$1$2${BH}`],

@@ -51,7 +51,7 @@ export default function Stunden() {
       </>} rechts={<>
         <div className="wz-ergebnis"><span>Wiederkehrende Arbeit im Monat</span><b><Lauf wert={wieder} format={(n) => `${zahl(Math.round(n))} Stunden`} /></b><em>{wieder < 1 ? "Hier lohnt sich eine KI noch nicht." : `Das sind ${zahl(Math.round(tage))} Arbeitstage, von ${zahl(Math.round(alle))} Stunden insgesamt.`}</em></div>
         <div className="ki-balken">{teile.map(([n, h]) => <div key={n}><span>{n}</span><i><u style={{ width: `${(h / max) * 100}%` }} /><b style={{ width: `${((h * anteil) / 100 / max) * 100}%` }} /></i><em>{zahl(Math.round(h))} Std.</em></div>)}</div>
-        <div className="wz-hinweis"><p>{teile[0][1] >= teile[1][1] && teile[0][1] >= teile[2][1] ? "Bei Ihnen liegt das meiste am Telefon. Dort würden wir zuerst mitzählen." : teile[1][1] >= teile[2][1] ? "Bei Ihnen liegt das meiste in den Belegen. Das ist der ruhigste Einstieg, weil er ganz im Haus bleibt." : "Bei Ihnen liegt das meiste in den Angeboten. Dort hilft zuerst eine gute Vorlage, danach die KI."}</p></div>
+        {alle >= 1 && <div className="wz-hinweis"><p>{teile[0][1] >= teile[1][1] && teile[0][1] >= teile[2][1] ? "Bei Ihnen liegt das meiste am Telefon. Dort würden wir zuerst mitzählen." : teile[1][1] >= teile[2][1] ? "Bei Ihnen liegt das meiste in den Belegen. Das ist der ruhigste Einstieg, weil er ganz im Haus bleibt." : "Bei Ihnen liegt das meiste in den Angeboten. Dort hilft zuerst eine gute Vorlage, danach die KI."}</p></div>}
       </>} />
       <Beispielgespraech />
     </div>

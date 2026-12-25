@@ -9,7 +9,7 @@ const P: { f: string; a: string; wert: string; woher: string; knopf: string; url
   { f: "Who answers for it?", a: "Director", wert: FIAON_FIRMA.director, woher: "Companies House, list of officers", knopf: "View the officers", url: `${CH}/officers`, merke: "There you can also see the date of appointment." },
   { f: "Where is the registered office?", a: "Address", wert: `${FIAON_FIRMA.strasse}, London`, woher: "Companies House, registered office address", knopf: "Open the register entry", url: CH, merke: "Compare the address with the one on your contract and invoice. They must match." },
   { f: "Can I reach someone there?", a: "Telephone", wert: FIAON_FIRMA.hotline, woher: "Legal notice on fiaon.com", knopf: "Call", url: `tel:${FIAON_FIRMA.hotlineTel}`, merke: "Dial the number before you entrust anything to us, and ask for one of the three names." },
-  { f: "Who is my contracting party?", a: "In every contract", wert: `${FIAON_FIRMA.name}, no. ${FIAON_FIRMA.companyNo}`, woher: "Legal notice and the head of your contract", knopf: "Read the legal notice", url: "https://www.fiaon.com/impressum?bereich=business", merke: "If another name appears there, do not sign, and ask us about it." },
+  { f: "Who is my contracting party?", a: "In every contract", wert: `${FIAON_FIRMA.name}, no. ${FIAON_FIRMA.companyNo}`, woher: "Legal notice and the first lines of your contract", knopf: "Read the legal notice", url: "https://www.fiaon.com/impressum?bereich=business", merke: "If another name appears there, do not sign, and ask us about it." },
 ];
 export default function Nachpruefen() {
   const [i, setI] = useState(0); const [ok, setOk] = useState<number[]>([]); const p = P[i]; const fertig = ok.length === P.length;

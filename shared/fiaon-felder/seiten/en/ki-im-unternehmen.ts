@@ -20,7 +20,7 @@ const s: FeldSeite = {
       punkte: [
         { titel: "Calls", text: "Opening hours, appointments, how far a job has got. The AI also answers after closing time and files every conversation as a short note.", bild: "empfang" },
         { titel: "Emails and messages", text: "It sorts what comes in and writes a draft. Nothing goes out unless you approve it or have allowed it beforehand.", bild: "nacht" },
-        { titel: "Receipts", text: "Read the invoice, take over amount and date, assign it to the right file. Whatever is unclear ends up on a list instead of in the wrong drawer.", bild: "archiv" },
+        { titel: "Receipts", text: "Read the invoice, record amount and date, assign it to the right file. Whatever is unclear ends up on a list instead of in the wrong drawer.", bild: "archiv" },
         { titel: "Quotes", text: "An enquiry and your own templates become a first draft. Costing and signature stay with you.", bild: "mappe" },
       ],
     },

@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, achte Scheibe: Musterblätter stimmen in sich, letzte Funde vom englischen Handy
+
+- **Warum:** Die letzten Gegenprüfer lasen auch die Inhalte der Musterblätter. Danach alle 244 Blätter mit einem Programm geprüft (Balken gegen Beträge, Kurven mit Erklärung, Summen).
+- **Musterblätter (beide Sprachen):** Im Budget-Blatt der Seite „Markteintritt Deutschland und Schweiz“ passen die Balken jetzt zu den Beträgen. Zwei Blätter mit zwei Linien sagen jetzt, welche Linie was zeigt. Im Blatt „Die Zahlen im Verlauf“ steht das richtige Jahr (2024 statt 2023). In Tabellen ist der Bindestrich in „W-9“ nicht mehr so breit wie eine Ziffer.
+- **Handy:** Kein einzelnes Wort mehr auf der letzten Zeile in Karten und Listen; das Telefongespräch auf der KI-Seite beginnt ohne leere Fläche; „US company“, „CHF 100,000“ und „sheet 2“ bleiben zusammen.
+- **Englisch:** „such as a US LLC“ statt „a US LLC, for instance“, „record amount and date“, Spaltenköpfe „M1–6“ bis „M13–18“.
+- **Wo:** `client/src/components/felder/` (`Blatt.tsx`, `feinsatz.ts`, zwei Werkzeuge), `client/src/styles/felder.css`, `shared/fiaon-felder/seiten/`.
+
 ## 25.12.2026 — E-645, siebte Scheibe: Musterblätter im Band in richtiger Größe, Feinsatz erweitert, Funde vom englischen Handy
 
 - **Warum:** Ergebnisse der letzten Gegenprüfer. Von den 27 nachgeprüften englischen Funden sind alle erledigt; am englischen Handy kamen neue Kleinigkeiten dazu.

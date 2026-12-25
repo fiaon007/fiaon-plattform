@@ -11,12 +11,20 @@
      0,12 s später, genau einmal. Nichts hängt per JavaScript am Bildlauf; Tiefe am Bildlauf nur über animation-timeline.
    Töne je Abschnitt: nacht, tiefe, papier. Alles unter .fl, nichts greift nach außen.
    ═══════════════════════════════════════════════════════════════════════════ */
+/* Ersatzschriften, bis Newsreader und Inter geladen sind: Geräteschriften, auf unsere Breite und Höhe gebracht (gemessen an allen Überschriften
+   und Vorspännen, DE und EN). So bricht die Bühne vor und nach dem Schriftwechsel gleich um, vorher sprang sie am Handy um eine Zeile (CLS 0,117).
+   Nur Buchstaben, Ziffern und Satzzeichen; Pfeile und Haken kommen weiter aus der Geräteschrift. */
+@font-face{font-family:"FL Titel Ersatz";src:local("Georgia");size-adjust:96.5%;ascent-override:76.7%;descent-override:26.9%;line-gap-override:0%;font-weight:100 900;unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"FL Titel Ersatz klein";src:local("Georgia");size-adjust:92%;ascent-override:80.4%;descent-override:28.3%;line-gap-override:0%;font-weight:100 900;unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"FL Titel Ersatz Android";src:local("NotoSerif-Regular"),local("Noto Serif Regular"),local("Noto Serif");size-adjust:86%;ascent-override:86%;descent-override:30.2%;line-gap-override:0%;font-weight:100 900;unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"FL Lauf Ersatz";src:local("ArialMT"),local("Arial");size-adjust:106.3%;ascent-override:91.2%;descent-override:22.6%;line-gap-override:0%;font-weight:100 900;unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"FL Lauf Ersatz Android";src:local("Roboto-Regular"),local("Roboto");size-adjust:107.4%;ascent-override:90.3%;descent-override:22.3%;line-gap-override:0%;font-weight:100 900;unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2026}
 .fl{--rand:clamp(20px,4.6vw,88px);--fuge:clamp(8px,1.25vw,20px);--pad:var(--rand);
   --grund:#071226;--glas:#288dfa;--tief:#1d4ed8;--hell:#9cc4ff;
   --aus:cubic-bezier(.22,1,.36,1);--hin:cubic-bezier(.65,0,.35,1);--ruhe:var(--aus);--fest:var(--hin);
   --d1:.16s;--d2:.28s;--d3:.56s;--d4:.9s;--d5:1.4s;
   --r-feld:10px;--r-karte:18px;--r-flaeche:28px;--r-pille:999px;
-  --titel:Newsreader,Georgia,serif;--lauf:Inter,system-ui,sans-serif;
+  --titel:Newsreader,"FL Titel Ersatz","FL Titel Ersatz Android",Georgia,serif;--lauf:Inter,"FL Lauf Ersatz","FL Lauf Ersatz Android",system-ui,sans-serif;
   --bg:#071226;--ink:#dfe9f8;--stark:#fff;--mut:#a3b6d1;--linie:rgb(176 204 245/.16);--linie-2:rgb(176 204 245/.34);--karte:#0d1f3c;--akz:#8fc1ff;--fl:rgb(148 190 255/.07);
   position:relative;background:var(--grund);color:var(--ink);font:400 clamp(16.5px,1.12vw,18.5px)/1.6 var(--lauf);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
 .fl *,.fl *::before,.fl *::after{box-sizing:border-box}
@@ -83,7 +91,7 @@
 .reihe:not(.da):not(.wz-wahl) :is(li,tbody tr){opacity:0}
 .reihe.da:not(.wz-wahl) :is(li,tbody tr){animation:reihe var(--d3) var(--aus) calc(min(var(--i,0),14)*55ms) backwards}
 @keyframes reihe{from{opacity:0;translate:0 14px}}
-@keyframes sanft{from{opacity:0;transform:translateY(14px)}}
+@keyframes sanft{from{opacity:.001;transform:translateY(14px)}}
 
 /* Licht unter dem Zeiger auf Glasflächen (welt.tsx setzt --kx, --ky, --kl) */
 [data-zl]{position:relative;--kl:0}
@@ -96,7 +104,12 @@
 
 /* ── Bühne ── */
 .fl-held{position:relative;min-height:max(620px,100svh);display:flex;flex-direction:column;justify-content:flex-end;background:var(--grund);color:#fff;overflow:hidden;isolation:isolate}
-.held-bild{animation:held-an 2.2s var(--aus) both}@keyframes held-an{from{scale:1.08;opacity:0}}
+@media(max-width:900px){.fl{--titel:Newsreader,"FL Titel Ersatz klein","FL Titel Ersatz Android",Georgia,serif}}
+.held-bild{animation:held-an 2.2s var(--aus) both}@keyframes held-an{from{scale:1.08;opacity:.001}}
+/* Solange der Ladebildschirm steht (html.ld-an, App.tsx StartbuehneWeg), wartet die Eröffnung: Sie beginnt, wenn man sie sieht. Bild und
+   Vorspann stehen dabei schon unsichtbar zart da (held-an und sanft mit .001 statt 0): Sonst zählt Google den größten Inhalt der Seite (LCP) erst,
+   wenn der Ladebildschirm weg ist, 2,6 statt 0,9 Sekunden. */
+.ld-an .fl-held :not(img,video){animation-play-state:paused!important}
 .held-bild::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,rgb(7 18 38/.88),rgb(7 18 38/.76) 18%,rgb(7 18 38/.58) 38%,rgb(7 18 38/.34) 58%,rgb(7 18 38/.1) 78%,transparent 94%),
   linear-gradient(180deg,rgb(7 18 38/.62),rgb(7 18 38/.2) 15%,transparent 32%,transparent 50%,rgb(7 18 38/.46) 74%,rgb(7 18 38/.9) 92%,var(--grund))}

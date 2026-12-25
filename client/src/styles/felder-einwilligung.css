@@ -9,9 +9,11 @@ html.fg-dokument:has(.fl) .ew-karte{
   max-height:calc(100vh - 2*var(--fuge) - env(safe-area-inset-bottom));max-height:calc(100dvh - 2*var(--fuge) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgb(176 204 245/.34) transparent;
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;padding:13px 16px 8px;border:0;border-radius:20px;
   background:var(--ew-grund);color:#c9d8ec;box-shadow:inset 0 0 0 1px rgb(176 204 245/.26),inset 0 1px 0 rgb(255 255 255/.2),0 34px 70px -24px rgb(0 6 26/.85);
-  font:400 13px/1.5 Inter,system-ui,sans-serif;animation:ew-dock .9s .9s cubic-bezier(.22,1,.36,1) both}
-/* Erst steigt die Überschrift auf, dann legt sich die Karte auf ihr Feld. Wer sie selbst öffnet, wartet nicht. */
-@keyframes ew-dock{from{opacity:0;visibility:hidden;transform:translateY(36px)}}
+  font:400 13px/1.5 Inter,system-ui,sans-serif;animation:ew-dock .9s .6s cubic-bezier(.22,1,.36,1) both}
+/* Erst steigt die Überschrift auf, dann legt sich die Karte auf ihr Feld: rasch deckend, damit ihr Text nie über dem des Feldes steht. Bis dahin ist
+   sie ganz unsichtbar (sonst zählt der Wechsel ihres Kleides hinter dem Ladebildschirm als Sprung, CLS 0,27). Wer sie selbst öffnet, wartet nicht. */
+@keyframes ew-dock{from{opacity:0;visibility:hidden;transform:translateY(36px)}26%{opacity:1}}
+html.ld-an.fg-dokument:has(.fl) .ew-karte{animation-play-state:paused}
 html.fg-dokument:has(.fl) .ew-karte:has(.ew-wahl){animation-delay:0s}
 html.fg-dokument:has(.fl-menue.offen) .ew-karte{visibility:hidden;animation:none}
 html.fg-dokument:has(.fl) .ew-karte>*{grid-column:1/-1}

@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, zwölfte Scheibe: auch der Ladebildschirm der Leistungsseiten ist nachtblau, beim Laden springt nichts mehr
+
+- **Ausfall:** Wer eine Leistungsseite öffnete, sah zuerst eineinhalb Sekunden lang einen hellen Bildschirm, dann schlug er auf Nachtblau um. Die Eröffnung der Bühne (die Überschrift steigt auf, das Bild setzt sich) lief dabei zum großen Teil unsichtbar hinter dem Ladebildschirm ab. Kamen die Schriften spät an, brach die Überschrift um und die Seite sprang um eine Zeile (Sprungwert am Handy auf der Übersicht 0,117; Google empfiehlt höchstens 0,1).
+- **Ursache:** Den Ladebildschirm „Flüssiges Glas“ gab es nur in Hell, passend zur hellen Startseite. Die Bühne wusste nichts von ihm. Bis Newsreader und Inter geladen sind, zeigt der Browser Georgia und Arial, und die laufen anders breit.
+- **Ladebildschirm:** Auf den 64 Leistungs-Adressen läuft dasselbe Glas mit derselben Bewegung und derselben Dauer jetzt in Nachtblau, beim ersten Aufruf und beim Seitenwechsel, deutsch und englisch. Danach alles der Reihe nach: Das Glas geht, die Bühne öffnet sich, die Überschrift steigt auf, zuletzt kommt das Cookie-Fenster. Wer am Gerät „weniger Bewegung“ eingestellt hat, sieht ein ruhiges Überblenden.
+- **Schrift:** Bis unsere Schriften da sind, zeigt die Seite Geräteschriften, die auf unsere Breite und Höhe gebracht sind (gemessen an den Überschriften und Vorspännen beider Sprachen). So bricht jede Zeile vorher und nachher gleich um.
+- **Unverändert:** Startseite, `/start`, Ratgeber, Privatseiten, Portal und Büro behalten ihren Ladebildschirm Zeichen für Zeichen.
+- **Abnahme:** Mit dem eigenen Bau auf der echten Adresse gemessen: 64 Seiten, Handy und PC. Größter Sprungwert 0,024 bei stark ausgelastetem Rechner, einzeln nachgemessen höchstens 0,003 (vorher 0,117). Der größte Inhalt steht nach 0,3 bis 1,5 Sekunden, so früh wie vorher oder früher. Bild für Bild angesehen: Handy, PC, Seitenwechsel, weniger Bewegung und Apples WebKit (Technik von Safari). Neuer Prüfstand `scripts/pruef-startbuehne-nacht.ts`: alle 64 Leistungs-Adressen dunkel, 425 andere Seiten hell; er findet 13 von 13 absichtlich eingebauten Fehlern.
+- **Wo:** `shared/fiaon-startbuehne-nacht.ts` (neu), `shared/fiaon-startbuehne.ts`, `server/lib/fiaon-seiten-seo.ts`, `client/src/App.tsx`, `client/src/styles/felder.css`, `client/src/styles/felder-einwilligung.css`, `scripts/pruef-startbuehne-nacht.ts` (neu).
+
 ## 25.12.2026 — E-645, elfte Scheibe: das Cookie-Fenster verdeckt keine Überschrift mehr, jede Bühne passt in jedes Fenster
 
 - **Ausfall:** Wer eine Leistungsseite zum ersten Mal öffnete, sah das weiße Cookie-Fenster mitten auf der Überschrift: am Handy auf allen 32 Seiten, am PC je nach Fenster auf 13 bis 23. Auf den englischen Seiten war es deutsch. Auf flachen Bildschirmen ragte die Bühne unten aus dem Fenster, auf sehr schmalen Handys lief weiße Schrift über weiße Papierbögen.

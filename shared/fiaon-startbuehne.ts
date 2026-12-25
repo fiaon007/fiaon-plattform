@@ -48,11 +48,14 @@ function kopfSkript(): string {
   return `<script>(function(){var d=document.documentElement,p=(location.pathname.replace(/\\/+$/,"")||"/").toLowerCase();if(${OFFICE_BUEHNE.toString()}.test(p))d.className+=" ld-office";else if(${BUSINESS_BUEHNE.toString()}.test(p)||${eigene}.indexOf(p)>-1||/[?&]bereich=business(&|$)/.test(location.search))d.className+=" ld-business";d.className+=" ld-an";setTimeout(function(){d.classList.remove("ld-an")},9000)})()</script>`;
 }
 
+/** Ein Motiv in seiner Hülle, wie es in index.html steht (auch für fiaon-startbuehne-nacht.ts: Der Server tauscht genau dieses Stück). */
+export function motivHtml(m: BuehnenMotiv, welt: string): string {
+  return `<div class="${m.klasse} lader fi-motiv-${welt}" role="status" aria-label="${m.aria}">${m.innen}</div>`;
+}
+
 /** Die Startbühne für den Körper von index.html — vor #root, beide Motive in einer Hülle. */
 export function startbuehneHtml(): string {
-  const motiv = (m: BuehnenMotiv, welt: string) =>
-    `<div class="${m.klasse} lader fi-motiv-${welt}" role="status" aria-label="${m.aria}">${m.innen}</div>`;
-  return `<div id="fi-start">${motiv(MOTIV_PRIVAT, "privat")}${motiv(MOTIV_BUSINESS, "business")}${motiv(MOTIV_OFFICE, "office")}</div>
+  return `<div id="fi-start">${motivHtml(MOTIV_PRIVAT, "privat")}${motivHtml(MOTIV_BUSINESS, "business")}${motivHtml(MOTIV_OFFICE, "office")}</div>
     <noscript><style>#fi-start{display:none}</style></noscript>`;
 }
 

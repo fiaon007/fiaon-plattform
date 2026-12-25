@@ -58,6 +58,7 @@ import { SOZIALE_PROFILE } from "@shared/fiaon-sozial";
 import { markeSvg, MARKE_NAVY } from "@shared/fiaon-marke";
 import { ogBusinessBild, istBusinessPfad } from "@shared/fiaon-og-business-regeln";
 import { BUSINESS_START, PRIVAT_START } from "@shared/fiaon-business-grenze";
+import { startbuehneInNacht } from "@shared/fiaon-startbuehne-nacht";
 import { businessArtikelPfad, REDAKTION_WORTE } from "@shared/fiaon-business-artikel";
 import { businessArtikel, businessArtikelGruppen } from "./fiaon-business-artikel-liste";
 // E-530 Korb A2 (A8): der Datenblock „Dataset“ der Datenseite US-Gebühren und Fristen (Google Dataset Search).
@@ -866,6 +867,8 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   const linkTitel = s.pfad === "/start" ? s.h1 : s.titel;
   let out = kopfEinsetzen(html, { titel: linkTitel, tabTitel: s.titel, beschreibung, url, ld, robots: s.robots, bild, bildAlt, og, sprache, alternativen });
   if (globalKopf) out = businessKopf(out);
+  // E-645 (25.12.2026): Die Leistungsseiten beginnen dunkel — ihr Ladebildschirm auch (dasselbe Glas in Nachtblau, nur auf diesen Adressen).
+  if (s.global === "feld") out = startbuehneInNacht(out, sprache);
   // Der Korpus nur für indexierbare Seiten — ein Login-Formular braucht
   // keinen Vorab-Text, und interne Wege sollen nichts preisgeben.
   if (!s.robots?.includes("noindex")) {

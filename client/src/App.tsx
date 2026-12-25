@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ComponentType } from "react";
 // Stil des Laders steht inline in index.html (E-287, shared/fiaon-startbuehne.ts) — vorher styles/laden.css.
 import { buehnenMotiv, buehneMindestensMs } from "@shared/fiaon-startbuehne";
+import { nachtMotiv } from "@shared/fiaon-startbuehne-nacht";
 import { OfficeStandbild, hatStandbild } from "@/pages/agent/OfficeStandbild";
 import { Umleitung } from "@/components/Umleitung";
 import { Switch, Route, Redirect, useLocation } from "wouter";
@@ -399,7 +400,9 @@ function SeiteLaedt({ pfad }: { pfad: string }) {
   // E-567: Im Office zeigt der Lader das Standbild des hellen Rahmens (gleiche Leiste, ruhige Fläche) statt der
   // dunklen Bühne — der Raumwechsel blitzt nicht mehr (OfficeStandbild.tsx). Ohne Standbild: wie bisher.
   if (hatStandbild(pfad)) return <OfficeStandbild pfad={pfad} />;
-  const m = buehnenMotiv(pfad, typeof window !== "undefined" ? window.location.search : "");
+  // E-645 (25.12.2026): Die Leistungsseiten beginnen dunkel, darum dort dasselbe Glas in Nachtblau (shared/fiaon-startbuehne-nacht.ts).
+  const feld = feldAusPfad(pfad);
+  const m = feld ? nachtMotiv(feld.sprache) : buehnenMotiv(pfad, typeof window !== "undefined" ? window.location.search : "");
   return <div className={`${m.klasse} lader`} role="status" aria-label={m.aria} dangerouslySetInnerHTML={{ __html: m.innen }} />;
 }
 

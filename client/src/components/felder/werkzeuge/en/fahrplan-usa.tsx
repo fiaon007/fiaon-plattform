@@ -48,6 +48,7 @@ const JE: Record<Art, { ziel: string; z: Aufgabe[] }> = {
   ] },
 };
 const WORT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const gross = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const halbe = (h: number) => (h === 1 ? "half a month" : h % 2 === 0 ? `${WORT[h / 2]} month${h === 2 ? "" : "s"}` : `${h === 3 ? "one and a half" : `${WORT[(h - 1) / 2]} and a half`} months`);
 
 function rechne(art: Art, hatLlc: boolean) {
@@ -73,7 +74,7 @@ export default function Zeitachse() {
         <div className="fu-monate" aria-hidden="true"><span />{Array.from({ length: 12 }, (_, i) => <span key={i} className={i + 1 === wunsch ? "wunsch" : ""}>{i + 1}</span>)}</div>
         <ul>{r.zeilen.map((z) => <li key={z.id} className={`${z.puffer === 0 ? "eng" : ""} ${z.id === a.id ? "an" : ""} ${a.vor.includes(z.id) ? "vor" : ""}`}>
           <button type="button" aria-pressed={z.id === a.id} onClick={() => setOffen(z.id)}><span>{z.n}</span><i style={{ "--v": z.von, "--b": z.bis - z.von, "--p": z.puffer, "--w": wunsch * 2 } as CSSProperties}><u /></i><small className="fl-nur">Starts in month {Math.floor(z.von / 2) + 1}, duration {halbe(z.d)}</small></button></li>)}</ul>
-        <div className="fu-detail" key={a.id} aria-live="polite"><h3>{a.n}</h3><p>{a.w}</p><dl><div><dt>Waits for</dt><dd>{a.vor.length ? a.vor.map((v) => r.zeilen.find((z) => z.id === v)!.n).join(", ") : "Nothing; it can begin today"}</dd></div><div><dt>Duration, assumed</dt><dd>{halbe(a.d)}</dd></div><div><dt>Slack</dt><dd>{a.puffer ? halbe(a.puffer) : "None; it sets the date"}</dd></div><div><dt>Responsible</dt><dd>{a.wer}</dd></div></dl></div>
+        <div className="fu-detail" key={a.id} aria-live="polite"><h3>{a.n}</h3><p>{a.w}</p><dl><div><dt>Waits for</dt><dd>{a.vor.length ? a.vor.map((v) => r.zeilen.find((z) => z.id === v)!.n).join(", ") : "Nothing; it can begin today"}</dd></div><div><dt>Duration, assumed</dt><dd>{gross(halbe(a.d))}</dd></div><div><dt>Slack</dt><dd>{a.puffer ? gross(halbe(a.puffer)) : "None; it sets the date"}</dd></div><div><dt>Responsible</dt><dd>{a.wer}</dd></div></dl></div>
       </div>
       <p className="fu-legende"><span className="e">Sets the date</span><span className="p">Has slack</span><span className="w">Your target date</span></p>
     </div>

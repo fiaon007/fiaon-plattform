@@ -7,7 +7,7 @@ type Fach = "handel" | "software" | "fertigung" | "dienst"; type Stil = "nacht" 
 const FACH: Record<Fach, { t: string; bild: string; zeile: string; unter: string; menue: string[]; knopf: string }> = {
   handel: { t: "Handel", bild: "hafen", zeile: "Good things, shipped across the U.S.", unter: "In stock in Florida. Easy returns.", menue: ["Shop", "Shipping", "Contact"], knopf: "Shop now" },
   software: { t: "Software", bild: "loft", zeile: "Less admin. More work done.", unter: "Set up in an afternoon. Built in Europe.", menue: ["Product", "Support", "Contact"], knopf: "See it work" },
-  fertigung: { t: "Fertigung", bild: "halle", zeile: "Built in Europe. Serviced in the U.S.", unter: "Machines, spare parts and people who pick up.", menue: ["Machines", "Service", "Contact"], knopf: "Request a quote" },
+  fertigung: { t: "Fertigung", bild: "halle", zeile: "Built in Europe. Serviced in the\u00a0U.S.", unter: "Machines, spare parts and people who pick up.", menue: ["Machines", "Service", "Contact"], knopf: "Request a quote" },
   dienst: { t: "Dienstleistung", bild: "saal", zeile: "European standards. American hours.", unter: "One team, one contact, clear terms.", menue: ["Services", "Team", "Contact"], knopf: "Book a meeting" },
 };
 const TEILE: { k: Teil; t: string; z: string; takt: string; sie: string }[] = [

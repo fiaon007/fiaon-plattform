@@ -45,7 +45,7 @@ export function Saetze({ text }: { text: string }) {
   return t.length < 2 ? <>{fest(text)}</> : <>{t.map((x, i) => <Fragment key={i}>{i > 0 && " "}<span className="fl-satz">{fest(x)}</span></Fragment>)}</>;
 }
 /** Bilder, die unter altem Namen neu gesetzt wurden: Der Stand sorgt dafür, dass der Browser die neue Datei holt (30 Tage Zwischenspeicher). */
-const BILD_STAND: Record<string, string> = { delaware: "2026-12-24", stadt: "2026-12-24", terrasse: "2026-12-24", etage: "2026-12-24", schaufenster: "2026-12-24" };
+const BILD_STAND: Record<string, string> = { delaware: "2026-12-24", stadt: "2026-12-24", terrasse: "2026-12-24", etage: "2026-12-24", schaufenster: "2026-12-24", tisch: "2026-12-25" };
 /** Filme, die am 24.12.2026 neu geschnitten wurden (vor und zurück statt Überblendung am Schleifen-Ende, die Doppelbilder zeigte). */
 const FILM_STAND = new Set(["delaware", "florida", "ankunft", "stadt", "terrasse", "miami", "wyoming", "bibliothek", "dachstuhl", "lager", "rechner", "sessel", "strasse", "treppe", "zahnrad"]);
 export const useBild = () => { const { bilder } = useWelt(); return (n: string, klein = false) => { const u = `${bilder}/${n}${klein ? "-s" : ""}.webp`; return n.startsWith("p-") ? mitPortraitStand(u) : BILD_STAND[n] ? `${u}?v=${BILD_STAND[n]}` : u; }; };

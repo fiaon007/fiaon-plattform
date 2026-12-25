@@ -15,7 +15,7 @@ const s: FeldSeite = {
   abschnitte: [
     { art: "satz", ton: "tiefe", text: "A good project rarely fails because of the idea. It stalls because a sheet is missing in the third folder, two figures contradict each other and nobody at the table can explain why.", dazu: "A complete file answers the questions before they are asked." },
     {
-      art: "lagen", ton: "nacht", form: "streifen", h2: "Four projects, four different files.", lead: "What your bank wants to know depends on what the money is for. The structure of the file follows the project.",
+      art: "lagen", ton: "nacht", form: "streifen", h2: "Four projects, four\u00a0different files.", lead: "What your bank wants to know depends on what the money is for. The structure of the file follows the project.",
       punkte: [
         { titel: "Machine or plant", text: "The focus is on utilisation, useful life and the contribution to profit. Alongside: two quotes and an installation plan.", bild: "halle" },
         { titel: "Building or site", text: "A long term, a large amount. Building costs, permits and the question of what happens if you move in later than planned.", bild: "werkstatt" },

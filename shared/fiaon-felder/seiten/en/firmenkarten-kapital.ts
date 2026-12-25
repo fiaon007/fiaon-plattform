@@ -41,7 +41,7 @@ const s: FeldSeite = {
       art: "weg", ton: "tiefe", form: "leiter", h2: "Four steps to the institution’s financing offer.",
       schritte: [
         { titel: "Choose the range", zeit: "Your choice", text: "You determine how much your company is to raise and what for. From US$1 million, we accompany you in person in Miami." },
-        { titel: "Check your details", zeit: "Our duty", text: "We verify your identity and screen your details against the sanctions lists. Clause 8 of your agreement lays down both." },
+        { titel: "Check your details", zeit: "Our obligation", text: "We verify your identity and screen your details against the sanctions lists. Clause 8 of your agreement lays down both." },
         { titel: "Prepare the applications", zeit: "Our work", text: "Company papers, figures, project, evidence: we bring everything into one version in which no document contradicts another." },
         { titel: "Weigh the financing offer", zeit: "Your signature", text: "Your company submits the application and chooses which offer it accepts. It concludes the loan agreement in its own name." },
       ],

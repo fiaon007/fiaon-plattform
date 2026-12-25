@@ -10,3 +10,5 @@
 .fkw-kopf i{width:9px;height:9px;border-radius:50%;background:#1f9d61}.fkw-liste .pruefen i{background:#d99014}.fkw-liste .pause i{background:#8fa6bd}.fkw-liste .nein i{background:#cf4040}.fkw-liste .nein b{color:#5d7086}
 .fl .fkw-rechnung{color:#1d4ed8;font-variant-numeric:tabular-nums}.fkw-liste a{justify-self:start;font-size:14.5px;color:var(--mut);border-bottom:1px solid #b9c8d8;padding:18px 0 4px;margin-top:-10px;transition:color .3s}.fkw-liste a:hover{color:#1d4ed8}
 @media(max-width:900px){.fkw-land>div{grid-template-columns:repeat(5,minmax(0,1fr))}.fkw-bahn li{font-size:15px}}
+@media(max-width:560px){.fkw-bahn ol{grid-template-columns:repeat(4,auto);justify-content:space-between;column-gap:8px}.fkw-land legend b{display:inline-block}}
+@media(max-width:350px){.fkw-bahn li{font-size:13px}}

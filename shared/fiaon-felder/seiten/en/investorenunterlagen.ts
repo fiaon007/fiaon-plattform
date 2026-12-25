@@ -60,7 +60,7 @@ const s: FeldSeite = {
       vermerk: "Worked example with an invented company and invented market figures: 9,500 times €410 times twelve months.",
     },
     {
-      art: "vergleich", ton: "tiefe", h2: "Bank or investor: two readers, two files.", lead: "A company may need both, but never the same document.",
+      art: "vergleich", ton: "tiefe", h2: "Bank or investor: two\u00a0readers, two\u00a0files.", lead: "A company may need both, but never the same document.",
       kopf: ["", "Bank file", "Documents for investors"], betont: 2,
       zeilen: [
         ["The core question", "Will the money come back?", "What can this become?"],

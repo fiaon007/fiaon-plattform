@@ -57,7 +57,7 @@ const s: FeldSeite = {
         ["Liability", "The company’s assets", "The company’s assets"],
         ["Company agreement", "Articles of association, notarised", "Operating agreement, freely drafted"],
         ["Register", "Commercial register with list of shareholders", "State register, in some states without the members"],
-        ["Ongoing duty", "Annual accounts, disclosure", "Annual report to the state, Form 5472 to the tax authority"],
+        ["Ongoing obligations", "Annual accounts, disclosure", "Annual report to the state, Form 5472 to the tax authority"],
         ["Tax", "In Germany", "As a rule where the company is actually managed"],
       ],
       fuss: "The outlines of both forms. Your individual case is settled by tax advisers and lawyers who hold their own licences.",

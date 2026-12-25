@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 25.12.2026 — E-645, siebte Scheibe: Musterblätter im Band in richtiger Größe, Feinsatz erweitert, Funde vom englischen Handy
+
+- **Warum:** Ergebnisse der letzten Gegenprüfer. Von den 27 nachgeprüften englischen Funden sind alle erledigt; am englischen Handy kamen neue Kleinigkeiten dazu.
+- **Musterblätter im Seitwärts-Band (13 Seiten, beide Sprachen):** Die Regel für die Bildunterschrift (`.ex-band b`) traf auch Balken und Kennzahlen in den Blättern: Balken fast dreimal so dick, große Zahl zu klein. Gilt jetzt nur noch für die Bildunterschrift. Kennzahl und Beschriftung brechen um, statt das Blatt breiter zu drücken.
+- **Tisch-Bild:** Hinter den Blatt-Stapeln war oben die Tischkante als dunkler Streifen zu sehen. Aus dem Original neu zugeschnitten.
+- **Feinsatz:** Monat und Jahr, AED und weitere Währungen, kurze Vorsilben („in-house“, „opt-out“, „E-Mail“, „US-Steuerberater“) und „day-to-day“ bleiben zusammen. Überschriften dürfen am Bindestrich weiter umbrechen.
+- **Handy:** Fortschrittslinie der Fördermittel stieß englisch zusammen („ApplicationContract“); einzelne Wörter auf der letzten Zeile bei Fragen, Häkchen, Knopf-Karten und Urteilen; Auswahl-Knöpfe auf Handys unter 380 px; große Ziffer im Ablauf-Bild mit Platz zur Kante (WebKit).
+- **Englisch:** „Suitable for“ statt „Suits“, „Gather quotations“, „Ongoing obligations“, zusammengehörige Wörter in fünf Überschriften.
+- **Geprüft auch in WebKit** (Technik von Safari): alle 32 deutschen Seiten in Handybreite ohne Skriptfehler, ohne Überbreite, alles eingeblendet.
+- **Wo:** `client/src/components/felder/` (`feinsatz.ts`, `welt.tsx`, sechs Werkzeuge), `client/src/styles/felder.css`, `client/public/felder/tisch*.webp`, `shared/fiaon-felder/seiten/`.
+
 ## 25.12.2026 — E-645, sechste Scheibe: Filme starten ohne Sprung, Schrift bleibt lesbar, nichts läuft mehr aus seiner Karte
 
 - **Warum:** Gegenprüfung der fünften Scheibe durch unabhängige Prüfer (Code, Texte, alle deutschen und englischen Seiten) und drei eigene Messungen über alle Seiten: Filmstart, Lesbarkeit über Bildern, Überläufe bei Breiten von 320 bis 1920 px.

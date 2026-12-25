@@ -3,18 +3,23 @@
 // Kein Blick zurück in den Ausdrücken (altes Safari kennt ihn nicht) und kein u-Schalter (Bauziel).
 const NB = "\u00a0", BH = "\u2011";
 const MONATE = "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|January|February|March|May|June|July|October|December";
-const EINHEIT = "€|%|\\$|US-\\$|US-Dollar|US\\$|CHF|Franken|Euro|Dollar|Cent|Mio\\.|Mrd\\.|Million(?:en)?|million|billion|Prozent|per cent|Uhr|Std\\.|m²|km|cm|kg|Zoll|inches";
+const EINHEIT = "€|%|\\$|US-\\$|US-Dollar|US\\$|CHF|AED|GBP|EUR|USD|Franken|Euro|Dollar|Cent|Mio\\.|Mrd\\.|Million(?:en)?|million|billion|Prozent|per cent|Uhr|Std\\.|m²|km|cm|kg|Zoll|inches";
 /** Geschützte Leerzeichen: gelten überall. */
 const LEER: [RegExp, string][] = [
   [new RegExp(`(\\d) (?=(?:${EINHEIT})(?![A-Za-zÄÖÜäöüß]))`, "g"), `$1${NB}`],
   [/(Mio\.|Mrd\.) (?=€|US|\$|Euro|Dollar)/g, `$1${NB}`],
   [/(§§?|\bArt\.|\bArtikel|\bArticle|\bNr\.|\bNo\.|\bAbs\.|\bAbsatz|\bSection|\bForm|\bFormular) (?=\d|SS-|W-|I-\d)/g, `$1${NB}`],
   [new RegExp(`(\\d\\.?) (?=(?:${MONATE})(?![A-Za-zäöüß]))`, "g"), `$1${NB}`],
+  [new RegExp(`(${MONATE}) (?=\\d{4}(?!\\d))`, "g"), `$1${NB}`],
   [/\b([zudio])\. (?=[BhaÄäU]\.)/g, `$1.${NB}`],
 ];
 /** Geschützte Bindestriche: nur im Fließtext. Überschriften sind am Handy groß, dort muss „US-Steuerberater“ umbrechen dürfen (am PC hält Saetze sie zusammen). */
 const STRICH: [RegExp, string][] = [
-  [/\bUS-(?=\$|[A-Za-zÄÖÜäöüß]{2,13}(?![A-Za-zÄÖÜäöüß]))/g, `US${BH}`],
+  [/\bday-to-day\b/g, `day${BH}to${BH}day`],
+  [/\bUS-(?=\$)/g, `US${BH}`],
+  // Kurze Vorsilbe (bis drei Buchstaben) bleibt bei ihrem Wort: „US-Recht“, „EU-Text“, „E-Mail“, „in-house“, „opt-out“
+  [/(^|[^A-Za-zÄÖÜäöüß-])([A-Za-z]{1,3})-(?=[A-Za-zÄÖÜäöüß]{2,13}(?![A-Za-zÄÖÜäöüß-]))/g, `$1$2${BH}`],
+  [/\b([a-z]{4,6})-(?=(?:out|up|off|in|by|back|house)(?![a-z-]))/g, `$1${BH}`],
   [/\b(W|SS|I|E|L|H|B)-(?=\d)/g, `$1${BH}`],
   [/(8BEN)-(?=E\b)/g, `$1${BH}`],
   [/(\d{4})-(?=[A-Z]{1,3}(?![A-Za-z]))/g, `$1${BH}`],

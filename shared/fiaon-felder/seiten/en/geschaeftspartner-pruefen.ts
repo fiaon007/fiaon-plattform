@@ -49,7 +49,7 @@ const s: FeldSeite = {
       art: "vergleich", ton: "nacht", h2: "Short or in-depth.", betont: 2,
       kopf: ["", "Short check", "In-depth check"],
       zeilen: [
-        ["Suits", "Delivery, lease, new customer", "Advance payment, shareholding, buying a company, long-term commitment"],
+        ["Suitable for", "Delivery, lease, new customer", "Advance payment, shareholding, buying a company, long-term commitment"],
         ["Register and representation", "Country where the company is based", "All countries involved, including the chain of owners"],
         ["Accounts", "The last two", "Five years over time"],
         ["Sanctions lists", "Company and management", "Owners and shareholdings in addition"],

@@ -60,7 +60,7 @@ const s: FeldSeite = {
       art: "vergleich", ton: "papier", h2: "Three ways of selling in the US.", betont: 2,
       kopf: ["", "Direct from Europe", "Your own US company", "Through a distribution partner"],
       zeilen: [
-        ["Suits", "First tests and one-off items", "Ongoing sales to business customers", "Goods that need explaining and servicing"],
+        ["Suitable for", "First tests and one-off items", "Ongoing sales to business customers", "Goods that need explaining and servicing"],
         ["The customer contracts with", "Your business in Europe", "Your US company", "The partner"],
         ["Liability", "Reaches back to the parent company", "Rests first with the US company", "Shared, depending on the contract"],
         ["Import", "Often with the recipient, which prompts queries", "In your hands", "With the partner"],
@@ -73,7 +73,7 @@ const s: FeldSeite = {
       aufgaben: [["Provide the product list and two years of figures", "sie"], ["Choose the target region and customer group", "sie"], ["Narrow the market and list possible customers", "fiaon"], ["Classify the goods and confirm duty rates", "partner"], ["Work back from the shelf to your margin", "fiaon"], ["Review liability questions and contracts", "partner"], ["Describe the insurance needs and collect quotes", "fiaon"], ["Place the policies", "partner"], ["Draw up the budget and timeline", "fiaon"], ["Present the roadmap in your company", "fiaon"], ["Sign off the budget and set the start date", "sie"]],
     },
     {
-      art: "umfang", h2: "One plan, handed over complete.",
+      art: "umfang", h2: "One plan, handed\u00a0over complete.",
       text: "If you then form your US company with us, we carry over every detail from the roadmap. You tell us nothing twice.",
       enthalten: ["Timeline with tasks, predecessors and owners", "Costing for three products", "Budget for twelve months on two assumptions", "List of thirty possible customers or retailers", "Review session with your team"],
       nicht: ["Customs charges and binding rulings from the authorities", "Contracts and legal questions; these go to a US attorney", "Testing and certification by standards bodies", "Carrying out the tasks"],

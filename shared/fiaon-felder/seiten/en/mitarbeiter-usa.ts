@@ -45,7 +45,7 @@ const s: FeldSeite = {
       kopf: ["", "Employer of record", "Your own US company", "Independent contractor"],
       zeilen: [
         ["Who is the employer?", "The provider; you give the instructions", "Your company", "No one; it is a contract for services"],
-        ["Suits", "One or two positions, a market test", "Several positions, an office of your own", "Clearly defined projects"],
+        ["Suitable for", "One or two positions, a market test", "Several positions, an office of your own", "Clearly defined projects"],
         ["US company needed", "No", "Yes, with tax number", "No"],
         ["Registrations", "With the provider", "Federal and state", "None as an employer"],
         ["Running costs", "A monthly surcharge", "Payroll and insurance", "The contractor’s fee only"],

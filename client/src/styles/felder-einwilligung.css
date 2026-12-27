@@ -39,6 +39,12 @@ html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-mehr{display:inline-block;whi
 html.fg-dokument:has(.fl) .ew-karte[data-kurz] .ew-fest{display:block;grid-row:5;grid-column:1/-1;justify-self:end;margin-top:5px;font-size:0;white-space:nowrap}
 html.fg-dokument:has(.fl) .ew-karte .ew-fest a{font-size:12.5px;line-height:28px}html.fg-dokument:has(.fl) .ew-karte .ew-fest a+a::before{content:"·";display:inline-block;margin:0 7px}
 @media(max-width:389px){html.fg-dokument:has(.fl) .ew-karte .ew-fest a:first-child{display:none}html.fg-dokument:has(.fl) .ew-karte .ew-fest a+a::before{content:none}html.fg-dokument:has(.fl) .ew-karte h2{font-size:17px}}
+/* Am Handy liegt die Karte auf beiden Feldern der Bühne. Solange blenden wir sie aus: Sonst schaute oben oder unten ein weißer Rand hervor (je nach Breite,
+   Sprache und Schriftgröße). Mit dem ersten Rollen (die Leiste wird zu Glas) oder nach der Wahl erscheinen sie. Vorleseprogramme und Tastatur erreichen sie immer. */
+@media(max-width:900px),(max-width:999px) and (max-height:500px){
+  html.fg-dokument .fl-held .fl-zwei{transition:opacity .4s cubic-bezier(.22,1,.36,1)}
+  html.fg-dokument:has(.ew-karte):not(:has(.fl-leiste.glas)) .fl-held .fl-zwei:not(:focus-within){opacity:0}
+}
 /* Offen und ganz: Die Karte wächst bis zum Fensterrand und rollt dann selbst, die Knöpfe bleiben stehen. */
 html.fg-dokument:has(.fl) .ew-karte:is([data-ganz],:has(.ew-wahl)) .ew-knoepfe{position:sticky;bottom:0;z-index:1;margin-inline:-15px;padding:9px 15px;margin-top:4px;background:var(--ew-grund)}
 

@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 27.12.2026 — E-645, dreizehnte Scheibe: kein weißer Rand mehr am Cookie-Fenster, Team-Bühne mit freien Köpfen
+
+- **Ausfall:** Beim ersten Besuch am Handy schaute über dem Cookie-Fenster ein weißer Streifen des Feldes „Gespräch vereinbaren“ hervor: bei 390 px Breite auf je einer Seite in Deutsch und Englisch, bei 344 px auf fünf deutschen und 30 von 32 englischen Seiten. Quer gehalten lugte das Feld unten heraus. Auf „Über uns“ lief am PC die Zeile unter Florentines Namen über ihre Haare, und die Aufgaben der beiden anderen sah nur, wer mit der Maus darauf zeigte.
+- **Ursache:** Das Fenster ist so hoch wie zwei Felder mit kurzem Text. Bricht ein Text um, sind die Felder höher. Bei den Porträts brachen die Namen um und schoben die Zeile darunter ins Bild.
+- **Cookie-Fenster:** Solange es auf beiden Feldern liegt, sind sie ausgeblendet. Mit dem ersten Rollen oder nach der Wahl erscheinen sie sanft. Vorleseprogramme erreichen sie immer. Am PC bleibt „Gespräch vereinbaren“ neben dem Fenster stehen wie bisher.
+- **Texte:** Fünf zu lange Zeilen in den Feldern sind gekürzt (Deutsch: Fristen; Englisch: E-2, Kapital, Firmenkauf, Angebot), auf sehr schmalen Handys rückt der Pfeil etwas zur Seite. So passt jede in eine Zeile.
+- **Über uns:** Alle drei Namen stehen in einer Zeile, die Aufgabe steht bei jedem darunter, die Köpfe sind frei.
+- **Abnahme:** Mit dem eigenen Bau auf der echten Adresse gemessen: 64 Seiten in 15 Fenstergrößen, hoch und quer, kein halb verdecktes Feld mehr, nach der Wahl stehen die Felder auf allen 64 Seiten da. Team-Bühne in 96 Fenstergrößen und beiden Sprachen: kein Text ragt heraus, keiner bricht beim Zeigen um.
+- **Wo:** `client/src/styles/felder-einwilligung.css`, `client/src/styles/felder.css`, `shared/fiaon-felder/worte.ts`, `shared/fiaon-felder/seiten/` (us-pflichten, ueber-uns), `shared/fiaon-felder/seiten/en/` (businessplan-e2-visum, firmenkarten-kapital, firmenkauf, ueber-uns).
+
 ## 25.12.2026 — E-645, zwölfte Scheibe: auch der Ladebildschirm der Leistungsseiten ist nachtblau, beim Laden springt nichts mehr
 
 - **Ausfall:** Wer eine Leistungsseite öffnete, sah zuerst eineinhalb Sekunden lang einen hellen Bildschirm, dann schlug er auf Nachtblau um. Die Eröffnung der Bühne (die Überschrift steigt auf, das Bild setzt sich) lief dabei zum großen Teil unsichtbar hinter dem Ladebildschirm ab. Kamen die Schriften spät an, brach die Überschrift um und die Seite sprang um eine Zeile (Sprungwert am Handy auf der Übersicht 0,117; Google empfiehlt höchstens 0,1).

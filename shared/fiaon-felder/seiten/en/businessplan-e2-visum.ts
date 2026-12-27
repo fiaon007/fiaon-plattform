@@ -10,7 +10,7 @@ const s: FeldSeite = {
     form: "akte", bild: "flugsteig", film: "flugsteig", alt: "Empty departure gate in the morning, a single suitcase in front of the glass front, an aircraft standing outside.", lage: "40% 60%",
     h1: "The plan behind", h1b: "your application.",
     lead: "Anyone moving to the US as an entrepreneur on an E-2 visa has to show that the business is viable. We write the business plan and the figures; your US immigration attorney files the application.",
-    werkzeug: { titel: "Check your documents", zeile: "What is there, what is missing, who supplies it" },
+    werkzeug: { titel: "Check your documents", zeile: "What you have and what is missing" },
   },
   abschnitte: [
     { art: "satz", ton: "tiefe", text: "At the consulate, your plan is read by someone who does not know you, does not know your sector and still has many files ahead of them that day. They are looking for three answers: Is the money committed? Can the business sustain itself? Does it create jobs?", dazu: "We build the structure around that. Each of the three answers comes first, the evidence behind it." },

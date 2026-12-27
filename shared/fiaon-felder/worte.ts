@@ -47,7 +47,7 @@ const de = {
 };
 const en: typeof de = {
   leistungen: "Services", schliessen: "Close", menue: "All services", marke: "FIAON Global, to the home page",
-  handlung: { gespraech: { titel: "Arrange a call", zeile: "Thirty minutes with us. Free\u00a0of\u00a0charge." }, angebot: { titel: "Request your proposal", zeile: "Your fee, your contract, readable\u00a0online." } },
+  handlung: { gespraech: { titel: "Arrange a call", zeile: "Thirty minutes with us. Free\u00a0of\u00a0charge." }, angebot: { titel: "Request your proposal", zeile: "Fee and contract, readable\u00a0online." } },
   ansehen: "View service", alle: "All services", passt: "Closely related.", quellen: "Sources for this page, as at December 2026",
   enthalten: "Included", nichtEnthalten: "Not included", filtern: "Filter tasks", aufgabe: ["task", "tasks"], sie: "You",
   weiter: "Next", zurueck: "Back", werkzeugFolgt: "Tool to follow.", muster: "Sample", erfunden: "Invented details", ampel: { gruen: "clear", gelb: "to clarify", rot: "critical" },

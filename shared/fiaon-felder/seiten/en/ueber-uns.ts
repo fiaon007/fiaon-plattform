@@ -9,9 +9,9 @@ const s: FeldSeite = {
   held: {
     form: "geteilt", bild: "strasse", alt: "Three people lead FIAON Global.",
     bilder: [
-      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Client calls and client care", ziel: "#k-anlaesse" },
+      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Client calls and care", ziel: "#k-anlaesse" },
       { bild: "p-justin", name: "Justin Schwarzott", zeile: "Founder and director", nachweis: "Portrait created with AI", ziel: "#k-anlaesse" },
-      { bild: "p-daniel", name: "Daniel Stripling", zeile: "Your first contact on the telephone", ziel: "#k-anlaesse" },
+      { bild: "p-daniel", name: "Daniel Stripling", zeile: "First contact by telephone", ziel: "#k-anlaesse" },
     ],
     h1: "Three names,", h1b: "one firm.",
     lead: "FIAON Global is an international business consultancy based in London. We are young, we are few, and you know who you are speaking to.",

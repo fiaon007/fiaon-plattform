@@ -12,7 +12,7 @@ const s: FeldSeite = {
     form: "mitte", bild: "stadt", film: "stadt", alt: "View down a street canyon of high-rise buildings to the sea, morning light.",
     h1: "Capital for your", h1b: "US company.",
     lead: "You choose the range, from US$50,000 to US$1,000,000. We prepare every application in full and support your company on its way to financing.",
-    werkzeug: { titel: "Plan the use of funds", zeile: "Choose the capital range, see the items" },
+    werkzeug: { titel: "Plan the use of funds", zeile: "Choose a range, see the items" },
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "An institution does not read intentions. It reads documents: whether they are complete, whether they fit together and whether someone answers its queries.", dazu: "Exactly these three things are our part of the work." },

@@ -10,7 +10,7 @@ const s: FeldSeite = {
     form: "horizont", bild: "nacht", alt: "Hochhäuser am Wasser bei Nacht, ihre Lichter spiegeln sich im Fluss.", lage: "50% 55%",
     h1: "Drei Behörden,", h1b: "ein Kalender.",
     lead: "Bundesstaat, IRS und Finanzamt erwarten jedes Jahr Meldungen, auch ohne Umsatz. Wir führen die Termine und reichen ein.",
-    werkzeug: { titel: "Fristen anzeigen", zeile: "Bundesstaat und Gründungsmonat wählen" },
+    werkzeug: { titel: "Fristen anzeigen", zeile: "Nach Staat und Gründungsmonat" },
   },
   abschnitte: [
     {

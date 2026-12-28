@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 28.12.2026 — E-655, zweiter Nachtrag: Der Versand bringt den Dienst nicht mehr an die Speichergrenze
+
+- **Ausfall:** Um 20:37 Uhr wurde der Dienst neu gestartet, weil der Arbeitsspeicher voll war (4 GB). Der laufende Versand der Einladung brach mitten in der zweiten Portion ab, die nächsten Läufe an diesem Abend fielen aus.
+- **Ursache:** Die Hilfsfunktionen für Berliner Zeit legten bei jedem Aufruf ein neues Datums-Werkzeug an (`Intl.DateTimeFormat`). Es liegt außerhalb des normalen Speichers und wird spät weggeräumt. Eine Suche nach freien Terminen brauchte über 800 davon, und der Versand sucht vor jeder Mail.
+- **Fix:** Jedes Werkzeug wird einmal angelegt und danach geteilt. Das hilft allen Stellen, die Berliner Zeit rechnen, nicht nur dem Versand.
+- **Abnahme:** Alte und neue Funktionen an 30.035 Zeitpunkten verglichen (mit beiden Zeitumstellungen und kaputten Eingaben), keine Abweichung. Belastungstest mit 600 Terminsuchen vorher und nachher. Eine neue Prüfung schlägt an, wenn wieder jemand ein Werkzeug in einer Funktion anlegt.
+- **Wo:** `server/lib/fiaon-time.ts`, `shared/fiaon-vorsorge.ts`, `scripts/pruef-vorsorge.ts`.
+
 ## 28.12.2026 — E-655, Nachtrag: Einladung und Terminseite neu geordnet, der Knopf kommt sofort
 
 - **Ausfall:** In der Einladung stand der Knopf erst nach fünf Absätzen und der Unterschrift. Auf der Terminseite lagen zwischen dem Auftakt und dem Buchen zwei bis drei Bildschirme, am Handy verdeckte das Namensschild das Gesicht des Partners, Themen gab es dort doppelt (Wischkarten und Knöpfe), und der Kalender zeigte am Monatsende fast nur graue Tage.

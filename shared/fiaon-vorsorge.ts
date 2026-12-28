@@ -445,12 +445,12 @@ export const VORSORGE_TAKT_MINUTEN = 30;
 /** Läufe an einem Sendetag, wenn der Takt zur vollen und halben Stunde läuft: 09:00 … 18:30 = 20. */
 export const VORSORGE_LAEUFE_JE_TAG = Math.floor((VORSORGE_SENDE_BIS_MIN - VORSORGE_SENDE_AB_MIN) / VORSORGE_TAKT_MINUTEN);
 
+/** Einmal angelegt, immer wieder benutzt (wie in server/lib/fiaon-time.ts): Der Takt fragt die Uhrzeit vor jeder Mail. */
+const FMT_BERLIN_MINUTEN = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false });
 /** Minuten seit Mitternacht in Berlin — über formatToParts. −1, wenn nicht lesbar (im Zweifel gilt Nachtruhe). */
 export function vorsorgeBerlinMinuten(jetzt: Date = new Date()): number {
   let teile: Intl.DateTimeFormatPart[];
-  try {
-    teile = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(jetzt);
-  } catch { return -1; }
+  try { teile = FMT_BERLIN_MINUTEN.formatToParts(jetzt); } catch { return -1; }
   const h = Number(teile.find((p) => p.type === "hour")?.value);
   const m = Number(teile.find((p) => p.type === "minute")?.value);
   if (!Number.isFinite(h) || !Number.isFinite(m)) return -1;

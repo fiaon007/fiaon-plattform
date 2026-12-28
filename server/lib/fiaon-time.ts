@@ -11,20 +11,24 @@
 // angezeigt — unabhängig von Server-Zeitzone oder Standort des Betrachters.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ── DIE FORMATIERER: EINMAL ANGELEGT, IMMER WIEDER BENUTZT (28.12.2026, E-655 zweiter Nachtrag) ──
+// Bis heute legte jeder Aufruf einen neuen Intl.DateTimeFormat an. Der liegt außerhalb des JavaScript-Speichers, die
+// Müllabfuhr sieht ihn kaum: Eine einzige Suche nach freien Terminen brauchte über 800 davon, ein Versandlauf fragt sie
+// hunderte Male. Der Dienst lief dabei bis an die Speichergrenze und wurde neu gestartet. Wer hier eine Zeitfunktion
+// ergänzt: den Formatierer oben anlegen, nie in der Funktion. Er hat keinen Zustand und darf geteilt werden.
+const BERLIN = "Europe/Berlin";
+const FMT_OFFSET = new Intl.DateTimeFormat("en-US", {
+  timeZone: BERLIN, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+});
+/** en-CA liefert das ISO-Format YYYY-MM-DD. */
+const FMT_ISO_TAG = new Intl.DateTimeFormat("en-CA", { timeZone: BERLIN, year: "numeric", month: "2-digit", day: "2-digit" });
+const FMT_DATUM = new Intl.DateTimeFormat("de-DE", { timeZone: BERLIN, weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+const FMT_UHRZEIT = new Intl.DateTimeFormat("de-DE", { timeZone: BERLIN, hour: "2-digit", minute: "2-digit" });
+
 /** Offset (in Minuten) von Europe/Berlin gegenüber UTC zum gegebenen Zeitpunkt (DST-sicher). */
 export function berlinOffsetMinutes(at: Date): number {
-  const dtf = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Europe/Berlin",
-    hour12: false,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
   const p: Record<string, string> = {};
-  for (const part of dtf.formatToParts(at)) p[part.type] = part.value;
+  for (const part of FMT_OFFSET.formatToParts(at)) p[part.type] = part.value;
   const hour = p.hour === "24" ? "0" : p.hour;
   const asBerlin = Date.UTC(+p.year, +p.month - 1, +p.day, +hour, +p.minute, +p.second);
   return Math.round((asBerlin - at.getTime()) / 60000);
@@ -103,10 +107,7 @@ export function pruefeTerminZukunft(outcome: string, scheduledAt: string | null 
  * gegen die alle Kennzahlen rechnen.
  */
 export function berlinToday(at: Date = new Date()): string {
-  // en-CA liefert das ISO-Format YYYY-MM-DD.
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(at);
+  return FMT_ISO_TAG.format(at);
 }
 
 /** Klartext-Anzeige eines Zeitpunkts in Berlin-Zeit, z. B. „Mi, 15.07.2026 um 12:30 Uhr". */
@@ -132,19 +133,9 @@ export function formatBerlin(at: Date | string | null | undefined, withTime = tr
   if (!at) return "—";
   const d = typeof at === "string" ? new Date(at) : at;
   if (isNaN(d.getTime())) return "—";
-  const date = new Intl.DateTimeFormat("de-DE", {
-    timeZone: "Europe/Berlin",
-    weekday: "short",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(d);
+  const date = FMT_DATUM.format(d);
   if (!withTime) return date;
-  const time = new Intl.DateTimeFormat("de-DE", {
-    timeZone: "Europe/Berlin",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d);
+  const time = FMT_UHRZEIT.format(d);
   return `${date} um ${time} Uhr`;
 }
 
@@ -193,9 +184,7 @@ export function berlinFristEnde(tage: number, ab: Date = new Date()): Date {
 
 /** Datum in Berlin als „YYYY-MM-DD". */
 export function berlinDatum(at: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(at);
+  return FMT_ISO_TAG.format(at);
 }
 
 /** Wochentag nach ISO in Berlin: 1 = Montag … 7 = Sonntag. */

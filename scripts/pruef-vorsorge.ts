@@ -335,6 +335,19 @@ async function main() {
   }
 
   // ═════════════════════════════════════════════════════════════════════════
+  console.log("\n5c · Speicher: Datums-Formatierer werden geteilt, nicht je Aufruf angelegt (28.12.2026)");
+  {
+    const zeit = readFileSync("server/lib/fiaon-time.ts", "utf8");
+    ok(!/^[ \t]+.*new Intl\.DateTimeFormat\(/m.test(zeit.replace(/^\s*\/\/.*$/gm, "")), "fiaon-time.ts: kein neuer Formatierer innerhalb einer Funktion");
+    const Z = await import("../server/lib/fiaon-time"); const S = await import("../shared/fiaon-vorsorge");
+    const Echt = Intl.DateTimeFormat; let neu = 0;
+    (Intl as any).DateTimeFormat = new Proxy(Echt, { construct(z, w) { neu++; return Reflect.construct(z, w); }, apply(z, s, w) { neu++; return Reflect.apply(z, s, w); } });
+    try {
+      for (let i = 0; i < 200; i++) { const b = Z.berlinZeitpunkt("2027-01-04", 540 + i); Z.formatBerlin(b); Z.berlinToday(b); Z.berlinDatum(b); S.vorsorgeBerlinMinuten(b); }
+    } finally { (Intl as any).DateTimeFormat = Echt; }
+    ok(neu === 0, "200 Termine durchgerechnet: kein einziger neuer Formatierer", neu);
+  }
+
   console.log("\n6 · Tür, Verdrahtung, Texte");
   // ═════════════════════════════════════════════════════════════════════════
   ok(/\(eventType === "vorsorge_ueberblick" \|\| eventType === "vorsorge_erinnerung" \|\| eventType === "vorsorge_bonitaet"\)\) \{\s*let sperre: string \| null;[\s\S]{0,400}vorsorgeTuerSperre\(personId, [^)]*\)[\s\S]{0,120}catch \(e\) \{\s*sperre = `Sperre: Prüfung nicht möglich/.test(mw), "Tür: ohne Freigabe/Kreis/Sperrprüfung keine Mail — bei einer Störung geschlossen");

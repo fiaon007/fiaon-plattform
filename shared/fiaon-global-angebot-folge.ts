@@ -9,9 +9,9 @@
 // bleiben Byte für Byte gleich, ihre Prüfsummen auch.
 //
 // WAS HIER NICHT GEÄNDERT WERDEN DARF (E-646):
-//   · Ziffer 6 trägt eine eigene Überschrift, und bei der Unterschrift steht ein EIGENES, nicht vorangekreuztes Pflicht-Kästchen
-//     mit demselben Inhalt. Eine Verbraucherin oder ein Verbraucher verzichtet hier auf einen möglichen Zahlungsanspruch; eine
-//     versteckte Klausel hielte nicht (§ 305c BGB) und wäre auch nicht fair. Der Prüfstand hält beides fest.
+//   · Ziffer 6 trägt eine eigene Überschrift und nennt den Betrag. Eine Verbraucherin oder ein Verbraucher verzichtet hier auf
+//     einen möglichen Zahlungsanspruch; eine versteckte Klausel hielte nicht (§ 305c BGB). Der Prüfstand hält das fest.
+//   · Bei der Unterschrift steht dazu KEIN eigenes Kästchen und kein Hinweis (Justin 28.12.2026: nur im Vertrag). Nicht wieder einbauen.
 //   · Bei einem Widerruf gilt der bisherige Vertrag samt Garantie unverändert weiter.
 //
 // DATENSCHUTZ: Das Repo ist öffentlich (E-242). Kunde, Namen, Beträge und der bisherige Vertrag stehen NUR in der Datenbank
@@ -84,8 +84,6 @@ export interface FolgeAnnahmeEingabe {
   llc: FolgeLlcWahl;
   sofortBeginn: boolean;
   gelesen: true;
-  /** Das eigene Kästchen zu Ziffer 6 — ohne „true“ nimmt der Server den Vertrag nicht an. */
-  garantieEntfaellt: true;
   unterschrift: FirmaUnterschriftEingabe;
 }
 
@@ -93,7 +91,7 @@ const LAND_NAME: Record<string, string> = { DE: "Deutschland", AT: "Österreich"
 const anschrift = (k: FolgeKunde): string => `${k.strasse}, ${k.plz} ${k.ort}, ${LAND_NAME[k.land] ?? k.land}`;
 const p = (text: string): AngebotAbsatz => ({ art: "p", text });
 const liste = (zeilen: string[], einleitung?: string): AngebotAbsatz => (einleitung ? { art: "liste", einleitung, zeilen } : { art: "liste", zeilen });
-/** Der Betrag der Garantie — er steht in Ziffer 3, Ziffer 6 und im Kästchen immer gleich. */
+/** Der Betrag der Garantie — er steht in Ziffer 3 und Ziffer 6 immer gleich. */
 export const folgeGezahlt = (par: Pick<FolgeParameter, "bisher">): string => begleitEur(par.bisher.gezahltCents);
 const betrag = (par: FolgeParameter): string => begleitEur(par.betragCents);
 const staatTexte = (par: Pick<FolgeParameter, "bundesstaat" | "staatenFassung">): AngebotStaatTexte | null => angebotStaatTexte(par.bundesstaat, par.staatenFassung);
@@ -235,11 +233,6 @@ function unterschriftHtml(u: BegleitUnterschriftVermerk): string {
     : `<span class="gv-unterschrift-getippt" style="display:block;font-family:'Mrs Saint Delafield','Snell Roundhand','Apple Chancery','Dancing Script',cursive;font-size:30px;line-height:1.1;color:#1b3866;margin:4px 0 2px">${escHtml(u.name ?? "")}</span>`;
   return `${zeichen}<span class="gv-leise" style="font-size:8pt">Unterschrift (${art})</span>`;
 }
-/** Das Kästchen zu Ziffer 6: EIN Text für Seite, Annahmevermerk und Prüfstand. */
-export function folgeGarantieKaestchen(par: FolgeParameter): string {
-  const summe = folgeGezahlt(par);
-  return `Ich habe verstanden: Mit diesem Vertrag entfällt die Geld-zurück-Garantie aus meinem bisherigen Vertrag vom ${begleitTag(par.bisher.vom)} (Ziffer 6). Ich kann daraus keine Erstattung der gezahlten ${summe} mehr verlangen, und für die neue Gesellschaft gibt es keine Geld-zurück-Garantie. Im Gegenzug gründet FIAON die neue Gesellschaft auf eigene Kosten.`;
-}
 export const FOLGE_SOFORT_BEGINN =
   "Ich verlange ausdrücklich, dass FIAON vor Ablauf der Widerrufsfrist mit der Gründung beginnt. Mir ist bekannt, dass mein Widerrufsrecht erlischt, wenn FIAON den Vertrag vollständig erfüllt hat.";
 export const FOLGE_GELESEN = "Ich habe den Vertrag mit der Widerrufsbelehrung gelesen und bin einverstanden.";
@@ -259,7 +252,6 @@ function annahmeBlock(d: FolgeDaten, a: FolgeAnnahmeVermerk | null): string {
   return `${spalten}
 <div class="gv-annahme"><h3>Annahmevermerk</h3><p>Angenommen am ${zeitText(a.am)} mit dem Knopf „${FOLGE_KNOPF}“.</p><ul>
 <li>Name der neuen Gesellschaft: ${escHtml(w.wunsch)}${ausweich.length ? ` — Ausweichnamen in dieser Reihenfolge: ${ausweich.map(escHtml).join(", ")}` : " — ohne Ausweichnamen"}</li>
-<li>Gesondert angekreuzt (Ziffer 6): „${escHtml(folgeGarantieKaestchen(d.parameter))}“</li>
 <li>Angekreuzt: „${escHtml(FOLGE_GELESEN)}“</li>
 <li>${a.wahl.sofortBeginn ? `Angekreuzt: „${escHtml(FOLGE_SOFORT_BEGINN)}“` : "Beginn nach Ablauf der Widerrufsfrist (kein früherer Beginn verlangt)"}</li>
 </ul><p class="gv-leise">IP-Adresse ${escHtml(a.ip)} · Prüfsumme des Vertragstextes (SHA-256): <span class="hash">${escHtml(a.hash)}</span></p></div>`;
@@ -292,8 +284,8 @@ export function folgeVertragInhalt(d: FolgeDaten): { anker: string; marke: strin
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE SEITE — wenig Text, geführt: Begrüßung · Name · So geht es weiter · Investition · Vertrag · Unterschrift
-// Die Geld-zurück-Garantie ist hier kein Thema der Gestaltung (Justin 28.12.2026: nur im Vertrag); sie steht in Ziffer 6 und im
-// Kästchen bei der Unterschrift. Der Satz im Vertragsabschnitt führt zu Ziffer 4 bis 6.
+// Die Geld-zurück-Garantie ist hier kein Thema der Gestaltung (Justin 28.12.2026: nur im Vertrag); sie steht in
+// Ziffer 6. Der Satz im Vertragsabschnitt führt zu Ziffer 4 bis 6.
 // ═══════════════════════════════════════════════════════════════════════════
 export interface FolgeSeite {
   hero: { auge: string; titel: string; lead: string; punkte: string[]; knopf: string; staat: string };
@@ -384,7 +376,6 @@ export function folgeUebersicht(d: FolgeDaten): { titel: string; zeilen: { label
 }
 export interface FolgeAnnahmeTexte {
   titel: string; sub: string;
-  garantieTitel: string; garantie: string;
   gelesen: string;
   sofortBeginn: string; sofortBeginnUnter: string;
   unterschrift: FirmaAnnahmeTexte["unterschrift"];
@@ -395,8 +386,6 @@ export function folgeAnnahmeTexte(d: FolgeDaten): FolgeAnnahmeTexte {
   return {
     titel: "Unterschreiben",
     sub: "Namen prüfen, bestätigen, unterschreiben.",
-    garantieTitel: "Zu Ziffer 6: Die Geld-zurück-Garantie entfällt",
-    garantie: folgeGarantieKaestchen(d.parameter),
     gelesen: FOLGE_GELESEN,
     sofortBeginn: FOLGE_SOFORT_BEGINN,
     sofortBeginnUnter: "Freiwillig. Ohne diesen Haken beginnen wir nach der vierzehntägigen Widerrufsfrist.",
@@ -415,7 +404,6 @@ export function folgeAnnahmeTexte(d: FolgeDaten): FolgeAnnahmeTexte {
   };
 }
 export const FOLGE_ANNAHME = {
-  fehltGarantie: "Bitte bestätigen Sie den Punkt zu Ziffer 6.",
   fehltGelesen: "Bitte bestätigen Sie, dass Sie den Vertrag gelesen haben.",
   fehltUnterschrift: "Bitte unterschreiben Sie: zeichnen oder Namen tippen.",
   neuLaden: "Der Vertrag wurde inzwischen geändert. Bitte laden Sie die Seite neu und lesen Sie die aktuelle Fassung.",

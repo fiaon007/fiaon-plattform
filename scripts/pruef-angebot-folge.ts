@@ -2,10 +2,10 @@
 // PRÜFSTAND: DER FOLGEVERTRAG FÜR EINE NEUE GESELLSCHAFT (Register E-646, 28.12.2026)
 //
 // Ohne Datenbank: Verzweigung, Wortwand, Vertragssprache, 0 €, und das Herzstück — die Geld-zurück-Garantie aus dem bisherigen
-// Vertrag entfällt in einer EIGENEN Ziffer mit klarer Überschrift, mit einem EIGENEN, nie vorangekreuzten Pflicht-Kästchen, das der
-// Server noch einmal prüft; ohne Kästchen kein Vertrag. Dazu: der Vermerk am bisherigen Angebot sperrt Frist und Hinweise.
+// Vertrag entfällt in einer EIGENEN Ziffer mit klarer Überschrift und Betrag. Sie steht NUR im Vertrag: kein eigenes Kästchen und
+// kein Hinweis bei der Unterschrift (Justin 28.12.2026). Dazu: der Vermerk am bisherigen Angebot sperrt Frist und Hinweise.
 //   env -i PATH="$PATH" HOME="$HOME" npx tsx scripts/pruef-angebot-folge.ts
-//   … --rot   → Rotprobe: jede Verschlechterung (Kästchen weg, vorangekreuzt, Satz fehlt, Garantie auf der Seite …) MUSS auffallen
+//   … --rot   → Rotprobe: jede Verschlechterung (Satz fehlt, Überschrift verharmlost, Kästchen wieder da …) MUSS auffallen
 // ═══════════════════════════════════════════════════════════════════════════
 process.env.DATABASE_URL ||= "postgres://pruefstand:ohne@127.0.0.1:1/keine-datenbank";
 process.env.SESSION_SECRET ||= "pruefstand-ohne-wert";
@@ -37,10 +37,10 @@ const BUERGIN = S.folgeBuerginAus({ name: "Muster Guarantee LLC", anschrift: "1 
 const D = { ref: "FIAON-IA-NPRUEF1", fassung: S.FOLGE_FASSUNG as string, kunde: KUNDE, parameter: PAR, buergin: BUERGIN, gueltigBis: "2027-01-11" };
 const SUMME = "4.200 €";
 
-type Lage = { rumpf: string; ziffern: { nr: number; titel: string; absaetze: any[] }[]; seite: string[]; annahme: ReturnType<typeof S.folgeAnnahmeTexte>; kaestchen: string; client: string; server: string; knopf: string };
+type Lage = { rumpf: string; ziffern: { nr: number; titel: string; absaetze: any[] }[]; seite: string[]; annahme: ReturnType<typeof S.folgeAnnahmeTexte>; vermerk: string; client: string; server: string; knopf: string };
 const LAGE: Lage = {
   rumpf: text(S.folgeRumpfHtml(D, null)), ziffern: S.folgeZiffern(D) as any, seite: texteAus({ ...S.folgeSeite(D), vertrag: { ...S.folgeSeite(D).vertrag, inhalt: [] } }).concat(texteAus(S.folgeUebersicht(D))), // ohne das Inhaltsverzeichnis des Vertrags
-  annahme: S.folgeAnnahmeTexte(D), kaestchen: S.folgeGarantieKaestchen(PAR), client: lies("client/src/pages/business-angebot-folge.tsx"), server: lies("server/lib/fiaon-global-angebot-folge.ts"), knopf: S.FOLGE_KNOPF,
+  annahme: S.folgeAnnahmeTexte(D), vermerk: "", client: lies("client/src/pages/business-angebot-folge.tsx"), server: lies("server/lib/fiaon-global-angebot-folge.ts"), knopf: S.FOLGE_KNOPF,
 };
 
 // ── Das Herzstück als Funktion: läuft einmal echt und in der Rotprobe mit Verschlechterungen ──
@@ -53,14 +53,13 @@ function garantiePruefen(L: Lage) {
   ok(t6.includes("Für die neue Gesellschaft gibt es keine Geld-zurück-Garantie"), "Ziffer 6: keine Garantie für die neue Gesellschaft");
   ok(t6.includes("Im Gegenzug") && t6.includes("auf eigene Kosten"), "Ziffer 6 nennt die Gegenleistung");
   ok(t6.includes("gesetzlichen Rechte") && t6.includes("unberührt") && t6.includes("gilt der bisherige Vertrag einschließlich der Geld-zurück-Garantie unverändert weiter"), "Ziffer 6: gesetzliche Rechte und Widerruf");
-  ok(L.kaestchen.includes("Geld-zurück-Garantie") && L.kaestchen.includes("Ziffer 6") && L.kaestchen.includes(SUMME) && L.kaestchen.includes("keine Erstattung") && L.kaestchen.includes("neue Gesellschaft"), "Das Kästchen sagt genau das, mit Betrag", L.kaestchen);
-  ok(L.annahme.garantie === L.kaestchen && !L.annahme.gelesen.includes("Garantie"), "Das Kästchen ist eigen (nicht in „gelesen“ versteckt)");
-  ok(/useState\(false\);\s*\n\s*const \[gelesen/.test(L.client) && /\[garantie, setGarantie\] = useState\(false\)/.test(L.client), "Kästchen nicht vorangekreuzt");
-  ok(L.client.includes('if (!garantie) fehlt.push({ id: "gfo-garantie"') && L.client.includes("checked={garantie}"), "Ohne Kästchen sendet die Seite nicht");
-  ok(L.client.indexOf('id="gfo-garantie"') > L.client.indexOf('id="annahme"') && L.client.indexOf('id="gfo-garantie"') < L.client.indexOf("<UnterschriftFeld"), "Das Kästchen steht bei der Unterschrift");
-  ok(L.server.includes("body?.garantieEntfaellt !== true") && L.server.includes('code: "GARANTIE"'), "Der Server verlangt das Kästchen");
+  ok(!/garant/i.test(texteAus(L.annahme).join(" ")), "Bei der Unterschrift steht nichts zur Garantie (nur im Vertrag)", texteAus(L.annahme).join(" ").match(/.{20}garant.{20}/i)?.[0]);
+  ok(!/gfo-garantie|setGarantie|A\.garantie|folge-garantie/.test(L.client), "Die Seite hat kein eigenes Kästchen zur Garantie");
+  ok(!/garantieEntfaellt|"GARANTIE"/.test(L.server), "Der Server verlangt kein eigenes Kästchen");
+  ok(/\[gelesen, setGelesen\] = useState\(false\)/.test(L.client) && L.client.includes('if (!gelesen) fehlt.push({ id: "gfo-gelesen"'), "„Gelesen“ ist nicht vorangekreuzt und bleibt Pflicht");
+  ok(!/angekreuzt \(Ziffer 6\)|Gesondert angekreuzt/.test(L.vermerk), "Der Annahmevermerk nennt kein Kästchen zu Ziffer 6");
   const seite = L.seite.join("\n");
-  ok(!/garant/i.test(seite), "Die Seite macht die Garantie nicht zum Thema (nur Vertrag und Kästchen)", seite.match(/.{20}garant.{20}/i)?.[0]);
+  ok(!/garant/i.test(seite), "Die Seite macht die Garantie nicht zum Thema (nur der Vertrag)", seite.match(/.{20}garant.{20}/i)?.[0]);
   ok(/Ziffer 4 bis 6/.test(seite), "Die Seite führt vor dem Vertrag zu Ziffer 4 bis 6");
   ok(!/zahlungspflichtig/i.test(L.knopf + L.annahme.knopf + L.annahme.unterKnopf), "Knopf ohne „zahlungspflichtig“ (0 €)");
 }
@@ -74,10 +73,11 @@ if (process.argv.includes("--rot")) {
     ["Neue Gesellschaft ohne Hinweis", ohneSatz(/Für die neue Gesellschaft gibt es keine/)],
     ["Gegenleistung fehlt", ohneSatz(/Im Gegenzug/)],
     ["Gesetzliche Rechte fehlen", ohneSatz(/gesetzlichen Rechte/)],
-    ["Kästchen ohne Betrag", { ...LAGE, kaestchen: LAGE.kaestchen.replaceAll(SUMME, "Beträge"), annahme: { ...LAGE.annahme, garantie: LAGE.annahme.garantie.replaceAll(SUMME, "Beträge") } }],
-    ["Kästchen vorangekreuzt", { ...LAGE, client: LAGE.client.replace("[garantie, setGarantie] = useState(false)", "[garantie, setGarantie] = useState(true)") }],
-    ["Seite sendet ohne Kästchen", { ...LAGE, client: LAGE.client.replace("if (!garantie) fehlt.push(", "if (false) fehlt.push(") }],
-    ["Server prüft nicht", { ...LAGE, server: LAGE.server.replace("body?.garantieEntfaellt !== true", "false") }],
+    ["Hinweis bei der Unterschrift", { ...LAGE, annahme: { ...LAGE.annahme, sub: "Zu Ziffer 6: Die Geld-zurück-Garantie entfällt" } }],
+    ["Kästchen wieder auf der Seite", { ...LAGE, client: `${LAGE.client}\n<div id="gfo-garantie" />` }],
+    ["„Gelesen“ vorangekreuzt", { ...LAGE, client: LAGE.client.replace("[gelesen, setGelesen] = useState(false)", "[gelesen, setGelesen] = useState(true)") }],
+    ["Server verlangt es wieder", { ...LAGE, server: `${LAGE.server}\nif (body?.garantieEntfaellt !== true) return;` }],
+    ["Vermerk nennt es wieder", { ...LAGE, vermerk: "Gesondert angekreuzt (Ziffer 6)" }],
     ["Garantie als Thema der Seite", { ...LAGE, seite: [...LAGE.seite, "Ihre Geld-zurück-Garantie"] }],
     ["Knopf zahlungspflichtig", { ...LAGE, knopf: "Zahlungspflichtig beauftragen" }],
   ];
@@ -98,7 +98,7 @@ ok(S.folgeParameterFehler({ ...PAR, namen: { ...PAR.namen, alternative1: "Muster
 for (const f of ["server/lib/fiaon-global-angebot.ts", "server/lib/fiaon-global-bereich.ts", "server/lib/fiaon-global-auftrag.ts", "server/lib/fiaon-global-mandat.ts", "server/lib/fiaon-global-konto.ts", "server/lib/fiaon-postmeister-lauf.ts", "server/lib/fiaon-global-angebot-aufrufe.ts", "server/lib/fiaon-global-angebot-startgespraech.ts", "server/lib/fiaon-global-akte-komplett.ts", "server/lib/fiaon-global-unterschrift.ts", "shared/fiaon-global-backoffice.ts", "shared/fiaon-chef-global-lage.ts", "client/src/pages/business-angebot.tsx", "client/src/components/admin/ChefGlobalAngebote.tsx", "client/src/components/admin/ChefGlobalAuftraege.tsx"])
   ok(/IA-FOLGE|istFolgeFassung|"folge"|folgevertrag|FOLGE\)-/.test(lies(f)), `Verzweigung in ${f}`);
 
-titel("2. Garantie-Ziffer und Kästchen");
+titel("2. Garantie-Ziffer: nur im Vertrag");
 garantiePruefen(LAGE);
 
 titel("3. Wortwand, Fristen, Vertragssprache");
@@ -114,11 +114,11 @@ const pruefe = (name: string, t: string, garantieErlaubt = false) => {
 };
 pruefe("Vertrag", vertrag, true);
 pruefe("Seite", LAGE.seite.join("\n"));
-pruefe("Annahme", texteAus({ ...LAGE.annahme, garantie: "", garantieTitel: "" }).join("\n"));
+pruefe("Annahme", texteAus(LAGE.annahme).join("\n"));
 pruefe("Antworten", texteAus(Object.values(S.FOLGE_ANNAHME).map((v) => (typeof v === "function" ? (v as (...a: string[]) => string)("pruef@example.org", "MUSTER LLC", "12.01.2027") : v))).join("\n"));
 pruefe("Portal", texteAus([S.FOLGE_PORTAL.etappen, S.FOLGE_PORTAL.titel, S.FOLGE_PORTAL.satz(PAR), S.FOLGE_PORTAL.fussnote, S.FOLGE_PORTAL.begruessung, S.FOLGE_PORTAL.begruessungWartet("12.01.2027"), S.FOLGE_PORTAL.seiteHinweis]).join("\n"), true);
 pruefe("Bestätigungsmail", texteAus([S.FOLGE_BESTAETIGUNG.absaetze({ anrede: "Sehr geehrte Frau Muster", angenommen: "29.12.2026", llc: "ALPHAHAUS MEDIEN LLC", wartetBis: null }), S.FOLGE_BESTAETIGUNG.fussnote, S.FOLGE_BESTAETIGUNG.preheader]).join("\n"), true);
-const ansprache = vertrag.replaceAll(LAGE.kaestchen, "").match(/\b(Ihr|Ihre|Ihren|Ihrem|Ihrer|Sie|wir|uns|unser\w*)\b(?! (gehört|tritt|ist|umfasst|hängt|bleibt|wird|unterschreib|übernimmt|endet|gilt|haben))/g) ?? [];
+const ansprache = vertrag.match(/\b(Ihr|Ihre|Ihren|Ihrem|Ihrer|Sie|wir|uns|unser\w*)\b(?! (gehört|tritt|ist|umfasst|hängt|bleibt|wird|unterschreib|übernimmt|endet|gilt|haben))/g) ?? [];
 ok(ansprache.filter((x) => x !== "Sie").length === 0, "Vertrag spricht über die Parteien", ansprache);
 const garantieStellen = LAGE.ziffern.filter((z) => /garant/i.test(texteAus([z.titel, z.absaetze.map((a) => a.text ?? [a.einleitung ?? "", ...(a.zeilen ?? [])])]).join(" "))).map((z) => z.nr);
 ok(JSON.stringify(garantieStellen) === "[1,6,10]", "Garantie steht nur in Gegenstand, Ziffer 6 und Widerruf", garantieStellen);
@@ -138,17 +138,16 @@ const h = N.folgeTextHash(D);
 ok(/^[0-9a-f]{64}$/.test(h) && h === N.folgeTextHash(D), "stabil");
 ok(h !== N.folgeTextHash({ ...D, parameter: { ...PAR, bisher: { ...PAR.bisher, garantieFristEnde: "2026-12-21" } } }), "ändert sich mit dem Text");
 const vermerk = S.folgeRumpfHtml(D, { am: new Date("2026-12-29T10:00:00Z"), ip: "127.0.0.1", userAgent: "Prüfstand", hash: h, wahl: { llc: { wunsch: S.llcVollname(PAR.namen.wunsch), alternative1: S.llcVollname(PAR.namen.alternative1), alternative2: "" }, sofortBeginn: true }, unterschrift: { art: "getippt", name: "Mara Muster", png: null, am: "2026-12-29T10:00:00Z", ip: "127.0.0.1" } as any });
-ok(text(vermerk).includes(LAGE.kaestchen.slice(0, 60)) && text(vermerk).includes("ALPHAHAUS MEDIEN LLC"), "Der Vermerk hält Kästchen und Namen fest");
+ok(text(vermerk).includes(S.FOLGE_GELESEN) && text(vermerk).includes("ALPHAHAUS MEDIEN LLC"), "Der Vermerk hält „gelesen“ und den Namen fest");
+still = true; garantiePruefen({ ...LAGE, vermerk: text(vermerk) }); still = false;
+ok(!/angekreuzt \(Ziffer 6\)/i.test(text(vermerk)), "Der echte Annahmevermerk nennt kein Kästchen zu Ziffer 6");
 
 titel("6. Die Unterschrift: der Server lehnt ab, was fehlt (ohne Datenbank)");
 const zeile: any = { id: 1, angebot_ref: D.ref, status: "offen", fassung: D.fassung, kunde: KUNDE, parameter: PAR, buergin: BUERGIN, gueltig_bis: "2027-01-11", schalter: null, updated_at_txt: "x" };
 const kontext: any = { ip: "203.0.113.7", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1", leitung: false };
-const gut = { textHash: h, llc: PAR.namen, garantieEntfaellt: true, gelesen: true, sofortBeginn: false, unterschrift: { art: "getippt", name: "Mara Muster" } };
+const gut = { textHash: h, llc: PAR.namen, gelesen: true, sofortBeginn: false, unterschrift: { art: "getippt", name: "Mara Muster" } };
 const ruf = async (b: any) => { const r = await N.folgeAnnehmen(zeile, b, kontext, { zuViel: () => false }); return `${r.status} ${r.body.code ?? ""}`.trim(); };
 const erwartet: [string, any, string][] = [
-  ["ohne Kästchen", { ...gut, garantieEntfaellt: undefined }, "400 GARANTIE"],
-  ["Kästchen als Text „true“", { ...gut, garantieEntfaellt: "true" }, "400 GARANTIE"],
-  ["Kästchen false", { ...gut, garantieEntfaellt: false }, "400 GARANTIE"],
   ["ohne „gelesen“", { ...gut, gelesen: false }, "400 HAEKCHEN"],
   ["ohne Name der Gesellschaft", { ...gut, llc: { wunsch: "", alternative1: "", alternative2: "" } }, "400 LLC"],
   ["alter Name", { ...gut, llc: { ...PAR.namen, wunsch: "Muster Alt" } }, "400 LLC"],

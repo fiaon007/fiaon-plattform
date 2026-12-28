@@ -61,7 +61,7 @@ async function nachsehen(ref: string) {
   const d = N.folgeDatenAus(z); const altZ = (await A.angebotLesen({ ref: d.parameter.bisher.ref }))!;
   ok(String(z.status) === "angenommen" && !z.nacharbeit_fehler, "unterschrieben, ohne Nacharbeits-Fehler", z.nacharbeit_fehler);
   const sch = obj(z.schalter);
-  ok(sch.garantieEntfaellt === true && sch.gelesen === true && !!sch.llc?.wunsch, "Kästchen und Name gespeichert", Object.keys(sch));
+  ok(sch.gelesen === true && !("garantieEntfaellt" in sch) && !!sch.llc?.wunsch, "„Gelesen“ und Name gespeichert, kein Kästchen zu Ziffer 6", Object.keys(sch));
   const [r] = (await sqlPool`SELECT octet_length(vertrag_pdf) AS l FROM fiaon_global_angebote WHERE id = ${z.id}`) as any[];
   ok(Number(r.l) > 20000, "Vertrags-PDF am Angebot", r.l);
   const [g] = (await sqlPool`SELECT * FROM fiaon_global_auftraege WHERE ref = ${String(z.auftrag_ref)}`) as any[];
@@ -125,10 +125,10 @@ try {
       const fremd = await N.folgeBisherPdf(A.angebotTokenMitAblauf(s.alt.ref, Date.now() + 3600_000)); const faul = await N.folgeBisherPdf(token.slice(0, -2) + "00");
       ok(fremd.status !== 200 && !fremd.pdf && faul.status === 403, "nur über den Link des Folgevertrags, nicht mit fremdem oder verändertem Link", { fremd: fremd.status, faul: faul.status });
       const kontext: any = { ip: "203.0.113.7", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1", leitung: false };
-      const gut = { textHash: b.textHash, llc: b.namen, garantieEntfaellt: true, gelesen: true, sofortBeginn: true, unterschrift: { art: "getippt", name: "Mara Muster" } };
-      const ohne = await N.folgeAnnehmen(zeile, { ...gut, garantieEntfaellt: false }, kontext, { zuViel: () => false });
+      const gut = { textHash: b.textHash, llc: b.namen, gelesen: true, sofortBeginn: true, unterschrift: { art: "getippt", name: "Mara Muster" } };
+      const ohne = await N.folgeAnnehmen(zeile, { ...gut, gelesen: false }, kontext, { zuViel: () => false });
       const z1 = (await A.angebotLesen({ ref: neu.ref }))!;
-      ok(ohne.status === 400 && String(z1.status) === "offen", "ohne Kästchen: nichts gespeichert", ohne.status);
+      ok(ohne.status === 400 && String(z1.status) === "offen", "ohne „gelesen“: nichts gespeichert", ohne.status);
       const [e1, e2] = await Promise.all([N.folgeAnnehmen(z1, gut, kontext, { zuViel: () => false }), N.folgeAnnehmen(z1, gut, kontext, { zuViel: () => false })]);
       ok(e1.status === 200 && e2.status === 200 && [e1, e2].filter((x) => (x.body as any).schon).length === 1, "zwei Klicks zugleich: ein Vertrag", [e1.status, e2.status, (e1.body as any).error]);
       await N.folgeNacharbeit(neu.id); await N.folgeFertigstellen(neu.id); await new Promise((r) => setTimeout(r, 1500));

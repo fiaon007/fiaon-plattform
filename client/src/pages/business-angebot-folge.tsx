@@ -8,8 +8,8 @@
 // ein ruhiger Satz zur bisherigen Gesellschaft · Vertrag · Unterschrift. Die Namen stehen EINMAL zum Ändern (oben);
 // vor der Unterschrift stehen sie zum Prüfen, mit einem Weg zurück.
 //
-// Das Kästchen zu Ziffer 6 (die Garantie aus dem bisherigen Vertrag entfällt) ist ein EIGENES, nie vorangekreuztes
-// Pflichtfeld direkt bei der Unterschrift; der Server prüft es noch einmal (folgeAnnehmen). Nicht zusammenlegen, nicht kürzen.
+// Dass die Garantie aus dem bisherigen Vertrag entfällt, steht nur im Vertrag (Ziffer 6), nicht als eigener Baustein bei der
+// Unterschrift (Justin 28.12.2026).
 // Alle Inhalte kommen aus FolgeKundenSicht (shared/fiaon-global-angebot-folge.ts); hart im Client stehen nur
 // Bedienbeschriftungen. Bausteine der Firmenseite (gaf-), Eigenes im Glasblau mit gfo-.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -95,7 +95,6 @@ export default function BusinessAngebotFolge({ sicht, token, onAngenommen, onNeu
 }) {
   const [ohneBild, setOhneBild] = useState<Record<string, boolean>>({});
   const [wahl, setWahl] = useState<FolgeLlcWahl>({ ...sicht.namen });
-  const [garantie, setGarantie] = useState(false);
   const [gelesen, setGelesen] = useState(false);
   const [sofort, setSofort] = useState(false);
   const [sig, setSig] = useState<UnterschriftStand>({ da: false, eingabe: null });
@@ -127,7 +126,6 @@ export default function BusinessAngebotFolge({ sicht, token, onAngenommen, onNeu
   const namenFehler = llcNameFehler(wahl.wunsch, true) ?? nameFehler.wunsch ?? nameFehler.alternative1 ?? nameFehler.alternative2 ?? null;
   const fehlt: { id: string; text: string }[] = [];
   if (namenFehler) fehlt.push({ id: "gfo-namen", text: namenFehler });
-  if (!garantie) fehlt.push({ id: "gfo-garantie", text: FOLGE_ANNAHME.fehltGarantie });
   if (!gelesen) fehlt.push({ id: "gfo-gelesen", text: FOLGE_ANNAHME.fehltGelesen });
   if (!sig.da || !sig.eingabe) fehlt.push({ id: "gaf-unterschrift", text: A.unterschrift.fehlt });
   const zeig = (id: string) => zeigeFehlt && fehlt.some((f) => f.id === id);
@@ -137,7 +135,7 @@ export default function BusinessAngebotFolge({ sicht, token, onAngenommen, onNeu
     if (fehlt.length) { setZeigeFehlt(true); setFehler(""); springen(fehlt[0].id); return; }
     setSendet(true); setFehler(""); setGeaendert(false); setServerFeld(null);
     const eingabe: FolgeAnnahmeEingabe & { falle: string } = {
-      textHash: sicht.textHash, llc: wahl, garantieEntfaellt: true, gelesen: true, sofortBeginn: sofort, unterschrift: sig.eingabe!, falle,
+      textHash: sicht.textHash, llc: wahl, gelesen: true, sofortBeginn: sofort, unterschrift: sig.eingabe!, falle,
     };
     try {
       const r = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token)}/annehmen`, {
@@ -148,7 +146,6 @@ export default function BusinessAngebotFolge({ sicht, token, onAngenommen, onNeu
       if (r.status === 409 || j?.code === "GEAENDERT") { setGeaendert(true); setFehler(j?.error || FOLGE_ANNAHME.neuLaden); return; }
       setFehler(j?.error || WORTE.allgemein);
       if (j?.code === "LLC" && FELDER.includes(j?.feld)) { setServerFeld({ feld: j.feld, text: j.error }); springen("gfo-namen"); }
-      if (j?.code === "GARANTIE") { setGarantie(false); setZeigeFehlt(true); springen("gfo-garantie"); }
       if (j?.code === "UNTERSCHRIFT") { setZeigeFehlt(true); springen("gaf-unterschrift"); }
     } catch {
       setFehler(WORTE.netz);
@@ -266,16 +263,6 @@ export default function BusinessAngebotFolge({ sicht, token, onAngenommen, onNeu
               <div className="gaf-uebersicht">
                 <h3 className="gaf-h3">{U.titel}</h3>
                 <dl>{U.zeilen.map((z) => <div key={z.label}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl>
-              </div>
-
-              {/* Ein eigenes, nie vorangekreuztes Pflichtfeld: der Verzicht auf die Garantie des bisherigen Vertrags (Ziffer 6). */}
-              <div className={`gaf-annahme-feld gaf-haken gfo-garantie${zeig("gfo-garantie") ? " fehlt" : ""}`} id="gfo-garantie" role="group" aria-labelledby="gfo-garantie-titel">
-                <h3 className="gaf-h3" id="gfo-garantie-titel">{A.garantieTitel}</h3>
-                <label className={`gaf-haken-zeile${garantie ? " an" : ""}`}>
-                  <input type="checkbox" checked={garantie} onChange={(e) => setGarantie(e.target.checked)} required aria-invalid={(zeig("gfo-garantie") && !garantie) || undefined} data-fiaon="folge-garantie" />
-                  <span className="gaf-haken-kasten" aria-hidden="true"><Zeichen art="haken" groesse={14} /></span>
-                  <span>{A.garantie}</span>
-                </label>
               </div>
 
               <div className={`gaf-annahme-feld gaf-haken${zeig("gfo-gelesen") ? " fehlt" : ""}`} id="gfo-gelesen" role="group">

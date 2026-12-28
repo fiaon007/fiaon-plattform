@@ -29,7 +29,7 @@ export default function Held({ s, krume }: { s: FeldSeite; krume: { gruppe: stri
           const p = { className: i === offen ? "auf" : "", onMouseEnter: () => setOffen(i), onFocus: () => setOffen(i), style: { "--i": i } as CSSProperties };
           return x.ziel ? <a {...p} key={x.name} href={x.ziel} onClick={(e) => { if (x.ziel!.startsWith("#")) { e.preventDefault(); springe(document.querySelector(x.ziel!)); } }}>{inhalt}</a> : <div {...p} key={x.name}>{inhalt}</div>;
         })}</div>
-      ) : <Szene bild={h.bild} film={h.film} alt={h.alt} lage={h.lage} eilig klasse="held-bild" />}
+      ) : <Szene bild={h.bild} film={h.film} alt={h.alt} lage={h.lage} lageHandy={h.lageHandy} eilig klasse="held-bild" />}
       {h.form === "akte" && erstes && erstes.art === "exponat" && <div className="fl-akte" ref={da} aria-hidden="true">{erstes.punkte.slice(0, 3).reverse().map((p, i, a) => <div key={p.titel} style={{ "--i": a.length - 1 - i } as CSSProperties}><Blatt d={p.blatt} /></div>)}</div>}
       <div className="fl-held-text">
         <p className="fl-krume"><i aria-hidden="true" /><a href={w.uebersicht}>{t.leistungen}</a><span>{krume.gruppe}</span></p>

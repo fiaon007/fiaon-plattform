@@ -4,9 +4,9 @@ import "./ueber-uns.css";
 
 const CH = `https://find-and-update.company-information.service.gov.uk/company/${FIAON_FIRMA.companyNo}`;
 const P: { f: string; a: string; wert: string; woher: string; knopf: string; url: string; merke: string }[] = [
-  { f: "Gibt es diese Firma?", a: "Name im Register", wert: FIAON_FIRMA.name, woher: "Companies House, England und Wales", knopf: "Registerblatt öffnen", url: CH, merke: "Auf dem Registerblatt steht hinter dem Status: Active." },
+  { f: "Gibt es diese Firma?", a: "Name im Register", wert: FIAON_FIRMA.name, woher: "Companies House, England und Wales", knopf: "Registerblatt öffnen", url: CH, merke: "Auf dem Registerblatt steht als Status „Active“, also aktiv." },
   { f: "Seit wann?", a: "Eingetragen am", wert: "3. Juli 2026", woher: "Companies House, Zeile „Incorporated on“", knopf: "Registerblatt öffnen", url: CH, merke: "Wir sind ein junges Haus. Der erste Jahresabschluss ist 2028 fällig." },
-  { f: "Wer steht dafür ein?", a: "Director", wert: FIAON_FIRMA.director, woher: "Companies House, Liste der Amtsträger", knopf: "Amtsträger ansehen", url: `${CH}/officers`, merke: "Dort sehen Sie auch, seit wann er im Amt ist." },
+  { f: "Wer steht dafür ein?", a: "Director", wert: FIAON_FIRMA.director, woher: "Companies House, Liste der Amtsträger", knopf: "Amtsträger ansehen", url: `${CH}/officers`, merke: "So heißt das Amt im britischen Register. Dort steht auch das Datum der Ernennung." },
   { f: "Wo ist der Sitz?", a: "Anschrift", wert: `${FIAON_FIRMA.strasse}, London`, woher: "Companies House, eingetragener Sitz", knopf: "Registerblatt öffnen", url: CH, merke: "Vergleichen Sie die Anschrift mit der auf Vertrag und Rechnung. Sie muss übereinstimmen." },
   { f: "Erreiche ich dort jemanden?", a: "Telefon", wert: FIAON_FIRMA.hotline, woher: "Impressum auf fiaon.com", knopf: "Anrufen", url: `tel:${FIAON_FIRMA.hotlineTel}`, merke: "Wählen Sie die Nummer, bevor Sie uns etwas anvertrauen, und fragen Sie nach einem der drei Namen." },
   { f: "Wer ist mein Vertragspartner?", a: "In jedem Vertrag", wert: `${FIAON_FIRMA.name}, Nr. ${FIAON_FIRMA.companyNo}`, woher: "Impressum und Kopf Ihres Vertrags", knopf: "Impressum lesen", url: "https://www.fiaon.com/impressum?bereich=business", merke: "Steht dort ein anderer Name, unterzeichnen Sie nicht und fragen Sie bei uns nach." },

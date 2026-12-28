@@ -15,14 +15,14 @@ const s: FeldSeite = {
   abschnitte: [
     {
       art: "werkzeug", ton: "papier", auge: "Ihre Tagesordnung", h2: "Worum geht es bei Ihnen?", lead: "Wählen Sie ein Anliegen und sehen Sie den Ablauf Ihres Gesprächs, mit den Unterlagen, die Sie zur Hand haben sollten.",
-      hinweis: "Die Liste können Sie kopieren und zum Gespräch neben das Telefon legen.",
-      klartext: "Sieben Anliegen stehen zur Wahl: US-Gesellschaft gründen, Kapital oder Firmenkarten in den USA, Markteintritt, Finanzierung im Inland, Nachfolge oder Kauf, einen Geschäftspartner prüfen, Standort bestimmen. Zu jedem gehört eine Tagesordnung über dreißig Minuten: Ihre Lage, unsere Fragen, die Einordnung und der nächste Schritt.",
+      hinweis: "Die Liste können Sie kopieren, ausdrucken und zum Gespräch neben das Telefon legen.",
+      klartext: "Sieben Anliegen stehen zur Wahl: eine US-Gesellschaft gründen; Kapital und Firmenkarten in den USA; in einen neuen Markt eintreten; eine Finanzierung im Inland vorbereiten; Nachfolge, Verkauf oder Kauf; einen Geschäftspartner prüfen; den Stand Ihres Unternehmens klären. Zu jedem gehört eine Tagesordnung über dreißig Minuten: zwanzig für Ihre Lage und unsere Fragen, zehn für die Einordnung und den nächsten Schritt.",
     },
     { art: "satz", ton: "nacht", text: "Das erste Gespräch ist kein Vortrag über uns. Zwei Drittel der Zeit gehören Ihnen.", dazu: "Wir müssen Ihre Lage kennen, bevor wir etwas dazu sagen können." },
     {
       art: "weg", ton: "tiefe", form: "leiter", h2: "Vor, während und nach dem Gespräch.",
       schritte: [
-        { titel: "Sie wählen den Termin.", zeit: "Vorher", text: "Online, zu den freien Zeiten. Danach erhalten Sie eine Bestätigung mit der Rufnummer oder dem Link." },
+        { titel: "Sie wählen den Termin.", zeit: "Vorher", text: "Online, zu den freien Zeiten. Sie erhalten eine Bestätigung, und zur vereinbarten Zeit rufen wir Sie an, auf Wunsch per Video." },
         { titel: "Sie schreiben drei Sätze.", zeit: "Vorher", text: "Was ist, was soll werden, was steht im Weg? Mehr braucht es nicht." },
         { titel: "Wir hören zu und fragen nach.", zeit: "Zwanzig Minuten", text: "Auch nach dem, was unbequem ist: Rückstände, Streit im Gesellschafterkreis, laufende Verfahren. Es bleibt unter uns." },
         { titel: "Wir ordnen ein.", zeit: "Zehn Minuten", text: "Angehen, verschieben oder lassen, mit Begründung. Wenn Sie zuerst zu einem Anwalt oder Steuerberater müssen, hören Sie das hier." },
@@ -41,12 +41,12 @@ const s: FeldSeite = {
     {
       art: "text", ton: "papier", auge: "Ihr Gegenüber", h2: "Wer mit Ihnen spricht.",
       absaetze: [
-        "Florentine Lombardi oder Justin Schwarzott führen das Erstgespräch. Wer übernimmt, richtet sich nach Ihrem Anliegen und Ihrem Termin.",
+        "Florentine Lombardi oder Justin Schwarzott führt das Erstgespräch. Wer übernimmt, richtet sich nach Ihrem Anliegen und Ihrem Termin.",
         "Beide können Ihnen am Ende sagen, ob wir das Mandat annehmen würden. Sie werden nicht weitergereicht, um dasselbe noch einmal zu erzählen.",
       ],
       seite: { titel: "Gut zu wissen", punkte: ["Per Telefon oder Video", "Auf Deutsch oder Englisch", "Ihr Steuerberater darf gern dabei sein", "Vertraulich, auch wenn kein Mandat daraus wird"] },
     },
-    { art: "bildband", bild: "tisch", lage: "68% 50%", alt: "Ein leeres Blatt und ein Stift auf einer dunklen Schieferplatte, darüber das Schattenmuster eines Fensters.", satz: "Was ist? Was soll werden? Was steht im Weg?", zeile: "Drei Sätze auf einem Blatt. Damit fangen wir an." },
+    { art: "bildband", bild: "tisch", film: "tisch", lage: "68% 50%", alt: "Ein leeres Blatt und ein Stift auf einer dunklen Schieferplatte, darüber das Schattenmuster eines Fensters.", satz: "Was ist? Was soll werden? Was steht im Weg?", zeile: "Drei Sätze auf einem Blatt. Damit fangen wir an." },
     {
       art: "fragen", ton: "tiefe", h2: "Vor dem Termin.",
       fragen: [

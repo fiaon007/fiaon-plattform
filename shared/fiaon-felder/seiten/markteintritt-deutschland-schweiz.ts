@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Markteintritt in Deutschland und der Schweiz für Unternehmen aus den USA und Großbritannien: Rechtsform, Register, Steuernummer, Personal und Vertrieb.",
   },
   held: {
-    form: "weit", bild: "frankfurt", film: "frankfurt", alt: "Leere Büroetage in der blauen Stunde, hinter der Glasfront die Hochhäuser von Frankfurt am Main.", lage: "50% 50%",
+    form: "weit", bild: "frankfurt", film: "frankfurt", alt: "Leere Büroetage in der blauen Stunde, hinter der Glasfront die Hochhäuser von Frankfurt am Main.", lage: "50% 50%", lageHandy: "70% 50%",
     h1: "Ihr Unternehmen,", h1b: "hier zu Hause.",
     lead: "Für Unternehmen aus den USA und Großbritannien, die in Deutschland oder der Schweiz verkaufen, einstellen und Rechnungen schreiben möchten. Wir ordnen den Weg vom Notartermin zum ersten Auftrag.",
     werkzeug: { titel: "Rechtsform vergleichen", zeile: "Nach Vorhaben, Land und Team" },
@@ -16,11 +16,11 @@ const s: FeldSeite = {
     {
       art: "text", ton: "papier", h2: "Hier läuft manches in anderer Reihenfolge.",
       absaetze: [
-        "In Delaware steht eine Gesellschaft nach wenigen Tagen, und das Konto folgt. In Deutschland beginnt es beim Notar, führt über ein Konto mit eingezahltem Kapital zum Handelsregister und von dort zum Finanzamt. Wer den Ablauf kennt, verliert keinen Monat.",
-        "Dazu kommen Erwartungen, die in keinem Gesetz stehen. Firmenkunden fragen nach einer Umsatzsteuer-Nummer, einem Impressum und einer deutschen Anschrift, bevor sie einen neuen Lieferanten anlegen. Bewerber lesen den Arbeitsvertrag Satz für Satz.",
+        "In Delaware steht eine Gesellschaft nach wenigen Tagen, und das Konto folgt. In Deutschland beginnt der Weg beim Notar, führt über ein Konto mit eingezahltem Kapital zum Handelsregister und von dort zum Finanzamt. Wer den Ablauf kennt, verliert keinen Monat.",
+        "Dazu kommen Erwartungen, die niemand ausspricht. Firmenkunden sehen sich Umsatzsteuer-ID, Impressum und Anschrift an, bevor sie einen neuen Lieferanten anlegen. Manches davon ist Pflicht, manches Gewohnheit. Bewerber lesen den Arbeitsvertrag Satz für Satz.",
         "Wir übersetzen in beide Richtungen: Ihrem Team in Austin oder Manchester erklären wir, warum ein Schritt nötig ist, und den Stellen hier, wer Sie sind.",
       ],
-      seite: { titel: "Was Geschäftspartner hier zuerst prüfen", punkte: ["Eintrag im Handelsregister", "Impressum und Datenschutzhinweis", "Umsatzsteuer-Nummer auf der Rechnung", "Ansprechpartner mit deutscher Telefonnummer", "Vertrag und Unterlagen auf Deutsch"] },
+      seite: { titel: "Was Geschäftspartner hier zuerst prüfen", punkte: ["Eintrag im Handelsregister", "Impressum und Datenschutzhinweis", "Umsatzsteuer-ID auf der Rechnung", "Ansprechpartner mit deutscher Telefonnummer", "Vertrag und Unterlagen auf Deutsch"] },
     },
     {
       art: "lagen", ton: "nacht", form: "paar", h2: "Für wen sich der Markteintritt lohnt.",
@@ -32,7 +32,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fakten", ton: "papier", h2: "Vier Vorgaben des Gesetzes.",
+      art: "fakten", ton: "papier", h2: "Was hier vorgeschrieben ist.",
       punkte: [
         { wert: "Halb", label: "eingezahlt genügt zur Anmeldung einer deutschen GmbH: mindestens 12.500 € von 25.000 € Stammkapital.", quelle: "§§ 5 und 7 GmbHG", url: "https://www.gesetze-im-internet.de/gmbhg/BJNR004770892.html" },
         { wert: "Voll", label: "einbezahlt sein muss das Stammkapital einer Schweizer GmbH schon bei der Gründung, mindestens 20.000 CHF.", quelle: "KMU-Portal des Bundes", url: "https://www.kmu.admin.ch/de/gmbh-haftung-stammkapital-gruendung" },
@@ -46,26 +46,26 @@ const s: FeldSeite = {
       lead: "Zweisprachig, damit Ihr Stammhaus und Ihre Partner hier dieselbe Seite aufschlagen.",
       vermerk: "Musterblätter mit erfundener Firma und erfundenen Zahlen.",
       punkte: [
-        { titel: "Die Entscheidung über die Rechtsform", text: "Drei Möglichkeiten nebeneinander, mit der Begründung, die Ihr Aufsichtsgremium lesen will.", blatt: { titel: "GmbH, Niederlassung oder Vertretung", unter: "Beispiel: Softwarehaus aus Austin, sechs Mitarbeiter geplant", teile: [{ t: "tabelle", kopf: ["", "GmbH", "Niederl."], z: [["Eigene Haftung", "ja", "nein"], ["Kapital", "25.000 €", "keines"], ["Notar", "ja", "ja"], ["Wirkung auf Bewerber", "stark", "mittel"], ["Laufender Aufwand", "höher", "mittel"]] }, { t: "zwischen", s: "Begründung" }, { t: "text", s: "Sechs Anstellungen und zwei Konzerne als Zielkunden sprechen für die GmbH. Die Vertretung schließt zu wenige Verträge selbst ab." }, { t: "stempel", s: "Gewählt: GmbH" }] } },
-        { titel: "Kosten der ersten zwölf Monate", text: "Was einmalig anfällt und was jeden Monat bleibt, getrennt nach Deutschland und Schweiz.", blatt: { titel: "Budget für das erste Jahr", unter: "Standort Frankfurt, in Euro", teile: [{ t: "balken", z: [["Personal", 100, "412.000"], ["Büro", 9, "38.000"], ["Notar, Anwalt", 3, "9.500"], ["Buchhaltung", 4, "14.400"], ["Vertrieb", 15, "61.000"]] }, { t: "zahl", w: "534.900 €", l: "Gesamtbedarf im ersten Jahr, ohne Stammkapital" }, { t: "text", s: "Personal trägt mehr als drei Viertel. Jede Stelle ist einem Umsatzziel zugeordnet." }] } },
-        { titel: "Die Landkarte der Ämter", text: "Wer zuständig ist, was er sehen will und in welcher Reihenfolge.", blatt: { titel: "Von Stelle zu Stelle", unter: "Reihenfolge für eine GmbH", teile: [{ t: "plan", spalten: ["Jan", "Feb", "Mär", "Apr"], z: [["Apostille, Übersetzung", 1, 1], ["Notar und Konto", 2, 1], ["Handelsregister", 2, 2], ["Gewerbeamt", 3, 1], ["Finanzamt", 3, 2], ["Sozialversicherung", 4, 1]] }, { t: "text", s: "Das Finanzamt prüft Neugründungen mit ausländischer Mutter genauer. Mietvertrag und erster Kundenvertrag helfen." }] } },
-        { titel: "Die ersten zwanzig Gespräche", text: "Eine begründete Auswahl mit Unternehmen, Ansprechpartner und Anlass.", blatt: { titel: "Zielkunden Rhein-Main", unter: "Auswahl nach Branche und Bedarf", teile: [{ t: "tabelle", kopf: ["Branche", "Betriebe", "Anlass"], z: [["Maschinenbau", "7", "Systemwechsel"], ["Logistik", "6", "neuer Standort"], ["Handel", "4", "US-Lieferant"], ["Verbände", "3", "Vortrag"]] }, { t: "haken", z: [["Anschreiben auf Deutsch", true], ["Gesprächsleitfaden", true], ["Termine der ersten Woche", false]] }] } },
+        { titel: "Die Entscheidung über die Rechtsform", text: "Drei Möglichkeiten nebeneinander, mit der Begründung, die Ihr Aufsichtsgremium lesen will.", blatt: { titel: "GmbH, Niederlassung oder Vertretung", unter: "Beispiel: Softwarehaus aus Austin, sechs Mitarbeiter geplant", teile: [{ t: "tabelle", kopf: ["", "GmbH", "Niederlassung", "Vertretung"], z: [["Stammhaus haftet", "nein", "ja", "ja"], ["Kapital", "25.000 €", "keines", "keines"], ["Notar", "ja", "ja", "nein"], ["Ruf bei Bewerbern", "stark", "mittel", "gering"], ["Laufender Aufwand", "höher", "mittel", "gering"]] }, { t: "zwischen", s: "Begründung" }, { t: "text", s: "Sechs Anstellungen und zwei Konzerne als Zielkunden sprechen für die GmbH. Eine Vertretung stellt für Sie niemanden ein." }, { t: "stempel", s: "Gewählt: GmbH" }] } },
+        { titel: "Kosten der ersten zwölf Monate", text: "Was im ersten Jahr anfällt, Posten für Posten, für den Standort, den Sie wählen.", blatt: { titel: "Budget für das erste Jahr", unter: "Standort Frankfurt, in Euro", teile: [{ t: "balken", z: [["Personal", 100, "412.000"], ["Büro", 9, "38.000"], ["Notar, Anwalt", 3, "9.500"], ["Buchhaltung", 4, "14.400"], ["Vertrieb", 15, "61.000"]] }, { t: "zahl", w: "534.900 €", l: "Gesamtbedarf im ersten Jahr, ohne Stammkapital" }, { t: "text", s: "Personal macht mehr als drei Viertel aus. Jede Stelle ist einem Umsatzziel zugeordnet." }] } },
+        { titel: "Die Landkarte der Ämter", text: "Welche Stelle wann an der Reihe ist und was sie sehen will.", blatt: { titel: "Von Stelle zu Stelle", unter: "Reihenfolge für eine GmbH", teile: [{ t: "plan", spalten: ["Jan", "Feb", "Mär", "Apr"], z: [["Apostille, Übersetzung", 1, 1], ["Notar und Konto", 2, 1], ["Handelsregister", 2, 2], ["Gewerbeamt", 3, 1], ["Finanzamt", 3, 2], ["Sozialversicherung", 4, 1]] }, { t: "text", s: "Bei einer ausländischen Muttergesellschaft fragt das Finanzamt oft nach. Mietvertrag und erster Kundenvertrag helfen." }] } },
+        { titel: "Die ersten zwanzig Gespräche", text: "Nach Branche geordnet, jedes Unternehmen mit einem Anlass für das erste Gespräch.", blatt: { titel: "Zielkunden Rhein-Main", unter: "Auswahl nach Branche und Bedarf", teile: [{ t: "tabelle", kopf: ["Branche", "Betriebe", "Anlass"], z: [["Maschinenbau", "7", "Systemwechsel"], ["Logistik", "6", "neuer Standort"], ["Handel", "4", "US-Lieferant"], ["Verbände", "3", "Vortrag"]] }, { t: "haken", z: [["Anschreiben auf Deutsch", true], ["Gesprächsleitfaden", true], ["Termine der ersten Woche", false]] }] } },
       ],
     },
     {
-      art: "weg", ton: "tiefe", form: "klebend", h2: "Vom Handschlag zum Handelsregister.", lead: "Am Beispiel einer deutschen GmbH mit einer Muttergesellschaft in den USA.",
+      art: "weg", ton: "tiefe", form: "klebend", h2: "Wie Ihr Unternehmen hier ankommt.", lead: "Am Beispiel einer deutschen GmbH mit einer Muttergesellschaft in den USA.",
       schritte: [
-        { titel: "Vorhaben und Form", zeit: "Monat eins", text: "Wir klären mit Ihnen Ziel, Budget und Rechtsform und holen die Einschätzung von Anwalt und Steuerberater ein.", bild: "saal" },
-        { titel: "Papiere der Mutter", zeit: "Monat eins", text: "Registerauszug, Vollmacht, Nachweis der Zeichnungsberechtigten, mit Apostille und Übersetzung. Diese Unterlagen dauern am längsten, deshalb stehen sie am Anfang.", bild: "mappe" },
+        { titel: "Vorhaben und Form", zeit: "Monat eins", text: "Wir klären mit Ihnen Ziel, Budget und Rechtsform und holen die Einschätzung von Anwalt und Steuerberater ein.", bild: "zettel" },
+        { titel: "Unterlagen der Muttergesellschaft", zeit: "Monat eins", text: "Registerauszug, Vollmacht und ein Nachweis, wer für die Firma unterzeichnen darf, jeweils mit Apostille (der internationalen Beglaubigung) und Übersetzung. Auf diese Papiere warten alle weiteren Schritte, deshalb stehen sie am Anfang.", bild: "siegel" },
         { titel: "Notar und Kapital", zeit: "Monat zwei", text: "Der Notar beurkundet, das Konto der Gesellschaft in Gründung nimmt das Stammkapital auf. Ein Bevollmächtigter kann Sie vertreten.", bild: "praegung" },
         { titel: "Register und Ämter", zeit: "Monat drei", text: "Eintragung, Gewerbeanmeldung, Fragebogen des Finanzamts. Wir halten die Fristen und beantworten Rückfragen, soweit sie kaufmännisch sind.", bild: "archiv" },
-        { titel: "Erster Auftrag", zeit: "Monat vier", text: "Rechnungsvorlage, Verträge auf Deutsch, Liste der ersten Gesprächspartner. Ab hier spricht Ihr Vertrieb.", bild: "empfang" },
+        { titel: "Erster Auftrag", zeit: "Monat vier", text: "Rechnungsvorlage, Verträge auf Deutsch, Liste der ersten Gesprächspartner. Ab hier übernimmt Ihr Vertrieb.", bild: "empfang" },
       ],
     },
-    { art: "bildband", bild: "zuerich", film: "zuerich", alt: "Zürich am frühen Morgen, der Fluss zwischen Kirchtürmen und Bergen.", lage: "50% 60%", satz: "Zwei Länder, eine Sprache, zwei Rechtsordnungen.", zeile: "Die Schweiz gehört nicht zur EU. Wer beides will, plant beides getrennt." },
+    { art: "bildband", bild: "zuerich", film: "zuerich", alt: "Zürich am frühen Morgen, der Fluss zwischen Kirchtürmen und Bergen.", lage: "50% 60%", satz: "Zwei Länder, zwei Rechtsordnungen.", zeile: "Die Schweiz gehört nicht zur EU. Wer in beiden Ländern beginnt, plant jedes für sich." },
     {
       art: "rollen", ton: "tiefe", h2: "Von drüben steuern, hier vertreten sein.", lead: "Notar, Anwalt und Steuerberater arbeiten mit eigener Zulassung und eigener Rechnung. Wir halten den Ablauf zusammen.", partner: "Notar, Anwalt, Steuerberater",
-      aufgaben: [["Ziel, Budget und Zeitrahmen festlegen", "sie"], ["Unterlagen der Muttergesellschaft beschaffen", "sie"], ["Rechtsformen kaufmännisch vergleichen", "fiaon"], ["Rechtsform rechtlich und steuerlich prüfen", "partner"], ["Apostillen und Übersetzungen anstoßen", "fiaon"], ["Gesellschaftsvertrag entwerfen und beurkunden", "partner"], ["Kontounterlagen vorbereiten", "fiaon"], ["Fragebogen des Finanzamts einreichen", "partner"], ["Zielkunden auswählen und Gespräche anbahnen", "fiaon"], ["Geschäftsführung ernennen", "sie"], ["Wöchentlicher Stand auf Deutsch und Englisch", "fiaon"]],
+      aufgaben: [["Ziel, Budget und Zeitrahmen festlegen", "sie"], ["Rechtsformen kaufmännisch vergleichen", "fiaon"], ["Rechtsform rechtlich und steuerlich prüfen", "partner", "Anwalt, Steuerberater"], ["Unterlagen der Muttergesellschaft beschaffen", "sie"], ["Apostillen und Übersetzungen veranlassen", "fiaon"], ["Geschäftsführung ernennen", "sie"], ["Gesellschaftsvertrag entwerfen und beurkunden", "partner", "Anwalt, Notar"], ["Kontounterlagen vorbereiten", "fiaon"], ["Fragebogen des Finanzamts einreichen", "partner", "Steuerberater"], ["Zielkunden auswählen und Gespräche anbahnen", "fiaon"], ["Wöchentlicher Stand auf Deutsch und Englisch", "fiaon"]],
     },
     {
       art: "umfang", h2: "Der Eintrittsplan für ein Land.",
@@ -74,11 +74,11 @@ const s: FeldSeite = {
       nicht: ["Gebühren von Notar, Register und Ämtern", "Honorare von Anwalt und Steuerberater", "Stammkapital", "Personalsuche und laufende Lohnabrechnung"],
     },
     {
-      art: "grenzen", ton: "tiefe", h2: "Was wir anderen überlassen.",
+      art: "grenzen", ton: "tiefe", h2: "Was nicht zu unserer Arbeit gehört.",
       punkte: [
         { titel: "Keine Geschäftsführung auf dem Papier", text: "Wir stellen keine Person, die nur ihren Namen gibt. Wer Ihre Gesellschaft vertritt, arbeitet auch für sie." },
         { titel: "Aufenthalt und Arbeitserlaubnis", text: "Möchten Sie selbst herziehen, übernimmt diesen Teil ein Anwalt für Aufenthaltsrecht. Wir stimmen den Zeitplan mit ihm ab." },
-        { titel: "Erlaubnispflichtige Branchen", text: "Finanzdienste, Arzneimittel, Arbeitnehmerüberlassung: Hier steht am Anfang eine Genehmigung, nicht die Gründung." },
+        { titel: "Erlaubnispflichtige Branchen", text: "Finanzdienste, Arzneimittel, Arbeitnehmerüberlassung: Hier kommt die Genehmigung vor der Gründung." },
       ],
     },
     {
@@ -87,13 +87,13 @@ const s: FeldSeite = {
         { f: "Muss ich zum Notar nach Deutschland reisen?", a: "In vielen Fällen nicht. Eine notariell beglaubigte Vollmacht mit Apostille genügt, damit ein Bevollmächtigter für Sie handelt. Was in Ihrem Fall geht, bestätigt der Notar vorab." },
         { f: "Kann meine US-Gesellschaft Alleingesellschafterin sein?", a: "Ja. Eine LLC oder Corporation kann alle Anteile an einer GmbH halten. Notar und Institut wollen dann die ganze Kette sehen, bis zur natürlichen Person am Ende." },
         { f: "Deutschland oder Schweiz?", a: "Deutschland, wenn Ihre Kunden in der EU sitzen. Die Schweiz, wenn dort Ihre Zielbranche liegt, etwa Pharma, Handel mit Rohstoffen oder Vermögensverwaltung. Beides geht, dann mit zwei Gesellschaften." },
-        { f: "Wie lange dauert es bis zum ersten Mitarbeiter?", a: "Rechnen Sie bei einer GmbH mit drei bis vier Monaten, wenn die Unterlagen der Mutter vorliegen. Dringende Einstellungen können bis dahin über einen zugelassenen Personaldienst laufen." },
+        { f: "Wie lange dauert es bis zum ersten Mitarbeiter?", a: "Rechnen Sie bei einer GmbH mit drei bis vier Monaten, wenn die Unterlagen der Muttergesellschaft vorliegen. Dringende Einstellungen können bis dahin über einen zugelassenen Personaldienst laufen." },
         { f: "In welcher Sprache arbeiten wir zusammen?", a: "Auf Englisch oder Deutsch, wie Sie möchten. Verträge und Eingaben an deutsche Stellen entstehen auf Deutsch, dazu erhalten Sie eine englische Lesefassung." },
       ],
     },
   ],
   verwandt: ["gesellschaften-international", "geschaeftspartner-pruefen", "website-us-nummer"],
-  schluss: { h2: "Erzählen Sie uns, wohin.", text: "Ein Gespräch auf Deutsch oder Englisch, dreißig Minuten. Danach kennen Sie die Form, das Budget und den ersten Schritt.", bild: "frankfurt" },
+  schluss: { h2: "Welches Land kommt zuerst?", text: "Ein Gespräch auf Deutsch oder Englisch, dreißig Minuten. Danach wissen Sie, welche Rechtsform infrage kommt und was als Erstes zu tun ist.", bild: "frankfurt" },
   quellen: [
     { titel: "GmbH-Gesetz, §§ 5 und 7", url: "https://www.gesetze-im-internet.de/gmbhg/BJNR004770892.html" },
     { titel: "Handelsgesetzbuch, § 13e, Zweigniederlassungen ausländischer Kapitalgesellschaften", url: "https://www.gesetze-im-internet.de/hgb/__13e.html" },

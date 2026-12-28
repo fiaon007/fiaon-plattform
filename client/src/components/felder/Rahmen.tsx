@@ -1,5 +1,6 @@
 // KOPF, MENÜ, FUSS UND HANDLUNGSLEISTE DER LEISTUNGSSEITEN (E-633; zweisprachig seit E-635; Glaslinie und Lesefortschritt seit E-645)
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { fein } from "./feinsatz";
 import { Pfeil, useBild, useVz, useWelt, useWorte } from "./welt";
 
 export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "angebot" }) {
@@ -11,11 +12,13 @@ export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "ang
     addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f);
   }, []);
   // Der schwebende Knopf am Handy zeigt sich nur zwischen Bühne und Schluss — dort stehen dieselben Knöpfe schon im Bild.
+  // Er macht auch Platz, solange ein Werkzeug die Mitte des Bildschirms einnimmt: Dort wird getippt, und er läge auf der untersten Zeile.
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
     const sicht = new Map<Element, boolean>(); const ziele = Array.from(document.querySelectorAll(".fl-held, .fl-schluss, .fl-fuss, .fg-fuss, footer"));
-    const io = new IntersectionObserver((es) => { es.forEach((e) => sicht.set(e.target, e.isIntersecting)); setHand(scrollY > 200 && !Array.from(sicht.values()).some(Boolean)); }, { rootMargin: "-8% 0px" });
-    ziele.forEach((z) => io.observe(z)); return () => io.disconnect();
+    const neu = (es: IntersectionObserverEntry[]) => { es.forEach((e) => sicht.set(e.target, e.isIntersecting)); setHand(scrollY > 200 && !Array.from(sicht.values()).some(Boolean)); };
+    const io = new IntersectionObserver(neu, { rootMargin: "-8% 0px" }), mitte = new IntersectionObserver(neu, { rootMargin: "-48% 0px" });
+    ziele.forEach((z) => io.observe(z)); document.querySelectorAll(".wz-rahmen").forEach((z) => mitte.observe(z)); return () => { io.disconnect(); mitte.disconnect(); };
   }, []);
   // Das offene Menü ist ein eigener Raum: Die Seite dahinter ist stillgelegt (kein Tab hinein), Escape schließt und gibt den Fokus an den Knopf zurück.
   const knopf = useRef<HTMLButtonElement>(null);
@@ -45,7 +48,7 @@ export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "ang
             <div className={`gr ${i === g ? "an" : ""}`} key={x.id} style={nr(i)}>
               <button type="button" aria-expanded={i === g} onPointerEnter={(e) => e.pointerType === "mouse" && setG(i)} onClick={(e) => wahl(i, e)}>{x.name}</button>
               {/* Am Handy klappt die Liste direkt unter ihrem Feld auf; am PC steht sie rechts im Bild. */}
-              <div className="innen"><ul>{vz.felderVon(x.id).map((f) => <li key={f.slug}><a href={w.zu(f.slug)} tabIndex={i === g ? 0 : -1} onClick={() => setOffen(false)}><b>{f.name}</b><span>{f.zeile}</span></a></li>)}</ul></div>
+              <div className="innen"><ul>{vz.felderVon(x.id).map((f) => <li key={f.slug}><a href={w.zu(f.slug)} tabIndex={i === g ? 0 : -1} onClick={() => setOffen(false)}><b>{fein(f.name)}</b><span>{fein(f.zeile)}</span></a></li>)}</ul></div>
             </div>
           ))}
           <p className="unten" style={nr(menue.length)}><a className="alle" href={w.uebersicht} onClick={() => setOffen(false)}>{t.alle}<Pfeil /></a><a href={w.start}>{t.start}</a>{w.schwester && <a href={w.schwester} hrefLang={w.sprache === "en" ? "de" : "en"}>{t.fuss.andere}</a>}</p>
@@ -53,7 +56,7 @@ export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "ang
         <div className="rechts">
           <div className="schau" aria-hidden="true">{offen && menue.map((x, i) => <img key={x.id} src={b(x.bild)} alt="" className={i === g ? "an" : ""} />)}</div>
           <p className="satz" key={`s${g}`}>{menue[g].satz}</p>
-          <ul key={g}>{vz.felderVon(menue[g].id).map((f, i) => <li key={f.slug} style={nr(i)}><a href={w.zu(f.slug)} onClick={() => setOffen(false)}><b>{f.name}</b><span>{f.zeile}</span><Pfeil /></a></li>)}</ul>
+          <ul key={g}>{vz.felderVon(menue[g].id).map((f, i) => <li key={f.slug} style={nr(i)}><a href={w.zu(f.slug)} onClick={() => setOffen(false)}><b>{fein(f.name)}</b><span>{fein(f.zeile)}</span><Pfeil /></a></li>)}</ul>
         </div>
       </nav>
       <a className={`fl-hand ${hand && !offen ? "da" : ""}`} href={adresse} {...ziel}>{tun}<Pfeil /></a>

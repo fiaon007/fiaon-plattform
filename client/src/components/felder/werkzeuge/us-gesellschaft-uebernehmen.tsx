@@ -3,14 +3,14 @@ import { Haken, Regler, Wahl, Werk } from "./teile";
 import "./us-gesellschaft-uebernehmen.css";
 
 type Staat = "fl" | "de" | "wy" | "x"; type Status = "aktiv" | "saeumig" | "weg" | "offen";
-const LAGE: [string, string, string][] = [["ein", "Bestätigung der EIN", "Schreiben der IRS mit der Steuernummer"], ["vertrag", "Operating Agreement", "der Gesellschaftsvertrag, unterzeichnet"], ["agent", "Registered Agent im Amt", "Sie kennen seinen Namen, er erreicht Sie"], ["post", "Aktuelle Anschrift bei der IRS", "nicht die des früheren Dienstes"], ["bericht", "Letzter Jahresbericht eingereicht", "in Delaware: Jahressteuer bezahlt"]];
+const LAGE: [string, string, string][] = [["ein", "Bestätigung der EIN", "Schreiben der IRS mit der Steuernummer"], ["vertrag", "Operating Agreement", "der Gesellschaftsvertrag, unterzeichnet"], ["agent", "Registered Agent im Amt", "nimmt Behördenpost für Ihre LLC an, Sie kennen ihn"], ["post", "Aktuelle Anschrift bei der IRS", "nicht die des früheren Dienstes"], ["bericht", "Letzter Jahresbericht eingereicht", "in Delaware: Jahressteuer bezahlt"]];
 const ZURUECK: Record<Staat, [string, string]> = {
-  fl: ["Wiederherstellung beantragen", "In Florida jederzeit möglich: mit einem Antrag und allen offenen Gebühren und Strafen. Der Name bleibt nach der Auflösung ein Jahr lang gesperrt."],
-  de: ["Certificate of Revival beantragen", "Mit den offenen Jahressteuern, je Jahr 200 $ Strafe und Zinsen. Danach gilt die LLC, als wäre sie nie gelöscht worden."],
+  fl: ["Wiederherstellung beantragen", "In Florida jederzeit möglich: mit einem Antrag und allen offenen Gebühren und Strafen. Den Namen hält das Register nach der Auflösung ein Jahr lang für Sie frei."],
+  de: ["Certificate of Revival beantragen", "So heißt die Wiederherstellung in Delaware. Fällig werden die offenen Jahressteuern, je Jahr 200\u00a0US\u2011$ Strafe und Zinsen. Danach gilt die LLC, als wäre sie nie gelöscht worden."],
   wy: ["Tag der Auflösung prüfen, dann wiederherstellen", "Wyoming öffnet diesen Weg nur in den ersten zwei Jahren nach der Auflösung."],
   x: ["Regeln des Bundesstaats klären", "Fristen und Gebühren der Wiederherstellung unterscheiden sich von Staat zu Staat."],
 };
-const JAHR: Record<Staat, string> = { fl: "Annual Report für jedes offene Jahr, im Register von Florida.", de: "Jahressteuer der offenen Jahre. Einen Bericht verlangt Delaware von LLCs nicht.", wy: "Annual Report mit License Tax, fällig im Gründungsmonat.", x: "Bericht oder Jahresgebühr, je nach Bundesstaat." };
+const JAHR: Record<Staat, string> = { fl: "Jahresbericht (Annual Report) des laufenden Jahres. Nach dem 1. Mai kommen 400\u00a0US\u2011$ Zuschlag dazu.", de: "Jahressteuer (Annual Tax) der offenen Jahre. Einen Jahresbericht verlangt Delaware von LLCs nicht.", wy: "Jahresbericht mit Abgabe (License Tax), fällig am ersten Tag des Gründungsmonats.", x: "Bericht oder Jahresgebühr, je nach Bundesstaat." };
 
 export default function Zustandspruefung() {
   const [staat, setStaat] = useState<Staat>("fl"); const [status, setStatus] = useState<Status>("offen"); const [jahre, setJahre] = useState(2); const [da, setDa] = useState<string[]>(["vertrag"]);
@@ -22,9 +22,9 @@ export default function Zustandspruefung() {
   else if (!hat("bericht") || status === "saeumig") s.push(["bericht", staat === "de" ? "Jahressteuer nachzahlen" : "Jahresbericht nachreichen", JAHR[staat]]);
   if (!hat("ein")) s.push(["ein", "Bestätigung der EIN anfordern", "Die vorhandene Nummer bleibt gültig. Eine zweite wird nicht beantragt."]);
   if (!hat("post")) s.push(["post", "Anschrift bei der IRS ändern", "Mit Form 8822-B, zusammen mit der verantwortlichen Person."]);
-  if (jahre > 0) s.push(["irs", jahre === 1 ? "Eine Meldung an die IRS nachreichen" : `${["", "", "Zwei", "Drei", "Vier", "Fünf", "Sechs"][jahre]} Meldungen an die IRS nachreichen`, "Form 5472 mit Form 1120, je Jahr mit schriftlicher Begründung durch den US-Steuerberater."]);
-  if (!hat("vertrag")) s.push(["vertrag", "Operating Agreement neu fassen", "Institute verlangen ihn, und er regelt, wer die Gesellschaft vertritt."]);
-  s.push(["kalender", "Fristenkalender anlegen", "Ab hier kennt jede Pflicht ihr Datum und ihren Zuständigen."]);
+  if (jahre > 0) s.push(["irs", jahre === 1 ? "Eine Meldung an die IRS nachreichen" : `${["", "", "Zwei", "Drei", "Vier", "Fünf", "Sechs"][jahre]} Meldungen an die IRS nachreichen`, "Form 5472 mit Form 1120, je Jahr mit schriftlicher Begründung durch den US\u2011Steuerberater."]);
+  if (!hat("vertrag")) s.push(["vertrag", "Operating Agreement neu fassen", "Der Gesellschaftsvertrag regelt, wer die Gesellschaft vertritt. Institute fragen danach."]);
+  s.push(["kalender", "Fristenkalender anlegen", "Jede Pflicht mit Datum und Zuständigem."]);
   const last = (status === "weg" ? 3 : status === "saeumig" ? 2 : status === "offen" ? 1 : 0) + Math.min(3, jahre) + (hat("agent") ? 0 : 2) + (hat("bericht") ? 0 : 1) + (hat("post") ? 0 : 1) + (hat("ein") ? 0 : 1);
   const amt = (l: string[]) => s.filter(([k]) => l.includes(k)).length; const summe: [string, number][] = [["Bundesstaat", amt(["status", "agent", "zurueck", "bericht"])], ["IRS", amt(["ein", "post", "irs"])], ["Ihre Akte", amt(["vertrag", "kalender"])]];
   const farbe = last >= 5 || status === "weg" ? 2 : last >= 1 || !hat("vertrag") ? 1 : 0;

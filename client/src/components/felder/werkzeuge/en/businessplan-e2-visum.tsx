@@ -21,7 +21,6 @@ const K: { n: string; en: string; braucht: string[] }[] = [
   { n: "Market and location", en: "Market", braucht: ["standort", "miete"] }, { n: "Five years in figures", en: "Projections", braucht: ["rechnung", "zahlung", "standort"] }, { n: "Staff", en: "Hiring Plan", braucht: ["rechnung", "firma"] },
 ];
 const WER: Record<Wer, string> = { sie: "You", partner: "Your US immigration attorney", fiaon: "FIAON, once you engage us" };
-const ZW = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
 export default function UnterlagenStand() {
   const [da, setDa] = useState<string[]>(["pass", "lebenslauf"]);
   const fehlt = (k: (typeof K)[number]) => k.braucht.filter((b) => !da.includes(b)); const fertig = K.filter((k) => !fehlt(k).length).length;
@@ -32,7 +31,7 @@ export default function UnterlagenStand() {
     <div className="ez">
       <div className="ez-liste">{(["partner", "sie", "fiaon"] as Wer[]).map((w) => { const z = U.filter((u) => u.wer === w); return <section key={w}><h3>{WER[w]}<small>{z.filter((u) => da.includes(u.id)).length} of {z.length}</small></h3>{z.map((u) => <Haken key={u.id} label={u.n} zeile={u.z} an={da.includes(u.id)} onChange={(x) => setDa(x ? [...da, u.id] : da.filter((d) => d !== u.id))} />)}</section>; })}</div>
       <div className="ez-plan" aria-live="polite">
-        <div className="ez-kopf"><b key={fertig}>{ZW[fertig]}</b><span>{fertig < 2 ? "chapter has all its documents" : "chapters have all their documents"}, out of seven</span></div>
+        <div className="ez-kopf"><b key={fertig}>{`${fertig} of ${K.length}`}</b><span>chapters fully documented</span></div>
         <ol>{K.map((k) => { const f = fehlt(k), p = 1 - f.length / k.braucht.length; return <li key={k.n} className={p === 1 ? "voll" : ""} style={{ "--p": `${p * 100}%` } as CSSProperties}><i aria-hidden="true" /><span><b>{k.n}</b><em lang="en">{k.en}</em></span><small>{f.length ? `Waiting for: ${f.map((id) => U.find((u) => u.id === id)!.n).join(", ")}` : "Documents complete"}</small></li>; })}</ol>
         <div className="ez-dann" key={naechste?.id ?? "voll"}>{naechste ? <><span>Next</span><b>{naechste.n}</b><em>Responsible: {WER[naechste.wer]}</em></> : <><span>Complete</span><b>The plan can be written.</b><em>After that, your attorney checks it against the application.</em></>}</div>
       </div>

@@ -15,7 +15,7 @@ export default function KaufpreisStruktur() {
   const URTEIL = { frei: ["No instalments.", "You are paying the whole purchase sum yourself. Check whether enough is left over for the first year."], ja: ["The business holds up.", "Even a weak year covers the repayment with room to spare. Interest and taxes still come on top."], eng: ["It holds up, but only just.", "In a weak year little is left after repayment for interest and taxes. A longer term creates room."], wetter: ["Only in fair weather.", "A weak year does not cover the repayment. More funds of your own, longer instalments or a lower purchase sum change that."], nein: ["This structure does not hold up.", "The repayment is higher than the earnings. This is where the negotiation over the purchase sum begins."] }[lage];
   const W = 640, H = 300, max = Math.max(ergebnis, last, 1) * 1.12, y = (n: number) => H - (n / max) * H, bw = W / 15;
   return (
-    <div className="fk">
+    <div className="fk-werk">
       <div className="fk-mittel" role="img" aria-label={`Purchase sum ${euro(kauf)}: own funds ${euro(teil(eigen))}, bank ${euro(teil(bank))}, seller ${euro(teil(v))}`}>
         {([["Own funds", eigen, "e"], ["Bank", bank, "b"], ["Seller", v, "v"]] as const).map(([n, p, k]) => <div key={k} className={k} style={{ flexGrow: Math.max(p, 0.001) }} data-null={p === 0}><span>{n}</span><b>{euro(teil(p))}</b><em>{p}%</em></div>)}
       </div>
@@ -28,7 +28,7 @@ export default function KaufpreisStruktur() {
         <Regler label="A weak year: earnings fall by" wert={schwach} min={0} max={80} schritt={5} format={(n) => `${n}%`} onChange={setSchwach} />
       </>} rechts={<>
         <div className={`fk-urteil ${lage}`} key={lage}><i aria-hidden="true" /><b>{URTEIL[0]}</b><p>{URTEIL[1]}</p></div>
-        <svg className="fk-jahre" viewBox={`0 -8 ${W} ${H + 40}`} role="img" aria-label={`Repayment in the first year ${euro(last)}, earnings ${euro(ergebnis)}, weak year${euro(eng)}`}>
+        <svg className="fk-jahre" viewBox={`0 -8 ${W} ${H + 40}`} role="img" aria-label={`Repayment in the first year ${euro(last)}, earnings ${euro(ergebnis)}, weak year ${euro(eng)}`}>
           {jahre.map((j, i) => <g key={i}><rect className="b" x={i * bw + 3} width={bw - 6} y={y(j.b)} height={Math.max(0, H - y(j.b))} /><rect className="v" x={i * bw + 3} width={bw - 6} y={y(j.b + j.v)} height={Math.max(0, y(j.b) - y(j.b + j.v))} />{(i === 0 || i === 4 || i === 9 || i === 14) && <text x={i * bw + bw / 2} y={H + 24} textAnchor="middle">{i + 1}</text>}</g>)}
           <line className="gut" x1="0" x2={W} y1={y(ergebnis)} y2={y(ergebnis)} /><line className="schwach" x1="0" x2={W} y1={y(eng)} y2={y(eng)} />
         </svg>

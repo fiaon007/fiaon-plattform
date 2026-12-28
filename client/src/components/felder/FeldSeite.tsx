@@ -3,7 +3,7 @@ import { useMemo, type CSSProperties, type ReactNode } from "react";
 import type { Abschnitt, FeldSeite as Daten } from "@shared/fiaon-felder/typen";
 import { mitPortraitStand } from "@shared/fiaon-portraits";
 import { AbschnittAnsicht } from "./Abschnitte";
-import { feinsatz } from "./feinsatz";
+import { fein, feinsatz } from "./feinsatz";
 import Held from "./Held";
 import { Fuss, Kopf } from "./Rahmen";
 import { Pfeil, Saetze, Szene, springe, useBild, useDa, useVz, useWelt, useWorte, useZeigerlicht } from "./welt";
@@ -27,11 +27,17 @@ function Inhalt({ abschnitte, ziele }: { abschnitte: Abschnitt[]; ziele: (string
   if (kapitel.length < 3) return null;
   return <nav className="fl-inhalt" aria-label={t.inhalt}><p className="fl-auge">{t.inhalt}</p><ol className="gleit eng" ref={da}>{kapitel.map((k) => <li key={k.id}><a href={`#${k.id}`} onClick={hin(k.id)}>{k.name}</a></li>)}</ol></nav>;
 }
-function Verwandt({ slugs }: { slugs: string[] }) {
+/** Alle Fotos, die eine Seite schon zeigt — die Karten darunter nehmen dann das zweite Motiv der Leistung (register.ts, `zweit`). */
+function bilderDer(s: Daten): Set<string> {
+  const n = new Set([s.held.bild, s.schluss.bild, ...(s.held.bilder ?? []).map((x) => x.bild)]);
+  for (const a of s.abschnitte as { bild?: string; punkte?: { bild?: string }[]; schritte?: { bild?: string }[] }[]) for (const x of [a, ...(a.punkte ?? []), ...(a.schritte ?? [])]) if (x.bild) n.add(x.bild);
+  return n;
+}
+function Verwandt({ slugs, schon }: { slugs: string[]; schon: Set<string> }) {
   const vz = useVz(); const w = useWelt(); const t = useWorte(); const b = useBild(); const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>();
   return (
     <section className="fl-verwandt" data-ton="nacht"><div className="fl-kopf gleit" ref={da}><p className="fl-auge">{t.auge.verwandt}</p><h2>{t.passt}</h2></div>
-      <div className="fl-tri gleit" ref={da2}>{slugs.map((k) => { const v = vz.feld(k); return <a key={k} href={w.zu(k)}><img src={b(v.bild)} alt="" style={{ objectPosition: v.lage }} loading="lazy" /><div><b><Saetze text={v.name} /></b><span>{v.zeile}</span><i aria-hidden="true"><Pfeil /></i></div></a>; })}</div>
+      <div className="fl-tri gleit" ref={da2}>{slugs.map((k) => { const v = vz.feld(k); const zweit = !!v.zweit && schon.has(v.bild); return <a key={k} href={w.zu(k)}><img src={b(zweit ? v.zweit! : v.bild)} alt="" style={zweit ? undefined : { objectPosition: v.lage }} loading="lazy" /><div><b><Saetze text={v.name} /></b><span>{fein(v.zeile)}</span><i aria-hidden="true"><Pfeil /></i></div></a>; })}</div>
     </section>
   );
 }
@@ -52,9 +58,9 @@ export default function FeldSeite({ s: daten, fuss }: { s: Daten; fuss?: ReactNo
       <main id="inhalt"><Held s={s} krume={{ gruppe: vz.gruppe(f.gruppe).name, name: f.name }} />
         <Inhalt abschnitte={s.abschnitte} ziele={ziele} />
         {s.abschnitte.map((a, i) => <AbschnittAnsicht key={i} a={a} slug={s.slug} id={ziele[i]} />)}
-        <Verwandt slugs={s.verwandt} />
+        <Verwandt slugs={s.verwandt} schon={bilderDer(s)} />
         <Schluss {...s.schluss} handlung={s.handlung} />
-        {s.quellen && <section className="fl-quellen"><p>{t.quellen}</p><ul>{s.quellen.map((q) => { const z = q.titel.indexOf("; "); return <li key={q.url}><a href={q.url} target="_blank" rel="noopener">{z < 0 ? q.titel : q.titel.slice(0, z)}</a>{z >= 0 && ` (${q.titel.slice(z + 2)})`}</li>; })}</ul></section>}
+        {s.quellen && <section className="fl-quellen"><p>{t.quellen}</p><ul>{s.quellen.map((q) => { const z = q.titel.indexOf("; "); return <li key={q.url}><a href={q.url} target="_blank" rel="noopener">{fein(z < 0 ? q.titel : q.titel.slice(0, z))}</a>{z >= 0 && ` (${fein(q.titel.slice(z + 2))})`}</li>; })}</ul></section>}
       </main>{fuss ?? <Fuss />}
     </div>
   );

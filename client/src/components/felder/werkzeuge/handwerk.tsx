@@ -8,10 +8,10 @@ const KOSTEN = 0.86;
 function verlauf(a: number, m: number, wochen: number, tage: number, r: R) {
   const mat = a * m, lohn = Math.max(0, a * KOSTEN - mat), z = tage / 7; const ende = wochen + z;
   const stellen = r === "ende" ? [wochen] : r === "zwei" ? [wochen / 3, (2 * wochen) / 3, wochen] : Array.from({ length: Math.ceil(wochen / 2) }, (_, i) => Math.min(wochen, (i + 1) * 2));
-  const p: { t: number; s: number }[] = []; const N = 120;
-  for (let i = 0; i <= N; i++) { const t = (i / N) * (ende + 1); const aus = (t > 0 ? mat * 0.6 : 0) + (t >= wochen / 2 ? mat * 0.4 : 0) + lohn * Math.min(1, t / wochen); const letzte = stellen.filter((x) => x + z <= t + 1e-9).pop() ?? 0; p.push({ t, s: a * (letzte / wochen) - aus }); }
-  const tief = Math.min(...p.map((x) => x.s)); let wieder = ende; for (let i = p.length - 1; i > 0; i--) if (p[i - 1].s < 0) { wieder = p[i].t; break; }
-  return { p, tief: -tief, wieder };
+  // Eine Zahlung zählt erst nach dem Augenblick, in dem sie eingeht. Zwischen zwei Eingängen sinkt der Stand nur: Der tiefste Stand liegt darum genau bei einem Eingang, nicht irgendwo zwischen zwei Zeichenpunkten.
+  const stand = (t: number) => a * ((stellen.filter((x) => x + z < t - 1e-9).pop() ?? 0) / wochen) - (t > 0 ? mat * 0.6 : 0) - (t >= wochen / 2 - 1e-9 ? mat * 0.4 : 0) - lohn * Math.min(1, t / wochen);
+  const p = Array.from({ length: 121 }, (_, i) => { const t = (i / 120) * (ende + 1); return { t, s: stand(t) }; }); const eingang = stellen.map((x) => x + z);
+  return { p, tief: -Math.min(...eingang.map(stand)), wieder: Math.ceil((eingang.filter((t) => stand(t) < -1e-6).pop() ?? ende) - 1e-9) };
 }
 const NAMEN: Record<R, string> = { ende: "Nur Schlussrechnung", zwei: "Zwei Abschläge", laufend: "Alle zwei Wochen" };
 export default function Baustellenkasse() {
@@ -27,11 +27,11 @@ export default function Baustellenkasse() {
       <Regler label="Tage, bis Ihr Kunde zahlt" wert={z} min={7} max={75} schritt={1} format={(n) => `${n} Tage`} onChange={setZ} />
     </>} rechts={<>
       <Ergebnis label="So viel strecken Sie höchstens vor" zeile={r === "ende" ? "Und das für jede Baustelle, die gleichzeitig läuft." : schluss.tief - jetzt.tief < 1 ? "Kein Unterschied zur Schlussrechnung: Der erste Abschlag kommt erst an, wenn schon alles vorgestreckt ist. Verkürzen Sie die Zahlungsfrist." : `${euro(schluss.tief - jetzt.tief)} weniger als mit einer einzigen Rechnung am Ende.`}><Lauf wert={jetzt.tief} /></Ergebnis>
-      <figure className="hwk-bild"><svg viewBox="0 0 600 260" preserveAspectRatio="none" role="img" aria-label={`Kontostand für diesen Auftrag: tiefster Stand minus ${euro(jetzt.tief)}, dauerhaft im Plus nach ${Math.ceil(jetzt.wieder)} Wochen.`}>
+      <figure className="hwk-bild"><svg viewBox="0 0 600 260" preserveAspectRatio="none" role="img" aria-label={`Kontostand für diesen Auftrag: tiefster Stand minus ${euro(jetzt.tief)}, dauerhaft im Plus nach ${jetzt.wieder} Wochen.`}>
         <path className="minus" d={minus} />{r !== "ende" && <path className="vorher" d={pfad(schluss.p)} />}<line x1="0" x2="600" y1={y(0)} y2={y(0)} /><path className="jetzt" d={pfad(jetzt.p)} /></svg>
         <span className="null" style={{ top: `${(y(0) / 260) * 100}%` }}>Null</span><span className="bau" style={{ width: `${(w / max) * 100}%` }}>Bauzeit</span><span className="wart" style={{ left: `${(w / max) * 100}%` }}>Warten</span></figure>
       {r !== "ende" && <p className="hwk-legende"><i />Gestrichelt: nur Schlussrechnung</p>}
-      <Zeilen z={[["Abrechnung", NAMEN[r]], ["Dauerhaft im Plus nach", `${Math.ceil(jetzt.wieder)} Wochen`], ["Drei solche Baustellen zugleich", euro(jetzt.tief * 3)]]} />
+      <Zeilen z={[["Abrechnung", NAMEN[r]], ["Dauerhaft im Plus nach", `${jetzt.wieder} Wochen`], ["Drei solche Baustellen zugleich", euro(jetzt.tief * 3)]]} />
     </>} />
   );
 }

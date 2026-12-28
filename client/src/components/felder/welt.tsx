@@ -34,20 +34,29 @@ export const useWelt = () => useContext(FeldWelt);
 export const useWorte = () => WORTE[useWelt().sprache];
 export const useVz = () => verzeichnisIn(useWelt().sprache);
 // Porträts (p-…) tragen den Stand der Team-Fotos: Sie liegen unter festem Namen und werden 30 Tage zwischengespeichert (E-645).
+/** Ein Satz in Sinn-Stücken: getrennt am Komma, wenn davor und danach mindestens zwei Wörter stehen. Muss die Zeile brechen, bricht sie dort und
+ *  nicht mitten im Gedanken („Zwei Formulare, / ein Unterschied.“ statt „Zwei Formulare, ein / Unterschied.“). */
+const teile = (x: string): string[] => {
+  const w = x.split(" "); const r: string[] = []; let von = 0;
+  w.forEach((y, i) => { if (y.endsWith(",") && i > von && w.length - i > 2) { r.push(w.slice(von, i + 1).join(" ")); von = i + 1; } });
+  return [...r, w.slice(von).join(" ")];
+};
 /** Überschrift satzweise (E-645): Jeder Satz wird ein eigenes Stück, das beisammen bleibt. Getrennt wird nur an „Satzzeichen, Leerzeichen,
  *  Großbuchstabe“ — ohne Rückblick und ohne Unicode-Klassen im Suchmuster (ältere Safari, Typprüfung mit altem Ziel). Der Text bleibt Zeichen für Zeichen derselbe. */
 export function Saetze({ text }: { text: string }) {
   const t: string[] = []; let von = 0;
   for (let i = 0; i < text.length - 2; i++) if (".?!".includes(text[i]) && text[i + 1] === " " && /[A-ZÄÖÜ]/.test(text[i + 2])) { t.push(text.slice(von, i + 1)); von = i + 2; }
   t.push(text.slice(von));
-  // „US-Gesellschaft“, „E-2-Visum“: Nach einer kurzen Vorsilbe mit Bindestrich bricht die Zeile nicht (am Handy doch, dort zählt die Breite).
-  const fest = (x: string) => x.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}{/^[A-Za-zÄÖÜäöü]{1,3}-[A-Za-zÄÖÜäöü0-9]/.test(w) ? <span className="fl-fest">{w}</span> : w}</Fragment>);
-  return t.length < 2 ? <>{fest(text)}</> : <>{t.map((x, i) => <Fragment key={i}>{i > 0 && " "}<span className="fl-satz">{fest(x)}</span></Fragment>)}</>;
+  // „US-Gesellschaft“, „E-2-Visum“: Nach einer kurzen Vorsilbe mit Bindestrich bricht die Zeile nicht. Nur sehr lange Wörter
+  // („US-Einwanderungsanwalt“) dürfen es am Handy, sonst liefen sie über den Rand.
+  const fest = (x: string) => x.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}{/^[A-Za-zÄÖÜäöü]{1,3}-[A-Za-zÄÖÜäöü0-9]/.test(w) ? <span className={w.length > 17 ? "fl-fest lang" : "fl-fest"}>{w}</span> : w}</Fragment>);
+  const satz = (x: string) => { const st = teile(x); return st.length < 2 ? fest(x) : st.map((y, i) => <Fragment key={i}>{i > 0 && " "}<span className="fl-teil">{fest(y)}</span></Fragment>); };
+  return t.length < 2 ? <>{satz(text)}</> : <>{t.map((x, i) => <Fragment key={i}>{i > 0 && " "}<span className="fl-satz">{satz(x)}</span></Fragment>)}</>;
 }
 /** Bilder, die unter altem Namen neu gesetzt wurden: Der Stand sorgt dafür, dass der Browser die neue Datei holt (30 Tage Zwischenspeicher). */
-const BILD_STAND: Record<string, string> = { delaware: "2026-12-24", stadt: "2026-12-24", terrasse: "2026-12-24", etage: "2026-12-24", schaufenster: "2026-12-24", tisch: "2026-12-25-2" };
+const BILD_STAND: Record<string, string> = { delaware: "2026-12-24", stadt: "2026-12-24", terrasse: "2026-12-24", etage: "2026-12-24", tisch: "2026-12-25-2" };
 /** Filme, die am 24.12.2026 neu geschnitten wurden (vor und zurück statt Überblendung am Schleifen-Ende, die Doppelbilder zeigte). */
-const FILM_STAND = new Set(["delaware", "florida", "ankunft", "stadt", "terrasse", "miami", "wyoming", "bibliothek", "dachstuhl", "lager", "rechner", "sessel", "strasse", "treppe", "zahnrad"]);
+const FILM_STAND = new Set(["delaware", "florida", "stadt", "terrasse", "miami", "wyoming", "bibliothek", "dachstuhl", "lager", "rechner", "sessel", "strasse", "treppe", "zahnrad"]);
 export const useBild = () => { const { bilder } = useWelt(); return (n: string, klein = false) => { const u = `${bilder}/${n}${klein ? "-s" : ""}.webp`; return n.startsWith("p-") ? mitPortraitStand(u) : BILD_STAND[n] ? `${u}?v=${BILD_STAND[n]}` : u; }; };
 
 export const ruhig = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -105,23 +114,6 @@ export function Worte({ text, ab = 0 }: { text: string; ab?: number }) {
   return <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="w"><span style={{ "--i": ab + i } as CSSProperties}>{w}</span></span></Fragment>)}</>;
 }
 
-// Eine Zahl im Text finden, die sich hochzählen lässt: „545.000“, „375.000 €“, „1,9 Mio. €“, „12 %“ (englisch „545,000“, „1.9“).
-// Jahre, Formularnummern, Spannen und Brüche bleiben stehen, wie sie sind.
-const MONAT = /^\.?\s*(Jan|Feb|Mär|Mar|Apr|Mai|May|Jun|Jul|Aug|Sep|Okt|Oct|Nov|Dez|Dec)/i;
-function zaehlbar(wert: string, en: boolean) {
-  const m = wert.match(/\d[\d.,]*\d|\d/); if (!m || m.index === undefined) return null;
-  const roh = m[0]; const vor = wert.slice(0, m.index); const nach = wert.slice(m.index + roh.length);
-  if (/\d/.test(nach) || /^\d{4,}$/.test(roh) || /^[/:–-]/.test(nach) || /[/:§#–-]\s*$/.test(vor) || MONAT.test(nach)) return null;
-  const tausend = en ? "," : "."; const komma = en ? "." : ",";
-  const teile = roh.split(komma); if (teile.length > 2 || (teile[1] !== undefined && !/^\d{1,2}$/.test(teile[1]))) return null;
-  const gruppen = teile[0].includes(tausend);
-  if (gruppen ? !new RegExp(`^\\d{1,3}(\\${tausend}\\d{3})+$`).test(teile[0]) : !/^\d+$/.test(teile[0])) return null;
-  const stellen = teile[1]?.length ?? 0; const ziel = parseFloat(teile[0].split(tausend).join("") + (stellen ? `.${teile[1]}` : ""));
-  if (!isFinite(ziel) || ziel === 0) return null;
-  const setze = (v: number) => { const [g, d] = v.toFixed(stellen).split("."); return vor + (gruppen ? g.replace(/\B(?=(\d{3})+(?!\d))/g, tausend) : g) + (d ? komma + d : "") + nach; };
-  return { ziel, setze };
-}
-/** Eine Zahl, die einmal von null zu ihrem Wert läuft, sobald sie im Bild steht. Vorlesende Programme hören nur den Endwert. */
 // Breite der Zeichen in der Titelschrift, in Geviert (Newsreader 300 mit Laufweite −0,045 em; im Browser gemessen, je Gruppe der größte Wert).
 const ZEICHEN_BREITE: [string, number][] = [["MW", .955], ["m", .815], ["w%", .75], ["OQHNUGDÖÜ", .744], ["AXKCVYTÄ", .672], ["REZBßLPF", .602], ["0123456789$€£", .555],
   ["pdn+×−hvboöquüykxS§", .532], ["gaäe–cz", .465], ["srf/", .36], ["tJI-\u2011", .288], [";i()l:j \u00a0.’,'·!", .221]];
@@ -131,23 +123,12 @@ export function mass(werte: string[], ganz = false): CSSProperties {
   const b = (t: string) => { let s = 0; for (let i = 0; i < t.length; i++) s += ZEICHEN_BREITE.find(([z]) => z.includes(t[i]))?.[1] ?? .96; return s; };
   return { "--b": Math.max(...werte.flatMap((w) => (ganz ? [w] : w.split(" "))).map(b)).toFixed(2) } as CSSProperties;
 }
-export function Zaehl({ wert, dauer = 1500 }: { wert: string; dauer?: number }) {
-  const { sprache } = useWelt(); const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current; const z = zaehlbar(wert, sprache === "en"); if (!el || !z || ruhig() || typeof IntersectionObserver === "undefined") return;
-    // Bis die Zahl läuft, steht der echte Wert da (vorher stand in einer schon sichtbaren Karte kurz „0“). Der Lauf beginnt mit dem
-    // Einblenden der Karte (gleiches Element, gleiche Schwelle wie useDa) und ist beim Drucken sofort fertig.
-    let bild = 0; const huelle = el.parentElement;
-    const fertig = () => { io.disconnect(); if (bild) cancelAnimationFrame(bild); bild = 0; el.textContent = wert; huelle?.classList.remove("laeuft"); };
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now(); el.textContent = z.setze(0); huelle?.classList.add("laeuft");
-      const lauf = (t: number) => { const p = Math.min(1, (t - t0) / dauer); if (p < 1) { el.textContent = z.setze(z.ziel * (1 - Math.pow(1 - p, 4))); bild = requestAnimationFrame(lauf); } else fertig(); };
-      bild = requestAnimationFrame(lauf);
-    }, { rootMargin: "0px 0px -12% 0px" });
-    io.observe(el.closest<HTMLElement>(".gleit,.auf") ?? el); addEventListener("beforeprint", fertig);
-    return () => { removeEventListener("beforeprint", fertig); fertig(); };
-  }, [wert, sprache, dauer]);
-  return <span className="fl-zaehl"><span ref={ref} aria-hidden="true">{wert}</span><span className="fl-nur">{wert}</span></span>;
+/** Ein großer Wert: Seine Zeichen steigen nacheinander auf, sobald die Karte im Bild steht (Klasse „da“ der Kartenreihe, felder.css .fl-zaehl).
+ *  Bis zum 27.12.2026 zählte die Zahl hoch und zeigte unterwegs falsche Beträge, auch bei Strafen und Gebühren mit amtlicher Quelle. Jetzt steht nie
+ *  ein anderer Wert da als der richtige. Vorlesende Programme lesen den Wert als ein Stück, das Drucken braucht keine Sonderbehandlung. */
+export function Zaehl({ wert }: { wert: string }) {
+  let n = 0;
+  return <span className="fl-zaehl"><span aria-hidden="true">{wert.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="zw">{(/\d/.test(w) ? Array.from(w) : [w]).map((z, k) => <span key={k} className="zf" style={{ "--z": n++ } as CSSProperties}>{z}</span>)}</span></Fragment>)}</span><span className="fl-nur">{wert}</span></span>;
 }
 
 /** Sprung zu einem Abschnitt der Seite: rollt hin und setzt den Fokus dorthin, damit Tastatur und Vorlese-Programm am Ziel weitermachen. */
@@ -160,19 +141,19 @@ export const Pfeil = ({ runter = false }: { runter?: boolean }) => (
 /** Bild oder stiller Film (läuft nur im Bild und nur mit erlaubter Bewegung). */
 /** Filme, deren Anfang einen anderen Ausschnitt zeigt als das Standbild gleichen Namens. Dort steht beim Laden das erste Filmbild (…-f.webp), sonst
  *  blendet der Film über ein verschobenes Bild und man sieht kurz beide. Neuer Film: Versatz messen, bei Bedarf Startbild ablegen und hier eintragen. */
-const FILM_ANFANG = new Set(["bibliothek", "dachstuhl", "delaware", "lager", "muenzen", "praegung", "rechner", "sessel", "treppe", "wyoming"]);
-export function Szene({ bild, film, alt = "", lage, eilig = false, klasse = "" }: { bild: string; film?: string; alt?: string; lage?: string; eilig?: boolean; klasse?: string }) {
+const FILM_ANFANG = new Set(["atlantik", "belege", "bibliothek", "dachstuhl", "delaware", "koffer", "laden", "lager", "muenzen", "praegung", "rechner", "sessel", "staatshaus", "tisch", "treppe", "wyoming", "zettel"]);
+export function Szene({ bild, film, alt = "", lage, lageHandy, eilig = false, klasse = "" }: { bild: string; film?: string; alt?: string; lage?: string; lageHandy?: string; eilig?: boolean; klasse?: string }) {
   const b = useBild(); const { bilder } = useWelt(); const v = useRef<HTMLVideoElement>(null); const [laeuft, setLaeuft] = useState(false);
   useEffect(() => {
     const el = v.current; if (!el || ruhig()) return;
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!el.src) el.src = `${bilder}/${film}.mp4${film && FILM_STAND.has(film) ? "?v=2026-12-24" : ""}`; el.play().then(() => setLaeuft(true)).catch(() => {}); } else el.pause(); }, { rootMargin: "10% 0px" });
     io.observe(el); return () => io.disconnect();
   }, [film, bilder]);
-  const stil = lage ? { objectPosition: lage } : undefined; const start = film && FILM_ANFANG.has(film) ? `${film}-f` : bild;
+  const stil = lage || lageHandy ? ({ "--lage": lage, "--lage-h": lageHandy } as CSSProperties) : undefined; const start = film && FILM_ANFANG.has(film) ? `${film}-f` : bild;
   return (
-    <div className={`fl-szene ${klasse}`}>
-      <img src={b(start)} srcSet={`${b(start, true)} 960w, ${b(start)} ${start === bild ? 2200 : 1600}w`} sizes="100vw" alt={alt} style={stil} loading={eilig ? "eager" : "lazy"} decoding="async" {...(eilig ? { fetchpriority: "high" } as object : {})} />
-      {film && <video ref={v} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} style={stil} className={laeuft ? "an" : ""} />}
+    <div className={`fl-szene ${klasse}`} style={stil}>
+      <img src={b(start)} srcSet={`${b(start, true)} 960w, ${b(start)} ${start === bild ? 2200 : 1600}w`} sizes="100vw" alt={alt} loading={eilig ? "eager" : "lazy"} decoding="async" {...(eilig ? { fetchpriority: "high" } as object : {})} />
+      {film && <video ref={v} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} className={laeuft ? "an" : ""} />}
     </div>
   );
 }

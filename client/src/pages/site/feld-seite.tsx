@@ -13,6 +13,8 @@ import { useLocation } from "wouter";
 import type { FeldSeite as Daten } from "@shared/fiaon-felder/typen";
 import { FELD_UEBERSICHT, feldAusPfad, feldPfad, type FeldSprache } from "@shared/fiaon-felder/pfade";
 import { UEBERSICHT_TEXTE } from "@shared/fiaon-felder/global";
+import { verzeichnisIn } from "@shared/fiaon-felder/register-en";
+import { WORTE } from "@shared/fiaon-felder/worte";
 import { FeldWelt, feldWelt } from "@/components/felder/welt";
 import FeldSeite from "@/components/felder/FeldSeite";
 import GlobalFuss from "@/components/site/GlobalFuss";
@@ -20,6 +22,8 @@ import NotFound from "@/pages/not-found";
 import "@/styles/global-rahmen.css";
 import "@/styles/felder-einwilligung.css";
 
+/** Je Feld eine Leistung für den Fuß; US-Gesellschaft, Finanzierung und US-Pflichten stehen dort schon. */
+const FUSS_LEISTUNGEN = ["fahrplan-usa", "geschaeftspartner-pruefen", "strategie-mandat", "nachfolge", "ki-im-unternehmen"];
 const Uebersicht = lazy(() => import("@/components/felder/Uebersicht"));
 const module = import.meta.glob<{ default: Daten }>(["../../../../shared/fiaon-felder/seiten/*.ts", "../../../../shared/fiaon-felder/seiten/en/*.ts"]);
 const schluessel = (slug: string, sp: FeldSprache) => `../../../../shared/fiaon-felder/seiten/${sp === "en" ? "en/" : ""}${slug}.ts`;
@@ -58,7 +62,8 @@ export default function FeldSeitePage() {
   const u = UEBERSICHT_TEXTE[sprache];
   useKopf(istUebersicht ? u.seo.titel : s?.seo.titel ?? null, istUebersicht ? u.seo.beschreibung : s?.seo.beschreibung ?? null, sprache);
   if (!z) return <NotFound />;
-  const fuss = <GlobalFuss />;
+  // Der Fuß von FIAON Global, hier mit dem Satz der Unternehmensberatung und einer Leistung aus jedem weiteren Feld.
+  const vz = verzeichnisIn(sprache); const fuss = <GlobalFuss text={WORTE[sprache].fuss.satz} mehr={FUSS_LEISTUNGEN.map((k) => ({ pfad: feldPfad(k, sprache), titel: vz.feld(k).name }))} />;
   return (
     <FeldWelt.Provider value={feldWelt(sprache, feldPfad(slug, sprache === "en" ? "de" : "en"))}>
       {istUebersicht ? <Suspense fallback={<div className="fl" style={{ minHeight: "100vh" }} />}><Uebersicht fuss={fuss} /></Suspense>

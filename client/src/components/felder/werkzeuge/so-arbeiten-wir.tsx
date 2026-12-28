@@ -10,22 +10,22 @@ const ARTEN: { t: string; z: string; s: S[] }[] = [
     { n: "Vertrag", zeit: "Wenn Sie zusagen", wir: "Vertrag und Rechnung senden", sie: "Namen wählen, online unterzeichnen, Reisepass hochladen", hand: "Der unterzeichnete Vertrag", am: "sie" },
     { n: "Arbeit", zeit: "Je nach Bundesstaat", wir: "Anmeldung, Operating Agreement, Adresse und Steuernummer", sie: "Vorgelegte Formulare unterzeichnen", hand: "Die Eintragungsurkunde", am: "wir" },
     { n: "Übergabe", zeit: "Nach der Steuernummer", wir: "Dokumente ordnen, Fristen eintragen", sie: "Mappe durchsehen, Fragen stellen", hand: "Ihre Gesellschaft mit allen Papieren", am: "beide" } ] },
-  { t: "Unterlage erstellen", z: "etwa Bankmappe oder Businessplan", s: [
-    { n: "Gespräch", zeit: "Dreißig Minuten", wir: "Klären, wer die Unterlage liest und was er wissen will", sie: "Anlass und Termin nennen", hand: "Eine Gliederung", am: "beide" },
+  { t: "Unterlage erstellen", z: "etwa eine Mappe für die Bank", s: [
+    { n: "Gespräch", zeit: "Dreißig Minuten", wir: "Klären, wer die Unterlage liest und was er wissen will", sie: "Anlass und Termin nennen", hand: "Eine grobe Gliederung", am: "beide" },
     { n: "Angebot", zeit: "Danach schriftlich", wir: "Umfang, Seiten und Termin festlegen", sie: "Fehlendes ergänzen", hand: "Der Auftrag auf einer Seite", am: "wir" },
-    { n: "Vertrag", zeit: "Wenn Sie zusagen", wir: "Liste der nötigen Zahlen senden", sie: "Abschlüsse und Verträge hochladen", hand: "Eine Liste, auf der nichts fehlt", am: "sie" },
+    { n: "Vertrag", zeit: "Wenn Sie zusagen", wir: "Liste der nötigen Zahlen senden", sie: "Abschlüsse und Verträge hochladen", hand: "Vertrag und Unterlagenliste", am: "sie" },
     { n: "Arbeit", zeit: "Vier bis sechs Wochen", wir: "Rechnen, schreiben, gestalten", sie: "Einen Entwurf prüfen", hand: "Der erste Entwurf", am: "wir" },
     { n: "Übergabe", zeit: "Vor Ihrem Termin", wir: "Rückfragen mit Ihnen proben", sie: "Einmal laut vortragen", hand: "Die fertige Mappe als Datei", am: "beide" } ] },
   { t: "Prüfung mit Bericht", z: "etwa Standort oder Geschäftspartner", s: [
     { n: "Gespräch", zeit: "Dreißig Minuten", wir: "Den Anlass und die eigentliche Frage herausarbeiten", sie: "Sagen, was Sie beunruhigt", hand: "Eine klare Prüffrage", am: "beide" },
     { n: "Angebot", zeit: "Danach schriftlich", wir: "Tiefe und Quellen der Prüfung vorschlagen", sie: "Umfang wählen", hand: "Der Prüfplan", am: "wir" },
     { n: "Vertrag", zeit: "Wenn Sie zusagen", wir: "Vertraulichkeit schriftlich vereinbaren", sie: "Zugänge und Unterlagen freigeben", hand: "Vertrag und Vertraulichkeit", am: "sie" },
-    { n: "Arbeit", zeit: "Zwei bis vier Wochen", wir: "Quellen lesen, rechnen, Lücken nachfragen", sie: "Rückfragen beantworten", hand: "Zwischenstand mit offenen Punkten", am: "wir" },
-    { n: "Übergabe", zeit: "Ein Termin", wir: "Bericht vorstellen und begründen", sie: "Nachhaken", hand: "Bericht mit Ampel und Reihenfolge", am: "beide" } ] },
+    { n: "Arbeit", zeit: "Eine bis vier Wochen", wir: "Quellen lesen, rechnen, Lücken nachfragen", sie: "Rückfragen beantworten", hand: "Zwischenstand mit offenen Punkten", am: "wir" },
+    { n: "Übergabe", zeit: "Ein Termin", wir: "Bericht vorstellen und begründen", sie: "Fragen, bis alles klar ist", hand: "Bericht mit Ampel und Reihenfolge", am: "beide" } ] },
   { t: "Laufende Begleitung", z: "etwa Strategie oder Finanzleitung", s: [
-    { n: "Gespräch", zeit: "Dreißig Minuten", wir: "Heraushören, was seit Monaten liegt", sie: "Die lange Liste mitbringen", hand: "Drei Kandidaten für den Anfang", am: "beide" },
-    { n: "Angebot", zeit: "Danach schriftlich", wir: "Dauer, Takt und Messwerte vorschlagen", sie: "Eigene Stunden prüfen", hand: "Ein Plan mit Terminen", am: "wir" },
-    { n: "Vertrag", zeit: "Wenn Sie zusagen", wir: "Beide Seiten mit ihren Pflichten benennen", sie: "Zuständige im Haus bestimmen", hand: "Vertrag und Kalender", am: "sie" },
+    { n: "Gespräch", zeit: "Dreißig Minuten", wir: "Heraushören, was seit Monaten liegen bleibt", sie: "Erzählen, was Sie sich vorgenommen haben", hand: "Drei Themen für den Anfang", am: "beide" },
+    { n: "Angebot", zeit: "Danach schriftlich", wir: "Dauer, Takt und Messwerte vorschlagen", sie: "Prüfen, wie viel Zeit Sie selbst haben", hand: "Ein Plan mit Terminen", am: "wir" },
+    { n: "Vertrag", zeit: "Wenn Sie zusagen", wir: "Aufschreiben, wer was bis wann erledigt", sie: "Zuständige im Haus bestimmen", hand: "Vertrag und Kalender", am: "sie" },
     { n: "Arbeit", zeit: "Drei oder sechs Monate", wir: "Zahlen aufbereiten, Termine führen, Offenes nachhalten", sie: "Umsetzen und entscheiden", hand: "Ein Protokoll je Termin", am: "beide" },
     { n: "Übergabe", zeit: "Letzter Termin", wir: "Bilanz ziehen, Abläufe aufschreiben", sie: "Über eine Fortsetzung entscheiden", hand: "Ein Betrieb, der ohne uns weiterläuft", am: "beide" } ] },
 ];

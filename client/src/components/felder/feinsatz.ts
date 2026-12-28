@@ -22,10 +22,13 @@ const STRICH: [RegExp, string][] = [
   [/\b([Ss]elf)-(?=[a-z])/g, `$1${BH}`],
   [/\b((?:[Tt]wen|[Tt]hir|[Ff]or|[Ff]if|[Ss]ix|[Ss]even|[Ee]igh|[Nn]ine)ty)-(?=(?:one|two|three|four|five|six|seven|eight|nine)\b)/g, `$1${BH}`],
   [/\bUS-(?=\$)/g, `US${BH}`],
-  // Kurze Vorsilbe (bis drei Buchstaben) bleibt bei ihrem Wort: „US-Recht“, „EU-Text“, „E-Mail“, „in-house“, „opt-out“
-  [/(^|[^A-Za-zÄÖÜäöüß-])([A-Za-z]{1,3})-(?=[A-Za-zÄÖÜäöüß]{2,13}(?![A-Za-zÄÖÜäöüß-]))/g, `$1$2${BH}`],
+  // Kurze Vorsilbe (bis drei Buchstaben) bleibt bei ihrem Wort: „US-Recht“, „US-Geschäftsadresse“, „E-Mail“, „in-house“, „opt-out“
+  [/(^|[^A-Za-zÄÖÜäöüß-])([A-Za-z]{1,3})-(?=[A-Za-zÄÖÜäöüß]{2,18}(?![A-Za-zÄÖÜäöüß-]))/g, `$1$2${BH}`],
   [/\b([a-z]{4,6})-(?=(?:out|up|off|in|by|back|house)(?![a-z-]))/g, `$1${BH}`],
+  [/\b(ITIN|GmbH)-(?=[A-ZÄÖÜ][a-zäöüß]{2,9}(?![a-zäöüß-]))/g, `$1${BH}`],
   [/\b(W|SS|I|E|L|H|B)-(?=\d)/g, `$1${BH}`],
+  // Kürzel mit Zahl und kurzem Wort: „E-2-Visum“, „SOC-2-Bericht“
+  [/\b(E|SOC)[-\u2011](\d)-(?=[A-ZÄÖÜ][a-zäöüß]{2,13}(?![a-zäöüß-]))/g, `$1${BH}$2${BH}`],
   [/(8BEN)-(?=E\b)/g, `$1${BH}`],
   [/(\d{4})-(?=[A-Z]{1,3}(?![A-Za-z]))/g, `$1${BH}`],
   [/\bEUR-(?=Lex)/g, `EUR${BH}`],
@@ -33,7 +36,7 @@ const STRICH: [RegExp, string][] = [
 /** Überschriften: nur geschützte Leerzeichen. Die Fragen („f“) sind kleiner gesetzt und bekommen beides. */
 const TITEL = new Set(["h1", "h1b", "h2", "titel", "name", "auge"]);
 /** Keine Fließtexte: technische Werte, große Zahlen (eigenes Maß, siehe welt.tsx) und Musterblätter (eigener Satzspiegel). */
-const TECHNIK = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "ziel", "handlung", "verwandt", "betont", "stufenArt", "wert", "blatt", "seo"]);
+const TECHNIK = new Set(["art", "ton", "form", "bild", "film", "lage", "lageHandy", "slug", "url", "ziel", "handlung", "verwandt", "betont", "stufenArt", "wert", "blatt", "seo"]);
 
 const setze = (text: string, regeln: [RegExp, string][]): string => regeln.reduce((s, [r, z]) => s.replace(r, z), text);
 export const fein = (text: string): string => setze(setze(text, LEER), STRICH);

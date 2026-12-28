@@ -2,14 +2,14 @@ import { useState } from "react";
 import "./standortbestimmung.css";
 
 const B: { name: string; frage: string; antworten: [string, string, string, string]; hinweis: string }[] = [
-  { name: "Liquidität", frage: "Wie lange käme Ihr Unternehmen ohne neue Einnahmen aus?", antworten: ["Wenige Wochen", "Zwei bis drei Monate", "Etwa ein halbes Jahr", "Länger als ein halbes Jahr"], hinweis: "Zuerst sehen wir uns an, wo Geld gebunden ist: offene Rechnungen, Lager, Anzahlungen." },
-  { name: "Ertrag", frage: "Wissen Sie, an welchem Auftrag Sie verdienen?", antworten: ["Erst am Jahresende", "Ungefähr", "Je Bereich", "Je Auftrag, laufend"], hinweis: "Zuerst rechnen wir zehn typische Aufträge nach." },
-  { name: "Kunden", frage: "Was geschieht, wenn Ihr größter Kunde kündigt?", antworten: ["Es wird sehr eng", "Ein schweres Jahr", "Wir würden es spüren", "Wir gleichen es aus"], hinweis: "Zuerst klären wir, wie abhängig der Betrieb von wenigen Kunden ist." },
-  { name: "Angebot", frage: "Warum entscheiden sich Kunden für Sie?", antworten: ["Vor allem wegen der Kosten", "Aus Gewohnheit", "Wegen der Qualität", "Weil es kein zweites Angebot dieser Art gibt"], hinweis: "Zuerst sprechen wir mit fünf Ihrer Kunden." },
-  { name: "Führung", frage: "Wie läuft der Betrieb, wenn Sie vier Wochen fehlen?", antworten: ["Er steht", "Er wartet auf mich", "Mit Rückfragen", "Wie immer"], hinweis: "Zuerst klären wir, welches Wissen nur bei Ihnen liegt." },
-  { name: "Abläufe", frage: "Wie oft wird dieselbe Angabe von Hand eingetippt?", antworten: ["Ständig", "Mehrmals am Tag", "Gelegentlich", "Kaum"], hinweis: "Zuerst folgen wir einem Auftrag durch das ganze Haus." },
-  { name: "Verträge", frage: "Finden Sie jeden wichtigen Vertrag mit seiner Frist?", antworten: ["Eher nicht", "Mit Suchen", "Die meisten", "Alle, mit Erinnerung"], hinweis: "Zuerst legen wir eine Liste aller Fristen an." },
-  { name: "Ausblick", frage: "Wer führt das Unternehmen in zehn Jahren?", antworten: ["Darüber habe ich nicht nachgedacht", "Das ist offen", "Es gibt eine Idee", "Das ist geregelt"], hinweis: "Zuerst sprechen wir darüber, was Sie selbst möchten." },
+  { name: "Liquidität", frage: "Wie lange käme Ihr Unternehmen ohne neue Einnahmen aus?", antworten: ["Wenige Wochen", "Zwei bis drei Monate", "Etwa ein halbes Jahr", "Länger als ein halbes Jahr"], hinweis: "Wir sehen uns an, wo Geld gebunden ist: offene Rechnungen, Lager, Anzahlungen." },
+  { name: "Ertrag", frage: "Wissen Sie, an welchem Auftrag Sie verdienen?", antworten: ["Erst am Jahresende", "Ungefähr", "Je Bereich", "Je Auftrag, laufend"], hinweis: "Wir klären, welche Aufträge Ihnen etwas bringen und welche nicht." },
+  { name: "Kunden", frage: "Was geschieht, wenn Ihr größter Kunde kündigt?", antworten: ["Es wird sehr eng", "Ein schweres Jahr", "Wir würden es spüren", "Wir gleichen es aus"], hinweis: "Wir klären, wie abhängig der Betrieb von wenigen Kunden ist." },
+  { name: "Angebot", frage: "Warum entscheiden sich Kunden für Sie?", antworten: ["Vor allem wegen der Kosten", "Aus Gewohnheit", "Wegen der Qualität", "Weil es kein zweites Angebot dieser Art gibt"], hinweis: "Wir klären mit Ihnen, warum Ihre wichtigsten Kunden zu Ihnen kommen." },
+  { name: "Führung", frage: "Wie läuft der Betrieb, wenn Sie vier Wochen fehlen?", antworten: ["Er steht", "Er wartet auf mich", "Mit Rückfragen", "Wie immer"], hinweis: "Wir klären, welches Wissen nur bei Ihnen liegt." },
+  { name: "Abläufe", frage: "Wie oft wird dieselbe Angabe von Hand eingetippt?", antworten: ["Ständig", "Mehrmals am Tag", "Gelegentlich", "Kaum"], hinweis: "Wir gehen mit Ihnen einen Auftrag durch, von der Anfrage bis zur Rechnung." },
+  { name: "Verträge", frage: "Finden Sie jeden wichtigen Vertrag mit seiner Frist?", antworten: ["Eher nicht", "Mit Suchen", "Die meisten", "Alle, mit Erinnerung"], hinweis: "Wir lesen Ihre wichtigsten Verträge und notieren die Fristen." },
+  { name: "Ausblick", frage: "Wer führt das Unternehmen in zehn Jahren?", antworten: ["Darüber habe ich nicht nachgedacht", "Das ist offen", "Es gibt eine Idee", "Das ist geregelt"], hinweis: "Wir sprechen darüber, was Sie selbst möchten." },
 ];
 const punkt = (i: number, r: number) => { const w = (i / 8) * Math.PI * 2 - Math.PI / 2; return [200 + Math.cos(w) * r, 200 + Math.sin(w) * r]; };
 
@@ -18,12 +18,13 @@ export default function Selbsttest() {
   const n = a.filter((x) => x !== null).length; const fertig = n === 8;
   const flaeche = a.map((x, k) => punkt(k, x === null ? 22 : 50 + x * 40).map((z) => z.toFixed(1)).join(",")).join(" ");
   const gesetzt = a.map((x, k) => [x, k] as [number | null, number]).filter((x): x is [number, number] => x[0] !== null).sort((x, y) => x[0] - y[0]);
+  const gleich = fertig && gesetzt[0][0] === gesetzt[7][0];
   const waehlen = (v: number) => { const b = [...a]; b[i] = v; setA(b); const naechste = b.findIndex((x) => x === null); if (naechste >= 0) setTimeout(() => setI(naechste), 320); };
   return (
     <div className="so">
       <div className="so-frage">
         {fertig ? (
-          <div className="so-ende" key="ende"><p className="so-nr">Ihr Profil</p><h3>Am stärksten: {B[gesetzt[7][1]].name}. Zuerst ansehen: {B[gesetzt[0][1]].name}.</h3><p>{B[gesetzt[0][1]].hinweis}</p><p>{B[gesetzt[1][1]].name} folgt an zweiter Stelle. {B[gesetzt[1][1]].hinweis}</p><button type="button" className="so-neu" onClick={() => { setA(Array(8).fill(null)); setI(0); }}>Noch einmal beginnen</button></div>
+          <div className="so-ende" key="ende"><p className="so-nr">Ihr Profil</p><h3>{gleich ? "Alle acht Bereiche liegen gleichauf." : `Am stärksten: ${B[gesetzt[7][1]].name}. Zuerst ansehen: ${B[gesetzt[0][1]].name}.`}</h3><p>{gleich ? "Dann beginnen wir bei der Liquidität. " : ""}{B[gesetzt[0][1]].hinweis}</p><p>An zweiter Stelle: {B[gesetzt[1][1]].name}. {B[gesetzt[1][1]].hinweis}</p><button type="button" className="so-neu" onClick={() => { setA(Array(8).fill(null)); setI(0); }}>Noch einmal beginnen</button></div>
         ) : (
           <div key={i} className="so-karte"><p className="so-nr">{B[i].name}</p><h3>{B[i].frage}</h3><div role="group" aria-label={B[i].frage}>{B[i].antworten.map((t, v) => <button type="button" key={t} aria-pressed={a[i] === v} onClick={() => waehlen(v)}>{t}</button>)}</div></div>
         )}

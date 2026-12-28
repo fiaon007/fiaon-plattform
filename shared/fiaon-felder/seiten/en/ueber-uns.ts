@@ -9,13 +9,13 @@ const s: FeldSeite = {
   held: {
     form: "geteilt", bild: "strasse", alt: "Three people lead FIAON Global.",
     bilder: [
-      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Client calls and care", ziel: "#k-anlaesse" },
-      { bild: "p-justin", name: "Justin Schwarzott", zeile: "Founder and director", nachweis: "Portrait created with AI", ziel: "#k-anlaesse" },
-      { bild: "p-daniel", name: "Daniel Stripling", zeile: "First contact by telephone", ziel: "#k-anlaesse" },
+      { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Managing Director", ziel: "#k-anlaesse" },
+      { bild: "p-justin", name: "Justin Schwarzott", zeile: "Founder, Managing Director", nachweis: "Portrait created with AI", ziel: "#k-anlaesse" },
+      { bild: "p-daniel", name: "Daniel Stripling", zeile: "Head of Sales", ziel: "#k-anlaesse" },
     ],
     h1: "Three names,", h1b: "one firm.",
     lead: "FIAON Global is an international business consultancy based in London. We are young, we are few, and you know who you are speaking to.",
-    werkzeug: { titel: "Check us yourself", zeile: "Six details, each with its source" },
+    werkzeug: { titel: "Check the details", zeile: "Six points, each with its source" },
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "We help entrepreneurs across borders. From one market into the next, from one generation to another, from the idea to the financing.", dazu: "The focus is on the United States: a company of your own, business credit cards, capital. Around that has grown what owners need along the way." },
@@ -28,7 +28,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "werkzeug", ton: "papier", auge: "Register and legal notice", h2: "Check us first.", lead: "Six details about us, each with its source: the UK register, which we do not keep, or the legal notice, which you can hold us to.",
+      art: "werkzeug", ton: "papier", auge: "Register and legal notice", h2: "Details you can verify yourself.", lead: "Six details about us, each with the place where it is recorded: the UK companies register or our legal notice.",
       hinweis: "Register details read on 23 December 2026. The UK register records the details filed with it but does not verify that they are correct.",
       klartext: "Company: FIAON LTD, private limited company. Companies House number: 17318250. Incorporated on 3 July 2026, status active. Address: 128 City Road, London EC1V 2NX. Director: Justin Schwarzott. Telephone: +49 89 41434379. The full legal notice is on fiaon.com.",
     },
@@ -41,7 +41,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "In figures", punkte: ["Twenty-three services in seven fields", "One contracting party: FIAON LTD, London", "Telephone numbers in Munich, London and Miami", "Calls in German and English"] },
     },
-    { art: "bildband", bild: "strasse", alt: "A quiet London side street after rain; a brick house with tall windows, one of them lit.", satz: "Our registered office is in London. On the telephone we are where you are.", zeile: "Contract and invoice come from FIAON LTD, 128 City Road." },
+    { art: "bildband", bild: "london", film: "london", alt: "The City of London in the evening, seen across wet rooftops.", satz: "Our registered office is in London. On the telephone we are where you are.", zeile: "Contract and invoice come from FIAON LTD, 128 City Road." },
     {
       art: "grenzen", ton: "tiefe", h2: "What we leave to others.",
       punkte: [
@@ -51,7 +51,7 @@ const s: FeldSeite = {
       ],
     },
     {
-      art: "fragen", ton: "nacht", h2: "About the firm.",
+      art: "fragen", ton: "nacht", h2: "Questions about FIAON Global.",
       fragen: [
         { f: "Who answers legal and tax questions?", a: "Partners who hold their own licence and whom you instruct yourself. We are a business consultancy, not a law firm." },
         { f: "Why a British company?", a: "London lies between Europe and America, and that is where we work. The register is public and can be viewed without signing in." },
@@ -61,7 +61,7 @@ const s: FeldSeite = {
     },
   ],
   verwandt: ["so-arbeiten-wir", "erstgespraech", "us-firmengruendung"],
-  schluss: { h2: "Get to know us.", text: "Thirty minutes on the telephone or by video. You speak to one of the three people on this page.", bild: "london" },
+  schluss: { h2: "Get to know us.", text: "You speak to Justin Schwarzott or Florentine Lombardi, by telephone or video.", bild: "strasse" },
   quellen: [{ titel: "Companies House, FIAON LTD, company number 17318250", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" }],
 };
 export default s;

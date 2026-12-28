@@ -10,7 +10,7 @@ const GRUND: Aufgabe[] = [
   { id: "weg", n: "Choose the route and legal form", d: 2, nach: [], wer: "FIAON", w: "Which company sells, in which state, to whom." },
   { id: "llc", n: "Form the US company", d: 2, nach: ["weg"], wer: "FIAON", w: "Filing with the state, operating agreement, Registered Agent." },
   { id: "ein", n: "EIN tax number", d: 3, nach: ["llc"], wer: "FIAON", w: "The federal tax authority issues it. Hardly any institution opens an account without it." },
-  { id: "konto", n: "Business account", d: 2, nach: ["ein"], wer: "You", w: "We prepare the application, the institution reviews it." },
+  { id: "konto", n: "Business account", d: 2, nach: ["ein"], wer: "You", w: "We prepare the application; you submit it in your company’s name." },
 ];
 const JE: Record<Art, { ziel: string; z: Aufgabe[] }> = {
   handel: { ziel: "First shipment", z: [
@@ -19,7 +19,7 @@ const JE: Record<Art, { ziel: string; z: Aufgabe[] }> = {
     { id: "haft", n: "Product liability insurance", d: 2, nach: ["llc", "zoll"], wer: "Partner", w: "The insurer asks about the item, revenue and sales channel." },
     { id: "steuer", n: "Register for sales tax", d: 1, nach: ["ein"], wer: "FIAON", w: "First in the state where the warehouse is, then in others depending on revenue." },
     { id: "shop", n: "Shop and payment processing", d: 3, nach: ["konto"], wer: "You", w: "The payment provider requires a company, a tax number and an account." },
-    { id: "ziel", n: "First shipment", d: 1, nach: ["shop", "lager", "haft", "steuer"], wer: "You", w: "All predecessors are done. You can begin." },
+    { id: "ziel", n: "First shipment", d: 1, nach: ["shop", "lager", "haft", "steuer"], wer: "You", w: "All the tasks before it are done. You can begin." },
   ] },
   dienst: { ziel: "First contract", z: [
     { id: "angebot", n: "Define your service and fee", d: 2, nach: ["weg"], wer: "FIAON", w: "What you offer, for whom, at which day rate in dollars." },
@@ -68,7 +68,7 @@ export default function Zeitachse() {
       <div className="fu-oben">
         <Wahl label="Your type of business" wert={art} onChange={(w) => { setArt(w); setOffen("weg"); }} optionen={[{ w: "handel", t: "Online retail", z: "Goods from stock" }, { w: "dienst", t: "Services", z: "Projects, agency" }, { w: "maschine", t: "Machinery and equipment", z: "With installation or standards" }, { w: "software", t: "Software", z: "Licence or access" }]} />
         <div className="fu-ein"><Regler label="Your target date" wert={wunsch} min={2} max={12} format={(n) => `Month ${n}`} onChange={setWunsch} /><Haken label="Our US company with tax number already exists" an={llc} onChange={setLlc} /></div>
-        <div className="fu-aus" aria-live="polite"><span>{JE[art].ziel} possible in</span><b key={monat}>Month {monat}</b><em>{luft > 0 ? `That leaves ${halbe(luft * 2)} of slack before your target date.` : luft === 0 ? "Exactly your target date. Any delay on the blue line moves it." : `Your target date is ${halbe(-luft * 2)} earlier. Most time is needed for: ${lang.n}.`}</em></div>
+        <div className="fu-aus" aria-live="polite"><span>{JE[art].ziel} possible in</span><b key={monat}>Month {monat}</b><em>{luft > 0 ? `That leaves ${halbe(luft * 2)} of slack before your target date.` : luft === 0 ? "Exactly your target date. If a task marked in blue takes longer, the start moves back." : `Your target date is ${halbe(-luft * 2)} earlier. Most time is needed for: ${lang.n}.`}</em></div>
       </div>
       <div className="fu-plan">
         <div className="fu-monate" aria-hidden="true"><span />{Array.from({ length: 12 }, (_, i) => <span key={i} className={i + 1 === wunsch ? "wunsch" : ""}>{i + 1}</span>)}</div>

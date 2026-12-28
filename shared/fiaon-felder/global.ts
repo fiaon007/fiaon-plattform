@@ -40,13 +40,13 @@ function alsBlock(a: Abschnitt, i: number, sp: FeldSprache): GlobalBlock | null 
     case "lagen": return { typ: "karten", id, h2: a.h2, lead: a.lead, karten: a.punkte.map((p) => ({ titel: p.titel, text: p.text })) };
     case "werkzeug": return { typ: "text", id, h2: a.h2, absaetze: [a.lead, a.klartext], nach: a.hinweis };
     case "weg": return { typ: "etappen", id, h2: a.h2, lead: a.lead, etappen: a.schritte.map((s) => ({ titel: s.titel, dauer: s.zeit, text: s.text })) };
-    case "rollen": { const von = (wer: string) => a.aufgaben.filter((x) => x[1] === wer).map((x) => x[0]); return { typ: "rollen", id, h2: a.h2, lead: a.lead, fiaon: von("fiaon"), partner: von("partner"), sie: von("sie") }; }
+    case "rollen": { const von = (wer: string) => a.aufgaben.filter((x) => x[1] === wer).map((x) => (x[2] ? `${x[0]} (${x[2]})` : x[0])); return { typ: "rollen", id, h2: a.h2, lead: a.lead, fiaon: von("fiaon"), partner: von("partner"), sie: von("sie") }; }
     case "vergleich": return { typ: "tabelle", id, h2: a.h2, lead: a.lead, kopf: a.kopf, zeilen: a.zeilen, hervor: a.betont, fuss: a.fuss ? [a.fuss] : undefined };
     case "beispiel": return { typ: "text", id, h2: a.h2, absaetze: [a.lead, ...(a.text ?? [])], punkte: a.zahlen.map((z) => `${z.wert}: ${z.label}`), nach: a.vermerk };
     case "fakten": return { typ: "karten", id, h2: a.h2, karten: a.punkte.map((p) => ({ titel: p.wert, text: `${p.label} (${w.quelle}: ${p.quelle})` })) };
     case "text": return { typ: "text", id, h2: a.h2, absaetze: a.absaetze, punkte: a.seite?.punkte };
     case "umfang": return { typ: "fuerwider", id, h2: a.h2, lead: [a.text, ...(a.stufen ?? []).map((s) => `${s.name}: ${s.text}`)].join(" "), plus: { titel: w.enthalten, punkte: a.enthalten }, minus: { titel: w.nicht, punkte: a.nicht } };
-    case "grenzen": return { typ: "hinweis", id, h2: a.h2, punkte: a.punkte.map((p) => `${p.titel} ${p.text}`) };
+    case "grenzen": return { typ: "hinweis", id, h2: a.h2, punkte: a.punkte.map((p) => `${/[.?!:]$/.test(p.titel) ? p.titel : `${p.titel}.`} ${p.text}`) };
     case "fragen": return null; // stehen als `fragen` der Seite (FAQ-Daten und sichtbare Fragen aus EINER Liste)
   }
 }
@@ -76,7 +76,7 @@ export const UEBERSICHT_TEXTE = {
   de: {
     seo: { titel: "Internationale Unternehmensberatung — FIAON Global", beschreibung: "FIAON ist eine internationale Unternehmensberatung mit Sitz in London: US-Gesellschaft, Finanzierung, Markteintritt, Strategie und Nachfolge." },
     kurz: "FIAON ist eine internationale Unternehmensberatung mit Sitz in London. Sie gründet und betreut US-Gesellschaften, bereitet Finanzierungen vor und begleitet Unternehmen bei Markteintritt, Strategie, Prüfung von Geschäftspartnern und Nachfolge: dreiundzwanzig Leistungen in sieben Feldern, mit einem Ansprechpartner.",
-    felderH2: "Sieben Felder, dreiundzwanzig Leistungen.", weitereH2: "Über FIAON und für Ihre Branche.", fragenH2: "Kurz gefragt.",
+    felderH2: "Sieben Felder, dreiundzwanzig Leistungen.", weitereH2: "FIAON und Ihre Branche.", fragenH2: "Kurz gefragt.",
     blick: [["Sitz", "London"], ["Leistungen", "Dreiundzwanzig in sieben Feldern"], ["Erster Schritt", "Erstgespräch, dreißig Minuten, kostenfrei"]] as [string, string][],
     fragen: [
       { f: "Was ist FIAON?", a: "FIAON ist eine internationale Unternehmensberatung mit Sitz in London. Wir gründen und betreuen US-Gesellschaften, bereiten Finanzierungen vor und begleiten Unternehmen bei Markteintritt, Strategie, Prüfung von Geschäftspartnern und Nachfolge. Dreiundzwanzig Leistungen, ein Ansprechpartner." },
@@ -89,7 +89,7 @@ export const UEBERSICHT_TEXTE = {
   en: {
     seo: { titel: "International business consultancy — FIAON Global", beschreibung: "FIAON is an international business consultancy based in London: US companies, financing, market entry, strategy and succession. Twenty-three services." },
     kurz: "FIAON is an international business consultancy based in London. It forms and administers US companies, prepares financing and supports companies with market entry, strategy, business partner checks and succession: twenty-three services in seven fields, with one point of contact.",
-    felderH2: "Seven fields, twenty-three services.", weitereH2: "About FIAON and for your sector.", fragenH2: "In brief.",
+    felderH2: "Seven fields, twenty-three services.", weitereH2: "FIAON and your sector.", fragenH2: "In brief.",
     blick: [["Registered in", "London"], ["Services", "Twenty-three in seven fields"], ["First step", "Initial call, thirty minutes, free of charge"]] as [string, string][],
     fragen: [
       { f: "What is FIAON?", a: "FIAON is an international business consultancy based in London. We form and administer US companies, prepare financing and support companies with market entry, strategy, business partner checks and succession. Twenty-three services, one point of contact." },

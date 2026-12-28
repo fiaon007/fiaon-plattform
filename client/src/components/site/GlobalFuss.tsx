@@ -44,7 +44,9 @@ import "@/styles/global-rahmen-apple.css";
 // 06.10.2026 (E-293): Alle Wörter des Fußes stehen in i18n/global.ts (GLOBAL_FUSS_WOERTER), damit die Wortwand sie
 // liest; die Standort-Liste ist jetzt „Drei Orte“ mit Mini-Uhren (components/site/global/GlobalOrte.tsx).
 
-export default function GlobalFuss() {
+/** Die Leistungsseiten der Unternehmensberatung (E-645) geben einen eigenen Satz neben der Marke und weitere Leistungen für die erste
+ *  Spalte mit. Ohne diese Angaben ist der Fuß auf allen anderen Seiten unverändert; das Menü (shared/fiaon-global-menue.ts) bleibt, wie es ist. */
+export default function GlobalFuss({ text, mehr = [] }: { text?: string; mehr?: { pfad: string; titel: string }[] } = {}) {
   const sprache = useSprache();
   const en = sprache === "en";
   const w = GLOBAL_FUSS_WOERTER[en ? "en" : "de"];
@@ -54,6 +56,8 @@ export default function GlobalFuss() {
   const rechtHref = (p: string) => (istBusinessPfad(p) ? p : mitBereich(p));
   const pfad = typeof window !== "undefined" ? window.location.pathname : "";
   const oeffentlich = globalOeffentlich(pfad);
+  // Die weiteren Leistungen stehen vor dem letzten Eintrag der Spalte („Alle Leistungen“).
+  const spalten = globalMenue(en ? "en" : "de").map((g, i) => ({ titel: g.titel, eintraege: i === 0 && mehr.length ? [...g.eintraege.slice(0, -1), ...mehr, ...g.eintraege.slice(-1)] : g.eintraege }));
 
   return (
     <footer className="gf" aria-label={w.label}>
@@ -61,7 +65,7 @@ export default function GlobalFuss() {
         <div className="gf-oben">
           <div className="gf-marke">
             <GlobalMarke en={en} hell />
-            <p>{w.satz}</p>
+            <p>{text ?? w.satz}</p>
             <div className="gf-tun">
               <a href={en ? "/en#gespraech" : "/#gespraech"} className="gf-knopf">{w.gespraech}</a>
               <a href={globalStartPfad(undefined, en ? "en" : "de")} className="gf-knopf hell">{w.beauftragen}</a>
@@ -88,7 +92,7 @@ export default function GlobalFuss() {
 
           <nav className="gf-themen" aria-label={w.themen}>
             {/* 24.09.2026 (E-234): dieselben vier Spalten in beiden Sprachen — die Unterseiten gibt es jetzt auch englisch. */}
-            {globalMenue(en ? "en" : "de").map((g) => (
+            {spalten.map((g) => (
               <div key={g.titel} className="gf-spalte">
                 <p className="gf-titel">{g.titel}</p>
                 <ul>{g.eintraege.map((e) => <li key={e.pfad}><a href={e.pfad}>{e.titel}</a></li>)}</ul>

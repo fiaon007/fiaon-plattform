@@ -12,6 +12,7 @@ function rechne(vk: number, ware: number, zoll: number, geb: number, ret: number
   const s = [{ n: "Goods", v: wd, f: "ware" }, { n: "Duty", v: (basis * zoll) / 100, f: "zoll" }, { n: "Shipping and storage", v: k.versand + k.lager, f: "vers" }, { n: "Fees", v: (vk * geb) / 100, f: "geb" }, { n: "Returns", v: r * (vk * (1 - geb / 100) - wd * 0.7 + k.rueck), f: "rueck" }];
   return { s, rest: vk - s.reduce((a, b) => a + b.v, 0) };
 }
+const LESBAR = 0.058; // Anteil, ab dem eine Schicht im Karton ihre Beschriftung trägt. Darunter steht der Betrag in der Liste, nie an beiden Stellen.
 export default function Karton() {
   const [w, setW] = useState<W>("einzeln"); const [vk, setVk] = useState(180); const [ware, setWare] = useState(48); const [zoll, setZoll] = useState(15); const [geb, setGeb] = useState(12); const [ret, setRet] = useState(12);
   const a = rechne(vk, ware, zoll, geb, ret, w), b = rechne(vk, ware, zoll, geb, ret, w === "einzeln" ? "palette" : "einzeln"); const summe = Math.max(vk, vk - a.rest); const anteil = (v: number) => `${(Math.max(0, v) / summe) * 100}%`;
@@ -27,9 +28,9 @@ export default function Karton() {
       <Ergebnis label="What you keep per sale" zeile={a.rest < 0 ? "With these figures, every sale costs you money." : `${zahl(Math.max(0, (a.rest / vk) * 100))}% of the sale value, before advertising and your own costs.`}><Lauf wert={a.rest} format={dl} /></Ergebnis>
       <div className="hdl-schnitt" role="img" aria-label={`Out of ${dl(vk)}, the following comes off: ${a.s.map((x) => `${x.n} ${dl(x.v)}`).join(", ")}. That leaves ${dl(a.rest)}.`}>
         <svg className="hdl-deckel" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46 58 4H200V46Z" /><path className="b" d="M400 46 342 4H200V46Z" /></svg>
-        <div className="hdl-karton"><div className="rest" style={{ height: anteil(a.rest) }}>{a.rest / summe > 0.07 && <><b>Yours</b><span>{dl(a.rest)}</span></>}</div>{[...a.s].reverse().map((x) => <div key={x.f} className={x.f} style={{ height: anteil(x.v) }}>{x.v / summe > 0.058 && <><b>{x.n}</b><span>{dl(x.v)}</span></>}</div>)}</div>
+        <div className="hdl-karton"><div className="rest" style={{ height: anteil(a.rest) }}>{a.rest / summe > 0.07 && <><b>Yours</b><span>{dl(a.rest)}</span></>}</div>{[...a.s].reverse().map((x) => <div key={x.f} className={x.f} style={{ height: anteil(x.v) }}>{x.v / summe > LESBAR && <><b>{x.n}</b><span>{dl(x.v)}</span></>}</div>)}</div>
       </div>
-      <Zeilen z={[...a.s.map((x) => [x.n, dl(x.v)] as [string, string]), [w === "einzeln" ? "For comparison: on pallets" : "For comparison: individually from Europe", b.rest < 0 ? `${dl(-b.rest)} short` : `${dl(b.rest)} left`]]} />
+      <Zeilen z={[...a.s.filter((x) => x.v / summe <= LESBAR).map((x) => [x.n, dl(x.v)] as [string, string]), [w === "einzeln" ? "For comparison: on pallets" : "For comparison: individually from Europe", b.rest < 0 ? `${dl(-b.rest)} short` : `${dl(b.rest)} left`]]} />
       <p className="hdl-klein">Assumptions per unit: shipping {w === "einzeln" ? "US$27" : "US$9, freight and storage US$6"}, a return US${WEG[w].rueck}. Returned goods still count at seventy per cent. {w === "palette" && "Transfer value to the US company: cost of goods plus a quarter. "}Rate on 23 December 2026: €1 = US$1.0678.</p>
     </>} />
   );

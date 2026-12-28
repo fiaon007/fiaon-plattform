@@ -38,8 +38,8 @@ export default function Waehrungsrechner() {
     </>} rechts={<>
       <Ergebnis label="Difference between the two routes, per year" zeile={spart < 1 ? "Without outgoings and income in the same currency there is nothing to offset. Then the mark-up alone counts." : `This is what it costs to exchange ${f(Math.min(ein, aus))} one way and back again.`}><Lauf wert={spart} format={euro} /></Ergebnis>
       <div className="zvw-paar">
-        <div><h3>Exchange every amount</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt={false} k={k} /></Feld><p><b><Lauf wert={alles} format={euro} /></b> per year</p></div>
-        <div><h3>Exchange only the remainder</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt k={k} /></Feld><p><b><Lauf wert={rest} format={euro} /></b> per year</p></div>
+        <div><h3>Exchange every amount</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt={false} k={k} /></Feld><p><b><Lauf wert={alles} format={euro} /></b> exchange costs per year</p></div>
+        <div><h3>Exchange only the remainder</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt k={k} /></Feld><p><b><Lauf wert={rest} format={euro} /></b> exchange costs per year</p></div>
       </div>
       <Zeilen z={[["Exchanged, first route", f(ein + aus)], ["Exchanged, second\u00a0route", f(Math.abs(ein - aus))], ["Reference rate of 23 December 2026", `€1 = ${mit(k, zahl(kurs, 4))}`], ["Calculated over five years", euro(spart * 5)]]} />
     </>} />

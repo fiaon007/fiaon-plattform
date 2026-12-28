@@ -15,14 +15,14 @@ const s: FeldSeite = {
   abschnitte: [
     {
       art: "werkzeug", ton: "papier", auge: "Your agenda", h2: "What would you like to discuss?", lead: "Choose a subject and see the outline of your call, with the documents you should have to hand.",
-      hinweis: "You can copy the list and keep it next to the telephone during the call.",
-      klartext: "There are seven subjects to choose from: forming a US company, capital or business credit cards in the US, market entry, financing at home, succession or acquisition, checking a business partner, a business review. Each comes with an agenda for thirty minutes: your situation, our questions, our assessment and the next step.",
+      hinweis: "You can copy the list, print it and keep it next to the telephone during the call.",
+      klartext: "There are seven subjects to choose from: forming a US company; capital and business credit cards in the US; entering a new market; preparing financing at home; succession, sale or acquisition; checking a business partner; establishing where your company stands. Each comes with an agenda for thirty minutes: twenty for your situation and our questions, ten for our assessment and the next step.",
     },
     { art: "satz", ton: "nacht", text: "The initial call is not a presentation about us. Two thirds of the time belongs to you.", dazu: "We need to know your situation before we can say anything about it." },
     {
       art: "weg", ton: "tiefe", form: "leiter", h2: "Before, during and after the call.",
       schritte: [
-        { titel: "You choose the time.", zeit: "Beforehand", text: "Online, from the times that are still open. You then receive a confirmation with the telephone number or the link." },
+        { titel: "You choose the time.", zeit: "Beforehand", text: "Online, from the times that are still open. You receive a confirmation, and we call you at the agreed time, by video if you prefer." },
         { titel: "You write three sentences.", zeit: "Beforehand", text: "Where things stand, what should change, what is in the way. Nothing more is needed." },
         { titel: "We listen and ask questions.", zeit: "Twenty minutes", text: "Including about what is uncomfortable: arrears, disputes among the shareholders, pending proceedings. It stays between us." },
         { titel: "We give our assessment.", zeit: "Ten minutes", text: "Go ahead, postpone or leave it, with our reasons. If you need to see a lawyer or a tax adviser first, this is where you hear it." },
@@ -46,7 +46,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "Good to know", punkte: ["By telephone or video", "In German or English", "Your tax adviser is welcome to join", "Confidential, even if no engagement follows"] },
     },
-    { art: "bildband", bild: "tisch", lage: "68% 50%", alt: "A blank sheet of paper and a pen on a dark slate surface, with the shadow pattern of a window falling across it.", satz: "Where do things stand? What should change? What is in the way?", zeile: "Three sentences on one sheet. That is where we begin." },
+    { art: "bildband", bild: "tisch", film: "tisch", lage: "68% 50%", alt: "A blank sheet of paper and a pen on a dark slate surface, with the shadow pattern of a window falling across it.", satz: "Where do things stand? What should change? What is in the way?", zeile: "Three sentences on one sheet. That is where we begin." },
     {
       art: "fragen", ton: "tiefe", h2: "Before the appointment.",
       fragen: [

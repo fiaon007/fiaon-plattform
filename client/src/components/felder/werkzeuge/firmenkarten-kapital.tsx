@@ -20,7 +20,7 @@ export default function Rahmen() {
         <p className="kr-label" id="kr-l">Kapitalrahmen Ihrer Gesellschaft</p><p className="kr-gross"><Lauf wert={usd} format={dollar} /></p>
         <input type="range" min={0} max={STOPPS.length - 1} value={i} aria-labelledby="kr-l" aria-valuetext={dollar(usd)} onChange={(e) => setI(+e.target.value)} style={{ "--p": `${(i / (STOPPS.length - 1)) * 100}%` } as CSSProperties} />
         <div className="kr-marken">{[50_000, 100_000, 250_000, 500_000, 1_000_000].map((x, k) => <button type="button" key={x} style={{ "--x": k / 4 } as CSSProperties} aria-pressed={x === usd} onClick={() => setI(STOPPS.indexOf(x))}>{x === 1_000_000 ? "1 Mio." : x.toLocaleString("de-DE")}</button>)}</div>
-        <p className="kr-zusatz" key={String(mio)}>{mio ? "Ab diesem Rahmen begleiten wir Sie persönlich in Miami." : "Sie wählen den Rahmen selbst, als Ziel Ihres Mandats."}</p>
+        <p className="kr-zusatz" key={String(mio)}>{mio ? "Bei diesem Rahmen begleiten wir Sie persönlich in Miami." : "Sie wählen den Rahmen selbst, als Ziel Ihres Mandats."}</p>
         <div className="kr-wofuer"><Wahl label="Wofür vor allem?" wert={art} onChange={setArt} optionen={[{ w: "ware", t: "Ware" }, { w: "personal", t: "Personal" }, { w: "vertrieb", t: "Vertrieb" }, { w: "gleich", t: "Ausgewogen" }]} /></div>
       </div>
       <div className="kr-rechts" aria-live="polite">

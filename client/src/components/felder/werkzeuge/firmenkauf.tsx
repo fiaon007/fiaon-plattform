@@ -12,7 +12,7 @@ export default function KaufpreisStruktur() {
   const URTEIL = { frei: ["Ohne Raten.", "Sie bringen den ganzen Kaufpreis selbst auf. Prüfen Sie, ob genug für das erste Jahr übrig bleibt."], ja: ["Der Betrieb trägt.", "Auch ein schwaches Jahr deckt die Tilgung mit Abstand. Zinsen und Steuern kommen noch hinzu."], eng: ["Er trägt, aber knapp.", "Im schwachen Jahr bleibt nach der Tilgung wenig für Zinsen und Steuern. Eine längere Laufzeit schafft Abstand."], wetter: ["Nur bei gutem Wetter.", "Ein schwaches Jahr reicht nicht für die Tilgung. Mehr eigene Mittel, längere Raten oder ein niedrigerer Kaufpreis ändern das."], nein: ["Dieser Aufbau trägt nicht.", "Die Tilgung liegt über dem Ergebnis. Hier beginnt die Verhandlung über den Kaufpreis."] }[lage];
   const W = 640, H = 300, max = Math.max(ergebnis, last, 1) * 1.12, y = (n: number) => H - (n / max) * H, bw = W / 15;
   return (
-    <div className="fk">
+    <div className="fk-werk">
       <div className="fk-mittel" role="img" aria-label={`Kaufpreis ${euro(kauf)}: eigene Mittel ${euro(teil(eigen))}, Bank ${euro(teil(bank))}, Verkäufer ${euro(teil(v))}`}>
         {([["Eigene Mittel", eigen, "e"], ["Bank", bank, "b"], ["Verkäufer", v, "v"]] as const).map(([n, p, k]) => <div key={k} className={k} style={{ flexGrow: Math.max(p, 0.001) }} data-null={p === 0}><span>{n}</span><b>{euro(teil(p))}</b><em>{p} %</em></div>)}
       </div>

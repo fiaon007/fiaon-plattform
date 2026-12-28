@@ -10,6 +10,13 @@ function verlauf(k: number, ein: number, aus: number, verzug: number, gross: num
   let s = k; return Array.from({ length: N }, (_, i) => { const w = i + 1; s += (w > verzug ? ein : 0) - aus; for (let j = 0; j < teile; j++) if (w === woche + j * 4) s -= gross / teile; return s; });
 }
 const tief = (v: number[]) => { const m = Math.min(...v); return { m, w: v.indexOf(m) + 1 }; };
+/** Der Satz unter dem tiefsten Stand. Er nennt den ganzen Zeitraum, in dem Geld fehlt, und nicht nur die tiefste Woche. */
+function lage(v: number[], aus: number): string {
+  const t = tief(v), minus = v.flatMap((n, i) => (n < 0 ? [i + 1] : [])), a = minus[0], z = minus[minus.length - 1];
+  if (!minus.length) return t.m < aus * 2 ? `In week ${t.w} the account covers less than two weeks of outgoings. A plan is worthwhile here.` : `In week ${t.w}. Even then, more than two weeks of outgoings are covered.`;
+  const wann = a === z ? `In week ${a} there is a shortfall.` : z === a + 1 ? `In weeks ${a} and ${z} there is a shortfall.` : z - a + 1 > minus.length ? `From week ${a} there is a shortfall more than once.` : z === N ? `From week ${a} there is a shortfall.` : `From week ${a} to week ${z} there is a shortfall.`;
+  return `${wann} ${a === 1 ? "That belongs on the table today." : "Anyone who sees that today still has time to act."}`;
+}
 export default function Cockpit() {
   const [k, setK] = useState(140000); const [ein, setEin] = useState(48000); const [aus, setAus] = useState(45000); const [vz, setVz] = useState(2); const [g, setG] = useState(90000); const [w, setW] = useState(6);
   const [teilen, setTeilen] = useState(false); const [frueh, setFrueh] = useState(false); const [zeig, setZeig] = useState<number | null>(null);
@@ -26,7 +33,7 @@ export default function Cockpit() {
       <Regler label="One large invoice" wert={g} min={0} max={500000} schritt={5000} format={euro} onChange={setG} />
       <Regler label="Due in week" wert={w} min={1} max={N} format={(n) => zahl(n)} onChange={setW} />
     </>} rechts={<>
-      <Ergebnis label="Lowest bank balance in thirteen weeks" zeile={t.m < 0 ? `In week ${t.w} there is a shortfall. Anyone who sees that today still has time to act.` : t.m < aus * 2 ? `In week ${t.w} the account covers less than two weeks of outgoings. A plan is worthwhile here.` : `In week ${t.w}. Even then, more than two weeks of outgoings are covered.`}><i className={`faw-tief ${t.m < 0 ? "rot" : ""}`}><Lauf wert={t.m} format={geld} /></i></Ergebnis>
+      <Ergebnis label="Lowest bank balance in thirteen weeks" zeile={lage(jetzt, aus)}><i className={`faw-tief ${t.m < 0 ? "rot" : ""}`}><Lauf wert={t.m} format={geld} /></i></Ergebnis>
       <figure className="faw-bild" onMouseLeave={() => setZeig(null)}>
         <svg viewBox={`0 0 ${B} ${H}`} role="img" aria-label={`Bank balance over time. Lowest balance ${geld(t.m)} in week ${t.w}.`} preserveAspectRatio="none">
           <defs><clipPath id="faw-o"><rect x="0" y="0" width={B} height={Math.max(0, null0)} /></clipPath><clipPath id="faw-u"><rect x="0" y={null0} width={B} height={Math.max(0, H - null0)} /></clipPath></defs>

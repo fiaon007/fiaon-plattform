@@ -84,7 +84,7 @@ function Weg({ a, id }: { a: A<"weg">; id?: string }) {
   if (a.form === "klebend") return (
     <Rahmen ton={a.ton} art="weg" klasse="klebend" id={id}>
       <div className="wg-halt">{a.schritte.map((s, i) => { const bild = s.bild ?? a.bild; return bild && (i === 0 || s.bild) ? <Szene key={i} bild={bild} klasse={(a.schritte.slice(0, aktiv + 1).reduce((v, x, j) => (j === 0 || x.bild ? j : v), 0)) === i ? "an" : ""} /> : null; })}
-        <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em><small>{`${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}</small>{a.schritte[aktiv].zeit && <b>{a.schritte[aktiv].zeit}</b>}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
+        <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em>{`${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
       <div className="wg-lauf"><Kopf a={a} lead={a.lead} /><ol>{a.schritte.map((s, i) => <li key={s.titel} ref={ref(i)} className={i === aktiv ? "an" : ""}><span className="zeit">{s.zeit ?? `${wt.schritt} ${i + 1}`}</span><h3>{s.titel}</h3><p>{s.text}</p></li>)}</ol></div>
     </Rahmen>
   );
@@ -101,7 +101,7 @@ function Rollen({ a, id }: { a: A<"rollen">; id?: string }) {
   return (
     <Rahmen ton={a.ton} art="rollen" id={id}><Kopf a={a} lead={a.lead} />
       <div className="ro-wahl" role="group" aria-label={wt.filtern}>{wahl.map((w) => <button type="button" key={w} className={w} aria-pressed={wer === w} onClick={() => setWer(wer === w ? null : w)}><b>{name[w]}</b><span>{wt.zahlwort[zahl(w)] ?? zahl(w)} {wt.aufgabe[zahl(w) === 1 ? 0 : 1]}</span></button>)}</div>
-      <ul className="ro-liste reihe" ref={da}>{a.aufgaben.map(([t, w], i) => <li key={t} style={nr(i)} className={`${w} ${wer && wer !== w ? "zu" : ""}`}><span>{t}</span><em>{name[w]}</em></li>)}</ul>
+      <ul className="ro-liste reihe" ref={da}>{a.aufgaben.map(([t, w, von], i) => <li key={t} style={nr(i)} className={`${w} ${wer && wer !== w ? "zu" : ""}`}><span>{t}</span><em>{von ?? name[w]}</em></li>)}</ul>
     </Rahmen>
   );
 }
@@ -149,7 +149,7 @@ function Umfang({ a, id }: { a: A<"umfang">; id?: string }) {
         <div className="ho-rechts gleit" ref={da2}>{a.stufen && (a.stufenArt === "wahl"
           ? <ul className="ho-stufen wahl">{a.stufen.map((s, i) => <li key={s.name} style={nr(i)}><b>{s.name}</b><span>{s.text}</span></li>)}</ul>
           : <ol className="ho-stufen">{a.stufen.map((s, i) => <li key={s.name} style={nr(i)}><b>{s.name}</b><span>{s.text}</span></li>)}</ol>)}
-          <div className="ho-listen"><div><h3>{wt.enthalten}</h3><ul className="ja">{a.enthalten.map((x, i) => <li key={x} style={nr(i)}>{x}</li>)}</ul></div><div><h3>{wt.nichtEnthalten}</h3><ul className="nein">{a.nicht.map((x, i) => <li key={x} style={nr(i)}>{x}</li>)}</ul></div></div></div></div>
+          <div className="ho-listen"><div><h3>{a.listen?.[0] ?? wt.enthalten}</h3><ul className="ja">{a.enthalten.map((x, i) => <li key={x} style={nr(i)}>{x}</li>)}</ul></div><div><h3>{a.listen?.[1] ?? wt.nichtEnthalten}</h3><ul className="nein">{a.nicht.map((x, i) => <li key={x} style={nr(i)}>{x}</li>)}</ul></div></div></div></div>
     </Rahmen>
   );
 }
@@ -159,7 +159,7 @@ function Grenzen({ a, id }: { a: A<"grenzen">; id?: string }) {
 }
 function Fragen({ a, id }: { a: A<"fragen">; id?: string }) {
   const da = useDa<HTMLDivElement>();
-  return <Rahmen ton={a.ton} art="fragen" id={id}><Kopf a={a} /><div className="fr gleit eng" ref={da}>{a.fragen.map((f) => <details key={f.f}><summary>{f.f}<i aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div></Rahmen>;
+  return <Rahmen ton={a.ton} art="fragen" id={id}><Kopf a={a} /><div className="fr gleit eng" ref={da}>{a.fragen.map((f) => <details key={f.f}><summary><span><Saetze text={f.f} /></span><i aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div></Rahmen>;
 }
 
 export function AbschnittAnsicht({ a, slug, id }: { a: Abschnitt; slug: string; id?: string }) {

@@ -292,7 +292,10 @@ const REGELN: Regel[] = [
   // ── D. Rollen und Begriffe ──
   r(42, "SPERRE", w("Mandant*"), null, "Klient · Sie", "client", {
     // „Mandant“ ist das Wort der Anwälte und Steuerberater — für DEREN Mandanten darf es stehen (das Programm zeigt die Stelle).
-    stufeFuer: (k) => (/Anw[aä]lt|Steuerberater|Kanzlei/i.test(k.satz) ? "HINWEIS" : "SPERRE"),
+    // Die Seite „Für Steuerberater und Anwälte“ spricht den Leser durchgehend auf SEINE Mandanten an (E-645): Dort genügt die Seite als
+    // Zusammenhang; „unsere Mandanten“ bleibt auch dort gesperrt.
+    stufeFuer: (k) => (/Anw[aä]lt|Steuerberater|Kanzlei/i.test(k.satz)
+      || (/fuer-steuerberater/.test(`${k.e.seite ?? ""} ${k.e.datei}`) && !/(?<![\p{L}])unser\p{L}*\s+$/iu.test(k.davor)) ? "HINWEIS" : "SPERRE"),
   }),
   r(43, "HINWEIS", w("Kunde*", "Kundin*"), w("customer*"), "Klient · Sie (erlaubt für die Kunden des Klienten)", "client (allowed for the client’s own customers)", {
     // Gezeigt wird, wo das Wort unsere Auftraggeber meinen kann — nicht in Wissens- und Zielgruppen-Texten über die Kunden des Klienten.
@@ -1687,4 +1690,5 @@ if (warnungen.length) { console.log("\nWarnungen:"); for (const x of warnungen) 
 const fehlerZahl = summe.SPERRE + summe.ORT;
 console.log(`\n${geprueft.length} Dateien, ${einheiten.length} Texte geprüft in ${((Date.now() - start) / 1000).toFixed(1)} s — SPERRE ${summe.SPERRE} · ORT ${summe.ORT} · SPERRE-WIR ${summe["SPERRE-WIR"]} · EINMAL ${summe.EINMAL} · HINWEIS ${summe.HINWEIS}.`);
 console.log(fehlerZahl ? `NICHT BESTANDEN: ${fehlerZahl} Treffer der Stufen SPERRE und ORT (ORT zählt wie SPERRE: an diesem Ort ist das Wort verboten).${ladeFehler ? ` Davon ${ladeFehler} Datei(en), die nicht laden.` : ""}` : "BESTANDEN: kein Treffer der Stufen SPERRE und ORT. SPERRE-WIR und HINWEIS liest ein Mensch.");
-process.exit(fehlerZahl ? 1 : 0);
+// Erst zu Ende schreiben, dann beenden: In eine Leitung (Pipe) schreibt Node am Mac nebenher, ein sofortiges Ende schnitt lange Listen ab.
+process.stdout.write("", () => process.exit(fehlerZahl ? 1 : 0));

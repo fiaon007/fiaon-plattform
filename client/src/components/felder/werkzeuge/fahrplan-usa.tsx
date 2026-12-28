@@ -8,18 +8,18 @@ type Wer = "Sie" | "FIAON" | "Partner";
 interface Aufgabe { id: string; n: string; d: number; nach: string[]; wer: Wer; w: string }
 const GRUND: Aufgabe[] = [
   { id: "weg", n: "Weg und Rechtsform wählen", d: 2, nach: [], wer: "FIAON", w: "Welche Gesellschaft verkauft, in welchem Bundesstaat, an wen." },
-  { id: "llc", n: "US-Gesellschaft gründen", d: 2, nach: ["weg"], wer: "FIAON", w: "Anmeldung beim Bundesstaat, Gesellschaftsvertrag, Registered Agent." },
+  { id: "llc", n: "US-Gesellschaft gründen", d: 2, nach: ["weg"], wer: "FIAON", w: "Anmeldung beim Bundesstaat, Gesellschaftsvertrag, Zustelladresse (Registered Agent)." },
   { id: "ein", n: "Steuernummer EIN", d: 3, nach: ["llc"], wer: "FIAON", w: "Die Bundessteuerbehörde vergibt sie. Ohne sie öffnet kaum ein Institut ein Konto." },
-  { id: "konto", n: "Geschäftskonto", d: 2, nach: ["ein"], wer: "Sie", w: "Wir bereiten den Antrag vor, das Institut prüft." },
+  { id: "konto", n: "Geschäftskonto", d: 2, nach: ["ein"], wer: "Sie", w: "Wir bereiten den Antrag vor, Sie stellen ihn im Namen Ihrer Gesellschaft." },
 ];
 const JE: Record<Art, { ziel: string; z: Aufgabe[] }> = {
   handel: { ziel: "Erste Lieferung", z: [
-    { id: "zoll", n: "Ware einreihen, Zoll klären", d: 2, nach: ["weg"], wer: "Partner", w: "Der Zollagent bestimmt Zollnummer und Satz je Artikel." },
+    { id: "zoll", n: "Zolltarifnummer und Zollsatz", d: 2, nach: ["weg"], wer: "Partner", w: "Der Zollagent bestimmt beides für jeden Artikel." },
     { id: "lager", n: "Lager in den USA", d: 3, nach: ["llc", "zoll"], wer: "Sie", w: "Ein Versanddienst mit eigenem Lager genügt für den Anfang." },
     { id: "haft", n: "Produkthaftpflicht", d: 2, nach: ["llc", "zoll"], wer: "Partner", w: "Der Versicherer fragt nach Artikel, Umsatz und Verkaufsweg." },
     { id: "steuer", n: "Verkaufssteuer anmelden", d: 1, nach: ["ein"], wer: "FIAON", w: "Zuerst im Staat des Lagers, danach je nach Umsatz in weiteren." },
     { id: "shop", n: "Shop und Zahlungsabwicklung", d: 3, nach: ["konto"], wer: "Sie", w: "Der Zahlungsdienst verlangt Gesellschaft, Steuernummer und Konto." },
-    { id: "ziel", n: "Erste Lieferung", d: 1, nach: ["shop", "lager", "haft", "steuer"], wer: "Sie", w: "Alle Vorgänger sind erledigt. Es geht los." },
+    { id: "ziel", n: "Erste Lieferung", d: 1, nach: ["shop", "lager", "haft", "steuer"], wer: "Sie", w: "Alle Aufgaben davor sind erledigt. Es geht los." },
   ] },
   dienst: { ziel: "Erster Auftrag", z: [
     { id: "angebot", n: "Leistung und Honorar festlegen", d: 2, nach: ["weg"], wer: "FIAON", w: "Was Sie anbieten, für wen, zu welchem Tagessatz in Dollar." },
@@ -32,7 +32,7 @@ const JE: Record<Art, { ziel: string; z: Aufgabe[] }> = {
   maschine: { ziel: "Erste Auslieferung", z: [
     { id: "norm", n: "Normen und Zulassung prüfen", d: 2, nach: [], wer: "Partner", w: "Welche Prüfstelle zuständig ist und was am Gerät geändert werden muss." },
     { id: "zert", n: "Abnahme nach US-Norm", d: 12, nach: ["norm"], wer: "Partner", w: "Prüfung, Nachbesserung, Freigabe. Bei Maschinen meist der längste Schritt." },
-    { id: "zoll", n: "Ware einreihen, Zoll klären", d: 2, nach: ["weg"], wer: "Partner", w: "Bei Anlagen zählt, ob sie zerlegt oder vollständig geliefert werden." },
+    { id: "zoll", n: "Zolltarifnummer und Zollsatz", d: 2, nach: ["weg"], wer: "Partner", w: "Bei Anlagen zählt, ob sie zerlegt oder vollständig geliefert werden." },
     { id: "partner", n: "Vertriebs- und Servicepartner", d: 6, nach: ["zoll"], wer: "FIAON", w: "Wir erstellen die Liste, führen die ersten Gespräche und ordnen die Konditionen." },
     { id: "haft", n: "Produkthaftpflicht", d: 3, nach: ["llc", "norm"], wer: "Partner", w: "Der Versicherer will den Stand der Abnahme sehen." },
     { id: "montage", n: "Liefer- und Montagevertrag", d: 3, nach: ["llc", "partner"], wer: "Partner", w: "Wer montiert, wer wartet, wer bei Stillstand zahlt." },
@@ -67,7 +67,7 @@ export default function Zeitachse() {
       <div className="fu-oben">
         <Wahl label="Ihre Art von Geschäft" wert={art} onChange={(w) => { setArt(w); setOffen("weg"); }} optionen={[{ w: "handel", t: "Online-Handel", z: "Ware aus dem Lager" }, { w: "dienst", t: "Dienstleistung", z: "Projekte, Agentur" }, { w: "maschine", t: "Maschinen und Geräte", z: "Mit Montage oder Norm" }, { w: "software", t: "Software", z: "Lizenz oder Zugang" }]} />
         <div className="fu-ein"><Regler label="Ihr Wunschtermin" wert={wunsch} min={2} max={12} format={(n) => `Monat ${n}`} onChange={setWunsch} /><Haken label="Unsere US-Gesellschaft mit Steuernummer besteht schon" an={llc} onChange={setLlc} /></div>
-        <div className="fu-aus" aria-live="polite"><span>{JE[art].ziel} möglich in</span><b key={monat}>Monat {monat}</b><em>{luft > 0 ? `Vor Ihrem Wunschtermin bleiben ${halbe(luft * 2)} Luft.` : luft === 0 ? "Genau Ihr Wunschtermin. Jede Verzögerung auf der blauen Linie verschiebt ihn." : `Ihr Wunschtermin liegt ${halbe(-luft * 2)} davor. Am meisten Zeit braucht: ${lang.n}.`}</em></div>
+        <div className="fu-aus" aria-live="polite"><span>{JE[art].ziel} möglich in</span><b key={monat}>Monat {monat}</b><em>{luft > 0 ? `Vor Ihrem Wunschtermin bleiben ${halbe(luft * 2)} Luft.` : luft === 0 ? "Genau Ihr Wunschtermin. Dauert eine blau markierte Aufgabe länger, verschiebt sich der Start." : `Ihr Wunschtermin liegt ${halbe(-luft * 2)} davor. Am meisten Zeit braucht: ${lang.n}.`}</em></div>
       </div>
       <div className="fu-plan">
         <div className="fu-monate" aria-hidden="true"><span />{Array.from({ length: 12 }, (_, i) => <span key={i} className={i + 1 === wunsch ? "wunsch" : ""}>{i + 1}</span>)}</div>

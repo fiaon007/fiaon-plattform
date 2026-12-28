@@ -45,7 +45,7 @@ function suche(v: V, l: string, g: G, b: B, k: number): Treffer[] {
   t.push({ name: `Programme in ${name}`, stelle: "Land, Förderdatenbank des Bundes", url: U.fdb, stand: zu ? "nein" : "pruefen", grund: zu ? "Auch die Länder verlangen den Antrag in der Regel vor dem ersten Vertrag." : "Jedes Land hat eigene Töpfe mit eigenen Fristen. Diese prüfen wir einzeln." });
   const rang: Record<Stand, number> = { passt: 0, pruefen: 1, pause: 2, nein: 3 }; return t.sort((x, y) => rang[x.stand] - rang[y.stand]);
 }
-const WORT: Record<Stand, string> = { passt: "Passt dem Grunde nach", pruefen: "Zu prüfen", pause: "Pausiert", nein: "Scheidet aus" };
+const WORT: Record<Stand, string> = { passt: "Passt grundsätzlich", pruefen: "Zu prüfen", pause: "Pausiert", nein: "Scheidet aus" };
 export default function FoerderCheck() {
   const [v, setV] = useState<V>("energie"); const [l, setL] = useState("NW"); const [g, setG] = useState<G>("klein"); const [b, setB] = useState<B>("angebot"); const [k, setK] = useState(80000);
   const t = suche(v, l, g, b, k); const offen = t.filter((x) => x.stand === "passt" || x.stand === "pruefen").length; const zu = b === "begonnen"; const ort = b === "offen" ? 0 : b === "angebot" ? 1 : 3;

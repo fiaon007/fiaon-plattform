@@ -5,31 +5,31 @@ import "../so-arbeiten-wir.css";
 type S = { n: string; zeit: string; wir: string; sie: string; hand: string; am: "wir" | "sie" | "beide" };
 const ARTEN: { t: string; z: string; s: S[] }[] = [
   { t: "Form a company", z: "such as a US LLC", s: [
-    { n: "Call", zeit: "Thirty minutes", wir: "Work through state, purpose and capital range with you", sie: "Describe your project", hand: "An assessment", am: "beide" },
+    { n: "Call", zeit: "Thirty minutes", wir: "Work through state, purpose and funding target with you", sie: "Describe your project", hand: "An assessment", am: "beide" },
     { n: "Proposal", zeit: "Afterwards, online", wir: "Set out fee and scope in full", sie: "Read it at your leisure", hand: "Your personal proposal", am: "wir" },
     { n: "Contract", zeit: "When you say yes", wir: "Send contract and invoice", sie: "Choose the name, sign online, upload your passport", hand: "The signed contract", am: "sie" },
     { n: "Work", zeit: "Depending on the state", wir: "Filing, operating agreement, address and tax number", sie: "Sign the forms presented to you", hand: "The certificate of formation", am: "wir" },
     { n: "Handover", zeit: "After the tax number", wir: "Sort the documents, enter the deadlines", sie: "Look through the file, ask questions", hand: "Your company with all its papers", am: "beide" } ] },
-  { t: "Produce a document", z: "such as a bank file or business plan", s: [
-    { n: "Call", zeit: "Thirty minutes", wir: "Clarify who will read the document and what they want to know", sie: "Say what it is for and when you need it", hand: "An outline", am: "beide" },
+  { t: "Produce a document", z: "such as a file for the bank", s: [
+    { n: "Call", zeit: "Thirty minutes", wir: "Clarify who will read the document and what they want to know", sie: "Say what it is for and when you need it", hand: "A rough outline", am: "beide" },
     { n: "Proposal", zeit: "Afterwards, in writing", wir: "Set scope, pages and date", sie: "Add what is missing", hand: "The brief on one page", am: "wir" },
-    { n: "Contract", zeit: "When you say yes", wir: "Send the list of figures needed", sie: "Upload accounts and contracts", hand: "A list with nothing missing", am: "sie" },
+    { n: "Contract", zeit: "When you say yes", wir: "Send the list of figures needed", sie: "Upload accounts and contracts", hand: "Contract and document list", am: "sie" },
     { n: "Work", zeit: "Four to six weeks", wir: "Calculate, write, design", sie: "Check one draft", hand: "The first draft", am: "wir" },
-    { n: "Handover", zeit: "Before your appointment", wir: "Rehearse the follow-up questions with you", sie: "Present it aloud once", hand: "The finished file in digital form", am: "beide" } ] },
+    { n: "Handover", zeit: "Before your appointment", wir: "Rehearse the follow-up questions with you", sie: "Present it out loud once", hand: "The finished file in digital form", am: "beide" } ] },
   { t: "Review with a report", z: "such as a business review or partner check", s: [
     { n: "Call", zeit: "Thirty minutes", wir: "Establish the reason for the review and the real question", sie: "Say what is troubling you", hand: "A clear question for the review", am: "beide" },
     { n: "Proposal", zeit: "Afterwards, in writing", wir: "Propose depth and sources of the review", sie: "Choose the scope", hand: "The review plan", am: "wir" },
-    { n: "Contract", zeit: "When you say yes", wir: "Agree confidentiality in writing", sie: "Release access and documents", hand: "Contract and confidentiality", am: "sie" },
-    { n: "Work", zeit: "Two to four weeks", wir: "Read sources, calculate, ask about gaps", sie: "Answer follow-up questions", hand: "Interim status with open points", am: "wir" },
-    { n: "Handover", zeit: "One meeting", wir: "Present the report and give the reasons", sie: "Probe further", hand: "Report with traffic light and sequence", am: "beide" } ] },
+    { n: "Contract", zeit: "When you say yes", wir: "Agree confidentiality in writing", sie: "Give us access and documents", hand: "Contract and confidentiality", am: "sie" },
+    { n: "Work", zeit: "One to four weeks", wir: "Read sources, calculate, ask about gaps", sie: "Answer follow-up questions", hand: "Interim status with open points", am: "wir" },
+    { n: "Handover", zeit: "One meeting", wir: "Present the report and give the reasons", sie: "Ask until everything is clear", hand: "Report with traffic light and sequence", am: "beide" } ] },
   { t: "Ongoing support", z: "such as strategy or a finance lead", s: [
-    { n: "Call", zeit: "Thirty minutes", wir: "Listen for what has been left lying for months", sie: "Bring the long list", hand: "Three candidates to begin with", am: "beide" },
-    { n: "Proposal", zeit: "Afterwards, in writing", wir: "Propose duration, rhythm and measures", sie: "Check your own hours", hand: "A plan with dates", am: "wir" },
-    { n: "Contract", zeit: "When you say yes", wir: "Name both sides with their duties", sie: "Appoint those responsible in your firm", hand: "Contract and calendar", am: "sie" },
-    { n: "Work", zeit: "Three or six months", wir: "Prepare the figures, run the meetings, follow up on what is open", sie: "Carry out and decide", hand: "Minutes of every meeting", am: "beide" },
-    { n: "Handover", zeit: "Last meeting", wir: "Take stock, write down the routines", sie: "Decide on a continuation", hand: "A business that carries on without us", am: "beide" } ] },
+    { n: "Call", zeit: "Thirty minutes", wir: "Listen for what has been waiting for months", sie: "Tell us what you have been meaning to do", hand: "Three topics to begin with", am: "beide" },
+    { n: "Proposal", zeit: "Afterwards, in writing", wir: "Propose duration, rhythm and measures", sie: "Check how much time you have yourself", hand: "A plan with dates", am: "wir" },
+    { n: "Contract", zeit: "When you say yes", wir: "Write down who does what by when", sie: "Name the people responsible on your side", hand: "Contract and calendar", am: "sie" },
+    { n: "Work", zeit: "Three or six months", wir: "Prepare the figures, run the meetings, follow up on what is open", sie: "Put things into practice and decide", hand: "Minutes of every meeting", am: "beide" },
+    { n: "Handover", zeit: "Last meeting", wir: "Take stock, write down the routines", sie: "Decide whether to continue", hand: "A business that carries on without us", am: "beide" } ] },
 ];
-const AM = { wir: "Acting: FIAON", sie: "Acting: you", beide: "Acting: both" };
+const AM = { wir: "FIAON’s move", sie: "Your move", beide: "A joint step" };
 export default function Mandatslinie() {
   const [a, setA] = useState(0); const [i, setI] = useState(0); const [von, setVon] = useState(false); const ref = useRef<HTMLDivElement>(null);
   // Die Linie läuft einmal von selbst, sobald sie im Bild ist, und hört auf, wenn jemand klickt.

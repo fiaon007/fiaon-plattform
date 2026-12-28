@@ -7,7 +7,7 @@ import { FELDER_EN, GRUPPEN_EN } from "../shared/fiaon-felder/register-en"; impo
 import { globalWortPruefenEn } from "../shared/fiaon-global-wortregeln";
 const W = path.resolve(import.meta.dirname, ".."); const fehler: string[] = [], hinweis: string[] = []; const F = (s: string, t: string) => fehler.push(`${s}: ${t}`);
 const texte: { ort: string; t: string }[] = [];
-const TECHNISCH = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "ziel", "t", "handlung", "verwandt", "quelle", "stufenArt"]);
+const TECHNISCH = new Set(["art", "ton", "form", "bild", "film", "lage", "lageHandy", "slug", "url", "ziel", "t", "handlung", "verwandt", "quelle", "stufenArt"]);
 const sammle = (x: unknown, ort: string): void => { if (typeof x === "string") { if (x.trim()) texte.push({ ort, t: x }); } else if (Array.isArray(x)) x.forEach((y, i) => sammle(y, `${ort}[${i}]`)); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (!TECHNISCH.has(k) && typeof v !== "function") sammle(v, `${ort}.${k}`); };
 const aus = (datei: string, ort: string) => { const q = ts.createSourceFile(datei, fs.readFileSync(datei, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const geh = (n: ts.Node): void => { if (ts.isImportDeclaration(n) || ts.isLiteralTypeNode(n)) return; if (ts.isJsxAttribute(n) && ["className", "key", "d", "viewBox", "type", "points", "klasse", "transform"].includes(n.name.getText())) return;
@@ -15,7 +15,7 @@ const aus = (datei: string, ort: string) => { const q = ts.createSourceFile(date
     else if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) && /\p{L}{3}/u.test(n.text) && (/\s/.test(n.text.trim()) || /^\p{Lu}/u.test(n.text))) texte.push({ ort, t: n.text.trim() }); ts.forEachChild(n, geh); }; geh(q); };
 /** Der Aufbau einer Seite ohne ihre Wörter: Arten, Formen, Bilder, Anzahlen. */
 // Übersetzt werden auch: Quelle einer Zahl (Name und Stand), Sprungziel-Beschriftung, Werte in Tabellen — sie zählen hier nicht zum Gerüst.
-const FEST = new Set(["art", "ton", "form", "bild", "film", "lage", "slug", "url", "t", "handlung", "verwandt", "betont"]);
+const FEST = new Set(["art", "ton", "form", "bild", "film", "lage", "lageHandy", "slug", "url", "t", "handlung", "verwandt", "betont"]);
 // Amtliche Texte haben je Sprache eine eigene Adresse. EUR-Lex und Fedlex: Die Nummer des Textes muss auf beiden Seiten gleich sein, nur das
 // Sprachkürzel darf abweichen (auch mit Sprungmarke, Dateiform oder Parameter). Andere Schweizer Behörden: feste Paare. Jede Seite muss zur
 // Fassung in ihrer Sprache führen (geprüft unten je Seite).
@@ -56,8 +56,10 @@ for (const s of FELD_SLUGS) {
 sammle(FELDER_EN, "register-en"); sammle(GRUPPEN_EN, "register-en (Gruppen)"); sammle(WORTE.en, "worte.en"); sammle(UEBERSICHT_TEXTE.en, "Übersicht (en)"); sammle(FELD_SLUGS.map((s) => `We ${FELDER_EN[s]?.verb}.`).filter((x) => !/We \.$/.test(x)), "Banner-Satz (en)");
 for (const q of texte) for (const g of globalWortPruefenEn(q.t)) F(q.ort, `Wortregel „${g.treffer}“ — ${g.hinweis.slice(0, 110)}  ⟶ ${q.t.slice(0, 120)}`);
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "felder-en-")), "texte.txt"); const zeilen = texte.map((q) => q.t.replace(/\s+/g, " ").trim()); fs.writeFileSync(tmp, zeilen.join("\n"));
-let aus2 = ""; try { aus2 = execFileSync(path.join(W, "node_modules/.bin/tsx"), [path.join(W, "scripts/pruef-global-leitfaden.ts"), "--text", tmp, "--sprache", "en", "--flaeche", "unterseite"], { encoding: "utf8", cwd: W, maxBuffer: 5e7 }); } catch (e) { aus2 = String((e as { stdout?: string }).stdout ?? e); }
+let aus2 = ""; try { aus2 = execFileSync(path.join(W, "node_modules/.bin/tsx"), [path.join(W, "scripts/pruef-global-leitfaden.ts"), "--text", tmp, "--sprache", "en", "--flaeche", "unterseite"], { encoding: "utf8", cwd: W, maxBuffer: 5e7 }); } catch (e) { const x = e as { stdout?: string; stderr?: string }; aus2 = String(x.stdout ?? e); if (!/Texte geprüft/.test(aus2)) console.log("Leitfaden-Programm abgebrochen:", String(x.stderr ?? e).slice(-1200)); }
 const gelesen = Number(/(\d+) Texte geprüft/.exec(aus2)?.[1] ?? 0);
 const block = aus2.split("\n"); block.forEach((z, i) => { const m = /^\s*(SPERRE-WIR|SPERRE|ORT|EINMAL|HINWEIS)\b(.*)$/.exec(z); if (!m || /^SUMME|geprüft/.test(z)) return; const nr = Number(/(?:Zeile\s+|:)(\d+)/.exec(z)?.[1] ?? 0); const wo = nr ? texte[nr - 1]?.ort : ""; const satz = nr ? zeilen[nr - 1] : (block[i + 1] ?? "").trim(); (["SPERRE", "ORT"].includes(m[1]) ? fehler : hinweis).push(`${wo || "?"}: ${m[1]}${m[2].slice(0, 150)}  ⟶ ${satz.slice(0, 170)}`); });
 console.log(`${texte.length} englische Texte gesammelt, ${gelesen} vom Leitfaden-Programm gelesen.`); if (!gelesen || gelesen < texte.length * 0.8) fehler.push(`Leitfaden-Programm hat nur ${gelesen} von ${texte.length} Texten gelesen`);
+// Kacheln und „Weiterlesen“ nehmen Überschrift und Beschreibung aus koepfe.ts. Nach jeder Änderung an diesen Texten muss die Datei neu geschrieben werden.
+try { execFileSync(path.join(W, "node_modules/.bin/tsx"), [path.join(W, "scripts/felder-koepfe.ts"), "--pruefen"], { encoding: "utf8", cwd: W }); } catch (e) { fehler.push(String((e as { stdout?: string }).stdout || e).trim()); }
 if (hinweis.length) console.log(`\nHINWEISE (${hinweis.length})\n` + hinweis.map((x) => "· " + x).join("\n")); console.log(fehler.length ? `\nFEHLER (${fehler.length})\n` + fehler.map((x) => "✗ " + x).join("\n") : "\nBESTANDEN: keine Fehler."); process.exit(fehler.length ? 1 : 0);

@@ -17,6 +17,8 @@ export interface Held {
   alt: string;
   /** Bildausschnitt, z. B. "70% 40%". */
   lage?: string;
+  /** Eigener Ausschnitt fürs Handy: Dort steht das Bild über dem Text und zeigt nur gut ein Drittel seiner Breite. Ohne Angabe gilt `lage`. */
+  lageHandy?: string;
   film?: string;
   /** Weitere Bilder für die Form „geteilt“ (mit Beschriftung). */
   bilder?: { bild: string; name: string; zeile: string; ziel?: string; nachweis?: string }[];
@@ -60,8 +62,9 @@ type AbschnittArt =
   | { art: "werkzeug"; ton: Ton; h2: string; lead: string; hinweis?: string; klartext: string }
   /** Ablauf. „klebend“: Bild bleibt stehen, Schritte laufen; „linie“: waagerechte Linie; „leiter“: große Zeilen untereinander. */
   | { art: "weg"; ton: Ton; form: "klebend" | "linie" | "leiter"; h2: string; lead?: string; bild?: string; schritte: Schritt[] }
-  /** Wer übernimmt was. Aufgaben mit Filter „FIAON / Partner / Sie“. */
-  | { art: "rollen"; ton: Ton; h2: string; lead?: string; partner: string; aufgaben: [string, Wer][] }
+  /** Wer übernimmt was. Aufgaben mit Filter „FIAON / Partner / Sie“. Stehen hinter „partner“ mehrere Berufe, nennt der dritte Wert den,
+   *  der diese Aufgabe macht („Zollagent“) — sonst stünde bei jeder Aufgabe die ganze Liste. */
+  | { art: "rollen"; ton: Ton; h2: string; lead?: string; partner: string; aufgaben: [string, Wer, string?][] }
   | { art: "vergleich"; ton: Ton; h2: string; lead?: string; kopf: string[]; zeilen: string[][]; betont?: number; fuss?: string }
   /** Rechenbeispiel mit erfundener Firma — immer als solches gekennzeichnet. */
   | { art: "beispiel"; ton: Ton; h2: string; lead: string; zahlen: { wert: string; label: string }[]; text?: string[]; vermerk: string }
@@ -71,7 +74,7 @@ type AbschnittArt =
   | { art: "fakten"; ton: Ton; h2: string; punkte: { wert: string; label: string; quelle: string; url: string }[] }
   | { art: "text"; ton: Ton; h2: string; absaetze: string[]; seite?: { titel: string; punkte: string[] } }
   /** Was zur Leistung gehört und was nicht — ohne Beträge (Justin, 23.12.2026: „Keine Honorare“). */
-  | { art: "umfang"; h2: string; text: string; stufen?: { name: string; text: string }[]; /** „wahl“: Die Stufen sind Varianten, kein Nacheinander: Punkte statt Ziffern. */ stufenArt?: "wahl"; enthalten: string[]; nicht: string[] }
+  | { art: "umfang"; h2: string; text: string; stufen?: { name: string; text: string }[]; /** „wahl“: Die Stufen sind Varianten, kein Nacheinander: Punkte statt Ziffern. */ stufenArt?: "wahl"; enthalten: string[]; nicht: string[]; /** Eigene Titel der beiden Listen, wenn sie nur für einen Teil gelten. */ listen?: [string, string] }
   | { art: "grenzen"; ton: Ton; h2: string; punkte: { titel: string; text: string }[] }
   | { art: "fragen"; ton: Ton; h2: string; fragen: { f: string; a: string }[] };
 /** Jeder Abschnitt darf eine eigene Augenzeile tragen (kleine Zeile über der Überschrift). Fehlt sie, steht dort das Wort

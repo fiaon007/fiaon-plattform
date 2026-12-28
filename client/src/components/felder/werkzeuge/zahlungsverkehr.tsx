@@ -36,8 +36,8 @@ export default function Waehrungsrechner() {
     </>} rechts={<>
       <Ergebnis label="Unterschied zwischen beiden Wegen, im Jahr" zeile={spart < 1 ? "Ohne Ausgaben und Einnahmen in derselben Währung gibt es nichts zu verrechnen. Dann zählt allein der Aufschlag." : `So viel kostet es, ${f(Math.min(ein, aus))} hin- und wieder zurückzutauschen.`}><Lauf wert={spart} /></Ergebnis>
       <div className="zvw-paar">
-        <div><h3>Jeden Betrag tauschen</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt={false} k={k} /></Feld><p><b><Lauf wert={alles} /></b> im Jahr</p></div>
-        <div><h3>Nur den Rest tauschen</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt k={k} /></Feld><p><b><Lauf wert={rest} /></b> im Jahr</p></div>
+        <div><h3>Jeden Betrag tauschen</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt={false} k={k} /></Feld><p><b><Lauf wert={alles} /></b> Tauschkosten im Jahr</p></div>
+        <div><h3>Nur den Rest tauschen</h3><Feld k={k}><Bild ein={ein} aus={aus} direkt k={k} /></Feld><p><b><Lauf wert={rest} /></b> Tauschkosten im Jahr</p></div>
       </div>
       <Zeilen z={[["Getauscht, erster Weg", f(ein + aus)], ["Getauscht, zweiter Weg", f(Math.abs(ein - aus))], ["Referenzkurs vom 23.12.2026", `1 € = ${zahl(kurs, 4)} ${k}`], ["Auf fünf Jahre gerechnet", euro(spart * 5)]]} />
     </>} />

@@ -10,6 +10,13 @@ function verlauf(k: number, ein: number, aus: number, verzug: number, gross: num
   let s = k; return Array.from({ length: N }, (_, i) => { const w = i + 1; s += (w > verzug ? ein : 0) - aus; for (let j = 0; j < teile; j++) if (w === woche + j * 4) s -= gross / teile; return s; });
 }
 const tief = (v: number[]) => { const m = Math.min(...v); return { m, w: v.indexOf(m) + 1 }; };
+/** Der Satz unter dem tiefsten Stand. Er nennt den ganzen Zeitraum, in dem Geld fehlt, und nicht nur die tiefste Woche. */
+function lage(v: number[], aus: number): string {
+  const t = tief(v), minus = v.flatMap((n, i) => (n < 0 ? [i + 1] : [])), a = minus[0], z = minus[minus.length - 1];
+  if (!minus.length) return t.m < aus * 2 ? `In Woche ${t.w} reicht das Konto für weniger als zwei Wochen Ausgaben. Hier lohnt ein Plan.` : `In Woche ${t.w}. Auch dann sind mehr als zwei Wochen Ausgaben gedeckt.`;
+  const wann = a === z ? `In Woche ${a} fehlt Geld.` : z === a + 1 ? `In Woche ${a} und ${z} fehlt Geld.` : z - a + 1 > minus.length ? `Ab Woche ${a} fehlt mehrmals Geld.` : z === N ? `Ab Woche ${a} fehlt Geld.` : `Von Woche ${a} bis Woche ${z} fehlt Geld.`;
+  return `${wann} ${a === 1 ? "Das gehört heute auf den Tisch." : "Wer das heute sieht, hat noch Zeit zu handeln."}`;
+}
 export default function Cockpit() {
   const [k, setK] = useState(140000); const [ein, setEin] = useState(48000); const [aus, setAus] = useState(45000); const [vz, setVz] = useState(2); const [g, setG] = useState(90000); const [w, setW] = useState(6);
   const [teilen, setTeilen] = useState(false); const [frueh, setFrueh] = useState(false); const [zeig, setZeig] = useState<number | null>(null);
@@ -26,7 +33,7 @@ export default function Cockpit() {
       <Regler label="Eine große Rechnung" wert={g} min={0} max={500000} schritt={5000} format={euro} onChange={setG} />
       <Regler label="Fällig in Woche" wert={w} min={1} max={N} onChange={setW} />
     </>} rechts={<>
-      <Ergebnis label="Tiefster Kontostand in dreizehn Wochen" zeile={t.m < 0 ? `In Woche ${t.w} fehlt Geld. Wer das heute sieht, hat noch Zeit zu handeln.` : t.m < aus * 2 ? `In Woche ${t.w} reicht das Konto für weniger als zwei Wochen Ausgaben. Hier lohnt ein Plan.` : `In Woche ${t.w}. Auch dann sind mehr als zwei Wochen Ausgaben gedeckt.`}><i className={`faw-tief ${t.m < 0 ? "rot" : ""}`}><Lauf wert={t.m} format={geld} /></i></Ergebnis>
+      <Ergebnis label="Tiefster Kontostand in dreizehn Wochen" zeile={lage(jetzt, aus)}><i className={`faw-tief ${t.m < 0 ? "rot" : ""}`}><Lauf wert={t.m} format={geld} /></i></Ergebnis>
       <figure className="faw-bild" onMouseLeave={() => setZeig(null)}>
         <svg viewBox={`0 0 ${B} ${H}`} role="img" aria-label={`Verlauf des Kontostands. Tiefster Stand ${geld(t.m)} in Woche ${t.w}.`} preserveAspectRatio="none">
           <defs><clipPath id="faw-o"><rect x="0" y="0" width={B} height={Math.max(0, null0)} /></clipPath><clipPath id="faw-u"><rect x="0" y={null0} width={B} height={Math.max(0, H - null0)} /></clipPath></defs>

@@ -77,7 +77,7 @@ import {
   kapitalCKundeStrenge, kapitalCAngabenPruefen, kapitalCAngabenFehlen, kapitalCMitFastTrack, kapitalCTeil1Titel, KAPITAL_C_ANGABEN, KAPITAL_C_REISEPASS,
   KAPITAL_C_TEMPO_FASSUNG, kapitalCTempoFassungAus, kapitalCRuhenErweitert, kapitalCItinEigen, kapitalCNeuesAngebotParameter, kapitalCBestaetigungAbsaetze, kapitalCReisepassAufgabe,
   kapitalCRahmenGueltig, kapitalCRahmenAnwenden, kapitalCUsd,
-  kapitalCTeil1TitelFuer, kapitalCTeil2Fuer, kapitalCBestandStamm,
+  kapitalCTeil1TitelFuer, kapitalCTeil2Fuer, kapitalCBestandStamm, kapitalCHonorarBeiAuszahlung,
   // E-540: Prüfvorbehalt
   KAPITAL_C_PRUEFUNG, KAPITAL_C_PRUEF_FASSUNG, kapitalCPruefungAus, kapitalCBindungBis, kapitalCBindungRest, kapitalCEntscheidungPruefen, kapitalCEingangSicht,
   kapitalCEingangMail, kapitalCAblehnungMail, kapitalCVerfallMail, kapitalCAngabenTexte, kapitalCBerlinMinuten, kapitalCBerlinDatum, kapitalCBerlinZeit, kapitalCBerlinStempel, kapitalCBerlinTag,
@@ -1125,7 +1125,7 @@ async function kapitalCNacharbeitLauf(id: number, opt: { ausgeloestVon?: string;
     best.ok
       ? `VERTRAGSBESTÄTIGUNG (§ 312f BGB): an ${d.kunde.email} abgeschickt (welcome@, Vertrag mit Annahmevermerk, Widerrufsbelehrung und Formular plus Rechnung als PDF) — Zustellung noch offen: Das System prüft stündlich bei Brevo und meldet sich, wenn sie nicht ankommt.${pr ? ` ${PI.nacharbeitBestaetigung(kapitalTag(pr.bindungBis))}` : ""}`
       : `VERTRAGSBESTÄTIGUNG (§ 312f BGB) ging NICHT raus (${best.grund ?? "unbekannt"}): Bitte Adresse prüfen und im Office „Auftragsmail nachholen“ drücken — das schickt Vertrag und Rechnung genau einmal. Nicht zusätzlich von Hand schicken (beim Zahlungseingang versucht das System es sonst noch einmal, und der Kunde bekäme sie doppelt). Erst wenn auch das Nachholen scheitert, von Hand — vor Beginn der Ausführung (Sofortbeginn ist verlangt).${pr ? ` ${PI.nacharbeitBestaetigung(kapitalTag(pr.bindungBis))}` : ""}`,
-    `BÜRGSCHAFT: Bedingungen Ziffer 5 — u. a. Bürgin im Register AKTIV${par.buerginAktiv ? "" : " (im Angebot als inaktiv offengelegt — erst nach dem Reinstatement)"}. ERFOLGSHONORAR ${kapitalEur(par.erfolgCents)} per Knopf „${KAPITAL_C_TEIL2.knopf}“, sobald die LLC eingetragen ist.`,
+    `BÜRGSCHAFT: Bedingungen Ziffer 5 — u. a. Bürgin im Register AKTIV${par.buerginAktiv ? "" : " (im Angebot als inaktiv offengelegt — erst nach dem Reinstatement)"}. ERFOLGSHONORAR ${kapitalEur(par.erfolgCents)} per Knopf ${kapitalCHonorarBeiAuszahlung(par) ? `„${kapitalCTeil2Fuer(par).knopf}“ erst, wenn die Finanzierung auf dem Geschäftskonto eingegangen ist (für diesen Kunden so vereinbart) — NICHT schon mit der Eintragung.` : `„${KAPITAL_C_TEIL2.knopf}“, sobald die LLC eingetragen ist.`}`,
     // E-432 (28.10.2026): Vor dem Zahlungseingang nimmt nur der Tresor im Chefbüro Dokumente an (das Office antwortet 409) —
     // oder in einem Zug mit Metadaten-Bereinigung: scripts/global-auftrag-pflegen.ts --tresor <ordner>.
     ...(par.datenVomKunden ? ["REISEPASS: lädt der Kunde nach der Annahme hoch (Angebotsseite oder „Mein Auftrag“) — vorher nicht anmelden (Ziffer 7). Geburtsdatum und Anschrift hat er selbst eingetragen: bitte mit dem Pass abgleichen."] : []),
@@ -1155,7 +1155,7 @@ async function kapitalCNacharbeitLauf(id: number, opt: { ausgeloestVon?: string;
     return { bestaetigung: best };
   }
   await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name: `${name} (privat)`, art: "Kapital-Angebot", betrag: `${kapitalEur(kapitalCHeuteCents(par, ft))} Endpreis${par.fastTrackWahl ? (ft ? " mit Fast-Track" : " ohne Fast-Track") : ""} (Rechnung mit der Annahme, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}${par.zahlungszielTage > 0 && b?.payment_due_date ? ` bis ${kapitalTag(berlinToday(new Date(b.payment_due_date)))}` : ""}), ${kapitalEur(par.erfolgCents)} bei Eintragung, ab Jahr 2 ${kapitalEur(par.jahresCents)} je Jahr`, zeilen }))
+    .then((A) => A.annahmeMelden({ ref: d.ref, name: `${name} (privat)`, art: "Kapital-Angebot", betrag: `${kapitalEur(kapitalCHeuteCents(par, ft))} Endpreis${par.fastTrackWahl ? (ft ? " mit Fast-Track" : " ohne Fast-Track") : ""} (Rechnung mit der Annahme, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}${par.zahlungszielTage > 0 && b?.payment_due_date ? ` bis ${kapitalTag(berlinToday(new Date(b.payment_due_date)))}` : ""}), ${kapitalEur(par.erfolgCents)} ${kapitalCHonorarBeiAuszahlung(par) ? "nach Auszahlung" : "bei Eintragung"}, ab Jahr 2 ${kapitalEur(par.jahresCents)} je Jahr`, zeilen }))
     .then((s) => console.log(`[FIAON-KAPITAL-C] ${d.ref}: Annahme — ${s}`))
     .catch((e) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Annahme-Mail an Justin:`, e));
   return { bestaetigung: best };
@@ -1422,7 +1422,10 @@ export async function kapitalCGebuehrBerechnen(id: number, artRoh: unknown, ein:
   const p = kapitalCTeil2Pruefen({
     status: String(z.status), parameter: d.parameter, angenommenAm: isoTag(z.angenommen_am), heute: berlinToday(),
     teil1Bezahlt: String(b1?.payment_status) === "paid", vorhanden: vorher ? { rechnungSteht: !!bVorher && RECHNUNG_STEHT.includes(String(bVorher.payment_status)) } : null,
+    ausgezahltAm: isoTag(z.garantie_erfuellt_am),
   }, ein);
+  // E-651: Hängt das Honorar an der Auszahlung, ist der Tag kein Eintragungstag — eingetragen_am bleibt leer, die Art sagt „auszahlung“.
+  const beiAuszahlung = kapitalCHonorarBeiAuszahlung(d.parameter);
   if (!p.ok) {
     if (p.schon && vorher) {
       return { ok: true, schon: true, ref: String(vorher.bestell_ref), rechnungsnummer: bVorher?.invoice_number ?? null, betragCents: Number(vorher.betrag_cents),
@@ -1435,9 +1438,9 @@ export async function kapitalCGebuehrBerechnen(id: number, artRoh: unknown, ein:
   if (!ref1 || !(await globalAkteLesen(ref1))) return nein("Bestellung und Akte von Teil 1 fehlen noch — bitte erst „Nachholen“.", 409);
   await sqlPool`
     INSERT INTO fiaon_global_angebot_teile (angebot_id, nr, titel, betrag_cents, faelligkeit, zahlungsziel_tage, meilenstein_am, meilenstein_art, meilenstein_beleg, meilenstein_von, eingetragen_am)
-    VALUES (${id}, ${g.nr}, ${g.titel}, ${p.daten.betragCents}, 'meilenstein', ${d.parameter.zahlungszielTage}, ${p.daten.datum}::date, 'eintragung', ${p.daten.beleg || null}, ${wer}, ${p.daten.datum}::date)
+    VALUES (${id}, ${g.nr}, ${g.titel}, ${p.daten.betragCents}, 'meilenstein', ${d.parameter.zahlungszielTage}, ${p.daten.datum}::date, ${beiAuszahlung ? "auszahlung" : "eintragung"}, ${p.daten.beleg || null}, ${wer}, ${beiAuszahlung ? null : p.daten.datum}::date)
     ON CONFLICT (angebot_id, nr) DO NOTHING`;
-  await sqlPool`UPDATE fiaon_global_angebot_teile SET meilenstein_am = ${p.daten.datum}::date, eingetragen_am = ${p.daten.datum}::date, meilenstein_beleg = ${p.daten.beleg || null}, meilenstein_von = ${wer}
+  await sqlPool`UPDATE fiaon_global_angebot_teile SET meilenstein_am = ${p.daten.datum}::date, eingetragen_am = ${beiAuszahlung ? null : p.daten.datum}::date, meilenstein_beleg = ${p.daten.beleg || null}, meilenstein_von = ${wer}
                  WHERE angebot_id = ${id} AND nr = ${g.nr} AND bestell_ref IS NULL`;
   const [teil] = (await sqlPool`SELECT * FROM fiaon_global_angebot_teile WHERE angebot_id = ${id} AND nr = ${g.nr}`) as any[];
   if (!teil) return nein("Teil 2 ließ sich nicht anlegen — bitte noch einmal.", 502);
@@ -1525,7 +1528,9 @@ async function kapitalCAuszahlungEintragen(id: number, ein: any, wer: string): P
   const satz = `Finanzierung über ${kapitalEur(d.parameter.betragCents)} ausgezahlt am ${kapitalTag(p.daten.datum)} — Garantie (Ziffer 4) erfüllt`;
   await verlaufAngebot(id, wer, satz, p.daten.beleg ? { beleg: p.daten.beleg } : {});
   if (z.auftrag_ref) await globalVerlauf(ref1, `FIAON Global: ${satz} (Kapital-Angebot ${d.ref}, eingetragen von ${wer}).`).catch((e: unknown) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Verlauf der Akte:`, e));
-  return { ok: true, ref: ref1, rechnungsnummer: null, betragCents: 0, zahlungsseite: null, meldung: `${satz}. Keine Rechnung, keine Kundenmail — die Fristwarnungen enden.` };
+  return { ok: true, ref: ref1, rechnungsnummer: null, betragCents: 0, zahlungsseite: null, meldung: kapitalCHonorarBeiAuszahlung(d.parameter) && d.parameter.erfolgCents > 0
+    ? `${satz}. Die Fristwarnungen enden. JETZT ist das Erfolgshonorar fällig (${kapitalEur(d.parameter.erfolgCents)}, Ziffer 6 Absatz 2): bitte den Knopf „${kapitalCTeil2Fuer(d.parameter).knopf}“ drücken — er stellt die Rechnung.`
+    : `${satz}. Keine Rechnung, keine Kundenmail — die Fristwarnungen enden.` };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1659,7 +1664,7 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
   const t2 = teile.find((t) => Number(t.nr) === 2);
   const p2 = kapitalCTeil2Pruefen({
     status: String(z.status), parameter: par, angenommenAm: isoTag(z.angenommen_am), heute: ext.heute, teil1Bezahlt: String(t1?.payment_status) === "paid",
-    vorhanden: t2 ? { rechnungSteht: RECHNUNG_STEHT.includes(String(t2.payment_status ?? "")) } : null,
+    vorhanden: t2 ? { rechnungSteht: RECHNUNG_STEHT.includes(String(t2.payment_status ?? "")) } : null, ausgezahltAm: isoTag(z.garantie_erfuellt_am),
   }, { datum: ext.heute });
   const pa = kapitalCAuszahlungPruefen({ status: String(z.status), angenommenAm: isoTag(z.angenommen_am), heute: ext.heute, garantieErfuelltAm: isoTag(z.garantie_erfuellt_am), erstattungAusgeloest: !!z.erstattung_ausgeloest_am, fristBeginn: isoTag(z.frist_beginn) }, { datum: ext.heute });
   const name = kapitalCName(d.kunde);
@@ -1692,7 +1697,7 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
     pruefberichtUrl: null, anlage1Url: null, pruefbericht: null, buergin: d.buergin,
     angenommenAm: z.angenommen_am ? new Date(z.angenommen_am).toISOString() : null, ip: z.ip ?? null, textHash: z.text_hash ?? null,
     schalter: null,
-    kapital: { llc: w?.llc ?? null, zeile: `LLC in ${par.bundesstaat} · ${kapitalEur(kapitalCHeuteCents(par, ftL))} heute + ${kapitalEur(par.erfolgCents)} bei Eintragung + ${kapitalEur(par.jahresCents)}/Jahr ab Jahr 2 (Endpreise) · Finanzierung ${kapitalEur(par.betragCents)} in USD${laufzeit}${ftZeile}${par.datenVomKunden ? (kapitalCAngabenFehlen(d) ? " · Angaben trägt der Kunde ein (noch offen)" : " · Angaben vom Kunden eingetragen") : ""} · Privatperson (Fassung C)` },
+    kapital: { llc: w?.llc ?? null, zeile: `LLC in ${par.bundesstaat} · ${kapitalEur(kapitalCHeuteCents(par, ftL))} heute + ${kapitalEur(par.erfolgCents)} ${kapitalCHonorarBeiAuszahlung(par) ? "nach Auszahlung" : "bei Eintragung"} + ${kapitalEur(par.jahresCents)}/Jahr ab Jahr 2 (Endpreise) · Finanzierung ${kapitalEur(par.betragCents)} in USD${laufzeit}${ftZeile}${par.datenVomKunden ? (kapitalCAngabenFehlen(d) ? " · Angaben trägt der Kunde ein (noch offen)" : " · Angaben vom Kunden eingetragen") : ""} · Privatperson (Fassung C)` },
     auftragRef: z.auftrag_ref ?? null, officeLink: z.auftrag_ref ? globalOfficeAuftragPfad(String(z.auftrag_ref)) : null,
     teile: [...teile].sort((a, b) => Number(a.nr) - Number(b.nr)).map((t) => ({
       nr: Number(t.nr), titel: String(t.titel), betragCents: Number(t.betrag_cents), bestellRef: t.bestell_ref ?? null,
@@ -1709,6 +1714,7 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
     knopfTexte: {
       buergschaft: par.bestand
         ? { knopf: kapitalCTeil2Fuer(par).knopf, datum: kapitalCTeil2Fuer(par).datumLabel, hinweis: par.bestand.erfolgBei === "buergschaft" ? `${KAPITAL_C_TEIL2.ziffer}: Erfolgshonorar erst, wenn die bestehende Gesellschaft (${par.bestand.name}) übernommen ist UND die Bürgschaft steht — vorher nicht drücken.` : `${KAPITAL_C_TEIL2.ziffer}: Erfolgshonorar, sobald die bestehende Gesellschaft (${par.bestand.name}) übernommen und bankfertig ist — Berichtigungen eingereicht, Operating Agreement unterschrieben.`, ereignis: par.bestand.erfolgBei === "buergschaft" ? "übernommen, Bürgschaft steht" : "übernommen" }
+        : kapitalCHonorarBeiAuszahlung(par) ? { knopf: kapitalCTeil2Fuer(par).knopf, datum: `${kapitalCTeil2Fuer(par).datumLabel} (Geschäftskonto)`, hinweis: `${KAPITAL_C_TEIL2.ziffer}: Erfolgshonorar erst, wenn die Finanzierung auf dem Geschäftskonto eingegangen ist — für diesen Kunden so vereinbart. Mit der Eintragung keine Rechnung.`, ereignis: "eingegangen" }
         : { knopf: KAPITAL_C_TEIL2.knopf, datum: `${KAPITAL_C_TEIL2.datumLabel} (Bundesstaat)`, hinweis: `${KAPITAL_C_TEIL2.ziffer}: Erfolgshonorar mit der Eintragung der Gesellschaft.`, ereignis: "eingetragen" },
       auszahlung: { knopf: KAPITAL_C_AUSZAHLUNG.knopf, datum: KAPITAL_C_AUSZAHLUNG.datumLabel, hinweis: KAPITAL_C_AUSZAHLUNG.hinweis, ereignis: "ausgezahlt", ohneRechnung: true },
     },
@@ -1720,7 +1726,7 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
     ...(aufgehoben ? { garantieAufgehoben: GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben) } : {}),
     knoepfe: {
       buergschaft: p2.ok ? null : p2.error, auszahlung: aufgehoben ? `${GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben)} — die Finanzierung läuft über die neue Gesellschaft.` : pa.ok ? null : pa.error,
-      meilenstein: "Kapital-Angebot (Fassung C): Knöpfe „Gesellschaft eingetragen“ und „Finanzierung ausgezahlt“ im Block des Angebots.", erstattung: "Kapital-Angebot: die Garantie (Ziffer 4) klärt die Leitung.", garantie: "Kapital-Angebot: die Garantie (Ziffer 4) klärt die Leitung.", hemmung: "Kapital-Angebot: Ruhezeiten bitte im Verlauf festhalten.",
+      meilenstein: kapitalCHonorarBeiAuszahlung(par) ? `Kapital-Angebot (Fassung C): Knöpfe „${KAPITAL_C_AUSZAHLUNG.knopf}“ und „${kapitalCTeil2Fuer(par).knopf}“ im Block des Angebots.` : "Kapital-Angebot (Fassung C): Knöpfe „Gesellschaft eingetragen“ und „Finanzierung ausgezahlt“ im Block des Angebots.", erstattung: "Kapital-Angebot: die Garantie (Ziffer 4) klärt die Leitung.", garantie: "Kapital-Angebot: die Garantie (Ziffer 4) klärt die Leitung.", hemmung: "Kapital-Angebot: Ruhezeiten bitte im Verlauf festhalten.",
       aendern: String(z.status) === "offen" ? "Ändern per Skript (scripts/angebot-kapital-anlegen.ts)" : "Nur solange das Angebot offen ist.",
       ...(pruef ? pruef.knoepfe : {}),
       ...(anf ? anf.knoepfe : {}),
@@ -1834,7 +1840,7 @@ async function kapitalCLeseweg(ref: string): Promise<string[]> {
 }
 /** „3.289 € Endpreis mit Fast-Track (Rechnung mit der Auftragsbestätigung, zahlbar sofort), 6.890 € bei Eintragung, …“ */
 function kapitalCErwartet(par: KapitalCParameter, ft: boolean): string {
-  return `${kapitalEur(kapitalCHeuteCents(par, ft))} Endpreis${par.fastTrackWahl ? (ft ? " mit Fast-Track" : " ohne Fast-Track") : ""} (Rechnung mit der Auftragsbestätigung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}), ${kapitalEur(par.erfolgCents)} ${par.bestand ? "Erfolgshonorar nach der Übernahme" : "bei Eintragung"}, ab Jahr 2 ${kapitalEur(par.jahresCents)} je Jahr`;
+  return `${kapitalEur(kapitalCHeuteCents(par, ft))} Endpreis${par.fastTrackWahl ? (ft ? " mit Fast-Track" : " ohne Fast-Track") : ""} (Rechnung mit der Auftragsbestätigung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}), ${kapitalEur(par.erfolgCents)} ${par.bestand ? "Erfolgshonorar nach der Übernahme" : kapitalCHonorarBeiAuszahlung(par) ? "nach Auszahlung" : "bei Eintragung"}, ab Jahr 2 ${kapitalEur(par.jahresCents)} je Jahr`;
 }
 /** Die Zeile GEWÄHLT der Prüf-Aufgabe: Finanzierung, Rahmen, Laufzeit, Fast-Track, Gesellschaft. */
 function kapitalCGewaehlt(d: KapitalCDaten, w: ReturnType<typeof kapitalCWahlAus>): string {

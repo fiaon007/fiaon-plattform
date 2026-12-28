@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 28.12.2026 — E-651: Erfolgshonorar erst mit dem Eingang der Finanzierung, als Ausnahme für ein einzelnes Angebot
+
+- **Was:** Ein Kapital-Angebot (Privatperson) kann jetzt einen Schalter tragen: Das Erfolgshonorar wird erst fällig, wenn die Finanzierung auf dem Geschäftskonto der Gesellschaft eingegangen ist. Kommt es nicht zur Auszahlung, entfällt es. Der Betrag bleibt gleich.
+- **Warum:** Entscheidung der Leitung für einen einzelnen Fall. Bisher ging das nur als Zusage neben dem Vertrag.
+- **Unverändert:** Die Regel für alle anderen und für jedes neue Angebot: Das Erfolgshonorar wird mit der Eintragung der Gesellschaft fällig. Der Schalter ist nie von selbst an. Ohne ihn bleibt jeder Text Zeichen für Zeichen gleich (3.840 Vergleichsfassungen, vorher und nachher dieselbe Prüfsumme).
+- **Dahinter:** Mit Schalter folgen Vertrag (Ziffer 6 Absatz 2), Angebotsseite, Übersicht über dem Knopf, „Mein Auftrag“, Zahlungsseite, Rechnungszeile und Aufgaben. Im Chefbüro heißt der Knopf dann „Finanzierung eingegangen“ und bleibt gesperrt, bis „Finanzierung ausgezahlt“ eingetragen ist. So kann keine Rechnung zu früh entstehen.
+- **Abnahme:** Neuer Prüfstand mit 47 Prüfungen, 7 von 7 absichtlich eingebaute Fehler gefunden.
+- **Wo:** `shared/fiaon-global-angebot-kapital-c.ts` (`erfolgBeiAuszahlung`), `server/lib/fiaon-global-angebot-kapital-c.ts`, `scripts/pruef-honorar-auszahlung-e651.ts`.
+
 ## 28.12.2026 — E-646, dritte Scheibe: Folgevertrag ohne eigenes Kästchen zu Ziffer 6
 
 - **Was:** Auf der Seite des Folgevertrags stand bei der Unterschrift ein eigener Baustein „Zu Ziffer 6“ mit einem Pflicht-Kästchen. Er ist weg. Der Kunde bestätigt „Vertrag gelesen und einverstanden“ und unterschreibt.

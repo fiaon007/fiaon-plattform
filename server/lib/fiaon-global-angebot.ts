@@ -400,7 +400,7 @@ export async function angebotRechnungsZeile(ref: string): Promise<{ beschreibung
   if (istFirmenFassung(t.fassung)) return (await import("./fiaon-global-angebot-firma")).firmaRechnungsZeile(ref);
   // E-401: Kapital-Angebot — Festpreis (Teil 1), Bürgschaftsgebühr (Teil 2), Vergütung bei Auszahlung (Teil 3).
   // E-432: Fassung C (Privatperson) — Gründung + Fast-Track (Teil 1), Erfolgshonorar (Teil 2).
-  if (istKapitalFassung(t.fassung)) return kapitalRechnungsTextNachFassung({ angebotRef: String(t.angebot_ref), nr: Number(t.nr), auftragRef: String(t.auftrag_ref || ref), ereignisAm: isoTag(t.meilenstein_am), fassung: String(t.fassung), teilTitel: t.titel ?? null });
+  if (istKapitalFassung(t.fassung)) return kapitalRechnungsTextNachFassung({ angebotRef: String(t.angebot_ref), nr: Number(t.nr), auftragRef: String(t.auftrag_ref || ref), ereignisAm: isoTag(t.meilenstein_am), fassung: String(t.fassung), teilTitel: t.titel ?? null, ereignisArt: t.meilenstein_art ?? null });
   return angebotRechnungsText({ angebotRef: String(t.angebot_ref), nr: Number(t.nr) === 2 ? 2 : 1, auftragRef: String(t.auftrag_ref || ref), meilensteinArt: t.meilenstein_art, meilensteinAm: isoTag(t.meilenstein_am) });
 }
 

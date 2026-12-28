@@ -33,7 +33,7 @@ import {
   kapitalCAnrede, kapitalCGruss, kapitalCName, kapitalCEur, kapitalCEurCent, kapitalCUsd, kapitalCUngefaehr, kapitalCInUsd, kapitalCProzent,
   kapitalCPlan, kapitalCLaufzeitGueltig, kapitalCHeuteCents, kapitalCRahmenGueltig, kapitalCRahmenEuroCents, kapitalCStaffelHonorarCents,
   kapitalCBerlinTag, kapitalCBerlinZeit, kapitalCBerlinDatum, kapitalCTagLang, kapitalCPflichtFehlen, kapitalCBestellUebersicht,
-  kapitalCBestandTexte, kapitalCTeil1TitelFuer,
+  kapitalCBestandTexte, kapitalCTeil1TitelFuer, kapitalCHonorarBeiAuszahlung,
   type KapitalCDaten, type KapitalCParameter, type KapitalCKonditionen, type KapitalCRahmenWahl, type KapitalCKundenSicht, type KapitalCKunde,
 } from "./fiaon-global-angebot-kapital-c";
 
@@ -220,7 +220,7 @@ export function kapitalCAuswahlBasis(d: Pick<KapitalCDaten, "parameter">): Kapit
     zinsSchrittBp: par.zinsSchrittBp, laufzeitMinJahre: par.laufzeitMinJahre, laufzeitMaxJahre: par.laufzeitMaxJahre, kursUsdJeEur: par.kursUsdJeEur,
     gruendungCents: par.gruendungCents, fastTrackCents: par.fastTrackCents, erfolgCents: par.erfolgCents, fastTrackWahl: par.fastTrackWahl,
     rahmenWahl: par.rahmenWahl ?? null, bestandName: par.bestand?.name ?? null,
-    erfolgLabel: BT ? BT.uebErfolgLabel : "Mit der Eintragung Ihrer Gesellschaft",
+    erfolgLabel: BT ? BT.uebErfolgLabel : kapitalCHonorarBeiAuszahlung(par) ? "Mit dem Eingang Ihrer Finanzierung" : "Mit der Eintragung Ihrer Gesellschaft",
     teil1: { mit: kapitalCTeil1TitelFuer(par, true), ohne: kapitalCTeil1TitelFuer(par, false) },
     ...(par.tonZusage === true ? { tonZusage: true } : {}),
   };

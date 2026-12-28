@@ -1082,7 +1082,7 @@ export function angebotKarteBauen(r: KarteRoh): { daten: import("./fiaon-angebot
   const lz = zahl(par.laufzeitVorschlagJahre);
   if (lz) zeilenA.push(["Laufzeit-Vorschlag", `${lz} Jahre`]);
   if (/KAPITAL/.test(String(a.fassung ?? "")) && zahl(par.gruendungCents)) {
-    zeilenA.push(["Honorar", [`Start ${eurText(Number(par.gruendungCents))}`, zahl(par.erfolgCents) ? `bei Eintragung ${eurText(Number(par.erfolgCents))}` : "", zahl(par.jahresCents) ? `ab Jahr 2 ${eurText(Number(par.jahresCents))}` : ""].filter(Boolean).join(" · ")]);
+    zeilenA.push(["Honorar", [`Start ${eurText(Number(par.gruendungCents))}`, zahl(par.erfolgCents) ? `${par.erfolgBeiAuszahlung === true && !par.bestand ? "nach Auszahlung" : "bei Eintragung"} ${eurText(Number(par.erfolgCents))}` : "", zahl(par.jahresCents) ? `ab Jahr 2 ${eurText(Number(par.jahresCents))}` : ""].filter(Boolean).join(" · ")]);
   }
   let restTage: number | null = null; let gueltigBis: string | null = null;
   if (a.gueltigBis) {

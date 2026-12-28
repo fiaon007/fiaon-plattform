@@ -145,13 +145,13 @@ export function lageAngebotAus(e: Record<string, any>): LageAngebot | null {
   if (art === "kapital") {
     const g = (e.gebuehren ?? {}) as Record<string, any>;
     erfolgCents = g.vereinbart === false ? 0 : zahl(g.buergschaftCents) + zahl(g.auszahlungCents);
-  } else if (art === "begleit") erfolgCents = null;
+  } else if (art === "begleit" || art === "folge") erfolgCents = null;
   else if (art === "firma") {
     const rest = teile.filter((t) => t.nr !== 1);
     erfolgCents = rest.some((t) => t.betragCents <= 0) ? null : rest.reduce((s, t) => s + t.betragCents, 0);
   } else erfolgCents = teile.find((t) => t.nr === 2)?.betragCents ?? zahl(par.teil2Cents);
   const a = (e.aufrufe ?? null) as Record<string, any> | null;
-  const zeile = text(e.kapital?.zeile ?? e.begleit?.zeile ?? e.firma?.zeile ?? "");
+  const zeile = text(e.kapital?.zeile ?? e.begleit?.zeile ?? e.folge?.zeile ?? e.firma?.zeile ?? "");
   // Kapital-Angebot für Privatpersonen: Solange das Angebot offen ist und der Fast-Track zur Wahl steht, rechnet die Liste ihn
   // mit ein. Die Lage zählt vorsichtig — nur die Gründung; der Fast-Track steht daneben als „wählbar“.
   const ftWahl = art === "kapital" && text(e.status) === "offen" && par.fastTrackWahl === true && zahl(par.gruendungCents) > 0 ? zahl(par.fastTrackCents) : 0;
@@ -224,7 +224,7 @@ export function angebotPhase(a: LageAngebot, w: LageWert = angebotWert(a)): Lage
   // E-540: eingereicht = unterschrieben, aber noch kein Vertrag — wir sind dran (annehmen oder ablehnen).
   if (a.status === "eingereicht") return "pruefen";
   if (a.status !== "angenommen") return null; // zurückgezogen: kein Mandant
-  if (a.art === "begleit") return "arbeit";   // der Begleitvertrag hat keinen Start-Betrag
+  if (a.art === "begleit" || a.art === "folge") return "arbeit";   // Begleit- und Folgevertrag haben keinen Start-Betrag
   return w.startBezahlt ? "arbeit" : "zahlung";
 }
 

@@ -73,6 +73,8 @@ import { dachNummer } from "@shared/fiaon-dach-telefon";
 import { FIRMA_FASSUNG, istFirmenFassung } from "@shared/fiaon-global-angebot-firma";
 // E-312 (08.10.2026): der Begleitvertrag für Bestandskunden — eigener Pfad (server/lib/fiaon-global-angebot-begleit.ts).
 import { istBegleitFassung } from "@shared/fiaon-global-angebot-begleit";
+// E-646 (28.12.2026): der Folgevertrag für eine neue Gesellschaft — eigener Pfad (server/lib/fiaon-global-angebot-folge.ts).
+import { istFolgeFassung } from "@shared/fiaon-global-angebot-folge";
 // E-384 (16.10.2026): Kooperationsvertrag (IA-KOOP-) — eigener Pfad wie der Begleitvertrag.
 import { istKoopFassung } from "@shared/fiaon-global-angebot-koop";
 // E-399 (19.10.2026): Kapital-Angebot für Firmenkunden (IA-KAPITAL-) — eigener Pfad, Abschluss wie das Firmenangebot.
@@ -548,6 +550,7 @@ export async function angebotAendern(id: number, ein: any, wer: string): Promise
   if (String(z.status) !== "offen") return nein(`Das Angebot ist ${String(z.status)} — ändern geht nur, solange es offen ist.`, 409);
   if (istFirmenFassung(z.fassung)) { const F = await import("./fiaon-global-angebot-firma"); return F.firmaAendern(id, ein, wer); }
   if (istBegleitFassung(z.fassung)) { const B = await import("./fiaon-global-angebot-begleit"); return B.begleitAendern(id, ein, wer); }
+  if (istFolgeFassung(z.fassung)) { const N = await import("./fiaon-global-angebot-folge"); return N.folgeAendern(id, ein, wer); }
   if (istKoopFassung(z.fassung)) { const K = await import("./fiaon-global-angebot-koop"); return K.koopAendern(id, ein, wer); }
   if (istKapitalFassung(z.fassung)) { const C = await import("./fiaon-global-angebot-kapital"); return C.kapitalAendern(id, ein, wer); }
   const alt = angebotDatenAus(z);
@@ -575,6 +578,7 @@ export async function angebotPruefberichtBoniNeu(id: number, wer: string): Promi
   if (String(z.status) !== "offen") return nein("Der Prüfbericht eines angenommenen Angebots bleibt, wie er angenommen wurde.", 409);
   if (istFirmenFassung(z.fassung)) return nein("Firmenangebot: Der Prüfbericht (Kundenfassung) kommt aus dem Import-Skript scripts/angebot-firma-anlegen.ts.", 409);
   if (istBegleitFassung(z.fassung)) return nein("Begleitvertrag: ohne Prüfbericht.", 409);
+  if (istFolgeFassung(z.fassung)) return nein("Folgevertrag: ohne Prüfbericht.", 409);
   if (istKoopFassung(z.fassung)) return nein("Kooperationsvertrag: ohne Prüfbericht.", 409);
   if (istKapitalFassung(z.fassung)) return nein("Kapital-Angebot: Prüfbericht per Skript (scripts/angebot-kapital-anlegen.ts --compliance).", 409);
   if (!z.person_id) return nein("Ohne Person keine Auswertung.");
@@ -606,6 +610,7 @@ export async function angebotPruefberichtSetzen(id: number, pb: Pruefbericht, we
   if (String(z.status) !== "offen") return nein("Der Prüfbericht eines angenommenen Angebots bleibt, wie er angenommen wurde.", 409);
   if (istFirmenFassung(z.fassung)) return nein("Firmenangebot: Der Prüfbericht (Kundenfassung) kommt aus dem Import-Skript scripts/angebot-firma-anlegen.ts.", 409);
   if (istBegleitFassung(z.fassung)) return nein("Begleitvertrag: ohne Prüfbericht.", 409);
+  if (istFolgeFassung(z.fassung)) return nein("Folgevertrag: ohne Prüfbericht.", 409);
   if (istKoopFassung(z.fassung)) return nein("Kooperationsvertrag: ohne Prüfbericht.", 409);
   if (istKapitalFassung(z.fassung)) return nein("Kapital-Angebot: Prüfbericht per Skript (scripts/angebot-kapital-anlegen.ts --compliance).", 409);
   const altHash = angebotTextHash(angebotDatenAus(z), { sofortBeginn: false, jahresbetreuung: false });
@@ -714,6 +719,15 @@ export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts
     if (status === "angenommen") return { status: 200, body: { ok: true, status, ...(await B.begleitAngenommenAntwort(z)) } };
     return B.begleitKundenSicht(token, z, opts);
   }
+  // E-646: Folgevertrag — eigene Sicht (offen) bzw. eigene Antwort (unterschrieben; hängt die Akte, holt der Aufruf nach).
+  if (istFolgeFassung(z.fassung)) {
+    const N = await import("./fiaon-global-angebot-folge");
+    if (status === "angenommen") {
+      if (!z.auftrag_ref || z.nacharbeit_fehler) await N.folgeFertigstellen(Number(z.id)).catch((e) => console.error(`[FIAON-FOLGE] ${z.angebot_ref}: Nachholen beim Lesen:`, e));
+      return { status: 200, body: { ok: true, status, ...(await N.folgeAngenommenAntwort((await angebotLesen({ id: Number(z.id) }))!)) } };
+    }
+    return N.folgeKundenSicht(token, z, opts);
+  }
   const d = angebotDatenAus(z);
   if (status === "angenommen") {
     // Gegenprüfung 01.10.2026: Hing nach der Annahme die Bestellung oder Rechnung (Antwort 202), heilt sich das
@@ -750,6 +764,7 @@ export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts
 async function angenommenAntwort(z: AngebotZeile): Promise<Record<string, unknown>> {
   if (istFirmenFassung(z.fassung)) { const F = await import("./fiaon-global-angebot-firma"); return F.firmaAngenommenAntwort(z); }
   if (istBegleitFassung(z.fassung)) { const B = await import("./fiaon-global-angebot-begleit"); return B.begleitAngenommenAntwort(z); }
+  if (istFolgeFassung(z.fassung)) { const N = await import("./fiaon-global-angebot-folge"); return N.folgeAngenommenAntwort(z); }
   if (istKoopFassung(z.fassung)) { const K = await import("./fiaon-global-angebot-koop"); return K.koopAngenommenAntwort(z); }
   if (istKapitalFassung(z.fassung)) { const C = await import("./fiaon-global-angebot-kapital"); return C.kapitalAngenommenAntwort(z); }
   const ref1 = z.auftrag_ref ? String(z.auftrag_ref) : null;
@@ -809,6 +824,7 @@ export async function angebotPdfFuerToken(token: string, art: "vertrag" | "pruef
 export async function angebotPdfErzeugen(z: AngebotZeile, art: "vertrag" | "pruefbericht" | "anlage1", s: AngebotSchalter): Promise<{ status: number; pdf?: Buffer; dateiname?: string; error?: string }> {
   if (istFirmenFassung(z.fassung)) { const F = await import("./fiaon-global-angebot-firma"); return F.firmaPdfErzeugen(z, art); }
   if (istBegleitFassung(z.fassung)) { const B = await import("./fiaon-global-angebot-begleit"); return B.begleitPdfErzeugen(z, art); }
+  if (istFolgeFassung(z.fassung)) { const N = await import("./fiaon-global-angebot-folge"); return N.folgePdfErzeugen(z, art); }
   if (istKoopFassung(z.fassung)) { const K = await import("./fiaon-global-angebot-koop"); return K.koopPdfErzeugen(z, art); }
   if (istKapitalFassung(z.fassung)) { const C = await import("./fiaon-global-angebot-kapital"); return C.kapitalPdfErzeugen(z, art); }
   const d = angebotDatenAus(z);
@@ -895,6 +911,8 @@ async function annehmen(t: { ref: string; urteil: "gueltig" | "abgelaufen" }, bo
   if (istFirmenFassung(z.fassung)) { const F = await import("./fiaon-global-angebot-firma"); return F.firmaAnnehmen(z, body, kontext, { zuViel }); }
   // E-312: Begleitvertrag — Name der LLC, „gelesen“, Unterschrift, zwei freiwillige Haken (shared/fiaon-global-angebot-begleit.ts).
   if (istBegleitFassung(z.fassung)) { const B = await import("./fiaon-global-angebot-begleit"); return B.begleitAnnehmen(z, body, kontext, { zuViel }); }
+  // E-646: Folgevertrag — drei Namen, zwei Pflicht-Kästchen (eines nur zu Ziffer 6), Unterschrift, freiwilliger sofortiger Beginn.
+  if (istFolgeFassung(z.fassung)) { const N = await import("./fiaon-global-angebot-folge"); return N.folgeAnnehmen(z, body, kontext, { zuViel }); }
   if (istKoopFassung(z.fassung)) { const K = await import("./fiaon-global-angebot-koop"); return K.koopAnnehmen(z, body, kontext, { zuViel }); }
   if (istKapitalFassung(z.fassung)) { const C = await import("./fiaon-global-angebot-kapital"); return C.kapitalAnnehmen(z, body, kontext, { zuViel }); }
   const d = angebotDatenAus(z);
@@ -1012,6 +1030,8 @@ export async function angebotFertigstellen(id: number): Promise<{ ok: boolean; g
   if (istFirmenFassung(z.fassung)) { const F = await import("./fiaon-global-angebot-firma"); return F.firmaFertigstellen(id); }
   // E-312: Beim Begleitvertrag entsteht keine Bestellung und keine Akte — nichts fertigzustellen.
   if (istBegleitFassung(z.fassung) || istKoopFassung(z.fassung)) return { ok: true };
+  // E-646: Folgevertrag — Akte ohne Bestellung und der Vermerk am bisherigen Angebot.
+  if (istFolgeFassung(z.fassung)) { const N = await import("./fiaon-global-angebot-folge"); return N.folgeFertigstellen(id); }
   if (istKapitalFassung(z.fassung)) { const C = await import("./fiaon-global-angebot-kapital"); return C.kapitalFertigstellen(id); }
   const d = angebotDatenAus(z);
   const s = json<AngebotSchalter>(z.schalter, { sofortBeginn: false, jahresbetreuung: false });
@@ -1092,6 +1112,7 @@ export async function angebotFertigstellen(id: number): Promise<{ ok: boolean; g
 export async function angebotNacharbeit(id: number): Promise<void> {
   const z = await angebotLesen({ id });
   if (z && istBegleitFassung(z.fassung)) { const B = await import("./fiaon-global-angebot-begleit"); return B.begleitNacharbeit(id); }
+  if (z && istFolgeFassung(z.fassung)) { const N = await import("./fiaon-global-angebot-folge"); return N.folgeNacharbeit(id); }
   if (z && istKoopFassung(z.fassung)) { const K = await import("./fiaon-global-angebot-koop"); return K.koopNacharbeit(id); }
   if (z && istKapitalFassung(z.fassung)) { const C = await import("./fiaon-global-angebot-kapital"); return C.kapitalNacharbeit(id); }
   if (!z || String(z.status) !== "angenommen" || !z.auftrag_ref) return;
@@ -1180,14 +1201,15 @@ export async function angebotNacharbeit(id: number): Promise<void> {
  * Die Meldung von „Nachholen“ (POST …/nachholen) — rein. Beim Firmenangebot geht keine Mail raus: Die Meldung sagt das, damit
  * niemand glaubt, die Kundin habe eine Bestätigung bekommen (Nachprüfung 08.10.2026, N1). E-268 unverändert.
  */
-export function nachholenMeldung(mail: { ok: boolean; grund: string | null; firma?: true; begleit?: true; kapitalC?: true }): string {
+export function nachholenMeldung(mail: { ok: boolean; grund: string | null; firma?: true; begleit?: true; kapitalC?: true; folge?: true }): string {
+  if (mail.folge) return mail.ok ? "Akte und Vertragsbestätigung (Folgevertrag als PDF) stehen — eine Rechnung gibt es nicht." : `Folgevertrag: Die Vertragsbestätigung ging nicht raus: ${mail.grund ?? "unbekannt"}`;
   // E-432 (Runde 2): Fassung C hat Bestellung, Akte und die Vertragsbestätigung (§ 312f BGB) — die Meldung sagt, ob sie raus ist.
   if (mail.kapitalC) return mail.ok ? "Bestellung, Akte und Vertragsbestätigung (Vertrag und Rechnung als PDF) stehen." : `Bestellung und Akte stehen — die Vertragsbestätigung ging nicht raus: ${mail.grund ?? "unbekannt"}`;
   if (mail.begleit) return "Begleitvertrag: Aufgabe und Meldung an Justin stehen — es gibt keine Bestellung und keine automatische Mail an den Kunden.";
   if (mail.firma) return "Bestellung und Akte stehen — beim Firmenangebot geht keine Mail an die Kundin: Vertrag und Rechnung schickt der Ansprechpartner von Hand.";
   return mail.ok ? "Bestellung, Akte und Bestätigungsmail stehen." : `Bestellung und Akte stehen — die Mail ging nicht raus: ${mail.grund}`;
 }
-export async function bestaetigungSenden(id: number): Promise<{ ok: boolean; grund: string | null; firma?: true; begleit?: true; kapitalC?: true }> {
+export async function bestaetigungSenden(id: number): Promise<{ ok: boolean; grund: string | null; firma?: true; begleit?: true; kapitalC?: true; folge?: true }> {
   // E-301: Für das Firmenangebot gibt es (noch) keine Bestätigungsmail — die Vorlage spricht von Teil 1/Teil 2 und Widerruf.
   // Vertrag und Rechnung schickt der Ansprechpartner (Aufgabe aus firmaNacharbeit). Hier wird nichts versandt — „firma“ sagt
   // das dem Aufrufer, damit „Nachholen“ keine Bestätigungsmail meldet (Nachprüfung 08.10.2026, N1).
@@ -1195,6 +1217,13 @@ export async function bestaetigungSenden(id: number): Promise<{ ok: boolean; gru
   if (istFirmenFassung(fa?.fassung)) return { ok: true, grund: "Firmenangebot — keine automatische Bestätigungsmail", firma: true };
   if (istBegleitFassung(fa?.fassung)) return { ok: true, grund: "Begleitvertrag — keine automatische Bestätigungsmail", begleit: true };
   if (istKoopFassung(fa?.fassung)) return { ok: true, grund: "Kooperationsvertrag — keine automatische Bestätigungsmail", begleit: true };
+  // E-646: Der Folgevertrag schickt seine Bestätigung selbst (folgeNacharbeit, eben im Nachholen gelaufen) — hier nur der Stand.
+  if (istFolgeFassung(fa?.fassung)) {
+    const [s] = (await sqlPool`
+      SELECT g.auftrag_mail_am, g.auftrag_mail_fehler FROM fiaon_global_angebote a LEFT JOIN fiaon_global_auftraege g ON g.ref = a.auftrag_ref
+       WHERE a.id = ${id} LIMIT 1`.catch(() => [])) as any[];
+    return s?.auftrag_mail_am ? { ok: true, grund: null, folge: true } : { ok: false, grund: String(s?.auftrag_mail_fehler || "Die Akte fehlt noch"), folge: true };
+  }
   // E-432: Fassung C schickt die Vertragsbestätigung selbst (kapitalCNacharbeit, eben im Nachholen gelaufen) — hier nur der Stand.
   if (istKapitalCFassung(fa?.fassung)) {
     const [s] = (await sqlPool`
@@ -1475,6 +1504,7 @@ export async function angebotMeilenstein(id: number, ein: any, wer: string): Pro
   if (istKoopFassung(z.fassung)) return nein("Kooperationsvertrag: keine Teile, keine Frist, keine Garantie — abgerechnet wird je Kontakt zum Monatsende.", 409);
   if (istKapitalFassung(z.fassung)) return nein(KAPITAL_SPERRGRUND, 409);
   if (istBegleitFassung(z.fassung)) return nein("Begleitvertrag: keine Teile, keine Frist, keine Garantie — Gründungsrechnung und Erfolgshonorar stellt die Leitung von Hand.", 409);
+  if (istFolgeFassung(z.fassung)) return nein("Folgevertrag: keine Teile, keine Frist, keine Garantie.", 409);
   const teil1 = (z.teile as any[]).find((x) => Number(x.nr) === 1);
   const teil2 = (z.teile as any[]).find((x) => Number(x.nr) === 2);
   const b1 = teil1?.bestell_ref ? await globalBestellungLesen(String(teil1.bestell_ref)) : null;
@@ -1568,6 +1598,7 @@ export async function angebotFristHemmen(id: number, ein: any, wer: string): Pro
   if (istKoopFassung(z.fassung)) return nein("Kooperationsvertrag: keine Teile, keine Frist, keine Garantie — abgerechnet wird je Kontakt zum Monatsende.", 409);
   if (istKapitalFassung(z.fassung)) return nein(KAPITAL_SPERRGRUND, 409);
   if (istBegleitFassung(z.fassung)) return nein("Begleitvertrag: keine Teile, keine Frist, keine Garantie — Gründungsrechnung und Erfolgshonorar stellt die Leitung von Hand.", 409);
+  if (istFolgeFassung(z.fassung)) return nein("Folgevertrag: keine Teile, keine Frist, keine Garantie.", 409);
   if (!z.frist_ende) return nein("Die Frist läuft noch nicht — sie beginnt mit dem Start.", 409);
   // E-271: Die Frist läuft auch nach dem Meilenstein weiter (Garantie bis zum Fristende) — Hemmen geht bis zur
   // erfüllten Garantie oder zum Garantiefall.
@@ -1693,6 +1724,7 @@ export async function angebotGarantieErfuellt(id: number, ein: any, wer: string)
   if (istKoopFassung(z.fassung)) return nein("Kooperationsvertrag: keine Teile, keine Frist, keine Garantie — abgerechnet wird je Kontakt zum Monatsende.", 409);
   if (istKapitalFassung(z.fassung)) return nein(KAPITAL_SPERRGRUND, 409);
   if (istBegleitFassung(z.fassung)) return nein("Begleitvertrag: keine Teile, keine Frist, keine Garantie — Gründungsrechnung und Erfolgshonorar stellt die Leitung von Hand.", 409);
+  if (istFolgeFassung(z.fassung)) return nein("Folgevertrag: keine Teile, keine Frist, keine Garantie.", 409);
   const teil1 = (z.teile as any[]).find((x) => Number(x.nr) === 1);
   const teil2 = (z.teile as any[]).find((x) => Number(x.nr) === 2);
   const b1 = teil1?.bestell_ref ? await globalBestellungLesen(String(teil1.bestell_ref)) : null;
@@ -1741,6 +1773,7 @@ export async function angebotErstattungVormerken(id: number, wer: string): Promi
   if (istKoopFassung(z.fassung)) return nein("Kooperationsvertrag: keine Teile, keine Frist, keine Garantie — abgerechnet wird je Kontakt zum Monatsende.", 409);
   if (istKapitalFassung(z.fassung)) return nein(KAPITAL_SPERRGRUND, 409);
   if (istBegleitFassung(z.fassung)) return nein("Begleitvertrag: keine Teile, keine Frist, keine Garantie — Gründungsrechnung und Erfolgshonorar stellt die Leitung von Hand.", 409);
+  if (istFolgeFassung(z.fassung)) return nein("Folgevertrag: keine Teile, keine Frist, keine Garantie.", 409);
   const teil1 = (z.teile as any[]).find((x) => Number(x.nr) === 1);
   const teil2 = (z.teile as any[]).find((x) => Number(x.nr) === 2);
   const ref1 = String(z.auftrag_ref || "");
@@ -1902,6 +1935,7 @@ export async function angebotListe(opts: { betrachterAgentId?: number | null } =
   const F = firmaIds.length ? await import("./fiaon-global-angebot-firma") : null;
   const firmaFreigaben = F ? await F.firmaFreigabenFuer(firmaIds) : new Map();
   const B = zeilen.some((z) => istBegleitFassung(z.fassung)) ? await import("./fiaon-global-angebot-begleit") : null;
+  const N = zeilen.some((z) => istFolgeFassung(z.fassung)) ? await import("./fiaon-global-angebot-folge") : null;
   const K = zeilen.some((z) => istKoopFassung(z.fassung)) ? await import("./fiaon-global-angebot-koop") : null;
   const C = zeilen.some((z) => istKapitalFassung(z.fassung)) ? await import("./fiaon-global-angebot-kapital") : null;
   // E-432: Fassung C (Privatperson) hat einen eigenen Eintrag — der Eintrag der Fassung B liest kunde.firma.
@@ -1910,6 +1944,7 @@ export async function angebotListe(opts: { betrachterAgentId?: number | null } =
     if (KC && istKapitalCFassung(z.fassung)) return KC.kapitalCListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null, teile: alleTeile.filter((t) => Number(t.angebot_id) === Number(z.id)), akteMail: z.auftrag_ref ? aktenMail.get(String(z.auftrag_ref)) ?? null : null });
     if (C && istKapitalFassung(z.fassung)) return C.kapitalListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null, teile: alleTeile.filter((t) => Number(t.angebot_id) === Number(z.id)) });
     if (K && istKoopFassung(z.fassung)) return K.koopListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null });
+    if (N && istFolgeFassung(z.fassung)) return N.folgeListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null });
     if (B && istBegleitFassung(z.fassung)) return B.begleitListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null });
     if (F && istFirmenFassung(z.fassung)) {
       const sg = sgStaende.get(Number(z.id));
@@ -2097,6 +2132,7 @@ export async function globalAngebotLauf(jetzt: Date = new Date()): Promise<{ abg
        AND fassung NOT LIKE 'IA-KAPITAL-%'
        -- E-451 (28.10.2026): die Begleit-Akte trägt jetzt auftrag_ref — kein automatisches Startgespräch (Leitung führt persönlich).
        AND fassung NOT LIKE 'IA-BEGLEIT-%'
+       AND fassung NOT LIKE 'IA-FOLGE-%'
      LIMIT 10`.catch((e) => { console.error("[FIAON-ANGEBOT] Startgespräche nachholen (Migration 090?):", e); return []; })) as any[];
   for (const o of ohneStart) {
     const SG = await import("./fiaon-global-angebot-startgespraech");
@@ -2231,6 +2267,7 @@ export async function angebotSichtZurAkte(ref1: string): Promise<Record<string, 
   if (istKapitalFassung(z.fassung)) { const C = await import("./fiaon-global-angebot-kapital"); return C.kapitalSichtZurAkte(z); }
   // 22.10.2026: Begleitvertrag — ohne Teile, Frist, Garantie und Bürgin des Individualangebots (BEGLEIT_PORTAL).
   if (/^IA-BEGLEIT-/.test(String(z.fassung ?? ""))) { const B = await import("./fiaon-global-angebot-begleit"); return B.begleitSichtZurAkte(z); }
+  if (istFolgeFassung(z.fassung)) { const N = await import("./fiaon-global-angebot-folge"); return N.folgeSichtZurAkte(z); }
   const d = angebotDatenAus(z);
   const teile = await Promise.all((z.teile as any[]).map(async (x) => {
     const b = x.bestell_ref ? await globalBestellungLesen(String(x.bestell_ref)) : null;

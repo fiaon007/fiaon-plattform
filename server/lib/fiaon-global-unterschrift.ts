@@ -176,6 +176,8 @@ export async function ergaenzungFuer(ref: string): Promise<boolean> {
   if (!g) return false;
   // E-571: Das Mandat ohne Rechnung hat keinen unterschriebenen Vertrag — die Befugnisse stehen in einem eigenen Dokument,
   // das jede Person des Mandats digital unterschreibt (ohne Bezug auf Vergütung, shared/fiaon-global-befugnisse.ts).
+  // E-646: Der Folgevertrag läuft über den Weg ohne Rechnung, ist aber unterschrieben und trägt die Befugnisse in Ziffer 13.
+  if (json<Record<string, any>>(g.bestaetigungen, {}).folgevertrag === true) return false;
   if (istPrivatmandat(g.bestaetigungen)) return true;
   const weitere = (await sqlPool`
     SELECT fassung FROM fiaon_global_angebote WHERE status = 'angenommen'

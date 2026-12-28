@@ -117,6 +117,8 @@ export interface GlobalAngebotBlock {
   garantieZiel: string | null; garantieErfuelltAm: string | null;
   /** E-273 (02.10.2026): das vom System gebuchte Startgespräch — „Montag, 05.10.2026, 10:00 Uhr mit …“ oder der Satz, warum keins. */
   startgespraech: { stand: string; zeile: string | null; satz: string | null } | null;
+  /** E-646: „Garantie aufgehoben durch Folgevertrag … vom …“ — sonst null. */
+  garantieAufgehoben?: string | null;
 }
 
 // ── Kleine Leser: aus „irgendwas" wird ein sicherer Wert ────────────────────
@@ -227,6 +229,7 @@ function angebotLesen(w: unknown): GlobalAngebotBlock | null {
     ref, fristBeginn: isoTagAus(o.fristBeginn), fristEnde: isoTagAus(o.fristEnde), buergin: txt(o.buergin), erstattungAusgeloest: o.erstattungAusgeloest === true,
     teile: liste(o.teile).map((t) => { const x = ding(t); return { nr: zahl(x.nr, 0), titel: txt(x.titel), betragCents: x.betragCents == null ? null : zahl(x.betragCents, 0), stand: txt(x.stand), rechnungsnummer: txt(x.rechnungsnummer) || null }; }).filter((t) => t.nr > 0),
     garantieZiel: txt(o.garantieZiel) || null, garantieErfuelltAm: isoTagAus(o.garantieErfuelltAm),
+    ...(txt(o.garantieAufgehoben) ? { garantieAufgehoben: txt(o.garantieAufgehoben) } : {}),
     startgespraech: (() => { const g = ding(o.startgespraech); return txt(g.stand) ? { stand: txt(g.stand), zeile: txt(g.zeile) || null, satz: txt(g.satz) || null } : null; })(),
   };
 }
@@ -472,7 +475,7 @@ export const ETAPPE_TEXT_NEUTRAL_HINWEIS = "Hier nur ergänzen, was FIAON gerade
 export function etappeDialogHinweis(angebot: { art?: string | null } | null | undefined): string | null {
   if (!etappeTextAusVertrag(angebot)) return null;
   const art = txt(angebot?.art);
-  return art === "kapital" || art === "begleit" ? ETAPPE_TEXT_AUS_VERTRAG_HINWEIS : ETAPPE_TEXT_NEUTRAL_HINWEIS;
+  return art === "kapital" || art === "begleit" || art === "folge" ? ETAPPE_TEXT_AUS_VERTRAG_HINWEIS : ETAPPE_TEXT_NEUTRAL_HINWEIS;
 }
 
 /** Hinweise zu einem Satz, der an den Kunden geht — Hausregeln und Global-Regeln. */
@@ -521,7 +524,7 @@ export function angebotArt(a: { art?: string | null } | null | undefined): Angeb
 
 // Die Form `opts: { angebot?: boolean }` bleibt wörtlich (scripts/pruef-individualangebot.ts liest sie); `art` kommt mit E-556 dazu.
 // Ohne `art` bleibt eine Akte mit Angebot beim Individualangebot (E-271) — so wie vorher.
-export function nichtZusagen(opts: { angebot?: boolean } & { art?: string | null } = {}): NichtZusagen {
+export function nichtZusagen(opts: { angebot?: boolean } & { art?: string | null; aufgehoben?: string | null } = {}): NichtZusagen {
   const alle = globalLeitfaden().flatMap((b) => b.s);
   // Anweisungen an den Mitarbeiter (Du-Form) und Kundensätze (Sie-Form) — wörtlich aus dem Leitfaden.
   const anweisungen = (muster: RegExp) => alle.filter((s) => !s.kunde && muster.test(s.text)).map((s) => s.text);
@@ -542,7 +545,7 @@ export function nichtZusagen(opts: { angebot?: boolean } & { art?: string | null
   // E-576 (17.12.2026), vorher → nachher: „[DE/CH] — Österreich bekommt keinen Satz zu Anträgen bei Instituten“ → [DE/AT/CH]:
   // Österreich wie Deutschland (Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden Klienten“); der Satz zur
   // Finanzierung kommt mit derselben Marke aus dem Leitfaden („„Und wenn die Finanzierung nicht kommt?“ [DE/AT/CH] …“).
-  if (art === "kapital") {
+  if (art === "kapital" && !opts.aufgehoben) {
     return {
       verbote: [...anweisungen(/^NIE zusagen/), GELD_ZURUECK_OHNE_KONTO, ...anweisungen(/^Die Frist-Zeile gilt nur/), ...anweisungen(/^Steuer und Recht/)],
       saetze: [`[DE/AT/CH] „${ANTRAG_SATZ}“`, ...kundensaetze(/^„Und wenn die Finanzierung nicht kommt/), ...kundensaetze(/^„Spare ich damit Steuern/)],
@@ -567,8 +570,13 @@ export function nichtZusagen(opts: { angebot?: boolean } & { art?: string | null
 const MITWIRKUNG = "Fehlt eine Unterlage, Angabe oder Unterschrift des Kunden, fordere sie per E-Mail an und gib der Leitung Bescheid.";
 
 /** Die Frist-Zeile des Blocks — was der Vertrag bis wann regelt. */
+/** E-646: Satz, wenn ein Folgevertrag die Garantie dieses Angebots aufgehoben hat, sonst null. */
+export const angebotAufgehoben = (a: GlobalAngebotBlock | null | undefined): string | null => a?.garantieAufgehoben ?? null;
 export function angebotFristText(a: GlobalAngebotBlock): string {
   const art = angebotArt(a);
+  // E-646: Folgevertrag (keine Garantie) und der bisherige Vertrag, dessen Garantie er aufgehoben hat.
+  if (a.garantieAufgehoben) return `${a.garantieAufgehoben}. Konto, Karten und Finanzierung laufen über die neue Gesellschaft.`;
+  if (txt(a.art) === "folge") return "Folgevertrag: Die Gründung trägt FIAON. Es gibt keine Rechnung, keine Frist und keine Geld-zurück-Garantie.";
   if (art === "kapital") {
     return a.garantieErfuelltAm ? `Finanzierung ausgezahlt am ${tagText(a.garantieErfuelltAm)} — Geld zurück nach Ziffer 4 ist damit erledigt.`
       : a.erstattungAusgeloest ? "Frist abgelaufen, die Finanzierung ist nicht ausgezahlt — die Erstattung nach Ziffer 4 (alles Gezahlte) ist vorgemerkt."

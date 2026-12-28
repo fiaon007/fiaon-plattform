@@ -51,7 +51,7 @@ import {
   akteLesen, STATUS_TEXT, etappenImPaket, etappeKundentext, kundenPlatzhalter, kundentextHinweise, nichtZusagen,
   tagText, zeitText, fristLage, groesseText, euroText, berlinTag, tageBis, dateiPruefen, UPLOAD_ERLAUBT,
   US_STAATEN, staatName, FIRMA_FELDER, LAND_NAME, VERLAUF_ART, telLink,
-  ANTRAG_SATZ, angebotFristText, angebotLeitungText,
+  ANTRAG_SATZ, angebotAufgehoben, angebotFristText, angebotLeitungText,
   etappeVorbelegung, etappeTextAusVertrag, etappeDialogHinweis,
 } from "./global-logik";
 import GlobalStationen, { type StationenDaten } from "@/components/global/GlobalStationen";
@@ -844,7 +844,7 @@ function AufEinenBlick({ akte }: { akte: GlobalAkte }) {
 function NichtZusagen({ akte }: { akte: GlobalAkte }) {
   // E-271: Beim Individualangebot der Kasten mit der Kreditgarantie statt der Paket-Regeln.
   // E-556 (08.12.2026): … und nur dort — der Kasten richtet sich nach der Art des Vertrags (Kapital, Firmenangebot, Begleitvertrag).
-  const nicht = useMemo(() => nichtZusagen({ angebot: !!akte.angebot, art: akte.angebot?.art }), [akte.angebot]);
+  const nicht = useMemo(() => nichtZusagen({ angebot: !!akte.angebot, art: akte.angebot?.art, aufgehoben: angebotAufgehoben(akte.angebot) }), [akte.angebot]);
   return (
     <aside className="gl-nicht r-global-akte-nicht" aria-label="Was ich dem Kunden NICHT zusage">
       <h2><i className="on-punkt-farbe warn" aria-hidden="true" />Was ich dem Kunden NICHT zusage</h2>
@@ -1048,7 +1048,7 @@ function AngebotAbschnitt({ akte }: Werk) {
   const eur = (c: number) => (c / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   return (
     <div className="r-global-akte-block gl-ab-angebot">
-      <AbschnittKopf titel={`Individualangebot ${a.ref}`} satz="Nur zum Lesen — Meilensteine und Rechnungen führt die Leitung." />
+      <AbschnittKopf titel={`${a.art === "folge" ? "Folgevertrag" : "Individualangebot"} ${a.ref}`} satz="Nur zum Lesen — Meilensteine und Rechnungen führt die Leitung." />
       <ul className="r-global-akte-teile">
         {a.teile.map((t) => (
           <li key={t.nr}>

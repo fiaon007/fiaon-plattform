@@ -84,6 +84,7 @@ import {
 import { globalUnterlagenZeilen } from "@shared/fiaon-global-bereich";
 // E-571 (14.12.2026): Mandat ohne Rechnung — nie ein Rechnungs- oder Zahlungsweg.
 import { PRIVATMANDAT_ZAHLSTATUS, PRIVATMANDAT_WORTE } from "@shared/fiaon-global-privatmandat";
+import { FOLGE_PORTAL } from "@shared/fiaon-global-angebot-folge";
 
 export const GLOBAL_TOKEN_TAGE = 30;
 /**
@@ -587,11 +588,15 @@ export async function globalAuftragSicht(ref: string, token: string): Promise<Re
   // E-571: Mandat ohne Rechnung — kein Verwendungszweck, keine Zahlungsseite, kein Vertrag und keine Rechnung zum Herunterladen.
   if (String(b.payment_status) === PRIVATMANDAT_ZAHLSTATUS) {
     const s = globalSpracheVon(akte);
+    // E-646: Der Folgevertrag hat keine Rechnung, aber einen unterschriebenen Vertrag und ein Widerrufsrecht.
+    const folge = json<Record<string, unknown>>(akte.bestaetigungen, {}).folgevertrag === true;
     return {
       ok: true, ref, status, ohneRechnung: true, auftraggeber: privat ? "privat" : "unternehmen",
-      paket: akte.paket_key, paketName: PRIVATMANDAT_WORTE[s].paketName, betragCents: 0,
+      paket: akte.paket_key, paketName: folge ? FOLGE_PORTAL.name[s] : PRIVATMANDAT_WORTE[s].paketName, betragCents: 0,
+      ...(folge && frist ? { widerruf: { fristEnde: frist.fristEnde, startAb: frist.startAb, sofortBeginn: json<Record<string, unknown>>(akte.bestaetigungen, {}).sofortBeginn === true } } : {}),
       firma: { name: String(firma.name || akte.firma_name || ""), ort: String(firma.ort || "") }, email: String(akte.email || ""),
-      zahlung: null, zahlungsseite: null, vertragUrl: null, rechnungUrl: null, unterschriebenAm: null, stichtag: akte.stichtag ? isoTag(akte.stichtag) : null,
+      zahlung: null, zahlungsseite: null, vertragUrl: folge ? `/api/fiaon/global/auftrag/${r}/vertrag.pdf?t=${t}` : null, rechnungUrl: null,
+      unterschriebenAm: folge && akte.unterschrieben_am ? new Date(akte.unterschrieben_am).toISOString() : null, stichtag: akte.stichtag ? isoTag(akte.stichtag) : null,
     };
   }
   return {
@@ -1452,8 +1457,8 @@ export async function globalAuftraegeListe(): Promise<{ zeilen: Record<string, u
     const firma = json<Partial<GlobalFirma>>(r.firma, {});
     const fassung = String(r.angebot_fassung ?? "");
     const teil = String(r.payment_status) === "paid" ? null : teile.get(String(r.ref)) ?? null;
-    const angebotArt: "individual" | "begleit" | "kapital" | "firma" | null = r.angebot_id == null ? null
-      : fassung.startsWith("IA-BEGLEIT-") ? "begleit" : fassung.startsWith("IA-KAPITAL-") ? "kapital" : fassung.startsWith("IA-FIRMA-") ? "firma" : "individual";
+    const angebotArt: "individual" | "begleit" | "folge" | "kapital" | "firma" | null = r.angebot_id == null ? null
+      : fassung.startsWith("IA-BEGLEIT-") ? "begleit" : fassung.startsWith("IA-FOLGE-") ? "folge" : fassung.startsWith("IA-KAPITAL-") ? "kapital" : fassung.startsWith("IA-FIRMA-") ? "firma" : "individual";
     const begleit = angebotArt === "begleit" ? begleitSumme.get(String(r.ref)) ?? null : null;
     const ap = json<Partial<GlobalAnsprechpartner>>(r.ansprechpartner, {});
     const kat = katalogPaket(r.pack_key);
@@ -1471,6 +1476,7 @@ export async function globalAuftraegeListe(): Promise<{ zeilen: Record<string, u
       funktion: ap.funktion ?? null, email: r.email ?? null, telefon: ap.telefon ?? null,
       paket: String(r.pack_key),
       paketName: angebotArt === "begleit" ? `Begleitvertrag · ${String(r.angebot_ref || "")}`.replace(/ · $/, "")
+        : angebotArt === "folge" ? `${FOLGE_PORTAL.name.de} · ${String(r.angebot_ref || "")}`.replace(/ · $/, "")
         : ohneRechnung ? `${PRIVATMANDAT_WORTE.de.paketName} (ohne Rechnung)`
         : (kat?.preisJeAngebot ? String(r.pack_name || "") : "") || kat?.label || String(r.pack_name || r.pack_key),
       betragCents: begleit ? begleit.cents : Math.round(Number(r.amount_due || 0) * 100),

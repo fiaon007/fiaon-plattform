@@ -800,8 +800,8 @@ export async function refAktivesKonto(ref: string): Promise<{ kontoId: number; e
 
 const ANGEBOT_ART = (fassung: string, s: KontoSprache): string => {
   const f = String(fassung || "");
-  const de = f.startsWith("IA-BEGLEIT-") ? "Begleitvertrag" : f.startsWith("IA-FIRMA-") ? "Firmenangebot" : f.startsWith("IA-KAPITAL-") ? "Kapital-Angebot" : "Individualvereinbarung";
-  const en = f.startsWith("IA-BEGLEIT-") ? "Support agreement" : f.startsWith("IA-FIRMA-") ? "Company offer" : f.startsWith("IA-KAPITAL-") ? "Capital offer" : "Individual agreement";
+  const de = f.startsWith("IA-BEGLEIT-") ? "Begleitvertrag" : f.startsWith("IA-FOLGE-") ? "Folgevertrag" : f.startsWith("IA-FIRMA-") ? "Firmenangebot" : f.startsWith("IA-KAPITAL-") ? "Kapital-Angebot" : "Individualvereinbarung";
+  const en = f.startsWith("IA-BEGLEIT-") ? "Support agreement" : f.startsWith("IA-FOLGE-") ? "Follow-on agreement" : f.startsWith("IA-FIRMA-") ? "Company offer" : f.startsWith("IA-KAPITAL-") ? "Capital offer" : "Individual agreement";
   return s === "en" ? en : de;
 };
 

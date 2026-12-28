@@ -82,7 +82,7 @@ interface Zeile {
   /** E-268: Die Akte gehört zu einem Individualangebot — Frist statt Stichtag (Reiter „Individualangebote"). */
   angebotId?: number | null;
   /** E-428 Nachtrag: welche Art Angebot hinter der Akte steht; beim Begleitvertrag die Summe seiner Einzelrechnungen. */
-  angebotArt?: "individual" | "begleit" | "kapital" | "firma" | null; angebotRef?: string | null;
+  angebotArt?: "individual" | "begleit" | "folge" | "kapital" | "firma" | null; angebotRef?: string | null;
   rechnungenAnzahl?: number | null; rechnungenOffenCents?: number | null;
 }
 interface Antwort {
@@ -91,7 +91,7 @@ interface Antwort {
   einstellungen: { zustaendigAgentId: number | null; provisionProzent: number; ustModus: string };
 }
 
-const ANGEBOT_ART_TEXT: Record<"individual" | "begleit" | "kapital" | "firma", string> = { individual: "Individualangebot", begleit: "Begleitvertrag", kapital: "Kapital-Angebot", firma: "Firmenangebot" };
+const ANGEBOT_ART_TEXT: Record<"individual" | "begleit" | "folge" | "kapital" | "firma", string> = { individual: "Individualangebot", begleit: "Begleitvertrag", folge: "Folgevertrag", kapital: "Kapital-Angebot", firma: "Firmenangebot" };
 
 const STATUS_TEXT: Record<Status, string> = { offen: "Wartet auf Zahlung", bezahlt: "Bezahlt, nicht gestartet", gestartet: "Gestartet", storniert: "Storniert" };
 
@@ -211,12 +211,13 @@ function AuftraegeListe() {
                     <b>{z.paketName.replace(/^FIAON /, "")}</b>
                     {z.angebotArt === "begleit"
                       ? <span className="cm-klartext cm-zahl">{eur(z.betragCents)} · {z.rechnungenAnzahl ?? 0} {z.rechnungenAnzahl === 1 ? "Rechnung" : "Rechnungen"}{z.rechnungenOffenCents ? ` · ${eur(z.rechnungenOffenCents)} offen` : " · alle bezahlt"}</span>
+                      : z.angebotArt === "folge" ? <span className="cm-klartext">ohne Rechnung — die Gründung trägt FIAON</span>
                       : <span className={`cm-klartext cm-zahl ${z.katalogCents != null && z.katalogCents !== z.betragCents ? "rot" : ""}`}>{eur(z.betragCents)} einmalig</span>}
                     {z.teilBezahltCents ? <span className="cm-klartext cm-zahl" data-fiaon="global-teilzahlung">{eur(z.teilBezahltCents)} bezahlt · {eur(z.offenCents ?? 0)} offen{z.faelligAm ? ` bis ${datum(z.faelligAm)}` : ""}{z.teilzahlungen?.length ? ` (${z.teilzahlungen.map((t) => `${eur(t.cents)} am ${datum(t.am)}`).join(", ")})` : ""}</span> : null}
                     {z.katalogCents != null && z.katalogCents !== z.betragCents && <span className="cm-klartext cg-rot">Katalog sagt {eur(z.katalogCents)} — vor Buchung klären.</span>}
                     {z.ustHinweis && <span className="cm-klartext cg-rot">USt-IdNr. fehlt — Rechnung ohne Steuerausweis.</span>}
                     {z.jahresbetreuung === true && <span className="cm-klartext cg-jahr">{JAHRESBETREUUNG_MARKE}{z.jahresbetreuungPreisCents ? ` · ${eur(z.jahresbetreuungPreisCents)} je Betreuungsjahr` : ""}</span>}
-                    {z.angebotId != null && <span className="cm-klartext cg-jahr" title="Angebot, Vertrag und Teile im Reiter „Individualangebote“">{ANGEBOT_ART_TEXT[z.angebotArt ?? "individual"]}{z.angebotRef && z.angebotArt !== "begleit" ? ` · ${z.angebotRef}` : ""}</span>}
+                    {z.angebotId != null && <span className="cm-klartext cg-jahr" title="Angebot, Vertrag und Teile im Reiter „Individualangebote“">{ANGEBOT_ART_TEXT[z.angebotArt ?? "individual"]}{z.angebotRef && z.angebotArt !== "begleit" && z.angebotArt !== "folge" ? ` · ${z.angebotRef}` : ""}</span>}
                   </td>
                   <td data-label="Stand">
                     <span className={`cg-marke cg-marke-${z.status}`}>{STATUS_TEXT[z.status]}</span>
@@ -225,6 +226,7 @@ function AuftraegeListe() {
                       {z.status === "bezahlt" && <>bezahlt am {datum(z.bezahltAm)} — Aufgabe oder Startmail fehlt</>}
                       {z.status === "gestartet" && (z.angebotArt === "begleit"
                         ? <>Begleitvertrag seit {datum(z.unterschriebenAm)}{z.gestartetAm ? ` · Akte seit ${datum(z.gestartetAm)}` : ""}</>
+                        : z.angebotArt === "folge" ? <>Folgevertrag seit {datum(z.unterschriebenAm)}{z.gestartetAm ? ` · Akte seit ${datum(z.gestartetAm)}` : ""}</>
                         : <>bezahlt am {datum(z.bezahltAm)} · gestartet am {datum(z.gestartetAm)}</>)}
                       {z.status === "storniert" && <>angelegt am {datum(z.erstelltAm)}{z.storniertAm ? ` · storniert am ${datum(z.storniertAm)}${z.storniertVon ? ` von ${z.storniertVon}` : ""}` : ""}</>}
                     </span>
@@ -259,8 +261,9 @@ function AuftraegeListe() {
                     <div className="cg-knoepfe">
                       {/* Der Grund steht als TEXT da, nicht im Tooltip (AGENTS.md: ein gesperrter Knopf ohne sichtbaren Grund ist ein Rätsel). */}
                       {!z.ohneAuftrag && z.status === "offen" && z.angebotId == null && <span className="cm-klartext" title="Wird im Startgespräch festgelegt.">Stichtag erst nach Zahlungseingang.</span>}
-                      {z.angebotId != null && z.angebotArt !== "begleit" && <span className="cm-klartext" title="Frist mit Kreditgarantie (sonst alles zurück).">Kein Stichtag — hier gilt die Frist.</span>}
+                      {z.angebotId != null && z.angebotArt !== "begleit" && z.angebotArt !== "folge" && <span className="cm-klartext" title="Frist mit Kreditgarantie (sonst alles zurück).">Kein Stichtag — hier gilt die Frist.</span>}
                       {z.angebotArt === "begleit" && <span className="cm-klartext" title="Der Begleitvertrag hat keinen Stichtag.">Begleitvertrag — kein Stichtag.</span>}
+                      {z.angebotArt === "folge" && <span className="cm-klartext" title="Der Folgevertrag hat keinen Stichtag und keine Garantie.">Folgevertrag — kein Stichtag, keine Frist.</span>}
                       {!z.ohneAuftrag && z.angebotId == null && (z.status === "bezahlt" || z.status === "gestartet") && (
                         <button type="button" className="cg-knopf cg-knopf-stichtag"
                           onClick={() => { setOffen({ ref: z.ref, art: "stichtag" }); setWert(z.stichtag ?? ""); setMitteilen(true); }}>

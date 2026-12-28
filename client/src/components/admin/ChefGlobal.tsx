@@ -53,11 +53,11 @@ interface MandatZeile {
   /** E-571: Mandat ohne Rechnung. */
   ohneRechnung?: boolean;
 }
-interface AngebotZeile { id: number; angebotRef: string; status: string; art: "firma" | "begleit" | "individuell" | "kapital" | "koop"; kunde: string; firma: string | null; gueltigBis: string | null; angenommenAm: string | null; personId: number | null }
+interface AngebotZeile { id: number; angebotRef: string; status: string; art: "firma" | "begleit" | "folge" | "individuell" | "kapital" | "koop"; kunde: string; firma: string | null; gueltigBis: string | null; angenommenAm: string | null; personId: number | null }
 interface Liste { mandate: MandatZeile[]; angebote: AngebotZeile[]; kennzahlen: Record<string, number> }
 
 const STATUS_TEXT: Record<string, string> = { offen: "Zahlung offen", bezahlt: "Bezahlt", gestartet: "In Arbeit", abgeschlossen: "Abgeschlossen", storniert: "Storniert" };
-const ANGEBOT_ART: Record<string, string> = { firma: "Firmenangebot", begleit: "Begleitvertrag", individuell: "Individualangebot", kapital: "Kapital-Angebot", koop: "Kooperation" };
+const ANGEBOT_ART: Record<string, string> = { firma: "Firmenangebot", begleit: "Begleitvertrag", folge: "Folgevertrag", individuell: "Individualangebot", kapital: "Kapital-Angebot", koop: "Kooperation" };
 
 async function senden(pfad: string, methode: "POST" | "DELETE", body?: unknown): Promise<{ ok: boolean; meldung?: string; error?: string; [k: string]: unknown }> {
   try {

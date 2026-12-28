@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 28.12.2026 — E-646: Folgevertrag für eine neue US-Gesellschaft, mit eigener Seite und eigener Unterschrift
+
+- **Anlass:** Für den Fall, dass ein Vorhaben über eine neue Gesellschaft weiterläuft (FIAON trägt die Gründung, die bisherige Gesellschaft bleibt bestehen, die Geld-zurück-Garantie des bisherigen Vertrags entfällt), gab es keine Vertragsart: Jedes Kapital-Angebot berechnet einen Betrag und enthält die Garantie.
+- **Neu:** Die Vertragsart „Folgevertrag“ (`IA-FOLGE-2026-12-28`). Der Kunde liest unter seinem persönlichen Link, was kommt, wählt den Namen, liest den Vertrag und unterschreibt. Der Betrag ist 0 €, der Knopf heißt „Vertrag unterschreiben“.
+- **Klar statt versteckt:** Ziffer 6 trägt die Überschrift „Die Geld-zurück-Garantie entfällt“ und nennt den Betrag. Bei der Unterschrift steht dazu ein eigenes Kästchen, das nie vorangekreuzt ist. Ohne dieses Kästchen nimmt der Server den Vertrag nicht an. Widerruft der Kunde, gilt der bisherige Vertrag samt Garantie weiter.
+- **Nach der Unterschrift:** Vertrag als PDF, Bestätigungsmail, eine Akte für die neue Gesellschaft ohne Rechnung, ein Vermerk am bisherigen Angebot (dort läuft keine Garantie-Aufgabe und kein Erstattungs-Hinweis mehr), eine Aufgabe an die Leitung und eine INFO an Florentine. Vor der Unterschrift ändert sich am bisherigen Angebot nichts.
+- **Unverändert:** Alle anderen Vertragsarten behalten Wortlaut und Prüfsumme Zeichen für Zeichen; der Vermerk wirkt nur an Angeboten, zu denen ein Folgevertrag unterschrieben ist. Anlegen kann den Folgevertrag nur die Leitung, per Skript aus einer Datei außerhalb des Repos; der Server gleicht Nummer, Tag, Fristende, gezahlte Summe, Gesellschaft und E-Mail mit dem bisherigen Vertrag ab.
+- **Abnahme:** `scripts/pruef-angebot-folge.ts` (157 Prüfungen, findet 11 von 11 absichtlich eingebauten Fehlern), `scripts/pruef-angebot-folge-lokal.ts` (der ganze Weg gegen eine lokale Datenbank, auch zwei Klicks zugleich) und ein Klickweg am Handy und am PC mit erfundenen Daten.
+- **Wo:** `shared/fiaon-global-angebot-folge.ts`, `server/lib/fiaon-global-angebot-folge.ts`, `client/src/pages/business-angebot-folge.tsx`, `client/src/styles/global-angebot-folge.css`, `scripts/angebot-folge-anlegen.ts` (alle neu); Verzweigungen in Angebot, Akte, Kundenbereich, Chefbüro und Office. Zu sehen im Chefbüro unter Global › Angebote.
+
 ## 27.12.2026 — E-645, dreizehnte Scheibe: kein weißer Rand mehr am Cookie-Fenster, Team-Bühne mit freien Köpfen
 
 - **Ausfall:** Beim ersten Besuch am Handy schaute über dem Cookie-Fenster ein weißer Streifen des Feldes „Gespräch vereinbaren“ hervor: bei 390 px Breite auf je einer Seite in Deutsch und Englisch, bei 344 px auf fünf deutschen und 30 von 32 englischen Seiten. Quer gehalten lugte das Feld unten heraus. Auf „Über uns“ lief am PC die Zeile unter Florentines Namen über ihre Haare, und die Aufgaben der beiden anderen sah nur, wer mit der Maus darauf zeigte.

@@ -277,12 +277,12 @@ export function angeboteSortieren<Z extends { abgelaufen: boolean; gueltigBis: s
 }
 
 /** Die Art eines Angebots aus seiner Fassung (wie die Liste im Chefbüro). */
-export function angebotArt(fassung: unknown): "firma" | "begleit" | "koop" | "kapital" | "individuell" {
+export function angebotArt(fassung: unknown): "firma" | "begleit" | "folge" | "koop" | "kapital" | "individuell" {
   const f = String(fassung ?? "");
-  return f.startsWith("IA-FIRMA") ? "firma" : f.startsWith("IA-BEGLEIT") ? "begleit" : f.startsWith("IA-KOOP") ? "koop" : f.startsWith("IA-KAPITAL") ? "kapital" : "individuell";
+  return f.startsWith("IA-FIRMA") ? "firma" : f.startsWith("IA-BEGLEIT") ? "begleit" : f.startsWith("IA-FOLGE") ? "folge" : f.startsWith("IA-KOOP") ? "koop" : f.startsWith("IA-KAPITAL") ? "kapital" : "individuell";
 }
 export const ANGEBOT_ART_TEXT: Readonly<Record<ReturnType<typeof angebotArt>, string>> = {
-  firma: "Firmen-Angebot", begleit: "Begleitung", koop: "Kooperation", kapital: "Kapital-Angebot", individuell: "Individualangebot",
+  firma: "Firmen-Angebot", begleit: "Begleitung", folge: "Folgevertrag", koop: "Kooperation", kapital: "Kapital-Angebot", individuell: "Individualangebot",
 };
 
 /**

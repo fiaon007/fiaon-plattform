@@ -419,7 +419,7 @@ titel("11. E-556: Block „Individualangebot“ je nach Vertrag — und die Seit
   const ohneKommentare = (q: string) => q.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
   const akteQ = ohneKommentare(fs.readFileSync(path.join(WURZEL, "client/src/pages/agent/global-akte.tsx"), "utf8"));
   ok("Akte (K1): die Klappe heißt „Wer was tut“ — ohne „FIAON und die Partner“", akteQ.includes("<summary>Wer was tut</summary>") && !/und die Partner/.test(akteQ));
-  ok("Akte (K2): der Kasten bekommt die Art des Vertrags", /nichtZusagen\(\{ angebot: !!akte\.angebot, art: akte\.angebot\?\.art \}\)/.test(akteQ));
+  ok("Akte (K2): der Kasten bekommt die Art des Vertrags", /nichtZusagen\(\{ angebot: !!akte\.angebot, art: akte\.angebot\?\.art(, aufgehoben: angebotAufgehoben\(akte\.angebot\))? \}\)/.test(akteQ));
   ok("Akte (K2): der Block „Individualangebot“ nimmt seine Sätze aus global-logik.ts — kein getipptes „garant…“ mehr in der Seite", /\{angebotFristText\(a\)\}/.test(akteQ) && /\{angebotLeitungText\(a\)\}/.test(akteQ) && !/garant/i.test(akteQ));
   ok("Akte: Etappen-Dialog ohne Institut-Satz, mit dem ersten Satz von S2", !/entscheidet (allein )?das Institut/.test(akteQ) && akteQ.includes("Für Konto, Karte und Finanzierung: „{ANTRAG_SATZ}“"));
   ok("Akte: Abschluss-Karte „aus dem Auftrag“ statt „aus dem Paket“", akteQ.includes("Wenn alles aus dem Auftrag geliefert ist") && !akteQ.includes("aus dem Paket geliefert"));

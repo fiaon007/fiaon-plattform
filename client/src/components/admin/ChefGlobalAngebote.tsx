@@ -161,6 +161,44 @@ function BegleitAngebotBlock({ a, kopieren }: { a: BegleitAngebot; kopieren: (t:
   );
 }
 
+// ── E-646 (28.12.2026): DER FOLGEVERTRAG — neue Gesellschaft statt der bisherigen; Anlegen nur per Skript (scripts/angebot-folge-anlegen.ts) ──
+type FolgeAngebot = {
+  art: "folge"; id: number; ref: string; status: Angebot["status"]; kundeName: string; gueltigBis: string;
+  link: string | null; vertragUrl: string; angenommenAm: string | null; ip: string | null; textHash: string | null; fehlt: string[];
+  kunde: { email: string }; schalter: { sofortBeginn: boolean } | null;
+  folge: { llc: { wunsch: string; alternative1: string; alternative2: string } | null; vorschlaege: { wunsch: string; alternative1: string; alternative2: string }; zeile: string };
+  auftragRef: string | null; officeLink: string | null; nacharbeitFehler: string | null; aufrufe: Aufrufe | null;
+};
+function FolgeAngebotBlock({ a, aktion, busy, kopieren }: { a: FolgeAngebot; aktion: (key: string, pfad: string, body: unknown) => Promise<unknown>; busy: string | null; kopieren: (t: string) => void }) {
+  const llc = a.folge.llc; const n = llc ?? a.folge.vorschlaege;
+  const namen = [n.wunsch, n.alternative1, n.alternative2].filter(Boolean);
+  return (
+    <section className={`cz-block cg-angebot cg-${a.status}`} data-angebot={a.ref} data-art="folge">
+      <header className="cg-angebot-kopf">
+        <div>
+          <h3>{a.kundeName} <span className="cg-ref">{a.ref} · Folgevertrag (neue Gesellschaft)</span></h3>
+          <p className="cm-klartext">{a.folge.zeile} · gültig bis {datum(a.gueltigBis)} · {a.kunde.email}</p>
+          <p className="cm-klartext">{llc ? <><b>Gesellschaft: {llc.wunsch}</b>{namen.length > 1 ? ` · Ausweichnamen: ${namen.slice(1).join(" · ")}` : ""}</> : `Namen zur Wahl: ${namen.join(" · ")}`}</p>
+          {a.fehlt.length > 0 && <p className="cm-klartext cg-rot">Fehlt für die Unterschrift: {a.fehlt.join(" · ")}</p>}
+        </div>
+        <span className={`cg-marke cg-marke-${a.status === "angenommen" ? "gestartet" : a.status === "offen" ? "offen" : "storniert"}`}>{STATUS_TEXT[a.status]}</span>
+      </header>
+      <div className="cg-links">
+        {a.link && <span className="cg-linkzeile"><a href={a.link} target="_blank" rel="noreferrer" title="Vorschau — unterschreibt nicht">Kundenseite (Vorschau)</a><button type="button" className="cg-knopf" onClick={() => kopieren(a.link!)}>Link kopieren</button></span>}
+        <a href={a.vertragUrl} target="_blank" rel="noreferrer">{a.status === "angenommen" ? "Vertrag mit Unterschrift (PDF)" : "Vertragsentwurf (PDF)"}</a>
+        {a.officeLink && <a href={a.officeLink}>Akte öffnen</a>}
+      </div>
+      {a.status === "angenommen" && (
+        <div className="cg-begleit-annahme">
+          <p className="cm-klartext">Unterschrieben am {datumZeit(a.angenommenAm)} · IP {a.ip ?? "—"} · Prüfsumme {a.textHash?.slice(0, 16)}… · Beginn {a.schalter?.sofortBeginn ? "sofort" : "nach der Widerrufsfrist"} · Kästchen zu Ziffer 6 angekreuzt</p>
+          {a.nacharbeitFehler && <p className="cm-klartext cg-rot">Akte fehlt: {a.nacharbeitFehler} <button type="button" className="cg-knopf" disabled={busy === `n${a.id}`} onClick={() => void aktion(`n${a.id}`, `/admin/global/angebote/${a.id}/nachholen`, {})}>Nachholen</button></p>}
+        </div>
+      )}
+      <AufrufBlock x={a.aufrufe} />
+    </section>
+  );
+}
+
 // ── E-384/E-386 (16.10.2026): DER KOOPERATIONSVERTRAG — Lieferung in einer Zeile und der Partnerbereich ──
 type KoopAngebot = {
   art: "koop"; id: number; ref: string; status: Angebot["status"]; kundeName: string; gueltigBis: string;
@@ -341,6 +379,8 @@ type KapitalAngebot = {
   aufrufe: Aufrufe | null; verlauf: { am: string; wer: string; was: string }[];
   zurueckgezogenAm: string | null; zurueckgezogenGrund: string | null;
   /** E-512: Ruhetage der Garantiefrist — erlaubte Gründe nach dem angenommenen Wortlaut, Frist, gezählte Tage, Sperrgrund. */
+  /** E-646: „Garantie aufgehoben durch Folgevertrag … vom …“ (nur mit Vermerk). */
+  garantieAufgehoben?: string;
   ruhen?: { gruende: { key: string; label: string; hinweis: string }[]; fristBeginn: string | null; fristEnde: string | null; hemmungTage: number; bisher: string | null; sperre: string | null; erweitert: boolean } | null;
 };
 // ── E-540 (01.12.2026): PRÜFVORBEHALT — der Kunde erteilt den Auftrag, wir nehmen an oder lehnen ab (binnen sieben Tagen ab Eingang).
@@ -628,7 +668,7 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
       {a.status === "angenommen" && (
         <div className="cg-annahme" data-kapital-teile={a.teile.length}>
           <p className="cm-klartext"><b>Gesellschaft: {llc?.wunsch ?? "—"}</b>{ausweich} · Bürgin {a.buergin.name}</p>
-          <p className="cm-klartext">Angenommen am {datumZeit(a.angenommenAm)} · IP {a.ip ?? "—"} · Prüfsumme {a.textHash?.slice(0, 16)}…{g?.garantieWochen ? ` · Garantie (Ziffer 4): Finanzierung binnen ${g.garantieWochen} Wochen ab Auftrag, sonst alles zurück — Frist ruht ohne Zahlung oder Unterlagen` : ""}</p>
+          <p className="cm-klartext">Angenommen am {datumZeit(a.angenommenAm)} · IP {a.ip ?? "—"} · Prüfsumme {a.textHash?.slice(0, 16)}…{a.garantieAufgehoben ? ` · ${a.garantieAufgehoben}` : g?.garantieWochen ? ` · Garantie (Ziffer 4): Finanzierung binnen ${g.garantieWochen} Wochen ab Auftrag, sonst alles zurück — Frist ruht ohne Zahlung oder Unterlagen` : ""}</p>
           {/* E-540: angenommen nach Prüfung — die Auftragsbestätigung ist die Annahme und muss bis zum Ende der Bindung ankommen.
               Gegenlese M1: der Stand der KUNDENMAIL laut Akte (pr.auftragMailAm/-Fehler), nicht bestaetigungMailAm (Marke der Mail an js@). */}
           {pr && (
@@ -676,7 +716,7 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
               <div className="cg-form-knoepfe"><button type="button" className="cg-knopf cg-knopf-haupt" disabled={busy === `kg${a.id}${k.art}` || !form.datum} onClick={async () => { const r = await aktion(`kg${a.id}${k.art}`, `/admin/global/angebote/${a.id}/kapital/${k.art}`, form); if (r.ok) setOffen(null); }}>{"ohneRechnung" in k && k.ohneRechnung ? "Eintragen" : "Rechnung stellen"}</button><button type="button" className="cg-knopf" onClick={() => setOffen(null)}>Abbrechen</button></div>
             </div>
           )}
-          {ru && (
+          {ru && !a.garantieAufgehoben && (
             <div className="cg-ruhen" data-ruhen={ru.hemmungTage}>
               <p className="cm-klartext"><b>Garantiefrist:</b> {ru.fristBeginn ? `${datum(ru.fristBeginn)} bis ${datum(ru.fristEnde)}` : "läuft noch nicht"} · Ruhetage bisher {ru.hemmungTage}{ru.bisher ? ` (gezählt bis ${datum(ru.bisher)})` : ""}{ru.erweitert ? " · Vertrag mit Behörden- und Warteklausel (E-512)" : ""}</p>
               <span><button type="button" className="cg-knopf" data-knopf="ruhen" disabled={!!ru.sperre} onClick={() => { setRuhenOffen(true); setRf({ grund: ru.gruende[0]?.key ?? "", von: "", bis: "", text: "" }); }}>Ruhetage eintragen</button>{ru.sperre && <span className="cm-fein">{ru.sperre}</span>}</span>
@@ -1348,6 +1388,8 @@ export default function ChefGlobalAngebote({ nur = "kunden" }: { nur?: "kunden" 
         // E-301: Firmenangebote haben ihren eigenen Block (Teile, Garantie, Beteiligungen, Kündigung).
         // E-312: Begleitverträge für Bestandskunden — schlanker Block (LLC-Namen, Wahl, Link, Vertrag).
         if ((a as unknown as { art?: string }).art === "begleit") return <BegleitAngebotBlock key={a.id} a={a as unknown as BegleitAngebot} kopieren={kopieren} />;
+        // E-646: der Folgevertrag — neue Gesellschaft, keine Teile.
+        if ((a as unknown as { art?: string }).art === "folge") return <FolgeAngebotBlock key={a.id} a={a as unknown as FolgeAngebot} aktion={aktion} busy={busy} kopieren={kopieren} />;
         if ((a as unknown as { art?: string }).art === "koop") return <KoopAngebotBlock key={a.id} a={a as unknown as KoopAngebot} aktion={aktion} busy={busy} kopieren={kopieren} />;
         if ((a as unknown as { art?: string }).art === "kapital") return <KapitalAngebotBlock key={a.id} a={a as unknown as KapitalAngebot} aktion={aktion} busy={busy} kopieren={kopieren} />;
         if ((a as unknown as { art?: string }).art === "firma") return <FirmaAngebotBlock key={a.id} a={a as unknown as FirmaAngebot} aktion={aktion} busy={busy} kopieren={kopieren} buerginFelder={V.buerginFelder} />;

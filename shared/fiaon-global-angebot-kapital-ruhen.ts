@@ -73,11 +73,14 @@ export function kapitalRuhenVermerk(ein: { grund: KapitalRuhenGrund; von: string
 export function kapitalRuhenLage(ein: {
   fassungC: boolean; ruhenErweitert: boolean; datenVomKunden: boolean; status: string;
   fristBeginn: string | null; fristEnde: string | null; hemmungTage: number; garantieErfuellt: boolean; erstattung: boolean; verlauf: unknown[];
+  /** E-646: der Satz „Garantie aufgehoben durch Folgevertrag …“ — dann gibt es keine Frist mehr zu verschieben. */
+  aufgehoben?: string;
 }): { gruende: { key: KapitalRuhenGrund; label: string; hinweis: string }[]; fristBeginn: string | null; fristEnde: string | null; hemmungTage: number; bisher: string | null; sperre: string | null; erweitert: boolean } {
   const bisher = (Array.isArray(ein.verlauf) ? ein.verlauf : [])
     .map((v) => (v && typeof (v as { ruhenBis?: unknown }).ruhenBis === "string" ? String((v as { ruhenBis: string }).ruhenBis) : null))
     .filter((x): x is string => !!x && TAG.test(x)).sort().pop() ?? null;
-  const sperre = ein.status !== "angenommen" ? "Erst nach der Annahme."
+  const sperre = ein.aufgehoben ? `${ein.aufgehoben}.`
+    : ein.status !== "angenommen" ? "Erst nach der Annahme."
     : !ein.fristBeginn || !ein.fristEnde ? "Die Garantiefrist läuft noch nicht — sie beginnt mit der Zahlung."
     : ein.garantieErfuellt || ein.erstattung ? "Nach erfüllter Garantie oder vorgemerktem Garantiefall gibt es keine Frist mehr."
     : null;

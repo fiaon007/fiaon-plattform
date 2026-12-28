@@ -11,6 +11,7 @@ import { kapitalCDatenAus } from "./fiaon-global-angebot-kapital-c";
 import { istKapitalFassung, istKapitalCFassung } from "@shared/fiaon-global-angebot-kapital";
 import { kapitalCRuhenErweitert } from "@shared/fiaon-global-angebot-kapital-c";
 import { kapitalRuhenLage, kapitalRuhenRechnen, kapitalRuhenVermerk, type KapitalRuhenGrund } from "@shared/fiaon-global-angebot-kapital-ruhen";
+import { garantieAufgehobenAus, GARANTIE_AUFGEHOBEN_TEXTE } from "@shared/fiaon-global-angebot-folge";
 
 type Ergebnis = { ok: true; tage: number; von: string; bisGezaehlt: string; offen: boolean; fristEnde: string } | { ok: false; status: number; error: string };
 
@@ -25,11 +26,13 @@ const tagText = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.s
 export function kapitalRuhenLageAus(z: any) {
   const fassungC = istKapitalCFassung(z.fassung);
   const par = fassungC ? kapitalCDatenAus(z).parameter : null;
+  const aufgehoben = garantieAufgehobenAus(z.schalter);
   return kapitalRuhenLage({
     fassungC, ruhenErweitert: !!par && kapitalCRuhenErweitert(par), datenVomKunden: !!par?.datenVomKunden, status: String(z.status),
     fristBeginn: isoTag(z.frist_beginn), fristEnde: isoTag(z.frist_ende), hemmungTage: Number(z.frist_hemmung_tage || 0),
     garantieErfuellt: !!z.garantie_erfuellt_am, erstattung: !!z.erstattung_ausgeloest_am,
     verlauf: Array.isArray(z.verlauf) ? z.verlauf : (() => { try { return JSON.parse(String(z.verlauf ?? "[]")); } catch { return []; } })(),
+    ...(aufgehoben ? { aufgehoben: GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben) } : {}),
   });
 }
 

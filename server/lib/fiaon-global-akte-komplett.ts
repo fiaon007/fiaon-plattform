@@ -135,7 +135,7 @@ export async function globalAkteRechnungPdf(ref: string, bestellRef: string): Pr
 }
 
 // ── 2 VERTRÄGE ───────────────────────────────────────────────────────────────
-const VERTRAG_NAME: [RegExp, string][] = [[/^IA-FIRMA/, "Firmenvereinbarung"], [/^IA-BEGLEIT/, "Begleitvertrag"], [/^IA-KAPITAL/, "Kapital-Vereinbarung"], [/^IA-KOOP/, "Kooperationsvertrag"]];
+const VERTRAG_NAME: [RegExp, string][] = [[/^IA-FIRMA/, "Firmenvereinbarung"], [/^IA-BEGLEIT/, "Begleitvertrag"], [/^IA-FOLGE/, "Folgevertrag"], [/^IA-KAPITAL/, "Kapital-Vereinbarung"], [/^IA-KOOP/, "Kooperationsvertrag"]];
 async function angeboteRoh(m: Mandat): Promise<{ id: number; angebotRef: string; fassung: string; angenommenAm: string | null }[]> {
   const zeilen = (await sqlPool`
     SELECT id, angebot_ref, fassung, angenommen_am FROM fiaon_global_angebote

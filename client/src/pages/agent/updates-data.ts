@@ -84,6 +84,22 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-646 (28.12.2026): neue Vertragsart „Folgevertrag“. Hier steht nur, was das Team davon merkt.
+    id: "2026-12-28-e646-folgevertrag",
+    date: "2026-12-28",
+    category: "Neu",
+    title: "Global-Akte: Der „Folgevertrag“ für eine neue Gesellschaft",
+    summary:
+      "Führt ein Klient sein Vorhaben über eine neue US-Gesellschaft weiter, bekommt sie eine eigene Akte. Die Gründung trägt FIAON, es gibt keine Rechnung.",
+    changes: [
+      "In der neuen Akte steht unter „Stand“ der Block „Folgevertrag“: keine Rechnung, keine Frist, keine Geld-zurück-Garantie.",
+      "In der bisherigen Akte steht nach der Unterschrift, dass die Garantie aufgehoben ist und über welchen Vertrag es weitergeht. Die bisherige Gesellschaft bleibt bestehen.",
+    ],
+    howto: [
+      "Global-Akte öffnen → Reiter „Stand“ → Block „Folgevertrag“ lesen. Konto, Karten und Finanzierung laufen nur noch über die neue Gesellschaft.",
+    ],
+  },
+  {
     // E-641 (24.12.2026): EIN-Dauer im Arbeitsablauf und im Fachwissen berichtigt.
     id: "2026-12-24-e641-ein-dauer",
     date: "2026-12-24",

@@ -66,6 +66,7 @@ import { globalChefMandatPfad, globalOfficeAuftragPfad } from "@shared/fiaon-glo
 import { KAPITAL_MARKE, KAPITAL_ETAPPEN, KAPITAL_PFLICHT_ZUSATZ } from "@shared/fiaon-global-angebot-kapital";
 import { KAPITAL_C_MARKE, KAPITAL_C_ETAPPEN, KAPITAL_C_PFLICHT_ZUSATZ, kapitalCEtappenFuer } from "@shared/fiaon-global-angebot-kapital-c";
 import { BEGLEIT_PORTAL } from "@shared/fiaon-global-angebot-begleit";
+import { FOLGE_PORTAL } from "@shared/fiaon-global-angebot-folge";
 import {
   GLOBAL_ETAPPEN, GLOBAL_ETAPPE_MAX, GLOBAL_FRIST_STANDARDHINWEIS, GLOBAL_TEXT_UNTERLAGEN, GLOBAL_UNTERLAGEN_NACHFASS_TAGE, GLOBAL_VERLAUF_TEXT,
   globalDokumentArt, globalDokumentArtText, globalDokumentArtenFuer, globalDurchgangMonat, globalEtappeStand, globalEtappeText, globalFristAbstandText,
@@ -184,15 +185,20 @@ function json<T>(v: unknown, leer: T): T {
   try { return (JSON.parse(String(v ?? "")) as T) ?? leer; } catch { return leer; }
 }
 
+/** E-646: Akte zu einem Folgevertrag (Merker aus folgeFertigstellen). */
+const istFolgeAkte = (bestaetigungen: unknown): boolean => json<Record<string, unknown>>(bestaetigungen, {}).folgevertrag === true;
+
 // ── E-451 Nachtrag (Gutachten, 28.10.2026): EINE Wahl der Etappen-Texte je Akte ──────────────────────────────────────
 // „Ihr Weg“ im Portal, die Chef-Akte, die Verlaufszeile und die Etappen-Mail lesen dieselben Texte: Kapital-Angebot (B/C) und
 // Begleitvertrag ihre eigenen, das Individualangebot seine Garantie-Fassung, die Pakete die allgemeinen. Vorher schrieben Verlauf
 // und Mail beim Begleitvertrag und beim Kapital-Angebot die Texte des Individualangebots — mit Garantie-Fußnote, die dort nicht gilt.
-type EtappeFassung = "kapital" | "kapitalPrivat" | "begleit" | "individuell" | "paket";
+type EtappeFassung = "kapital" | "kapitalPrivat" | "begleit" | "folge" | "individuell" | "paket";
 export function etappeFassungFuerAkte(akte: { bestaetigungen?: unknown; paket_key?: unknown }): EtappeFassung {
   const best = json<Record<string, unknown>>(akte.bestaetigungen, {});
   if (best.kapitalangebot === true) return best.kapitalPrivat === true ? "kapitalPrivat" : "kapital";
   if (best.begleitvertrag === true) return "begleit";
+  // E-646: Folgevertrag — läuft über den Weg ohne Rechnung, hat aber seine eigenen Etappen.
+  if (best.folgevertrag === true) return "folge";
   // E-571: Das Mandat ohne Rechnung hängt am Schlüssel des Individualangebots, hat aber keine Garantie — die allgemeinen Texte.
   if (best.ohneRechnung === true) return "paket";
   return istAngebotsPaket(akte.paket_key) ? "individuell" : "paket";
@@ -204,13 +210,14 @@ export function etappeTextFuerAkte(akte: { bestaetigungen?: unknown; paket_key?:
   if (mitte && f === "kapitalPrivat") return json<Record<string, unknown>>(akte.bestaetigungen, {}).kapitalBestand === true ? kapitalCEtappenFuer({ bestand: {} as any })[nr] : KAPITAL_C_ETAPPEN[nr];
   if (mitte && f === "kapital") return KAPITAL_ETAPPEN[nr];
   if (mitte && f === "begleit" && sprache !== "en") return BEGLEIT_PORTAL.etappen[nr];
+  if (mitte && f === "folge" && sprache !== "en") return FOLGE_PORTAL.etappen[nr];
   return globalEtappeText(nr, sprache, f === "individuell");
 }
 /** Fußnote der Etappen-Mail: Garantie-Satz nur dort, wo der Vertrag ihn hat — und dann mit SEINER Ziffer. */
 export function etappeFussnoteFuerAkte(akte: { bestaetigungen?: unknown; paket_key?: unknown }, sprache: BereichSprache): string {
   if (sprache === "en") return GLOBAL_ETAPPE_FUSSNOTE.en;
   const f = etappeFassungFuerAkte(akte);
-  return f === "kapitalPrivat" ? KAPITAL_C_PFLICHT_ZUSATZ : f === "kapital" ? KAPITAL_PFLICHT_ZUSATZ : f === "begleit" ? BEGLEIT_PORTAL.fussnote
+  return f === "kapitalPrivat" ? KAPITAL_C_PFLICHT_ZUSATZ : f === "kapital" ? KAPITAL_PFLICHT_ZUSATZ : f === "begleit" ? BEGLEIT_PORTAL.fussnote : f === "folge" ? FOLGE_PORTAL.fussnote
     : f === "individuell" ? GLOBAL_ETAPPE_FUSSNOTE.individuell : GLOBAL_ETAPPE_FUSSNOTE.de;
 }
 const iso = (v: unknown): string | null => (v ? new Date(v as any).toISOString() : null);
@@ -384,7 +391,7 @@ function verlaufBauen(l: Lage, geschrieben: any[], paketName: string): VerlaufZe
   }));
   const erteilt = globalAuftragErteiltAm(l.akte);
   // E-571: Beim Mandat ohne Rechnung wurde nichts unterschrieben — dort steht die Begrüßung (geschrieben bei der Anlage).
-  if (erteilt && !istPrivatmandat(l.akte.bestaetigungen)) zeilen.push({ am: iso(erteilt)!, art: "auftrag", text: T.auftrag(paketName), sichtbar: true, von: "System" });
+  if (erteilt && (!istPrivatmandat(l.akte.bestaetigungen) || istFolgeAkte(l.akte.bestaetigungen))) zeilen.push({ am: iso(erteilt)!, art: "auftrag", text: T.auftrag(paketName), sichtbar: true, von: "System" });
   if (l.akte.bezahlt_am && BEZAHLT.includes(l.status)) zeilen.push({ am: iso(l.akte.bezahlt_am)!, art: "zahlung", text: T.zahlung, sichtbar: true, von: "System" });
   if (l.akte.gestartet_am && !geschrieben.some((v) => v.art === "start")) zeilen.push({ am: iso(l.akte.gestartet_am)!, art: "start", text: T.start, sichtbar: true, von: "System" });
   return zeilen.sort((a, b) => b.am.localeCompare(a.am));
@@ -406,7 +413,10 @@ async function sichtBauen(l: Lage, fuer: "kunde" | "office"): Promise<Record<str
   const begleit = best.begleitvertrag === true;
   // E-571 (14.12.2026): Mandat ohne Rechnung — eigener Name, Zahlung „entfällt“, kein Zahlungsweg.
   const ohneRechnung = best.ohneRechnung === true;
+  // E-646: Folgevertrag — ohne Rechnung wie das Privatmandat, aber mit unterschriebenem Vertrag zum Herunterladen.
+  const folge = best.folgevertrag === true;
   const paketName = kapital ? (kapitalPrivat ? KAPITAL_C_MARKE : KAPITAL_MARKE) : begleit ? BEGLEIT_PORTAL.name[sprache === "en" ? "en" : "de"]
+    : folge ? FOLGE_PORTAL.name[sprache === "en" ? "en" : "de"]
     : ohneRechnung ? PRIVATMANDAT_WORTE[sprache === "en" ? "en" : "de"].paketName
     : sprache === "en" && gp ? `FIAON ${gp.en.name}` : (kat?.label ?? String(b.pack_name || akte.paket_key));
   const firma = json<Record<string, any>>(akte.firma, {});
@@ -461,6 +471,7 @@ async function sichtBauen(l: Lage, fuer: "kunde" | "office"): Promise<Record<str
     ref, status: l.status, sprache, paket: String(akte.paket_key), paketName,
     auftraggeber: firma.art === "privat" ? "privat" : "unternehmen",
     ...(ohneRechnung ? { ohneRechnung: true } : {}),
+    ...(folge ? { folgevertrag: true } : {}),
     ...jb,
     ...(jbPlan ? { jahresbetreuungRechnungAb: jbPlan.rechnungAb, jahresbetreuungJahrestag: jbPlan.jahrestag, jahresbetreuungBasis: jbPlan.basis } : {}),
     ...(widerruf ? { widerruf } : {}),
@@ -545,7 +556,7 @@ export async function globalBereichKundenSicht(ref: string, token: string): Prom
     angebotUnterlagen: angebotUnterlagen.map((u) => ({ id: u.id, titel: u.titel, mime: u.mime, groesse: u.groesse, reihenfolge: u.reihenfolge, url: `/api/fiaon/global/mein-auftrag/${r}/unterlage/${u.id}?t=${tk}` })),
     dokumente: (s.dokumente as any[]).map((d) => ({ ...d, url: `/api/fiaon/global/mein-auftrag/${r}/dokument/${d.id}?t=${tk}` })),
     // E-571: Mandat ohne Rechnung — es gibt weder einen unterschriebenen Auftrag noch eine Rechnung zum Herunterladen.
-    vertragUrl: s.ohneRechnung ? null : `/api/fiaon/global/auftrag/${r}/vertrag.pdf?t=${tk}`,
+    vertragUrl: s.ohneRechnung && !s.folgevertrag ? null : `/api/fiaon/global/auftrag/${r}/vertrag.pdf?t=${tk}`,
     rechnungUrl: s.ohneRechnung ? null : `/api/fiaon/global/auftrag/${r}/rechnung.pdf?t=${tk}`,
   };
 }
@@ -646,7 +657,7 @@ export async function globalBereichListe(wer: { agentId: number; alle: boolean }
     const kunde = [ap.vorname, ap.nachname].map((t) => String(t ?? "").replace(/\s+/g, " ").trim()).filter(Boolean).join(" ").slice(0, 120);
     return {
       ref: String(r.ref), firma: String(firma.name || r.firma_name || "—"), ...(kunde ? { kunde } : {}), ort: String(firma.ort || ""), land: String(firma.land || r.land || ""),
-      paket: String(r.paket_key), paketName: ohneRechnung ? PRIVATMANDAT_WORTE.de.paketName : kat?.label ?? String(r.pack_name || r.paket_key), status,
+      paket: String(r.paket_key), paketName: istFolgeAkte(r.bestaetigungen) ? FOLGE_PORTAL.name.de : ohneRechnung ? PRIVATMANDAT_WORTE.de.paketName : kat?.label ?? String(r.pack_name || r.paket_key), status,
       ...(ohneRechnung ? { ohneRechnung: true } : {}),
       etappe: status === "offen" ? 0 : Number(r.etappe || 0),
       ...(r.stichtag ? { stichtag: isoTag(r.stichtag) } : {}),

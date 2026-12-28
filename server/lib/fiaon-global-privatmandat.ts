@@ -41,6 +41,18 @@ export interface PrivatZugang {
 export type PrivatFehler = { ok: false; status: number; error: string; feld?: string };
 export interface PrivatAnlageErgebnis { ok: true; ref: string; schon: boolean; zugaenge: PrivatZugang[]; meldung: string }
 
+/**
+ * E-646 (28.12.2026): Das Mandat hat doch einen unterschriebenen Vertrag (Folgevertrag) — Vertrag, Unterschriftstag und Angebot stehen
+ * dann in der Akte, und das Angebot bekommt in DERSELBEN Transaktion seine Akte (auftrag_ref). Ohne diese Angabe läuft die Anlage wie immer.
+ */
+export interface PrivatVertrag {
+  angebotId: number; fassung: string; unterschriebenAm: Date; pdf: Buffer | null; hash: string | null; ip: string | null; userAgent: string | null;
+  personId: number | null; quelle: string; bestaetigungen: Record<string, unknown>;
+  paketName: string; begruessung: string; vermerk: string;
+  /** false = noch kein Start (Beginn erst nach der Widerrufsfrist): Etappe 0, keine Zeile „Ihr Auftrag ist gestartet“. */
+  start: boolean;
+}
+
 const nein = (status: number, error: string, feld?: string): PrivatFehler => ({ ok: false, status, error, ...(feld ? { feld } : {}) });
 
 /** Gibt es die zuständige Person, und darf sie eine Akte führen (aktiv, nicht gesperrt)? Die Leitungs-Anmeldung zählt mit. */
@@ -61,20 +73,20 @@ const laufend = new Map<string, Promise<PrivatAnlageErgebnis | PrivatFehler>>();
  * Wiederholbar: Ein zweiter Aufruf legt nichts doppelt an, verknüpft fehlende Zugänge nach und gibt die Links erneut aus
  * (mit der BESTEHENDEN Einladungsmarke — ein schon verschickter Link bleibt gültig).
  */
-export async function globalPrivatMandatAnlegen(roh: unknown, agentRoh: { id: number; name?: string }): Promise<PrivatAnlageErgebnis | PrivatFehler> {
+export async function globalPrivatMandatAnlegen(roh: unknown, agentRoh: { id: number; name?: string }, vertrag?: PrivatVertrag): Promise<PrivatAnlageErgebnis | PrivatFehler> {
   const p = privatMandatPruefen(roh);
   if (!p.ok) return nein(400, p.error, p.feld);
   const agent = await agentPruefen(agentRoh?.id);
   if (!agent) return nein(400, "Die zuständige Person gibt es nicht, oder sie ist nicht aktiv bzw. gesperrt.", "zustaendigAgentId");
-  const schluessel = `${p.daten.ansprechpartner.email}|${p.daten.gesellschaft.wunschname.toLowerCase()}`;
+  const schluessel = vertrag ? `angebot|${vertrag.angebotId}` : `${p.daten.ansprechpartner.email}|${p.daten.gesellschaft.wunschname.toLowerCase()}`;
   const schon = laufend.get(schluessel);
   if (schon) return schon;
-  const lauf = anlegen(p.daten, agent).finally(() => laufend.delete(schluessel));
+  const lauf = anlegen(p.daten, agent, vertrag).finally(() => laufend.delete(schluessel));
   laufend.set(schluessel, lauf);
   return lauf;
 }
 
-async function anlegen(d: import("@shared/fiaon-global-privatmandat").PrivatMandatEingabe, agent: PrivatAgent): Promise<PrivatAnlageErgebnis | PrivatFehler> {
+async function anlegen(d: import("@shared/fiaon-global-privatmandat").PrivatMandatEingabe, agent: PrivatAgent, vertrag?: PrivatVertrag): Promise<PrivatAnlageErgebnis | PrivatFehler> {
   // Schema wie bei jedem Mandat (Akte, Bereich, Mandat, Formular-Angaben, Zugänge).
   const { ensureGlobalMandat } = await import("./fiaon-global-mandat");
   await ensureGlobalMandat();
@@ -99,6 +111,7 @@ async function anlegen(d: import("@shared/fiaon-global-privatmandat").PrivatMand
     firmenangebot: true,
     grund: d.grund, fassung: PRIVATMANDAT_FASSUNG, angelegtVon: agent.name, am: jetzt.toISOString(),
     personen: personen.map((x) => ({ name: privatName(x), anrede: x.anrede, email: x.email, sprache: x.sprache, anschrift: privatAnschriftZeile(x.anschrift) })),
+    ...(vertrag ? { ...vertrag.bestaetigungen, fassung: vertrag.fassung } : {}),
   };
   const gesellschaft = {
     name: d.gesellschaft.wunschname, form: d.gesellschaft.form, bundesstaat: d.gesellschaft.bundesstaat,
@@ -112,7 +125,15 @@ async function anlegen(d: import("@shared/fiaon-global-privatmandat").PrivatMand
   const erg = await sqlPool.begin(async (tx: any) => {
     await tx`SET LOCAL lock_timeout = '5s'`;
     await tx`SELECT pg_advisory_xact_lock(hashtext(${`global-privatmandat:${ap.email}`}))`;
-    const [da] = (await tx`
+    if (vertrag) {
+      // Folgevertrag (E-646): Das Angebot ist der Schlüssel — dieselbe Unterschrift legt nie eine zweite Akte an.
+      const [v] = (await tx`SELECT ref FROM fiaon_global_auftraege WHERE angebot_id = ${vertrag.angebotId} ORDER BY created_at ASC LIMIT 1`) as any[];
+      if (v) {
+        await tx`UPDATE fiaon_global_angebote SET auftrag_ref = ${String(v.ref)}, updated_at = NOW() WHERE id = ${vertrag.angebotId} AND auftrag_ref IS NULL`;
+        return { ref: String(v.ref), schon: true };
+      }
+    }
+    const [da] = vertrag ? [] : (await tx`
       SELECT ref FROM fiaon_global_auftraege
        WHERE quelle = ${PRIVATMANDAT_QUELLE} AND LOWER(COALESCE(email, '')) = ${ap.email}
          AND LOWER(COALESCE(gesellschaft->>'name', '')) = ${d.gesellschaft.wunschname.toLowerCase()} AND status <> 'storniert'
@@ -125,18 +146,24 @@ async function anlegen(d: import("@shared/fiaon-global-privatmandat").PrivatMand
       INSERT INTO fiaon_applications (ref, type, status, current_step, pack_key, pack_name, first_name, last_name, contact_name,
                                       email, contact_email, billing_email, contact_phone, street, zip, city, country,
                                       payment_status, payment_reference, amount_due, currency, submitted_at, admin_note, created_at, updated_at)
-      VALUES (${ref}, 'business', 'submitted', 6, ${PRIVATMANDAT_PAKET}, ${PRIVATMANDAT_WORTE[d.sprache].paketName}, ${ap.vorname}, ${ap.nachname}, ${name},
+      VALUES (${ref}, 'business', 'submitted', 6, ${PRIVATMANDAT_PAKET}, ${vertrag?.paketName ?? PRIVATMANDAT_WORTE[d.sprache].paketName}, ${ap.vorname}, ${ap.nachname}, ${name},
               ${ap.email}, ${ap.email}, ${ap.email}, ${ap.telefon}, ${ap.anschrift?.strasse ?? null}, ${ap.anschrift?.plz ?? null}, ${ap.anschrift?.ort ?? null}, ${land},
-              ${PRIVATMANDAT_ZAHLSTATUS}, ${null}, ${null}, 'EUR', NOW(), ${`Global-Mandat ohne Rechnung (E-571) — angelegt von ${agent.name}`}, NOW(), NOW())`;
+              ${PRIVATMANDAT_ZAHLSTATUS}, ${null}, ${null}, 'EUR', NOW(), ${vertrag?.vermerk ?? `Global-Mandat ohne Rechnung (E-571) — angelegt von ${agent.name}`}, NOW(), NOW())`;
     await tx`
       INSERT INTO fiaon_global_auftraege
         (ref, paket_key, land, firma, ansprechpartner, ust_id, bestaetigungen, vertrag_version, vertrag_sprache, unterschrieben_am,
          quelle, status, firma_name, email, rechnung_ust_modus, zustaendig_agent_id, gestartet_am, bezahlt_am, person_id,
          gesellschaft, formular_angaben, portal_neu_am, portal_neu_von)
       VALUES
-        (${ref}, ${PRIVATMANDAT_PAKET}, ${land}, ${tx.json(firma)}, ${tx.json(ansprechpartner)}, ${null}, ${tx.json(bestaetigungen)}, ${PRIVATMANDAT_FASSUNG}, ${d.sprache}, ${null},
-         ${PRIVATMANDAT_QUELLE}, 'gestartet', ${name}, ${ap.email}, 'none', ${agent.id}, NOW(), ${null}, ${null},
+        (${ref}, ${PRIVATMANDAT_PAKET}, ${land}, ${tx.json(firma)}, ${tx.json(ansprechpartner)}, ${null}, ${tx.json(bestaetigungen)}, ${vertrag?.fassung ?? PRIVATMANDAT_FASSUNG}, ${d.sprache}, ${vertrag?.unterschriebenAm ?? null},
+         ${vertrag?.quelle ?? PRIVATMANDAT_QUELLE}, 'gestartet', ${name}, ${ap.email}, 'none', ${agent.id}, NOW(), ${null}, ${vertrag?.personId ?? null},
          ${tx.json(gesellschaft)}, ${Object.keys(angaben).length ? tx.json(angaben) : null}, NOW(), ${agent.name})`;
+    if (vertrag) {
+      await tx`
+        UPDATE fiaon_global_auftraege SET angebot_id = ${vertrag.angebotId}, vertrag_pdf = ${vertrag.pdf}, doc_hash = ${vertrag.hash}, ip = ${vertrag.ip}, user_agent = ${vertrag.userAgent}
+         WHERE ref = ${ref}`;
+      await tx`UPDATE fiaon_global_angebote SET auftrag_ref = ${ref}, updated_at = NOW() WHERE id = ${vertrag.angebotId}`;
+    }
     return { ref, schon: false };
   });
   const ref = erg.ref;
@@ -145,14 +172,14 @@ async function anlegen(d: import("@shared/fiaon-global-privatmandat").PrivatMand
   if (!erg.schon) {
     await verlaufSchreiben(ref, {
       art: "akte", sichtbar: false, agentId: agent.id,
-      text: `Mandat ohne Rechnung angelegt (${agent.name}) — Grund: ${d.grund}. Keine Bestellung, keine Rechnung, keine Mail; ${personen.length} ${personen.length === 1 ? "Person" : "Personen"}, ${d.gesellschaft.wunschname} ${d.gesellschaft.form} (${d.gesellschaft.bundesstaat}).`,
+      text: vertrag ? `${vertrag.vermerk}. Keine Bestellung, keine Rechnung; ${d.gesellschaft.wunschname} ${d.gesellschaft.form} (${d.gesellschaft.bundesstaat}).` : `Mandat ohne Rechnung angelegt (${agent.name}) — Grund: ${d.grund}. Keine Bestellung, keine Rechnung, keine Mail; ${personen.length} ${personen.length === 1 ? "Person" : "Personen"}, ${d.gesellschaft.wunschname} ${d.gesellschaft.form} (${d.gesellschaft.bundesstaat}).`,
     });
     // Die sichtbare Begrüßung — ohne Interna.
-    await verlaufSchreiben(ref, { art: "begruessung", sichtbar: true, text: PRIVATMANDAT_WORTE[d.sprache].begruessung });
+    await verlaufSchreiben(ref, { art: "begruessung", sichtbar: true, text: vertrag?.begruessung ?? PRIVATMANDAT_WORTE[d.sprache].begruessung });
     // Etappe 1 („Gründung und Dokumente“) mit der Zeile „Ihr Auftrag ist gestartet.“ — derselbe Weg wie nach einer Zahlung.
-    await globalStartVermerken(ref);
+    if (vertrag?.start !== false) await globalStartVermerken(ref);
     const { globalVerlauf } = await import("./fiaon-global-auftrag");
-    await globalVerlauf(ref, `FIAON Global: Mandat ohne Rechnung angelegt (${agent.name}) — keine Bestellung, keine Rechnung, keine Mail.`);
+    await globalVerlauf(ref, vertrag ? `FIAON Global: ${vertrag.vermerk} — keine Bestellung, keine Rechnung.` : `FIAON Global: Mandat ohne Rechnung angelegt (${agent.name}) — keine Bestellung, keine Rechnung, keine Mail.`);
   }
 
   // Die Zugänge — je Person ein Konto, verknüpft mit dieser Akte, Einladung nur als Link.

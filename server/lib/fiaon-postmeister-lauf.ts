@@ -1176,6 +1176,7 @@ export function globalAngebotArt(fassung: string | null | undefined): string {
   if (f.startsWith("IA-KAPITAL")) return "Kapital-Angebot";
   if (f.startsWith("IA-FIRMA")) return "Firmenangebot";
   if (f.startsWith("IA-BEGLEIT")) return "Begleitvertrag";
+  if (f.startsWith("IA-FOLGE")) return "Folgevertrag";
   return "Global-Angebot";
 }
 
@@ -1803,7 +1804,7 @@ export async function mailBearbeiten(ein: {
     }
 
     // 0b. E-350 (14.10.2026): Kundin eines FIRMENANGEBOTS (E-301) — Mara antwortet nie, nicht einmal mit Entwurf
-    //     oder Werkzeug. Justin (ULRIKA'S): „wenn sie arbeitet darf Mara nicht automatisiert antworten bei ihr“.
+    //     oder Werkzeug. Justin (zu einer Firmenkundin): „wenn sie arbeitet darf Mara nicht automatisiert antworten bei ihr“.
     //     Erkannt am Absender (Adresse oder Firmen-Domäne, auch Antwort-an) — das Angebot hat keine Person, die
     //     Global-Regel unten (istGlobalKunde) sähe sie nicht. Die Mail bleibt ungelesen im Posteingang, Justin bekommt
     //     eine Aufgabe. Stört die Prüfung, wirft sie: die Zeile geht auf „fehler“ und wird später neu geprüft — nie

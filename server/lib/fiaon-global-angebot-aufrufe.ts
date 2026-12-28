@@ -718,7 +718,7 @@ const meldungKnoepfe = () => [{ text: "Alle Aufrufe ansehen", url: absoluteUrl(A
  * Mail an js@fiaon.com — zusätzlich zur Aufgabe auf dem Board, die allein keine Mail auslöst. Derselbe Weg wie die
  * Aufruf-Meldung (eigeneMailSenden). Wirft nie; Rückgabe ist der Satz fürs Protokoll.
  */
-export async function annahmeMelden(m: { ref: string; name: string; art: "Individualangebot" | "Firmenangebot" | "Begleitvertrag" | "Kooperationsvertrag" | "Kapital-Angebot"; betrag: string; zeilen: string[] }): Promise<string> {
+export async function annahmeMelden(m: { ref: string; name: string; art: "Individualangebot" | "Firmenangebot" | "Begleitvertrag" | "Kooperationsvertrag" | "Kapital-Angebot" | "Folgevertrag"; betrag: string; zeilen: string[] }): Promise<string> {
   try {
     const { eigeneMailSenden } = await import("./fiaon-brevo");
     const text = [`${m.name} hat das ${m.art} ${m.ref} soeben angenommen. Erwartet: ${m.betrag}.`, ...m.zeilen.map((z) => String(z ?? "").trim()).filter(Boolean), ...(await annahmeLeseweg(m.ref))].join("\n\n");
@@ -970,7 +970,7 @@ export interface KarteRoh {
 /** Die Art des Angebots als Wort (wie in Konto/Postmeister). */
 export function angebotArtText(fassung: string | null | undefined): string {
   const f = String(fassung ?? "");
-  return f.startsWith("IA-BEGLEIT-") ? "Begleitvertrag" : f.startsWith("IA-FIRMA-") ? "Firmenangebot" : f.startsWith("IA-KAPITAL") ? "Kapital-Angebot"
+  return f.startsWith("IA-BEGLEIT-") ? "Begleitvertrag" : f.startsWith("IA-FOLGE-") ? "Folgevertrag" : f.startsWith("IA-FIRMA-") ? "Firmenangebot" : f.startsWith("IA-KAPITAL") ? "Kapital-Angebot"
     : f.startsWith("IA-KOOP") ? "Kooperationsvertrag" : "Individualangebot";
 }
 

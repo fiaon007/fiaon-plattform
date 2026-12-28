@@ -60,7 +60,7 @@ const STATUS: Record<string, { text: string; ton?: "blau" | "gruen" | "rot" }> =
   offen: { text: "Zahlung offen" }, bezahlt: { text: "Bezahlt", ton: "blau" }, gestartet: { text: "In Arbeit", ton: "blau" },
   abgeschlossen: { text: "Abgeschlossen", ton: "gruen" }, storniert: { text: "Storniert", ton: "rot" },
 };
-const ANGEBOT_ART: Record<string, string> = { firma: "Firmenangebot", begleit: "Begleitvertrag", individuell: "Individualangebot", kapital: "Kapital-Angebot", koop: "Kooperation" };
+const ANGEBOT_ART: Record<string, string> = { firma: "Firmenangebot", begleit: "Begleitvertrag", folge: "Folgevertrag", individuell: "Individualangebot", kapital: "Kapital-Angebot", koop: "Kooperation" };
 // „Wartet“ = beim Kunden ODER bei Behörde/Institut (E-455 Gegenprüfung: kurz, damit die Zahl nie abgeschnitten wird).
 type Filter = "uns" | "wartet" | "alle";
 const FILTER: { key: Filter; text: string; titel: string }[] = [

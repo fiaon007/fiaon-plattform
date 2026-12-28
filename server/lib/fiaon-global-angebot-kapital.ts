@@ -675,7 +675,9 @@ export async function kapitalFristLauf(jetzt: Date = new Date()): Promise<{ warn
       LEFT JOIN fiaon_global_auftraege g ON g.ref = a.auftrag_ref
      WHERE a.status = 'angenommen' AND a.fassung LIKE 'IA-KAPITAL-%' AND a.frist_ende IS NOT NULL AND a.frist_abgelaufen_am IS NULL
        AND a.garantie_erfuellt_am IS NULL AND a.erstattung_ausgeloest_am IS NULL AND (g.status IS NULL OR g.status <> 'storniert')
+       AND strpos(COALESCE(a.schalter::text, ''), 'garantieAufgehoben') = 0
      LIMIT 100`) as any[];
+  // E-646: „garantieAufgehoben“ im schalter = ein Folgevertrag hat die Garantie aufgehoben — dort läuft keine Fristaufgabe mehr.
   const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
   let warnungen = 0; let fristende = 0;
   for (const z of zeilen) {

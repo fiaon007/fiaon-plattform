@@ -1,0 +1,163 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   /business/angebot/:token — DER FOLGEVERTRAG FÜR EINE NEUE GESELLSCHAFT, Register E-646
+
+   Baut auf global-angebot-firma.css (.gaf) auf; Eigenes mit gfo-. Glasblau, dünne Schrift, viel Luft: helles Licht im
+   Kopf, Glaskarten, Haarlinien, kein Gold (die Gold-Variablen der Bausteine zeigen hier auf Blau).
+   Am Handy (360–430 px) stapelt alles, kein seitliches Scrollen. Bewegung aus bei prefers-reduced-motion.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.gaf.gfo {
+  --papier:#f6f9fd; --stein:#e9f1fb; --linie:#dde7f3; --linie-2:#c3d3e8;
+  --gold:#288dfa; --gold-2:#5aa8fb; --gold-3:#cfe4fe; --gold-tief:#1d4ed8; --elfenbein:#f2f8ff;
+  --gold-verlauf:linear-gradient(120deg,#1d4ed8 0%,#288dfa 45%,#5aa8fb 100%);
+  --gold-text:linear-gradient(120deg,#12284a 0%,#1d4ed8 55%,#288dfa 100%);
+  background:linear-gradient(180deg,#ffffff 0,#f6f9fd 900px);
+}
+.gfo .gaf-h1 { margin-top:18px; font-size:clamp(38px,4.6vw,66px); }
+.gfo-fest { white-space:nowrap; }
+.gfo-auge { font-size:12px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:#1d4ed8; }
+.gfo-lead { margin-top:20px; font-size:18px; line-height:1.65; color:var(--text); max-width:44ch; text-wrap:pretty; }
+.gfo-unter { display:block; margin-top:6px; font-size:13px; line-height:1.55; color:var(--leise); }
+
+/* ── Kopf: Licht, Text links, Glaskarte rechts ─────────────────────────── */
+.gfo-hero { position:relative; padding:64px 0 40px; }
+.gfo-licht { position:absolute; inset:-80px 0 auto; height:760px; pointer-events:none;
+  background:radial-gradient(760px 420px at 82% 22%, rgba(90,168,251,.30), rgba(90,168,251,0) 70%), radial-gradient(620px 380px at 8% 0%, rgba(207,228,254,.75), rgba(207,228,254,0) 70%); }
+.gfo-hero > .gaf-rahmen { position:relative; }
+.gfo-hero-raster { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); gap:72px; align-items:center; }
+.gfo-punkte { margin-top:30px; display:grid; gap:14px; }
+.gfo-punkte li { display:flex; align-items:flex-start; gap:12px; font-size:16px; line-height:1.5; color:var(--tinte); }
+.gfo-punkte li svg { flex:0 0 auto; box-sizing:content-box; padding:5px; margin-top:0; border-radius:50%; color:#1d4ed8; background:rgba(255,255,255,.8); border:1px solid rgba(40,141,250,.35); }
+
+.gfo-karte { position:relative; padding:36px; border-radius:28px; scroll-margin-top:20px;
+  background:linear-gradient(160deg, rgba(255,255,255,.92), rgba(242,248,255,.78)); border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 0 0 1px rgba(40,141,250,.14), 0 40px 90px -46px rgba(18,40,74,.42), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+.gfo-karte-titel { margin-top:12px; font-family:var(--serif); font-weight:300; font-size:clamp(26px,2.4vw,34px); line-height:1.12; letter-spacing:-.018em; color:var(--tinte); }
+.gfo-karte-sub { margin-top:10px; font-size:15px; line-height:1.6; color:var(--leise); text-wrap:pretty; }
+
+/* Die Vorschau der Eintragung: der Name erscheint beim Tippen */
+.gfo-urkunde { margin-top:22px; padding:20px 24px 18px; border-radius:18px; color:#e8f0ff; container-type:inline-size;
+  background:radial-gradient(120% 140% at 92% -20%, rgba(90,168,251,.42), rgba(90,168,251,0) 58%), linear-gradient(155deg,#0f2044 0%,#17386b 62%,#1f4c92 100%);
+  box-shadow:0 24px 50px -28px rgba(15,32,68,.75), inset 0 1px 0 rgba(255,255,255,.14); }
+.gfo-urkunde-kopf { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:12px; letter-spacing:.04em; color:#b7d2f8; }
+.gfo-urkunde-name { margin-top:18px; min-height:1.15em; font-family:var(--serif); font-weight:300; font-size:min(32px, 8.4cqw); line-height:1.15; letter-spacing:.005em; color:#fff; overflow-wrap:anywhere; }
+.gfo-urkunde-name.leer { color:rgba(232,240,255,.5); }
+.gfo-urkunde-fuss { margin-top:16px; padding-top:12px; border-top:1px solid rgba(183,210,248,.24); font-size:12.5px; color:#b7d2f8; }
+
+/* Namensfelder */
+.gfo-name { min-width:0; margin-top:18px; }
+.gfo-name-kopf { display:flex; justify-content:space-between; align-items:baseline; gap:10px; min-height:22px; }
+.gfo-name-kopf label { font-size:13.5px; color:var(--text); }
+.gfo-tausch { padding:4px 0; border:0; background:none; font:inherit; font-size:13px; color:#1d4ed8; cursor:pointer; white-space:nowrap; }
+.gfo-tausch:hover { text-decoration:underline; text-underline-offset:3px; }
+.gfo-name-eingabe { margin-top:6px; display:flex; align-items:stretch; min-width:0; border-radius:14px; border:1px solid var(--linie-2); background:#fff; transition:border-color .25s, box-shadow .25s; }
+.gfo-name-eingabe:focus-within { border-color:#288dfa; box-shadow:0 0 0 4px rgba(40,141,250,.14); }
+.gfo-name-eingabe input { flex:1 1 auto; width:100%; min-width:0; border:0; outline:0; background:transparent; padding:13px 14px; font:inherit; font-size:16px; color:var(--tinte); }
+.gfo-name.erste .gfo-name-eingabe input { padding:16px 18px; font-size:19px; }
+.gfo-name-eingabe span { flex:0 0 auto; display:grid; place-items:center; padding:0 14px; border-left:1px solid var(--linie); font-size:13px; letter-spacing:.08em; color:#1d4ed8; }
+.gfo-name.fehlt .gfo-name-eingabe { border-color:#b42318; box-shadow:0 0 0 4px rgba(180,35,24,.08); }
+.gfo-name-fehler { margin-top:6px; font-size:13px; line-height:1.5; color:#b42318; }
+.gfo-ersatz { margin-top:22px; font-size:13.5px; line-height:1.55; color:var(--leise); }
+.gfo-ersatz b { color:var(--text); display:block; margin-bottom:2px; }
+.gfo-namen-zwei { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 14px; }
+.gfo-namen-zwei .gfo-name { margin-top:12px; }
+.gfo-namen-zwei .gfo-name-eingabe input { padding:13px 6px 13px 12px; }
+.gfo-namen-zwei .gfo-name-eingabe span { padding:0 9px; font-size:12px; letter-spacing:.04em; }
+
+.gfo-weiter { margin-top:26px; width:100%; min-height:54px; display:inline-flex; align-items:center; justify-content:center; gap:12px; padding:0 26px; border:0; border-radius:999px;
+  background:linear-gradient(120deg,#1d4ed8,#288dfa); color:#fff; font:inherit; font-size:16.5px; font-weight:400; text-decoration:none; cursor:pointer; box-shadow:0 18px 36px -18px rgba(29,78,216,.75); transition:box-shadow .3s var(--ease), transform .3s var(--ease); }
+.gfo-aendern { flex:0 0 auto; min-height:44px; display:inline-flex; align-items:center; padding:0 18px; border-radius:999px; border:1px solid var(--linie-2); background:#fff; font:inherit; font-size:14.5px; color:#1d4ed8; text-decoration:none; cursor:pointer; transition:border-color .25s; }
+@media (hover:hover) { .gfo-weiter:hover { transform:translateY(-1px); box-shadow:0 24px 44px -18px rgba(29,78,216,.85); } .gfo-aendern:hover { border-color:#288dfa; } }
+
+/* ── Abschnitte ────────────────────────────────────────────────────────── */
+.gfo-inhalt { padding-bottom:96px; }
+.gfo-abschnitt { padding-top:112px; scroll-margin-top:0; }
+.gfo-kopf { max-width:720px; margin-bottom:40px; }
+.gfo-kopf .gfo-auge + .gaf-h2 { margin-top:16px; }
+.gfo .gaf-h2 { font-size:clamp(32px,3.4vw,50px); }
+
+.gfo-weg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.gfo-schritt { position:relative; padding:28px 26px 30px; border-radius:22px; background:rgba(255,255,255,.85); border:1px solid var(--linie); box-shadow:0 24px 50px -42px rgba(18,40,74,.5); }
+.gfo-schritt-nr { display:block; font-family:var(--serif); font-weight:300; font-size:44px; line-height:1; color:#288dfa; }
+.gfo-schritt-dauer { margin-top:20px; font-size:13px; color:#1d4ed8; }
+.gfo-schritt h3 { margin-top:6px; font-family:var(--serif); font-weight:400; font-size:22px; line-height:1.2; letter-spacing:-.01em; color:var(--tinte); }
+.gfo-schritt h3 + p { margin-top:10px; font-size:15px; line-height:1.6; color:var(--text); text-wrap:pretty; }
+
+.gfo-investition { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:48px; align-items:center; padding:52px 56px; border-radius:30px;
+  background:radial-gradient(90% 140% at 4% 0%, rgba(207,228,254,.95), rgba(207,228,254,0) 62%), linear-gradient(150deg,#ffffff,#eef6ff); border:1px solid rgba(40,141,250,.18); box-shadow:0 40px 90px -60px rgba(18,40,74,.5), inset 0 1px 0 #fff; }
+.gfo-betrag { margin-top:4px; font-family:var(--serif); font-weight:300; font-size:clamp(84px,11vw,148px); line-height:1.12; letter-spacing:-.04em; padding:0 .06em .04em 0; background:var(--gold-text); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.gfo-investition-text h2 { font-family:var(--serif); font-weight:300; font-size:clamp(24px,2.3vw,32px); line-height:1.2; letter-spacing:-.015em; color:var(--tinte); text-wrap:balance; }
+.gfo-investition-text p { margin-top:14px; font-size:16px; line-height:1.65; color:var(--text); text-wrap:pretty; }
+.gfo-bisher { margin-top:20px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 28px; align-items:baseline; padding:22px 28px; border-radius:20px; border:1px solid var(--linie); background:rgba(255,255,255,.7); }
+.gfo-bisher b { font-weight:400; font-size:15px; color:var(--tinte); letter-spacing:.01em; }
+.gfo-bisher p { font-size:15px; line-height:1.6; color:var(--leise); text-wrap:pretty; }
+
+/* Die Hausregel stellt die zwei letzten Einträge des Inhalts als „Anlage 1/2“ zweizeilig dar; hier sind es Ziffer 14 und die Anlage. */
+.gfo .gaf-dokument-inhalt li:nth-last-child(-n+2) .marke, .gfo .gaf-leser-inhalt li:nth-last-child(-n+2) .marke { grid-column:auto; font-size:12px; letter-spacing:0; }
+.gfo .gaf-dokument-inhalt li:nth-last-child(-n+2) button, .gfo .gaf-leser-inhalt li:nth-last-child(-n+2) a { grid-template-columns:2.6em minmax(0,1fr); padding-top:7px; }
+
+/* ── Unterschrift ──────────────────────────────────────────────────────── */
+.gfo .gaf-annahme { border-color:rgba(40,141,250,.18); }
+.gfo-gewaehlt { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+.gfo-gewaehlt > div { min-width:0; }
+.gfo-gewaehlt-auge { font-size:13.5px; color:var(--leise); }
+.gfo-gewaehlt-name { margin-top:6px; font-family:var(--serif); font-weight:300; font-size:clamp(22px,2.6vw,30px); line-height:1.2; color:var(--tinte); overflow-wrap:anywhere; }
+.gfo-gewaehlt-ersatz { margin-top:6px; font-size:13.5px; line-height:1.5; color:var(--leise); overflow-wrap:anywhere; }
+.gfo-gewaehlt.fehlt .gfo-gewaehlt-name { color:#b42318; }
+.gfo .gaf-uebersicht { margin-bottom:28px; }
+.gfo #gfo-gelesen { border-bottom:0; margin-bottom:0; }
+.gfo-garantie .gaf-h3 { margin-bottom:2px; }
+.gfo-garantie .gaf-haken-zeile { border-color:#8fbdf6; background:#f7fbff; }
+.gfo .gaf-haken-zeile { font-size:15.5px; line-height:1.6; }
+
+/* ── Ansprechpartner ───────────────────────────────────────────────────── */
+.gfo-fragen { font-family:var(--serif); font-weight:300; font-size:clamp(24px,2.3vw,30px); color:var(--tinte); }
+.gfo-personen { margin-top:22px; display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; }
+.gfo-person { display:flex; align-items:center; gap:18px; padding:20px 22px; border-radius:20px; background:rgba(255,255,255,.85); border:1px solid var(--linie); }
+.gfo-person img, .gfo-person-mono { flex:0 0 72px; width:72px; height:72px; border-radius:50%; object-fit:cover; background:var(--stein); }
+.gfo-person-mono { display:grid; place-items:center; font-family:var(--serif); font-size:24px; color:var(--navy); }
+.gfo-person-text { min-width:0; display:grid; gap:2px; }
+.gfo-person-text b { font-family:var(--serif); font-weight:400; font-size:20px; color:var(--tinte); }
+.gfo-person-text > span { font-size:13.5px; color:var(--leise); }
+.gfo-person-text a { padding:2px 0; font-size:14.5px; color:#1d4ed8; text-decoration:none; overflow-wrap:anywhere; }
+.gfo-person-text a:hover { text-decoration:underline; text-underline-offset:3px; }
+
+/* ── Nach der Unterschrift ─────────────────────────────────────────────── */
+.gfo-fertig .gfo-hero { padding:72px 0 96px; }
+.gfo-fertig-blatt { padding:64px 60px; border-radius:32px; text-align:center; background:linear-gradient(160deg, rgba(255,255,255,.95), rgba(242,248,255,.82)); border:1px solid rgba(40,141,250,.16); box-shadow:0 50px 110px -60px rgba(18,40,74,.5), inset 0 1px 0 #fff; }
+.gfo-fertig-zeichen { display:inline-grid; place-items:center; width:64px; height:64px; border-radius:50%; color:#1d4ed8; background:#e7f2ff; border:1px solid rgba(40,141,250,.3); }
+.gfo-fertig-name { margin-top:18px; font-family:var(--serif); font-weight:300; font-size:clamp(20px,2.4vw,28px); color:#1d4ed8; overflow-wrap:anywhere; }
+.gfo-fertig .gfo-lead { margin:20px auto 0; max-width:52ch; }
+.gfo-fertig-zahlung { margin-top:14px; font-size:16px; color:var(--tinte); }
+.gfo-fertig-knoepfe { margin:30px 0 22px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:14px; }
+.gfo-fertig-knoepfe .gfo-weiter { width:auto; margin:0; }
+.gfo-fertig-knoepfe .gfo-aendern { min-height:54px; padding:0 24px; font-size:16px; }
+
+/* ── Schmale Bildschirme ───────────────────────────────────────────────── */
+@media (max-width:1080px) { .gfo-weg { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:980px) { .gfo-hero-raster { grid-template-columns:minmax(0,1fr); gap:44px; } .gfo-investition { grid-template-columns:minmax(0,1fr); gap:24px; padding:40px 36px; } }
+@media (max-width:620px) {
+  .gfo-hero { padding:36px 0 16px; }
+  .gfo-lead { font-size:17px; }
+  .gfo-karte { padding:24px 20px 22px; border-radius:24px; }
+  .gfo-urkunde { padding:18px 18px 16px; }
+  .gfo-namen-zwei { grid-template-columns:minmax(0,1fr); }
+  .gfo-abschnitt { padding-top:76px; }
+  .gfo-kopf { margin-bottom:26px; }
+  .gfo-weg { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .gfo-schritt { display:grid; grid-template-columns:44px minmax(0,1fr); gap:0 14px; padding:22px 20px; }
+  .gfo-schritt-nr { grid-row:1 / span 3; font-size:36px; }
+  .gfo-schritt-dauer { margin-top:2px; }
+  .gfo-schritt > :not(.gfo-schritt-nr) { grid-column:2; }
+  .gfo-investition { padding:32px 24px; border-radius:24px; }
+  .gfo-bisher { grid-template-columns:minmax(0,1fr); padding:20px; }
+  .gfo .gaf-annahme { padding:26px 18px; border-radius:22px; }
+  .gfo-gewaehlt { flex-direction:column; align-items:flex-start; gap:14px; }
+  .gfo .gaf-haken-zeile { padding:15px 14px; gap:12px; }
+  .gfo-fertig-blatt { padding:44px 22px; border-radius:24px; }
+  .gfo-fertig-knoepfe { flex-direction:column; align-items:stretch; }
+  .gfo-fertig-knoepfe .gfo-aendern { justify-content:center; }
+}
+@media (prefers-reduced-motion:reduce) { .gfo-weiter { transition:none; } .gfo-weiter:hover { transform:none; } }
+/* Zwischen Tablet und kleinem Laptop ist die Glaskarte schmal: zweite und dritte Wahl untereinander. */
+@media (min-width:981px) and (max-width:1240px) { .gfo-namen-zwei { grid-template-columns:minmax(0,1fr); } }

@@ -43,6 +43,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { kapitalRuhenLage } from "@shared/fiaon-global-angebot-kapital-ruhen";
+import { garantieAufgehobenAus, GARANTIE_AUFGEHOBEN_TEXTE } from "@shared/fiaon-global-angebot-folge";
 import { sqlPool } from "./db-pool";
 import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { berlinToday } from "./fiaon-time";
@@ -1513,6 +1514,8 @@ export async function kapitalCGebuehrBerechnen(id: number, artRoh: unknown, ein:
 async function kapitalCAuszahlungEintragen(id: number, ein: any, wer: string): Promise<Ergebnis<{ ref: string; rechnungsnummer: string | null; betragCents: number; zahlungsseite: string | null; meldung: string; schon?: true }>> {
   const z = await angebotLesen({ id });
   if (!z) return nein("Dieses Kapital-Angebot gibt es nicht.", 404);
+  const aufgehoben = garantieAufgehobenAus(z.schalter);
+  if (aufgehoben) return nein(`${GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben)} — die Finanzierung läuft über die neue Gesellschaft.`, 409); // E-646
   const d = kapitalCDatenAus(z);
   const p = kapitalCAuszahlungPruefen({ status: String(z.status), angenommenAm: isoTag(z.angenommen_am), heute: berlinToday(), garantieErfuelltAm: isoTag(z.garantie_erfuellt_am), erstattungAusgeloest: !!z.erstattung_ausgeloest_am, fristBeginn: isoTag(z.frist_beginn) }, ein);
   const ref1 = String(z.auftrag_ref || d.ref);
@@ -1620,6 +1623,7 @@ export async function kapitalCSichtZurAkte(z: AngebotZeile): Promise<Record<stri
     };
   }));
   const w = kapitalCWahlAus(z);
+  const aufgehoben = garantieAufgehobenAus(z.schalter);
   const sicht = kapitalCMeinAuftrag({
     parameter: d.parameter, angenommenAm: isoTag(z.angenommen_am), teile: roh,
     garantieErfuelltAm: isoTag(z.garantie_erfuellt_am), erstattungAusgeloest: !!z.erstattung_ausgeloest_am,
@@ -1631,6 +1635,8 @@ export async function kapitalCSichtZurAkte(z: AngebotZeile): Promise<Record<stri
     garantieErfuelltAm: isoTag(z.garantie_erfuellt_am), erstattungCents: z.erstattung_cents != null ? Number(z.erstattung_cents) : null,
     startgespraech: null,
     ...sicht,
+    // E-646: Ein Folgevertrag hat die Garantie aufgehoben (Vermerk erst nach dessen Unterschrift) — Portal und Büro sagen genau das.
+    ...(aufgehoben ? { garantieAufgehoben: GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben), garantieSatz: GARANTIE_AUFGEHOBEN_TEXTE.kunde(aufgehoben), garantieZiel: GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben), seiteHinweis: GARANTIE_AUFGEHOBEN_TEXTE.kunde(aufgehoben), fristEnde: null } : {}),
   };
 }
 
@@ -1657,6 +1663,8 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
   }, { datum: ext.heute });
   const pa = kapitalCAuszahlungPruefen({ status: String(z.status), angenommenAm: isoTag(z.angenommen_am), heute: ext.heute, garantieErfuelltAm: isoTag(z.garantie_erfuellt_am), erstattungAusgeloest: !!z.erstattung_ausgeloest_am, fristBeginn: isoTag(z.frist_beginn) }, { datum: ext.heute });
   const name = kapitalCName(d.kunde);
+  // E-646: Hat ein Folgevertrag die Garantie aufgehoben, sagt die Zeile das, und Frist und Auszahlung sind hier gesperrt.
+  const aufgehoben = garantieAufgehobenAus(z.schalter);
   // E-474: Betrag nach der Wahl (offen und ohne fastTrackWahl: mit Fast-Track wie bisher) — die Leitung sieht die Wahl in der Zeile.
   const ftL = kapitalCMitFastTrack(par, w);
   const ftZeile = par.fastTrackWahl ? (w ? (ftL ? " · mit Fast-Track" : " · OHNE Fast-Track") : " · Fast-Track nach Wahl des Kunden") : "";
@@ -1708,9 +1716,10 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
     // E-512: Ruhetage der Garantiefrist — Gründe nach dem Wortlaut, den der Kunde angenommen hat (tempoFassung aus dem Annahmevermerk).
     ruhen: kapitalRuhenLage({ fassungC: true, ruhenErweitert: kapitalCRuhenErweitert(par), datenVomKunden: !!par.datenVomKunden, status: String(z.status),
       fristBeginn: isoTag(z.frist_beginn), fristEnde: isoTag(z.frist_ende), hemmungTage: Number(z.frist_hemmung_tage || 0),
-      garantieErfuellt: !!z.garantie_erfuellt_am, erstattung: !!z.erstattung_ausgeloest_am, verlauf: json<any[]>(z.verlauf, []) }),
+      garantieErfuellt: !!z.garantie_erfuellt_am, erstattung: !!z.erstattung_ausgeloest_am, verlauf: json<any[]>(z.verlauf, []), ...(aufgehoben ? { aufgehoben: GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben) } : {}) }),
+    ...(aufgehoben ? { garantieAufgehoben: GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben) } : {}),
     knoepfe: {
-      buergschaft: p2.ok ? null : p2.error, auszahlung: pa.ok ? null : pa.error,
+      buergschaft: p2.ok ? null : p2.error, auszahlung: aufgehoben ? `${GARANTIE_AUFGEHOBEN_TEXTE.buero(aufgehoben)} — die Finanzierung läuft über die neue Gesellschaft.` : pa.ok ? null : pa.error,
       meilenstein: "Kapital-Angebot (Fassung C): Knöpfe „Gesellschaft eingetragen“ und „Finanzierung ausgezahlt“ im Block des Angebots.", erstattung: "Kapital-Angebot: die Garantie (Ziffer 4) klärt die Leitung.", garantie: "Kapital-Angebot: die Garantie (Ziffer 4) klärt die Leitung.", hemmung: "Kapital-Angebot: Ruhezeiten bitte im Verlauf festhalten.",
       aendern: String(z.status) === "offen" ? "Ändern per Skript (scripts/angebot-kapital-anlegen.ts)" : "Nur solange das Angebot offen ist.",
       ...(pruef ? pruef.knoepfe : {}),

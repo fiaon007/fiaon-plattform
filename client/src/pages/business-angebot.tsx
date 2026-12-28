@@ -67,6 +67,10 @@ const BusinessAngebotFirma = lazy(() => import("@/pages/business-angebot-firma")
 // E-312: Das OFFENE Begleit-Angebot für Bestandskunden (art „begleit“) — eigene Seite, eigener Chunk.
 const BusinessAngebotBegleit = lazy(() => import("@/pages/business-angebot-begleit"));
 import type { BegleitKundenSicht } from "@shared/fiaon-global-angebot-begleit";
+// E-646: Der OFFENE Folgevertrag für eine neue Gesellschaft (art „folge“) und seine Ansicht nach der Unterschrift — eigener Chunk.
+const BusinessAngebotFolge = lazy(() => import("@/pages/business-angebot-folge"));
+const FolgeFertigAnsicht = lazy(() => import("@/pages/business-angebot-folge").then((m) => ({ default: m.FolgeFertigAnsicht })));
+import type { FolgeFertig, FolgeKundenSicht } from "@shared/fiaon-global-angebot-folge";
 // E-384: Das OFFENE Kooperationsangebot (art „koop“) — eigene Seite, eigener Chunk.
 const BusinessAngebotKoop = lazy(() => import("@/pages/business-angebot-koop"));
 import type { KoopKundenSicht } from "@shared/fiaon-global-angebot-koop";
@@ -423,6 +427,10 @@ export default function BusinessAngebot() {
   }
 
   if (fertig) {
+    // E-646: Folgevertrag — die ruhige eigene Ansicht (ohne Website-Menü, ohne Zahlung).
+    if ((fertig as { art?: string }).art === "folge") {
+      return <Suspense fallback={<AngebotLaedt />}><FolgeFertigAnsicht f={fertig as unknown as FolgeFertig} /></Suspense>;
+    }
     const fc = fertig as Fertig & { variante?: string; privat?: unknown };
     if (fc.variante === "privat" && fc.privat) {
       return <Suspense fallback={<AngebotLaedt />}><KapitalCFertig f={fc as unknown as import("@/pages/business-angebot-kapital-c").KapitalCFertigDaten} /></Suspense>;
@@ -518,6 +526,16 @@ export default function BusinessAngebot() {
     return (
       <Suspense fallback={<AngebotLaedt />}>
         <BusinessAngebotBegleit sicht={begleit} token={token}
+          onAngenommen={(j) => { setFertig(j as Fertig); window.scrollTo({ top: 0 }); }}
+          onNeuLaden={() => { void laden(beginn, tagFuerVertrag, jahresbetreuung); }} />
+      </Suspense>
+    );
+  }
+  const folge = sicht as unknown as FolgeKundenSicht;
+  if (folge.art === "folge" && folge.status === "offen") {
+    return (
+      <Suspense fallback={<AngebotLaedt />}>
+        <BusinessAngebotFolge sicht={folge} token={token}
           onAngenommen={(j) => { setFertig(j as Fertig); window.scrollTo({ top: 0 }); }}
           onNeuLaden={() => { void laden(beginn, tagFuerVertrag, jahresbetreuung); }} />
       </Suspense>

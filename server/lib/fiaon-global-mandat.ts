@@ -422,7 +422,7 @@ export async function globalMandateListe(): Promise<Record<string, unknown>> {
       const fassung = String(a.fassung || "");
       return {
         id: Number(a.id), angebotRef: String(a.angebot_ref), status: String(a.status),
-        art: fassung.startsWith("IA-FIRMA") ? "firma" : fassung.startsWith("IA-BEGLEIT") ? "begleit" : fassung.startsWith("IA-KOOP") ? "koop" : fassung.startsWith("IA-KAPITAL") ? "kapital" : "individuell",
+        art: fassung.startsWith("IA-FIRMA") ? "firma" : fassung.startsWith("IA-BEGLEIT") ? "begleit" : fassung.startsWith("IA-FOLGE") ? "folge" : fassung.startsWith("IA-KOOP") ? "koop" : fassung.startsWith("IA-KAPITAL") ? "kapital" : "individuell",
         kunde: k.name,
         firma: k.firma,
         gueltigBis: tag(a.gueltig_bis), angenommenAm: iso(a.angenommen_am), personId: a.person_id != null ? Number(a.person_id) : null,

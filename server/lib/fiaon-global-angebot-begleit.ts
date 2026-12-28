@@ -551,6 +551,8 @@ export async function angebotTeilZahlungsKontext(a: { ref?: unknown; payment_ref
       zielWochen: KC.kapitalCParameterAus(json<any>(t.parameter, {})).zielWochen,
       // E-506: bestehende Gesellschaft — Teil 2 hängt an „übernommen und bankfertig“, nicht an der Eintragung.
       bestand: ((b) => (b ? (b.erfolgBei === "buergschaft" ? ("buergschaft" as const) : true) : false))(KC.kapitalCParameterAus(json<any>(t.parameter, {})).bestand),
+      // E-651: Honorar erst mit dem Eingang der Finanzierung — die Seite nennt diesen Anlass.
+      beiAuszahlung: KC.kapitalCHonorarBeiAuszahlung(KC.kapitalCParameterAus(json<any>(t.parameter, {}))),
     });
     return {
       auge: "FIAON Global · Ihr Auftrag",

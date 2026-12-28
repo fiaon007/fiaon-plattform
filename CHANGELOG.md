@@ -20,6 +20,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Abnahme:** Auf dem fertigen Bau über alle 64 Adressen gemessen. Lesbarkeit: 67.396 Textzeilen am Handy und am PC und 36.704 Zeilen auf den Bühnen mit laufendem Film in zwölf Fenstergrößen, keine zu schwach. Überläufe: 199.521 Texte in zwölf Breiten, keiner ragt heraus. Rechner: 684 Zustände mit höchsten und niedrigsten Eingaben, nichts abgeschnitten. Alles, was erst nach einem Klick erscheint (Reiter, Musterblätter, Fragen, Menü): 9.436 Zustände mit 327.603 Textzeilen in sieben Breiten, keine abgeschnitten. Schwebender Knopf: an 362 Stellen richtig. Erstbesuch mit Cookie-Fenster: Die Überschrift bleibt in 14 von 15 Fenstergrößen frei, nur bei 320 × 568 Pixeln nicht ganz. Zahlen Deutsch gegen Englisch: 4.753 Textpaare, keine Abweichung in der Sache. Volle Kette grün: neun Prüfprogramme, `vite`, `tsc` 183 wie vorher, Server-Bündel, Backticks, eslint 0. `pruef-global-leitfaden` meldet nur die drei schon bekannten Wörter in der Pressemappe (E-637).
 - **Wo:** `shared/fiaon-felder/` (Seiten, Register, Worte, Typen, Köpfe), `client/src/components/felder/` (Bausteine und Werkzeuge), `client/src/styles/felder.css`, `client/src/styles/felder-uebersicht.css`, `client/src/components/site/GlobalFuss.tsx`, `client/public/felder/`, `scripts/pruef-felder.ts`, `scripts/pruef-felder-en.ts`, `scripts/pruef-global-leitfaden.ts`.
 
+## 28.12.2026 — E-651: Erfolgshonorar erst mit dem Eingang der Finanzierung, als Ausnahme für ein einzelnes Angebot
+
+- **Was:** Ein Kapital-Angebot (Privatperson) kann jetzt einen Schalter tragen: Das Erfolgshonorar wird erst fällig, wenn die Finanzierung auf dem Geschäftskonto der Gesellschaft eingegangen ist. Kommt es nicht zur Auszahlung, entfällt es. Der Betrag bleibt gleich.
+- **Warum:** Entscheidung der Leitung für einen einzelnen Fall. Bisher ging das nur als Zusage neben dem Vertrag.
+- **Unverändert:** Die Regel für alle anderen und für jedes neue Angebot: Das Erfolgshonorar wird mit der Eintragung der Gesellschaft fällig. Der Schalter ist nie von selbst an. Ohne ihn bleibt jeder Text Zeichen für Zeichen gleich (3.840 Vergleichsfassungen, vorher und nachher dieselbe Prüfsumme).
+- **Dahinter:** Mit Schalter folgen Vertrag (Ziffer 6 Absatz 2), Angebotsseite, Übersicht über dem Knopf, „Mein Auftrag“, Zahlungsseite, Rechnungszeile und Aufgaben. Im Chefbüro heißt der Knopf dann „Finanzierung eingegangen“ und bleibt gesperrt, bis „Finanzierung ausgezahlt“ eingetragen ist. So kann keine Rechnung zu früh entstehen.
+- **Abnahme:** Neuer Prüfstand mit 47 Prüfungen, 7 von 7 absichtlich eingebaute Fehler gefunden.
+- **Wo:** `shared/fiaon-global-angebot-kapital-c.ts` (`erfolgBeiAuszahlung`), `server/lib/fiaon-global-angebot-kapital-c.ts`, `scripts/pruef-honorar-auszahlung-e651.ts`.
+
 ## 28.12.2026 — E-646, dritte Scheibe: Folgevertrag ohne eigenes Kästchen zu Ziffer 6
 
 - **Was:** Auf der Seite des Folgevertrags stand bei der Unterschrift ein eigener Baustein „Zu Ziffer 6“ mit einem Pflicht-Kästchen. Er ist weg. Der Kunde bestätigt „Vertrag gelesen und einverstanden“ und unterschreibt.

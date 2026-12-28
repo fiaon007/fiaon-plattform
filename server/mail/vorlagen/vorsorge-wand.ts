@@ -24,3 +24,22 @@ export function vorsorgeMailWand(text: string): string[] {
   for (const w of wandPruefen(t)) if (w.art !== "floskel") funde.push(`Wortwand: ${w.treffer}`);
   return funde;
 }
+
+/**
+ * E-655 (28.12.2026): Die Wand der Mail „Bonität stärken“ (vorsorge_bonitaet). Kredit und Finanzierung dürfen hier vorkommen — als Wunsch
+ * des Lesers, nie als Zusage: Es muss dastehen, dass im Gespräch keine Kredite vermittelt werden, und wer das Gespräch führt.
+ * Alles andere bleibt so streng wie oben; Absicherung und Kredit stehen nie in einem Satz (§ 492a BGB, § 7a Abs. 5 VVG).
+ */
+export function bonitaetMailWand(text: string): string[] {
+  const t = String(text ?? "");
+  const funde = vorsorgeMailWand(t).filter((f) => f !== "Finanzierung oder Kredit");
+  if (!/Kredite werden in diesem Gespräch nicht vermittelt/.test(t)) funde.push("es fehlt: keine Kreditvermittlung");
+  if (!/selbstständiger Partner/.test(t)) funde.push("es fehlt: wer das Gespräch führt");
+  if (!/festen Betrag je Termin/.test(t)) funde.push("es fehlt: FIAON bekommt einen Betrag je Termin");
+  for (const satz of t.split(/(?<=[.!?])\s+|\n+/)) {
+    if (/kredit|finanzierung/i.test(satz) && /versicherung|absicherung|vorsorge/i.test(satz)) funde.push("Kredit und Absicherung in einem Satz");
+  }
+  if (/\b(zusage|bewilligt|genehmigt|sofortkredit|ohne schufa|schufa-?frei|sicher(?:er|en)? kredit|wir finanzieren|wir vermitteln)/i.test(t)) funde.push("Kredit-Versprechen");
+  if (/(verbessert|steigt|erhöht|stärkt)[^.!?]{0,30}\b(score|bonität)|\b(score|bonität)\b[^.!?]{0,30}\b(steigt|verbessert sich)/i.test(t)) funde.push("Versprechen zur Bonität");
+  return funde;
+}

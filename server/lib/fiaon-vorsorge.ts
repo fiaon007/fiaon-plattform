@@ -174,6 +174,18 @@ export async function hatBezahltesPaket(personId: number): Promise<boolean> {
   return !!r;
 }
 
+/**
+ * E-655 (28.12.2026): Wer über den persönlichen Link buchen darf — Kunden mit bezahltem Paket und jeder, dem wir die Einladung wirklich
+ * geschickt haben (auch ohne Paket). Die Karte im Kundenbereich bleibt den zahlenden Kunden.
+ */
+export async function darfTerminseite(personId: number, kontext: VorsorgeKontext): Promise<boolean> {
+  if (await hatBezahltesPaket(personId)) return true;
+  if (kontext === "karte") return false;
+  const [r] = (await sqlPool`
+    SELECT 1 AS ja FROM fiaon_mail_log WHERE person_id = ${personId} AND event IN ('vorsorge_ueberblick', 'vorsorge_bonitaet') AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt' LIMIT 1`) as any[];
+  return !!r;
+}
+
 /** E-617: Ist die Terminseite für Kunden geöffnet? Nur „1“ öffnet; fehlt die Zeile oder klemmt das Lesen, bleibt sie zu. */
 export async function vorsorgeSeiteOffen(): Promise<boolean> {
   try {
@@ -262,12 +274,13 @@ export async function vorsorgeLage(personId: number, opts: { kontext: VorsorgeKo
   const { stand, termin } = await standLesen(personId);
   // E-617: Ein stehender Termin ist immer zu sehen, zu verschieben und abzusagen — auch wenn ihn das Team am Telefon vereinbart hat
   // (ohne Stufenpaket) oder inzwischen eine Sperre dazukam. Neu buchen lässt sich dann nichts.
-  const darfBuchen = (await hatBezahltesPaket(personId)) && !kandidat.sperrCodes.some((c) => c !== "kontakt");
+  const darfSeite = await darfTerminseite(personId, opts.kontext);
+  const darfBuchen = darfSeite && !kandidat.sperrCodes.some((c) => c !== "kontakt");
   if (termin && !darfBuchen) {
     const seins = partnerZeilen.filter((z) => Number(z.id) === termin.angebotId);
     return { ...leer, zeigen: true, hinweis: null, stand, termin, partner: await Promise.all(seins.map((z) => partnerFuerKunde(z, jetzt))) };
   }
-  if (!(await hatBezahltesPaket(personId))) return leer;
+  if (!darfSeite) return leer;
   // E-617: Bis Justin die Seite für Kunden öffnet, zeigt sie nur einen stehenden Termin (oben) — die Karte bleibt still.
   if (!(await vorsorgeSeiteOffen())) return { ...leer, hinweis: opts.kontext === "karte" ? null : VORSORGE_TEXTE.keinPartner };
   const hart = kandidat.sperrCodes.filter((c) => c !== "kontakt");
@@ -311,7 +324,7 @@ export async function vorsorgeUeberblickSpeichern(personId: number, themenRoh: u
   await ensureVorsorgeTabellen();
   const jetzt = meta.jetzt ?? new Date();
   const k = await koopKandidat(personId, sqlPool, jetzt);
-  if (!k || !(await hatBezahltesPaket(personId)) || k.sperrCodes.some((c) => c !== "kontakt")) {
+  if (!k || !(await darfTerminseite(personId, kontextVon(meta.quelle))) || k.sperrCodes.some((c) => c !== "kontakt")) {
     return { ok: false, status: 409, error: k ? hinweisFuer(k.sperrCodes.filter((c) => c !== "kontakt")) : VORSORGE_TEXTE.nichtMoeglich };
   }
   const erlaubt = await themenAusPartnern(await koopVorsorgePartner(jetzt));
@@ -332,7 +345,7 @@ export async function vorsorgeBuchen(personId: number, roh: Record<string, unkno
   const angebotId = Number(roh.angebotId);
   const partnerZeilen = await koopVorsorgePartner(jetzt);
   if (!partnerZeilen.some((z) => Number(z.id) === angebotId)) return { ok: false, status: 404, error: vorsorgeFehlerText("partner") };
-  if (!(await hatBezahltesPaket(personId))) return { ok: false, status: 409, error: VORSORGE_TEXTE.nichtMoeglich };
+  if (!(await darfTerminseite(personId, kontextVon(meta.quelle)))) return { ok: false, status: 409, error: VORSORGE_TEXTE.nichtMoeglich };
   if (!(await vorsorgeSeiteOffen())) return { ok: false, status: 409, error: VORSORGE_TEXTE.keinPartner };
   const k = await koopKandidat(personId, sqlPool, jetzt);
   if (!k) return { ok: false, status: 404, error: VORSORGE_TEXTE.nichtMoeglich };

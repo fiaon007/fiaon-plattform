@@ -167,7 +167,9 @@ export type MakeEventType =
   // Selbstbuchung beim Partner). Nur über den Motor, nur nach Justins Freigabe im Mailwerk (Tür unten: vorsorgeTuerSperre).
   | "vorsorge_ueberblick"
   // E-617 (21.12.2026): die EINE Erinnerung dazu — dieselbe Freigabe, dieselbe Tür.
-  | "vorsorge_erinnerung";
+  | "vorsorge_erinnerung"
+  // E-655 (28.12.2026): „Bonität stärken“ — die Einladung im großen Kreis „privat“ (Kunden, Anträge, Leads). Dieselbe Tür.
+  | "vorsorge_bonitaet";
 
 export interface MakeWebhookPayload {
   email: string;
@@ -427,12 +429,12 @@ export async function sendMakeWebhookMitGrund(
   // koopKandidat und die Werbe-Regel des Menschen). Anders als beim Auskunft-Angebot lässt diese Tür bei einer Störung NICHT
   // durch: Die Mail ist nie dringend — im Zweifel geht sie morgen.
   // E-617: Die Erinnerung geht durch dieselbe Tür (nur wer die erste Mail bekam, genau einmal).
-  if (!payload.test && (eventType === "vorsorge_ueberblick" || eventType === "vorsorge_erinnerung")) {
+  if (!payload.test && (eventType === "vorsorge_ueberblick" || eventType === "vorsorge_erinnerung" || eventType === "vorsorge_bonitaet")) {
     let sperre: string | null;
     try {
       const { vorsorgeTuerSperre } = await import("./lib/fiaon-vorsorge-einladung");
       const personId = payload.person_id != null && Number(payload.person_id) > 0 ? Number(payload.person_id) : await personAusNutzlast(payload);
-      sperre = await vorsorgeTuerSperre(personId, eventType === "vorsorge_erinnerung" ? "erinnerung" : "erste");
+      sperre = await vorsorgeTuerSperre(personId, eventType === "vorsorge_erinnerung" ? "erinnerung" : "erste", eventType);
     } catch (e) {
       sperre = `Sperre: Prüfung nicht möglich (${e instanceof Error ? e.message.slice(0, 120) : "unbekannt"}) — nicht verschickt.`;
     }
@@ -545,7 +547,7 @@ export async function sendMakeWebhookMitGrund(
   // E-484 (06.11.2026): die Sammelmitteilung des Auszahlungsplans ebenso — ohne Make-Szenario. Über Make antwortete
   // dort womöglich ein Router mit 200 ohne Zweig, und die Abrechnungen stünden als zugestellt, ohne dass eine Mail kam.
   // E-487 (09.11.2026): „Ihr Vorsorge-Überblick“ ebenso — Make hat kein Szenario dafür (ein 200 ohne Zweig wäre eine Mail, die nie kam).
-  const nurMotor = ["auskunft_angebot", "auskunft_kundenpreis", "auskunft_zahlung_erinnerung", "schufa_requested", "schufa_approved", "schufa_rejected", "vertrag_bestaetigung", "finanzauswertung_bereit", "finanzauswertung_mitarbeiter", "agent_auszahlungsplan_stand", "vorsorge_ueberblick", "vorsorge_erinnerung"].includes(eventType)
+  const nurMotor = ["auskunft_angebot", "auskunft_kundenpreis", "auskunft_zahlung_erinnerung", "schufa_requested", "schufa_approved", "schufa_rejected", "vertrag_bestaetigung", "finanzauswertung_bereit", "finanzauswertung_mitarbeiter", "agent_auszahlungsplan_stand", "vorsorge_ueberblick", "vorsorge_erinnerung", "vorsorge_bonitaet"].includes(eventType)
     || ((eventType === "payment_details" || eventType === "payment_confirmed" || eventType === "claim_received") && auskunftZeile);
   if ((schalter.weg === "direkt" && !schalter.ausnahmen.has(eventType)) || nurMotor) {
     const motor = await import("./mail/motor");
@@ -667,7 +669,7 @@ const PRIVATLINIE_PERSON = new Set<string>([
   // Leistungen und Fragen eines bezahlten Stufenpakets — das hat ein Global-Kunde per Regel nicht
   "onboarding_einladung", "konto_karte_einladung", "abo_verlaengerung_frage",
   // Werbung der Privatlinie (E-487: dazu „Ihr Vorsorge-Überblick“ — der Kreis schließt Global schon aus; das hier fängt jeden Weg)
-  "auskunft_angebot", "nicht_erreicht_termin", "lead_followup", "lead_application_link", "vorsorge_ueberblick", "vorsorge_erinnerung",
+  "auskunft_angebot", "nicht_erreicht_termin", "lead_followup", "lead_application_link", "vorsorge_ueberblick", "vorsorge_erinnerung", "vorsorge_bonitaet",
   // E-401 (5/6): Maras Terminlink nach 2× nicht erreicht — Privatberatung, nie an Global-Kunden.
   "nicht_erreicht_zweimal",
   // E-406 B1: Maras Mail zur frisch fälligen Rate (mit Rückruf-Angebot) — Zusatz zur Zahlungspost, nie an Global-Kunden.

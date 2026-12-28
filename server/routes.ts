@@ -743,7 +743,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // E-617: Gespräch beim Vorsorge-Partner — Erinnerungen an den Kunden (Vortag, eine Stunde vorher), Morgenüberblick an den Partner.
     tageslauf('koop_gespraech', async () => await (await import('./lib/fiaon-partner-gespraech')).gespraechLauf(), 10 * 60 * 1000, { beimStartNach: 240_000 });
     tageslauf('koop_liefer_lauf', async () => await (await import('./lib/fiaon-koop-lieferung')).koopLieferLauf(), 60 * 60 * 1000, { beimStartNach: 720_000 });
-    // 🛡 E-487 (09.11.2026): Maras Mail „Ihr Vorsorge-Überblick“ — alle 30 Minuten, 09–19 Uhr Berlin, höchstens 60 am Tag,
+    // 🛡 E-487 (09.11.2026): Maras Mail „Ihr Vorsorge-Überblick“ — alle 30 Minuten; Deckel und Sendezeit je Kreis (E-655: vorsorgeTagesdeckel, vorsorgeFenster),
     //    je Mensch eine. Tut NICHTS, bis Justin im Chefbüro › Mailwerk freigibt (vorsorge_mail_an = 1).
     tageslauf('vorsorge_mail', async () => await (await import('./lib/fiaon-vorsorge-einladung')).vorsorgeTakt(), 30 * 60 * 1000, { beimStartNach: 780_000 });
   });

@@ -472,6 +472,12 @@ const ZUSATZ: Partial<Record<MakeEventType, EventZusatz>> = {
     klartext: "Werbung (FIAON-eigene Leistung): Maras eine Erinnerung an die Themenseite, sieben Tage nach der Einladung, nur ohne Termin und ohne „kein Interesse“. Nur nach Freigabe im Mailwerk.",
     vonHand: false, pflichtFelder: ["link", "abmelde_url"],
   },
+  // E-655 (28.12.2026): die Einladung im großen Kreis.
+  vorsorge_bonitaet: {
+    gruppe: "konto", zielgruppe: "kunde", rollen: ["admin"],
+    klartext: "Werbung: Maras Einladung „Bonität stärken“ an Kunden, Antragsteller und Leads in Deutschland, mit persönlichem Link (30 Tage) zu einem kostenlosen Gespräch beim Partner. Keine Kreditvermittlung. Nur nach Freigabe im Mailwerk, je Mensch einmal, nie bei Abmeldung, Stopp, Sperre oder Kündigung.",
+    vonHand: false, pflichtFelder: ["anrede", "link", "abmelde_url"],
+  },
   auskunft_angebot: {
     gruppe: "dokumente", zielgruppe: "kunde", rollen: ["admin", "vertriebsleiter", "agent", "onboarding", "inkasso"],
     klartext: "Werbung: das Angebot der Bonitätsauskunft (Preis je Paketstand, Auskunfteien je Land, Knopf zum Beauftragen). Nie an Käufer, nie bei Werbe- oder Vertriebssperre oder Kündigung; automatisch nur an Kunden ab dem 02.09.2026 (§ 7 Abs. 3 UWG).",

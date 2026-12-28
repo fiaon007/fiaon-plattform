@@ -336,8 +336,11 @@ export function mailHtml(b: MailBaustein): string {
 <style>
   :root{color-scheme:light only;supported-color-schemes:light only}
   /* Gmail, Apple Mail und Outlook im Dunkelmodus: Text bleibt dunkel, Grund bleibt hell. */
+  @media only screen and (max-width: 640px) { .fiaon-rahmen { width:100% !important; } .fiaon-aussen { padding-left:4px !important; padding-right:4px !important; } .fiaon-rand { padding-left:18px !important; padding-right:18px !important; } }
   @media (prefers-color-scheme: dark) {
     .fiaon-karte, .fiaon-karte td { background-color:#ffffff !important; }
+    .fiaon-karte td.fiaon-kopf { background-color:${NAVY} !important; }
+    .fiaon-karte .fiaon-kopf td { background-color:transparent !important; }
     .fiaon-text, .fiaon-text font { color:#1f2937 !important; }
   }
   [data-ogsc] .fiaon-text, [data-ogsc] .fiaon-text font { color:#1f2937 !important; }
@@ -352,11 +355,11 @@ export function mailHtml(b: MailBaustein): string {
        schon. Ergebnis: heller Text auf hellem Grund. Eine reine Farbe
        invertiert Gmail zusammen mit dem Text, beides bleibt lesbar. -->
   <table role="presentation" cellpadding="0" cellspacing="0" width="100%" bgcolor="#f0f4fa" style="background-color:#f0f4fa;">
-    <tr><td align="center" style="padding:30px 12px 44px;">
+    <tr><td class="fiaon-aussen" align="center" style="padding:30px 12px 44px;">
 
-      <table role="presentation" class="fiaon-karte" cellpadding="0" cellspacing="0" width="600" bgcolor="#ffffff" style="width:600px;max-width:100%;background-color:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 6px 28px rgba(15,32,68,.10);">
+      <table role="presentation" class="fiaon-karte fiaon-rahmen" cellpadding="0" cellspacing="0" width="600" bgcolor="#ffffff" style="width:600px;max-width:100%;background-color:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 6px 28px rgba(15,32,68,.10);">
 
-        <tr><td style="background:${NAVY};background-image:linear-gradient(135deg,#12264f,${NAVY_TIEF});padding:26px 34px;">
+        <tr><td class="fiaon-kopf fiaon-rand" style="background:${NAVY};background-image:linear-gradient(135deg,#12264f,${NAVY_TIEF});padding:26px 34px;">
           <table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>
             <td style="line-height:0;">${markeMailImg(b.bereich === "business" ? "global-weiss" : "weiss", 21)}</td>
             <td align="right" style="font:400 12px/1 ${SCHRIFT};color:#93c5fd;">${b.kopfSatz ?? KOPF_SATZ}</td>
@@ -364,7 +367,7 @@ export function mailHtml(b: MailBaustein): string {
         </td></tr>
         ${hero}
 
-        <tr><td style="padding:34px 34px 26px;">
+        <tr><td class="fiaon-rand" style="padding:34px 34px 26px;">
             ${marke}
             <h1 style="margin:0 0 18px;font:700 25px/1.3 ${SCHRIFT};color:${NAVY};letter-spacing:-.01em;">${b.titel}</h1>
             ${absaetze}${b.signatur && !b.signaturUnten ? `\n            ${b.signatur}` : ""}
@@ -377,9 +380,9 @@ export function mailHtml(b: MailBaustein): string {
         </td></tr>
         ${ziel}
 
-        <tr><td style="padding:0 34px;"><div style="height:1px;background:${LINIE};"></div></td></tr>
+        <tr><td class="fiaon-rand" style="padding:0 34px;"><div style="height:1px;background:${LINIE};"></div></td></tr>
 
-        <tr><td style="padding:22px 34px 30px;">
+        <tr><td class="fiaon-rand" style="padding:22px 34px 30px;">
           <p style="margin:0 0 10px;font:400 13px/1.6 ${SCHRIFT};color:${LEISE};">
             ${b.du ? "Fragen? Antworte einfach auf diese E-Mail — sie landet direkt bei uns." : r.fragen}
           </p>

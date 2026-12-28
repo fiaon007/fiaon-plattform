@@ -28,6 +28,7 @@
 import type { MailBaustein } from "../geruest";
 import { signaturHtml, maraKundendienst } from "../../lib/fiaon-signatur";
 import { WIDERSPRUCH_SATZ } from "./auskunft-verkauf";
+import { GESPRAECH_KREDIT_HINWEIS } from "@shared/fiaon-partner-gespraech";
 
 /** Maras Karte im Kundendienst-Rahmen (welcome@, ohne „FIAON Global“) — mit Abstand zum Knopf darunter. */
 const MARA_KARTE = maraKundendienst({ name: "Mara Lindner", rolle: "Digitale Assistentin", team: "FIAON Welcome-Team", email: "welcome@fiaon.com" });
@@ -55,6 +56,31 @@ export const VORSORGE_VORLAGEN: Record<string, MailBaustein> = {
     fussnote: `Der Link ist persönlich und 30 Tage gültig, bitte geben Sie ihn nicht weiter. ${WIDERSPRUCH_SATZ} Den Abmeldelink finden Sie ganz unten in dieser E-Mail.`,
     abmeldeUrl: "{{params.abmelde_url}}",
     rechtsSatz: "FIAON empfiehlt keine Versicherungen oder Geldanlagen und bekommt dafür keine Provision.",
+  },
+  // E-655 (28.12.2026): der große Kreis „privat“ (Kunden, Anträge, Leads) — Thema Bonität und Privatkredit. Ehrlich, weil das Gespräch
+  // KEINE Kreditberatung ist (die braucht eine eigene Erlaubnis, § 34k GewO): Die Mail nennt den Wunsch, zeigt den ersten
+  // Schritt (den eigenen Monat ansehen) und sagt klar, was dort nicht passiert. Absicherung und Kredit werden nie verknüpft
+  // (§ 492a BGB, § 7a Abs. 5 VVG). Wortwand: bonitaetMailWand in ./vorsorge-wand.ts.
+  vorsorge_bonitaet: {
+    betreff: "Bonität stärken: Ihr kostenloses Gespräch über Ihre Finanzen",
+    preheader: "Privatkredit oder Finanzierung im Kopf? Der erste Schritt ist ein Blick auf Ihren Monat.",
+    titel: "Erst die Bonität stärken, dann finanzieren",
+    marke: "Kostenloses Gespräch",
+    kopfSatz: "Ihre Themenseite",
+    absaetze: [
+      "{{params.anrede}}, hier ist Mara, die digitale Assistentin von FIAON.",
+      "Sie denken über einen Privatkredit oder eine Finanzierung nach, oder Sie möchten Ihre Bonität verbessern? <b>Dann beginnt es mit Ihrem Monat.</b> Bei einer Kreditanfrage zählt, was hereinkommt, was fest abgeht und was am Ende übrig bleibt.",
+      "Genau das können Sie jetzt in einem kostenlosen Gespräch ordnen: Wohin fließt Ihr Geld? Welche Verträge haben Sie doppelt? Wie bleibt jeden Monat etwas übrig?",
+      "Das Gespräch führt ein selbstständiger Partner aus unserem Netzwerk für Sparen, Absicherung und Vorsorge. Wer das ist, sehen Sie auf der Seite mit Bild, bevor Sie etwas bestätigen. Kredite werden in diesem Gespräch nicht vermittelt. Alles ist freiwillig.",
+      "Thema antippen, Zeit aussuchen, fertig.",
+      "Freundliche Grüße",
+    ],
+    signatur: KARTE_HTML,
+    signaturText: "Mara Lindner\nDigitale Assistentin · FIAON Welcome-Team\nwelcome@fiaon.com",
+    knopf: { text: "Kostenlosen Termin aussuchen", url: "{{params.link}}" },
+    fussnote: `Sie bekommen diese E-Mail, weil Sie Kunde bei FIAON sind, einen Antrag gestellt oder sich bei uns eingetragen haben. Der Link ist persönlich und 30 Tage gültig, bitte geben Sie ihn nicht weiter. ${WIDERSPRUCH_SATZ} Den Abmeldelink finden Sie ganz unten in dieser E-Mail.`,
+    abmeldeUrl: "{{params.abmelde_url}}",
+    rechtsSatz: `${GESPRAECH_KREDIT_HINWEIS} FIAON empfiehlt keine Versicherungen oder Geldanlagen und bekommt keine Provision, sondern vom Gesprächspartner einen festen Betrag je Termin.`,
   },
   // E-617 (21.12.2026): die eine Erinnerung — sieben Tage später, nur ohne Termin und ohne „kein Interesse“.
   vorsorge_erinnerung: {

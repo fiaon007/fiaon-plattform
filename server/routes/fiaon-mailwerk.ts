@@ -238,7 +238,7 @@ router.post("/chef/mailwerk/vorsorge/pruefversand", requireChef("geschaeftsfuehr
   try {
     const { vorsorgePruefversand } = await import("../lib/fiaon-vorsorge-einladung");
     // Gutachten 09.11.: nur an die gespeicherte Testadresse, immer mit Beispielnamen (vorsorgePruefAdresse, VORSORGE_MUSTER).
-    const r = await vorsorgePruefversand(req.body?.an);
+    const r = await vorsorgePruefversand(req.body?.an, req.body?.kreis);
     if (r.ok) await chefProtokoll(req, "vorsorge-mail:pruefversand", r.meldung);
     res.status(r.ok ? 200 : 400).json(r);
   } catch (err) {

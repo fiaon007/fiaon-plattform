@@ -183,7 +183,7 @@ async function main() {
   ok(S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(8) }, "gruen", jetztE) && !S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(6) }, "gruen", jetztE) && !S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(25) }, "gruen", jetztE)
     && !S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(8), erinnert: true }, "gruen", jetztE) && !S.vorsorgeErinnerungFaellig({ ...sauber, versandt: true, versandtAm: vorT(8), kontaktKuerzlich: true }, "gruen", jetztE) && !S.vorsorgeErinnerungFaellig(sauber, "gruen", jetztE), "Erinnerung: genau eine, 7 bis 21 Tage nach der ersten Mail, nie nach Termin oder Nein");
   ok(["", "DE", "deu", " Deutschland ", "germany"].every((l) => S.vorsorgeLandOk(l)) && !["AT", "CH", "AUT", "ÖSTERREICH", "LI"].some((l) => S.vorsorgeLandOk(l)), "Land: Deutschland oder kein Hinweis — AT/CH nie");
-  ok(Object.keys(S.VORSORGE_SPERRGRUND_TEXT).length === 20 && faelle.every(([, , g]) => g in S.VORSORGE_SPERRGRUND_TEXT), "jeder Sperrgrund hat einen Satz für das Chefbüro");
+  ok(Object.keys(S.VORSORGE_SPERRGRUND_TEXT).length === 21 && faelle.every(([, , g]) => g in S.VORSORGE_SPERRGRUND_TEXT), "jeder Sperrgrund hat einen Satz für das Chefbüro");
   ok(S.vorsorgeKreisAus("gruen_gelb") === "gruen_gelb" && S.vorsorgeKreisAus(" GRUEN_GELB ") === "gruen_gelb" && S.vorsorgeKreisAus("alle") === "alle" && S.vorsorgeKreisAus("jeder") === "gruen" && S.vorsorgeKreisAus(undefined) === "gruen", "Kreis: unbekannt heißt der engere („gruen“)");
   const leerE = S.vorsorgeEinstellungenAus({});
   ok(leerE.an === false && leerE.kreis === "gruen" && leerE.freigabe === null, "Vorgabe AUS: ohne Zeile geht nichts raus");
@@ -280,18 +280,64 @@ async function main() {
   ok(summe <= S.VORSORGE_TAGESDECKEL, "der Tagesdeckel wird nie überschritten");
   const takt = ohneKommentare(lies("server/lib/fiaon-vorsorge-einladung.ts"));
   ok(/if \(!opts\.trocken && !e\.an\) return leer\(/.test(takt) && /const nochAn = async \(\): Promise<boolean> => \(await vorsorgeEinstellungen\(\)\)\.an/.test(takt) && /if \(!\(await nochAn\(\)\)\)/.test(takt), "ohne Freigabe nichts; „Anhalten“ wirkt vor jeder Mail");
-  ok(/const nein = await vorsorgeSperre\(f\.personId, e\.kreis, f\.mailArt\)/.test(takt) && /versendenUndProtokollieren\(eventFuer\(f\.mailArt\), nutzlast, \{\s*personId: f\.personId, verlaufRef: f\.ref/.test(takt), "vor jeder Mail die Sperren frisch; Versand mit Protokoll und Akte-Verlauf");
-  ok(/vorsorgeLaufDeckel\(rest, opts\.jetzt\)/.test(takt) && /VORSORGE_TAGESDECKEL - heute/.test(takt), "Takt rechnet mit Tagesdeckel und gleichmäßigem Lauf-Deckel");
+  ok(/const nein = await vorsorgeSperre\(f\.personId, e\.kreis, f\.mailArt\)/.test(takt) && /versendenUndProtokollieren\(vorsorgeEventFuer\(f\.mailArt, e\.kreis\), nutzlast, \{\s*personId: f\.personId, verlaufRef: f\.ref/.test(takt), "vor jeder Mail die Sperren frisch; Versand mit Protokoll und Akte-Verlauf");
+  ok(/vorsorgeLaufPlatz\(e\.kreis, rest, opts\.jetzt\)/.test(takt) && /const tagesdeckel = vorsorgeTagesdeckel\(e\.kreis\);\s*const rest = Math\.max\(0, tagesdeckel - heute\)/.test(takt), "Takt rechnet mit Tagesdeckel und gleichmäßigem Lauf-Deckel");
   ok(/tageslauf\('vorsorge_mail', async \(\) => await \(await import\('\.\/lib\/fiaon-vorsorge-einladung'\)\)\.vorsorgeTakt\(\), 30 \* 60 \* 1000/.test(routes), "im Tageslauf alle 30 Minuten");
+
+  // ═════════════════════════════════════════════════════════════════════════
+  console.log("\n5b · E-655: der große Kreis „privat“ und die Mail „Bonität stärken“");
+  // ═════════════════════════════════════════════════════════════════════════
+  {
+    const lead = { ...sauber, bezahlt: false, nachStichtag: false, land: "DE", landHinweis: "DE" };
+    ok(S.vorsorgeKreisAus("privat") === "privat" && S.vorsorgeEmpfaenger(lead, "privat") && !(["gruen", "gruen_gelb", "alle"] as const).some((k) => S.vorsorgeEmpfaenger(lead, k)), "Lead ohne Paket: nur im Kreis „privat“, in keinem alten Kreis");
+    ok(S.vorsorgeEmpfaenger({ ...sauber, rateUeberfaellig: true }, "privat"), "zahlende Kunden gehören dazu, auch mit überfälliger Rate");
+    const nie: [string, object, string][] = [
+      ["abgemeldet", { abgemeldet: true }, "abgemeldet"], ["Werbesperre", { werbesperre: true }, "werbesperre"], ["„Stopp“", { stopp: true }, "stopp"], ["gekündigt oder storniert", { ungekuendigt: false }, "gekuendigt"],
+      ["DSGVO-Löschung", { dsgvo: true }, "dsgvo"], ["Testkonto", { test: true }, "test"], ["Global", { global: true }, "global"], ["minderjährig", { minderjaehrig: true }, "minderjaehrig"],
+      ["unzustellbar", { unzustellbar: true }, "unzustellbar"], ["Vertriebssperre", { vertriebssperre: true }, "vertriebssperre"], ["ohne Telefon", { telefonOk: false }, "ohne_telefon"],
+      ["Österreich", { land: "AT", landHinweis: "AT" }, "ausland"], ["„DE“ im Antrag, österreichische Nummer", { landHinweis: "AT" }, "ausland"], ["Schweizer Nummer", { landHinweis: "CH" }, "ausland"], ["Land unbekannt", { land: "", landHinweis: "" }, "land_offen"], ["„kein Interesse“", { keinInteresse: true }, "kein_interesse"],
+    ];
+    for (const [name, aend, grund] of nie) { const m = { ...lead, ...aend }; ok(S.vorsorgeSperrgrund(m, "privat") === grund && !S.vorsorgeEmpfaenger(m, "privat"), `nie an Leads: ${name}`, S.vorsorgeSperrgrund(m, "privat")); }
+    ok(!S.vorsorgeEmpfaenger({ ...lead, versandt: true }, "privat") && !S.vorsorgeErinnerungFaellig({ ...lead, versandt: true, versandtAm: vorT(8) }, "privat", jetztE), "genau eine Mail, keine Erinnerung");
+    ok(E.vorsorgeEventFuer("erste", "privat") === "vorsorge_bonitaet" && E.vorsorgeEventFuer("erste", "alle") === "vorsorge_ueberblick" && E.vorsorgeEventFuer("erinnerung", "alle") === "vorsorge_erinnerung", "je Kreis genau ein Text");
+    // Takt und Bremse
+    const um = (z: string) => berlin("2026-12-28", z);
+    ok(S.vorsorgeLaufPlatz("privat", 1500, um("20:15")) === 300 && S.vorsorgeLaufPlatz("privat", 120, um("20:15")) === 120 && S.vorsorgeLaufPlatz("privat", 1500, um("21:30")) === 0 && S.vorsorgeLaufPlatz("privat", 1500, um("08:59")) === 0, "Portionen von 300, 09:00 bis 21:30 Uhr");
+    ok(S.vorsorgeTagesdeckel("privat") === 1500 && S.vorsorgeTagesdeckel("alle") === 60 && S.vorsorgeSendezeitFuer("alle", um("20:15")) === false && S.vorsorgeLaufPlatz("alle", 60, um("12:00")) === S.vorsorgeLaufDeckel(60, um("12:00")), "alte Kreise unverändert: 60 am Tag bis 19 Uhr");
+    ok(S.vorsorgeBremse({ versandt: 300, ruecklaeufer: 16, spam: 0 }) !== null && S.vorsorgeBremse({ versandt: 300, ruecklaeufer: 15, spam: 0 }) === null && S.vorsorgeBremse({ versandt: 50, ruecklaeufer: 9, spam: 0 }) === null && S.vorsorgeBremse({ versandt: 10, ruecklaeufer: 0, spam: 3 }) !== null, "Bremse: über 5 % Rückläufer ab 100 Mails oder drei Spam-Meldungen halten an");
+    ok(/const bremse = opts\.trocken \? null : vorsorgeBremse\(await vorsorgeZustellung\(\)\);\s*if \(bremse\) \{ await vorsorgeAnhalten\(/.test(takt), "die Bremse schaltet wirklich ab");
+    // Fakten
+    const mitLeads = E.merkmaleSql({ mitRaten: true, mitKartei: true, privat: true }); const ohneLeads = E.merkmaleSql({ mitRaten: true, mitKartei: true });
+    ok(/vs_frei AS/.test(mitLeads) && !/vs_frei/.test(ohneLeads) && !/fiaon_leads l WHERE/.test(ohneLeads), "Leads und offene Anträge nur, wenn der große Kreis gefragt ist");
+    ok((mitLeads.match(/event IN \('vorsorge_ueberblick', 'vorsorge_bonitaet'\)/g) ?? []).length === 5, "wer EINE Einladung hat, bekommt keine zweite — egal welche");
+    ok(/kind, 'private'\) = 'private'/.test(mitLeads) && /NOT ILIKE 'test%'/.test(mitLeads), "nur Privatpersonen, keine Test-Importe");
+    // Mail
+    const { bonitaetMailWand } = await import("../server/mail/vorlagen/vorsorge-wand");
+    const bev = E.VORSORGE_BONITAET_EVENT;
+    const bn = { email: "k@pruefstand.test", person_id: 4711, vorname: "Max", nachname: "Mustermann", anrede: E.vorsorgeAnrede("Max", "Mustermann"), link: V.vorsorgeLink(4711), abmelde_url: "https://www.fiaon.com/api/fiaon/abmelden/p/4711.0f3a9b7c2e4d" };
+    const bm = motor.mailRendern(bev, bn as any)!;
+    ok(motor.hatVorlage(bev) && motor.ABMELDEPFLICHT.has(bev) && F.istWerbungImmer(bev) && bm.fehlend.length === 0 && bm.text.includes(WIDERSPRUCH_SATZ) && bm.html.includes(bn.abmelde_url) && bm.html.includes("/gespraech/"), "Vorlage im Motor, Abmeldelink, Widerspruchs-Satz, Werbung immer", bm.fehlend);
+    const btext = `${bm.betreff}\n${motor.VORLAGEN[bev].preheader}\n${bm.text}`;
+    ok(bonitaetMailWand(btext).length === 0, "Wortwand sauber", bonitaetMailWand(btext));
+    ok(/Privatkredit/.test(btext) && /Bonität/.test(btext) && /Kreditaufnahme kostet Geld/.test(btext) && /Guten Tag Max Mustermann, hier ist Mara/.test(btext), "Thema, Warnhinweis und Anrede stehen da");
+    ok(!/Eine Stunde|60 Minuten/.test(btext), "keine Dauer in der Mail (die kommt aus den Zeiten des Partners)");
+    const rot = (t: string) => bonitaetMailWand(`${btext}\n${t}`).length > 0;
+    ok(rot("Mit einer Versicherung bekommen Sie leichter einen Kredit.") && rot("Ihr Kredit ist bewilligt.") && rot("So steigt Ihr Score.") && rot("Über den Kredit entscheidet die Bank.") && rot("Bis zu 25.000 Euro.") && bonitaetMailWand(btext.replace(/Kredite werden in diesem Gespräch nicht vermittelt\./, "")).length > 0, "Rot-Proben: Kopplung, Zusage, Score, Bank-Satz, „bis zu“, fehlende Klarstellung");
+    ok(E.vorsorgeAnrede("max", "MÜLLER-LÜDENSCHEIDT") === "Guten Tag Max Müller-Lüdenscheidt" && E.vorsorgeAnrede("Max", "") === "Guten Tag" && E.vorsorgeAnrede("🔥🔥", "x1") === "Guten Tag" && E.vorsorgeAnrede("Ana-María", "O'Neil") === "Guten Tag Ana-María O'Neil", "Anrede: klein geschriebene Namen werden sauber, Fantasienamen fallen weg");
+    // Seite
+    const vs = ohneKommentare(lies("server/lib/fiaon-vorsorge.ts"));
+    ok((vs.match(/await darfTerminseite\(personId, /g) ?? []).length === 3 && (vs.match(/await hatBezahltesPaket\(personId\)/g) ?? []).length === 1 && /if \(kontext === "karte"\) return false;/.test(vs) && /event IN \('vorsorge_ueberblick', 'vorsorge_bonitaet'\) AND status = 'versandt'/.test(vs), "buchen darf, wer zahlt oder unsere Einladung wirklich bekommen hat — die Karte bleibt den Zahlenden");
+    ok(/vorsorgeTuerSperre\(personId, eventType === "vorsorge_erinnerung" \? "erinnerung" : "erste", eventType\)/.test(mw), "die Tür kennt den Text: im falschen Kreis geht nichts");
+  }
 
   // ═════════════════════════════════════════════════════════════════════════
   console.log("\n6 · Tür, Verdrahtung, Texte");
   // ═════════════════════════════════════════════════════════════════════════
-  ok(/\(eventType === "vorsorge_ueberblick" \|\| eventType === "vorsorge_erinnerung"\)\) \{\s*let sperre: string \| null;[\s\S]{0,400}vorsorgeTuerSperre\(personId, [^)]*\)[\s\S]{0,120}catch \(e\) \{\s*sperre = `Sperre: Prüfung nicht möglich/.test(mw), "Tür: ohne Freigabe/Kreis/Sperrprüfung keine Mail — bei einer Störung geschlossen");
-  ok(/"agent_auszahlungsplan_stand", "vorsorge_ueberblick", "vorsorge_erinnerung"\]\.includes\(eventType\)/.test(mw), "nur über den Motor (Make kennt die Mail nicht)");
-  ok(/"lead_application_link", "vorsorge_ueberblick", "vorsorge_erinnerung",/.test(mw), "Global-Wand je Mensch (PRIVATLINIE_PERSON)");
+  ok(/\(eventType === "vorsorge_ueberblick" \|\| eventType === "vorsorge_erinnerung" \|\| eventType === "vorsorge_bonitaet"\)\) \{\s*let sperre: string \| null;[\s\S]{0,400}vorsorgeTuerSperre\(personId, [^)]*\)[\s\S]{0,120}catch \(e\) \{\s*sperre = `Sperre: Prüfung nicht möglich/.test(mw), "Tür: ohne Freigabe/Kreis/Sperrprüfung keine Mail — bei einer Störung geschlossen");
+  ok(/"agent_auszahlungsplan_stand", "vorsorge_ueberblick", "vorsorge_erinnerung", "vorsorge_bonitaet"\]\.includes\(eventType\)/.test(mw), "nur über den Motor (Make kennt die Mail nicht)");
+  ok(/"lead_application_link", "vorsorge_ueberblick", "vorsorge_erinnerung", "vorsorge_bonitaet",/.test(mw), "Global-Wand je Mensch (PRIVATLINIE_PERSON)");
   ok(F.istWerbungImmer(ev), "Werbung immer: auch von Hand nie an eine Werbesperre");
-  ok(/"konto_karte_einladung",\s*\/\/[^\n]*\n[^\n]*\n\s*"vorsorge_ueberblick", "vorsorge_erinnerung",\s*\];/.test(lies("server/lib/fiaon-auskunft-verkauf.ts")), "der Auskunft-Takt wartet 20 h nach dieser Werbemail (und umgekehrt)");
+  ok(/"konto_karte_einladung",\s*\/\/[^\n]*\n[^\n]*\n\s*"vorsorge_ueberblick", "vorsorge_erinnerung", "vorsorge_bonitaet",\s*\];/.test(lies("server/lib/fiaon-auskunft-verkauf.ts")), "der Auskunft-Takt wartet 20 h nach dieser Werbemail (und umgekehrt)");
   const tuer = ohneKommentare(lies("server/lib/fiaon-vorsorge-einladung.ts"));
   ok(/if \(!e\.an\) return "Sperre: Die Mail „Ihr Vorsorge-Überblick“ ist nicht freigegeben/.test(tuer) && /werbungVerboten\(await menschSperre\(personId\)\)/.test(tuer) && /k\.sperren\.length/.test(tuer), "Tür prüft Freigabe, Kreis, koopKandidat und die Werbe-Regel des Menschen");
   const mailwerk = ohneKommentare(lies("server/routes/fiaon-mailwerk.ts"));
@@ -299,11 +345,11 @@ async function main() {
     && (mailwerk.match(/requireChef\("geschaeftsfuehrung"\)/g) ?? []).length >= 7 && (mailwerk.match(/requireChef\("inhaber"\)/g) ?? []).length === 2 && /router\.post\("\/chef\/mailwerk\/vorsorge\/seite", requireChef\("inhaber"\)/.test(mailwerk), "Chefbüro › Mailwerk: Stand, Vorschau, Prüfversand, Anhalten — Leitung; Freigeben und Seite öffnen — Inhaber");
   ok(/chefProtokoll\(req, "vorsorge-mail:freigabe"/.test(mailwerk) && /chefProtokoll\(req, "vorsorge-mail:anhalten"/.test(mailwerk), "wer freigibt oder anhält, steht im Protokoll");
   const vorschauFn = takt.slice(takt.indexOf("export async function vorsorgeVorschau("), takt.indexOf("export async function vorsorgePruefversand("));
-  ok(vorschauFn.length > 100 && /mailRendern\(VORSORGE_EVENT/.test(vorschauFn) && !/mailDirektSenden|versendenUndProtokollieren|fetch\(/.test(vorschauFn), "die Vorschau rendert nur — kein Versandaufruf");
+  ok(vorschauFn.length > 100 && /mailRendern\(event,/.test(vorschauFn) && !/mailDirektSenden|versendenUndProtokollieren|fetch\(/.test(vorschauFn), "die Vorschau rendert nur — kein Versandaufruf");
   const neueWege = mailwerk.slice(mailwerk.indexOf("async function chefName"));
   ok(neueWege.length > 100 && !/mailDirektSenden|versendenUndProtokollieren/.test(neueWege), "die Chefbüro-Wege selbst senden nichts (Prüfversand nur über vorsorgePruefversand an die Testadresse)");
   const karte = ohneKommentare(lies("client/src/components/admin/MailwerkVorsorge.tsx"));
-  ok(/window\.confirm\(frage\)/.test(karte) && /Höchstens \$\{stand!\.heute\.deckel\} am Tag/.test(karte) && /data-mailwerk-vorsorge/.test(karte), "Karte: Grenze und Zahl VOR dem Klick, Rückfrage beim Freigeben");
+  ok(/window\.confirm\(frage\)/.test(karte) && /Höchstens \$\{stand!\.takt\[kreis\]\.deckel\} am Tag/.test(karte) && /data-mailwerk-vorsorge/.test(karte), "Karte: Grenze und Zahl VOR dem Klick, Rückfrage beim Freigeben");
   ok(/RUNDGANG_MAILWERK/.test(lies("client/src/pages/agent/rundgaenge.ts")) && /<Rundgang raum="mailwerk"/.test(lies("client/src/components/admin/ChefMailwerk.tsx")) && /data-mailwerk-vorsorge/.test(lies("client/src/pages/agent/rundgaenge.ts")), "Rundgang des Raums mitgezogen (mit dem Vorsorge-Schritt)");
   ok(/<Route path="\/vorsorge\/:token" component=\{VorsorgePage\} \/>/.test(lies("client/src/App.tsx")) && /<Route path="\/gespraech\/:token" component=\{VorsorgePage\} \/>/.test(lies("client/src/App.tsx")), "Seite /gespraech/:token und /vorsorge/:token (alte Mails) im Client");
   ok(/href=\{lage\.seite\}/.test(lies("client/src/components/kunde/PartnerGespraechKarte.tsx")), "Kundenbereich-Karte führt auf dieselbe Terminseite");
@@ -392,7 +438,7 @@ async function main() {
     "Prüfversand mit dem Beispielnamen Max Mustermann — nie ein Kunde, kein Kundenlink", pn);
   const pruefFn = einl.slice(einl.indexOf("export async function vorsorgePruefversand("), einl.indexOf("export async function vorsorgeFreigeben("));
   ok(/vorsorgePruefAdresse\(anRoh,/.test(pruefFn) && /vorsorgePruefNutzlast\(an\)/.test(pruefFn) && !/vorschauMensch/.test(pruefFn)
-    && /vorsorgePruefversand\(req\.body\?\.an\)/.test(mailwerk), "vorsorgePruefversand nutzt genau diese beiden (kein Kunde im Kreis, kein Kreis aus der Anfrage)");
+    && /vorsorgePruefversand\(req\.body\?\.an, req\.body\?\.kreis\)/.test(mailwerk), "vorsorgePruefversand nutzt genau diese beiden (kein Kunde im Kreis; der Kreis wählt nur den Text)");
   // Mangel 6 — Rundgang
   const rg = lies("client/src/pages/agent/rundgaenge.ts");
   const rgAb = rg.indexOf("export const RUNDGANG_GLOBAL_AUFTRAEGE");
@@ -545,6 +591,52 @@ async function teilB(
     await setzeAn("1");
     const s1 = await E.vorsorgeTuerSperre(kunde2);
     ok(!/nicht freigegeben/.test(String(s1)), `mit Freigabe prüft die Tür den Menschen (${s1 ?? "darf"})`);
+
+    console.log("\n  E-655: Einladung an einen Lead ohne Paket — vom Takt bis zum Termin");
+    await sqlPool`UPDATE fiaon_global_angebote SET schalter = COALESCE(schalter, '{}'::jsonb) || '{"wunschWoche": 40}'::jsonb WHERE id = ${angebotId}`;
+    const setzeKreis = (k: string) => sqlPool`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${S.VORSORGE_SCHALTER.kreis}, ${k}, NOW()) ON CONFLICT (key) DO UPDATE SET value = ${k}, updated_at = NOW()`;
+    const lead = async (vor: string, aend: { land?: string | null; telefon?: string } = {}) => {
+      const id = await person(vor, "Lead");
+      await sqlPool`UPDATE fiaon_persons SET country = ${aend.land ?? null}, birthdate = NULL, primary_phone = COALESCE(${aend.telefon ?? null}, primary_phone) WHERE id = ${id}`;
+      await sqlPool`INSERT INTO fiaon_leads (vorname, nachname, email, telefon, quelle, status, person_id, erstellt_am, updated_at) SELECT ${vor}, 'Lead', primary_email, primary_phone, 'facebook_lead_ads', 'neu', id, NOW(), NOW() FROM fiaon_persons WHERE id = ${id}`;
+      return id;
+    };
+    const lea = await lead("Lea"); const nele = await lead("Nele"); const vroni = await lead("Vroni", { telefon: "+436641234567" }); const ute = await lead("Ute", { telefon: "030998877" });
+    await sqlPool`UPDATE fiaon_persons SET werbung_gesperrt_am = NOW() WHERE id = ${nele}`;
+    const vorher = await V.vorsorgeLage(lea, { kontext: "seite" });
+    ok(!vorher.zeigen && !vorher.buchbar, "ohne Einladung bleibt die Seite für einen Lead zu", { stand: vorher.stand });
+    const mittag = new Date(); mittag.setUTCHours(11, 0, 0, 0);
+    await setzeKreis("alle");
+    const zaehl = () => brevo.filter((m) => [adresse("lea"), adresse("nele"), adresse("vroni"), adresse("ute")].includes(m.an)).length;
+    ok((await E.vorsorgeTakt({ nurPersonen: [lea], jetzt: mittag })).mails === 0 && zaehl() === 0, "im alten Kreis „alle“ bekommt ein Lead nichts");
+    await setzeKreis("privat");
+    const falsch = await sendMakeWebhookMitGrund("vorsorge_ueberblick", { email: adresse("nele"), person_id: nele, vorname: "Nele", nachname: "Lead", link: "https://fiaon.com/x", abmelde_url: "https://fiaon.com/y" });
+    ok(!falsch.ok && /andere Mail freigegeben/.test(String(falsch.grund)), "Tür: der Text eines anderen Kreises geht nicht raus", falsch);
+    const t1 = await E.vorsorgeTakt({ nurPersonen: [lea, nele, vroni, ute], jetzt: mittag });
+    const post = brevo.filter((m) => m.an === adresse("lea"));
+    ok(t1.mails === 1 && zaehl() === 1 && /^Bonität stärken/.test(post[0]?.betreff ?? "") && /Guten Tag Lea Lead/.test(post[0]?.text ?? "") && !!post[0]?.headers?.["List-Unsubscribe"], "genau eine Mail: an den Lead aus Deutschland — nicht bei Werbesperre, österreichischer Nummer oder unbekanntem Land", t1);
+    const t2 = await E.vorsorgeTakt({ nurPersonen: [lea, nele, vroni, ute], jetzt: mittag });
+    ok(t2.mails === 0 && zaehl() === 1, "zweiter Lauf: keine zweite Mail", t2);
+    const ll = await V.vorsorgeLage(lea, { kontext: "seite" }); const lp = ll.partner.find((x) => x.angebotId === angebotId);
+    ok(ll.zeigen && ll.buchbar && !!lp && lp.termine.length > 3 && ll.bestaetigen.includes("wohnsitz_de") && ll.bestaetigen.includes("volljaehrig"), "nach der Einladung ist die Seite offen; Wohnsitz und Alter bestätigt der Mensch selbst", { hinweis: ll.hinweis, b: ll.bestaetigen });
+    ok(!(await V.vorsorgeLage(lea, { kontext: "karte" })).zeigen, "die Karte im Kundenbereich bleibt den zahlenden Kunden");
+    const frei = lp?.termine[lp.termine.length - 1]?.iso;
+    const ohneJa = await V.vorsorgeBuchen(lea, { angebotId, themen: ["sparen"], termin: frei, art, einwilligung: true, bestaetigt: [] }, meta);
+    ok(!ohneJa.ok, "ohne die Bestätigung von Wohnsitz und Alter keine Buchung", ohneJa.ok ? "gebucht" : ohneJa.error);
+    const pmVor = partnerMails().length;
+    const lb = await V.vorsorgeBuchen(lea, { angebotId, themen: ["sparen"], termin: frei, art, einwilligung: true, bestaetigt: ["wohnsitz_de", "volljaehrig"] }, meta);
+    await warte(1500);
+    ok(lb.ok && lb.lage.stand === "termin" && partnerMails().length === pmVor + 1 && brevo.some((m) => m.an === adresse("lea") && /^Ihr Termin steht/.test(m.betreff)), "der Lead bucht, Partner und Lead bekommen ihre Mail", lb.ok ? partnerMails().map((m) => m.betreff) : lb.error);
+    const nb = await V.vorsorgeBuchen(nele, { angebotId, themen: ["sparen"], termin: lp?.termine[2]?.iso, art, einwilligung: true, bestaetigt: ["wohnsitz_de", "volljaehrig"] }, meta);
+    ok(!nb.ok && nb.status === 409, "wer keine Einladung bekam, bucht auch nicht über einen erratenen Weg");
+    const cs = await E.vorsorgeChefStand();
+    ok(cs.takt.privat.deckel === 1500 && cs.takt.alle.deckel === 60 && cs.trichter.versandt >= 1 && cs.trichter.gebucht >= 1 && cs.heute.deckel === 1500 && cs.heute.versandt >= 1, "Chefbüro: Zahlen des großen Kreises, versandt und gebucht", { k: cs.kreise.privat, t: cs.trichter });
+    // Bremse: drei Spam-Meldungen halten an
+    const sp = (await sqlPool`INSERT INTO fiaon_mail_log (event, empfaenger, status, art, zustellung, created_at) SELECT 'vorsorge_bonitaet', ${`spam.${stempel}.`} || g || '@pruefstand.test', 'versandt', 'echt', 'spam', NOW() FROM generate_series(1, 3) g RETURNING id`) as any[];
+    const t3 = await E.vorsorgeTakt({ nurPersonen: [lea], jetzt: mittag });
+    const nachB = await E.vorsorgeEinstellungen();
+    ok(t3.mails === 0 && /Spam/.test(String(t3.grund)) && nachB.an === false, "drei Spam-Meldungen: der Versand schaltet sich selbst aus", { t3, an: nachB.an });
+    await sqlPool`DELETE FROM fiaon_mail_log WHERE id = ANY(${sp.map((x) => Number(x.id))})`;
   } catch (e) {
     ok(false, "Teil B brach ab", String((e as Error)?.stack ?? e).slice(0, 600));
   } finally {
@@ -569,6 +661,7 @@ async function teilB(
         await sqlPool`DELETE FROM fiaon_contact_log WHERE person_id = ANY(${ids}::int[])`;
         await sqlPool`DELETE FROM fiaon_mail_log WHERE person_id = ANY(${ids}::int[]) OR empfaenger LIKE ${`%.${stempel}@pruefstand.test`}`;
         await sqlPool`DELETE FROM fiaon_applications WHERE person_id = ANY(${ids}::int[])`;
+        await sqlPool`DELETE FROM fiaon_leads WHERE person_id = ANY(${ids}::int[])`;
         await sqlPool`DELETE FROM fiaon_persons WHERE id = ANY(${ids}::int[])`;
       }
       console.log("  (aufgeräumt: nur die Zeilen dieses Laufs, Schalter wie vorher)");

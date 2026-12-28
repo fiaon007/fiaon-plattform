@@ -1367,6 +1367,22 @@ export const MAKE_EVENT_REGISTRY: MakeEventDef[] = [
       abmelde_url: "https://www.fiaon.com/api/fiaon/abmelden/p/4711.0f3a9b7c2e4d",
     },
   },
+  // ── E-655 (28.12.2026): die Einladung im großen Kreis „privat“ ───────────
+  {
+    type: "vorsorge_bonitaet",
+    label: "Bonität stärken: kostenloses Gespräch (Mara, Werbung)",
+    description: "WERBUNG an Kunden, Antragsteller und Leads in Deutschland (Kreis „privat“ im Chefbüro › Mailwerk): das eigene Budget ordnen als erster Schritt zu Bonität und Finanzierung, Gespräch beim Partner, keine Kreditvermittlung. Knopf zur persönlichen Terminseite /gespraech/<signierter Link> (30 Tage). Geht NUR über den Takt und NUR nach Freigabe; je Mensch genau eine Einladung, keine Erinnerung; nie bei Abmeldung, Stopp, Werbesperre, Kündigung, Global, Test oder Wohnsitz außerhalb Deutschlands. Hält sich selbst an, wenn zu viele Mails zurückkommen oder Spam gemeldet wird. Abmeldelink Pflicht.",
+    customerBound: false,
+    example: {
+      email: "max.mustermann@example.com",
+      person_id: 4711,
+      vorname: "Max",
+      nachname: "Mustermann",
+      anrede: "Guten Tag Max Mustermann",
+      link: "https://www.fiaon.com/gespraech/4711.1799999999000.0f3a9b7c2e4d0f3a9b7c2e4d0f3a9b7c",
+      abmelde_url: "https://www.fiaon.com/api/fiaon/abmelden/p/4711.0f3a9b7c2e4d",
+    },
+  },
 ];
 
 export function getEventDef(type: string): MakeEventDef | undefined {

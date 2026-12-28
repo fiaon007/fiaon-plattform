@@ -5,6 +5,19 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 28.12.2026 — E-655: Einladung „Bonität stärken“ für alle Privatkunden und Leads
+
+- **Was:** Im Chefbüro › Mailwerk gibt es für die Terminseite beim Partner einen vierten Empfängerkreis: „Alle Privatkunden und Leads“. Er bekommt eine eigene Mail von Mara mit dem Thema Bonität und Finanzierung und führt auf dieselbe persönliche Terminseite.
+- **Warum:** Auftrag der Leitung. Bisher konnten nur zahlende Kunden eingeladen werden, und wer noch kein Paket hat, konnte auf der Seite keinen Termin buchen.
+- **Neu:** Wer unsere Einladung wirklich bekommen hat, darf auch ohne Paket buchen. Wohnsitz in Deutschland und Volljährigkeit bestätigt er dabei selbst. Die Karte im Kundenbereich bleibt den zahlenden Kunden.
+- **Ehrlich im Text:** Die Mail sagt, wer das Gespräch führt, dass dort keine Kredite vermittelt werden und dass FIAON vom Partner einen festen Betrag je Termin bekommt. Kredit und Absicherung stehen nie in einem Satz. Eine eigene Wortwand prüft das.
+- **Wer nichts bekommt:** Abgemeldete, „Stopp“, Werbesperre, Gekündigte, gelöschte Daten, Testkonten, Global-Kunden, Minderjährige, unzustellbare Adressen, Menschen ohne Telefonnummer, mit Wohnsitz oder Nummer in Österreich oder der Schweiz und mit unbekanntem Land. Jeder bekommt genau eine Mail, keine Erinnerung.
+- **Takt:** Portionen von 300 je halbe Stunde, höchstens 1.500 am Tag, 09:00 bis 21:30 Uhr. Kommen mehr als 5 % zurück oder melden drei Menschen Spam, schaltet sich der Versand selbst aus. Die drei alten Kreise laufen unverändert (60 am Tag, bis 19 Uhr).
+- **Alle Mails, nebenbei gefunden:** Im Dunkelmodus (dunkle Anzeige am Handy, zum Beispiel Apple Mail) war das Logo im Mailkopf unsichtbar: weiß auf weißem Balken. Der Kopf bleibt jetzt dunkelblau. Außerdem war jede Mail am Handy breiter als der Bildschirm; bei 375 Pixeln passen jetzt alle 88 Vorlagen (vorher keine).
+- **Unverändert:** Es geht nichts von selbst raus. Der Versand startet erst mit „Freigeben“ im Mailwerk.
+- **Abnahme:** 232 Prüfungen (Regeln, Text, Takt und der ganze Weg eines Leads von der Einladung bis zum gebuchten Termin an lokaler Datenbank), dazu 88 Prüfungen der Terminseite und 82 der Lieferstrecke.
+- **Wo:** `shared/fiaon-vorsorge.ts`, `server/lib/fiaon-vorsorge-einladung.ts`, `server/lib/fiaon-vorsorge.ts`, `server/mail/vorlagen/vorsorge.ts`, `server/mail/vorlagen/vorsorge-wand.ts`, `client/src/components/admin/MailwerkVorsorge.tsx`, `server/mail/geruest.ts`, `scripts/pruef-vorsorge.ts`.
+
 ## 28.12.2026 — E-645, vierzehnte Scheibe: 28 neue Fotos, 7 neue Filme, freie Bilder am Handy, alle Texte noch einmal gegengelesen
 
 - **Ausfall:** Manche Fotos kamen auf derselben Seite zwei- oder dreimal vor. Am Handy verschwand das Bild auf rund zehn Seiten fast ganz hinter der Schrift, auch bei „US-Gesellschaft gründen“. Einzelne Sätze klangen gut, sagten aber zu wenig; Überschriften zählten nur auf („Vier Anlässe“, „Drei Rollen“), und ein paar Musterblätter rechneten nicht ganz auf. Der schwebende Knopf „Gespräch vereinbaren“ lag am Handy über der untersten Zeile der Rechner, und die Musterblätter waren dort kaum zu lesen (Schrift 7 Pixel).

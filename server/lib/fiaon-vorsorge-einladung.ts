@@ -43,9 +43,9 @@ import {
   WERBESPERRE_KOEPFE_SQL, WERBESPERRE_ADRESSEN_SQL, LEAD_ABGEMELDET_KOEPFE_SQL, LEAD_ABGEMELDET_ADRESSEN_SQL, STOPP_KOEPFE_SQL,
 } from "./fiaon-mail-frequenz";
 import {
-  VORSORGE_KREISE, VORSORGE_KREIS_TEXT, VORSORGE_SCHALTER, VORSORGE_SPERRGRUND_TEXT, VORSORGE_TAGESDECKEL, VORSORGE_SENDE_AB_MIN, VORSORGE_SENDE_BIS_MIN,
-  VORSORGE_FASSUNG, imVorsorgeKreis, vorsorgeEinstellungenAus, vorsorgeEmpfaenger, vorsorgeHeuteNicht, vorsorgeErinnerungFaellig, vorsorgeKreisAus, vorsorgeLaufDeckel,
-  vorsorgeSendezeit, vorsorgeSperrgrund, vorsorgeRollenZeile, vorsorgePartnerName, vorsorgePartnerBuchbar,
+  VORSORGE_KREISE, VORSORGE_KREIS_TEXT, VORSORGE_SCHALTER, VORSORGE_SPERRGRUND_TEXT, 
+  VORSORGE_FASSUNG, imVorsorgeKreis, vorsorgeEinstellungenAus, vorsorgeEmpfaenger, vorsorgeHeuteNicht, vorsorgeErinnerungFaellig, vorsorgeKreisAus,
+  vorsorgeSperrgrund, vorsorgeTagesdeckel, vorsorgeFenster, vorsorgeSendezeitFuer, vorsorgeLaufPlatz, vorsorgeBremse, vorsorgeRollenZeile, vorsorgePartnerName, vorsorgePartnerBuchbar,
   type VorsorgeEinstellungen, type VorsorgeKreis, type VorsorgeMerkmale, type VorsorgeRuecksicht, type VorsorgeSperrgrund,
 } from "@shared/fiaon-vorsorge";
 import { ensureVorsorgeTabellen, vorsorgeLink, vorsorgeVorschauLink, VORSORGE_LINK_TAGE } from "./fiaon-vorsorge";
@@ -58,7 +58,13 @@ export const VORSORGE_EVENT = "vorsorge_ueberblick" as const;
 /** E-617: die EINE Erinnerung (sieben Tage später) — dieselbe Freigabe, dieselbe Tür, derselbe Tagesdeckel. */
 export const VORSORGE_ERINNERUNG_EVENT = "vorsorge_erinnerung" as const;
 export type VorsorgeMailArt = "erste" | "erinnerung";
-const eventFuer = (art: VorsorgeMailArt) => (art === "erinnerung" ? VORSORGE_ERINNERUNG_EVENT : VORSORGE_EVENT);
+/** E-655: die Einladung im großen Kreis „privat“ — eigener Text („Bonität stärken“), dieselbe Seite, dieselbe Tür. */
+export const VORSORGE_BONITAET_EVENT = "vorsorge_bonitaet" as const;
+/** Alle ersten Einladungen — wer EINE davon hat, bekommt keine zweite. */
+export const VORSORGE_EINLADUNGEN = [VORSORGE_EVENT, VORSORGE_BONITAET_EVENT] as const;
+const EINLADUNGEN_SQL = VORSORGE_EINLADUNGEN.map((e) => `'${e}'`).join(", ");
+export const vorsorgeEventFuer = (art: VorsorgeMailArt, kreis: VorsorgeKreis) =>
+  (art === "erinnerung" ? VORSORGE_ERINNERUNG_EVENT : kreis === "privat" ? VORSORGE_BONITAET_EVENT : VORSORGE_EVENT);
 /** Werbliche Mails (Rücksicht 20 h) — dieselbe Liste wie im Auskunft-Takt (WERBLICHE_EVENTS) plus dessen Angebot. */
 const WERBLICH = [
   "auskunft_angebot", "lead_followup", "lead_application_link", "lead_willkommen", "followup_48h", "antrag_erinnerung", "mara_aktion",
@@ -97,10 +103,10 @@ function tabellenBereit(): Promise<{ mitRaten: boolean; mitKartei: boolean }> {
 }
 
 /** Nur geprüfte Parameter-Ausdrücke („$1“) für den Personen-Filter — nie freier Text. */
-function personenFilter(param?: string | null): string {
+function personenFilter(param?: string | null, spalte: "a.person_id" | "p.id" = "a.person_id"): string {
   if (!param) return "";
   if (!/^\$\d{1,2}$/.test(param)) throw new Error("[VORSORGE-MAIL] Personen-Filter: unerlaubter Ausdruck");
-  return `AND a.person_id = ANY(${param}::int[])`;
+  return `AND ${spalte} = ANY(${param}::int[])`;
 }
 
 /**
@@ -108,7 +114,7 @@ function personenFilter(param?: string | null): string {
  * vorsorgeSperrgrund und vorsorgeHeuteNicht brauchen. Die Adresslisten sind Unterabfragen OHNE Bezug (einmal je Abfrage
  * gebildet, NOT IN-sicher); was je Mensch gezählt wird, fragt nur die eigenen Zeilen.
  */
-export function merkmaleSql(opts: { personenParam?: string | null; mitRaten: boolean; mitKartei: boolean }): string {
+export function merkmaleSql(opts: { personenParam?: string | null; mitRaten: boolean; mitKartei: boolean; privat?: boolean }): string {
   const lebt = (a: string) => `(${a}.cancelled_at IS NULL AND ${a}.gdpr_deleted_at IS NULL AND (${a}.vertrag_ende_am IS NULL OR ${a}.vertrag_ende_am > NOW()))`;
   const werblich = WERBLICH.map((e) => `'${e}'`).join(", ");
   const telefonA = "NULLIF(TRIM(COALESCE(NULLIF(TRIM(a.phone), ''), a.contact_phone)), '')";
@@ -129,9 +135,31 @@ WITH vs_bezahlt AS (
      AND ${produktkategorieSql("a")} = 'konto'
      ${personenFilter(opts.personenParam)}
    GROUP BY a.person_id
+),${opts.privat ? `
+vs_frei AS (
+  SELECT p.id AS person_id,
+         NOT EXISTS (SELECT 1 FROM fiaon_applications c WHERE c.person_id = p.id AND c.merged_into IS NULL AND (c.cancelled_at IS NOT NULL OR c.refunded_at IS NOT NULL)) AS paket_ungekuendigt,
+         x.ref, GREATEST(x.am, y.am) AS aktiv_am, COALESCE(x.email, y.email) AS a_email, COALESCE(x.vorname, y.vorname) AS a_vorname,
+         COALESCE(x.nachname, y.nachname) AS a_nachname, COALESCE(x.telefon, y.telefon) AS a_telefon, x.geburt AS a_geburt, FALSE AS bezahlt, y.kampagne
+    FROM fiaon_persons p
+    LEFT JOIN LATERAL (SELECT a.ref, a.created_at::timestamptz AS am, NULLIF(TRIM(a.email), '') AS email, NULLIF(TRIM(a.first_name), '') AS vorname, NULLIF(TRIM(a.last_name), '') AS nachname,
+                              ${telefonA} AS telefon, NULLIF(TRIM(a.birthdate), '') AS geburt
+                         FROM fiaon_applications a WHERE a.person_id = p.id AND a.merged_into IS NULL AND COALESCE(a.ref, '') NOT LIKE 'FIAON-TEST%'
+                        ORDER BY a.created_at DESC LIMIT 1) x ON TRUE
+    LEFT JOIN LATERAL (SELECT l.id, l.erstellt_am::timestamptz AS am, NULLIF(TRIM(l.email), '') AS email, NULLIF(TRIM(l.vorname), '') AS vorname, NULLIF(TRIM(l.nachname), '') AS nachname,
+                              NULLIF(TRIM(l.telefon), '') AS telefon, l.kampagne
+                         FROM fiaon_leads l WHERE l.person_id = p.id AND COALESCE(l.quelle, '') NOT ILIKE 'test%' AND l.dismissed_reason IS DISTINCT FROM 'kein_interesse' AND l.status <> 'kein_interesse'
+                        ORDER BY l.erstellt_am DESC LIMIT 1) y ON TRUE
+   WHERE p.merged_into_person_id IS NULL AND COALESCE(p.kind, 'private') = 'private' AND COALESCE(p.first_source, '') <> 'pruefstand'
+     AND NOT EXISTS (SELECT 1 FROM vs_bezahlt vb WHERE vb.person_id = p.id) AND (x.ref IS NOT NULL OR y.id IS NOT NULL)
+     ${personenFilter(opts.personenParam, "p.id")}
+),` : ""}
+vs_menge AS (
+  SELECT person_id, paket_ungekuendigt, ref, aktiv_am, a_email, a_vorname, a_nachname, a_telefon, a_geburt, TRUE AS bezahlt, NULL::text AS kampagne FROM vs_bezahlt
+  ${opts.privat ? "UNION ALL SELECT person_id, paket_ungekuendigt, ref, aktiv_am, a_email, a_vorname, a_nachname, a_telefon, a_geburt, bezahlt, kampagne FROM vs_frei" : ""}
 ),
 vs_basis AS (
-  SELECT p.id AS person_id, k.ref, k.aktiv_am, k.paket_ungekuendigt,
+  SELECT p.id AS person_id, k.bezahlt, k.ref, k.aktiv_am, k.paket_ungekuendigt,
          COALESCE(NULLIF(TRIM(p.first_name), ''), k.a_vorname, '') AS vorname,
          COALESCE(NULLIF(TRIM(p.last_name), ''), k.a_nachname, '') AS nachname,
          LOWER(TRIM(COALESCE(NULLIF(TRIM(p.primary_email), ''), k.a_email, ''))) AS email,
@@ -141,16 +169,17 @@ vs_basis AS (
            (SELECT NULLIF(TRIM(c.country), '') FROM fiaon_applications c WHERE c.person_id = p.id AND c.merged_into IS NULL
                AND NULLIF(TRIM(c.country), '') IS NOT NULL ORDER BY (c.payment_status = 'paid') DESC, c.created_at DESC LIMIT 1),
            NULLIF(TRIM(p.country), ''),
-           ${LAND_HINWEIS_SQL("COALESCE(NULLIF(TRIM(p.primary_phone), ''), k.a_telefon)", "COALESCE(NULLIF(TRIM(p.primary_email), ''), k.a_email)")},
+           ${LAND_HINWEIS_SQL("COALESCE(NULLIF(TRIM(p.primary_phone), ''), k.a_telefon)", "COALESCE(NULLIF(TRIM(p.primary_email), ''), k.a_email)", "k.kampagne")},
            ''))) AS land,
+         COALESCE(${LAND_HINWEIS_SQL("COALESCE(NULLIF(TRIM(p.primary_phone), ''), k.a_telefon)", "COALESCE(NULLIF(TRIM(p.primary_email), ''), k.a_email)", "k.kampagne")}, '') AS land_hinweis,
          ${ERSTER_ANTRAG_SQL("p.id")} AS erster_antrag_am,
          COALESCE(p.is_blocked, FALSE) AS vertriebssperre,
          (COALESCE(p.priority_tier, 0) = -1) AS ausgeschlossen
-    FROM vs_bezahlt k JOIN fiaon_persons p ON p.id = k.person_id
+    FROM vs_menge k JOIN fiaon_persons p ON p.id = k.person_id
    WHERE p.merged_into_person_id IS NULL
 )
-SELECT b.person_id, b.ref, b.vorname, b.nachname, b.email, b.aktiv_am, b.land,
-       TRUE AS bezahlt,
+SELECT b.person_id, b.ref, b.vorname, b.nachname, b.email, b.aktiv_am, b.land, b.land_hinweis,
+       b.bezahlt,
        (b.paket_ungekuendigt AND NOT ${KUENDIGUNG_WIRKSAM_SQL("b.person_id")}) AS ungekuendigt,
        (b.email LIKE '%_@_%._%' AND b.email NOT LIKE '% %') AS mail_ok,
        (LENGTH(regexp_replace(COALESCE(b.telefon, ''), '[^0-9]', '', 'g')) >= 6) AS telefon_ok,
@@ -178,11 +207,11 @@ SELECT b.person_id, b.ref, b.vorname, b.nachname, b.email, b.aktiv_am, b.land,
        ${opts.mitKartei ? `COALESCE(b.person_id IN (SELECT ts.person_id FROM fiaon_telefonkartei_storno ts
                  WHERE ts.person_id IS NOT NULL AND ts.zurueck_am IS NULL), FALSE)` : "FALSE"} AS storniert,
        COALESCE(b.erster_antrag_am >= '${UWG_STICHTAG}'::timestamptz, FALSE) AS nach_stichtag,
-       (EXISTS (SELECT 1 FROM fiaon_mail_log mv WHERE mv.person_id = b.person_id AND mv.event = '${VORSORGE_EVENT}' AND mv.status = 'versandt'
+       (EXISTS (SELECT 1 FROM fiaon_mail_log mv WHERE mv.person_id = b.person_id AND mv.event IN (${EINLADUNGEN_SQL}) AND mv.status = 'versandt'
                   AND COALESCE(mv.art, 'echt') = 'echt')
-        OR COALESCE(b.email IN (SELECT LOWER(TRIM(mx.empfaenger)) FROM fiaon_mail_log mx WHERE mx.event = '${VORSORGE_EVENT}' AND mx.status = 'versandt'
+        OR COALESCE(b.email IN (SELECT LOWER(TRIM(mx.empfaenger)) FROM fiaon_mail_log mx WHERE mx.event IN (${EINLADUNGEN_SQL}) AND mx.status = 'versandt'
                                  AND COALESCE(mx.art, 'echt') = 'echt' AND mx.empfaenger IS NOT NULL), FALSE)) AS versandt,
-       (SELECT MIN(ma.created_at) FROM fiaon_mail_log ma WHERE ma.person_id = b.person_id AND ma.event = '${VORSORGE_EVENT}' AND ma.status = 'versandt'
+       (SELECT MIN(ma.created_at) FROM fiaon_mail_log ma WHERE ma.person_id = b.person_id AND ma.event IN (${EINLADUNGEN_SQL}) AND ma.status = 'versandt'
           AND COALESCE(ma.art, 'echt') = 'echt') AS versandt_am,
        EXISTS (SELECT 1 FROM fiaon_mail_log er WHERE er.person_id = b.person_id AND er.event = '${VORSORGE_ERINNERUNG_EVENT}' AND er.status = 'versandt'
                  AND COALESCE(er.art, 'echt') = 'echt') AS erinnert,
@@ -191,9 +220,9 @@ SELECT b.person_id, b.ref, b.vorname, b.nachname, b.email, b.aktiv_am, b.land,
        EXISTS (SELECT 1 FROM fiaon_mail_log w20 WHERE (w20.person_id = b.person_id OR LOWER(TRIM(w20.empfaenger)) = b.email)
                  AND w20.created_at > NOW() - INTERVAL '20 hours' AND COALESCE(w20.art, 'echt') = 'echt' AND w20.status IN ('versandt', 'gesendet')
                  AND (w20.event IN (${werblich}) OR w20.event LIKE 'rueckhol%')) AS werbung_20h,
-       EXISTS (SELECT 1 FROM fiaon_mail_log f24 WHERE f24.person_id = b.person_id AND f24.event = '${VORSORGE_EVENT}' AND f24.status <> 'versandt'
+       EXISTS (SELECT 1 FROM fiaon_mail_log f24 WHERE f24.person_id = b.person_id AND f24.event IN (${EINLADUNGEN_SQL}) AND f24.status <> 'versandt'
                  AND COALESCE(f24.art, 'echt') = 'echt' AND f24.created_at > NOW() - INTERVAL '24 hours') AS fehlversuch_24h,
-       (SELECT COUNT(*) FROM fiaon_mail_log fy WHERE fy.person_id = b.person_id AND fy.event = '${VORSORGE_EVENT}' AND fy.status = 'fehlgeschlagen'
+       (SELECT COUNT(*) FROM fiaon_mail_log fy WHERE fy.person_id = b.person_id AND fy.event IN (${EINLADUNGEN_SQL}) AND fy.status = 'fehlgeschlagen'
           AND COALESCE(fy.art, 'echt') = 'echt')::int AS fehlversuche
   FROM vs_basis b`;
 }
@@ -209,7 +238,7 @@ export function menschAus(z: any): VorsorgeMensch {
     personId: Number(z.person_id), ref: z.ref ? String(z.ref) : null, vorname: String(z.vorname ?? ""), nachname: String(z.nachname ?? ""),
     email: String(z.email ?? ""), aktivAm: z.aktiv_am ? new Date(z.aktiv_am).toISOString() : null,
     merkmale: {
-      bezahlt: ja(z.bezahlt), ungekuendigt: ja(z.ungekuendigt), land: String(z.land ?? ""), mailOk: ja(z.mail_ok), telefonOk: ja(z.telefon_ok),
+      bezahlt: ja(z.bezahlt), ungekuendigt: ja(z.ungekuendigt), land: String(z.land ?? ""), landHinweis: String(z.land_hinweis ?? ""), mailOk: ja(z.mail_ok), telefonOk: ja(z.telefon_ok),
       test: ja(z.test), vertriebssperre: ja(z.vertriebssperre), ausgeschlossen: ja(z.ausgeschlossen), minderjaehrig: ja(z.minderjaehrig),
       werbesperre: ja(z.werbesperre), abgemeldet: ja(z.abgemeldet), stopp: ja(z.stopp), unzustellbar: ja(z.unzustellbar), dsgvo: ja(z.dsgvo),
       global: ja(z.global), keinInteresse: ja(z.kein_interesse), widerrufen: ja(z.widerrufen), kontaktKuerzlich: ja(z.kontakt_kuerzlich),
@@ -221,12 +250,12 @@ export function menschAus(z: any): VorsorgeMensch {
 }
 
 /** Alle Menschen der Grundmenge (oder nur `nurPersonen`) mit ihren Fakten. */
-export async function menschenLesen(nurPersonen?: number[] | null, lauf: Lauf = sqlPool): Promise<VorsorgeMensch[]> {
+export async function menschenLesen(nurPersonen?: number[] | null, lauf: Lauf = sqlPool, opts: { privat?: boolean } = {}): Promise<VorsorgeMensch[]> {
   const t = await tabellenBereit();
   const mitFilter = Array.isArray(nurPersonen);
   const ids = mitFilter ? Array.from(new Set(nurPersonen!.map(Number).filter((n) => Number.isInteger(n) && n > 0))) : [];
   if (mitFilter && !ids.length) return [];
-  const sql = `${merkmaleSql({ personenParam: mitFilter ? "$1" : null, mitRaten: t.mitRaten, mitKartei: t.mitKartei })}
+  const sql = `${merkmaleSql({ personenParam: mitFilter ? "$1" : null, mitRaten: t.mitRaten, mitKartei: t.mitKartei, privat: opts.privat })}
    ORDER BY b.aktiv_am DESC NULLS LAST, b.person_id`;
   const zeilen = (await (mitFilter ? lauf.unsafe(sql, [ids]) : lauf.unsafe(sql))) as any[];
   return zeilen.map(menschAus);
@@ -272,8 +301,8 @@ export const VORSORGE_KEIN_TERMIN = "Sperre: Gerade ist bei keinem Vorsorge-Part
  */
 export async function vorsorgeSperre(personId: number, kreis: VorsorgeKreis, art: VorsorgeMailArt = "erste"): Promise<string | null> {
   if (!Number.isInteger(personId) || personId <= 0) return "Sperre: ohne Person kein Vorsorge-Überblick.";
-  const [m] = await menschenLesen([personId]);
-  if (!m) return "Sperre: kein bezahltes Stufenpaket (A, B, C) — kein Vorsorge-Überblick.";
+  const [m] = await menschenLesen([personId], sqlPool, { privat: kreis === "privat" });
+  if (!m) return kreis === "privat" ? "Sperre: weder Kunde noch Antrag noch Lead — keine Einladung." : "Sperre: kein bezahltes Stufenpaket (A, B, C) — kein Vorsorge-Überblick.";
   const grund = vorsorgeSperrgrund(m.merkmale, kreis);
   if (grund) return `Sperre: ${VORSORGE_SPERRGRUND_TEXT[grund]} — kein Vorsorge-Überblick.`;
   if (!imVorsorgeKreis(kreis, m.merkmale)) return `Sperre: nicht im Kreis „${VORSORGE_KREIS_TEXT[kreis].titel}“ (erster Antrag vor dem Widerspruchs-Hinweis) — kein Vorsorge-Überblick.`;
@@ -295,23 +324,38 @@ export async function vorsorgeSperre(personId: number, kreis: VorsorgeKreis, art
  * DIE TÜR IM MAIL-MOTOR (make-webhook.ts): Ohne Freigabe geht keine echte Mail dieses Ereignisses raus — auch nicht von
  * Hand —, und mit Freigabe nur an Menschen im eingestellten Kreis ohne Sperre. Prüfversände (test: true) prüft die Tür nicht.
  */
-export async function vorsorgeTuerSperre(personId: number | null, art: VorsorgeMailArt = "erste"): Promise<string | null> {
+export async function vorsorgeTuerSperre(personId: number | null, art: VorsorgeMailArt = "erste", event?: string): Promise<string | null> {
   if (!personId) return "Sperre: Vorsorge-Überblick nur an bekannte Kunden — ohne Person nicht.";
   const e = await vorsorgeEinstellungen();
   if (!e.an) return "Sperre: Die Mail „Ihr Vorsorge-Überblick“ ist nicht freigegeben (Chefbüro › Mailwerk) — nicht verschickt.";
   if (!(await (await import("./fiaon-vorsorge")).vorsorgeSeiteOffen())) return "Sperre: Die Terminseite ist für Kunden noch zu (Chefbüro › Mailwerk) — nicht verschickt.";
+  // E-655: Freigegeben ist genau EIN Text — der zum eingestellten Kreis.
+  if (event && event !== vorsorgeEventFuer(art, e.kreis)) return `Sperre: Für den Kreis „${VORSORGE_KREIS_TEXT[e.kreis].titel}“ ist eine andere Mail freigegeben — nicht verschickt.`;
   return vorsorgeSperre(personId, e.kreis, art);
+}
+
+const NAME_SAUBER = new RegExp("^\\p{L}[\\p{L} .'’-]{1,40}$", "u");
+const NAME_ANFANG = new RegExp("(^|[ '’-])(\\p{L})", "gu");
+/** E-655: „Guten Tag Max Mustermann“ — Namen aus Lead-Formularen sind manchmal leer, klein geschrieben oder Fantasie; dann nur „Guten Tag“. */
+export function vorsorgeAnrede(vorname: unknown, nachname: unknown): string {
+  const sauber = (v: unknown): string => {
+    const t = String(v ?? "").replace(/\s+/g, " ").trim();
+    if (!NAME_SAUBER.test(t)) return "";
+    return t === t.toLowerCase() || t === t.toUpperCase() ? t.toLowerCase().replace(NAME_ANFANG, (_m, a: string, b: string) => a + b.toUpperCase()) : t;
+  };
+  const v = sauber(vorname), n = sauber(nachname);
+  return v && n ? `Guten Tag ${v} ${n}` : "Guten Tag";
 }
 
 /** Die Nutzlast der Mail — `vorschau`: Knopf und Abmeldelink zeigen auf die Vorschau-Seite, nie auf einen Kundenlink. */
 export async function vorsorgeNutzlast(m: Pick<VorsorgeMensch, "personId" | "email" | "vorname" | "nachname">, opts: { vorschau?: boolean; an?: string } = {}): Promise<MakeWebhookPayload> {
   if (opts.vorschau) {
     const vorschau = vorsorgeVorschauLink();
-    return { email: opts.an ?? m.email, vorname: m.vorname, nachname: m.nachname, link: vorschau, abmelde_url: `${vorschau}#abmelden` };
+    return { email: opts.an ?? m.email, vorname: m.vorname, nachname: m.nachname, anrede: vorsorgeAnrede(m.vorname, m.nachname), link: vorschau, abmelde_url: `${vorschau}#abmelden` };
   }
   const { abmeldeLinkPerson } = await import("../routes/fiaon-abmelden");
   return {
-    email: m.email, person_id: m.personId, vorname: m.vorname, nachname: m.nachname,
+    email: m.email, person_id: m.personId, vorname: m.vorname, nachname: m.nachname, anrede: vorsorgeAnrede(m.vorname, m.nachname),
     link: vorsorgeLink(m.personId), abmelde_url: abmeldeLinkPerson(m.personId),
   };
 }
@@ -331,14 +375,22 @@ const heuteNicht = new Map<number, string>();
 export async function vorsorgeHeuteVersandt(lauf: Lauf = sqlPool): Promise<number> {
   const [z] = (await lauf`
     SELECT COUNT(*)::int AS n FROM fiaon_mail_log
-     WHERE event = ANY(${[VORSORGE_EVENT, VORSORGE_ERINNERUNG_EVENT]}) AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt'
+     WHERE event = ANY(${[...VORSORGE_EINLADUNGEN, VORSORGE_ERINNERUNG_EVENT]}) AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt'
        AND created_at >= date_trunc('day', NOW() AT TIME ZONE 'Europe/Berlin') AT TIME ZONE 'Europe/Berlin'`) as any[];
   return Number(z?.n ?? 0);
 }
 
+/** E-655: Wie die Einladungen der letzten sieben Tage angekommen sind — für die Bremse. */
+export async function vorsorgeZustellung(lauf: Lauf = sqlPool): Promise<{ versandt: number; ruecklaeufer: number; spam: number }> {
+  const [z] = (await lauf`
+    SELECT COUNT(*)::int AS versandt, COUNT(*) FILTER (WHERE zustellung = 'gebounct')::int AS ruecklaeufer, COUNT(*) FILTER (WHERE zustellung = 'spam')::int AS spam
+      FROM fiaon_mail_log WHERE event = ANY(${[...VORSORGE_EINLADUNGEN]}) AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt' AND created_at > NOW() - INTERVAL '7 days'`) as any[];
+  return { versandt: Number(z?.versandt ?? 0), ruecklaeufer: Number(z?.ruecklaeufer ?? 0), spam: Number(z?.spam ?? 0) };
+}
+
 /** Wer heute dran wäre — im Kreis, ohne Sperrgrund, noch nie bekommen, mit der Rücksicht des Tages. */
 export async function vorsorgeKandidaten(kreis: VorsorgeKreis, limit: number, opts: { ruecksicht?: boolean; nurPersonen?: number[] | null } = {}): Promise<VorsorgeMensch[]> {
-  const alle = await menschenLesen(opts.nurPersonen ?? null);
+  const alle = await menschenLesen(opts.nurPersonen ?? null, sqlPool, { privat: kreis === "privat" });
   return alle
     .filter((m) => vorsorgeEmpfaenger(m.merkmale, kreis) && (opts.ruecksicht === false || !vorsorgeHeuteNicht(m.ruecksicht)))
     .slice(0, Math.max(0, limit));
@@ -360,15 +412,19 @@ export async function vorsorgeTakt(opts: { jetzt?: Date; trocken?: boolean; nurP
   if (!opts.trocken && taktLaeuft) return leer("Takt läuft noch");
   const e = await vorsorgeEinstellungen();
   if (!opts.trocken && !e.an) return leer(`nicht freigegeben (${VORSORGE_SCHALTER.an} = 0)`);
-  if (!opts.trocken && !vorsorgeSendezeit(opts.jetzt)) return leer("außerhalb des Fensters 09–19 Uhr (Berlin)");
+  if (!opts.trocken && !vorsorgeSendezeitFuer(e.kreis, opts.jetzt)) return leer(`außerhalb des Fensters ${fensterText(e.kreis)} Uhr (Berlin)`);
   if (!opts.trocken) taktLaeuft = true;
   try {
     // Gutachten 09.11.: nicht nur „ein aktiver Partner“, sondern ein freier Termin ohne Sperre — sonst wartet der Takt.
     if (!(await partnerBuchbar(opts.jetzt))) return leer("gerade kein freier Termin bei einem Vorsorge-Partner — der Takt wartet");
     const heute = await vorsorgeHeuteVersandt();
-    const rest = Math.max(0, VORSORGE_TAGESDECKEL - heute);
-    if (rest <= 0) return leer(`Tagesdeckel erreicht (${heute}/${VORSORGE_TAGESDECKEL})`);
-    let platz = opts.trocken ? rest : vorsorgeLaufDeckel(rest, opts.jetzt);
+    const tagesdeckel = vorsorgeTagesdeckel(e.kreis);
+    const rest = Math.max(0, tagesdeckel - heute);
+    if (rest <= 0) return leer(`Tagesdeckel erreicht (${heute}/${tagesdeckel})`);
+    // E-655: Kommen zu viele Mails zurück oder melden Menschen Spam, hält der Versand sich selbst an — für jeden Kreis.
+    const bremse = opts.trocken ? null : vorsorgeBremse(await vorsorgeZustellung());
+    if (bremse) { await vorsorgeAnhalten(`System (${bremse})`); return leer(bremse); }
+    let platz = opts.trocken ? rest : vorsorgeLaufPlatz(e.kreis, rest, opts.jetzt);
     if (platz <= 0) return leer("dieser Lauf hat keinen Platz (gleichmäßig über den Tag)");
     const tag = berlinToday(opts.jetzt ?? new Date());
     for (const [id, t] of Array.from(heuteNicht)) if (t !== tag) heuteNicht.delete(id);
@@ -387,7 +443,7 @@ export async function vorsorgeTakt(opts: { jetzt?: Date; trocken?: boolean; nurP
     for (const f of faelle) {
       if (platz <= 0) break;
       if (opts.trocken) { erg.plan!.push({ personId: f.personId, name: `${f.vorname} ${f.nachname}`.trim() }); platz--; continue; }
-      if (!vorsorgeSendezeit(opts.jetzt)) { zaehle("Fenster geschlossen — Rest nicht gesendet"); break; }
+      if (!vorsorgeSendezeitFuer(e.kreis, opts.jetzt)) { zaehle("Fenster geschlossen — Rest nicht gesendet"); break; }
       if (!(await nochAn())) { erg.grund = "angehalten — Rest nicht gesendet"; break; }
       if (adressenImLauf.has(f.email)) { zaehle("Adresse in diesem Lauf schon angeschrieben"); continue; }
       try {
@@ -397,7 +453,7 @@ export async function vorsorgeTakt(opts: { jetzt?: Date; trocken?: boolean; nurP
         if (nein) { heuteNicht.set(f.personId, tag); zaehle(nein); continue; }
         adressenImLauf.add(f.email);
         const nutzlast = await vorsorgeNutzlast(f);
-        const v = await versendenUndProtokollieren(eventFuer(f.mailArt), nutzlast, {
+        const v = await versendenUndProtokollieren(vorsorgeEventFuer(f.mailArt, e.kreis), nutzlast, {
           personId: f.personId, verlaufRef: f.ref,
           verlaufText: `Themenseite: Maras ${f.mailArt === "erinnerung" ? "Erinnerung" : "Einladung"} per E-Mail (Kreis „${VORSORGE_KREIS_TEXT[e.kreis].titel}“, persönlicher Link ${VORSORGE_LINK_TAGE} Tage gültig). Werbung für die FIAON-eigene Leistung, ohne Partnernamen.`,
         });
@@ -416,7 +472,7 @@ export async function vorsorgeTakt(opts: { jetzt?: Date; trocken?: boolean; nurP
         if (++fehlerInFolge >= 3) { erg.grund = "Drei Fehler hintereinander — Lauf beendet"; break; }
       }
     }
-    if (!opts.trocken && erg.mails) console.log(`[VORSORGE-MAIL] Kreis ${e.kreis}: ${erg.mails} Mails (heute ${heute + erg.mails}/${VORSORGE_TAGESDECKEL})`);
+    if (!opts.trocken && erg.mails) console.log(`[VORSORGE-MAIL] Kreis ${e.kreis}: ${erg.mails} Mails (heute ${heute + erg.mails}/${tagesdeckel})`);
     return erg;
   } finally {
     if (!opts.trocken) taktLaeuft = false;
@@ -433,6 +489,9 @@ export interface VorsorgeChefStand {
   bezahlt: number;
   heute: { versandt: number; deckel: number };
   fenster: string;
+  /** E-655: Deckel und Sendezeit je Kreis — für die Frage vor „Freigeben“. */
+  takt: Record<VorsorgeKreis, { deckel: number; fenster: string }>;
+  zustellung: { versandt: number; ruecklaeufer: number; spam: number };
   partner: { name: string; rolle: string; freieTermine: number; sperre: string | null }[];
   naechste: Record<VorsorgeKreis, { name: string; mail: string }[]>;
   trichter: { versandt: number; geoeffnet: number; ueberblick: number; gebucht: number };
@@ -443,6 +502,7 @@ export interface VorsorgeChefStand {
 }
 
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+function fensterText(kreis: VorsorgeKreis): string { const f = vorsorgeFenster(kreis); return `${hhmm(f.abMin)}–${hhmm(f.bisMin)}`; }
 
 async function protokollLesen(anzahl = 8): Promise<VorsorgeChefStand["protokoll"]> {
   try {
@@ -464,15 +524,15 @@ export async function vorsorgeChefStand(): Promise<VorsorgeChefStand> {
   const { koopVorsorgePartner, koopLieferStand, koopFreieTermine, koopSchalterAus } = await import("./fiaon-koop-lieferung");
   const { koopDatenAus } = await import("./fiaon-global-angebot-koop");
   const [einstellungen, menschen, heute, zeilen, protokoll, test] = await Promise.all([
-    vorsorgeEinstellungen(), menschenLesen(), vorsorgeHeuteVersandt(), koopVorsorgePartner(), protokollLesen(),
+    vorsorgeEinstellungen(), menschenLesen(null, sqlPool, { privat: true }), vorsorgeHeuteVersandt(), koopVorsorgePartner(), protokollLesen(),
     sqlPool`SELECT value FROM fiaon_settings WHERE key = 'mail_test_adresse'` as Promise<any[]>,
   ]);
-  const kreise: VorsorgeChefStand["kreise"] = { gruen: { gesamt: 0, offen: 0, versandt: 0 }, gruen_gelb: { gesamt: 0, offen: 0, versandt: 0 }, alle: { gesamt: 0, offen: 0, versandt: 0 } };
+  const kreise: VorsorgeChefStand["kreise"] = { gruen: { gesamt: 0, offen: 0, versandt: 0 }, gruen_gelb: { gesamt: 0, offen: 0, versandt: 0 }, alle: { gesamt: 0, offen: 0, versandt: 0 }, privat: { gesamt: 0, offen: 0, versandt: 0 } };
   const gesperrt = new Map<VorsorgeSperrgrund, number>();
-  const naechste: VorsorgeChefStand["naechste"] = { gruen: [], gruen_gelb: [], alle: [] };
+  const naechste: VorsorgeChefStand["naechste"] = { gruen: [], gruen_gelb: [], alle: [], privat: [] };
   for (const m of menschen) {
     const g = vorsorgeSperrgrund(m.merkmale);
-    if (g) gesperrt.set(g, (gesperrt.get(g) ?? 0) + 1);
+    if (g && m.merkmale.bezahlt) gesperrt.set(g, (gesperrt.get(g) ?? 0) + 1);
     for (const k of VORSORGE_KREISE) {
       if (vorsorgeSperrgrund(m.merkmale, k) !== null || !imVorsorgeKreis(k, m.merkmale)) continue;
       kreise[k].gesamt++;
@@ -493,7 +553,7 @@ export async function vorsorgeChefStand(): Promise<VorsorgeChefStand> {
     });
   }
   const [t] = (await sqlPool`
-    SELECT (SELECT COUNT(*) FROM fiaon_mail_log WHERE event = ${VORSORGE_EVENT} AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt')::int AS versandt,
+    SELECT (SELECT COUNT(*) FROM fiaon_mail_log WHERE event = ANY(${[...VORSORGE_EINLADUNGEN]}) AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt')::int AS versandt,
            (SELECT COUNT(*) FROM fiaon_vorsorge_ueberblick WHERE link_geoeffnet_am IS NOT NULL)::int AS geoeffnet,
            (SELECT COUNT(*) FROM fiaon_vorsorge_ueberblick WHERE gespeichert_am IS NOT NULL AND themen <> '[]'::jsonb)::int AS ueberblick,
            (SELECT COUNT(*) FROM fiaon_koop_einwilligungen e JOIN fiaon_koop_kontakte k ON k.einwilligung_id = e.id
@@ -501,9 +561,11 @@ export async function vorsorgeChefStand(): Promise<VorsorgeChefStand> {
   return {
     einstellungen, kreise,
     gesperrt: Array.from(gesperrt.entries()).sort((a, b) => b[1] - a[1]).map(([grund, anzahl]) => ({ grund, text: VORSORGE_SPERRGRUND_TEXT[grund], anzahl })),
-    bezahlt: menschen.length,
-    heute: { versandt: heute, deckel: VORSORGE_TAGESDECKEL },
-    fenster: `${hhmm(VORSORGE_SENDE_AB_MIN)}–${hhmm(VORSORGE_SENDE_BIS_MIN)} Uhr`,
+    bezahlt: menschen.filter((m) => m.merkmale.bezahlt).length,
+    heute: { versandt: heute, deckel: vorsorgeTagesdeckel(einstellungen.kreis) },
+    fenster: `${fensterText(einstellungen.kreis)} Uhr`,
+    takt: Object.fromEntries(VORSORGE_KREISE.map((k) => [k, { deckel: vorsorgeTagesdeckel(k), fenster: `${fensterText(k)} Uhr` }])) as VorsorgeChefStand["takt"],
+    zustellung: await vorsorgeZustellung(),
     partner, naechste,
     trichter: { versandt: Number(t?.versandt ?? 0), geoeffnet: Number(t?.geoeffnet ?? 0), ueberblick: Number(t?.ueberblick ?? 0), gebucht: Number(t?.gebucht ?? 0) },
     protokoll, testAdresse: String(test?.[0]?.value ?? "").trim(),
@@ -522,8 +584,9 @@ export async function vorsorgeVorschau(kreisRoh: unknown): Promise<{ html: strin
   const kreis = vorsorgeKreisAus(kreisRoh);
   const m = await vorschauMensch(kreis);
   const { mailRendern } = await import("../mail/motor");
-  const r = mailRendern(VORSORGE_EVENT, await vorsorgeNutzlast(m, { vorschau: true }));
-  if (!r) throw new Error("Vorlage vorsorge_ueberblick fehlt im Motor");
+  const event = vorsorgeEventFuer("erste", kreis);
+  const r = mailRendern(event, await vorsorgeNutzlast(m, { vorschau: true }));
+  if (!r) throw new Error(`Vorlage ${event} fehlt im Motor`);
   return { html: r.html, betreff: r.betreff, fuer: m.echt ? `${m.vorname} ${m.nachname} (${maske(m.email)})` : "Beispiel (niemand im Kreis offen)", fehlend: r.fehlend };
 }
 
@@ -551,21 +614,22 @@ export async function vorsorgePruefNutzlast(an: string): Promise<MakeWebhookPayl
 }
 
 /** PRÜFVERSAND an die gespeicherte Testadresse — dieselbe Mail wie die Vorschau mit Beispielnamen, als Test im Protokoll, nie an einen Kunden. */
-export async function vorsorgePruefversand(anRoh: unknown): Promise<{ ok: true; meldung: string } | { ok: false; error: string }> {
+export async function vorsorgePruefversand(anRoh: unknown, kreisRoh?: unknown): Promise<{ ok: true; meldung: string } | { ok: false; error: string }> {
   const [s] = (await sqlPool`SELECT value FROM fiaon_settings WHERE key = 'mail_test_adresse'`) as any[];
   const wahl = vorsorgePruefAdresse(anRoh, String(s?.value ?? "").trim() || process.env.BETREIBER_MAIL || "");
   if (!wahl.ok) return wahl;
   const an = wahl.an;
+  const event = vorsorgeEventFuer("erste", vorsorgeKreisAus(kreisRoh));
   const nutzlast = await vorsorgePruefNutzlast(an);
   const motor = await import("../mail/motor");
-  const r = await motor.mailDirektSenden(VORSORGE_EVENT, nutzlast);
+  const r = await motor.mailDirektSenden(event, nutzlast);
   const { mailProtokoll } = await import("./fiaon-mail-log");
   await mailProtokoll({
-    event: VORSORGE_EVENT, empfaenger: an, status: r.ok ? "versandt" : "fehlgeschlagen", grund: r.ok ? (r.grund ?? null) : (r.grund ?? "unbekannt"),
+    event, empfaenger: an, status: r.ok ? "versandt" : "fehlgeschlagen", grund: r.ok ? (r.grund ?? null) : (r.grund ?? "unbekannt"),
     ausgeloestVon: "Prüfversand (Mailwerk › Vorsorge-Überblick)", brevoMessageId: r.messageId,
   });
   // Als Test markieren — zählt gegen keinen Deckel und nicht als „schon bekommen“ (Muster Prüfversand im Mailwerk).
-  await sqlPool`UPDATE fiaon_mail_log SET art = 'test' WHERE id = (SELECT MAX(id) FROM fiaon_mail_log WHERE event = ${VORSORGE_EVENT} AND empfaenger = ${an})`.catch(() => {});
+  await sqlPool`UPDATE fiaon_mail_log SET art = 'test' WHERE id = (SELECT MAX(id) FROM fiaon_mail_log WHERE event = ${event} AND empfaenger = ${an})`.catch(() => {});
   return r.ok
     ? { ok: true, meldung: `Prüfversand an ${an} raus (Brevo ${r.messageId ?? "ohne Id"}), mit dem Beispielnamen Max Mustermann. Knopf und Abmeldelink führen auf die Vorschau-Seite.` }
     : { ok: false, error: r.grund ?? "Prüfversand fehlgeschlagen." };
@@ -612,6 +676,6 @@ export async function vorsorgeAnhalten(wer: string): Promise<{ ok: true; nachher
 
 /** Für den Protokoll-Satz im Chefbüro: „Kreis Grün + Gelb, 163 offen, höchstens 60 am Tag, 09:00–19:00 Uhr“. */
 export function freigabeSatz(kreis: VorsorgeKreis, offen: number): string {
-  return `Kreis „${VORSORGE_KREIS_TEXT[kreis].titel}“, ${offen} offen, höchstens ${VORSORGE_TAGESDECKEL} am Tag, ${hhmm(VORSORGE_SENDE_AB_MIN)}–${hhmm(VORSORGE_SENDE_BIS_MIN)} Uhr Berlin, je Mensch eine Mail`;
+  return `Kreis „${VORSORGE_KREIS_TEXT[kreis].titel}“, ${offen} offen, höchstens ${vorsorgeTagesdeckel(kreis)} am Tag, ${fensterText(kreis)} Uhr Berlin, je Mensch eine Mail`;
 }
 export { PROTOKOLL_ZIEL as VORSORGE_PROTOKOLL_ZIEL };

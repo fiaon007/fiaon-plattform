@@ -25,6 +25,8 @@ interface Stand {
   gesperrt: { grund: string; text: string; anzahl: number }[];
   bezahlt: number;
   heute: { versandt: number; deckel: number };
+  /** E-655: Deckel und Sendezeit je Kreis. */
+  takt: Record<VorsorgeKreis, { deckel: number; fenster: string }>;
   fenster: string;
   partner: { name: string; rolle: string; freieTermine: number; sperre: string | null }[];
   naechste: Record<VorsorgeKreis, { name: string; mail: string }[]>;
@@ -93,7 +95,7 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
   }
   async function freigeben() {
     if (!kreis) return;
-    const frage = `Jetzt freigeben?\n\nKreis „${titel}“: ${zahlen.offen} Kunden.\nHöchstens ${stand!.heute.deckel} am Tag, ${stand!.fenster}, gleichmäßig verteilt — jeder bekommt genau eine Mail.\n\n„Anhalten“ stoppt jederzeit sofort.`;
+    const frage = `Jetzt freigeben?\n\nKreis „${titel}“: ${zahlen.offen} Kunden.\nHöchstens ${stand!.takt[kreis].deckel} am Tag, ${stand!.takt[kreis].fenster}, in Portionen — jeder bekommt genau eine Mail.\n\n„Anhalten“ stoppt jederzeit sofort.`;
     if (!window.confirm(frage)) return;
     setBusy("frei"); setMeldung(null);
     const r = await posten("/chef/mailwerk/vorsorge/freigeben", { kreis });
@@ -124,7 +126,7 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
         <p>
           Eine Mail je Kunde mit persönlichem Link (30 Tage): Themen festhalten und auf Wunsch selbst einen Termin beim
           Vorsorge-Partner buchen. <b>Sie geht erst raus, wenn du freigibst</b> — höchstens {stand.heute.deckel} am Tag,
-          {" "}{stand.fenster}, je Mensch eine und nach sieben Tagen höchstens eine Erinnerung.
+          {" "}{stand.fenster}, je Mensch eine und nach sieben Tagen höchstens eine Erinnerung (im Kreis „Alle Privatkunden und Leads“ keine Erinnerung).
         </p>
       </header>
 
@@ -226,7 +228,7 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
           <div className="cm-fenster" onClick={(ev) => ev.stopPropagation()}>
             <div className="cm-fenster-kopf">
               <div>
-                <b>Ihr Vorsorge-Überblick</b>
+                <b>{kreis === "privat" ? "Bonität stärken" : "Ihr Vorsorge-Überblick"}</b>
                 <span>{stand.naechste[kreis][0] ? `mit den Daten von ${stand.naechste[kreis][0].name}` : "mit Beispieldaten"} · sendet nie</span>
               </div>
               <button type="button" onClick={() => setVorschau(false)} aria-label="Schließen">

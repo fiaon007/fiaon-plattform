@@ -133,7 +133,7 @@ export const VORSORGE_TEXTE = {
   /** Wer hier was tut — steht auf der Seite, in der Karte und in der Bestätigung. */
   fiaonSatz: "FIAON macht den Termin, das Gespräch führt Ihr Gesprächspartner selbst. FIAON empfiehlt keine Produkte und bekommt dafür keine Provision. Ihre FIAON-Leistungen sind davon unabhängig.",
   vorschau: "Vorschau: So sieht der Kunde seine Seite. Gebucht wird hier nichts.",
-  linkAbgelaufen: "Dieser Link ist abgelaufen. In Ihrem Kundenbereich finden Sie jederzeit einen neuen.",
+  linkAbgelaufen: "Dieser Link ist abgelaufen. In Ihrem Kundenbereich finden Sie jederzeit einen neuen, oder schreiben Sie uns kurz an welcome@fiaon.com.",
   linkUngueltig: "Dieser Link funktioniert nicht. Bitte nutzen Sie den Knopf aus unserer E-Mail oder Ihren Kundenbereich.",
   fehler: "Das hat gerade nicht geklappt. Bitte versuchen Sie es in einer Minute noch einmal.",
 } as const;
@@ -230,12 +230,13 @@ export interface VorsorgeLage {
 // merkmaleSql). WER angeschrieben wird, entscheidet allein diese Funktion — für Zählung, Vorschau, Takt und Tür gleich.
 // ═══════════════════════════════════════════════════════════════════════════
 /** E-617: „alle“ = Grün + Gelb und dazu Kunden mit einer offenen, überfälligen Rate (alle anderen Sperren gelten weiter). */
-export type VorsorgeKreis = "gruen" | "gruen_gelb" | "alle";
-export const VORSORGE_KREISE: readonly VorsorgeKreis[] = ["gruen", "gruen_gelb", "alle"];
+// E-655 (28.12.2026): „privat“ = dazu alle Privatpersonen mit Antrag oder Eintrag in unserer Lead-Liste, die nichts bezahlt haben.
+export type VorsorgeKreis = "gruen" | "gruen_gelb" | "alle" | "privat";
+export const VORSORGE_KREISE: readonly VorsorgeKreis[] = ["gruen", "gruen_gelb", "alle", "privat"];
 /** Unbekannt oder leer heißt der ENGERE Kreis. */
 export function vorsorgeKreisAus(roh: unknown): VorsorgeKreis {
   const k = String(roh ?? "").trim().toLowerCase();
-  return k === "gruen_gelb" || k === "alle" ? k : "gruen";
+  return k === "gruen_gelb" || k === "alle" || k === "privat" ? k : "gruen";
 }
 
 /** Die Einstellungen in fiaon_settings — EXAKT diese Namen. Geschrieben nur über „Freigeben“/„Anhalten“ im Mailwerk. */
@@ -278,6 +279,10 @@ export const VORSORGE_KREIS_TEXT: Record<VorsorgeKreis, { titel: string; text: s
     titel: "Alle zahlenden Kunden",
     text: "Grün + Gelb und dazu Kunden mit einer überfälligen Rate. Gesperrte, Abgemeldete und Gekündigte bleiben außen vor.",
   },
+  privat: {
+    titel: "Alle Privatkunden und Leads",
+    text: "Alle zahlenden Kunden und dazu jeder, der einen Antrag gestellt oder sich eingetragen hat. Nur mit deutscher Nummer oder Adresse. Wer sich abgemeldet, „Stopp“ gesagt oder gekündigt hat, bekommt nichts. Vor der Freigabe § 7 UWG beachten.",
+  },
 };
 
 export interface VorsorgeMerkmale {
@@ -287,6 +292,8 @@ export interface VorsorgeMerkmale {
   ungekuendigt: boolean;
   /** Land aus Antrag, Person oder Hinweis (Vorwahl, Adresse); leer = kein Hinweis. */
   land: string;
+  /** E-655: Land laut Vorwahl, Mail-Endung oder Kampagne („DE“, „AT“, „CH“, leer). Zählt nur im Kreis „privat“. */
+  landHinweis?: string;
   mailOk: boolean;
   telefonOk: boolean;
   test: boolean;
@@ -322,7 +329,7 @@ export interface VorsorgeMerkmale {
 }
 
 export type VorsorgeSperrgrund =
-  | "nicht_bezahlt" | "gekuendigt" | "ausland" | "ohne_mail" | "ohne_telefon" | "test" | "vertriebssperre" | "ausgeschlossen"
+  | "nicht_bezahlt" | "gekuendigt" | "ausland" | "land_offen" | "ohne_mail" | "ohne_telefon" | "test" | "vertriebssperre" | "ausgeschlossen"
   | "minderjaehrig" | "werbesperre" | "abgemeldet" | "stopp" | "unzustellbar" | "dsgvo" | "global" | "kein_interesse"
   | "widerrufen" | "kontakt" | "rate_ueberfaellig" | "storniert";
 
@@ -330,6 +337,7 @@ export const VORSORGE_SPERRGRUND_TEXT: Record<VorsorgeSperrgrund, string> = {
   nicht_bezahlt: "kein bezahltes Stufenpaket (A, B, C)",
   gekuendigt: "gekündigt oder Vertrag beendet",
   ausland: "Wohnsitz nicht in Deutschland",
+  land_offen: "Land unbekannt",
   ohne_mail: "ohne gültige E-Mail-Adresse",
   ohne_telefon: "ohne Telefonnummer",
   test: "Testkonto",
@@ -360,7 +368,7 @@ export function vorsorgeLandOk(land: unknown): boolean {
  * E-617: Im Kreis „alle“ ist die überfällige Rate kein Grund (Justins Wahl im Mailwerk); jede andere Sperre bleibt.
  */
 export function vorsorgeSperrgrund(m: VorsorgeMerkmale, kreis: VorsorgeKreis = "gruen"): VorsorgeSperrgrund | null {
-  if (!m.bezahlt) return "nicht_bezahlt";
+  if (!m.bezahlt && kreis !== "privat") return "nicht_bezahlt";
   if (m.test) return "test";
   if (m.dsgvo) return "dsgvo";
   if (m.werbesperre) return "werbesperre";
@@ -371,6 +379,10 @@ export function vorsorgeSperrgrund(m: VorsorgeMerkmale, kreis: VorsorgeKreis = "
   if (!m.ungekuendigt) return "gekuendigt";
   if (m.global) return "global";
   if (!vorsorgeLandOk(m.land)) return "ausland";
+  // E-655: Im großen Kreis zählt auch der Hinweis (eine österreichische Nummer mit „DE“ im Antrag bleibt draußen), und wer nichts
+  // bezahlt hat, braucht ein bekanntes Land — die Gespräche gibt es nur in Deutschland (FMA-Regel für Österreich, E-488).
+  if (kreis === "privat" && (m.landHinweis === "AT" || m.landHinweis === "CH")) return "ausland";
+  if (kreis === "privat" && !m.bezahlt && !m.land.trim()) return "land_offen";
   if (m.minderjaehrig) return "minderjaehrig";
   if (!m.mailOk) return "ohne_mail";
   if (m.unzustellbar) return "unzustellbar";
@@ -378,14 +390,14 @@ export function vorsorgeSperrgrund(m: VorsorgeMerkmale, kreis: VorsorgeKreis = "
   if (m.keinInteresse) return "kein_interesse";
   if (m.widerrufen) return "widerrufen";
   if (m.kontaktKuerzlich) return "kontakt";
-  if (m.rateUeberfaellig && kreis !== "alle") return "rate_ueberfaellig";
+  if (m.rateUeberfaellig && kreis !== "alle" && kreis !== "privat") return "rate_ueberfaellig";
   if (m.storniert) return "storniert";
   return null;
 }
 
 /** Der Kreis: „gruen“ nur mit Hinweis bei der Erhebung, „gruen_gelb“ alle ohne Sperrgrund. */
 export function imVorsorgeKreis(kreis: VorsorgeKreis, m: Pick<VorsorgeMerkmale, "nachStichtag">): boolean {
-  return kreis === "gruen_gelb" || kreis === "alle" || m.nachStichtag === true;
+  return kreis === "gruen_gelb" || kreis === "alle" || kreis === "privat" || m.nachStichtag === true;
 }
 
 /** Darf diese Mail (noch) an diesen Menschen — ohne Sperrgrund, im Kreis, noch nie bekommen? */
@@ -396,6 +408,7 @@ export function vorsorgeEmpfaenger(m: VorsorgeMerkmale, kreis: VorsorgeKreis): b
 export const VORSORGE_ERINNERUNG_NACH_TAGEN = 7;
 export const VORSORGE_ERINNERUNG_BIS_TAGE = 21;
 export function vorsorgeErinnerungFaellig(m: VorsorgeMerkmale, kreis: VorsorgeKreis, jetzt: Date = new Date()): boolean {
+  if (kreis === "privat") return false; // E-655: der große Kreis bekommt genau eine Mail, keine Erinnerung
   if (!m.versandt || m.erinnert || !m.versandtAm || vorsorgeSperrgrund(m, kreis) !== null || !imVorsorgeKreis(kreis, m)) return false;
   const tage = (jetzt.getTime() - new Date(m.versandtAm).getTime()) / 864e5;
   return tage >= VORSORGE_ERINNERUNG_NACH_TAGEN && tage <= VORSORGE_ERINNERUNG_BIS_TAGE;
@@ -465,4 +478,28 @@ export function vorsorgeLaufDeckel(rest: number, jetzt: Date = new Date(), tages
   const soll = Math.ceil((tagesDeckel * bisher) / VORSORGE_LAEUFE_JE_TAG);
   const obergrenze = 2 * Math.ceil(tagesDeckel / VORSORGE_LAEUFE_JE_TAG) + 2;
   return Math.max(0, Math.min(Math.floor(rest), soll - gesendet, obergrenze));
+}
+
+// ── E-655 (28.12.2026): Takt je Kreis ───────────────────────────────────────
+// Mit 60 am Tag bräuchte der große Kreis viele Wochen. Er sendet darum mehr, aber in Portionen: Über
+// dieselbe Absenderadresse gehen Rechnungen und Zugangscodes, eine einzige große Welle brächte sie in den Spam. Dazu die Bremse unten.
+export const VORSORGE_PRIVAT = { tagesdeckel: 1500, jeLauf: 300, abMin: 9 * 60, bisMin: 21 * 60 + 30 } as const;
+export function vorsorgeTagesdeckel(kreis: VorsorgeKreis): number { return kreis === "privat" ? VORSORGE_PRIVAT.tagesdeckel : VORSORGE_TAGESDECKEL; }
+export function vorsorgeFenster(kreis: VorsorgeKreis): { abMin: number; bisMin: number } {
+  return kreis === "privat" ? { abMin: VORSORGE_PRIVAT.abMin, bisMin: VORSORGE_PRIVAT.bisMin } : { abMin: VORSORGE_SENDE_AB_MIN, bisMin: VORSORGE_SENDE_BIS_MIN };
+}
+export function vorsorgeSendezeitFuer(kreis: VorsorgeKreis, jetzt: Date = new Date()): boolean {
+  const m = vorsorgeBerlinMinuten(jetzt); const f = vorsorgeFenster(kreis);
+  return m >= f.abMin && m < f.bisMin;
+}
+/** Wie viele in diesem Lauf: im großen Kreis feste Portionen, sonst gleichmäßig über den Tag wie bisher. */
+export function vorsorgeLaufPlatz(kreis: VorsorgeKreis, rest: number, jetzt: Date = new Date()): number {
+  if (kreis !== "privat") return vorsorgeLaufDeckel(rest, jetzt);
+  return vorsorgeSendezeitFuer(kreis, jetzt) && Number.isFinite(rest) ? Math.max(0, Math.min(Math.floor(rest), VORSORGE_PRIVAT.jeLauf)) : 0;
+}
+/** Die Bremse: Ab 100 Mails halten mehr als 5 % Rückläufer oder drei Spam-Meldungen den Versand an. null = weiter. */
+export function vorsorgeBremse(z: { versandt: number; ruecklaeufer: number; spam: number }): string | null {
+  if (z.spam >= 3) return `${z.spam} Spam-Meldungen — Versand angehalten`;
+  if (z.versandt >= 100 && z.ruecklaeufer / z.versandt > 0.05) return `${z.ruecklaeufer} von ${z.versandt} Mails kamen zurück — Versand angehalten`;
+  return null;
 }

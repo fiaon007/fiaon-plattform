@@ -42,7 +42,7 @@ async function saat() {
   const akte = await P.globalPrivatMandatAnlegen({ sprache: "de", grund: "Prüfstand: bisherige Akte", ansprechpartner: { anrede: "Frau", vorname: "Mara", nachname: "Muster", email, telefon: "", anschrift: { strasse: "Musterweg 1", plz: "10115", ort: "Berlin", land: "DE" } }, gesellschaft: { wunschname: "Muster Alt", bundesstaat: "Delaware", form: "LLC" } }, { id: Number(ag.id) });
   if (!akte.ok) throw new Error(`bisherige Akte: ${akte.error}`);
   await sqlPool`UPDATE fiaon_global_auftraege SET gesellschaft = gesellschaft || ${sqlPool.json({ name: "Muster Alt LLC", geprueft: true } as any)}, angebot_id = ${alt.id} WHERE ref = ${akte.ref}`;
-  await sqlPool`UPDATE fiaon_global_angebote SET status = 'angenommen', angenommen_am = '2026-10-01T10:00:00Z', auftrag_ref = ${akte.ref}, frist_beginn = '2026-10-01', frist_ende = '2026-12-20', text_hash = 'abc', vertrag_pdf = ${Buffer.from("%PDF-1.4 bisheriger Vertrag (erfunden)")},
+  await sqlPool`UPDATE fiaon_global_angebote SET status = 'angenommen', gueltig_bis = '2026-10-10', angenommen_am = '2026-10-01T10:00:00Z', auftrag_ref = ${akte.ref}, frist_beginn = '2026-10-01', frist_ende = '2026-12-20', text_hash = 'abc', vertrag_pdf = ${Buffer.from("%PDF-1.4 bisheriger Vertrag (erfunden)")},
     schalter = ${sqlPool.json({ llc: { wunsch: "MUSTER ALT LLC", alternative1: "", alternative2: "" }, laufzeitJahre: 10, sofortBeginn: true, unterschrift: { art: "getippt", name: "Mara Muster" } } as any)} WHERE id = ${alt.id}`;
   await sqlPool`UPDATE fiaon_global_angebot_teile SET betrag_cents = 120000, bezahlt_am = '2026-10-02' WHERE angebot_id = ${alt.id} AND nr = 1`;
   await sqlPool`INSERT INTO fiaon_global_angebot_teile (angebot_id, nr, titel, betrag_cents, faelligkeit, zahlungsziel_tage, bezahlt_am) VALUES (${alt.id}, 2, 'Erfolgshonorar', 300000, 'meilenstein', 0, '2026-12-01')`;
@@ -120,6 +120,10 @@ try {
       const b: any = sicht.body;
       ok(sicht.status === 200 && b.art === "folge" && b.annahmeBereit === true && b.annahme.knopf === "Vertrag unterschreiben", "Kundensicht bereit", b.gesperrtGrund);
       ok(!JSON.stringify(b).includes("1980-01-15"), "Kundensicht ohne Geburtsdatum");
+      const altPdf = await N.folgeBisherPdf(token);
+      ok(/\/bisheriger-vertrag\.pdf$/.test(String(b.bisherigerVertragPdf)) && altPdf.status === 200 && !!altPdf.pdf?.toString("latin1").startsWith("%PDF-1.4 bishe"), "bisheriger Vertrag lesbar, obwohl dessen Angebot abgelaufen ist", { s: altPdf.status, u: b.bisherigerVertragPdf });
+      const fremd = await N.folgeBisherPdf(A.angebotTokenMitAblauf(s.alt.ref, Date.now() + 3600_000)); const faul = await N.folgeBisherPdf(token.slice(0, -2) + "00");
+      ok(fremd.status !== 200 && !fremd.pdf && faul.status === 403, "nur über den Link des Folgevertrags, nicht mit fremdem oder verändertem Link", { fremd: fremd.status, faul: faul.status });
       const kontext: any = { ip: "203.0.113.7", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1", leitung: false };
       const gut = { textHash: b.textHash, llc: b.namen, garantieEntfaellt: true, gelesen: true, sofortBeginn: true, unterschrift: { art: "getippt", name: "Mara Muster" } };
       const ohne = await N.folgeAnnehmen(zeile, { ...gut, garantieEntfaellt: false }, kontext, { zuViel: () => false });

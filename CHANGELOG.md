@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 28.12.2026 — E-646, zweite Scheibe: Der bisherige Vertrag lässt sich auf der Seite des Folgevertrags wieder öffnen
+
+- **Ausfall:** Auf der Seite des Folgevertrags führte der Knopf „Bisheriger Vertrag“ zu der Meldung „Dieser Link ist abgelaufen“. Aufgefallen ist das bei der Abnahme auf der echten Seite, bevor ein Kunde den Link bekam.
+- **Ursache:** Der Knopf nutzte den Link des bisherigen Angebots. Dessen Gültigkeit ist bei einem Folgevertrag immer vorbei. Im Test war das bisherige Angebot frisch angelegt, darum fiel es dort nicht auf.
+- **Fix:** Der bisherige, unterschriebene Vertrag kommt jetzt über den Link des Folgevertrags selbst (`…/bisheriger-vertrag.pdf`). Er öffnet nur mit einem gültigen, nicht zurückgezogenen Folgevertrag; mit einem fremden oder veränderten Link öffnet er nicht.
+- **Abnahme:** Der Prüfstand legt das bisherige Angebot jetzt mit abgelaufener Gültigkeit an, der Klickweg öffnet vor der Unterschrift beide Dokumente.
+- **Wo:** `server/lib/fiaon-global-angebot-folge.ts`, `server/routes/fiaon-global-angebot.ts`, `scripts/pruef-angebot-folge-lokal.ts`, `scripts/pruef-angebot-folge-browser.mjs`.
+
 ## 28.12.2026 — E-646: Folgevertrag für eine neue US-Gesellschaft, mit eigener Seite und eigener Unterschrift
 
 - **Anlass:** Für den Fall, dass ein Vorhaben über eine neue Gesellschaft weiterläuft (FIAON trägt die Gründung, die bisherige Gesellschaft bleibt bestehen, die Geld-zurück-Garantie des bisherigen Vertrags entfällt), gab es keine Vertragsart: Jedes Kapital-Angebot berechnet einen Betrag und enthält die Garantie.

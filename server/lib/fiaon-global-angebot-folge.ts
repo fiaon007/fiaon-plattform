@@ -28,7 +28,7 @@ import { wrapFiaonDocument, htmlZuPdfMitFusszeile, docHash } from "./fiaon-html-
 import { GLOBAL_VERTRAG_CSS, globalWiderrufsfrist } from "./fiaon-global-vertrag";
 import { ANGEBOT_VERTRAG_CSS } from "./fiaon-global-angebot-vertrag";
 import {
-  ensureAngebotTabellen, angebotLesen, angebotTokenErzeugen, angebotKundenPfad, angebotStatusAus, verlaufAngebot,
+  ensureAngebotTabellen, angebotLesen, angebotTokenErzeugen, angebotTokenPruefen, angebotLinkAbgelaufen, angebotKundenPfad, angebotStatusAus, verlaufAngebot,
   type AngebotZeile, type AnnahmeKontext,
 } from "./fiaon-global-angebot";
 import { firmaUnterschriftPruefen } from "./fiaon-global-angebot-firma";
@@ -218,9 +218,8 @@ export async function folgeKundenSicht(token: string, z: AngebotZeile, opts: { l
   const fehlt = folgePflichtFehlen(d);
   const k = d.kunde;
   const annahme = folgeAnnahmeTexte(d);
-  // Der bisherige Vertrag zum Nachlesen: über den eigenen signierten Link des bisherigen Angebots (dieselbe Person, vom Anlegen geprüft).
+  // Der bisherige Vertrag zum Nachlesen: über DIESEN Link (folgeBisherPdf) — der Link des bisherigen Angebots ist nach dessen Gültigkeit zu.
   const alt = await angebotLesen({ ref: d.parameter.bisher.ref }).catch(() => null);
-  const altToken = alt && String(alt.status) === "angenommen" ? angebotTokenErzeugen(String(alt.angebot_ref), isoTag(alt.gueltig_bis) ?? berlinToday()) : null;
   const body: FolgeKundenSicht = {
     ok: true, status: "offen", art: "folge", ref: d.ref, fassung: d.fassung, gueltigBis: d.gueltigBis,
     kunde: { anrede: k.anrede, vorname: k.vorname, nachname: k.nachname, email: k.email },
@@ -236,9 +235,22 @@ export async function folgeKundenSicht(token: string, z: AngebotZeile, opts: { l
     html: folgeVorschauHtml(d),
     textHash: folgeTextHash(d),
     vertragPdf: `/api/fiaon/global/angebot/${encodeURIComponent(token)}/vertrag.pdf`,
-    bisherigerVertragPdf: altToken ? `/api/fiaon/global/angebot/${encodeURIComponent(altToken)}/vertrag.pdf` : null,
+    bisherigerVertragPdf: alt && String(alt.status) === "angenommen" && alt.hat_vertrag ? `/api/fiaon/global/angebot/${encodeURIComponent(token)}/bisheriger-vertrag.pdf` : null,
   };
   return { status: 200, body: body as unknown as Record<string, unknown> };
+}
+/** Der unterschriebene bisherige Vertrag, nur über den gültigen Link des Folgevertrags (dieselbe Person: beim Anlegen über die E-Mail geprüft). */
+export async function folgeBisherPdf(token: string): Promise<{ status: number; pdf?: Buffer; dateiname?: string; error?: string }> {
+  const t = angebotTokenPruefen(token);
+  if (!t) return { status: 403, error: "Dieser Link ist ungültig." };
+  const z = t.urteil === "gueltig" ? await angebotLesen({ ref: t.ref }) : null;
+  if (t.urteil !== "gueltig" || (z && angebotLinkAbgelaufen(z))) return { status: 410, error: "Dieser Link ist abgelaufen." };
+  if (!z || !istFolgeFassung(z.fassung)) return { status: 404, error: "Dieses Dokument gibt es zu diesem Angebot nicht." };
+  if (String(z.status) === "zurueckgezogen") return { status: 410, error: "Dieses Angebot gilt nicht mehr." };
+  const bisher = folgeDatenAus(z).parameter.bisher.ref;
+  const [r] = (await sqlPool`SELECT vertrag_pdf FROM fiaon_global_angebote WHERE angebot_ref = ${bisher} AND status = 'angenommen' LIMIT 1`) as any[];
+  if (!r?.vertrag_pdf) return { status: 404, error: "Der bisherige Vertrag liegt hier nicht vor." };
+  return { status: 200, pdf: Buffer.from(r.vertrag_pdf), dateiname: `FIAON_Bisheriger_Vertrag_${bisher}.pdf` };
 }
 export async function folgeAngenommenAntwort(z: AngebotZeile): Promise<Record<string, unknown>> {
   const d = folgeDatenAus(z); const w = folgeWahlAus(z);

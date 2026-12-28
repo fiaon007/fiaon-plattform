@@ -223,6 +223,20 @@ for (const art of ["vertrag", "pruefbericht", "anlage1"] as const) {
   });
 }
 
+// E-646: der bisherige, unterschriebene Vertrag zum Nachlesen — nur über den gültigen Link eines Folgevertrags.
+router.get("/global/angebot/:token/bisheriger-vertrag.pdf", async (req: Request, res: Response) => {
+  try {
+    const { folgeBisherPdf } = await import("../lib/fiaon-global-angebot-folge");
+    const erg = await folgeBisherPdf(String(req.params.token));
+    aufrufMerken(req, "vertrag_pdf", erg.pdf ? 200 : erg.status);
+    if (!erg.pdf) return res.status(erg.status).json({ ok: false, error: erg.error });
+    pdfSenden(res, erg.pdf, erg.dateiname!);
+  } catch (err) {
+    console.error("[FIAON-ANGEBOT] bisheriger-vertrag.pdf:", err);
+    if (!res.headersSent) res.status(500).json({ ok: false, error: "Das Dokument lässt sich gerade nicht öffnen." });
+  }
+});
+
 // E-301 (Gegenprüfung 07.10.2026): die Bilder eines Firmenangebots — NUR hinter dem Link, dieselbe Prüfung wie Seite und
 // PDFs (server/lib/fiaon-global-angebot-firma.ts firmaBildFuerToken). Keine Auflistung; ein unbekannter Name ist 404.
 // Cache-Control private (nie in einem geteilten Zwischenspeicher wie Cloudflare) und no-cache: Der Browser darf das Bild

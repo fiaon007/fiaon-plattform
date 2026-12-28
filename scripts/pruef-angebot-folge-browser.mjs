@@ -23,6 +23,8 @@ ok((text.match(/Garantie/g) || []).length <= 5 && /Vertrag unterschreiben/.test(
 const box = (m) => s.locator(`[data-fiaon="${m}"]`); const haken = async (m) => { await s.locator(`label:has([data-fiaon="${m}"]) .gaf-haken-kasten`).click(); };
 ok(!(await box("folge-garantie").isChecked()) && !(await box("folge-gelesen").isChecked()) && !(await box("folge-sofort").isChecked()), "Kästchen sind nicht vorangekreuzt");
 const klein = await s.evaluate(() => [...document.querySelectorAll("[data-fiaon='angebot-folge'] button, [data-fiaon='angebot-folge'] label:has(input[type=checkbox])")].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 24).map((e) => e.textContent.trim().slice(0, 30))); ok(klein.length === 0, "Bedienflächen groß genug", klein);
+const offenPdf = await s.evaluate(async () => { const r = []; for (const h of new Set([...document.querySelectorAll("a[href*='vertrag.pdf']")].map((x) => x.href))) { const x = await fetch(h); r.push([h.split("/").pop(), x.status, x.headers.get("content-type")]); } return r; });
+ok(offenPdf.length === 2 && offenPdf.some((x) => x[0] === "bisheriger-vertrag.pdf") && offenPdf.every((x) => x[1] === 200 && /pdf/.test(x[2])), "neuer und bisheriger Vertrag vor der Unterschrift abrufbar", offenPdf);
 const knopf = s.locator("[data-fiaon='folge-unterschreiben']");
 await s.locator("button", { hasText: "Namen tippen" }).first().click(); await knopf.click(); await s.waitForTimeout(900);
 ok(senden.length === 0, "ohne Kästchen wird nichts gesendet"); await bild("2-fehlt");

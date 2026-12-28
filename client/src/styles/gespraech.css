@@ -23,6 +23,8 @@
 .zw-raster small { padding: 6px 0; font-size: 13px; color: var(--leise); }
 .zw-raster button { animation: zw-auf .5s var(--weich) both; width: 100%; max-width: 56px; aspect-ratio: 1; border: 0; border-radius: 50%; background: #eaf1ff; color: var(--blau); font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .2s, color .2s, transform .2s var(--weich); }
 .zw-raster button:hover:not(:disabled) { background: #d5e3ff; }
+.zw-raster button { position: relative; } .zw-raster em { position: absolute; left: 0; right: 0; bottom: 5px; font-style: normal; font-size: 10px; line-height: 1; font-weight: 500; letter-spacing: 0; }
+@media (max-width: 899px) { .zw-raster em { bottom: 2px; font-size: 9px; } }
 .zw-raster button:disabled { background: none; color: #a4adbd; font-weight: 400; cursor: default; }
 .zw-raster button:active:not(:disabled) { transform: scale(.92); }
 .zw-raster .an, .zw-raster .an:hover:not(:disabled) { background: var(--blau); color: #fff; box-shadow: 0 10px 22px -10px rgba(29, 78, 216, .8); }

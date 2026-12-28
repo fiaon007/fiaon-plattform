@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 28.12.2026 — E-655, Nachtrag: Einladung und Terminseite neu geordnet, der Knopf kommt sofort
+
+- **Ausfall:** In der Einladung stand der Knopf erst nach fünf Absätzen und der Unterschrift. Auf der Terminseite lagen zwischen dem Auftakt und dem Buchen zwei bis drei Bildschirme, am Handy verdeckte das Namensschild das Gesicht des Partners, Themen gab es dort doppelt (Wischkarten und Knöpfe), und der Kalender zeigte am Monatsende fast nur graue Tage.
+- **Ursache:** Das Mailgerüst kannte nur einen Platz für den Knopf (am Ende). Die Terminseite war als Erzählung gebaut, nicht als Weg zum Termin, und der Kalender dachte in Monaten statt in Wochen.
+- **Mail:** Anrede, zwei Sätze, Knopf über die ganze Breite, darunter drei kurze Fragen, dann wer das Gespräch führt. Das Gerüst kann den Knopf jetzt wahlweise hinter einen bestimmten Absatz setzen; alle anderen 86 Vorlagen sind Zeichen für Zeichen gleich geblieben.
+- **Seite:** Das Buchen beginnt direkt unter dem Auftakt, mit „Schritt 1 von 4“ bis „Schritt 4 von 4“. Die Themen sind überall eine Liste, Fragen rund um den eigenen Monat stehen oben. Der Kalender beginnt mit der ersten Woche, in der etwas frei ist, und läuft über den Monatswechsel. Der Ablauf des Gesprächs steht kurz in drei Schritten danach. Die Seite ist am Computer rund 40 % kürzer.
+- **Ehrlich im Text:** Bietet der Partner kein Kreditthema an, steht bei den Fragen offen: Kredite werden in diesem Gespräch nicht vermittelt.
+- **Auch gefunden:** Der Satz, was FIAON vom Partner bekommt, war in der Mail fest eingetippt und passte nicht zum Fuß der Terminseite, wenn die Berechnung ausgesetzt ist. Er kommt jetzt aus dem Vertragsstand, wie auf der Seite.
+- **Mailwerk:** Die Hinweise zu Tagesgrenze, Sendezeit und Empfängern gelten jetzt für den Kreis, der gerade gewählt ist.
+- **Abnahme:** Seite am Handy, Tablet und Computer bis zur Buchung durchgespielt (Vorschau, gespeichert wird nichts), alle Mailvorlagen vorher und nachher verglichen, Prüfungen der Einladung, der Terminseite und der Lieferstrecke grün.
+- **Wo:** `server/mail/geruest.ts`, `server/mail/vorlagen/vorsorge.ts`, `client/src/pages/vorsorge.tsx`, `client/src/components/gespraech/`, `client/src/styles/terminseite.css`, `client/src/styles/gespraech.css`, `client/src/components/admin/MailwerkVorsorge.tsx`, `scripts/pruef-vorsorge.ts`, `scripts/pruef-partner-gespraech.ts`.
+
 ## 28.12.2026 — E-655: Einladung „Bonität stärken“ für alle Privatkunden und Leads
 
 - **Was:** Im Chefbüro › Mailwerk gibt es für die Terminseite beim Partner einen vierten Empfängerkreis: „Alle Privatkunden und Leads“. Er bekommt eine eigene Mail von Mara mit dem Thema Bonität und Finanzierung und führt auf dieselbe persönliche Terminseite.

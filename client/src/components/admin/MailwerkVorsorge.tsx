@@ -125,8 +125,8 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
         <h2>Terminseite beim Vorsorge-Partner — Maras Einladung</h2>
         <p>
           Eine Mail je Kunde mit persönlichem Link (30 Tage): Themen festhalten und auf Wunsch selbst einen Termin beim
-          Vorsorge-Partner buchen. <b>Sie geht erst raus, wenn du freigibst</b> — höchstens {stand.heute.deckel} am Tag,
-          {" "}{stand.fenster}, je Mensch eine und nach sieben Tagen höchstens eine Erinnerung (im Kreis „Alle Privatkunden und Leads“ keine Erinnerung).
+          Vorsorge-Partner buchen. <b>Sie geht erst raus, wenn du freigibst</b> — im Kreis „{titel}“ höchstens {stand.takt[kreis].deckel} am Tag,
+          {" "}{stand.takt[kreis].fenster}, je Mensch genau eine{kreis === "privat" ? " und keine Erinnerung" : " und nach sieben Tagen höchstens eine Erinnerung"}.
         </p>
       </header>
 
@@ -200,8 +200,8 @@ export default function MailwerkVorsorge({ testAdresse }: { testAdresse: string 
       <p className="cm-fein mv-grund">Gut zu wissen: Der sichere Weg ist die Karte im Kundenbereich, sie läuft ohne diese Mail. Die Mail selbst ist Werbung an Kunden ohne eigenes Ja, dabei bleibt ein Abmahn-Risiko.</p>
       <p className="cm-fein">
         Vorschau und Prüfversand senden nie an Kunden — dort führen Knopf und Abmeldelink auf die Vorschau-Seite; der Prüfversand
-        geht nur an die gespeicherte Testadresse und trägt den Beispielnamen Max Mustermann. Nie an A, B
-        oder C, Österreich/Schweiz, FIAON Global, Gesperrte, Abgemeldete oder Gekündigte. Jede Mail trägt den persönlichen
+        geht nur an die gespeicherte Testadresse und trägt den Beispielnamen Max Mustermann. {kreis === "privat" ? "Dieser Kreis umfasst auch offene Anträge und Leads (A, B und C)." : "Nie an A, B oder C."} Nie an
+        Österreich/Schweiz, FIAON Global, Gesperrte, Abgemeldete oder Gekündigte. Jede Mail trägt den persönlichen
         Abmeldelink und steht im Protokoll und in der Akte.
       </p>
 

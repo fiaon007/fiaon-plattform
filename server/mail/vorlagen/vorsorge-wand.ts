@@ -35,7 +35,7 @@ export function bonitaetMailWand(text: string): string[] {
   const funde = vorsorgeMailWand(t).filter((f) => f !== "Finanzierung oder Kredit");
   if (!/Kredite werden in diesem Gespräch nicht vermittelt/.test(t)) funde.push("es fehlt: keine Kreditvermittlung");
   if (!/selbstständiger Partner/.test(t)) funde.push("es fehlt: wer das Gespräch führt");
-  if (!/festen Betrag je Termin/.test(t)) funde.push("es fehlt: FIAON bekommt einen Betrag je Termin");
+  if (!/festen Betrag je Termin|bekommt dafür keine Provision/.test(t)) funde.push("es fehlt: ob FIAON etwas bekommt");
   for (const satz of t.split(/(?<=[.!?])\s+|\n+/)) {
     if (/kredit|finanzierung/i.test(satz) && /versicherung|absicherung|vorsorge/i.test(satz)) funde.push("Kredit und Absicherung in einem Satz");
   }

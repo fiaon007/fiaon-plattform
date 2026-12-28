@@ -65,22 +65,30 @@ export const VORSORGE_VORLAGEN: Record<string, MailBaustein> = {
     betreff: "Bonität stärken: Ihr kostenloses Gespräch über Ihre Finanzen",
     preheader: "Privatkredit oder Finanzierung im Kopf? Der erste Schritt ist ein Blick auf Ihren Monat.",
     titel: "Erst die Bonität stärken, dann finanzieren",
-    marke: "Kostenloses Gespräch",
     kopfSatz: "Ihre Themenseite",
     absaetze: [
       "{{params.anrede}}, hier ist Mara, die digitale Assistentin von FIAON.",
-      "Sie denken über einen Privatkredit oder eine Finanzierung nach, oder Sie möchten Ihre Bonität verbessern? <b>Dann beginnt es mit Ihrem Monat.</b> Bei einer Kreditanfrage zählt, was hereinkommt, was fest abgeht und was am Ende übrig bleibt.",
-      "Genau das können Sie jetzt in einem kostenlosen Gespräch ordnen: Wohin fließt Ihr Geld? Welche Verträge haben Sie doppelt? Wie bleibt jeden Monat etwas übrig?",
+      "Sie denken über einen Privatkredit oder eine Finanzierung nach? <b>Dann beginnt es mit Ihrem Monat.</b> Den ordnen Sie jetzt in einem kostenlosen Gespräch.",
       "Das Gespräch führt ein selbstständiger Partner aus unserem Netzwerk für Sparen, Absicherung und Vorsorge. Wer das ist, sehen Sie auf der Seite mit Bild, bevor Sie etwas bestätigen. Kredite werden in diesem Gespräch nicht vermittelt. Alles ist freiwillig.",
-      "Thema antippen, Zeit aussuchen, fertig.",
       "Freundliche Grüße",
+    ],
+    // Justin, 28.12.2026 (Prüfmail): „Button weiter oben“ → Knopf gleich nach dem Einstieg, darunter die drei Fragen als kurze Punkte.
+    knopfNach: 2,
+    knopfZeile: "Thema antippen, Zeit aussuchen, fertig",
+    punkte: [
+      { titel: "Wohin fließt Ihr Geld?", text: "Was hereinkommt, was fest abgeht, was übrig bleibt." },
+      { titel: "Welche Verträge haben Sie doppelt?", text: "Sie gehen in Ruhe durch, was Sie wirklich brauchen." },
+      { titel: "Wie bleibt jeden Monat etwas übrig?", text: "Auch kleine Beträge sind ein Thema." },
     ],
     signatur: KARTE_HTML,
     signaturText: "Mara Lindner\nDigitale Assistentin · FIAON Welcome-Team\nwelcome@fiaon.com",
     knopf: { text: "Kostenlosen Termin aussuchen", url: "{{params.link}}" },
-    fussnote: `Sie bekommen diese E-Mail, weil Sie Kunde bei FIAON sind, einen Antrag gestellt oder sich bei uns eingetragen haben. Der Link ist persönlich und 30 Tage gültig, bitte geben Sie ihn nicht weiter. ${WIDERSPRUCH_SATZ} Den Abmeldelink finden Sie ganz unten in dieser E-Mail.`,
+    knopf2: { text: "Zeit aussuchen", url: "{{params.link}}" },
+    fussnote: `Sie bekommen diese E-Mail, weil Sie Kunde bei FIAON sind, einen Antrag gestellt oder sich bei uns eingetragen haben. Ihr Link ist persönlich und 30 Tage gültig. ${WIDERSPRUCH_SATZ} Den Abmeldelink finden Sie ganz unten in dieser E-Mail.`,
     abmeldeUrl: "{{params.abmelde_url}}",
-    rechtsSatz: `${GESPRAECH_KREDIT_HINWEIS} FIAON empfiehlt keine Versicherungen oder Geldanlagen und bekommt keine Provision, sondern vom Gesprächspartner einen festen Betrag je Termin.`,
+    // Ob FIAON vom Partner etwas je Termin bekommt, sagt der Vertragsstand (vorsorgeEntgeltSatz), nie ein fester Text.
+    rechtsSatz: `${GESPRAECH_KREDIT_HINWEIS} {{params.entgelt_satz}}`,
+    automatischSatz: "Diese Einladung wurde automatisch erstellt.",
   },
   // E-617 (21.12.2026): die eine Erinnerung — sieben Tage später, nur ohne Termin und ohne „kein Interesse“.
   vorsorge_erinnerung: {

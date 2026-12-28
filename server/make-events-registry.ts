@@ -1381,6 +1381,7 @@ export const MAKE_EVENT_REGISTRY: MakeEventDef[] = [
       anrede: "Guten Tag Max Mustermann",
       link: "https://www.fiaon.com/gespraech/4711.1799999999000.0f3a9b7c2e4d0f3a9b7c2e4d0f3a9b7c",
       abmelde_url: "https://www.fiaon.com/api/fiaon/abmelden/p/4711.0f3a9b7c2e4d",
+      entgelt_satz: "FIAON empfiehlt keine Versicherungen oder Geldanlagen und bekommt dafür keine Provision.",
     },
   },
 ];

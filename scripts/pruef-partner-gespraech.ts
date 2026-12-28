@@ -91,7 +91,10 @@ async function teilA() {
   const absch = lies("client/src/components/gespraech/Abschnitte.tsx"), stil = lies("client/src/styles/terminseite.css");
   ok((absch.match(/gespraechMitKredit\(\[/g) ?? []).length >= 2 && /gespraechMitKredit\(themen\)/.test(seite), "der Kredit-Hinweis steht an jeder Themenkarte und unter der Auswahl");
   ok(/prefers-reduced-motion: reduce/.test(stil) && /bewegungAus\(\)/.test(seite) && /\[data-auf\][^}]*opacity: 1 !important/.test(stil), "„Bewegung reduzieren“: alles steht sofort da, kein Vorhang");
-  ok(!/window\.scroll(To|Y)|scrollTop/.test(seite.replace(/\/\/.*$/gm, "")) && /capture: true/.test(lies("client/src/components/gespraech/bewegung.tsx")), "auf der Plattform scrollt der body, nicht das Fenster: kein window.scrollTo, Scroll-Ereignis mit capture");
+  ok(!/window\.scroll(To|Y)|scrollTop/.test(seite.replace(/\/\/.*$/gm, "")), "auf der Plattform scrollt der body, nicht das Fenster: kein window.scrollTo");
+  ok(!/addEventListener\("scroll"/.test(lies("client/src/components/gespraech/bewegung.tsx") + absch + seite), "nichts hängt an der Scrollposition (Hausregel vom 28.10.)");
+  ok(seite.indexOf("<Buchen key") > 0 && seite.indexOf("<Buchen key") < seite.indexOf("gs-innenleben") && /zeigReihe\(p\.themen\)/.test(seite) && /p\.themen\.filter\(\(t\) => t\.key === k \|\| a\.includes\(t\.key\)\)/.test(seite), "Buchen steht direkt unter dem Auftakt; die Reihe der Liste ist nur Anzeige, gebucht wird in der Reihenfolge des Servers");
+  ok(/\{breit && <p className="gs-schild">/.test(seite), "am Handy liegt kein Schild über dem Gesicht");
   ok(/if \(!r\) \{ setVorhang\(\{ stand: null/.test(seite), "der Vorhang feiert nur eine Buchung, die der Server bestätigt hat");
 }
 

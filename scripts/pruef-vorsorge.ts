@@ -314,13 +314,17 @@ async function main() {
     // Mail
     const { bonitaetMailWand } = await import("../server/mail/vorlagen/vorsorge-wand");
     const bev = E.VORSORGE_BONITAET_EVENT;
-    const bn = { email: "k@pruefstand.test", person_id: 4711, vorname: "Max", nachname: "Mustermann", anrede: E.vorsorgeAnrede("Max", "Mustermann"), link: V.vorsorgeLink(4711), abmelde_url: "https://www.fiaon.com/api/fiaon/abmelden/p/4711.0f3a9b7c2e4d" };
+    const bn = { email: "k@pruefstand.test", person_id: 4711, vorname: "Max", nachname: "Mustermann", anrede: E.vorsorgeAnrede("Max", "Mustermann"), link: V.vorsorgeLink(4711), abmelde_url: "https://www.fiaon.com/api/fiaon/abmelden/p/4711.0f3a9b7c2e4d", entgelt_satz: E.VORSORGE_ENTGELT.ohne };
     const bm = motor.mailRendern(bev, bn as any)!;
     ok(motor.hatVorlage(bev) && motor.ABMELDEPFLICHT.has(bev) && F.istWerbungImmer(bev) && bm.fehlend.length === 0 && bm.text.includes(WIDERSPRUCH_SATZ) && bm.html.includes(bn.abmelde_url) && bm.html.includes("/gespraech/"), "Vorlage im Motor, Abmeldelink, Widerspruchs-Satz, Werbung immer", bm.fehlend);
     const btext = `${bm.betreff}\n${motor.VORLAGEN[bev].preheader}\n${bm.text}`;
     ok(bonitaetMailWand(btext).length === 0, "Wortwand sauber", bonitaetMailWand(btext));
     ok(/Privatkredit/.test(btext) && /Bonität/.test(btext) && /Kreditaufnahme kostet Geld/.test(btext) && /Guten Tag Max Mustermann, hier ist Mara/.test(btext), "Thema, Warnhinweis und Anrede stehen da");
+    const wo = (s: string) => bm.html.indexOf(s);
+    ok(wo("Kostenlosen Termin aussuchen") > 0 && wo("Kostenlosen Termin aussuchen") < wo("Wohin fließt Ihr Geld?") && wo("Wohin fließt Ihr Geld?") < wo("selbstständiger Partner") && (bm.html.match(/Kostenlosen Termin aussuchen/g) ?? []).length === 1 && bm.text.indexOf("Kostenlosen Termin aussuchen: http") < bm.text.indexOf("Wohin fließt"), "der Knopf steht gleich nach dem Einstieg, genau einmal, in HTML und Text");
     ok(!/Eine Stunde|60 Minuten/.test(btext), "keine Dauer in der Mail (die kommt aus den Zeiten des Partners)");
+    const bmit = motor.mailRendern(bev, { ...bn, entgelt_satz: E.VORSORGE_ENTGELT.mit } as any)!; const bohne = motor.mailRendern(bev, { ...bn, entgelt_satz: undefined } as any)!;
+    ok(bm.text.includes("bekommt dafür keine Provision") && !/festen Betrag/.test(bm.html) && bmit.html.includes("festen Betrag je Termin") && bmit.text.includes("festen Betrag je Termin") && bohne.fehlend.includes("entgelt_satz"), "was FIAON vom Partner bekommt, steht je nach Vertragsstand da; fehlt der Satz, zählt er als Lücke");
     const rot = (t: string) => bonitaetMailWand(`${btext}\n${t}`).length > 0;
     ok(rot("Mit einer Versicherung bekommen Sie leichter einen Kredit.") && rot("Ihr Kredit ist bewilligt.") && rot("So steigt Ihr Score.") && rot("Über den Kredit entscheidet die Bank.") && rot("Bis zu 25.000 Euro.") && bonitaetMailWand(btext.replace(/Kredite werden in diesem Gespräch nicht vermittelt\./, "")).length > 0, "Rot-Proben: Kopplung, Zusage, Score, Bank-Satz, „bis zu“, fehlende Klarstellung");
     ok(E.vorsorgeAnrede("max", "MÜLLER-LÜDENSCHEIDT") === "Guten Tag Max Müller-Lüdenscheidt" && E.vorsorgeAnrede("Max", "") === "Guten Tag" && E.vorsorgeAnrede("🔥🔥", "x1") === "Guten Tag" && E.vorsorgeAnrede("Ana-María", "O'Neil") === "Guten Tag Ana-María O'Neil", "Anrede: klein geschriebene Namen werden sauber, Fantasienamen fallen weg");
@@ -615,6 +619,11 @@ async function teilB(
     const t1 = await E.vorsorgeTakt({ nurPersonen: [lea, nele, vroni, ute], jetzt: mittag });
     const post = brevo.filter((m) => m.an === adresse("lea"));
     ok(t1.mails === 1 && zaehl() === 1 && /^Bonität stärken/.test(post[0]?.betreff ?? "") && /Guten Tag Lea Lead/.test(post[0]?.text ?? "") && !!post[0]?.headers?.["List-Unsubscribe"], "genau eine Mail: an den Lead aus Deutschland — nicht bei Werbesperre, österreichischer Nummer oder unbekanntem Land", t1);
+    const leaMail = brevo.filter((m) => m.an === adresse("lea")).slice(-1)[0];
+    ok(!!leaMail && leaMail.html.includes("festen Betrag je Termin") && !leaMail.html.includes("{{"), "der Partner zahlt je Termin → die Mail sagt es");
+    await sqlPool`UPDATE fiaon_global_angebote SET schalter = COALESCE(schalter, '{}'::jsonb) || '{"berechnungAusgesetzt": true}'::jsonb WHERE id = ${angebotId}`;
+    ok((await E.vorsorgeEntgeltSatz()) === E.VORSORGE_ENTGELT.ohne, "ist die Berechnung ausgesetzt, sagt der Satz „keine Provision“");
+    await sqlPool`UPDATE fiaon_global_angebote SET schalter = schalter - 'berechnungAusgesetzt' WHERE id = ${angebotId}`;
     const t2 = await E.vorsorgeTakt({ nurPersonen: [lea, nele, vroni, ute], jetzt: mittag });
     ok(t2.mails === 0 && zaehl() === 1, "zweiter Lauf: keine zweite Mail", t2);
     const ll = await V.vorsorgeLage(lea, { kontext: "seite" }); const lp = ll.partner.find((x) => x.angebotId === angebotId);

@@ -5,9 +5,10 @@
 // Justin (23.12.2026): „viel hochwertiger … mehr Animationen … mehr Sektionen“ → das Motiv ist die Stunde: 60 Striche, die sich
 // zu dem ordnen, worum es gerade geht (components/gespraech/Striche.tsx, figuren.ts).
 // Ein persönlicher, signierter Link (30 Tage). Aufbau: Auftakt mit Foto (der Seitengrund trägt die Farbe des Fotohintergrunds,
-// deshalb steht der Mensch IM Bild und nicht in einem Kasten) und der nächsten freien Stunde → sein Satz und der Ablauf auf dem
-// Stoff seines Anzugs → Themen als Fragen des Kunden → wie sprechen → Tag und Uhrzeit → prüfen und buchen (rechts schreibt sich
-// die Terminkarte mit) → gut zu wissen → Direktkontakt → Schluss. Die Abschnitte stehen in components/gespraech/Abschnitte.tsx.
+// deshalb steht der Mensch IM Bild und nicht in einem Kasten) und der nächsten freien Stunde → DIREKT DARUNTER das Buchen (Justin,
+// 28.12.2026): Themen als Fragen des Kunden → wie sprechen → Tag und Uhrzeit → prüfen und buchen (rechts schreibt sich die Terminkarte
+// mit) → sein Satz und der Ablauf auf dem Stoff seines Anzugs → gut zu wissen, mit dem letzten Knopf → Direktkontakt.
+// Die Abschnitte stehen in components/gespraech/Abschnitte.tsx.
 //
 // Wege (server/routes/fiaon-koop.ts): GET <basis> · POST <basis>/ueberblick | /buchen | /verschieben | /absagen | /kein-interesse
 // Was gebucht werden darf, entscheidet der Server. Das Kästchen zur Einwilligung ist nie vorangekreuzt; ändert sich der Wortlaut
@@ -22,7 +23,7 @@ import { Terminkarte } from "@/components/gespraech/Terminkarte";
 import { Zeitwahl } from "@/components/gespraech/Zeitwahl";
 import { Striche, bewegungAus } from "@/components/gespraech/Striche";
 import { useAb, useAuftritte, useZeigerLicht, Worte } from "@/components/gespraech/bewegung";
-import { Ablauf, beugen, BisDahin, Direkt, GutZuWissen, PfeilRund, Satz, Schluss, Stoff, Stundenband, Themen, Vorhang, WieSprechen, type VorhangStand } from "@/components/gespraech/Abschnitte";
+import { Ablauf, beugen, BisDahin, Direkt, GutZuWissen, PfeilRund, Satz, Stoff, Stundenband, Themen, Vorhang, WieSprechen, type VorhangStand } from "@/components/gespraech/Abschnitte";
 import { VORSORGE_BESTAETIGEN, VORSORGE_TEXTE, vorsorgeEinwilligungText, vorsorgeFiaonSatz, type VorsorgeLage, type VorsorgePartner, type VorsorgeTermin } from "@shared/fiaon-vorsorge";
 import {
   GESPRAECH_KREDIT_HINWEIS, GESPRAECH_NACHRICHT_MAX, GESPRAECH_THEMEN_HOECHSTENS, gespraechDauerWort, gespraechMitKredit, gespraechNummerPruefen, gespraechTag, gespraechTagLang,
@@ -45,6 +46,9 @@ function naechsteWorte(iso: string): string {
   const tag = gespraechTag(iso); const morgen = gespraechTag(new Date(Date.now() + 864e5));
   return `${tag === morgen ? "morgen" : gespraechTagLang(iso).replace(". ", ".\u00a0")}, ${gespraechUhr(iso)}\u00a0Uhr`;
 }
+/** Was die meisten hierher bringt (der eigene Monat), steht in der Liste oben. Nur die Anzeige: gebucht und gespeichert wird in der Reihenfolge des Servers. */
+const ZUERST = ["sparen", "ueberblick"];
+const zeigReihe = <X extends { key: string }>(themen: readonly X[]): X[] => [...ZUERST.flatMap((k) => themen.filter((t) => t.key === k)), ...themen.filter((t) => !ZUERST.includes(t.key))];
 const hin = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: bewegungAus() ? "auto" : "smooth", block: "start" });
 const warte = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 /** Drei schnelle Wege zu einer Zeit: die nächste, die nächste am Abend, die nächste am Wochenende — jede nur, wenn sie etwas Neues bringt. */
@@ -110,6 +114,8 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
   const dauer = lage.termin?.dauerMin ?? p?.dauerMin ?? 60;
   const erste = p && lage.buchbar && !lage.termin ? p.termine[0] : null;
   const themenText = p ? p.themen.slice(0, 3).map((t) => t.titel) : [];
+  const hallo = `${gruss()}${lage.vorname ? `, ${lage.name}` : ""}.`;
+  const umsGeld = !!p && ZUERST.some((k) => p.themen.some((t) => t.key === k));
   const nimm = () => { if (erste) setWunsch({ iso: erste.iso }); hin(buchung.current); };
   // Auf der Plattform scrollt nicht das Fenster, sondern der body (index.css) — window.scrollTo ginge ins Leere. „instant“, weil dort auch alles weich scrollt.
   const oben = () => wurzel.current?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
@@ -151,43 +157,35 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
   return (
     <main className="gs" data-fiaon="terminseite" ref={wurzel}>
       {lage.vorschau && <p className="gs-vorschau" role="note">{T.vorschau}</p>}
-      <div className="gs-buehne">
-        <header className={`gs-auftakt${lage.termin ? " gs-gebucht" : ""}${profil.foto ? "" : " ohne-foto"}`} ref={auftakt}>
-          {profil.foto && (
-            <div className="gs-bild">
-              <img src={profil.foto} alt={profil.name} width={601} height={900} fetchPriority="high" />
-              <p className="gs-schild"><b>{profil.name}</b><span>{profil.rolle}</span></p>
+      <header className={`gs-auftakt${lage.termin ? " gs-gebucht" : ""}${profil.foto ? "" : " ohne-foto"}`} ref={auftakt}>
+        {profil.foto && (
+          <div className="gs-bild">
+            <img src={profil.foto} alt={profil.name} width={601} height={900} fetchPriority="high" />
+            {breit && <p className="gs-schild"><b>{profil.name}</b><span>{profil.rolle}</span></p>}
+          </div>
+        )}
+        <span className="gs-marke"><FiaonWortmarke dekorativ hoehe={20} /></span>
+        <div className={`gs-worte-feld${breit ? "" : " gs-stoff"}`}>
+          {lage.termin ? (
+            <Gebucht lage={lage} termin={lage.termin} partner={p} handlung={handlung} meldung={meldung} />
+          ) : (
+            <div className="gs-text">
+              {/* Am Handy steht der Name unter dem Bild statt darauf: Das Schild lag über seinem Mund (28.12.2026). */}
+              {breit || !profil.foto ? <p className="gs-gruss">{hallo}</p> : <p className="gs-wer"><b>{profil.name}</b><span>{profil.rolle}</span></p>}
+              <Worte als="h1" text={`${gespraechDauerWort(dauer)} nur für Ihre ${umsGeld ? "Finanzen" : "Pläne"}.`} ab={3} />
+              <p className="gs-lead">
+                {!breit && profil.foto && lage.vorname ? `${hallo} ` : ""}{umsGeld ? <>Wohin fließt Ihr Geld, was ist doppelt, was bleibt übrig? {profil.herrFrau} geht das in Ruhe mit Ihnen durch.</> : <>{profil.name} nimmt sich Zeit für Ihre Fragen{themenText.length ? <> zu {themenText.slice(0, -1).join(", ")}{themenText.length > 1 ? " und " : ""}{themenText[themenText.length - 1]}</> : null}.</>} Kostenlos und ohne Vorbereitung.
+              </p>
+              {lage.buchbar && p ? (
+                <button type="button" className="gs-knopf" onClick={() => hin(buchung.current)}><span>Termin aussuchen</span><PfeilRund /></button>
+              ) : <p className="gs-hinweis">{lage.hinweis}</p>}
+              {meldung && !lage.buchbar && <p className={`gs-meldung ${meldung.gut ? "gut" : "schlecht"}`} role="status">{meldung.text}</p>}
+              {erste && <Stundenband iso={erste.iso} dauerMin={dauer} wann={naechsteWorte(erste.iso)} dunkel={!breit} onClick={nimm} />}
             </div>
           )}
-          <span className="gs-marke"><FiaonWortmarke dekorativ hoehe={20} /></span>
-          <div className={`gs-worte-feld${breit ? "" : " gs-stoff"}`}>
-            {lage.termin ? (
-              <Gebucht lage={lage} termin={lage.termin} partner={p} handlung={handlung} meldung={meldung} />
-            ) : (
-              <div className="gs-text">
-                <p className="gs-gruss">{gruss()}{lage.vorname ? `, ${lage.name}` : ""}.</p>
-                <Worte als="h1" text={`${gespraechDauerWort(dauer)} nur für Ihre Pläne.`} ab={3} />
-                <p className="gs-lead">
-                  {profil.name} nimmt sich Zeit für Ihre Fragen{themenText.length ? <> zu {themenText.slice(0, -1).join(", ")}{themenText.length > 1 ? " und " : ""}{themenText[themenText.length - 1]}</> : null}. Kostenlos, und ohne dass Sie etwas vorbereiten müssen.
-                </p>
-                {lage.buchbar && p ? (
-                  <button type="button" className="gs-knopf" onClick={() => hin(buchung.current)}><span>Termin aussuchen</span><PfeilRund /></button>
-                ) : <p className="gs-hinweis">{lage.hinweis}</p>}
-                {meldung && !lage.buchbar && <p className={`gs-meldung ${meldung.gut ? "gut" : "schlecht"}`} role="status">{meldung.text}</p>}
-                {erste && <Stundenband iso={erste.iso} dauerMin={dauer} wann={naechsteWorte(erste.iso)} dunkel={!breit} onClick={nimm} />}
-              </div>
-            )}
-            {!profil.foto && <p className="gs-wer"><b>{profil.name}</b><span>{profil.rolle}</span></p>}
-          </div>
-        </header>
-        <Stoff className="gs-tafel gs-innenleben">
-          <div className="gs-breit">
-            {lage.termin && <BisDahin termin={lage.termin} />}
-            <Satz profil={profil} />
-            <Ablauf dauerMin={dauer} />
-          </div>
-        </Stoff>
-      </div>
+          {!profil.foto && <p className="gs-wer"><b>{profil.name}</b><span>{profil.rolle}</span></p>}
+        </div>
+      </header>
 
       {!lage.termin && lage.buchbar && p && (
         <div className="gs-tafel gs-buchung" ref={buchung} role="region" aria-label="Termin buchen">
@@ -195,11 +193,17 @@ function Terminseite({ basis, lage, setLage }: { basis: string; lage: VorsorgeLa
         </div>
       )}
 
-      <GutZuWissen profil={profil} />
+      <Stoff className="gs-tafel gs-innenleben">
+        <div className="gs-breit">
+          {lage.termin && <BisDahin termin={lage.termin} />}
+          <Satz profil={profil} />
+          <Ablauf dauerMin={dauer} />
+        </div>
+      </Stoff>
+      <GutZuWissen profil={profil} ohneKredit={!!p && !gespraechMitKredit(p.themen.map((t) => t.key))} cta={erste ? { wann: naechsteWorte(erste.iso), onClick: nimm } : null} />
       <Direkt profil={profil} />
-      {erste && p && <Schluss profil={profil} dauerMin={dauer} wann={naechsteWorte(erste.iso)} onClick={nimm} />}
 
-      <footer className={`gs-fuss${erste ? "" : " gs-tafel"}`}>
+      <footer className="gs-fuss gs-tafel">
         <div className="gs-breit">
           <p>{vorsorgeFiaonSatz(!!p?.verguetet)}</p>
           {profil.angaben && <p>Angaben zu {beugen(profil.herrFrau)}: {profil.angaben}</p>}
@@ -256,9 +260,11 @@ function Buchen({ lage, p, liste, setAngebotId, wunsch, handlung, buchenMitVorha
     setLaeuft(null);
     if (!ok) { setSlot(""); window.setTimeout(() => hin(zeitRef.current), 60); }
   }
+  const reihe = useMemo(() => zeigReihe(p.themen), [p.themen]);
   const wege = useMemo(() => schnelleWege(p.termine), [p.termine]);
   const nimm = (iso: string) => { const s = p.termine.find((x) => x.iso === iso); if (s) { setTag(s.tag); setSlot(s.iso); } };
   const mehrArten = p.arten.length > 1;
+  const kopf = (nr: number, text: string) => <div className="gs-kopfzeile"><p className="gs-nr">Schritt {nr} von {mehrArten ? 4 : 3}</p><Worte text={text} /></div>;
   const karte = (
     <Terminkarte neigt kopf="Ihr Gespräch mit" name={p.profil.name} foto={p.profil.foto} iso={slot || null} themen={themen.map(gespraechThemaTitel)}
       wie={artWort(art)} dauerMin={p.dauerMin} fuss={`${p.dauerMin} Minuten, kostenlos`} />
@@ -272,9 +278,9 @@ function Buchen({ lage, p, liste, setAngebotId, wunsch, handlung, buchenMitVorha
           </div>
         )}
         <div className="gs-schritt" data-gespraech="themen">
-          <Worte text={T.schritt1} />
-          <p className="gs-fein" data-auf>{T.schritt1Hinweis}</p>
-          <Themen themen={p.themen} wahl={themen} klick={themaKlick} />
+          {kopf(1, T.schritt1)}
+          <p className="gs-fein">{T.schritt1Hinweis}</p>
+          <Themen themen={reihe} wahl={themen} klick={themaKlick} />
           {gespraechMitKredit(themen) && <p className="gs-kredit wahl">{GESPRAECH_KREDIT_HINWEIS}</p>}
           <div className={`gs-tun gs-weiter${themen.length ? " da" : ""}`}>
             <button type="button" className="gs-knopf" disabled={!themen.length} onClick={() => hin(mehrArten ? wieRef.current : slot ? pruefRef.current : zeitRef.current)}><span>{themen.length ? "Weiter" : "Wählen Sie ein Thema"}</span><PfeilRund /></button>
@@ -284,7 +290,7 @@ function Buchen({ lage, p, liste, setAngebotId, wunsch, handlung, buchenMitVorha
 
         {mehrArten && (
           <div className="gs-schritt" ref={wieRef} data-gespraech="wie">
-            <Worte text={T.artFrage} />
+            {kopf(2, T.artFrage)}
             <WieSprechen partner={p} art={art} setArt={(k) => { setArt(k); window.setTimeout(() => hin(slot && themen.length ? pruefRef.current : zeitRef.current), 520); }} />
           </div>
         )}
@@ -293,13 +299,13 @@ function Buchen({ lage, p, liste, setAngebotId, wunsch, handlung, buchenMitVorha
       <div className="gs-breit gs-innen">
       <div className="gs-schritte">
         <div className="gs-schritt" ref={zeitRef} data-gespraech="zeit">
-          <Worte text={T.zeitFrage} />
-          {wege.length > 1 && <div className="gs-schnell" role="group" aria-label="Schnell zu einer Zeit" data-auf>{wege.map((w) => <button key={w.wort} type="button" className={slot === w.iso ? "an" : ""} aria-pressed={slot === w.iso} onClick={() => nimm(w.iso)}>{w.wort}</button>)}</div>}
-          <div data-auf><Zeitwahl slots={p.termine} tag={tag} setTag={setTag} wert={slot} setWert={(iso) => { setSlot(iso); if (iso && themen.length) window.setTimeout(() => hin(pruefRef.current), 620); }} /></div>
+          {kopf(mehrArten ? 3 : 2, T.zeitFrage)}
+          {wege.length > 1 && <div className="gs-schnell" role="group" aria-label="Schnell zu einer Zeit">{wege.map((w) => <button key={w.wort} type="button" className={slot === w.iso ? "an" : ""} aria-pressed={slot === w.iso} onClick={() => nimm(w.iso)}>{w.wort}</button>)}</div>}
+          <div><Zeitwahl slots={p.termine} tag={tag} setTag={setTag} wert={slot} setWert={(iso) => { setSlot(iso); if (iso && themen.length) window.setTimeout(() => hin(pruefRef.current), 620); }} /></div>
         </div>
 
         <div className={`gs-schritt${slot && themen.length ? "" : " wartet"}`} ref={pruefRef} data-gespraech="pruefen">
-          <Worte text={T.letzterSchritt} />
+          {kopf(mehrArten ? 4 : 3, T.letzterSchritt)}
           <div className="gs-karte-handy">{karte}</div>
           {art === "telefon" && (
             <div className="gs-feld">

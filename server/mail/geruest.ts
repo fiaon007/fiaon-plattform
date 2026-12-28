@@ -82,6 +82,14 @@ export interface MailBaustein {
   /** Zweiter, leiserer Knopf unter dem ersten. */
   knopf2?: { text: string; url: string };
   /**
+   * E-655 (28.12.2026, Justin: „Button weiter oben“): der Knopf steht schon hinter dem n-ten Absatz statt am Ende, über die ganze
+   * Breite, mit `knopfZeile` als kleiner Zeile darunter. Ohne Angabe bleibt jede Mail Byte für Byte, wie sie war (HTML und Text).
+   */
+  knopfNach?: number;
+  knopfZeile?: string;
+  /** E-655: kurze Punkte mit Haarlinien direkt unter dem hohen Knopf (nur zusammen mit `knopfNach`). */
+  punkte?: { titel: string; text: string }[];
+  /**
    * Eine kleine Zeile unter den Knöpfen: „In Ihren Kalender: Apple / Outlook ·
    * Google Kalender" (29.09.2026, E-263). Keine dritte große Handlung — nur zwei
    * Textverweise. `ics` = die .ics-Datei, `google` = Googles „Termin speichern".
@@ -252,7 +260,7 @@ export function mailHtml(b: MailBaustein): string {
   // ist die Gegenmaßnahme für Gmails Dunkelmodus, der inline-CSS-Farben
   // teilweise invertiert und dann hellen Text auf hellem Grund zeigt; ein
   // <font color> respektiert er verlässlicher. Beides zusammen: doppelt hält.
-  const absaetze = b.absaetze.map((a) => absatzHtml(a)).join("\n            ");
+  const absatzListe = b.absaetze.map((a) => absatzHtml(a));
 
   const marke = b.marke
     ? `<div style="display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;background:${HIMMEL};font:600 12px/1 ${SCHRIFT};letter-spacing:.06em;text-transform:uppercase;color:${BLAU};">${b.marke}</div>` : "";
@@ -279,6 +287,21 @@ export function mailHtml(b: MailBaustein): string {
                 <a href="${b.knopf.url}" style="display:inline-block;padding:16px 36px;font:600 16px/1 ${SCHRIFT};color:#ffffff;text-decoration:none;border-radius:12px;">${b.knopf.text}&nbsp;&nbsp;&rarr;</a>
               </td></tr>
             </table>` : "";
+
+  // E-655: der hohe Knopf — nur mit `knopfNach`; sonst laufen die Absätze durch und der Knopf steht an seinem alten Platz.
+  const oben = b.knopf && b.knopfNach ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 ${b.knopfZeile ? 10 : 26}px;">
+              <tr><td align="center" style="border-radius:14px;background:${BLAU};background-image:linear-gradient(180deg,${BLAU_HELL},${BLAU});box-shadow:0 6px 18px rgba(29,78,216,.26);">
+                <a href="${b.knopf.url}" style="display:block;padding:19px 18px;font:600 17px/1.2 ${SCHRIFT};color:#ffffff;text-decoration:none;border-radius:14px;">${b.knopf.text}&nbsp;&nbsp;&rarr;</a>
+              </td></tr>
+            </table>${b.knopfZeile ? `
+            <p style="margin:0 0 28px;font:400 14px/1.5 ${SCHRIFT};color:${LEISE};text-align:center;">${b.knopfZeile}</p>` : ""}${b.punkte?.length ? `
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 22px;border-bottom:1px solid ${LINIE};">
+              ${b.punkte.map((x) => `<tr><td style="padding:15px 0;border-top:1px solid ${LINIE};">
+                <p class="fiaon-text" style="margin:0 0 3px;font:600 17px/1.35 ${SCHRIFT};color:${TEXT} !important;"><font color="${TEXT}" style="color:${TEXT} !important;">${x.titel}</font></p>
+                <p style="margin:0;font:400 15px/1.5 ${SCHRIFT};color:${LEISE};">${x.text}</p>
+              </td></tr>`).join("\n              ")}
+            </table>` : ""}` : "";
+  const absaetze = (oben ? [...absatzListe.slice(0, b.knopfNach), oben, ...absatzListe.slice(b.knopfNach)] : absatzListe).join("\n            ");
 
   const knopf2 = b.knopf2
     ? `<p style="margin:4px 0 10px;font:400 14px/1.5 ${SCHRIFT};"><a href="${b.knopf2.url}" style="color:${BLAU};text-decoration:underline;font-weight:600;">${b.knopf2.text} &rarr;</a></p>` : "";
@@ -374,7 +397,7 @@ export function mailHtml(b: MailBaustein): string {
             ${leiste}
             ${daten}
             ${bild}
-            ${knopf}
+            ${oben ? "" : knopf}
             ${knopf2}${kalender}
             ${fussnote}${anhang}${b.signatur && b.signaturUnten ? `\n            ${b.signatur}` : ""}
         </td></tr>
@@ -435,16 +458,18 @@ export function ratenLeisteEinsetzen(html: string): string {
 export function mailText(b: MailBaustein, titelFuellen: (s: string) => string = (s) => s): string {
   const r = RAHMEN[b.sprache === "en" ? "en" : "de"];
   const ohneTags = (s: string) => s.replace(/<[^>]+>/g, "");
+  const knopfText = b.knopf ? `${b.knopf.text}: ${b.knopf.url}` : "";
+  const hoch = b.knopf && b.knopfNach ? b.knopfNach : 0;
   return [
     `FIAON — ${b.kopfSatz ?? KOPF_SATZ}`,
     "",
     titelFuellen(b.titel).toUpperCase(),
     "",
-    ...b.absaetze.map(ohneTags),
+    ...(hoch ? [...b.absaetze.slice(0, hoch).map(ohneTags), "", knopfText, ...(b.knopfZeile ? [ohneTags(b.knopfZeile)] : []), "", ...(b.punkte ?? []).map((x) => `${x.titel} ${ohneTags(x.text)}`), "", ...b.absaetze.slice(hoch).map(ohneTags)] : b.absaetze.map(ohneTags)),
     // E-487: die Unterschrift zur Karte (nur wenn die Vorlage sie trägt — sonst kein Byte anders).
     ...(b.signaturText ? [b.signaturText] : []),
     ...(b.daten?.length ? ["", ...b.daten.map((d) => `${d.label}: ${ohneTags(d.wert)}`)] : []),
-    ...(b.knopf ? ["", `${b.knopf.text}: ${b.knopf.url}`] : []),
+    ...(b.knopf && !hoch ? ["", knopfText] : []),
     ...(b.knopf2 ? [`${b.knopf2.text}: ${b.knopf2.url}`] : []),
     // E-263: die Kalender-Verweise, je einer mit Adresse.
     ...(kalenderWorte(b)?.verweise.map((v) => `${v.textLang}: ${v.url}`) ?? []),

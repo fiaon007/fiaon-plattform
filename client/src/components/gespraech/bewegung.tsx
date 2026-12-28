@@ -13,7 +13,7 @@ export function useAuftritte(wurzel: RefObject<HTMLElement>, wechsel?: unknown) 
     const w = wurzel.current; if (!w) return;
     const zeigen = (e: Element) => { (e as HTMLElement).dataset.da = "1"; };
     if (bewegungAus() || typeof IntersectionObserver === "undefined") { w.querySelectorAll("[data-auf]").forEach(zeigen); }
-    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((liste) => { for (const e of liste) if (e.isIntersecting) { zeigen(e.target); io!.unobserve(e.target); } }, { rootMargin: "0px 0px -9% 0px", threshold: 0.01 });
+    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((liste) => { for (const e of liste) if (e.isIntersecting) { zeigen(e.target); io!.unobserve(e.target); } }, { rootMargin: "0px 0px 4% 0px", threshold: 0.01 });
     const suchen = () => w.querySelectorAll("[data-auf]:not([data-da])").forEach((e) => (io ? io.observe(e) : zeigen(e)));
     suchen(); const mo = new MutationObserver(suchen); mo.observe(w, { childList: true, subtree: true });
     return () => { io?.disconnect(); mo.disconnect(); };
@@ -41,25 +41,6 @@ export function useAb(breite: number): boolean {
   const [an, setAn] = useState(() => typeof window !== "undefined" && window.matchMedia(`(min-width: ${breite}px)`).matches);
   useEffect(() => { const m = window.matchMedia(`(min-width: ${breite}px)`); const f = () => setAn(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [breite]);
   return an;
-}
-/** Welches Kind steht der Bildmitte am nächsten? (Stunde: das Fenster, Themenkarten: die Wischreihe) */
-export function useMitte(ref: RefObject<HTMLElement>, auswahl: string, waagerecht = false, wechsel?: unknown): number {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const w = ref.current; if (!w) return;
-    let r = 0; const quelle: HTMLElement | Window = waagerecht ? w : window;
-    const messen = () => {
-      r = 0; const b = w.getBoundingClientRect(); if (!waagerecht && (b.bottom < 0 || b.top > window.innerHeight)) return;
-      const mitte = waagerecht ? b.left + b.width / 2 : window.innerHeight / 2; let beste = 0, weg = Infinity;
-      w.querySelectorAll(auswahl).forEach((k, i) => { const q = k.getBoundingClientRect(); const d = Math.abs((waagerecht ? q.left + q.width / 2 : q.top + q.height / 2) - mitte); if (d < weg) { weg = d; beste = i; } });
-      setN(beste);
-    };
-    const los = () => { if (!r) r = requestAnimationFrame(messen); };
-    // capture: Auf der Plattform scrollt der body, nicht das Fenster; sein Ereignis steigt nicht auf, wird aber auf dem Weg hinab gesehen.
-    quelle.addEventListener("scroll", los, { passive: true, capture: true }); messen();
-    return () => { cancelAnimationFrame(r); quelle.removeEventListener("scroll", los, { capture: true }); };
-  }, [ref, auswahl, waagerecht, wechsel]);
-  return n;
 }
 /** Kurzer Haken nach dem Auswählen: gibt den Schlüssel zurück, der gerade gefeiert wird. */
 export function useBlitz(ms = 1050): [string | null, (k: string) => void] {

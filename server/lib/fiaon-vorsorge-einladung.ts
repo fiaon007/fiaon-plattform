@@ -347,6 +347,22 @@ export function vorsorgeAnrede(vorname: unknown, nachname: unknown): string {
   return v && n ? `Guten Tag ${v} ${n}` : "Guten Tag";
 }
 
+/**
+ * E-655 Nachtrag: Bekommt FIAON vom Partner etwas je Termin? Der Satz im Fuß der Bonitäts-Mail kommt aus dem Vertragsstand (dieselbe
+ * Quelle wie der Fuß der Terminseite, gespraechProfil().verguetet). Fest eingetippt stand dort „fester Betrag je Termin“, obwohl die
+ * Berechnung gerade ausgesetzt sein kann. Eine Störung beim Lesen wirft: lieber keine Mail als ein falscher Satz.
+ */
+export const VORSORGE_ENTGELT = {
+  mit: "FIAON empfiehlt keine Versicherungen oder Geldanlagen und bekommt keine Provision, sondern vom Gesprächspartner einen festen Betrag je Termin.",
+  ohne: "FIAON empfiehlt keine Versicherungen oder Geldanlagen und bekommt dafür keine Provision.",
+} as const;
+export async function vorsorgeEntgeltSatz(): Promise<string> {
+  const { koopVorsorgePartner } = await import("./fiaon-koop-lieferung");
+  const { gespraechProfil } = await import("./fiaon-partner-gespraech");
+  for (const z of await koopVorsorgePartner()) if ((await gespraechProfil(z)).verguetet) return VORSORGE_ENTGELT.mit;
+  return VORSORGE_ENTGELT.ohne;
+}
+
 /** Die Nutzlast der Mail — `vorschau`: Knopf und Abmeldelink zeigen auf die Vorschau-Seite, nie auf einen Kundenlink. */
 export async function vorsorgeNutzlast(m: Pick<VorsorgeMensch, "personId" | "email" | "vorname" | "nachname">, opts: { vorschau?: boolean; an?: string } = {}): Promise<MakeWebhookPayload> {
   if (opts.vorschau) {
@@ -438,6 +454,7 @@ export async function vorsorgeTakt(opts: { jetzt?: Date; trocken?: boolean; nurP
     /** „Anhalten“ heißt ab sofort nichts mehr — vor JEDER Mail neu gefragt (eine Störung beim Lesen heißt „aus“). */
     const nochAn = async (): Promise<boolean> => (await vorsorgeEinstellungen()).an;
     const adressenImLauf = new Set<string>();
+    const entgelt = await vorsorgeEntgeltSatz();
     let fehlerInFolge = 0;
     const { versendenUndProtokollieren } = await import("./fiaon-mail-log");
     for (const f of faelle) {
@@ -452,7 +469,7 @@ export async function vorsorgeTakt(opts: { jetzt?: Date; trocken?: boolean; nurP
         if (nein === VORSORGE_KEIN_TERMIN) { erg.grund = "kein freier Termin mehr beim Partner — Rest nicht gesendet"; break; }
         if (nein) { heuteNicht.set(f.personId, tag); zaehle(nein); continue; }
         adressenImLauf.add(f.email);
-        const nutzlast = await vorsorgeNutzlast(f);
+        const nutzlast = { ...(await vorsorgeNutzlast(f)), entgelt_satz: entgelt };
         const v = await versendenUndProtokollieren(vorsorgeEventFuer(f.mailArt, e.kreis), nutzlast, {
           personId: f.personId, verlaufRef: f.ref,
           verlaufText: `Themenseite: Maras ${f.mailArt === "erinnerung" ? "Erinnerung" : "Einladung"} per E-Mail (Kreis „${VORSORGE_KREIS_TEXT[e.kreis].titel}“, persönlicher Link ${VORSORGE_LINK_TAGE} Tage gültig). Werbung für die FIAON-eigene Leistung, ohne Partnernamen.`,
@@ -585,7 +602,7 @@ export async function vorsorgeVorschau(kreisRoh: unknown): Promise<{ html: strin
   const m = await vorschauMensch(kreis);
   const { mailRendern } = await import("../mail/motor");
   const event = vorsorgeEventFuer("erste", kreis);
-  const r = mailRendern(event, await vorsorgeNutzlast(m, { vorschau: true }));
+  const r = mailRendern(event, { ...(await vorsorgeNutzlast(m, { vorschau: true })), entgelt_satz: await vorsorgeEntgeltSatz() });
   if (!r) throw new Error(`Vorlage ${event} fehlt im Motor`);
   return { html: r.html, betreff: r.betreff, fuer: m.echt ? `${m.vorname} ${m.nachname} (${maske(m.email)})` : "Beispiel (niemand im Kreis offen)", fehlend: r.fehlend };
 }
@@ -620,7 +637,7 @@ export async function vorsorgePruefversand(anRoh: unknown, kreisRoh?: unknown): 
   if (!wahl.ok) return wahl;
   const an = wahl.an;
   const event = vorsorgeEventFuer("erste", vorsorgeKreisAus(kreisRoh));
-  const nutzlast = await vorsorgePruefNutzlast(an);
+  const nutzlast = { ...(await vorsorgePruefNutzlast(an)), entgelt_satz: await vorsorgeEntgeltSatz() };
   const motor = await import("../mail/motor");
   const r = await motor.mailDirektSenden(event, nutzlast);
   const { mailProtokoll } = await import("./fiaon-mail-log");

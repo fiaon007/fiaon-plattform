@@ -5,13 +5,15 @@
 // immer neu ordnen (Striche.tsx). Der dunkle Stoff mit dem feinen Karo kommt aus dem Anzug im Porträt.
 // Kein Name im Code (E-242), keine Zahl, die niemand belegt, kein Satz, der dem Partner Worte zuschreibt: „Satz“ zeigt nur, was
 // er selbst in seinem Profil hinterlegt hat.
+// Justin (28.12.2026): „ganze Seite optimieren“ → Buchen steht direkt unter dem Auftakt, alles danach ist kurz: der Ablauf als drei
+// Schritte nebeneinander, die Themen überall als eine Liste, der letzte Knopf bei den Fragen statt in einem eigenen Abschnitt.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { gespraechDauerWort, gespraechMitKredit, gespraechTag, gespraechTelefonLink, gespraechThemaDarum, gespraechUhr, GESPRAECH_KREDIT_HINWEIS, GESPRAECH_THEMEN_HOECHSTENS, type GespraechProfil } from "@shared/fiaon-partner-gespraech";
+import { gespraechMitKredit, gespraechTag, gespraechTelefonLink, gespraechThemaDarum, gespraechUhr, GESPRAECH_KREDIT_HINWEIS, GESPRAECH_THEMEN_HOECHSTENS, type GespraechProfil } from "@shared/fiaon-partner-gespraech";
 import { VORSORGE_TEXTE, type VorsorgePartner, type VorsorgeTermin } from "@shared/fiaon-vorsorge";
 import { Striche } from "./Striche";
 import { figurFuer, type Figur } from "@shared/fiaon-striche-figuren";
-import { useAb, useBlitz, useMitte, useZeigerLicht, Worte } from "./bewegung";
+import { useAb, useBlitz, useZeigerLicht, Worte } from "./bewegung";
 
 const n = (i: number) => ({ "--n": i }) as CSSProperties;
 /** „Herr X“ → „Herrn X“ (Dativ/Akkusativ); „Frau X“ bleibt. */
@@ -51,56 +53,53 @@ export function Satz({ profil }: { profil: GespraechProfil }) {
 
 // ── So läuft das Gespräch ───────────────────────────────────────────────────
 const SCHRITTE = [
-  { wann: "Am Anfang", titel: "Erst wird zugehört", text: "Sie erzählen, was gerade ansteht und was Sie sich wünschen. Mehr braucht es zum Start nicht." },
-  { wann: "Dann", titel: "Dann wird es klar", text: "Sie sehen, was Sie schon haben, was fehlt und welche Wege es gibt." },
-  { wann: "Am Ende", titel: "Sie bestimmen das Tempo", text: "Ob und wie es weitergeht, entscheiden Sie in Ruhe nach dem Gespräch." },
+  { titel: "Erst wird zugehört", text: "Sie erzählen, was gerade ansteht und was Sie sich wünschen. Mehr braucht es zum Start nicht." },
+  { titel: "Dann wird es klar", text: "Sie sehen, was Sie schon haben, was fehlt und welche Wege es gibt." },
+  { titel: "Sie bestimmen das Tempo", text: "Ob und wie es weitergeht, entscheiden Sie in Ruhe nach dem Gespräch." },
 ];
 export function Ablauf({ dauerMin }: { dauerMin: number }) {
-  const breit = useAb(1000); const ref = useRef<HTMLDivElement>(null); const akt = useMitte(ref, ".gs-abl-schritt", false, breit);
   return (
-    <div className={`gs-ablauf${breit ? " breit" : ""}`} ref={ref} data-gespraech="ablauf">
-      <Worte text={dauerMin === 60 ? "Ihre Stunde, von Anfang bis Ende." : "Ihr Gespräch, von Anfang bis Ende."} className="gs-abl-titel" />
-      {breit && (
-        <div className="gs-abl-uhr" aria-hidden="true"><div data-striche><Striche figur="uhr" dunkel anteil={(akt + 1) / 3} staerke={1.1} /><p key={akt}>{SCHRITTE[akt].wann}</p></div></div>
-      )}
-      <div className="gs-abl-liste">
-        {SCHRITTE.map((s, i) => <Schritt key={s.titel} {...s} i={i} klein={!breit} an={!breit || akt === i} />)}
-      </div>
+    <div className="gs-ablauf" data-gespraech="ablauf">
+      <Worte text={dauerMin === 60 ? "So läuft Ihre Stunde." : "So läuft Ihr Gespräch."} />
+      <div className="gs-abl-liste">{SCHRITTE.map((s, i) => <Schritt key={s.titel} {...s} i={i} />)}</div>
     </div>
   );
 }
-function Schritt({ titel, text, i, klein, an }: { titel: string; text: string; i: number; klein: boolean; an: boolean }) {
+/** Die Uhr füllt sich von Schritt zu Schritt, sobald er ins Bild kommt. */
+function Schritt({ titel, text, i }: { titel: string; text: string; i: number }) {
   const [da, setDa] = useState(false); const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (!klein || !ref.current || typeof IntersectionObserver === "undefined") return; const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setDa(true); io.disconnect(); } }, { rootMargin: "0px 0px -30% 0px" }); io.observe(ref.current); return () => io.disconnect(); }, [klein]);
+  useEffect(() => { if (!ref.current || typeof IntersectionObserver === "undefined") return; const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setDa(true); io.disconnect(); } }, { rootMargin: "0px 0px -12% 0px" }); io.observe(ref.current); return () => io.disconnect(); }, []);
   return (
-    <div className={`gs-abl-schritt${an ? " an" : ""}`} ref={ref}>
-      {klein && <div className="gs-abl-klein"><Striche figur="uhr" dunkel anteil={da ? (i + 1) / 3 : 0.001} /></div>}
-      <div data-auf={klein ? "" : undefined}><h3>{titel}</h3><p>{text}</p></div>
+    <div className="gs-abl-schritt" ref={ref}>
+      <div className="gs-abl-klein" aria-hidden="true"><Striche figur="uhr" dunkel anteil={da ? (i + 1) / 3 : 0.001} /></div>
+      <div data-auf style={n(i)}><h3>{titel}</h3><p>{text}</p></div>
     </div>
   );
 }
 
 // ── Die Themen ──────────────────────────────────────────────────────────────
 type ThemenProps = { themen: VorsorgePartner["themen"]; wahl: string[]; klick: (k: string) => void };
-/** Am Computer: links die Fragen, rechts zeichnen die Striche, worum es geht. Bis zum ersten Zeigen wechselt das Bild von selbst. */
-function ThemenListe({ themen, wahl, klick }: ThemenProps) {
+/** Die Fragen als eine Liste, am Handy wie am Computer. Am Computer zeichnen die Striche daneben, worum es geht. */
+export function Themen({ themen, wahl, klick }: ThemenProps) {
+  const breit = useAb(900);
   const [zeig, setZeig] = useState(themen[0]?.key ?? ""); const [selbst, setSelbst] = useState(true); const [blitz, setBlitz] = useBlitz();
-  useEffect(() => { if (!selbst || themen.length < 2) return; const t = window.setInterval(() => { if (!document.hidden) setZeig((k) => themen[(themen.findIndex((x) => x.key === k) + 1) % themen.length].key); }, 4200); return () => window.clearInterval(t); }, [selbst, themen]);
+  useEffect(() => { if (!breit || !selbst || themen.length < 2) return; const t = window.setInterval(() => { if (!document.hidden) setZeig((k) => themen[(themen.findIndex((x) => x.key === k) + 1) % themen.length].key); }, 4200); return () => window.clearInterval(t); }, [breit, selbst, themen]);
   const t = themen.find((x) => x.key === zeig) ?? themen[0]; const zeigen = (k: string) => { setSelbst(false); setZeig(k); };
   return (
     <div className="gs-th">
       <div className="gs-fragen" role="group" aria-label={VORSORGE_TEXTE.schritt1}>
-        {themen.map((x, i) => {
+        {themen.map((x) => {
           const an = wahl.includes(x.key);
           return (
-            <button key={x.key} type="button" aria-pressed={an} className={`${an ? "an" : ""}${zeig === x.key ? " zeigt" : ""}`} disabled={!an && wahl.length >= GESPRAECH_THEMEN_HOECHSTENS} data-auf style={n(i * 0.6)}
+            <button key={x.key} type="button" aria-pressed={an} className={`${an ? "an" : ""}${breit && zeig === x.key ? " zeigt" : ""}`} disabled={!an && wahl.length >= GESPRAECH_THEMEN_HOECHSTENS}
               onPointerEnter={(e) => e.pointerType === "mouse" && zeigen(x.key)} onFocus={() => zeigen(x.key)} onClick={() => { zeigen(x.key); if (!an) setBlitz(x.key); klick(x.key); }}>
               <Haken /><span className="gs-frage">{x.frage}</span><span className="gs-thema">{x.titel}</span>
+              {!breit && gespraechMitKredit([x.key]) && <span className="gs-kredit">{GESPRAECH_KREDIT_HINWEIS}</span>}
             </button>
           );
         })}
       </div>
-      {t && (
+      {breit && t && (
         <Stoff className="gs-th-buehne"><div className="gs-th-bild" data-striche><Striche figur={blitz === t.key ? "haken" : figurFuer(t.key)} dunkel staerke={1.1} /></div>
           <div className="gs-th-text" key={t.key}><h3>{t.titel}</h3><p>{gespraechThemaDarum(t.key)}</p>{gespraechMitKredit([t.key]) && <p className="gs-kredit">{GESPRAECH_KREDIT_HINWEIS}</p>}</div>
         </Stoff>
@@ -108,33 +107,6 @@ function ThemenListe({ themen, wahl, klick }: ThemenProps) {
     </div>
   );
 }
-/** Am Handy: Karten zum Wischen, darunter alle Themen auf einen Blick. Antippen wählt und holt die Karte her. */
-function ThemenKarten({ themen, wahl, klick }: ThemenProps) {
-  const ref = useRef<HTMLDivElement>(null); const mitte = useMitte(ref, ".gs-tk-karte", true, themen.length); const [blitz, setBlitz] = useBlitz();
-  const waehlen = (k: string) => { if (!wahl.includes(k)) setBlitz(k); klick(k); };
-  const holen = (i: number) => { const w = ref.current, k = w?.children[i] as HTMLElement | undefined; if (w && k) w.scrollTo({ left: k.offsetLeft - (w.clientWidth - k.clientWidth) / 2, behavior: "smooth" }); };
-  return (
-    <div className="gs-tk">
-      <div className="gs-tk-reihe" ref={ref}>
-        {themen.map((x) => {
-          const an = wahl.includes(x.key);
-          return (
-            <button key={x.key} type="button" className={`gs-tk-karte gs-stoff${an ? " an" : ""}`} aria-pressed={an} disabled={!an && wahl.length >= GESPRAECH_THEMEN_HOECHSTENS} onClick={() => waehlen(x.key)}>
-              <span className="gs-tk-bild"><Striche figur={blitz === x.key ? "haken" : figurFuer(x.key)} dunkel zeiger={false} /></span>
-              <span className="gs-frage">{x.frage}</span><span className="gs-tk-darum">{gespraechThemaDarum(x.key)}</span>
-              {gespraechMitKredit([x.key]) && <span className="gs-kredit">{GESPRAECH_KREDIT_HINWEIS}</span>}
-              <span className="gs-tk-wahl"><Haken />{an ? "Ausgewählt" : "Auswählen"}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="gs-tk-alle" role="group" aria-label="Alle Themen">
-        {themen.map((x, i) => <button key={x.key} type="button" aria-pressed={wahl.includes(x.key)} className={`${wahl.includes(x.key) ? "an" : ""}${mitte === i ? " vorn" : ""}`} disabled={!wahl.includes(x.key) && wahl.length >= GESPRAECH_THEMEN_HOECHSTENS} onClick={() => { waehlen(x.key); holen(i); }}>{x.titel}</button>)}
-      </div>
-    </div>
-  );
-}
-export function Themen(p: ThemenProps) { return useAb(900) ? <ThemenListe {...p} /> : <ThemenKarten {...p} />; }
 
 // ── So sprechen Sie ─────────────────────────────────────────────────────────
 const WIE: Record<string, { figur: Figur; titel: string }> = { telefon: { figur: "stimme", titel: "Am Telefon" }, vor_ort: { figur: "buero", titel: "Im Büro" }, video: { figur: "video", titel: "Per Video" } };
@@ -172,11 +144,13 @@ export function BisDahin({ termin }: { termin: VorsorgeTermin }) {
 }
 
 // ── Gut zu wissen ───────────────────────────────────────────────────────────
-export function GutZuWissen({ profil }: { profil: GespraechProfil }) {
+/** `ohneKredit`: Der Partner bietet kein Kreditthema an, dann steht das hier offen. `cta`: der letzte Weg zum Termin. */
+export function GutZuWissen({ profil, ohneKredit = false, cta }: { profil: GespraechProfil; ohneKredit?: boolean; cta?: { wann: string; onClick: () => void } | null }) {
   const [auf, setAuf] = useState(0); const zu = beugen(profil.herrFrau);
   const fragen = [
     { f: "Was kostet mich das Gespräch?", a: "Nichts. Das Gespräch ist kostenlos, und danach entscheiden Sie in Ruhe, ob es weitergeht." },
     { f: "Muss ich etwas vorbereiten?", a: "Nein. Wenn Sie mögen, legen Sie Verträge oder Fragen bereit, zu denen Sie etwas wissen möchten." },
+    ...(ohneKredit ? [{ f: "Geht es in dem Gespräch um einen Kredit?", a: "Nein, Kredite werden in diesem Gespräch nicht vermittelt. Sie ordnen, was hereinkommt, was fest abgeht und was übrig bleibt." }] : []),
     { f: "Was ist, wenn mir etwas dazwischenkommt?", a: "Dann verschieben Sie den Termin oder sagen ihn ab, hier auf dieser Seite und ohne Anruf." },
     { f: `Welche Angaben bekommt ${profil.herrFrau} von mir?`, a: "Ihren Namen, Ihre Telefonnummer, Ihre E-Mail-Adresse, Ihre Themen und den Termin. Dazu Ihre Nachricht, wenn Sie eine schreiben. Und alles erst, wenn Sie beim Buchen zustimmen." },
     { f: "Was erfährt FIAON?", a: `Nur, ob das Gespräch stattgefunden hat. Worüber Sie sprechen, bleibt zwischen Ihnen und ${zu}.` },
@@ -184,7 +158,7 @@ export function GutZuWissen({ profil }: { profil: GespraechProfil }) {
   return (
     <section className="gs-tafel gs-wissen" aria-label="Gut zu wissen">
       <div className="gs-breit">
-        <Worte text="Gut zu wissen, bevor Sie buchen." />
+        <Worte text={cta ? "Gut zu wissen, bevor Sie buchen." : "Gut zu wissen."} />
         <div className="gs-faq">
           {fragen.map((x, i) => (
             <div key={x.f} className={auf === i ? "auf" : ""} data-auf style={n(i * 0.6)}>
@@ -193,6 +167,7 @@ export function GutZuWissen({ profil }: { profil: GespraechProfil }) {
             </div>
           ))}
         </div>
+        {cta && <div className="gs-noch"><p>Nächste freie Zeit: <b>{cta.wann}</b></p><button type="button" className="gs-knopf" onClick={cta.onClick}><span>Diese Zeit nehmen</span><PfeilRund /></button></div>}
       </div>
     </section>
   );
@@ -212,20 +187,6 @@ export function Direkt({ profil }: { profil: GespraechProfil }) {
         </div>
       </div>
     </Stoff>
-  );
-}
-
-// ── Zum Schluss ─────────────────────────────────────────────────────────────
-export function Schluss({ profil, dauerMin, wann, onClick }: { profil: GespraechProfil; dauerMin: number; wann: string | null; onClick: () => void }) {
-  return (
-    <section className="gs-tafel gs-schluss" data-striche aria-label="Termin aussuchen">
-      <div className={`gs-schluss-bild${profil.foto ? "" : " leer"}`}><Striche figur="uhr" groesse={0.97} zeiger={false} staerke={1.1} />{profil.foto && <img src={profil.foto} alt="" width={601} height={900} loading="lazy" />}</div>
-      <div className="gs-schluss-text">
-        <Worte text={`${gespraechDauerWort(dauerMin)}. ${[30, 60].includes(dauerMin) ? "Und die gehört" : "Und die gehören"} Ihnen.`} />
-        {wann && <p data-auf style={n(1)}>Das nächste Mal frei: {wann}.</p>}
-        <div data-auf style={n(2)}><button type="button" className="gs-knopf" onClick={onClick}><span>{wann ? "Diese Zeit nehmen" : "Termin aussuchen"}</span><PfeilRund /></button></div>
-      </div>
-    </section>
   );
 }
 

@@ -396,12 +396,26 @@ export async function vorsorgeHeuteVersandt(lauf: Lauf = sqlPool): Promise<numbe
   return Number(z?.n ?? 0);
 }
 
-/** E-655: Wie die Einladungen der letzten sieben Tage angekommen sind — für die Bremse. */
+/**
+ * E-655: Wie die Einladungen der letzten sieben Tage angekommen sind — für die Bremse. Zweiter Nachtrag 28.12.2026: Das eigene
+ * Protokoll allein reicht nicht, es kannte eine Stunde nach 504 Mails erst zehn Zustellungen und keinen einzigen Rückläufer.
+ * Deshalb zusätzlich der Sammelbericht von Brevo; es zählt immer der HÖHERE Wert. Antwortet Brevo nicht, gilt das eigene Protokoll.
+ */
 export async function vorsorgeZustellung(lauf: Lauf = sqlPool): Promise<{ versandt: number; ruecklaeufer: number; spam: number }> {
   const [z] = (await lauf`
     SELECT COUNT(*)::int AS versandt, COUNT(*) FILTER (WHERE zustellung = 'gebounct')::int AS ruecklaeufer, COUNT(*) FILTER (WHERE zustellung = 'spam')::int AS spam
       FROM fiaon_mail_log WHERE event = ANY(${[...VORSORGE_EINLADUNGEN]}) AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt' AND created_at > NOW() - INTERVAL '7 days'`) as any[];
-  return { versandt: Number(z?.versandt ?? 0), ruecklaeufer: Number(z?.ruecklaeufer ?? 0), spam: Number(z?.spam ?? 0) };
+  const summe = { versandt: 0, ruecklaeufer: 0, spam: 0 };
+  const { zustellBericht } = await import("./fiaon-brevo");
+  const frist = new Promise<null>((fertig) => { setTimeout(() => fertig(null), 8_000).unref?.(); });
+  for (const e of VORSORGE_EINLADUNGEN) {
+    const b = await Promise.race([zustellBericht(e, 7).catch(() => null), frist]);
+    if (b) { summe.versandt += b.versandt; summe.ruecklaeufer += b.ruecklaeufer; summe.spam += b.spam; }
+  }
+  return {
+    versandt: Math.max(Number(z?.versandt ?? 0), summe.versandt), ruecklaeufer: Math.max(Number(z?.ruecklaeufer ?? 0), summe.ruecklaeufer),
+    spam: Math.max(Number(z?.spam ?? 0), summe.spam),
+  };
 }
 
 /** Wer heute dran wäre — im Kreis, ohne Sperrgrund, noch nie bekommen, mit der Rücksicht des Tages. */

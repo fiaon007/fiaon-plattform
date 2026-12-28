@@ -454,6 +454,20 @@ export async function ereignisseFuer(
  * Ereignisnamen darin. Über die messageId wäre es genauer, aber Make gibt sie
  * uns nicht zurück — der Betreff ist das, was wir haben.
  */
+/**
+ * E-655 (28.12.2026): Der Sammelbericht zu EINEM Kennzeichen (der Motor gibt jeder Mail ihr Ereignis als Kennzeichen mit) —
+ * eine Abfrage für beliebig viele Mails. Der Abgleich je Adresse schafft nur 120 Zeilen je Lauf und lief nach einem großen
+ * Versand Stunden hinterher. null heißt: gerade keine Auskunft (nie als „null Rückläufer“ lesen).
+ */
+export async function zustellBericht(kennzeichen: string, tage: number): Promise<{ versandt: number; ruecklaeufer: number; spam: number } | null> {
+  const r = await brevo<Record<string, unknown>>(`/smtp/statistics/aggregatedReport?days=${Math.min(90, Math.max(1, Math.round(tage)))}&tag=${encodeURIComponent(kennzeichen)}`);
+  if (!r.ok) return null;
+  const z = [r.daten?.requests, r.daten?.hardBounces, r.daten?.softBounces, r.daten?.spamReports];
+  if (!z.every((x) => typeof x === "number" && Number.isFinite(x))) return null;
+  const [versandt, hart, weich, spam] = z as number[];
+  return { versandt, ruecklaeufer: hart + weich, spam };
+}
+
 export async function nachschauSammel(
   email: string, seit: Date,
 ): Promise<{

@@ -52,7 +52,14 @@ const ohneKommentare = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace
 // ── Brevo abfangen ──────────────────────────────────────────────────────────
 const brevo: { an: string; betreff: string; headers: Record<string, string>; text: string; html: string }[] = [];
 const echtFetch = globalThis.fetch;
+/** Was der Sammelbericht von Brevo antwortet (je Kennzeichen); null = Brevo ist gestört. */
+let bericht: Record<string, Record<string, number>> | null = {};
 globalThis.fetch = (async (url: any, init?: any) => {
+  if (String(url).includes("/smtp/statistics/aggregatedReport")) {
+    if (!bericht) return new Response("Too Many Requests", { status: 429 });
+    const leer = { requests: 0, delivered: 0, hardBounces: 0, softBounces: 0, spamReports: 0 };
+    return new Response(JSON.stringify({ ...leer, ...(bericht[new URL(String(url)).searchParams.get("tag") ?? ""] ?? {}) }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }
   if (String(url).includes("api.brevo.com")) {
     const b = JSON.parse(String(init?.body ?? "{}"));
     brevo.push({ an: b.to?.[0]?.email, betreff: b.subject, headers: b.headers ?? {}, text: String(b.textContent ?? ""), html: String(b.htmlContent ?? "") });
@@ -659,6 +666,18 @@ async function teilB(
     const nachB = await E.vorsorgeEinstellungen();
     ok(t3.mails === 0 && /Spam/.test(String(t3.grund)) && nachB.an === false, "drei Spam-Meldungen: der Versand schaltet sich selbst aus", { t3, an: nachB.an });
     await sqlPool`DELETE FROM fiaon_mail_log WHERE id = ANY(${sp.map((x) => Number(x.id))})`;
+    // Zweiter Nachtrag 28.12.: Die Bremse hört auf Brevo selbst, auch wenn das eigene Protokoll noch nichts weiß.
+    await setzeAn("1");
+    bericht = { vorsorge_bonitaet: { requests: 506, hardBounces: 3, softBounces: 11, spamReports: 0 } };
+    const z14 = await E.vorsorgeZustellung();
+    ok(z14.versandt >= 506 && z14.ruecklaeufer === 14 && z14.spam === 0 && S.vorsorgeBremse(z14) === null, "Brevo meldet 14 von 506 zurück: der Versand läuft weiter", z14);
+    bericht = { vorsorge_bonitaet: { requests: 600, hardBounces: 11, softBounces: 25, spamReports: 0 } };
+    const t4 = await E.vorsorgeTakt({ nurPersonen: [lea], jetzt: mittag });
+    ok(t4.mails === 0 && /36 von \d+ Mails kamen zurück/.test(String(t4.grund)) && (await E.vorsorgeEinstellungen()).an === false, "Brevo meldet über 5 % Rückläufer: der Versand schaltet sich aus, ohne auf den Abgleich zu warten", t4);
+    bericht = null;
+    const gestoert = await E.vorsorgeZustellung();
+    ok(gestoert.ruecklaeufer === 0 && gestoert.versandt >= 1 && (await (await import("../server/lib/fiaon-brevo")).zustellBericht("vorsorge_bonitaet", 7)) === null, "ist Brevo gestört, gilt das eigene Protokoll", gestoert);
+    bericht = {};
   } catch (e) {
     ok(false, "Teil B brach ab", String((e as Error)?.stack ?? e).slice(0, 600));
   } finally {

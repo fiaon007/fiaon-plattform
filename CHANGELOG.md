@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 28.12.2026 — E-646, dritte Scheibe: Folgevertrag ohne eigenes Kästchen zu Ziffer 6
+
+- **Was:** Auf der Seite des Folgevertrags stand bei der Unterschrift ein eigener Baustein „Zu Ziffer 6“ mit einem Pflicht-Kästchen. Er ist weg. Der Kunde bestätigt „Vertrag gelesen und einverstanden“ und unterschreibt.
+- **Warum:** Entscheidung der Leitung: Was im Vertrag steht, braucht auf der Seite keinen zweiten Baustein. Die Unterschrift soll einfach sein.
+- **Unverändert:** Der Vertragstext, Zeichen für Zeichen, und damit seine Prüfsumme. Ziffer 6 steht weiter mit eigener Überschrift und Betrag im Vertrag, und die Seite führt vor dem Vertrag zu Ziffer 4 bis 6. Offene Links bleiben gültig.
+- **Dahinter:** Der Server verlangt das Kästchen nicht mehr. Der Vermerk am bisherigen Angebot entsteht jetzt mit der Unterschrift selbst. Annahmevermerk, Verlauf und Aufgabe sprechen nicht mehr von „gesondert angekreuzt“.
+- **Abnahme:** 168 Prüfungen, 12 von 12 absichtlich eingebaute Fehler gefunden (auch: „Kästchen kommt zurück“), der ganze Weg mit lokaler Datenbank und der Klickweg am Handy und am PC.
+- **Wo:** `client/src/pages/business-angebot-folge.tsx`, `client/src/styles/global-angebot-folge.css`, `server/lib/fiaon-global-angebot-folge.ts`, `shared/fiaon-global-angebot-folge.ts`, `scripts/pruef-angebot-folge*.{ts,mjs}`.
+
 ## 28.12.2026 — E-646, zweite Scheibe: Der bisherige Vertrag lässt sich auf der Seite des Folgevertrags wieder öffnen
 
 - **Ausfall:** Auf der Seite des Folgevertrags führte der Knopf „Bisheriger Vertrag“ zu der Meldung „Dieser Link ist abgelaufen“. Aufgefallen ist das bei der Abnahme auf der echten Seite, bevor ein Kunde den Link bekam.

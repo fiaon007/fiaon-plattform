@@ -7,8 +7,8 @@
 //
 // ── DER WEG ───────────────────────────────────────────────────────────────
 //   Anlegen NUR per Skript (scripts/angebot-folge-anlegen.ts, private JSON außerhalb des Repos) → signierter Link (derselbe
-//   Token wie E-268) → Kunde liest die Seite, prüft drei Namen, liest den Vertrag → Unterschrift mit zwei Pflicht-Kästchen
-//   („Garantie entfällt“, „gelesen“) und einem freiwilligen (sofortiger Beginn) → Vertrags-PDF mit Annahmevermerk →
+//   Token wie E-268) → Kunde liest die Seite, prüft drei Namen, liest den Vertrag → Unterschrift mit einem Pflicht-Kästchen
+//   („gelesen“) und einem freiwilligen (sofortiger Beginn) → Vertrags-PDF mit Annahmevermerk →
 //   Akte für die neue Gesellschaft OHNE Bestellung und Rechnung (Privatmandat-Weg, E-571) → Vermerk am bisherigen Angebot
 //   (schalter.garantieAufgehoben) → Vertragsbestätigung an den Kunden → Aufgabe an Justin, INFO an Florentine, Mail an js@.
 //
@@ -292,8 +292,6 @@ export async function folgeAnnehmen(z: AngebotZeile, body: any, kontext: Annahme
   if ([llc.wahl.wunsch, llc.wahl.alternative1, llc.wahl.alternative2].filter(Boolean).map(llcVollname).includes(llcVollname(d.parameter.bisher.gesellschaft))) {
     return fehler(400, "So heißt schon Ihre bisherige Gesellschaft. Bitte wählen Sie einen anderen Namen.", { code: "LLC", feld: "wunsch" });
   }
-  // Das eigene Kästchen zu Ziffer 6: ohne „true“ kein Vertrag — geprüft HIER, nicht nur in der Oberfläche (E-646).
-  if (body?.garantieEntfaellt !== true) return fehler(400, FOLGE_ANNAHME.fehltGarantie, { code: "GARANTIE", fehlt: ["garantieEntfaellt"] });
   if (body?.gelesen !== true) return fehler(400, FOLGE_ANNAHME.fehltGelesen, { code: "HAEKCHEN", fehlt: ["gelesen"] });
   const u = firmaUnterschriftPruefen(body?.unterschrift, { vertretung: { nachname: d.kunde.nachname } } as any);
   if (!u.ok) return fehler(400, u.error, { code: u.code });
@@ -311,7 +309,7 @@ export async function folgeAnnehmen(z: AngebotZeile, body: any, kontext: Annahme
     console.error(`[FIAON-FOLGE] ${d.ref}: Vertrags-PDF:`, e);
     return fehler(500, "Ihr Vertrag konnte gerade nicht ausgefertigt werden — bitte versuchen Sie es in einer Minute noch einmal. Es wurde nichts gespeichert.");
   }
-  const schalter = { ...wahl, gelesen: true, garantieEntfaellt: true, unterschrift };
+  const schalter = { ...wahl, gelesen: true, unterschrift };
   const [frei] = (await sqlPool`
     UPDATE fiaon_global_angebote
        SET status = 'angenommen', angenommen_am = ${jetzt}, ip = ${kontext.ip}, user_agent = ${String(kontext.userAgent || "").slice(0, 500)},
@@ -324,7 +322,7 @@ export async function folgeAnnehmen(z: AngebotZeile, body: any, kontext: Annahme
     if (neu && String(neu.status) === "offen") return fehler(409, FOLGE_ANNAHME.neuLaden, { code: "GEAENDERT" });
     return fehler(409, "Das Angebot lässt sich gerade nicht annehmen. Bitte laden Sie die Seite neu.");
   }
-  await verlaufAngebot(Number(z.id), folgeKundeName(d.kunde), `unterschrieben (${FOLGE_KNOPF}) — Prüfsumme ${hash.slice(0, 12)}…, LLC „${wahl.llc.wunsch}“${wahl.llc.alternative1 ? ` (Ausweich: ${[wahl.llc.alternative1, wahl.llc.alternative2].filter(Boolean).join(", ")})` : ""}, Kästchen „Geld-zurück-Garantie entfällt“ (Ziffer 6) gesondert angekreuzt, sofortiger Beginn ${wahl.sofortBeginn ? "ja" : "nein"}, Unterschrift ${unterschrift.art}`);
+  await verlaufAngebot(Number(z.id), folgeKundeName(d.kunde), `unterschrieben (${FOLGE_KNOPF}) — Prüfsumme ${hash.slice(0, 12)}…, LLC „${wahl.llc.wunsch}“${wahl.llc.alternative1 ? ` (Ausweich: ${[wahl.llc.alternative1, wahl.llc.alternative2].filter(Boolean).join(", ")})` : ""}, sofortiger Beginn ${wahl.sofortBeginn ? "ja" : "nein"}, Unterschrift ${unterschrift.art}`);
   void import("./fiaon-global-angebot-aufrufe").then((m) => m.aufrufeAnnahmeVermerken(Number(z.id)))
     .catch((e) => console.error(`[FIAON-FOLGE] ${d.ref}: Annahme in der Aufruf-Aufgabe:`, e));
   await folgeFertigstellen(Number(z.id)).catch((e) => console.error(`[FIAON-FOLGE] ${d.ref}: Fertigstellen:`, e));
@@ -359,7 +357,6 @@ const FRIST_SCHRITTE = ["kapital-frist-14", "kapital-frist-3", "kapital-fristend
  */
 export async function folgeGarantieAufheben(z: AngebotZeile): Promise<{ neu: boolean }> {
   if (String(z.status) !== "angenommen" || !istFolgeFassung(z.fassung)) return { neu: false };
-  if (json<Record<string, any>>(z.schalter, {}).garantieEntfaellt !== true) return { neu: false };
   const d = folgeDatenAus(z); const name = folgeKundeName(d.kunde);
   const vermerk = { garantieAufgehoben: { am: berlinToday(new Date(z.angenommen_am)), durch: d.ref } };
   const [alt] = (await sqlPool`
@@ -369,7 +366,7 @@ export async function folgeGarantieAufheben(z: AngebotZeile): Promise<{ neu: boo
   const [stand] = alt ? [alt] : ((await sqlPool`SELECT id, auftrag_ref FROM fiaon_global_angebote WHERE angebot_ref = ${d.parameter.bisher.ref} LIMIT 1`) as any[]);
   const altRef = stand?.auftrag_ref ? String(stand.auftrag_ref) : null;
   if (alt) {
-    await verlaufAngebot(Number(alt.id), name, `Geld-zurück-Garantie aufgehoben durch den Folgevertrag ${d.ref} vom ${folgeTag(vermerk.garantieAufgehoben.am)} (dort Ziffer 6, gesondert angekreuzt). Konto, Karten und Finanzierung laufen über die neue Gesellschaft; ${d.parameter.bisher.gesellschaft} bleibt bestehen.`);
+    await verlaufAngebot(Number(alt.id), name, `Geld-zurück-Garantie aufgehoben durch den Folgevertrag ${d.ref} vom ${folgeTag(vermerk.garantieAufgehoben.am)} (dort Ziffer 6). Konto, Karten und Finanzierung laufen über die neue Gesellschaft; ${d.parameter.bisher.gesellschaft} bleibt bestehen.`);
     if (altRef) {
       const { verlaufSchreiben } = await import("./fiaon-global-bereich");
       await verlaufSchreiben(altRef, { art: "intern", sichtbar: false, text: `Folgevertrag ${d.ref} unterschrieben: ${d.parameter.bisher.gesellschaft} bleibt bestehen und aktiv; Konto, Karten und Finanzierung laufen über die neue Gesellschaft. Die Geld-zurück-Garantie dieses Auftrags ist aufgehoben. Die Leistungen des ersten Jahres (Registered Agent, Adresse, Kalender, erste Meldungen) laufen weiter.` });
@@ -412,7 +409,7 @@ export async function folgeFertigstellen(id: number): Promise<{ ok: boolean; gru
       }, { id: agentId }, {
         angebotId: id, fassung: d.fassung, unterschriebenAm: new Date(z.angenommen_am), pdf: Buffer.from(r.vertrag_pdf), hash: z.text_hash ? String(z.text_hash) : null,
         ip: z.ip ? String(z.ip) : null, userAgent: (z as any).user_agent ? String((z as any).user_agent) : null, personId: z.person_id != null ? Number(z.person_id) : null, quelle: FOLGE_QUELLE,
-        bestaetigungen: { folgevertrag: true, angebotRef: d.ref, bisherigerVertrag: d.parameter.bisher.ref, sofortBeginn: w.sofortBeginn, garantieEntfaellt: true, gelesen: true, namen: w.llc },
+        bestaetigungen: { folgevertrag: true, angebotRef: d.ref, bisherigerVertrag: d.parameter.bisher.ref, sofortBeginn: w.sofortBeginn, gelesen: true, namen: w.llc },
         paketName: FOLGE_PORTAL.name.de,
         begruessung: ab ? FOLGE_PORTAL.begruessungWartet(folgeTag(ab)) : FOLGE_PORTAL.begruessung,
         vermerk: `Akte zum Folgevertrag ${d.ref} (E-646), bisheriger Vertrag ${d.parameter.bisher.ref}`,
@@ -508,7 +505,7 @@ export async function folgeNacharbeit(id: number): Promise<void> {
     ab ? `BEGINN: erst am ${folgeTag(ab)} (kein früherer Beginn verlangt) — bis dahin nur vorbereiten, dann in der Akte Etappe 1 setzen.` : "BEGINN: sofort (ausdrücklich verlangt) — Anmeldung binnen fünf Werktagen.",
     "KOSTEN: Gründung, Fast-Track und Erfolgshonorar trägt FIAON. Es gibt keine Rechnung.",
     `BISHERIGE GESELLSCHAFT: ${b.gesellschaft} bleibt bestehen; die Leistungen des ersten Jahres laufen weiter. Konto, Karten und Finanzierung nur noch über die neue Gesellschaft.`,
-    `GARANTIE: durch Ziffer 6 aufgehoben (gesondert angekreuzt) — am Angebot ${b.ref} vermerkt.`,
+    `GARANTIE: durch Ziffer 6 aufgehoben — am Angebot ${b.ref} vermerkt.`,
     `WIDERRUF: möglich bis ${folgeTag(frist)}. Kommt einer, gilt der bisherige Vertrag samt Geld-zurück-Garantie wieder; der Vermerk am Angebot ${b.ref} muss dann zurückgenommen werden.`,
     best.ok ? `BESTÄTIGUNG: Vertrag als PDF an ${d.kunde.email} gesendet.` : `BESTÄTIGUNG: ging NICHT raus (${best.grund ?? "unbekannt"}) — bitte den Vertrag von Hand schicken: ${CHEF_LINK}`,
     ref ? `AKTE: ${ref}` : `AKTE: fehlt noch (${String(z.nacharbeit_fehler ?? "wird nachgeholt")}).`,

@@ -49,3 +49,9 @@
   .ub-liste{padding:var(--fuge) var(--rand) 40px}.ub-liste>div{padding:0 0 56px;opacity:1}.fl .ub-vier{grid-template-columns:minmax(0,1fr)}}
 /* Sehr schmale Geräte: Die Zeile über der Überschrift passt in Normalschrift in ihre Pille */
 @media(max-width:350px){.ub-held .fl-krume{text-transform:none;letter-spacing:0;font-size:12.5px}}
+@media(min-width:901px) and (max-width:970px){.fl .ub-vier p{font-size:15.2px}}
+/* Kacheln des Wegweisers: Das längste Wort („Standortbestimmung“, „Firmenfinanzierung“) begrenzt die Schriftgröße, damit keines am Rand abgeschnitten wird */
+.ub-antwort>a,.ub-antwort .dann a{container-type:inline-size}
+.ub-antwort .erste b{font-size:min(clamp(30px,3vw,58px),calc((100cqw - 112px)/(var(--wort)*.47)))}
+.ub-antwort .dann span{font-size:min(clamp(19px,1.45vw,26px),calc((100cqw - 2px)/(var(--wort)*.475)))}
+@media(max-width:560px){.ub-antwort .dann a{padding:16px 14px}}

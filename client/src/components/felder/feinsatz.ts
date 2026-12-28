@@ -22,8 +22,8 @@ const STRICH: [RegExp, string][] = [
   [/\b([Ss]elf)-(?=[a-z])/g, `$1${BH}`],
   [/\b((?:[Tt]wen|[Tt]hir|[Ff]or|[Ff]if|[Ss]ix|[Ss]even|[Ee]igh|[Nn]ine)ty)-(?=(?:one|two|three|four|five|six|seven|eight|nine)\b)/g, `$1${BH}`],
   [/\bUS-(?=\$)/g, `US${BH}`],
-  // Kurze Vorsilbe (bis drei Buchstaben) bleibt bei ihrem Wort: „US-Recht“, „US-Geschäftsadresse“, „E-Mail“, „in-house“, „opt-out“
-  [/(^|[^A-Za-zÄÖÜäöüß-])([A-Za-z]{1,3})-(?=[A-Za-zÄÖÜäöüß]{2,18}(?![A-Za-zÄÖÜäöüß-]))/g, `$1$2${BH}`],
+  // Kurze Vorsilbe (bis drei Buchstaben) bleibt bei ihrem Wort: „US-Recht“, „US-Geschäftsadresse“, „E-Mail“, „in-house“, „opt-out“. Grenze 20: „US-Einwanderungsanwalts“ gehört noch dazu
+  [/(^|[^A-Za-zÄÖÜäöüß-])([A-Za-z]{1,3})-(?=[A-Za-zÄÖÜäöüß]{2,20}(?![A-Za-zÄÖÜäöüß-]))/g, `$1$2${BH}`],
   [/\b([a-z]{4,6})-(?=(?:out|up|off|in|by|back|house)(?![a-z-]))/g, `$1${BH}`],
   [/\b(ITIN|GmbH)-(?=[A-ZÄÖÜ][a-zäöüß]{2,9}(?![a-zäöüß-]))/g, `$1${BH}`],
   [/\b(W|SS|I|E|L|H|B)-(?=\d)/g, `$1${BH}`],

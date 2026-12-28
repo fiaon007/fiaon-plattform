@@ -41,7 +41,7 @@ const de = {
   banner: {
     auge: "Leistungen", h2a: "Ein Haus.", h2b: "Dreiundzwanzig Leistungen.", wir: "Wir ", lead: "Von der Gesellschaft bis zur Nachfolge, mit einem Ansprechpartner.",
     karteLinks: "Sieben Felder", karteRechts: "FIAON Global", label: ["Internationale Unternehmensberatung", "Von der Gründung bis zur Nachfolge"] as [string, string],
-    einheit: "Leistungen", satz: "Jede Leistung hat ihre eigene Seite, mit einem Werkzeug zum Ausprobieren.", haupt: "Hauptthemen",
+    einheit: "Leistungen", satz: "Jede Leistung hat ihre eigene Seite, mit einem Werkzeug zum Ausprobieren.", haupt: "Kernleistung",
     fuerWen: "Für wen", alle: "Alle Leistungen", gespraech: "Gespräch vereinbaren", halt: ["Bewegung anhalten", "Bewegung fortsetzen"] as [string, string], anzahl: (n: number) => `${n} Leistungen`,
   },
 };
@@ -83,7 +83,7 @@ const en: typeof de = {
   banner: {
     auge: "Services", h2a: "One firm.", h2b: "Twenty-three services.", wir: "We ", lead: "From forming a company to succession, with one point of contact.",
     karteLinks: "Seven fields", karteRechts: "FIAON Global", label: ["International business consultancy", "From formation to succession"],
-    einheit: "services", satz: "Every service has its own page, with a tool to try.", haupt: "Main subjects",
+    einheit: "services", satz: "Every service has its own page, with a tool to try.", haupt: "Core service",
     fuerWen: "Who it is for", alle: "All services", gespraech: "Arrange a call", halt: ["Pause movement", "Resume movement"], anzahl: (n: number) => `${n} services`,
   },
 };

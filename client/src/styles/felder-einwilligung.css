@@ -9,7 +9,8 @@ html.fg-dokument:has(.fl) .ew-karte{
   max-height:calc(100vh - 2*var(--fuge) - env(safe-area-inset-bottom));max-height:calc(100dvh - 2*var(--fuge) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgb(176 204 245/.34) transparent;
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;padding:13px 16px 8px;border:0;border-radius:20px;
   background:var(--ew-grund);color:#c9d8ec;box-shadow:inset 0 0 0 1px rgb(176 204 245/.26),inset 0 1px 0 rgb(255 255 255/.2),0 34px 70px -24px rgb(0 6 26/.85);
-  font:400 13px/1.5 Inter,system-ui,sans-serif;animation:ew-dock .9s .6s cubic-bezier(.22,1,.36,1) both}
+  font:400 13px/1.5 Inter,"FL Lauf Ersatz","FL Lauf Ersatz Android",system-ui,sans-serif;animation:ew-dock .9s .6s cubic-bezier(.22,1,.36,1) both}
+/* Ersatzschriften wie die Seite (felder.css): gleiche Maße, darum wächst die Karte nicht um eine Zeile, wenn Inter nachlädt. */
 /* Erst steigt die Überschrift auf, dann legt sich die Karte auf ihr Feld: rasch deckend, damit ihr Text nie über dem des Feldes steht. Bis dahin ist
    sie ganz unsichtbar (sonst zählt der Wechsel ihres Kleides hinter dem Ladebildschirm als Sprung, CLS 0,27). Wer sie selbst öffnet, wartet nicht. */
 @keyframes ew-dock{from{opacity:0;visibility:hidden;transform:translateY(36px)}26%{opacity:1}}
@@ -17,7 +18,7 @@ html.ld-an.fg-dokument:has(.fl) .ew-karte{animation-play-state:paused}
 html.fg-dokument:has(.fl) .ew-karte:has(.ew-wahl){animation-delay:0s}
 html.fg-dokument:has(.fl-menue.offen) .ew-karte{visibility:hidden;animation:none}
 html.fg-dokument:has(.fl) .ew-karte>*{grid-column:1/-1}
-html.fg-dokument:has(.fl) .ew-karte h2{grid-row:1;grid-column:1;font:400 18px/1.2 Newsreader,Georgia,serif;letter-spacing:-.012em;color:#fff}
+html.fg-dokument:has(.fl) .ew-karte h2{grid-row:1;grid-column:1;font:400 18px/1.2 Newsreader,"FL Titel Ersatz klein","FL Titel Ersatz Android",Georgia,serif;letter-spacing:-.012em;color:#fff}
 html.fg-dokument:has(.fl) .ew-karte p{grid-row:2;margin:3px 0 0}
 html.fg-dokument:has(.fl) .ew-karte .ew-wahl{grid-row:3;gap:12px;margin-top:12px;border-top-color:rgb(176 204 245/.2)}
 html.fg-dokument:has(.fl) .ew-karte .ew-knoepfe{grid-row:4;gap:8px;margin-top:9px}
@@ -26,7 +27,7 @@ html.fg-dokument:has(.fl) .ew-karte a{color:#a8ccff}
 html.fg-dokument:has(.fl) .ew-karte :is(a,.ew-text){transition:color .16s}
 @media(hover:hover){html.fg-dokument:has(.fl) .ew-karte :is(a,.ew-text):hover{color:#fff}}
 /* Beide Knöpfe gleich, auch nach dem Tippen (am Touchscreen bleibt ein „Überfahren“ hängen und sähe empfohlen aus). */
-html.fg-dokument:has(.fl) .ew-karte .ew-knopf{min-height:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px rgb(196 218 248/.54);color:#fff;font:500 14px/1.2 Inter,system-ui,sans-serif;transition:background .16s,color .16s,box-shadow .16s}
+html.fg-dokument:has(.fl) .ew-karte .ew-knopf{min-height:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px rgb(196 218 248/.54);color:#fff;font:500 14px/1.2 Inter,"FL Lauf Ersatz","FL Lauf Ersatz Android",system-ui,sans-serif;transition:background .16s,color .16s,box-shadow .16s}
 @media(hover:hover){html.fg-dokument:has(.fl) .ew-karte .ew-knopf:hover{background:#fff;box-shadow:inset 0 0 0 1px #fff;color:#0c1a2e}}
 html.fg-dokument:has(.fl) .ew-karte :is(a,button,input):focus-visible{outline:2px solid #8fc1ff;outline-offset:2px;border-radius:6px}
 html.fg-dokument:has(.fl) .ew-karte :is(.ew-knopf,.ew-schalter):focus-visible{border-radius:999px}

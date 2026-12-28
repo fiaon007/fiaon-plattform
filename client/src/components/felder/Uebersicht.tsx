@@ -13,13 +13,15 @@ import "@/styles/felder.css"; import "@/styles/felder-uebersicht.css";
 
 /** Die zwei Hauptthemen stehen oben schon als große Tafeln. Im Wegweiser tragen sie darum ihr zweites Motiv: kein Foto zweimal auf der Seite. */
 const motiv = (f: FeldEintrag) => (f.haupt && f.zweit ? { bild: f.zweit, film: f.zweit, lage: undefined } : { bild: f.bild, film: f.film ?? f.bild, lage: f.lage });
+/** Buchstaben des längsten Wortes: Danach richtet sich die Schriftgröße der Kacheln, damit am Handy kein Wort am Rand abgeschnitten wird. */
+const laengstes = (namen: string[]) => Math.max(...namen.flatMap((n) => n.split(" ").map((x) => x.length)));
 function Wegweiser() {
   const w = useWelt(); const tw = useWorte(); const t = tw.uebersicht; const vz = useVz(); const b = useBild(); const [i, setI] = useState(0); const s = ANLASS_LEISTUNGEN[i]; const erste = vz.feld(s[0]); const gross = motiv(erste); const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>();
   return (
     <section className="fl-ab ub-weg t-tiefe" id="wegweiser" data-ton="tiefe"><div className="fl-kopf gleit" ref={da}><p className="fl-auge">{t.womit.titel}</p><h2>{t.wegH2}</h2><p className="vor">{t.wegLead}</p></div>
-      <div className="ub-gitter auf" ref={da2}><div className="ub-saetze" role="tablist" aria-label={t.anlaesseName}>{t.anlaesse.map(([x], k) => <button type="button" role="tab" aria-selected={k === i} aria-controls="ub-antwort" key={x} onClick={() => { setI(k); if (innerWidth < 900) setTimeout(() => document.getElementById("ub-antwort")?.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth", block: "center" }), 60); }}>{x}</button>)}</div>
-        <div className="ub-antwort" id="ub-antwort" role="tabpanel" aria-live="polite" key={i}><a className="erste" href={w.zu(erste.slug)}><Szene bild={gross.bild} film={gross.film} lage={gross.lage} /><div><p>{t.anlaesse[i][1]}</p><b>{fein(erste.name)}</b><span>{fein(erste.zeile)}</span><i aria-hidden="true"><Pfeil /></i></div></a>
-          <div className="dann">{s.slice(1).map((k) => { const f = vz.feld(k); const m = motiv(f); return <a key={k} href={w.zu(k)}><img src={b(m.bild, true)} alt="" style={{ objectPosition: m.lage }} /><span>{fein(f.name)}</span></a>; })}</div></div></div>
+      <div className="ub-gitter auf" ref={da2}><div className="ub-saetze" role="tablist" aria-label={t.anlaesseName}>{t.anlaesse.map(([x], k) => <button type="button" role="tab" aria-selected={k === i} aria-controls="ub-antwort" key={x} onClick={() => { setI(k); if (innerWidth < 900) setTimeout(() => document.getElementById("ub-antwort")?.scrollIntoView({ behavior: ruhig() ? "auto" : "smooth", block: "center" }), 60); }}>{fein(x)}</button>)}</div>
+        <div className="ub-antwort" id="ub-antwort" role="tabpanel" aria-live="polite" key={i}><a className="erste" href={w.zu(erste.slug)} style={{ "--wort": laengstes([erste.name]) } as CSSProperties}><Szene bild={gross.bild} film={gross.film} lage={gross.lage} /><div><p>{fein(t.anlaesse[i][1])}</p><b>{fein(erste.name)}</b><span>{fein(erste.zeile)}</span><i aria-hidden="true"><Pfeil /></i></div></a>
+          <div className="dann" style={{ "--wort": laengstes(s.slice(1).map((k) => vz.feld(k).name)) } as CSSProperties}>{s.slice(1).map((k) => { const f = vz.feld(k); const m = motiv(f); return <a key={k} href={w.zu(k)}><img src={b(m.bild, true)} alt="" style={{ objectPosition: m.lage }} /><span>{fein(f.name)}</span></a>; })}</div></div></div>
     </section>
   );
 }

@@ -79,7 +79,7 @@ import {
   kapitalCRahmenGueltig, kapitalCRahmenAnwenden, kapitalCUsd,
   kapitalCTeil1TitelFuer, kapitalCTeil2Fuer, kapitalCBestandStamm, kapitalCHonorarBeiAuszahlung,
   // E-540: Prüfvorbehalt
-  KAPITAL_C_PRUEFUNG, KAPITAL_C_PRUEF_FASSUNG, kapitalCPruefungAus, kapitalCBindungBis, kapitalCBindungRest, kapitalCEntscheidungPruefen, kapitalCEingangSicht,
+  KAPITAL_C_PRUEFUNG, KAPITAL_C_DUE_DILIGENCE, KAPITAL_C_PRUEF_FASSUNG, kapitalCPruefungAus, kapitalCBindungBis, kapitalCBindungRest, kapitalCEntscheidungPruefen, kapitalCEingangSicht,
   kapitalCEingangMail, kapitalCAblehnungMail, kapitalCVerfallMail, kapitalCAngabenTexte, kapitalCBerlinMinuten, kapitalCBerlinDatum, kapitalCBerlinZeit, kapitalCBerlinStempel, kapitalCBerlinTag,
   kapitalCTagLang, kapitalCRahmenUsd, kapitalCPruefKundenStand,
   type KapitalCDaten, type KapitalCKunde, type KapitalCWahl, type KapitalCAnnahmeVermerk, type KapitalCKundenSicht, type KapitalCParameter, type KapitalCPlan,
@@ -816,7 +816,8 @@ export async function kapitalCEingereichtAntwort(z: AngebotZeile): Promise<Recor
     zahlungsseite: null, meinAuftrag: null, rechnungUrl: null,
     vertragUrl: `/api/fiaon/global/angebot/${encodeURIComponent(token)}/vertrag.pdf`,
     fertigTitel: E.titel(kapitalCGruss(d.kunde)),
-    fertigText: E.text(bindungBis ? kapitalCTagLang(bindungBis) : "—", d.kunde.email),
+    // E-660: mit parameter.dueDiligence „Due Diligence … ein bis drei Werktage“ statt „wenige Stunden“.
+    fertigText: (d.parameter.dueDiligence ? KAPITAL_C_DUE_DILIGENCE : E).text(bindungBis ? kapitalCTagLang(bindungBis) : "—", d.kunde.email),
     teil1Bezahlt: false,
     fertigZahlung: E.zahlung,
     fertigFuss: ansprech[0] ? KAPITAL_C_ANNAHME.fertigFussMit(ansprech[0]) : KAPITAL_C_ANNAHME.fertigFuss,

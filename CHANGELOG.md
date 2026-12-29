@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 29.12.2026 — E-660: Prüfungsseite für Kunden, die ihre Gesellschaft schon haben: unterschreiben, dann Due Diligence
+
+- **Ausfall:** Die Prüfungsseite passte nur auf Kunden, für die wir neu gründen. Wer schon eine US-Gesellschaft hat, las dort vom Namen einer neuen Firma, von einem Ergebnis „in wenigen Stunden“ und davon, dass das Erfolgshonorar mit der Eintragung fällig wird. Nichts davon stimmt in diesem Fall.
+- **Ursache:** Die Texte kannten nur einen Weg. Der Vertrag konnte schon beides, die Seite davor nicht.
+- **Neu, je Angebot einschaltbar:** `dueDiligence` stellt die Seite, den Eingang und die Eingangsmail auf „unterschreiben, dann Due Diligence, aktuell ein bis drei Werktage“ um (nur zusammen mit dem Prüfvorbehalt). `umschuldungAngebot` ergänzt im Vertrag, Ziffer 4: Zum Ende der zinsfreien Zeit prüfen wir eine Umschuldung und legen ein neues Angebot vor; ohne Umschuldung läuft die Finanzierung unverändert weiter.
+- **Preise leise, aber vollständig:** Die Beträge stehen in ruhiger Schrift, dazu die Summe des ersten Jahres. Die ganze Übersicht ist einen Klick entfernt und steht unverändert noch einmal über dem Knopf auf der Vertragsseite.
+- **Auch gefunden:** Nach dem Verschieben des Reglers zeigte die Übersicht auf der Prüfungsseite noch den alten Betrag und die alte Laufzeit. Sie folgt jetzt der Wahl, für alle Angebote. Bei Angeboten mit Honorar ab der Bürgschaft nannte der Regler die Eintragung als Zeitpunkt, das ist berichtigt. Wer als Unternehmer unterschreibt, liest in den Ziffern des Vertrags nicht mehr zusätzlich „als Verbraucher“; die Widerrufsbelehrung in der Anlage bleibt.
+- **Unverändert:** Ohne die Schalter bleibt der Vertragstext der anderen Angebote gleich. Schon unterschriebene oder eingereichte Verträge werden nicht angefasst.
+- **Abnahme:** 24 Prüfungen der Texte, dazu der ganze Klickweg am Handy und am Computer (Rahmen und Laufzeit wählen, Angaben, Unterschrift, „Prüfung starten“, Eingang) und die Annahme wie im Chefbüro mit richtiger Rechnung, alles an lokaler Datenbank mit erfundenen Daten.
+- **Wo:** `shared/fiaon-global-angebot-kapital-c.ts`, `server/lib/fiaon-global-angebot-kapital-c.ts`, `client/src/pages/business-pruefung.tsx`, `client/src/styles/business-pruefung.css`, `scripts/pruef-e660-due-diligence.ts`, `scripts/pruef-e660-browser.mjs`.
+
 ## 28.12.2026 — E-655, zweiter Nachtrag: Der Versand bringt den Dienst nicht mehr an die Speichergrenze
 
 - **Ausfall:** Um 20:37 Uhr wurde der Dienst neu gestartet, weil der Arbeitsspeicher voll war (4 GB). Der laufende Versand der Einladung brach mitten in der zweiten Portion ab, die nächsten Läufe an diesem Abend fielen aus.

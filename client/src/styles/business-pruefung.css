@@ -134,7 +134,7 @@
 
 /* Zeitleiste der Konditionen */
 .pr-zeitleiste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
-.pr-zeitleiste li { border-radius: 20px; padding: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); display: grid; gap: 6px; }
+.pr-zeitleiste li { border-radius: 20px; padding: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); display: grid; gap: 6px; align-content: start; }
 .pr-zeit-wann { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8cc4ff; }
 .pr-zeit-titel { font-size: 17px; color: #f5f8ff; }
 .pr-zeit-text { font-size: 14.5px; line-height: 1.55; color: rgba(226, 234, 255, 0.72); }
@@ -145,6 +145,26 @@
 #investition .pr-raster { align-items: start; }
 @media (min-width: 861px) { #investition .pr-raster > .pr-gleit:first-child { position: sticky; top: 48px; } }
 /* Investition */
+/* E-660: die leise Investition — jeder Betrag in normaler Schrift, nichts groß, nichts versteckt */
+.pr-leise-liste { margin: 26px 0 14px; display: grid; }
+.pr-leise-liste div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--pr-linie); font-size: 15px; }
+.pr-leise-liste div:last-child { border-bottom: 0; }
+.pr-leise-liste dt small { display: block; font-size: 13px; color: var(--pr-leise); margin-top: 2px; }
+.pr-leise-liste dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pr-alles { margin-top: 22px; }
+.pr-alles summary { cursor: pointer; color: var(--pr-blau); font-size: 14.5px; min-height: 44px; display: flex; align-items: center; list-style: none; }
+.pr-alles summary::-webkit-details-marker { display: none; }
+.pr-alles summary::after { content: ""; width: 7px; height: 7px; margin-left: 10px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); transition: transform 0.25s ease; }
+.pr-alles[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+.pr-alles summary:focus-visible { outline: 2px solid var(--pr-licht); outline-offset: 3px; border-radius: 8px; }
+/* E-660: die bestehende Gesellschaft und „So haben wir es vereinbart“ */
+.pr-band-firma { padding-bottom: 0; }
+.pr-firma-name { font-size: clamp(22px, 2.6vw, 30px); font-weight: 300; line-height: 1.2; letter-spacing: -0.01em; color: var(--pr-tief); margin: 8px 0 2px; }
+.pr-firma-gut { margin: 22px 0 0; }
+.pr-firma-gut li { opacity: 1; transform: none; animation: none; font-size: 15px; }
+.pr-vereinbart { display: grid; gap: 18px; }
+.pr-vereinbart .pr-h3 { margin: 0; }
+
 .pr-liste { margin: 8px 0 0; display: grid; }
 .pr-liste div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--pr-linie); }
 .pr-liste div:last-child { border-bottom: 0; }

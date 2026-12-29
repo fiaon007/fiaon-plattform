@@ -319,6 +319,18 @@ export interface KapitalCParameter {
    * Text wie bisher. Nicht bei einer bestehenden Gesellschaft (bestand hat eigene Regeln: bestand.erfolgBei).
    */
   erfolgBeiAuszahlung?: true;
+  /**
+   * E-660 (Justin 29.12.2026: „bis Monat 18 zinsfrei, danach gibt es von uns ein neues Angebot zur Umschuldung oder eben auch nicht, und
+   * seine Finanzierung läuft wie gewählt weiter“): Ziffer 4 Absatz 2, Zeitleiste und Frage sprechen vom neuen Angebot am Ende der
+   * zinsfreien Zeit — ohne Umschuldung läuft alles unverändert weiter. Nur ein echtes true schaltet; fehlt er: jeder Text wie bisher.
+   */
+  umschuldungAngebot?: true;
+  /**
+   * E-660 (Justin 29.12.2026: „er soll die Prüfung starten und unterzeichnen, danach beginnen wir mit der Due Diligence … aktuell 1–3
+   * Werktage“): Der Schritt nach dem Knopf heißt „Due Diligence“ und nennt ein bis drei Werktage (statt „meist in wenigen Stunden“);
+   * der Prüfungsraum zeigt die Fassung mit leiser Investition. Nur mit pruefVorbehalt; fehlt er: jeder Text wie bisher. Nie im Vertrag.
+   */
+  dueDiligence?: true;
 }
 /** E-651: gilt „Erfolgshonorar erst mit dem Eingang der Finanzierung“ für dieses Angebot? */
 export function kapitalCHonorarBeiAuszahlung(par: Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "bestand">>): boolean {
@@ -859,7 +871,11 @@ export function kapitalCVertragUnterzeile(d: Pick<KapitalCDaten, "ref" | "fassun
 /** Der Satz zu den Konditionen — eine Quelle für Vertrag (Ziffer 4 Absatz 2), Seite und Übersicht. */
 export function kapitalCKonditionenSatz(par: KapitalCParameter): string {
   const s1 = par.zinsfreiMonate + 1; const s2 = s1 + 12; const s3 = s2 + 12;
-  return `Die ersten ${zahlwort(par.ratenfreiMonate)} Monate nach der Auszahlung sind ratenfrei. Danach zahlt die Gesellschaft das Darlehen in gleichbleibenden Monatsraten über die Laufzeit zurück, die der Auftraggeber bei der Annahme wählt: ${zahlwort(par.laufzeitMinJahre)} bis ${zahlwort(par.laufzeitMaxJahre)} Jahre. Die ersten ${zahlwort(par.zinsfreiMonate)} Monate sind zinsfrei; ab dem ${kapitalCOrdnung(s1)} Monat beträgt der Zins ${kapitalCProzent(par.zinsStartBp)} im Jahr und steigt danach mit jedem weiteren Jahr um ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte (ab dem ${kapitalCOrdnung(s2)} Monat ${kapitalCProzent(par.zinsStartBp + par.zinsSchrittBp)}, ab dem ${kapitalCOrdnung(s3)} Monat ${kapitalCProzent(par.zinsStartBp + 2 * par.zinsSchrittBp)} und so fort). Ab dem ${kapitalCOrdnung(par.aufstockungAbMonat)} Monat kann die Gesellschaft auf Wunsch eine Aufstockung beantragen oder die Finanzierung über ein anderes Institut umschulden; darüber entscheidet das jeweilige Institut. Solange die Jahresbetreuung nach Ziffer 6 Absatz 3 läuft, begleitet FIAON die Gesellschaft dabei.`;
+  return `Die ersten ${zahlwort(par.ratenfreiMonate)} Monate nach der Auszahlung sind ratenfrei. Danach zahlt die Gesellschaft das Darlehen in gleichbleibenden Monatsraten über die Laufzeit zurück, die der Auftraggeber bei der Annahme wählt: ${zahlwort(par.laufzeitMinJahre)} bis ${zahlwort(par.laufzeitMaxJahre)} Jahre. Die ersten ${zahlwort(par.zinsfreiMonate)} Monate sind zinsfrei; ab dem ${kapitalCOrdnung(s1)} Monat beträgt der Zins ${kapitalCProzent(par.zinsStartBp)} im Jahr und steigt danach mit jedem weiteren Jahr um ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte (ab dem ${kapitalCOrdnung(s2)} Monat ${kapitalCProzent(par.zinsStartBp + par.zinsSchrittBp)}, ab dem ${kapitalCOrdnung(s3)} Monat ${kapitalCProzent(par.zinsStartBp + 2 * par.zinsSchrittBp)} und so fort). ${par.umschuldungAngebot ? kapitalCUmschuldungSatz(par) : `Ab dem ${kapitalCOrdnung(par.aufstockungAbMonat)} Monat kann die Gesellschaft auf Wunsch eine Aufstockung beantragen oder die Finanzierung über ein anderes Institut umschulden; darüber entscheidet das jeweilige Institut. Solange die Jahresbetreuung nach Ziffer 6 Absatz 3 läuft, begleitet FIAON die Gesellschaft dabei.`}`;
+}
+/** E-660: das neue Angebot am Ende der zinsfreien Zeit (Ziffer 4 Absatz 2) — frei für beide Seiten; ohne Umschuldung läuft alles weiter. */
+export function kapitalCUmschuldungSatz(par: Pick<KapitalCParameter, "aufstockungAbMonat">): string {
+  return `Zum Ende der zinsfreien Zeit prüft FIAON, ob eine Umschuldung für die Gesellschaft günstiger ist, und legt ihr dann ein neues Angebot vor; ob sie es annimmt, entscheidet sie allein. Ohne Umschuldung läuft die Finanzierung zu den vorstehenden Bedingungen und über die gewählte Laufzeit unverändert weiter. Eine Aufstockung kann die Gesellschaft ab dem ${kapitalCOrdnung(par.aufstockungAbMonat)} Monat auf Wunsch beantragen. Über Umschuldung und Aufstockung entscheidet das jeweilige Institut; die Prüfung und die Begleitung durch FIAON gehören zur Jahresbetreuung nach Ziffer 6 Absatz 3.`;
 }
 /** „Ausgezahlt wird in US-Dollar zum Referenzkurs der EZB am Tag der Auszahlung; zum Kurs vom … sind das rund … US-$“ */
 export function kapitalCBetragSatz(par: KapitalCParameter): string {
@@ -1079,6 +1095,8 @@ export function kapitalCBestandTexte(d: Pick<KapitalCDaten, "parameter">) {
   const DK = par.datenVomKunden;
   /** Erfolgshonorar erst nach Übernahme UND Bürgschaft (erfolgBei) — sonst schon bei „übernommen und bankfertig“. */
   const A = B.erfolgBei === "buergschaft";
+  /** E-660: „Due Diligence“ — die Prüfung kommt erst nach der Unterschrift, die Seite behauptet vorher keine. */
+  const DD = par.dueDiligence === true;
   const fertig = A ? "sobald Ihre Gesellschaft übernommen ist und unsere US-Partnergesellschaft für Ihre Finanzierung bürgt" : "sobald Ihre Gesellschaft übernommen und bankfertig ist";
   return {
     name, staat, seit,
@@ -1087,7 +1105,7 @@ export function kapitalCBestandTexte(d: Pick<KapitalCDaten, "parameter">) {
       `Der Auftraggeber ist nach seinen Angaben alleiniger Gesellschafter der ${name}, einer Gesellschaft nach dem Recht des Bundesstaats ${staat}${register}, eingetragen am ${seit}. Sie soll eine Finanzierung aufnehmen.`,
       `FIAON übernimmt die Betreuung dieser Gesellschaft, bringt ihre Meldungen, Registereinträge und Unterlagen in Ordnung, bereitet Konto und Karten vor und begleitet sie bis zur Finanzierung über ${betrag} durch eine US-Bank. Die US-Partnergesellschaft von FIAON übernimmt dafür eine Bürgschaft, und FIAON gibt dem Auftraggeber eine ${KAPITAL_C_GARANTIE_NAME}: Kommt die Auszahlung nicht rechtzeitig, erhält er alles Gezahlte zurück.`,
     ],
-    gegenstand: `Gegenstand sind die Übernahme der Betreuung der bestehenden US-Gesellschaft des Auftraggebers (Ziffer 2), ihre Ausstattung mit Konto und Karten (Ziffer 3), die Begleitung bis zur Finanzierung mit ${KAPITAL_C_GARANTIE_NAME} (Ziffer 4) und die Bürgschaft der US-Partnergesellschaft von FIAON (Ziffer 5). Die Gesellschaft gehört allein dem Auftraggeber; FIAON erwirbt an ihr keine Anteile. Der Auftraggeber schließt diesen Vertrag als Verbraucher.`,
+    gegenstand: `Gegenstand sind die Übernahme der Betreuung der bestehenden US-Gesellschaft des Auftraggebers (Ziffer 2), ihre Ausstattung mit Konto und Karten (Ziffer 3), die Begleitung bis zur Finanzierung mit ${KAPITAL_C_GARANTIE_NAME} (Ziffer 4) und die Bürgschaft der US-Partnergesellschaft von FIAON (Ziffer 5). Die Gesellschaft gehört allein dem Auftraggeber; FIAON erwirbt an ihr keine Anteile.${par.unternehmer ? "" : " Der Auftraggeber schließt diesen Vertrag als Verbraucher."}`,
     z2gesellschaft: `Gesellschaft im Sinne dieses Vertrags ist die ${name} (${staat}${register}, eingetragen am ${seit}). FIAON gründet keine neue Gesellschaft, sondern übernimmt die Betreuung der bestehenden; ihr Name, ihre Steuernummer und ihr Alter bleiben.`,
     z2liste: [
       "die Prüfung der Gesellschaft: Registerstand, Steuernummer (EIN), bisherige US-Meldungen und Unterlagen",
@@ -1134,18 +1152,20 @@ export function kapitalCBestandTexte(d: Pick<KapitalCDaten, "parameter">) {
     block: {
       auge: "Ihre Gesellschaft",
       titel: `Ihre ${name} bleibt.`,
-      sub: "Wir gründen nicht neu. Wir übernehmen Ihre bestehende Gesellschaft — mit ihrem Namen, ihrer Steuernummer und ihrem Alter. Hier sehen Sie, was wir über sie geprüft haben.",
+      sub: `Wir gründen nicht neu. Wir übernehmen Ihre bestehende Gesellschaft — mit ihrem Namen, ihrer Steuernummer und ihrem Alter. ${DD ? "Hier sehen Sie, was uns vorliegt." : "Hier sehen Sie, was wir über sie geprüft haben."}`,
       karte: {
         auge: `State of ${staat}`, name, zeile: B.registerNr ? `Registernummer ${B.registerNr}` : `Gesellschaft nach dem Recht von ${staat}`,
-        status: B.registerStatus || "geprüft", statusZeile: B.registerStand ? `laut Register · Stand ${kapitalTag(B.registerStand)}` : "laut Register",
+        status: B.registerStatus || "geprüft", statusZeile: B.registerStand ? `laut Register · Stand ${kapitalTag(B.registerStand)}` : DD ? "laut Gründungsurkunde" : "laut Register",
         seitLabel: "Eingetragen seit", seit, eingetragenAm: B.eingetragenAm, alterEinheit: "Monate", alterZeile: "Firmenalter — ein Vorteil bei Bank und Finanzierung",
       },
       datenTitel: "Alle Angaben Ihrer Gesellschaft", daten: B.daten,
       gutTitel: "Das stimmt schon", gut: B.gut,
-      ordnungTitel: "Das bringen wir für Sie in Ordnung", ordnungSub: "Alles davon ist in Ihrem Preis enthalten.", ordnung: B.ordnung,
+      ordnungTitel: DD ? "Das erledigen wir für Sie" : "Das bringen wir für Sie in Ordnung", ordnungSub: "Alles davon ist in Ihrem Preis enthalten.", ordnung: B.ordnung,
       // E-529 (24.11.2026): Den Satz „Unterlagen, die Sie uns geschickt haben“ nur, wenn wirklich Unterlagen vorliegen (parameter.unterlagen);
       // sonst ehrlich: Grundlage ist das Register, die Unterlagen prüfen wir nach der Annahme (Vertrag Ziffer 2: „Nach der Prüfung der vorgelegten Unterlagen …“).
-      fuss: par.unterlagen.length
+      fuss: DD && !B.registerStand
+        ? "Grundlage sind Ihre Gründungsurkunde und Ihre Angaben. Den aktuellen Registerstand prüfen wir in der Due Diligence."
+        : par.unterlagen.length
         ? "Grundlage sind die Unterlagen, die Sie uns geschickt haben, und das amtliche Register des Bundesstaats."
         : "Grundlage ist das amtliche Register des Bundesstaats. Die Unterlagen Ihrer Gesellschaft sehen wir uns nach Ihrer Annahme gemeinsam mit Ihnen an.",
     } as KapitalCBestandBlock,
@@ -1483,6 +1503,8 @@ export interface KapitalCSeite {
    * Zeile „Mit Ihrem Auftrag …“ nicht, den Fast-Track als Kästchen (fastTrack.kaestchen) und „Ihre Investition“ direkt vor „Ihr Vertrag“.
    */
   kostenLeise?: true;
+  /** E-660: nur mit parameter.dueDiligence — der Prüfungsraum in der Fassung „Due Diligence nach der Unterschrift“. */
+  dueDiligence?: true;
 }
 /** E-505: Der Regler steht über dem Laufzeit-Rechner; die Zahlen rechnet die Seite mit denselben Funktionen wie Server und Vertrag. */
 export interface KapitalCRahmenTexte {
@@ -1519,9 +1541,11 @@ export function kapitalCRahmenTexte(par: Pick<KapitalCParameter, "kursUsdJeEur" 
     von: kapitalCUsd(w.minUsd), bis: kapitalCUsd(w.maxUsd),
     kursZeile: `zum EZB-Referenzkurs vom ${kapitalTag(par.kursDatum)}`,
     honorarLabel: "Erfolgshonorar",
-    honorarZeile: kapitalCHonorarBeiAuszahlung(par) ? "fällig erst, wenn Ihre Finanzierung auf dem Geschäftskonto Ihrer Gesellschaft eingegangen ist, einschließlich Bürgschaft" : "fällig erst mit der Eintragung Ihrer Gesellschaft, einschließlich Bürgschaft",
+    honorarZeile: kapitalCHonorarBeiAuszahlung(par) ? "fällig erst, wenn Ihre Finanzierung auf dem Geschäftskonto Ihrer Gesellschaft eingegangen ist, einschließlich Bürgschaft"
+      // E-660: bei einer bestehenden Gesellschaft mit erfolgBei „buergschaft“ gibt es keine Eintragung — wie Ziffer 6 Absatz 2.
+      : par.bestand?.erfolgBei === "buergschaft" ? "fällig erst, wenn Ihre Gesellschaft übernommen und die Bürgschaft ausgestellt ist" : "fällig erst mit der Eintragung Ihrer Gesellschaft, einschließlich Bürgschaft",
     heuteLabel: "Mit Ihrem Auftrag",
-    heuteZeile: par.fastTrackWahl ? "Gründung, Konto und Karten — den Fast-Track wählen Sie weiter unten" : "Gründung, Konto und Karten sowie Fast-Track",
+    heuteZeile: par.bestand?.erfolgBei === "buergschaft" ? "Übernahme Ihrer Gesellschaft, Konto und Karten" : par.fastTrackWahl ? "Gründung, Konto und Karten — den Fast-Track wählen Sie weiter unten" : "Gründung, Konto und Karten sowie Fast-Track",
     speichert: "Ihre Wahl wird übernommen …",
     gespeichert: "Übernommen — Ihr Vertrag nennt jetzt diesen Rahmen.",
     fehler: "Ihre Wahl konnte gerade nicht übernommen werden. Bitte versuchen Sie es noch einmal.",
@@ -1620,8 +1644,13 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
       schritte: [
         { wann: `Monat 1–${par.ratenfreiMonate}`, titel: "Ratenfrei", text: "Ihre Gesellschaft zahlt in dieser Zeit nichts zurück." },
         { wann: `Monat 1–${par.zinsfreiMonate}`, titel: "Zinsfrei", text: `Auf die ersten ${zahlwort(par.zinsfreiMonate)} Monate fällt kein Zins an.` },
+        ...(par.umschuldungAngebot ? [
+          { wann: `Nach Monat ${par.zinsfreiMonate}`, titel: "Ein neues Angebot von uns", text: "Ist eine Umschuldung für Sie günstiger, legen wir Ihnen ein neues Angebot vor. Ob Sie es annehmen, entscheiden Sie." },
+          { wann: `Sonst ab Monat ${s1}`, titel: "Alles läuft weiter wie gewählt", text: `${kapitalCProzent(par.zinsStartBp)} im Jahr, danach jedes Jahr ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte mehr. Ihre Laufzeit bleibt.` },
+        ] : [
         { wann: `Ab Monat ${s1}`, titel: `${kapitalCProzent(par.zinsStartBp)} im Jahr`, text: `Danach steigt der Zins mit jedem Jahr um ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte.` },
         { wann: `Ab Monat ${par.aufstockungAbMonat}`, titel: "Aufstocken oder umschulden", text: par.tonZusage ? "Auf Wunsch beantragt Ihre Gesellschaft eine Aufstockung oder wechselt zu einer anderen Bank — den Antrag bereiten wir mit Ihrer Jahresbetreuung vollständig für Sie vor." : "Auf Wunsch beantragt Ihre Gesellschaft eine Aufstockung oder wechselt zu einer anderen Bank — die Entscheidung liegt bei der Bank. Mit der Jahresbetreuung begleiten wir Sie dabei." },
+        ]),
       ],
       // Erst „Sie entscheiden“ (kein Zweck, Justin 27.10.), dann der Pflichtsatz wörtlich aus der einen Quelle (E-199).
       fein: [`${KAPITAL_C_VERWENDUNG.seite} ${GLOBAL_KAPITAL_FREI.de.satz}`, GLOBAL_KAPITAL_FREI.de.steuer],
@@ -1738,7 +1767,9 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
           `Ihre Gesellschaft — pünktlich zu jedem Fälligkeitstag vom Geschäftskonto an die Bank. Das Geld dafür überweisen Sie ihr, am einfachsten per Dauerauftrag; wie das steuerlich zu behandeln ist, klärt unser Partner-Steuerberater vorab mit Ihnen. Die ersten ${zahlwort(par.ratenfreiMonate)} Monate nach der Auszahlung sind ratenfrei.`,
           "Solange die Bürgschaft läuft, schicken Sie uns einmal im Quartal kurz den Stand der Rückzahlungen — eine E-Mail genügt.",
         ] },
+        ...(par.umschuldungAngebot ? [{ frage: `Was passiert nach Monat ${par.zinsfreiMonate}?`, antwort: ["Zum Ende der zinsfreien Zeit prüfen wir, ob eine Umschuldung für Sie günstiger ist, und legen Ihnen dann ein neues Angebot vor. Das gehört zu Ihrer Jahresbetreuung.", `Sie entscheiden frei. Ohne Umschuldung läuft Ihre Finanzierung einfach weiter, mit der Laufzeit, die Sie heute wählen, und den Zinsen aus Ziffer 4: ${kapitalCProzent(par.zinsStartBp)} im Jahr ab Monat ${s1}, danach jedes Jahr ${kapitalProzent(par.zinsSchrittBp)} Prozentpunkte mehr.`] }] : [
         { frage: "Kann ich die Laufzeit später ändern?", antwort: [`Über eine Umschuldung: Ab dem ${kapitalCOrdnung(par.aufstockungAbMonat)} Monat kann Ihre Gesellschaft zu einer anderen Bank wechseln oder eine Aufstockung beantragen${par.tonZusage ? " — den Antrag bereiten wir mit Ihrer Jahresbetreuung vollständig für Sie vor." : " — darüber entscheidet die Bank; mit der Jahresbetreuung begleiten wir Sie dabei."} Was dann gilt, steht im neuen Vertrag der Bank.`] },
+        ]),
         { frage: "Kann meine Gesellschaft früher zurückzahlen?", antwort: ["Ob und wann vorzeitig zurückgezahlt werden kann, regelt der Darlehensvertrag der Bank. Diese Bedingungen zeigen wir Ihnen, bevor Ihre Gesellschaft das Angebot annimmt."] },
         { frage: "Warum Dollar?", antwort: [`Ihre Gesellschaft ist eine US-Gesellschaft: Darlehen und Raten lauten auf US-Dollar. Wir rechnen Ihnen alles in Euro um; steigt der Kurs des Dollars um 10${NB}%, steigt Ihre Rate in Euro um 10${NB}% — und umgekehrt.`] },
         ...(BT ? [BT.frageWarum] : []),
@@ -1817,6 +1848,8 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
     ...(BT ? { bestand: BT.block } : {}),
     // E-550: „Kosten leise“ (Regler ohne die Zeile „Mit Ihrem Auftrag“, Investition vor dem Vertrag) — nur mit dem Schalter.
     ...(par.kostenLeise === true ? { kostenLeise: true as const } : {}),
+    // E-660: den Schlüssel gibt es nur mit parameter.dueDiligence — der Prüfungsraum zeigt dann seine Fassung mit leiser Investition.
+    ...(par.dueDiligence === true ? { dueDiligence: true as const } : {}),
   };
   // E-540: mit Prüfvorbehalt läuft die fertige Seite durch die Nachbearbeitung — ohne Schalter bleibt jeder Text wortgleich.
   const sPruef = par.pruefVorbehalt ? kapitalCPruefSeite(seite, d) : seite;
@@ -2183,7 +2216,7 @@ export function kapitalCEingangSicht(e: { parameter: KapitalCParameter; wahl: { 
       { label: E.labels.faellig, wert: kapitalCEur(kapitalCHeuteCents(par, ft)) },
     ],
     schritteTitel: E.schritteTitel,
-    schritte: E.schritte(e.bindungBis ? kapitalCTagLang(e.bindungBis) : "", par.datenVomKunden),
+    schritte: par.dueDiligence ? KAPITAL_C_DUE_DILIGENCE.schritte(e.bindungBis ? kapitalCTagLang(e.bindungBis) : "", par.datenVomKunden) : E.schritte(e.bindungBis ? kapitalCTagLang(e.bindungBis) : "", par.datenVomKunden),
     hinweis: E.hinweis, datei: E.datei,
   };
 }
@@ -2199,7 +2232,8 @@ export function kapitalCEingangMail(e: {
   ref: string; kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; parameter: KapitalCParameter; wahl: { laufzeitJahre: number; fastTrack?: boolean } | null;
   eingereichtAm: string; bindungBis: string; llc: string; ansprech: { name: string; telefon: string; email: string } | null;
 }): { betreff: string; preheader: string; titel: string; absaetze: string[]; daten: { label: string; wert: string }[]; knopf: string; anhang: string; fussnote: string } {
-  const M = KAPITAL_C_PRUEFUNG.eingangMail; const par = e.parameter;
+  const par = e.parameter;
+  const M = par.dueDiligence ? { ...KAPITAL_C_PRUEFUNG.eingangMail, ...KAPITAL_C_DUE_DILIGENCE.eingangMail } : KAPITAL_C_PRUEFUNG.eingangMail;
   const ft = kapitalCMitFastTrack(par, e.wahl);
   const plan = e.wahl && kapitalCLaufzeitGueltig(e.wahl.laufzeitJahre, par) ? kapitalCPlan(par, e.wahl.laufzeitJahre) : null;
   const eingegangen = kapitalCBerlinZeit(e.eingereichtAm);
@@ -2615,7 +2649,7 @@ function kapitalCPruefSeite(s: KapitalCSeite, d: KapitalCDaten): KapitalCSeite {
     weg: { ...s.weg, liste: s.weg.liste.map((x, i) => (i === 0 ? { ...x, text: tauschen(x.text, S.wegAlt, S.wegNeu) } : x)) },
     investition: { ...s.investition, zeile: mitBest(s.investition.zeile), zeilen: s.investition.zeilen.map((z) => ({ ...z, wann: mitBest(z.wann) })) },
     unterlagen: par.datenVomKunden ? { ...s.unterlagen, sub: S.unterlagenSub } : s.unterlagen,
-    fragen: { ...s.fragen, liste: [{ frage: S.frageWann.frage, antwort: [...S.frageWann.antwort] }, ...fragen] },
+    fragen: { ...s.fragen, liste: [{ frage: S.frageWann.frage, antwort: par.dueDiligence ? [KAPITAL_C_DUE_DILIGENCE.frageWann, ...S.frageWann.antwort.slice(1)] : [...S.frageWann.antwort] }, ...fragen] },
     ansprechpartner: { ...s.ansprechpartner, sub: tauschen(s.ansprechpartner.sub, S.ansprechAlt, S.ansprechNeu) },
     informationen: { ...s.informationen, zeilen },
     fastTrack: s.fastTrack ? { ...s.fastTrack, summeLabel: mitBest(s.fastTrack.summeLabel) } : null,
@@ -2651,6 +2685,62 @@ export const KAPITAL_C_UNTERNEHMER = {
   gesperrtAlt: "sobald Sie Ihren Auftrag erteilen können.", gesperrtNeu: "sobald Sie die Prüfung starten können.",
   sofortAlt: "können Sie den Auftrag deshalb nicht erteilen.", sofortNeu: "können Sie die Prüfung deshalb nicht starten.",
 } as const;
+// ═══════════════════════════════════════════════════════════════════════════
+// E-660 (Justin 29.12.2026) — DUE DILIGENCE NACH DER UNTERSCHRIFT: nur mit parameter.dueDiligence (und pruefVorbehalt)
+// „… er soll die Prüfung starten und unterzeichnen, danach beginnen wir mit der Due Diligence. Es kann aktuell ein bis drei Werktage
+// dauern; ich kündige ihn mit Priorität in der zuständigen Abteilung an.“ Kein Stunden-Versprechen. Die Bindung (sieben Tage) und jeder
+// Pflichtsatz bleiben wie bei E-540/E-597. EINE Quelle für Prüfungsraum, Vertragsseite, Eingangsansicht und Eingangsmail.
+// ═══════════════════════════════════════════════════════════════════════════
+const DD_ZEIT = "aktuell innerhalb von ein bis drei Werktagen";
+export const KAPITAL_C_DUE_DILIGENCE = {
+  zeit: DD_ZEIT,
+  sub: (bestand: boolean) => `Ihre Angaben, Laufzeit, ${bestand ? "" : "Name, "}ein Haken und Ihre Unterschrift — dann beginnen wir mit der Due Diligence. Ihr Ergebnis erhalten Sie ${DD_ZEIT}.`,
+  frageWann: `Mit Ihrer Unterschrift erteilen Sie uns Ihren Auftrag verbindlich. Dann beginnt unsere Due Diligence; Ihr Ergebnis erhalten Sie ${DD_ZEIT}, spätestens nach ${zahlwort(KAPITAL_C_BINDUNG_TAGE)} Tagen. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande; mit ihr erhalten Sie auch die Rechnung.`,
+  /** Eingangsansicht nach dem Klick (statt KAPITAL_C_PRUEFUNG.eingang.text und .schritte). */
+  text: (bis: string, email: string) => `Ihr Auftrag ist bei uns eingegangen, unsere Due Diligence beginnt. Ihr Ergebnis erhalten Sie ${DD_ZEIT}, persönlich von Ihrem Ansprechpartner. Nehmen wir Ihren Auftrag bis zum ${bis} an, erhalten Sie unsere Auftragsbestätigung per E-Mail an ${email} — mit ihr kommt Ihr Vertrag zustande, und Sie erhalten Ihren Vertrag als PDF und die Rechnung. Sonst sind Sie frei.`,
+  schritte: (bis: string, mitPass: boolean) => [
+    { titel: "Unsere Due Diligence", text: `Mit Priorität in der zuständigen Abteilung, ${DD_ZEIT}. Nehmen wir Ihren Auftrag bis zum ${bis} an, erhalten Sie unsere Auftragsbestätigung; sonst sind Sie frei.` },
+    ...KAPITAL_C_PRUEFUNG.eingang.schritte(bis, mitPass).slice(1),
+  ],
+  eingangMail: {
+    preheader: "Ihr Auftrag ist bei uns eingegangen — unsere Due Diligence beginnt.",
+    absaetze: (e: { anrede: string; eingegangen: string; llc: string; laufzeit: string; bis: string }) => {
+      const a = KAPITAL_C_PRUEFUNG.eingangMail.absaetze(e);
+      return [a[0], `Jetzt beginnen wir mit der Due Diligence, mit Priorität in der zuständigen Abteilung. Ihr Ergebnis erhalten Sie ${DD_ZEIT}, persönlich von Ihrem Ansprechpartner.`, ...a.slice(2)];
+    },
+  },
+  /** Der Prüfungsraum (/business/pruefung/<token>) in der Fassung für eine bestehende Gesellschaft mit leiser Investition. */
+  raum: {
+    titel: "Ihre Prüfung ist eröffnet.",
+    lead: (llc: string | null) => `${llc ? `Für Ihre ${llc}. ` : ""}Sie wählen Rahmen und Laufzeit und unterschreiben. Danach beginnt unsere Due Diligence.`,
+    hakenUnterlage: "Ihre Gründungsurkunde liegt vor",
+    hakenWahl: (von: string, bis: string) => `Ihr Rahmen: ${von} bis ${bis}, frei wählbar`,
+    hakenZeit: "Due Diligence: aktuell ein bis drei Werktage, mit Priorität",
+    direkt: "Direkt zur Unterschrift",
+    rahmenSub: (von: string, bis: string) => `Zwischen ${von} und ${bis}. Ihre Monatsrate und Ihr Vertrag folgen sofort Ihrer Wahl.`,
+    laufzeitTitel: "Und jetzt Ihre Laufzeit.",
+    vereinbart: "So haben wir es vereinbart",
+    treppe: "Ihr Zins, wenn Sie nichts ändern",
+    erfolg: {
+      auge: "Ihre Investition", titel: "Wir arbeiten auf Erfolg.",
+      text: "Zu Beginn zahlen Sie nur die Übernahme Ihrer Gesellschaft. Unser Erfolgshonorar folgt erst, wenn Ihre Bürgschaft ausgestellt ist.",
+      start: "Übernahme Ihrer Gesellschaft", startWann: "mit unserer Auftragsbestätigung",
+      honorar: "Erfolgshonorar", honorarWann: "erst mit Ausstellung der Bürgschaft",
+      jahr: "Jahresbetreuung", jahrWann: "ab dem zweiten Jahr",
+      jahr1: (betrag: string) => `Im ersten Jahr zusammen ${betrag}. Alle Beträge sind Endpreise.`,
+      alles: "Alle Einzelheiten Ihres Auftrags",
+    },
+    schritte: (person: string | null) => [
+      ["Sie starten die Prüfung", "Ihre Angaben, ein Haken, Ihre Unterschrift. Das dauert etwa zwei Minuten und kostet noch nichts."],
+      ["Unsere Due Diligence beginnt", `Wir prüfen Ihre Gesellschaft und Ihr Vorhaben. ${person ? `${person} kündigt` : "Wir kündigen"} Ihre Prüfung in der zuständigen Abteilung mit Priorität an.`],
+      ["Ihr Ergebnis, persönlich", `Das dauert aktuell ein bis drei Werktage. ${person ? `${person} teilt` : "Wir teilen"} Ihnen das Ergebnis persönlich mit.`],
+      ["Es geht los", "Nehmen wir Ihren Auftrag an, erhalten Sie unsere Auftragsbestätigung und die Rechnung für die Übernahme. Dann beginnen wir sofort."],
+    ] as [string, string][],
+    schlussTitel: "Bereit? Dann starten Sie Ihre Prüfung.",
+    schlussText: "Im nächsten Schritt tragen Sie Ihre Angaben ein und unterschreiben. Dann klicken Sie auf „Prüfung starten“.",
+    schlussKnopf: "Weiter zur Unterschrift",
+  },
+};
 /** Der Knopf, mit dem der Klient seinen Auftrag abgibt — für Verlauf, Vermerk und Bestätigungen (eine Quelle). */
 export function kapitalCKnopf(par: Pick<KapitalCParameter, "unternehmer" | "pruefVorbehalt">): string {
   return par.unternehmer && par.pruefVorbehalt ? KAPITAL_C_UNTERNEHMER.knopf : KAPITAL_KNOPF;
@@ -2685,7 +2775,7 @@ function kapitalCUnternehmerAnnahmeTexte(t: KapitalCAnnahmeTexte, d: KapitalCDat
   return {
     ...t2,
     titel: U.titel,
-    sub: par.fastTrackWahl ? U.sub : U.subOhneWahl,
+    sub: par.dueDiligence ? KAPITAL_C_DUE_DILIGENCE.sub(!!par.bestand) : par.fastTrackWahl ? U.sub : U.subOhneWahl,
     knopf: U.knopf,
     knopfSendet: U.knopfSendet,
     gelesen: `${U.gelesenVorne} ${t2.gelesen}`,
@@ -2796,6 +2886,9 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
     ...((r.pruefVorbehalt !== undefined ? r.pruefVorbehalt === true : basis.pruefVorbehalt === true) ? { pruefVorbehalt: true as const } : {}),
   };
   // E-651: wie pruefVorbehalt — nur ein echtes true erzeugt den Schlüssel, false nimmt ihn weg, fehlt er: die Basis. Nie mit bestand.
+  // E-660: genauso — „neues Angebot zur Umschuldung“ und „Due Diligence“ (nur mit Prüfvorbehalt).
+  if (r.umschuldungAngebot !== undefined ? r.umschuldungAngebot === true : basis.umschuldungAngebot === true) aus.umschuldungAngebot = true;
+  if (aus.pruefVorbehalt && (r.dueDiligence !== undefined ? r.dueDiligence === true : basis.dueDiligence === true)) aus.dueDiligence = true;
   if (!aus.bestand && (r.erfolgBeiAuszahlung !== undefined ? r.erfolgBeiAuszahlung === true : basis.erfolgBeiAuszahlung === true)) aus.erfolgBeiAuszahlung = true;
   return kapitalCE550Schalter(aus, r, basis);
 }

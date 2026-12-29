@@ -14,6 +14,9 @@
 // diese Datei setzt nur Überschriften und die Bühne. Ist der Auftrag schon eingereicht oder angenommen, geht es sofort zur
 // Vertragsseite (dort das Prüf-Erlebnis E-597).
 //
+// E-660 (Justin 29.12.2026): mit seite.dueDiligence die Fassung „Prüfung starten, unterschreiben, dann Due Diligence“ — die bestehende
+// Gesellschaft des Kunden, die vereinbarten Bedingungen zuerst, die Investition leise und vollständig (Texte: KAPITAL_C_DUE_DILIGENCE).
+//
 // Gestaltung (Justins Regeln): hell, Glasblau (#288DFA/#1D4ED8), Navy-Text, Inter dünn; erst die Bühne, dann atmen; Inhalte
 // gleiten einmal herein (30 px, 0,9 s, je Block 0,12 s später); prefers-reduced-motion = alles sofort da. Kein Gold.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -24,7 +27,7 @@ import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
 import { hotlineFuer } from "@shared/fiaon-firma";
 import {
   kapitalCPlan, kapitalCLaufzeiten, kapitalCRahmenEuroCents, kapitalCStaffelHonorarCents, kapitalCRahmenGueltig,
-  kapitalCEur, kapitalCEurCent, kapitalCUsd, kapitalCProzent, KAPITAL_C_ERGEBNIS_ZEIT,
+  kapitalCEur, kapitalCEurCent, kapitalCUsd, kapitalCProzent, KAPITAL_C_ERGEBNIS_ZEIT, KAPITAL_C_DUE_DILIGENCE, KAPITAL_C_LAUFZEIT_LABEL, kapitalCLaufzeitZeile,
   type KapitalCKundenSicht, type KapitalCPlan,
 } from "@shared/fiaon-global-angebot-kapital-c";
 import { useAngebotLesen } from "@/lib/angebot-lesen";
@@ -180,7 +183,7 @@ export default function BusinessPruefungPage() {
     try {
       const r = await fetch(R.speichern, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usd: wert, falle }) });
       const j = await r.json().catch(() => null);
-      if (r.ok && j?.ok) { gut = true; amServer.current = wert; }
+      if (r.ok && j?.ok) { gut = true; amServer.current = wert; if (j.uebersicht?.zeilen) setSicht((s) => (s ? { ...s, uebersicht: j.uebersicht } : s)); }
     } catch { /* unten */ }
     unterwegs.current = false;
     if (!gut) { setSpeichern("fehler"); return; }
@@ -226,6 +229,22 @@ export default function BusinessPruefungPage() {
   const anteil = R ? ((usd - R.minUsd) / (R.maxUsd - R.minUsd)) * 100 : 0;
   const schieben = (roh: string) => { const n = Math.round(Number(roh)); if (R && kapitalCRahmenGueltig(R, n)) { setUsd(n); if (speichern !== "sendet") setSpeichern("ruhe"); } };
   const person = sicht.ansprechpartner[0] ?? null;
+  // E-660 (Justin 29.12.2026): „Due Diligence nach der Unterschrift“ — dieselbe Seite, aber mit der bestehenden Gesellschaft, den
+  // vereinbarten Bedingungen zuerst und einer leisen, vollständigen Investition. Ohne den Schalter bleibt jede Zeile wie bisher.
+  const D = S.dueDiligence ? KAPITAL_C_DUE_DILIGENCE.raum : null;
+  const G = D ? S.bestand ?? null : null;
+  const jahrZeile = S.investition.zeilen[2] ?? null;
+  // „Auftraggeber … bitte oben eintragen“ gehört auf die Vertragsseite (dort stehen die Felder) — hier nur das Vorhaben. Die Laufzeit-Zeile
+  // folgt der Wahl auf dieser Seite, Betrag und Honorar kommen nach dem Speichern des Rahmens frisch vom Server.
+  const zeilenKurz = sicht.uebersicht.zeilen.filter((z) => z.label !== "Auftraggeber" && z.label !== "Vertragspartner")
+    .map((z) => (z.label === KAPITAL_C_LAUFZEIT_LABEL ? { ...z, wert: kapitalCLaufzeitZeile({ ...k, betragCents: eurCents }, jahre) } : z));
+  const zeitleiste = (
+    <ol className="pr-zeitleiste pr-gleit" aria-label={S.konditionen.auge}>
+      {S.konditionen.schritte.map((x, i) => (
+        <li key={x.titel} style={{ "--i": i } as React.CSSProperties}><span className="pr-zeit-wann">{x.wann}</span><span className="pr-zeit-titel">{x.titel}</span><span className="pr-zeit-text">{x.text}</span></li>
+      ))}
+    </ol>
+  );
 
   return (
     <main className="pr-seite">
@@ -236,21 +255,40 @@ export default function BusinessPruefungPage() {
         <div className="pr-buehne-raster">
           <div className="pr-buehne-text">
             <p className="pr-auge pr-auftritt" style={{ "--i": 0 } as React.CSSProperties}>Ihr Prüfungsraum</p>
-            <h1 className="pr-titel pr-auftritt" style={{ "--i": 1 } as React.CSSProperties}>Ihr Vorhaben ist für die Prüfung vorbereitet.</h1>
-            <p className="pr-lead pr-auftritt" style={{ "--i": 2 } as React.CSSProperties}>Nach Ihren Angaben. Rahmen, Konditionen und Ablauf stehen hier schwarz auf weiß, Schritt für Schritt erklärt. Vorher zahlen Sie nichts.</p>
+            <h1 className="pr-titel pr-auftritt" style={{ "--i": 1 } as React.CSSProperties}>{D ? D.titel : "Ihr Vorhaben ist für die Prüfung vorbereitet."}</h1>
+            <p className="pr-lead pr-auftritt" style={{ "--i": 2 } as React.CSSProperties}>{D ? D.lead(G ? G.karte.name : null) : "Nach Ihren Angaben. Rahmen, Konditionen und Ablauf stehen hier schwarz auf weiß, Schritt für Schritt erklärt. Vorher zahlen Sie nichts."}</p>
             <ul className="pr-haken pr-auftritt" style={{ "--i": 3 } as React.CSSProperties}>
-              <li style={{ "--j": 0 } as React.CSSProperties}><span className="pr-haken-zeichen" aria-hidden="true" />Ihre Angaben sind eingetragen</li>
-              <li style={{ "--j": 1 } as React.CSSProperties}><span className="pr-haken-zeichen" aria-hidden="true" />Ihr Wunsch ist vorgemerkt: {kapitalCUsd(R?.gewaehltUsd ?? usd)}</li>
-              <li style={{ "--j": 2 } as React.CSSProperties}><span className="pr-haken-zeichen" aria-hidden="true" />Ihr Ergebnis: {KAPITAL_C_ERGEBNIS_ZEIT.split(",")[0]}</li>
+              <li style={{ "--j": 0 } as React.CSSProperties}><span className="pr-haken-zeichen" aria-hidden="true" />{D && G ? D.hakenUnterlage : "Ihre Angaben sind eingetragen"}</li>
+              <li style={{ "--j": 1 } as React.CSSProperties}><span className="pr-haken-zeichen" aria-hidden="true" />{D && R ? D.hakenWahl(kapitalCUsd(R.minUsd), kapitalCUsd(R.maxUsd)) : <>Ihr Wunsch ist vorgemerkt: {kapitalCUsd(R?.gewaehltUsd ?? usd)}</>}</li>
+              <li style={{ "--j": 2 } as React.CSSProperties}><span className="pr-haken-zeichen" aria-hidden="true" />{D ? D.hakenZeit : <>Ihr Ergebnis: {KAPITAL_C_ERGEBNIS_ZEIT.split(",")[0]}</>}</li>
             </ul>
             <div className="pr-knoepfe pr-auftritt" style={{ "--i": 4 } as React.CSSProperties}>
               <a className="pr-knopf" href="#rahmen">Mein Vorhaben ansehen</a>
-              <a className="pr-knopf-leise" href={weiter}>Direkt zur Prüfung</a>
+              <a className="pr-knopf-leise" href={weiter}>{D ? D.direkt : "Direkt zur Prüfung"}</a>
             </div>
           </div>
           <div className="pr-buehne-bild pr-auftritt" style={{ "--i": 2 } as React.CSSProperties}><Ueberfahrt /></div>
         </div>
       </section>
+
+      {/* ── E-660: IHRE GESELLSCHAFT BLEIBT ──────────────────────────── */}
+      {G && (
+        <section className="pr-band pr-band-firma" aria-label={G.auge}>
+          <div className="pr-raster">
+            <div className="pr-gleit">
+              <p className="pr-auge">{G.auge}</p>
+              <h2 className="pr-h2">{G.titel}</h2>
+              <p className="pr-text">Wir gründen nicht neu. Wir übernehmen sie mit ihrem Namen, ihrer Steuernummer und ihrem Alter.</p>
+            </div>
+            <div className="pr-glas pr-firma pr-gleit">
+              <p className="pr-klein">{G.karte.auge}</p>
+              <p className="pr-firma-name">{G.karte.name}</p>
+              <p className="pr-klein">{G.karte.zeile} · {G.karte.seitLabel.toLowerCase()} {G.karte.seit}</p>
+              {G.gut.length > 0 && <ul className="pr-haken pr-firma-gut">{G.gut.map((x) => <li key={x} className="da"><span className="pr-haken-zeichen" aria-hidden="true" />{x}</li>)}</ul>}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── 2. IHR RAHMEN ────────────────────────────────────────────── */}
       {R && RT && (
@@ -259,14 +297,14 @@ export default function BusinessPruefungPage() {
             <div className="pr-gleit">
               <p className="pr-auge">Schritt 1 · {RT.auge}</p>
               <h2 className="pr-h2">{RT.titel}</h2>
-              <p className="pr-text">{RT.sub}</p>
+              <p className="pr-text">{D ? D.rahmenSub(RT.von, RT.bis) : RT.sub}</p>
             </div>
             <div className="pr-glas pr-gleit">
               <p className="pr-gross" aria-hidden="true">{kapitalCUsd(Math.round(laufUsd / 1000) * 1000)}</p>
               <p className="pr-klein" aria-hidden="true">≈ {kapitalCEur(eurCents)} · {RT.kursZeile}</p>
               <label className="pr-nur-leser" htmlFor="pr-regler">{RT.reglerLabel}</label>
               <input id="pr-regler" className="pr-regler" type="range" min={R.minUsd} max={R.maxUsd} step={R.schrittUsd} value={usd}
-                style={{ "--anteil": `${anteil}%` } as React.CSSProperties} aria-valuetext={`${kapitalCUsd(usd)}, ${RT.honorarLabel} ${kapitalCEur(honorarCents)}`}
+                style={{ "--anteil": `${anteil}%` } as React.CSSProperties} aria-valuetext={D ? kapitalCUsd(usd) : `${kapitalCUsd(usd)}, ${RT.honorarLabel} ${kapitalCEur(honorarCents)}`}
                 onChange={(e) => schieben(e.target.value)} />
               <p className="pr-enden" aria-hidden="true"><span>{RT.von}</span><span>{RT.bis}</span></p>
               <input className="pr-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} name="firma_webseite" />
@@ -284,7 +322,7 @@ export default function BusinessPruefungPage() {
         <div className="pr-raster">
           <div className="pr-gleit">
             <p className="pr-auge pr-auge-hell">Schritt 2 · {T.auge}</p>
-            <h2 className="pr-h2 pr-hell">{T.titel}</h2>
+            <h2 className="pr-h2 pr-hell">{D ? D.laufzeitTitel : T.titel}</h2>
             <p className="pr-text pr-hell-leise">{T.sub}</p>
             <p className="pr-feld-label" id="pr-jahre-label">{T.laufzeitLabel}</p>
             <div className="pr-jahre" role="radiogroup" aria-labelledby="pr-jahre-label">
@@ -307,15 +345,13 @@ export default function BusinessPruefungPage() {
           </div>
         </div>
         <div className="pr-raster pr-raster-eins">
+          {/* E-660: erst, was vereinbart ist — dann die Zinstreppe. */}
+          {D && <div className="pr-vereinbart"><h3 className="pr-h3 pr-hell pr-gleit">{D.vereinbart}</h3>{zeitleiste}</div>}
           <div className="pr-gleit">
-            <h3 className="pr-h3 pr-hell">So entwickelt sich Ihr Zins</h3>
+            <h3 className="pr-h3 pr-hell">{D ? D.treppe : "So entwickelt sich Ihr Zins"}</h3>
             <Treppe plan={plan} sicht={sicht} />
           </div>
-          <ol className="pr-zeitleiste pr-gleit" aria-label={S.konditionen.auge}>
-            {S.konditionen.schritte.map((x, i) => (
-              <li key={x.titel} style={{ "--i": i } as React.CSSProperties}><span className="pr-zeit-wann">{x.wann}</span><span className="pr-zeit-titel">{x.titel}</span><span className="pr-zeit-text">{x.text}</span></li>
-            ))}
-          </ol>
+          {!D && zeitleiste}
           <div className="pr-fein pr-hell-leise pr-gleit">
             <p>{T.puenktlich}</p><p>{T.verantwortung}</p><p>{T.waehrung} {T.kursZeile}.</p><p>{T.hinweis}</p>
             {S.konditionen.fein.map((f) => <p key={f}>{f}</p>)}
@@ -324,7 +360,28 @@ export default function BusinessPruefungPage() {
       </section>
 
       {/* ── 4. IHRE INVESTITION ──────────────────────────────────────── */}
-      <section className="pr-band" id="investition" aria-label="Ihre Investition">
+      {/* E-660 (Justin: „Preise bewusst klein“): derselbe Inhalt in ruhiger Schrift — jeder Betrag steht da, die ganze Übersicht zum Aufklappen
+          (und noch einmal vollständig über dem Knopf der Vertragsseite). */}
+      {D && (
+        <section className="pr-band" id="investition" aria-label={D.erfolg.auge}>
+          <div className="pr-schmal pr-gleit pr-leise-investition">
+            <p className="pr-auge">Schritt 3 · {D.erfolg.auge}</p>
+            <h2 className="pr-h2">{D.erfolg.titel}</h2>
+            <p className="pr-text">{D.erfolg.text}</p>
+            <dl className="pr-leise-liste">
+              <div><dt>{D.erfolg.start}<small>{D.erfolg.startWann}</small></dt><dd>{S.investition.zeilen[0]?.betrag}</dd></div>
+              {honorarCents > 0 && <div><dt>{D.erfolg.honorar}<small>{D.erfolg.honorarWann}</small></dt><dd>{kapitalCEur(honorarCents)}</dd></div>}
+              {jahrZeile && <div><dt>{D.erfolg.jahr}<small>{D.erfolg.jahrWann}</small></dt><dd>{jahrZeile.betrag}</dd></div>}
+            </dl>
+            <p className="pr-klein">{R ? D.erfolg.jahr1(kapitalCEur(R.gruendungCents + honorarCents)) : S.investition.summe} {S.hero.garantie}</p>
+            <details className="pr-alles">
+              <summary>{D.erfolg.alles}</summary>
+              <dl className="pr-liste">{zeilenKurz.map((z, i) => <div key={`${z.label}-${i}`}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl>
+            </details>
+          </div>
+        </section>
+      )}
+      {!D && <section className="pr-band" id="investition" aria-label="Ihre Investition">
         <div className="pr-raster">
           <div className="pr-gleit">
             <p className="pr-auge">Schritt 3 · Ihre Investition</p>
@@ -335,14 +392,13 @@ export default function BusinessPruefungPage() {
           <div className="pr-glas pr-gleit">
             <p className="pr-auge">{sicht.uebersicht.titel}</p>
             <dl className="pr-liste">
-              {/* „Auftraggeber … bitte oben eintragen“ gehört auf die Vertragsseite (dort stehen die Felder) — hier nur das Vorhaben. */}
-              {sicht.uebersicht.zeilen.filter((z) => z.label !== "Auftraggeber" && z.label !== "Vertragspartner").map((z, i) => (
+              {zeilenKurz.map((z, i) => (
                 <div key={`${z.label}-${i}`} style={{ "--i": i } as React.CSSProperties}><dt>{z.label}</dt><dd>{z.wert}</dd></div>
               ))}
             </dl>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── 5. SO LÄUFT IHRE PRÜFUNG ─────────────────────────────────── */}
       <section className="pr-band pr-band-glas" id="ablauf" aria-label="So läuft Ihre Prüfung">
@@ -350,12 +406,12 @@ export default function BusinessPruefungPage() {
           <p className="pr-auge">Nach Ihrem Klick</p>
           <h2 className="pr-h2">So läuft Ihre Prüfung.</h2>
           <ol className="pr-weg">
-            {[
+            {(D ? D.schritte(person ? person.name : null) : [
               ["Sie starten die Prüfung", "Angaben, Name Ihrer Gesellschaft, Unterschrift — etwa zwei Minuten. Vorher zahlen Sie nichts."],
               ["Unsere Compliance prüft", "Persönlich und mit Vorrang. Sollten wir noch Unterlagen benötigen, melden wir uns bei Ihnen."],
               ["Entscheidung der Geschäftsführung", "Ihr Vorhaben wird angenommen oder abgelehnt — wir nehmen jede Prüfung ernst."],
               ["Ihr Ergebnis, persönlich", `${person ? `${person.name} teilt` : "Wir teilen"} Ihnen das Ergebnis persönlich mit — ${KAPITAL_C_ERGEBNIS_ZEIT}.`],
-            ].map(([titel, text], i) => (
+            ]).map(([titel, text], i) => (
               <li key={titel} style={{ "--i": i } as React.CSSProperties}><span className="pr-weg-nr" aria-hidden="true">{i + 1}</span><span><b>{titel}</b><br />{text}</span></li>
             ))}
           </ol>
@@ -385,9 +441,9 @@ export default function BusinessPruefungPage() {
       <section className="pr-schluss" aria-label="Prüfung starten">
         <div className="pr-licht" aria-hidden="true"><span /><span /></div>
         <div className="pr-schmal pr-gleit">
-          <h2 className="pr-h2 pr-hell">Bereit? Dann geben Sie Ihr Vorhaben jetzt in die Prüfung.</h2>
-          <p className="pr-text pr-hell-leise">Ihre Wahl wird übernommen: {kapitalCUsd(usd)} über {jahre} {T.jahre}. Im nächsten Schritt tragen Sie Ihre Angaben ein, wählen den Namen Ihrer Gesellschaft und unterschreiben — dann „Prüfung starten“.</p>
-          <a className="pr-knopf pr-knopf-hell" href={weiter} onClick={() => { if (R && usd !== amServer.current) void senden(); }}>Weiter zur Prüfung</a>
+          <h2 className="pr-h2 pr-hell">{D ? D.schlussTitel : "Bereit? Dann geben Sie Ihr Vorhaben jetzt in die Prüfung."}</h2>
+          <p className="pr-text pr-hell-leise">Ihre Wahl wird übernommen: {kapitalCUsd(usd)} über {jahre} {T.jahre}. {D ? D.schlussText : "Im nächsten Schritt tragen Sie Ihre Angaben ein, wählen den Namen Ihrer Gesellschaft und unterschreiben — dann „Prüfung starten“."}</p>
+          <a className="pr-knopf pr-knopf-hell" href={weiter} onClick={() => { if (R && usd !== amServer.current) void senden(); }}>{D ? D.schlussKnopf : "Weiter zur Prüfung"}</a>
           <p className="pr-klein pr-hell-leise">Reserviert bis {tagLang(sicht.gueltigBis)} · Vorher zahlen Sie nichts.</p>
         </div>
       </section>

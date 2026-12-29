@@ -18,7 +18,7 @@
 //     (Register eindeutig oder Impressum gelesen). Sonst dieselbe edle Mail ohne diese Behauptung — nie ein erfundener Fund.
 //   · Die Lead-Mail-Wand gilt (leadMailPruefen): kein Betrag, keine Prozentzahl, kein „Zins“, kein Bank-Satz, nur fiaon.com.
 //     Zins, Laufzeit und Honorar stehen auf der Prüfungsseite, nicht in der Mail.
-//   · Österreich nie (FMA, E-488), ein unbekanntes Land nie, Englisch (noch) nie — dann läuft alles wie vor E-599.
+//   · Deutschland, Österreich (seit E-662) und Schweiz; ein unbekanntes Land nie, Englisch (noch) nie — dann läuft alles wie vor E-599.
 //   · Kundensicht: „Prüfung“, nie „Angebot“ (E-597); keine Angst-Sätze, kein „bis zu“, kein „Sie sind angenommen“ vor der Annahme.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { LeadAntwort } from "./fiaon-global-lead";
@@ -121,7 +121,7 @@ export interface SelbstEignungEingabe {
   istTest: boolean;
 }
 export type SelbstEignung =
-  | { ja: true; startUsd: number; rahmen: Stufe | null; vorhaben: Stufe | null; vorname: string; nachname: string; land: "DE" | "CH" }
+  | { ja: true; startUsd: number; rahmen: Stufe | null; vorhaben: Stufe | null; vorname: string; nachname: string; land: "DE" | "AT" | "CH" }
   | { ja: false; grund: string };
 
 /**
@@ -134,8 +134,8 @@ export function selbstPruefungEignung(e: SelbstEignungEingabe): SelbstEignung {
   if (e.kanal !== "meta") return { ja: false, grund: "keine Meta-Anfrage (Website-Anfragen haben ihren eigenen Weg)" };
   if (e.sprache !== "de") return { ja: false, grund: "englischsprachig — die Prüfungsseite für Leads gibt es (noch) nur auf Deutsch" };
   const land = String(e.land ?? "").toUpperCase();
-  if (land === "AT") return { ja: false, grund: "Österreich (E-488) — kein Kapital-Weg ohne Gespräch" };
-  if (land !== "DE" && land !== "CH") return { ja: false, grund: "Land unbekannt — im Zweifel das Gespräch" };
+  // E-662 (Justin 29.12.2026, vom Anwalt bestätigt): Österreich geht denselben Weg wie Deutschland und die Schweiz.
+  if (land !== "DE" && land !== "CH" && land !== "AT") return { ja: false, grund: "Land unbekannt — im Zweifel das Gespräch" };
   if (!/^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[A-Za-z]{2,}$/.test(String(e.email ?? "").trim())) return { ja: false, grund: "keine gültige Mail-Adresse" };
   const vorhaben = selbstVorhabenStufe(e.antworten);
   const rahmen = selbstRahmenStufe(e.antworten);
@@ -144,7 +144,7 @@ export function selbstPruefungEignung(e: SelbstEignungEingabe): SelbstEignung {
   if (vorhaben === 2 && (rahmen === null || rahmen === 4)) return { ja: false, grund: "Vorhaben ohne Kapital (Geschäft in den USA)" };
   const n = selbstNameTeilen(e.name);
   if (!n) return { ja: false, grund: "Name taugt nicht für den Vertrag (Vor- und Nachname in lateinischer Schrift)" };
-  return { ja: true, startUsd: SELBST_RAHMEN_START[rahmen ?? 4], rahmen, vorhaben, vorname: n.vorname, nachname: n.nachname, land: land as "DE" | "CH" };
+  return { ja: true, startUsd: SELBST_RAHMEN_START[rahmen ?? 4], rahmen, vorhaben, vorname: n.vorname, nachname: n.nachname, land: land as "DE" | "AT" | "CH" };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

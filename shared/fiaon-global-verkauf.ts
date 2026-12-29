@@ -71,8 +71,8 @@ export { VERKAUF_INTERESSEN, VERKAUF_LAENDER };
 
 /** Rückfall-Kurs für die Anzeige, bis die Server-Einstellung geladen ist (EZB-Referenzkurs vom 06.11.2026). */
 export const VERKAUF_KURS_VORGABE = { kursUsdJeEur: 1.1165, kursDatum: "2026-11-06" } as const;
-/** So lange gilt ein selbst erstelltes Angebot (Justin 12.11.2026: sieben Tage ab Versand). */
-export const VERKAUF_GUELTIG_TAGE = 7;
+/** So lange gilt eine Prüfungsseite ab Versand. Vorher sieben Tage (Justin 12.11.2026); E-662: vierzehn, weil zwölf Seiten ohne Absage abliefen. */
+export const VERKAUF_GUELTIG_TAGE = 14;
 /** Bundesstaat des Selbstabschlusses (E-465: ohne Angabe Delaware). */
 export const VERKAUF_BUNDESSTAAT = "Delaware";
 
@@ -135,15 +135,15 @@ export function verkaufPreis(usd: number, kursUsdJeEur: number = VERKAUF_KURS_VO
 //   ohne_kapital  Kein Kapital gewählt: Der Vertrag der Fassung C enthält immer Kapital, Bürgschaft und Geld-zurück-Garantie —
 //                 wer kein Kapital will, bekommt ihn nicht zur Unterschrift.
 //   miami         Ab 1 Mio. US-Dollar persönlich in Miami.
-//   vorhaben      Wohnsitz Österreich (persönlicher Weg, kein Selbstabschluss) oder ein Land
-//                 außerhalb von Deutschland, Österreich und der Schweiz (der Vertrag kennt nur diese drei).
+//   vorhaben      Wohnsitz außerhalb von Deutschland, Österreich und der Schweiz (der Vertrag kennt nur diese drei).
 //   abschluss     Alles andere: Das Angebot entsteht sofort.
 // ═══════════════════════════════════════════════════════════════════════════
 export function verkaufWeg(e: { interessen: readonly VerkaufInteresse[]; usd: number; land: VerkaufLand; bestand: boolean }): VerkaufWeg {
   if (e.bestand) return "bestand";
   if (!e.interessen.includes("kapital")) return "ohne_kapital";
   if (e.usd >= VERKAUF_RAHMEN.maxUsd) return "miami";
-  if (e.land === "AT" || e.land === "ANDERES") return "vorhaben";
+  // E-662 (Justin 29.12.2026, vom Anwalt bestätigt): Wohnsitz Österreich schließt selbst ab wie Deutschland und die Schweiz.
+  if (e.land === "ANDERES") return "vorhaben";
   return "abschluss";
 }
 
@@ -1051,7 +1051,7 @@ export function verkaufMeldungZeilen(e: VerkaufEingabe, weg: VerkaufWeg, kursUsd
       : "Selbstabschluss — das Angebot ist angelegt, die Unterschrift ist frei.",
     miami: "Persönlicher Weg: ab 1 Mio. US-Dollar in Miami — bitte Termin abstimmen.",
     bestand: "Persönlicher Weg: bestehende US-Gesellschaft — Unterlagen anfordern, prüfen, dann Angebot „übernehmen statt neu gründen“ (E-506).",
-    vorhaben: e.land === "AT" ? "Persönlicher Weg: Wohnsitz Österreich — kein Selbstabschluss; Vorhaben persönlich besprechen." : "Persönlicher Weg: Wohnsitz außerhalb von Deutschland, Österreich und der Schweiz.",
+    vorhaben: "Persönlicher Weg: Wohnsitz außerhalb von Deutschland, Österreich und der Schweiz.",
     ohne_kapital: "Persönlicher Weg: ohne Kapital — Angebot nur Gesellschaft mit Betreuung.",
   };
   const namen: Record<VerkaufInteresse, string> = { kapital: "Kapital", karten: "Firmenkreditkarten", konto: "US-Konto", beratung: "Unternehmensberatung" };

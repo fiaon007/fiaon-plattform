@@ -215,7 +215,7 @@ export async function kapitalAendern(id: number, ein: any, wer: string): Promise
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE SEITE (offen) und die Antwort nach der Annahme
 // ═══════════════════════════════════════════════════════════════════════════
-export async function kapitalKundenSicht(token: string, z: AngebotZeile, opts: { leitung?: boolean } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
+export async function kapitalKundenSicht(token: string, z: AngebotZeile, opts: { leitung?: boolean; phasen?: boolean } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
   if (istKapitalCFassung(z.fassung)) return (await fassungC()).kapitalCKundenSicht(token, z, opts);
   const d = kapitalDatenAus(z);
   const fehlt = kapitalPflichtFehlen(d);

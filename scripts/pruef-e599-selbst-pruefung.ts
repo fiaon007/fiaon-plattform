@@ -50,7 +50,7 @@ abschnitt("A1 Wer bekommt sofort seine Prüfungsseite");
   ok(!S.selbstPruefungEignung({ ...basis, antworten: ant(2, null) }).ja, "Geschäft in den USA ohne Rahmen → nein (kein Kapital-Wunsch)");
   ok(!S.selbstPruefungEignung({ ...basis, antworten: ant(2, 4) }).ja, "Geschäft in den USA + Rahmen offen → nein");
   ok(S.selbstPruefungEignung({ ...basis, antworten: ant(2, 2) }).ja, "Geschäft in den USA + Rahmen gewählt → ja (Kapital-Wunsch)");
-  ok(!S.selbstPruefungEignung({ ...basis, land: "AT", antworten: ant(1, 2) }).ja, "Österreich → nein (E-488)");
+  ok(S.selbstPruefungEignung({ ...basis, land: "AT", antworten: ant(1, 2) }).ja, "Österreich → ja (E-662)");
   ok(S.selbstPruefungEignung({ ...basis, land: "CH", antworten: ant(1, 2) }).ja, "Schweiz → ja");
   ok(!S.selbstPruefungEignung({ ...basis, land: null, antworten: ant(1, 2) }).ja, "Land unbekannt → nein");
   ok(!S.selbstPruefungEignung({ ...basis, kanal: "website", antworten: ant(1, 2) }).ja, "Website-Anfrage → nein");

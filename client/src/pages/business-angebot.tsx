@@ -79,6 +79,8 @@ const BusinessAngebotKapital = lazy(() => import("@/pages/business-angebot-kapit
 import type { KapitalKundenSicht } from "@shared/fiaon-global-angebot-kapital";
 // E-432: Das OFFENE Kapital-Angebot der Fassung C (Privatperson, variante „privat“) — eigene Seite mit Laufzeit-Rechner.
 const BusinessAngebotKapitalC = lazy(() => import("@/pages/business-angebot-kapital-c"));
+// E-662: die geführte Prüfung in Phasen (Schalter pruefung_phasen_an am Server); ?ansicht=alles führt zur ganzen Seite.
+const BusinessPruefungPhasen = lazy(() => import("@/pages/business-pruefung-phasen"));
 // E-432 (Runde 2): Nach der Annahme der Fassung C die ruhige Fertig-Ansicht im Rahmen der Angebotsseite — nicht die Website mit Menü.
 const KapitalCFertig = lazy(() => import("@/pages/business-angebot-kapital-c").then((m) => ({ default: m.KapitalCFertig })));
 // E-550: nach der Ablehnung einer Anfrage (Prüfung vor dem Auftrag) die ruhige Seite im Rahmen der Fassung C — nur mit code ANFRAGE_ABGELEHNT.
@@ -348,7 +350,7 @@ export default function BusinessAngebot() {
     const ab = new AbortController();
     const zeit = window.setTimeout(() => ab.abort(), 20_000);
     try {
-      const r = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token)}?${wahlQuery(b, tag, jb)}${geladen.current ? "&wahl=1" : ""}`, { signal: ab.signal, credentials: "include" });
+      const r = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token)}?${wahlQuery(b, tag, jb)}${geladen.current ? "&wahl=1" : ""}${new URLSearchParams(window.location.search).get("phasen") === "1" ? "&phasen=1" : ""}`, { signal: ab.signal, credentials: "include" });
       const j = await r.json().catch(() => null);
       if (nr !== anfrage.current) return;
       if (!r.ok && j?.code === "ANFRAGE_ABGELEHNT" && j?.schluss?.titel) { setSchluss(j.schluss); setStand("fehler"); setFehler(String(j.error ?? "")); return; }
@@ -493,6 +495,15 @@ export default function BusinessAngebot() {
   }
   const kapitalC = sicht as unknown as KapitalCKundenSicht;
   if (kapitalC.art === "kapital" && kapitalC.variante === "privat" && kapitalC.status === "offen") {
+    if (kapitalC.phasen && new URLSearchParams(window.location.search).get("ansicht") !== "alles") {
+      return (
+        <Suspense fallback={<AngebotLaedt />}>
+          <BusinessPruefungPhasen sicht={kapitalC} token={token}
+            onAngenommen={(j) => { setFertig(j as Fertig); window.scrollTo({ top: 0 }); }}
+            onNeuLaden={() => { void laden(beginn, tagFuerVertrag, jahresbetreuung); }} />
+        </Suspense>
+      );
+    }
     return (
       <Suspense fallback={<AngebotLaedt />}>
         <BusinessAngebotKapitalC sicht={kapitalC} token={token}

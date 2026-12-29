@@ -88,6 +88,7 @@
 // DATENSCHUTZ: Das Repo ist öffentlich (E-242) — hier stehen KEINE Kundendaten. Alles Persönliche kommt aus der privaten
 // Angebotsdatei in die Datenbank (fiaon_global_angebote.kunde / .parameter) und nur über den persönlichen Link auf die Seite.
 // ═══════════════════════════════════════════════════════════════════════════
+import { OHNE_WIDERRUF, ohneWiderruf, ohneWiderrufTausch } from "./fiaon-kapital-ohne-widerruf";
 import { FIAON_FIRMA, hotlinesTextStand } from "./fiaon-firma";
 import { GLOBAL_KAPITAL_FREI, globalAgentVertrag } from "./fiaon-global";
 // E-465 (29.10.2026): Staaten-Wahl mit ehrlichen Zeiten — nur für Angebote mit staatenFassung (Bestand unverändert).
@@ -217,6 +218,8 @@ export interface KapitalCParameter {
    * Eigenschaft, die Unterschrift bestätigt sie, das Widerrufsrecht der Ziffer 10 räumt FIAON freiwillig ein. Ohne Schalter unverändert.
    */
   unternehmer?: true;
+  /** E-662: Geschäft unter Unternehmern ohne Widerrufsrecht (shared/fiaon-kapital-ohne-widerruf.ts) — nur mit unternehmer und pruefVorbehalt. */
+  ohneWiderruf?: true;
   /** Tag der letzten Registerprüfung (JJJJ-MM-TT) — steht als „Stand …“ im Satz; leer = ohne Datum */
   buerginStandAm: string;
   /**
@@ -1359,7 +1362,9 @@ export function kapitalCZiffern(d: KapitalCDaten, opt: KapitalCDarstellung = {})
   // E-540: mit Prüfvorbehalt läuft das fertige Ergebnis durch die Nachbearbeitung — ohne Schalter bleibt jeder Absatz wortgleich.
   const zPruef = par.pruefVorbehalt ? kapitalCPruefZiffern(ziffern) : ziffern;
   // E-584: als Unternehmer — Ziffer 1 nennt es, Ziffer 10 freiwillig, überall der Knopf „Prüfung starten“.
-  return par.unternehmer ? kapitalCUnternehmerZiffern(zPruef) : zPruef;
+  const zUnt = par.unternehmer ? kapitalCUnternehmerZiffern(zPruef) : zPruef;
+  // E-662: ohne Widerrufsrecht — Ziffer 10 sagt es offen, die Nummern aller Ziffern bleiben.
+  return ohneWiderruf(par) ? ohneWiderrufTausch(zUnt).map((z) => (z.nr === 10 ? { ...z, titel: OHNE_WIDERRUF.ziffer10Titel, absaetze: OHNE_WIDERRUF.ziffer10(KAPITAL_C_GARANTIE_NAME).map((t) => p(t)) } : z)) : zUnt;
 }
 
 // ── HTML des Vertrags (dieselbe Gestalt wie Fassung A/B: gv-Klassen aus GLOBAL_VERTRAG_CSS/ANGEBOT_VERTRAG_CSS) ──
@@ -1377,7 +1382,8 @@ function ziffernHtml(ziffern: AngebotZiffer[]): string {
   }).join("\n");
 }
 /** Die Anlage — das gesetzliche Muster WÖRTLICH (shared/fiaon-global-widerruf.ts). */
-export function kapitalCWiderrufHtml(par?: Partial<Pick<KapitalCParameter, "tempoFassung">> | null): string {
+export function kapitalCWiderrufHtml(par?: Partial<Pick<KapitalCParameter, "tempoFassung" | "ohneWiderruf" | "unternehmer" | "pruefVorbehalt">> | null): string {
+  if (ohneWiderruf(par)) return "";
   // E-594: mit der Hotline nur in Fassungen aus KAPITAL_C_HOTLINE_FASSUNGEN; ältere (angenommene) Verträge wortgleich.
   const w = globalWiderrufsbelehrung("de", kapitalCHotline(par) ? "hotline" : "alt");
   return `<section class="gv-anlage" id="anlage-widerruf"><h2>${escHtml(w.titel)}</h2><p class="gv-leise">${escHtml(w.gilt)}</p>${
@@ -1399,6 +1405,7 @@ function unterschriftHtml(u: KapitalUnterschriftVermerk): string {
 }
 function annahmeBlock(d: KapitalCDaten, a: KapitalCAnnahmeVermerk | null): string {
   // E-540: mit Prüfvorbehalt ein eigener Block (Auftrags- und Annahmevermerk) — ohne Schalter bleibt dieser Code Zeichen für Zeichen.
+  if (ohneWiderruf(d.parameter)) return ohneWiderrufTausch(kapitalCUnternehmerTausch(annahmeBlockPruef(d, a)));
   if (d.parameter.pruefVorbehalt) return d.parameter.unternehmer ? kapitalCUnternehmerTausch(annahmeBlockPruef(d, a)) : annahmeBlockPruef(d, a);
   const name = kapitalCName(d.kunde);
   const fiaon = `<div class="sig-col"><div class="gv-sig-kopf">Für FIAON</div><div class="gv-sig-feld"><span class="gv-leise">Angebot der ${escHtml(FIAON_FIRMA.name)}, vertreten durch ${escHtml(FIAON_FIRMA.director)}, Director</span></div><div class="sig-line">${escHtml(FIAON_FIRMA.name)}</div></div>`;
@@ -1456,7 +1463,7 @@ export function kapitalCVertragInhalt(d: KapitalCDaten): { anker: string; marke:
   return [
     { anker: "praeambel", marke: "", titel: "Präambel" },
     ...kapitalCZiffern(d).map((z) => ({ anker: `ziffer-${z.nr}`, marke: String(z.nr), titel: z.titel })),
-    { anker: "anlage-widerruf", marke: "A", titel: "Anlage — Widerrufsbelehrung und Muster-Widerrufsformular" },
+    ...(ohneWiderruf(d.parameter) ? [] : [{ anker: "anlage-widerruf", marke: "A", titel: "Anlage — Widerrufsbelehrung und Muster-Widerrufsformular" }]),
   ];
 }
 
@@ -1498,7 +1505,8 @@ export interface KapitalCSeite {
   ansprechpartner: { titel: string; sub: string; teamTitel: string; teamSub: string; team: KapitalTeamPerson[] };
   vertrag: { titel: string; sub: string; dokument: string; unterzeile: string; inhalt: { anker: string; marke: string; titel: string }[] };
   /** E-594: `hotline` = die Belehrung dieser Fassung nennt die Hotline (die Seite zeigt sie wie der Vertrag). */
-  widerruf: { titel: string; text: string; knopf: string; hotline?: boolean };
+  /** E-662: `aus` = Geschäft unter Unternehmern ohne Widerrufsrecht; Block, Belehrung und Haken entfallen. */
+  widerruf: { titel: string; text: string; knopf: string; hotline?: boolean; aus?: true };
   informationen: { titel: string; sub: string; zeilen: { titel: string; text: string }[] };
   pflicht: string[];
   /** „Bildnachweis: Teamfotos teils Symbolbilder.“ sobald ein Teamfoto ein Bild am Angebot ist — sonst leer (wie Fassung A/B). */
@@ -1867,7 +1875,15 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
   };
   // E-540: mit Prüfvorbehalt läuft die fertige Seite durch die Nachbearbeitung — ohne Schalter bleibt jeder Text wortgleich.
   const sPruef = par.pruefVorbehalt ? kapitalCPruefSeite(seite, d) : seite;
-  return par.unternehmer ? kapitalCUnternehmerTausch(sPruef) : sPruef;
+  const sUnt = par.unternehmer ? kapitalCUnternehmerTausch(sPruef) : sPruef;
+  if (!ohneWiderruf(par)) return sUnt;
+  const g = KAPITAL_C_GARANTIE_NAME;
+  const s2 = ohneWiderrufTausch({
+    ...sUnt,
+    fragen: { ...sUnt.fragen, liste: sUnt.fragen.liste.map((f) => (f.frage === "Kann ich widerrufen?" ? { ...f, frage: OHNE_WIDERRUF.frage, antwort: [OHNE_WIDERRUF.antwort(g)] } : f)) },
+    informationen: { ...sUnt.informationen, zeilen: sUnt.informationen.zeilen.map((z) => (z.titel === "Widerrufsrecht" ? { ...z, titel: OHNE_WIDERRUF.informationTitel, text: OHNE_WIDERRUF.information(g) } : z)) },
+  });
+  return { ...s2, widerruf: { titel: OHNE_WIDERRUF.informationTitel, text: OHNE_WIDERRUF.information(g), knopf: "", aus: true } };
 }
 /** E-550 (Nachbesserung): Mit „Kosten leise“ nennt die Kachel „EIN und ITIN“ den Fast-Track nicht mehr (er ist ein stilles Kästchen). */
 export const KAPITAL_C_EIN_LEISE = "EIN-Antrag vollständig vorbereitet";
@@ -1941,7 +1957,9 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
   };
   // E-540: mit Prüfvorbehalt die Zeilen zum Vertragsschluss (§ 312j Abs. 2 BGB) — ohne Schalter wortgleich (auch uebersichtJe).
   const uPruef = par.pruefVorbehalt ? kapitalCPruefUebersicht(u) : u;
-  return par.unternehmer ? kapitalCUnternehmerTausch(uPruef) : uPruef;
+  const uUnt = par.unternehmer ? kapitalCUnternehmerTausch(uPruef) : uPruef;
+  if (!ohneWiderruf(par)) return uUnt;
+  return ohneWiderrufTausch({ ...uUnt, zeilen: uUnt.zeilen.map((z) => (z.label === "Widerruf" ? { label: OHNE_WIDERRUF.uebersichtLabel, wert: OHNE_WIDERRUF.uebersicht } : z)) });
 }
 /** Die Zeile „Laufzeit der Finanzierung“ der Übersicht — eine Quelle für Server (Vorschlag) und Seite (Wahl des Kunden). */
 export const KAPITAL_C_LAUFZEIT_LABEL = "Laufzeit der Finanzierung";
@@ -2017,7 +2035,8 @@ export function kapitalCAnnahmeTexte(d: KapitalCDaten): KapitalCAnnahmeTexte {
   };
   // E-540: mit Prüfvorbehalt „Auftrag erteilen“ statt „annehmen“ — ohne Schalter wortgleich.
   const tPruef = par.pruefVorbehalt ? kapitalCPruefAnnahmeTexte(t, d) : t;
-  return par.unternehmer ? kapitalCUnternehmerAnnahmeTexte(tPruef, d) : tPruef;
+  const tUnt = par.unternehmer ? kapitalCUnternehmerAnnahmeTexte(tPruef, d) : tPruef;
+  return ohneWiderruf(par) ? { ...ohneWiderrufTausch(tUnt), sofort: "", sofortUnter: "" } : tUnt;
 }
 export const KAPITAL_C_ANNAHME = {
   fehltLaufzeit: "Bitte wählen Sie Ihre Laufzeit.",
@@ -2090,7 +2109,7 @@ export const KAPITAL_C_BESTAETIGUNG = {
  * Funktion für den Versand (kapitalCVertragsbestaetigung) und den Prüfstand. Die Wahl (Fast-Track) aus dem Annahmevermerk, die
  * Tempo-Fassung aus den Parametern (kapitalCDatenAus), die Reisepass-Bitte nur mit Angaben vom Kunden und fehlendem Pass.
  */
-export function kapitalCBestaetigungAbsaetze(d: { kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; parameter: Pick<KapitalCParameter, "fastTrackWahl" | "datenVomKunden" | "tempoFassung"> & Partial<Pick<KapitalCParameter, "bestand">> },
+export function kapitalCBestaetigungAbsaetze(d: { kunde: Pick<KapitalCKunde, "anrede" | "vorname" | "nachname">; parameter: Pick<KapitalCParameter, "fastTrackWahl" | "datenVomKunden" | "tempoFassung"> & Partial<Pick<KapitalCParameter, "ohneWiderruf" | "unternehmer" | "pruefVorbehalt" | "bestand">> },
   ein: { wahl: { fastTrack?: boolean } | null; angenommen: string; llc: string; reisepassFehlt: boolean;
     /** E-540: Prüfvorbehalt — der Tag des Auftrags (TT.MM.JJJJ); dann IST diese Mail unsere Annahme. Fehlt er: wortgleich wie bisher. */
     pruefEingegangen?: string;
@@ -2105,10 +2124,11 @@ export function kapitalCBestaetigungAbsaetze(d: { kunde: Pick<KapitalCKunde, "an
     ...(par.bestand ? { bestand: true } : {}),
   });
   if (!ein.pruefEingegangen) return absaetze;
+  const fertig = (x: string[]) => (ohneWiderruf(par) ? ohneWiderrufTausch(x) : x);
   // E-540: Absatz 1 ist die Annahme (§ 312f Abs. 2 BGB, Ziffer 9 Absatz 1), Absatz 2 nennt Auftrag und Annahme im Anhang.
   const B = KAPITAL_C_PRUEFUNG.bestaetigung;
-  return absaetze.map((a, i) => (i === 0 ? B.absatz1({ anrede: kapitalCAnrede(d.kunde), eingegangen: ein.pruefEingegangen!, llc: ein.llc })
-    : i === 1 ? a.split(B.anhangAlt).join(ein.pruefRueckfall ? B.anhangRueckfall : B.anhang) : a));
+  return fertig(absaetze.map((a, i) => (i === 0 ? B.absatz1({ anrede: kapitalCAnrede(d.kunde), eingegangen: ein.pruefEingegangen!, llc: ein.llc })
+    : i === 1 ? a.split(B.anhangAlt).join(ein.pruefRueckfall ? B.anhangRueckfall : B.anhang) : a)));
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2634,7 +2654,7 @@ function annahmeBlockPruef(d: KapitalCDaten, a: KapitalCAnnahmeVermerk | null): 
     <ul>
       <li>Laufzeit der Finanzierung (Ziffer 4 Absatz 2): <strong>${escHtml(kapitalCLaufzeitSatz(par, w.laufzeitJahre))}</strong></li>
       ${par.bestand ? `<li>Gesellschaft (Ziffer 2): <strong>${escHtml(par.bestand.name)}</strong> — bestehende Gesellschaft, der Name bleibt</li>` : `<li>Name der Gesellschaft (Ziffer 2): Wunschname <strong>${escHtml(w.llc.wunsch)}</strong>${namen.length > 1 ? `; Ausweichnamen in dieser Reihenfolge: ${namen.slice(1).map(escHtml).join("; ")}` : "; keine Ausweichnamen"}</li>`}
-      ${ftZeile}${w.sofortBeginn !== false ? `<li>Beginn vor Ablauf der Widerrufsfrist (Ziffer 10 Absatz 2), ausdrücklich verlangt: „${escHtml(par.fastTrackWahl || par.bestand ? KAPITAL_C_SOFORT_TEXT_WAHL : KAPITAL_C_SOFORT_TEXT)}“</li>` : ""}
+      ${ftZeile}${w.sofortBeginn !== false && !ohneWiderruf(par) ? `<li>Beginn vor Ablauf der Widerrufsfrist (Ziffer 10 Absatz 2), ausdrücklich verlangt: „${escHtml(par.fastTrackWahl || par.bestand ? KAPITAL_C_SOFORT_TEXT_WAHL : KAPITAL_C_SOFORT_TEXT)}“</li>` : ""}
       <li>Mit der Unterschrift bestätigt: „${escHtml(KAPITAL_C_GELESEN_TEXT)}“</li>
     </ul>
     <p class="gv-leise">IP-Adresse ${escHtml(a.ip)} · Prüfsumme des Vertragstextes (SHA-256): <span class="hash">${escHtml(a.hash)}</span></p>
@@ -2877,6 +2897,7 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
     ...(r.buerginMitAnnahme === true ? { buerginMitAnnahme: true } : {}),
     ...(r.tonZusage === true ? { tonZusage: true } : {}),
     ...(r.unternehmer === true ? { unternehmer: true as const } : {}),
+    ...(r.ohneWiderruf === true ? { ohneWiderruf: true as const } : {}),
     buerginStandAm: ISO.test(String(r.buerginStandAm ?? "")) ? String(r.buerginStandAm) : basis.buerginStandAm,
     unterschriftFrei: typeof r.unterschriftFrei === "boolean" ? r.unterschriftFrei : basis.unterschriftFrei,
     begleitMonate: zahl("begleitMonate", 1, 60),
@@ -3410,4 +3431,6 @@ export interface KapitalCKundenSicht {
    * (shared/fiaon-global-angebot-kapital-c-anfrage.ts, KapitalCAnfrageSicht). Nur mit parameter.pruefAnfrage; sonst fehlt der Schlüssel.
    */
   pruefAnfrage?: KapitalCAnfrageSicht;
+  /** E-662: die geführte Prüfung in Phasen ist an (Schalter pruefung_phasen_an). `selbstBestand` = der Kunde darf neu/bestehend selbst wählen. */
+  phasen?: { selbstBestand: boolean; bestand: { name: string; bundesstaat: string } | null };
 }

@@ -1,0 +1,176 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// E-662 (29.12.2026): DIE GEFÜHRTE PRÜFUNG — Server: Schalter, echte Prüfungen je Phase, „Ich habe schon eine US-Gesellschaft“
+//
+// Schalter: fiaon_settings.pruefung_phasen_an (Vorgabe AUS). Aus = jede Seite wie vorher. Zusätzlich je Aufruf ?phasen=1 NUR für die
+// Leitung (Vorschau ohne Speichern).
+// POST /global/angebot/:token/pruef-phase { phase, … } prüft in diesem Moment wirklich: Anschrift gegen den Kartendienst (Photon, derselbe
+// Weg wie die Adressvorschläge), E-Mail-Domäne im DNS, Namensregeln des US-Registers, Rahmen und Laufzeit gegen das Angebot, Vollständigkeit
+// des Vertrags. Was nicht bestätigt ist, kommt als „persoenlich“ zurück — nie als Haken.
+// Es wird hier NICHTS unterschrieben: Das bleibt /annehmen (E-540, unsere Annahme schließt den Vertrag).
+// ═══════════════════════════════════════════════════════════════════════════
+import { sqlPool } from "./db-pool";
+import { berlinToday } from "./fiaon-time";
+import { angebotLesen, angebotStatusAus, verlaufAngebot, type AngebotZeile, type AnnahmeKontext } from "./fiaon-global-angebot";
+import {
+  gebremst, ZU_VIEL, kapitalCZeileFuerToken, kapitalCDatenAus, kapitalCKundenSicht, 
+} from "./fiaon-global-angebot-kapital-c";
+import { kapitalCHeuteCents, kapitalCTeil1TitelFuer, kapitalCAngabenFehlen, kapitalCPflichtFehlen, kapitalCLaufzeitGueltig, kapitalCPlan, kapitalCEur, kapitalCEurCent, kapitalCUsd, type KapitalCParameter } from "@shared/fiaon-global-angebot-kapital-c";
+import {
+  PRUEF_PHASEN_SCHALTER, anschriftGefunden, bestandPruefen, ergebnisBestand, ergebnisGesamt, ergebnisNeu, ergebnisPerson, namenPruefen, type PruefErgebnis,
+} from "@shared/fiaon-pruef-phasen";
+
+type Antwort = { status: number; body: Record<string, unknown> };
+const nein = (status: number, error: string, extra: Record<string, unknown> = {}): Antwort => ({ status, body: { ok: false, error, ...extra } });
+
+let schalterStand: { bis: number; an: boolean } | null = null;
+export async function pruefPhasenAn(): Promise<boolean> {
+  if (schalterStand && schalterStand.bis > Date.now()) return schalterStand.an;
+  const [r] = (await sqlPool`SELECT value FROM fiaon_settings WHERE key = ${PRUEF_PHASEN_SCHALTER} LIMIT 1`.catch(() => [])) as any[];
+  const an = ["1", "an", "true", "ja"].includes(String(r?.value ?? "").trim().toLowerCase());
+  schalterStand = { bis: Date.now() + 20_000, an };
+  return an;
+}
+export async function pruefPhasenSchalten(an: boolean): Promise<boolean> {
+  await sqlPool`
+    INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${PRUEF_PHASEN_SCHALTER}, ${an ? "1" : "0"}, NOW())
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+  schalterStand = null;
+  return pruefPhasenAn();
+}
+/** Für welche Seiten gibt es die Führung? Fassung C mit Prüfvorbehalt, Unternehmer, Angaben vom Kunden — und ohne den Zwei-Stufen-Weg E-550. */
+export function pruefPhasenPasst(par: KapitalCParameter, rohParameter: unknown): boolean {
+  // Hat die Leitung die bestehende Gesellschaft selbst angelegt, bleibt die dafür freigegebene Seite, wie sie ist (E-660).
+  const vonLeitung = !!par.bestand && !((typeof rohParameter === "string" ? JSON.parse(rohParameter) : rohParameter ?? {}) as Roh).vorBestand; // vorBestand steht nur in der Zeile, der Parameter-Filter kennt es nicht
+  return par.pruefVorbehalt === true && par.unternehmer === true && par.datenVomKunden === true && par.pruefAnfrage !== true && !vonLeitung;
+}
+
+async function anschriftPruefen(k: { strasse: string; plz: string; ort: string }): Promise<boolean> {
+  const { adressVorschlaege } = await import("./fiaon-adresse");
+  for (const frage of [`${k.strasse}, ${k.plz} ${k.ort}`, `${k.strasse} ${k.ort}`]) {
+    const r = await adressVorschlaege(frage).catch(() => null);
+    if (r?.ok && anschriftGefunden(k, r.vorschlaege)) return true;
+  }
+  return false;
+}
+async function mailErreichbar(email: string): Promise<boolean> {
+  const domain = String(email ?? "").split("@")[1]?.trim().toLowerCase();
+  if (!domain) return false;
+  const { mailDomain } = await import("./fiaon-mx");
+  const e = await mailDomain(domain).catch(() => "unklar" as const);
+  return e === "mx" || e === "a";
+}
+const hoechstens = <T,>(p: Promise<T>, ms: number, sonst: T): Promise<T> => new Promise((ja) => {
+  const z = setTimeout(() => ja(sonst), ms);
+  p.then((x) => { clearTimeout(z); ja(x); }, () => { clearTimeout(z); ja(sonst); });
+});
+
+/** Der Preis für die Übernahme einer bestehenden Gesellschaft (E-660, wie bei den bisherigen Seiten dieser Art). */
+export const PRUEF_BESTAND_CENTS = 209_900;
+type Roh = Record<string, any>;
+const roh = (z: AngebotZeile): Roh => { const p = (z as any).parameter; if (typeof p === "string") { try { return JSON.parse(p); } catch { return {}; } } return { ...(p ?? {}) }; };
+
+/**
+ * Neue Gesellschaft oder bestehende — die Wahl des Kunden steht im Angebot (Vertrag, Preis und Fingerabdruck folgen ihr). Bestehend: die
+ * Vorgaben der Seiten mit bestehender Gesellschaft (E-506, E-583, E-660). `vorBestand` merkt sich die Werte für den Weg zurück.
+ * Eine Seite, die die Leitung selbst mit bestehender Gesellschaft angelegt hat (ohne `vorBestand`), wird hier nie umgestellt.
+ */
+export function parameterMitGesellschaft(p: Roh, wahl: { name: string; bundesstaat: string; eingetragenAm: string } | null): Roh | null {
+  if (wahl) {
+    if (p.bestand && !p.vorBestand) return null;
+    const vor = p.vorBestand ?? { gruendungCents: p.gruendungCents, fastTrackCents: p.fastTrackCents, fastTrackWahl: p.fastTrackWahl === true, bundesstaat: p.bundesstaat, dueDiligence: p.dueDiligence === true, erfolgBeiAuszahlung: p.erfolgBeiAuszahlung === true };
+    const { erfolgBeiAuszahlung: _weg, ...rest } = p;
+    return {
+      ...rest, vorBestand: vor, gruendungCents: PRUEF_BESTAND_CENTS, fastTrackCents: 0, fastTrackWahl: false, bundesstaat: wahl.bundesstaat, dueDiligence: true,
+      bestand: { name: wahl.name, bundesstaat: wahl.bundesstaat, eingetragenAm: wahl.eingetragenAm, registerNr: "", registerStatus: "", registerStand: "", daten: [], gut: [],
+        ordnung: ["das Operating Agreement in der Fassung, die Bank und Finanzierung brauchen", "die Unterlagen zu Steuernummer (EIN), Register und bisherigen US-Meldungen", "Registered Agent, US-Geschäftsadresse und US-Telefonnummer aus einer Hand"],
+        erfolgBei: "buergschaft" },
+    };
+  }
+  if (!p.bestand || !p.vorBestand) return null;
+  const { bestand: _b, vorBestand: v, dueDiligence: _d, ...rest } = p;
+  return { ...rest, gruendungCents: v.gruendungCents, fastTrackCents: v.fastTrackCents, fastTrackWahl: v.fastTrackWahl === true, bundesstaat: v.bundesstaat,
+    ...(v.dueDiligence ? { dueDiligence: true } : {}), ...(v.erfolgBeiAuszahlung ? { erfolgBeiAuszahlung: true } : {}) };
+}
+
+export async function pruefPhase(token: string, body: any, kontext: AnnahmeKontext): Promise<Antwort> {
+  if (gebremst(`phase-ip:${kontext.ip}`, 60, 15 * 60_000)) return nein(429, ZU_VIEL);
+  const l = await kapitalCZeileFuerToken(token);
+  if ("fehler" in l) return l.fehler;
+  let z = l.z;
+  if (angebotStatusAus(z) !== "offen") return nein(409, "Ihre Prüfung ist schon gestartet. Bitte laden Sie die Seite neu.", { code: "NICHT_OFFEN" });
+  if (kontext.leitung) return nein(403, "Vorschau der Leitung: Hier wird nichts gespeichert.", { code: "VORSCHAU" });
+  if (String(body?.falle ?? "").trim()) return nein(400, "Bitte laden Sie die Seite neu.");
+  let d = kapitalCDatenAus(z);
+  if (!pruefPhasenPasst(d.parameter, z.parameter)) return nein(409, "Bitte laden Sie die Seite neu.", { code: "NICHT_VORGESEHEN" });
+  const heute = berlinToday();
+  const fertig = async (ergebnis: PruefErgebnis, sicht = false): Promise<Antwort> => ({
+    status: 200, body: { ok: true, ergebnis, ...(sicht ? { sicht: (await kapitalCKundenSicht(token, z)).body } : {}) },
+  });
+
+  if (body?.phase === "person") {
+    if (kapitalCAngabenFehlen(d)) return nein(409, "Bitte tragen Sie zuerst Ihre Angaben ein.", { code: "ANGABEN" });
+    // Diese Prüfung ist ein Geschäft unter Unternehmern: Der Vertrag, den der Kunde am Ende liest und unterschreibt, sagt es offen (Ziffer 10).
+    if ((d.parameter as Roh).ohneWiderruf !== true) {
+      const [frei] = (await sqlPool`
+        UPDATE fiaon_global_angebote SET parameter = ${sqlPool.json({ ...roh(z), ohneWiderruf: true } as any)}, updated_at = NOW()
+         WHERE id = ${z.id} AND status = 'offen' AND gueltig_bis >= ${heute}::date AND updated_at::text = ${String(z.updated_at_txt)}
+         RETURNING id`) as any[];
+      if (!frei) return nein(409, "Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.", { code: "GEAENDERT" });
+      await verlaufAngebot(Number(z.id), "Kunde (Prüfungsseite)", "Prüfung begonnen: Vertragsfassung unter Unternehmern, ohne Widerrufsrecht", { ip: kontext.ip });
+      z = (await angebotLesen({ id: Number(z.id) })) ?? z;
+      d = kapitalCDatenAus(z);
+    }
+    const [anschrift, mail] = await Promise.all([
+      hoechstens(anschriftPruefen(d.kunde), 5000, false), hoechstens(mailErreichbar(d.kunde.email), 4000, false),
+    ]);
+    return fertig(ergebnisPerson({ land: d.kunde.land, anschrift, mail }), true);
+  }
+
+  if (body?.phase === "gesellschaft") {
+    const mitBestand = body?.art === "bestand";
+    let ergebnis: PruefErgebnis; let neuPar: Roh | null = null; let vermerk = "";
+    if (mitBestand) {
+      const b = bestandPruefen(body?.bestand, heute);
+      if (!b.ok) return nein(400, b.error, { code: "BESTAND", feld: b.feld });
+      ergebnis = ergebnisBestand({ name: b.wahl.name, staat: b.wahl.bundesstaat, monate: b.monate });
+      neuPar = parameterMitGesellschaft(roh(z), b.wahl);
+      vermerk = `Bestehende US-Gesellschaft gewählt: ${b.wahl.name}, ${b.wahl.bundesstaat}, eingetragen ${b.wahl.eingetragenAm.slice(0, 7)} (Angabe des Kunden, Registerauszug noch ziehen); erste Zahlung ${kapitalCEur(PRUEF_BESTAND_CENTS)}`;
+    } else {
+      const n = namenPruefen(body?.llc);
+      if (!n.ok) return nein(400, n.error, { code: "LLC", feld: n.feld });
+      neuPar = parameterMitGesellschaft(roh(z), null);
+      vermerk = "Neue US-Gesellschaft gewählt (vorher: bestehende)";
+      ergebnis = ergebnisNeu({ name: n.name, staat: String(neuPar?.bundesstaat ?? d.parameter.bundesstaat), ausweich: n.ausweich });
+    }
+    if (neuPar) {
+      const [frei] = (await sqlPool`
+        UPDATE fiaon_global_angebote SET parameter = ${sqlPool.json(neuPar as any)}, updated_at = NOW()
+         WHERE id = ${z.id} AND status = 'offen' AND gueltig_bis >= ${heute}::date AND updated_at::text = ${String(z.updated_at_txt)}
+         RETURNING id`) as any[];
+      if (!frei) return nein(409, "Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.", { code: "GEAENDERT" });
+      await verlaufAngebot(Number(z.id), "Kunde (Prüfungsseite)", vermerk, { ip: kontext.ip });
+      z = (await angebotLesen({ id: Number(z.id) })) ?? z;
+      d = kapitalCDatenAus(z);
+      // Aus Teil 1 entstehen Bestellung und Rechnung: Betrag und Titel ziehen mit, sonst käme die Rechnung über den alten Preis.
+      await sqlPool`UPDATE fiaon_global_angebot_teile SET betrag_cents = ${kapitalCHeuteCents(d.parameter)}, titel = ${kapitalCTeil1TitelFuer(d.parameter, true)}
+                     WHERE angebot_id = ${z.id} AND nr = 1 AND bestell_ref IS NULL`;
+    }
+    return fertig(ergebnis, true);
+  }
+
+  if (body?.phase === "gesamt") {
+    const jahre = Number(body?.laufzeitJahre);
+    if (!kapitalCLaufzeitGueltig(jahre, d.parameter)) return nein(400, "Bitte wählen Sie Ihre Laufzeit.", { code: "LAUFZEIT" });
+    const fehlt = kapitalCPflichtFehlen(d);
+    if (fehlt.length) return nein(409, kapitalCAngabenFehlen(d) ? "Bitte tragen Sie zuerst Ihre Angaben ein." : "Wir vervollständigen Ihre Unterlagen gerade und melden uns gleich bei Ihnen.", { code: kapitalCAngabenFehlen(d) ? "ANGABEN" : "PFLICHTFELDER" });
+    const b = d.parameter.bestand ?? null;
+    let gesellschaft = b?.name ?? "";
+    if (!b) { const n = namenPruefen(body?.llc); if (!n.ok) return nein(400, n.error, { code: "LLC", feld: n.feld }); gesellschaft = n.name; }
+    const w = d.parameter.rahmenWahl;
+    return fertig(ergebnisGesamt({
+      name: `${d.kunde.vorname} ${d.kunde.nachname}`, gesellschaft, bestand: !!b, betrag: w ? kapitalCUsd(w.gewaehltUsd) : kapitalCEur(d.parameter.betragCents), jahre,
+      rate: kapitalCEurCent(kapitalCPlan(d.parameter, jahre).monatsrateCents), offen: 0,
+    }));
+  }
+  return nein(400, "Bitte laden Sie die Seite neu.");
+}

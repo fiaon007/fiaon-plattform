@@ -1,0 +1,533 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// E-662 (Justin 29.12.2026): DIE GEFÜHRTE PRÜFUNG — /business/pruefung/<token> und /business/angebot/<token>, solange der Schalter an ist
+//
+// Eine Frage je Bildschirm: Person → Anschrift → Gesellschaft (neu oder bestehend) → Kapital → Gesamtprüfung → eine Unterschrift.
+// Nach jeder Phase läuft eine sichtbare Prüfung; die Haken kommen vom Server (server/lib/fiaon-pruef-phasen.ts) und stehen nur für
+// wirklich Geprüftes. Speichern, Rahmen und Unterschrift nutzen die bestehenden Wege der Fassung C (kapital-angaben, kapital-rahmen,
+// annehmen) — derselbe Vertrag, derselbe Fingerabdruck, dieselbe Annahme durch uns. „Alles auf einer Seite“ führt zur bisherigen Seite.
+// Jede Phase ist eine <section aria-label id="phase-…">: so misst useAngebotLesen von selbst, wer wo wie lange war.
+// ═══════════════════════════════════════════════════════════════════════════
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  kapitalCEur, kapitalCEurCent, kapitalCLaufzeiten, kapitalCPlan, kapitalCRahmenEuroCents, kapitalCStaffelHonorarCents, kapitalCUsd,
+  type KapitalCAnnahmeEingabe, type KapitalCKundenSicht,
+} from "@shared/fiaon-global-angebot-kapital-c";
+import { BEGLEIT_LLC_TEXTE, llcNameFehler, llcVollname, type BegleitLlcWahl } from "@shared/fiaon-global-angebot-begleit";
+import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
+import { PRUEF_LEISTE, PRUEF_TEXTE as T, US_STAATEN, namensVorschlaege, type PruefErgebnis } from "@shared/fiaon-pruef-phasen";
+import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
+import { hotlineFuer } from "@shared/fiaon-firma";
+import UnterschriftFeld, { type UnterschriftStand } from "@/components/angebot-firma/UnterschriftFeld";
+import VertragsLeser from "@/components/angebot-firma/VertragsLeser";
+import "@/styles/global-angebot-firma.css";
+import "@/styles/business-pruefung-phasen.css";
+
+type Schritt = "start" | "person" | "anschrift" | "gesellschaft" | "kapital" | "unterschrift";
+const FOLGE: Schritt[] = ["start", "person", "anschrift", "gesellschaft", "kapital", "unterschrift"];
+/** Welche Nummer der Leiste gehört zum Schritt? (−1 = Start) */
+const LEISTE: Record<Schritt, number> = { start: -1, person: 0, anschrift: 0, gesellschaft: 1, kapital: 2, unterschrift: 3 };
+/** Was die Prüfung zeigt, bis der Server antwortet. */
+const LAEUFT: Record<"person" | "gesellschaft" | "kapital", string[]> = {
+  person: ["Angaben werden geprüft", "Anschrift wird abgeglichen", "E-Mail-Adresse wird geprüft", "Wohnsitz wird geprüft"],
+  gesellschaft: ["Schreibweise wird geprüft", "Geschützte Begriffe werden gesucht", "Bundesstaat wird zugeordnet"],
+  kapital: ["Person", "Gesellschaft", "Kapital", "Monatsrate", "Unterlagen"],
+};
+const TITEL_LAUF = { person: "Wir prüfen Ihre Angaben", gesellschaft: "Wir prüfen Ihre Gesellschaft", kapital: T.gesamt.titel } as const;
+type Lauf = { art: "person" | "gesellschaft" | "kapital"; ergebnis: PruefErgebnis | null };
+type Werte = NonNullable<KapitalCKundenSicht["angaben"]>["werte"];
+type Vorschlag = { strasse: string; plz: string; ort: string; land: "DE" | "AT" | "CH"; vollstaendig: boolean };
+
+const ruhigeBewegung = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const isoZuDe = (iso: string) => { const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
+const deZuIso = (de: string) => { const m = de.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""; };
+/** „14031988“ → „14.03.1988“ beim Tippen; wer Punkte selbst setzt oder löscht, wird nicht gestört. */
+const datumTippen = (neu: string, alt: string) => {
+  if (neu.length < alt.length) return neu;
+  const z = neu.replace(/[^\d.]/g, "");
+  if (/\.\d{0,1}\./.test(z) || /^\d\./.test(z)) return z.slice(0, 10);
+  const n = z.replace(/\D/g, "").slice(0, 8);
+  return n.length > 4 ? `${n.slice(0, 2)}.${n.slice(2, 4)}.${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}.${n.slice(2)}` : n;
+};
+
+function Haken({ groesse = 12 }: { groesse?: number }) {
+  return <svg width={groesse} height={groesse} viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.8 9 10 3.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+/** Ein Eingabefeld mit Beschriftung und Fehlerzeile. */
+function Feld({ id, titel, fehler, breit, children }: { id: string; titel: string; fehler?: string | null; breit?: boolean; children: ReactNode }) {
+  return (
+    <div className={`ph-feld${breit ? " breit" : ""}${fehler ? " fehlt" : ""}`}>
+      <label htmlFor={id}>{titel}</label>
+      {children}
+      {fehler && <p className="ph-feld-fehler" id={`${id}-f`}>{fehler}</p>}
+    </div>
+  );
+}
+
+/** Straße mit Vorschlägen beim Tippen (dieselbe Quelle wie im Antrag). */
+function Anschrift({ wert, land, fehler, onTippen, onWahl }: { wert: string; land: string; fehler: string | null; onTippen: (v: string) => void; onWahl: (v: Vorschlag, strasse: string) => void }) {
+  const [liste, setListe] = useState<Vorschlag[]>([]);
+  const [aktiv, setAktiv] = useState(-1);
+  const zeit = useRef<number | null>(null);
+  const ab = useRef<AbortController | null>(null);
+  useEffect(() => () => { if (zeit.current) window.clearTimeout(zeit.current); ab.current?.abort(); }, []);
+  const suchen = (q: string) => {
+    if (zeit.current) window.clearTimeout(zeit.current);
+    if (q.trim().length < 3) { setListe([]); return; }
+    zeit.current = window.setTimeout(async () => {
+      ab.current?.abort(); const c = new AbortController(); ab.current = c;
+      try {
+        const r = await fetch(`/api/fiaon/adresse?q=${encodeURIComponent(q.trim())}&land=${encodeURIComponent(land || "DE")}`, { signal: c.signal });
+        const j = await r.json().catch(() => null);
+        const l: Vorschlag[] = Array.isArray(j?.vorschlaege) ? j.vorschlaege.slice(0, 5) : [];
+        setListe(l); setAktiv(l.length ? 0 : -1);
+      } catch { /* weitertippen geht immer */ }
+    }, 180);
+  };
+  const nehmen = (v: Vorschlag) => {
+    const nr = wert.match(/\s(\d+\s?[a-zA-Z]?(?:[/-]\d+)?)\s*$/);
+    onWahl(v, v.vollstaendig ? v.strasse : nr ? `${v.strasse} ${nr[1].trim()}` : `${v.strasse} `);
+    setListe([]);
+  };
+  return (
+    <Feld id="ph-strasse" titel={T.person.strasse} fehler={fehler} breit>
+      <input id="ph-strasse" value={wert} autoComplete="street-address" maxLength={160} role="combobox" aria-autocomplete="list" aria-expanded={liste.length > 0} aria-controls="ph-strasse-liste"
+        aria-invalid={!!fehler || undefined} aria-describedby={fehler ? "ph-strasse-f" : undefined}
+        onChange={(e) => { onTippen(e.target.value); suchen(e.target.value); }} onBlur={() => window.setTimeout(() => setListe([]), 150)}
+        onKeyDown={(e) => {
+          if (!liste.length) return;
+          if (e.key === "ArrowDown") { e.preventDefault(); setAktiv((a) => Math.min(a + 1, liste.length - 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setAktiv((a) => Math.max(a - 1, 0)); }
+          else if (e.key === "Enter" && aktiv >= 0) { e.preventDefault(); nehmen(liste[aktiv]); }
+          else if (e.key === "Escape") setListe([]);
+        }} />
+      {liste.length > 0 && (
+        <ul className="ph-vorschlaege" id="ph-strasse-liste" role="listbox">
+          {liste.map((v, i) => (
+            <li key={`${v.strasse}|${v.plz}|${v.ort}`} role="option" aria-selected={i === aktiv} className={i === aktiv ? "aktiv" : ""} onMouseDown={(e) => { e.preventDefault(); nehmen(v); }}>
+              <b>{v.strasse}</b><span>{[v.plz, v.ort].filter(Boolean).join(" ")}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Feld>
+  );
+}
+
+/**
+ * DIE PRÜFUNG, SICHTBAR: ein Ring, der sich mit jedem Punkt schließt, darunter die Punkte. Sie laufen an, sobald der Schritt abgeschickt
+ * ist; ihren Haken bekommen sie erst mit der Antwort des Servers, einer nach dem anderen.
+ */
+function PruefLauf({ lauf, knopf, onWeiter }: { lauf: Lauf; knopf: string; onWeiter: () => void }) {
+  const [fertig, setFertig] = useState(0);
+  const punkte = lauf.ergebnis?.punkte ?? null;
+  const zeilen = punkte ? punkte.map((p) => p.laeuft) : LAEUFT[lauf.art];
+  const alle = !!punkte && fertig >= punkte.length;
+  const weiter = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!punkte || fertig >= punkte.length) return;
+    if (ruhigeBewegung()) { setFertig(punkte.length); return; }
+    const z = window.setTimeout(() => setFertig((n) => n + 1), fertig === 0 ? 700 : 620);
+    return () => window.clearTimeout(z);
+  }, [punkte, fertig]);
+  useEffect(() => { if (alle) weiter.current?.focus({ preventScroll: true }); }, [alle]);
+  const anteil = alle ? 1 : fertig / Math.max(1, zeilen.length);
+  const u = 2 * Math.PI * 54;
+  return (
+    <div className={`ph-lauf${alle ? " fertig" : ""}`} data-fiaon="pruef-lauf">
+      <div className="ph-ring" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <defs><linearGradient id="ph-ring-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#288dfa" /><stop offset="1" stopColor="#1d4ed8" /></linearGradient></defs>
+          <circle className="ph-ring-bahn" cx="60" cy="60" r="54" />
+          <circle className="ph-ring-licht" cx="60" cy="60" r="54" />
+          <circle className="ph-ring-stand" cx="60" cy="60" r="54" stroke="url(#ph-ring-farbe)" strokeDasharray={u} strokeDashoffset={u * (1 - anteil)} />
+          <path className="ph-ring-haken" d="M41 61.5 54.5 75 80 47.5" />
+        </svg>
+      </div>
+      <h1 className="ph-titel klein" aria-live="polite">{alle ? lauf.ergebnis!.titel : TITEL_LAUF[lauf.art]}</h1>
+      <p className="ph-text">{alle ? lauf.ergebnis!.satz : lauf.art === "kapital" ? T.gesamt.text : "Das dauert nur einen Moment."}</p>
+      <ul className="ph-punkte">
+        {zeilen.map((z, i) => {
+          const da = !!punkte && i < fertig; const p = punkte?.[i];
+          return (
+            <li key={i} className={da ? (p!.stand === "gut" ? "gut" : "offen") : i === fertig ? "laeuft" : ""}>
+              <span className="ph-punkt" aria-hidden="true">{da && p!.stand === "gut" ? <Haken /> : null}</span>
+              <span>{da ? p!.text : z}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" ref={weiter} className="ph-knopf" onClick={onWeiter} disabled={!alle} data-fiaon="pruef-weiter">{knopf}</button>
+    </div>
+  );
+}
+
+export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAngenommen, onNeuLaden }: {
+  sicht: KapitalCKundenSicht; token: string; onAngenommen: (antwort: unknown) => void; onNeuLaden: () => void;
+}) {
+  const [neu, setNeu] = useState<KapitalCKundenSicht | null>(null);
+  useEffect(() => { setNeu(null); }, [vomServer]);
+  const sicht = neu ?? vomServer;
+  const S = sicht.seite, A = sicht.annahme, k = sicht.konditionen, RA = sicht.rahmen ?? null, BS = sicht.phasen?.bestand ?? null;
+  const api = `/api/fiaon/global/angebot/${encodeURIComponent(token)}`;
+  const nurSchau = !!sicht.vorschauLeitung;
+  const selbstBestand = sicht.phasen?.selbstBestand !== false;
+
+  // ── Der Stand im Browser: Name der Gesellschaft, Laufzeit und Schritt überleben ein Schließen der Seite (nie Personendaten) ──
+  const merk = `fiaon-pruefung-${sicht.ref}`;
+  const alt = useMemo(() => { try { return JSON.parse(window.localStorage.getItem(merk) || "null") as { schritt?: Schritt; llc?: BegleitLlcWahl; jahre?: number; ft?: boolean } | null; } catch { return null; } }, [merk]);
+
+  const [schritt, setSchritt] = useState<Schritt>("start");
+  const [lauf, setLauf] = useState<Lauf | null>(null);
+  const [sendet, setSendet] = useState(false);
+  const [fehler, setFehler] = useState("");
+  const [feldFehler, setFeldFehler] = useState<Record<string, string>>({});
+  const [falle, setFalle] = useState("");
+
+  const AG = sicht.angaben;
+  const [werte, setWerte] = useState<Werte>(() => ({ vorname: "", nachname: "", geburtsdatum: "", geburtsort: "", staatsangehoerigkeit: "", strasse: "", plz: "", ort: "", land: "DE", ...(AG?.werte ?? {}) }) as Werte);
+  const [geboren, setGeboren] = useState(() => isoZuDe(AG?.werte.geburtsdatum ?? ""));
+  const [art, setArt] = useState<"neu" | "bestand" | null>(BS ? "bestand" : alt?.llc?.wunsch ? "neu" : null);
+  const [llc, setLlc] = useState<BegleitLlcWahl>(() => (BS ? null : alt?.llc ?? sicht.llcVorschlag) ?? { wunsch: "", alternative1: "", alternative2: "" });
+  const [ausweichAuf, setAusweichAuf] = useState(!!alt?.llc?.alternative1);
+  const [bestand, setBestand] = useState({ name: BS?.name ?? "", bundesstaat: BS?.bundesstaat ?? "", eingetragenAm: "" });
+  const [usd, setUsd] = useState<number>(RA?.gewaehltUsd ?? 0);
+  useEffect(() => { if (RA) setUsd(RA.gewaehltUsd); }, [RA?.gewaehltUsd]); // eslint-disable-line react-hooks/exhaustive-deps
+  const laufzeiten = kapitalCLaufzeiten(k);
+  const [jahre, setJahre] = useState<number>(alt?.jahre && laufzeiten.includes(alt.jahre) ? alt.jahre : k.laufzeitVorschlagJahre);
+  const F = S.fastTrack ?? null;
+  const [ft, setFt] = useState<boolean>(alt?.ft === true);
+  const [sofort, setSofort] = useState(false);
+  const [sig, setSig] = useState<UnterschriftStand>({ da: false, eingabe: null });
+  const [zeigeFehlt, setZeigeFehlt] = useState(false);
+  const [allesAuf, setAllesAuf] = useState(false);
+  const [textAuf, setTextAuf] = useState<"info" | "widerruf" | null>(null);
+  const leser = useRef<((anker: string | null) => void) | null>(null);
+  const kopf = useRef<HTMLDivElement>(null);
+
+  const schonDa = !!AG && !AG.fehlen;
+  const wiederDa = schonDa && !!alt?.schritt && alt.schritt !== "start";
+  useEffect(() => { if (schritt === "start") return; try { window.localStorage.setItem(merk, JSON.stringify({ schritt, llc, jahre, ft })); } catch { /* ohne Speicher geht es auch */ } }, [merk, schritt, llc, jahre, ft]);
+
+  // ── Der Zurück-Knopf des Handys geht einen Schritt zurück statt aus der Seite ──
+  const laufDa = useRef<Schritt | null>(null);
+  useEffect(() => { laufDa.current = lauf ? schritt : null; }, [lauf, schritt]);
+  const gehe = useCallback((s: Schritt, ersetzen = false) => {
+    setLauf(null); setFehler(""); setFeldFehler({}); setSchritt(s);
+    try { window.history[ersetzen ? "replaceState" : "pushState"]({ phasenSchritt: s }, ""); } catch { /* egal */ }
+  }, []);
+  useEffect(() => {
+    try { window.history.replaceState({ phasenSchritt: "start" }, ""); } catch { /* egal */ }
+    const h = (e: PopStateEvent) => {
+      // „Zurück“ während oder nach einem Prüflauf schließt nur den Lauf: Der Kunde steht wieder in demselben Schritt.
+      if (laufDa.current) { window.history.pushState({ phasenSchritt: laufDa.current }, ""); setLauf(null); setFehler(""); return; }
+      const s = (e.state as { phasenSchritt?: Schritt } | null)?.phasenSchritt; if (s) { setLauf(null); setFehler(""); setFeldFehler({}); setSchritt(s); } };
+    window.addEventListener("popstate", h);
+    return () => window.removeEventListener("popstate", h);
+  }, []);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "auto" }); kopf.current?.focus({ preventScroll: true }); }, [schritt, !!lauf]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const vorher = document.title; document.title = T.seitenTitel;
+    let r = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]'); const frisch = !r;
+    if (!r) { r = document.createElement("meta"); r.name = "robots"; document.head.appendChild(r); }
+    const rv = r.content; r.content = "noindex, nofollow";
+    document.documentElement.classList.add("fg-dokument", "ph-dokument");
+    return () => { document.title = vorher; if (frisch) r!.remove(); else r!.content = rv; document.documentElement.classList.remove("fg-dokument", "ph-dokument"); };
+  }, []);
+
+  const schicken = async (pfad: string, body: Record<string, unknown>): Promise<{ ok: boolean; j: any }> => {
+    try {
+      const r = await fetch(`${api}/${pfad}`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, falle }) });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j?.ok) return { ok: true, j };
+      return { ok: false, j: j ?? { error: T.allgemein } };
+    } catch { return { ok: false, j: { error: T.netz } }; }
+  };
+  const FELD: Record<string, string> = { wunsch: "wunsch", alternative1: "alternative1", alternative2: "alternative2" };
+  const scheitern = (j: any) => { setLauf(null); if (j?.feld) setFeldFehler({ [FELD[j.feld] ?? j.feld]: String(j.error) }); else setFehler(String(j?.error || T.allgemein)); };
+
+  // ── Schritt 1: Person ──
+  const personWeiter = (e: FormEvent) => {
+    e.preventDefault();
+    const f: Record<string, string> = {};
+    if (werte.vorname.trim().length < 2) f.vorname = "Bitte tragen Sie Ihren Vornamen ein.";
+    if (werte.nachname.trim().length < 2) f.nachname = "Bitte tragen Sie Ihren Nachnamen ein.";
+    const iso = deZuIso(geboren); const heute = new Date();
+    if (!iso || Number.isNaN(Date.parse(iso)) || isoZuDe(iso) !== isoZuDe(new Date(`${iso}T12:00:00Z`).toISOString().slice(0, 10))) f.geburtsdatum = "Bitte im Format TT.MM.JJJJ.";
+    else if (iso > `${heute.getFullYear() - 18}-${String(heute.getMonth() + 1).padStart(2, "0")}-${String(heute.getDate()).padStart(2, "0")}`) f.geburtsdatum = "Die Prüfung ist ab 18 Jahren möglich.";
+    setFeldFehler(f);
+    if (Object.keys(f).length) { document.getElementById(`ph-${Object.keys(f)[0]}`)?.focus(); return; }
+    setWerte((w) => ({ ...w, geburtsdatum: iso }));
+    gehe("anschrift");
+  };
+  const anschriftWeiter = async (e: FormEvent) => {
+    e.preventDefault();
+    if (sendet) return;
+    const f: Record<string, string> = {};
+    if (!/\d/.test(werte.strasse) || werte.strasse.trim().length < 4) f.strasse = "Bitte Straße und Hausnummer eintragen.";
+    if (!/^\d{4,5}$/.test(werte.plz.trim())) f.plz = "Bitte prüfen.";
+    if (werte.ort.trim().length < 2) f.ort = "Bitte den Ort eintragen.";
+    setFeldFehler(f); setFehler("");
+    if (Object.keys(f).length) { document.getElementById(`ph-${Object.keys(f)[0]}`)?.focus(); return; }
+    if (nurSchau) { setFehler(T.vorschau); return; }
+    setSendet(true); setLauf({ art: "person", ergebnis: null });
+    const a = await schicken("kapital-angaben", { ...werte });
+    if (!a.ok) {
+      setSendet(false); scheitern(a.j);
+      if (["vorname", "nachname", "geburtsdatum"].includes(String(a.j?.feld))) setSchritt("person");
+      return;
+    }
+    setNeu(a.j as KapitalCKundenSicht);
+    const p = await schicken("pruef-phase", { phase: "person" });
+    setSendet(false);
+    if (!p.ok) { scheitern(p.j); return; }
+    setLauf({ art: "person", ergebnis: p.j.ergebnis });
+  };
+
+  // ── Schritt 2: Gesellschaft ──
+  const wunschFehler = llcNameFehler(llc.wunsch, true);
+  const gesellschaftWeiter = async (e: FormEvent) => {
+    e.preventDefault();
+    if (sendet || !art) return;
+    const fest = !!BS && !selbstBestand;
+    if (art === "neu" && wunschFehler) { setFeldFehler({ wunsch: wunschFehler }); document.getElementById("ph-wunsch")?.focus(); return; }
+    if (nurSchau) { setFehler(T.vorschau); return; }
+    if (fest || (art === "bestand" && BS && bestand.name === BS.name && bestand.bundesstaat === BS.bundesstaat && !bestand.eingetragenAm)) { gehe("kapital"); return; }
+    setFeldFehler({}); setFehler(""); setSendet(true); setLauf({ art: "gesellschaft", ergebnis: null });
+    const r = await schicken("pruef-phase", { phase: "gesellschaft", art, ...(art === "neu" ? { llc } : { bestand }) });
+    setSendet(false);
+    if (!r.ok) { scheitern(r.j); return; }
+    if (r.j.sicht) setNeu(r.j.sicht as KapitalCKundenSicht);
+    setLauf({ art: "gesellschaft", ergebnis: r.j.ergebnis });
+  };
+
+  // ── Schritt 3: Kapital ──
+  const cents = RA ? kapitalCRahmenEuroCents(usd, k.kursUsdJeEur) : k.betragCents;
+  const plan = useMemo(() => kapitalCPlan({ ...k, betragCents: cents }, jahre), [k, cents, jahre]);
+  const kapitalWeiter = async (e: FormEvent) => {
+    e.preventDefault();
+    if (sendet) return;
+    if (nurSchau) { setFehler(T.vorschau); return; }
+    setFehler(""); setSendet(true); setLauf({ art: "kapital", ergebnis: null });
+    if (RA && usd !== RA.gewaehltUsd) {
+      const r = await schicken("kapital-rahmen", { usd });
+      if (!r.ok) { setSendet(false); scheitern(r.j); return; }
+      setNeu(r.j as KapitalCKundenSicht); setSig({ da: false, eingabe: null });
+    }
+    const g = await schicken("pruef-phase", { phase: "gesamt", laufzeitJahre: jahre, ...(BS ? {} : { llc }) });
+    setSendet(false);
+    if (!g.ok) {
+      scheitern(g.j);
+      if (g.j?.code === "ANGABEN") gehe("person", true);
+      if (g.j?.code === "LLC") { setSchritt("gesellschaft"); setArt("neu"); }
+      return;
+    }
+    setLauf({ art: "kapital", ergebnis: g.j.ergebnis });
+  };
+
+  // ── Schritt 4: Unterschrift ──
+  const starten = async () => {
+    if (sendet) return;
+    if (nurSchau) { setFehler(T.vorschau); return; }
+    if (!sicht.annahmeBereit) { setFehler(sicht.gesperrtGrund || A.gesperrt); return; }
+    if ((!sofort && !S.widerruf.aus) || !sig.da || !sig.eingabe) {
+      setZeigeFehlt(true); setFehler(!sig.da ? A.unterschrift.fehlt : "Bitte setzen Sie noch den Haken.");
+      document.getElementById(!sig.da ? "gaf-unterschrift" : "ph-sofort")?.scrollIntoView({ block: "center", behavior: ruhigeBewegung() ? "auto" : "smooth" });
+      return;
+    }
+    setSendet(true); setFehler("");
+    const eingabe: KapitalCAnnahmeEingabe = { textHash: sicht.textHash, llc, laufzeitJahre: jahre, gelesen: true, sofortBeginn: true, unterschrift: sig.eingabe, ...(F ? { fastTrack: ft } : {}) };
+    const r = await schicken("annehmen", eingabe as unknown as Record<string, unknown>);
+    setSendet(false);
+    if (r.ok) { try { window.localStorage.removeItem(merk); } catch { /* egal */ } onAngenommen(r.j); return; }
+    if (r.j?.code === "GEAENDERT") { onNeuLaden(); setFehler("Ihre Unterlagen haben sich eben aktualisiert. Bitte tippen Sie noch einmal auf den Knopf."); return; }
+    setFehler(String(r.j?.error || T.allgemein));
+  };
+
+  const nr = LEISTE[schritt];
+  const hotline = hotlineFuer(werte.land || "DE");
+  const zeilen = (F && sicht.uebersichtJe ? sicht.uebersichtJe[ft ? "mit" : "ohne"] : sicht.uebersicht).zeilen;
+  const heuteCents = F ? (ft ? F.heuteCents.mit : F.heuteCents.ohne) : null;
+  const wert = (label: string) => zeilen.find((z) => z.label.startsWith(label))?.wert ?? "";
+  const name = BS ? BS.name : llcVollname(llc.wunsch);
+  const honorar = RA ? kapitalCStaffelHonorarCents(RA.gewaehltUsd, k.kursUsdJeEur, RA.staffel) : null;
+  const honorarZeile = zeilen.find((z) => z.wert.includes("Erfolgshonorar"));
+  const widerruf = useMemo(() => globalWiderrufsbelehrung("de", S.widerruf.hotline ? "hotline" : "alt"), [S.widerruf.hotline]);
+  const tempoText = F?.kaestchen?.text ?? "Fast-Track dazubuchen";
+
+  const zurueck = () => { if (lauf) { setLauf(null); return; } const i = FOLGE.indexOf(schritt); if (i > 0) window.history.back(); };
+
+  return (
+    <div className="ph-seite" data-fiaon="pruefung-phasen" data-schritt={lauf ? `lauf-${lauf.art}` : schritt}>
+      <header className="ph-kopf">
+        <p className="ph-marke">FIAON <i>Global</i></p>
+        {nr >= 0 && (
+          <ol className="ph-leiste" aria-label="Ihre Schritte">
+            {PRUEF_LEISTE.map((l, i) => (
+              <li key={l.phase} className={i < nr || (i === nr && lauf?.ergebnis) ? "da" : i === nr ? "jetzt" : ""} aria-current={i === nr ? "step" : undefined}><span className="ph-leiste-strich" aria-hidden="true" /><span className="ph-leiste-text">{l.kurz}</span></li>
+            ))}
+          </ol>
+        )}
+      </header>
+
+      <main className="ph-mitte" ref={kopf} tabIndex={-1}>
+        <input className="ph-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} name="firma_webseite" />
+
+        {lauf ? (
+          <section className="ph-karte" id={`phase-pruefung-${lauf.art}`} aria-label={`Prüfung ${PRUEF_LEISTE[Math.max(0, nr)].kurz}`}>
+            <PruefLauf key={lauf.art} lauf={lauf} knopf={lauf.art === "kapital" ? "Zur Unterschrift" : T.weiter}
+              onWeiter={() => gehe(lauf.art === "person" ? "gesellschaft" : lauf.art === "gesellschaft" ? "kapital" : "unterschrift")} />
+          </section>
+        ) : schritt === "start" ? (
+          <section className="ph-karte ph-start" id="phase-start" aria-label="Start der Prüfung">
+            <p className="ph-auge">{T.start.auge} · {sicht.ref}</p>
+            <h1 className="ph-titel">{sicht.kundeAnrede.replace(/,\s*$/, "")},<br />{T.start.titel.charAt(0).toLowerCase() + T.start.titel.slice(1)}</h1>
+            <p className="ph-text gross">{T.start.text}</p>
+            <ul className="ph-vorschau">{T.start.punkte.map((p, i) => <li key={p} style={{ animationDelay: `${0.35 + i * 0.12}s` }}><span>{i + 1}</span>{p}</li>)}</ul>
+            <button type="button" className="ph-knopf" onClick={() => gehe(wiederDa ? alt!.schritt! : "person")} data-fiaon="pruef-start">{wiederDa ? T.start.weiter : T.start.knopf}</button>
+            <p className="ph-unter">{T.start.dauer}</p>
+          </section>
+        ) : schritt === "person" ? (
+          <section className="ph-karte" id="phase-person" aria-label="Ihre Person">
+            <form onSubmit={personWeiter} noValidate>
+              <h1 className="ph-titel klein">{T.person.titel}</h1><p className="ph-text">{T.person.text}</p>
+              <div className="ph-felder">
+                <Feld id="ph-vorname" titel={T.person.vorname} fehler={feldFehler.vorname}><input id="ph-vorname" value={werte.vorname} autoComplete="given-name" maxLength={80} aria-invalid={!!feldFehler.vorname || undefined} onChange={(e) => setWerte({ ...werte, vorname: e.target.value })} /></Feld>
+                <Feld id="ph-nachname" titel={T.person.nachname} fehler={feldFehler.nachname}><input id="ph-nachname" value={werte.nachname} autoComplete="family-name" maxLength={80} aria-invalid={!!feldFehler.nachname || undefined} onChange={(e) => setWerte({ ...werte, nachname: e.target.value })} /></Feld>
+                <Feld id="ph-geburtsdatum" titel={T.person.geburtsdatum} fehler={feldFehler.geburtsdatum} breit><input id="ph-geburtsdatum" value={geboren} inputMode="numeric" autoComplete="bday" placeholder="TT.MM.JJJJ" maxLength={10} aria-invalid={!!feldFehler.geburtsdatum || undefined} onChange={(e) => setGeboren(datumTippen(e.target.value, geboren))} /></Feld>
+              </div>
+              {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
+              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf">{T.weiter}</button></div>
+            </form>
+          </section>
+        ) : schritt === "anschrift" ? (
+          <section className="ph-karte" id="phase-anschrift" aria-label="Ihre Anschrift">
+            <form onSubmit={anschriftWeiter} noValidate>
+              <h1 className="ph-titel klein">{T.person.adresseTitel}</h1><p className="ph-text">{T.person.adresseText}</p>
+              <div className="ph-laender" role="radiogroup" aria-label={T.person.land}>
+                {(AG?.texte.laender ?? []).map((l) => <button key={l.wert} type="button" role="radio" aria-checked={werte.land === l.wert} className={werte.land === l.wert ? "an" : ""} onClick={() => setWerte({ ...werte, land: l.wert as Werte["land"] })}>{l.text}</button>)}
+              </div>
+              <div className="ph-felder">
+                <Anschrift wert={werte.strasse} land={werte.land} fehler={feldFehler.strasse ?? null} onTippen={(v) => setWerte((w) => ({ ...w, strasse: v }))}
+                  onWahl={(v, strasse) => { setWerte((w) => ({ ...w, strasse, plz: v.plz || w.plz, ort: v.ort, land: v.land })); setFeldFehler({}); }} />
+                <Feld id="ph-plz" titel={T.person.plz} fehler={feldFehler.plz}><input id="ph-plz" value={werte.plz} inputMode="numeric" autoComplete="postal-code" maxLength={5} aria-invalid={!!feldFehler.plz || undefined} onChange={(e) => setWerte({ ...werte, plz: e.target.value })} /></Feld>
+                <Feld id="ph-ort" titel={T.person.ort} fehler={feldFehler.ort}><input id="ph-ort" value={werte.ort} autoComplete="address-level2" maxLength={90} aria-invalid={!!feldFehler.ort || undefined} onChange={(e) => setWerte({ ...werte, ort: e.target.value })} /></Feld>
+              </div>
+              {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
+              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet} data-fiaon="pruef-person">{T.person.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
+            </form>
+          </section>
+        ) : schritt === "gesellschaft" ? (
+          <section className="ph-karte" id="phase-gesellschaft" aria-label="Ihre Gesellschaft">
+            <form onSubmit={gesellschaftWeiter} noValidate>
+              <h1 className="ph-titel klein">{T.gesellschaft.titel}</h1>
+              <div className="ph-wahl" role="radiogroup" aria-label={T.gesellschaft.titel}>
+                {([["neu", T.gesellschaft.neu, T.gesellschaft.neuText], ["bestand", T.gesellschaft.bestand, T.gesellschaft.bestandText]] as const).map(([w, titel, text]) => (
+                  <button key={w} type="button" role="radio" aria-checked={art === w} className={art === w ? "an" : ""} disabled={!selbstBestand && !!BS && w === "neu"} data-fiaon={`pruef-art-${w}`}
+                    onClick={() => { setArt(w); setFeldFehler({}); setFehler(""); }}><span className="ph-wahl-punkt" aria-hidden="true"><Haken /></span><b>{titel}</b><span>{text}</span></button>
+                ))}
+              </div>
+              {art === "neu" && (
+                <div className="ph-auf">
+                  <h2 className="ph-h2">{T.gesellschaft.nameTitel}</h2><p className="ph-text">{T.gesellschaft.nameText}</p>
+                  <Feld id="ph-wunsch" titel={T.gesellschaft.namePlatz} fehler={feldFehler.wunsch ?? (wunschFehler && llc.wunsch && wunschFehler !== BEGLEIT_LLC_TEXTE.kurz ? wunschFehler : null)} breit>
+                    <span className="ph-llc"><input id="ph-wunsch" value={llc.wunsch} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={84} onChange={(e) => { setLlc({ ...llc, wunsch: e.target.value }); setFeldFehler({}); }} /><em aria-hidden="true">LLC</em></span>
+                  </Feld>
+                  <div className="ph-chips" aria-label={T.gesellschaft.vorschlaege}>{namensVorschlaege(werte.nachname).map((v) => <button key={v} type="button" className={llcVollname(llc.wunsch) === llcVollname(v) ? "an" : ""} onClick={() => { setLlc({ ...llc, wunsch: v }); setFeldFehler({}); }}>{v}</button>)}</div>
+                  {!ausweichAuf ? <button type="button" className="ph-link" onClick={() => setAusweichAuf(true)}>{T.gesellschaft.ausweich}</button> : (
+                    <div className="ph-felder ph-auf">
+                      <p className="ph-text breit">{T.gesellschaft.ausweichText}</p>
+                      <Feld id="ph-alternative1" titel={T.gesellschaft.ausweich1} fehler={feldFehler.alternative1}><input id="ph-alternative1" value={llc.alternative1} autoComplete="off" maxLength={84} onChange={(e) => setLlc({ ...llc, alternative1: e.target.value })} /></Feld>
+                      <Feld id="ph-alternative2" titel={T.gesellschaft.ausweich2} fehler={feldFehler.alternative2}><input id="ph-alternative2" value={llc.alternative2} autoComplete="off" maxLength={84} onChange={(e) => setLlc({ ...llc, alternative2: e.target.value })} /></Feld>
+                    </div>
+                  )}
+                </div>
+              )}
+              {art === "bestand" && (
+                <div className="ph-auf">
+                  <h2 className="ph-h2">{T.gesellschaft.bestandTitel}</h2>
+                  {BS && !selbstBestand ? <p className="ph-fest">{BS.name}<span>{BS.bundesstaat}</span></p> : (
+                    <div className="ph-felder">
+                      <Feld id="ph-bestandName" titel={T.gesellschaft.bestandName} fehler={feldFehler.bestandName} breit><input id="ph-bestandName" value={bestand.name} placeholder={T.gesellschaft.bestandNamePlatz} autoComplete="organization" maxLength={110} onChange={(e) => setBestand({ ...bestand, name: e.target.value })} /></Feld>
+                      <Feld id="ph-bestandStaat" titel={T.gesellschaft.bestandStaat} fehler={feldFehler.bestandStaat}><select id="ph-bestandStaat" value={bestand.bundesstaat} onChange={(e) => setBestand({ ...bestand, bundesstaat: e.target.value })}><option value="">Bitte wählen</option>{US_STAATEN.map((s) => <option key={s}>{s}</option>)}</select></Feld>
+                      <Feld id="ph-bestandSeit" titel={T.gesellschaft.bestandSeit} fehler={feldFehler.bestandSeit}>
+                        <input id="ph-bestandSeit" inputMode="numeric" placeholder="MM.JJJJ" maxLength={7} value={bestand.eingetragenAm.includes("-") ? bestand.eingetragenAm.split("-").reverse().join(".") : bestand.eingetragenAm}
+                          onChange={(e) => { const n = e.target.value.replace(/\D/g, "").slice(0, 6); const t = n.length > 2 ? `${n.slice(0, 2)}.${n.slice(2)}` : n; setBestand({ ...bestand, eingetragenAm: n.length === 6 ? `${n.slice(2)}-${n.slice(0, 2)}` : t }); }} />
+                      </Feld>
+                    </div>
+                  )}
+                </div>
+              )}
+              {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
+              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet || !art} data-fiaon="pruef-gesellschaft">{T.gesellschaft.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
+            </form>
+          </section>
+        ) : schritt === "kapital" ? (
+          <section className="ph-karte" id="phase-kapital" aria-label="Ihr Kapital">
+            <form onSubmit={kapitalWeiter} noValidate>
+              <h1 className="ph-titel klein">{T.kapital.titel}</h1><p className="ph-text">{RA ? T.kapital.text : "So haben wir es mit Ihnen besprochen."}</p>
+              <p className="ph-betrag"><b>{RA ? kapitalCUsd(usd) : kapitalCEur(cents)}</b>{RA && <span>rund {kapitalCEur(Math.round(cents / 100_000) * 100_000)}</span>}</p>
+              {RA && (
+                <div className="ph-regler">
+                  <input type="range" min={RA.minUsd} max={RA.maxUsd} step={RA.schrittUsd} value={usd} aria-label="Ihr Kapital in US-Dollar" aria-valuetext={kapitalCUsd(usd)} onChange={(e) => setUsd(Number(e.target.value))}
+                    style={{ ["--stand" as string]: `${((usd - RA.minUsd) / Math.max(1, RA.maxUsd - RA.minUsd)) * 100}%` }} />
+                  <p><span>{kapitalCUsd(RA.minUsd)}</span><span>{kapitalCUsd(RA.maxUsd)}</span></p>
+                </div>
+              )}
+              <h2 className="ph-h2">{T.kapital.laufzeit}</h2>
+              <div className="ph-chips ph-jahre" role="radiogroup" aria-label={T.kapital.laufzeit}>
+                {laufzeiten.filter((j) => [5, 7, 10, 12, 15].includes(j) || j === jahre).map((j) => <button key={j} type="button" role="radio" aria-checked={jahre === j} className={jahre === j ? "an" : ""} onClick={() => setJahre(j)}>{j} Jahre</button>)}
+              </div>
+              <div className="ph-rate"><span>{T.kapital.rate}</span><b>{kapitalCEurCent(plan.monatsrateCents)}</b><small>{T.kapital.rateSub(String(k.ratenfreiMonate))}</small></div>
+              {F && (
+                <label className={`ph-zusatz${ft ? " an" : ""}`}><input type="checkbox" checked={ft} onChange={(e) => setFt(e.target.checked)} /><span className="ph-kasten" aria-hidden="true"><Haken /></span><span>{tempoText}</span></label>
+              )}
+              {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
+              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet} data-fiaon="pruef-kapital">{T.kapital.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
+            </form>
+          </section>
+        ) : (
+          <section className="ph-karte ph-ende" id="phase-unterschrift" aria-label="Unterschrift und Start">
+            <p className="ph-auge gut"><Haken /> {T.unterschrift.auge}</p>
+            <h1 className="ph-titel klein">{T.unterschrift.titel}</h1><p className="ph-text">{T.unterschrift.text}</p>
+            <dl className="ph-uebersicht">
+              <div><dt>Sie</dt><dd>{werte.vorname} {werte.nachname}<button type="button" className="ph-link" onClick={() => gehe("person")}>{T.unterschrift.aendern}</button></dd></div>
+              <div><dt>Gesellschaft</dt><dd>{name}<button type="button" className="ph-link" onClick={() => gehe("gesellschaft")}>{T.unterschrift.aendern}</button></dd></div>
+              <div><dt>Kapital</dt><dd>{RA ? kapitalCUsd(RA.gewaehltUsd) : kapitalCEur(cents)} · {jahre} Jahre · {kapitalCEurCent(plan.monatsrateCents)} im Monat<button type="button" className="ph-link" onClick={() => gehe("kapital")}>{T.unterschrift.aendern}</button></dd></div>
+              <div className="geld"><dt>Heute</dt><dd><b>0 €</b></dd></div>
+              <div className="geld"><dt>Wenn wir Sie annehmen</dt><dd><b>{heuteCents != null ? kapitalCEur(heuteCents) : (wert("Fällig mit unserer").match(/[\d.]+\s€/)?.[0] ?? "")}</b>{BS ? "Übernahme, Konto und Karten" : ft ? "Gründung, Konto, Karten und Fast-Track" : "Gründung, Konto und Karten"}</dd></div>
+              {honorarZeile && <div className="geld"><dt>{honorarZeile.label}</dt><dd><b>{honorar != null ? kapitalCEur(honorar) : ""}</b>Erfolgshonorar mit Bürgschaft</dd></div>}
+              <div className="geld"><dt>Ab dem zweiten Jahr</dt><dd><b>{wert("Ab dem zweiten").match(/[\d.]+\s€/)?.[0] ?? ""}</b>Jahresbetreuung je Jahr</dd></div>
+              <div><dt>Ihre Verantwortung</dt><dd>Zahlt Ihre Gesellschaft nicht und springt unsere Bürgin ein, ersetzen Sie ihr den Betrag persönlich.</dd></div>
+            </dl>
+            <button type="button" className="ph-link" aria-expanded={allesAuf} onClick={() => setAllesAuf(!allesAuf)}>{allesAuf ? T.unterschrift.allesZu : T.unterschrift.alles}</button>
+            {allesAuf && <dl className="ph-uebersicht ph-auf fein">{zeilen.map((z) => <div key={z.label}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl>}
+            <div className="ph-lesen">
+              <button type="button" onClick={() => leser.current?.(null)}>{T.unterschrift.lesen}</button>
+              <button type="button" aria-expanded={textAuf === "info"} onClick={() => setTextAuf(textAuf === "info" ? null : "info")}>{T.unterschrift.angaben}</button>
+              {!S.widerruf.aus && <button type="button" aria-expanded={textAuf === "widerruf"} onClick={() => setTextAuf(textAuf === "widerruf" ? null : "widerruf")}>{T.unterschrift.widerruf}</button>}
+            </div>
+            {textAuf === "info" && <dl className="ph-uebersicht ph-auf fein">{S.informationen.zeilen.map((z) => <div key={z.titel}><dt>{z.titel}</dt><dd>{z.text}</dd></div>)}</dl>}
+            {!S.widerruf.aus && textAuf === "widerruf" && <div className="ph-belehrung ph-auf">{widerruf.abschnitte.map((a) => <div key={a.h}><h3>{a.h}</h3>{a.absaetze.map((x) => <p key={x.slice(0, 40)}>{x}</p>)}</div>)}<h3>{widerruf.formular.titel}</h3><p>{widerruf.formular.hinweis}</p><p>{widerruf.formular.an}</p><ul>{widerruf.formular.zeilen.map((z) => <li key={z}>{z}</li>)}</ul></div>}
+            <div className="ph-leser-halter"><VertragsLeser v={S.vertrag} html={sicht.html} annehmen={{ knopf: "Zur Unterschrift", satz: "Ihre Prüfung starten Sie auf der Seite mit Ihrer Unterschrift.", onAnnehmen: () => document.getElementById("gaf-unterschrift")?.scrollIntoView({ block: "center" }) }} pdfs={[{ titel: "Vertrag (PDF)", href: sicht.vertragPdf }]} oeffner={leser} /></div>
+
+            <UnterschriftFeld key={`sig-${sicht.textHash}`} t={A.unterschrift} fehlt={zeigeFehlt && !sig.da} gesperrt={nurSchau} onAenderung={setSig} zusatz={<p className="ph-bestaetigung">{A.gelesenVorsatz} „{A.gelesen}“</p>} />
+            {!S.widerruf.aus && <label id="ph-sofort" className={`ph-zusatz ph-sofort${sofort ? " an" : ""}${zeigeFehlt && !sofort ? " fehlt" : ""}`}><input type="checkbox" checked={sofort} onChange={(e) => setSofort(e.target.checked)} /><span className="ph-kasten" aria-hidden="true"><Haken /></span><span>{A.sofort}</span></label>}
+            {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
+            <button type="button" className={`ph-knopf gross${sendet ? " sendet" : ""}`} onClick={starten} aria-busy={sendet || undefined} data-fiaon="pruef-unterschreiben">{sendet ? A.knopfSendet : A.knopf}</button>
+            <p className="ph-unter">{F && !ft && A.unterKnopfOhne ? A.unterKnopfOhne : A.unterKnopf}</p>
+            <button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button>
+          </section>
+        )}
+      </main>
+
+      <footer className="ph-fuss">
+        <p>{T.hilfe} <a href={`tel:${hotline.tel}`}>{hotline.anzeige}</a></p>
+        <p><a href="?ansicht=alles">{T.ansichtAlles}</a></p>
+        <p>{ANGEBOT_AUFRUF_HINWEIS}</p>
+        <p>FIAON LTD, London · <a href="/impressum?bereich=business">Impressum</a> · <a href="/datenschutz?bereich=business">Datenschutz</a></p>
+      </footer>
+    </div>
+  );
+}

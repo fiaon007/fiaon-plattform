@@ -949,7 +949,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   else if (ausweichFehler && ausweichFeld) fehlt.push({ id: `gkc-oben-${ausweichFeld}`, text: ausweichFehler });
   if (RA && rahmenOffen) fehlt.push({ id: "gkc-rahmen", text: "Ihr gewählter Rahmen wird gerade übernommen — bitte einen Moment." });
   if (F && ft === null) fehlt.push({ id: "gkc-ft", text: A.fehltFastTrack ?? "Bitte wählen Sie: mit oder ohne Fast-Track." });
-  if (!sofort) fehlt.push({ id: "gkc-sofort", text: F ? "Bitte bestätigen Sie, dass wir sofort beginnen (vor Ablauf der Widerrufsfrist)." : "Bitte bestätigen Sie den Fast-Track (Beginn vor Ablauf der Widerrufsfrist)." });
+  if (!sofort && !S.widerruf.aus) fehlt.push({ id: "gkc-sofort", text: F ? "Bitte bestätigen Sie, dass wir sofort beginnen (vor Ablauf der Widerrufsfrist)." : "Bitte bestätigen Sie den Fast-Track (Beginn vor Ablauf der Widerrufsfrist)." });
   if (!sig.da || !sig.eingabe) fehlt.push({ id: "gaf-unterschrift", text: A.unterschrift.fehlt });
   // E-550: Stufe 1 „Zur Prüfung einreichen“ — Angaben, Name, Rahmen und (nur bei den Karten) die Wahl zum Fast-Track; KEINE Unterschrift,
   // KEIN „sofort beginnen“: Das Einreichen ist keine Bestellung.
@@ -1353,7 +1353,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
               <div className="gkc-recht-block" id="widerruf">
                 <h3 className="gaf-h3">{S.widerruf.titel}</h3>
                 <p>{S.widerruf.text}</p>
-                <Klapp auf={widerrufAuf} setAuf={setWiderrufAuf} knopf={S.widerruf.knopf} knopfZu={WORTE.widerrufZu} id="gkc-widerruf-text">
+                {!S.widerruf.aus && <Klapp auf={widerrufAuf} setAuf={setWiderrufAuf} knopf={S.widerruf.knopf} knopfZu={WORTE.widerrufZu} id="gkc-widerruf-text">
                   <div className="gkc-belehrung">
                     {widerruf.abschnitte.map((a) => <div key={a.h}><h4>{a.h}</h4>{a.absaetze.map((x) => <p key={x.slice(0, 40)}>{x}</p>)}</div>)}
                     <h4>{widerruf.formular.titel}</h4>
@@ -1362,7 +1362,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
                     <ul>{widerruf.formular.zeilen.map((z) => <li key={z}>{z}</li>)}</ul>
                     <p className="gaf-fein">{widerruf.formular.fuss}</p>
                   </div>
-                </Klapp>
+                </Klapp>}
               </div>
               <div className="gkc-recht-block" id="informationen">
                 <h3 className="gaf-h3">{S.informationen.titel}</h3>
@@ -1486,13 +1486,13 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
                   <dl>{uebersicht.map((z) => <div key={z.label}><dt>{z.label}</dt><dd>{z.wert}</dd></div>)}</dl>
                 </div>
 
-                <div className={`gaf-annahme-feld gaf-haken gkc-haken${zeig("gkc-sofort") ? " fehlt" : ""}`} role="group">
+                {!S.widerruf.aus && <div className={`gaf-annahme-feld gaf-haken gkc-haken${zeig("gkc-sofort") ? " fehlt" : ""}`} role="group">
                   <label className={`gaf-haken-zeile${sofort ? " an" : ""}`} id="gkc-sofort">
                     <input type="checkbox" checked={sofort} onChange={(e) => setSofort(e.target.checked)} required aria-invalid={(zeig("gkc-sofort") && !sofort) || undefined} aria-describedby="gkc-sofort-unter" />
                     <span className="gaf-haken-kasten" aria-hidden="true"><Zeichen art="haken" groesse={14} /></span>
                     <span><OhneTrennung text={A.sofort} /><small className="gkc-haken-unter" id="gkc-sofort-unter"><OhneTrennung text={A.sofortUnter} /></small></span>
                   </label>
-                </div>
+                </div>}
 
                 {/* Kein Haken „gelesen“ (Runde 2): Die Unterschrift bestätigt den Satz direkt darunter — die drei Wörter führen zum Text. */}
                 <UnterschriftFeld key={`sig-${rahmenAmAngebot ?? "fest"}`} t={A.unterschrift} fehlt={zeig("gaf-unterschrift")} gesperrt={gesperrt} onAenderung={setSig}

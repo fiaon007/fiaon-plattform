@@ -85,7 +85,7 @@ const w = (i: V.VerkaufInteresse[], usd: number, land: V.VerkaufLand, bestand = 
 gleich(w(["kapital"], 150_000, "DE"), "abschluss", "Deutschland mit Kapital: Selbstabschluss");
 gleich(w(["kapital", "karten", "konto", "beratung"], 950_000, "CH"), "abschluss", "Schweiz, 950.000: Selbstabschluss");
 gleich(w(["kapital"], 1_000_000, "DE"), "miami", "1 Mio.: Miami");
-gleich(w(["kapital"], 150_000, "AT"), "vorhaben", "Österreich mit Kapital: persönlich");
+gleich(w(["kapital"], 150_000, "AT"), "abschluss", "Österreich mit Kapital: Selbstabschluss (E-662)");
 gleich(w(["kapital"], 150_000, "ANDERES"), "vorhaben", "anderes Land: persönlich");
 gleich(w(["karten"], 150_000, "DE"), "ohne_kapital", "ohne Kapital: persönlich");
 gleich(w(["karten", "beratung"], 1_000_000, "AT"), "ohne_kapital", "ohne Kapital geht vor Miami und Land");
@@ -293,8 +293,8 @@ const S = await import("../server/lib/fiaon-global-verkauf");
     const miami = await starten(probe, { usd: 1_000_000 });
     gleich(miami.rufe, [{ was: "anfrage", weg: "miami", grundAus: null }], "Probebetrieb, 1 Mio.: der Miami-Weg wie immer");
     gleich(miami.antwort.body.aus, undefined, "Miami-Weg: kein „aus“ in der Antwort");
-    const at = await starten(probe, { land: "AT", leitung: true });
-    gleich(at.rufe, [{ was: "anfrage", weg: "vorhaben", grundAus: null, leitung: true }], "Probebetrieb, Österreich: persönlicher Weg — auch für die Leitung");
+    const at = await starten(probe, { land: "ANDERES", leitung: true });
+    gleich(at.rufe, [{ was: "anfrage", weg: "vorhaben", grundAus: null, leitung: true }], "Probebetrieb, anderes Land: persönlicher Weg — auch für die Leitung");
   }
   { // Tagesgrenze und Deckel gelten weiter (für die Leitung im Probebetrieb und für alle ohne ihn)
     const voll = await starten(probe, { leitung: true, heute: 25 });

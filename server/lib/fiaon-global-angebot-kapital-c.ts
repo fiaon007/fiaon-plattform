@@ -41,6 +41,7 @@
 //     kapitalCReisepassEingang die Aufgabe „Reisepass da“ mit dem Datum an (gerufen aus globalKundenDokument, also für Angebotsseite
 //     und „Mein Auftrag“).
 // ═══════════════════════════════════════════════════════════════════════════
+import { ohneWiderruf, ohneWiderrufTausch } from "../../shared/fiaon-kapital-ohne-widerruf";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { kapitalRuhenLage } from "@shared/fiaon-global-angebot-kapital-ruhen";
 import { garantieAufgehobenAus, GARANTIE_AUFGEHOBEN_TEXTE } from "@shared/fiaon-global-angebot-folge";
@@ -355,7 +356,7 @@ export async function kapitalCAendern(id: number, ein: any, wer: string): Promis
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE SEITE (offen) und die Antwort nach der Annahme
 // ═══════════════════════════════════════════════════════════════════════════
-export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: { leitung?: boolean } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
+export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: { leitung?: boolean; phasen?: boolean } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
   const d = kapitalCDatenAus(z);
   const k = d.kunde; const par = d.parameter;
   // E-540 (Kritik #1): Ging der Prüfvorbehalt verloren (Verlauf „an“, Parameter ohne), ist die Unterschrift gesperrt wie bei einem
@@ -407,6 +408,11 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
     textHash: kapitalCSichtHash(d),
     vertragPdf: `/api/fiaon/global/angebot/${t}/vertrag.pdf`,
   };
+  // E-662 (29.12.2026): die geführte Prüfung in Phasen — nur mit dem Schalter pruefung_phasen_an (Vorgabe aus: Antwort byte-gleich).
+  {
+    const { pruefPhasenAn, pruefPhasenPasst } = await import("./fiaon-pruef-phasen");
+    if (pruefPhasenPasst(par, z.parameter) && (opts.phasen || (await pruefPhasenAn()))) body.phasen = { selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
+  }
   // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die fertige Sicht bekommt Stand, Texte und Vorbelegung (Nachbearbeitung, rein;
   // shared/fiaon-global-angebot-kapital-c-anfrage.ts). Ohne den Schalter bleibt die Antwort byte-gleich.
   if (par.pruefAnfrage) {
@@ -761,7 +767,7 @@ export async function kapitalCAngenommenAntwort(z: AngebotZeile): Promise<Record
     privat: {
       auge: KAPITAL_C_ANNAHME.fertigAuge, zweck: zweck ? KAPITAL_C_ANNAHME.fertigZweck(zweck) : null,
       knopf: KAPITAL_C_ANNAHME.fertigKnopf, meinAuftragKnopf: KAPITAL_C_ANNAHME.fertigMeinAuftrag,
-      dateien: { vertrag: KAPITAL_C_ANNAHME.fertigDateien.vertrag, rechnung: KAPITAL_C_ANNAHME.fertigDateien.rechnung(heute) },
+      dateien: { vertrag: ohneWiderruf(d.parameter) ? ohneWiderrufTausch(KAPITAL_C_ANNAHME.fertigDateien.vertrag) : KAPITAL_C_ANNAHME.fertigDateien.vertrag, rechnung: KAPITAL_C_ANNAHME.fertigDateien.rechnung(heute) },
       ansprechTitel: KAPITAL_C_ANNAHME.fertigAnsprech, ansprechpartner: ansprech,
       marke: KAPITAL_C_MARKE,
       reisepass,
@@ -895,7 +901,7 @@ export async function kapitalCAnnehmen(z: AngebotZeile, body: any, kontext: Anna
   const ft: unknown = d.parameter.fastTrackWahl ? body?.fastTrack : true;
   if (ft !== true && ft !== false) return fehler(400, KAPITAL_C_ANNAHME.fehltFastTrack, { code: "FASTTRACK" });
   // E-540: mit Prüfvorbehalt „den Auftrag nicht erteilen“ statt „das Angebot nicht annehmen“.
-  if (body?.sofortBeginn !== true) return fehler(400, d.parameter.fastTrackWahl || d.parameter.bestand ? (d.parameter.pruefVorbehalt ? KAPITAL_C_PRUEFUNG.annahme.fehltSofortWahl : KAPITAL_C_ANNAHME.fehltSofortWahl) : KAPITAL_C_ANNAHME.fehltSofort, { code: "HAEKCHEN", fehlt: ["sofort"] });
+  if (body?.sofortBeginn !== true && !ohneWiderruf(d.parameter)) return fehler(400, d.parameter.fastTrackWahl || d.parameter.bestand ? (d.parameter.pruefVorbehalt ? KAPITAL_C_PRUEFUNG.annahme.fehltSofortWahl : KAPITAL_C_ANNAHME.fehltSofortWahl) : KAPITAL_C_ANNAHME.fehltSofort, { code: "HAEKCHEN", fehlt: ["sofort"] });
   const u = firmaUnterschriftPruefen(body?.unterschrift, { vertretung: { nachname: d.kunde.nachname } } as unknown as FirmaKunde);
   if (!u.ok) return fehler(400, u.error, { code: u.code });
   const hash = kapitalCTextHash(d);
@@ -1019,7 +1025,8 @@ export async function kapitalCFertigstellen(id: number): Promise<{ ok: boolean; 
   // E-474: Teil 1 nach der Wahl des Kunden (ohne Fast-Track nur die Gründung) — BEVOR Bestellzeile und Rechnung entstehen
   // (angebotTeilZurBestellung liest Betrag und Titel aus dieser Zeile). Nur solange noch keine Bestellung daran hängt.
   const ft = kapitalCMitFastTrack(d.parameter, w);
-  if (d.parameter.fastTrackWahl) {
+  // E-662: ebenso bei einer bestehenden Gesellschaft, die der Kunde selbst gewählt hat — die Rechnung folgt immer dem unterschriebenen Vertrag.
+  if (d.parameter.fastTrackWahl || d.parameter.bestand) {
     await sqlPool`UPDATE fiaon_global_angebot_teile SET betrag_cents = ${kapitalCHeuteCents(d.parameter, ft)}, titel = ${kapitalCTeil1TitelFuer(d.parameter, ft)}
                    WHERE angebot_id = ${id} AND nr = 1 AND bestell_ref IS NULL AND (betrag_cents <> ${kapitalCHeuteCents(d.parameter, ft)} OR titel <> ${kapitalCTeil1TitelFuer(d.parameter, ft)})`;
   }
@@ -1045,6 +1052,8 @@ export async function kapitalCFertigstellen(id: number): Promise<{ ok: boolean; 
       const bestaetigungen = { annahme: kapitalCKnopf(d.parameter), sofortBeginn: w?.sofortBeginn ?? true, ...(d.parameter.fastTrackWahl ? { fastTrack: ft } : {}), gelesen: true, am: new Date(z.angenommen_am).toISOString(), kapitalangebot: true, kapitalPrivat: true,
         // E-506: bestehende Gesellschaft — „Mein Auftrag“ nennt Etappe 1 dann „Ihre Gesellschaft in Ordnung“ (etappeTextFuerAkte).
         ...(d.parameter.bestand ? { kapitalBestand: true } : {}),
+        // E-662: Geschäft unter Unternehmern ohne Widerrufsrecht — „Mein Auftrag“ und das Team zeigen dann keine Widerrufsfrist.
+        ...(ohneWiderruf(d.parameter) ? { ohneWiderruf: true } : {}),
         laufzeitJahre: w?.laufzeitJahre ?? null,
         ...(sch.unterschrift ? { unterschrift: { art: sch.unterschrift.art, name: sch.unterschrift.name ?? null, am: sch.unterschrift.am ?? null } } : {}),
         // E-540: mit Prüfvorbehalt der Tag des Auftrags — unterschrieben_am bleibt der Vertragsschluss (daraus die Widerrufsfrist).
@@ -1233,7 +1242,7 @@ export async function kapitalCVertragsbestaetigung(id: number, ausgeloestVon = "
       text: [...absaetze, daten.map((x) => `${x.label}: ${x.wert}`).join("\n"), T.fussnote].join("\n\n"),
       anhaenge: [{ name: `FIAON_Global_Vertrag_${d.ref}.pdf`, inhalt: vertrag }, { name: rechnung.dateiname, inhalt: rechnung.pdf }],
       baustein: {
-        betreff, preheader: pr ? PB.preheader : T.preheader, titel: pr ? PB.titel : T.titel, persoenlich: true,
+        betreff, preheader: ohneWiderruf(par) ? ohneWiderrufTausch(pr ? PB.preheader : T.preheader) : pr ? PB.preheader : T.preheader, titel: pr ? PB.titel : T.titel, persoenlich: true,
         bereich: "business", kopfSatz: "FIAON Global", rechtsSatz: GLOBAL_ROLLEN.de.fiaon,
         absaetze: absaetze.map(escape), daten: daten.map((x) => ({ label: escape(x.label), wert: escape(x.wert) })),
         ...(zahlungsseite ? { knopf: { text: T.knopf, url: zahlungsseite } } : {}),
@@ -1245,7 +1254,7 @@ export async function kapitalCVertragsbestaetigung(id: number, ausgeloestVon = "
   } catch (e) { erg = { ok: false, grund: e instanceof Error ? e.message : String(e), messageId: null }; }
   if (erg.ok) {
     await sqlPool`UPDATE fiaon_applications SET welcome_sent_at = COALESCE(welcome_sent_at, NOW()) WHERE ref = ${ref1}`.catch(() => {});
-    await globalVerlauf(ref1, `FIAON Global: Vertragsbestätigung (§ 312f BGB) an ${k.email} — Vertrag mit Annahmevermerk und Widerrufsbelehrung plus Rechnung als PDF.`).catch(() => {});
+    await globalVerlauf(ref1, `FIAON Global: Vertragsbestätigung (§ 312f BGB) an ${k.email} — Vertrag mit Annahmevermerk${ohneWiderruf(par) ? "" : " und Widerrufsbelehrung"} plus Rechnung als PDF.`).catch(() => {});
     await verlaufAngebot(id, ausgeloestVon, `Vertragsbestätigung an ${k.email} (Vertrag + Rechnung als PDF)`).catch(() => {});
     // E-540 (Gegenlese M3): mit Prüfvorbehalt ist diese Mail unsere Annahme — erst jetzt Vertragsschluss (Widerruf ab Zugang) und Zugang.
     if (pr) await kapitalCNachAuftragsbestaetigung(id, ref1, { einladung: !opt.einladungImAufrufer });

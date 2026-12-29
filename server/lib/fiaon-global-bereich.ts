@@ -448,7 +448,7 @@ async function sichtBauen(l: Lage, fuer: "kunde" | "office"): Promise<Record<str
     } : undefined;
   const sichtbareDokumente = dokumente.filter((d) => fuer === "office" || d.von === "kunde" || d.sichtbar_fuer_kunde);
   // 19.09.2026 (E-191): Beim Privatauftrag das Widerrufsrecht — bis wann, und ob die Arbeit erst danach beginnt.
-  const widerruf = firma.art === "privat" && akte.unterschrieben_am
+  const widerruf = firma.art === "privat" && akte.unterschrieben_am && json<Record<string, unknown>>(akte.bestaetigungen, {}).ohneWiderruf !== true // E-662
     ? { ...globalWiderrufsfrist(new Date(akte.unterschrieben_am)), sofortBeginn: json<Record<string, unknown>>(akte.bestaetigungen, {}).sofortBeginn === true }
     : null;
   const verlaufAlles = verlaufBauen(l, geschrieben, paketName);

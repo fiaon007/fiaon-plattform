@@ -676,7 +676,7 @@ export function angebotStartRahmen(jetzt: Date = new Date()): { morgen: string; 
 }
 
 /** Was GET /global/angebot/:token liefert — für genau diese Schalterstellung. */
-export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts: { leitung?: boolean } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
+export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts: { leitung?: boolean; phasen?: boolean } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
   const t = angebotTokenPruefen(token);
   if (!t) return { status: 403, body: { ok: false, error: "Dieser Link ist ungültig. Bitte öffnen Sie den Link aus unserer Nachricht." } };
   if (t.urteil === "abgelaufen") return { status: 410, body: { ok: false, error: "Dieser Link ist abgelaufen. Schreiben Sie uns bitte an support@fiaon.com — wir melden uns bei Ihnen." } };

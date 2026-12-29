@@ -584,7 +584,8 @@ export async function globalAuftragSicht(ref: string, token: string): Promise<Re
   }
   const t = encodeURIComponent(token); const r = encodeURIComponent(ref);
   const privat = firma.art === "privat";
-  const frist = privat && akte.unterschrieben_am ? globalWiderrufsfrist(new Date(akte.unterschrieben_am)) : null;
+  // E-662: Geschäft unter Unternehmern ohne Widerrufsrecht (bestaetigungen.ohneWiderruf) — keine Frist zeigen.
+  const frist = privat && akte.unterschrieben_am && json<Record<string, unknown>>(akte.bestaetigungen, {}).ohneWiderruf !== true ? globalWiderrufsfrist(new Date(akte.unterschrieben_am)) : null;
   // E-571: Mandat ohne Rechnung — kein Verwendungszweck, keine Zahlungsseite, kein Vertrag und keine Rechnung zum Herunterladen.
   if (String(b.payment_status) === PRIVATMANDAT_ZAHLSTATUS) {
     const s = globalSpracheVon(akte);
@@ -1048,7 +1049,7 @@ async function nacharbeit(ref: string, ein: GlobalEingabe, paymentRef: string, a
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
     const ap = ein.ansprechpartner;
     const privat = ein.auftraggeber === "privat";
-    const widerruf = privat && akte?.unterschrieben_am ? globalWiderrufsfrist(new Date(akte.unterschrieben_am)) : null;
+    const widerruf = privat && akte?.unterschrieben_am && json<Record<string, unknown>>(akte.bestaetigungen, {}).ohneWiderruf !== true ? globalWiderrufsfrist(new Date(akte.unterschrieben_am)) : null;
     const sofort = "sofortBeginn" in ein.bestaetigungen && ein.bestaetigungen.sofortBeginn;
     const erg = await auftragFuerKunden({
       personId: b?.person_id != null ? Number(b.person_id) : null, ref,

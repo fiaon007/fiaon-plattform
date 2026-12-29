@@ -77,7 +77,7 @@ router.get("/global/angebot/:token", async (req: Request, res: Response) => {
   // ?wahl=1: Die Seite rechnet nach einem Häkchen nur neu — kein neues Öffnen („Seite · nachgeladen").
   const art: AufrufArt = req.query.wahl === "1" ? "auswahl" : "seite";
   try {
-    const erg = await angebotKundenSicht(String(req.params.token), schalterAus(req.query), { leitung: istLeitung(req) });
+    const erg = await angebotKundenSicht(String(req.params.token), schalterAus(req.query), { leitung: istLeitung(req), ...(istLeitung(req) && req.query.phasen === "1" ? { phasen: true } : {}) });
     res.setHeader("Cache-Control", "private, no-store");
     res.status(erg.status).json(erg.body);
     aufrufMerken(req, art, erg.status);
@@ -123,6 +123,19 @@ router.post("/global/angebot/:token/kapital-rahmen", async (req: Request, res: R
   } catch (err) {
     console.error("[FIAON-ANGEBOT] kapital-rahmen:", err);
     res.status(500).json({ ok: false, error: "Ihre Wahl ließ sich gerade nicht übernehmen — bitte versuchen Sie es noch einmal." });
+  }
+});
+// E-662 (29.12.2026): die geführte Prüfung — eine Phase wirklich prüfen (Anschrift, E-Mail, Gesellschaft, Gesamtbild). Regeln und
+// Antworten: server/lib/fiaon-pruef-phasen.ts (pruefPhase). Unterschrieben wird hier nichts.
+router.post("/global/angebot/:token/pruef-phase", async (req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  try {
+    const { pruefPhase } = await import("../lib/fiaon-pruef-phasen");
+    const erg = await pruefPhase(String(req.params.token), req.body ?? {}, { ip: clientIp(req), userAgent: String(req.headers["user-agent"] || ""), leitung: istLeitung(req) });
+    res.status(erg.status).json(erg.body);
+  } catch (err) {
+    console.error("[FIAON-ANGEBOT] pruef-phase:", err);
+    res.status(500).json({ ok: false, error: "Das ließ sich gerade nicht prüfen. Bitte versuchen Sie es noch einmal." });
   }
 });
 // E-550 (Justin 07.12.2026): Kapital-Angebot Fassung C mit Prüfung vor dem Auftrag — Stufe 1 „Zur Prüfung einreichen“: keine Bestellung,

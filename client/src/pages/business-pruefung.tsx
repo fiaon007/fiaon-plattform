@@ -159,6 +159,8 @@ export default function BusinessPruefungPage() {
         if (!r.ok || !j?.ok) { setStand("fehler"); setFehler(j?.error || "Ihre Prüfungsseite ließ sich gerade nicht laden. Bitte versuchen Sie es gleich noch einmal."); return; }
         // Schon gestartet oder angenommen — dort zeigt die Vertragsseite den Stand der Prüfung (E-597).
         if (j.status !== "offen" || j.art !== "kapital" || !j.konditionen) { window.location.replace(`/business/angebot/${encodeURIComponent(token)}`); return; }
+        // E-662: Ist die geführte Prüfung an, geht es dort weiter (dieselbe Seite wie hinter /business/angebot, eine Umsetzung).
+        if (j.phasen && !j.vorschauLeitung) { window.location.replace(`/business/angebot/${encodeURIComponent(token)}`); return; }
         const s = j as Sicht;
         setSicht(s);
         setUsd(s.rahmen?.gewaehltUsd ?? 0); amServer.current = s.rahmen?.gewaehltUsd ?? 0;

@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 29.12.2026 — E-662: Prüfung in Phasen, eine Unterschrift am Ende (Schalter aus)
+
+- **Ausfall:** Kunden öffnen ihre Prüfungsseite, starten die Prüfung aber fast nie selbst. Am Handy ist die Seite sehr lang, und der Knopf „Prüfung starten“ sitzt gesperrt ganz unten.
+- **Ursache:** Alles stand auf einer Seite: Angaben, Rechner, Vertrag, Belehrung, Unterschrift. Eine sichtbare Prüfung gab es nicht. Wer schon eine US-Gesellschaft hat, konnte das nicht selbst sagen.
+- **Neu (`pruefung_phasen_an`, Vorgabe aus; Vorschau für die Leitung mit `?phasen=1`):** Dieselben Links führen durch vier Phasen: Person mit Anschrift, Gesellschaft (neu gründen oder bestehende LLC), Kapital mit Monatsrate, Unterschrift. Nach jeder Phase prüft der Server wirklich (Anschrift, Mail-Adresse, Namensregeln, Angaben) und zeigt die Haken nacheinander. Was er nicht prüfen kann, bekommt keinen Haken. Die ganze Seite bleibt über „Lieber alles auf einer Seite ansehen“ erreichbar.
+- **Bestehende LLC:** Wählt der Kunde sie, stellt sich der Vertrag auf Übernahme zu 2.099 € um; Bestellung und Rechnung ziehen mit. Zurück geht jederzeit.
+- **Geschäft unter Unternehmern (`ohneWiderruf`):** Verträge aus den Phasen haben kein Widerrufsrecht. Ziffer 10, Übersicht und Informationen sagen das offen, Anlage und Haken entfallen. Jeder andere Vertrag bleibt Zeichen für Zeichen.
+- **Österreich:** Honorarrechner und Selbst-Prüfung für Leads nehmen Wohnsitz Österreich wie Deutschland und die Schweiz. Neue Prüfungsseiten gelten vierzehn statt sieben Tage.
+- **Abnahme:** Am Handy und am Rechner durchgespielt (neue LLC, bestehende LLC, hin und zurück, Österreich, Schweiz) bis zur Unterschrift und unserer Annahme mit richtiger Rechnung. `scripts/pruef-e662-phasen.ts` 24, E-599 123, Verkaufsmotor 570 grün, Wortwand ohne Treffer, tsc 183, vite build.
+- **Wo:** `client/src/pages/business-pruefung-phasen.tsx`, `server/lib/fiaon-pruef-phasen.ts`, `shared/fiaon-pruef-phasen.ts`, `shared/fiaon-kapital-ohne-widerruf.ts`.
+
 ## 29.12.2026 — E-663: Erfolgshonorar mit der Ausstellung der Bürgschaft, auch bei einer neuen Gesellschaft
 
 - **Anlass:** Für eine Neugründung kannte der Vertrag nur „fällig mit der Eintragung“ oder „fällig mit der Auszahlung“ (E-651). „Fällig mit der Bürgschaft“ gab es nur bei einer bestehenden Gesellschaft.

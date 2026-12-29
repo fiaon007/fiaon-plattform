@@ -115,7 +115,7 @@ ok(liste(RJ, { garantie_erfuellt_am: "2027-02-10" }).knoepfe.buergschaft === nul
 ok(liste(ROH).knopfTexte.buergschaft.knopf === "Gesellschaft eingetragen" && /bei Eintragung/.test(liste(ROH).kapital.zeile) && liste(ROH).knoepfe.buergschaft === null, "Chefbüro ohne Schalter wie bisher");
 const quelle = readFileSync(path.join(WURZEL, "server/lib/fiaon-global-angebot-kapital-c.ts"), "utf8");
 ok((quelle.match(/ausgezahltAm: isoTag\(z\.garantie_erfuellt_am\)/g) ?? []).length === 2, "Server prüft die Auszahlung an beiden Stellen (Liste und Rechnung)");
-ok(/beiAuszahlung \? "auszahlung" : "eintragung"/.test(quelle) && (quelle.match(/beiAuszahlung \? null : p\.daten\.datum/g) ?? []).length === 2, "Server: Anlass „auszahlung“, kein falscher Eintragungstag");
+ok(/beiAuszahlung \? "auszahlung" : beiBuergschaft \? "buergschaft" : "eintragung"/.test(quelle) && (quelle.match(/beiAuszahlung \|\| beiBuergschaft \? null : p\.daten\.datum/g) ?? []).length === 2, "Server: Anlass „auszahlung“, kein falscher Eintragungstag");
 
 console.log(`\n${gut} grün, ${rot.length} rot.`);
 process.exit(rot.length ? 1 : 0);

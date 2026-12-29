@@ -320,6 +320,13 @@ export interface KapitalCParameter {
    */
   erfolgBeiAuszahlung?: true;
   /**
+   * E-663 (Justin 29.12.2026: Honorar „BEI Bürgschaftsausstellung in dem Vertrag, nicht bei Auszahlung“): Bei einer Neugründung wird das
+   * Erfolgshonorar fällig, sobald die Bürgin die Bürgschaft nach Ziffer 5 ausgestellt hat (Ziffer 6 Absatz 2) — statt mit der Eintragung.
+   * Je Angebot, nie die Vorgabe; der Betrag bleibt gleich. Nur ein echtes true schaltet; fehlt der Schlüssel, bleibt jeder Text wie bisher.
+   * Steht auch erfolgBeiAuszahlung, gilt die Auszahlung (dann fehlt dieser Schlüssel). Nie mit bestand (dort: bestand.erfolgBei).
+   */
+  erfolgBeiBuergschaft?: true;
+  /**
    * E-660 (Justin 29.12.2026: „bis Monat 18 zinsfrei, danach gibt es von uns ein neues Angebot zur Umschuldung oder eben auch nicht, und
    * seine Finanzierung läuft wie gewählt weiter“): Ziffer 4 Absatz 2, Zeitleiste und Frage sprechen vom neuen Angebot am Ende der
    * zinsfreien Zeit — ohne Umschuldung läuft alles unverändert weiter. Nur ein echtes true schaltet; fehlt er: jeder Text wie bisher.
@@ -335,6 +342,10 @@ export interface KapitalCParameter {
 /** E-651: gilt „Erfolgshonorar erst mit dem Eingang der Finanzierung“ für dieses Angebot? */
 export function kapitalCHonorarBeiAuszahlung(par: Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "bestand">>): boolean {
   return par.erfolgBeiAuszahlung === true && !par.bestand;
+}
+/** E-663: gilt „Erfolgshonorar erst mit der Ausstellung der Bürgschaft“ für dieses Angebot (Neugründung)? */
+export function kapitalCHonorarBeiBuergschaft(par: Partial<Pick<KapitalCParameter, "erfolgBeiBuergschaft" | "erfolgBeiAuszahlung" | "bestand">>): boolean {
+  return par.erfolgBeiBuergschaft === true && !kapitalCHonorarBeiAuszahlung(par) && !par.bestand;
 }
 /**
  * E-506: die bestehende Gesellschaft des Kunden. Name, Bundesstaat, Registernummer und Eintragungstag stehen im Vertrag (Ziffer 2);
@@ -1021,10 +1032,10 @@ export const KAPITAL_C_VERANTWORTUNG = "Muss unsere Partnergesellschaft als Bür
  * Runde 2 (Kundensicht): Auf der Seite mit Folge und Schutz — bürgt sie nicht rechtzeitig, greift die Geld-zurück-Garantie, auch für
  * das Erfolgshonorar. `staat` = Bundesstaat der Bürgin („im Register von Florida“).
  */
-export function kapitalCBuerginStand(par: Pick<KapitalCParameter, "buerginAktiv" | "buerginStandAm" | "ddAbgeschlossen" | "garantieWochen" | "buerginMitAnnahme"> & Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "bestand">>, art: "vertrag" | "seite", staat = ""): string | null {
+export function kapitalCBuerginStand(par: Pick<KapitalCParameter, "buerginAktiv" | "buerginStandAm" | "ddAbgeschlossen" | "garantieWochen" | "buerginMitAnnahme"> & Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "erfolgBeiBuergschaft" | "bestand">>, art: "vertrag" | "seite", staat = ""): string | null {
   if (par.buerginAktiv) return null;
   // E-651: Wird das Erfolgshonorar erst mit dem Eingang der Finanzierung fällig, ist es bis dahin gar nicht gezahlt.
-  const honorar = kapitalCHonorarBeiAuszahlung(par) ? "; das Erfolgshonorar fällt dann gar nicht erst an" : " — auch das Erfolgshonorar";
+  const honorar = kapitalCHonorarBeiAuszahlung(par) || kapitalCHonorarBeiBuergschaft(par) ? "; das Erfolgshonorar fällt dann gar nicht erst an" : " — auch das Erfolgshonorar";
   if (par.buerginMitAnnahme) {
     return art === "vertrag"
       ? `Mit der Annahme Ihres Auftrags steht die Bürgin für Sie bereit; die Bürgschaft übernimmt sie, sobald sie im Register ihres Bundesstaats als aktiv geführt wird (Absatz ${kapitalCZ5(par).bedingungen}).`
@@ -1305,7 +1316,7 @@ export function kapitalCZiffern(d: KapitalCDaten, opt: KapitalCDarstellung = {})
     { nr: 6, titel: "Vergütung und Fälligkeit", absaetze: [
       p(verguetungSatz),
       // E-651: Fälligkeit erst mit dem Eingang der Finanzierung (Schalter je Angebot) — ohne ihn wortgleich.
-      p(BT ? BT.erfolgSatz : kapitalCHonorarBeiAuszahlung(par) ? `Das Erfolgshonorar von ${kapitalCEur(par.erfolgCents)} wird erst fällig, wenn die Finanzierung nach Ziffer 4 ausgezahlt und auf dem Geschäftskonto der Gesellschaft eingegangen ist; es schließt die Bürgschaft nach Ziffer 5 ein. FIAON berechnet es dann mit Rechnung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Kommt es nicht zur Auszahlung, entfällt es. Im ersten Jahr zahlt der Auftraggeber damit ${erstesJahr}.` : `Mit der erfolgreichen Gründung der Gesellschaft — ihrer Eintragung beim Bundesstaat — wird das Erfolgshonorar von ${kapitalCEur(par.erfolgCents)} fällig; es schließt die Bürgschaft nach Ziffer 5 ein. FIAON berechnet es mit Rechnung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Kommt es nicht zur Eintragung, entfällt es. Im ersten Jahr zahlt der Auftraggeber damit ${erstesJahr}.`),
+      p(BT ? BT.erfolgSatz : kapitalCHonorarBeiAuszahlung(par) ? `Das Erfolgshonorar von ${kapitalCEur(par.erfolgCents)} wird erst fällig, wenn die Finanzierung nach Ziffer 4 ausgezahlt und auf dem Geschäftskonto der Gesellschaft eingegangen ist; es schließt die Bürgschaft nach Ziffer 5 ein. FIAON berechnet es dann mit Rechnung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Kommt es nicht zur Auszahlung, entfällt es. Im ersten Jahr zahlt der Auftraggeber damit ${erstesJahr}.` : kapitalCHonorarBeiBuergschaft(par) ? `Das Erfolgshonorar von ${kapitalCEur(par.erfolgCents)} wird erst fällig, wenn die Bürgin die Bürgschaft nach Ziffer 5 für die Finanzierung ausgestellt hat; es schließt diese Bürgschaft ein. FIAON teilt dem Auftraggeber die Ausstellung in Textform mit und berechnet das Erfolgshonorar dann mit Rechnung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Kommt es nicht zur Ausstellung, entfällt es. Im ersten Jahr zahlt der Auftraggeber damit ${erstesJahr}.` : `Mit der erfolgreichen Gründung der Gesellschaft — ihrer Eintragung beim Bundesstaat — wird das Erfolgshonorar von ${kapitalCEur(par.erfolgCents)} fällig; es schließt die Bürgschaft nach Ziffer 5 ein. FIAON berechnet es mit Rechnung, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Kommt es nicht zur Eintragung, entfällt es. Im ersten Jahr zahlt der Auftraggeber damit ${erstesJahr}.`),
       p(`Ab dem zweiten Jahr nach ${BT ? "Vertragsschluss" : "der Eintragung"} betreut FIAON die Gesellschaft für ${kapitalCEur(par.jahresCents)} je Jahr (Jahresbetreuung): Registered Agent und US-Geschäftsadresse, US-Telefonnummer und Assistenz, die jährliche US-Meldung (Form 5472 mit Form 1120) durch einen US-CPA aus dem Partnernetz von FIAON, die Jahresmeldung beim Bundesstaat einschließlich der Staatsgebühr, der Pflichtenkalender, die Begleitung bei einer Aufstockung oder Umschuldung nach Ziffer 4 Absatz 2 und ein fester Ansprechpartner. Die Jahresbetreuung wird jährlich im Voraus berechnet und verlängert sich nicht von selbst: Mit der Zahlung der Jahresrechnung beginnt das jeweilige Betreuungsjahr. Bleibt die Zahlung aus, endet die Jahresbetreuung; die laufenden Kosten der Gesellschaft trägt der Auftraggeber dann selbst.`),
       // E-590: Absatz 4 — die ITIN kann anfallen, muss aber nicht; fällig erst mit dem gesonderten Auftrag. Ohne die Fassung: kein Absatz.
       ...(IE ? [p(`Die ITIN nach Ziffer 2 Absatz 4 ist in der Vergütung nach Absatz 1 bis 3 nicht enthalten. Beauftragt der Auftraggeber sie, berechnet FIAON dafür einmalig ${kapitalCEur(KAPITAL_C_ITIN_CENTS)} — für den ITIN-Check, den Antrag über die Annahmestelle und die US-Steuererklärung, mit der der Antrag eingereicht wird —, mit Rechnung nach dem Auftrag, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}. Ohne diesen Auftrag fällt der Betrag nicht an.`)] : []),
@@ -1520,7 +1531,7 @@ export interface KapitalCRahmenTexte {
  * E-583: Es zählt die Staffel DIESES Angebots (rahmenWahl.staffel). Eine flache Staffel (ein einziger Satz) zeigt EINE Zeile
  * „auf den gesamten Rahmen“ und ihren eigenen Satz darunter — mit E-505 bleibt jede Zeile wortgleich wie bisher.
  */
-export function kapitalCRahmenTexte(par: Pick<KapitalCParameter, "kursUsdJeEur" | "kursDatum" | "fastTrackWahl"> & Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "bestand">> & { rahmenWahl: KapitalCRahmenWahl }): KapitalCRahmenTexte {
+export function kapitalCRahmenTexte(par: Pick<KapitalCParameter, "kursUsdJeEur" | "kursDatum" | "fastTrackWahl"> & Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "erfolgBeiBuergschaft" | "bestand">> & { rahmenWahl: KapitalCRahmenWahl }): KapitalCRahmenTexte {
   const w = par.rahmenWahl;
   const S = kapitalCStaffel(w.staffel);
   const eineSatz = S.stufen.length === 1 ? kapitalCProzent(S.stufen[0].bp) : null;
@@ -1542,6 +1553,7 @@ export function kapitalCRahmenTexte(par: Pick<KapitalCParameter, "kursUsdJeEur" 
     kursZeile: `zum EZB-Referenzkurs vom ${kapitalTag(par.kursDatum)}`,
     honorarLabel: "Erfolgshonorar",
     honorarZeile: kapitalCHonorarBeiAuszahlung(par) ? "fällig erst, wenn Ihre Finanzierung auf dem Geschäftskonto Ihrer Gesellschaft eingegangen ist, einschließlich Bürgschaft"
+      : kapitalCHonorarBeiBuergschaft(par) ? "fällig erst, wenn Ihre Bürgschaft ausgestellt ist"
       // E-660: bei einer bestehenden Gesellschaft mit erfolgBei „buergschaft“ gibt es keine Eintragung — wie Ziffer 6 Absatz 2.
       : par.bestand?.erfolgBei === "buergschaft" ? "fällig erst, wenn Ihre Gesellschaft übernommen und die Bürgschaft ausgestellt ist" : "fällig erst mit der Eintragung Ihrer Gesellschaft, einschließlich Bürgschaft",
     heuteLabel: "Mit Ihrem Auftrag",
@@ -1594,7 +1606,8 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
   const achtWochen = `${zahlwort(par.garantieWochen)} Wochen`;
   // E-651: wann das Erfolgshonorar fällig wird — mit der Eintragung (wie bisher) oder erst mit dem Eingang der Finanzierung.
   const HA = kapitalCHonorarBeiAuszahlung(par);
-  const honorarWann = HA ? "mit dem Eingang Ihrer Finanzierung auf dem Geschäftskonto Ihrer Gesellschaft" : "mit der Eintragung Ihrer Gesellschaft";
+  const HB = kapitalCHonorarBeiBuergschaft(par); // E-663
+  const honorarWann = HA ? "mit dem Eingang Ihrer Finanzierung auf dem Geschäftskonto Ihrer Gesellschaft" : HB ? "mit der Ausstellung Ihrer Bürgschaft" : "mit der Eintragung Ihrer Gesellschaft";
   // E-487: die Vorrang-Fassung (offene Angebote) — Fast-Track = Vorrang in allen Schritten, keine Zeitzusage für die EIN.
   // V = für beide Arten (mit Wahl und Fast-Track inklusive); VW = nur mit Wahl: Dort hat ein Auftrag OHNE Fast-Track keinen Vorrang,
   // also sagt die Seite „mit Vorrang“ nur noch beim Fast-Track. Leere tempoFassung (vor E-487 angenommen): Wortlaut wie bisher.
@@ -1730,6 +1743,7 @@ export function kapitalCSeite(d: KapitalCDaten, token?: string): KapitalCSeite {
         BT ? BT.invest1 : FT ? { wann: "Mit Ihrem Auftrag", betrag: heuteOhne, text: `Gründung, Konto und Karten · Fast-Track nach Ihrer Wahl zusätzlich${NB}${eurF}` }
           : { wann: "Mit Ihrem Auftrag", betrag: kapitalCEur(kapitalCHeuteCents(par)), text: `Gründung, Konto und Karten${NB}${kapitalCEur(par.gruendungCents)} · Fast-Track${NB}${kapitalCEur(par.fastTrackCents)}` },
         BT ? BT.invest2 : HA ? { wann: "Mit dem Eingang Ihrer Finanzierung", betrag: kapitalCEur(par.erfolgCents), text: "Erfolgshonorar einschließlich Bürgschaft — erst fällig, wenn Ihre Finanzierung auf dem Geschäftskonto Ihrer Gesellschaft eingegangen ist. Kommt es nicht zur Auszahlung, entfällt es." }
+          : HB ? { wann: "Mit der Ausstellung Ihrer Bürgschaft", betrag: kapitalCEur(par.erfolgCents), text: `Erfolgshonorar einschließlich Bürgschaft — erst fällig, wenn unsere US-Partnergesellschaft die Bürgschaft für Ihre Finanzierung ausgestellt hat. Kommt die Auszahlung nicht binnen ${zahlwort(par.garantieWochen)} Wochen, erhalten Sie auch diesen Betrag zurück.` }
           : { wann: "Mit der Eintragung Ihrer Gesellschaft", betrag: kapitalCEur(par.erfolgCents), text: `Erfolgshonorar für die erfolgreiche Gründung, einschließlich Bürgschaft — nach unserem Plan ${staatT?.planWoche ?? "in Woche eins oder zwei"}. Kommt die Auszahlung nicht binnen ${zahlwort(par.garantieWochen)} Wochen, erhalten Sie auch diesen Betrag zurück.` },
         { wann: "Ab dem zweiten Jahr", betrag: `${kapitalCEur(par.jahresCents)} je Jahr`, text: "Jahresbetreuung: Adresse, Telefonnummer, Assistenz und alle US-Meldungen, solange Ihre Gesellschaft besteht — Sie zahlen jedes Jahr neu, nichts verlängert sich von selbst." },
       ],
@@ -1917,7 +1931,7 @@ export function kapitalCBestellUebersicht(d: KapitalCDaten, laufzeitJahre: numbe
       { label: "Ihre Verantwortung", wert: KAPITAL_C_VERANTWORTUNG },
       { label: `${KAPITAL_C_GARANTIE_NAME} (Ziffer 4)`, wert: kapitalCGarantie(par).uebersicht },
       { label: "Fällig mit Ihrem Auftrag", wert: faellig },
-      { label: BT ? BT.uebErfolgLabel : kapitalCHonorarBeiAuszahlung(par) ? "Mit dem Eingang Ihrer Finanzierung" : "Mit der Eintragung", wert: `${kapitalCEur(par.erfolgCents)} Erfolgshonorar einschließlich Bürgschaft (Ziffer 6 Absatz 2)` },
+      { label: BT ? BT.uebErfolgLabel : kapitalCHonorarBeiAuszahlung(par) ? "Mit dem Eingang Ihrer Finanzierung" : kapitalCHonorarBeiBuergschaft(par) ? "Mit der Ausstellung Ihrer Bürgschaft" : "Mit der Eintragung", wert: `${kapitalCEur(par.erfolgCents)} Erfolgshonorar einschließlich Bürgschaft (Ziffer 6 Absatz 2)` },
       { label: "Im ersten Jahr insgesamt", wert: `${jahr} — Endpreise, eine etwa anfallende Umsatzsteuer ist enthalten` },
       { label: "Ab dem zweiten Jahr", wert: `Jahresbetreuung ${kapitalCEur(par.jahresCents)} je Jahr` },
       { label: "Vertragsdauer", wert: `Begleitung ${zahlwort(par.begleitMonate)} Monate ab ${BT ? "Vertragsschluss" : "der Eintragung"}; die Jahresbetreuung ab Jahr 2 nur mit Ihrer Zahlung, keine automatische Verlängerung` },
@@ -2890,6 +2904,8 @@ function kapitalCParameterRoh(roh: Partial<KapitalCParameter> | null | undefined
   if (r.umschuldungAngebot !== undefined ? r.umschuldungAngebot === true : basis.umschuldungAngebot === true) aus.umschuldungAngebot = true;
   if (aus.pruefVorbehalt && (r.dueDiligence !== undefined ? r.dueDiligence === true : basis.dueDiligence === true)) aus.dueDiligence = true;
   if (!aus.bestand && (r.erfolgBeiAuszahlung !== undefined ? r.erfolgBeiAuszahlung === true : basis.erfolgBeiAuszahlung === true)) aus.erfolgBeiAuszahlung = true;
+  // E-663: genauso — „Honorar mit der Ausstellung der Bürgschaft“; die Auszahlung geht vor, nie mit bestand.
+  if (!aus.bestand && !aus.erfolgBeiAuszahlung && (r.erfolgBeiBuergschaft !== undefined ? r.erfolgBeiBuergschaft === true : basis.erfolgBeiBuergschaft === true)) aus.erfolgBeiBuergschaft = true;
   return kapitalCE550Schalter(aus, r, basis);
 }
 /**
@@ -3071,9 +3087,11 @@ export function kapitalCAnsprechpartner(par: Pick<KapitalCParameter, "ansprechpa
 /** Teil 2 = Erfolgshonorar bei Eintragung (Chefbüro-Knopf „Gesellschaft eingetragen“). Fassung C kennt keinen Teil 3. */
 export const KAPITAL_C_TEIL2 = { nr: 2 as const, titel: "Erfolgshonorar", ziffer: "Ziffer 6 Absatz 2", ereignis: "Gesellschaft beim Bundesstaat eingetragen", knopf: "Gesellschaft eingetragen", datumLabel: "Eingetragen am" };
 /** E-506: Teil 2 nach dem Angebot — bei einer bestehenden Gesellschaft hängt er an „übernommen und bankfertig“ statt an der Eintragung. */
-export function kapitalCTeil2Fuer(par: Pick<KapitalCParameter, "bestand"> & Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung">>): { nr: 2; titel: string; ziffer: string; ereignis: string; knopf: string; datumLabel: string } {
+export function kapitalCTeil2Fuer(par: Pick<KapitalCParameter, "bestand"> & Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "erfolgBeiBuergschaft">>): { nr: 2; titel: string; ziffer: string; ereignis: string; knopf: string; datumLabel: string } {
   // E-651: Erfolgshonorar erst, wenn die Finanzierung auf dem Geschäftskonto eingegangen ist.
   if (kapitalCHonorarBeiAuszahlung(par)) return { nr: 2, titel: "Erfolgshonorar", ziffer: "Ziffer 6 Absatz 2", ereignis: "Finanzierung auf dem Geschäftskonto eingegangen", knopf: "Finanzierung eingegangen", datumLabel: "Eingegangen am" };
+  // E-663: Neugründung, Erfolgshonorar mit der Ausstellung der Bürgschaft.
+  if (kapitalCHonorarBeiBuergschaft(par)) return { nr: 2, titel: "Erfolgshonorar", ziffer: "Ziffer 6 Absatz 2", ereignis: "Bürgschaft ausgestellt", knopf: "Bürgschaft ausgestellt", datumLabel: "Ausgestellt am" };
   if (par.bestand?.erfolgBei === "buergschaft") return { nr: 2, titel: "Erfolgshonorar", ziffer: "Ziffer 6 Absatz 2", ereignis: "Gesellschaft übernommen, Bürgschaft übernommen", knopf: "Übernommen und Bürgschaft steht", datumLabel: "Bürgschaft am" };
   return par.bestand ? { nr: 2, titel: "Erfolgshonorar", ziffer: "Ziffer 6 Absatz 2", ereignis: "Gesellschaft übernommen und bankfertig", knopf: "Gesellschaft übernommen (bankfertig)", datumLabel: "Bankfertig am" } : KAPITAL_C_TEIL2;
 }
@@ -3104,7 +3122,7 @@ export function kapitalCAuszahlungPruefen(
   return { ok: true, daten: { datum, beleg: String(ein?.beleg ?? "").replace(/\s+/g, " ").trim().slice(0, 600) } };
 }
 export function kapitalCTeil2Pruefen(
-  lage: { status: string; parameter: Pick<KapitalCParameter, "erfolgCents"> & Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "bestand">>; angenommenAm: string | null; heute: string; teil1Bezahlt: boolean; vorhanden: { rechnungSteht: boolean } | null;
+  lage: { status: string; parameter: Pick<KapitalCParameter, "erfolgCents"> & Partial<Pick<KapitalCParameter, "erfolgBeiAuszahlung" | "erfolgBeiBuergschaft" | "bestand">>; angenommenAm: string | null; heute: string; teil1Bezahlt: boolean; vorhanden: { rechnungSteht: boolean } | null;
     /** E-651: der eingetragene Tag der Auszahlung (garantie_erfuellt_am) — nur gelesen, wenn das Honorar erst mit der Auszahlung fällig wird. */
     ausgezahltAm?: string | null },
   ein: any,
@@ -3117,7 +3135,7 @@ export function kapitalCTeil2Pruefen(
   // E-651: Der Vertrag erlaubt die Rechnung erst nach der Auszahlung — ohne den Eintrag „Finanzierung ausgezahlt“ bleibt der Knopf zu.
   const beiAuszahlung = kapitalCHonorarBeiAuszahlung(lage.parameter);
   if (beiAuszahlung && !lage.ausgezahltAm) return { ok: false, error: `Erst nach der Auszahlung (Ziffer 6 Absatz 2): bitte zuerst „${KAPITAL_C_AUSZAHLUNG.knopf}“ eintragen.` };
-  const datumLabel = beiAuszahlung ? kapitalCTeil2Fuer({ erfolgBeiAuszahlung: true }).datumLabel : KAPITAL_C_TEIL2.datumLabel;
+  const datumLabel = beiAuszahlung ? kapitalCTeil2Fuer({ erfolgBeiAuszahlung: true }).datumLabel : kapitalCHonorarBeiBuergschaft(lage.parameter) ? kapitalCTeil2Fuer({ erfolgBeiBuergschaft: true }).datumLabel : KAPITAL_C_TEIL2.datumLabel;
   const datum = String(ein?.datum ?? "").trim();
   if (!ISO.test(datum)) return { ok: false, error: `${datumLabel}: Datum fehlt (JJJJ-MM-TT).` };
   if (beiAuszahlung && lage.ausgezahltAm && datum < lage.ausgezahltAm) return { ok: false, error: `Das Datum liegt vor der Auszahlung (${kapitalTag(lage.ausgezahltAm)}).` };
@@ -3138,7 +3156,7 @@ export const KAPITAL_C_ETAPPEN: Record<1 | 2 | 3 | 4, { titel: string; text: str
  * Eintragung. Runde 2 (Technik): Die Seite zeigte die Texte der Fassung B („Die Bürgschaft … steht“, „Bürgschaft zugesagt“) — bei C ist
  * die Bürgin inaktiv, und Teil 2 hängt an der Eintragung. Rein, damit der Prüfstand die Texte liest. Teil 1 nutzt die allgemeinen Texte.
  */
-export function kapitalCZahlungsseiteTeil2(ein: { bezahlt: boolean; angebotRef: string; titel: string; eingetragenAm: string | null; zielWochen: number; bestand?: boolean | "buergschaft"; beiAuszahlung?: boolean }): {
+export function kapitalCZahlungsseiteTeil2(ein: { bezahlt: boolean; angebotRef: string; titel: string; eingetragenAm: string | null; zielWochen: number; bestand?: boolean | "buergschaft"; beiAuszahlung?: boolean; beiBuergschaft?: boolean }): {
   satz: string; pruefung: { titel: string; text: string }; schritte: { titel: string; text: string }[];
 } {
   // E-651: Das Honorar kommt nach der Auszahlung — die Seite spricht vom eingegangenen Geld, und der Schritt „Auszahlung“ liegt dahinter.
@@ -3154,10 +3172,12 @@ export function kapitalCZahlungsseiteTeil2(ein: { bezahlt: boolean; angebotRef: 
   return {
     satz: ein.bezahlt
       ? `Ihre Zahlung ist eingegangen — vielen Dank. Angebot ${ein.angebotRef}, ${ein.titel}.`
+      : ein.beiBuergschaft ? `Ihre Bürgschaft ist ausgestellt — offen ist das Erfolgshonorar (Ziffer 6 Absatz 2, Angebot ${ein.angebotRef}).`
       : ein.bestand === "buergschaft" ? `Ihre Gesellschaft ist übernommen, und die Bürgschaft steht — offen ist das Erfolgshonorar (Ziffer 6 Absatz 2, Angebot ${ein.angebotRef}).`
       : ein.bestand ? `Ihre Gesellschaft ist übernommen und bankfertig — offen ist das Erfolgshonorar (Ziffer 6 Absatz 2, Angebot ${ein.angebotRef}).`
       : `Ihre Gesellschaft ist eingetragen — offen ist das Erfolgshonorar (Ziffer 6 Absatz 2, Angebot ${ein.angebotRef}).`,
-    pruefung: ein.bestand === "buergschaft" ? { titel: "Übernommen, Bürgschaft steht", text: `${ein.eingetragenAm ? `am ${kapitalTag(ein.eingetragenAm)} ` : ""}(Ziffer 6 Absatz 2)` }
+    pruefung: ein.beiBuergschaft ? { titel: "Bürgschaft ausgestellt", text: `${ein.eingetragenAm ? `am ${kapitalTag(ein.eingetragenAm)} ` : ""}(Ziffer 6 Absatz 2)` }
+      : ein.bestand === "buergschaft" ? { titel: "Übernommen, Bürgschaft steht", text: `${ein.eingetragenAm ? `am ${kapitalTag(ein.eingetragenAm)} ` : ""}(Ziffer 6 Absatz 2)` }
       : ein.bestand ? { titel: "Gesellschaft übernommen und bankfertig", text: `${ein.eingetragenAm ? `am ${kapitalTag(ein.eingetragenAm)} ` : ""}(Ziffer 6 Absatz 2)` }
       : { titel: "Gesellschaft eingetragen", text: `${ein.eingetragenAm ? `am ${kapitalTag(ein.eingetragenAm)} ` : ""}beim Bundesstaat (Ziffer 6 Absatz 2)` },
     schritte: [
@@ -3189,9 +3209,9 @@ export function kapitalCMeinAuftrag(ein: {
     rechnungsnummer: t1?.rechnungsnummer ?? null, bestellRef: t1?.bestellRef ?? null,
     hinweis: BT ? BT.auftragTeil1.hinweis : ft ? `Gründung, Konto und Karten im ersten Jahr (${kapitalCEur(par.gruendungCents)}) und Fast-Track (${kapitalCEur(par.fastTrackCents)})` : `Gründung, Konto und Karten im ersten Jahr (${kapitalCEur(par.gruendungCents)})`,
   }];
-  if (t2) teile.push({ nr: 2, titel: KAPITAL_C_TEIL2.titel, betragCents: t2.betragCents, stand: t2.stand, rechnungsnummer: t2.rechnungsnummer, bestellRef: t2.bestellRef, hinweis: t2.ereignisAm ? (BT ? BT.auftragTeil2Am(kapitalTag(t2.ereignisAm)) : kapitalCHonorarBeiAuszahlung(par) ? `Finanzierung eingegangen am ${kapitalTag(t2.ereignisAm)}` : `Gesellschaft eingetragen am ${kapitalTag(t2.ereignisAm)}`) : null });
+  if (t2) teile.push({ nr: 2, titel: KAPITAL_C_TEIL2.titel, betragCents: t2.betragCents, stand: t2.stand, rechnungsnummer: t2.rechnungsnummer, bestellRef: t2.bestellRef, hinweis: t2.ereignisAm ? (BT ? BT.auftragTeil2Am(kapitalTag(t2.ereignisAm)) : kapitalCHonorarBeiAuszahlung(par) ? `Finanzierung eingegangen am ${kapitalTag(t2.ereignisAm)}` : kapitalCHonorarBeiBuergschaft(par) ? `Bürgschaft ausgestellt am ${kapitalTag(t2.ereignisAm)}` : `Gesellschaft eingetragen am ${kapitalTag(t2.ereignisAm)}`) : null });
   else if (par.erfolgCents > 0) teile.push({ nr: 2, titel: KAPITAL_C_TEIL2.titel, betragCents: par.erfolgCents, stand: ein.erstattungAusgeloest ? "entfallen" : "noch nicht fällig", rechnungsnummer: null, bestellRef: null,
-    hinweis: ein.erstattungAusgeloest ? "entfällt nach Ziffer 4" : BT ? BT.auftragTeil2Offen : kapitalCHonorarBeiAuszahlung(par) ? "fällig erst, wenn Ihre Finanzierung auf dem Geschäftskonto Ihrer Gesellschaft eingegangen ist (Ziffer 6 Absatz 2) — die Bürgschaft ist darin enthalten" : "fällig mit der Eintragung Ihrer Gesellschaft (Ziffer 6 Absatz 2) — die Bürgschaft ist darin enthalten" });
+    hinweis: ein.erstattungAusgeloest ? "entfällt nach Ziffer 4" : BT ? BT.auftragTeil2Offen : kapitalCHonorarBeiAuszahlung(par) ? "fällig erst, wenn Ihre Finanzierung auf dem Geschäftskonto Ihrer Gesellschaft eingegangen ist (Ziffer 6 Absatz 2) — die Bürgschaft ist darin enthalten" : kapitalCHonorarBeiBuergschaft(par) ? "fällig erst, wenn Ihre Bürgschaft ausgestellt ist (Ziffer 6 Absatz 2) — sie ist darin enthalten" : "fällig mit der Eintragung Ihrer Gesellschaft (Ziffer 6 Absatz 2) — die Bürgschaft ist darin enthalten" });
   const wochen = par.garantieWochen; const betrag = kapitalCEur(par.betragCents);
   const bezahltAm = t1?.bezahltAm ?? null;
   const beginn = bezahltAm ? (ein.angenommenAm && ein.angenommenAm > bezahltAm ? ein.angenommenAm : bezahltAm) : null;
@@ -3269,6 +3289,7 @@ export function kapitalCStartAufgabe(ein: {
       `LAUFZEIT: ${ein.laufzeitJahre ? kapitalCLaufzeitSatz(par, ein.laufzeitJahre) : "—"}.`,
       ...(par.buerginAktiv ? [] : ["BÜRGIN: im Register als inaktiv vermerkt — die Bürgschaft erst nach der Reaktivierung (Ziffer 5); Reinstatement mit Beleg in die Akte."]),
       kapitalCHonorarBeiAuszahlung(par) ? `ERFOLGSHONORAR ERST NACH DER AUSZAHLUNG (Ziffer 6 Absatz 2, für diesen Kunden so vereinbart): Mit der Eintragung KEINE Rechnung. Ist die Finanzierung auf dem Geschäftskonto → „${KAPITAL_C_AUSZAHLUNG.knopf}“ eintragen, dann Knopf „${kapitalCTeil2Fuer(par).knopf}“ (Rechnung Erfolgshonorar ${kapitalEur(par.erfolgCents)}).`
+        : kapitalCHonorarBeiBuergschaft(par) ? `ERFOLGSHONORAR ERST MIT DER BÜRGSCHAFT (Ziffer 6 Absatz 2): Mit der Eintragung KEINE Rechnung. Ist die Bürgschaft für die Finanzierung ausgestellt → dem Kunden in Textform mitteilen, dann Knopf „${kapitalCTeil2Fuer(par).knopf}“ (Rechnung Erfolgshonorar ${kapitalEur(par.erfolgCents)}).`
         : `DANACH: Ist die Gesellschaft eingetragen → Knopf „${KAPITAL_C_TEIL2.knopf}“ (Rechnung Erfolgshonorar ${kapitalEur(par.erfolgCents)}).`,
       "Keine automatische Kundenmail zum Start — den Start bitte persönlich mitteilen.",
     ].join("\n"),

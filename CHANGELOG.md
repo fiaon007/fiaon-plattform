@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 29.12.2026 — E-663: Erfolgshonorar mit der Ausstellung der Bürgschaft, auch bei einer neuen Gesellschaft
+
+- **Anlass:** Für eine Neugründung kannte der Vertrag nur „fällig mit der Eintragung“ oder „fällig mit der Auszahlung“ (E-651). „Fällig mit der Bürgschaft“ gab es nur bei einer bestehenden Gesellschaft.
+- **Neu (`erfolgBeiBuergschaft`, je Angebot, nie Vorgabe):** Ziffer 6 Absatz 2, Seite, Übersicht, „Mein Auftrag“, Zahlungsseite, Rechnung und Chefbüro nennen die Ausstellung der Bürgschaft. Kommt es nicht dazu, entfällt das Honorar. Der Knopf im Chefbüro heißt dann „Bürgschaft ausgestellt“.
+- **Abnahme:** `scripts/pruef-honorar-buergschaft-e663.ts` 28 grün, E-651 47 grün; alle gespeicherten Verträge der Fassung C vorher und nachher verglichen, kein Zeichen anders; tsc 183, vite build.
+- **Wo:** `shared/fiaon-global-angebot-kapital-c.ts`, `server/lib/fiaon-global-angebot-kapital-c.ts`.
+
 ## 29.12.2026 — E-660: Prüfungsseite für Kunden, die ihre Gesellschaft schon haben: unterschreiben, dann Due Diligence
 
 - **Ausfall:** Die Prüfungsseite passte nur auf Kunden, für die wir neu gründen. Wer schon eine US-Gesellschaft hat, las dort vom Namen einer neuen Firma, von einem Ergebnis „in wenigen Stunden“ und davon, dass das Erfolgshonorar mit der Eintragung fällig wird. Nichts davon stimmt in diesem Fall.

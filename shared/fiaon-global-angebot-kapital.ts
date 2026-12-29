@@ -923,7 +923,7 @@ export function kapitalStartAufgabe(ein: {
 export function kapitalRechnungsTextNachFassung(z: { angebotRef: string; nr: number; auftragRef: string; ereignisAm?: string | null; fassung?: string | null; teilTitel?: string | null; ereignisArt?: string | null }): { beschreibung: string; zeitraum: string } {
   if (istKapitalCFassung(z.fassung)) {
     const am = z.ereignisAm ? ` am ${kapitalTag(z.ereignisAm)}` : "";
-    if (z.nr === 2) return { beschreibung: `FIAON Global, Angebot ${z.angebotRef}: Erfolgshonorar einschließlich Bürgschaft (Ziffer 6 Absatz 2) — ${z.ereignisArt === "auszahlung" ? "Finanzierung eingegangen" : "Gesellschaft eingetragen"}${am} (Auftrag ${z.auftragRef})`, zeitraum: "einmalig" };
+    if (z.nr === 2) return { beschreibung: `FIAON Global, Angebot ${z.angebotRef}: Erfolgshonorar einschließlich Bürgschaft (Ziffer 6 Absatz 2) — ${z.ereignisArt === "auszahlung" ? "Finanzierung eingegangen" : z.ereignisArt === "buergschaft" ? "Bürgschaft ausgestellt" : "Gesellschaft eingetragen"}${am} (Auftrag ${z.auftragRef})`, zeitraum: "einmalig" };
     // E-474: Hat der Kunde den Fast-Track abgewählt (fastTrackWahl), trägt Teil 1 den Titel ohne „Fast-Track“ — dann auch die Rechnung.
     const ohneFastTrack = z.teilTitel != null && !/Fast-Track/.test(String(z.teilTitel));
     return { beschreibung: `FIAON Global, Angebot ${z.angebotRef}: US-Gesellschaft, Konto und Karten im ersten Jahr${ohneFastTrack ? "" : " sowie Fast-Track"} (Ziffer 6 Absatz 1), Auftrag ${z.auftragRef}`, zeitraum: "einmalig" };

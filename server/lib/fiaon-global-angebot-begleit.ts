@@ -553,6 +553,7 @@ export async function angebotTeilZahlungsKontext(a: { ref?: unknown; payment_ref
       bestand: ((b) => (b ? (b.erfolgBei === "buergschaft" ? ("buergschaft" as const) : true) : false))(KC.kapitalCParameterAus(json<any>(t.parameter, {})).bestand),
       // E-651: Honorar erst mit dem Eingang der Finanzierung — die Seite nennt diesen Anlass.
       beiAuszahlung: KC.kapitalCHonorarBeiAuszahlung(KC.kapitalCParameterAus(json<any>(t.parameter, {}))),
+      beiBuergschaft: KC.kapitalCHonorarBeiBuergschaft(KC.kapitalCParameterAus(json<any>(t.parameter, {}))), // E-663
     });
     return {
       auge: "FIAON Global · Ihr Auftrag",

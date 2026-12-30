@@ -65,8 +65,6 @@ export const CRM_SCHALTER = "meta_messung_crm_an";
  * Global wäre sonst mit dem Deploy losgelaufen. Gemeldet wird nur, wenn BEIDE an sind.
  */
 export const GLOBAL_SCHALTER = "meta_messung_crm_global_an";
-/** Zeitpunkt des ersten Einschaltens. Nur Leads, deren Formular danach kam, werden je gemeldet. */
-export const GLOBAL_AB = "meta_messung_crm_global_ab";
 const GLOBAL_NAMEN: string[] = Object.values(GLOBAL_STUFE);
 
 // Die Ereignisnamen stehen in shared/fiaon-meta-ereignisse.ts — eine Quelle für
@@ -216,12 +214,6 @@ async function anAus(key: string, standard: boolean, lauf: Lauf): Promise<boolea
 /** Dürfen Global-Stufen gemeldet werden? Der Schalter für Global und der für alle Lead-Stufen müssen an sein. */
 export async function globalStufenAn(lauf: Lauf = sqlPool): Promise<boolean> {
   return (await anAus(GLOBAL_SCHALTER, false, lauf)) && (await anAus(CRM_SCHALTER, true, lauf));
-}
-
-/** Seit wann gemeldet werden darf (erstes Einschalten) — null: noch nie eingeschaltet. */
-export async function globalStufenAb(lauf: Lauf = sqlPool): Promise<Date | null> {
-  const t = new Date(String(await einstellung(GLOBAL_AB, lauf) ?? ""));
-  return Number.isNaN(t.getTime()) ? null : t;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -632,7 +624,7 @@ export function ereignisMitMessung(
 
 /** Zahlen für das Steuerpult. */
 export async function capiZahlen(lauf: Lauf = sqlPool): Promise<{
-  datensatz: string | null; web: boolean; crm: boolean; global: boolean; globalAb: string | null;
+  datensatz: string | null; web: boolean; crm: boolean; global: boolean;
   heute: { name: string; n: number }[]; offen: number; fehler: number; letzterFehler: string | null;
 }> {
   await capiTabellen(lauf);
@@ -650,7 +642,6 @@ export async function capiZahlen(lauf: Lauf = sqlPool): Promise<{
     web: await anAus(WEB_SCHALTER, true, lauf),
     crm: await anAus(CRM_SCHALTER, true, lauf),
     global: await anAus(GLOBAL_SCHALTER, false, lauf),
-    globalAb: (await globalStufenAb(lauf))?.toISOString() ?? null,
     heute: heute.map((h) => ({ name: String(h.name), n: Number(h.n) })),
     offen: Number(z?.offen || 0), fehler: Number(z?.fehler || 0), letzterFehler: z?.letzter ?? null,
   };
@@ -708,12 +699,6 @@ export async function datensatzSetzen(id: string, lauf: Lauf = sqlPool): Promise
 /** Einen der Messwege an- oder ausschalten. */
 export async function messungSchalten(welcher: "web" | "crm" | "global", an: boolean, lauf: Lauf = sqlPool): Promise<void> {
   const key = welcher === "web" ? WEB_SCHALTER : welcher === "global" ? GLOBAL_SCHALTER : CRM_SCHALTER;
-  // E-668: Der Stichtag entsteht beim ersten Einschalten und bleibt danach stehen.
-  if (welcher === "global" && an) {
-    await lauf`
-      INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${GLOBAL_AB}, ${new Date().toISOString()}, NOW())
-      ON CONFLICT (key) DO NOTHING`;
-  }
   await lauf`
     INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${key}, ${an ? "1" : "0"}, NOW())
     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;

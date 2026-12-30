@@ -135,20 +135,16 @@ if (/@(127\.0\.0\.1|localhost)[:/]/.test(DB)) {
     ok((await C.crmEreignis(S.zahlung, { metaLeadId: L1 }, sql)) === "aus", "auch der direkte Weg ist zu");
     ok((await C.crmEreignis(CRM_EREIGNIS.antragFertig, { metaLeadId: "20000000000000011" }, sql)) === "eingereiht", "Privat-Leads laufen weiter wie bisher");
     await sql`DELETE FROM fiaon_meta_capi`;
-    const z0 = await C.capiZahlen(sql); ok(z0.global === false && z0.crm === true && z0.globalAb === null, "Steuerpult zeigt Global: Aus");
+    const z0 = await C.capiZahlen(sql); ok(z0.global === false && z0.crm === true, "Steuerpult zeigt Global: Aus");
 
-    // Einschalten: der Stichtag schützt alle, die vorher kamen.
+    // Einschalten: Auch Leads von vorher zählen, solange das Formular höchstens 90 Tage alt ist.
     await C.messungSchalten("global", true, sql);
-    const ab1 = (await C.globalStufenAb(sql))!.getTime();
-    ok(Math.abs(Date.now() - ab1) < 10_000 && (await reihen()).eingereiht === 0, "frisch eingeschaltet: Leads von vorher werden nicht gemeldet");
-    await new Promise((r) => setTimeout(r, 15)); await C.messungSchalten("global", false, sql); await C.messungSchalten("global", true, sql);
-    ok((await C.globalStufenAb(sql))!.getTime() === ab1, "aus und wieder an: der Stichtag bleibt");
     await C.messungSchalten("crm", false, sql); ok((await reihen()).aus === true, "Stufenmeldung aus: Global ruht auch"); await C.messungSchalten("crm", true, sql);
 
-    // Stichtag für den Prüfstand zurückgesetzt: jetzt zählt der ganze Weg.
-    await sql`UPDATE fiaon_settings SET value = ${h(40).toISOString()} WHERE key = ${C.GLOBAL_AB}`;
     ok((await reihen()).eingereiht === 5, "ein Lead mit Eingang, Gespräch, Prüfung, Vertrag, Zahlung: fünf Stufen");
     ok((await reihen()).eingereiht === 0, "der nächste Lauf legt nichts doppelt an");
+    await angebot(40, await neuerLead(40, "30000000000000040", { std: 24 * 91 })); ok((await reihen()).eingereiht === 0, "Formular älter als 90 Tage: nichts");
+    await angebot(41, await neuerLead(41, "30000000000000041", { std: 24 * 80 })); ok((await reihen()).eingereiht === 1, "Formular 80 Tage alt, Prüfung heute: nur die Prüfung"); await sql`DELETE FROM fiaon_meta_capi WHERE meta_lead_id = '30000000000000041'`; await sql`DELETE FROM fiaon_global_angebote WHERE id = 41`;
     const r1 = await schlange();
     ok(r1.map((z) => z.name).join() === [S.eingang, S.gespraech, S.pruefung, S.vertrag, S.zahlung].join(), "in der Reihenfolge des Kundenwegs");
     ok(Math.abs(r1[4].nutzlast.event_time * 1000 - h(3).getTime()) < 5_000, "erste Zahlung: Zeit der ersten bezahlten Rechnung");

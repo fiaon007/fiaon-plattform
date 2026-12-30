@@ -59,7 +59,7 @@ interface Lead {
   strecke: { stufe: number; stopp: string | null };
 }
 interface Messung {
-  datensatz: string | null; web: boolean; crm: boolean; global: boolean; globalAb: string | null;
+  datensatz: string | null; web: boolean; crm: boolean; global: boolean;
   heute: { name: string; n: number }[]; offen: number; fehler: number; letzterFehler: string | null;
 }
 interface Ereignis {
@@ -156,7 +156,7 @@ export default function ChefLeadMotor() {
       melden(welcher === "web"
         ? (an ? "Web-Messung an." : "Web-Messung aus.")
         : welcher === "global"
-        ? (an ? "Global-Leads an — gemeldet wird, wer ab jetzt ein Formular ausfüllt." : "Global-Leads aus — ab sofort geht nichts mehr an Meta.")
+        ? (an ? "Global-Leads an — Meta erfährt ab sofort, wer weiterkommt." : "Global-Leads aus — ab sofort geht nichts mehr an Meta.")
         : (an ? "Stufenmeldung an — Meta erfährt, wer zahlt." : "Stufenmeldung aus."));
       stand.neu();
     } catch (err: any) { melden(err.message); } finally { setBeschaeftigt(null); }
@@ -344,7 +344,7 @@ export default function ChefLeadMotor() {
                   <span className="lm-schalter-knopf" aria-hidden="true" />{s.messung.global ? "An" : "Aus"}
                 </button>
                 <p className="lm-still" title="Nur Lead-Kennung, Stufe und Zeitpunkt. Kein Name, keine Mail, kein Telefon, kein Betrag.">
-                  Meldet Eingang, Gespräch, Prüfung, Vertrag und erste Zahlung.{s.messung.globalAb ? ` Nur Formulare ab ${zeit(s.messung.globalAb)}.` : ""}
+                  Meldet Eingang, Gespräch, Prüfung, Vertrag und erste Zahlung.
                 </p>
                 {s.messung.global && !s.messung.crm && <p className="lm-still">Ruht, solange die Stufenmeldung aus ist.</p>}
               </div>

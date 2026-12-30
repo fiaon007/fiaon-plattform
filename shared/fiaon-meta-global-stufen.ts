@@ -22,6 +22,8 @@ import { karteZuordnen } from "./fiaon-global-backoffice";
 
 /** So weit zurück wird gemeldet. Meta nimmt sieben Tage; ein Tag Luft für Wiederholungen. */
 export const GLOBAL_STUFEN_TAGE = 6;
+/** So alt darf das Formular sein. Wer länger braucht, zählt für Metas Lernen nicht mehr. */
+export const GLOBAL_LEAD_TAGE = 90;
 
 type Zeit = Date | string | null | undefined;
 

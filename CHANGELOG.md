@@ -5,6 +5,11 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-668 Nachtrag 2: Alle laufenden Global-Leads zählen für Meta
+- **Was:** Die Rückmeldung gilt jetzt für Formulare der letzten 90 Tage. Vorher zählten nur Formulare nach dem ersten Einschalten.
+- **Warum:** Meta lernt sofort aus den Gesprächen, Prüfungen und Verträgen dieser Woche, statt auf neue Formulare zu warten. Ereignisse bleiben höchstens sechs Tage alt, Abmeldungen und Sperren gelten weiter.
+- **Wo:** `server/lib/fiaon-meta-global-stufen.ts`, `server/lib/fiaon-meta-capi.ts`, `shared/fiaon-meta-global-stufen.ts`, `client/src/components/admin/ChefLeadMotor.tsx`, `scripts/pruef-e668-meta-global-stufen.ts`
+
 ## 30.12.2026 — E-668 Nachtrag: Meta erfährt auch „Lead eingegangen“
 - **Was:** Vor Gespräch, Prüfung, Vertrag und erster Zahlung meldet die Plattform je Global-Lead jetzt auch den Eingang, wieder nur mit Lead-Kennung, Stufe und Zeitpunkt. Die Datenschutzerklärung (VI a, Nr. 5) nennt die Stufe.
 - **Warum:** Meta braucht die erste Stufe, um zu sehen, wie viele Leads weiterkommen; ohne sie lässt sich der Trichter im Events-Manager nicht vollständig anlegen.

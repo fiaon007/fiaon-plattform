@@ -15,25 +15,27 @@
 //
 // ── DREI RIEGEL ───────────────────────────────────────────────────────────
 // 1. Schalter meta_messung_crm_global_an (Vorgabe AUS) UND meta_messung_crm_an — geprüft hier, beim Einreihen und beim Senden.
-// 2. Stichtag: nur Leads, deren Formular nach dem ersten Einschalten kam.
+// 2. Zeitfenster: Formulare der letzten 90 Tage, Ereignisse der letzten sechs. (Bis 30.12.2026, 14 Uhr galt: nur Formulare
+//    nach dem ersten Einschalten. Entschieden von der Geschäftsführung: alle laufenden Leads zählen.)
 // 3. Abgemeldete, private und gesperrte Kontakte nie (Kontakt-Sperre E-580 und Werbesperre = der Weg für einen Widerspruch).
 //    Lässt sich die Werbesperre nicht lesen, bricht der Lauf ab und versucht es in drei Minuten wieder — nie „im Zweifel melden“.
 //
 // Die Regeln selbst sind rein und stehen in shared/fiaon-meta-global-stufen.ts. Hier wird nur gelesen und eingereiht.
 // ═══════════════════════════════════════════════════════════════════════════
 import { sqlPool } from "./db-pool";
-import { capiTabellen, crmEreignis, ereignisId, globalStufenAn, globalStufenAb } from "./fiaon-meta-capi";
+import { capiTabellen, crmEreignis, ereignisId, globalStufenAn } from "./fiaon-meta-capi";
 import { kontaktSperrenListe } from "./fiaon-kontakt-sperre";
 import { werbesperreAnAdresse } from "./fiaon-mail-frequenz";
 import { sperreTrifft } from "../../shared/fiaon-kontakt-sperre";
 import { angebotKontakt } from "../../shared/fiaon-global-backoffice";
-import { GLOBAL_STUFEN_TAGE, globalMeldungen, type GlobalMeldung, type StufenGespraech, type StufenLead, type StufenVertrag } from "../../shared/fiaon-meta-global-stufen";
+import { GLOBAL_LEAD_TAGE, GLOBAL_STUFEN_TAGE, globalMeldungen, type GlobalMeldung, type StufenGespraech, type StufenLead, type StufenVertrag } from "../../shared/fiaon-meta-global-stufen";
 
 type Lauf = typeof sqlPool;
 const zahl = (v: unknown): number | null => (v != null && Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
 
 /** Der Stand aus der Datenbank, als Meldungen. Liest nur. */
-export async function globalStufenLesen(ab: Date, jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<GlobalMeldung[]> {
+export async function globalStufenLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<GlobalMeldung[]> {
+  const ab = new Date(jetzt.getTime() - GLOBAL_LEAD_TAGE * 86_400_000);
   const fenster = new Date(jetzt.getTime() - GLOBAL_STUFEN_TAGE * 86_400_000);
   // selbst_angebot_id legt erst die Selbst-Prüfung an (E-599) — über to_jsonb gelesen, damit eine fehlende Spalte nicht stört.
   const leadZeilen = (await lauf`
@@ -112,10 +114,8 @@ export async function globalStufenEinreihen(
   opt: { jetzt?: Date; werbesperre?: (email: string) => Promise<boolean> } = {},
 ): Promise<{ aus: boolean; eingereiht: number }> {
   if (!(await globalStufenAn(lauf))) return { aus: true, eingereiht: 0 };
-  const ab = await globalStufenAb(lauf);
-  if (!ab) return { aus: true, eingereiht: 0 };
   const gesperrt = opt.werbesperre ?? ((email: string) => werbesperreAnAdresse(email));
-  const alle = await globalStufenLesen(ab, opt.jetzt ?? new Date(), lauf);
+  const alle = await globalStufenLesen(opt.jetzt ?? new Date(), lauf);
   if (!alle.length) return { aus: false, eingereiht: 0 };
   await capiTabellen(lauf);
   const da = new Set(((await lauf`

@@ -134,6 +134,7 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
       });
       const j = await res.json().catch(() => null);
       if (!res.ok || !j?.ok) { setFolgeFehler(j?.error || "Der Folgetermin ist NICHT eingetragen."); return; }
+      if (j.mail) setMailStand(j.mail); // E-669: die vergessene Prüf-Mail ging mit dem Folgetermin hinaus
       setFolgeStand(j.satz); sag("Folgetermin eingetragen — du wirst 15 Minuten vorher erinnert."); nachher();
     } catch { setFolgeFehler("Keine Verbindung — der Folgetermin ist NICHT eingetragen."); }
     finally { setFolgeLaeuft(false); }
@@ -185,7 +186,7 @@ export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
                 </label>
               </div>
               <button type="button" className="fk-pa-zweit" disabled={folgeLaeuft || !folgeTag} onClick={() => void folgeterminEintragen()}>
-                {folgeLaeuft ? "Trage ein …" : "Folgetermin eintragen"}
+                {folgeLaeuft ? "Trage ein …" : mailStand ? "Folgetermin eintragen" : "Folgetermin eintragen und Prüf-Mail senden"}
               </button>
             </>
           )}

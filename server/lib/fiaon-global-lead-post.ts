@@ -1777,6 +1777,163 @@ async function willkommenMitTerminAuslassen(lauf: Lauf): Promise<number> {
   return r.length;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// E-669 (30.12.2026) — DIE PRÜF-MAIL NACHHOLEN: Leads, die vor der Selbst-Prüfung kamen (das Willkommen lässt sie aus, „älter als drei
+// Tage“), und Seiten aus dem Office, zu denen nie eine Mail ging. Die Leitung wählt die Liste (pruefNachholAuftrag), lead_post arbeitet
+// sie ab: dieselbe Mail, dieselben Sperren (Kunde, abgemeldet, unzustellbar, kein Interesse, Kontakt-Sperre, Tür, Wand), höchstens eine
+// Lead-Mail am Tag. Nur das Gesamt-Budget und das Alter gelten hier nicht. Danach erinnert der Plan aus E-667.
+// ═══════════════════════════════════════════════════════════════════════════
+let nachholBereit: Promise<void> | null = null;
+export function pruefNachholSchema(lauf: Lauf = sqlPool): Promise<void> {
+  if (!nachholBereit) nachholBereit = (async () => {
+    await leadPostSchema(lauf);
+    await lauf`
+      CREATE TABLE IF NOT EXISTS fiaon_pruef_nachholen (
+        anfrage_id INTEGER PRIMARY KEY, angebot_id INTEGER, wer TEXT, stand TEXT NOT NULL DEFAULT 'offen', grund TEXT, versuche INTEGER NOT NULL DEFAULT 0,
+        laeuft TIMESTAMPTZ, gmail_id TEXT, gesendet_am TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`;
+  })().catch((e) => { nachholBereit = null; throw e; });
+  return nachholBereit;
+}
+/** Setzt Leads auf die Liste — `angebotId`, wenn es schon eine Seite aus dem Office gibt. Wer schon draufsteht, bleibt, wie er ist. */
+export async function pruefNachholAuftrag(liste: { anfrageId: number; angebotId?: number | null }[], wer: string, lauf: Lauf = sqlPool): Promise<number> {
+  await pruefNachholSchema(lauf);
+  let n = 0;
+  for (const x of liste) n += ((await lauf`
+    INSERT INTO fiaon_pruef_nachholen (anfrage_id, angebot_id, wer) VALUES (${x.anfrageId}, ${x.angebotId ?? null}, ${wer}) ON CONFLICT (anfrage_id) DO NOTHING RETURNING anfrage_id`) as any[]).length;
+  return n;
+}
+export type NachholUrteil = { art: "senden"; an: string } | { art: "wartet" | "ausgelassen"; grund: string };
+/** Alle Regeln ohne Versand und ohne neue Seite — auch die Vorschau der Leitung fragt genau diese Funktion. */
+export async function pruefNachholPruefen(anfrageId: number, angebotId: number | null, jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<{ urteil: NachholUrteil; lage: LeadLage | null }> {
+  const lage = await leadLageLesen(anfrageId, lauf, jetzt);
+  const aus = (grund: string) => ({ urteil: { art: "ausgelassen" as const, grund }, lage });
+  const warte = (grund: string) => ({ urteil: { art: "wartet" as const, grund }, lage });
+  if (!lage) return aus("keine Global-Anfrage");
+  if (lage.istTest) return aus("Test-Anfrage");
+  let an = lage.email;
+  if (angebotId) {
+    const [g] = (await lauf`SELECT LOWER(TRIM(CASE WHEN jsonb_typeof(kunde) = 'object' THEN kunde->>'email' END)) AS email FROM fiaon_global_angebote WHERE id = ${angebotId}`) as any[];
+    if (g?.email) an = String(g.email);
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(an)) return aus("keine gültige Mail-Adresse");
+  if (istWegwerf(mailDomainAus(an))) return aus("Wegwerf-Adresse");
+  const s = lage.stopp;
+  for (const [ja, grund] of [[s.privat, "privat"], [s.kunde, "kunde"], [s.abgemeldet, "abgemeldet"], [s.unzustellbar, "unzustellbar"], [s.neuere, "neuere_anfrage"]] as const) if (ja) return aus(STOPP_TEXT[grund]);
+  // Eine Karte „kein Interesse“ sperrt — außer die Leitung hat genau diese Seite ausgewählt (der Kunde hat danach wieder gesprochen).
+  if (!angebotId && ["kein_interesse", "ungueltig", "kunde"].includes(String(s.firmaStatus ?? ""))) return aus(STOPP_TEXT.kein_interesse);
+  if (!angebotId && s.angebot) return aus(STOPP_TEXT.angebot);
+  if (!angebotId) {
+    const [t] = (await lauf`
+      SELECT 1 AS ja FROM fiaon_termine t LEFT JOIN fiaon_persons p ON p.id = t.person_id
+       WHERE t.quelle IN ('global', 'gruender') AND t.status = 'gebucht' AND t.beginn > ${jetzt} AND LOWER(TRIM(COALESCE(p.primary_email, ''))) = ${an} LIMIT 1`) as any[];
+    if (t) return aus(STOPP_TEXT.termin);
+  }
+  const [schon] = (await lauf`SELECT 1 AS ja FROM fiaon_mail_log WHERE status = 'versandt' AND LOWER(TRIM(empfaenger)) = ${an}
+     AND (event = ${SELBST_PRUEFUNG_EVENT} OR (event = 'global_pruefmail_office' AND created_at > NOW() - INTERVAL '7 days')) LIMIT 1`) as any[];
+  if (schon) return aus("hat die Prüf-Mail schon"); // auch aus dem Office oder der Anrufliste (E-670)
+  if (!leadMailBudget({ letzte24h: lage.budget.letzte24h, gesamt: 0 }).ok) return warte("heute ging schon eine Lead-Mail an ihn");
+  if (lage.firmaId && await (await import("./fiaon-global-dialer")).dialerGespraechOffen(lage.firmaId, lauf)) return warte("Gespräch eben, das Ergebnis fehlt noch");
+  const tuer = await (await import("./fiaon-mail-frequenz")).darfAnEmpfaenger(an, SELBST_PRUEFUNG_EVENT);
+  if (!tuer.ok) return /werbesperre|unzustellbar|kontakt-sperre/i.test(String(tuer.grund)) ? aus(`Tür: ${tuer.grund}`) : warte(`Tür: ${tuer.grund}`);
+  if (angebotId) {
+    // E-301 schützt Kunden mit einem Angebot vor Automatik-Mails. Hier hat die Leitung genau diese offene Seite ausgewählt — geschützt bleibt,
+    // wer schon gestartet hat, einen Vertrag hat oder in einer Akte steht.
+    const [v] = (await lauf`
+      SELECT 1 AS ja FROM fiaon_global_angebote WHERE status IN ('eingereicht', 'angenommen')
+         AND LOWER(TRIM(COALESCE(CASE WHEN jsonb_typeof(kunde) = 'object' THEN kunde->>'email' WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb->>'email' END, ''))) = ${an}
+      UNION ALL SELECT 1 FROM fiaon_global_auftraege WHERE LOWER(TRIM(COALESCE(email, ''))) = ${an} LIMIT 1`) as any[];
+    if (v) return aus("hat schon eine Prüfung gestartet oder einen Vertrag");
+  } else if (await (await import("./fiaon-global-firma-post")).firmaKundinAdresse(an).catch(() => true)) return aus("Firmenangebots-Kundin (E-301): keine automatische Mail");
+  if (!angebotId) {
+    const { selbstPruefungEignung } = await import("@shared/fiaon-lead-selbst-pruefung");
+    const eig = selbstPruefungEignung({ kanal: lage.kanal, sprache: lage.sprache, land: lage.land, name: lage.name, email: an, antworten: lage.antworten, istTest: lage.istTest });
+    if (!eig.ja) return aus(eig.grund);
+  }
+  return { urteil: { art: "senden", an }, lage };
+}
+async function pruefNachholStand(anfrageId: number, stand: "offen" | "ausgelassen" | "gesendet", grund: string | null, lauf: Lauf, gmailId: string | null = null): Promise<void> {
+  await lauf`
+    UPDATE fiaon_pruef_nachholen SET stand = ${stand}, grund = ${grund?.slice(0, 300) ?? null}, laeuft = NULL, gmail_id = COALESCE(${gmailId}, gmail_id),
+           gesendet_am = CASE WHEN ${stand} = 'gesendet' THEN COALESCE(gesendet_am, NOW()) ELSE gesendet_am END, updated_at = NOW()
+     WHERE anfrage_id = ${anfrageId}`;
+}
+/** Ein Eintrag der Liste: Regeln, Seite, Mail — EIN Versuch (atomar beansprucht). Wirft nie. */
+export async function pruefNachholSenden(anfrageId: number, opt: { jetzt?: Date; lauf?: Lauf } = {}): Promise<{ ergebnis: "gesendet" | "wartet" | "ausgelassen" | "fehler" | "aus"; grund: string | null }> {
+  const lauf = opt.lauf ?? sqlPool; const jetzt = opt.jetzt ?? new Date();
+  try {
+    if (!versandErlaubt()) return { ergebnis: "aus", grund: "kein Betrieb (CRONS aus)" };
+    await pruefNachholSchema(lauf);
+    const sp = await import("./fiaon-lead-selbst-pruefung");
+    if (!(await sp.selbstPruefungAn(lauf))) return { ergebnis: "aus", grund: "Selbst-Prüfung ist ausgeschaltet" };
+    const [z] = (await lauf`SELECT * FROM fiaon_pruef_nachholen WHERE anfrage_id = ${anfrageId} AND stand = 'offen' AND laeuft IS NULL`) as any[];
+    if (!z) return { ergebnis: "ausgelassen", grund: "steht nicht (mehr) offen auf der Liste" };
+    const angebotId = z.angebot_id ? Number(z.angebot_id) : null;
+    const ende = async (e: "wartet" | "ausgelassen", grund: string) => { await pruefNachholStand(anfrageId, e === "wartet" ? "offen" : "ausgelassen", grund, lauf); return { ergebnis: e, grund }; };
+    const p = await pruefNachholPruefen(anfrageId, angebotId, jetzt, lauf);
+    if (p.urteil.art !== "senden") return ende(p.urteil.art, p.urteil.grund);
+    // Nach dem Eintrag auf die Liste geantwortet? Dann spricht schon jemand mit ihm.
+    if (p.lage!.weg?.antwortAm && p.lage!.weg.antwortAm > new Date(z.created_at)) return ende("ausgelassen", STOPP_TEXT.antwort);
+    const lage: LeadLage = { ...p.lage!, email: p.urteil.an };
+    if (!(await gmailBereit())) return ende("wartet", "Gmail-Anbindung fehlt");
+    const absender = await gmail().absender();
+    if (!absender) return ende("wartet", "Justins Unterschrift gerade nicht lesbar (Gmail gestört)");
+    // Hat ihm heute schon jemand aus js@ geschrieben (auch von Hand)? Dann morgen.
+    if (await gmail().schonGeschrieben(lage.email, 1)) return ende("wartet", "aus js@ ging in den letzten 24 Stunden schon eine Mail an ihn");
+    const link = await leadCodeSichern(anfrageId, { firmaId: lage.firmaId, lauf });
+    if (!link) return ende("wartet", "kein persönlicher Link");
+    const gl = await gespraechsLageLesen();
+    const gespraechsperson = gl.justin ? null : gl.name;
+    const selbst = await sp.selbstWeg(lage, jetzt, { lauf, terminLink: link.url, ansprechperson: gespraechsperson, ohneTagesgrenze: true, angebotId });
+    if (selbst.art === "warten") return ende("wartet", selbst.grund);
+    if (selbst.art !== "pruefung") return ende("ausgelassen", selbst.grund ?? "keine Prüfungsseite");
+    if (angebotId) await lauf`UPDATE fiaon_lead_weg SET selbst_angebot_id = ${angebotId}, selbst_angebot_ref = ${selbst.seite.ref}, selbst_am = COALESCE(selbst_am, NOW()), selbst_grund = NULL, updated_at = NOW() WHERE anfrage_id = ${anfrageId}`;
+    const m = sp.selbstMailAlsLeadMail(selbst.mail);
+    const { html, text } = await sp.selbstMailHtml(selbst.mail, absender, m.fussSatz);
+    const [frei] = (await lauf`
+      UPDATE fiaon_pruef_nachholen SET laeuft = NOW(), versuche = versuche + 1, updated_at = NOW()
+       WHERE anfrage_id = ${anfrageId} AND stand = 'offen' AND laeuft IS NULL AND versuche < 3 RETURNING anfrage_id`) as any[];
+    if (!frei) return { ergebnis: "wartet", grund: "ein anderer Lauf sendet gerade" };
+    let gesendet: { id: string; threadId: string };
+    try { gesendet = await gmail().senden(LEAD_POSTFACH, { vonName: absender.name, an: lage.email, betreff: m.betreff, text, html }); }
+    catch (e) {
+      const grund = String((e as Error)?.message ?? e).slice(0, 200);
+      // „unklar“ (die Mail könnte draußen sein) bleibt beansprucht — der Abgleich im Gesendet-Ordner entscheidet, nie ein blinder zweiter Versand.
+      if ((await import("./fiaon-radar")).radarSendeFehlerArt(e as any) !== "unklar") await pruefNachholStand(anfrageId, "offen", `Versand: ${grund}`, lauf);
+      return { ergebnis: "fehler", grund };
+    }
+    await willkommenBuchen(lage, gesendet, m, text, lauf, gespraechsperson, selbst.seite.ref);
+    await pruefNachholStand(anfrageId, "gesendet", null, lauf, gesendet.id);
+    console.log(`[LEAD-POST] Anfrage #${anfrageId}: Prüf-Mail nachgeholt (${selbst.seite.ref})`);
+    return { ergebnis: "gesendet", grund: null };
+  } catch (e) {
+    const grund = String((e as Error)?.message ?? e).slice(0, 200);
+    console.error(`[LEAD-POST] Prüf-Mail nachholen #${anfrageId}:`, grund);
+    return { ergebnis: "fehler", grund };
+  }
+}
+/** Der Takt: hängende Versuche im Gesendet-Ordner klären, dann Mo–Fr 9 bis 18 Uhr bis zu fünf Mails je Lauf. Wirft nie. */
+export async function pruefNachholLauf(jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<number> {
+  try {
+    await pruefNachholSchema(lauf);
+    for (const h of (await lauf`SELECT anfrage_id, angebot_id, laeuft FROM fiaon_pruef_nachholen WHERE stand = 'offen' AND laeuft < NOW() - INTERVAL '15 minutes' LIMIT 5`) as any[]) {
+      const p = await pruefNachholPruefen(Number(h.anfrage_id), h.angebot_id ? Number(h.angebot_id) : null, jetzt, lauf);
+      const an = p.urteil.art === "senden" ? p.urteil.an : p.lage?.email ?? "";
+      const fund = an ? await gmail().gesendetSuchen(LEAD_POSTFACH, an, new Date(h.laeuft)) : null;
+      if (fund && p.lage) {
+        const [w] = (await lauf`SELECT selbst_angebot_ref FROM fiaon_lead_weg WHERE anfrage_id = ${Number(h.anfrage_id)}`) as any[];
+        await willkommenBuchen({ ...p.lage, email: an }, fund, { betreff: "Ihre Prüfung liegt bereit" } as LeadMailText, "(nachgebucht aus dem Gesendet-Ordner)", lauf, null, String(w?.selbst_angebot_ref ?? ""));
+        await pruefNachholStand(Number(h.anfrage_id), "gesendet", "nachgebucht aus dem Gesendet-Ordner", lauf, fund.id);
+      } else await pruefNachholStand(Number(h.anfrage_id), "offen", "unklar, nicht im Gesendet-Ordner, neuer Versuch", lauf);
+    }
+    if (!imSendefenster(jetzt, feiertagFuer(null))) return 0;
+    const zeilen = (await lauf`SELECT anfrage_id FROM fiaon_pruef_nachholen WHERE stand = 'offen' AND laeuft IS NULL AND versuche < 3 ORDER BY updated_at, anfrage_id LIMIT 12`) as any[];
+    let n = 0;
+    for (const z of zeilen) { if (n >= 5) break; if ((await pruefNachholSenden(Number(z.anfrage_id), { jetzt, lauf })).ergebnis === "gesendet") n++; }
+    return n;
+  } catch (e) { console.error("[LEAD-POST] Prüf-Mail nachholen:", String((e as Error)?.message ?? e).slice(0, 200)); return 0; }
+}
+
 let letzterPuls = 0;
 /**
  * lead_post (2 Minuten, rund um die Uhr): Willkommen, Gesendet-Abgleich, Antworten in js@ (alle 6 Minuten — nur mit Willkommen
@@ -1821,6 +1978,7 @@ export async function leadPostLauf(jetzt: Date = new Date(), lauf: Lauf = sqlPoo
       }, lauf).catch(() => ({ neu: false }));
     }
   }
+  if (einst.willkommenAn && einst.ab) gearbeitet += await pruefNachholLauf(jetzt, lauf);
   if (einst.willkommenAn && einst.ab && einst.antwortenAn && Date.now() - letzteAntwortRunde >= 6 * 60_000) {
     letzteAntwortRunde = Date.now();
     const a = await leadAntwortenLesen({ lauf });

@@ -675,6 +675,18 @@ export function angebotStartRahmen(jetzt: Date = new Date()): { morgen: string; 
   return { morgen: plusTage(heute, 1), spaetestens: plusTage(heute, ANGEBOT_START_SPAETESTENS_TAGE), widerrufStartAb: wf.startAb, widerrufEnde: wf.fristEnde };
 }
 
+/** E-669: die jüngste offene Prüfungsseite (Fassung C) derselben Mail-Adresse, neuer als diese — als Kundenpfad, sonst null. */
+async function neuereOffeneSeite(z: any): Promise<string | null> {
+  const [n] = (await sqlPool`
+    SELECT g.angebot_ref, g.gueltig_bis FROM fiaon_global_angebote g, fiaon_global_angebote alt
+     WHERE alt.id = ${Number(z.id)} AND g.id > alt.id AND g.status = 'offen' AND g.gueltig_bis >= ${berlinToday()}::date AND g.fassung LIKE 'IA-KAPITAL-%-C'
+       AND jsonb_typeof(g.kunde) = 'object' AND jsonb_typeof(alt.kunde) = 'object' AND COALESCE(alt.kunde->>'email', '') <> ''
+       AND LOWER(TRIM(g.kunde->>'email')) = LOWER(TRIM(alt.kunde->>'email'))
+     ORDER BY g.id DESC LIMIT 1`) as any[];
+  if (!n) return null;
+  return angebotKundenPfad(angebotTokenErzeugen(String(n.angebot_ref), new Date(n.gueltig_bis).toISOString().slice(0, 10)));
+}
+
 /** Was GET /global/angebot/:token liefert — für genau diese Schalterstellung. */
 export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts: { leitung?: boolean; phasen?: boolean } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
   const t = angebotTokenPruefen(token);
@@ -682,6 +694,9 @@ export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts
   const z = await angebotLesen({ ref: t.ref });
   // E-667: Eine abgelaufene Prüfungsseite (Fassung C) öffnet der Kunde selbst einmal wieder (Schalter pruef_erinnerung_an) — sonst wie bisher.
   if (z && istKapitalCFassung(z.fassung) && angebotStatusAus(z) === "abgelaufen") {
+    // E-669: Der Kunde öffnet eine alte Mail, hat aber längst eine neue, offene Seite — dann geht es direkt dort weiter.
+    const neuer = await neuereOffeneSeite(z).catch(() => null);
+    if (neuer) return { status: 410, body: { ok: false, code: "NEUERE_SEITE", pfad: neuer, error: "Ihre Prüfung liegt auf einer neuen Seite für Sie bereit." } };
     const wieder = await (await import("./fiaon-pruef-erinnerung")).selbstWiederMoeglich(z).catch(() => false);
     if (wieder) return { status: 410, body: { ok: false, code: "ABGELAUFEN", wiederOeffnen: true, error: "Ihre Reservierung ist abgelaufen. Mit einem Klick öffnen Sie Ihre Prüfung noch einmal für sieben Tage, Ihre Angaben sind noch da." } };
   }

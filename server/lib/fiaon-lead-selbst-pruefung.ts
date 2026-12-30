@@ -92,7 +92,7 @@ async function grundMerken(anfrageId: number, grund: string, lauf: Lauf): Promis
  * Die Prüfungsseite dieses Leads — vorhanden (dieselbe aus einem früheren Lauf) oder neu angelegt. Wirft nie: Jeder Grund
  * dagegen heißt „Willkommens-Mail wie bisher“ und steht an der Anfrage (fiaon_lead_weg.selbst_grund).
  */
-export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEignung, { ja: true }>, lauf: Lauf = sqlPool): Promise<SelbstSichern> {
+export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEignung, { ja: true }>, lauf: Lauf = sqlPool, opt: { ohneTagesgrenze?: boolean } = {}): Promise<SelbstSichern> {
   await selbstSchema(lauf);
   const nein = async (grund: string): Promise<SelbstSichern> => { await grundMerken(lage.anfrageId, grund, lauf); return { ok: false, grund }; };
   const { angebotTokenErzeugen, verlaufAngebot } = await import("./fiaon-global-angebot");
@@ -128,7 +128,8 @@ export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEign
   const sperre = verkaufSperrGrund(est, false, eig.startUsd);
   if (sperre) return nein(`Einstellung GLOBAL_VERKAUF: ${sperre}`);
   if (!est.buergin) return nein("Einstellung GLOBAL_VERKAUF: Bürgin fehlt");
-  if ((await heuteAngelegt(lauf)) >= V.tagesGrenze) return nein(`Tagesgrenze ${V.tagesGrenze} erreicht`);
+  // E-669: Die Tagesgrenze schützt vor einer Formular-Flut. Eine von der Leitung ausgewählte Liste (Nachholen) zählt nicht dazu.
+  if (!opt.ohneTagesgrenze && (await heuteAngelegt(lauf)) >= V.tagesGrenze) return nein(`Tagesgrenze ${V.tagesGrenze} erreicht`);
   // Die Person der Karte (wie der Office-Knopf) — damit Akte, Sperren und Office dieselbe Person sehen.
   let personId: number | null = null;
   if (lage.firmaId) {
@@ -373,20 +374,32 @@ export type SelbstWeg =
   | { art: "warten"; grund: string }
   | { art: "pruefung"; seite: SelbstSeite; mail: SelbstMail; fund: SelbstFirmenFund };
 
+/** E-669: eine offene, noch reservierte Seite der Fassung C mit ihrem Kundenlink — sonst null. */
+async function seiteZumAngebot(id: number, lauf: Lauf): Promise<SelbstSeite | null> {
+  const { angebotTokenErzeugen } = await import("./fiaon-global-angebot");
+  const [a] = (await lauf`SELECT id, angebot_ref, gueltig_bis, status FROM fiaon_global_angebote WHERE id = ${id} AND fassung LIKE 'IA-KAPITAL-%-C'`) as any[];
+  const bis = a?.gueltig_bis ? new Date(a.gueltig_bis).toISOString().slice(0, 10) : "";
+  if (!a || String(a.status) !== "offen" || bis < berlinToday()) return null;
+  return { id: Number(a.id), ref: String(a.angebot_ref), link: absoluteUrl(selbstSeitenPfad(angebotTokenErzeugen(String(a.angebot_ref), bis))), gueltigBis: bis, neu: false };
+}
+
 /**
  * Prüf-Mail statt Willkommen? Ruft willkommenSenden NACH allen Regeln (Stopp, Budget, Handmail, Tür) und VOR dem Versand.
  * „willkommen“ = die Willkommens-Mail wie bisher (Schalter aus, Lead passt nicht, Grund steht an der Anfrage). Wirft nie.
  */
-export async function selbstWeg(lage: LeadLage, jetzt: Date, opt: { lauf?: Lauf; terminLink: string | null; ansprechperson: string | null; frage?: SelbstKiFrage; erzwingen?: boolean }): Promise<SelbstWeg> {
+export async function selbstWeg(lage: LeadLage, jetzt: Date, opt: { lauf?: Lauf; terminLink: string | null; ansprechperson: string | null; frage?: SelbstKiFrage; erzwingen?: boolean; ohneTagesgrenze?: boolean; angebotId?: number | null }): Promise<SelbstWeg> {
   const lauf = opt.lauf ?? sqlPool;
   try {
     if (!opt.erzwingen && !(await selbstPruefungAn(lauf))) return { art: "willkommen", grund: null };
-    const eig = selbstPruefungEignung({ kanal: lage.kanal, sprache: lage.sprache, land: lage.land, name: lage.name, email: lage.email, antworten: lage.antworten, istTest: lage.istTest });
-    if (!eig.ja) { await selbstSchema(lauf).catch(() => {}); await grundMerken(lage.anfrageId, eig.grund, lauf); return { art: "willkommen", grund: eig.grund }; }
+    // E-669: Zu dieser Anfrage gibt es schon eine Seite aus dem Office — dieselbe Prüf-Mail, nur mit genau diesem Link.
+    const vorhandene = opt.angebotId ? await seiteZumAngebot(opt.angebotId, lauf) : null;
+    if (opt.angebotId && !vorhandene) return { art: "willkommen", grund: "Die Prüfungsseite ist nicht mehr offen" };
+    const eig = vorhandene ? null : selbstPruefungEignung({ kanal: lage.kanal, sprache: lage.sprache, land: lage.land, name: lage.name, email: lage.email, antworten: lage.antworten, istTest: lage.istTest });
+    if (eig && !eig.ja) { await selbstSchema(lauf).catch(() => {}); await grundMerken(lage.anfrageId, eig.grund, lauf); return { art: "willkommen", grund: eig.grund }; }
     // Erst der Fund (er kann warten lassen), dann die Seite — so entsteht keine Seite für eine Mail, die noch nicht gehen darf.
     const f = await selbstFirmenFund(lage, jetzt, { lauf, frage: opt.frage });
     if (f.art === "warten") return f;
-    const s = await selbstSeiteSichern(lage, eig, lauf);
+    const s: SelbstSichern = eig?.ja ? await selbstSeiteSichern(lage, eig, lauf, { ohneTagesgrenze: opt.ohneTagesgrenze }) : { ok: true, seite: vorhandene! };
     if (!s.ok) return { art: "willkommen", grund: s.grund };
     const { leadAnredeZeile, vorhabenSatz, leadLand } = await import("@shared/fiaon-global-lead-texte");
     const anredeName = leadAnredeZeile(lage.name, "de").replace(/^Guten Tag\s*/, "").replace(/,\s*$/, "").trim();

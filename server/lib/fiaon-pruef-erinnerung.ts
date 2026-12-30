@@ -88,17 +88,24 @@ export async function erinnerungAufnehmen(ab: string, lauf: Lauf = sqlPool): Pro
   // Der automatische Weg: Prüf-Mail aus js@ an einen Lead mit eigener Prüfungsseite.
   const auto = (await lauf`
     INSERT INTO fiaon_pruef_erinnerung (angebot_id, angebot_ref, anfrage_id, firma_id, postfach, an, start_am, stunde)
-    SELECT DISTINCT ON (g.id) g.id, g.angebot_ref, w.anfrage_id, w.firma_id, ${JS}, LOWER(TRIM(a.email)), w.willkommen_am, EXTRACT(HOUR FROM a.created_at AT TIME ZONE 'Europe/Berlin')::int
+    SELECT DISTINCT ON (g.id) g.id, g.angebot_ref, w.anfrage_id, w.firma_id, ${JS}, pm.an, pm.am, EXTRACT(HOUR FROM a.created_at AT TIME ZONE 'Europe/Berlin')::int
       FROM fiaon_lead_weg w JOIN fiaon_anfragen a ON a.id = w.anfrage_id JOIN fiaon_global_angebote g ON g.id = w.selbst_angebot_id
-     WHERE w.willkommen_status = 'gesendet' AND w.willkommen_am >= ${ab}::timestamptz AND g.status = 'offen' AND NOT COALESCE(a.ist_test, FALSE) AND COALESCE(a.email, '') <> ''
-       AND EXISTS (SELECT 1 FROM fiaon_mail_log ml WHERE ml.event = ${SELBST_PRUEFUNG_EVENT} AND ml.status = 'versandt' AND LOWER(TRIM(ml.empfaenger)) = LOWER(TRIM(a.email)) AND ml.created_at >= ${ab}::timestamptz)
-     ORDER BY g.id, w.willkommen_am
+      -- E-669: Der Plan zählt ab der Prüf-Mail, nicht ab dem Willkommen — sonst fehlten Leads, die ihre Prüf-Mail erst später bekamen.
+      JOIN LATERAL (SELECT LOWER(TRIM(ml.empfaenger)) AS an, MAX(ml.created_at) AS am FROM fiaon_mail_log ml
+                     WHERE ml.event = ${SELBST_PRUEFUNG_EVENT} AND ml.status = 'versandt' AND ml.created_at >= ${ab}::timestamptz
+                       AND LOWER(TRIM(ml.empfaenger)) IN (LOWER(TRIM(a.email)), LOWER(TRIM(COALESCE(CASE WHEN jsonb_typeof(g.kunde) = 'object' THEN g.kunde->>'email' END, ''))))
+                     GROUP BY 1 ORDER BY 2 DESC LIMIT 1) pm ON TRUE
+     WHERE w.willkommen_status = 'gesendet' AND g.status = 'offen' AND NOT COALESCE(a.ist_test, FALSE) AND COALESCE(a.email, '') <> ''
+     ORDER BY g.id, pm.am
     ON CONFLICT (angebot_id) DO NOTHING RETURNING angebot_id, anfrage_id`) as any[];
   // Aus dem Office: die Prüf-Mail aus welcome@ mit dem Namen der Gesprächsperson.
   const office = (await lauf`
     INSERT INTO fiaon_pruef_erinnerung (angebot_id, angebot_ref, firma_id, postfach, absender_name, absender_agent, an, start_am, stunde)
-    SELECT DISTINCT ON (g.id) g.id, g.angebot_ref, NULLIF(ml.payload->>'firma_id', '')::int, ${WELCOME}, ml.ausgeloest_von, ml.ausgeloest_agent_id, LOWER(TRIM(ml.empfaenger)), ml.created_at, EXTRACT(HOUR FROM ml.created_at AT TIME ZONE 'Europe/Berlin')::int
-      FROM fiaon_mail_log ml JOIN fiaon_global_angebote g ON g.angebot_ref = ml.payload->>'angebot'
+    SELECT DISTINCT ON (g.id) g.id, g.angebot_ref, NULLIF(nl.p->>'firma_id', '')::int, ${WELCOME}, ml.ausgeloest_von, ml.ausgeloest_agent_id, LOWER(TRIM(ml.empfaenger)), ml.created_at, EXTRACT(HOUR FROM ml.created_at AT TIME ZONE 'Europe/Berlin')::int
+      FROM fiaon_mail_log ml
+      -- E-669: Das Protokoll speichert die Nutzlast als JSON-Text in der jsonb-Spalte (E-460); ohne Auspacken fand der Plan keine Office-Mail.
+      CROSS JOIN LATERAL (SELECT CASE WHEN jsonb_typeof(ml.payload) = 'string' THEN (ml.payload #>> '{}')::jsonb ELSE ml.payload END AS p) nl
+      JOIN fiaon_global_angebote g ON g.angebot_ref = nl.p->>'angebot'
      WHERE ml.event = ${OFFICE_EVENT} AND ml.status = 'versandt' AND ml.created_at >= ${ab}::timestamptz AND g.status = 'offen' AND COALESCE(ml.empfaenger, '') <> ''
      ORDER BY g.id, ml.created_at
     ON CONFLICT (angebot_id) DO NOTHING RETURNING angebot_id`) as any[];

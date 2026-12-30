@@ -18,6 +18,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Wo:** Office › Dashboard (Ansicht Back Office). `shared/fiaon-anrufliste.ts`, `server/lib/fiaon-anrufliste.ts`, `client/src/pages/agent/anrufliste.tsx`, `server/lib/fiaon-global-start.ts`, `server/lib/fiaon-global-angebot-office.ts`, `server/routes/fiaon-telefonie.ts`
 - **Nachtrag:** „Öffnen“ im Fenster „Neue Aufgaben“ führt jetzt direkt zur Aufgabe. Bei Aufgaben ohne Kunden landete man vorher in einem leeren Reiter (`server/routes/fiaon-agent-aufgaben-popup.ts`).
 
+## 30.12.2026 — E-669 (Teil 2): Prüf-Mail nachholen, keine zugesagte Mail mehr vergessen, alter Link führt zur neuen Prüfung
+
+- **Ausfall:** Leads von vor der Selbst-Prüfung bekamen keine Prüf-Mail (das Willkommen lässt alles aus, was älter als drei Tage ist). Mehrere am Telefon zugesagte Prüf-Mails gingen nie hinaus. Wer eine alte Mail öffnete, sah „abgelaufen“, obwohl schon eine neue Seite auf ihn wartete. Aus dem Office verschickte Prüf-Mails fehlten in der täglichen Erinnerung.
+- **Ursache:** Es gab keinen Weg, ausgewählte ältere Leads nachzuholen. „Folgetermin nach der Prüf-Mail“ ließ sich eintragen, ohne dass die Mail draußen war. Die Erinnerung las das Mailprotokoll falsch (`payload` liegt als JSON-Text vor) und zählte ab dem Willkommen statt ab der Prüf-Mail.
+- **Neu:** Die Leitung setzt ausgewählte Leads auf eine Liste (`fiaon_pruef_nachholen`), der Lead-Post-Takt schickt ihnen die freigegebene Prüf-Mail: Montag bis Freitag von 9 bis 18 Uhr, nie an Feiertagen, höchstens fünf je Lauf, nie zwei Mails an einem Tag, nie doppelt. Alle Sperren gelten (Kunde, abgemeldet, unzustellbar, kein Interesse, Kontakt-Sperre, Termin, schon gestartet).
+- **Office:** „Folgetermin eintragen“ schickt die Prüf-Mail automatisch mit, wenn sie noch nicht draußen ist; der Knopf sagt es dazu. Auf der neuen Prüfungsseite nennt die Mail keinen Bundesstaat mehr, den wählt der Kunde.
+- **Kunde:** Ein alter, abgelaufener Link führt direkt zu seiner neuen, offenen Prüfung.
+- **Abnahme:** `scripts/pruef-e669-nachholen.ts` (28), `pruef-e667-erinnerung.ts` (339), `pruef-e599`, `pruef-lead-weg`, `pruef-pruefmail-e597`, `pruef-office-schranke-e621`, Wortwand, tsc 183, vite build.
+- **Wo:** `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-lead-selbst-pruefung.ts`, `server/lib/fiaon-pruef-erinnerung.ts`, `server/lib/fiaon-global-angebot-office.ts`, `server/lib/fiaon-global-angebot.ts`, `client/src/pages/agent/firmen-angebot.tsx`, `client/src/pages/business-angebot.tsx`.
+
 ## 30.12.2026 — E-669: Prüfungsseite: Bundesstaat, US-Bankkonto und US-Kreditkarte wählen, Konditionen, Fast-Track, Vertrag lesen
 
 - **Ausfall:** Die Seite gründete immer in Delaware, nannte Konto und Karte nur nebenbei und zeigte die Konditionen nirgends. Fast-Track steckte im Ausklapp-Bereich. Nach der Vorprüfung lag der Knopf am Handy unter dem Rand. „Vertrag lesen“ war nicht überall lesbar, und „Zurück“ führte von dort in die Prüfung statt zur Unterschrift.

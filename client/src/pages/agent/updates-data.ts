@@ -114,6 +114,8 @@ export const AGENT_UPDATES: AgentUpdate[] = [
       "Der Kunde wählt US-Bankkonto (immer dabei) und US-Kreditkarte. Die Auswahl steht bei der Prüfung in der Nachricht an uns.",
       "Beim Kapital stehen die Konditionen: sechs Monate keine Raten, ab dem 18. Monat 1,5 % Zins, danach 0,5 Prozentpunkte mehr je Jahr.",
       "Bei neuen Seiten wird das Erfolgshonorar erst mit der Ausstellung der Bürgschaft fällig, mit 14 Tagen Zahlungsziel. Schon verschickte Seiten behalten ihren Vertrag.",
+      "„Folgetermin eintragen“ schickt die Prüf-Mail automatisch mit, wenn sie noch nicht draußen ist. So wartet kein Kunde mehr auf eine zugesagte Mail.",
+      "Öffnet ein Kunde eine alte Mail, landet er direkt auf seiner neuen Prüfung.",
     ],
     howto: [
       "Im Gespräch: Bitten Sie den Kunden, seinen persönlichen Link zu öffnen, und gehen Sie die Schritte gemeinsam durch. Für die Handynummer bekommt er einen Code per SMS.",

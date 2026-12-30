@@ -218,7 +218,9 @@ export async function officeAngebotMailSenden(firmaIdRoh: unknown, refRoh: unkno
   const link = absoluteUrl(angebotKundenPfad(angebotTokenErzeugen(d.ref, d.gueltigBis)));
   const M = officePruefMail(
     { anrede, vorname: String(kunde.vorname ?? ""), nachname: String(kunde.nachname ?? "") },
-    { ref: d.ref, link, gueltigBis: d.gueltigBis, rahmen, bundesstaat: String((d.parameter as any)?.bundesstaat ?? "") },
+    { ref: d.ref, link, gueltigBis: d.gueltigBis, rahmen,
+      // E-669: Auf der neuen Prüfungsseite wählt der Kunde den Bundesstaat selbst — dann nennt die Mail keinen.
+      bundesstaat: await (await import("./fiaon-pruef-phasen")).pruefPhasenFuer(Number(z.id)).catch(() => false) ? "" : String((d.parameter as any)?.bundesstaat ?? "") },
     { name: karte?.name ?? agent.name, rolle: karte?.rolle.de ?? null, telefon },
   );
   const { radarBankVorbehalt } = await import("@shared/fiaon-radar");
@@ -274,7 +276,7 @@ export async function officeAngebotMailSenden(firmaIdRoh: unknown, refRoh: unkno
 
 /** E-597: der Folgetermin nach der Prüf-Mail (Flo im Meeting: „direkt einen Folgetermin ausmachen“) — der Rückruf der Karte. */
 export async function officeAngebotFolgetermin(firmaIdRoh: unknown, tagRoh: unknown, zeitRoh: unknown, agent: { id: number; name: string }):
-  Promise<{ ok: true; satz: string; rueckrufUm: string } | { ok: false; status: number; error: string }> {
+  Promise<{ ok: true; satz: string; rueckrufUm: string; mail?: { an: string; um: string; anzahl: number; antwortAn: string } | null } | { ok: false; status: number; error: string }> {
   const firmaId = Number(firmaIdRoh);
   if (!Number.isInteger(firmaId) || firmaId <= 0) return { ok: false, status: 404, error: "Firma nicht gefunden." };
   const { rueckrufLesen, rueckrufSatz } = await import("@shared/fiaon-lead-takt");
@@ -299,5 +301,28 @@ export async function officeAngebotFolgetermin(firmaIdRoh: unknown, tagRoh: unkn
   await sqlPool`
     INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
     VALUES (${firmaId}, ${agent.id}, ${agent.name}, 'notiz', 'folgetermin', ${satz})`.catch((x) => console.error(`[FIAON-OFFICE-PRUEFMAIL] Karte ${firmaId}: Folgetermin-Verlauf:`, x));
-  return { ok: true, satz, rueckrufUm: new Date(zeilen[0].rueckruf_um).toISOString() };
+  const mail = await pruefMailNachziehen(firmaId, agent);
+  return { ok: true, satz: mail ? `${satz}. ${mail.satz}` : satz, rueckrufUm: new Date(zeilen[0].rueckruf_um).toISOString(), mail: mail?.erg ?? null };
+}
+
+/**
+ * E-669 (30.12.2026): „Folgetermin nach der Prüf-Mail“ eingetragen, die Prüf-Mail aber nie gesendet? Dann geht sie jetzt von selbst hinaus.
+ * Am 30.12. warteten fünf Kunden auf eine am Telefon zugesagte Mail, die niemand abgeschickt hatte. null = nichts nachzuziehen. Wirft nie.
+ */
+async function pruefMailNachziehen(firmaId: number, agent: { id: number; name: string }): Promise<{ satz: string; erg: { an: string; um: string; anzahl: number; antwortAn: string } | null } | null> {
+  try {
+    const [seite] = (await sqlPool`
+      SELECT SUBSTRING(notiz FROM 'FIAON-IA-[A-Z0-9]{4,12}') AS ref FROM fiaon_firmen_log
+       WHERE firma_id = ${firmaId} AND art = 'global' AND ergebnis = 'angebot' AND notiz LIKE 'Persönliches Angebot FIAON-IA-%' AND created_at > NOW() - INTERVAL '3 days'
+       ORDER BY created_at DESC LIMIT 1`) as any[];
+    const ref = String(seite?.ref ?? "");
+    if (!ref) return null;
+    const [schon] = (await sqlPool`
+      SELECT 1 AS ja FROM fiaon_global_angebote g JOIN fiaon_mail_log m ON LOWER(TRIM(m.empfaenger)) = LOWER(TRIM(CASE WHEN jsonb_typeof(g.kunde) = 'object' THEN g.kunde->>'email' END))
+       WHERE g.angebot_ref = ${ref} AND m.event IN ('global_pruefmail_office', 'global_lead_pruefmail') AND m.status = 'versandt' AND m.created_at > g.created_at LIMIT 1`) as any[];
+    if (schon) return null;
+    const r = await officeAngebotMailSenden(firmaId, ref, agent);
+    return r.ok ? { satz: `Die Prüf-Mail an ${r.an} ging eben automatisch mit`, erg: { an: r.an, um: r.um, anzahl: r.anzahl, antwortAn: r.antwortAn } }
+      : { satz: `Achtung, die Prüf-Mail ist noch NICHT raus: ${r.error}`, erg: null };
+  } catch (e) { console.error(`[FIAON-OFFICE-PRUEFMAIL] Karte ${firmaId}: Nachziehen:`, e); return null; }
 }

@@ -364,6 +364,8 @@ export default function BusinessAngebot() {
       const j = await r.json().catch(() => null);
       if (nr !== anfrage.current) return;
       if (!r.ok && j?.code === "ANFRAGE_ABGELEHNT" && j?.schluss?.titel) { setSchluss(j.schluss); setStand("fehler"); setFehler(String(j.error ?? "")); return; }
+      // E-669: Der alte Link führt weiter zur neuen, offenen Seite desselben Kunden.
+      if (j?.code === "NEUERE_SEITE" && String(j.pfad ?? "").startsWith("/business/angebot/")) { window.location.replace(j.pfad); return; }
       if (j?.wiederOeffnen) { setWieder(true); setStand("fehler"); setFehler(String(j.error ?? "")); return; }
       if (!r.ok || !j?.ok) { setStand("fehler"); setFehler(j?.error || "Ihre Seite ließ sich nicht öffnen. Bitte versuchen Sie es gleich noch einmal."); return; }
       geladen.current = true;

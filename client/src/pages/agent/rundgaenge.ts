@@ -1685,7 +1685,7 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
       + "stellt auf seiner Seite dazwischen ein), Bundesstaat (Delaware ist Standard), Anrede, Name, E-Mail und Wohnsitz — Geburtsdatum "
       + "und Anschrift trägt der Kunde selbst ein. Dann drückst du noch im Gespräch „Per E-Mail senden“: Der Kunde bekommt die edle Mail "
       + "„Ihr Vorhaben zur Prüfung“ mit deinem Namen als Absender — Antworten kommen zu dir, du bekommst eine Kopie. Frag ihn sofort, ob sie "
-      + "angekommen ist, und trag den Folgetermin ein. Auf seiner Seite wählt er, unterschreibt und klickt „Prüfung starten“. "
+      + "angekommen ist, und trag den Folgetermin ein (fehlt die Mail noch, geht sie dabei von selbst raus). Auf seiner Seite wählt er, unterschreibt und klickt „Prüfung starten“. "
       // E-597 Leitfaden (18.12.2026): die Zeit wie KAPITAL_C_ERGEBNIS_ZEIT (Scheibe 2) — vorher „spätestens in drei Werktagen“.
       + "Nimmt Justin an, steht der Vertrag — meist innerhalb von Stunden, sonst in ein bis drei Werktagen.",
     tipp: "Sag nie „Angebot“, sag „Prüfung“: „Ich gebe es jetzt mit Vorrang in unsere Compliance.“ Gibt es zur Adresse schon eine offene "

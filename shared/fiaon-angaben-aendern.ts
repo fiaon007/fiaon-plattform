@@ -459,7 +459,7 @@ export function waNummerGleich(waNummer: string | null | undefined, gespeichert:
 /** „+4915112345678“ → „+49 151 12345678“. Rein. */
 export function telefonText(e164: string | null | undefined): string {
   const t = String(e164 ?? "");
-  const m = t.match(/^\+(49|43|41)(\d{3})(\d+)$/);
+  const m = t.match(/^\+(41)(\d{2})(\d{5,})$/) ?? t.match(/^\+(49|43)(\d{3})(\d+)$/); // Schweiz: „+41 79 …“, Vorwahl zweistellig
   if (m) return `+${m[1]} ${m[2]} ${m[3]}`;
   return t;
 }
@@ -468,7 +468,7 @@ export function telefonMaske(e164: string | null | undefined): string {
   const t = telefonText(e164);
   const ziffern = t.replace(/\D/g, "");
   if (ziffern.length < 8) return "•••";
-  const m = t.match(/^(\+\d{2} \d{3}) (\d+)$/);
+  const m = t.match(/^(\+\d{2} \d{2,3}) (\d+)$/);
   if (m) return `${m[1]} ${"•".repeat(Math.max(2, m[2].length - 4))}${m[2].slice(-4)}`;
   return `${"•".repeat(Math.max(2, ziffern.length - 4))}${ziffern.slice(-4)}`;
 }

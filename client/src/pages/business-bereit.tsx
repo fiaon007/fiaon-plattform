@@ -91,7 +91,7 @@ export default function BusinessBereitPage({ weg = echterWeg }: { weg?: BereitWe
             <form onSubmit={anfordern} noValidate>
               <h1 className="ph-titel klein">{B.nummerTitel}</h1><p className="ph-text">{B.nummerText}</p>
               <div className="ph-laender" role="radiogroup" aria-label="Land">{(["DE", "AT", "CH"] as const).map((l) => <button key={l} type="button" role="radio" aria-checked={land === l} className={land === l ? "an" : ""} onClick={() => setLand(l)}>{{ DE: "Deutschland", AT: "Österreich", CH: "Schweiz" }[l]}</button>)}</div>
-              <div className="ph-felder"><div className="ph-feld breit"><label htmlFor="pb-handy">{T.handy.nummer}</label><input id="pb-handy" type="tel" inputMode="tel" autoComplete="tel" maxLength={24} value={nummer} placeholder={land === "AT" ? "0664 1234567" : land === "CH" ? "079 123 45 67" : "0151 12345678"} onChange={(e) => { setNummer(e.target.value); setFehler(""); }} /></div></div>
+              <div className="ph-felder"><div className="ph-feld breit"><label htmlFor="pb-handy">{T.handy.nummer}</label><input id="pb-handy" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} value={nummer} placeholder={land === "AT" ? "0664 1234567" : land === "CH" ? "079 123 45 67" : "0151 12345678"} onChange={(e) => { setNummer(e.target.value); setFehler(""); }} /></div></div>
               {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
               <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet} data-fiaon="bereit-code-senden">{sendet ? T.handy.sendet : T.handy.senden}</button></div>
             </form>

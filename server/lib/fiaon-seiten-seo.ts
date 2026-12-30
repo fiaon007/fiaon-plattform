@@ -932,6 +932,7 @@ const BUSINESS_APP_WEGE = [
   // E-423 (22.10.2026): der persönliche Zugang — Anmeldung, Passwort vergessen, Zugang einrichten, Übersicht.
   /^\/business\/(login|passwort-vergessen|zugang|konto)$/,
   /^\/en\/business\/(login|forgot-password|access|account)$/,
+  /^\/business\/vorfuehrung\/[^/]+$/,          // Vorführung der Prüfung für die Leitung (Schlüssel mit Punkt)
 ];
 
 // 05.10.2026 (E-283): Das AGB-Archiv /agb/<Fassung>. Jede Fassung, die es gibt, steht mit noindex in der

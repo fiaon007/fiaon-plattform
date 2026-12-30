@@ -23,7 +23,7 @@ export const SMS_GRENZEN = { jeNummerStunde: 4, jeNummerTag: 6, jeVorgangTag: 8,
 export type SmsSenden = { ok: true } | { ok: false; art: "nummer" | "bremse" | "ausfall"; error: string };
 export type SmsPruefen = { ok: true } | { ok: false; art: "falsch" | "abgelaufen" | "bremse" | "ausfall"; error: string };
 export const SMS_TEXTE = {
-  nummer: "Bitte geben Sie eine Handynummer aus Deutschland, Österreich oder der Schweiz ein.",
+  nummer: "Das ist keine Handynummer aus Deutschland, Österreich oder der Schweiz. Bitte prüfen Sie die Nummer.",
   bremse: "Zu dieser Nummer gingen gerade mehrere Codes. Bitte warten Sie einen Moment oder gehen Sie ohne Code weiter.",
   ausfall: "Die SMS lässt sich gerade nicht zustellen. Wir bestätigen Ihre Nummer später am Telefon.",
   falsch: "Dieser Code stimmt nicht. Bitte prüfen Sie die sechs Ziffern.",

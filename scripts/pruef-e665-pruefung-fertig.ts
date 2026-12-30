@@ -12,6 +12,17 @@ const ip = () => `10.0.0.${Math.floor(gut % 250)}-${gut}`;
 // ── Nummern ──
 for (const n of ["+4915112345678", "+436641234567", "+41791234567"]) ok(P.istMobilnummer(n), `${n.slice(0, 3)}: Handy geht`);
 for (const n of ["+498941434379", "+12125550100", "+4319001234", "", null]) ok(!P.istMobilnummer(n as any), `${n}: kein Handy aus DE/AT/CH`);
+// 30.12.2026 (Justin): Wohnsitz Österreich mit deutschem oder Schweizer Handy kam nicht weiter. Jetzt zählt die Vorwahl der Nummer, in jeder Schreibweise.
+const SCHREIBWEISEN: [string, string[]][] = [
+  ["+4915112345678", ["015112345678", "0151 1234 5678", "+4915112345678", "+49 151 12345678", "+49 (0)151 12345678", "+49 ( 0 ) 151 / 123 456-78", "004915112345678", "0049 151 12345678", "49 151 12345678", "+49 0151 12345678", "151 12345678", "\u202a+49 151 12345678\u202c", "0151\u00a012345678"]],
+  ["+436641234567", ["06641234567", "0664 123 45 67", "+43 664 1234567", "0043 664 1234567", "43 664 1234567", "664 1234567", "+43 (0) 664 1234567"]],
+  ["+41791234567", ["0791234567", "079 123 45 67", "+41791234567", "+41 79 123 45 67", "+41 (0)79 123 45 67", "0041 79 123 45 67", "41 79 123 45 67", "79 123 45 67", "+41 079 123 45 67", "079/123.45.67"]],
+];
+for (const [soll, liste] of SCHREIBWEISEN) for (const land of ["DE", "AT", "CH", null] as const) {
+  const falsch = liste.filter((x) => P.mobilNummer(x, land) !== soll);
+  ok(!falsch.length, `${soll.slice(0, 3)} erkannt bei Wohnsitz ${land ?? "offen"} (${liste.length} Schreibweisen)${falsch.length ? ` — nicht: ${falsch.join(" | ")}` : ""}`);
+}
+for (const n of ["089 41434379", "+49 89 41434379", "+44 7700 900123", "+423 660 1234", "0171", "", "abc", null]) ok(P.mobilNummer(n as any, "AT") === null, `${n}: kein Handy aus DE/AT/CH, keine geratene Vorwahl`);
 
 // ── Twilio nachgestellt: jeder Ausgang ──
 const rufe: any[] = []; let antwort: any = { status: 201, body: { status: "pending" } };

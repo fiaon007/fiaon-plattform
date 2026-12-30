@@ -16,7 +16,7 @@ import {
 } from "./fiaon-global-angebot-kapital-c";
 import { kapitalCHeuteCents, kapitalCTeil1TitelFuer, kapitalCAngabenFehlen, kapitalCPflichtFehlen, kapitalCLaufzeitGueltig, kapitalCPlan, kapitalCEur, kapitalCEurCent, kapitalCUsd, type KapitalCParameter } from "@shared/fiaon-global-angebot-kapital-c";
 import {
-  PRUEF_PHASEN_SCHALTER, PRUEF_TEXTE, anschriftGefunden, bestandPruefen, ergebnisBestand, ergebnisGesamt, ergebnisNeu, ergebnisPerson, istMobilnummer, namenPruefen, rueckrufZeiten,
+  PRUEF_PHASEN_SCHALTER, PRUEF_TEXTE, anschriftGefunden, bestandPruefen, ergebnisBestand, ergebnisGesamt, ergebnisNeu, ergebnisPerson, istMobilnummer, mobilNummer, namenPruefen, rueckrufZeiten,
   vorhabenKurz, vorhabenPruefen, vorhabenText, zahlenPruefen, type PruefDaten, type PruefErgebnis,
 } from "@shared/fiaon-pruef-phasen";
 import { nummerE164, nummerGleich, telefonMaske, telefonText } from "@shared/fiaon-angaben-aendern";
@@ -100,7 +100,7 @@ export function parameterMitGesellschaft(p: Roh, wahl: { name: string; bundessta
 const landVon = (x: unknown): "DE" | "AT" | "CH" => (x === "AT" || x === "CH" ? x : "DE");
 /** Was die Seite über Handy, Vorhaben und Zahlen wissen darf: die Nummer nur maskiert, die eigenen Antworten zum Weitermachen. */
 export function phasenDatenSicht(telefon: string, land: unknown, p: PruefDaten | null) {
-  const nr = p?.handy?.nummer ?? nummerE164(telefon, landVon(land));
+  const nr = p?.handy?.nummer ?? mobilNummer(telefon, landVon(land));
   return { handy: { maske: nr && istMobilnummer(nr) ? telefonMaske(nr) : null, bestaetigt: !!p?.handy?.bestaetigtAm, offen: !!p?.handy?.offen }, vorhaben: p?.vorhaben ?? null, zahlen: p?.zahlen ?? null };
 }
 const berlinMinuten = (): number => { const t = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); const n = (k: string) => Number(t.find((x) => x.type === k)?.value ?? 0); return n("hour") * 60 + n("minute"); };
@@ -129,12 +129,18 @@ async function rueckrufMerken(z: AngebotZeile, body: any): Promise<Antwort> {
 }
 
 /** Die Handynummer: Code senden, Code prüfen oder ohne Code weiter. Wirft nie; ein Ausfall hält den Kunden nicht auf. */
+/** Die gültige Nummer gehört auch zum Kunden des Angebots, sonst ruft das Team eine alte an. Aus „0176 …“ wird „+49 176 …“: Mit einem anderen Wohnsitz wählte das Telefon sonst die falsche Landesvorwahl. */
+async function telefonAmKunden(id: number, ref: string, bisher: unknown, nummer: string): Promise<void> {
+  if (!/^\+\d{8,15}$/.test(nummer) || String(bisher ?? "").trim() === nummer) return;
+  await sqlPool`UPDATE fiaon_global_angebote SET kunde = jsonb_set(CASE WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb ELSE COALESCE(kunde, '{}'::jsonb) END, '{telefon}', to_jsonb(${nummer}::text), true), updated_at = NOW() WHERE id = ${id} AND status = 'offen'`
+    .catch((e) => console.error(`[PRUEF-DATEN] ${ref}: Nummer am Kunden:`, e));
+}
 async function handyPhase(z: AngebotZeile, body: any, kontext: AnnahmeKontext): Promise<Antwort> {
   const id = Number(z.id); const d = kapitalCDatenAus(z); const alt = pruefDatenDerZeile(z)?.handy ?? null;
   if (body.phase === "handy-code") {
-    const nr = String(body?.nummer ?? "").trim() ? nummerE164(String(body.nummer), landVon(d.kunde.land)) : alt?.nummer ?? nummerE164(d.kunde.telefon, landVon(d.kunde.land));
+    const nr = String(body?.nummer ?? "").trim() ? mobilNummer(String(body.nummer).slice(0, 40), landVon(d.kunde.land)) : mobilNummer(alt?.nummer ?? d.kunde.telefon, landVon(d.kunde.land));
     const S = await import("./fiaon-sms-code");
-    if (!nr || !istMobilnummer(nr)) return nein(400, S.SMS_TEXTE.nummer, { code: "NUMMER", feld: "handy" });
+    if (!nr) return nein(400, S.SMS_TEXTE.nummer, { code: "NUMMER", feld: "handy", ohneMoeglich: true });
     if (alt?.bestaetigtAm && nummerGleich(alt.nummer, nr)) return { status: 200, body: { ok: true, bestaetigt: true, maske: telefonMaske(nr) } };
     const r = await S.smsCodeSenden({ nummer: nr, ip: kontext.ip, schluessel: d.ref });
     if (!r.ok && r.art !== "ausfall") return nein(r.art === "bremse" ? 429 : 400, r.error, { code: r.art.toUpperCase(), feld: "handy", ohneMoeglich: r.art === "bremse" });
@@ -142,8 +148,13 @@ async function handyPhase(z: AngebotZeile, body: any, kontext: AnnahmeKontext): 
     return { status: 200, body: { ok: true, maske: telefonMaske(nr), ...(r.ok ? {} : { ausfall: true }) } };
   }
   if (body.phase === "handy-ohne") {
-    const nr = alt?.nummer ?? nummerE164(d.kunde.telefon, landVon(d.kunde.land)) ?? d.kunde.telefon;
-    if (!alt?.bestaetigtAm) await pruefDatenSetzen(id, { handy: { nummer: nr, bestaetigtAm: null, offen: alt?.offen === "ausfall" ? "ausfall" : "ohne Code weiter" } });
+    // Eine eben getippte Nummer (auch Festnetz oder ein anderes Land) geht vor: Darunter ruft das Team an.
+    const l = landVon(d.kunde.land); const getippt = String(body?.nummer ?? "").trim().slice(0, 40);
+    const nr = (getippt ? mobilNummer(getippt, l) ?? nummerE164(getippt, l) : null) ?? alt?.nummer ?? mobilNummer(d.kunde.telefon, l) ?? nummerE164(d.kunde.telefon, l) ?? d.kunde.telefon;
+    if (!alt?.bestaetigtAm) {
+      await pruefDatenSetzen(id, { handy: { nummer: nr, bestaetigtAm: null, offen: alt?.offen === "ausfall" ? "ausfall" : "ohne Code weiter" } });
+      await telefonAmKunden(id, d.ref, d.kunde.telefon, nr);
+    }
     return { status: 200, body: { ok: true } };
   }
   if (!alt) return nein(409, "Bitte fordern Sie zuerst einen Code an.", { code: "OHNE" });
@@ -151,11 +162,7 @@ async function handyPhase(z: AngebotZeile, body: any, kontext: AnnahmeKontext): 
   const r = await S.smsCodePruefen({ nummer: alt.nummer, code: body?.code, ip: kontext.ip });
   if (!r.ok) return nein(r.art === "bremse" ? 429 : 400, r.error, { code: r.art.toUpperCase(), feld: "code", ohneMoeglich: r.art !== "falsch" });
   await pruefDatenSetzen(id, { handy: { nummer: alt.nummer, bestaetigtAm: new Date().toISOString() } });
-  // Eine neu eingegebene Nummer gehört auch zum Kunden des Angebots — sonst ruft das Team die alte an.
-  if (!nummerGleich(d.kunde.telefon, alt.nummer)) {
-    await sqlPool`UPDATE fiaon_global_angebote SET kunde = jsonb_set(CASE WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb ELSE COALESCE(kunde, '{}'::jsonb) END, '{telefon}', to_jsonb(${alt.nummer}::text), true), updated_at = NOW() WHERE id = ${id} AND status = 'offen'`
-      .catch((e) => console.error(`[PRUEF-DATEN] ${d.ref}: Nummer am Kunden:`, e));
-  }
+  await telefonAmKunden(id, d.ref, d.kunde.telefon, alt.nummer);
   await verlaufAngebot(id, "Kunde (Prüfungsseite)", "Handynummer per SMS-Code bestätigt", { ip: kontext.ip });
   return { status: 200, body: { ok: true, bestaetigt: true, maske: telefonMaske(alt.nummer) } };
 }

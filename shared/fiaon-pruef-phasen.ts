@@ -9,6 +9,7 @@
 // Unterschrift, Annahme und Vertrag bleiben der bestehende Weg der Fassung C (/annehmen, E-540); hier ist nur die Führung dorthin.
 // Rein: kein Netz, keine Datenbank. Client und Server lesen dieselben Texte.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nummerE164 } from "./fiaon-angaben-aendern";
 import { llcNameFehler, llcVollname, llcWahlPruefen } from "./fiaon-global-angebot-begleit";
 
 export const PRUEF_PHASEN_SCHALTER = "pruefung_phasen_an";
@@ -50,7 +51,7 @@ export const PRUEF_TEXTE = {
     nummer: "Handynummer", anLabel: "Code geht an", andere: "Andere Nummer verwenden", senden: "Code senden", sendet: "Code wird gesendet",
     codeTitel: "Geben Sie den Code ein.", codeText: (maske: string) => `Wir haben ihn an ${maske} gesendet. Er gilt zehn Minuten.`, code: "Code aus der SMS",
     pruefen: "Code bestätigen", nochmal: "Neuen Code senden", wartet: (s: number) => `Neuen Code senden in ${s} s`,
-    ohne: "Kein Code angekommen? Weiter ohne Code",
+    ohne: "Kein Code angekommen? Weiter ohne Code", ohneKurz: "Ohne Code weiter",
     fertig: "Handynummer bestätigt", weiter: "Weiter zu Ihrem Vorhaben",
     ausfall: "Die SMS lässt sich gerade nicht zustellen. Wir bestätigen Ihre Nummer später am Telefon, Sie können einfach weitermachen.",
     bild: "FIAON fragt Sie nie am Telefon nach diesem Code.",
@@ -328,4 +329,18 @@ export function rueckrufZeiten(heute: string, minutenJetzt: number, frei: (iso: 
 /** Nur Mobilnummern aus Deutschland, Österreich und der Schweiz (E.164). Festnetz und andere Länder bestätigen wir am Telefon. */
 export function istMobilnummer(e164: string | null | undefined): boolean {
   return /^\+49(15\d|16[023]|17\d)\d{7,8}$|^\+436(5|6|7|8|9)\d{6,11}$|^\+417[4-9]\d{7}$/.test(String(e164 ?? ""));
+}
+/**
+ * Getippte Nummer → Handynummer als E.164, egal wo der Kunde wohnt: Wer in Österreich lebt, kann ein deutsches oder Schweizer Handy haben.
+ * Erst mit der Vorwahl des Wohnsitzes, dann mit den beiden anderen. Eindeutig, weil die Handynetze sich nicht überschneiden
+ * (015/016/017 Deutschland, 065 bis 069 Österreich, 074 bis 079 Schweiz). „+41 …“, „0041 …“, „41 …“, „(0)“, ohne führende Null und mit
+ * unsichtbaren Zeichen aus dem Adressbuch gehen genauso. null = kein Handy aus DE/AT/CH.
+ */
+export function mobilNummer(roh: string | null | undefined, land: "DE" | "AT" | "CH" | null = null): string | null {
+  const t = String(roh ?? "").replace(/\(\s*0\s*\)/g, "").replace(/[^\d+]/g, "");
+  if (!t) return null;
+  for (const form of /^[0+]/.test(t) ? [t] : [t, `0${t}`]) {
+    for (const l of [land, "DE", "AT", "CH"] as const) { const n = l ? nummerE164(form, l) : null; if (istMobilnummer(n)) return n; }
+  }
+  return null;
 }

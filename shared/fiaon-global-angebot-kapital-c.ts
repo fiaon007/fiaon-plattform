@@ -3436,6 +3436,8 @@ export interface KapitalCKundenSicht {
     selbstBestand: boolean; bestand: { name: string; bundesstaat: string } | null;
     /** E-665: Handynummer nur maskiert (null = keine Mobilnummer da), dazu die eigenen Antworten zum Weitermachen. */
     handy?: { maske: string | null; bestaetigt: boolean; offen: boolean };
+    /** Maskiert, nur für die Anzeige während der Prüfung. */
+    mail?: string;
     vorhaben?: { branche: string; zwecke: string[] } | null;
     zahlen?: { umsatz: string; einkommen: string; kredite: boolean; rateEur: number | null; restEur: number | null } | null;
   };

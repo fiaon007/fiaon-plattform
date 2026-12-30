@@ -83,12 +83,12 @@ router.post("/selbst-pruefung/:was(handy-code|handy-pruefen)", async (req: Reque
     if (String(req.body?.falle ?? "").trim()) return res.status(400).json({ ok: false, error: "Bitte laden Sie die Seite neu." });
     const { aufrufClientIp } = await import("../lib/fiaon-global-angebot-aufrufe");
     const S = await import("../lib/fiaon-sms-code");
-    const { nummerE164, telefonMaske } = await import("@shared/fiaon-angaben-aendern");
-    const ip = aufrufClientIp(req as any); const roh = String(req.body?.nummer ?? "").slice(0, 30);
-    const { istMobilnummer } = await import("@shared/fiaon-pruef-phasen");
+    const { telefonMaske } = await import("@shared/fiaon-angaben-aendern");
+    const ip = aufrufClientIp(req as any); const roh = String(req.body?.nummer ?? "").slice(0, 40);
+    const { mobilNummer } = await import("@shared/fiaon-pruef-phasen");
     const land = ["DE", "AT", "CH"].includes(String(req.body?.land)) ? (String(req.body.land) as "DE" | "AT" | "CH") : "DE";
-    const nr = nummerE164(roh, land);
-    if (!nr || !istMobilnummer(nr)) return res.status(400).json({ ok: false, error: S.SMS_TEXTE.nummer });
+    const nr = mobilNummer(roh, land);
+    if (!nr) return res.status(400).json({ ok: false, error: S.SMS_TEXTE.nummer });
     if (req.params.was === "handy-code") {
       const r = await S.smsCodeSenden({ nummer: nr, ip, schluessel: `danke:${nr}` });
       return r.ok ? res.json({ ok: true, maske: telefonMaske(nr) }) : res.status(r.art === "bremse" ? 429 : 400).json({ ok: false, error: r.error, art: r.art });

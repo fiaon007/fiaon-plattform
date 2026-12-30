@@ -412,10 +412,10 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
   };
   // E-662 (29.12.2026): die geführte Prüfung in Phasen — nur mit dem Schalter pruefung_phasen_an (Vorgabe aus: Antwort byte-gleich).
   {
-    const { pruefPhasenAn, pruefPhasenPasst, phasenDatenSicht } = await import("./fiaon-pruef-phasen");
+    const { pruefPhasenAn, pruefPhasenPasst, phasenDatenSicht } = await import("./fiaon-pruef-phasen"); const { mailMaske } = await import("@shared/fiaon-angaben-aendern");
     if (pruefPhasenPasst(par, z.parameter) && (opts.phasen || (await pruefPhasenAn()))) body.phasen = {
       // E-665: Handynummer (maskiert) und die eigenen Antworten — damit der Kunde weitermacht, wo er war.
-      ...phasenDatenSicht(k.telefon, k.land, pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}))), selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
+      mail: mailMaske(k.email), ...phasenDatenSicht(k.telefon, k.land, pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}))), selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
   }
   // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die fertige Sicht bekommt Stand, Texte und Vorbelegung (Nachbearbeitung, rein;
   // shared/fiaon-global-angebot-kapital-c-anfrage.ts). Ohne den Schalter bleibt die Antwort byte-gleich.

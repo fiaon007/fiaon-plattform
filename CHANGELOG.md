@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-665: Handynummer in jeder Schreibweise, ruhigere Prüf-Animation
+
+- **Ausfall:** In der Prüfung kam niemand weiter, der in Österreich wohnt und ein deutsches oder Schweizer Handy hat („Bitte geben Sie eine Handynummer aus Deutschland, Österreich oder der Schweiz ein“). Die sichtbare Prüfung war nach zweieinhalb Sekunden vorbei.
+- **Ursache:** Die Landesvorwahl kam vom Wohnsitz statt aus der Nummer: Aus „0176 …“ wurde „+43 176 …“. Bei einer abgelehnten Nummer fehlte der Weg ohne Code, und auf der Code-Seite ließ sich die Nummer nicht mehr ändern.
+- **Fix:** `mobilNummer` (shared/fiaon-pruef-phasen.ts) erkennt das Land an der Vorwahl der Nummer, mit +, 00, ohne Plus, ohne Null, mit Klammern und Leerzeichen; gespeichert wird immer die volle Nummer. „Ohne Code weiter“ und „Andere Nummer verwenden“ gibt es jetzt an beiden Stellen. Die Prüfung läuft sechs bis neun Sekunden mit Prozentzahl, der eigenen Angabe und einer Linie je Punkt; ein Haken kommt weiter nur mit der Antwort des Servers. Die Vorführung antwortet mit 200 statt 404, Schweizer Nummern stehen als „+41 79 …“.
+- **Abnahme:** Prüfstände E-665 62, E-662 24, E-599 123, Mara-Angaben 166, Technik grün; tsc 183; vite build; Kundenweg lokal bis zur Unterschrift mit Wohnsitz Österreich und deutschem Handy sowie mit fremder Nummer ohne Code.
+- **Wo:** `client/src/pages/business-pruefung-phasen.tsx`, `client/src/styles/business-pruefung-phasen.css`, `server/lib/fiaon-pruef-phasen.ts`, `server/lib/fiaon-pruef-vorfuehrung.ts`, `shared/fiaon-angaben-aendern.ts`
+
 ## 30.12.2026 — E-665: Die Prüfung ist fertig: SMS-Code, Vorhaben, ruhiger Preis, Rückruf, Danke-Knopf, Vorführung (Schalter aus)
 
 - **Ausfall:** Zwischen Anzeige und Unterschrift gehen die meisten Leads verloren. Nach dem Formular endete der Weg im Kalender, die Prüfung fragte nichts zum Vorhaben, und vor der Unterschrift standen vier Preiszeilen untereinander.

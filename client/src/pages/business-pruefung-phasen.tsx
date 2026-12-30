@@ -37,7 +37,9 @@ const LAEUFT: Record<"person" | "gesellschaft" | "kapital", string[]> = {
   kapital: ["Person", "Handynummer", "Vorhaben", "Gesellschaft", "Kapital", "Monatsrate", "Unterlagen"],
 };
 const TITEL_LAUF = { person: "Wir prüfen Ihre Angaben", gesellschaft: "Wir prüfen Ihre Gesellschaft", kapital: T.gesamt.titel } as const;
-type Lauf = { art: "person" | "gesellschaft" | "kapital"; ergebnis: PruefErgebnis | null };
+/** `werte`: die eigene Angabe zum Punkt, der gerade läuft (nur Anzeige) · `zeilen`: andere Punkte als in LAEUFT, bis der Server antwortet. */
+type Lauf = { art: "person" | "gesellschaft" | "kapital"; ergebnis: PruefErgebnis | null; werte?: string[]; zeilen?: string[] };
+const LAND_NAME = { DE: "Deutschland", AT: "Österreich", CH: "Schweiz" } as const;
 type Werte = NonNullable<KapitalCKundenSicht["angaben"]>["werte"];
 type Vorschlag = { strasse: string; plz: string; ort: string; land: "DE" | "AT" | "CH"; vollstaendig: boolean };
 
@@ -136,45 +138,68 @@ function Anschrift({ wert, land, fehler, onTippen, onWahl }: { wert: string; lan
   );
 }
 
+/** Wie lange ein Punkt im Mittel dauert (ms). Bis 30.12.2026 waren es 620, Justin: „viel zu schnell“. */
+const TAKT = { person: 1800, gesellschaft: 1800, kapital: 1100 } as const;
+/** Kein Punkt dauert genau gleich lang, so läuft die Prüfung ruhig statt wie ein Metronom. */
+const RHYTHMUS = [0.85, 1.25, 1.05, 0.9, 1.15, 0.95, 1.1];
 /**
- * DIE PRÜFUNG, SICHTBAR: ein Ring, der sich mit jedem Punkt schließt, darunter die Punkte. Sie laufen an, sobald der Schritt abgeschickt
- * ist; ihren Haken bekommen sie erst mit der Antwort des Servers, einer nach dem anderen.
+ * DIE PRÜFUNG, SICHTBAR: ein Ring, der sich ohne Stufen schließt, die Prozentzahl darin, darüber die Angabe, um die es gerade geht, darunter
+ * die Punkte. Der Ablauf startet, sobald der Schritt abgeschickt ist; einen Haken gibt es erst mit der Antwort des Servers. Braucht er länger,
+ * wird der Ring langsamer und wartet. Ring, Zahl und Balken schreibt requestAnimationFrame direkt (kein Neuzeichnen je Bild).
  */
 function PruefLauf({ lauf, knopf, onWeiter }: { lauf: Lauf; knopf: string; onWeiter: () => void }) {
   const [fertig, setFertig] = useState(0);
+  const [alle, setAlle] = useState(false);
   const punkte = lauf.ergebnis?.punkte ?? null;
-  const zeilen = punkte ? punkte.map((p) => p.laeuft) : LAEUFT[lauf.art];
-  const alle = !!punkte && fertig >= punkte.length;
-  const weiter = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!punkte || fertig >= punkte.length) return;
-    if (ruhigeBewegung()) { setFertig(punkte.length); return; }
-    const z = window.setTimeout(() => setFertig((n) => n + 1), fertig === 0 ? 700 : 620);
-    return () => window.clearTimeout(z);
-  }, [punkte, fertig]);
-  useEffect(() => { if (alle) weiter.current?.focus({ preventScroll: true }); }, [alle]);
-  const anteil = alle ? 1 : fertig / Math.max(1, zeilen.length);
+  const zeilen = punkte ? punkte.map((p) => p.laeuft) : lauf.zeilen ?? LAEUFT[lauf.art];
+  const wert = lauf.art === "kapital" ? punkte?.[fertig]?.text : lauf.werte?.[fertig];
+  const da = useRef({ anzahl: zeilen.length, antwort: false }); da.current = { anzahl: zeilen.length, antwort: !!punkte };
+  const weiter = useRef<HTMLButtonElement>(null), ring = useRef<SVGCircleElement>(null), zahl = useRef<HTMLElement>(null), liste = useRef<HTMLUListElement>(null);
   const u = 2 * Math.PI * 54;
+  useEffect(() => {
+    if (ruhigeBewegung()) return;
+    let bild = 0, i = 0, start = performance.now(), vorher = start, gezeigt = 0;
+    const lauft = (jetzt: number) => {
+      const { anzahl, antwort } = da.current; const t = (jetzt - start) / (TAKT[lauf.art] * RHYTHMUS[i % RHYTHMUS.length]);
+      const teil = i >= anzahl ? 0 : antwort ? Math.min(1, t) : 0.9 * (1 - Math.exp(-1.7 * t));
+      gezeigt += Math.max(0, (i + teil) / anzahl - gezeigt) * (1 - Math.exp(-(jetzt - vorher) / 220)); vorher = jetzt;
+      ring.current?.style.setProperty("stroke-dashoffset", String(u * (1 - gezeigt)));
+      if (zahl.current) zahl.current.textContent = String(Math.round(gezeigt * 100));
+      liste.current?.style.setProperty("--ph-teil", teil.toFixed(3));
+      if (i < anzahl && antwort && t >= 1) { i += 1; start = jetzt; setFertig(i); }
+      if (i >= anzahl && gezeigt > 0.996) { ring.current?.style.setProperty("stroke-dashoffset", "0"); setAlle(true); return; }
+      bild = requestAnimationFrame(lauft);
+    };
+    bild = requestAnimationFrame(lauft);
+    return () => cancelAnimationFrame(bild);
+  }, [lauf.art, u]);
+  useEffect(() => { if (punkte && ruhigeBewegung()) { setFertig(punkte.length); setAlle(true); } }, [punkte]);
+  useEffect(() => { if (alle) weiter.current?.focus({ preventScroll: true }); }, [alle]);
   return (
-    <div className={`ph-lauf${alle ? " fertig" : ""}`} data-fiaon="pruef-lauf">
+    <div className={`ph-lauf ${lauf.art}${alle ? " fertig" : ""}`} data-fiaon="pruef-lauf">
       <div className="ph-ring" aria-hidden="true">
         <svg viewBox="0 0 120 120">
           <defs><linearGradient id="ph-ring-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#288dfa" /><stop offset="1" stopColor="#1d4ed8" /></linearGradient></defs>
           <circle className="ph-ring-bahn" cx="60" cy="60" r="54" />
           <circle className="ph-ring-licht" cx="60" cy="60" r="54" />
-          <circle className="ph-ring-stand" cx="60" cy="60" r="54" stroke="url(#ph-ring-farbe)" strokeDasharray={u} strokeDashoffset={u * (1 - anteil)} />
+          <circle ref={ring} className="ph-ring-stand" cx="60" cy="60" r="54" stroke="url(#ph-ring-farbe)" strokeDasharray={u} style={{ strokeDashoffset: alle ? 0 : undefined }} strokeDashoffset={u} />
           <path className="ph-ring-haken" d="M41 61.5 54.5 75 80 47.5" />
         </svg>
+        <p className="ph-ring-zahl"><b ref={zahl}>0</b><span>%</span></p>
       </div>
-      <h1 className="ph-titel klein" aria-live="polite">{alle ? lauf.ergebnis!.titel : TITEL_LAUF[lauf.art]}</h1>
-      <p className="ph-text">{alle ? lauf.ergebnis!.satz : lauf.art === "kapital" ? T.gesamt.text : "Das dauert nur einen Moment."}</p>
-      <ul className="ph-punkte">
+      <h1 className="ph-titel klein ph-wechsel" key={alle ? "fertig" : "laeuft"} aria-live="polite">{alle ? lauf.ergebnis!.titel : TITEL_LAUF[lauf.art]}</h1>
+      <div className="ph-schau">
+        {alle ? <p className="ph-text ph-wechsel">{lauf.ergebnis!.satz}</p>
+          : wert ? <p className="ph-wert ph-wechsel" key={`w${fertig}`}><span>{wert}</span></p>
+            : <p className="ph-text ph-wechsel" key="t">{lauf.art === "kapital" ? T.gesamt.text : "Das dauert nur einen Moment."}</p>}
+      </div>
+      <ul className="ph-punkte" ref={liste}>
         {zeilen.map((z, i) => {
-          const da = !!punkte && i < fertig; const p = punkte?.[i];
+          const p = i < fertig ? punkte?.[i] : undefined;
           return (
-            <li key={i} className={da ? (p!.stand === "gut" ? "gut" : "offen") : i === fertig ? "laeuft" : ""}>
-              <span className="ph-punkt" aria-hidden="true">{da && p!.stand === "gut" ? <Haken /> : null}</span>
-              <span>{da ? p!.text : z}</span>
+            <li key={i} className={p ? (p.stand === "gut" ? "gut" : "offen") : i === fertig ? "laeuft" : ""}>
+              <span className="ph-punkt" aria-hidden="true">{p?.stand === "gut" ? <Haken /> : null}</span>
+              <span className={p ? "ph-wechsel" : undefined} key={p ? "da" : "laeuft"}>{p ? p.text : z}</span>
             </li>
           );
         })}
@@ -308,7 +333,9 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     setFeldFehler(f); setFehler("");
     if (Object.keys(f).length) { document.getElementById(`ph-${Object.keys(f)[0]}`)?.focus(); return; }
     if (nurSchau) { setFehler(T.vorschau); return; }
-    setSendet(true); setLauf({ art: "person", ergebnis: null });
+    setSendet(true);
+    const schau = [`${werte.vorname} ${werte.nachname} · ${isoZuDe(werte.geburtsdatum) || werte.geburtsdatum}`, `${werte.strasse.trim()}, ${werte.plz.trim()} ${werte.ort.trim()}`, sicht.phasen?.mail ?? "", LAND_NAME[werte.land as keyof typeof LAND_NAME] ?? ""];
+    setLauf({ art: "person", ergebnis: null, werte: schau });
     const a = await schicken("kapital-angaben", { ...werte });
     if (!a.ok) {
       setSendet(false); scheitern(a.j);
@@ -319,7 +346,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     const p = await schicken("pruef-phase", { phase: "person" });
     setSendet(false);
     if (!p.ok) { scheitern(p.j); return; }
-    setLauf({ art: "person", ergebnis: p.j.ergebnis });
+    setLauf({ art: "person", ergebnis: p.j.ergebnis, werte: schau });
   };
 
   // ── Die Handynummer: Code anfordern, eingeben, fertig (oder ohne Code weiter, dann klären wir es am Telefon) ──
@@ -349,7 +376,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   };
   const ohneCodeWeiter = async () => {
     if (sendet) return; setSendet(true);
-    const r = await schicken("pruef-phase", { phase: "handy-ohne" }); setSendet(false);
+    const r = await schicken("pruef-phase", { phase: "handy-ohne", ...(handy.stand === "nummer" && handy.eigene && handy.nummer.trim() ? { nummer: handy.nummer } : {}) }); setSendet(false);
     if (r.ok) gehe("vorhaben"); else scheitern(r.j);
   };
 
@@ -377,12 +404,17 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     if (art === "neu" && wunschFehler) { setFeldFehler({ wunsch: wunschFehler }); document.getElementById("ph-wunsch")?.focus(); return; }
     if (nurSchau) { setFehler(T.vorschau); return; }
     if (fest || (art === "bestand" && BS && bestand.name === BS.name && bestand.bundesstaat === BS.bundesstaat && !bestand.eingetragenAm)) { gehe("kapital"); return; }
-    setFeldFehler({}); setFehler(""); setSendet(true); setLauf({ art: "gesellschaft", ergebnis: null });
+    setFeldFehler({}); setFehler(""); setSendet(true);
+    const ausweich = [llc.alternative1, llc.alternative2].map((x) => String(x ?? "").trim()).filter(Boolean);
+    const schau = art === "bestand"
+      ? { werte: [bestand.name.trim(), `Eingetragen ${bestand.eingetragenAm}`, bestand.bundesstaat], zeilen: ["Name wird geprüft", "Eintragung wird gerechnet", "Registerabgleich wird vorbereitet"] }
+      : { werte: [llcVollname(llc.wunsch), llcVollname(llc.wunsch), "", ausweich.map((x) => llcVollname(x)).join(" · ")], zeilen: [...LAEUFT.gesellschaft, ...(ausweich.length ? ["Ausweichnamen werden geprüft"] : [])] };
+    setLauf({ art: "gesellschaft", ergebnis: null, ...schau });
     const r = await schicken("pruef-phase", { phase: "gesellschaft", art, ...(art === "neu" ? { llc } : { bestand }) });
     setSendet(false);
     if (!r.ok) { scheitern(r.j); return; }
     if (r.j.sicht) setNeu(r.j.sicht as KapitalCKundenSicht);
-    setLauf({ art: "gesellschaft", ergebnis: r.j.ergebnis });
+    setLauf({ art: "gesellschaft", ergebnis: r.j.ergebnis, ...schau });
   };
 
   // ── Schritt 3: Kapital ──
@@ -531,6 +563,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
                 <div className="ph-fuss-knoepfe">
                   <button type="submit" className="ph-knopf" disabled={sendet || handy.code.length !== 6} data-fiaon="pruef-code">{T.handy.pruefen}</button>
                   <button type="button" className="ph-leise" disabled={warte > 0 || sendet} onClick={() => void codeHolen()}>{warte > 0 ? T.handy.wartet(warte) : T.handy.nochmal}</button>
+                  <button type="button" className="ph-leise" disabled={sendet} onClick={() => { setHandy((h) => ({ ...h, stand: "nummer", eigene: true, code: "" })); setFeldFehler({}); setFehler(""); window.setTimeout(() => document.getElementById("ph-handy")?.focus(), 30); }} data-fiaon="pruef-andere-nummer">{T.handy.andere}</button>
                   {(ohneCode || warte === 0) && <button type="button" className="ph-leise" disabled={sendet} onClick={() => void ohneCodeWeiter()} data-fiaon="pruef-ohne-code">{T.handy.ohne}</button>}
                 </div>
                 <p className="ph-unter ph-schutz"><Schloss />{T.handy.bild}</p>
@@ -541,12 +574,12 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
                 {!handy.eigene && handy.maske ? (
                   <div className="ph-nummer"><span>{T.handy.anLabel}</span><b>{handy.maske}</b><button type="button" className="ph-link" onClick={() => { setHandy((h) => ({ ...h, eigene: true })); window.setTimeout(() => document.getElementById("ph-handy")?.focus(), 30); }}>{T.handy.andere}</button>{feldFehler.handy && <p className="ph-feld-fehler" role="alert">{feldFehler.handy}</p>}</div>
                 ) : (
-                  <div className="ph-felder"><Feld id="ph-handy" titel={T.handy.nummer} fehler={feldFehler.handy} breit><input id="ph-handy" type="tel" value={handy.nummer} inputMode="tel" autoComplete="tel" maxLength={24} placeholder={werte.land === "AT" ? "0664 1234567" : werte.land === "CH" ? "079 123 45 67" : "0151 12345678"} aria-invalid={!!feldFehler.handy || undefined} onChange={(e) => { setHandy((h) => ({ ...h, nummer: e.target.value })); setFeldFehler({}); }} /></Feld></div>
+                  <div className="ph-felder"><Feld id="ph-handy" titel={T.handy.nummer} fehler={feldFehler.handy} breit><input id="ph-handy" type="tel" value={handy.nummer} inputMode="tel" autoComplete="tel" maxLength={40} placeholder={werte.land === "AT" ? "0664 1234567" : werte.land === "CH" ? "079 123 45 67" : "0151 12345678"} aria-invalid={!!feldFehler.handy || undefined} onChange={(e) => { setHandy((h) => ({ ...h, nummer: e.target.value })); setFeldFehler({}); }} /></Feld></div>
                 )}
                 {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
                 <div className="ph-fuss-knoepfe">
                   <button type="submit" className={`ph-knopf${sendet ? " sendet" : ""}`} disabled={sendet} data-fiaon="pruef-code-senden">{sendet ? T.handy.sendet : T.handy.senden}</button>
-                  {ohneCode && <button type="button" className="ph-leise" disabled={sendet} onClick={() => void ohneCodeWeiter()}>{T.handy.ohne}</button>}
+                  {ohneCode && <button type="button" className="ph-leise" disabled={sendet} onClick={() => void ohneCodeWeiter()} data-fiaon="pruef-ohne-code">{T.handy.ohneKurz}</button>}
                   <button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button>
                 </div>
               </form>

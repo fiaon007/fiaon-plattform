@@ -144,8 +144,8 @@ async function phase(s0: Stand, e: Roh, kontext: AnnahmeKontext, heute: string):
   if (e.phase === "handy-code" || e.phase === "handy-pruefen" || e.phase === "handy-ohne") {
     const S = await import("./fiaon-sms-code"); const alt = s.daten.handy ?? null; const land = s.lead.land;
     if (e.phase === "handy-code") {
-      const nr = kurz(e.nummer, 24) ? nummerE164(kurz(e.nummer, 24), land) : alt?.nummer ?? nummerE164(d.kunde.telefon, land);
-      if (!nr || !P.istMobilnummer(nr)) return nein(400, S.SMS_TEXTE.nummer, { code: "NUMMER", feld: "handy" });
+      const nr = P.mobilNummer(kurz(e.nummer, 40) || (alt?.nummer ?? d.kunde.telefon), land);
+      if (!nr) return nein(400, S.SMS_TEXTE.nummer, { code: "NUMMER", feld: "handy", ohneMoeglich: true });
       if (alt?.bestaetigtAm && nummerGleich(alt.nummer, nr)) return ja({ bestaetigt: true, maske: telefonMaske(nr) });
       if (gebremst("vf-sms", 20, 24 * 3_600_000)) return nein(429, S.SMS_TEXTE.bremse, { code: "BREMSE", feld: "handy", ohneMoeglich: true });
       const r = await S.smsCodeSenden({ nummer: nr, ip: kontext.ip, schluessel: `vorfuehrung:${nr}` });
@@ -153,7 +153,10 @@ async function phase(s0: Stand, e: Roh, kontext: AnnahmeKontext, heute: string):
       s = { ...s, daten: { ...s.daten, handy: { nummer: nr, bestaetigtAm: null, offen: r.ok ? "gesendet" : "ausfall" } } };
       return ja({ maske: telefonMaske(nr), ...(r.ok ? {} : { ausfall: true }) });
     }
-    if (e.phase === "handy-ohne") { if (alt && !alt.bestaetigtAm) s = { ...s, daten: { ...s.daten, handy: { ...alt, offen: "ohne Code weiter" } } }; return ja(); }
+    if (e.phase === "handy-ohne") {
+      const getippt = kurz(e.nummer, 40); const neu = getippt ? P.mobilNummer(getippt, land) ?? nummerE164(getippt, land) : null;
+      if (neu && !alt?.bestaetigtAm) { s = { ...s, daten: { ...s.daten, handy: { nummer: neu, bestaetigtAm: null, offen: "ohne Code weiter" } } }; return ja(); }
+      if (alt && !alt.bestaetigtAm) s = { ...s, daten: { ...s.daten, handy: { ...alt, offen: "ohne Code weiter" } } }; return ja(); }
     if (!alt) return nein(409, "Bitte fordern Sie zuerst einen Code an.", { code: "OHNE" });
     const r = await S.smsCodePruefen({ nummer: alt.nummer, code: e.code, ip: kontext.ip });
     if (!r.ok) return nein(r.art === "bremse" ? 429 : 400, r.error, { code: r.art.toUpperCase(), feld: "code", ohneMoeglich: r.art !== "falsch" });

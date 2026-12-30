@@ -16,7 +16,7 @@ import {
 } from "./fiaon-global-angebot-kapital-c";
 import { kapitalCHeuteCents, kapitalCTeil1TitelFuer, kapitalCAngabenFehlen, kapitalCPflichtFehlen, kapitalCLaufzeitGueltig, kapitalCPlan, kapitalCEur, kapitalCEurCent, kapitalCUsd, type KapitalCParameter } from "@shared/fiaon-global-angebot-kapital-c";
 import {
-  PRUEF_PHASEN_SCHALTER, PRUEF_TEXTE, anschriftGefunden, bestandPruefen, ergebnisBestand, ergebnisGesamt, ergebnisNeu, ergebnisPerson, istMobilnummer, mobilNummer, namenPruefen, rueckrufZeiten,
+  PRUEF_PHASEN_AB, PRUEF_PHASEN_AUCH, PRUEF_PHASEN_SCHALTER, PRUEF_TEXTE, phasenGilt, anschriftGefunden, bestandPruefen, ergebnisBestand, ergebnisGesamt, ergebnisNeu, ergebnisPerson, istMobilnummer, mobilNummer, namenPruefen, rueckrufZeiten,
   vorhabenKurz, vorhabenPruefen, vorhabenText, zahlenPruefen, type PruefDaten, type PruefErgebnis,
 } from "@shared/fiaon-pruef-phasen";
 import { nummerE164, nummerGleich, telefonMaske, telefonText } from "@shared/fiaon-angaben-aendern";
@@ -26,15 +26,20 @@ import { pruefDatenDerZeile, pruefDatenSetzen } from "./fiaon-pruef-daten";
 type Antwort = { status: number; body: Record<string, unknown> };
 const nein = (status: number, error: string, extra: Record<string, unknown> = {}): Antwort => ({ status, body: { ok: false, error, ...extra } });
 
-let schalterStand: { bis: number; an: boolean } | null = null;
-export async function pruefPhasenAn(): Promise<boolean> {
-  if (schalterStand && schalterStand.bis > Date.now()) return schalterStand.an;
-  const [r] = (await sqlPool`SELECT value FROM fiaon_settings WHERE key = ${PRUEF_PHASEN_SCHALTER} LIMIT 1`.catch(() => [])) as any[];
-  const an = ["1", "an", "true", "ja"].includes(String(r?.value ?? "").trim().toLowerCase());
-  schalterStand = { bis: Date.now() + 20_000, an };
-  return an;
+let schalterStand: { bis: number; an: boolean; ab: string; auch: string } | null = null;
+async function phasenStand() {
+  if (schalterStand && schalterStand.bis > Date.now()) return schalterStand;
+  const z = (await sqlPool`SELECT key, value FROM fiaon_settings WHERE key IN (${PRUEF_PHASEN_SCHALTER}, ${PRUEF_PHASEN_AB}, ${PRUEF_PHASEN_AUCH})`.catch(() => [])) as any[];
+  const wert = (k: string) => String(z.find((r) => r.key === k)?.value ?? "").trim();
+  return (schalterStand = { bis: Date.now() + 20_000, an: ["1", "an", "true", "ja"].includes(wert(PRUEF_PHASEN_SCHALTER).toLowerCase()), ab: wert(PRUEF_PHASEN_AB), auch: wert(PRUEF_PHASEN_AUCH) });
 }
+export async function pruefPhasenAn(): Promise<boolean> { return (await phasenStand()).an; }
+/** Gilt der neue Weg für genau diese Seite? Ohne gemerkte Nummer (Schalter von Hand gesetzt) für keine alte und keine neue — sicher statt überraschend. */
+export async function pruefPhasenFuer(id: number): Promise<boolean> { return phasenGilt(Number(id), await phasenStand()); }
 export async function pruefPhasenSchalten(an: boolean): Promise<boolean> {
+  if (an) await sqlPool`
+    INSERT INTO fiaon_settings (key, value, updated_at) SELECT ${PRUEF_PHASEN_AB}, COALESCE(MAX(id), 0)::text, NOW() FROM fiaon_global_angebote
+    ON CONFLICT (key) DO NOTHING`;
   await sqlPool`
     INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${PRUEF_PHASEN_SCHALTER}, ${an ? "1" : "0"}, NOW())
     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
@@ -177,7 +182,7 @@ export async function pruefPhase(token: string, body: any, kontext: AnnahmeKonte
   if (kontext.leitung) return nein(403, "Vorschau der Leitung: Hier wird nichts gespeichert.", { code: "VORSCHAU" });
   if (String(body?.falle ?? "").trim()) return nein(400, "Bitte laden Sie die Seite neu.");
   let d = kapitalCDatenAus(z);
-  if (!pruefPhasenPasst(d.parameter, z.parameter)) return nein(409, "Bitte laden Sie die Seite neu.", { code: "NICHT_VORGESEHEN" });
+  if (!pruefPhasenPasst(d.parameter, z.parameter) || !(await pruefPhasenFuer(z.id))) return nein(409, "Bitte laden Sie die Seite neu.", { code: "NICHT_VORGESEHEN" });
   const heute = berlinToday();
   const fertig = async (ergebnis: PruefErgebnis, sicht = false): Promise<Antwort> => ({
     status: 200, body: { ok: true, ergebnis, ...(sicht ? { sicht: (await kapitalCKundenSicht(token, z)).body } : {}) },

@@ -13,6 +13,15 @@ import { nummerE164 } from "./fiaon-angaben-aendern";
 import { llcNameFehler, llcVollname, llcWahlPruefen } from "./fiaon-global-angebot-begleit";
 
 export const PRUEF_PHASEN_SCHALTER = "pruefung_phasen_an";
+/** E-667: Der neue Weg gilt nur für Seiten, die NACH dem ersten Einschalten entstehen (höchste Nummer beim Einschalten) — verschickte Seiten samt Vertrag bleiben, wie sie sind. */
+export const PRUEF_PHASEN_AB = "pruefung_phasen_ab_nr";
+/** Einzelne ältere Seiten, die die Leitung ausdrücklich umstellt: Nummern mit Komma. */
+export const PRUEF_PHASEN_AUCH = "pruefung_phasen_auch";
+export function phasenGilt(id: number, s: { an: boolean; ab: string; auch: string }): boolean {
+  if (!s.an || !Number.isInteger(id) || id <= 0) return false;
+  if (s.auch.split(",").some((x) => x.trim() === String(id))) return true;
+  return /^\d+$/.test(s.ab.trim()) && id > Number(s.ab.trim());
+}
 
 export type PruefPhase = "start" | "person" | "vorhaben" | "gesellschaft" | "kapital" | "gesamt" | "unterschrift";
 /**

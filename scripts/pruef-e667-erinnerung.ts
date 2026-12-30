@@ -85,6 +85,21 @@ if (/@127\.0\.0\.1[:/]/.test(process.env.DATABASE_URL ?? "")) {
     suchen: async (_p, q) => [...antworten].some((a) => q.includes(a)) ? [{ id: "x", threadId: "x" }] : [], absender: async () => ({ name: "Justin Schwarzott", signaturHtml: "<p>Justin</p>", signaturText: "Justin" }),
   } as any);
   await M.erinnerungSchema(); await sqlPool`DELETE FROM fiaon_pruef_erinnerung`;
+  {
+    // Verschickte Seiten bleiben, wie sie sind: Erst Seiten nach dem Einschalten bekommen den neuen Weg.
+    const PH = await import("../server/lib/fiaon-pruef-phasen"), KC = await import("../server/lib/fiaon-global-angebot-kapital-c"), PF = await import("../shared/fiaon-pruef-phasen");
+    const [alt] = (await sqlPool`SELECT id, angebot_ref, gueltig_bis::text AS bis FROM fiaon_global_angebote WHERE status = 'offen' AND gueltig_bis >= CURRENT_DATE AND fassung LIKE 'IA-KAPITAL-%-C' ORDER BY id DESC LIMIT 1`) as any[];
+    const token = A.angebotTokenErzeugen(alt.angebot_ref, alt.bis);
+    const sicht = async () => (await KC.kapitalCKundenSicht(token, (await A.angebotLesen({ ref: alt.angebot_ref }))!)).body as any;
+    await sqlPool`DELETE FROM fiaon_settings WHERE key IN (${PF.PRUEF_PHASEN_AB}, ${PF.PRUEF_PHASEN_AUCH})`;
+    await PH.pruefPhasenSchalten(false); const aus = await sicht();
+    await PH.pruefPhasenSchalten(true); const an = await sicht(), roh = async () => JSON.stringify((await sqlPool`SELECT parameter, kunde, updated_at::text FROM fiaon_global_angebote WHERE id = ${alt.id}`)[0]);
+    ok(!an.phasen && JSON.stringify(aus) === JSON.stringify(an) && an.textHash === aus.textHash, "eingeschaltet: verschickte Seite Zeichen für Zeichen gleich, Vertrag unverändert");
+    const vorher = await roh(); const r = await PH.pruefPhase(token, { phase: "person" }, { ip: "10.6.6.7", userAgent: "pruef" } as any);
+    ok(r.status === 409 && vorher === await roh(), "der neue Weg lässt sich an ihr auch nicht von Hand auslösen, nichts geschrieben");
+    const [m] = (await sqlPool`SELECT MAX(id)::int AS id FROM fiaon_global_angebote`) as any[]; ok(await PH.pruefPhasenFuer(m.id + 1) && !(await PH.pruefPhasenFuer(m.id)), "die nächste neue Seite bekommt ihn");
+    await sqlPool`UPDATE fiaon_settings SET value = '1' WHERE key = ${PF.PRUEF_PHASEN_AB}`; await PH.pruefPhasenSchalten(true); ok((await sicht()).phasen, "neue Seite: Führung ist da"); ok((await PH.pruefPhase(token, { phase: "vorhaben", branche: PF.PRUEF_BRANCHEN[0].wert, zwecke: ["ware"] }, { ip: "10.6.6.8", userAgent: "pruef" } as any)).status === 200, "neue Seite: Schritt „Vorhaben“ wird gespeichert"); ok((await sqlPool`SELECT value FROM fiaon_settings WHERE key = ${PF.PRUEF_PHASEN_AB}`)[0].value === "1", "aus und wieder an verschiebt die Grenze nicht");
+  }
   const kennung = Date.now().toString(36).slice(-5).toUpperCase();
   const seite = async (i: number, tage: number): Promise<{ id: number; ref: string; mail: string }> => {
     const ref = `FIAON-IA-E${kennung}${i}`, mail = `e667-${kennung}-${i}@beispiel.example`.toLowerCase();

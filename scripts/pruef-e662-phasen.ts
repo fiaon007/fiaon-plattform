@@ -8,6 +8,11 @@ import { parameterMitGesellschaft, pruefPhasenPasst } from "../server/lib/fiaon-
 let gut = 0, schlecht = 0;
 const ok = (b: unknown, t: string) => { if (b) gut++; else { schlecht++; console.log("FEHLT:", t); } };
 const heute = "2026-12-29";
+// E-667: Verschickte Seiten bleiben, wie sie sind
+const S = { an: true, ab: "57", auch: "" };
+ok(P.phasenGilt(58, S) && !P.phasenGilt(57, S) && !P.phasenGilt(31, S), "nur Seiten nach dem Einschalten bekommen den neuen Weg");
+ok(!P.phasenGilt(58, { ...S, an: false }) && !P.phasenGilt(58, { ...S, ab: "" }), "Schalter aus oder ohne gemerkte Nummer → niemand");
+ok(P.phasenGilt(31, { ...S, auch: "31, 33" }) && P.phasenGilt(33, { ...S, auch: "31, 33" }) && !P.phasenGilt(3, { ...S, auch: "31, 33" }), "einzelne ältere Seiten nur ausdrücklich");
 // Namen und bestehende Gesellschaft
 ok(P.namenPruefen({ wunsch: "MUSTER GLOBAL", ausweich: [] }).ok, "guter Name geht durch");
 ok(!P.namenPruefen({ wunsch: "", ausweich: [] }).ok, "leerer Name wird abgelehnt");

@@ -412,8 +412,8 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
   };
   // E-662 (29.12.2026): die geführte Prüfung in Phasen — nur mit dem Schalter pruefung_phasen_an (Vorgabe aus: Antwort byte-gleich).
   {
-    const { pruefPhasenAn, pruefPhasenPasst, phasenDatenSicht } = await import("./fiaon-pruef-phasen"); const { mailMaske } = await import("@shared/fiaon-angaben-aendern");
-    if (pruefPhasenPasst(par, z.parameter) && (opts.phasen || (await pruefPhasenAn()))) body.phasen = {
+    const { pruefPhasenFuer, pruefPhasenPasst, phasenDatenSicht } = await import("./fiaon-pruef-phasen"); const { mailMaske } = await import("@shared/fiaon-angaben-aendern");
+    if (pruefPhasenPasst(par, z.parameter) && (opts.phasen || (await pruefPhasenFuer(z.id)))) body.phasen = {
       // E-665: Handynummer (maskiert) und die eigenen Antworten — damit der Kunde weitermacht, wo er war.
       mail: mailMaske(k.email), ...phasenDatenSicht(k.telefon, k.land, pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}))), selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
   }

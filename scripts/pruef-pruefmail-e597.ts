@@ -121,7 +121,9 @@ async function main() {
   // Die Spalten legt ensureFirmen() der Route an (Produktion hat sie) — hier für die Kopie nachziehen.
   await sql`ALTER TABLE fiaon_firmen_leads ADD COLUMN IF NOT EXISTS rueckruf_um TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS rueckruf_erinnert_am TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS letzter_kontakt TIMESTAMPTZ`;
   const kA = await karte("a"); const kB = await karte("b");
+  await sql`UPDATE fiaon_firmen_leads SET status = 'kein_interesse' WHERE id = ${kA}`; // E-669: geschlossene Karte
   const r1 = await L.officeAngebotAnlegen(kA, eingabe("a"), AGENT);
+  { const [k] = (await sql`SELECT status FROM fiaon_firmen_leads WHERE id = ${kA}`) as any[]; ok("E-669: Prüfungsseite angelegt öffnet die Karte wieder", k.status === "in_arbeit", k.status); }
   ok("B0 Prüfungsseite angelegt (Hinweis nennt „Per E-Mail senden“)", r1.ok && /Per E-Mail senden/.test((r1 as any).hinweis), r1);
   const ref = (r1 as any).ref as string;
   const logZahl = async (k: number) => Number(((await sql`SELECT COUNT(*)::int AS n FROM fiaon_firmen_log WHERE firma_id = ${k} AND ergebnis = 'pruefmail'`) as any[])[0].n);

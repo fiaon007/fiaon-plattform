@@ -63,6 +63,27 @@ export async function erinnerungSchalten(an: boolean): Promise<{ an: boolean; ab
   return { an: await erinnerungAn(), ab: await einst(ERINNERUNG_AB) };
 }
 
+/**
+ * E-669: Aus Versehen „kein Interesse“ — danach aber eine Prüfungsseite und ein gutes Gespräch? Öffnet die Karte wieder und nimmt ihn in den
+ * Erinnerungsplan zurück. Nur wenn die Seite jünger ist als das „kein Interesse“; abgemeldet, geantwortet oder gestartet bleibt gestoppt.
+ */
+export async function karteWiederOeffnen(angebotId: number, wer: string, wiedervorlage: string | null = null): Promise<{ ok: boolean; grund: string | null }> {
+  await erinnerungSchema();
+  const [z] = (await sqlPool`
+    SELECT e.firma_id, e.stopp_grund, f.status, g.status AS seite, g.created_at,
+           (SELECT MAX(l.created_at) FROM fiaon_firmen_log l WHERE l.firma_id = e.firma_id AND l.ergebnis = 'erreicht_kein_interesse') AS nein_am
+      FROM fiaon_pruef_erinnerung e JOIN fiaon_firmen_leads f ON f.id = e.firma_id JOIN fiaon_global_angebote g ON g.id = e.angebot_id
+     WHERE e.angebot_id = ${angebotId}`) as any[];
+  if (!z) return { ok: false, grund: "steht nicht im Erinnerungsplan" };
+  if (String(z.status) !== "kein_interesse") return { ok: false, grund: `Karte steht auf „${z.status}“` };
+  if (String(z.seite) !== "offen") return { ok: false, grund: "die Seite ist nicht mehr offen" };
+  if (z.nein_am && new Date(z.nein_am) > new Date(z.created_at)) return { ok: false, grund: "„kein Interesse“ kam nach der Seite" };
+  await sqlPool`UPDATE fiaon_firmen_leads SET status = ${wiedervorlage ? "wiedervorlage" : "in_arbeit"}, wiedervorlage = COALESCE(${wiedervorlage}::date, wiedervorlage), updated_at = NOW() WHERE id = ${z.firma_id} AND status = 'kein_interesse'`;
+  await sqlPool`INSERT INTO fiaon_firmen_log (firma_id, agent_name, art, ergebnis, notiz) VALUES (${z.firma_id}, ${wer}, 'global', 'erzaehlt', 'Karte wieder geöffnet: „kein Interesse“ war älter als seine Prüfungsseite und das letzte gute Gespräch.')`;
+  await sqlPool`UPDATE fiaon_pruef_erinnerung SET stopp_am = NULL, stopp_grund = NULL, updated_at = NOW() WHERE angebot_id = ${angebotId} AND stopp_grund = 'Karte: kein_interesse'`;
+  return { ok: true, grund: null };
+}
+
 // ── Der Abmelde-Link (ohne Ablauf: Abmelden darf nie scheitern) ─────────────
 const signatur = (id: number) => createHmac("sha256", process.env.SESSION_SECRET || process.env.PORTAL_SESSION_SECRET || "fiaon-dev-abmelden-secret").update(`pruef-erinnerung.${id}`).digest("hex").slice(0, 32);
 export const erinnerungAusLink = (id: number): string => absoluteUrl(`/api/fiaon/global/pruef-erinnerung/aus/${id}.${signatur(id)}`);

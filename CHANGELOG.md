@@ -10,6 +10,11 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Warum:** Meta braucht die erste Stufe, um zu sehen, wie viele Leads weiterkommen; ohne sie lässt sich der Trichter im Events-Manager nicht vollständig anlegen.
 - **Wo:** `shared/fiaon-meta-ereignisse.ts`, `shared/fiaon-meta-global-stufen.ts`, `server/lib/fiaon-meta-global-stufen.ts`, `client/src/components/admin/ChefLeadMotor.tsx`, `client/src/pages/privacy.tsx`, `client/src/pages/agent/rundgaenge.ts`, `scripts/pruef-e668-meta-global-stufen.ts`
 
+## 30.12.2026 — E-669 Nachtrag: Prüfungsseite angelegt, Karte wieder offen
+- **Was:** Wer für eine Firmen-Karte mit „kein Interesse“ eine Prüfungsseite anlegt, öffnet die Karte damit wieder. Für ältere Fälle gibt es `karteWiederOeffnen`: nur wenn das „kein Interesse“ älter ist als die Seite; Karte und Erinnerungsplan laufen dann weiter.
+- **Warum:** Ein versehentliches „kein Interesse“ blieb trotz späterem gutem Gespräch stehen. Der Interessent fehlte in den Listen und bekam keine Erinnerung.
+- **Wo:** `server/lib/fiaon-global-angebot-office.ts`, `server/lib/fiaon-pruef-erinnerung.ts`; Prüfstände `pruef-e669-nachholen` (34) und `pruef-pruefmail-e597` (35).
+
 ## 30.12.2026 — E-670: Die Anrufliste im Back Office: anrufen, noch einmal senden, Ergebnis eintragen
 
 - **Ausfall:** Das Back Office sollte zu offenen Rechnungen und offenen Prüfungen anrufen, hatte dafür aber keinen Platz: Rechnungen, Prüfungen, Verlauf, Telefon und Notizen lagen in vier Räumen, die Prüfung noch einmal schicken konnte nur der Vertrieb.

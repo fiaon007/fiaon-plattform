@@ -102,6 +102,23 @@ await LP.pruefNachholAuftrag([{ anfrageId: o.id, angebotId: oid }], "Prüfstand"
 ok(vorO === "ausgelassen" && von(o).length === 1 && (von(o)[0].text as string).includes("Max Mustermann,"), "Ausgelassener Lead noch einmal eingetragen: Mail mit dem vollen Namen von der Seite");
 await LP.pruefNachholAuftrag([{ anfrageId: o.id, angebotId: oid }], "Prüfstand"); await LP.pruefNachholLauf(mittag); ok(von(o).length === 1, "wer die Mail hat, bekommt sie nicht noch einmal");
 
+// „Kein Interesse“ war ein Versehen vor der Prüfungsseite: Karte wieder auf, Erinnerungen laufen. Kam das Nein nach der Seite, bleibt es dabei.
+const karte = async (x: string, neinVorTagen: number) => {
+  const mail = `e669-${K}-${x}@beispiel.example`, id = await machSeite(`FIAON-IA-${x.toUpperCase()}${K.toUpperCase()}`, mail, 9);
+  const [f] = (await q`INSERT INTO fiaon_firmen_leads (firma, ansprechpartner, email, quelle, status) VALUES (${`E669 Prüf ${x}`}, 'Max Mustermann', ${mail}, 'pruefstand', 'kein_interesse') RETURNING id`) as any[];
+  await q`UPDATE fiaon_global_angebote SET created_at = NOW() - INTERVAL '3 days' WHERE id = ${id}`;
+  await q`INSERT INTO fiaon_firmen_log (firma_id, agent_name, art, ergebnis, created_at) VALUES (${f.id}, 'Prüfstand', 'anruf', 'erreicht_kein_interesse', NOW() - ${neinVorTagen} * INTERVAL '1 day')`;
+  await q`INSERT INTO fiaon_pruef_erinnerung (angebot_id, angebot_ref, firma_id, postfach, an, start_am, stunde, stopp_am, stopp_grund) VALUES (${id}, ${`FIAON-IA-${x.toUpperCase()}${K.toUpperCase()}`}, ${f.id}, 'js@fiaon.com', ${mail}, NOW(), 10, NOW(), 'Karte: kein_interesse')`;
+  return { id, firma: Number(f.id), stand: async () => ((await q`SELECT f.status, f.wiedervorlage::text AS wv, e.stopp_am FROM fiaon_firmen_leads f JOIN fiaon_pruef_erinnerung e ON e.firma_id = f.id WHERE f.id = ${f.id}`) as any[])[0] };
+};
+{ const r = await karte("x", 10), s = await karte("y", 1);
+  const e1 = await M.karteWiederOeffnen(r.id, "Prüfstand", "2027-01-13"), s1 = await r.stand();
+  ok(e1.ok && s1.status === "wiedervorlage" && s1.wv === "2027-01-13" && !s1.stopp_am, `altes „kein Interesse“: Karte wieder offen, Erinnerungen laufen (${s1.status}, ${s1.wv})`);
+  const e2 = await M.karteWiederOeffnen(s.id, "Prüfstand"), s2 = await s.stand();
+  ok(!e2.ok && s2.status === "kein_interesse" && s2.stopp_am, `Nein nach der Prüfungsseite bleibt ein Nein (${e2.grund})`);
+  ok(!(await M.karteWiederOeffnen(r.id, "Prüfstand")).ok, "zweites Öffnen ändert nichts");
+  await q`DELETE FROM fiaon_pruef_erinnerung WHERE angebot_id = ANY(${[r.id, s.id]})`; await q`DELETE FROM fiaon_firmen_log WHERE firma_id = ANY(${[r.firma, s.firma]})`; await q`DELETE FROM fiaon_firmen_leads WHERE id = ANY(${[r.firma, s.firma]})`; }
+
 // Alter, abgelaufener Link führt zur neuen Seite desselben Kunden, ein fremder nicht.
 const refAlt = `FIAON-IA-P${K.toUpperCase()}`, m = `e669-${K}-m@beispiel.example`; await machSeite(refAlt, m, -5);
 const tokenAlt = A.angebotTokenErzeugen(refAlt, new Date(Date.now() - 5 * 86_400_000).toISOString().slice(0, 10)), sch = {} as any;

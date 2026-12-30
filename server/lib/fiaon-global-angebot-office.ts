@@ -120,7 +120,8 @@ export async function officeAngebotAnlegen(
     await sqlPool`
       INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
       VALUES (${firmaId}, ${agent.id}, ${agent.name}, 'global', 'angebot', ${zeile})`.catch((x) => console.error(`[FIAON-OFFICE-ANGEBOT] Karte ${firmaId}: Verlauf:`, x));
-    await sqlPool`UPDATE fiaon_firmen_leads SET updated_at = NOW(), zustaendig_agent_id = COALESCE(zustaendig_agent_id, ${agent.id}) WHERE id = ${firmaId}`
+    // E-669: Stand die Karte auf „kein Interesse“, geht sie damit wieder auf (sonst fehlt er in den Listen und bekommt keine Erinnerung).
+    await sqlPool`UPDATE fiaon_firmen_leads SET updated_at = NOW(), zustaendig_agent_id = COALESCE(zustaendig_agent_id, ${agent.id}), status = CASE WHEN status = 'kein_interesse' THEN 'in_arbeit' ELSE status END WHERE id = ${firmaId}`
       .catch((x) => console.error(`[FIAON-OFFICE-ANGEBOT] Karte ${firmaId}: Stand:`, x));
     const m = officeAngebotMeldung(e, { ref: erg.ref, gueltigBis, firmaId }, agent.name, est.kursUsdJeEur);
     void verkaufMeldungMailen(m.titel, m.text).catch((x) => console.error(`[FIAON-OFFICE-ANGEBOT] ${erg.ref}: Meldung an Justin:`, x));

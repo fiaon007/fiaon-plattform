@@ -24,6 +24,7 @@
 // scripts/pruef-e561-startansicht.ts. Texte intern: du-Form, ganz einfache Sätze, jedes Fachwort erklärt.
 // ═══════════════════════════════════════════════════════════════════════════
 
+import type { AnrufKarte } from "./fiaon-anrufliste";
 export const START_ANSICHTEN = ["vertrieb", "gespraeche", "backoffice"] as const;
 export type StartAnsicht = (typeof START_ANSICHTEN)[number];
 export const START_ANSICHT_NAME: Readonly<Record<StartAnsicht, string>> = {
@@ -209,6 +210,8 @@ export interface StartZeile {
   mappe: StartMappe | null;
   /** Unterpunkte (Back Office: die Stationen eines Auftrags, eigene Aufgaben). */
   punkte: { text: string; ton: StartTon }[];
+  /** E-670: eine Zeile der Anrufliste — die Akte zeigt dann den Ablauf Lesen → Anrufen → Senden → Eintragen. */
+  anruf?: AnrufKarte;
 }
 
 export interface StartBlock {

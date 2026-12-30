@@ -121,6 +121,20 @@ const BACKOFFICE: RundgangSchritt[] = [
       + "sagt, wie viele es sind. Tippe eine Kachel an: links die Firmen, rechts der nächste Schritt mit dem richtigen Knopf.",
   },
   {
+    ziel: '[data-block="anruf_rechnung"]',
+    titel: "Anrufen: offene Rechnungen.",
+    text: "Hier fängst du an. Tippe einen Namen an, dann geht es rechts von oben nach unten: lesen, anrufen, Ergebnis "
+      + "eintragen. Was du sagen kannst, steht schon da. Zahlt der Kunde, verschwindet seine Zeile von selbst.",
+    tipp: "Hat der Kunde eine Frage, die du nicht beantworten kannst? Drück „Hat eine Frage“ und schreib sie auf. Der Vertrieb ruft zurück.",
+  },
+  {
+    ziel: '[data-block="anruf_pruefung"]',
+    titel: "Anrufen: offene Prüfungen.",
+    text: "Diese Kunden haben ihre Prüfung noch nicht gestartet. Findet jemand die E-Mail nicht, drückst du „Prüfung noch "
+      + "einmal senden“. Eine abgelaufene Prüfung öffnet derselbe Knopf wieder für sieben Tage.",
+    tipp: "Der Knopf fragt noch einmal nach, bevor etwas hinausgeht. Du kannst also nichts falsch machen.",
+  },
+  {
     ziel: '[data-block="bestellen"]',
     titel: "Gründung bestellen.",
     text: "Ein Kunde hat bezahlt. Jetzt bestellst du seine US-Firma bei unserem US-Partner. Der Knopf „Gründung "

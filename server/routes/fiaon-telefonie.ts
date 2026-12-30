@@ -481,7 +481,9 @@ router.post("/telefon/ausweis", requireAgent, async (req: AgentRequest, res: Res
     // Vorher wurde die offene Karte geprüft — man konnte also einen fremden
     // Kunden anrufen, solange man eine eigene Karte offen hatte.
     if (echtePersonId && !(await darfAnKunde(req.agent!.id, rolle, echtePersonId))) {
-      return ablehnen("Dieser Kunde wird von jemand anderem betreut.");
+      // E-670: Steht genau diese Nummer auf der eigenen Anrufliste, hat die Leitung den Anruf aufgetragen — auch wenn die Akte jemand anderem gehört.
+      const { anruflisteDarfWaehlen } = await import("../lib/fiaon-anrufliste");
+      if (!(await anruflisteDarfWaehlen(req.agent!.id, pruefung.nummer!).catch(() => false))) return ablehnen("Dieser Kunde wird von jemand anderem betreut.");
     }
     if (zuordnung.widerspruch) {
       await wahlProtokoll({

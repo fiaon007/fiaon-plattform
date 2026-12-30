@@ -30,6 +30,7 @@ import {
   START_TEXT, START_ANSICHT_NAME, START_TEAM_PDF, startTelLink, startUhr, startAnsichtLesen, startZielSicher,
   type StartAnsicht, type StartBlock, type StartZeile, type StartMappe, type StartTon,
 } from "@shared/fiaon-global-start";
+import { AnrufAkte } from "./anrufliste";
 import "@/styles/office-rundgang.css";
 import "@/styles/office-global-start.css";
 import "@/styles/office-heute.css";
@@ -387,6 +388,9 @@ function BlockAnsicht({ daten, block, nurLesen, gemeldet, gemeldetOben, oeffnen,
   };
   const nachSpeichern = async (id: string, text: string) => {
     setOffen(null);
+    // E-670: In der Anrufliste geht es nach dem Eintragen gleich mit der nächsten Zeile weiter (die eben bearbeitete rutscht nach unten).
+    const hier = block.zeilen.findIndex((z) => z.id === id);
+    if (hier >= 0 && block.zeilen[hier].anruf && block.zeilen.length > 1) setGewaehlt((block.zeilen[hier + 1] ?? block.zeilen[0]).id);
     await fertig(id, text);
     // Die Bestätigung steht oben in der Akte — dorthin scrollen, damit man sie sieht (am Handy und bei langer Akte).
     akteRef.current?.scrollIntoView({ block: "start", behavior: ohneBewegung() ? "auto" : "smooth" });
@@ -408,7 +412,7 @@ function BlockAnsicht({ daten, block, nurLesen, gemeldet, gemeldetOben, oeffnen,
           ))}
         </div>
       </div>
-      {gemeldetOben && <p className="ow-gut" role="status" data-fiaon="gs-gemeldet"><Haken />{gemeldetOben}</p>}
+      {(gemeldetOben || (zeile?.anruf && gemeldet && gemeldet.id !== zeile.id)) && <p className="ow-gut" role="status" data-fiaon="gs-gemeldet"><Haken />{gemeldetOben || gemeldet?.text}</p>}
 
       <div className={`ow-flaeche${mobilAkte ? " akte-offen" : ""}`}>
         <section className="ow-liste" aria-label={block.titel} onKeyDown={tasten}>
@@ -431,7 +435,7 @@ function BlockAnsicht({ daten, block, nurLesen, gemeldet, gemeldetOben, oeffnen,
 
         <section className="ow-akte" ref={akteRef} aria-live="polite" aria-label="Akte">
           {zeile && <Akte key={zeile.id} z={zeile} block={block} nurLesen={nurLesen} heute={daten.heute} offen={offen} setOffen={setOffen}
-                          gemeldet={gemeldet?.id === zeile.id ? gemeldet.text : null} zurAnsicht={zurAnsicht} fertig={(t) => nachSpeichern(zeile.id, t)} />}
+                          gemeldet={gemeldet?.id === zeile.id ? gemeldet.text : null} zurAnsicht={zurAnsicht} fertig={(t) => nachSpeichern(zeile.id, t)} gesendet={(t) => fertig(zeile.id, t)} />}
         </section>
       </div>
     </div>
@@ -458,12 +462,22 @@ function Ziel({ ziel, klasse, neuesFenster, zurAnsicht, children }: { ziel: stri
   return <Link href={sicher} className={klasse}>{children}</Link>;
 }
 
-function Akte({ z, block, nurLesen, heute, offen, setOffen, gemeldet, zurAnsicht, fertig }: {
+function Akte({ z, block, nurLesen, heute, offen, setOffen, gemeldet, zurAnsicht, fertig, gesendet }: {
   z: StartZeile; block: StartBlock; nurLesen: boolean; heute: string; offen: Offen; setOffen: (o: Offen) => void; gemeldet: string | null;
-  zurAnsicht: (a: StartAnsicht) => void; fertig: (text: string) => Promise<void>;
+  zurAnsicht: (a: StartAnsicht) => void; fertig: (text: string) => Promise<void>; gesendet: (text: string) => Promise<void>;
 }) {
   const tel = startTelLink(z.telefon);
   const aktion = nurLesen ? null : z.aktion;
+  if (z.anruf) {
+    return (
+      <div className="ow-akte-innen">
+        <span className="ow-auge">{block.titel}</span>
+        <h2 className="ow-titel">{z.titel}</h2>
+        <p className="ow-text">{z.text}</p>
+        <AnrufAkte k={z.anruf} heute={heute} nurLesen={nurLesen} fertig={fertig} gesendet={gesendet} />
+      </div>
+    );
+  }
   return (
     <div className="ow-akte-innen">
       {gemeldet && <p className="ow-gut" role="status"><Haken />{gemeldet}</p>}

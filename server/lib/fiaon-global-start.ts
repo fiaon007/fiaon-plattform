@@ -908,11 +908,15 @@ export async function startBackoffice(agentId: number, _ich: StartIch, jetzt: Da
   ];
   // Aufgaben zu einer Akte stehen in „Gründung bestellen“ und „Das wartet auf dich“ unter ihrer Firma (höchstens drei je Akte).
   const unterAkte = new Set(zeilen.filter((z) => ["bestellen", "bei_mir"].includes(backofficeKorb(z))).flatMap((z) => z.meineAufgaben.slice(0, 3).map((a) => a.id)));
+  // E-670: die Anrufliste (offene Rechnungen, offene Prüfungen) steht ganz oben — ihre Aufgaben dann nicht noch einmal unten.
+  const { anruflisteLesen } = await import("./fiaon-anrufliste");
+  const anrufe = await anruflisteLesen(agentId, heute).catch((e) => { console.error("[GLOBAL-START] Anrufliste:", String(e).slice(0, 200)); luecken.push("die Anrufliste"); return null; });
+  if (anrufe) { bloecke.unshift(...anrufe.bloecke); anrufe.ids.forEach((id) => unterAkte.add(id)); }
   const auf = await aufgabenBlock(agentId, "backoffice", heute, unterAkte).catch((e) => { console.error("[GLOBAL-START] Aufgaben:", String(e).slice(0, 200)); luecken.push("die Aufgaben"); return null; });
   if (auf) bloecke.push(auf.block);
   if (laeuft.length) bloecke.push(block(BACKOFFICE_BLOCK.laeuft, "laeuft", "info", laeuft, alleAuftraege, 12));
 
-  const dran = bestellen.length + beiMir.length + (auf?.faellig ?? 0);
+  const dran = (anrufe?.dran ?? 0) + bestellen.length + beiMir.length + (auf?.faellig ?? 0);
   return {
     satz: dran === 0 ? "Heute ist nichts dran. Alles läuft." : dran === 1 ? "Heute ist eine Sache dran." : `Heute sind ${dran} Dinge dran.`,
     bloecke, luecken,

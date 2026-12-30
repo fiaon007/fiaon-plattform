@@ -84,6 +84,24 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-670 (30.12.2026): die Anrufliste im Back Office.
+    id: "2026-12-30-e670-anrufliste",
+    date: "2026-12-30",
+    category: "Neu",
+    title: "Back Office: Die Anrufliste für offene Rechnungen und offene Prüfungen",
+    summary:
+      "Wer im Back Office Kunden anruft, findet sie jetzt auf der Startseite in zwei Kacheln. Rechts steht alles zum Kunden: was du wissen musst, was du sagst, und die Knöpfe dazu.",
+    changes: [
+      "Zwei neue Kacheln: „Anrufen: offene Rechnungen“ und „Anrufen: offene Prüfungen“. Sie erscheinen nur, wenn dir jemand Kunden zum Anrufen gegeben hat.",
+      "Ein Knopf schickt dem Kunden seine Prüfung noch einmal per E-Mail. Eine abgelaufene Prüfung öffnet er dabei wieder für sieben Tage.",
+      "Hat der Kunde eine Frage, bekommt der Vertrieb sie sofort als Aufgabe und ruft zurück.",
+      "Zahlt der Kunde oder startet er seine Prüfung, verschwindet die Zeile von selbst.",
+    ],
+    howto: [
+      "Dashboard → Kachel antippen → links den Namen, rechts von oben nach unten: lesen, anrufen, wenn nötig noch einmal senden, Ergebnis eintragen, „Speichern“.",
+    ],
+  },
+  {
     // E-669 (30.12.2026): der neue Prüfungsweg für Global-Kunden.
     id: "2026-12-30-e669-pruefung-wahl",
     date: "2026-12-30",

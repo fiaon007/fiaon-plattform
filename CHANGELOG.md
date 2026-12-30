@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-670: Die Anrufliste im Back Office: anrufen, noch einmal senden, Ergebnis eintragen
+
+- **Ausfall:** Das Back Office sollte zu offenen Rechnungen und offenen Prüfungen anrufen, hatte dafür aber keinen Platz: Rechnungen, Prüfungen, Verlauf, Telefon und Notizen lagen in vier Räumen, die Prüfung noch einmal schicken konnte nur der Vertrieb.
+- **Ursache:** Die Startansicht „Back Office“ kannte nur Gründungen. Der Sende-Weg hing an der Firmenkarte, das Telefon an der Zuständigkeit für die Akte.
+- **Neu:** Zwei Kacheln auf der Startseite. Rechts vier Schritte untereinander: Lesen (was man wissen muss), Anrufen (was man sagt, ein Knopf öffnet das Firmentelefon mit der Nummer), noch einmal per E-Mail senden, Ergebnis eintragen (Zusage mit Tag, nicht erreicht, Rückruf, Frage, möchte nicht).
+- **Das Recht hängt an der Aufgabe:** Eine Zeile ist eine Aufgabe in `fiaon_betreiber_todos` mit dem Schlüssel `global:anrufliste:…`. Nur wem sie gehört, darf zu genau diesem Kunden eintragen, senden und wählen. Alles andere bleibt zu.
+- **Senden:** bei Prüfungen die vorhandene Prüf-Mail (höchstens zweimal am Tag, zwei Minuten Abstand); eine abgelaufene Prüfung öffnet sich dabei wieder für sieben Tage. Seiten der ersten Bauart ohne „Prüfung starten“ sind ausgenommen. Die Rechnungs-Mail liegt hinter `anrufliste_rechnung_mail_an`, Vorgabe AUS.
+- **Eine Frage** geht sofort als dringende Aufgabe an die zuständige Person im Vertrieb. „Möchte nicht“ stoppt auch die tägliche Erinnerung.
+- **Nebenbei gefunden:** `fiaon_mail_log.payload` liegt als JSON-Text vor; `payload->>'…'` findet dort nichts. Gezählt wird deshalb im Text.
+- **Abnahme:** `scripts/pruef-e670-anrufliste.ts` und `scripts/pruef-e561-startansicht.ts` grün; jeder Weg lokal im Browser geklickt (nachgestellter Mail-Server, erfundene Kunden); tsc 183; vite build.
+- **Wo:** Office › Dashboard (Ansicht Back Office). `shared/fiaon-anrufliste.ts`, `server/lib/fiaon-anrufliste.ts`, `client/src/pages/agent/anrufliste.tsx`, `server/lib/fiaon-global-start.ts`, `server/lib/fiaon-global-angebot-office.ts`, `server/routes/fiaon-telefonie.ts`
+
 ## 30.12.2026 — E-669: Prüfungsseite: Bundesstaat, US-Bankkonto und US-Kreditkarte wählen, Konditionen, Fast-Track, Vertrag lesen
 
 - **Ausfall:** Die Seite gründete immer in Delaware, nannte Konto und Karte nur nebenbei und zeigte die Konditionen nirgends. Fast-Track steckte im Ausklapp-Bereich. Nach der Vorprüfung lag der Knopf am Handy unter dem Rand. „Vertrag lesen“ war nicht überall lesbar, und „Zurück“ führte von dort in die Prüfung statt zur Unterschrift.

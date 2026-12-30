@@ -11,6 +11,7 @@
 //   I  Wortregeln: kein Partnername, keine echten Namen, keine verbotenen Wörter, Fachwörter erklärt, Texte kurz
 //   env -i PATH="$PATH" HOME="$HOME" TZ=Europe/Berlin node_modules/.bin/tsx scripts/pruef-e561-startansicht.ts
 // ═══════════════════════════════════════════════════════════════════════════
+import { ANRUF_TEXT } from "../shared/fiaon-anrufliste";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -231,7 +232,7 @@ for (const an of S.START_ANSICHTEN) {
   const teile = (z?: string) => (z ?? "").split(",").map((t) => t.trim()).filter(Boolean);
   ok(r.schritte.some((x) => teile(x.ziel).includes('[data-fiaon="gs-schalter"]')), `Rundgang „${an}“ erklärt den Schalter`);
   const ziele = r.schritte.map((x) => x.ziel).filter((z): z is string => !!z && z.startsWith("[data-block="));
-  const schluessel = { ...S.VERTRIEB_BLOCK, ...S.GESPRAECHE_BLOCK, ...S.BACKOFFICE_BLOCK, aufgaben: S.AUFGABEN_BLOCK } as Record<string, unknown>;
+  const schluessel = { ...S.VERTRIEB_BLOCK, ...S.GESPRAECHE_BLOCK, ...S.BACKOFFICE_BLOCK, aufgaben: S.AUFGABEN_BLOCK, anruf_rechnung: ANRUF_TEXT.rechnung, anruf_pruefung: ANRUF_TEXT.pruefung /* E-670 */ } as Record<string, unknown>;
   ok(ziele.every((z) => teile(z).every((t) => /^\[data-block="([a-z_]+)"\]$/.test(t) && !!schluessel[/"([a-z_]+)"/.exec(t)![1]])), `Rundgang „${an}“: jeder Block-Wähler gibt es wirklich`, ziele);
 }
 ok(/data-block=\{(k\.)?b\.key\}/.test(seite) && /data-fiaon="gs-rollen"/.test(seite) && /data-fiaon="gs-altbalken"/.test(seite), "die Seite trägt die Wähler, auf die die Rundgänge zeigen");

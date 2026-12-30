@@ -187,6 +187,7 @@ export async function neueAufgaben(agentId: number): Promise<{ gesamt: number; s
      WHERE t.zustaendig_art = 'agent' AND t.zustaendig_agent_id = ${agentId}
        AND t.status <> 'erledigt'
        AND COALESCE(t.neu_seit, t.created_at) > COALESCE(t.agent_gelesen_am, TIMESTAMPTZ 'epoch')
+       AND COALESCE(t.schluessel, '') NOT LIKE 'global:anrufliste:%'   -- E-670: steht schon als eigene Kachel auf der Startseite, das Fenster läge über den Schritten
        -- 25.09.2026: nur, was in den letzten 7 Tagen neu ist — das Popup meldet Neues, nicht den Rückstand.
        AND COALESCE(t.neu_seit, t.created_at) > NOW() - INTERVAL '7 days'
      ORDER BY neu_seit DESC, t.id DESC

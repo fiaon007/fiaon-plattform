@@ -150,13 +150,22 @@ export type OfficePruefMailErgebnis =
 const PRUEF_MAIL_MAX = 3;
 const PRUEF_MAIL_ABSTAND_MIN = 2;
 
-export async function officeAngebotMailSenden(firmaIdRoh: unknown, refRoh: unknown, agent: { id: number; name: string }): Promise<OfficePruefMailErgebnis> {
+/**
+ * E-670 (30.12.2026): `anrufliste` — derselbe Versand aus der Anrufliste des Back Office (server/lib/fiaon-anrufliste.ts prüft vorher das Recht an der
+ * Aufgabe). Dort gibt es nicht zu jeder Prüfungsseite eine Karte im Raum Firmen; ohne Karte steht die Mail nur im Verlauf der Seite. Und statt
+ * dreimal insgesamt geht sie zweimal am Tag: Wer am Telefon sagt „ich finde sie nicht“, bekommt sie noch einmal.
+ */
+const PRUEF_MAIL_LISTE_TAG = 2;
+export async function officeAngebotMailSenden(firmaIdRoh: unknown, refRoh: unknown, agent: { id: number; name: string }, opt: { anrufliste?: boolean } = {}): Promise<OfficePruefMailErgebnis> {
+  const ausListe = opt.anrufliste === true;
   const fehler = (status: number, error: string): OfficePruefMailErgebnis => ({ ok: false, status, error });
-  const firmaId = Number(firmaIdRoh);
+  const firmaId = Number(firmaIdRoh ?? 0);
   const ref = String(refRoh ?? "").trim().toUpperCase();
-  if (!Number.isInteger(firmaId) || firmaId <= 0) return fehler(404, "Firma nicht gefunden.");
+  const ohneKarte = ausListe && firmaId === 0;
+  if (!ohneKarte && (!Number.isInteger(firmaId) || firmaId <= 0)) return fehler(404, "Firma nicht gefunden.");
   if (!/^FIAON-IA-[A-Z0-9]{4,12}$/.test(ref)) return fehler(400, "Kein gültiges Angebot gewählt.");
-  const [firma] = (await sqlPool`SELECT id, person_id, email, telefon FROM fiaon_firmen_leads WHERE id = ${firmaId}`) as any[];
+  const [firma] = ohneKarte ? [{ id: null, person_id: null, email: null, telefon: null }]
+    : (await sqlPool`SELECT id, person_id, email, telefon FROM fiaon_firmen_leads WHERE id = ${firmaId}`) as any[];
   if (!firma) return fehler(404, "Firma nicht gefunden.");
   const { angebotLesen } = await import("./fiaon-global-angebot");
   const { istKapitalCFassung } = await import("@shared/fiaon-global-angebot-kapital");
@@ -171,20 +180,26 @@ export async function officeAngebotMailSenden(firmaIdRoh: unknown, refRoh: unkno
   if (!/^[^\s@<>",]+@[^\s@<>",]+\.[A-Za-z]{2,}$/.test(an)) return fehler(400, "Am Angebot steht keine gültige E-Mail-Adresse.");
   // Gehört das Angebot zu dieser Karte? Dieselbe Adresse — oder die Zeile „Persönliches Angebot <Ref>“ im Verlauf der Karte.
   const kartenMail = String(firma.email ?? "").trim().toLowerCase();
-  if (kartenMail !== an) {
+  if (!ausListe && kartenMail !== an) {
     const [zeile] = (await sqlPool`SELECT 1 FROM fiaon_firmen_log WHERE firma_id = ${firmaId} AND art = 'global' AND notiz LIKE ${`%${ref}%`} LIMIT 1`) as any[];
     if (!zeile) return fehler(409, "Dieses Angebot gehört nicht zu dieser Karte.");
   }
   try {
     const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
-    const ks = await kontaktSperreFinden({ firmaId, personId: firma.person_id ?? null, email: an, telefon: firma.telefon ?? null });
+    const ks = await kontaktSperreFinden({ firmaId: ohneKarte ? null : firmaId, personId: firma.person_id ?? (z.person_id != null ? Number(z.person_id) : null), email: an, telefon: firma.telefon ?? (d.kunde as any)?.telefon ?? null });
     if (ks) return fehler(409, `Nicht mehr kontaktieren: ${ks.satz}. Keine Mail.`);
   } catch (x) { console.error(`[FIAON-OFFICE-PRUEFMAIL] Karte ${firmaId}: Kontakt-Sperre nicht lesbar:`, x); }
-  const gesendet = (await sqlPool`
+  // payload liegt im Mailprotokoll als JSON-TEXT (doppelt verpackt): ->> fände dort nichts, deshalb die Suche im Text.
+  const gesendet = (ausListe ? await sqlPool`
+    SELECT created_at FROM fiaon_mail_log
+     WHERE event = 'global_pruefmail_office' AND status = 'versandt' AND payload::text LIKE ${`%${ref}%`}
+       AND (created_at AT TIME ZONE 'Europe/Berlin')::date = ${heute}::date
+     ORDER BY created_at DESC` : await sqlPool`
     SELECT created_at FROM fiaon_firmen_log
      WHERE firma_id = ${firmaId} AND art = 'mail' AND ergebnis = 'pruefmail' AND notiz LIKE ${`%${ref}%`}
      ORDER BY created_at DESC`) as any[];
-  if (gesendet.length >= PRUEF_MAIL_MAX) return fehler(429, `Die Prüf-Mail zu ${ref} ging schon ${gesendet.length}-mal raus — bitte jetzt anrufen oder per WhatsApp schicken.`);
+  if (ausListe && gesendet.length >= PRUEF_MAIL_LISTE_TAG) return fehler(429, "Die Prüfung ging heute schon zweimal hinaus. Bitte den Kunden, auch im Spam-Ordner nachzusehen.");
+  if (!ausListe && gesendet.length >= PRUEF_MAIL_MAX) return fehler(429, `Die Prüf-Mail zu ${ref} ging schon ${gesendet.length}-mal raus — bitte jetzt anrufen oder per WhatsApp schicken.`);
   if (gesendet[0] && Date.now() - new Date(gesendet[0].created_at).getTime() < PRUEF_MAIL_ABSTAND_MIN * 60_000) {
     return fehler(429, "Die Prüf-Mail ist eben erst rausgegangen — bitte zwei Minuten warten, dann ggf. noch einmal.");
   }
@@ -240,17 +255,18 @@ export async function officeAngebotMailSenden(firmaIdRoh: unknown, refRoh: unkno
   }
   const um = new Date().toISOString();
   const zeile = `Prüf-Mail ${d.ref} an ${an} gesendet („${M.betreff}“, Absender ${vonName}, Antworten an ${antwortAdresse}).`;
-  await sqlPool`
+  if (!ohneKarte) await sqlPool`
     INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
     VALUES (${firmaId}, ${agent.id}, ${agent.name}, 'mail', 'pruefmail', ${zeile})`.catch((x) => console.error(`[FIAON-OFFICE-PRUEFMAIL] Karte ${firmaId}: Verlauf:`, x));
-  await sqlPool`UPDATE fiaon_firmen_leads SET updated_at = NOW(), letzter_kontakt = NOW(), zustaendig_agent_id = COALESCE(zustaendig_agent_id, ${agent.id}) WHERE id = ${firmaId}`
+  // Aus der Anrufliste bleibt der Lead beim Vertrieb (kein stiller Wechsel der Zuständigkeit).
+  if (!ohneKarte) await sqlPool`UPDATE fiaon_firmen_leads SET updated_at = NOW(), letzter_kontakt = NOW(), zustaendig_agent_id = COALESCE(zustaendig_agent_id, ${ausListe ? null : agent.id}::int) WHERE id = ${firmaId}`
     .catch((x) => console.error(`[FIAON-OFFICE-PRUEFMAIL] Karte ${firmaId}: Stand:`, x));
-  await verlaufAngebot(Number(z.id), officeAngebotWer(agent.name), `Prüf-Mail an ${an} gesendet (E-597, Office, ${agent.name}).`, { firmaId, agentId: agent.id }).catch(() => {});
+  await verlaufAngebot(Number(z.id), officeAngebotWer(agent.name), `Prüf-Mail an ${an} gesendet (E-597, Office, ${agent.name}).`, { ...(ohneKarte ? {} : { firmaId }), agentId: agent.id }).catch(() => {});
   try {
     const { mailProtokoll } = await import("./fiaon-mail-log");
     await mailProtokoll({
       event: "global_pruefmail_office", personId: z.person_id != null ? Number(z.person_id) : null, empfaenger: an, status: "versandt",
-      ausgeloestVon: agent.name, ausgeloestAgentId: agent.id, payload: { versandweg: "google", postfach: "welcome@fiaon.com", angebot: d.ref, firma_id: firmaId, gmail_id: gmailId },
+      ausgeloestVon: agent.name, ausgeloestAgentId: agent.id, payload: { versandweg: "google", postfach: "welcome@fiaon.com", angebot: d.ref, firma_id: ohneKarte ? null : firmaId, gmail_id: gmailId },
     });
   } catch (x) { console.error(`[FIAON-OFFICE-PRUEFMAIL] ${d.ref}: Mailprotokoll:`, x); }
   return { ok: true, an, antwortAn: antwortAdresse, um, anzahl: gesendet.length + 1 };

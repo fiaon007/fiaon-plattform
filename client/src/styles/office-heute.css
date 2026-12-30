@@ -197,3 +197,32 @@
   .ow-mappe{grid-template-columns:minmax(0,1fr)}
   .ow-mappe section.breit{grid-column:auto}
 }
+
+/* ── E-670: Die Anrufliste — vier Schritte untereinander, je Schritt ein großer Knopf ── */
+.ar{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.ar-schritt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:18px;border-radius:20px;background:#fff;border:1px solid #ececf0;box-shadow:0 16px 34px -28px rgba(0,0,0,0.3);animation:on-ein .4s var(--on-kurve) backwards}
+.ar-nr{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--on-tinte);color:#fff;font:500 15px/1 var(--on-schrift)}
+.ar-inhalt{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.ar-inhalt h3{margin:0;font:500 17px/34px var(--on-schrift);color:var(--on-tinte)}
+.ar-inhalt p{margin:0}
+.ar-wissen{margin:0;padding-left:18px;list-style:disc;font:400 15px/1.55 var(--on-schrift);color:var(--on-text)}
+.ar-wissen li+li{margin-top:6px}
+.ar-achtung{width:100%;padding:12px 14px;border-radius:14px;background:#fff6e5;border:1px solid #f3dcae;font:500 14.5px/1.5 var(--on-schrift);color:#6b4a06}
+.ar-sagen{width:100%;padding:14px 16px;border-radius:16px;background:#eef4ff;border:1px solid #d6e4ff}
+.ar-sagen b,.ar-verlauf b{display:block;font:500 12.5px/1.3 var(--on-schrift);color:var(--on-leise)}
+.ar-sagen p{margin-top:8px;font:400 16px/1.55 var(--on-schrift);color:var(--on-tinte)}
+.ar-verlauf{width:100%;padding-top:10px;border-top:1px solid var(--on-linie)}
+.ar-verlauf p{margin-top:6px;font:400 13.5px/1.5 var(--on-schrift);color:var(--on-text)}
+.ar-klein{font:400 14px/1.5 var(--on-schrift);color:var(--on-text)}
+.ar-gross.on-knopf,.ar-gross.on-leise-knopf{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-height:58px;padding:10px 26px;font-size:16px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.ar-gross small{font:400 13px/1.2 var(--on-schrift);opacity:.82}
+.ar-frage{width:100%;display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:16px;background:#f6f6f8}
+.ar-frage p{font:400 15px/1.5 var(--on-schrift);overflow-wrap:anywhere}
+.ar-form{display:flex;flex-direction:column;gap:14px;width:100%}
+.ar-form .on-wahl button{min-height:46px;font-size:15px}
+.ar-speichern.on-knopf{align-self:flex-start;min-height:50px;padding:0 30px;font-size:16px}
+@media (max-width:899px){
+  .ar-schritt{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px}
+  .ar-gross.on-knopf,.ar-gross.on-leise-knopf,.ar-speichern.on-knopf{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.ar-schritt{animation:none}}

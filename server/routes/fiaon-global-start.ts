@@ -5,8 +5,10 @@
 //                                     — klein und schnell: Die Office-Leiste fragt es, um ihre Räume zu wählen.
 //   GET  /agent/global/start          die Liste einer Ansicht (?ansicht=vertrieb|gespraeche|backoffice; ohne = die eigene)
 //   POST /agent/global/start/ansicht  { alt: true|false } — die Wahl „Alte Ansicht“ / „Neue Ansicht“ für das eigene Konto
+//   POST /agent/global/anrufliste/:todoId/kontakt   E-670: das Ergebnis eines Anrufs (nur zur eigenen Aufgabe)
+//   POST /agent/global/anrufliste/:todoId/mail      E-670: Prüfung oder Rechnung noch einmal per E-Mail (nur zur eigenen Aufgabe)
 //
-// Alles nur lesend bis auf die eine Wahl. Regeln: shared/fiaon-global-start.ts, Daten: server/lib/fiaon-global-start.ts.
+// Die Listen sind nur lesend; geschrieben werden die eine Wahl und die Anrufliste (server/lib/fiaon-anrufliste.ts). Regeln: shared/fiaon-global-start.ts, Daten: server/lib/fiaon-global-start.ts.
 // Wer keine Rolle in FIAON Global hat, bekommt bei /ich eine leere Liste (kein Fehler — die Leiste bleibt, wie sie ist)
 // und bei der Liste 403. Eine fremde Ansicht (nicht in den eigenen Ansichten) gibt ebenfalls 403.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -74,5 +76,22 @@ router.post("/agent/global/start/ansicht", requireAgent, async (req: AgentReques
     res.status(500).json({ ok: false, error: "Die Wahl konnte gerade nicht gespeichert werden." });
   }
 });
+
+// ── E-670: DIE ANRUFLISTE — das Recht prüft der Datenbank-Teil an der Aufgabe selbst (zugewiesen an die angemeldete Person) ──
+const anruflisteTuer = (was: "kontakt" | "mail") => async (req: AgentRequest, res: Response) => {
+  try {
+    if (req.agent?.ansicht) return res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts ändern." });
+    const L = await import("../lib/fiaon-anrufliste");
+    const agent = { id: Number(req.agent!.id), name: String(req.agent!.name) };
+    const r = was === "kontakt" ? await L.anruflisteKontakt(req.params.todoId, req.body ?? {}, agent) : await L.anruflisteMail(req.params.todoId, agent);
+    if (!r.ok) return res.status(r.status).json({ ok: false, error: r.error, ...(r.feld ? { feld: r.feld } : {}) });
+    res.json(r);
+  } catch (err) {
+    console.error(`[ANRUFLISTE] ${was}:`, err);
+    res.status(500).json({ ok: false, error: was === "mail" ? "Die Mail ging nicht hinaus. Bitte noch einmal versuchen." : "Das ließ sich gerade nicht speichern. Bitte noch einmal." });
+  }
+};
+router.post("/agent/global/anrufliste/:todoId/kontakt", requireAgent, anruflisteTuer("kontakt"));
+router.post("/agent/global/anrufliste/:todoId/mail", requireAgent, anruflisteTuer("mail"));
 
 export default router;

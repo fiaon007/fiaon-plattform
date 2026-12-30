@@ -63,6 +63,18 @@ const kopf = (o: object) => Buffer.from(mimeNeu({ von: "js@fiaon.com", an: "a@b.
 ok(/List-Unsubscribe: <https:\/\/x\.example\/a>, <mailto:js@fiaon\.com\?subject=Stopp>/.test(kopf({ abmelden: "js@fiaon.com", abmeldenUrl: "https://x.example/a" })) && /List-Unsubscribe-Post: List-Unsubscribe=One-Click/.test(kopf({ abmelden: "js@fiaon.com", abmeldenUrl: "https://x.example/a" })), "Abmelden mit einem Klick steht im Kopf");
 ok(!/Unsubscribe-Post/.test(kopf({ abmelden: "js@fiaon.com" })), "andere Mails unverändert");
 
+// ── 2b. Jeder Danke-Knopf führt dorthin, was er verspricht ──
+const LW = await import("../shared/fiaon-lead-weg"), form = (await import("../shared/meta-formular-fassung4.json")).default;
+ok(form.thank_you_page.website_url === LW.META_DANKE_URL_PRUEFUNG && form.follow_up_action_url === LW.META_DANKE_URL_PRUEFUNG && form.thank_you_page.button_text === "Prüfung starten", "Formular Fassung 4 zeigt auf den Prüfungs-Knopf");
+ok(form.name.startsWith("FIAON Global") && form.name.includes("WhatsApp"), "Formularname trägt die Weiche");
+if (process.env.PRUEF_PORT) {
+  const ziel = async (q: string) => (await fetch(`http://127.0.0.1:${process.env.PRUEF_PORT}/gb${q}`, { redirect: "manual" })).headers.get("location");
+  const { sqlPool: db } = await import("../server/lib/db-pool");
+  await db`INSERT INTO fiaon_settings (key, value, updated_at) VALUES ('lead_selbst_pruefung_an', '1', NOW()) ON CONFLICT (key) DO UPDATE SET value = '1'`;
+  const roh = encodeURIComponent("{{lead_id}}");
+  ok(await ziel(`?p=1&lid=${roh}`) === "/business/bereit", "Schalter an, „Prüfung starten“ → Prüfung"); ok(await ziel(`?lid=${roh}`) === "/#gespraech", "Schalter an, alter Knopf „Termin wählen“ → Kalender");
+  await db`UPDATE fiaon_settings SET value = '0' WHERE key = 'lead_selbst_pruefung_an'`; ok(await ziel(`?p=1&lid=${roh}`) === "/#gespraech", "Schalter aus → Kalender");
+}
 // ── 3. Mit der Prüfstand-Datenbank ──
 if (/@127\.0\.0\.1[:/]/.test(process.env.DATABASE_URL ?? "")) {
   const { sqlPool } = await import("../server/lib/db-pool");

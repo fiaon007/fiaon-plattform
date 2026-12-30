@@ -152,7 +152,8 @@ router.get("/gb", async (req: Request, res: Response) => {
   schutzKoepfe(res);
   const { metaLeadKennung, LEAD_GB_COOKIE, LEAD_COOKIE_PFAD, LEAD_WEG_VORGABE } = await import("../../shared/fiaon-lead-weg");
   const lid = metaLeadKennung(req.query.lid);
-  const selbstAn = () => import("../lib/fiaon-lead-selbst-pruefung").then((m) => m.selbstPruefungAn()).catch(() => false);
+  // E-667 (30.12.2026): Nur der Knopf „Prüfung starten“ (p=1, Formular Fassung 4) öffnet die Prüfung. Der alte Knopf „Termin wählen“ führt weiter zum Kalender.
+  const selbstAn = async () => req.query.p === "1" && await import("../lib/fiaon-lead-selbst-pruefung").then((m) => m.selbstPruefungAn()).catch(() => false);
   // E-665 (30.12.2026): Meta ersetzt {{lead_id}} im Danke-Link nicht — vorher landete jeder Klick beim Kalender. Mit der Selbst-Prüfung geht
   // es auch ohne Kennung nach /business/bereit; dort öffnet der Code auf das eigene Handy die Prüfung.
   if (!lid) { res.redirect(302, (await selbstAn()) ? "/business/bereit" : "/#gespraech"); return; }

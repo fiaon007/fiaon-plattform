@@ -134,6 +134,8 @@ export const LEAD_COOKIE_PFAD = "/api/fiaon/global";
  * ein. Die Fassung MUSS mit „FIAON Global“ beginnen, sonst greift die Weiche Meta → Global nicht (istGlobalFormular).
  */
 export const META_DANKE_URL = "https://fiaon.com/gb?lid={{lead_id}}";
+/** E-667: Danke-Knopf „Prüfung starten“ (Formular Fassung 4). Das p=1 trennt ihn vom alten Knopf „Termin wählen“: Jeder Knopf führt dorthin, was er verspricht. */
+export const META_DANKE_URL_PRUEFUNG = "https://fiaon.com/gb?p=1&lid={{lead_id}}";
 /**
  * Die Namen der Formular-Fassung 2 (Danke-Knopf auf META_DANKE_URL). Vorbereitet in
  * 08_Medien_Higgsfield/2026-10-30_Global_Meta_Anzeigen/kampagne/formular_fassung2.py — angelegt und in die Anzeigen

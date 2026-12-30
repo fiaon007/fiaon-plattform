@@ -247,6 +247,8 @@ export interface AngebotOffenZeile {
   firmaId: number | null; cockpitLink: string | null;
   /** E-580: „Nicht mehr kontaktieren“ — die Zeile der Sperre (Grund, seit, von), sonst null. Gesperrte stehen unten. */
   kontaktSperre: string | null;
+  /** E-672: wie weit der Kunde in seiner Prüfung ist — derselbe Schritt wie auf seiner Seite und in seiner Mail; null bei anderen Angeboten. */
+  fortschritt: import("../../shared/fiaon-pruef-stand").PruefFortschritt | null;
 }
 
 export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
@@ -266,6 +268,7 @@ export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
   const { kontaktSperrenListe } = await import("./fiaon-kontakt-sperre");
   const { sperreTrifft } = await import("../../shared/fiaon-kontakt-sperre");
   const sperren = await kontaktSperrenListe().then((l) => l.aktiv).catch((e) => { console.error("[BACKOFFICE] Kontakt-Sperren:", String(e).slice(0, 160)); return []; });
+  const staende = await (await import("./fiaon-pruef-stand")).fortschrittFuer(rows.map((a) => Number(a.id)));
   const sortiert = angeboteSortieren(rows.map((a, i): AngebotOffenZeile => {
     const k = kontakte[i];
     const personId = a.person_id != null ? Number(a.person_id) : null;
@@ -296,6 +299,7 @@ export async function angeboteOffen(): Promise<AngebotOffenZeile[]> {
       firmaId: karte?.firmaId ?? null,
       cockpitLink: cockpitLink({ firmaId: karte?.firmaId ?? null }),
       kontaktSperre: sperren.find((s) => sperreTrifft(s, { personIds: [personId], firmaId: karte?.firmaId ?? null, email: k.email, telefon: k.telefon }))?.satz ?? null,
+      fortschritt: staende.get(Number(a.id)) ?? null,
     };
   }));
   // Gesperrte ans Ende — sie sind keine Anrufe mehr, das Angebot bleibt aber sichtbar (Justin schließt es selbst).

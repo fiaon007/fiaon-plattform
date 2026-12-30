@@ -29,6 +29,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
+import { PRUEF_LEITUNG_HINWEIS, PRUEF_SPEICHER_HINWEIS, PRUEF_TEAM_HINWEIS, PRUEF_TEAM_UNTERSCHRIFT, PRUEF_WILLKOMMEN, type PruefEntwurf, type PruefSchritt } from "@shared/fiaon-pruef-stand";
+import { usePruefStand } from "@/lib/pruef-stand";
 import { llcVollname, llcNameFehler, BEGLEIT_LLC_TEXTE, type BegleitLlcWahl } from "@shared/fiaon-global-angebot-begleit";
 import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
 import { kapitalCAnfrageAuswahl, KAPITAL_C_ANFRAGE_KNOPF } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
@@ -693,10 +695,14 @@ function AdressFeld({ wert, land, t, fehler, onTippen, onWahl }: {
  * (Prüfung kapitalCAngabenPruefen); die Antwort ist die neue Kundensicht (Vertragstext und Fingerabdruck mit den Angaben). Danach eine
  * ruhige Zusammenfassung mit „ändern“ — bis zur Annahme. Nie ein Ausweisfeld: der Reisepass kommt nach der Unterschrift.
  */
-function Angaben({ a, gesperrt, onNeu }: { a: AngabenSicht; gesperrt: boolean; onNeu: (s: KapitalCKundenSicht) => void }) {
+function Angaben({ a, gesperrt, onNeu, start, onTippen }: {
+  a: AngabenSicht; gesperrt: boolean; onNeu: (s: KapitalCKundenSicht) => void;
+  /** E-672: was der Kunde schon getippt, aber noch nicht übernommen hat · jede Eingabe geht an die Seite, die sie speichert. */
+  start?: AngabenWerte | null; onTippen?: (w: AngabenWerte) => void;
+}) {
   const T = a.texte;
-  const [bearbeiten, setBearbeiten] = useState(false);
-  const [w, setW] = useState<AngabenWerte>(() => ({ ...a.werte }));
+  const [bearbeiten, setBearbeiten] = useState(() => !!start && !a.fehlen && !gesperrt);
+  const [w, setW] = useState<AngabenWerte>(() => ({ ...a.werte, ...(start ?? {}) }));
   const [feld, setFeld] = useState<{ feld: AngabenFeld; text: string } | null>(null);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState("");
@@ -704,7 +710,9 @@ function Angaben({ a, gesperrt, onNeu }: { a: AngabenSicht; gesperrt: boolean; o
   const [danke, setDanke] = useState(false);
   const offen = a.fehlen || bearbeiten;
   // Kommt eine neue Sicht (gespeichert oder neu geladen), stehen ihre Werte im Formular — außer der Kunde tippt gerade.
-  useEffect(() => { if (!bearbeiten) setW({ ...a.werte }); }, [a.werte, bearbeiten]);
+  const letzte = useRef(a.werte);
+  useEffect(() => { if (letzte.current !== a.werte && !bearbeiten) setW({ ...a.werte }); letzte.current = a.werte; }, [a.werte, bearbeiten]);
+  useEffect(() => { onTippen?.(w); }, [w]); // eslint-disable-line react-hooks/exhaustive-deps
   const setze = (teil: Partial<AngabenWerte>) => { setW((x) => ({ ...x, ...teil })); setFeld(null); setDanke(false); };
   const speichern = async () => {
     if (sendet || gesperrt) return;
@@ -821,16 +829,29 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   const stufe2 = PA?.stand === "freigegeben";
   // Ihr Team (wie Fassung A/B) — eine ältere Antwort ohne Team zeigt schlicht keinen Abschnitt.
   const team = S.ansprechpartner.team ?? [];
+  // E-672 (30.12.2026): genau dort weitermachen — der gespeicherte Stand vom Server (shared/fiaon-pruef-stand.ts). Wer schon begonnen hat oder über
+  // „?weiter=1“ kommt, überspringt den Auftakt und landet am ersten offenen Punkt.
+  const SD = sichtVomServer.stand ?? null, imTeam = !!sichtVomServer.teamSitzung && !sichtVomServer.vorschauLeitung;
+  const E = useMemo<PruefEntwurf>(() => SD?.entwurf ?? {}, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const personStart = useMemo<AngabenWerte | null>(() => {
+    const p = E.person, da = sichtVomServer.angaben?.werte; if (!p || !da) return null;
+    const m = p.geboren.match(/^(\d{2})\.(\d{2})\.(\d{4})$/), { geboren: _g, ...rest } = p, neu: AngabenWerte = { ...da, ...rest, geburtsdatum: m ? `${m[3]}-${m[2]}-${m[1]}` : da.geburtsdatum };
+    return (Object.keys(da) as (keyof AngabenWerte)[]).some((x) => String(neu[x] ?? "").trim() !== String(da[x] ?? "").trim()) ? neu : null;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [person, setPerson] = useState<AngabenWerte | null>(() => personStart ?? sichtVomServer.angaben?.werte ?? null);
+  const wiederDa = !!SD && (!!SD.stelle || (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("weiter") === "1"));
+  const [willkommen, setWillkommen] = useState(!!SD?.stelle && !sichtVomServer.vorschauLeitung && !imTeam);
+  useEffect(() => { if (!willkommen) return; const z = window.setTimeout(() => setWillkommen(false), 9000); return () => window.clearTimeout(z); }, [willkommen]);
   // E-599: Wer aus „Ihr Prüfungsraum“ kommt (Sprung zu Angaben/Annahme), hat seine Bühne schon gesehen — kein zweiter Auftakt.
   const [auftakt, setAuftakt] = useState<"offen" | "geht" | "vorbei">(() =>
-    typeof window !== "undefined" && (window.location.hash === "#gkc-angaben" || window.location.hash === "#annahme") ? "vorbei" : "offen");
+    wiederDa || typeof window !== "undefined" && (window.location.hash === "#gkc-angaben" || window.location.hash === "#annahme") ? "vorbei" : "offen");
   const [ohneBild, setOhneBild] = useState<Record<string, boolean>>({});
   // E-599 (18.12.2026): Aus „Ihr Prüfungsraum“ (/business/pruefung/<token>) kommt die dort gewählte Laufzeit mit (?laufzeit=N) — nur
   // eine Laufzeit, die dieses Angebot kennt; sonst wie bisher der Vorschlag. Der Sprung zu „#gkc-angaben“ führt direkt zu Angaben,
   // Unterschrift und „Prüfung starten“ (fehlt der Abschnitt, zur Annahme). Ohne Parameter bleibt alles wie bisher.
   const [jahre, setJahre] = useState<number>(() => {
     const n = Number(typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("laufzeit") : NaN);
-    return kapitalCLaufzeiten(k).includes(n) ? n : k.laufzeitVorschlagJahre;
+    return [n, E.jahre].find((x): x is number => !!x && kapitalCLaufzeiten(k).includes(x)) ?? k.laufzeitVorschlagJahre;
   });
   useEffect(() => {
     const h = typeof window !== "undefined" ? window.location.hash : "";
@@ -845,18 +866,18 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
   const [rahmenUsd, setRahmenUsd] = useState<number | null>(sichtVomServer.rahmen?.gewaehltUsd ?? null);
   const [rahmenOffen, setRahmenOffen] = useState(false);
   // E-491: Ein Namensvorschlag aus dem Gespräch füllt die Felder vor — der Kunde muss nichts mehr tippen, kann aber ändern.
-  const [wahl, setWahl] = useState<BegleitLlcWahl>(() => sichtVomServer.llcVorschlag ?? { wunsch: "", alternative1: "", alternative2: "" });
+  const [wahl, setWahl] = useState<BegleitLlcWahl>(() => E.llc ?? sichtVomServer.llcVorschlag ?? { wunsch: "", alternative1: "", alternative2: "" });
   const [beruehrt, setBeruehrt] = useState<Partial<Record<NamenFeld, boolean>>>({});
   const [nameHier, setNameHier] = useState(false);
   const [sofort, setSofort] = useState(false);
   // E-474: die Wahl der zwei Karten — null = noch nicht gewählt (nichts vorgewählt: ein Aufpreis braucht die ausdrückliche Wahl).
   // E-475: Der Haken „sofort beginnen“ gilt mit und ohne Fast-Track (wir beginnen in beiden Fällen mit dem Zahlungseingang).
-  const [ft, setFt] = useState<boolean | null>(null);
+  const [ft, setFt] = useState<boolean | null>(E.ft ?? null);
   // E-550: Mit dem Kästchen („Kosten leise“) gilt die Wahl von Anfang an als false — NICHT angehakt, kein Pflichtfeld (§ 312a Abs. 3 BGB).
   // Nach der Freigabe (Stufe 2) steht dort die eigene Wahl des Kunden aus seiner Anfrage; er kann sie noch ändern. Gesetzt im ersten
   // Bildaufbau (Startwert aus der Sicht, wie React es für abgeleitete Startwerte vorsieht); ohne die Schlüssel bleibt es bei null.
   const ftVorgabe = sichtVomServer.pruefAnfrage?.vorbelegung?.fastTrack ?? (sichtVomServer.seite.fastTrack?.kaestchen ? false : null);
-  const [ftVorgabeDa, setFtVorgabeDa] = useState(ftVorgabe === null);
+  const [ftVorgabeDa, setFtVorgabeDa] = useState(ftVorgabe === null || E.ft !== undefined);
   if (!ftVorgabeDa) { setFtVorgabeDa(true); setFt(ftVorgabe); }
   const [sig, setSig] = useState<UnterschriftStand>({ da: false, eingabe: null });
   const [falle, setFalle] = useState("");
@@ -911,7 +932,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
 
   const staat = H.staat;
   const betreff = encodeURIComponent(`${WORTE.angebot} ${sicht.ref}`);
-  const gesperrt = !sicht.annahmeBereit || !!sicht.vorschauLeitung;
+  const gesperrt = !sicht.annahmeBereit || !!sicht.vorschauLeitung || imTeam;
   // E-540: Prüfvorbehalt — nur dann heißt der Knopf im Vertragsleser „Zum Auftrag“ (Annahme-Texte des Servers); ohne bleibt alles wie bisher.
   const mitPruefung = A.leserKnopf === KAPITAL_C_PRUEFUNG.annahme.leserKnopf;
 
@@ -961,6 +982,21 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
     if (RA && rahmenOffen) fehltPruefung.push({ id: "gkc-rahmen", text: PT.fehltRahmen });
     if (F && ft === null) fehltPruefung.push({ id: "gkc-ft", text: PT.fehltFastTrack });
   }
+  // E-672: Der offene Punkt dieser Seite — Angaben, Name, Unterschrift. Jede Eingabe und jeder Wechsel wird von selbst gespeichert.
+  const standSchritt: PruefSchritt = AG?.fehlen ? "person" : !nameGut ? "name" : "unterschrift";
+  const gespeichert = usePruefStand({
+    token, art: "seite", schritt: standSchritt, aktiv: !!SD && !sicht.vorschauLeitung, falle,
+    entwurf: {
+      ...(person && AG ? { person: { vorname: person.vorname, nachname: person.nachname, geboren: person.geburtsdatum ?? "", geburtsort: person.geburtsort ?? "", staatsangehoerigkeit: person.staatsangehoerigkeit ?? "", strasse: person.strasse, plz: person.plz, ort: person.ort, land: (person.land || "DE") as "DE" | "AT" | "CH" } } : {}),
+      ...(BS ? {} : { llc: { wunsch: wahl.wunsch, alternative1: wahl.alternative1 ?? "", alternative2: wahl.alternative2 ?? "" } }), jahre: jahreIm, ...(ft === null ? {} : { ft }),
+    },
+  });
+  useEffect(() => {
+    if (!wiederDa || (window.location.hash && window.location.hash !== "#")) return;
+    const ziel = standSchritt === "person" ? "gkc-angaben" : standSchritt === "name" ? "gkc-annahme-namen" : F && ft === null ? "gkc-ft" : !S.widerruf.aus && !sofort ? "gkc-sofort" : "gaf-unterschrift";
+    const z = window.setTimeout(() => (document.getElementById(ziel) ?? document.getElementById("annahme"))?.scrollIntoView({ block: ziel === "gkc-angaben" ? "start" : "center", behavior: "auto" }), 350);
+    return () => window.clearTimeout(z);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const zeig = (id: string) => zeigeFehlt && (stufe1 ? fehltPruefung : fehlt).some((f) => f.id === id);
 
   // E-474: Mit der Wahl zum Fast-Track zeigt die Übersicht genau deren Beträge (vom Server, beide Fassungen schon in der Sicht).
@@ -1381,7 +1417,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
           <section className="gaf-abschnitt gkc-abschnitt-angaben" id="gkc-angaben" aria-label={AG.texte.titel}>
             <div className="gaf-rahmen gaf-rahmen-schmal">
               <Kopf auge={AG.texte.auge} titel={AG.texte.titel} sub={AG.texte.sub} />
-              <Angaben a={AG} gesperrt={!!sicht.vorschauLeitung || !!AG.gesperrt} onNeu={setSichtNeu} />
+              <Angaben a={AG} gesperrt={!!sicht.vorschauLeitung || !!AG.gesperrt} onNeu={setSichtNeu} start={personStart} onTippen={setPerson} />
             </div>
           </section>
         )}
@@ -1521,7 +1557,7 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
                 ) : (
                   <div className="gaf-knopf-block">
                     <button type="button" className="gaf-knopf-annehmen" disabled aria-describedby="gkc-gesperrt">{A.knopf}</button>
-                    <p className="gaf-gesperrt" id="gkc-gesperrt">{sicht.vorschauLeitung ? (mitPruefung ? WORTE_PRUEF.vorschauKnopf : WORTE.vorschauKnopf) : (sicht.gesperrtGrund || A.gesperrt)}</p>
+                    <p className="gaf-gesperrt" id="gkc-gesperrt">{sicht.vorschauLeitung ? (mitPruefung ? WORTE_PRUEF.vorschauKnopf : WORTE.vorschauKnopf) : imTeam && sicht.annahmeBereit ? PRUEF_TEAM_UNTERSCHRIFT : (sicht.gesperrtGrund || A.gesperrt)}</p>
                     {AG?.fehlen && !sicht.vorschauLeitung && <button type="button" className="gkc-link gkc-link-links" onClick={() => springen("gkc-angaben", false)}>{AG.texte.titel}</button>}
                   </div>
                 )}
@@ -1536,11 +1572,14 @@ export default function BusinessAngebotKapitalC({ sicht: sichtVomServer, token, 
           <MarkeGlobal hoehe={16} className="gaf-marke" />
           <ul className="gaf-pflicht">{S.pflicht.map((x) => <li key={x}>{x}</li>)}</ul>
           {S.bildnachweis && <p className="gaf-aufruf-hinweis">{S.bildnachweis}</p>}
+          {SD && <p className="gaf-aufruf-hinweis">{PRUEF_SPEICHER_HINWEIS}</p>}
           <p className="gaf-aufruf-hinweis">{ANGEBOT_AUFRUF_HINWEIS}</p>
           <p className="gaf-fuss-links"><a href="/impressum">{WORTE.impressum}</a> · <a href="/datenschutz">{WORTE.datenschutz}</a></p>
           <p className="gaf-fuss-ref">{WORTE.angebot} {sicht.ref}</p>
         </div>
       </footer>
+      {SD && (wiederDa || imTeam) && (sicht.vorschauLeitung || imTeam || willkommen) ? <p className="gkc-merker" role="status" data-fiaon="pruef-willkommen">{sicht.vorschauLeitung ? PRUEF_LEITUNG_HINWEIS : imTeam ? PRUEF_TEAM_HINWEIS : PRUEF_WILLKOMMEN}</p>
+        : gespeichert !== "ruhig" && auftakt === "vorbei" && <p className={`gkc-merker klein ${gespeichert}`} data-fiaon="pruef-gespeichert" data-stand={gespeichert}>{gespeichert === "offen" ? "Speichert, sobald Sie wieder Netz haben" : <><Zeichen art="haken" groesse={12} />Automatisch gespeichert</>}</p>}
     </div>
   );
 }

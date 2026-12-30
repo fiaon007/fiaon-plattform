@@ -417,6 +417,8 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
       // E-665: Handynummer (maskiert) und die eigenen Antworten — damit der Kunde weitermacht, wo er war.
       mail: mailMaske(k.email), staat: par.bundesstaat, honorarTage: par.erfolgZahlungszielTage ?? null, ...phasenDatenSicht(k.telefon, k.land, pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}))), selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
   }
+  // E-672 (30.12.2026): genau dort weitermachen — der gespeicherte Stand, für beide Seitenarten. Nicht im Zwei-Stufen-Weg (E-550).
+  if (par.datenVomKunden && par.pruefVorbehalt && !par.pruefAnfrage) body.stand = await (await import("./fiaon-pruef-stand")).standFuerSicht(z, { phasen: opts.phasen });
   // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die fertige Sicht bekommt Stand, Texte und Vorbelegung (Nachbearbeitung, rein;
   // shared/fiaon-global-angebot-kapital-c-anfrage.ts). Ohne den Schalter bleibt die Antwort byte-gleich.
   if (par.pruefAnfrage) {

@@ -79,6 +79,8 @@ router.get("/global/angebot/:token", async (req: Request, res: Response) => {
   try {
     const erg = await angebotKundenSicht(String(req.params.token), schalterAus(req.query), { leitung: istLeitung(req), ...(istLeitung(req) && req.query.phasen === "1" ? { phasen: true } : {}) });
     res.setHeader("Cache-Control", "private, no-store");
+    // E-672: Mit einer Mitarbeiter-Anmeldung darf das Team mitausfüllen, unterschreiben kann nur der Kunde (die Annahme prüft es noch einmal).
+    if (erg.status === 200 && (erg.body as any).stand && (await sitzungAus(req))?.grund === "mitarbeiter") (erg.body as any).teamSitzung = true;
     res.status(erg.status).json(erg.body);
     aufrufMerken(req, art, erg.status);
     // E-667: Klick aus einer Erinnerung (?e=<Mail>) — für die Auswertung, welche Mail zieht. Das Chefbüro zählt nicht mit.
@@ -123,6 +125,11 @@ router.post("/global/pruef-erinnerung/aus/:token", async (req: Request, res: Res
 
 router.post("/global/angebot/:token/annehmen", async (req: Request, res: Response) => {
   try {
+    // E-672: Das Team öffnet dieselbe Seite wie der Kunde (Office-Knopf). Eine Prüfung unterschreibt aber nur der Kunde an seinem Gerät.
+    if (/^FIAON-IA-/i.test(String(req.params.token)) && !istLeitung(req) && (await sitzungAus(req))?.grund === "mitarbeiter") {
+      const [z] = (await sqlPool`SELECT 1 AS da FROM fiaon_global_angebote WHERE angebot_ref = ${String(req.params.token).split(".")[0]} AND fassung LIKE 'IA-KAPITAL-%-C'`) as any[];
+      if (z) return res.status(403).json({ ok: false, code: "TEAM", error: "Hier unterschreibt der Kunde selbst, an seinem eigenen Gerät. Schicken Sie ihm bitte seinen Link." });
+    }
     const erg = await angebotAnnehmen(String(req.params.token), req.body ?? {}, { ip: clientIp(req), userAgent: String(req.headers["user-agent"] || ""), leitung: istLeitung(req) });
     res.setHeader("Cache-Control", "private, no-store");
     res.status(erg.status).json(erg.body);
@@ -139,6 +146,7 @@ router.post("/global/angebot/:token/kapital-angaben", async (req: Request, res: 
   try {
     const KC = await import("../lib/fiaon-global-angebot-kapital-c");
     const erg = await KC.kapitalCAngabenSpeichern(String(req.params.token), req.body ?? {}, { ip: clientIp(req), userAgent: String(req.headers["user-agent"] || ""), leitung: istLeitung(req) });
+    if (erg.status === 200) await (await import("../lib/fiaon-pruef-stand")).standAngabenFertig(String(req.params.token)); // E-672
     res.status(erg.status).json(erg.body);
   } catch (err) {
     console.error("[FIAON-ANGEBOT] kapital-angaben:", err);
@@ -249,6 +257,20 @@ router.post("/global/angebot/:token/lesen", (req: Request, res: Response) => {
       anzahl: Number((req.body as any)?.anzahl) || 0,
     });
   })().catch((e) => console.error("[FIAON-ANGEBOT] Lesen nicht verbucht:", e instanceof Error ? e.message : e));
+});
+
+// E-672: Jede Eingabe und jeder Schritt der Prüfung, damit der Kunde auf jedem Gerät genau dort weitermacht (server/lib/fiaon-pruef-stand.ts).
+router.post("/global/angebot/:token/stand", async (req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  try {
+    const { standSpeichern } = await import("../lib/fiaon-pruef-stand");
+    res.json(await standSpeichern(String(req.params.token), req.body, {
+      ip: clientIp(req), userAgent: String(req.headers["user-agent"] || ""), kopf: req.headers as AufrufKontext["kopf"], sitzung: await sitzungAus(req), leitung: istLeitung(req),
+    }));
+  } catch (err) {
+    console.error("[PRUEF-STAND] speichern:", err instanceof Error ? err.message : err);
+    res.status(500).json({ ok: false });
+  }
 });
 
 // E-301: „anlage1“ (Bürgschaftszusage allein) nur beim Firmenangebot — beim Individualangebot antwortet die Route 404.

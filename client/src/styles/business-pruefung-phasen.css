@@ -190,6 +190,11 @@ html[data-ph-wechsel]::view-transition-old(ph-kopf) { display: none; } html[data
 /* ── E-665: Kopfzeile, Fragen, Code, Eingang ── */
 .ph-kopf-zeile { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .ph-sicher { margin: 0; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ph-leise); } .ph-sicher svg { color: var(--ph-blau); }
+/* E-672: „Willkommen zurück“ über dem Schritt, an dem es weitergeht; dieselbe Zeile in ruhig für Team und Leitung. */
+.ph-willkommen { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; padding: 12px 16px; border-radius: 14px; background: rgba(40, 141, 250, .08); color: var(--ph-navy); font-size: 14.5px; line-height: 1.45; animation: ph-herein 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+.ph-willkommen svg { flex: none; color: var(--ph-blau); }
+.ph-willkommen.intern { background: rgba(18, 40, 74, .06); }
+@media (prefers-reduced-motion: reduce) { .ph-willkommen { animation: none; } }
 .ph-vorgang { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--ph-linie); font-weight: 400; color: var(--ph-leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ph-frage { margin: 28px 0 0; padding: 0; border: 0; outline: none; }
 .ph-frage legend { padding: 0; font-size: 16.5px; font-weight: 500; color: var(--ph-tief); } .ph-frage legend small { margin-left: 10px; font-size: 13.5px; font-weight: 400; color: var(--ph-leise); }

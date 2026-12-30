@@ -157,6 +157,9 @@ body.on-koerper:has(.r-global-angebote) .ru-raum{font-size:11px}
 .r-global-angebote-zeilen::-webkit-scrollbar-thumb{background:rgba(0,0,0,.16);border-radius:8px}
 /* Die Zeilen behalten ihre volle Höhe (vorher schrumpften sie in der rollenden Spalte auf 62 px — der Text lag über der nächsten). */
 .r-global-angebote-zeilen>.r-global-angebote-zeile{flex:0 0 auto}
+/* E-672: der Stand der Prüfung unter der Zeile — Punkt und Satz in einer Linie, am Handy zweizeilig. */
+.r-global-angebote-zeile .on-zeile-text small.r-global-angebote-stand{display:flex;align-items:baseline;gap:7px;text-align:left}
+.r-global-angebote-stand>.on-punkt-farbe{flex:0 0 auto;width:7px;height:7px;margin:0;position:relative;top:-1px}
 /* Weiche Kanten, wo die Spalte noch weiterrollt (data-oben/data-unten setzt die Seite) — statt halber Zeichen an einer harten Kante. */
 .r-global-angebote-zeilen[data-oben]{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px);mask-image:linear-gradient(180deg,transparent 0,#000 18px)}
 .r-global-angebote-zeilen[data-unten]{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent 100%)}

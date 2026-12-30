@@ -139,7 +139,7 @@ import { PFLICHT_NOTIZ_ERGEBNISSE, RUECKRUF_ERGEBNISSE, RUECKRUF_ZEITEN, rueckru
 import { firmaBrauchbar } from "@shared/fiaon-global-lead";
 import { GLOBAL_WA_TELEFON_SATZ, TELEFON_JA_ERGEBNISSE } from "@shared/fiaon-whatsapp-erlaubnis";
 import { zweiterName } from "@shared/fiaon-firmen-suche";
-import { FirmenAngebot, type AngebotEinstellung } from "./firmen-angebot";
+import { FirmenAngebot, FirmenPruefStand, type AngebotEinstellung } from "./firmen-angebot";
 import { AkteKopf } from "@/components/agent/AkteKopf";
 import type { AkteKopf as AkteKopfDaten } from "@shared/fiaon-angebotsliste";
 // E-580: „Nicht mehr kontaktieren“ mit Grund (Leiste an der Karte, Marke in der Liste).
@@ -1492,6 +1492,7 @@ function FirmenInnen() {
                 mit Prüfvorbehalt (kein Antrag, keine Bestellung); unterschreibt der Kunde, prüft Justin und nimmt an. */}
             <section className="r-firmen-teil" style={{ ["--i" as any]: 5 }} aria-label="Nach dem Gespräch">
               <h3 className="r-firmen-teil-titel">Nach dem Gespräch</h3>
+              {paEinst?.darf && <FirmenPruefStand key={aktiv.id} firmaId={aktiv.id} stand={verlauf?.length ?? 0} />}
               <div className="fk-aktionen">
                 <button type="button" className="on-leise-knopf" disabled={laeuft === "mail" || !aktiv.email || !!mailHinweis?.gesperrt}
                         title={mailHinweis?.gesperrt ? INFO_MAIL_AT_KALT : aktiv.email ? "Info-Mail als FIAON Global mit deinem Namen (höchstens eine je Firma in sieben Tagen; nicht, wenn das Erstgespräch schon eingetragen ist). Ein Business-Lead bekommt seinen Terminlink, keine Preisliste. Die Fassung richtet sich nach dem Land (bei einem Lead zuerst aus seiner Anfrage, sonst Vorwahl oder Mail-Endung; zeigt eine davon Österreich, gilt immer Österreich) — ist es unklar, geht die vorsichtige Fassung ohne Beträge." : "Keine E-Mail hinterlegt"}

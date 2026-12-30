@@ -14,6 +14,7 @@
 // (Versand, Stopp und Protokoll: server/lib/fiaon-pruef-erinnerung.ts).
 // ═══════════════════════════════════════════════════════════════════════════
 import { selbstGruss, type SelbstMail } from "./fiaon-lead-selbst-pruefung";
+import { istAbbruch, type PruefSchritt } from "./fiaon-pruef-stand";
 
 export const ERINNERUNG_SCHALTER = "pruef_erinnerung_an";
 /** Nur Prüf-Mails NACH diesem Zeitpunkt bekommen Erinnerungen — der Bestand bleibt, wie er ist. */
@@ -25,7 +26,7 @@ const V = ERINNERUNG_VORGABE;
 export type ErinnerungArt = "begonnen" | "tag1" | "tag2" | "tag3" | "tag4" | "tag5" | "endet_morgen" | "endet_heute" | "wieder_offen" | "letzte";
 export const ERINNERUNG_ARTEN: readonly ErinnerungArt[] = ["begonnen", "tag1", "tag2", "tag3", "tag4", "tag5", "endet_morgen", "endet_heute", "wieder_offen", "letzte"];
 /** Der Schritt, an dem der Kunde steht (dieselbe Regel wie client/src/pages/business-pruefung-phasen.tsx, „stelle“). */
-export type ErinnerungSchritt = "start" | "handy" | "vorhaben" | "zahlen" | "gesellschaft";
+export type ErinnerungSchritt = PruefSchritt;
 export function erinnerungSchritt(e: { person: boolean; handy: boolean; vorhaben: boolean; zahlen: boolean }): ErinnerungSchritt {
   if (!e.person) return "start";
   if (!e.vorhaben) return e.handy ? "vorhaben" : "handy";
@@ -56,7 +57,8 @@ export type ErinnerungWahl = { art: ErinnerungArt } | { warten: string } | { end
 /** Was geht jetzt hinaus? Rein und ohne Zufall: gleicher Stand, gleiche Antwort. */
 export function erinnerungWahl(s: ErinnerungStand): ErinnerungWahl {
   const { tag, stunde } = berlinTagStunde(s.jetzt);
-  const schon = (a: ErinnerungArt) => s.gesendet.some((g) => g.art === a);
+  // E-672: Ging nach dem Verlassen schon die Mail zu genau seinem Schritt, sagt „begonnen“ nichts Neues mehr.
+  const schon = (a: ErinnerungArt) => s.gesendet.some((g) => g.art === a || (a === "begonnen" && istAbbruch(g.art) && g.art !== "abbruch_start"));
   const rest = abstand(tag, s.gueltigBis);
   if (rest < 0 && (s.verlaengert || -rest > V.wiederHoechstens)) return { ende: "Reservierung vorbei" };
   if (stunde < V.stundeVon || stunde >= V.stundeBis) return { warten: "Nachtruhe" };
@@ -87,6 +89,13 @@ const OFFEN: Record<ErinnerungSchritt, { text: string; rest: string }> = {
   vorhaben: { text: "Ihr Vorhaben in zwei Fragen", rest: "etwa drei Minuten" },
   zahlen: { text: "Ihre Zahlen im Überblick", rest: "etwa zwei Minuten" },
   gesellschaft: { text: "Ihre Gesellschaft und Ihr Kapital", rest: "etwa zwei Minuten" },
+  // E-672: der genaue Schritt, nur mit dem Schalter pruef_abbruch_an (sonst die fünf oben).
+  person: { text: "Ihr Name und Ihr Geburtsdatum", rest: "etwa vier Minuten" },
+  anschrift: { text: "Ihre Anschrift", rest: "etwa vier Minuten" },
+  name: { text: "Der Name Ihrer Gesellschaft", rest: "etwa zwei Minuten" },
+  leistungen: { text: "Konto und Karte", rest: "etwa eine Minute" },
+  kapital: { text: "Ihr Kapital und die Laufzeit", rest: "etwa eine Minute" },
+  unterschrift: { text: "Ihre Unterschrift", rest: "etwa eine Minute" },
 };
 
 export function erinnerungMail(art: ErinnerungArt, e: ErinnerungEingabe): SelbstMail {

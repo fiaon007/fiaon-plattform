@@ -52,6 +52,15 @@ export const RUNDGANG_GLOBAL_ANGEBOTE_NEU: RundgangSchritt[] = [
       + "daneben (am Handy nach dem Antippen) steht die Akte: Telefon, E‑Mail und was beim letzten Anruf war.",
     tipp: "Am Rechner gehst du mit den Pfeiltasten ↑ ↓ durch die Liste.",
   },
+  // E-672 (30.12.2026): der Stand der Prüfung — derselbe, den der Kunde auf seiner Seite hat.
+  {
+    ziel: '[data-fiaon="pruef-fortschritt"], .bo-tafel',
+    titel: "So weit ist der Kunde.",
+    text: "Bei einer Prüfung siehst du, bei welchem Schritt der Kunde ist, was danach kommt und wann er zuletzt da war. "
+      + "„Prüfung fertigstellen“ öffnet genau diese Stelle, mit allem, was er schon eingetragen hat. So füllt ihr sie am Telefon gemeinsam aus.",
+    tipp: "Unterschreiben kann nur der Kunde selbst: „Link kopieren“ und ihm schicken, er landet direkt an der offenen Stelle. "
+      + "Verlässt er die Seite mittendrin, bekommst du wenige Minuten später eine Aufgabe.",
+  },
   {
     ziel: '[data-fiaon="ga-knoepfe"], .bo-tafel',
     titel: "Ergebnis in drei Klicks.",

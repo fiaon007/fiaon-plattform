@@ -1143,6 +1143,21 @@ router.get("/agent/firmen/angebot/einstellung", requireAgent, async (req: AgentR
   }
 });
 
+// E-672 (30.12.2026): „So weit ist der Kunde“ auf der Firmenkarte — dieselbe Zuordnung und derselbe Stand wie in „Offene Angebote“.
+router.get("/agent/firmen/:id/pruefung", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    res.setHeader("Cache-Control", "private, no-store");
+    const { angeboteDarf } = await import("./fiaon-global-bereich"), id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0 || !(await angeboteDarf(req))) return res.json({ ok: true, pruefungen: [] });
+    const { angeboteOffen } = await import("../lib/fiaon-global-backoffice");
+    const da = (await angeboteOffen()).filter((z) => z.firmaId === id && z.gruppe === "offen" && z.fortschritt);
+    res.json({ ok: true, pruefungen: da.map((z) => ({ ref: z.angebotRef, kunde: z.kunde, fortschritt: z.fortschritt })) });
+  } catch (err) {
+    console.error("[FIRMEN] pruefung:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+
 router.post("/agent/firmen/:id/angebot", requireAgent, async (req: AgentRequest, res: Response) => {
   try {
     await ensureFirmen();

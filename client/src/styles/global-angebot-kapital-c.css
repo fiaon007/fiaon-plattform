@@ -697,3 +697,11 @@
 .gkc-jahre-hinweis { margin-top:14px; font-size:13.5px; line-height:1.55; color:rgba(232,240,255,.86); max-width:40ch; }
 
 @media (prefers-reduced-motion:reduce) { .gkc-band-punkt::after { animation:none; } .gkc-band-knopf { transition:none; } }
+
+/* E-672: automatisch gespeichert, „Willkommen zurück“ und der Hinweis fürs Team — eine schmale Zeile unten, die nichts verdeckt */
+.gkc-merker { position:fixed; z-index:40; left:50%; bottom:max(16px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:max-content; max-width:min(560px, calc(100vw - 32px)); margin:0; padding:12px 18px;
+  border-radius:16px; background:#12284a; color:#fff; font-size:14.5px; line-height:1.45; box-shadow:0 12px 34px rgba(11,28,54,.24); animation:gkc-merker .5s cubic-bezier(.22,.8,.3,1) both; }
+.gkc-merker.klein { display:inline-flex; align-items:center; gap:7px; padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.94); color:#56657f; font-size:12.5px; box-shadow:0 4px 16px rgba(11,28,54,.12); pointer-events:none; }
+.gkc-merker.klein svg { color:#1d4ed8; }
+@keyframes gkc-merker { from { opacity:0; transform:translate(-50%, 12px); } }
+@media (prefers-reduced-motion:reduce) { .gkc-merker { animation:none; } }

@@ -9,7 +9,9 @@
 // dem Kunden NICHTS — Daniel schickt den Link selbst. Server: POST /api/fiaon/agent/firmen/:id/angebot (fiaon-firmen.ts).
 // Office-Stil E-567: kein Blau — Weiß, Grau, Graphit; Farbe nur als kleiner Punkt. Mobil: eine Spalte, Knöpfe ≥ 44 px.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PruefStandKarte } from "@/components/pruef/PruefStandKarte";
+import type { PruefFortschritt } from "@shared/fiaon-pruef-stand";
 import {
   officeAngebotEuro, officeAngebotLandAusKarte, officeAngebotNameTeilen, OFFICE_ANGEBOT_LAENDER, OFFICE_ANGEBOT_STAAT_VORGABE,
   type OfficeAngebotFeld, type OfficeAngebotKopie,
@@ -41,6 +43,19 @@ const WOCHENTAG = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."];
 const tagKurz = (iso: string) => `${WOCHENTAG[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
 const uhrBerlin = (iso: string) => { try { return new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)); } catch { return ""; } };
 const tagDe = (iso: string | undefined) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : "");
+
+/** E-672: Hat der Kunde schon eine Prüfung, steht hier, wie weit er ist — mit dem Knopf, der genau dort öffnet. Lädt leise, zeigt sonst nichts. */
+export function FirmenPruefStand({ firmaId, stand }: { firmaId: number; stand: unknown }) {
+  const [liste, setListe] = useState<{ ref: string; kunde: string; fortschritt: PruefFortschritt }[]>([]);
+  useEffect(() => {
+    let weg = false;
+    const laden = () => fetch(`/api/fiaon/agent/firmen/${firmaId}/pruefung`, { credentials: "include" }).then((r) => r.json()).then((j) => { if (!weg && j?.ok) setListe(j.pruefungen ?? []); }).catch(() => undefined);
+    void laden();
+    const z = window.setInterval(() => { if (document.visibilityState === "visible") void laden(); }, 60_000);
+    return () => { weg = true; window.clearInterval(z); };
+  }, [firmaId, stand]);
+  return <>{liste.map((p) => <PruefStandKarte key={p.ref} f={p.fortschritt} name={p.kunde} titel={liste.length > 1 ? `So weit ist der Kunde · ${p.ref}` : undefined} />)}</>;
+}
 
 export function FirmenAngebot({ firma, land, einst, sag, nachher }: {
   firma: { id: number; ansprechpartner?: string | null; email?: string | null; telefon?: string | null };

@@ -197,7 +197,17 @@ async function handyPhase(z: AngebotZeile, body: any, kontext: AnnahmeKontext): 
   return { status: 200, body: { ok: true, bestaetigt: true, maske: telefonMaske(alt.nummer) } };
 }
 
+/** E-672: Jede bestandene Phase merkt der Server selbst — auch wenn die Seite gleich danach geschlossen wird, geht es genau dort weiter. */
 export async function pruefPhase(token: string, body: any, kontext: AnnahmeKontext): Promise<Antwort> {
+  const a = await phasePruefen(token, body, kontext);
+  if (a.status === 200 && a.body.ok && !kontext.leitung) {
+    const S = await import("./fiaon-pruef-stand"), phase = String(body?.phase ?? ""), schonBestaetigt = phase === "handy-code" && a.body.bestaetigt === true;
+    const sicht = a.body.sicht as { phasen?: { handy?: { bestaetigt: boolean } } } | undefined;
+    await S.standPhaseFertig(token, schonBestaetigt ? "handy-pruefen" : phase, body, !!sicht?.phasen?.handy?.bestaetigt);
+  }
+  return a;
+}
+async function phasePruefen(token: string, body: any, kontext: AnnahmeKontext): Promise<Antwort> {
   if (gebremst(`phase-ip:${kontext.ip}`, 60, 15 * 60_000)) return nein(429, ZU_VIEL);
   const l = await kapitalCZeileFuerToken(token);
   if ("fehler" in l) return l.fehler;

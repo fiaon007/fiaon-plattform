@@ -236,7 +236,7 @@ const ZUSATZ: Partial<Record<MakeEventType, EventZusatz>> = {
   // E-667 (30.12.2026): EIN Plan für alle offenen Prüfungsseiten (server/lib/fiaon-pruef-erinnerung.ts).
   global_pruef_erinnerung: {
     gruppe: "lead", zielgruppe: "kunde", rollen: ["admin"],
-    klartext: "FIAON Global: tägliche Erinnerung an die offene Prüfung — nur automatisch, Stopp bei Start, Antwort oder Abmeldung.",
+    klartext: "FIAON Global: Erinnerung an die offene Prüfung (täglich, dazu wenige Minuten nach dem Verlassen der Seite mit dem Schritt, der noch fehlt) — nur automatisch, Stopp bei Start, Antwort oder Abmeldung.",
     vonHand: false,
   },
   global_info: {

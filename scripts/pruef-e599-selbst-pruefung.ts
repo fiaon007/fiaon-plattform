@@ -225,7 +225,7 @@ abschnitt("A8 „Ihr Prüfungsraum“ — neue Seite, nie im Index, eine Quelle 
   ok(/ANGEBOT_AUFRUF_HINWEIS/.test(seite) && /useAngebotLesen\(token/.test(seite), "Hinweis zur Protokollierung und Lese-Messung wie auf jeder persönlichen Seite");
   ok(/hotlineFuer\("DE"\)/.test(seite) && !/p\.telefon/.test(seite), "Telefon = Hotline, nie die alten +41-Nummern");
   ok(/prefers-reduced-motion: reduce/.test(lies("client/src/styles/business-pruefung.css")), "ruhige Bewegung respektiert");
-  ok(/kapitalCLaufzeiten\(k\)\.includes\(n\)/.test(vertrag) && /#gkc-angaben/.test(vertrag), "Vertragsseite: Laufzeit aus dem Prüfungsraum (nur gültige) und Sprung zu den Angaben");
+  ok(/kapitalCLaufzeiten\(k\)\.includes\(x\)/.test(vertrag) && /return \[n, E\.jahre\]/.test(vertrag) && /#gkc-angaben/.test(vertrag), "Vertragsseite: Laufzeit aus dem Prüfungsraum (nur gültige) und Sprung zu den Angaben");
   ok(/status !== "offen"/.test(seite) && /navigate\(`\/business\/angebot\//.test(seite), "schon gestartet/angenommen → Vertragsseite mit Prüf-Erlebnis");
 }
 

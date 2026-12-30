@@ -1960,8 +1960,10 @@ export async function angebotListe(opts: { betrachterAgentId?: number | null } =
   const C = zeilen.some((z) => istKapitalFassung(z.fassung)) ? await import("./fiaon-global-angebot-kapital") : null;
   // E-432: Fassung C (Privatperson) hat einen eigenen Eintrag — der Eintrag der Fassung B liest kunde.firma.
   const KC = zeilen.some((z) => istKapitalCFassung(z.fassung)) ? await import("./fiaon-global-angebot-kapital-c") : null;
+  // E-672: wie weit der Kunde in seiner Prüfung ist — derselbe Schritt wie auf seiner Seite.
+  const staende = KC ? await (await import("./fiaon-pruef-stand")).fortschrittFuer(zeilen.filter((z) => istKapitalCFassung(z.fassung) && String(z.status) === "offen").map((z) => Number(z.id))) : null;
   const liste: Record<string, unknown>[] = zeilen.map((z) => {
-    if (KC && istKapitalCFassung(z.fassung)) return KC.kapitalCListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null, teile: alleTeile.filter((t) => Number(t.angebot_id) === Number(z.id)), akteMail: z.auftrag_ref ? aktenMail.get(String(z.auftrag_ref)) ?? null : null });
+    if (KC && istKapitalCFassung(z.fassung)) return { ...KC.kapitalCListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null, teile: alleTeile.filter((t) => Number(t.angebot_id) === Number(z.id)), akteMail: z.auftrag_ref ? aktenMail.get(String(z.auftrag_ref)) ?? null : null }), fortschritt: staende?.get(Number(z.id)) ?? null };
     if (C && istKapitalFassung(z.fassung)) return C.kapitalListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null, teile: alleTeile.filter((t) => Number(t.angebot_id) === Number(z.id)) });
     if (K && istKoopFassung(z.fassung)) return K.koopListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null });
     if (N && istFolgeFassung(z.fassung)) return N.folgeListenEintrag(z, { heute, aufrufe: aufrufe ? aufrufe.get(Number(z.id)) ?? null : null });

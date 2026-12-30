@@ -693,6 +693,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     tageslauf('lead_nachfass', async () => await (await import('./lib/fiaon-global-lead-post')).leadNachfassLauf(), 10 * 60 * 1000, { beimStartNach: 330_000 });
     // E-667 (30.12.2026): die tägliche Erinnerung an offene Prüfungen (Schalter pruef_erinnerung_an, Vorgabe aus).
     tageslauf('pruef_erinnerung', async () => { const r = await (await import('./lib/fiaon-pruef-erinnerung')).erinnerungLauf(); return !!(r.versandt || r.aufgenommen || r.gestoppt || r.fehler); }, 10 * 60 * 1000, { beimStartNach: 390_000, nurMitErgebnis: true });
+    // E-672 (30.12.2026): Prüfung unterbrochen — Aufgabe ans Team und die Mail zu genau diesem Schritt (Mail nur mit dem Schalter pruef_abbruch_an, Vorgabe aus).
+    tageslauf('pruef_abbruch', async () => { const r = await (await import('./lib/fiaon-pruef-stand')).abbruchLauf(); return (r.versandt || r.gemeldet || r.fehler || r.geschlossen) ? r : false; }, 2 * 60 * 1000, { beimStartNach: 150_000, nurMitErgebnis: true });
+    tageslauf('pruef_stand_aufraeumen', async () => !!(await (await import('./lib/fiaon-pruef-stand')).standAufraeumen()), 6 * 60 * 60 * 1000, { beimStartNach: 900_000, nurMitErgebnis: true });
   });
   // 🌐 … und Daniels Takt (E-476 Scheibe 5, Entscheidung 3A): die Lead-Meldung T1 an „Lead-Meldungen an“ nachholen, die Erinnerungen
   //    nach 15/60/120 Dienstminuten (Mo–Fr 9–18 Uhr), die Übersicht um 18:30 (werktags, Tagesmerker) und die Lead-Wächter im

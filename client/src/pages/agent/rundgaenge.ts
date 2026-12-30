@@ -1735,6 +1735,14 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     // E-567 (21.12.2026): Vorher „Der Leitfaden über der Liste“ → nachher Knopf „Leitfaden“ oder Schalter „Liste | Leitfaden“.
     tipp: "Der Leitfaden (Knopf „Leitfaden“ oben oder Schalter „Liste | Leitfaden“) hat für jeden Einwand eine Antwort — einmal am Tag durchlesen, bis er sitzt.",
   },
+  // E-672 (30.12.2026): „So weit ist der Kunde“ auf der Karte, sobald es eine Prüfung gibt.
+  {
+    ziel: '[data-fiaon="pruef-fortschritt"], .bo-tafel',
+    titel: "Hat der Kunde schon eine Prüfung?",
+    text: "Dann steht auf der Karte unter „Nach dem Gespräch“, wie weit er ist. „Prüfung fertigstellen“ öffnet genau die offene Stelle, "
+      + "mit allem, was er schon eingetragen hat.",
+    tipp: "Unterschreiben kann nur der Kunde selbst. Schick ihm dafür mit „Link kopieren“ seinen Link.",
+  },
 ];
 
 // 05.09.2026 (Kundenbereich /app, Scheibe 5): ein Vorgang des Kunden — Antrag oder Brief — aus Mitarbeitersicht.
@@ -2476,6 +2484,14 @@ export const RUNDGANG_GLOBAL_ANGEBOTE: RundgangSchritt[] = [
     text: "Oben wählst du, was du sehen willst. Standard: offen und eingereicht. „Zur Prüfung eingereicht“ heißt: Der Kunde hat "
       + "unterschrieben oder zur Prüfung eingereicht — Justin entscheidet. Diese stehen immer oben, mit Punkt.",
     tipp: "Die Suche findet Vorname, Nachname (auch umgedreht), Firma, E-Mail, Telefon und die Nummer — „Muller“ findet auch „Müller“.",
+  },
+  // E-672 (30.12.2026): der Stand der Prüfung, wie ihn der Kunde sieht.
+  {
+    ziel: ".bo-tafel",
+    titel: "So weit ist der Kunde.",
+    text: "Bei einer Prüfung steht hier, bei welchem Schritt der Kunde gerade ist, was noch fehlt und wann er zuletzt da war. "
+      + "„Prüfung fertigstellen“ öffnet genau diese Stelle, mit allem, was er schon eingetragen hat. Ihr könnt sie am Telefon gemeinsam ausfüllen.",
+    tipp: "Unterschreiben kann nur der Kunde selbst. „Link kopieren“ gibt dir seinen Link: Er landet damit direkt an der offenen Stelle, auf jedem Gerät.",
   },
   {
     ziel: ".bo-tafel",

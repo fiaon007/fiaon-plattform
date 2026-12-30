@@ -336,7 +336,7 @@ export default function BusinessAngebot() {
   const wiederOeffnen = async () => {
     setLaedtNeu(true);
     const j = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token ?? "")}/wieder-oeffnen`, { method: "POST", credentials: "include" }).then((r) => r.json()).catch(() => null);
-    if (j?.ok && String(j.pfad ?? "").startsWith("/business/angebot/")) { window.location.replace(j.pfad); return; }
+    if (j?.ok && String(j.pfad ?? "").startsWith("/business/angebot/")) { window.location.replace(`${j.pfad}?weiter=1`); return; }
     setLaedtNeu(false); setWieder(false); setFehler(j?.error || "Das hat gerade nicht geklappt. Bitte versuchen Sie es gleich noch einmal.");
   };
   const [sendet, setSendet] = useState(false);
@@ -365,7 +365,7 @@ export default function BusinessAngebot() {
       if (nr !== anfrage.current) return;
       if (!r.ok && j?.code === "ANFRAGE_ABGELEHNT" && j?.schluss?.titel) { setSchluss(j.schluss); setStand("fehler"); setFehler(String(j.error ?? "")); return; }
       // E-669: Der alte Link führt weiter zur neuen, offenen Seite desselben Kunden.
-      if (j?.code === "NEUERE_SEITE" && String(j.pfad ?? "").startsWith("/business/angebot/")) { window.location.replace(j.pfad); return; }
+      if (j?.code === "NEUERE_SEITE" && String(j.pfad ?? "").startsWith("/business/angebot/")) { window.location.replace(`${j.pfad}${new URLSearchParams(window.location.search).get("weiter") === "1" ? "?weiter=1" : ""}`); return; }
       if (j?.wiederOeffnen) { setWieder(true); setStand("fehler"); setFehler(String(j.error ?? "")); return; }
       if (!r.ok || !j?.ok) { setStand("fehler"); setFehler(j?.error || "Ihre Seite ließ sich nicht öffnen. Bitte versuchen Sie es gleich noch einmal."); return; }
       geladen.current = true;

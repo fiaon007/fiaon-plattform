@@ -21,9 +21,11 @@ import {
   type PruefErgebnis, type Wahl,
 } from "@shared/fiaon-pruef-phasen";
 import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
+import { PRUEF_LEITUNG_HINWEIS, PRUEF_SPEICHER_HINWEIS, PRUEF_TEAM_HINWEIS, PRUEF_TEAM_UNTERSCHRIFT, PRUEF_WILLKOMMEN, pruefStelle, type PruefEntwurf } from "@shared/fiaon-pruef-stand";
 import { hotlineFuer } from "@shared/fiaon-firma";
 import UnterschriftFeld, { type UnterschriftStand } from "@/components/angebot-firma/UnterschriftFeld";
 import VertragsLeser from "@/components/angebot-firma/VertragsLeser";
+import { usePruefStand } from "@/lib/pruef-stand";
 import { einblendenBeimScrollen, sanftZu, seitenWechsel } from "@/lib/seiten-wechsel";
 import "@/styles/global-angebot-firma.css";
 import "@/styles/business-pruefung-phasen.css";
@@ -233,14 +235,26 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   const sicht = neu ?? vomServer;
   const S = sicht.seite, A = sicht.annahme, k = sicht.konditionen, RA = sicht.rahmen ?? null, BS = sicht.phasen?.bestand ?? null;
   const api = `/api/fiaon/global/angebot/${encodeURIComponent(token)}`;
-  const nurSchau = !!sicht.vorschauLeitung;
+  const nurSchau = !!vomServer.vorschauLeitung, team = !!vomServer.teamSitzung && !nurSchau;
   const selbstBestand = sicht.phasen?.selbstBestand !== false;
 
-  // ── Der Stand im Browser: Name der Gesellschaft, Laufzeit und Schritt überleben ein Schließen der Seite (nie Personendaten) ──
+  // ── E-672: Der Stand liegt auf dem Server (vomServer.stand) — auf jedem Gerät, bis zur letzten Eingabe. Der Browser-Speicher darunter gilt nur
+  //    noch für Besuche von vor E-672 und ohne Verbindung (nie Personendaten) ──
   const merk = `fiaon-pruefung-${sicht.ref}`;
-  const alt = useMemo(() => { if (vorfuehrung) return null; try { return JSON.parse(window.localStorage.getItem(merk) || "null") as { schritt?: Schritt; llc?: BegleitLlcWahl; jahre?: number; ft?: boolean; staat?: string; karte?: boolean } | null; } catch { return null; } }, [merk]);
+  const SD = vorfuehrung ? null : vomServer.stand ?? null;
+  const E = useMemo<PruefEntwurf>(() => SD?.entwurf ?? {}, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const alt = useMemo(() => { if (vorfuehrung || SD?.da || vomServer.vorschauLeitung) return null; try { return JSON.parse(window.localStorage.getItem(merk) || "null") as { schritt?: Schritt; llc?: BegleitLlcWahl; jahre?: number; ft?: boolean; staat?: string; karte?: boolean } | null; } catch { return null; } }, [merk]);
 
-  const [schritt, setSchritt] = useState<Schritt>("start");
+  const schonDa = !!sicht.angaben && !sicht.angaben.fehlen;
+  // Wo geht es weiter? EINE Rechnung für Seite, Mail, Office und Chefbüro (pruefStelle). null = noch nichts begonnen.
+  const stelle = useMemo<Schritt | null>(() => {
+    if (!SD) return null;
+    if (SD.da || !schonDa || !alt?.schritt || alt.schritt === "start") return SD.stelle;
+    const name = !!alt.llc?.wunsch?.trim();
+    return pruefStelle(alt.schritt, { ...SD.lage, gesellschaft: SD.lage.gesellschaft || (name && FOLGE.indexOf(alt.schritt) > FOLGE.indexOf("name")), gesamt: alt.schritt === "unterschrift" }, { ...E, ...(name ? { art: "neu" as const, llc: alt.llc, ...(alt.staat ? { staat: alt.staat } : {}) } : {}) });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [schritt, setSchritt] = useState<Schritt>(stelle ?? "start");
+  const [willkommen, setWillkommen] = useState(!!stelle);
   const [lauf, setLauf] = useState<Lauf | null>(null);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState("");
@@ -248,29 +262,31 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   const [falle, setFalle] = useState("");
 
   const AG = sicht.angaben;
-  const [werte, setWerte] = useState<Werte>(() => ({ vorname: "", nachname: "", geburtsdatum: "", geburtsort: "", staatsangehoerigkeit: "", strasse: "", plz: "", ort: "", land: "DE", ...(AG?.werte ?? {}) }) as Werte);
-  const [geboren, setGeboren] = useState(() => isoZuDe(AG?.werte.geburtsdatum ?? ""));
-  const [art, setArt] = useState<"neu" | "bestand" | null>(BS ? "bestand" : alt?.llc?.wunsch ? "neu" : null);
-  const [llc, setLlc] = useState<BegleitLlcWahl>(() => (BS ? null : alt?.llc ?? sicht.llcVorschlag) ?? { wunsch: "", alternative1: "", alternative2: "" });
+  const [werte, setWerte] = useState<Werte>(() => ({ vorname: "", nachname: "", geburtsdatum: "", geburtsort: "", staatsangehoerigkeit: "", strasse: "", plz: "", ort: "", land: "DE", ...(AG?.werte ?? {}), ...(E.person ? (({ geboren: g, ...p }) => ({ ...p, geburtsdatum: deZuIso(g) || AG?.werte.geburtsdatum || "" }))(E.person) : {}) }) as Werte);
+  const [geboren, setGeboren] = useState(() => E.person?.geboren ?? isoZuDe(AG?.werte.geburtsdatum ?? ""));
+  const [art, setArt] = useState<"neu" | "bestand" | null>(BS && !selbstBestand ? "bestand" : E.art ?? (BS ? "bestand" : alt?.llc?.wunsch ? "neu" : null));
+  const [llc, setLlc] = useState<BegleitLlcWahl>(() => E.llc ?? (BS ? null : alt?.llc ?? sicht.llcVorschlag) ?? { wunsch: "", alternative1: "", alternative2: "" });
   // E-669: Bundesstaat der neuen Gesellschaft und die Leistungen (US-Bankkonto immer, US-Kreditkarte nach Wunsch)
-  const [staat, setStaat] = useState<string>(() => pruefStaat(alt?.staat)?.schluessel ?? "");
-  const [karte, setKarte] = useState<boolean>(() => sicht.phasen?.leistungen?.karte ?? alt?.karte ?? true);
-  const [ausweichAuf, setAusweichAuf] = useState(!!alt?.llc?.alternative1);
-  const [bestand, setBestand] = useState({ name: BS?.name ?? "", bundesstaat: BS?.bundesstaat ?? "", eingetragenAm: "" });
-  const [usd, setUsd] = useState<number>(RA?.gewaehltUsd ?? 0);
-  useEffect(() => { if (RA) setUsd(RA.gewaehltUsd); }, [RA?.gewaehltUsd]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [staat, setStaat] = useState<string>(() => pruefStaat(E.staat ?? alt?.staat ?? (sicht.phasen?.leistungen && !BS ? sicht.phasen.staat : ""))?.schluessel ?? "");
+  const [karte, setKarte] = useState<boolean>(() => E.karte ?? sicht.phasen?.leistungen?.karte ?? alt?.karte ?? true);
+  const [ausweichAuf, setAusweichAuf] = useState(!!(E.llc ?? alt?.llc)?.alternative1);
+  const [bestand, setBestand] = useState(() => E.bestand ?? { name: BS?.name ?? "", bundesstaat: BS?.bundesstaat ?? "", eingetragenAm: "" });
+  const [usd, setUsd] = useState<number>(() => (RA && E.usd && E.usd >= RA.minUsd && E.usd <= RA.maxUsd ? E.usd : RA?.gewaehltUsd ?? 0));
+  const rahmenDa = useRef(RA?.gewaehltUsd);
+  useEffect(() => { if (RA && rahmenDa.current !== RA.gewaehltUsd) { rahmenDa.current = RA.gewaehltUsd; setUsd(RA.gewaehltUsd); } }, [RA?.gewaehltUsd]); // eslint-disable-line react-hooks/exhaustive-deps
   const laufzeiten = kapitalCLaufzeiten(k);
-  const [jahre, setJahre] = useState<number>(alt?.jahre && laufzeiten.includes(alt.jahre) ? alt.jahre : k.laufzeitVorschlagJahre);
+  const [jahre, setJahre] = useState<number>(() => [E.jahre, alt?.jahre].find((x): x is number => !!x && laufzeiten.includes(x)) ?? k.laufzeitVorschlagJahre);
   const F = S.fastTrack ?? null;
-  const [ft, setFt] = useState<boolean>(alt?.ft === true);
+  const [ft, setFt] = useState<boolean>(E.ft ?? alt?.ft === true);
   // E-665: Code aus der SMS, Vorhaben, Zahlen
   const HS = sicht.phasen?.handy ?? null;
-  const [handy, setHandy] = useState<{ stand: "nummer" | "code" | "fertig"; maske: string | null; eigene: boolean; nummer: string; code: string }>(() => ({ stand: HS?.bestaetigt ? "fertig" : "nummer", maske: HS?.maske ?? null, eigene: !HS?.maske, nummer: "", code: "" }));
+  const [handy, setHandy] = useState<{ stand: "nummer" | "code" | "fertig"; maske: string | null; eigene: boolean; nummer: string; code: string }>(() => ({ stand: HS?.bestaetigt ? "fertig" : SD?.codeOffen ? "code" : "nummer", maske: HS?.maske ?? null, eigene: !HS?.maske || !!E.handy?.nummer, nummer: E.handy?.nummer ?? "", code: "" }));
   const [warte, setWarte] = useState(0);
   useEffect(() => { if (warte <= 0) return; const z = window.setTimeout(() => setWarte((n) => n - 1), 1000); return () => window.clearTimeout(z); }, [warte]);
   const [ohneCode, setOhneCode] = useState(false);
-  const [vorhaben, setVorhaben] = useState<{ branche: string; zwecke: string[] }>(() => sicht.phasen?.vorhaben ?? { branche: "", zwecke: [] });
+  const [vorhaben, setVorhaben] = useState<{ branche: string; zwecke: string[] }>(() => E.vorhaben ?? sicht.phasen?.vorhaben ?? { branche: "", zwecke: [] });
   const [zahlen, setZahlen] = useState<{ umsatz: string; einkommen: string; kredite: boolean | null; rateEur: string; restEur: string }>(() => {
+    if (E.zahlen) return E.zahlen;
     const z = sicht.phasen?.zahlen; const t = (n: number | null | undefined) => (n == null ? "" : n.toLocaleString("de-DE"));
     return { umsatz: z?.umsatz ?? "", einkommen: z?.einkommen ?? "", kredite: z ? z.kredite : null, rateEur: t(z?.rateEur), restEur: t(z?.restEur) };
   });
@@ -282,24 +298,26 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   const leser = useRef<((anker: string | null) => void) | null>(null);
   const kopf = useRef<HTMLDivElement>(null);
 
-  const schonDa = !!AG && !AG.fehlen;
-  // E-667: Auch auf einem anderen Gerät geht es dort weiter, wo der Kunde aufgehört hat — der Server kennt seine Antworten.
-  const stelle = useMemo<Schritt | null>(() => {
-    if (!schonDa || vorfuehrung) return null;
-    if (alt?.schritt && alt.schritt !== "start") return alt.schritt;
-    const v = sicht.phasen?.vorhaben, z = sicht.phasen?.zahlen;
-    if (!HS?.bestaetigt && !HS?.offen && !v && !z) return null;
-    return !v ? (HS?.bestaetigt || HS?.offen ? "vorhaben" : "handy") : !z ? "zahlen" : "gesellschaft";
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const wiederDa = !!stelle;
+  // E-672: Jede Eingabe und jeder Schritt geht von selbst zum Server; was er noch nicht kennt (Browser-Speicher von früher), gleich mit.
+  const entwurf: PruefEntwurf = {
+    person: { vorname: werte.vorname, nachname: werte.nachname, geboren, geburtsort: werte.geburtsort ?? "", staatsangehoerigkeit: werte.staatsangehoerigkeit ?? "", strasse: werte.strasse, plz: werte.plz, ort: werte.ort, land: (werte.land || "DE") as "DE" | "AT" | "CH" },
+    handy: { nummer: handy.nummer }, vorhaben, zahlen, ...(art ? { art } : {}), ...(staat ? { staat } : {}), llc: { wunsch: llc.wunsch, alternative1: llc.alternative1 ?? "", alternative2: llc.alternative2 ?? "" }, bestand, karte, usd, jahre, ft,
+  };
+  // Steht das Ergebnis einer Prüfung da, ist er schon beim nächsten Schritt; der Server weiß es ebenfalls.
+  const standSchritt: Schritt = lauf?.ergebnis ? (lauf.art === "person" ? (handy.stand === "fertig" ? "vorhaben" : "handy") : lauf.art === "gesellschaft" ? "leistungen" : "unterschrift") : schritt === "handy" && handy.stand === "fertig" ? "vorhaben" : schritt;
+  const gespeichert = usePruefStand({ token, art: "phasen", schritt: standSchritt, pause: sendet, entwurf, aktiv: !vorfuehrung && !nurSchau && !!SD, falle, neu: alt?.schritt && stelle ? ["art", "staat", "llc", "karte", "jahre", "ft"] : undefined });
   useEffect(() => { if (schritt === "start" || vorfuehrung) return; try { window.localStorage.setItem(merk, JSON.stringify({ schritt, llc, jahre, ft, staat, karte })); } catch { /* ohne Speicher geht es auch */ } }, [merk, schritt, llc, jahre, ft, staat, karte]);
 
   // ── Der Zurück-Knopf des Handys geht einen Schritt zurück statt aus der Seite ──
   const laufDa = useRef<Schritt | null>(null);
   useEffect(() => { laufDa.current = lauf ? schritt : null; }, [lauf, schritt]);
   const hier = useRef<Schritt>("start"); hier.current = schritt;
+  // Auf der Startseite (über „Zurück“) führt der Knopf zum letzten Schritt, an dem er in diesem Besuch war.
+  const [weiterBei, setWeiterBei] = useState<Schritt | null>(stelle);
+  useEffect(() => { if (schritt !== "start") setWeiterBei(schritt); }, [schritt]);
   const richtung = (s: Schritt) => (FOLGE.indexOf(s) < FOLGE.indexOf(hier.current) ? "zurueck" as const : "vor" as const);
   const gehe = useCallback((s: Schritt, ersetzen = false) => {
+    setWillkommen(false);
     seitenWechsel(richtung(s), () => { setLauf(null); setFehler(""); setFeldFehler({}); setSchritt(s); });
     try { window.history[ersetzen ? "replaceState" : "pushState"]({ phasenSchritt: s }, ""); } catch { /* egal */ }
   }, []);
@@ -312,8 +330,8 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
       if (s === hier.current) return; // E-669: „Zurück“ hat nur den Vertrag geschlossen, der Kunde bleibt an der Unterschrift
       if (s) seitenWechsel(richtung(s), () => { setLauf(null); setFehler(""); setFeldFehler({}); setSchritt(s); }); };
     window.addEventListener("popstate", h);
-    // Der Link aus einer Erinnerung (?weiter=1) öffnet genau den offenen Schritt.
-    if (stelle && new URLSearchParams(window.location.search).get("weiter") === "1") gehe(stelle);
+    // E-672: Die Seite öffnet immer genau an seiner Stelle. Die Schritte davor liegen in der Liste des Browsers, damit „Zurück“ einen Schritt zurückgeht.
+    if (stelle) for (const s of FOLGE.slice(1, FOLGE.indexOf(stelle) + 1)) if (s !== "name" || art !== "bestand") try { window.history.pushState({ phasenSchritt: s }, ""); } catch { /* egal */ }
     return () => window.removeEventListener("popstate", h);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.scrollTo({ top: 0, behavior: "auto" }); kopf.current?.focus({ preventScroll: true }); }, [schritt, !!lauf]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -493,6 +511,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   const starten = async () => {
     if (sendet) return;
     if (nurSchau) { setFehler(T.vorschau); return; }
+    if (team) { setFehler(PRUEF_TEAM_UNTERSCHRIFT); return; }
     if (!sicht.annahmeBereit) { setFehler(sicht.gesperrtGrund || A.gesperrt); return; }
     if ((!sofort && !S.widerruf.aus) || !sig.da || !sig.eingabe) {
       setZeigeFehlt(true); setFehler(!sig.da ? A.unterschrift.fehlt : "Bitte setzen Sie noch den Haken.");
@@ -535,7 +554,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   return (
     <div className="ph-seite" data-fiaon="pruefung-phasen" data-schritt={lauf ? `lauf-${lauf.art}` : schritt}>
       <header className="ph-kopf">
-        <div className="ph-kopf-zeile"><p className="ph-marke">FIAON <i>Global</i></p><p className="ph-sicher"><Schloss />{T.sicher}</p></div>
+        <div className="ph-kopf-zeile"><p className="ph-marke">FIAON <i>Global</i></p><p className="ph-sicher" data-fiaon="pruef-gespeichert" data-stand={gespeichert}>{gespeichert === "gespeichert" ? <><Haken groesse={13} />Automatisch gespeichert</> : gespeichert === "offen" ? "Speichert, sobald Sie wieder Netz haben" : <><Schloss />{T.sicher}</>}</p></div>
         <ol className="ph-leiste" aria-label="Ihre Schritte">
           <li className="da"><span className="ph-leiste-strich" aria-hidden="true" /><span className="ph-leiste-text">{T.anfrage}</span></li>
           {PRUEF_LEISTE.map((l, i) => { const da = i < nr, jetzt = i === nr, teil = da ? 1 : jetzt ? (lauf?.ergebnis ? Math.max(0.96, ANTEIL[schritt]) : ANTEIL[schritt]) : 0; return (
@@ -546,6 +565,8 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
 
       <main className="ph-mitte" ref={kopf} tabIndex={-1}>
         <input className="ph-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} name="firma_webseite" />
+        {nurSchau || team ? <p className="ph-willkommen intern" data-fiaon="pruef-intern">{nurSchau ? PRUEF_LEITUNG_HINWEIS : PRUEF_TEAM_HINWEIS}</p>
+          : willkommen && !lauf && <p className="ph-willkommen" role="status" data-fiaon="pruef-willkommen"><Haken />{PRUEF_WILLKOMMEN}</p>}
 
         {lauf ? (
           <section className="ph-karte" id={`phase-pruefung-${lauf.art}`} aria-label={`Prüfung ${PRUEF_LEISTE[Math.max(0, nr)].kurz}`}>
@@ -558,7 +579,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
             <h1 className="ph-titel">{sicht.kundeAnrede.replace(/,\s*$/, "")},<br />{T.start.titel.charAt(0).toLowerCase() + T.start.titel.slice(1)}</h1>
             <p className="ph-text gross">{T.start.text}</p>
             <ul className="ph-vorschau">{T.start.punkte.map((p, i) => <li key={p} style={{ animationDelay: `${0.35 + i * 0.12}s` }}><span>{i + 1}</span>{p}</li>)}</ul>
-            <button type="button" className="ph-knopf" onClick={() => gehe(stelle ?? "person")} data-fiaon="pruef-start">{wiederDa ? T.start.weiter : T.start.knopf}</button>
+            <button type="button" className="ph-knopf" onClick={() => gehe(weiterBei ?? "person")} data-fiaon="pruef-start">{weiterBei ? T.start.weiter : T.start.knopf}</button>
             <p className="ph-unter">{T.start.dauer}</p>
           </section>
         ) : schritt === "person" ? (
@@ -796,7 +817,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
             <div className="ph-leser-halter"><VertragsLeser v={S.vertrag} html={sicht.html} annehmen={{ knopf: "Zur Unterschrift", satz: "Ihre Prüfung starten Sie auf der Seite mit Ihrer Unterschrift.", onAnnehmen: () => document.getElementById("gaf-unterschrift")?.scrollIntoView({ block: "center" }) }} pdfs={sicht.vertragPdf ? [{ titel: "Vertrag (PDF)", href: sicht.vertragPdf }] : []} oeffner={leser} huelle="ph-leser" /></div>
 
             {F && <label className={`ph-schnell${ft ? " an" : ""}`} data-fiaon="pruef-fast-track"><input type="checkbox" checked={ft} onChange={(e) => setFt(e.target.checked)} /><Blitz /><span className="ph-schnell-text"><b>{T.unterschrift.schnell(schnellPreis)}</b><span>{pruefFastTrackText(staatHier)}</span><em>{ft ? T.unterschrift.schnellAn : T.unterschrift.schnellKnopf}</em></span><span className="ph-kasten" aria-hidden="true"><Haken /></span></label>}
-            <UnterschriftFeld key={`sig-${sicht.textHash}`} t={A.unterschrift} fehlt={zeigeFehlt && !sig.da} gesperrt={nurSchau} onAenderung={setSig} zusatz={<p className="ph-bestaetigung">{A.gelesenVorsatz} „{A.gelesen}“</p>} />
+            <UnterschriftFeld key={`sig-${sicht.textHash}`} t={A.unterschrift} fehlt={zeigeFehlt && !sig.da} gesperrt={nurSchau || team} onAenderung={setSig} zusatz={<p className="ph-bestaetigung">{A.gelesenVorsatz} „{A.gelesen}“</p>} />
             {!S.widerruf.aus && <label id="ph-sofort" className={`ph-zusatz ph-sofort${sofort ? " an" : ""}${zeigeFehlt && !sofort ? " fehlt" : ""}`}><input type="checkbox" checked={sofort} onChange={(e) => setSofort(e.target.checked)} /><span className="ph-kasten" aria-hidden="true"><Haken /></span><span>{A.sofort}</span></label>}
             <div className="ph-kosten" data-fiaon="pruef-kosten">{kosten.map((x) => <p key={x.slice(0, 24)}>{x}</p>)}</div>
             {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
@@ -809,6 +830,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
       <footer className="ph-fuss">
         <p>{T.hilfe} <a href={`tel:${hotline.tel}`}>{hotline.anzeige}</a></p>
         {!vorfuehrung && <p><a href="?ansicht=alles">{T.ansichtAlles}</a></p>}
+        {!vorfuehrung && <p>{PRUEF_SPEICHER_HINWEIS}</p>}
         {(schritt === "start" || schritt === "unterschrift") && <p>{ANGEBOT_AUFRUF_HINWEIS}</p>}
         <p>{T.rolle} FIAON LTD, London · <a href="/impressum?bereich=business">Impressum</a> · <a href="/datenschutz?bereich=business">Datenschutz</a></p>
       </footer>

@@ -84,6 +84,25 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-672 (30.12.2026): abgebrochen und genau dort weitermachen.
+    id: "2026-12-30-e672-weitermachen",
+    date: "2026-12-30",
+    category: "Neu",
+    title: "Global: Du siehst, wo der Kunde in seiner Prüfung steht, und machst genau dort weiter",
+    summary:
+      "Jede Eingabe in der Prüfung wird jetzt sofort gespeichert. Verlässt ein Kunde die Seite, macht er später genau dort weiter, auch auf einem anderen Gerät. Du siehst denselben Stand wie er.",
+    changes: [
+      "Unter „Offene Angebote“ und auf der Firmenkarte steht „So weit ist der Kunde“: der Schritt, was noch fehlt und wann er zuletzt da war.",
+      "„Prüfung fertigstellen“ öffnet genau die offene Stelle, mit allem, was der Kunde schon eingetragen hat.",
+      "Verlässt dein Kunde die Seite mittendrin, bekommst du wenige Minuten später eine Aufgabe mit dem Schritt, der noch fehlt. Macht er weiter, wird sie von selbst auf den neuen Stand gebracht oder geschlossen.",
+      "Unterschreiben kann nur der Kunde selbst, an seinem Gerät.",
+    ],
+    howto: [
+      "Aufgabe öffnen → anrufen → „Prüfung fertigstellen“ → die offenen Fragen gemeinsam durchgehen.",
+      "Fehlt nur noch die Unterschrift: „Link kopieren“ und dem Kunden schicken. Er landet direkt bei der Unterschrift.",
+    ],
+  },
+  {
     // E-670 (30.12.2026): die Anrufliste im Back Office.
     id: "2026-12-30-e670-anrufliste",
     date: "2026-12-30",

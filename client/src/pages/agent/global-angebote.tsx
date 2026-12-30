@@ -60,6 +60,8 @@ import { KONTAKT_ERGEBNISSE, KONTAKT_TEXT, ANGEBOT_ART_TEXT, type KontaktErgebni
 import { sucheLesen, suchePasst, tagWort } from "@shared/fiaon-angebotsliste";
 import { KONTAKT_SPERRE_WORTE } from "@shared/fiaon-kontakt-sperre";
 import { useNeueSeite, useMeldung, Seitenkopf, Zahl, Dialog, zeigeFehler, istHandy, ohneBewegung } from "./office-neu/bausteine";
+import { PruefStandKarte, pruefStandKurz } from "@/components/pruef/PruefStandKarte";
+import type { PruefFortschritt } from "@shared/fiaon-pruef-stand";
 import "@/styles/office-rundgang.css";
 import "@/styles/office-raum-global-angebote.css";
 
@@ -75,6 +77,8 @@ interface Zeile {
   firmaId: number | null; cockpitLink: string | null;
   /** E-580: „Nicht mehr kontaktieren“ (Grund, seit, von) — die Zeile steht dann unten. */
   kontaktSperre?: string | null;
+  /** E-672: wie weit der Kunde in seiner Prüfung ist (fehlt es: anderes Angebot oder alter Server). */
+  fortschritt?: PruefFortschritt | null;
 }
 type Zustand = "laedt" | "ok" | "kein_zugriff" | "fehler";
 type Gruppe = "eingereicht" | "offen" | "beendet";
@@ -899,6 +903,7 @@ function Innen() {
                               <span className="on-zeile-text">
                                 <b>{anzeigeName(z)}</b>
                                 <small>{gueltigKurz(z, heute)} · zuletzt: {le ? ergebnisText(le) : "noch kein Ergebnis"}</small>
+                                {z.fortschritt && (z.fortschritt.begonnen || z.fortschritt.zuletztAm) && gruppeVon(z) === "offen" && <small className="r-global-angebote-stand" data-fiaon="ga-stand"><i className={`on-punkt-farbe ${z.fortschritt.gerade ? "gruen" : "blau"}`} aria-hidden="true" />{z.fortschritt.gerade ? "Gerade auf der Seite · " : ""}{pruefStandKurz(z.fortschritt)}</small>}
                               </span>
                               <span className="on-zeile-meta r-global-angebote-marke">
                                 {zeilenMarke(z, heute)}
@@ -1024,6 +1029,7 @@ function Akte({ z, heute, tage, offen, form, setForm, sendet, fehler, fehlerWeg,
           </button>
         )}
       </div>
+      {z.fortschritt && !eingereicht && <PruefStandKarte f={z.fortschritt} name={z.kunde} />}
       {(!tel || !z.email || !karte) && (
         <ul className="r-global-angebote-fehlt">
           {!tel && (z.email

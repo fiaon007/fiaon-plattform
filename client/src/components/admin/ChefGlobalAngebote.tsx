@@ -44,6 +44,7 @@
 //   · Reihenfolge: eingereicht (kürzeste Frist zuerst), offen (läuft zuerst ab), angenommen (jüngstes), beendet (zuletzt beendet).
 //   ?angebot=<Nummer> (Global-Lage, Kundenraum) öffnet „Alle“, damit der Sprung jedes Angebot findet. Geschäftspartner: Standard „Alle“.
 // ═══════════════════════════════════════════════════════════════════════════
+import { PruefStandKarte } from "@/components/pruef/PruefStandKarte";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { eur, datum, datumZeit, Geruest, Fehlermeldung, useDaten, API } from "./chef-teile";
 import { GeburtsdatumFeld } from "@/components/GeburtsdatumFeld";
@@ -356,6 +357,8 @@ type KapitalTeil = {
 };
 type KapitalAngebot = {
   art: "kapital"; id: number; ref: string; status: Angebot["status"]; fassung: string; kundeName: string; gueltigBis: string;
+  /** E-672: wie weit der Kunde in seiner Prüfung ist — derselbe Stand wie im Office und auf seiner Seite. */
+  fortschritt?: import("@shared/fiaon-pruef-stand").PruefFortschritt | null;
   link: string | null; vertragUrl: string; pruefberichtUrl: string | null; officeLink: string | null; auftragRef: string | null;
   angenommenAm: string | null; ip: string | null; textHash: string | null; fehlt: string[]; nacharbeitFehler: string | null;
   kunde: { email: string }; pruefbericht: { ampel: string } | null; buergin: { name: string };
@@ -541,6 +544,8 @@ function KapitalAngebotBlock({ a, aktion, busy, kopieren }: {
         {a.pruefberichtUrl && <a href={a.pruefberichtUrl} target="_blank" rel="noreferrer">Prüfbericht (PDF){a.pruefbericht ? ` · Ampel ${a.pruefbericht.ampel}` : ""}</a>}
         {a.officeLink && <a href={a.officeLink}>Auftrag im Office ({a.auftragRef})</a>}
       </div>
+      {/* Ungeöffnet steht schon als eigene Zeile am Angebot — die Karte kommt erst, wenn es einen Stand zu zeigen gibt. */}
+      {a.status === "offen" && a.fortschritt && (a.fortschritt.begonnen || a.fortschritt.zuletztAm) && <PruefStandKarte f={a.fortschritt} name={a.kundeName} />}
       {ergebnis && <p className={`cm-klartext ${ergebnis.rot ? "cg-rot" : "cg-gut"}`} data-kapital-pruefung-meldung>{ergebnis.text}</p>}
       {a.status === "eingereicht" && (
         <div className="cg-annahme" data-kapital-pruefung="eingereicht">

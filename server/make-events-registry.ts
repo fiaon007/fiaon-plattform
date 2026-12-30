@@ -1128,7 +1128,7 @@ export const MAKE_EVENT_REGISTRY: MakeEventDef[] = [
   {
     type: "global_pruef_erinnerung",
     label: "FIAON Global: Erinnerung an die offene Prüfung",
-    description: "E-667: höchstens eine Mail am Tag, solange die Prüfungsseite offen ist (8–20 Uhr, zur Uhrzeit der Anfrage): eine Stunde nach dem Abbruch, Tag 1 bis 5, die letzten zwei Tage der Reservierung, danach einmal sieben Tage länger. Der Knopf öffnet den offenen Schritt. Stopp bei Start, Antwort, Abmeldung, Kontakt-Sperre oder kein Interesse; Pause bei Termin, Gespräch oder anderer Mail am selben Tag. Schalter pruef_erinnerung_an (Vorgabe aus). Texte: shared/fiaon-pruef-erinnerung.ts; Versand: server/lib/fiaon-pruef-erinnerung.ts.",
+    description: "E-667: höchstens eine Mail am Tag, solange die Prüfungsseite offen ist (8–20 Uhr, zur Uhrzeit der Anfrage): eine Stunde nach dem Abbruch, Tag 1 bis 5, die letzten zwei Tage der Reservierung, danach einmal sieben Tage länger. Der Knopf öffnet den offenen Schritt. Stopp bei Start, Antwort, Abmeldung, Kontakt-Sperre oder kein Interesse; Pause bei Termin, Gespräch oder anderer Mail am selben Tag. Schalter pruef_erinnerung_an (Vorgabe aus). Texte: shared/fiaon-pruef-erinnerung.ts; Versand: server/lib/fiaon-pruef-erinnerung.ts. E-672: dazu die Mail zum Schritt, wenige Minuten nachdem jemand die Seite verlässt (Art abbruch_<schritt>, z. B. „Ihre Unterschrift fehlt noch“), höchstens zwei am Tag und je Schritt eine; Schalter pruef_abbruch_an (Vorgabe aus). Texte: shared/fiaon-pruef-stand.ts; Lauf: server/lib/fiaon-pruef-stand.ts.",
     customerBound: false,
     example: { email: "lead@beispiel.example", art: "tag1", betreff: "Ihre Prüfung wartet auf Sie", versandweg: "google" },
   },

@@ -15,11 +15,11 @@ import {
   ERINNERUNG_AB, ERINNERUNG_EVENT, ERINNERUNG_SCHALTER, ERINNERUNG_VORGABE as V, berlinTagStunde, erinnerungMail, erinnerungSchritt, erinnerungWahl,
   type ErinnerungArt, type ErinnerungSchritt,
 } from "@shared/fiaon-pruef-erinnerung";
-import { SELBST_PRUEFUNG_EVENT } from "@shared/fiaon-lead-selbst-pruefung";
+import { SELBST_PRUEFUNG_EVENT, type SelbstMail } from "@shared/fiaon-lead-selbst-pruefung";
 
 type Lauf = typeof sqlPool;
-const OFFICE_EVENT = "global_pruefmail_office";
-const JS = "js@fiaon.com", WELCOME = "welcome@fiaon.com";
+export const OFFICE_EVENT = "global_pruefmail_office";
+export const JS = "js@fiaon.com", WELCOME = "welcome@fiaon.com";
 
 let schema: Promise<void> | null = null;
 export function erinnerungSchema(): Promise<void> {
@@ -54,7 +54,7 @@ export function erinnerungSchema(): Promise<void> {
   return schema;
 }
 
-const einst = async (key: string, lauf: Lauf = sqlPool): Promise<string> => String(((await lauf`SELECT value FROM fiaon_settings WHERE key = ${key} LIMIT 1`.catch(() => [])) as any[])[0]?.value ?? "").trim();
+export const einst = async (key: string, lauf: Lauf = sqlPool): Promise<string> => String(((await lauf`SELECT value FROM fiaon_settings WHERE key = ${key} LIMIT 1`.catch(() => [])) as any[])[0]?.value ?? "").trim();
 export async function erinnerungAn(lauf: Lauf = sqlPool): Promise<boolean> { return ["1", "an", "true", "ja"].includes((await einst(ERINNERUNG_SCHALTER, lauf)).toLowerCase()); }
 export async function erinnerungSchalten(an: boolean): Promise<{ an: boolean; ab: string }> {
   await erinnerungSchema();
@@ -138,9 +138,9 @@ export async function erinnerungAufnehmen(ab: string, lauf: Lauf = sqlPool): Pro
 }
 
 // ── 2. Was spricht dagegen? ─────────────────────────────────────────────────
-type Zeile = {
+export type Zeile = {
   angebot_id: number; angebot_ref: string; anfrage_id: number | null; firma_id: number | null; postfach: string; absender_name: string | null; absender_agent: number | null;
-  an: string; start_am: Date; stunde: number; gesendet: { art: string; tag: string }[]; laeuft: Date | null; laeuft_art: string | null; fehler: number; verlaengert_am: Date | null;
+  an: string; start_am: Date; stunde: number; gesendet: { art: string; tag: string; am?: string }[]; laeuft: Date | null; laeuft_art: string | null; fehler: number; verlaengert_am: Date | null; stopp_am?: Date | null; stopp_grund?: string | null;
 };
 async function hindernis(z: Zeile, status: string, jetzt: Date, lauf: Lauf): Promise<{ stopp: string } | { pause: string } | null> {
   if (status === "eingereicht" || status === "angenommen") return { stopp: "Prüfung gestartet" };
@@ -174,10 +174,10 @@ async function hindernis(z: Zeile, status: string, jetzt: Date, lauf: Lauf): Pro
   if (!tuer.ok) return /werbesperre|unzustellbar|kontakt-sperre/i.test(String(tuer.grund)) ? { stopp: String(tuer.grund) } : { pause: `Tür: ${tuer.grund}` };
   return null;
 }
-/** Hat er seit der Prüf-Mail geschrieben? Fragt beide Postfächer direkt — eine Störung heißt warten, nie senden. */
-async function hatGeantwortet(z: Zeile): Promise<boolean> {
+/** Hat er seit der Prüf-Mail (oder seit `ab`) geschrieben? Fragt beide Postfächer direkt — eine Störung heißt warten, nie senden. */
+export async function hatGeantwortet(z: Pick<Zeile, "an" | "start_am">, ab: Date = new Date(z.start_am)): Promise<boolean> {
   const { leadGmail } = await import("./fiaon-global-lead-post");
-  const q = `from:${z.an} after:${Math.floor(new Date(z.start_am).getTime() / 1000)} -in:trash -subject:(abwesenheit OR abwesend OR "automatische antwort" OR "out of office")`;
+  const q = `from:${z.an} after:${Math.floor(ab.getTime() / 1000)} -in:trash -subject:(abwesenheit OR abwesend OR "automatische antwort" OR "out of office")`;
   const treffer = await Promise.all([JS, WELCOME].map((p) => leadGmail().suchen(p, q, 1)));
   return treffer.some((t) => t.length > 0);
 }
@@ -221,6 +221,9 @@ export async function selbstWiederOeffnen(token: string): Promise<{ status: numb
 
 // ── 3. Eine Mail ────────────────────────────────────────────────────────────
 async function schrittVon(a: any): Promise<ErinnerungSchritt> {
+  // E-672: Mit den neuen Texten nennt auch die tägliche Mail den genauen Schritt; ohne bleibt sie Wort für Wort die freigegebene.
+  const ST = await import("./fiaon-pruef-stand");
+  if (await ST.abbruchAn()) return (await ST.standDerSeite(a)).schritt;
   const { kapitalCDatenAus } = await import("./fiaon-global-angebot-kapital-c");
   const { pruefDatenDerZeile } = await import("./fiaon-pruef-daten");
   const k = kapitalCDatenAus(a).kunde as { geburtsdatum?: string; strasse?: string; ort?: string }, p = pruefDatenDerZeile(a);
@@ -229,7 +232,7 @@ async function schrittVon(a: any): Promise<ErinnerungSchritt> {
 export type ErinnerungErgebnis = { ergebnis: "gesendet" | "wartet" | "gestoppt" | "fehler"; grund: string; art?: ErinnerungArt };
 export async function erinnerungPruefen(z: Zeile, jetzt: Date, opt: { lauf?: Lauf; nurSchauen?: boolean } = {}): Promise<ErinnerungErgebnis> {
   const lauf = opt.lauf ?? sqlPool;
-  const { angebotLesen, angebotTokenErzeugen, angebotKundenPfad, angebotStatusAus } = await import("./fiaon-global-angebot");
+  const { angebotLesen, angebotStatusAus } = await import("./fiaon-global-angebot");
   const a = await angebotLesen({ ref: z.angebot_ref });
   const stopp = async (grund: string): Promise<ErinnerungErgebnis> => { if (!opt.nurSchauen) await erinnerungStoppen(z.angebot_id, grund); return { ergebnis: "gestoppt", grund }; };
   if (!a) return stopp("Prüfungsseite gibt es nicht mehr");
@@ -246,59 +249,91 @@ export async function erinnerungPruefen(z: Zeile, jetzt: Date, opt: { lauf?: Lau
   if (opt.nurSchauen) return { ergebnis: "wartet", grund: "wäre jetzt dran", art: wahl.art };
   if (await hatGeantwortet(z)) return stopp("hat geantwortet");
 
-  const LP = await import("./fiaon-global-lead-post"), SP = await import("./fiaon-lead-selbst-pruefung");
-  const ausJs = z.postfach === JS;
-  const justin = ausJs ? await LP.leadGmail().absender() : null;
-  if (ausJs && !justin) return { ergebnis: "wartet", grund: "Unterschrift gerade nicht lesbar", art: wahl.art };
+  const absender = await absenderLesen(z);
+  if (!absender) return { ergebnis: "wartet", grund: "Unterschrift gerade nicht lesbar", art: wahl.art };
   // Beansprucht, bevor etwas geschieht: Zwei Läufe schicken nie dieselbe Mail.
-  const [frei] = (await lauf`UPDATE fiaon_pruef_erinnerung SET laeuft = NOW(), laeuft_art = ${wahl.art}, updated_at = NOW() WHERE angebot_id = ${z.angebot_id} AND laeuft IS NULL AND stopp_am IS NULL RETURNING angebot_id`) as any[];
-  if (!frei) return { ergebnis: "wartet", grund: "ein anderer Lauf sendet gerade", art: wahl.art };
-  const loslassen = (mitFehler: boolean) => lauf`UPDATE fiaon_pruef_erinnerung SET laeuft = NULL, laeuft_art = NULL, fehler = fehler + ${mitFehler ? 1 : 0}, updated_at = NOW() WHERE angebot_id = ${z.angebot_id}`;
+  if (!(await beanspruchen(z.angebot_id, wahl.art, lauf))) return { ergebnis: "wartet", grund: "ein anderer Lauf sendet gerade", art: wahl.art };
   if (wahl.art === "wieder_offen") {
     const neu = await pruefungWiederOeffnen(z.angebot_id, V.wiederTage, "Prüf-Erinnerung", jetzt);
-    if (!neu) { await loslassen(false); return stopp("Seite ließ sich nicht wieder öffnen"); }
+    if (!neu) { await loslassen(z.angebot_id, false, lauf); return stopp("Seite ließ sich nicht wieder öffnen"); }
     bis = neu; await lauf`UPDATE fiaon_pruef_erinnerung SET verlaengert_am = NOW() WHERE angebot_id = ${z.angebot_id}`;
   }
+  const r = await pruefMailSenden(z, a, {
+    art: wahl.art, schritt, bis, jetzt, lauf, absender, von: "Prüf-Erinnerung", satz: "Sie bekommen diese Erinnerung, weil Sie Ihre Prüfung bei FIAON Global angefragt haben.",
+    mail: (e) => erinnerungMail(wahl.art, { ...e, schritt }),
+    zeile: (betreff) => `Erinnerung an die offene Prüfung ${z.angebot_ref}: „${betreff}“ (E-667).${schritt === "start" ? "" : " Er hat schon angefangen, jetzt anrufen lohnt sich."}`,
+  });
+  return { ...r, art: wahl.art };
+}
+
+// ── 3b. Der eine Versand: tägliche Erinnerung und „genau hier weitermachen“ (E-672) ──────────
+type Unterschrift = { name?: string; signaturHtml: string; signaturText: string };
+export type Absender = { justin: Unterschrift | null };
+/** Aus js@ unterschreibt Justin mit der Signatur seines Postfachs — ist sie gerade nicht lesbar, wartet die Mail. */
+export async function absenderLesen(z: Pick<Zeile, "postfach">): Promise<Absender | null> {
+  if (z.postfach !== JS) return { justin: null };
+  const justin = await (await import("./fiaon-global-lead-post")).leadGmail().absender();
+  return justin ? { justin } : null;
+}
+export async function beanspruchen(id: number, art: string, lauf: Lauf = sqlPool, auchGestoppt = false): Promise<boolean> {
+  const r = (await lauf`UPDATE fiaon_pruef_erinnerung SET laeuft = NOW(), laeuft_art = ${art}, updated_at = NOW() WHERE angebot_id = ${id} AND laeuft IS NULL AND (${auchGestoppt} OR stopp_am IS NULL) RETURNING angebot_id`) as any[];
+  return r.length > 0;
+}
+export const loslassen = (id: number, mitFehler: boolean, lauf: Lauf = sqlPool) => lauf`UPDATE fiaon_pruef_erinnerung SET laeuft = NULL, laeuft_art = NULL, fehler = fehler + ${mitFehler ? 1 : 0}, updated_at = NOW() WHERE angebot_id = ${id}`;
+export interface PruefMailBasis { jetzt: Date; anredeName: string; link: string; bisText: string; terminLink: string | null; vorgang: string; ansprechperson: string | null }
+export async function pruefMailBauen(z: Zeile, a: any, o: { art: string; bis: string; jetzt: Date; lauf: Lauf; mail: (e: PruefMailBasis) => SelbstMail }): Promise<{ mail: SelbstMail; funde: string[] }> {
+  const LP = await import("./fiaon-global-lead-post"), SP = await import("./fiaon-lead-selbst-pruefung");
+  const { angebotTokenErzeugen, angebotKundenPfad } = await import("./fiaon-global-angebot");
   const { kapitalCDatenAus } = await import("./fiaon-global-angebot-kapital-c");
   const { leadAnredeZeile } = await import("@shared/fiaon-global-lead-texte");
+  const ausJs = z.postfach === JS;
   const k = kapitalCDatenAus(a).kunde as { anrede?: string; vorname?: string; nachname?: string };
   const anredeName = leadAnredeZeile([k.anrede === "Herr" || k.anrede === "Frau" ? k.anrede : "", k.vorname ?? "", k.nachname ?? ""].filter(Boolean).join(" "), "de").replace(/^Guten Tag\s*/, "").replace(/,\s*$/, "").trim();
-  const token = angebotTokenErzeugen(z.angebot_ref, bis);
-  const link = absoluteUrl(`${ausJs ? SP.selbstSeitenPfad(token) : angebotKundenPfad(token)}?weiter=1&e=${wahl.art}`);
+  const token = angebotTokenErzeugen(z.angebot_ref, o.bis);
+  const link = absoluteUrl(`${ausJs ? SP.selbstSeitenPfad(token) : angebotKundenPfad(token)}?weiter=1&e=${o.art}`);
   let terminLink: string | null = null;
-  if (z.anfrage_id) terminLink = (await (await import("./fiaon-lead-weg")).leadCodeSichern(z.anfrage_id, { firmaId: z.firma_id, lauf }).catch(() => null))?.url ?? null;
+  if (z.anfrage_id) terminLink = (await (await import("./fiaon-lead-weg")).leadCodeSichern(z.anfrage_id, { firmaId: z.firma_id, lauf: o.lauf }).catch(() => null))?.url ?? null;
   const gl = await LP.gespraechsLageLesen();
-  const mail = erinnerungMail(wahl.art, { jetzt, anredeName, schritt, link, bisText: SP.tagLang(bis), terminLink, vorgang: z.angebot_ref, ansprechperson: ausJs ? (gl.justin ? null : gl.name) : z.absender_name });
-  const funde = await LP.leadMailPruefen(SP.selbstMailAlsLeadMail(mail));
+  const mail = o.mail({ jetzt: o.jetzt, anredeName, link, bisText: SP.tagLang(o.bis), terminLink, vorgang: z.angebot_ref, ansprechperson: ausJs ? (gl.justin ? null : gl.name) : z.absender_name });
+  return { mail, funde: await LP.leadMailPruefen(SP.selbstMailAlsLeadMail(mail)) };
+}
+/** Baut, prüft (Wortwand), sendet, bucht und protokolliert. Der Anspruch (beanspruchen) liegt beim Aufrufer. */
+export async function pruefMailSenden(z: Zeile, a: any, o: {
+  art: string; schritt: string; bis: string; jetzt: Date; lauf: Lauf; absender: Absender; von: string; satz: string;
+  mail: (e: PruefMailBasis) => SelbstMail; zeile: (betreff: string) => string;
+}): Promise<{ ergebnis: "gesendet" | "fehler"; grund: string }> {
+  const { lauf } = o; const { justin } = o.absender;
+  const LP = await import("./fiaon-global-lead-post"), SP = await import("./fiaon-lead-selbst-pruefung");
+  const { mail, funde } = await pruefMailBauen(z, a, o);
   if (funde.length) {
-    await loslassen(true); await erinnerungStoppen(z.angebot_id, `Wand: ${funde.join("; ").slice(0, 200)}`);
+    await loslassen(z.angebot_id, true, lauf); await erinnerungStoppen(z.angebot_id, `Wand: ${funde.join("; ").slice(0, 200)}`);
     const { alarmMelden } = await import("./fiaon-system-alarme");
-    await alarmMelden("pruef-erinnerung:wand", { quelle: "pruef-erinnerung", stufe: "rot", link: "/chef/s/lead-motor", anhaengen: true, titel: "Prüf-Erinnerung an der Wortwand", text: `${z.angebot_ref}, ${wahl.art}: ${funde.join("; ").slice(0, 300)}` }, lauf).catch(() => null);
-    return { ergebnis: "fehler", grund: `Wand: ${funde.join("; ")}`, art: wahl.art };
+    await alarmMelden("pruef-erinnerung:wand", { quelle: "pruef-erinnerung", stufe: "rot", link: "/chef/s/lead-motor", anhaengen: true, titel: "Prüf-Erinnerung an der Wortwand", text: `${z.angebot_ref}, ${o.art}: ${funde.join("; ").slice(0, 300)}` }, lauf).catch(() => null);
+    return { ergebnis: "fehler", grund: `Wand: ${funde.join("; ")}` };
   }
   const { visitenkarteFuerAgent } = await import("@shared/fiaon-visitenkarte");
-  const karte = !ausJs && z.absender_agent ? visitenkarteFuerAgent(z.absender_agent) : null;
+  const karte = !justin && z.absender_agent ? visitenkarteFuerAgent(z.absender_agent) : null;
   const name = justin?.name ?? `${karte?.name ?? z.absender_name ?? "Ihr Team"} · FIAON Global`;
   const unterschrift = justin ?? { signaturHtml: `<p style="margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#25364f;"><b>${karte?.name ?? z.absender_name ?? "Ihr Team"}</b><br><span style="font-size:14px;color:#56657f;">${karte?.rolle.de ? `${karte.rolle.de}, ` : ""}FIAON Global</span></p>`, signaturText: `${karte?.name ?? z.absender_name ?? "Ihr Team"}\nFIAON Global` };
   const aus = erinnerungAusLink(z.angebot_id);
-  const { html, text } = await SP.selbstMailHtml(mail, unterschrift, "Sie bekommen diese Erinnerung, weil Sie Ihre Prüfung bei FIAON Global angefragt haben.", aus);
+  const { html, text } = await SP.selbstMailHtml(mail, unterschrift, o.satz, aus);
   try {
     const g = await LP.leadGmail().senden(z.postfach, { vonName: name, an: z.an, betreff: mail.betreff, text, html, abmeldenUrl: aus, ...(karte?.email ? { antwortAn: { email: karte.email, name: karte.name } } : {}) });
-    await buchen(z, wahl.art, jetzt, lauf);
+    await buchen(z, o.art, o.jetzt, lauf);
     if (z.anfrage_id) await LP.leadPostMerken(z.anfrage_id, { richtung: "aus", art: "pruef_erinnerung", gmailId: g.id, threadId: g.threadId || g.id, betreff: mail.betreff, auszug: text }, lauf);
-    await LP.leadCockpitZeile(z.firma_id, "lead_mail", `Erinnerung an die offene Prüfung ${z.angebot_ref}: „${mail.betreff}“ (E-667).${schritt === "start" ? "" : " Er hat schon angefangen, jetzt anrufen lohnt sich."}`, lauf);
+    await LP.leadCockpitZeile(z.firma_id, "lead_mail", o.zeile(mail.betreff), lauf);
     const { mailProtokoll } = await import("./fiaon-mail-log");
-    await mailProtokoll({ event: ERINNERUNG_EVENT, empfaenger: z.an, status: "versandt", ausgeloestVon: "Prüf-Erinnerung", payload: { versandweg: "google", postfach: z.postfach, angebot: z.angebot_ref, anfrage_id: z.anfrage_id, firma_id: z.firma_id, art: wahl.art, schritt, betreff: mail.betreff, gmail_id: g.id } }, lauf).catch(() => {});
-    return { ergebnis: "gesendet", grund: mail.betreff, art: wahl.art };
+    await mailProtokoll({ event: ERINNERUNG_EVENT, empfaenger: z.an, status: "versandt", ausgeloestVon: o.von, payload: { versandweg: "google", postfach: z.postfach, angebot: z.angebot_ref, anfrage_id: z.anfrage_id, firma_id: z.firma_id, art: o.art, schritt: o.schritt, betreff: mail.betreff, gmail_id: g.id } }, lauf).catch(() => {});
+    return { ergebnis: "gesendet", grund: mail.betreff };
   } catch (e: any) {
     const wie = (await import("./fiaon-radar")).radarSendeFehlerArt(e), grund = String(e?.message ?? e).slice(0, 200);
-    console.error(`[PRUEF-ERINNERUNG] ${z.angebot_ref} ${wahl.art} (${wie}):`, grund);
+    console.error(`[PRUEF-ERINNERUNG] ${z.angebot_ref} ${o.art} (${wie}):`, grund);
     // „unklar“ (Netz riss ab): Die Mail kann hinausgegangen sein. Der Anspruch bleibt stehen, der nächste Lauf bucht sie als gesendet — lieber eine zu wenig als zweimal dieselbe.
-    if (wie !== "unklar") { await loslassen(wie === "mail"); if (wie === "mail" && z.fehler >= 2) await erinnerungStoppen(z.angebot_id, `dreimal nicht gesendet: ${grund.slice(0, 120)}`); }
-    return { ergebnis: "fehler", grund, art: wahl.art };
+    if (wie !== "unklar") { await loslassen(z.angebot_id, wie === "mail", lauf); if (wie === "mail" && z.fehler >= 2) await erinnerungStoppen(z.angebot_id, `dreimal nicht gesendet: ${grund.slice(0, 120)}`); }
+    return { ergebnis: "fehler", grund };
   }
 }
-async function buchen(z: Pick<Zeile, "angebot_id">, art: string, jetzt: Date, lauf: Lauf): Promise<void> {
+export async function buchen(z: Pick<Zeile, "angebot_id">, art: string, jetzt: Date, lauf: Lauf): Promise<void> {
   await lauf`UPDATE fiaon_pruef_erinnerung SET gesendet = gesendet || ${lauf.json([{ art, tag: berlinTagStunde(jetzt).tag, am: jetzt.toISOString() }] as any)}, laeuft = NULL, laeuft_art = NULL, fehler = 0, stand = ${`gesendet: ${art}`}, updated_at = NOW() WHERE angebot_id = ${z.angebot_id}`;
 }
 
@@ -311,7 +346,7 @@ export async function erinnerungLauf(jetzt: Date = new Date()): Promise<{ aus: b
   const erg = { ...nichts, aus: false };
   erg.aufgenommen = await erinnerungAufnehmen(await einst(ERINNERUNG_AB));
   // Hängende Versuche (Neustart, Netz): gelten als gesendet.
-  for (const h of (await sqlPool`SELECT angebot_id, laeuft, laeuft_art FROM fiaon_pruef_erinnerung WHERE laeuft < NOW() - INTERVAL '30 minutes' AND stopp_am IS NULL`) as any[]) await buchen(h, String(h.laeuft_art ?? "unklar"), new Date(h.laeuft), sqlPool);
+  for (const h of (await sqlPool`SELECT angebot_id, laeuft, laeuft_art FROM fiaon_pruef_erinnerung WHERE laeuft < NOW() - INTERVAL '30 minutes'`) as any[]) await buchen(h, String(h.laeuft_art ?? "unklar"), new Date(h.laeuft), sqlPool);
   const { stunde, tag } = berlinTagStunde(jetzt);
   if (stunde < V.stundeVon || stunde >= V.stundeBis) return erg;
   const [z] = (await sqlPool`SELECT COUNT(*)::int AS n FROM fiaon_mail_log WHERE event = ${ERINNERUNG_EVENT} AND status = 'versandt' AND (created_at AT TIME ZONE 'Europe/Berlin')::date = ${tag}::date`) as any[];

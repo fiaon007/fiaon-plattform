@@ -1,0 +1,20 @@
+/* E-672: „So weit ist der Kunde“ — ruhig, erbt Schrift und Farbe des Raums, Farbe nur im Weg-Balken und am Live-Punkt. */
+.psk { margin: 16px 0; padding: 16px 18px; border: 1px solid rgba(18, 40, 74, .12); border-radius: 16px; background: #fff; color: #12284a; }
+.psk header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.psk h3 { margin: 0; font-size: 14px; font-weight: 500; color: #56657f; letter-spacing: 0; text-transform: none; }
+.psk p { margin: 6px 0 0; }
+.psk-stand { font-size: 17px; line-height: 1.35; } .psk-stand b { font-weight: 600; }
+.psk-weg { display: flex; gap: 4px; margin: 12px 0 10px; padding: 0; list-style: none; }
+.psk-weg li { flex: 1; height: 5px; border-radius: 3px; background: rgba(18, 40, 74, .1); }
+.psk-weg li.da { background: #1d4ed8; } .psk-weg li.jetzt { background: linear-gradient(90deg, #1d4ed8 50%, rgba(29, 78, 216, .22) 50%); }
+.psk-leise { font-size: 13.5px; line-height: 1.5; color: #56657f; }
+.psk-link { overflow-wrap: anywhere; user-select: all; }
+.psk-live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: #14663f; } .psk-live i { width: 8px; height: 8px; border-radius: 50%; background: #1f9d61; animation: psk-puls 1.8s ease-in-out infinite; }
+@keyframes psk-puls { 50% { opacity: .35; } }
+.psk-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.psk-knoepfe a, .psk-knoepfe button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; text-decoration: none; }
+/* Das Office färbt Links selbst ein (stärkere Regel) — die Schrift auf dem dunklen Knopf muss weiß bleiben. */
+.psk .psk-knoepfe a, .psk .psk-knoepfe a:hover, .psk .psk-knoepfe a:visited { border: 1px solid #12284a; background: #12284a; color: #fff !important; } .psk-knoepfe button { border: 1px solid rgba(18, 40, 74, .22); background: #fff; color: #12284a; }
+.psk-knoepfe a:focus-visible, .psk-knoepfe button:focus-visible { outline: 3px solid rgba(40, 141, 250, .5); outline-offset: 2px; }
+@media (max-width: 520px) { .psk-knoepfe > * { flex: 1 1 100%; } }
+@media (prefers-reduced-motion: reduce) { .psk-live i { animation: none; } }

@@ -88,6 +88,7 @@
 // DATENSCHUTZ: Das Repo ist öffentlich (E-242) — hier stehen KEINE Kundendaten. Alles Persönliche kommt aus der privaten
 // Angebotsdatei in die Datenbank (fiaon_global_angebote.kunde / .parameter) und nur über den persönlichen Link auf die Seite.
 // ═══════════════════════════════════════════════════════════════════════════
+import type { PruefStandSicht } from "./fiaon-pruef-stand";
 import { OHNE_WIDERRUF, ohneWiderruf, ohneWiderrufTausch } from "./fiaon-kapital-ohne-widerruf";
 import { FIAON_FIRMA, hotlinesTextStand } from "./fiaon-firma";
 import { GLOBAL_KAPITAL_FREI, globalAgentVertrag } from "./fiaon-global";
@@ -3457,4 +3458,8 @@ export interface KapitalCKundenSicht {
     staat?: string; leistungen?: { konto: true; karte: boolean } | null; honorarTage?: number | null;
     zahlen?: { umsatz: string; einkommen: string; kredite: boolean; rateEur: number | null; restEur: number | null } | null;
   };
+  /** E-672: der gespeicherte Stand — genau die Stelle, an der es weitergeht, und alles, was schon getippt ist (shared/fiaon-pruef-stand.ts). */
+  stand?: PruefStandSicht | null;
+  /** E-672: Jemand aus dem Team schaut mit seiner Anmeldung: ausfüllen ja, unterschreiben nie. */
+  teamSitzung?: boolean;
 }

@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-672: Prüfung abgebrochen und genau dort weitermachen
+- **Ausfall:** Wer die Prüfung mittendrin verließ, fand auf einem anderen Gerät leere Felder vor. Der Wunschname lag nur im eigenen Browser, das Team sah nicht, bei welchem Schritt jemand steht, und erfuhr von einem Abbruch erst am nächsten Tag.
+- **Ursache:** Der Server merkte sich nur fertig geprüfte Schritte. Halb Ausgefülltes und die Stelle auf der Seite gab es nur im Browser-Speicher, die Listen im Office kannten nur „offen“ oder „eingereicht“.
+- **Neu für den Kunden:** Jede Eingabe wird automatisch gespeichert, auch die letzte vor dem Schließen. Der Link führt auf jedem Gerät an die offene Stelle. Gilt für die geführte Prüfung und für die älteren Seiten, auf denen alles untereinander steht.
+- **Neu fürs Team:** „So weit ist der Kunde“ unter „Offene Angebote“, auf der Firmenkarte und im Chefbüro, überall derselbe Stand, mit „Prüfung fertigstellen“ und „Link kopieren“. Verlässt ein Kunde die Seite mittendrin, bekommt die zuständige Person wenige Minuten später eine Aufgabe; sie schließt sich, wenn der Kunde startet.
+- **Mail zum Schritt:** elf Texte, je offener Schritt einer, wenige Minuten nach dem Verlassen, höchstens zwei am Tag und je Schritt eine, abgestimmt mit der täglichen Erinnerung (E-667). Hinter `pruef_abbruch_an`, Vorgabe AUS.
+- **Sicher:** Nie gespeichert werden der Code aus der SMS und die Unterschrift. Der Entwurf berührt den Vertrag nicht und wird mit dem Start oder dem Ende der Seite gelöscht. Eine Mitarbeiter-Anmeldung darf mitausfüllen, aber nicht unterschreiben; Leitung und Vorführung speichern nichts.
+- **Abnahme:** `scripts/pruef-e672-weitermachen.ts` (298), `scripts/pruef-e672-browser.mjs` (beide Seitenarten, nach jedem Schritt Gerätewechsel), die Prüfstände von E-597 bis E-670, Wortwand, tsc 183, vite build.
+- **Wo:** `shared/fiaon-pruef-stand.ts`, `server/lib/fiaon-pruef-stand.ts`, `client/src/lib/pruef-stand.ts`, `client/src/components/pruef/PruefStandKarte.tsx`, `client/src/pages/business-pruefung-phasen.tsx`, `client/src/pages/business-angebot-kapital-c.tsx`, `client/src/pages/agent/global-angebote.tsx`, `client/src/pages/agent/firmen-angebot.tsx`, `client/src/components/admin/ChefGlobalAngebote.tsx`, `server/routes/fiaon-global-angebot.ts`, `server/routes/fiaon-firmen.ts`.
+
 ## 30.12.2026 — E-671: Nach dem Telefonat die Prüfung schicken
 - **Was:** Neue Liste im Lead-Motor unter „Lead-Mails von Justin“: alle, die am Telefon Interesse hatten oder ein Gespräch geführt haben und noch keine Prüfungsseite besitzen, mit der letzten Gesprächsnotiz. Lesen, ankreuzen, „Senden“; niemand ist vorausgewählt. Die Mail dankt für das Telefonat statt für die Anfrage.
 - **Warum:** Wer nach dem Telefonat keine Seite bekam, stand auf keiner Liste. Das Willkommen ließ ihn aus (zu alt), das Office legte die Seite nur an, wenn jemand daran dachte.

@@ -81,11 +81,44 @@ router.get("/global/angebot/:token", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "private, no-store");
     res.status(erg.status).json(erg.body);
     aufrufMerken(req, art, erg.status);
+    // E-667: Klick aus einer Erinnerung (?e=<Mail>) — für die Auswertung, welche Mail zieht. Das Chefbüro zählt nicht mit.
+    if (req.query.e && erg.status === 200 && !istLeitung(req)) void import("../lib/fiaon-pruef-erinnerung").then((m) => m.erinnerungKlick(String(req.params.token).split(".")[0], req.query.e)).catch(() => {});
   } catch (err) {
     console.error("[FIAON-ANGEBOT] lesen:", err);
     res.status(500).json({ ok: false, error: "Das Angebot lässt sich gerade nicht laden — bitte versuchen Sie es gleich noch einmal." });
     aufrufMerken(req, art, 500);
   }
+});
+
+// E-667: Eine abgelaufene Prüfung öffnet der Kunde selbst einmal für sieben Tage — statt „schreiben Sie uns“.
+router.post("/global/angebot/:token/wieder-oeffnen", async (req: Request, res: Response) => {
+  try {
+    if (istLeitung(req)) return res.status(409).json({ ok: false, error: "Vorschau der Leitung: Hier wird nichts geändert." });
+    const { selbstWiederOeffnen } = await import("../lib/fiaon-pruef-erinnerung");
+    const erg = await selbstWiederOeffnen(String(req.params.token));
+    res.setHeader("Cache-Control", "private, no-store");
+    res.status(erg.status).json(erg.body);
+  } catch (err) {
+    console.error("[FIAON-ANGEBOT] wieder-oeffnen:", err);
+    res.status(500).json({ ok: false, error: "Das hat gerade nicht geklappt. Bitte versuchen Sie es gleich noch einmal." });
+  }
+});
+// E-667: „Keine Erinnerungen mehr“ — GET zeigt einen Knopf (Virenscanner öffnen Links von selbst), POST beendet (auch der Ein-Klick-Knopf des Mailprogramms, RFC 8058).
+const ausSeite = (titel: string, text: string, knopf = "") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${titel} · FIAON Global</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(180deg,#dfeaff,#f7faff);font:17px/1.6 Inter,-apple-system,"Segoe UI",Arial,sans-serif;color:#0b1c36}main{max-width:440px;margin:20px;padding:36px 30px;background:#fff;border-radius:22px;box-shadow:0 40px 80px -50px rgba(11,28,54,.6)}h1{margin:0 0 12px;font-size:28px;line-height:1.2;font-weight:300}p{margin:0;color:#45556f}button{width:100%;min-height:54px;margin-top:26px;border:0;border-radius:27px;background:#1d4ed8;color:#fff;font:inherit;font-weight:500;cursor:pointer}</style></head><body><main><h1>${titel}</h1><p>${text}</p>${knopf}</main></body></html>`;
+router.get("/global/pruef-erinnerung/aus/:token", async (req: Request, res: Response) => {
+  const { erinnerungAusLesen } = await import("../lib/fiaon-pruef-erinnerung");
+  res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "private, no-store");
+  if (!erinnerungAusLesen(req.params.token)) return res.status(400).send(ausSeite("Dieser Link ist unvollständig", "Antworten Sie einfach mit „Stopp“ auf unsere E-Mail, das wirkt genauso."));
+  res.send(ausSeite("Keine Erinnerungen mehr?", "Ihre Prüfung bleibt geöffnet, Sie bekommen nur keine E-Mails mehr dazu.", '<form method="post"><button type="submit">Erinnerungen beenden</button></form>'));
+});
+router.post("/global/pruef-erinnerung/aus/:token", async (req: Request, res: Response) => {
+  const { erinnerungAusLesen, erinnerungStoppen } = await import("../lib/fiaon-pruef-erinnerung");
+  res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "private, no-store");
+  const id = erinnerungAusLesen(req.params.token);
+  try {
+    if (!id || !(await erinnerungStoppen(id, "abgemeldet"))) return res.status(400).send(ausSeite("Dieser Link ist unvollständig", "Antworten Sie einfach mit „Stopp“ auf unsere E-Mail, das wirkt genauso."));
+    res.send(ausSeite("Erledigt.", "Sie bekommen keine Erinnerungen mehr zu Ihrer Prüfung. Sie bleibt für Sie geöffnet."));
+  } catch (err) { console.error("[PRUEF-ERINNERUNG] beenden:", err); res.status(500).send(ausSeite("Das hat gerade nicht geklappt", "Antworten Sie einfach mit „Stopp“ auf unsere E-Mail, das wirkt genauso.")); }
 });
 
 router.post("/global/angebot/:token/annehmen", async (req: Request, res: Response) => {

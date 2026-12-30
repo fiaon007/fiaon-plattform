@@ -687,6 +687,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   //    („versandt“, „faellig“) — der Wächter der Verkaufsläufe schlägt an, wenn fällige Mails 24 Stunden liegen bleiben.
   import('./lib/fiaon-crons').then(({ tageslauf }) => {
     tageslauf('lead_nachfass', async () => await (await import('./lib/fiaon-global-lead-post')).leadNachfassLauf(), 10 * 60 * 1000, { beimStartNach: 330_000 });
+    // E-667 (30.12.2026): die tägliche Erinnerung an offene Prüfungen (Schalter pruef_erinnerung_an, Vorgabe aus).
+    tageslauf('pruef_erinnerung', async () => { const r = await (await import('./lib/fiaon-pruef-erinnerung')).erinnerungLauf(); return !!(r.versandt || r.aufgenommen || r.gestoppt || r.fehler); }, 10 * 60 * 1000, { beimStartNach: 390_000, nurMitErgebnis: true });
   });
   // 🌐 … und Daniels Takt (E-476 Scheibe 5, Entscheidung 3A): die Lead-Meldung T1 an „Lead-Meldungen an“ nachholen, die Erinnerungen
   //    nach 15/60/120 Dienstminuten (Mo–Fr 9–18 Uhr), die Übersicht um 18:30 (werktags, Tagesmerker) und die Lead-Wächter im

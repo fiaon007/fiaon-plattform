@@ -1,0 +1,49 @@
+{
+  "name": "FIAON Global · Kapital · drei Fragen · Fassung 4 · Prüfung · WhatsApp",
+  "locale": "de_DE",
+  "is_optimized_for_quality": true,
+  "block_display_for_non_targeted_viewer": false,
+  "context_card": {
+    "title": "Ihre persönliche Prüfung",
+    "style": "PARAGRAPH_STYLE",
+    "button_text": "Weiter",
+    "content": ["Drei kurze Fragen, dann startet Ihre Prüfung direkt am Handy. Ihren Kapitalrahmen wählen Sie selbst. FIAON Global ist die Unternehmensberatung der FIAON LTD, London."]
+  },
+  "questions": [
+    { "type": "CUSTOM", "key": "vorhaben", "label": "Was planen Sie mit Ihrer US-Gesellschaft?", "options": [
+      { "key": "vorhaben_1", "value": "Finanzierung, auch für mein Unternehmen hier" },
+      { "key": "vorhaben_2", "value": "Geschäft in den USA aufbauen" },
+      { "key": "vorhaben_3", "value": "Beides" },
+      { "key": "vorhaben_4", "value": "Noch offen" }
+    ] },
+    { "type": "CUSTOM", "key": "kapitalrahmen_ziel", "label": "Welchen Kapitalrahmen wählen Sie als Ziel?", "options": [
+      { "key": "kapitalrahmen_ziel_1", "value": "50.000 bis 100.000 US-Dollar" },
+      { "key": "kapitalrahmen_ziel_2", "value": "100.000 bis 250.000 US-Dollar" },
+      { "key": "kapitalrahmen_ziel_3", "value": "250.000 bis 1.000.000 US-Dollar" },
+      { "key": "kapitalrahmen_ziel_4", "value": "Noch offen" }
+    ] },
+    { "type": "CUSTOM", "key": "wann_starten", "label": "Wann möchten Sie starten?", "options": [
+      { "key": "wann_starten_1", "value": "So bald wie möglich" },
+      { "key": "wann_starten_2", "value": "In den nächsten Monaten" },
+      { "key": "wann_starten_3", "value": "Später" },
+      { "key": "wann_starten_4", "value": "Ich informiere mich erst" }
+    ] },
+    { "type": "FULL_NAME" },
+    { "type": "EMAIL" },
+    { "type": "PHONE" },
+    { "type": "COMPANY_NAME" }
+  ],
+  "privacy_policy": { "url": "https://fiaon.com/datenschutz", "link_text": "Datenschutzerklärung der FIAON LTD" },
+  "custom_disclaimer": {
+    "title": "Kontakt auch per WhatsApp",
+    "body": { "text": "Mit dem Absenden erlauben Sie der FIAON LTD, Sie zu Ihrer Anfrage auch per WhatsApp zu kontaktieren – jederzeit widerrufbar, z. B. mit „STOPP“." }
+  },
+  "thank_you_page": {
+    "title": "Danke. Ihre Prüfung liegt bereit.",
+    "body": "Starten Sie jetzt Ihre Prüfung. Das dauert wenige Minuten. Den Link erhalten Sie auch per E-Mail.",
+    "button_type": "VIEW_WEBSITE",
+    "button_text": "Prüfung starten",
+    "website_url": "https://fiaon.com/gb?lid={{lead_id}}"
+  },
+  "follow_up_action_url": "https://fiaon.com/gb?lid={{lead_id}}"
+}

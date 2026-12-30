@@ -1,0 +1,148 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// E-667 (Justin 30.12.2026): DIE TÄGLICHE ERINNERUNG AN DIE OFFENE PRÜFUNG — EIN Plan für alle Prüfungsseiten
+//
+// Justin: „Wie oft wird der Kunde erinnert, dass er die Prüfung starten soll … Ich würde jeden Tag vorschlagen“ und „nicht alles doppelt und
+// dreifach, sondern das Bestehende überschreiben“. Bis dahin bekam ein Lead nach der Prüf-Mail zwei Erinnerungen in drei Werktagen, eine Seite
+// aus dem Office gar keine, und eine abgelaufene Seite fasste niemand mehr an.
+//
+// DER PLAN (höchstens eine Mail am Tag, zu der Uhrzeit seiner Anfrage, auch am Wochenende):
+//   · begonnen und liegen gelassen → eine Stunde später: „Weiter, wo Sie aufgehört haben“
+//   · Tag 1 bis 5 → je ein Gedanke, nie zweimal derselbe Text
+//   · die letzten zwei Tage der Reservierung → „endet morgen“, „endet heute“ (die Seite schließt wirklich)
+//   · drei Tage nach dem Ende → einmal sieben Tage länger geöffnet, am letzten Tag die letzte Nachricht
+// Jeder Knopf öffnet genau den Schritt, an dem der Kunde steht. Rein: Texte und Regeln, kein Netz, keine Datenbank
+// (Versand, Stopp und Protokoll: server/lib/fiaon-pruef-erinnerung.ts).
+// ═══════════════════════════════════════════════════════════════════════════
+import { selbstGruss, type SelbstMail } from "./fiaon-lead-selbst-pruefung";
+
+export const ERINNERUNG_SCHALTER = "pruef_erinnerung_an";
+/** Nur Prüf-Mails NACH diesem Zeitpunkt bekommen Erinnerungen — der Bestand bleibt, wie er ist. */
+export const ERINNERUNG_AB = "pruef_erinnerung_ab";
+export const ERINNERUNG_EVENT = "global_pruef_erinnerung";
+export const ERINNERUNG_VORGABE = { stundeVon: 8, stundeBis: 20, begonnenNachMin: 60, wiederNachTagen: 3, wiederHoechstens: 10, wiederTage: 7, proLauf: 25, proTag: 150 } as const;
+const V = ERINNERUNG_VORGABE;
+
+export type ErinnerungArt = "begonnen" | "tag1" | "tag2" | "tag3" | "tag4" | "tag5" | "endet_morgen" | "endet_heute" | "wieder_offen" | "letzte";
+export const ERINNERUNG_ARTEN: readonly ErinnerungArt[] = ["begonnen", "tag1", "tag2", "tag3", "tag4", "tag5", "endet_morgen", "endet_heute", "wieder_offen", "letzte"];
+/** Der Schritt, an dem der Kunde steht (dieselbe Regel wie client/src/pages/business-pruefung-phasen.tsx, „stelle“). */
+export type ErinnerungSchritt = "start" | "handy" | "vorhaben" | "zahlen" | "gesellschaft";
+export function erinnerungSchritt(e: { person: boolean; handy: boolean; vorhaben: boolean; zahlen: boolean }): ErinnerungSchritt {
+  if (!e.person) return "start";
+  if (!e.vorhaben) return e.handy ? "vorhaben" : "handy";
+  return e.zahlen ? "gesellschaft" : "zahlen";
+}
+
+const TAG = 86_400_000;
+const berlin = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
+/** Berliner Kalendertag und Stunde. */
+export function berlinTagStunde(d: Date): { tag: string; stunde: number } {
+  const t = Object.fromEntries(berlin.formatToParts(d).map((p) => [p.type, p.value]));
+  return { tag: `${t.year}-${t.month}-${t.day}`, stunde: Number(t.hour) };
+}
+const abstand = (von: string, bis: string) => Math.round((Date.parse(`${bis}T12:00:00Z`) - Date.parse(`${von}T12:00:00Z`)) / TAG);
+
+export interface ErinnerungStand {
+  jetzt: Date;
+  /** Berliner Tag der Prüf-Mail und die Stunde seiner Anfrage. */
+  startTag: string; stunde: number;
+  gesendet: readonly { art: string; tag: string }[];
+  gueltigBis: string; verlaengert: boolean;
+  schritt: ErinnerungSchritt;
+  /** Letzter Besuch oder letzte Angabe des Kunden. */
+  zuletztDa: Date | null;
+}
+export type ErinnerungWahl = { art: ErinnerungArt } | { warten: string } | { ende: string };
+
+/** Was geht jetzt hinaus? Rein und ohne Zufall: gleicher Stand, gleiche Antwort. */
+export function erinnerungWahl(s: ErinnerungStand): ErinnerungWahl {
+  const { tag, stunde } = berlinTagStunde(s.jetzt);
+  const schon = (a: ErinnerungArt) => s.gesendet.some((g) => g.art === a);
+  const rest = abstand(tag, s.gueltigBis);
+  if (rest < 0 && (s.verlaengert || -rest > V.wiederHoechstens)) return { ende: "Reservierung vorbei" };
+  if (stunde < V.stundeVon || stunde >= V.stundeBis) return { warten: "Nachtruhe" };
+  if (s.gesendet.some((g) => g.tag === tag)) return { warten: "heute schon erinnert" };
+  const seitDa = s.zuletztDa ? (s.jetzt.getTime() - s.zuletztDa.getTime()) / 60_000 : Infinity;
+  if (seitDa < V.begonnenNachMin) return { warten: "ist gerade auf der Seite" };
+  if (rest >= 0 && s.schritt !== "start" && !schon("begonnen")) return { art: "begonnen" };
+  if (tag <= s.startTag) return { warten: "die Prüf-Mail ist von heute" };
+  if (stunde < Math.min(V.stundeBis - 1, Math.max(V.stundeVon, s.stunde))) return { warten: "zur Uhrzeit seiner Anfrage" };
+  if (rest < 0) return -rest >= V.wiederNachTagen ? { art: "wieder_offen" } : { warten: "Reservierung vorbei, wird später wieder geöffnet" };
+  if (s.verlaengert) return rest === 0 && !schon("letzte") ? { art: "letzte" } : { warten: "die verlängerte Reservierung läuft" };
+  if (rest === 0) return schon("endet_heute") ? { warten: "heute schon erinnert" } : { art: "endet_heute" };
+  if (rest === 1) return schon("endet_morgen") ? { warten: "morgen endet die Reservierung" } : { art: "endet_morgen" };
+  const naechste = (["tag1", "tag2", "tag3", "tag4", "tag5"] as const).find((a) => !schon(a));
+  return naechste ? { art: naechste } : { warten: "alle Tage geschrieben, bis zum Ende der Reservierung" };
+}
+
+// ── Die Texte ───────────────────────────────────────────────────────────────
+export interface ErinnerungEingabe {
+  jetzt: Date; anredeName: string; schritt: ErinnerungSchritt; link: string;
+  /** „Mittwoch, 6. Januar“. */
+  bisText: string;
+  terminLink: string | null; vorgang: string; ansprechperson: string | null;
+}
+const OFFEN: Record<ErinnerungSchritt, { text: string; rest: string }> = {
+  start: { text: "Ihre Angaben", rest: "etwa vier Minuten" },
+  handy: { text: "Handynummer bestätigen", rest: "etwa drei Minuten" },
+  vorhaben: { text: "Ihr Vorhaben in zwei Fragen", rest: "etwa drei Minuten" },
+  zahlen: { text: "Ihre Zahlen im Überblick", rest: "etwa zwei Minuten" },
+  gesellschaft: { text: "Ihre Gesellschaft und Ihr Kapital", rest: "etwa zwei Minuten" },
+};
+
+export function erinnerungMail(art: ErinnerungArt, e: ErinnerungEingabe): SelbstMail {
+  const begonnen = e.schritt !== "start", offen = OFFEN[e.schritt];
+  const person = e.ansprechperson ? `${e.ansprechperson} ruft` : "wir rufen";
+  const T: Record<ErinnerungArt, { betreff: string; titel: string; absaetze: string[] }> = {
+    begonnen: {
+      betreff: "Ihre Angaben sind gespeichert", titel: "Weiter, wo Sie aufgehört haben.",
+      absaetze: [`Ihre Prüfung ist begonnen, alles bisher Eingetragene ist gespeichert. Als Nächstes kommt: ${offen.text}.`, `Der Knopf öffnet genau diese Stelle, auch auf einem anderen Gerät. Es fehlen noch ${offen.rest}.`],
+    },
+    tag1: {
+      betreff: "Ihre Prüfung wartet auf Sie", titel: begonnen ? "Es fehlt nicht mehr viel." : "Vier Minuten, dann prüfen wir.",
+      absaetze: [begonnen ? `Ihre Prüfung ist begonnen und gespeichert. Es fehlen noch ${offen.rest}.` : "Ihre persönliche Prüfung ist vorbereitet, Ihr Name und Ihr Wunsch sind schon eingetragen.", `Sie ergänzen Ihre Angaben, wir prüfen Ihr Vorhaben, und ${person} Sie mit dem Ergebnis an.`],
+    },
+    tag2: {
+      betreff: "So geht es nach Ihrem Klick weiter", titel: "Drei Schritte bis zum Ergebnis.",
+      absaetze: ["Damit Sie genau wissen, was passiert, hier der ganze Ablauf auf einen Blick. Zum Start Ihrer Prüfung zahlen Sie nichts."],
+    },
+    tag3: {
+      betreff: "Was fehlt Ihnen noch?", titel: "Eine kurze Frage an Sie.",
+      absaetze: ["Ihre Prüfung ist noch offen. Was brauchen Sie, damit Sie starten können?", "Antworten Sie einfach mit einer Zahl: 1 für „Ich möchte erst kurz sprechen“, 2 für „Ich habe eine Frage“, 3 für „Ich starte später“. Wir kümmern uns um den Rest."],
+    },
+    tag4: {
+      betreff: "Dafür genügt Ihr Handy", titel: "Unterlagen brauchen Sie heute nicht.",
+      absaetze: ["Für den Start genügen ungefähre Angaben zu Ihrem Umsatz, Ihrem Einkommen und laufenden Krediten. Nachweise sind dafür nicht nötig.", "Alles Weitere besprechen wir persönlich mit Ihnen."],
+    },
+    tag5: {
+      betreff: "Das übernehmen wir für Sie", titel: "Ein Ansprechpartner für alles.",
+      absaetze: ["Sie führen Ihr Unternehmen, wir übernehmen die Arbeit dahinter: Ihre US-Gesellschaft, die Anträge für Konto und Karten und jeden Finanzierungsantrag, vollständig vorbereitet.", "Dabei haben Sie einen festen Ansprechpartner, auf Deutsch. Los geht es mit Ihrer Prüfung."],
+    },
+    endet_morgen: {
+      betreff: "Ihre Reservierung endet morgen", titel: "Noch bis morgen für Sie reserviert.",
+      absaetze: [`Ihre Prüfung ist mit allen Angaben bis ${e.bisText} für Sie reserviert.`, "Starten Sie heute, dann haben Sie Ihr Ergebnis meist schon innerhalb weniger Stunden."],
+    },
+    endet_heute: {
+      betreff: "Ihre Reservierung endet heute", titel: "Heute bis Mitternacht geöffnet.",
+      absaetze: [`Ihre Prüfung ist noch bis heute um Mitternacht für Sie geöffnet, danach schließt die Seite.`, begonnen ? `Ihre Angaben sind gespeichert, es fehlen noch ${offen.rest}.` : "Ihr Name und Ihr Wunsch sind schon eingetragen, der Rest dauert etwa vier Minuten."],
+    },
+    wieder_offen: {
+      betreff: "Ihre Prüfung ist wieder geöffnet", titel: "Sieben Tage mehr für Sie.",
+      absaetze: [`Ihre Reservierung war abgelaufen. Wir haben Ihre Prüfung noch einmal für Sie geöffnet, bis ${e.bisText}.`, "Alles, was Sie schon angegeben haben, ist noch da."],
+    },
+    letzte: {
+      betreff: "Ihre Prüfung schließt heute", titel: "Unsere letzte Erinnerung.",
+      absaetze: ["Ihre Prüfung ist noch bis heute um Mitternacht geöffnet. Danach schreiben wir Ihnen dazu nicht mehr.", "Passt es später besser? Antworten Sie einfach auf diese Mail, dann öffnen wir sie neu."],
+    },
+  };
+  const t = T[art];
+  const knopf = begonnen ? "Prüfung fortsetzen" : "Prüfung starten";
+  const anrede = `${selbstGruss(e.jetzt)}${e.anredeName ? ` ${e.anredeName}` : ""},`;
+  const fussnote = e.terminLink ? `Lieber erst sprechen? Ihren Termin für ein Erstgespräch wählen Sie hier: ${e.terminLink.replace(/^https?:\/\//, "")}` : "Lieber erst sprechen? Antworten Sie einfach auf diese Mail.";
+  const stand: SelbstMail["stand"] = [
+    { text: begonnen ? "Ihre Person" : "Ihre Anfrage", zusatz: begonnen ? "eingetragen und gespeichert" : "Ihr Name und Ihr Wunsch sind da", zustand: "da" },
+    { text: begonnen ? offen.text : "Ihre Prüfung", zusatz: art === "endet_heute" || art === "letzte" ? "noch bis heute um Mitternacht" : `${offen.rest}, reserviert bis ${e.bisText}`, zustand: "jetzt" },
+    { text: "Ihr Ergebnis", zusatz: `persönlich am Telefon${e.ansprechperson ? ` von ${e.ansprechperson}` : ""}, meist innerhalb weniger Stunden`, zustand: "offen" },
+  ];
+  const text = [anrede, "", ...t.absaetze.flatMap((a) => [a, ""]), ...stand.map((x) => `${x.text}: ${x.zusatz}`), "", `${knopf}: ${e.link}`, "", fussnote].join("\n");
+  return { betreff: t.betreff, preheader: t.absaetze[0], titel: t.titel, anrede, absaetze: t.absaetze, daten: stand.map((x) => ({ label: x.text, wert: x.zusatz })), knopf: { text: knopf, url: e.link }, fussnote, vorgang: e.vorgang, stand, text };
+}

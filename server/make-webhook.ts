@@ -115,6 +115,7 @@ export type MakeEventType =
   // registriert für Protokoll, Frequenzbremse und Mailwerk; ausgelöst nur von server/lib/fiaon-global-lead-post.ts bzw. dem Cockpit.
   | "global_lead_willkommen"   // Willkommen an einen neuen Business-Lead (js@, Justins Unterschrift, persönlicher Terminlink)
   | "global_lead_nachfass"     // Nachfass N1–N3 im selben Faden (js@)
+  | "global_pruef_erinnerung"  // E-667: tägliche Erinnerung an die offene Prüfung (js@ / welcome@)
   | "global_info"              // Info-Mail nach dem Anruf (welcome@ als „FIAON Global“, Antworten an js@)
   // ── FIAON Global (E-188, 17.09.2026) — Firmenkunden, US-Struktur. Gehen NIE über Make:
   //    `global_auftrag` trägt Vertrag und Rechnung als PDF; der Bestellweg sendet alle drei

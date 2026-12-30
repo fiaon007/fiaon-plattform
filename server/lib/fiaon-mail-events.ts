@@ -233,6 +233,12 @@ const ZUSATZ: Partial<Record<MakeEventType, EventZusatz>> = {
     klartext: "FIAON Global: Justins Nachfass N1–N3 im selben Faden (js@) — nur automatisch, Stopp bei Termin oder Antwort.",
     vonHand: false,
   },
+  // E-667 (30.12.2026): EIN Plan für alle offenen Prüfungsseiten (server/lib/fiaon-pruef-erinnerung.ts).
+  global_pruef_erinnerung: {
+    gruppe: "lead", zielgruppe: "kunde", rollen: ["admin"],
+    klartext: "FIAON Global: tägliche Erinnerung an die offene Prüfung — nur automatisch, Stopp bei Start, Antwort oder Abmeldung.",
+    vonHand: false,
+  },
   global_info: {
     gruppe: "lead", zielgruppe: "kunde", rollen: ["admin"],
     klartext: "FIAON Global: Info-Mail nach dem Anruf — nur über den Knopf im Firmen-Cockpit (Business-Rahmen, Antworten an Justin).",

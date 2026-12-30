@@ -8,7 +8,9 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PRUEF_TEXTE as T } from "@shared/fiaon-pruef-phasen";
+import { navigate } from "wouter/use-browser-location";
 import { Haken, Schloss } from "@/pages/business-pruefung-phasen";
+import { seitenWechsel } from "@/lib/seiten-wechsel";
 import "@/styles/business-pruefung-phasen.css";
 
 const KALENDER = "/#gespraech";
@@ -24,7 +26,7 @@ const echterWeg: BereitWeg = {
       const j = await r.json().catch(() => null); return { ok: r.ok && !!j?.ok, j };
     } catch { return { ok: false, j: { error: T.netz } }; }
   },
-  oeffnen: (pfad) => { if (pfad.startsWith("/business/pruefung/")) window.location.replace(pfad); },
+  oeffnen: (pfad) => { if (pfad.startsWith("/business/pruefung/")) seitenWechsel("vor", () => navigate(pfad, { replace: true })); },
   kalender: () => window.location.replace(KALENDER),
 };
 
@@ -37,6 +39,8 @@ export default function BusinessBereitPage({ weg = echterWeg }: { weg?: BereitWe
   const [fehler, setFehler] = useState(""); const [sendet, setSendet] = useState(false); const [warte, setWarte] = useState(0);
   const falle = useRef<HTMLInputElement>(null);
 
+  // Die Prüfung lädt schon, während die drei Zeilen erscheinen: Danach öffnet sie sich ohne weißen Schirm dazwischen.
+  useEffect(() => { if (weg === echterWeg) { void import("@/pages/business-pruefung").catch(() => {}); void import("@/pages/business-angebot").catch(() => {}); } }, [weg]);
   useEffect(() => {
     const vorher = document.title; document.title = T.seitenTitel; document.documentElement.classList.add("fg-dokument", "ph-dokument");
     return () => { document.title = vorher; document.documentElement.classList.remove("fg-dokument", "ph-dokument"); };

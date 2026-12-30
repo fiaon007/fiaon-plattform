@@ -332,7 +332,7 @@ export function selbstMailAlsLeadMail(m: SelbstMail): LeadMailText {
  * ein Knopf, Justins echte Unterschrift. Nur Tabellen und Farben im Tag (Gmail, Outlook, Apple Mail, dunkle Ansicht), keine Bilder: Nichts
  * muss nachgeladen werden, die Mail steht sofort.
  */
-export async function selbstMailHtml(m: SelbstMail, absender: { signaturHtml: string; signaturText: string }, fussSatz: string): Promise<{ html: string; text: string }> {
+export async function selbstMailHtml(m: SelbstMail, absender: { signaturHtml: string; signaturText: string }, fussSatz: string, abmeldeLink: string | null = null): Promise<{ html: string; text: string }> {
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const { GLOBAL_ROLLEN } = await import("@shared/fiaon-global");
   const F = "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;";
@@ -359,9 +359,9 @@ export async function selbstMailHtml(m: SelbstMail, absender: { signaturHtml: st
 <tr><td class="pm-innen" style="padding:10px 40px 0;"><p style="margin:0;${F}font-size:14.5px;line-height:1.6;color:#56657f;">${fussnote}</p></td></tr>
 <tr><td class="pm-innen" style="padding:28px 40px 34px;"><p style="margin:0 0 8px;${F}font-size:16px;line-height:1.6;color:#25364f;">Herzliche Grüße</p>${absender.signaturHtml}</td></tr>
 </table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;"><tr><td class="pm-innen" style="padding:20px 40px 30px;${F}font-size:12.5px;line-height:1.6;color:#64728a;">${esc(GLOBAL_ROLLEN.de.fiaon)}<br>${esc(fussSatz)}</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;"><tr><td class="pm-innen" style="padding:20px 40px 30px;${F}font-size:12.5px;line-height:1.6;color:#64728a;">${esc(GLOBAL_ROLLEN.de.fiaon)}<br>${esc(fussSatz)}${abmeldeLink ? ` <a href="${esc(abmeldeLink)}" style="color:#64728a;text-decoration:underline;">Keine Erinnerungen mehr</a>` : ""}</td></tr></table>
 </td></tr></table></body></html>`;
-  const text = `${m.text}\n\nHerzliche Grüße\n${absender.signaturText}\n\n${fussSatz}`;
+  const text = `${m.text}\n\nHerzliche Grüße\n${absender.signaturText}\n\n${fussSatz}${abmeldeLink ? `\nKeine Erinnerungen mehr: ${abmeldeLink}` : ""}`;
   return { html, text };
 }
 

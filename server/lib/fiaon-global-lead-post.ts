@@ -173,7 +173,7 @@ export async function leadPostZahlSetzen(welche: "ruhe" | "max_tag", wert: numbe
 // ═══════════════════════════════════════════════════════════════════════════
 export interface LeadAbsender { name: string; signaturHtml: string; signaturText: string; quelle?: string }
 export interface LeadGmail {
-  senden(postfach: string, inhalt: { vonName: string; an: string; betreff: string; text: string; html: string }): Promise<{ id: string; threadId: string }>;
+  senden(postfach: string, inhalt: { vonName: string; an: string; betreff: string; text: string; html: string; abmeldenUrl?: string | null; antwortAn?: { email: string; name?: string | null } | null }): Promise<{ id: string; threadId: string }>;
   antworten(postfach: string, ziel: { id: string; threadId: string; an: string }, inhalt: { vonName: string; text: string; html: string }): Promise<{ id: string; threadId: string }>;
   /** Eine Mail an diese Adresse im Gesendet-Ordner seit `ab` (der Abgleich nach einem unklaren Versand). */
   gesendetSuchen(postfach: string, an: string, ab: Date): Promise<{ id: string; threadId: string } | null>;
@@ -246,6 +246,8 @@ const echtesGmail: LeadGmail = {
 function gmail(): LeadGmail {
   return { ...echtesGmail, ...(attrappe ?? {}) } as LeadGmail;
 }
+// E-667: dieselben Werkzeuge für die tägliche Prüf-Erinnerung (server/lib/fiaon-pruef-erinnerung.ts) — ein Gmail-Weg, eine Attrappe, ein Protokoll.
+export { gmail as leadGmail, versandErlaubt as leadVersandErlaubt, postMerken as leadPostMerken, cockpitZeile as leadCockpitZeile };
 async function gmailBereit(): Promise<boolean> {
   if (attrappe) return true;
   return (await import("./fiaon-gmail")).gmailBereit();

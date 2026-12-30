@@ -22,6 +22,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "wouter";
+import { navigate } from "wouter/use-browser-location";
+import { seitenWechsel } from "@/lib/seiten-wechsel";
 import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
 // E-594/E-585: telefonisch über die Hotline (nie die alten +41-Handynummern der Ansprechpartner).
 import { hotlineFuer } from "@shared/fiaon-firma";
@@ -152,15 +154,18 @@ export default function BusinessPruefungPage() {
   useEffect(() => {
     if (!token) { setStand("fehler"); setFehler("Dieser Link ist unvollständig. Bitte öffnen Sie den Link aus unserer E-Mail."); return; }
     const ab = new AbortController(); const zeit = window.setTimeout(() => ab.abort(), 20_000);
+    // E-667: ohne neues Laden der ganzen Seite weiter — kein weißer Schirm zwischen Mail und Prüfung.
+    const weiter = () => seitenWechsel("vor", () => navigate(`/business/angebot/${encodeURIComponent(token)}${window.location.search}`, { replace: true }));
     (async () => {
       try {
         const r = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token)}`, { signal: ab.signal, credentials: "include" });
         const j = await r.json().catch(() => null);
+        if (j?.wiederOeffnen) { weiter(); return; } // E-667: abgelaufen, die andere Seite bietet das Wieder-Öffnen an
         if (!r.ok || !j?.ok) { setStand("fehler"); setFehler(j?.error || "Ihre Prüfungsseite ließ sich gerade nicht laden. Bitte versuchen Sie es gleich noch einmal."); return; }
         // Schon gestartet oder angenommen — dort zeigt die Vertragsseite den Stand der Prüfung (E-597).
-        if (j.status !== "offen" || j.art !== "kapital" || !j.konditionen) { window.location.replace(`/business/angebot/${encodeURIComponent(token)}`); return; }
+        if (j.status !== "offen" || j.art !== "kapital" || !j.konditionen) { weiter(); return; }
         // E-662: Ist die geführte Prüfung an, geht es dort weiter (dieselbe Seite wie hinter /business/angebot, eine Umsetzung).
-        if (j.phasen && !j.vorschauLeitung) { window.location.replace(`/business/angebot/${encodeURIComponent(token)}`); return; }
+        if (j.phasen && !j.vorschauLeitung) { weiter(); return; }
         const s = j as Sicht;
         setSicht(s);
         setUsd(s.rahmen?.gewaehltUsd ?? 0); amServer.current = s.rahmen?.gewaehltUsd ?? 0;

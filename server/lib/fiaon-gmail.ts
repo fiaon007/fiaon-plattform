@@ -466,6 +466,8 @@ export function mimeNeu(opts: {
   antwortAn?: { email: string; name?: string | null } | null;
   /** E-597 (18.12.2026): Blindkopie an die Gesprächsperson (Prüf-Mail aus dem Office). Ohne Angabe: keine Zeile — jede Mail bleibt, wie sie war. */
   blindKopie?: string | null;
+  /** E-667: Abmelden mit einem Klick (RFC 8058) — die Adresse nimmt GET und POST an. Ohne Angabe: nur die Zeile mit der Mail-Adresse, wie bisher. */
+  abmeldenUrl?: string | null;
 }): string {
   const kodiert = (s: string) => `=?UTF-8?B?${Buffer.from(s).toString("base64")}?=`;
   const von = opts.vonName ? `${kodiert(opts.vonName.replace(/[\r\n"]/g, ""))} <${opts.von}>` : opts.von;
@@ -479,7 +481,8 @@ export function mimeNeu(opts: {
     opts.blindKopie && /^[^\s@<>",]+@[^\s@<>",]+$/.test(opts.blindKopie) ? `Bcc: ${opts.blindKopie}` : null,
     `Subject: ${kodiert(opts.betreff.replace(/[\r\n]+/g, " "))}`,
     // 21.09.2026 (Mara-Aktion): Abmelden per Antwort — Mailprogramme zeigen dafür einen eigenen Knopf.
-    opts.abmelden ? `List-Unsubscribe: <mailto:${opts.abmelden.replace(/[\r\n<>]/g, "")}?subject=Stopp>` : null,
+    opts.abmelden ? `List-Unsubscribe: ${opts.abmeldenUrl ? `<${opts.abmeldenUrl.replace(/[\r\n<>]/g, "")}>, ` : ""}<mailto:${opts.abmelden.replace(/[\r\n<>]/g, "")}?subject=Stopp>` : null,
+    opts.abmelden && opts.abmeldenUrl ? "List-Unsubscribe-Post: List-Unsubscribe=One-Click" : null,
     "MIME-Version: 1.0",
     `Content-Type: multipart/alternative; boundary="${grenze}"`,
     "",
@@ -518,7 +521,7 @@ export async function neueMailSenden(postfach: string, opts: { vonName?: string 
  * antwortet der Kunde, landet seine Mail im selben Faden, und Mara liest ihre
  * eigene Mail im Verlauf mit.
  */
-export async function neueMailSendenMitFaden(postfach: string, opts: { vonName?: string | null; an: string; betreff: string; text: string; html: string; abmelden?: string | null; antwortAn?: { email: string; name?: string | null } | null; blindKopie?: string | null }): Promise<{ id: string; threadId: string }> {
+export async function neueMailSendenMitFaden(postfach: string, opts: { vonName?: string | null; an: string; betreff: string; text: string; html: string; abmelden?: string | null; antwortAn?: { email: string; name?: string | null } | null; blindKopie?: string | null; abmeldenUrl?: string | null }): Promise<{ id: string; threadId: string }> {
   const j = await api(postfach, "/messages/send", { method: "POST", body: JSON.stringify({ raw: mimeNeu({ von: postfach, ...opts }) }) });
   return { id: String(j?.id || ""), threadId: String(j?.threadId || "") };
 }

@@ -23,6 +23,7 @@ import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
 import { hotlineFuer } from "@shared/fiaon-firma";
 import UnterschriftFeld, { type UnterschriftStand } from "@/components/angebot-firma/UnterschriftFeld";
 import VertragsLeser from "@/components/angebot-firma/VertragsLeser";
+import { einblendenBeimScrollen, sanftZu, seitenWechsel } from "@/lib/seiten-wechsel";
 import "@/styles/global-angebot-firma.css";
 import "@/styles/business-pruefung-phasen.css";
 
@@ -30,6 +31,9 @@ type Schritt = "start" | "person" | "anschrift" | "handy" | "vorhaben" | "zahlen
 const FOLGE: Schritt[] = ["start", "person", "anschrift", "handy", "vorhaben", "zahlen", "gesellschaft", "kapital", "unterschrift"];
 /** Welche Nummer der Leiste gehört zum Schritt? (−1 = Start) */
 const LEISTE: Record<Schritt, number> = { start: -1, person: 0, anschrift: 0, handy: 0, vorhaben: 1, zahlen: 1, gesellschaft: 1, kapital: 2, unterschrift: 3 };
+/** Wie weit der laufende Abschnitt der Leiste gefüllt ist: am Anfang schnell, damit der Weg kurz wirkt. */
+const ANTEIL: Record<Schritt, number> = { start: 0, person: 0.35, anschrift: 0.7, handy: 0.92, vorhaben: 0.4, zahlen: 0.7, gesellschaft: 0.92, kapital: 0.65, unterschrift: 0.6 };
+const BLENDET = ".ph-uebersicht > div, .ph-lesen, .ph-zusatz, .gaf-signatur, .ph-frage, .ph-rueckruf, .ph-tag, .ph-weg li";
 /** Was die Prüfung zeigt, bis der Server antwortet. */
 const LAEUFT: Record<"person" | "gesellschaft" | "kapital", string[]> = {
   person: ["Angaben werden geprüft", "Anschrift wird abgeglichen", "E-Mail-Adresse wird geprüft", "Wohnsitz wird geprüft"],
@@ -267,26 +271,39 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   const kopf = useRef<HTMLDivElement>(null);
 
   const schonDa = !!AG && !AG.fehlen;
-  const wiederDa = schonDa && !!alt?.schritt && alt.schritt !== "start";
+  // E-667: Auch auf einem anderen Gerät geht es dort weiter, wo der Kunde aufgehört hat — der Server kennt seine Antworten.
+  const stelle = useMemo<Schritt | null>(() => {
+    if (!schonDa || vorfuehrung) return null;
+    if (alt?.schritt && alt.schritt !== "start") return alt.schritt;
+    const v = sicht.phasen?.vorhaben, z = sicht.phasen?.zahlen;
+    if (!HS?.bestaetigt && !HS?.offen && !v && !z) return null;
+    return !v ? (HS?.bestaetigt || HS?.offen ? "vorhaben" : "handy") : !z ? "zahlen" : "gesellschaft";
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const wiederDa = !!stelle;
   useEffect(() => { if (schritt === "start" || vorfuehrung) return; try { window.localStorage.setItem(merk, JSON.stringify({ schritt, llc, jahre, ft })); } catch { /* ohne Speicher geht es auch */ } }, [merk, schritt, llc, jahre, ft]);
 
   // ── Der Zurück-Knopf des Handys geht einen Schritt zurück statt aus der Seite ──
   const laufDa = useRef<Schritt | null>(null);
   useEffect(() => { laufDa.current = lauf ? schritt : null; }, [lauf, schritt]);
+  const hier = useRef<Schritt>("start"); hier.current = schritt;
+  const richtung = (s: Schritt) => (FOLGE.indexOf(s) < FOLGE.indexOf(hier.current) ? "zurueck" as const : "vor" as const);
   const gehe = useCallback((s: Schritt, ersetzen = false) => {
-    setLauf(null); setFehler(""); setFeldFehler({}); setSchritt(s);
+    seitenWechsel(richtung(s), () => { setLauf(null); setFehler(""); setFeldFehler({}); setSchritt(s); });
     try { window.history[ersetzen ? "replaceState" : "pushState"]({ phasenSchritt: s }, ""); } catch { /* egal */ }
   }, []);
   useEffect(() => {
     try { window.history.replaceState({ phasenSchritt: "start" }, ""); } catch { /* egal */ }
     const h = (e: PopStateEvent) => {
       // „Zurück“ während oder nach einem Prüflauf schließt nur den Lauf: Der Kunde steht wieder in demselben Schritt.
-      if (laufDa.current) { window.history.pushState({ phasenSchritt: laufDa.current }, ""); setLauf(null); setFehler(""); return; }
-      const s = (e.state as { phasenSchritt?: Schritt } | null)?.phasenSchritt; if (s) { setLauf(null); setFehler(""); setFeldFehler({}); setSchritt(s); } };
+      if (laufDa.current) { window.history.pushState({ phasenSchritt: laufDa.current }, ""); seitenWechsel("zurueck", () => { setLauf(null); setFehler(""); }); return; }
+      const s = (e.state as { phasenSchritt?: Schritt } | null)?.phasenSchritt; if (s) seitenWechsel(richtung(s), () => { setLauf(null); setFehler(""); setFeldFehler({}); setSchritt(s); }); };
     window.addEventListener("popstate", h);
+    // Der Link aus einer Erinnerung (?weiter=1) öffnet genau den offenen Schritt.
+    if (stelle && new URLSearchParams(window.location.search).get("weiter") === "1") gehe(stelle);
     return () => window.removeEventListener("popstate", h);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { window.scrollTo({ top: 0, behavior: "auto" }); kopf.current?.focus({ preventScroll: true }); }, [schritt, !!lauf]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!lauf) return einblendenBeimScrollen(kopf.current, BLENDET); }, [schritt, !!lauf]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const vorher = document.title; document.title = T.seitenTitel;
@@ -307,7 +324,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     } catch { return { ok: false, j: { error: T.netz } }; }
   };
   const FELD: Record<string, string> = { wunsch: "wunsch", alternative1: "alternative1", alternative2: "alternative2" };
-  const scheitern = (j: any) => { setLauf(null); if (j?.feld) setFeldFehler({ [FELD[j.feld] ?? j.feld]: String(j.error) }); else setFehler(String(j?.error || T.allgemein)); };
+  const scheitern = (j: any) => { if (laufDa.current) seitenWechsel("zurueck", () => setLauf(null)); else setLauf(null); if (j?.feld) setFeldFehler({ [FELD[j.feld] ?? j.feld]: String(j.error) }); else setFehler(String(j?.error || T.allgemein)); };
 
   // ── Schritt 1: Person ──
   const personWeiter = (e: FormEvent) => {
@@ -335,7 +352,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     if (nurSchau) { setFehler(T.vorschau); return; }
     setSendet(true);
     const schau = [`${werte.vorname} ${werte.nachname} · ${isoZuDe(werte.geburtsdatum) || werte.geburtsdatum}`, `${werte.strasse.trim()}, ${werte.plz.trim()} ${werte.ort.trim()}`, sicht.phasen?.mail ?? "", LAND_NAME[werte.land as keyof typeof LAND_NAME] ?? ""];
-    setLauf({ art: "person", ergebnis: null, werte: schau });
+    seitenWechsel("vor", () => setLauf({ art: "person", ergebnis: null, werte: schau }));
     const a = await schicken("kapital-angaben", { ...werte });
     if (!a.ok) {
       setSendet(false); scheitern(a.j);
@@ -409,7 +426,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     const schau = art === "bestand"
       ? { werte: [bestand.name.trim(), `Eingetragen ${bestand.eingetragenAm}`, bestand.bundesstaat], zeilen: ["Name wird geprüft", "Eintragung wird gerechnet", "Registerabgleich wird vorbereitet"] }
       : { werte: [llcVollname(llc.wunsch), llcVollname(llc.wunsch), "", ausweich.map((x) => llcVollname(x)).join(" · ")], zeilen: [...LAEUFT.gesellschaft, ...(ausweich.length ? ["Ausweichnamen werden geprüft"] : [])] };
-    setLauf({ art: "gesellschaft", ergebnis: null, ...schau });
+    seitenWechsel("vor", () => setLauf({ art: "gesellschaft", ergebnis: null, ...schau }));
     const r = await schicken("pruef-phase", { phase: "gesellschaft", art, ...(art === "neu" ? { llc } : { bestand }) });
     setSendet(false);
     if (!r.ok) { scheitern(r.j); return; }
@@ -424,7 +441,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     e.preventDefault();
     if (sendet) return;
     if (nurSchau) { setFehler(T.vorschau); return; }
-    setFehler(""); setSendet(true); setLauf({ art: "kapital", ergebnis: null });
+    setFehler(""); setSendet(true); seitenWechsel("vor", () => setLauf({ art: "kapital", ergebnis: null }));
     if (RA && usd !== RA.gewaehltUsd) {
       const r = await schicken("kapital-rahmen", { usd });
       if (!r.ok) { setSendet(false); scheitern(r.j); return; }
@@ -456,7 +473,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     const eingabe: KapitalCAnnahmeEingabe = { textHash: sicht.textHash, llc, laufzeitJahre: jahre, gelesen: true, sofortBeginn: true, unterschrift: sig.eingabe, ...(F ? { fastTrack: ft } : {}) };
     const r = await schicken("annehmen", eingabe as unknown as Record<string, unknown>);
     setSendet(false);
-    if (r.ok) { try { window.localStorage.removeItem(merk); } catch { /* egal */ } onAngenommen(r.j); return; }
+    if (r.ok) { try { window.localStorage.removeItem(merk); } catch { /* egal */ } seitenWechsel("vor", () => onAngenommen(r.j)); return; }
     if (r.j?.code === "GEAENDERT") { onNeuLaden(); setFehler("Ihre Unterlagen haben sich eben aktualisiert. Bitte tippen Sie noch einmal auf den Knopf."); return; }
     setFehler(String(r.j?.error || T.allgemein));
   };
@@ -480,19 +497,18 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   const widerruf = useMemo(() => globalWiderrufsbelehrung("de", S.widerruf.hotline ? "hotline" : "alt"), [S.widerruf.hotline]);
   const tempoText = F?.kaestchen?.text ?? "Fast-Track dazubuchen";
 
-  const zurueck = () => { if (lauf) { setLauf(null); return; } const i = FOLGE.indexOf(schritt); if (i > 0) window.history.back(); };
+  const zurueck = () => { if (lauf) { seitenWechsel("zurueck", () => setLauf(null)); return; } const i = FOLGE.indexOf(schritt); if (i > 0) window.history.back(); };
 
   return (
     <div className="ph-seite" data-fiaon="pruefung-phasen" data-schritt={lauf ? `lauf-${lauf.art}` : schritt}>
       <header className="ph-kopf">
         <div className="ph-kopf-zeile"><p className="ph-marke">FIAON <i>Global</i></p><p className="ph-sicher"><Schloss />{T.sicher}</p></div>
-        {nr >= 0 && (
-          <ol className="ph-leiste" aria-label="Ihre Schritte">
-            {PRUEF_LEISTE.map((l, i) => (
-              <li key={l.phase} className={i < nr || (i === nr && lauf?.ergebnis) ? "da" : i === nr ? "jetzt" : ""} aria-current={i === nr ? "step" : undefined}><span className="ph-leiste-strich" aria-hidden="true" /><span className="ph-leiste-text">{l.kurz}</span></li>
-            ))}
-          </ol>
-        )}
+        <ol className="ph-leiste" aria-label="Ihre Schritte">
+          <li className="da"><span className="ph-leiste-strich" aria-hidden="true" /><span className="ph-leiste-text">{T.anfrage}</span></li>
+          {PRUEF_LEISTE.map((l, i) => { const da = i < nr, jetzt = i === nr, teil = da ? 1 : jetzt ? (lauf?.ergebnis ? Math.max(0.96, ANTEIL[schritt]) : ANTEIL[schritt]) : 0; return (
+            <li key={l.phase} className={da ? "da" : jetzt ? "jetzt" : ""} aria-current={jetzt ? "step" : undefined}><span className="ph-leiste-strich" aria-hidden="true" style={{ ["--teil" as string]: teil }} /><span className="ph-leiste-text">{l.kurz}</span></li>
+          ); })}
+        </ol>
       </header>
 
       <main className="ph-mitte" ref={kopf} tabIndex={-1}>
@@ -509,7 +525,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
             <h1 className="ph-titel">{sicht.kundeAnrede.replace(/,\s*$/, "")},<br />{T.start.titel.charAt(0).toLowerCase() + T.start.titel.slice(1)}</h1>
             <p className="ph-text gross">{T.start.text}</p>
             <ul className="ph-vorschau">{T.start.punkte.map((p, i) => <li key={p} style={{ animationDelay: `${0.35 + i * 0.12}s` }}><span>{i + 1}</span>{p}</li>)}</ul>
-            <button type="button" className="ph-knopf" onClick={() => gehe(wiederDa ? alt!.schritt! : "person")} data-fiaon="pruef-start">{wiederDa ? T.start.weiter : T.start.knopf}</button>
+            <button type="button" className="ph-knopf" onClick={() => gehe(stelle ?? "person")} data-fiaon="pruef-start">{wiederDa ? T.start.weiter : T.start.knopf}</button>
             <p className="ph-unter">{T.start.dauer}</p>
           </section>
         ) : schritt === "person" ? (
@@ -539,7 +555,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
                 <Feld id="ph-ort" titel={T.person.ort} fehler={feldFehler.ort}><input id="ph-ort" value={werte.ort} autoComplete="address-level2" maxLength={90} aria-invalid={!!feldFehler.ort || undefined} onChange={(e) => setWerte({ ...werte, ort: e.target.value })} /></Feld>
               </div>
               {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
-              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet} data-fiaon="pruef-person">{T.person.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
+              <div className="ph-fuss-knoepfe"><button type="submit" className={`ph-knopf${sendet ? " sendet" : ""}`} disabled={sendet} data-fiaon="pruef-person">{T.person.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
             </form>
           </section>
         ) : schritt === "handy" ? (
@@ -561,7 +577,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
                 </div>
                 {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
                 <div className="ph-fuss-knoepfe">
-                  <button type="submit" className="ph-knopf" disabled={sendet || handy.code.length !== 6} data-fiaon="pruef-code">{T.handy.pruefen}</button>
+                  <button type="submit" className={`ph-knopf${sendet ? " sendet" : ""}`} disabled={sendet || handy.code.length !== 6} data-fiaon="pruef-code">{T.handy.pruefen}</button>
                   <button type="button" className="ph-leise" disabled={warte > 0 || sendet} onClick={() => void codeHolen()}>{warte > 0 ? T.handy.wartet(warte) : T.handy.nochmal}</button>
                   <button type="button" className="ph-leise" disabled={sendet} onClick={() => { setHandy((h) => ({ ...h, stand: "nummer", eigene: true, code: "" })); setFeldFehler({}); setFehler(""); window.setTimeout(() => document.getElementById("ph-handy")?.focus(), 30); }} data-fiaon="pruef-andere-nummer">{T.handy.andere}</button>
                   {(ohneCode || warte === 0) && <button type="button" className="ph-leise" disabled={sendet} onClick={() => void ohneCodeWeiter()} data-fiaon="pruef-ohne-code">{T.handy.ohne}</button>}
@@ -589,19 +605,19 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
           <section className="ph-karte" id="phase-vorhaben" aria-label="Ihr Vorhaben">
             <form onSubmit={vorhabenWeiter} noValidate>
               <h1 className="ph-titel klein">{T.vorhaben.titel}</h1><p className="ph-text">{T.vorhaben.text}</p>
-              <Auswahl id="ph-branche" titel={T.vorhaben.branche} liste={PRUEF_BRANCHEN} wert={[vorhaben.branche]} fehler={feldFehler.branche} onWahl={(w) => { setVorhaben((v) => ({ ...v, branche: w[0] })); setFeldFehler({}); }} />
+              <Auswahl id="ph-branche" titel={T.vorhaben.branche} liste={PRUEF_BRANCHEN} wert={[vorhaben.branche]} fehler={feldFehler.branche} onWahl={(w) => { setVorhaben((v) => ({ ...v, branche: w[0] })); setFeldFehler({}); if (!vorhaben.zwecke.length) sanftZu("ph-zwecke"); }} />
               <Auswahl id="ph-zwecke" titel={T.vorhaben.zweck} hinweis={T.vorhaben.zweckHinweis} liste={PRUEF_ZWECKE} wert={vorhaben.zwecke} mehrere fehler={feldFehler.zwecke} onWahl={(w) => { setVorhaben((v) => ({ ...v, zwecke: w })); setFeldFehler({}); }} />
               {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
-              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet} data-fiaon="pruef-vorhaben">{T.vorhaben.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
+              <div className="ph-fuss-knoepfe"><button type="submit" className={`ph-knopf${sendet ? " sendet" : ""}`} disabled={sendet} data-fiaon="pruef-vorhaben">{T.vorhaben.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
             </form>
           </section>
         ) : schritt === "zahlen" ? (
           <section className="ph-karte" id="phase-zahlen" aria-label="Ihre Zahlen">
             <form onSubmit={zahlenWeiter} noValidate>
               <h1 className="ph-titel klein">{T.zahlen.titel}</h1><p className="ph-text">{T.zahlen.text}</p>
-              <Auswahl id="ph-umsatz" titel={T.zahlen.umsatz} liste={PRUEF_UMSATZ} wert={[zahlen.umsatz]} fehler={feldFehler.umsatz} onWahl={(w) => { setZahlen((z) => ({ ...z, umsatz: w[0] })); setFeldFehler({}); }} />
-              <Auswahl id="ph-einkommen" titel={T.zahlen.einkommen} liste={PRUEF_EINKOMMEN} wert={[zahlen.einkommen]} fehler={feldFehler.einkommen} onWahl={(w) => { setZahlen((z) => ({ ...z, einkommen: w[0] })); setFeldFehler({}); }} />
-              <Auswahl id="ph-kredite" titel={T.zahlen.kredite} liste={[{ wert: "nein", text: T.zahlen.nein }, { wert: "ja", text: T.zahlen.ja }]} wert={[zahlen.kredite === null ? "" : zahlen.kredite ? "ja" : "nein"]} fehler={feldFehler.kredite} onWahl={(w) => { setZahlen((z) => ({ ...z, kredite: w[0] === "ja" })); setFeldFehler({}); }} />
+              <Auswahl id="ph-umsatz" titel={T.zahlen.umsatz} liste={PRUEF_UMSATZ} wert={[zahlen.umsatz]} fehler={feldFehler.umsatz} onWahl={(w) => { setZahlen((z) => ({ ...z, umsatz: w[0] })); setFeldFehler({}); if (!zahlen.einkommen) sanftZu("ph-einkommen"); }} />
+              <Auswahl id="ph-einkommen" titel={T.zahlen.einkommen} liste={PRUEF_EINKOMMEN} wert={[zahlen.einkommen]} fehler={feldFehler.einkommen} onWahl={(w) => { setZahlen((z) => ({ ...z, einkommen: w[0] })); setFeldFehler({}); if (zahlen.kredite === null) sanftZu("ph-kredite"); }} />
+              <Auswahl id="ph-kredite" titel={T.zahlen.kredite} liste={[{ wert: "nein", text: T.zahlen.nein }, { wert: "ja", text: T.zahlen.ja }]} wert={[zahlen.kredite === null ? "" : zahlen.kredite ? "ja" : "nein"]} fehler={feldFehler.kredite} onWahl={(w) => { setZahlen((z) => ({ ...z, kredite: w[0] === "ja" })); setFeldFehler({}); sanftZu("ph-zahlen-weiter", 260); }} />
               {zahlen.kredite && (
                 <div className="ph-felder ph-auf">
                   {([["rateEur", T.zahlen.rate], ["restEur", T.zahlen.rest]] as const).map(([feld, titel]) => (
@@ -611,7 +627,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
                 </div>
               )}
               {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
-              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet} data-fiaon="pruef-zahlen">{T.zahlen.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
+              <div className="ph-fuss-knoepfe"><button type="submit" className={`ph-knopf${sendet ? " sendet" : ""}`} disabled={sendet} id="ph-zahlen-weiter" data-fiaon="pruef-zahlen">{T.zahlen.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
             </form>
           </section>
         ) : schritt === "gesellschaft" ? (
@@ -621,7 +637,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
               <div className="ph-wahl" role="radiogroup" aria-label={T.gesellschaft.titel}>
                 {([["neu", T.gesellschaft.neu, T.gesellschaft.neuText], ["bestand", T.gesellschaft.bestand, T.gesellschaft.bestandText]] as const).map(([w, titel, text]) => (
                   <button key={w} type="button" role="radio" aria-checked={art === w} className={art === w ? "an" : ""} disabled={!selbstBestand && !!BS && w === "neu"} data-fiaon={`pruef-art-${w}`}
-                    onClick={() => { setArt(w); setFeldFehler({}); setFehler(""); }}><span className="ph-wahl-punkt" aria-hidden="true"><Haken /></span><b>{titel}</b><span>{text}</span></button>
+                    onClick={() => { setArt(w); setFeldFehler({}); setFehler(""); sanftZu(w === "neu" ? "ph-namen" : "ph-gesellschaft-weiter", 260); }}><span className="ph-wahl-punkt" aria-hidden="true"><Haken /></span><b>{titel}</b><span>{text}</span></button>
                 ))}
               </div>
               {art === "neu" && (
@@ -630,7 +646,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
                   <Feld id="ph-wunsch" titel={T.gesellschaft.namePlatz} fehler={feldFehler.wunsch ?? (wunschFehler && llc.wunsch && wunschFehler !== BEGLEIT_LLC_TEXTE.kurz ? wunschFehler : null)} breit>
                     <span className="ph-llc"><input id="ph-wunsch" value={llc.wunsch} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={84} onChange={(e) => { setLlc({ ...llc, wunsch: e.target.value }); setFeldFehler({}); }} /><em aria-hidden="true">LLC</em></span>
                   </Feld>
-                  <div className="ph-chips" aria-label={T.gesellschaft.vorschlaege}>{namensVorschlaege(werte.nachname).map((v) => <button key={v} type="button" className={llcVollname(llc.wunsch) === llcVollname(v) ? "an" : ""} onClick={() => { setLlc({ ...llc, wunsch: v }); setFeldFehler({}); }}>{v}</button>)}</div>
+                  <div className="ph-chips" id="ph-namen" aria-label={T.gesellschaft.vorschlaege}>{namensVorschlaege(werte.nachname).map((v) => <button key={v} type="button" className={llcVollname(llc.wunsch) === llcVollname(v) ? "an" : ""} onClick={() => { setLlc({ ...llc, wunsch: v }); setFeldFehler({}); }}>{v}</button>)}</div>
                   {!ausweichAuf ? <button type="button" className="ph-link" onClick={() => setAusweichAuf(true)}>{T.gesellschaft.ausweich}</button> : (
                     <div className="ph-felder ph-auf">
                       <p className="ph-text breit">{T.gesellschaft.ausweichText}</p>
@@ -656,7 +672,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
                 </div>
               )}
               {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
-              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet || !art} data-fiaon="pruef-gesellschaft">{T.gesellschaft.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
+              <div className="ph-fuss-knoepfe"><button type="submit" className={`ph-knopf${sendet ? " sendet" : ""}`} disabled={sendet || !art} id="ph-gesellschaft-weiter" data-fiaon="pruef-gesellschaft">{T.gesellschaft.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
             </form>
           </section>
         ) : schritt === "kapital" ? (
@@ -677,7 +693,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
               </div>
               <div className="ph-rate"><span>{T.kapital.rate}</span><b>{kapitalCEurCent(plan.monatsrateCents)}</b><small>{T.kapital.rateSub(String(k.ratenfreiMonate))}</small></div>
               {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
-              <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf" disabled={sendet} data-fiaon="pruef-kapital">{T.kapital.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
+              <div className="ph-fuss-knoepfe"><button type="submit" className={`ph-knopf${sendet ? " sendet" : ""}`} disabled={sendet} data-fiaon="pruef-kapital">{T.kapital.knopf}</button><button type="button" className="ph-leise" onClick={zurueck}>{T.zurueck}</button></div>
             </form>
           </section>
         ) : (
@@ -732,10 +748,12 @@ export function PruefEingang({ f, schicken }: { f: { ref: string; email: string;
   const [sendet, setSendet] = useState<string | null>(null);
   const [fehler, setFehler] = useState("");
   const hotline = hotlineFuer(E.land || "DE");
+  const mitte = useRef<HTMLElement>(null);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
+    const ruhe = einblendenBeimScrollen(mitte.current, BLENDET);
     const vorher = document.title; document.title = T.seitenTitel; document.documentElement.classList.add("fg-dokument", "ph-dokument");
-    return () => { document.title = vorher; document.documentElement.classList.remove("fg-dokument", "ph-dokument"); };
+    return () => { ruhe(); document.title = vorher; document.documentElement.classList.remove("fg-dokument", "ph-dokument"); };
   }, []);
   const waehlen = async (w: PhasenEingang["zeiten"][number]) => {
     if (sendet) return; setSendet(w.wert); setFehler("");
@@ -754,7 +772,7 @@ export function PruefEingang({ f, schicken }: { f: { ref: string; email: string;
   return (
     <div className="ph-seite" data-fiaon="pruefung-eingang">
       <header className="ph-kopf"><div className="ph-kopf-zeile"><p className="ph-marke">FIAON <i>Global</i></p><p className="ph-sicher"><Schloss />{T.sicher}</p></div></header>
-      <main className="ph-mitte">
+      <main className="ph-mitte" ref={mitte}>
         <section className="ph-karte" aria-label={X.titel}>
           <span className="ph-siegel links" aria-hidden="true"><Haken groesse={34} /></span>
           <p className="ph-auge">{X.auge}<span className="ph-vorgang">Vorgang {f.ref}</span></p>
@@ -771,6 +789,25 @@ export function PruefEingang({ f, schicken }: { f: { ref: string; email: string;
           <p className="ph-unter ph-links">{X.mail(f.email)}{f.vertragUrl && <> <a href={f.vertragUrl} target="_blank" rel="noreferrer">{X.unterlagen}</a></>}</p>
         </section>
       </main>
+      <footer className="ph-fuss"><p>{T.hilfe} <a href={`tel:${hotline.tel}`}>{hotline.anzeige}</a></p><p>{T.rolle} FIAON LTD, London · <a href="/impressum?bereich=business">Impressum</a> · <a href="/datenschutz?bereich=business">Datenschutz</a></p></footer>
+    </div>
+  );
+}
+
+/** E-667: Die Reservierung ist abgelaufen — der Kunde öffnet seine Prüfung selbst noch einmal, statt uns schreiben zu müssen. */
+export function PruefWieder({ onOeffnen, sendet }: { onOeffnen: () => void; sendet: boolean }) {
+  const W = T.wieder, hotline = hotlineFuer("DE");
+  useEffect(() => {
+    const vorher = document.title; document.title = T.seitenTitel; document.documentElement.classList.add("fg-dokument", "ph-dokument");
+    return () => { document.title = vorher; document.documentElement.classList.remove("fg-dokument", "ph-dokument"); };
+  }, []);
+  return (
+    <div className="ph-seite" data-fiaon="pruefung-wieder">
+      <header className="ph-kopf"><div className="ph-kopf-zeile"><p className="ph-marke">FIAON <i>Global</i></p><p className="ph-sicher"><Schloss />{T.sicher}</p></div></header>
+      <main className="ph-mitte"><section className="ph-karte" aria-label={W.titel}><div className="ph-start">
+        <p className="ph-auge">{W.auge}</p><h1 className="ph-titel">{W.titel}</h1><p className="ph-text gross">{W.text}</p>
+        <button type="button" className={`ph-knopf${sendet ? " sendet" : ""}`} disabled={sendet} onClick={onOeffnen} data-fiaon="pruefung-wieder-oeffnen">{W.knopf}</button>
+      </div></section></main>
       <footer className="ph-fuss"><p>{T.hilfe} <a href={`tel:${hotline.tel}`}>{hotline.anzeige}</a></p><p>{T.rolle} FIAON LTD, London · <a href="/impressum?bereich=business">Impressum</a> · <a href="/datenschutz?bereich=business">Datenschutz</a></p></footer>
     </div>
   );

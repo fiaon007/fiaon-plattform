@@ -81,6 +81,7 @@ import type { KapitalKundenSicht } from "@shared/fiaon-global-angebot-kapital";
 const BusinessAngebotKapitalC = lazy(() => import("@/pages/business-angebot-kapital-c"));
 // E-662: die geführte Prüfung in Phasen (Schalter pruefung_phasen_an am Server); ?ansicht=alles führt zur ganzen Seite.
 const BusinessPruefungPhasen = lazy(() => import("@/pages/business-pruefung-phasen"));
+const PruefWieder = lazy(() => import("@/pages/business-pruefung-phasen").then((m) => ({ default: m.PruefWieder })));
 const PruefEingang = lazy(() => import("@/pages/business-pruefung-phasen").then((m) => ({ default: m.PruefEingang })));
 // E-432 (Runde 2): Nach der Annahme der Fassung C die ruhige Fertig-Ansicht im Rahmen der Angebotsseite — nicht die Website mit Menü.
 const KapitalCFertig = lazy(() => import("@/pages/business-angebot-kapital-c").then((m) => ({ default: m.KapitalCFertig })));
@@ -112,7 +113,7 @@ function AngebotLaedt() {
     const vorher = robots.content;
     robots.content = "noindex, nofollow";
     const titelVorher = document.title;
-    document.title = "Ihr persönliches Angebot · FIAON Global";
+    document.title = "Ihre persönliche Seite · FIAON Global"; // E-667: Vor der Antwort des Servers ist offen, ob es eine Prüfung oder ein Angebot ist.
     return () => { if (neu) robots!.remove(); else robots!.content = vorher; document.title = titelVorher; };
   }, []);
   return (
@@ -129,7 +130,7 @@ function AngebotLaedt() {
       <div className="angebot-laedt-mitte" style={{ opacity: frei ? 1 : 0 }} aria-hidden={!frei || undefined}>
         <MarkeGlobal hoehe={22} />
         <span className="angebot-laedt-linie" aria-hidden="true"><span /></span>
-        <span className="angebot-laedt-text">Ihr Angebot wird geladen …</span>
+        <span className="angebot-laedt-text">Ihre Seite wird geöffnet</span>
       </div>
     </div>
   );
@@ -330,6 +331,14 @@ export default function BusinessAngebot() {
   // E-550: Kapital-Angebot (Fassung C) nach der Prüfung abgelehnt — der Link zeigt die ruhige Seite statt „lässt sich nicht öffnen“.
   const [schluss, setSchluss] = useState<import("@/pages/business-angebot-kapital-c").KapitalCSchlussDaten | null>(null);
   const [laedtNeu, setLaedtNeu] = useState(false);
+  // E-667: abgelaufene Prüfung — der Kunde öffnet sie selbst noch einmal.
+  const [wieder, setWieder] = useState(false);
+  const wiederOeffnen = async () => {
+    setLaedtNeu(true);
+    const j = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token ?? "")}/wieder-oeffnen`, { method: "POST", credentials: "include" }).then((r) => r.json()).catch(() => null);
+    if (j?.ok && String(j.pfad ?? "").startsWith("/business/angebot/")) { window.location.replace(j.pfad); return; }
+    setLaedtNeu(false); setWieder(false); setFehler(j?.error || "Das hat gerade nicht geklappt. Bitte versuchen Sie es gleich noch einmal.");
+  };
   const [sendet, setSendet] = useState(false);
   const [antwortFehler, setAntwortFehler] = useState("");
   const [falle, setFalle] = useState("");
@@ -351,11 +360,12 @@ export default function BusinessAngebot() {
     const ab = new AbortController();
     const zeit = window.setTimeout(() => ab.abort(), 20_000);
     try {
-      const r = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token)}?${wahlQuery(b, tag, jb)}${geladen.current ? "&wahl=1" : ""}${new URLSearchParams(window.location.search).get("phasen") === "1" ? "&phasen=1" : ""}`, { signal: ab.signal, credentials: "include" });
+      const r = await fetch(`/api/fiaon/global/angebot/${encodeURIComponent(token)}?${wahlQuery(b, tag, jb)}${geladen.current ? "&wahl=1" : ""}${new URLSearchParams(window.location.search).get("phasen") === "1" ? "&phasen=1" : ""}${/^[a-z0-9_]{3,20}$/.test(new URLSearchParams(window.location.search).get("e") ?? "") && !geladen.current ? `&e=${new URLSearchParams(window.location.search).get("e")}` : ""}`, { signal: ab.signal, credentials: "include" });
       const j = await r.json().catch(() => null);
       if (nr !== anfrage.current) return;
       if (!r.ok && j?.code === "ANFRAGE_ABGELEHNT" && j?.schluss?.titel) { setSchluss(j.schluss); setStand("fehler"); setFehler(String(j.error ?? "")); return; }
-      if (!r.ok || !j?.ok) { setStand("fehler"); setFehler(j?.error || "Das Angebot ließ sich nicht laden. Bitte versuchen Sie es gleich noch einmal."); return; }
+      if (j?.wiederOeffnen) { setWieder(true); setStand("fehler"); setFehler(String(j.error ?? "")); return; }
+      if (!r.ok || !j?.ok) { setStand("fehler"); setFehler(j?.error || "Ihre Seite ließ sich nicht öffnen. Bitte versuchen Sie es gleich noch einmal."); return; }
       geladen.current = true;
       // E-540: Auftrag mit Prüfvorbehalt eingereicht → die ruhige Eingangsansicht (KapitalCFertig mit privat.eingang), nie wieder das Formular.
       if (j.status === "angenommen" || j.status === "eingereicht") { setFertig(j as Fertig); setStand("da"); return; }
@@ -417,11 +427,12 @@ export default function BusinessAngebot() {
   // nicht die Website mit Menü und Navy-Fuß („Festpreis … Beauftragen“), der zu keinem persönlichen Angebot passt.
   if (stand === "laedt") return <AngebotLaedt />;
   if (schluss) return <Suspense fallback={<AngebotLaedt />}><KapitalCSchluss s={schluss} /></Suspense>;
+  if (stand === "fehler" && wieder) return <Suspense fallback={<AngebotLaedt />}><PruefWieder sendet={laedtNeu} onOeffnen={() => void wiederOeffnen()} /></Suspense>;
   if (stand === "fehler") {
     return (
       <Dunkel seite="business" titel={titel} beschreibung={beschreibung}>
         <div className="gs gia"><div className="dk-rahmen">
-          <header className="gs-kopf"><span className="gs-auge">FIAON Global · Persönliches Angebot</span><h1 className="gs-h1">Dieses Angebot lässt sich nicht öffnen</h1></header>
+          <header className="gs-kopf"><span className="gs-auge">FIAON Global</span><h1 className="gs-h1">Ihre Seite lässt sich gerade nicht öffnen</h1></header>
           <p className="gs-fehler" role="alert">{fehler}</p>
           <button type="button" className="gs-link" onClick={() => { setStand("laedt"); void laden(beginn, tagFuerVertrag, jahresbetreuung); }}>Erneut laden</button>
         </div></div>

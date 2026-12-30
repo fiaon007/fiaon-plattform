@@ -15,12 +15,15 @@ import { llcNameFehler, llcVollname, llcWahlPruefen } from "./fiaon-global-angeb
 export const PRUEF_PHASEN_SCHALTER = "pruefung_phasen_an";
 
 export type PruefPhase = "start" | "person" | "vorhaben" | "gesellschaft" | "kapital" | "gesamt" | "unterschrift";
-/** Die vier Phasen der Leiste oben (Handy gehört zur Person, Zahlen und Gesellschaft zum Vorhaben, die Gesamtprüfung zum Kapital). */
+/**
+ * Die vier Phasen der Leiste oben (Handy gehört zur Person, Zahlen und Gesellschaft zum Vorhaben, die Gesamtprüfung zum Kapital). Davor steht
+ * seit E-667 die Anfrage, die der Kunde schon erledigt hat: Wer sieht, dass ein Teil geschafft ist, macht eher weiter.
+ */
 export const PRUEF_LEISTE: { phase: PruefPhase; kurz: string }[] = [
-  { phase: "person", kurz: "Ihre Person" },
-  { phase: "vorhaben", kurz: "Ihr Vorhaben" },
-  { phase: "kapital", kurz: "Ihr Kapital" },
-  { phase: "unterschrift", kurz: "Prüfung starten" },
+  { phase: "person", kurz: "Person" },
+  { phase: "vorhaben", kurz: "Vorhaben" },
+  { phase: "kapital", kurz: "Kapital" },
+  { phase: "unterschrift", kurz: "Start" },
 ];
 
 /** „gut“ = eben geprüft und in Ordnung · „persoenlich“ = schauen wir uns selbst an, hält den Kunden nicht auf. */
@@ -31,6 +34,7 @@ export interface PruefErgebnis { titel: string; satz: string; punkte: PruefPunkt
 export const PRUEF_TEXTE = {
   seitenTitel: "Ihre Prüfung — FIAON Global",
   marke: "FIAON Global",
+  anfrage: "Anfrage",
   start: {
     auge: "Persönliche Prüfung",
     titel: "Wir prüfen Ihr Vorhaben.",
@@ -98,6 +102,7 @@ export const PRUEF_TEXTE = {
     wann: "Wann dürfen wir Sie anrufen?", wannText: "Tippen Sie einfach auf eine Zeit.", gemerkt: (t: string) => `Notiert: ${t}. Wir rufen Sie an.`, aendern: "Andere Zeit wählen",
     unterlagen: "Ihre Unterlagen ansehen (PDF)", mail: (m: string) => `Eine Bestätigung geht an ${m}.`,
   },
+  wieder: { auge: "Reservierung abgelaufen", titel: "Öffnen Sie Ihre Prüfung noch einmal.", text: "Ihre Angaben sind noch da. Mit einem Klick ist Ihre Prüfung sieben weitere Tage für Sie reserviert.", knopf: "Prüfung wieder öffnen" },
   bereit: {
     titel: "Ihre Prüfung wird geöffnet.", schritte: ["Ihre Angaben sind angekommen", "Ihr Wunsch wird eingetragen", "Ihre Prüfung wird für Sie reserviert"],
     nummerTitel: "Öffnen Sie Ihre Prüfung.", nummerText: "Geben Sie die Handynummer aus Ihrer Anfrage ein. Sie bekommen einen Code per SMS, dann geht es direkt los.",

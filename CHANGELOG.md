@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-667: Vom Facebook-Formular bis zur Unterschrift aus einem Guss, tägliche Erinnerung (Schalter aus)
+
+- **Ausfall:** Die Vorführung zeigte ein Formular, das nicht nach Facebook aussah. Zwischen den Schritten der Prüfung sprang die Seite, zwischendurch war der Bildschirm weiß. Wer seine Prüfung liegen ließ, bekam zwei Erinnerungen in drei Werktagen, bei Seiten aus dem Office gar keine. Eine abgelaufene Seite sagte nur „schreiben Sie uns“.
+- **Ursache:** Jeder Schritt war ein harter Wechsel, drei Seiten luden sich komplett neu. Der Nachfass kannte nur Leads mit Willkommens-Mail und endete, sobald jemand im Office eine Seite anlegte.
+- **Neu, sofort sichtbar in der Vorführung:** Das Sofortformular ist Metas Vorschau nachgebaut (Bildschirme, Balken, Knöpfe, Reihenfolge); seine Texte stehen in EINER Datei, aus der später auch das echte Formular entsteht. Jeder Schritt gleitet, Kopf und Leiste bleiben stehen, die Leiste beginnt mit „Anfrage“ als erledigtem Punkt. Nach einer Antwort rückt die nächste Frage ins Bild. Bei „weniger Bewegung“ wechselt alles ohne Effekt. Ein Kunde landet auf jedem Gerät an seinem offenen Schritt.
+- **Neu hinter `pruef_erinnerung_an` (Vorgabe aus):** EIN Erinnerungsplan für alle Prüfungsseiten statt mehrerer: höchstens eine Mail am Tag zur Uhrzeit der Anfrage, eine Stunde nach dem Abbruch „Weiter, wo Sie aufgehört haben“, Tag 1 bis 5, die letzten zwei Tage der Reservierung, danach einmal sieben Tage länger. Stopp bei Start, Antwort, Abmeldung oder kein Interesse, Pause bei Termin, Gespräch oder anderer Mail am selben Tag. Abmelden mit einem Klick. Der alte Nachfass endet für diese Leads. Erfasst wird nur, was nach dem ersten Einschalten verschickt wurde.
+- **Neu hinter demselben Schalter:** Eine abgelaufene Prüfung öffnet der Kunde selbst einmal für sieben Tage, seine Angaben sind noch da; das Team sieht es in der Firmenkarte.
+- **Abnahme:** `scripts/pruef-e667-erinnerung.ts` 328, E-665 62, E-662 24, E-599 123, Lead-Takt 436, Mara-Angaben 166 grün; tsc 183; vite build; Kundenweg lokal am Handy (neue LLC, Deutschland) und am Rechner (bestehende LLC, Österreich) bis „Vertrag geschlossen“; Übergänge Bild für Bild angesehen.
+- **Wo:** `client/src/components/vorfuehrung/SofortFormular.tsx`, `client/src/lib/seiten-wechsel.ts`, `client/src/pages/business-pruefung-phasen.tsx`, `client/src/pages/business-angebot.tsx`, `server/lib/fiaon-pruef-erinnerung.ts`, `shared/fiaon-pruef-erinnerung.ts`, `shared/meta-formular-fassung4.json`, `server/routes/fiaon-global-angebot.ts`
+
 ## 30.12.2026 — E-665: Handynummer in jeder Schreibweise, ruhigere Prüf-Animation
 
 - **Ausfall:** In der Prüfung kam niemand weiter, der in Österreich wohnt und ein deutsches oder Schweizer Handy hat („Bitte geben Sie eine Handynummer aus Deutschland, Österreich oder der Schweiz ein“). Die sichtbare Prüfung war nach zweieinhalb Sekunden vorbei.

@@ -1126,6 +1126,13 @@ export const MAKE_EVENT_REGISTRY: MakeEventDef[] = [
     example: { email: "lead@beispiel.example", art: "n1", betreff: "Re: Ihre Anfrage bei FIAON Global", versandweg: "google" },
   },
   {
+    type: "global_pruef_erinnerung",
+    label: "FIAON Global: Erinnerung an die offene Prüfung",
+    description: "E-667: höchstens eine Mail am Tag, solange die Prüfungsseite offen ist (8–20 Uhr, zur Uhrzeit der Anfrage): eine Stunde nach dem Abbruch, Tag 1 bis 5, die letzten zwei Tage der Reservierung, danach einmal sieben Tage länger. Der Knopf öffnet den offenen Schritt. Stopp bei Start, Antwort, Abmeldung, Kontakt-Sperre oder kein Interesse; Pause bei Termin, Gespräch oder anderer Mail am selben Tag. Schalter pruef_erinnerung_an (Vorgabe aus). Texte: shared/fiaon-pruef-erinnerung.ts; Versand: server/lib/fiaon-pruef-erinnerung.ts.",
+    customerBound: false,
+    example: { email: "lead@beispiel.example", art: "tag1", betreff: "Ihre Prüfung wartet auf Sie", versandweg: "google" },
+  },
+  {
     type: "global_info",
     label: "FIAON Global: Info-Mail nach dem Anruf (Firmen-Cockpit)",
     description: "E-476 Scheibe 4: der Knopf „Info-Mail senden“ im Firmen-Cockpit — aus welcome@ als „FIAON Global“, Antworten an Justin (js@). Einstieg passend zum letzten Anruf (erreicht / nicht erreicht / ohne Anruf), ohne Institut-Satz. Einem Business-Lead vor Justins Gespräch ohne Preisliste, mit seinem Terminlink; nie bei einem Termin; nach „nicht erreicht“ übernimmt Justins Nachfass.",

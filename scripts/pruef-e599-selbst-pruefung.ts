@@ -214,7 +214,7 @@ abschnitt("A8 „Ihr Prüfungsraum“ — neue Seite, nie im Index, eine Quelle 
   ok(/hotlineFuer\("DE"\)/.test(seite) && !/p\.telefon/.test(seite), "Telefon = Hotline, nie die alten +41-Nummern");
   ok(/prefers-reduced-motion: reduce/.test(lies("client/src/styles/business-pruefung.css")), "ruhige Bewegung respektiert");
   ok(/kapitalCLaufzeiten\(k\)\.includes\(n\)/.test(vertrag) && /#gkc-angaben/.test(vertrag), "Vertragsseite: Laufzeit aus dem Prüfungsraum (nur gültige) und Sprung zu den Angaben");
-  ok(/status !== "offen"/.test(seite) && /location\.replace\(`\/business\/angebot\//.test(seite), "schon gestartet/angenommen → Vertragsseite mit Prüf-Erlebnis");
+  ok(/status !== "offen"/.test(seite) && /navigate\(`\/business\/angebot\//.test(seite), "schon gestartet/angenommen → Vertragsseite mit Prüf-Erlebnis");
 }
 
 abschnitt("A9 Team: Danke-Knopf, Vorrang-Anruf, Office-Liste");

@@ -1244,7 +1244,7 @@ export async function uebersichtPruefversand(anRoh: string, lauf: Lauf = sqlPool
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE WÄCHTER (System-Alarme im Lagezimmer)
 // ═══════════════════════════════════════════════════════════════════════════
-const LEAD_MAIL_EVENTS = ["global_termin", "global_termin_erinnerung", "global_termin_kurz", "global_nicht_erreicht", "global_termin_absage", "global_lead_willkommen", "global_lead_nachfass", "global_info"];
+const LEAD_MAIL_EVENTS = ["global_termin", "global_termin_erinnerung", "global_termin_kurz", "global_nicht_erreicht", "global_termin_absage", "global_lead_willkommen", "global_lead_nachfass", "global_pruef_erinnerung", "global_info"];
 let letzteWaechter = 0;
 
 export interface WaechterErgebnis { geprueft: boolean; aktiv: string[]; neu: number; vorbei: number }

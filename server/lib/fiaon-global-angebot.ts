@@ -679,8 +679,13 @@ export function angebotStartRahmen(jetzt: Date = new Date()): { morgen: string; 
 export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts: { leitung?: boolean; phasen?: boolean } = {}): Promise<{ status: number; body: Record<string, unknown> }> {
   const t = angebotTokenPruefen(token);
   if (!t) return { status: 403, body: { ok: false, error: "Dieser Link ist ungültig. Bitte öffnen Sie den Link aus unserer Nachricht." } };
-  if (t.urteil === "abgelaufen") return { status: 410, body: { ok: false, error: "Dieser Link ist abgelaufen. Schreiben Sie uns bitte an support@fiaon.com — wir melden uns bei Ihnen." } };
   const z = await angebotLesen({ ref: t.ref });
+  // E-667: Eine abgelaufene Prüfungsseite (Fassung C) öffnet der Kunde selbst einmal wieder (Schalter pruef_erinnerung_an) — sonst wie bisher.
+  if (z && istKapitalCFassung(z.fassung) && angebotStatusAus(z) === "abgelaufen") {
+    const wieder = await (await import("./fiaon-pruef-erinnerung")).selbstWiederMoeglich(z).catch(() => false);
+    if (wieder) return { status: 410, body: { ok: false, code: "ABGELAUFEN", wiederOeffnen: true, error: "Ihre Reservierung ist abgelaufen. Mit einem Klick öffnen Sie Ihre Prüfung noch einmal für sieben Tage, Ihre Angaben sind noch da." } };
+  }
+  if (t.urteil === "abgelaufen") return { status: 410, body: { ok: false, error: "Dieser Link ist abgelaufen. Schreiben Sie uns bitte an support@fiaon.com — wir melden uns bei Ihnen." } };
   if (!z) return { status: 404, body: { ok: false, error: "Zu diesem Link finden wir kein Angebot." } };
   if (angebotLinkAbgelaufen(z)) return { status: 410, body: { ok: false, error: "Dieser Link ist abgelaufen. Schreiben Sie uns bitte an support@fiaon.com — wir melden uns bei Ihnen." } };
   const status = angebotStatusAus(z);
@@ -691,7 +696,7 @@ export async function angebotKundenSicht(token: string, s: AngebotSchalter, opts
     const ruhig = istKapitalCFassung(z.fassung) ? (await import("./fiaon-global-angebot-kapital-c")).kapitalCAnfrageSchluss(z) : null;
     return { status: 410, body: { ok: false, error: schluss ?? "Dieses Angebot gilt nicht mehr. Bei Fragen erreichen Sie uns unter support@fiaon.com.", ...(ruhig ? { code: "ANFRAGE_ABGELEHNT", schluss: ruhig } : {}) } };
   }
-  if (status === "abgelaufen") return { status: 410, body: { ok: false, error: `Dieses Angebot galt bis zum ${angebotTag(z.gueltig_bis instanceof Date ? berlinToday(z.gueltig_bis) : String(z.gueltig_bis))}. Möchten Sie es weiter annehmen, schreiben Sie uns an support@fiaon.com.` } };
+  if (status === "abgelaufen") return { status: 410, body: { ok: false, error: `${istKapitalCFassung(z.fassung) ? "Ihre Prüfung war reserviert" : "Dieses Angebot galt"} bis zum ${angebotTag(z.gueltig_bis instanceof Date ? berlinToday(z.gueltig_bis) : String(z.gueltig_bis))}. Möchten Sie es weiter annehmen, schreiben Sie uns an support@fiaon.com.` } };
   // E-540: eingereicht (Prüfvorbehalt) — der Kunde hat unterschrieben, FIAON entscheidet: die Eingangsansicht, nie wieder das Formular.
   if (status === "eingereicht") {
     if (!istKapitalCFassung(z.fassung)) return { status: 409, body: { ok: false, error: "Dieses Angebot lässt sich gerade nicht öffnen. Bitte schreiben Sie uns an support@fiaon.com." } };

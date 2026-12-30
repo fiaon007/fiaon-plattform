@@ -1,0 +1,33 @@
+/* E-665 — Die Vorführung (client/src/pages/business-vorfuehrung.tsx): schmale Leiste, Handy-Rahmen fürs Anzeigen-Formular, Postfach. */
+.vf { min-height: 100dvh; background: #dfe8f6; font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: #12284a; -webkit-font-smoothing: antialiased; }
+.vf *, .vf *::before, .vf *::after { box-sizing: border-box; }
+.vf-leiste { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 18px; min-height: 44px; padding: 0 16px; background: #0b1c36; color: #fff; font-size: 13px; }
+.vf-leiste p { margin: 0; display: flex; gap: 10px; white-space: nowrap; } .vf-leiste b { font-weight: 500; } .vf-leiste span { color: #a9bfe4; }
+.vf-leiste ol { list-style: none; display: flex; gap: 18px; margin: 0 auto; padding: 0; color: #8ea6cf; } .vf-leiste li.da { color: #cfe0ff; } .vf-leiste li.an { color: #fff; font-weight: 500; box-shadow: inset 0 -2px 0 #288dfa; } .vf-leiste li { line-height: 44px; }
+.vf-leiste button { min-height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3); background: none; color: #fff; font: inherit; cursor: pointer; white-space: nowrap; }
+.vf-fehler { margin: 0; padding: 12px 16px; background: #fdeeec; color: #7d1a14; text-align: center; font-size: 15px; }
+.vf-buehne { padding: clamp(16px, 4vh, 44px) 16px 48px; display: grid; justify-items: center; gap: 22px; }
+.vf-handy { width: 100%; max-width: 410px; min-height: 640px; border-radius: 34px; background: #fff; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 0 9px #0b1c36, 0 50px 90px -50px rgba(11, 28, 54, 0.8); }
+.vf-form-kopf, .vf-post-kopf { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #e6ecf5; }
+.vf-form-kopf p, .vf-post-kopf p { margin: 0; display: grid; font-size: 15px; min-width: 0; } .vf-form-kopf b, .vf-post-kopf b { font-weight: 600; } .vf-form-kopf span:last-child, .vf-post-kopf p span { font-size: 13.5px; color: #56657f; }
+.vf-zeichen { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 500; background: linear-gradient(160deg, #288dfa, #1d4ed8); }
+.vf-form { flex: 1; padding: 24px 22px 26px; display: flex; flex-direction: column; }
+.vf-form h1 { margin: 0; font-size: 23px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: #0b1c36; text-wrap: balance; } .vf-form > p { margin: 12px 0 0; font-size: 15.5px; line-height: 1.55; color: #45556f; } .vf-form .vf-schritt { margin: 0 0 8px; font-size: 13.5px; color: #56657f; }
+.vf-bild { position: relative; height: 176px; margin: -24px -22px 22px; overflow: hidden; background: linear-gradient(180deg, #a9cdfb, #e9f2ff 78%); }
+.vf-bild i { position: absolute; bottom: 0; width: 17%; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #3f7fe6, #12326e); } .vf-bild i:nth-child(1) { left: 16%; height: 52%; } .vf-bild i:nth-child(2) { left: 41%; height: 82%; } .vf-bild i:nth-child(3) { left: 66%; height: 64%; }
+.vf-antworten { margin-top: 20px; display: grid; gap: 10px; }
+.vf-antworten button { display: flex; align-items: center; gap: 13px; min-height: 56px; padding: 10px 16px; border-radius: 14px; border: 1px solid #d3dcea; background: #fff; font: inherit; font-size: 15.5px; text-align: left; color: #12284a; cursor: pointer; } .vf-antworten button.an { border-color: #1d4ed8; background: #eef5ff; }
+.vf-antworten i { flex: none; width: 21px; height: 21px; border-radius: 50%; border: 1.5px solid #9fb0ca; } .vf-antworten .an i { border: 6px solid #1d4ed8; }
+.vf-form label { margin-top: 15px; display: grid; gap: 6px; font-size: 14px; font-weight: 500; } .vf-form input, .vf-form select { width: 100%; height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid #cdd7e6; background: #fff; font: inherit; font-size: 16px; font-weight: 400; color: #0b1c36; }
+.vf-knopf { width: 100%; min-height: 54px; margin-top: auto; border: 0; border-radius: 14px; background: #1d4ed8; color: #fff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; } .vf-form label + .vf-knopf { margin-top: 24px; } .vf-form p + .vf-knopf { margin-top: 26px; }
+.vf-danke { justify-content: center; text-align: center; } .vf-danke .ph-siegel { --ph-licht: #288dfa; --ph-blau: #1d4ed8; }
+.vf :is(button, a, input, select):focus-visible { outline: 2px solid #288dfa; outline-offset: 3px; }
+.vf-regie { margin: 0; font-size: 15px; color: #45556f; text-align: center; } .vf-regie button { min-height: 44px; border: 0; background: none; padding: 0; font: inherit; color: #1d4ed8; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vf-post { width: 100%; max-width: 700px; border-radius: 20px; background: #fff; overflow: hidden; box-shadow: 0 40px 90px -56px rgba(11, 28, 54, 0.7); } .vf-post-kopf p span { overflow: hidden; text-overflow: ellipsis; }
+.vf-mail-rahmen { display: block; width: 100%; min-height: 640px; border: 0; }
+.vf-regie-fuss { padding: 22px 16px 34px; background: #0b1c36; color: #cfe0ff; display: grid; justify-items: center; gap: 12px; text-align: center; } .vf-regie-fuss p { margin: 0; font-size: 15px; } .vf-regie-fuss .vf-knopf { max-width: 340px; margin: 0; background: #288dfa; }
+.vf-innen { width: 100%; max-width: 640px; min-height: 0; display: block; background: none; }
+.vf-geschafft { text-align: center; max-width: 560px; } .vf-geschafft .ph-siegel { --ph-licht: #288dfa; --ph-blau: #1d4ed8; } .vf-geschafft h1 { margin: 0; font-weight: 300; font-size: 38px; letter-spacing: -0.02em; color: #0b1c36; } .vf-geschafft p { margin: 12px 0 0; font-size: 16.5px; line-height: 1.55; color: #45556f; }
+.vf-nochmal { max-width: 340px; margin: 0; }
+@media (max-width: 760px) { .vf-leiste { gap: 10px; justify-content: space-between; } .vf-leiste ol { gap: 0; margin: 0; } .vf-leiste li:not(.an) { display: none; } .vf-leiste p span { display: none; } }
+@media (max-width: 460px) { .vf-buehne { padding: 0 0 36px; } .vf-handy { max-width: none; border-radius: 0; box-shadow: none; min-height: calc(100dvh - 44px); } .vf-post { border-radius: 0; } .vf-innen { padding: 16px; } .vf-geschafft { padding: 28px 20px 0; } .vf-nochmal { width: calc(100% - 32px); } }

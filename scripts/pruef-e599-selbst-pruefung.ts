@@ -151,7 +151,7 @@ abschnitt("A5 Die Prüf-Mail — Prüfung statt Angebot, ohne Betrag, ohne Zins,
     ok(/Vorher zahlen Sie nichts/.test(m.text) && /Compliance/.test(m.text), `${n}: Prüfung ernsthaft (Compliance) und „Vorher zahlen Sie nichts“`);
     ok(/Florentine Muster teilt Ihnen das Ergebnis persönlich mit/.test(m.text), `${n}: das Ergebnis teilt die Gesprächsperson persönlich mit`);
     ok(/meist schon innerhalb weniger Stunden/.test(m.text), `${n}: Ergebnis-Zeit wie E-597`);
-    ok(m.knopf.text === "Meine Prüfung öffnen" && /^https:\/\/fiaon\.com\//.test(m.knopf.url), `${n}: ein Knopf zur Prüfungsseite (fiaon.com)`);
+    ok(m.knopf.text === "Prüfung starten" && /^https:\/\/fiaon\.com\//.test(m.knopf.url), `${n}: ein Knopf zur Prüfungsseite (fiaon.com)`);
     ok(/fiaon\.com\/g\/Muster0001/.test(m.fussnote), `${n}: Termin als zweite Wahl`);
     const funde = await LP.leadMailPruefen(SP.selbstMailAlsLeadMail(m));
     ok(funde.length === 0, `${n}: die Lead-Mail-Wand lässt sie durch${funde.length ? ` — ${funde.join("; ")}` : ""}`);

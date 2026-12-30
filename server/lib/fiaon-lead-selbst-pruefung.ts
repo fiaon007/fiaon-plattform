@@ -14,6 +14,7 @@
 //      N1–N3 antworten im selben Faden).
 // Not-Aus: fiaon_settings.lead_selbst_pruefung_an (Vorgabe AUS). Aus = alles wie vor E-599.
 // ═══════════════════════════════════════════════════════════════════════════
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { sqlPool } from "./db-pool";
 import { berlinToday } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
@@ -170,6 +171,38 @@ export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEign
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// 1b. E-665 (30.12.2026): DER DANKE-KNOPF OHNE KENNUNG — Meta reicht die Lead-Kennung im Danke-Link nicht durch. Dann nennt der Lead seine
+//     Handynummer, bekommt einen Code und öffnet damit genau seine eigene Anfrage. Der Nachweis ist die SMS: Ohne Code gibt es keine
+//     Auskunft, auch nicht, ob es zu einer Nummer etwas gibt. Das Cookie danach ist gestempelt und gilt dreißig Minuten.
+// ═══════════════════════════════════════════════════════════════════════════
+export const SELBST_NR_COOKIE = "fiaon_nr";
+export const SELBST_NR_MINUTEN = 30;
+const nrStempel = (nr: string, bis: number) => createHmac("sha256", process.env.SESSION_SECRET || process.env.PORTAL_SESSION_SECRET || "fiaon-dev-lead-nr").update(`lead-nr.${nr}.${bis}`).digest("base64url").slice(0, 32);
+export function nrCookieWert(e164: string, jetzt: number = Date.now()): string {
+  const nr = e164.replace(/\D/g, ""); const bis = Math.floor(jetzt / 1000) + SELBST_NR_MINUTEN * 60;
+  return `${nr}.${bis}.${nrStempel(nr, bis)}`;
+}
+/** Die bestätigte Nummer (E.164) aus dem gestempelten Cookie — sonst null. */
+export function nrCookieLesen(wert: unknown, jetzt: number = Date.now()): string | null {
+  const m = /^(\d{8,15})\.(\d{9,11})\.([A-Za-z0-9_-]{32})$/.exec(String(wert ?? "").trim());
+  if (!m || Number(m[2]) * 1000 < jetzt) return null;
+  const soll = Buffer.from(nrStempel(m[1], Number(m[2]))), ist = Buffer.from(m[3]);
+  return soll.length === ist.length && timingSafeEqual(soll, ist) ? `+${m[1]}` : null;
+}
+/** Die jüngste Global-Anfrage aus einem Meta-Formular mit genau dieser Nummer (14 Tage). Nur nach bestätigtem Code rufen. */
+export async function selbstAnfrageZurNummer(e164: string, lauf: Lauf = sqlPool): Promise<number | null> {
+  const { nummerGleich } = await import("@shared/fiaon-angaben-aendern");
+  const liste = (await lauf`
+    SELECT a.id, a.telefon FROM fiaon_anfragen a
+     WHERE a.art = 'global' AND NOT COALESCE(a.ist_test, FALSE) AND a.created_at > NOW() - INTERVAL '14 days'
+       AND RIGHT(REGEXP_REPLACE(COALESCE(a.telefon, ''), '\\D', '', 'g'), 9) = ${e164.replace(/\D/g, "").slice(-9)}
+       AND (a.ip = 'meta-sofortformular' OR EXISTS (SELECT 1 FROM fiaon_meta_leads m WHERE m.global_anfrage_id = a.id))
+     ORDER BY a.id DESC LIMIT 5`.catch(() => [])) as any[];
+  const t = liste.find((x) => nummerGleich(String(x.telefon ?? ""), e164));
+  return t ? Number(t.id) : null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // 2. DER FIRMEN-FUND (Dossier) UND DER PERSÖNLICHE SATZ (KI)
 // ═══════════════════════════════════════════════════════════════════════════
 /** Eine Antwort der KI als Text — übergebbar, damit der Prüfstand ohne Netz läuft. */
@@ -294,27 +327,42 @@ export function selbstMailAlsLeadMail(m: SelbstMail): LeadMailText {
   };
 }
 
-/** Das HTML im Gerüst der FIAON-Global-Mails (wie die Office-Prüf-Mail), mit Justins echter Unterschrift. */
+/**
+ * E-665 (Justin 30.12.2026: „eine super schöne E-Mail“): das eigene Gesicht der Prüf-Mail — Kopfband mit Vorgangsnummer, drei Stationen,
+ * ein Knopf, Justins echte Unterschrift. Nur Tabellen und Farben im Tag (Gmail, Outlook, Apple Mail, dunkle Ansicht), keine Bilder: Nichts
+ * muss nachgeladen werden, die Mail steht sofort.
+ */
 export async function selbstMailHtml(m: SelbstMail, absender: { signaturHtml: string; signaturText: string }, fussSatz: string): Promise<{ html: string; text: string }> {
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const { freitextRendern } = await import("../mail/motor");
   const { GLOBAL_ROLLEN } = await import("@shared/fiaon-global");
-  const r = freitextRendern({
-    betreff: m.betreff, text: m.text, absender: "welcome",
-    baustein: {
-      betreff: m.betreff, preheader: m.preheader, titel: m.titel, persoenlich: true,
-      bereich: "business", kopfSatz: "FIAON Global", rechtsSatz: GLOBAL_ROLLEN.de.fiaon,
-      absaetze: [esc(m.anrede), ...m.absaetze.map(esc)],
-      daten: m.daten.map((x) => ({ label: esc(x.label), wert: esc(x.wert) })),
-      knopf: m.knopf,
-      fussnote: `${esc(m.fussnote)}<br><br>${esc(fussSatz)}`,
-      signaturText: `Herzliche Grüße\n${absender.signaturText}`,
-      signaturUnten: true,
-      signatur: `<p style="margin:26px 0 8px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#1f2937;">Herzliche Grüße</p>${absender.signaturHtml}`,
-    },
-  });
+  const F = "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;";
+  const url = esc(m.knopf.url);
+  const punkt = (z: "da" | "jetzt" | "offen") => z === "da"
+    ? `<td width="28" height="28" align="center" valign="middle" bgcolor="#1d4ed8" style="width:28px;height:28px;border-radius:14px;background:#1d4ed8;color:#ffffff;${F}font-size:15px;line-height:28px;">&#10003;</td>`
+    : `<td width="28" height="28" align="center" valign="middle" bgcolor="${z === "jetzt" ? "#e4efff" : "#ffffff"}" style="width:28px;height:28px;border-radius:14px;background:${z === "jetzt" ? "#e4efff" : "#ffffff"};border:1px solid ${z === "jetzt" ? "#288dfa" : "#cdd7e6"};box-sizing:border-box;${F}font-size:16px;line-height:26px;color:${z === "jetzt" ? "#1d4ed8" : "#cdd7e6"};">&#9679;</td>`;
+  const stationen = m.stand.map((s, i) => `<tr>${punkt(s.zustand)}<td style="padding:${i ? "9px" : "2px"} 0 9px 14px;${F}font-size:16px;line-height:1.35;color:${s.zustand === "offen" ? "#56657f" : "#0b1c36"};"><span style="font-weight:${s.zustand === "jetzt" ? 600 : 500};">${esc(s.text)}</span><br><span style="font-size:14px;color:#56657f;">${esc(s.zusatz)}</span></td></tr>`).join("");
+  const termin = /^(Lieber erst sprechen\?.*?: )(\S+)$/.exec(m.fussnote);
+  const fussnote = termin ? `${esc(termin[1])}<a href="https://${esc(termin[2])}" style="color:#1d4ed8;text-decoration:underline;">${esc(termin[2])}</a>` : esc(m.fussnote);
+  const absatz = (t: string) => `<p style="margin:0 0 16px;${F}font-size:16px;line-height:1.62;color:#25364f;">${esc(t)}</p>`;
+  const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(m.betreff)}</title>
+<style>@media (max-width:520px){.pm-innen{padding-left:22px!important;padding-right:22px!important}.pm-titel{font-size:29px!important}.pm-aussen{padding:0!important}.pm-karte{border-radius:0!important}}</style></head>
+<body style="margin:0;padding:0;background:#eef3fb;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eef3fb;">${esc(m.preheader)}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef3fb" style="background:#eef3fb;"><tr><td class="pm-aussen" align="center" style="padding:32px 14px;">
+<table role="presentation" class="pm-karte" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border-radius:22px;overflow:hidden;border-collapse:separate;">
+<tr><td class="pm-innen" bgcolor="#12326e" style="padding:22px 40px 34px;background:#12326e;background-image:linear-gradient(150deg,#288dfa 0%,#1d4ed8 46%,#0b1c36 100%);">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${F}font-size:16px;font-weight:600;color:#ffffff;">FIAON <span style="font-weight:300;">Global</span></td>${m.vorgang ? `<td align="right" style="${F}font-size:13px;color:#dbe8ff;">Vorgang ${esc(m.vorgang)}</td>` : ""}</tr></table>
+<h1 class="pm-titel" style="margin:44px 0 0;${F}font-size:35px;line-height:1.14;font-weight:300;letter-spacing:-0.6px;color:#ffffff;">${esc(m.titel)}</h1></td></tr>
+<tr><td class="pm-innen" style="padding:32px 40px 6px;">${absatz(m.anrede)}${m.absaetze.map(absatz).join("")}</td></tr>
+<tr><td class="pm-innen" style="padding:6px 40px 4px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f9ff" style="background:#f5f9ff;border-radius:16px;"><tr><td style="padding:20px 22px 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${stationen}</table></td></tr></table></td></tr>
+<tr><td class="pm-innen" align="center" style="padding:24px 40px 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#1d4ed8" style="border-radius:30px;background:#1d4ed8;background-image:linear-gradient(165deg,#2f86f6,#1d4ed8);"><a href="${url}" target="_blank" style="display:block;padding:19px 28px;${F}font-size:18px;line-height:1.2;font-weight:600;color:#ffffff;text-decoration:none;border-radius:30px;">${esc(m.knopf.text)}</a></td></tr></table></td></tr>
+<tr><td class="pm-innen" style="padding:10px 40px 0;"><p style="margin:0;${F}font-size:14.5px;line-height:1.6;color:#56657f;">${fussnote}</p></td></tr>
+<tr><td class="pm-innen" style="padding:28px 40px 34px;"><p style="margin:0 0 8px;${F}font-size:16px;line-height:1.6;color:#25364f;">Herzliche Grüße</p>${absender.signaturHtml}</td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;"><tr><td class="pm-innen" style="padding:20px 40px 30px;${F}font-size:12.5px;line-height:1.6;color:#64728a;">${esc(GLOBAL_ROLLEN.de.fiaon)}<br>${esc(fussSatz)}</td></tr></table>
+</td></tr></table></body></html>`;
   const text = `${m.text}\n\nHerzliche Grüße\n${absender.signaturText}\n\n${fussSatz}`;
-  return { html: r.html, text };
+  return { html, text };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -344,7 +392,7 @@ export async function selbstWeg(lage: LeadLage, jetzt: Date, opt: { lauf?: Lauf;
     const anredeName = leadAnredeZeile(lage.name, "de").replace(/^Guten Tag\s*/, "").replace(/,\s*$/, "").trim();
     const bauen = (fund: SelbstFirmenFund) => selbstPruefMail({
       jetzt, anredeName, vorhabenSatz: vorhabenSatz(lage.antworten, "de", leadLand(lage.land)).satz, fund,
-      link: s.seite.link, reserviertBisText: tagLang(s.seite.gueltigBis), terminLink: opt.terminLink, ansprechperson: opt.ansprechperson,
+      link: s.seite.link, reserviertBisText: tagLang(s.seite.gueltigBis), terminLink: opt.terminLink, ansprechperson: opt.ansprechperson, vorgang: s.seite.ref,
     });
     // Die Lead-Mail-Wand vorab: Hält sie den Satz der KI an, geht die Mail ohne ihn; hält sie die Mail selbst an, das Willkommen.
     const { leadMailPruefen } = await import("./fiaon-global-lead-post");
@@ -411,7 +459,7 @@ export async function selbstMailVorschau(art: SelbstVorschauArt, ansprechperson:
     jetzt, anredeName: "Herr Mustermann",
     vorhabenSatz: "Sie möchten so bald wie möglich den Weg zum Kapital gehen, auch für Ihr Unternehmen hier.",
     fund: art === "pruefmail" ? MUSTER_FUND : { firma: null, ort: null, satz: null },
-    link: MUSTER_LINK, reserviertBisText: tagLang(bis), terminLink: MUSTER_TERMIN, ansprechperson,
+    link: MUSTER_LINK, reserviertBisText: tagLang(bis), terminLink: MUSTER_TERMIN, ansprechperson, vorgang: "FIAON-IA-MUSTER",
   });
   const lm = selbstMailAlsLeadMail(mail);
   const r = await selbstMailHtml(mail, sig, lm.fussSatz);
@@ -456,7 +504,7 @@ export async function selbstZahlen(tage: number = 7, lauf: Lauf = sqlPool): Prom
 // ═══════════════════════════════════════════════════════════════════════════
 export async function selbstNachEingang(angebotId: number, lauf: Lauf = sqlPool): Promise<{ aufgabe: boolean; grund: string | null }> {
   try {
-    const [a] = (await lauf`SELECT id, angebot_ref, erstellt_von, person_id, kunde, status FROM fiaon_global_angebote WHERE id = ${angebotId}`.catch(() => [])) as any[];
+    const [a] = (await lauf`SELECT id, angebot_ref, erstellt_von, person_id, kunde, status, schalter FROM fiaon_global_angebote WHERE id = ${angebotId}`.catch(() => [])) as any[];
     if (!a || String(a.erstellt_von ?? "") !== SELBST_PRUEFUNG_WER) return { aufgabe: false, grund: "keine Seite aus dem Lead-Weg" };
     if (String(a.status) !== "eingereicht") return { aufgabe: false, grund: `Status ${a.status}` };
     const ref = String(a.angebot_ref);
@@ -479,6 +527,7 @@ export async function selbstNachEingang(angebotId: number, lauf: Lauf = sqlPool)
         "Danach Ergebnis im Cockpit eintragen; Justin entscheidet im Chefbüro › Global-Aufträge (Annahme oder Ablehnung, binnen sieben Tagen).",
         k.telefon ? `Telefon: ${String(k.telefon)}` : "",
         `E-Mail: ${String(k.email ?? "")}`,
+        ...(await import("./fiaon-pruef-daten")).pruefDatenText(a),
       ].filter(Boolean).join("\n"),
       faelligAm: heute, dringend: true, schluessel: `global:${ref}:vorrang-anruf`, bereich: "konten", quelle: "global", autorName: "FIAON Global",
       link: firmaId ? `/agent/firmen?firma=${firmaId}` : null,

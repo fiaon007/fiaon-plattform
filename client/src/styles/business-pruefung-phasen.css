@@ -148,6 +148,34 @@
 /* ── Fuß ── */
 .ph-fuss { padding: 8px 20px 30px; text-align: center; font-size: 13px; line-height: 1.6; color: var(--ph-leise); max-width: 640px; margin: 0 auto; } .ph-fuss p { margin: 4px 0; } .ph-fuss a { color: var(--ph-navy); text-underline-offset: 3px; }
 
+/* ── E-665: Kopfzeile, Fragen, Code, Eingang ── */
+.ph-kopf-zeile { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ph-sicher { margin: 0; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ph-leise); } .ph-sicher svg { color: var(--ph-blau); }
+.ph-vorgang { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--ph-linie); font-weight: 400; color: var(--ph-leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-frage { margin: 28px 0 0; padding: 0; border: 0; outline: none; }
+.ph-frage legend { padding: 0; font-size: 16.5px; font-weight: 500; color: var(--ph-tief); } .ph-frage legend small { margin-left: 10px; font-size: 13.5px; font-weight: 400; color: var(--ph-leise); }
+.ph-frage .ph-chips { margin: 12px 0 0; } .ph-frage.fehlt .ph-chips button:not(.an) { border-color: rgba(179, 38, 30, 0.45); }
+.ph-euro { position: relative; display: block; } .ph-euro input { padding-right: 40px; font-variant-numeric: tabular-nums; } .ph-euro em { position: absolute; right: 16px; top: 0; line-height: 54px; font-style: normal; color: var(--ph-leise); }
+.ph-nummer { margin-top: 26px; padding: 20px 22px; border-radius: 18px; background: linear-gradient(180deg, #f3f8ff, #eaf2ff); display: grid; gap: 4px; justify-items: start; }
+.ph-nummer span { font-size: 13.5px; color: var(--ph-leise); } .ph-nummer b { font-size: 24px; font-weight: 400; letter-spacing: 0.01em; color: var(--ph-tief); font-variant-numeric: tabular-nums; }
+.ph-code { margin-top: 26px; } .ph-code label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
+.ph-code input { width: 100%; height: 76px; padding: 0 0 0 0.34em; border-radius: 18px; border: 1px solid rgba(18, 40, 74, 0.2); background: #fff; text-align: center; font: 300 38px/1 Inter, system-ui, sans-serif; letter-spacing: 0.34em; color: var(--ph-tief); font-variant-numeric: tabular-nums; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.ph-code input::placeholder { color: #b6c2d6; } .ph-code input:focus { outline: none; border-color: var(--ph-licht); box-shadow: 0 0 0 4px rgba(40, 141, 250, 0.16); } .ph-code.fehlt input { border-color: var(--ph-rot); }
+.ph-schutz { display: flex; align-items: center; justify-content: center; gap: 8px; } .ph-schutz svg { flex: none; }
+.ph-leise:disabled { opacity: 0.55; cursor: default; }
+.ph-siegel { width: 84px; height: 84px; margin: 6px auto 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, var(--ph-licht), var(--ph-blau)); box-shadow: 0 24px 44px -22px rgba(29, 78, 216, 0.9); animation: ph-setzen 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ph-siegel.links { width: 64px; height: 64px; margin: 0 0 22px; } .ph-siegel.links svg { width: 26px; height: 26px; }
+.ph-bestaetigt { text-align: center; } .ph-bestaetigt .ph-text { margin-inline: auto; } .ph-bestaetigt .ph-knopf { margin-top: 30px; }
+.ph-kosten { margin: 26px 0 0; font-size: 15px; line-height: 1.6; color: var(--ph-navy); }
+.ph-weg { list-style: none; margin: 30px 0 0; padding: 0; } .ph-weg li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 46px; font-size: 16px; color: var(--ph-leise); }
+.ph-weg span { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(18, 40, 74, 0.2); background: #fff; display: grid; place-items: center; color: #fff; z-index: 1; }
+.ph-weg li:not(:last-child)::after { content: ""; position: absolute; left: 12.5px; top: 36px; height: 20px; width: 1px; background: rgba(18, 40, 74, 0.18); }
+.ph-weg .da, .ph-weg .jetzt { color: var(--ph-tief); } .ph-weg .da span { border: 0; background: linear-gradient(160deg, var(--ph-licht), var(--ph-blau)); }
+.ph-weg .jetzt span { border-color: rgba(40, 141, 250, 0.25); border-top-color: var(--ph-licht); animation: ph-kreisen 1.4s linear infinite; }
+.ph-rueckruf { margin-top: 28px; padding: 22px; border-radius: 20px; background: linear-gradient(180deg, #f3f8ff, #eaf2ff); } .ph-rueckruf .ph-h2 { margin: 0; line-height: 1.4; } .ph-rueckruf .ph-text { margin-top: 4px; font-size: 14.5px; }
+.ph-tag { margin-top: 16px; } .ph-tag b { font-size: 14px; font-weight: 500; } .ph-tag .ph-chips { margin: 8px 0 0; } .ph-links { text-align: left; margin-top: 22px; } .ph-links a { color: var(--ph-blau); text-underline-offset: 3px; }
+@media (max-width: 420px) { .ph-vorgang { display: block; margin: 4px 0 0; padding: 0; border: 0; } }
+
 @media (max-width: 560px) {
   .ph-kopf { padding-top: 16px; } .ph-mitte { padding: 18px 12px 24px; align-items: start; }
   .ph-leiste-text { font-size: 11.5px; } .ph-uebersicht > div, .ph-uebersicht.fein > div { grid-template-columns: 1fr; gap: 2px; }

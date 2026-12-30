@@ -1160,7 +1160,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const abfrage = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
     res.redirect(301, '/' + abfrage);
   });
-  app.get(['/business/auftrag', '/business/auftrag/*', '/en/business/auftrag', '/en/business/auftrag/*', '/business/angebot/*', '/business/pruefung/*', '/business/bereit', '/partner/*',
+  app.get(['/business/auftrag', '/business/auftrag/*', '/en/business/auftrag', '/en/business/auftrag/*', '/business/angebot/*', '/business/pruefung/*', '/business/bereit', '/business/vorfuehrung/*', '/partner/*',
     '/business/login', '/business/passwort-vergessen', '/business/zugang', '/business/konto',
     '/en/business/login', '/en/business/forgot-password', '/en/business/access', '/en/business/account'], (_req, res, next) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');

@@ -45,6 +45,8 @@ import { ohneWiderruf, ohneWiderrufTausch } from "../../shared/fiaon-kapital-ohn
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { kapitalRuhenLage } from "@shared/fiaon-global-angebot-kapital-ruhen";
 import { garantieAufgehobenAus, GARANTIE_AUFGEHOBEN_TEXTE } from "@shared/fiaon-global-angebot-folge";
+import { PRUEF_DATEN_SCHLUESSEL, pruefDatenAus, pruefDatenZeilen } from "@shared/fiaon-pruef-phasen";
+import { telefonText } from "@shared/fiaon-angaben-aendern";
 import { sqlPool } from "./db-pool";
 import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { berlinToday } from "./fiaon-time";
@@ -410,8 +412,10 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
   };
   // E-662 (29.12.2026): die geführte Prüfung in Phasen — nur mit dem Schalter pruefung_phasen_an (Vorgabe aus: Antwort byte-gleich).
   {
-    const { pruefPhasenAn, pruefPhasenPasst } = await import("./fiaon-pruef-phasen");
-    if (pruefPhasenPasst(par, z.parameter) && (opts.phasen || (await pruefPhasenAn()))) body.phasen = { selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
+    const { pruefPhasenAn, pruefPhasenPasst, phasenDatenSicht } = await import("./fiaon-pruef-phasen");
+    if (pruefPhasenPasst(par, z.parameter) && (opts.phasen || (await pruefPhasenAn()))) body.phasen = {
+      // E-665: Handynummer (maskiert) und die eigenen Antworten — damit der Kunde weitermacht, wo er war.
+      ...phasenDatenSicht(k.telefon, k.land, pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}))), selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
   }
   // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die fertige Sicht bekommt Stand, Texte und Vorbelegung (Nachbearbeitung, rein;
   // shared/fiaon-global-angebot-kapital-c-anfrage.ts). Ohne den Schalter bleibt die Antwort byte-gleich.
@@ -824,11 +828,19 @@ export async function kapitalCEingereichtAntwort(z: AngebotZeile): Promise<Recor
     fertigTitel: E.titel(kapitalCGruss(d.kunde)),
     // E-660: mit parameter.dueDiligence „Due Diligence … ein bis drei Werktage“ statt „wenige Stunden“.
     fertigText: (d.parameter.dueDiligence ? KAPITAL_C_DUE_DILIGENCE : E).text(bindungBis ? kapitalCTagLang(bindungBis) : "—", d.kunde.email),
+    // E-665: Wer durch die geführte Prüfung kam, sieht ihre ruhige Eingangsansicht mit der Wahl der Rückrufzeit (PruefEingang).
+    ...(await kapitalCPhasenEingang(z, d, token)),
     teil1Bezahlt: false,
     fertigZahlung: E.zahlung,
     fertigFuss: ansprech[0] ? KAPITAL_C_ANNAHME.fertigFussMit(ansprech[0]) : KAPITAL_C_ANNAHME.fertigFuss,
     llc: w?.llc ?? null,
   };
+}
+async function kapitalCPhasenEingang(z: AngebotZeile, d: KapitalCDaten, token: string): Promise<Record<string, unknown>> {
+  const p = pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}));
+  if (!p) return {};
+  const { rueckrufAuswahl } = await import("./fiaon-pruef-phasen");
+  return { phasenEingang: { token, land: d.kunde.land, zeiten: rueckrufAuswahl(d.kunde.land), rueckruf: p.rueckruf?.text ?? null } };
 }
 /**
  * E-540: der ruhige Satz für einen abgelehnten oder verfallenen Auftrag (Kundenlink 410, Routen 409) — null, wenn die Zeile keinen
@@ -920,7 +932,9 @@ export async function kapitalCAnnehmen(z: AngebotZeile, body: any, kontext: Anna
   }
   const plan = kapitalCPlan(d.parameter, jahre);
   // E-550: Die Anfrage (Eingang, Prüfung, Freigabe) bleibt am angenommenen Vertrag stehen — sie steht nicht im Vertrag und nicht in der Prüfsumme.
-  const schalter = anfrageRoh ? { ...kapitalCSchalterBeiAnnahme(d, wahl, plan, unterschrift), pruefAnfrage: anfrageRoh } : kapitalCSchalterBeiAnnahme(d, wahl, plan, unterschrift);
+  // E-665: ebenso die Angaben aus der geführten Prüfung (Handynummer, Vorhaben, Zahlen).
+  const pruefdaten = pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}));
+  const schalter = { ...kapitalCSchalterBeiAnnahme(d, wahl, plan, unterschrift), ...(anfrageRoh ? { pruefAnfrage: anfrageRoh } : {}), ...(pruefdaten ? { [PRUEF_DATEN_SCHLUESSEL]: pruefdaten } : {}) };
   // E-540: mit Prüfvorbehalt schließt der Klick den Vertrag NICHT — der Auftrag ist eingereicht, FIAON entscheidet im Chefbüro.
   if (d.parameter.pruefVorbehalt) return kapitalCEinreichen(z, d, { hash, wahl, unterschrift, pdf, plan, schalter, kontext, jahre });
   const [frei] = (await sqlPool`
@@ -1965,7 +1979,14 @@ export async function kapitalCEingangNacharbeit(id: number, ausgeloestVon = PRUE
       const vorgespraech = await kapitalCPruefVorgespraech(z, d, w);
       const satz = PI.mailEingangSatz({ name, ref: d.ref, bis: kapitalTag(pr.bindungBis), betrag: kapitalCErwartet(d.parameter, kapitalCMitFastTrack(d.parameter, w)) });
       const betreff = PI.mailEingangBetreff({ name, ref: d.ref });
-      const v = await kapitalCJustinMail(betreff, [satz, ...vorgespraech, ...zeilen, ...lese], d.ref);
+      // E-665: was der Kunde in der geführten Prüfung angegeben hat (leer ohne sie).
+      const angaben = pruefDatenZeilen(pruefDatenAus(json<Record<string, unknown>>(z.schalter, {})), telefonText);
+      if (angaben.length) {
+        const { auftragBeitrag } = await import("./fiaon-auftraege");
+        const [t] = (await sqlPool`SELECT id FROM fiaon_betreiber_todos WHERE schluessel = ${`global:${d.ref}:kapital-pruefen`} LIMIT 1`.catch(() => [])) as any[];
+        if (t) await auftragBeitrag(Number(t.id), { autorArt: "system", autorName: "FIAON Global", art: "kommentar", text: ["Angaben aus der Prüfung", ...angaben].join("\n") }).catch(() => false);
+      }
+      const v = await kapitalCJustinMail(betreff, [satz, ...angaben, ...vorgespraech, ...zeilen, ...lese], d.ref);
       mail = v.ok;
       if (v.ok) void kapitalCPruefMitleser(betreff, [satz, ...vorgespraech], d.ref);
       if (!v.ok) await pruefMarkeZurueck(id, "pruefMailAm", marke, { pruefMailVersuche: Number(pr.pruefMailVersuche ?? 0) + 1 });

@@ -152,7 +152,10 @@ router.get("/gb", async (req: Request, res: Response) => {
   schutzKoepfe(res);
   const { metaLeadKennung, LEAD_GB_COOKIE, LEAD_COOKIE_PFAD, LEAD_WEG_VORGABE } = await import("../../shared/fiaon-lead-weg");
   const lid = metaLeadKennung(req.query.lid);
-  if (!lid) { res.redirect(302, "/#gespraech"); return; }
+  const selbstAn = () => import("../lib/fiaon-lead-selbst-pruefung").then((m) => m.selbstPruefungAn()).catch(() => false);
+  // E-665 (30.12.2026): Meta ersetzt {{lead_id}} im Danke-Link nicht — vorher landete jeder Klick beim Kalender. Mit der Selbst-Prüfung geht
+  // es auch ohne Kennung nach /business/bereit; dort öffnet der Code auf das eigene Handy die Prüfung.
+  if (!lid) { res.redirect(302, (await selbstAn()) ? "/business/bereit" : "/#gespraech"); return; }
   const { aufrufClientIp } = await import("../lib/fiaon-global-angebot-aufrufe");
   const { gbCookieWert } = await import("../lib/fiaon-lead-weg");
   const ip = aufrufClientIp(req as any);
@@ -172,7 +175,7 @@ router.get("/gb", async (req: Request, res: Response) => {
   }
   // E-599 (18.12.2026): Ist die Selbst-Prüfung an, geht es zuerst auf /business/bereit — dort öffnet sich binnen Sekunden der
   // Prüfungsraum des Leads (oder, wenn er nicht passt, wie bisher der Kalender). Aus = wie bisher der Kalender.
-  const selbst = await import("../lib/fiaon-lead-selbst-pruefung").then((m) => m.selbstPruefungAn()).catch(() => false);
+  const selbst = await selbstAn();
   res.redirect(302, selbst ? "/business/bereit" : "/#gespraech");
 });
 

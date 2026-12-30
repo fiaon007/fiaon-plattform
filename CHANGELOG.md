@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-665: Die Prüfung ist fertig: SMS-Code, Vorhaben, ruhiger Preis, Rückruf, Danke-Knopf, Vorführung (Schalter aus)
+
+- **Ausfall:** Zwischen Anzeige und Unterschrift gehen die meisten Leads verloren. Nach dem Formular endete der Weg im Kalender, die Prüfung fragte nichts zum Vorhaben, und vor der Unterschrift standen vier Preiszeilen untereinander.
+- **Ursache:** Der Danke-Knopf kannte den Lead nur, wenn Meta die Kennung mitgab. Handynummer, Branche, Umsatz und laufende Kredite klärten wir erst am Telefon.
+- **Neu in der geführten Prüfung (`pruefung_phasen_an`, weiter aus):** Handynummer mit Code per SMS bestätigen (Twilio Verify; fällt der Versand aus, geht es ohne Code weiter), Branche und Zweck, Umsatz, Einkommen, laufende Kredite. Vor dem Knopf steht ein einziger Absatz mit allen Beträgen und dem Satz, wann der Vertrag entsteht. Nach der Unterschrift wählt der Kunde seine Rückrufzeit; sie steht als Aufgabe bei der Gesprächsperson.
+- **Neu nach dem Formular (`lead_selbst_pruefung_an`, weiter aus):** Fehlt die Kennung, öffnet der Code aufs eigene Handy die Prüfung. Die Mail „Ihre Prüfung liegt bereit“ ist neu gestaltet.
+- **Vorführung:** `/business/vorfuehrung/<Schlüssel>` zeigt den ganzen Weg vom Formular bis zur Auftragsbestätigung mit denselben Bausteinen. Gespeichert wird nichts, der Schlüssel läuft nach 14 Tagen ab (`scripts/vorfuehrung-link.ts`).
+- **Datenschutz:** Die Erklärung nennt den Code per SMS und Twilio.
+- **Abnahme:** Am Handy und am Rechner von vorn bis hinten durchgeklickt (neue LLC, bestehende LLC, Österreich, Schweiz, falscher Code). `scripts/pruef-e665-pruefung-fertig.ts` 42, E-662 24, E-599 123, E-663 28 grün; tsc 183, vite build.
+- **Wo:** `client/src/pages/business-pruefung-phasen.tsx`, `client/src/pages/business-bereit.tsx`, `client/src/pages/business-vorfuehrung.tsx`, `server/lib/fiaon-sms-code.ts`, `server/lib/fiaon-pruef-daten.ts`, `server/lib/fiaon-pruef-vorfuehrung.ts`, `shared/fiaon-pruef-phasen.ts`.
+
 ## 29.12.2026 — E-662: Prüfung in Phasen, eine Unterschrift am Ende (Schalter aus)
 
 - **Ausfall:** Kunden öffnen ihre Prüfungsseite, starten die Prüfung aber fast nie selbst. Am Handy ist die Seite sehr lang, und der Knopf „Prüfung starten“ sitzt gesperrt ganz unten.

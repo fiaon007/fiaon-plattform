@@ -81,6 +81,7 @@ import type { KapitalKundenSicht } from "@shared/fiaon-global-angebot-kapital";
 const BusinessAngebotKapitalC = lazy(() => import("@/pages/business-angebot-kapital-c"));
 // E-662: die geführte Prüfung in Phasen (Schalter pruefung_phasen_an am Server); ?ansicht=alles führt zur ganzen Seite.
 const BusinessPruefungPhasen = lazy(() => import("@/pages/business-pruefung-phasen"));
+const PruefEingang = lazy(() => import("@/pages/business-pruefung-phasen").then((m) => ({ default: m.PruefEingang })));
 // E-432 (Runde 2): Nach der Annahme der Fassung C die ruhige Fertig-Ansicht im Rahmen der Angebotsseite — nicht die Website mit Menü.
 const KapitalCFertig = lazy(() => import("@/pages/business-angebot-kapital-c").then((m) => ({ default: m.KapitalCFertig })));
 // E-550: nach der Ablehnung einer Anfrage (Prüfung vor dem Auftrag) die ruhige Seite im Rahmen der Fassung C — nur mit code ANFRAGE_ABGELEHNT.
@@ -434,6 +435,11 @@ export default function BusinessAngebot() {
       return <Suspense fallback={<AngebotLaedt />}><FolgeFertigAnsicht f={fertig as unknown as FolgeFertig} /></Suspense>;
     }
     const fc = fertig as Fertig & { variante?: string; privat?: unknown };
+    // E-665: Wer durch die geführte Prüfung kam, sieht „Ihre Prüfung läuft“ mit der Wahl der Rückrufzeit.
+    const eingang = fc as unknown as { ref: string; email: string; vertragUrl: string | null; phasenEingang?: import("@/pages/business-pruefung-phasen").PhasenEingang };
+    if (fc.variante === "privat" && eingang.phasenEingang) {
+      return <Suspense fallback={<AngebotLaedt />}><PruefEingang f={{ ...eingang, phasenEingang: eingang.phasenEingang }} /></Suspense>;
+    }
     if (fc.variante === "privat" && fc.privat) {
       return <Suspense fallback={<AngebotLaedt />}><KapitalCFertig f={fc as unknown as import("@/pages/business-angebot-kapital-c").KapitalCFertigDaten} /></Suspense>;
     }

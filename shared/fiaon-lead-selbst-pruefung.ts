@@ -84,7 +84,7 @@ export function selbstRahmenStufe(antworten: readonly LeadAntwort[]): Stufe | nu
 export function selbstVorhabenStufe(antworten: readonly LeadAntwort[]): Stufe | null {
   return stufeAus(antworten, /^vorhaben_([1-4])$/, /vorhaben|planen Sie mit Ihrer US-Gesellschaft/i, (t) => {
     if (/^\s*beides/i.test(t)) return 3;
-    if (/kapital/i.test(t)) return 1;
+    if (/kapital|finanzierung/i.test(t)) return 1; // „Finanzierung, auch für mein Unternehmen hier“ (Formular ab Fassung 3)
     if (/gesch(ä|ae)ft in den usa/i.test(t)) return 2;
     if (/offen/i.test(t)) return 4;
     return null;
@@ -229,6 +229,8 @@ export interface SelbstMailEingabe {
   terminLink: string | null;
   /** Wer das Ergebnis persönlich mitteilt (Name aus „Gespräche führt“) — oder null (dann „wir“). */
   ansprechperson: string | null;
+  /** E-665: die Vorgangsnummer der Prüfung (FIAON-IA-…) für den Kopf der Mail. */
+  vorgang?: string | null;
 }
 export interface SelbstMail {
   betreff: string;
@@ -240,12 +242,15 @@ export interface SelbstMail {
   daten: { label: string; wert: string }[];
   knopf: { text: string; url: string };
   fussnote: string;
+  /** E-665: Kopfzeile „Vorgang …“ und die drei Stationen (nur im HTML — dieselben Tatsachen stehen im Text). */
+  vorgang: string | null;
+  stand: { text: string; zusatz: string; zustand: "da" | "jetzt" | "offen" }[];
   /** Der Klartext (Text-Teil der Mail und Eingabe der Wand). */
   text: string;
 }
 
-export const SELBST_MAIL_BETREFF = "Ihr Vorhaben ist für die Prüfung vorbereitet";
-export const SELBST_MAIL_KNOPF = "Meine Prüfung öffnen";
+export const SELBST_MAIL_BETREFF = "Ihre Prüfung liegt bereit";
+export const SELBST_MAIL_KNOPF = "Prüfung starten";
 
 /** Die Prüf-Mail an einen Lead — ohne Betrag, ohne Zins, ohne Bank (die Seite zeigt alles). Rein. */
 export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
@@ -258,11 +263,11 @@ export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
   } else {
     absaetze.push(`vielen Dank für Ihre Anfrage, sie ist bei mir angekommen.${e.vorhabenSatz ? ` ${e.vorhabenSatz}` : ""}`);
   }
-  absaetze.push("Damit Sie nicht warten müssen, habe ich Ihre persönliche Prüfungsseite schon vorbereitet. Ihr Wunsch ist eingetragen; Ihre Konditionen, die Laufzeit und der Ablauf stehen dort schwarz auf weiß und sind Schritt für Schritt erklärt.");
-  absaetze.push(`Mit einem Klick geben Sie Ihr Vorhaben in die Prüfung. Unsere Compliance sieht sich alles genau an, und ${e.ansprechperson ? `${e.ansprechperson} teilt` : "wir teilen"} Ihnen das Ergebnis persönlich mit, meist schon innerhalb weniger Stunden. Vorher zahlen Sie nichts.`);
+  absaetze.push("Ihre persönliche Prüfung liegt für Sie bereit. Ihr Name und Ihr Wunsch sind schon eingetragen, es fehlen nur noch wenige Angaben. Das geht in einigen Minuten, auch am Handy.");
+  absaetze.push(`Danach sieht sich unsere Compliance alles genau an, und ${e.ansprechperson ? `${e.ansprechperson} teilt` : "wir teilen"} Ihnen das Ergebnis persönlich mit, meist schon innerhalb weniger Stunden. Vorher zahlen Sie nichts.`);
   const daten = [
     ...(f.firma ? [{ label: "Ihr Unternehmen", wert: f.firma.replace(/\s+/g, " ").trim() }] : []),
-    { label: "Ihre Prüfungsseite", wert: `reserviert bis ${e.reserviertBisText}` },
+    { label: "Ihre Prüfung", wert: `reserviert bis ${e.reserviertBisText}` },
     { label: "Ihr Ergebnis", wert: "meist innerhalb weniger Stunden, persönlich" },
   ];
   const fussnote = e.terminLink
@@ -272,9 +277,14 @@ export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
     `${SELBST_MAIL_KNOPF}: ${e.link}`, "", fussnote].join("\n");
   return {
     betreff: SELBST_MAIL_BETREFF,
-    preheader: f.firma ? "Wir haben uns Ihr Unternehmen angesehen. Ihre Prüfungsseite ist bereit." : "Ihre persönliche Prüfungsseite ist bereit.",
-    titel: "Ihre Prüfungsseite ist bereit.",
-    anrede, absaetze, daten, knopf: { text: SELBST_MAIL_KNOPF, url: e.link }, fussnote, text,
+    preheader: `${f.firma ? "Wir haben uns Ihr Unternehmen angesehen. " : ""}Ihre Angaben sind schon eingetragen, reserviert bis ${e.reserviertBisText}.`,
+    titel: "Ihre Prüfung liegt bereit.",
+    anrede, absaetze, daten, knopf: { text: SELBST_MAIL_KNOPF, url: e.link }, fussnote, vorgang: e.vorgang ?? null,
+    stand: [
+      { text: "Anfrage eingegangen", zusatz: "Ihre Angaben sind da", zustand: "da" },
+      { text: "Ihre Prüfung", zusatz: `reserviert bis ${e.reserviertBisText}`, zustand: "jetzt" },
+      { text: "Ihr Ergebnis", zusatz: `persönlich${e.ansprechperson ? ` von ${e.ansprechperson}` : ""}, meist innerhalb weniger Stunden`, zustand: "offen" },
+    ], text,
   };
 }
 
@@ -321,18 +331,18 @@ export function selbstNachfassText(stufe: 1 | 2, e: SelbstNachfassEingabe): Lead
     : [{ art: "absatz", text: "Haben Sie vorher noch eine Frage? Antworten Sie einfach auf diese Mail." }];
   const bloecke: LeadBlock[] = stufe === 1
     ? [
-      { art: "absatz", text: `kurz nachgefragt: Ihre persönliche Prüfungsseite ist weiter für Sie reserviert, bis ${e.reserviertBisText}. Ihr Vorhaben geben Sie dort mit einem Klick in die Prüfung; ${ergebnis}.` },
-      { art: "link", text: "Zu Ihrer Prüfungsseite:", url: e.link, anzeige: anzeige(e.link) },
+      { art: "absatz", text: `kurz nachgefragt: Ihre persönliche Prüfung ist weiter für Sie reserviert, bis ${e.reserviertBisText}. Ihre Angaben sind schon eingetragen, der Rest geht in wenigen Minuten; ${ergebnis}.` },
+      { art: "link", text: "Prüfung starten:", url: e.link, anzeige: anzeige(e.link) },
       ...termin,
     ]
     : [
       { art: "absatz", text: "damit Sie wissen, wie es nach Ihrem Klick weitergeht:" },
       { art: "zeilen", zeilen: [
-        "1. Sie geben Ihr Vorhaben auf Ihrer Prüfungsseite in die Prüfung. Vorher zahlen Sie nichts.",
+        "1. Sie starten Ihre Prüfung, das geht in wenigen Minuten. Vorher zahlen Sie nichts.",
         "2. Unsere Compliance sieht sich alles genau an.",
         `3. ${ergebnis.charAt(0).toUpperCase()}${ergebnis.slice(1)}.`,
       ] },
-      { art: "link", text: `Ihre Seite ist noch bis ${e.reserviertBisText} für Sie reserviert:`, url: e.link, anzeige: anzeige(e.link) },
+      { art: "link", text: `Ihre Prüfung ist noch bis ${e.reserviertBisText} für Sie reserviert:`, url: e.link, anzeige: anzeige(e.link) },
       ...termin,
     ];
   return {

@@ -268,7 +268,7 @@ export function abbruchMail(e: AbbruchMailEingabe): SelbstMail {
     },
     name: {
       betreff: "Der Name Ihrer Gesellschaft fehlt noch", titel: "Wie soll Ihre Gesellschaft heißen?", jetzt: "Der Name Ihrer Gesellschaft", dauer: "etwa zwei Minuten",
-      absaetze: ["Bis hierher ist alles gespeichert. Es fehlt noch der Name Ihrer US-Gesellschaft.", "Tragen Sie Ihren Wunschnamen ein. Ob er zu den Regeln des US-Registers passt, prüfen wir gleich auf der Seite."],
+      absaetze: ["Ihre Angaben sind bis hierher gespeichert. Es fehlt noch der Name Ihrer US-Gesellschaft.", "Tragen Sie Ihren Wunschnamen ein. Ob er zu den Regeln des US-Registers passt, prüfen wir gleich auf der Seite."],
     },
     leistungen: {
       betreff: "Ihre Auswahl zu Konto und Karte fehlt", titel: "US-Bankkonto und US-Kreditkarte.", jetzt: "Konto und Karte", dauer: "etwa eine Minute",
@@ -276,11 +276,11 @@ export function abbruchMail(e: AbbruchMailEingabe): SelbstMail {
     },
     kapital: {
       betreff: "Ihre Wunschsumme fehlt noch", titel: "Wie viel Kapital soll es sein?", jetzt: "Ihr Kapital und die Laufzeit", dauer: "etwa eine Minute",
-      absaetze: ["Fast alles ist gespeichert. Sie stellen noch Ihr Kapital und die Laufzeit ein, die Monatsrate sehen Sie sofort.", "Danach fehlt nur noch Ihre Unterschrift."],
+      absaetze: ["Ihre Prüfung ist fast vollständig, alles ist gespeichert. Sie stellen noch Ihr Kapital und die Laufzeit ein, die Monatsrate sehen Sie sofort.", "Danach fehlt nur noch Ihre Unterschrift."],
     },
     unterschrift: {
       betreff: "Ihre Unterschrift fehlt noch", titel: "Nur noch Ihre Unterschrift.", jetzt: "Ihre Unterschrift", dauer: "etwa eine Minute",
-      absaetze: ["Ihre Prüfung ist vollständig ausgefüllt, und alles ist gespeichert. Es fehlt nur noch Ihre Unterschrift.", `Sie lesen Ihre Unterlagen dort noch einmal in Ruhe und unterschreiben direkt auf dem Bildschirm. Mit dem Klick auf „Prüfung starten“ sieht sich unsere Compliance alles an, und ${ruft} Sie mit dem Ergebnis an.`, "Haben Sie vorher noch eine Frage? Antworten Sie einfach auf diese Mail."],
+      absaetze: ["Ihre Prüfung ist vollständig ausgefüllt, und alles ist gespeichert. Es fehlt nur noch Ihre Unterschrift.", `Sie lesen Ihre Unterlagen dort noch einmal in Ruhe und unterschreiben direkt auf dem Bildschirm. Mit dem Klick auf „Prüfung starten“ sieht sich unsere Compliance alles an, und ${ruft} Sie mit dem Ergebnis an.`],
     },
   };
   const t = T[e.schritt], begonnen = e.schritt !== "start";

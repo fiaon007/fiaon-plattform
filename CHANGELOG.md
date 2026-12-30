@@ -13,9 +13,9 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Was Meta bekommt:** nur die eigene Lead-Kennung, die Stufe und den Zeitpunkt. Kein Name, keine Mail, kein Telefon, kein Betrag, keine Auftragsnummer. Person und E-Mail dienen nur im Haus der Zuordnung.
 - **Schalter:** neu `meta_messung_crm_global_an`, Vorgabe AUS; dazu muss `meta_messung_crm_an` an sein. Grund für den zweiten Schalter: `meta_messung_crm_an` gilt ohne Eintrag als AN, Global wäre sonst mit dem Deploy losgelaufen. Beim ersten Einschalten merkt sich die Plattform den Zeitpunkt (`meta_messung_crm_global_ab`); gemeldet werden nur Leads, deren Formular danach kam. Ausschalten hält auch an, was schon wartet.
 - **Nie gemeldet:** Tests, Stornos, zurückgezogene Angebote, Kooperationen, private, abgemeldete und gesperrte Kontakte (Kontakt-Sperre, Werbesperre).
-- **Vor dem Einschalten:** Die Datenschutzerklärung (Abschnitt VI a, Nr. 5) nennt bisher nur „Antrag fertig“ und „bezahlt“ und braucht die neuen Stufen. Privat-Leads laufen unverändert weiter.
+- **Datenschutz:** Die Erklärung (Abschnitt VI a, Nr. 5) nennt jetzt alle Stufen; vorher standen dort nur „Antrag fertig“ und „bezahlt“. Stand der Erklärung: 30. Dezember 2026. Privat-Leads laufen unverändert weiter.
 - **Abnahme:** `scripts/pruef-e668-meta-global-stufen.ts` 57 grün (eigenes Schema in einer lokalen Datenbank, nachgestelltes Meta), `scripts/pruef-lead-motor.ts` 1295 grün; Abfragen lesend gegen den echten Datenstand; Schalter im Chefbüro durchgeklickt; tsc 183; vite build.
-- **Wo:** Chefbüro › Lead-Motor › Messung an Meta › „Global-Leads (Firmenkunden)“. `shared/fiaon-meta-global-stufen.ts`, `server/lib/fiaon-meta-global-stufen.ts`, `server/lib/fiaon-meta-capi.ts`, `shared/fiaon-meta-ereignisse.ts`, `client/src/components/admin/ChefLeadMotor.tsx`
+- **Wo:** Chefbüro › Lead-Motor › Messung an Meta › „Global-Leads (Firmenkunden)“. `shared/fiaon-meta-global-stufen.ts`, `server/lib/fiaon-meta-global-stufen.ts`, `server/lib/fiaon-meta-capi.ts`, `shared/fiaon-meta-ereignisse.ts`, `client/src/components/admin/ChefLeadMotor.tsx`, `client/src/pages/privacy.tsx`
 
 ## 30.12.2026 — E-667: Vom Facebook-Formular bis zur Unterschrift aus einem Guss, tägliche Erinnerung (Schalter aus)
 

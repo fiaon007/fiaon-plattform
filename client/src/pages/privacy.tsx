@@ -52,6 +52,9 @@
 // von Art.-9-Daten im Auszug (maskiert wird erst danach), Garantien der Drittlandübermittlung,
 // Speicherdauer der Unterlagen (heute: bis zur Löschung auf Verlangen — keine feste Frist im Code).
 //
+// 30.12.2026 (E-668): VI a Nr. 5 nennt auch die Stufen der Firmenkunden (Gespräch geführt, Prüfung gestartet, Vertrag
+// angenommen); vorher standen dort nur „Antrag fertig“ und „bezahlt“. Stand der Erklärung auf 30.12. gesetzt.
+//
 // 15.10.2026 (E-378): III a neu — die eigene Reichweitenmessung ohne Cookies (client/src/lib/besuch.ts,
 // server/lib/fiaon-besuch.ts): was gemeldet wird, der Tages-Hash statt gespeicherter IP, die Verbindung mit
 // einem Antrag, Art. 6 Abs. 1 lit. f, 400 Tage, Widerspruch über GPC/DNT (der Server hält sich daran).
@@ -480,7 +483,7 @@ export default function PrivacyPage() {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-2">5. Lead-Formulare auf Facebook und Instagram</h3>
-                    <p className="text-sm">Füllen Sie in einer unserer Anzeigen auf Facebook oder Instagram ein Formular aus, übermittelt Meta uns, was Sie dort eintragen oder bestätigen (Name, E-Mail-Adresse, Telefonnummer, Land, Antworten auf die Fragen des Formulars, Zustimmungen im Formular), dazu die Lead-Kennung von Meta sowie Anzeige, Kampagne und Plattform, über die Sie kamen. Wir nutzen diese Angaben, um Sie wie gewünscht zu kontaktieren und Ihre Anfrage zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO). Stellen Sie danach Ihren Antrag fertig oder geht Ihre Zahlung ein, melden wir Meta diese Stufe („Antrag fertig“ oder „bezahlt“) — nur mit der Lead-Kennung, die Meta selbst vergeben hat, dem Zeitpunkt und gegebenenfalls dem Betrag, ohne Namen, E-Mail-Adresse, Telefonnummer oder andere Angaben im Klartext. So erkennt Meta, welche Anzeigen zu Kunden führen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist, unsere Werbung auf die Menschen auszurichten, denen wir tatsächlich helfen können. Sie können dem jederzeit widersprechen (Art. 21 DSGVO) — eine Nachricht an support@fiaon.com genügt.</p>
+                    <p className="text-sm">Füllen Sie in einer unserer Anzeigen auf Facebook oder Instagram ein Formular aus, übermittelt Meta uns, was Sie dort eintragen oder bestätigen (Name, E-Mail-Adresse, Telefonnummer, Land, Antworten auf die Fragen des Formulars, Zustimmungen im Formular), dazu die Lead-Kennung von Meta sowie Anzeige, Kampagne und Plattform, über die Sie kamen. Wir nutzen diese Angaben, um Sie wie gewünscht zu kontaktieren und Ihre Anfrage zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO). Führen wir danach ein Gespräch mit Ihnen, starten Sie Ihre Prüfung, stellen Sie Ihren Antrag fertig, kommt ein Vertrag zustande oder geht Ihre erste Zahlung ein, melden wir Meta diese Stufe („Gespräch geführt“, „Prüfung gestartet“, „Antrag fertig“, „Vertrag angenommen“ oder „bezahlt“) — nur mit der Lead-Kennung, die Meta selbst vergeben hat, und dem Zeitpunkt, bei Anträgen von Privatkunden gegebenenfalls auch dem Betrag, ohne Namen, E-Mail-Adresse, Telefonnummer oder andere Angaben im Klartext. So erkennt Meta, welche Anzeigen zu Kunden führen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist, unsere Werbung auf die Menschen auszurichten, denen wir tatsächlich helfen können. Sie können dem jederzeit widersprechen (Art. 21 DSGVO) — eine Nachricht an support@fiaon.com genügt.</p>
                   </div>
                   <div>
                     <h3 className="font-semibold mb-2">6. Übermittlung in die USA</h3>
@@ -749,7 +752,7 @@ export default function PrivacyPage() {
               <div className="relative z-10">
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">X. Aktualität und Änderung dieser Datenschutzerklärung</h2>
                 <p className="text-gray-700 leading-relaxed">
-                  Diese Datenschutzerklärung ist aktuell gültig und hat den Stand 5. November 2026. Durch die Weiterentwicklung unserer SaaS-Plattform, die Implementierung neuer KI-Features oder aufgrund geänderter gesetzlicher bzw. behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern. Die jeweils aktuelle Datenschutzerklärung kann jederzeit auf unserer Website unter <a href="/privacy" className="text-blue-600 hover:text-blue-700 underline">fiaon.com/privacy</a> von Ihnen abgerufen und ausgedruckt werden.
+                  Diese Datenschutzerklärung ist aktuell gültig und hat den Stand 30. Dezember 2026. Durch die Weiterentwicklung unserer SaaS-Plattform, die Implementierung neuer KI-Features oder aufgrund geänderter gesetzlicher bzw. behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern. Die jeweils aktuelle Datenschutzerklärung kann jederzeit auf unserer Website unter <a href="/privacy" className="text-blue-600 hover:text-blue-700 underline">fiaon.com/privacy</a> von Ihnen abgerufen und ausgedruckt werden.
                 </p>
               </div>
             </div>

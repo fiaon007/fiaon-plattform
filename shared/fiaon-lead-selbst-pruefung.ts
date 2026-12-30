@@ -264,9 +264,11 @@ export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
   const f = e.fund;
   if (e.telefonat) {
     const danke = `vielen Dank für das Telefonat mit uns ${e.telefonat}.`;
+    // „Was genau Sie vorhaben, klären wir gern im Gespräch“ passt nur, solange noch niemand gesprochen hat.
+    const wunsch = e.vorhabenSatz.replace(/\s*Was genau Sie vorhaben, klären wir gern im Gespräch\.\s*$/, "").trim();
     absaetze.push(f.firma
       ? `${danke} Wir haben uns ${firmaImSatz(f.firma, f.ort)} inzwischen angesehen.${f.satz ? ` ${f.satz}` : ""} Grundsätzlich passen Sie hervorragend zu FIAON Global.`
-      : `${danke}${e.vorhabenSatz ? ` ${e.vorhabenSatz}` : ""}`);
+      : `${danke}${wunsch ? ` ${wunsch}` : ""}`);
   } else if (f.firma) {
     absaetze.push(`vielen Dank für Ihre Anfrage. Wir haben sie erhalten und uns ${firmaImSatz(f.firma, f.ort)} bereits angesehen.${f.satz ? ` ${f.satz}` : ""} Grundsätzlich passen Sie hervorragend zu FIAON Global.`);
   } else {

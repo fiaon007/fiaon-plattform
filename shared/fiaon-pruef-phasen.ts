@@ -169,12 +169,13 @@ export function anschriftGefunden(a: { strasse: string; plz: string; ort: string
  * Justin 30.12.2026: Florida für US-Geschäft und Finanzierung, Delaware für die reine Finanzierung, Wyoming für Investoren und Finanzierung.
  * Die Vor- und Nachteile folgen shared/fiaon-global-bundesstaaten.ts (Eintragungszeiten, Express, Register). Jahresgebühren der Staaten
  * stehen hier bewusst nicht: Im ersten Jahr sind sie enthalten, unser Preis ist in allen drei Staaten gleich.
+ * `zeit`: die übliche Gründungszeit wie eintragungKurz in fiaon-global-bundesstaaten.ts. Delaware bucht den Express nur mit Fast-Track.
  */
-export interface PruefStaat { schluessel: "florida" | "delaware" | "wyoming"; name: string; kurz: string; fuer: string; plus: readonly string[]; minus: string }
+export interface PruefStaat { schluessel: "florida" | "delaware" | "wyoming"; name: string; kurz: string; fuer: string; plus: readonly string[]; zeit?: string; minus?: string }
 export const PRUEF_STAATEN: readonly PruefStaat[] = [
   { schluessel: "florida", name: "Florida", kurz: "FL", fuer: "US-Geschäft und Finanzierung", plus: ["Unser Team sitzt in Miami", "Gut für Kunden, Termine und Banken vor Ort"], minus: "Die Eintragung dauert derzeit rund zwei Wochen" },
-  { schluessel: "delaware", name: "Delaware", kurz: "DE", fuer: "Nur Finanzierung", plus: ["Bester Ruf bei Banken und Geldgebern", "Schnell und gut planbar eingetragen"], minus: "Kein Büro von uns vor Ort" },
-  { schluessel: "wyoming", name: "Wyoming", kurz: "WY", fuer: "Investoren und Finanzierung", plus: ["Gesellschafter stehen nicht im öffentlichen Register", "Oft in rund drei Werktagen eingetragen"], minus: "Manche Banken prüfen ohne Geschäft vor Ort genauer" },
+  { schluessel: "delaware", name: "Delaware", kurz: "DE", fuer: "Nur Finanzierung", plus: ["Bester Ruf bei Banken und Geldgebern", "Schnell und gut planbar eingetragen"], zeit: "Übliche Gründungszeit: rund zehn Werktage, mit Fast-Track ein bis zwei" },
+  { schluessel: "wyoming", name: "Wyoming", kurz: "WY", fuer: "Investoren und Finanzierung", plus: ["Gesellschafter stehen nicht im öffentlichen Register"], zeit: "Übliche Gründungszeit: rund drei Werktage", minus: "Manche Banken prüfen ohne Geschäft vor Ort genauer" },
 ];
 /** Name, Kürzel oder Schlüssel → einer der drei Staaten, sonst null. */
 export function pruefStaat(roh: unknown): PruefStaat | null {
@@ -345,7 +346,19 @@ export function zahlenPruefen(roh: any): { ok: true; wert: PruefZahlen } | { ok:
 }
 const eur = (n: number | null) => `${(n ?? 0).toLocaleString("de-DE")} €`;
 export const vorhabenText = (v: PruefVorhaben): string => `${textZu(PRUEF_BRANCHEN, v.branche)}: ${v.zwecke.map((z) => textZu(PRUEF_ZWECKE, z)).join(", ")}`;
-export const vorhabenKurz = (v: PruefVorhaben): string => `${textZu(PRUEF_BRANCHEN, v.branche)}, ${textZu(PRUEF_ZWECKE, v.zwecke[0])}`;
+/** E-676: Der Zweck, wie er hinter „Kapital für“ steht. „Etwas anderes“ hat keinen eigenen Wortlaut. */
+const KAPITAL_FUER: Record<string, string> = {
+  wachstum: "Wachstum und Ausbau", ware: "Ware und Material", maschinen: "Maschinen und Fahrzeuge", immobilie: "eine Immobilie",
+  marketing: "Marketing und Vertrieb", team: "neue Mitarbeiter", betrieb: "den laufenden Betrieb", start: "ein neues Geschäft",
+};
+/** Für den Kunden, mit allen gewählten Zwecken: „Kapital für Wachstum und Ausbau sowie neue Mitarbeiter“. */
+export function vorhabenKurz(v: PruefVorhaben): string {
+  const z = v.zwecke.map((x) => KAPITAL_FUER[x]).filter(Boolean);
+  if (v.zwecke.includes("anderes")) z.push(z.length ? "weitere Zwecke" : "ein eigenes Vorhaben");
+  return `Kapital für ${z.length > 1 ? `${z.slice(0, -1).join(", ")} sowie ${z[z.length - 1]}` : z[0] ?? "Ihr Vorhaben"}`;
+}
+/** Die Zeile in der Übersicht vor der Unterschrift: dazu die Branche, außer bei „Andere Branche“. */
+export const vorhabenSatz = (v: PruefVorhaben): string => `${vorhabenKurz(v)}.${v.branche && v.branche !== "andere" ? ` Ihre Branche: ${textZu(PRUEF_BRANCHEN, v.branche)}.` : ""}`;
 export const krediteText = (z: PruefZahlen): string => (z.kredite ? `${eur(z.rateEur)} im Monat, ${eur(z.restEur)} offen` : "keine");
 /** Die Zeilen für uns: Mail „Zur Prüfung“, Vorrang-Anruf, Chefbüro. Leer, wenn der Kunde den neuen Weg nicht gegangen ist. */
 export function pruefDatenZeilen(d: PruefDaten | null | undefined, nummerText: (e164: string) => string = (x) => x): string[] {

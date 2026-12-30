@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-676: Drei Korrekturen an der Prüfungsseite
+- **Ausfall:** Bei Delaware stand als Minus „Kein Büro von uns vor Ort“. Die zwei Felder für die Ausweichnamen standen schief, das linke 24 Pixel tiefer. In der Übersicht vor der Unterschrift hieß das Vorhaben „Handel und Onlineshop, Wachstum und Ausbau“ und nannte nur den ersten gewählten Zweck.
+- **Ursache:** Der Abstand für den Wunschnamen galt auch für den ersten Ausweichnamen im Raster. Die Vorhaben-Zeile hängte Branche und ersten Zweck nur aneinander.
+- **Fix:** Delaware und Wyoming zeigen die übliche Gründungszeit mit einer Uhr (rund zehn Werktage, mit Fast-Track ein bis zwei; rund drei Werktage), wortgleich mit `shared/fiaon-global-bundesstaaten.ts`. Die Ausweichnamen stehen am Computer auf einer Höhe, am Handy untereinander in voller Breite. Das Vorhaben liest sich als Satz mit allen Zwecken: „Kapital für Wachstum und Ausbau sowie neue Mitarbeiter. Ihre Branche: Handel und Onlineshop.“
+- **Sicher:** Vertragstexte, Preise und Vorgaben sind unberührt. Die Prüfsummen der bereits unterschriebenen Verträge sind mit altem und neuem Code gleich.
+- **Abnahme:** ganzer Klickweg bis vor die Unterschrift mit Bildern vorher und nachher (Handy und Computer), `scripts/pruef-e669-wahl.ts` (40) und die Prüfstände der Prüfungsseite, tsc 183, vite build.
+- **Wo:** `shared/fiaon-pruef-phasen.ts`, `client/src/pages/business-pruefung-phasen.tsx`, `client/src/styles/business-pruefung-phasen.css`, `scripts/pruef-e669-wahl.ts`.
+
 ## 30.12.2026 — E-672: Prüfung abgebrochen und genau dort weitermachen
 - **Ausfall:** Wer die Prüfung mittendrin verließ, fand auf einem anderen Gerät leere Felder vor. Der Wunschname lag nur im eigenen Browser, das Team sah nicht, bei welchem Schritt jemand steht, und erfuhr von einem Abbruch erst am nächsten Tag.
 - **Ursache:** Der Server merkte sich nur fertig geprüfte Schritte. Halb Ausgefülltes und die Stelle auf der Seite gab es nur im Browser-Speicher, die Listen im Office kannten nur „offen“ oder „eingereicht“.

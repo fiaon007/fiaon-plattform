@@ -17,7 +17,7 @@ import {
 import { BEGLEIT_LLC_TEXTE, llcNameFehler, llcVollname, type BegleitLlcWahl } from "@shared/fiaon-global-angebot-begleit";
 import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
 import {
-  PRUEF_BRANCHEN, PRUEF_EINKOMMEN, PRUEF_LEISTE, PRUEF_STAATEN, PRUEF_TEXTE as T, PRUEF_UMSATZ, PRUEF_ZWECKE, US_STAATEN, euroLesen, leistungenText, namensVorschlaege, pruefFastTrackText, pruefKonditionen, pruefKostenAbsaetze, pruefLeistungsText, pruefStaat, vorhabenKurz, vorhabenPruefen, zahlenPruefen,
+  PRUEF_BRANCHEN, PRUEF_EINKOMMEN, PRUEF_LEISTE, PRUEF_STAATEN, PRUEF_TEXTE as T, PRUEF_UMSATZ, PRUEF_ZWECKE, US_STAATEN, euroLesen, leistungenText, namensVorschlaege, pruefFastTrackText, pruefKonditionen, pruefKostenAbsaetze, pruefLeistungsText, pruefStaat, vorhabenPruefen, vorhabenSatz, zahlenPruefen,
   type PruefErgebnis, type Wahl,
 } from "@shared/fiaon-pruef-phasen";
 import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
@@ -64,6 +64,10 @@ const datumTippen = (neu: string, alt: string) => {
 
 export function Haken({ groesse = 12 }: { groesse?: number }) {
   return <svg width={groesse} height={groesse} viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.8 9 10 3.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+function Uhr() {
+  return <svg width={18} height={18} viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.1" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M9 4.8V9l2.8 1.7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
 /** Ein Eingabefeld mit Beschriftung und Fehlerzeile. */
@@ -703,7 +707,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
                         <span className="ph-wahl-punkt" aria-hidden="true"><Haken /></span>
                         <span className="ph-staat-kurz" aria-hidden="true">{x.kurz}</span>
                         <span className="ph-staat-kopf"><b>{x.name}</b><span>{x.fuer}</span></span>
-                        {an && <span className="ph-staat-mehr">{x.plus.map((s) => <span key={s} className="plus"><i aria-hidden="true"><Haken groesse={10} /></i><em className="ph-nur-ton">Vorteil: </em>{s}</span>)}<span className="minus"><i aria-hidden="true" /><em className="ph-nur-ton">Nachteil: </em>{x.minus}</span></span>}
+                        {an && <span className="ph-staat-mehr">{x.plus.map((s) => <span key={s} className="plus"><i aria-hidden="true"><Haken groesse={10} /></i><em className="ph-nur-ton">Vorteil: </em>{s}</span>)}{x.zeit && <span className="zeit"><i aria-hidden="true"><Uhr /></i>{x.zeit}</span>}{x.minus && <span className="minus"><i aria-hidden="true" /><em className="ph-nur-ton">Nachteil: </em>{x.minus}</span>}</span>}
                       </button>
                     ); })}
                   </div>
@@ -799,7 +803,7 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
             <h1 className="ph-titel klein">{T.unterschrift.titel}</h1><p className="ph-text">{T.unterschrift.text}</p>
             <dl className="ph-uebersicht">
               <div><dt>Sie</dt><dd>{werte.vorname} {werte.nachname}<button type="button" className="ph-link" onClick={() => gehe("person")}>{T.unterschrift.aendern}</button></dd></div>
-              {vorhaben.branche && vorhaben.zwecke.length > 0 && <div><dt>Vorhaben</dt><dd>{vorhabenKurz(vorhaben)}<button type="button" className="ph-link" onClick={() => gehe("vorhaben")}>{T.unterschrift.aendern}</button></dd></div>}
+              {vorhaben.branche && vorhaben.zwecke.length > 0 && <div><dt>Vorhaben</dt><dd>{vorhabenSatz(vorhaben)}<button type="button" className="ph-link" onClick={() => gehe("vorhaben")}>{T.unterschrift.aendern}</button></dd></div>}
               <div><dt>Gesellschaft</dt><dd>{name}{staatHier ? `, ${staatHier}` : ""}<button type="button" className="ph-link" onClick={() => gehe("gesellschaft")}>{T.unterschrift.aendern}</button></dd></div>
               <div><dt>Konto und Karte</dt><dd>{leistungenText({ konto: true, karte })}<button type="button" className="ph-link" onClick={() => gehe("leistungen")}>{T.unterschrift.aendern}</button></dd></div>
               <div><dt>Kapital</dt><dd>{RA ? kapitalCUsd(RA.gewaehltUsd) : kapitalCEur(cents)} · {jahre} Jahre · {kapitalCEurCent(plan.monatsrateCents)} im Monat<button type="button" className="ph-link" onClick={() => gehe("kapital")}>{T.unterschrift.aendern}</button></dd></div>

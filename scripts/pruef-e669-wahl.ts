@@ -4,7 +4,7 @@
  */
 import * as P from "../shared/fiaon-pruef-phasen";
 import * as K from "../shared/fiaon-global-angebot-kapital-c";
-import { STAATEN_ANGEBOTEN } from "../shared/fiaon-global-bundesstaaten";
+import { BUNDESSTAATEN, STAATEN_ANGEBOTEN } from "../shared/fiaon-global-bundesstaaten";
 import { verkaufAngebotParameter } from "../shared/fiaon-global-verkauf";
 let gut = 0, schlecht = 0;
 const ok = (b: unknown, t: string) => { if (b) gut++; else { schlecht++; console.log("FEHLT:", t); } };
@@ -14,7 +14,17 @@ if (!/pruefstand/.test(process.env.DATABASE_URL ?? "")) { console.log("Nur gegen
 ok(P.PRUEF_STAATEN.map((s) => s.schluessel).sort().join() === [...STAATEN_ANGEBOTEN].sort().join(), "genau die drei angebotenen Bundesstaaten");
 ok(P.PRUEF_STAATEN.map((s) => s.name).join() === "Florida,Delaware,Wyoming", "Reihenfolge wie bestellt");
 ok(P.pruefStaat("Wyoming")?.schluessel === "wyoming" && P.pruefStaat("florida")?.name === "Florida" && P.pruefStaat("Texas") === null && P.pruefStaat("") === null, "nur die drei werden erkannt");
-ok(P.PRUEF_STAATEN.every((s) => s.plus.length >= 2 && s.minus) && !/€|\$|Gebühr/.test(JSON.stringify(P.PRUEF_STAATEN)), "Vor- und Nachteile, keine Staatsgebühren");
+ok(P.PRUEF_STAATEN.every((s) => s.plus.length >= 1 && (s.minus || s.zeit)) && !/€|\$|Gebühr/.test(JSON.stringify(P.PRUEF_STAATEN)), "Vor- und Nachteile, keine Staatsgebühren");
+// E-676: übliche Gründungszeit statt „Kein Büro von uns vor Ort“, wortgleich mit der Quelle; Delaware nennt den Fast-Track nur, weil dort der Express gebucht wird
+const zeit = (x: "delaware" | "wyoming") => P.pruefStaat(x)?.zeit ?? "";
+ok(!/Büro/.test(JSON.stringify(P.PRUEF_STAATEN)), "kein Hinweis auf ein fehlendes Büro");
+ok(zeit("wyoming").endsWith(`: ${BUNDESSTAATEN.wyoming.eintragungKurz.de}`) && zeit("delaware").endsWith(`: ${BUNDESSTAATEN.delaware.eintragungKurz.de.replace("Express", "Fast-Track")}`) && BUNDESSTAATEN.delaware.express.imFastTrack, "Gründungszeit wie in fiaon-global-bundesstaaten.ts");
+// E-676: das Vorhaben als Satz, mit allen gewählten Zwecken
+const vor = (branche: string, ...zwecke: string[]) => P.vorhabenSatz({ branche, zwecke });
+ok(vor("handel", "wachstum") === "Kapital für Wachstum und Ausbau. Ihre Branche: Handel und Onlineshop.", "Vorhaben: ein Zweck");
+ok(vor("bau", "maschinen", "team", "betrieb") === "Kapital für Maschinen und Fahrzeuge, neue Mitarbeiter sowie den laufenden Betrieb. Ihre Branche: Bau und Handwerk.", "Vorhaben: alle Zwecke stehen da");
+ok(vor("andere", "anderes") === "Kapital für ein eigenes Vorhaben." && vor("it", "start", "anderes") === "Kapital für ein neues Geschäft sowie weitere Zwecke. Ihre Branche: IT und Software.", "Vorhaben: „Andere Branche“ und „Etwas anderes“");
+ok(P.PRUEF_ZWECKE.every((z) => z.wert === "anderes" || !/Ihr Vorhaben|undefined/.test(P.vorhabenKurz({ branche: "it", zwecke: [z.wert] }))), "jeder Zweck hat seinen Wortlaut");
 // Fast-Track: „am selben Werktag“ nur, wo der Bundesstaat das kann
 ok(!/selben/.test(P.pruefFastTrackText("Florida")) && /selben/.test(P.pruefFastTrackText("Delaware")) && /selben/.test(P.pruefFastTrackText("Wyoming")), "Fast-Track-Satz passt zum Bundesstaat");
 ok(["Florida", "Delaware", "Wyoming", "?"].every((s) => P.pruefFastTrackText(s).includes("Unser Ziel")), "frühere Auszahlung steht als Ziel da");

@@ -241,7 +241,7 @@ html[data-ph-wechsel]::view-transition-old(ph-kopf) { display: none; } html[data
 .ph-staat-mehr { grid-column: 1 / -1; display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ph-linie); font-size: 14.5px; line-height: 1.45; animation: ph-herein 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ph-staat-mehr > span { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
 .ph-staat-mehr i { width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, var(--ph-licht), var(--ph-blau)); }
-.ph-staat-mehr .plus { color: var(--ph-navy); }
+.ph-staat-mehr .plus, .ph-staat-mehr .zeit { color: var(--ph-navy); } .ph-staat-mehr .zeit i { background: none; color: var(--ph-blau); }
 .ph-staat-mehr .minus i { background: none; border: 1.5px solid rgba(18, 40, 74, 0.3); } .ph-staat-mehr .minus i::after { content: ""; width: 7px; height: 1.5px; border-radius: 1px; background: rgba(18, 40, 74, 0.45); }
 .ph-staaten.fehlt .ph-staat { border-color: var(--ph-rot); }
 
@@ -282,11 +282,12 @@ button.ph-leistung { cursor: pointer; } button.ph-leistung:focus-visible { outli
 .ph-leser .gaf-leser { z-index: 2147483000; }
 .gaf-leser-inhalt.ohne-anlage li:nth-last-child(-n + 2) a { grid-template-columns: 2.6em minmax(0, 1fr); padding-top: 6px; } .gaf-leser-inhalt.ohne-anlage li:nth-last-child(-n + 2) .marke { grid-column: auto; font-size: 12px; letter-spacing: 0; }
 
-#phase-name .ph-text + .ph-feld { margin-top: 24px; }
+#phase-name form > .ph-text + .ph-feld { margin-top: 24px; } /* nur der Wunschname: Die Ausweichnamen stehen im Raster, dort rückte sonst nur der erste nach unten (E-676) */
 @media (max-width: 560px) {
   .ph-leistungen { grid-template-columns: 1fr; } .ph-leistung { min-height: 0; }
   .ph-konditionen ol { grid-template-columns: 1fr; } .ph-kondition + .ph-kondition { border-left: 0; border-top: 1px solid var(--ph-linie); } .ph-kondition { padding: 14px 16px; }
   .ph-schnell { padding: 18px 16px; gap: 12px; } .ph-refunding { padding: 18px 16px; }
+  #phase-name .ph-felder { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ph-stufen p, .ph-staat-mehr { animation: none; }

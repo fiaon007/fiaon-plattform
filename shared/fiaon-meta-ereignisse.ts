@@ -45,6 +45,7 @@ export type CrmEreignis = typeof CRM_EREIGNIS[keyof typeof CRM_EREIGNIS];
  * vermischt; im Events-Manager werden sie zu einem eigenen Trichter. Reihenfolge = Weg des Kunden.
  */
 export const GLOBAL_STUFE = {
+  eingang: "global_lead_eingegangen",
   gespraech: "global_gespraech_gefuehrt",
   pruefung: "global_pruefung_gestartet",
   vertrag: "global_vertrag_angenommen",
@@ -61,6 +62,7 @@ export const EREIGNIS_TEXT: Record<string, string> = {
   [META_EREIGNIS.termin]: "Startgespräch gebucht",
   [CRM_EREIGNIS.antragFertig]: "Lead hat den Antrag fertig",
   [CRM_EREIGNIS.zahlung]: "Lead hat bezahlt",
+  [GLOBAL_STUFE.eingang]: "Global: Lead eingegangen",
   [GLOBAL_STUFE.gespraech]: "Global: Gespräch geführt",
   [GLOBAL_STUFE.pruefung]: "Global: Prüfung gestartet",
   [GLOBAL_STUFE.vertrag]: "Global: Vertrag angenommen",

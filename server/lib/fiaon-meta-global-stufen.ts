@@ -2,8 +2,8 @@
 // DIE STUFEN DER GLOBAL-LEADS AN META (30.12.2026, E-668)
 //
 // Global wirbt mit Facebook-Formularen. Meta erfuhr bisher nur, dass jemand ein Formular abgeschickt hat, und suchte
-// deshalb Menschen, die gern Formulare abschicken. Dieser Lauf meldet, was danach geschah: Gespräch geführt, Prüfung
-// gestartet, Vertrag angenommen, erste Zahlung bankbestätigt.
+// deshalb Menschen, die gern Formulare abschicken. Dieser Lauf meldet, was danach geschah: Lead eingegangen, Gespräch
+// geführt, Prüfung gestartet, Vertrag angenommen, erste Zahlung bankbestätigt.
 //
 // ── WAS HINAUSGEHT ────────────────────────────────────────────────────────
 // Nur die Lead-Kennung (die hat Meta selbst vergeben), der Name der Stufe und ihr Zeitpunkt. Kein Name, keine Mail, kein
@@ -37,7 +37,7 @@ export async function globalStufenLesen(ab: Date, jetzt: Date = new Date(), lauf
   const fenster = new Date(jetzt.getTime() - GLOBAL_STUFEN_TAGE * 86_400_000);
   // selbst_angebot_id legt erst die Selbst-Prüfung an (E-599) — über to_jsonb gelesen, damit eine fehlende Spalte nicht stört.
   const leadZeilen = (await lauf`
-    SELECT m.meta_lead_id, m.erstellt_am, a.id AS anfrage_id, a.status, a.email, a.telefon,
+    SELECT m.meta_lead_id, m.erstellt_am, m.gesehen_am, a.id AS anfrage_id, a.status, a.email, a.telefon,
            COALESCE(a.person_id, f.person_id) AS person_id, w.firma_id, w.abgemeldet_am,
            to_jsonb(w)->>'selbst_angebot_id' AS selbst_angebot_id, f.email AS karte_email, f.telefon AS karte_telefon
       FROM fiaon_meta_leads m
@@ -52,7 +52,7 @@ export async function globalStufenLesen(ab: Date, jetzt: Date = new Date(), lauf
   const leads: StufenLead[] = leadZeilen.map((z) => {
     const personId = zahl(z.person_id), firmaId = zahl(z.firma_id);
     return {
-      metaLeadId: String(z.meta_lead_id), erstelltAm: z.erstellt_am, anfrageId: Number(z.anfrage_id), firmaId, personId,
+      metaLeadId: String(z.meta_lead_id), erstelltAm: z.erstellt_am, eingangAm: z.gesehen_am, anfrageId: Number(z.anfrage_id), firmaId, personId,
       emails: [z.email, z.karte_email], selbstAngebotId: zahl(z.selbst_angebot_id),
       gesperrt: z.status === "privat" || !!z.abgemeldet_am || sperren.some((s) =>
         sperreTrifft(s, { personIds: [personId], firmaId, email: z.email, telefon: z.telefon })

@@ -3623,8 +3623,8 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
     titel: "Die Messung: Meta erfährt, wer wirklich zahlt.",
     text: "Pixel und Server melden dieselben vier Schritte — Antrag begonnen, Antrag abgeschickt, Zahlung gebucht, "
       + "Startgespräch — und dazu die Stufe des Leads („Antrag fertig“, „hat bezahlt“). Erst damit kann eine Kampagne auf "
-      + "zahlende Menschen optimieren statt auf ausgefüllte Formulare. Firmenkunden haben einen eigenen Schalter „Global-Leads“, "
-      + "der am Anfang auf Aus steht: Gespräch geführt, Prüfung gestartet, Vertrag angenommen, erste Zahlung — nur mit der "
+      + "zahlende Menschen optimieren statt auf ausgefüllte Formulare. Firmenkunden haben einen eigenen Schalter „Global-Leads“: "
+      + "Lead eingegangen, Gespräch geführt, Prüfung gestartet, Vertrag angenommen, erste Zahlung — nur mit der "
       + "Lead-Kennung von Meta. Name, E-Mail und Telefon gehen bei der Website-Messung nur verschlüsselt raus, "
       + "und nur, wenn der Mensch im Cookie-Fenster Marketing erlaubt hat.",
     tipp: "„Probe senden“ mit dem Testcode aus dem Events-Manager zeigt in Sekunden, ob die Leitung steht — ohne die echten Zahlen zu verfälschen.",

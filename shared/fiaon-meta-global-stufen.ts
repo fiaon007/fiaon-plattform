@@ -5,7 +5,9 @@
 // aus dem Stand der Datenbank, was davon Meta erfahren soll. Rein: keine Datenbank, kein Netz, keine Uhr außer `jetzt`.
 //
 // ── DIE REGELN ────────────────────────────────────────────────────────────
-// · Je Ereignis genau EIN Lead: der jüngste Lead desselben Menschen, der VOR dem Ereignis kam. Wer zweimal ein Formular
+// · „Lead eingegangen“ gilt je Formular, mit der Zeit, zu der es bei uns ankam. Meta braucht diese erste Stufe, um zu sehen,
+//   wie viele Leads weiterkommen.
+// · Danach je Ereignis genau EIN Lead: der jüngste Lead desselben Menschen, der VOR dem Ereignis kam. Wer zweimal ein Formular
 //   ausfüllt, zählt nicht doppelt.
 // · Nur sichere Zuordnung: der gespeicherte Verweis, sonst dieselbe Person, sonst dieselbe E-Mail (karteZuordnen, E-554).
 //   Die Telefonnummer reicht nicht: Zentralen und Familien teilen sich eine.
@@ -26,6 +28,8 @@ type Zeit = Date | string | null | undefined;
 export interface StufenLead {
   metaLeadId: string;
   erstelltAm: Zeit;
+  /** Wann der Lead bei uns ankam (Webhook oder Nachhol-Lauf). */
+  eingangAm?: Zeit;
   anfrageId: number;
   /** Die Karte im Global-Cockpit (fiaon_firmen_leads.id). */
   firmaId: number | null;
@@ -110,6 +114,10 @@ export function globalMeldungen(ein: {
   };
   const frisch = (t: number | null): t is number => t != null && t > grenze && t <= jetzt;
 
+  for (const l of ein.leads) {
+    const am = ms(l.eingangAm);
+    if (frisch(am) && am >= (ms(l.erstelltAm) ?? Infinity)) merken(l, GLOBAL_STUFE.eingang, am);
+  }
   for (const g of ein.gespraeche) {
     const am = ms(g.am);
     if (frisch(am)) merken(leadZumGespraech(g, ein.leads), GLOBAL_STUFE.gespraech, am);

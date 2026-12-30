@@ -344,7 +344,7 @@ export default function ChefLeadMotor() {
                   <span className="lm-schalter-knopf" aria-hidden="true" />{s.messung.global ? "An" : "Aus"}
                 </button>
                 <p className="lm-still" title="Nur Lead-Kennung, Stufe und Zeitpunkt. Kein Name, keine Mail, kein Telefon, kein Betrag.">
-                  Meldet Gespräch, Prüfung, Vertrag und erste Zahlung.{s.messung.globalAb ? ` Nur Formulare ab ${zeit(s.messung.globalAb)}.` : ""}
+                  Meldet Eingang, Gespräch, Prüfung, Vertrag und erste Zahlung.{s.messung.globalAb ? ` Nur Formulare ab ${zeit(s.messung.globalAb)}.` : ""}
                 </p>
                 {s.messung.global && !s.messung.crm && <p className="lm-still">Ruht, solange die Stufenmeldung aus ist.</p>}
               </div>

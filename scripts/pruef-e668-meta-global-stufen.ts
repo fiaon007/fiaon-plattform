@@ -35,6 +35,10 @@ const S = GLOBAL_STUFE;
   ok(voll.join() === [[S.gespraech, 4], [S.pruefung, 3], [S.vertrag, 2], [S.zahlung, 1]].map(([s, t]) => `${s}.${L1}@${vor(t as number).toISOString()}`).join(),
     `der ganze Weg: vier Stufen, jede mit ihrer echten Zeit (${voll.join(" | ")})`);
 }
+ok(lauf([lead({ eingangAm: vor(4, 23) })]).join() === `${S.eingang}.${L1}@${vor(4, 23).toISOString()}`, "Eingang: mit der Zeit, zu der der Lead bei uns ankam");
+ok(lauf([lead({ eingangAm: vor(4) }), lead({ metaLeadId: L2, erstelltAm: vor(2), eingangAm: vor(2), anfrageId: 2 })]).length === 2, "zwei Formulare: jeder Lead ist einmal eingegangen");
+ok(lauf([lead({ eingangAm: vor(4), gesperrt: true }), lead({ metaLeadId: L2, erstelltAm: vor(9), eingangAm: vor(8) }), lead({ metaLeadId: L3, eingangAm: vor(5, 1) }), lead({ erstelltAm: null, eingangAm: vor(1) })]).length === 0,
+  "Eingang: nichts bei Sperre, nach sechs Tagen, vor dem Formular oder ohne Formularzeit");
 ok(lauf([lead()], [vertrag({ pruefungAm: vor(6, 1), vertragAm: vor(30) })]).length === 0, "älter als sechs Tage: nichts, statt umdatiert");
 ok(lauf([lead({ erstelltAm: vor(1) })], [vertrag({ pruefungAm: vor(2) })]).length === 0, "Ereignis vor dem Formular: nichts");
 ok(lauf([lead()], [vertrag({ pruefungAm: new Date(jetzt.getTime() + 60_000) })]).length === 0, "Prüfung in der Zukunft: nichts");
@@ -93,7 +97,7 @@ if (/@(127\.0\.0\.1|localhost)[:/]/.test(DB)) {
   try {
     await sql.unsafe(`CREATE SCHEMA ${schema};
       CREATE TABLE fiaon_settings (key varchar PRIMARY KEY, value text NOT NULL, updated_at timestamptz NOT NULL DEFAULT NOW());
-      CREATE TABLE fiaon_meta_leads (meta_lead_id text PRIMARY KEY, erstellt_am timestamptz, weg text NOT NULL, global_anfrage_id int);
+      CREATE TABLE fiaon_meta_leads (meta_lead_id text PRIMARY KEY, erstellt_am timestamptz, weg text NOT NULL, global_anfrage_id int, gesehen_am timestamptz NOT NULL DEFAULT NOW());
       CREATE TABLE fiaon_anfragen (id int PRIMARY KEY, art varchar NOT NULL DEFAULT 'global', status varchar NOT NULL DEFAULT 'neu', email text, telefon text, person_id int, ist_test boolean NOT NULL DEFAULT false);
       CREATE TABLE fiaon_lead_weg (anfrage_id int PRIMARY KEY, firma_id int, abgemeldet_am timestamptz);
       CREATE TABLE fiaon_firmen_leads (id int PRIMARY KEY, person_id int, email text, telefon text);
@@ -110,7 +114,7 @@ if (/@(127\.0\.0\.1|localhost)[:/]/.test(DB)) {
     const neuerLead = async (id: number, meta: string, x: { std?: number; email?: string; weg?: string; status?: string; test?: boolean; firma?: number | null; ab?: boolean } = {}) => {
       const mail = x.email ?? `lead${id}@beispiel.example`, firma = x.firma === undefined ? id + 100 : x.firma;
       await sql`INSERT INTO fiaon_anfragen (id, email, telefon, status, ist_test) VALUES (${id}, ${mail}, '+49 151 0000000', ${x.status ?? "neu"}, ${x.test ?? false})`;
-      await sql`INSERT INTO fiaon_meta_leads VALUES (${meta}, ${h(x.std ?? 20)}, ${x.weg ?? "meta_webhook"}, ${id})`;
+      await sql`INSERT INTO fiaon_meta_leads VALUES (${meta}, ${h(x.std ?? 20)}, ${x.weg ?? "meta_webhook"}, ${id}, ${h((x.std ?? 20) - 0.1)})`;
       if (firma) await sql`INSERT INTO fiaon_firmen_leads (id, email) VALUES (${firma}, ${mail}) ON CONFLICT DO NOTHING`;
       await sql`INSERT INTO fiaon_lead_weg VALUES (${id}, ${firma}, ${x.ab ? h(1) : null})`;
       return mail;
@@ -143,17 +147,18 @@ if (/@(127\.0\.0\.1|localhost)[:/]/.test(DB)) {
 
     // Stichtag für den Prüfstand zurückgesetzt: jetzt zählt der ganze Weg.
     await sql`UPDATE fiaon_settings SET value = ${h(40).toISOString()} WHERE key = ${C.GLOBAL_AB}`;
-    ok((await reihen()).eingereiht === 4, "ein Lead mit Gespräch, Prüfung, Vertrag, Zahlung: vier Stufen");
+    ok((await reihen()).eingereiht === 5, "ein Lead mit Eingang, Gespräch, Prüfung, Vertrag, Zahlung: fünf Stufen");
     ok((await reihen()).eingereiht === 0, "der nächste Lauf legt nichts doppelt an");
     const r1 = await schlange();
-    ok(r1.map((z) => z.name).join() === [S.gespraech, S.pruefung, S.vertrag, S.zahlung].join(), "in der Reihenfolge des Kundenwegs");
-    ok(Math.abs(r1[3].nutzlast.event_time * 1000 - h(3).getTime()) < 5_000, "erste Zahlung: Zeit der ersten bezahlten Rechnung");
+    ok(r1.map((z) => z.name).join() === [S.eingang, S.gespraech, S.pruefung, S.vertrag, S.zahlung].join(), "in der Reihenfolge des Kundenwegs");
+    ok(Math.abs(r1[4].nutzlast.event_time * 1000 - h(3).getTime()) < 5_000, "erste Zahlung: Zeit der ersten bezahlten Rechnung");
     ok(r1.every((z) => z.ref === null && z.person_id === null && z.wert_cents === null), "auch die Warteschlange trägt weder Person noch Betrag noch Auftragsnummer");
     ok(r1.every((z) => Object.keys(z.nutzlast).sort().join() === "action_source,custom_data,event_id,event_name,event_time,user_data"
       && JSON.stringify(z.nutzlast.user_data) === JSON.stringify({ lead_id: L1 })
       && JSON.stringify(Object.keys(z.nutzlast.custom_data).sort()) === JSON.stringify(["event_source", "lead_event_source"])), "Nutzlast: nur Lead-Kennung, Stufe, Zeit, Herkunft");
 
     // Wer nie gemeldet wird.
+    const nurEingang = new Set(["zurückgezogenes Angebot", "Kooperation", "Testauftrag", "stornierter Auftrag", "offenes Angebot ohne Einreichung"]);
     const nie: [string, () => Promise<void>][] = [
       ["Testanfrage", async () => angebot(10, await neuerLead(10, "30000000000000010", { test: true }))],
       ["Test-Lead von Meta", async () => angebot(11, await neuerLead(11, "30000000000000011", { weg: "meta_test" }))],
@@ -171,17 +176,18 @@ if (/@(127\.0\.0\.1|localhost)[:/]/.test(DB)) {
       ["offenes Angebot ohne Einreichung", async () => angebot(20, await neuerLead(20, "30000000000000020"), { schalter: {} })],
       ["Angebot ohne passenden Lead", async () => angebot(21, "niemand@beispiel.example", { an: h(1) })],
     ];
-    for (const [name, bauen] of nie) { await bauen(); const e = await reihen(); ok(e.eingereiht === 0, `${name}: nichts gemeldet (${e.eingereiht})`); }
+    for (const [name, bauen] of nie) { await bauen(); const e = await reihen(), soll = nurEingang.has(name) ? 1 : 0;
+      ok(e.eingereiht === soll && (!soll || (await schlange()).at(-1).name === S.eingang), `${name}: ${soll ? "nur der Eingang" : "nichts"} gemeldet (${e.eingereiht})`); }
 
     // Andere Wege zum selben Ziel.
     await angebot(30, await neuerLead(30, "30000000000000030"), { schalter: { pruefAnfrage: { am: h(2).toISOString() } }, text: true });
-    ok((await reihen()).eingereiht === 1, "Prüfung vor dem Auftrag, Schalterfeld als JSON-Text verpackt: gemeldet");
+    ok((await reihen()).eingereiht === 2, "Prüfung vor dem Auftrag, Schalterfeld als JSON-Text verpackt: Eingang und Prüfung gemeldet");
     const w = await neuerLead(31, "30000000000000031", { firma: null });
     await sql`INSERT INTO fiaon_global_auftraege (email, unterschrieben_am, bezahlt_am) VALUES (${w.toUpperCase()}, ${h(3)}, ${h(1)})`;
-    ok((await reihen()).eingereiht === 2, "Auftrag direkt von der Website: Vertrag und Zahlung gemeldet");
+    ok((await reihen()).eingereiht === 3, "Auftrag direkt von der Website: Eingang, Vertrag und Zahlung gemeldet");
     await sql`ALTER TABLE fiaon_lead_weg ADD COLUMN selbst_angebot_id int`;
     await neuerLead(32, "30000000000000032", { email: "" }); await sql`UPDATE fiaon_lead_weg SET selbst_angebot_id = 32 WHERE anfrage_id = 32`; await angebot(32, "ganz.anders@beispiel.example");
-    ok((await reihen()).eingereiht === 1, "eigene Prüfungsseite des Leads: über den gespeicherten Verweis");
+    ok((await reihen()).eingereiht === 2, "eigene Prüfungsseite des Leads: Eingang, und Prüfung über den gespeicherten Verweis");
     let geworfen = false; await angebot(33, await neuerLead(33, "30000000000000033"));
     await G.globalStufenEinreihen(sql, { werbesperre: async () => { throw new Error("nicht lesbar"); } }).catch(() => { geworfen = true; });
     ok(geworfen && !(await schlange()).some((z) => z.meta_lead_id === "30000000000000033"), "Werbesperre nicht lesbar: nichts gemeldet"); await reihen();
@@ -191,11 +197,11 @@ if (/@(127\.0\.0\.1|localhost)[:/]/.test(DB)) {
     await C.messungSchalten("global", false, sql); await C.capiLauf(50, sql);
     ok(angekommen.length === 1 && angekommen[0].includes(CRM_EREIGNIS.zahlung), `ausgeschaltet: wartende Global-Stufen bleiben liegen, Privat geht raus (${angekommen.length})`);
     await C.messungSchalten("global", true, sql); bruch = true; await C.capiLauf(50, sql); bruch = false;
-    ok((await schlange()).filter((z) => z.status === "fehler").length === 9, "Meta gestört: alles bleibt für den nächsten Lauf stehen");
+    ok((await schlange()).filter((z) => z.status === "fehler").length === 19, "Meta gestört: alles bleibt für den nächsten Lauf stehen");
     await C.capiLauf(50, sql);
-    ok(angekommen.length === 10 && angekommen.slice(1).every((t) => /"event_name":"global_/.test(t)), `wieder an: neun Global-Stufen kommen an (${angekommen.length - 1})`);
+    ok(angekommen.length === 20 && angekommen.slice(1).every((t) => /"event_name":"global_/.test(t)), `wieder an: 19 Global-Stufen kommen an (zehn Eingänge, neun weitere) (${angekommen.length - 1})`);
     ok(angekommen.some((t) => t.includes(`"lead_id":${L1}`)) && !angekommen.some((t) => /@|beispiel|Muster|\+49|value/.test(t)), "bei Meta: exakte Lead-Kennung, keine Mail, kein Name, kein Telefon, kein Betrag");
-    await C.capiLauf(50, sql); ok(angekommen.length === 10, "nichts geht zweimal raus");
+    await C.capiLauf(50, sql); ok(angekommen.length === 20, "nichts geht zweimal raus");
   } finally {
     await sql.unsafe(`DROP SCHEMA IF EXISTS ${schema} CASCADE`).catch(() => {}); await sql.end(); meta.close();
   }

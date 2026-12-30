@@ -82,8 +82,9 @@ export const PRUEF_TEXTE = {
   },
   gesellschaft: {
     titel: "Mit welcher Gesellschaft möchten Sie finanzieren?",
-    neu: "Neue US-Gesellschaft", neuText: "Wir gründen sie für Sie, mit Konto und Karten.",
+    neu: "Neue US-Gesellschaft", neuText: "Wir gründen sie für Sie in dem Bundesstaat, den Sie wählen.",
     bestand: "Ich habe schon eine", bestandText: "Wir übernehmen die Betreuung Ihrer LLC und finanzieren mit ihr.",
+    staatTitel: "In welchem Bundesstaat?", staatText: "Der Preis ist überall gleich. Wählen Sie, was zu Ihrem Vorhaben passt.",
     nameTitel: "Wie soll sie heißen?", nameText: "Tippen Sie Ihren Wunschnamen oder nehmen Sie einen Vorschlag.",
     namePlatz: "Ihr Wunschname", vorschlaege: "Vorschläge",
     ausweich: "Ausweichnamen angeben", ausweichText: "Ist der Wunschname vergeben, nehmen wir den ersten freien. Freiwillig.",
@@ -92,8 +93,18 @@ export const PRUEF_TEXTE = {
     bestandName: "Name der Gesellschaft", bestandNamePlatz: "z. B. ATLAS VENTURES LLC", bestandStaat: "Bundesstaat", bestandSeit: "Eingetragen seit",
     knopf: "Gesellschaft prüfen",
   },
+  leistungen: {
+    titel: "Was möchten Sie von uns haben?", text: "Beides ist für Ihre Gesellschaft und im Preis enthalten.",
+    konto: "US-Bankkonto", kontoText: "Auf dieses Konto geht Ihre Finanzierung ein.", kontoMarke: "Immer dabei",
+    karte: "US-Kreditkarte", karteText: "Anfangs mit einem Limit bis zu 15.000 €, unabhängig von Ihrer Finanzierung. Den Rahmen legt der Kartenanbieter fest.",
+    knopf: "Weiter",
+  },
   kapital: {
     titel: "Wie viel Kapital brauchen Sie?", text: "Schieben Sie auf Ihren Betrag. Die Rate rechnet sofort mit.",
+    konditionenTitel: "Ihre Konditionen", konditionenText: "Ein fester Vertrag, den wir für jeden Kunden einzeln aushandeln.",
+    refundingTitel: "Alle 18 Monate frisches Kapital",
+    refundingText: "Nach 18 Monaten leiten wir ein Refunding ein, also eine neue Finanzierung für Ihre Gesellschaft. Unser Ziel: rund das Doppelte Ihres ersten Betrags, und Sie zahlen nur 1 % Abschlussgebühr an die jeweilige Bank. Das wiederholen wir alle 18 Monate, so können Sie immer weiter investieren.",
+    refundingHeute: "Heute", refundingDann: "Ziel nach 18 Monaten",
     laufzeit: "Laufzeit", jahre: "Jahre", rate: "Ihre Monatsrate", rateSub: (ratenfrei: string) => `Rechenbeispiel · erste Rate nach ${ratenfrei} Monaten`,
     tempo: "Wie schnell sollen wir starten?",
     knopf: "Vorhaben prüfen",
@@ -104,6 +115,8 @@ export const PRUEF_TEXTE = {
     text: "Einmal unterschreiben, dann prüfen wir Ihr Vorhaben persönlich und rufen Sie an.",
     alles: "Alle Einzelheiten", allesZu: "Weniger zeigen", lesen: "Vertrag lesen", angaben: "Informationen", widerruf: "Widerrufsbelehrung",
     aendern: "ändern",
+    schnell: (preis: string) => `Fast-Track (+${preis})`, schnellKnopf: "Fast-Track dazunehmen", schnellAn: "Fast-Track ist dabei",
+    zahlungTitel: "So bezahlen Sie",
   },
   eingang: {
     auge: "Eingegangen", titel: "Ihre Prüfung läuft.", text: "Wir gehen Ihre Angaben persönlich durch und melden uns mit dem Ergebnis bei Ihnen.",
@@ -151,6 +164,47 @@ export function anschriftGefunden(a: { strasse: string; plz: string; ort: string
   return treffer.some((t) => glatt(ohneNummer(t.strasse)) === s && ((!!a.plz && a.plz.trim() === String(t.plz).trim()) || (!!a.ort && glatt(a.ort) === glatt(t.ort))));
 }
 
+// ── E-669: die drei Bundesstaaten zur Wahl ──────────────────────────────────
+/**
+ * Justin 30.12.2026: Florida für US-Geschäft und Finanzierung, Delaware für die reine Finanzierung, Wyoming für Investoren und Finanzierung.
+ * Die Vor- und Nachteile folgen shared/fiaon-global-bundesstaaten.ts (Eintragungszeiten, Express, Register). Jahresgebühren der Staaten
+ * stehen hier bewusst nicht: Im ersten Jahr sind sie enthalten, unser Preis ist in allen drei Staaten gleich.
+ */
+export interface PruefStaat { schluessel: "florida" | "delaware" | "wyoming"; name: string; kurz: string; fuer: string; plus: readonly string[]; minus: string }
+export const PRUEF_STAATEN: readonly PruefStaat[] = [
+  { schluessel: "florida", name: "Florida", kurz: "FL", fuer: "US-Geschäft und Finanzierung", plus: ["Unser Team sitzt in Miami", "Gut für Kunden, Termine und Banken vor Ort"], minus: "Die Eintragung dauert derzeit rund zwei Wochen" },
+  { schluessel: "delaware", name: "Delaware", kurz: "DE", fuer: "Nur Finanzierung", plus: ["Bester Ruf bei Banken und Geldgebern", "Schnell und gut planbar eingetragen"], minus: "Kein Büro von uns vor Ort" },
+  { schluessel: "wyoming", name: "Wyoming", kurz: "WY", fuer: "Investoren und Finanzierung", plus: ["Gesellschafter stehen nicht im öffentlichen Register", "Oft in rund drei Werktagen eingetragen"], minus: "Manche Banken prüfen ohne Geschäft vor Ort genauer" },
+];
+/** Name, Kürzel oder Schlüssel → einer der drei Staaten, sonst null. */
+export function pruefStaat(roh: unknown): PruefStaat | null {
+  const s = String(roh ?? "").trim().toLowerCase();
+  return s ? PRUEF_STAATEN.find((x) => x.schluessel === s || x.name.toLowerCase() === s) ?? null : null;
+}
+
+// ── E-669: Fast-Track, ehrlich je Bundesstaat ───────────────────────────────
+/** Delaware bucht den Express des Staats, Wyoming trägt online mit der Einreichung ein, Florida kennt keinen Express. Die frühere Auszahlung ist unser Ziel. */
+export function pruefFastTrackText(staat: unknown): string {
+  const s = pruefStaat(staat)?.schluessel ?? "";
+  const ziel = "Unser Ziel: Ihre Finanzierung zwei bis drei Wochen früher auf dem Konto.";
+  if (s === "florida") return `Ihre Anmeldung geht spätestens am nächsten Werktag raus, und jeder weitere Schritt hat Vorrang. ${ziel}`;
+  if (s === "wyoming") return `Ihre Gesellschaft ist meist noch am selben Werktag gegründet, an dem wir sie anmelden. ${ziel}`;
+  if (s === "delaware") return `Mit dem Express des Bundesstaats ist Ihre Gesellschaft meist noch am selben oder am nächsten Werktag gegründet. ${ziel}`;
+  return `Jeder Schritt hat Vorrang. ${ziel}`;
+}
+
+// ── E-669: die Konditionen in einfachen Worten ──────────────────────────────
+/** Drei Zeilen aus den Zahlen des Angebots (nie fest eingetippt): ohne Raten, ohne Zinsen, dann die Treppe bis zum letzten Jahr der gewählten Laufzeit. */
+export function pruefKonditionen(k: { ratenfreiMonate: number; zinsfreiMonate: number; zinsStartBp: number; zinsSchrittBp: number }, jahre: number): { wann: string; was: string; text: string }[] {
+  const p = (bp: number) => `${(bp / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 })} %`;
+  const letzte = k.zinsStartBp + k.zinsSchrittBp * Math.floor(Math.max(0, jahre * 12 - k.zinsfreiMonate - 1) / 12);
+  return [
+    { wann: `Monat 1 bis ${k.ratenfreiMonate}`, was: "Keine Raten", text: "Sie zahlen in dieser Zeit nichts zurück." },
+    { wann: `Bis Monat ${k.zinsfreiMonate}`, was: "0 % Zins", text: "Jede Rate tilgt Ihr Kapital." },
+    { wann: `Ab Monat ${k.zinsfreiMonate + 1}`, was: `${p(k.zinsStartBp)} Zins`, text: `Danach ${(k.zinsSchrittBp / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 })} Prozentpunkte mehr je Jahr, im letzten Jahr ${p(letzte)}.` },
+  ];
+}
+
 // ── Die Ergebnisse je Phase ─────────────────────────────────────────────────
 const LAND: Record<string, string> = { DE: "Deutschland", AT: "Österreich", CH: "der Schweiz" };
 export function ergebnisPerson(e: { land: string; anschrift: boolean; mail: boolean }): PruefErgebnis {
@@ -184,7 +238,7 @@ export function ergebnisBestand(e: { name: string; staat: string; monate: number
     ],
   };
 }
-export function ergebnisGesamt(e: { name: string; gesellschaft: string; bestand: boolean; betrag: string; jahre: number; rate: string; offen: number; handy?: boolean; vorhaben?: string }): PruefErgebnis {
+export function ergebnisGesamt(e: { name: string; gesellschaft: string; bestand: boolean; betrag: string; jahre: number; rate: string; offen: number; handy?: boolean; vorhaben?: string; leistungen?: PruefLeistungen }): PruefErgebnis {
   return {
     titel: "Ihre Vorprüfung ist abgeschlossen", satz: e.offen ? "Alles Weitere prüfen wir persönlich." : "Alle Angaben sind vollständig.",
     punkte: [
@@ -192,6 +246,7 @@ export function ergebnisGesamt(e: { name: string; gesellschaft: string; bestand:
       ...(e.handy === undefined ? [] : [{ schluessel: "handy", laeuft: "Handynummer", text: e.handy ? "Handynummer bestätigt" : "Handynummer bestätigen wir am Telefon", stand: (e.handy ? "gut" : "persoenlich") as PunktStand }]),
       ...(e.vorhaben ? [{ schluessel: "vorhaben", laeuft: "Vorhaben", text: e.vorhaben, stand: "gut" as const }] : []),
       { schluessel: "gesellschaft", laeuft: "Gesellschaft", text: e.bestand ? e.gesellschaft : `${e.gesellschaft} vorgemerkt`, stand: "gut" },
+      ...(e.leistungen ? [{ schluessel: "leistungen", laeuft: "Konto und Karte", text: `${leistungenText(e.leistungen)} vorgemerkt`, stand: "gut" as const }] : []),
       { schluessel: "kapital", laeuft: "Kapital", text: `${e.betrag} über ${e.jahre} Jahre`, stand: "gut" },
       { schluessel: "rate", laeuft: "Monatsrate", text: `${e.rate} im Monat gerechnet`, stand: "gut" },
       { schluessel: "vertrag", laeuft: "Unterlagen", text: "Ihre Unterlagen sind ausgefüllt", stand: "gut" },
@@ -252,7 +307,11 @@ export interface PruefHandy { nummer: string; bestaetigtAm: string | null; offen
 export interface PruefVorhaben { branche: string; zwecke: string[] }
 export interface PruefZahlen { umsatz: string; einkommen: string; kredite: boolean; rateEur: number | null; restEur: number | null }
 export interface PruefRueckruf { wann: string; text: string; am: string }
-export interface PruefDaten { handy?: PruefHandy; vorhaben?: PruefVorhaben; zahlen?: PruefZahlen; rueckruf?: PruefRueckruf }
+/** E-669: Was der Kunde von uns möchte. Das US-Bankkonto gehört immer dazu (dorthin geht die Finanzierung), die US-Kreditkarte wählt er selbst. */
+export interface PruefLeistungen { konto: true; karte: boolean }
+export interface PruefDaten { handy?: PruefHandy; vorhaben?: PruefVorhaben; zahlen?: PruefZahlen; rueckruf?: PruefRueckruf; leistungen?: PruefLeistungen }
+export const leistungenPruefen = (roh: any): PruefLeistungen => ({ konto: true, karte: roh?.karte === true });
+export const leistungenText = (l: PruefLeistungen): string => (l.karte ? "US-Bankkonto und US-Kreditkarte" : "US-Bankkonto");
 
 const textZu = (liste: readonly Wahl[], wert: unknown) => liste.find((x) => x.wert === wert)?.text ?? "";
 export function vorhabenPruefen(roh: any): { ok: true; wert: PruefVorhaben } | { ok: false; error: string; feld: string } {
@@ -295,6 +354,7 @@ export function pruefDatenZeilen(d: PruefDaten | null | undefined, nummerText: (
     d.handy ? `Handynummer: ${nummerText(d.handy.nummer)} (${d.handy.bestaetigtAm ? "per SMS bestätigt" : "NICHT bestätigt, bitte im Gespräch prüfen"})` : "",
     d.vorhaben ? `Branche und Zweck: ${vorhabenText(d.vorhaben)}` : "",
     d.zahlen ? `Jahresumsatz: ${textZu(PRUEF_UMSATZ, d.zahlen.umsatz)} · Nettoeinkommen im Monat: ${textZu(PRUEF_EINKOMMEN, d.zahlen.einkommen)} · laufende Kredite: ${krediteText(d.zahlen)}` : "",
+    d.leistungen ? `Gewünscht: ${leistungenText(d.leistungen)}${d.leistungen.karte ? "" : " (ohne US-Kreditkarte)"}` : "",
     d.rueckruf ? `Wunsch für den Rückruf: ${d.rueckruf.text}` : "",
   ].filter(Boolean);
 }
@@ -306,15 +366,25 @@ export function pruefDatenAus(schalter: Record<string, unknown> | null | undefin
 
 // ── Der ruhige Preissatz an der Unterschrift ────────────────────────────────
 /**
- * EIN Satz mit allen Beträgen, direkt über dem Knopf — statt der Betragszeilen (Justin 30.12.2026: „so wenig Preis wie möglich“).
- * Er bleibt vollständig: Was heute, was mit der Annahme, was mit der Bürgschaft, was ab dem zweiten Jahr. Und: wann der Vertrag entsteht.
+ * Alle Beträge in ruhigen Sätzen direkt über dem Knopf — statt der Betragszeilen (Justin 30.12.2026: „so wenig Preis wie möglich“).
+ * Vollständig bleibt es: was heute, was mit der Annahme, was mit der Bürgschaft, was ab dem zweiten Jahr. Und: wann der Vertrag entsteht.
+ * E-669: Hängt das Honorar an der Bürgschaft, steht dabei, wann sie kommt und dass die Rechnung aus der Finanzierung bezahlt werden kann.
  */
-export function pruefKostenSatz(e: { annahme: string; leistung: string; zahlbar: string; honorar: string | null; honorarWann: string; jahr: string }): string {
+export interface PruefKosten { annahme: string; leistung: string; zahlbar: string; honorar: string | null; honorarWann: string; jahr: string; buergschaft?: boolean; honorarTage?: number }
+export function pruefKostenAbsaetze(e: PruefKosten): string[] {
+  const jahr = `Die Betreuung von ${e.jahr} im Jahr beginnt ab dem zweiten Jahr.`;
   return [
-    "Mit Ihrer Unterschrift erteilen Sie uns den Auftrag, heute zahlen Sie nichts.",
-    `Nehmen wir ihn an, ist Ihr Vertrag geschlossen und Sie erhalten die Rechnung über ${e.annahme} für ${e.leistung}, zahlbar ${e.zahlbar} per Überweisung.`,
-    e.honorar ? `Unser Honorar von ${e.honorar} folgt ${e.honorarWann}, die Betreuung von ${e.jahr} im Jahr ab dem zweiten Jahr.` : `Die Betreuung von ${e.jahr} im Jahr beginnt ab dem zweiten Jahr.`,
-  ].join(" ");
+    `Mit Ihrer Unterschrift erteilen Sie uns den Auftrag, heute zahlen Sie nichts. Nehmen wir ihn an, ist Ihr Vertrag geschlossen und Sie erhalten die Rechnung über ${e.annahme} für ${e.leistung}, zahlbar ${e.zahlbar} per Überweisung.`,
+    !e.honorar ? jahr
+      : e.buergschaft ? `Unser Honorar von ${e.honorar} folgt erst ${e.honorarWann}. Wir stellen sie aus, sobald die finanzierende Bank sie braucht. Unser Ziel: Ihre Finanzierung ist ein bis drei Werktage danach auf dem Konto.${e.honorarTage ? ` Die Rechnung hat ${e.honorarTage} Tage Zahlungsziel, so können Sie sie aus der Finanzierung bezahlen.` : ""} ${jahr}`
+        : `Unser Honorar von ${e.honorar} folgt ${e.honorarWann}, die Betreuung von ${e.jahr} im Jahr ab dem zweiten Jahr.`,
+  ];
+}
+export const pruefKostenSatz = (e: PruefKosten): string => pruefKostenAbsaetze(e).join(" ");
+/** Wofür die erste Rechnung steht: „Gründung, US-Bankkonto und US-Kreditkarte“. */
+export function pruefLeistungsText(e: { bestand: boolean; karte: boolean; fastTrack: boolean }): string {
+  const l = [e.bestand ? "Übernahme" : "Gründung", "US-Bankkonto", ...(e.karte ? ["US-Kreditkarte"] : []), ...(e.fastTrack ? ["Fast-Track"] : [])];
+  return `${l.slice(0, -1).join(", ")} und ${l[l.length - 1]}`;
 }
 
 // ── Rückruf: die nächsten Zeiten zur Auswahl ────────────────────────────────

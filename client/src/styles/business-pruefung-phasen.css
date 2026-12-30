@@ -205,7 +205,7 @@ html[data-ph-wechsel]::view-transition-old(ph-kopf) { display: none; } html[data
 .ph-siegel { width: 84px; height: 84px; margin: 6px auto 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, var(--ph-licht), var(--ph-blau)); box-shadow: 0 24px 44px -22px rgba(29, 78, 216, 0.9); animation: ph-setzen 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .ph-siegel.links { width: 64px; height: 64px; margin: 0 0 22px; } .ph-siegel.links svg { width: 26px; height: 26px; }
 .ph-bestaetigt { text-align: center; } .ph-bestaetigt .ph-text { margin-inline: auto; } .ph-bestaetigt .ph-knopf { margin-top: 30px; }
-.ph-kosten { margin: 26px 0 0; font-size: 15px; line-height: 1.6; color: var(--ph-navy); }
+.ph-kosten { margin: 26px 0 0; font-size: 15px; line-height: 1.6; color: var(--ph-navy); } .ph-kosten p { margin: 0; } .ph-kosten p + p { margin-top: 10px; color: var(--ph-leise); font-size: 14.5px; }
 .ph-weg { list-style: none; margin: 30px 0 0; padding: 0; } .ph-weg li { position: relative; display: flex; align-items: center; gap: 14px; min-height: 46px; font-size: 16px; color: var(--ph-leise); }
 .ph-weg span { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(18, 40, 74, 0.2); background: #fff; display: grid; place-items: center; color: #fff; z-index: 1; }
 .ph-weg li:not(:last-child)::after { content: ""; position: absolute; left: 12.5px; top: 36px; height: 20px; width: 1px; background: rgba(18, 40, 74, 0.18); }
@@ -222,6 +222,68 @@ html[data-ph-wechsel]::view-transition-old(ph-kopf) { display: none; } html[data
   /* Am Handy ist die Schlusszeile oft zweizeilig: Platz von Anfang an, dann springt am Ende nichts. */
   .ph-lauf.kapital .ph-titel, .ph-lauf.gesellschaft .ph-titel { min-height: 2.35em; display: grid; align-content: center; }
 }
+/* ── E-669 (30.12.2026): Bundesstaaten, Konto und Karte, Konditionen, Refunding, Fast-Track, Vertrag lesen ───────────────────────────── */
+.ph-nur-ton { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ph-zeichen { width: 28px; height: 28px; flex: none; fill: none; stroke: var(--ph-blau); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+
+.ph-staaten { scroll-margin-top: 90px; outline: none; }
+.ph-staaten .ph-wahl { margin-top: 18px; }
+.ph-wahl button.ph-staat { grid-template-columns: 44px 1fr; column-gap: 15px; row-gap: 0; align-items: center; padding: 16px 54px 16px 16px; }
+.ph-staat .ph-wahl-punkt { top: 26px; margin-top: 0; }
+.ph-staat-kurz { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; color: var(--ph-blau); background: linear-gradient(165deg, #eaf3ff, #dbe9ff); transition: background 0.25s ease, color 0.25s ease; }
+.ph-staat.an .ph-staat-kurz { color: #fff; background: linear-gradient(160deg, var(--ph-licht), var(--ph-blau)); }
+.ph-staat-kopf { display: grid; gap: 2px; } .ph-staat-kopf > span { font-size: 14.5px; line-height: 1.4; }
+.ph-staat-mehr { grid-column: 1 / -1; display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ph-linie); font-size: 14.5px; line-height: 1.45; animation: ph-herein 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ph-staat-mehr > span { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
+.ph-staat-mehr i { width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, var(--ph-licht), var(--ph-blau)); }
+.ph-staat-mehr .plus { color: var(--ph-navy); }
+.ph-staat-mehr .minus i { background: none; border: 1.5px solid rgba(18, 40, 74, 0.3); } .ph-staat-mehr .minus i::after { content: ""; width: 7px; height: 1.5px; border-radius: 1px; background: rgba(18, 40, 74, 0.45); }
+.ph-staaten.fehlt .ph-staat { border-color: var(--ph-rot); }
+
+.ph-leistungen { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ph-leistung { position: relative; display: grid; align-content: start; justify-items: start; gap: 7px; min-height: 214px; padding: 20px; border-radius: 20px; border: 1px solid rgba(18, 40, 74, 0.16); background: #fff; font: inherit; text-align: left; color: var(--ph-leise); transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+button.ph-leistung { cursor: pointer; } button.ph-leistung:focus-visible { outline: 3px solid rgba(40, 141, 250, 0.4); outline-offset: 2px; }
+.ph-leistung.an { border-color: var(--ph-blau); box-shadow: 0 0 0 1px var(--ph-blau), 0 20px 40px -28px rgba(29, 78, 216, 0.8); }
+.ph-leistung .ph-kasten { position: absolute; right: 16px; top: 16px; }
+.ph-leistung.an .ph-kasten, .ph-schnell.an .ph-kasten { border-color: transparent; color: #fff; background: linear-gradient(160deg, var(--ph-licht), var(--ph-blau)); }
+.ph-leistung .ph-zeichen { width: 34px; height: 34px; margin-bottom: 6px; }
+.ph-leistung b { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; color: var(--ph-tief); }
+.ph-leistung em { font-style: normal; font-size: 12.5px; font-weight: 500; padding: 3px 10px; border-radius: 999px; color: var(--ph-blau); background: #e8f1ff; }
+.ph-leistung-text { font-size: 14.5px; line-height: 1.5; }
+
+.ph-konditionen ol { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ph-linie); border-radius: 18px; background: #fff; overflow: hidden; }
+.ph-kondition { padding: 16px 15px; display: grid; align-content: start; gap: 4px; } .ph-kondition + .ph-kondition { border-left: 1px solid var(--ph-linie); }
+.ph-kondition span { font-size: 13px; color: var(--ph-leise); } .ph-kondition b { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; color: var(--ph-tief); font-variant-numeric: tabular-nums; } .ph-kondition small { font-size: 13.5px; line-height: 1.45; color: var(--ph-leise); }
+.ph-konditionen .ph-text, .ph-refunding .ph-text { margin-top: 6px; font-size: 15px; }
+
+.ph-refunding { margin-top: 28px; padding: 20px; border-radius: 20px; background: linear-gradient(170deg, #eef5ff, #dfebff); }
+.ph-refunding .ph-h2 { margin-top: 0; }
+.ph-stufen { height: 176px; margin: 14px 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+.ph-stufen p { margin: 0; height: var(--h); border-radius: 14px; padding: 12px; display: grid; align-content: end; gap: 1px; color: #fff; background: linear-gradient(165deg, #6fb1fb, var(--ph-licht)); transform-origin: bottom; animation: ph-stufe 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.ph-stufen p + p { background: linear-gradient(165deg, var(--ph-licht), var(--ph-blau) 70%); animation-delay: 0.18s; } .ph-stufen i { display: none; }
+.ph-stufen b { white-space: nowrap; font-size: clamp(15px, 4.2vw, 21px); font-weight: 500; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; } .ph-stufen span { font-size: 13px; opacity: 0.92; }
+@keyframes ph-stufe { from { transform: scaleY(0.2); opacity: 0; } }
+
+.ph-schnell { position: relative; margin-top: 26px; padding: 20px; border-radius: 20px; display: grid; grid-template-columns: 28px 1fr 24px; gap: 12px 14px; align-items: center; cursor: pointer; border: 1.5px solid rgba(29, 78, 216, 0.35); background: linear-gradient(170deg, #f4f9ff, #e3eeff); box-shadow: 0 26px 50px -38px rgba(29, 78, 216, 0.9); transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.ph-schnell input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ph-schnell.an { border-color: var(--ph-blau); box-shadow: 0 0 0 1px var(--ph-blau), 0 26px 50px -34px rgba(29, 78, 216, 0.95); } .ph-schnell:focus-within { outline: 3px solid rgba(40, 141, 250, 0.35); outline-offset: 2px; }
+.ph-schnell-text { display: contents; } .ph-schnell-text > span, .ph-schnell-text > em { grid-column: 1 / -1; } .ph-schnell > .ph-kasten { grid-column: 3; grid-row: 1; } .ph-schnell b { grid-column: 2; grid-row: 1; font-size: 18px; font-weight: 500; color: var(--ph-tief); } .ph-schnell-text > span { font-size: 15px; line-height: 1.5; color: var(--ph-navy); }
+.ph-schnell em { font-style: normal; font-size: 14px; font-weight: 500; color: var(--ph-blau); } .ph-schnell .ph-kasten { background: #fff; }
+
+/* Der Vertrag hängt direkt an der Seite, nicht in der bewegten Karte: die Farben und Schriften, die .gaf sonst mitbringt, stehen deshalb hier. */
+.ph-leser { --stein: #eef1f5; --linie: rgba(18, 40, 74, 0.12); --linie-2: rgba(18, 40, 74, 0.2); --tinte: #0b1c36; --text: #1b2b45; --leise: #56657f; --navy: #12284a; --navy-2: #0b1c36; --blau: #1d4ed8; --gold: #288dfa; --gold-2: #288dfa; --gold-3: #dbe9ff; --gold-tief: #1d4ed8; --elfenbein: #f4f8ff; --papier: #f5f6f8;
+  --serif: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --sans: var(--serif); --ease: cubic-bezier(0.22, 1, 0.36, 1); font-family: var(--sans); font-weight: 400; color: var(--text); -webkit-font-smoothing: antialiased; }
+:where(.ph-leser) :where(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; } :where(.ph-leser) :where(ul, ol) { padding: 0; list-style: none; } :where(.ph-leser) b { font-weight: 500; }
+.ph-leser .gaf-leser { z-index: 2147483000; }
+.gaf-leser-inhalt.ohne-anlage li:nth-last-child(-n + 2) a { grid-template-columns: 2.6em minmax(0, 1fr); padding-top: 6px; } .gaf-leser-inhalt.ohne-anlage li:nth-last-child(-n + 2) .marke { grid-column: auto; font-size: 12px; letter-spacing: 0; }
+
+#phase-name .ph-text + .ph-feld { margin-top: 24px; }
+@media (max-width: 560px) {
+  .ph-leistungen { grid-template-columns: 1fr; } .ph-leistung { min-height: 0; }
+  .ph-konditionen ol { grid-template-columns: 1fr; } .ph-kondition + .ph-kondition { border-left: 0; border-top: 1px solid var(--ph-linie); } .ph-kondition { padding: 14px 16px; }
+  .ph-schnell { padding: 18px 16px; gap: 12px; } .ph-refunding { padding: 18px 16px; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .ph-stufen p, .ph-staat-mehr { animation: none; }
   .ph-seite *, .ph-seite *::before, .ph-seite *::after { animation: none !important; transition: none !important; }
 }

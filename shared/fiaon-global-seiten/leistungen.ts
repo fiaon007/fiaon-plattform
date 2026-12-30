@@ -53,7 +53,7 @@ const ohnePunkt = (t: string): string => t.replace(/\.$/, "");
 const KARTE_H2 = "Ein Mandat";
 const EIN_MANDAT = "Ein Mandat, ein Vertrag, ein Ansprechpartner.";
 /** Das Honorar in der Zeile „Auf einen Blick“ — die drei Zeitpunkte aus S12 in der Kurzform des Leitfadens (1.3, Fassung A). */
-const HONORAR_BLICK = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
+const HONORAR_BLICK = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Absicherung Ihrer Finanzierung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Was ab dem zweiten Jahr anfällt (Vertrag Ziffer 6 Absatz 3) — Betrag aus der Preisquelle. */
 const LAUFEND = `Ab dem zweiten Jahr fallen die laufenden Kosten Ihrer Gesellschaft an: Staatsgebühr, Registered Agent und die jährliche US-Meldung. Mit der Jahresbetreuung übernehmen wir das auf Wunsch für ${B.jahresbetreuung} im Jahr, Staatsgebühr enthalten; die Jahresbetreuung verlängert sich nicht von selbst.`;
 /** Die erste jährliche US-Meldung — Wortlaut des Vertrags (Ziffer 2), Rollenbezeichnung nach Leitplanke 5. */
@@ -79,7 +79,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     h1b: "Angemeldet und dokumentiert.",
     lead: `Sie wählen den Bundesstaat: Delaware, Florida oder Wyoming. Wir gründen Ihre US-Gesellschaft (LLC), holen jede Unterlage ein und beantragen die Steuernummern.`,
     ziffern: [
-      { wert: B.honorarAuftrag, label: `mit Vertragsschluss — Gründung und erstes Jahr. Mit der Eintragung: Erfolgshonorar, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung.` },
+      { wert: B.honorarAuftrag, label: `mit Vertragsschluss — Gründung und erstes Jahr. Mit der Absicherung Ihrer Finanzierung: Erfolgshonorar, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung.` },
       { wert: "3 Bundesstaaten", label: "Delaware, Florida oder Wyoming — Sie wählen" },
       { wert: "ein Mandat", label: "ein Vertrag, ein fester Ansprechpartner" },
     ],
@@ -400,7 +400,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       ["Wir übernehmen", "Vollständig vorbereitete Anträge, Begleitung auf dem Weg zur Finanzierung"],
       ["Sie selbst", "Kapitalrahmen wählen, Anträge stellen, über jedes Angebot des Instituts entscheiden"],
       ["Ihre Wahl", "Ihr Kapitalrahmen und ob Sie Kreditkarten wünschen"],
-      ["Honorar", "Erfolgshonorar mit der Eintragung, als Betrag in Ihrem Angebot; Karten ohne zusätzliches Honorar von FIAON"],
+      ["Honorar", "Erfolgshonorar mit der Absicherung Ihrer Finanzierung, als Betrag in Ihrem Angebot; Karten ohne zusätzliches Honorar von FIAON"],
       [KOPF.spalten.wennEsAusbleibt, schritt(5).werMachtWas.wennEsAusbleibt],
     ],
     kurz: "FIAON Global begleitet Ihre US-Gesellschaft auf dem Weg zur Finanzierung. Sie wählen den Kapitalrahmen; wir bereiten jeden Antrag vollständig vor. Kreditkartenanträge bereiten wir auf Wunsch vor, ohne zusätzliches Honorar von FIAON.",

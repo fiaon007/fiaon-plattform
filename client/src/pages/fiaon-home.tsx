@@ -123,7 +123,7 @@ function Pakete({ tab, setTab }: { tab: "privat" | "business"; setTab: (t: "priv
       <p className="dk-leise" style={{ marginTop: 28, maxWidth: "72ch", marginLeft: "auto", marginRight: "auto" }}>
         {tab === "privat"
           ? `Alle Pakete: monatlich per Überweisung · zwölf Raten, danach entscheiden Sie, ob Sie bleiben · Nur die Bonitätsauswertung? ${euroText(AUSKUNFT_PREISE_CENTS.privat.einzeln)} einmalig, mit laufendem Paket ${euroText(AUSKUNFT_PREISE_CENTS.privat.mitAbo)}. Über Konto, Karte und Rahmen entscheidet die jeweilige Bank.`
-          : `FIAON Global: ein Preis mit Vertragsschluss, das Erfolgshonorar mit der Eintragung nach Ihrem Kapitalrahmen – kein Abo, keine Monatsraten. Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.`}
+          : `FIAON Global: ein Preis mit Vertragsschluss, das Erfolgshonorar mit der Absicherung Ihrer Finanzierung nach Ihrem Kapitalrahmen – kein Abo, keine Monatsraten. Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.`}
       </p>
       {tab === "business" && (
         <div className="dk-knoepfe" style={{ marginTop: 22, justifyContent: "center" }}>

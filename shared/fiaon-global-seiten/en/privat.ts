@@ -31,7 +31,7 @@ const S = "2026-09-24";
 const P = EIN_PRODUKT.en;
 const B = SAETZE_BETRAEGE.en;
 /** Fees in three lines — always together (guide 1.3, 5.6); word for word as on the audience pages. */
-const HONORAR_KURZ = `${B.honorarAuftrag} on engagement. On registration, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
+const HONORAR_KURZ = `${B.honorarAuftrag} on engagement. On provision of security for your financing, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
 /** Step 5 (financing): what applies if it does not arrive — the row from the table “who does what” (guide 2.4). */
 const WENN_ES_AUSBLEIBT = SECHS_SCHRITTE.en.find((x) => x.nr === 5)!.werMachtWas.wennEsAusbleibt;
 

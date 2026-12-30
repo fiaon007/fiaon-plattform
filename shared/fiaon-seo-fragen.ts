@@ -167,7 +167,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Was kostet das Mandat — und wann zahle ich was?",
-      "a": "Mit Vertragsschluss zahlen Sie 2.799 € für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens 2.990 €. Ab dem zweiten Jahr können Sie die Jahresbetreuung für 699 € im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen."
+      "a": "Mit Vertragsschluss zahlen Sie 2.799 € für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Absicherung Ihrer Finanzierung wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens 2.990 €. Ab dem zweiten Jahr können Sie die Jahresbetreuung für 699 € im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen."
     },
     {
       "f": "Wie begleitet FIAON die Finanzierung?",
@@ -209,7 +209,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "What does the engagement cost — and when is each fee due?",
-      "a": "On engagement you pay €2,799 for formation and administration in the first year. The success fee falls due on registration of your company; it is set by your funding target and is at least €2,990. From the second year you may continue with annual administration for €699 a year. All fees are stated in full in your proposal before you sign."
+      "a": "On engagement you pay €2,799 for formation and administration in the first year. The success fee falls due on provision of security for your financing; it is set by your funding target and is at least €2,990. From the second year you may continue with annual administration for €699 a year. All fees are stated in full in your proposal before you sign."
     },
     {
       "f": "How does FIAON support the financing?",

@@ -29,9 +29,9 @@ const B = SAETZE_BETRAEGE.en;
 const SCHRITTE = sechsSchritte("en").schritte;
 const KOPF = SCHRITTE_KOPF.en;
 /** The fees in short form (guide 1.3, answer to “What does it cost — and when?”). */
-const HONORAR_KURZ = `${B.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
+const HONORAR_KURZ = `${B.honorarAuftrag} on engagement. On provision of security for your financing, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
 /** The same as one line for “At a glance” — always all three parts. */
-const HONORAR_ZEILE = `${B.honorarAuftrag} on engagement · success fee on registration, at least ${B.erfolgMin} · from the second year, on request, ${B.jahresbetreuung} a year`;
+const HONORAR_ZEILE = `${B.honorarAuftrag} on engagement · success fee on provision of security for your financing, at least ${B.erfolgMin} · from the second year, on request, ${B.jahresbetreuung} a year`;
 /** The card “One engagement” at the end of both pages — heading and introduction as on every page (ein-produkt.ts). */
 const KARTE = { h2: EIN_PRODUKT.en.karteH2, lead: EIN_PRODUKT.en.karteLead };
 /** The name of the costs page as it stands in the menu — for the reference in the footnote of the table. */

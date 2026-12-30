@@ -17,7 +17,7 @@ import {
 import { kapitalCHeuteCents, kapitalCTeil1TitelFuer, kapitalCAngabenFehlen, kapitalCPflichtFehlen, kapitalCLaufzeitGueltig, kapitalCPlan, kapitalCEur, kapitalCEurCent, kapitalCUsd, type KapitalCParameter } from "@shared/fiaon-global-angebot-kapital-c";
 import {
   PRUEF_PHASEN_AB, PRUEF_PHASEN_AUCH, PRUEF_PHASEN_SCHALTER, PRUEF_TEXTE, phasenGilt, anschriftGefunden, bestandPruefen, ergebnisBestand, ergebnisGesamt, ergebnisNeu, ergebnisPerson, istMobilnummer, mobilNummer, namenPruefen, rueckrufZeiten,
-  vorhabenKurz, vorhabenPruefen, vorhabenText, zahlenPruefen, type PruefDaten, type PruefErgebnis,
+  leistungenPruefen, leistungenText, pruefStaat, vorhabenKurz, vorhabenPruefen, vorhabenText, zahlenPruefen, type PruefDaten, type PruefErgebnis,
 } from "@shared/fiaon-pruef-phasen";
 import { nummerE164, nummerGleich, telefonMaske, telefonText } from "@shared/fiaon-angaben-aendern";
 import { istFeiertag } from "@shared/fiaon-feiertage";
@@ -45,6 +45,31 @@ export async function pruefPhasenSchalten(an: boolean): Promise<boolean> {
     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
   schalterStand = null;
   return pruefPhasenAn();
+}
+/**
+ * E-669: Die Leitung stellt einzelne ältere Seiten auf den neuen Weg um (Justin 30.12.2026: „alle, die ihr Angebot noch nicht geöffnet haben“).
+ * Nur offene Seiten, zu denen der Weg passt; schon umgestellte bleiben. Antwort: was dazukam und was nicht ging.
+ */
+export async function pruefPhasenAuch(ids: number[], wer: string): Promise<{ dazu: number[]; nicht: { id: number; grund: string }[]; alle: number[] }> {
+  const alt = (await phasenStand()).auch.split(",").map((x) => Number(x.trim())).filter((n) => Number.isInteger(n) && n > 0);
+  const dazu: number[] = []; const nicht: { id: number; grund: string }[] = [];
+  for (const id of Array.from(new Set(ids))) {
+    const z = Number.isInteger(id) && id > 0 ? await angebotLesen({ id }) : null;
+    if (!z) { nicht.push({ id, grund: "gibt es nicht" }); continue; }
+    if (alt.includes(id)) { nicht.push({ id, grund: "schon umgestellt" }); continue; }
+    if (angebotStatusAus(z) !== "offen") { nicht.push({ id, grund: `Stand ${angebotStatusAus(z)}` }); continue; }
+    if (!pruefPhasenPasst(kapitalCDatenAus(z).parameter, z.parameter)) { nicht.push({ id, grund: "der neue Weg passt nicht zu dieser Seite" }); continue; }
+    dazu.push(id);
+  }
+  const alle = Array.from(new Set([...alt, ...dazu])).sort((a, b) => a - b);
+  if (dazu.length) {
+    await sqlPool`
+      INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${PRUEF_PHASEN_AUCH}, ${alle.join(",")}, NOW())
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+    schalterStand = null;
+    for (const id of dazu) await verlaufAngebot(id, wer, "Auf die geführte Prüfung in Schritten umgestellt (derselbe Link)");
+  }
+  return { dazu, nicht, alle };
 }
 /** Für welche Seiten gibt es die Führung? Fassung C mit Prüfvorbehalt, Unternehmer, Angaben vom Kunden — und ohne den Zwei-Stufen-Weg E-550. */
 export function pruefPhasenPasst(par: KapitalCParameter, rohParameter: unknown): boolean {
@@ -106,7 +131,7 @@ const landVon = (x: unknown): "DE" | "AT" | "CH" => (x === "AT" || x === "CH" ? 
 /** Was die Seite über Handy, Vorhaben und Zahlen wissen darf: die Nummer nur maskiert, die eigenen Antworten zum Weitermachen. */
 export function phasenDatenSicht(telefon: string, land: unknown, p: PruefDaten | null) {
   const nr = p?.handy?.nummer ?? mobilNummer(telefon, landVon(land));
-  return { handy: { maske: nr && istMobilnummer(nr) ? telefonMaske(nr) : null, bestaetigt: !!p?.handy?.bestaetigtAm, offen: !!p?.handy?.offen }, vorhaben: p?.vorhaben ?? null, zahlen: p?.zahlen ?? null };
+  return { handy: { maske: nr && istMobilnummer(nr) ? telefonMaske(nr) : null, bestaetigt: !!p?.handy?.bestaetigtAm, offen: !!p?.handy?.offen }, vorhaben: p?.vorhaben ?? null, zahlen: p?.zahlen ?? null, leistungen: p?.leistungen ?? null };
 }
 const berlinMinuten = (): number => { const t = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); const n = (k: string) => Number(t.find((x) => x.type === k)?.value ?? 0); return n("hour") * 60 + n("minute"); };
 export const rueckrufAuswahl = (land: unknown) => rueckrufZeiten(berlinToday(), berlinMinuten(), (iso) => istFeiertag(landVon(land), iso) || istFeiertag("DE", iso));
@@ -230,6 +255,13 @@ export async function pruefPhase(token: string, body: any, kontext: AnnahmeKonte
     return { status: 200, body: { ok: true } };
   }
 
+  if (body?.phase === "leistungen") {
+    const leistungen = leistungenPruefen(body);
+    if (!(await pruefDatenSetzen(Number(z.id), { leistungen }))) return nein(409, PRUEF_TEXTE.allgemein);
+    await verlaufAngebot(Number(z.id), "Kunde (Prüfungsseite)", `Gewünscht: ${leistungenText(leistungen)}`);
+    return { status: 200, body: { ok: true } };
+  }
+
   if (body?.phase === "gesellschaft") {
     const mitBestand = body?.art === "bestand";
     let ergebnis: PruefErgebnis; let neuPar: Roh | null = null; let vermerk = "";
@@ -243,7 +275,12 @@ export async function pruefPhase(token: string, body: any, kontext: AnnahmeKonte
       const n = namenPruefen(body?.llc);
       if (!n.ok) return nein(400, n.error, { code: "LLC", feld: n.feld });
       neuPar = parameterMitGesellschaft(roh(z), null);
-      vermerk = "Neue US-Gesellschaft gewählt (vorher: bestehende)";
+      vermerk = neuPar ? "Neue US-Gesellschaft gewählt (vorher: bestehende)" : "";
+      // E-669: Der Kunde wählt den Bundesstaat selbst; er steht im Vertrag (Ziffer 2), Preis und Betreuung bleiben gleich.
+      const staatRoh = String(body?.bundesstaat ?? "").trim(); const staat = staatRoh ? pruefStaat(staatRoh) : null;
+      if (staatRoh && !staat) return nein(400, "Bitte wählen Sie einen der drei Bundesstaaten.", { code: "STAAT", feld: "staat" });
+      const bisher = String(neuPar?.bundesstaat ?? d.parameter.bundesstaat);
+      if (staat && staat.name !== bisher) { neuPar = { ...(neuPar ?? roh(z)), bundesstaat: staat.name }; vermerk = [vermerk, `Bundesstaat gewählt: ${staat.name} (vorher ${bisher})`].filter(Boolean).join("; "); }
       ergebnis = ergebnisNeu({ name: n.name, staat: String(neuPar?.bundesstaat ?? d.parameter.bundesstaat), ausweich: n.ausweich });
     }
     if (neuPar) {
@@ -273,7 +310,7 @@ export async function pruefPhase(token: string, body: any, kontext: AnnahmeKonte
     const w = d.parameter.rahmenWahl; const p = pruefDatenDerZeile(z);
     if (!p?.vorhaben || !p.zahlen) return nein(409, "Bitte beantworten Sie noch die Fragen zu Ihrem Vorhaben.", { code: "VORHABEN" });
     return fertig(ergebnisGesamt({
-      handy: !!p.handy?.bestaetigtAm, vorhaben: vorhabenKurz(p.vorhaben),
+      handy: !!p.handy?.bestaetigtAm, vorhaben: vorhabenKurz(p.vorhaben), ...(p.leistungen ? { leistungen: p.leistungen } : {}),
       name: `${d.kunde.vorname} ${d.kunde.nachname}`, gesellschaft, bestand: !!b, betrag: w ? kapitalCUsd(w.gewaehltUsd) : kapitalCEur(d.parameter.betragCents), jahre,
       rate: kapitalCEurCent(kapitalCPlan(d.parameter, jahre).monatsrateCents), offen: 0,
     }));

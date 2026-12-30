@@ -9,7 +9,7 @@
 // E-510 (13.11.2026, Sprachleitfaden FIAON Global): Die Sätze selbst stehen jetzt an EINER Stelle —
 // shared/fiaon-global-saetze.ts (S1 bis S17 und die weiteren festen Wortlaute). Diese Datei reicht sie unter den
 // gewohnten Namen weiter; die Namen der Felder bleiben, weil viele Seiten sie einbinden:
-//   preisSatz, preisSatzKurz  = S12 (Honorar in drei Zeilen: mit Vertragsschluss · mit der Eintragung · ab dem zweiten Jahr)
+//   preisSatz, preisSatzKurz  = S12 (Honorar in drei Zeilen: mit Vertragsschluss · mit der Absicherung Ihrer Finanzierung · ab dem zweiten Jahr)
 //   erfolg                    = die beiden Sätze aus S12 zum Erfolgshonorar (der Erklär-Satz S16 ist noch nicht freigegeben)
 //   rahmenSatz                = die Spanne mit S9, dem Miami-Satz und S1 — die Spanne steht nie ohne diese Sätze
 //   geldZurueck               = S7 (Kurz-Form ohne das Hauptwort — so darf sie auf jeder Seite stehen, die von Finanzierung handelt)
@@ -50,7 +50,7 @@ const en = {
 
 /** Das Honorar in einem Absatz: was wann fällig wird — S12, ein Wortlaut je Sprache für preisSatz und preisSatzKurz. */
 const PREIS_SATZ = { de: satz("S12", "de"), en: satz("S12", "en") } as const;
-/** Nur das Erfolgshonorar: der zweite und dritte Satz aus S12 (fällig mit der Eintragung · richtet sich nach dem Kapitalrahmen, mindestens …). */
+/** Nur das Erfolgshonorar: der zweite und dritte Satz aus S12 (fällig mit der Absicherung Ihrer Finanzierung · richtet sich nach dem Kapitalrahmen, mindestens …). */
 const ERFOLG = { de: saetzeVon(PREIS_SATZ.de).slice(1, 3).join(" "), en: saetzeVon(PREIS_SATZ.en).slice(1, 3).join(" ") } as const;
 
 export const EIN_PRODUKT = {

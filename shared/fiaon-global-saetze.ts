@@ -178,9 +178,9 @@ export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
     en: "Business credit cards generally require a personal guarantee from the owner.",
   },
   S12: {
-    wofuer: "Honorar in drei Zeilen — immer zusammen: mit Vertragsschluss · mit der Eintragung · ab dem zweiten Jahr",
-    de: `Mit Vertragsschluss zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig. Es richtet sich nach Ihrem Kapitalrahmen, beträgt mindestens ${B.de.erfolgMin} und steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen; sie verlängert sich nicht von selbst. Alle Beträge sind Endpreise.`,
-    en: `On engagement you pay ${B.en.honorarAuftrag} for formation and administration in the first year. The success fee falls due on registration of your company. It is set by your funding target, is at least ${B.en.erfolgMin} and is stated as an amount in your proposal before you sign. From the second year you may continue with annual administration for ${B.en.jahresbetreuung} a year; it does not renew automatically. All fees are stated in full; nothing is added.`,
+    wofuer: "Honorar in drei Zeilen — immer zusammen: mit Vertragsschluss · mit der Absicherung Ihrer Finanzierung · ab dem zweiten Jahr",
+    de: `Mit Vertragsschluss zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Absicherung Ihrer Finanzierung wird das Erfolgshonorar fällig. Es richtet sich nach Ihrem Kapitalrahmen, beträgt mindestens ${B.de.erfolgMin} und steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen; sie verlängert sich nicht von selbst. Alle Beträge sind Endpreise.`,
+    en: `On engagement you pay ${B.en.honorarAuftrag} for formation and administration in the first year. The success fee falls due on provision of security for your financing. It is set by your funding target, is at least ${B.en.erfolgMin} and is stated as an amount in your proposal before you sign. From the second year you may continue with annual administration for ${B.en.jahresbetreuung} a year; it does not renew automatically. All fees are stated in full; nothing is added.`,
   },
   S13: {
     wofuer: "Verbundene Gesellschaft — eine Pflicht-Angabe, nur dort, wo die Schwarzott Group genannt wird (Partnerseite)",
@@ -255,8 +255,8 @@ export const SAETZE_NICHT_FREIGEGEBEN = {
   S16: {
     vorbehalt: "V3",
     wofuer: "Erfolgshonorar erklärt",
-    de: "Das Erfolgshonorar wird mit der Eintragung Ihrer Gesellschaft fällig — nicht erst mit der Auszahlung. Es richtet sich nach dem Kapitalrahmen, den Sie selbst wählen, und steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Es wächst nicht mit der Zahl der Anträge. Kommt es nicht zur Eintragung, entfällt es. Unter welchen Bedingungen Sie es zurückerhalten, regelt Ziffer 4 Ihres Vertrags.",
-    en: "The success fee falls due on registration of your company, not on disbursement. It is set by the funding target you choose and is stated as an amount in your proposal before you sign. It does not rise with the number of applications. If the company is not registered, no success fee is payable. Clause 4 of your agreement sets out the conditions on which it is refunded.",
+    de: "Das Erfolgshonorar wird mit der Absicherung Ihrer Finanzierung fällig — nicht mit der Gründung. Es richtet sich nach dem Kapitalrahmen, den Sie selbst wählen, und steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Es wächst nicht mit der Zahl der Anträge. Kommt es nicht zur Absicherung, entfällt es. Unter welchen Bedingungen Sie es zurückerhalten, regelt Ziffer 4 Ihres Vertrags.",
+    en: "The success fee falls due on provision of security for your financing, not on formation. It is set by the funding target you choose and is stated as an amount in your proposal before you sign. It does not rise with the number of applications. If no security is provided, no success fee is payable. Clause 4 of your agreement sets out the conditions on which it is refunded.",
   },
   /** Die Lang-Form der Geld-zurück-Garantie (Leitfaden 5.7). Erst nach Freigabe durch den Anwalt (V4). */
   "GARANTIE-LANG": {
@@ -318,8 +318,8 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   "HONORAR-LANDINGPAGE": {
     wofuer: "Honorar-Satz der Landingpages (7.6) — nennt beide Teile des Honorars",
-    de: `${B.de.honorarAuftrag} mit Vertragsschluss. Wählen Sie zusätzlich einen Kapitalrahmen, kommt mit der Eintragung das Erfolgshonorar hinzu — mindestens ${B.de.erfolgMin}. Ohne Kapitalrahmen erhalten Sie Ihr Angebot persönlich.`,
-    en: `${B.en.honorarAuftrag} on engagement. If you also choose a funding target, the success fee follows on registration — at least ${B.en.erfolgMin}. Without a funding target, you receive your proposal from us in person.`,
+    de: `${B.de.honorarAuftrag} mit Vertragsschluss. Wählen Sie zusätzlich einen Kapitalrahmen, kommt mit der Absicherung Ihrer Finanzierung das Erfolgshonorar hinzu — mindestens ${B.de.erfolgMin}. Ohne Kapitalrahmen erhalten Sie Ihr Angebot persönlich.`,
+    en: `${B.en.honorarAuftrag} on engagement. If you also choose a funding target, the success fee follows on provision of security for your financing — at least ${B.en.erfolgMin}. Without a funding target, you receive your proposal from us in person.`,
   },
   "HONORAR-AT": {
     wofuer: "Honorar auf der Österreich-Seite (5.12) — ohne Betrag",
@@ -328,8 +328,8 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   "HONORAR-SCHLUSS": {
     wofuer: "Letzte Zeile der Honorarübersicht im Honorarrechner (8.4)",
-    de: "Alle Beträge sind Endpreise. Das Erfolgshonorar wird erst mit der Eintragung Ihrer Gesellschaft fällig.",
-    en: "All fees are stated in full; nothing is added. The success fee falls due only on registration of your company.",
+    de: "Alle Beträge sind Endpreise. Das Erfolgshonorar wird erst mit der Absicherung Ihrer Finanzierung fällig.",
+    en: "All fees are stated in full; nothing is added. The success fee falls due only on provision of security for your financing.",
   },
   "KONTO-CH": {
     // Der englische Wortlaut steht nicht im Leitfaden; er ist aus dessen Wörtern gebaut (Schritt 2 und S2) und sagt weniger zu als S2.
@@ -441,7 +441,7 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       werMachtWas: {
         fiaon: "meldet die Gesellschaft an, trägt die Staatsgebühr",
         sie: "wählen Bundesstaat und Namen, unterzeichnen online",
-        wennEsAusbleibt: "Das Erfolgshonorar wird erst mit der Eintragung fällig (Ziffer 6 Absatz 2).",
+        wennEsAusbleibt: "Das Erfolgshonorar wird erst mit der Absicherung Ihrer Finanzierung fällig (Ziffer 6 Absatz 2).",
       },
     },
     {
@@ -535,7 +535,7 @@ export const SECHS_SCHRITTE: Readonly<Record<SatzSprache, readonly Schritt[]>> =
       werMachtWas: {
         fiaon: "files the company, pays the state fee",
         sie: "choose the state and the name, sign online",
-        wennEsAusbleibt: "The success fee falls due only on registration (clause 6(2)).",
+        wennEsAusbleibt: "The success fee falls due only on provision of security for your financing (clause 6(2)).",
       },
     },
     {

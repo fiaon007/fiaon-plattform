@@ -29,9 +29,9 @@ const B = SAETZE_BETRAEGE.de;
 const SCHRITTE = sechsSchritte("de").schritte;
 const KOPF = SCHRITTE_KOPF.de;
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“). */
-const HONORAR_KURZ = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
+const HONORAR_KURZ = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Absicherung Ihrer Finanzierung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Dasselbe als eine Zeile für „Auf einen Blick“ — immer alle drei Teile. */
-const HONORAR_ZEILE = `${B.honorarAuftrag} mit Vertragsschluss · Erfolgshonorar mit der Eintragung, mindestens ${B.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr`;
+const HONORAR_ZEILE = `${B.honorarAuftrag} mit Vertragsschluss · Erfolgshonorar mit der Absicherung Ihrer Finanzierung, mindestens ${B.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr`;
 /** Die Karte „Ein Mandat“ am Ende beider Seiten — Überschrift und Einleitung wie auf jeder Unterseite (ein-produkt.ts). */
 const KARTE = { h2: EIN_PRODUKT.de.karteH2, lead: EIN_PRODUKT.de.karteLead };
 /** Der Name der Kostenseite, wie er im Menü steht — für den Verweis in der Fußzeile der Tabelle. */

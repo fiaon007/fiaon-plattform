@@ -291,7 +291,7 @@ export function officeAngebotMeldung(
       `Kapitalrahmen zur Wahl: ${verkaufUsd(e.vonUsd)} bis ${verkaufUsd(e.bisUsd)}, vorgewählt ${verkaufUsd(e.gewaehltUsd)} — Erfolgshonorar nach Staffel dort ${verkaufEur(p.erfolgCents)}, erstes Jahr ${verkaufEur(p.erstesJahrCents)} (mit Fast-Track ${verkaufEur(p.erstesJahrMitFastTrackCents)}).`,
       `Bundesstaat: ${e.bundesstaat} · Wohnsitz laut Office: ${land} · Seite im Ton „Zusage“ (E-575), Bürgin-Satz „mit der Annahme“ (E-574), Kosten leise (E-550).`,
       `Kontakt: ${e.anrede ? `${e.anrede} ` : ""}${name} · ${e.email}${e.telefon ? ` · ${e.telefon}` : ""}.`,
-      `Nach deiner Annahme: Rechnung über ${verkaufEur(VERKAUF_PREISE.gruendungCents)} (Fast-Track wählbar), Erfolgshonorar mit der Eintragung.`,
+      `Nach deiner Annahme: Rechnung über ${verkaufEur(VERKAUF_PREISE.gruendungCents)} (Fast-Track wählbar), Erfolgshonorar mit der Ausstellung der Bürgschaft.`,
     ].join("\n\n"),
   };
 }

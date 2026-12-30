@@ -35,8 +35,8 @@ const S = "2026-12-02";
 const B = SAETZE_BETRAEGE.de;
 
 // ── „Auf einen Blick“: die Zeilen, die auf mehreren Seiten gleich lauten ──────────────────────────────────────────
-/** Honorar in drei Zeilen — immer zusammen: mit Vertragsschluss · mit der Eintragung · ab dem zweiten Jahr (Leitfaden 1.3, 5.6). */
-const Z_HONORAR: [string, string] = ["Honorar", `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`];
+/** Honorar in drei Zeilen — immer zusammen: mit Vertragsschluss · mit der Absicherung Ihrer Finanzierung · ab dem zweiten Jahr (Leitfaden 1.3, 5.6). */
+const Z_HONORAR: [string, string] = ["Honorar", `${B.honorarAuftrag} mit Vertragsschluss. Mit der Absicherung Ihrer Finanzierung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`];
 const Z_UEBERNEHMEN: [string, string] = ["Wir übernehmen", "Gründung, Unterlagen, Anträge für EIN und ITIN; vorbereitete Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung"];
 const Z_SELBST: [string, string] = ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; die Anträge bei den Instituten selbst stellen"];
 const Z_ENTSCHEIDET: [string, string] = ["Ihre Wahl", "Bundesstaat, Name und Kapitalrahmen"];

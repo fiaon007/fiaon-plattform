@@ -22,7 +22,7 @@ const REF = "FIAON-IA-MUSTER";
 const TOKEN = "vorfuehrung";
 type Roh = Record<string, any>;
 type Land = "DE" | "AT" | "CH";
-type Stand = { lead: { vorname: string; nachname: string; email: string; telefon: string; land: Land }; kunde: Roh | null; usd: number; bestand: Roh | null; begonnen: boolean; daten: P.PruefDaten; wahl: Roh | null };
+type Stand = { lead: { vorname: string; nachname: string; email: string; telefon: string; land: Land }; kunde: Roh | null; usd: number; bestand: Roh | null; begonnen: boolean; daten: P.PruefDaten; wahl: Roh | null; staat: string | null };
 const nein = (status: number, error: string, extra: Roh = {}): Antwort => ({ status, body: { ok: false, error, ...extra } });
 const kurz = (x: unknown, n = 80) => String(x ?? "").replace(/[<>\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -45,7 +45,8 @@ function standLesen(r: Roh): Stand {
   return {
     lead: { vorname: kurz(l.vorname) || "Maximilian", nachname: kurz(l.nachname) || "Muster", email: kurz(l.email, 160).toLowerCase() || "max.muster@fiaon.com", telefon: kurz(l.telefon, 24), land },
     kunde: r?.kunde && typeof r.kunde === "object" ? r.kunde : null, usd: Number(r?.usd) || 250_000, bestand: b?.ok ? b.wahl : null, begonnen: r?.begonnen === true,
-    daten: { ...(nr ? { handy: { nummer: nr, bestaetigtAm: h.bestaetigtAm ? kurz(h.bestaetigtAm, 30) : null, ...(h.offen ? { offen: kurz(h.offen, 30) } : {}) } } : {}), ...(v.ok ? { vorhaben: v.wert } : {}), ...(z.ok ? { zahlen: z.wert } : {}) } as P.PruefDaten,
+    daten: { ...(nr ? { handy: { nummer: nr, bestaetigtAm: h.bestaetigtAm ? kurz(h.bestaetigtAm, 30) : null, ...(h.offen ? { offen: kurz(h.offen, 30) } : {}) } } : {}), ...(v.ok ? { vorhaben: v.wert } : {}), ...(z.ok ? { zahlen: z.wert } : {}), ...(r?.daten?.leistungen ? { leistungen: P.leistungenPruefen(r.daten.leistungen) } : {}) } as P.PruefDaten,
+    staat: P.pruefStaat(r?.staat)?.name ?? null,
     wahl: r?.wahl && typeof r.wahl === "object" ? r.wahl : null,
   };
 }
@@ -53,7 +54,7 @@ async function zeile(s: Stand, status: "offen" | "eingereicht" = "offen", schalt
   const { verkaufEinstellung } = await import("./fiaon-global-verkauf");
   const { verkaufAngebotParameter } = await import("@shared/fiaon-global-verkauf");
   const est = verkaufEinstellung();
-  let par: Roh = { ...K.KAPITAL_C_VORGABEN, ...verkaufAngebotParameter(250_000, est), ...(s.begonnen ? { ohneWiderruf: true } : {}) };
+  let par: Roh = { ...K.KAPITAL_C_VORGABEN, ...verkaufAngebotParameter(250_000, est), ...(s.staat ? { bundesstaat: s.staat } : {}), ...(s.begonnen ? { ohneWiderruf: true } : {}) };
   const voll = K.kapitalCParameterAus(par as any);
   if (voll.rahmenWahl && K.kapitalCRahmenGueltig(voll.rahmenWahl, s.usd)) { const n = K.kapitalCRahmenAnwenden(voll, s.usd); par = { ...par, betragCents: n.betragCents, erfolgCents: n.erfolgCents, rahmenWahl: n.rahmenWahl }; }
   if (s.bestand) par = parameterMitGesellschaft(par, s.bestand as any) ?? par;
@@ -169,6 +170,7 @@ async function phase(s0: Stand, e: Roh, kontext: AnnahmeKontext, heute: string):
     s = { ...s, daten: { ...s.daten, [e.phase]: v.wert } };
     return ja();
   }
+  if (e.phase === "leistungen") { s = { ...s, daten: { ...s.daten, leistungen: P.leistungenPruefen(e) } }; return ja(); }
   if (e.phase === "gesellschaft") {
     if (e.art === "bestand") {
       const b = P.bestandPruefen(e.bestand, heute);
@@ -178,8 +180,10 @@ async function phase(s0: Stand, e: Roh, kontext: AnnahmeKontext, heute: string):
     }
     const n = P.namenPruefen(e.llc);
     if (!n.ok) return nein(400, n.error, { code: "LLC", feld: n.feld });
-    s = { ...s, bestand: null };
-    return ja({ ergebnis: P.ergebnisNeu({ name: n.name, staat: d.parameter.bestand ? kapitalCDatenAus(await zeile(s)).parameter.bundesstaat : d.parameter.bundesstaat, ausweich: n.ausweich }), sicht: await sichtAus(s) });
+    const staatRoh = kurz(e.bundesstaat, 40); const staat = P.pruefStaat(staatRoh);
+    if (staatRoh && !staat) return nein(400, "Bitte wählen Sie einen der drei Bundesstaaten.", { code: "STAAT", feld: "staat" });
+    s = { ...s, bestand: null, staat: staat?.name ?? s.staat };
+    return ja({ ergebnis: P.ergebnisNeu({ name: n.name, staat: kapitalCDatenAus(await zeile(s)).parameter.bundesstaat, ausweich: n.ausweich }), sicht: await sichtAus(s) });
   }
   if (e.phase === "gesamt") {
     const jahre = Number(e.laufzeitJahre);
@@ -188,7 +192,7 @@ async function phase(s0: Stand, e: Roh, kontext: AnnahmeKontext, heute: string):
     if (!s.daten.vorhaben || !s.daten.zahlen) return nein(409, "Bitte beantworten Sie noch die Fragen zu Ihrem Vorhaben.", { code: "VORHABEN" });
     let gesellschaft = d.parameter.bestand?.name ?? "";
     if (!d.parameter.bestand) { const n = P.namenPruefen(e.llc); if (!n.ok) return nein(400, n.error, { code: "LLC", feld: n.feld }); gesellschaft = n.name; }
-    return ja({ ergebnis: P.ergebnisGesamt({ handy: !!s.daten.handy?.bestaetigtAm, vorhaben: P.vorhabenKurz(s.daten.vorhaben), name: `${d.kunde.vorname} ${d.kunde.nachname}`, gesellschaft, bestand: !!d.parameter.bestand,
+    return ja({ ergebnis: P.ergebnisGesamt({ handy: !!s.daten.handy?.bestaetigtAm, vorhaben: P.vorhabenKurz(s.daten.vorhaben), ...(s.daten.leistungen ? { leistungen: s.daten.leistungen } : {}), name: `${d.kunde.vorname} ${d.kunde.nachname}`, gesellschaft, bestand: !!d.parameter.bestand,
       betrag: K.kapitalCUsd(d.parameter.rahmenWahl?.gewaehltUsd ?? s.usd), jahre, rate: K.kapitalCEurCent(K.kapitalCPlan(d.parameter, jahre).monatsrateCents), offen: 0 }) });
   }
   if (e.phase === "rueckruf") {

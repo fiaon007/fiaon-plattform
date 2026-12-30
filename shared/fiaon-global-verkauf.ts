@@ -107,7 +107,7 @@ export interface VerkaufPreis {
   rahmenEurCents: number;
   gruendungCents: number;
   fastTrackCents: number;
-  /** Erfolgshonorar nach Staffel (E-505), fällig mit der Eintragung (was es einschließt, steht im Vertrag, Ziffer 6). */
+  /** Erfolgshonorar nach Staffel (E-505), fällig mit der Absicherung Ihrer Finanzierung (was es einschließt, steht im Vertrag, Ziffer 6). */
   erfolgCents: number;
   jahresCents: number;
   /** Gesamtpreis des ersten Jahres ohne und mit Fast-Track. */
@@ -226,6 +226,12 @@ export function verkaufAngebotParameter(usd: number, e: Pick<VerkaufEinstellung,
     fastTrackCents: VERKAUF_PREISE.fastTrackCents,
     jahresCents: VERKAUF_PREISE.jahresCents,
     zahlungszielTage: 0,
+    // E-669 (Justin 30.12.2026): „Die ersten 6 Monate keine Raten, ab dem 18. Monat 1,5 Prozentpunkte, dann jedes Jahr 0,5 mehr“, danach ein
+    // Refunding als neues Angebot (Ziffer 4 Absatz 2); das Erfolgshonorar mit der Ausstellung der Bürgschaft, zahlbar binnen 14 Tagen.
+    zinsfreiMonate: 17,
+    umschuldungAngebot: true,
+    erfolgBeiBuergschaft: true,
+    erfolgZahlungszielTage: 14,
     kursUsdJeEur: e.kursUsdJeEur,
     kursDatum: e.kursDatum,
     bundesstaat: VERKAUF_BUNDESSTAAT,
@@ -374,7 +380,7 @@ const DE: VerkaufTexte = {
   },
   buehne: {
     label: "Mit Vertragsschluss · im ersten Jahr enthalten: acht Bereiche",
-    honorarZeile: `Mit der Eintragung Ihrer Gesellschaft: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}.`,
+    honorarZeile: `Mit der Absicherung Ihrer Finanzierung: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}.`,
     // E-542: vorher „US-Gesellschaft gründen.“ / „In einem Mandat.“ mit der Augenzeile „FIAON Global · Unternehmensberatung ·
     // FIAON LTD, London“ (Firma und Registernummer stehen weiter in der Kachel „Ihr Vertrag“ und im Fuß).
     auge: "Internationale Unternehmensberatung", augeOrt: "London",
@@ -407,7 +413,7 @@ const DE: VerkaufTexte = {
     titel: "Auf einen Blick",
     punkte: [
       { frage: "Was geschieht?", antwort: "Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor." },
-      { frage: "Was kostet es — und wann?", antwort: `${B.de.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
+      { frage: "Was kostet es — und wann?", antwort: `${B.de.honorarAuftrag} mit Vertragsschluss. Mit der Absicherung Ihrer Finanzierung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
       { frage: "Was tue ich selbst?", antwort: "Sie wählen Bundesstaat, Namen und Kapitalrahmen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen. Die Anträge bei Instituten stellen Sie selbst; wir bereiten sie vollständig vor." },
       { frage: "Gibt es eine Erstattung?", antwort: "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Für Konten und Karten gilt das nicht." },
     ],
@@ -462,7 +468,7 @@ const DE: VerkaufTexte = {
     ],
     preisLabel: "Mit Vertragsschluss",
     preisSatz: "Gründung mit aktiver Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten.",
-    preisFein: `Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise.`,
+    preisFein: `Mit der Absicherung Ihrer Finanzierung wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise.`,
     knopf: handlung("angebot", "de"),
     mehr: "Einzelheiten",
     weniger: "Schließen",
@@ -479,7 +485,7 @@ const DE: VerkaufTexte = {
     auge: "Ihr Angebot",
     h2a: "Ihr Angebot",
     h2b: "für die US-Gesellschaft.",
-    leadA: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Vertragsschluss, mit der Eintragung und ab dem zweiten Jahr.",
+    leadA: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Vertragsschluss, mit der Absicherung Ihrer Finanzierung und ab dem zweiten Jahr.",
     // E-553 (Prüfvorbehalt): vorher „Danach öffnet sich Ihr persönliches Angebot; unterzeichnen können Sie online.“
     // E-553 (Gegenprüfung): seit leadA „mit Vertragsschluss“ sagt, steht hier der ganze Kern — mit „Vorher zahlen Sie nichts.“
     leadB: "Danach öffnet sich Ihr persönliches Angebot; Ihren Auftrag erteilen Sie online. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.",
@@ -504,7 +510,7 @@ const DE: VerkaufTexte = {
       titel: "Ihre Honorarübersicht",
       heute: "Mit Vertragsschluss",
       heuteText: "Gründung mit aktiver Betreuung im ersten Jahr",
-      eintragung: "Mit der Eintragung",
+      eintragung: "Mit der Absicherung Ihrer Finanzierung",
       eintragungText: "Erfolgshonorar nach Ihrem Kapitalrahmen",
       jahr1: "Im ersten Jahr insgesamt",
       jahr2: "Ab dem zweiten Jahr, auf Wunsch",
@@ -620,7 +626,7 @@ const DE: VerkaufTexte = {
     ],
     preisLabel: "Mit Vertragsschluss",
     knopf: handlung("angebot", "de"),
-    fein: `Endpreis; eine etwaige Umsatzsteuer ist enthalten. Mit der Eintragung: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr.`,
+    fein: `Endpreis; eine etwaige Umsatzsteuer ist enthalten. Mit der Absicherung Ihrer Finanzierung: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr.`,
     mitBetrag: true,
     zumGespraech: false,
   },
@@ -636,7 +642,7 @@ const DE: VerkaufTexte = {
       ],
       preisLabel: "Mit Vertragsschluss",
       knopf: handlung("angebot", "de"),
-      fein: `Endpreis; eine etwaige Umsatzsteuer ist enthalten. Mit der Eintragung: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr.`,
+      fein: `Endpreis; eine etwaige Umsatzsteuer ist enthalten. Mit der Absicherung Ihrer Finanzierung: Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr.`,
       mitBetrag: true,
       zumGespraech: false,
     },
@@ -673,7 +679,7 @@ const DE: VerkaufTexte = {
       { nr: "2", titel: "Die US-Gesellschaft", text: "Die Gründung Ihrer Gesellschaft: Anmeldung beim Bundesstaat mit Staatsgebühr, Operating Agreement, Ihr US-Büro im ersten Jahr, die Anträge für die EIN und, nach unserem ITIN-Check, für die ITIN, der Pflichtenkalender und die ersten Meldungen." },
       { nr: "3", titel: "Konto und Karten", text: "Privates US-Konto, private US-Kreditkarten, Geschäftskonto und Firmenkreditkarte: Wir bereiten jeden Antrag vollständig vor. Sie stellen ihn selbst." },
       { nr: "4 und 5", titel: "Begleitung zur Finanzierung und Geld-zurück-Garantie", text: "Wir bereiten die Anträge für die Finanzierung in Ihrem Kapitalrahmen vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. Der Vertrag nennt das Ziel der Begleitung, die Voraussetzungen der Geld-zurück-Garantie und alle weiteren Einzelheiten zur Finanzierung." },
-      { nr: "6", titel: "Vergütung und Fälligkeit", text: "Das Honorar mit Vertragsschluss, das Erfolgshonorar mit der Eintragung Ihrer Gesellschaft und die Jahresbetreuung ab dem zweiten Jahr. Alle Beträge sind Endpreise." },
+      { nr: "6", titel: "Vergütung und Fälligkeit", text: "Das Honorar mit Vertragsschluss, das Erfolgshonorar mit der Absicherung Ihrer Finanzierung und die Jahresbetreuung ab dem zweiten Jahr. Alle Beträge sind Endpreise." },
       { nr: "7", titel: "Mitwirkung des Auftraggebers", text: "Was wir von Ihnen benötigen: Ihren Reisepass, wahre und vollständige Angaben und Ihre Unterschrift unter die Unterlagen, die wir Ihnen vorlegen." },
       { nr: "8", titel: "Pflichthinweise", text: "Was Sie vor dem Mandat wissen: Steuerpflicht im Wohnsitzland, jährliche Meldepflichten in den USA, die persönliche Haftung bei Firmenkreditkarten und unser Abgleich mit den Sanktionslisten." },
       // E-553: Das Angebot aus dem Honorarrechner trägt den Prüfvorbehalt — Ziffer 9 heißt dort „Zustandekommen, Laufzeit und Ende“.
@@ -703,7 +709,7 @@ const EN: VerkaufTexte = {
   },
   buehne: {
     label: "On engagement · included in the first year: eight areas",
-    honorarZeile: `On registration of your company: success fee set by your funding target, at least ${B.en.erfolgMin}.`,
+    honorarZeile: `On provision of security for your financing: success fee set by your funding target, at least ${B.en.erfolgMin}.`,
     auge: "International business consultancy", augeOrt: "London",
     h1a: "Form your US company · with ongoing administration",
     h1b: "From here.",
@@ -734,7 +740,7 @@ const EN: VerkaufTexte = {
     titel: "At a glance",
     punkte: [
       { frage: "What happens?", antwort: "You choose the state. We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing." },
-      { frage: "What does it cost — and when?", antwort: `${B.en.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.en.erfolgMin}. From the second year, on request, annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.` },
+      { frage: "What does it cost — and when?", antwort: `${B.en.honorarAuftrag} on engagement. On provision of security for your financing, the success fee set by your funding target — at least ${B.en.erfolgMin}. From the second year, on request, annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.` },
       { frage: "What do I do myself?", antwort: "You choose the state, the name and your funding target, upload your passport and sign the documents we present ready for your signature. You submit the applications to the institutions yourself; we prepare them in full." },
       { frage: "Is there a refund?", antwort: "Yes, under clause 4 of your agreement: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. Waiting times at authorities and for your documents are not counted. This does not apply to accounts and cards." },
     ],
@@ -789,7 +795,7 @@ const EN: VerkaufTexte = {
     ],
     preisLabel: "On engagement",
     preisSatz: "Formation and administration in the first year. State fee and any VAT included.",
-    preisFein: `The success fee falls due on registration of your company; it is set by your funding target and is at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full; nothing is added.`,
+    preisFein: `The success fee falls due on provision of security for your financing; it is set by your funding target and is at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full; nothing is added.`,
     knopf: handlung("angebot", "en"),
     mehr: "Details",
     weniger: "Close",
@@ -806,7 +812,7 @@ const EN: VerkaufTexte = {
     auge: "Your proposal",
     h2a: "Your proposal",
     h2b: "for a US company.",
-    leadA: "Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on registration and from the second year.",
+    leadA: "Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on provision of security for your financing and from the second year.",
     // E-553 (review before acceptance): previously “Your personal proposal then opens; you may sign online.”
     leadB: "Your personal proposal then opens; you instruct us online. Your agreement is concluded when we confirm your instruction. You pay nothing before then.",
     schritt1: "Your priorities",
@@ -830,7 +836,7 @@ const EN: VerkaufTexte = {
       titel: "Your schedule of fees",
       heute: "On engagement",
       heuteText: "Formation and administration in the first year",
-      eintragung: "On registration",
+      eintragung: "On provision of security for your financing",
       eintragungText: "Success fee, set by your funding target",
       jahr1: "First year in total",
       jahr2: "From the second year, on request",
@@ -945,7 +951,7 @@ const EN: VerkaufTexte = {
     ],
     preisLabel: "On engagement",
     knopf: handlung("angebot", "en"),
-    fein: `Any VAT included. On registration: success fee set by your funding target, at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year.`,
+    fein: `Any VAT included. On provision of security for your financing: success fee set by your funding target, at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year.`,
     mitBetrag: true,
     zumGespraech: false,
   },
@@ -961,7 +967,7 @@ const EN: VerkaufTexte = {
       ],
       preisLabel: "On engagement",
       knopf: handlung("angebot", "en"),
-      fein: `Any VAT included. On registration: success fee set by your funding target, at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year.`,
+      fein: `Any VAT included. On provision of security for your financing: success fee set by your funding target, at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year.`,
       mitBetrag: true,
       zumGespraech: false,
     },
@@ -998,7 +1004,7 @@ const EN: VerkaufTexte = {
       { nr: "2", titel: "The US company", text: "The formation of your company: filing with the state including the state fee, operating agreement, your US office in the first year, the applications for the EIN and, following our ITIN check, the ITIN, the compliance calendar and the first filings." },
       { nr: "3", titel: "Accounts and cards", text: "Personal US account, personal US credit cards, business account and business credit card: we prepare every application in full. You submit it yourself." },
       { nr: "4 and 5", titel: "Support through to financing and money-back commitment", text: "We prepare the applications for financing within your funding target and support your company on its way to financing. The agreement sets out the aim of that support, the conditions of the money-back commitment and every further detail of the financing." },
-      { nr: "6", titel: "Fees and due dates", text: "The fee on engagement, the success fee on registration of your company, and annual administration from the second year. All fees are stated in full; nothing is added." },
+      { nr: "6", titel: "Fees and due dates", text: "The fee on engagement, the success fee on provision of security for your financing, and annual administration from the second year. All fees are stated in full; nothing is added." },
       { nr: "7", titel: "Your cooperation", text: "What we need from you: your passport, true and complete information, and your signature on the documents we present." },
       { nr: "8", titel: "Mandatory information", text: "What to know before you instruct us: tax liability in your country of residence, annual filing duties in the United States, the personal guarantee for business credit cards and our sanctions screening." },
       // E-553: previously titel “Term and end”, text “When the agreement begins, how long our support runs and how it ends.”

@@ -67,7 +67,7 @@ const WORT = {
   de: {
     sprung: "Zum Inhalt", themen: "Themen von FIAON Global", start: "FIAON Global — Startseite", sprache: "English version",
     menue: "Menü", auf: "Menü öffnen", zu: "Menü schließen", uebersicht: "Übersicht",
-    blatt: "Honorar", auftrag: "mit Vertragsschluss", eintragung: "mit der Eintragung: Erfolgshonorar", jahr: "ab dem zweiten Jahr: Jahresbetreuung",
+    blatt: "Honorar", auftrag: "mit Vertragsschluss", eintragung: "mit der Absicherung Ihrer Finanzierung: Erfolgshonorar", jahr: "ab dem zweiten Jahr: Jahresbetreuung",
     mindestens: "mindestens", imJahr: "im Jahr",
     leistungen: "Ein Mandat, ein Vertrag, ein Ansprechpartner.", leistungenText: "Wir legen Ihnen jede Unterlage unterschriftsreif vor.", leistungenKnopf: "Leistungen ansehen",
     fuerwen: "Wofür das Mandat gedacht ist.",
@@ -76,7 +76,7 @@ const WORT = {
   en: {
     sprung: "Skip to content", themen: "FIAON Global topics", start: "FIAON Global — home", sprache: "Deutsche Fassung",
     menue: "Menu", auf: "Open menu", zu: "Close menu", uebersicht: "Overview",
-    blatt: "Fees", auftrag: "on engagement", eintragung: "on registration: success fee", jahr: "from the second year: annual administration",
+    blatt: "Fees", auftrag: "on engagement", eintragung: "on provision of security for your financing: success fee", jahr: "from the second year: annual administration",
     mindestens: "at least", imJahr: "a year",
     leistungen: "One engagement, one agreement, one dedicated contact.", leistungenText: "We present every document ready for your signature.", leistungenKnopf: "View the services",
     fuerwen: "What the engagement is designed for.",

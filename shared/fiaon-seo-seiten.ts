@@ -375,7 +375,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     blickH2: "Auf einen Blick",
     blick: [
       ["Was geschieht?", "Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor."],
-      ["Was kostet es — und wann?", `${B.de.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.`],
+      ["Was kostet es — und wann?", `${B.de.honorarAuftrag} mit Vertragsschluss. Mit der Absicherung Ihrer Finanzierung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.`],
       ["Was tue ich selbst?", "Sie wählen Bundesstaat, Namen und Kapitalrahmen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen. Die Anträge bei Instituten stellen Sie selbst; wir bereiten sie vollständig vor."],
       ["Gibt es eine Erstattung?", "Ja, nach Ziffer 4 Ihres Vertrags: Kommt die Auszahlung Ihrer Finanzierung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Für Konten und Karten gilt das nicht."],
     ],
@@ -395,10 +395,10 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     // produkt.preisLabel · produkt.preisSatz · produkt.preisFein — das Honorar vollständig: mit Vertragsschluss, mit der Eintragung, ab dem zweiten Jahr
     honorarLabel: "Mit Vertragsschluss",
     honorarSatz: "Gründung mit aktiver Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten.",
-    honorarFein: `Mit der Eintragung Ihrer Gesellschaft wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise.`,
+    honorarFein: `Mit der Absicherung Ihrer Finanzierung wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr auf Wunsch: Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr. Alle Beträge sind Endpreise.`,
     // konfig.h2a + konfig.h2b · konfig.leadA (der Satz, der für jeden Besucher gilt) · buehne.kapitalTitel
     angebotH2: "Ihr Angebot für die US-Gesellschaft.",
-    angebotLead: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Vertragsschluss, mit der Eintragung und ab dem zweiten Jahr.",
+    angebotLead: "Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Vertragsschluss, mit der Absicherung Ihrer Finanzierung und ab dem zweiten Jahr.",
     rahmenTitel: "Ihr Kapitalrahmen",
     // garantie.text, zweiter Satz (der erste ist S7)
     garantieNicht: "Für Konten und Karten gilt das nicht.",
@@ -431,7 +431,7 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     blickH2: "At a glance",
     blick: [
       ["What happens?", "You choose the state. We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing."],
-      ["What does it cost — and when?", `${B.en.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.en.erfolgMin}. From the second year, on request, annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.`],
+      ["What does it cost — and when?", `${B.en.honorarAuftrag} on engagement. On provision of security for your financing, the success fee set by your funding target — at least ${B.en.erfolgMin}. From the second year, on request, annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.`],
       ["What do I do myself?", "You choose the state, the name and your funding target, upload your passport and sign the documents we present ready for your signature. You submit the applications to the institutions yourself; we prepare them in full."],
       ["Is there a refund?", "Yes, under clause 4 of your agreement: if the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. Waiting times at authorities and for your documents are not counted. This does not apply to accounts and cards."],
     ],
@@ -449,9 +449,9 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     ],
     honorarLabel: "On engagement",
     honorarSatz: "Formation and administration in the first year. State fee and any VAT included.",
-    honorarFein: `The success fee falls due on registration of your company; it is set by your funding target and is at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full; nothing is added.`,
+    honorarFein: `The success fee falls due on provision of security for your financing; it is set by your funding target and is at least ${B.en.erfolgMin}. From the second year, on request: annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full; nothing is added.`,
     angebotH2: "Your proposal for a US company.",
-    angebotLead: "Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on registration and from the second year.",
+    angebotLead: "Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on provision of security for your financing and from the second year.",
     rahmenTitel: "Your funding target",
     garantieNicht: "This does not apply to accounts and cards.",
     wissenH2: "Your duties as the owner",
@@ -699,7 +699,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
       { h2: "Was kostet mein Fall?", text: "Einträge, Auskunfteien und Ziel eingeben – der Rechner nennt das passende Paket, den Gesamtpreis über zwölf Raten und was derselbe Fall in eigener Zeit oder beim Anwalt (Richtwert 190 € je Schreiben) kostet. Bei einem einzigen klaren Eintrag reichen die kostenlosen Werkzeuge oft aus." },
       { h2: "Der Zahlungsweg – Schritt für Schritt.", text: "Antrag und Vertrag, erste Rate per Überweisung (bankbestätigt, dann Startgespräch), ab Monat zwei jede weitere Rate ebenfalls per Überweisung; nach der zwölften Rate jederzeit mit einer Frist von einem Monat kündbar, formlos. Keine Vorkasse für Leistungen, die noch nicht erbracht sind." },
       // 17.09.2026 (E-188): Business-Abos eingestellt, für Unternehmen gibt es FIAON Global (Einmalpreise aus shared/fiaon-pakete.ts, geprüft von scripts/pruef-pakete.ts).
-      { h2: "Für Unternehmen: FIAON Global.", text: `FIAON gründet Ihre US-Gesellschaft und bereitet Steuernummern, Unterlagen sowie Konto- und Kartenanträge vor. Ein Mandat, kein Abo: ${verkaufEur(VERKAUF_PREISE.gruendungCents)} mit Vertragsschluss, das Erfolgshonorar mit der Eintragung nach Ihrem Kapitalrahmen.` },
+      { h2: "Für Unternehmen: FIAON Global.", text: `FIAON gründet Ihre US-Gesellschaft und bereitet Steuernummern, Unterlagen sowie Konto- und Kartenanträge vor. Ein Mandat, kein Abo: ${verkaufEur(VERKAUF_PREISE.gruendungCents)} mit Vertragsschluss, das Erfolgshonorar mit der Absicherung Ihrer Finanzierung nach Ihrem Kapitalrahmen.` },
       { h2: "Wann Sie FIAON nicht brauchen", text: "Ein einziger, klar erledigter Eintrag: der kostenlose Löschantrag-Generator. Nur wissen, was drinsteht: die kostenlose Datenkopie. FIAON lohnt sich bei mehreren Einträgen, mehreren Ländern, Fristen und Antworten – oder wenn Konto und Karte das Ziel sind." },
     ],
     weiter: ["/privatkunden", "/", "/bonitaetsauskunft-beantragen", "/fiaon-erfahrungen", "/werkzeuge"],

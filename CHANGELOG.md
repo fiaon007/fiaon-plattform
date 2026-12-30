@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-669: Prüfungsseite: Bundesstaat, US-Bankkonto und US-Kreditkarte wählen, Konditionen, Fast-Track, Vertrag lesen
+
+- **Ausfall:** Die Seite gründete immer in Delaware, nannte Konto und Karte nur nebenbei und zeigte die Konditionen nirgends. Fast-Track steckte im Ausklapp-Bereich. Nach der Vorprüfung lag der Knopf am Handy unter dem Rand. „Vertrag lesen“ war nicht überall lesbar, und „Zurück“ führte von dort in die Prüfung statt zur Unterschrift.
+- **Ursache:** Der Bundesstaat kam fest aus dem Angebot. Der Vertrag öffnete sich innerhalb der bewegten Karte (je nach Browser gefangen) und hatte keinen eigenen Schritt im Verlauf.
+- **Neu für den Kunden:** Wahl zwischen Florida, Delaware und Wyoming mit Vor- und Nachteilen, geprüft und im Vertrag; eigener Schritt „US-Bankkonto und US-Kreditkarte“ (Konto immer dabei); Konditionen in drei Zeilen aus den Zahlen des Angebots; Refunding alle 18 Monate als Ziel; Fast-Track-Kasten direkt über der Unterschrift, nicht vorangekreuzt, mit dem passenden Satz je Bundesstaat; nach jeder Prüfung gleitet die Seite zum Knopf; „Zurück“ schließt nur den Vertrag; eine späte Adressliste verdeckt den Knopf nicht mehr.
+- **Vertrag neuer Seiten:** zinsfrei bis Monat 17, Umschuldung als neues Angebot, Erfolgshonorar erst mit der Ausstellung der Bürgschaft, Rechnung dafür mit 14 Tagen Zahlungsziel (neu: `erfolgZahlungszielTage`). Alle 50 bestehenden Verträge wurden alt gegen neu verglichen und sind wortgleich.
+- **Öffentliche Seiten:** Das Erfolgshonorar wird „mit der Absicherung Ihrer Finanzierung“ fällig statt „mit der Eintragung“ (Deutsch und Englisch, Honorarrechner, Preise, Fragen, Menü).
+- **Für die Leitung:** Einzelne ältere, noch nicht geöffnete Seiten lassen sich auf den neuen Weg umstellen (`pruefPhasenAuch`), der Link bleibt derselbe.
+- **Wo:** `shared/fiaon-pruef-phasen.ts`, `server/lib/fiaon-pruef-phasen.ts`, `client/src/pages/business-pruefung-phasen.tsx`, `client/src/components/angebot-firma/VertragsLeser.tsx`, Prüfstand `scripts/pruef-e669-wahl.ts`.
+
 ## 30.12.2026 — E-668: Global-Leads an Meta zurückmelden: Gespräch, Prüfung, Vertrag, erste Zahlung (Schalter aus)
 
 - **Ausfall:** Facebook optimiert die Anzeigen für Firmenkunden nur auf ausgefüllte Formulare. Ob daraus ein Gespräch, eine Prüfung oder ein Vertrag wird, erfährt Meta nie.

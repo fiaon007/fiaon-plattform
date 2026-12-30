@@ -54,7 +54,7 @@ const ohnePunkt = (t: string): string => t.replace(/\.$/, "");
 const KARTE_H2 = "One engagement";
 const EIN_MANDAT = "One engagement, one agreement, one dedicated contact.";
 /** The fees in the “At a glance” row — the three due dates of S12 in the short form of the language guide (1.3, version A). */
-const HONORAR_BLICK = `${B.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
+const HONORAR_BLICK = `${B.honorarAuftrag} on engagement. On provision of security for your financing, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
 /** What is payable from the second year (agreement, clause 6(3)) — amount from the price source. */
 const LAUFEND = `From the second year your company incurs running costs: the state fee, the registered agent and the annual US filing. With annual administration we handle these on request for ${B.jahresbetreuung} a year, state fee included; annual administration does not renew automatically.`;
 /** The first annual US filing — wording of the agreement (clause 2), role as in guard rail 5. */
@@ -83,7 +83,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     h1b: "Filed and documented.",
     lead: `You choose the state: Delaware, Florida or Wyoming. We form your US company (LLC), assemble every document and apply for the tax identification numbers.`,
     ziffern: [
-      { wert: B.honorarAuftrag, label: `on engagement — formation and the first year. On registration: success fee, at least ${B.erfolgMin}. From the second year, on request: annual administration.` },
+      { wert: B.honorarAuftrag, label: `on engagement — formation and the first year. On provision of security for your financing: success fee, at least ${B.erfolgMin}. From the second year, on request: annual administration.` },
       { wert: "3 states", label: "Delaware, Florida or Wyoming — your choice" },
       { wert: "one engagement", label: "one agreement, one dedicated contact" },
     ],

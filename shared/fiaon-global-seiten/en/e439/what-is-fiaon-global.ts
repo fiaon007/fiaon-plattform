@@ -63,7 +63,7 @@ const HONORARE_DER_PARTNER = ROLLEN.split(/(?<=\.)\s+/)[1];
 /** Sentence S8 in its three sentences: not a bank, not a law firm · no lending, no brokering · legal and tax matters with partners. */
 const [, KEINE_KREDITE, RECHT_UND_STEUERN] = satz("S8", "en").split(/(?<=\.)\s+/);
 /** The fees in short form (guide 1.3, answer to “What does it cost — and when?”) — always all three parts. */
-const HONORAR = `${B.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
+const HONORAR = `${B.honorarAuftrag} on engagement. On provision of security for your financing, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
 /** The passport in the ITIN application — the route the IRS allows, without naming a partner or a place. */
 const PASS_WEG = "The IRS allows a Certifying Acceptance Agent authorised by it to verify your passport; you then do not have to send the original to the United States. We agree the route with you before the application is filed.";
 /** The Miami sentence with its reference (guide 5.8) — written out, because here it stands without the range of the funding target. */

@@ -35,7 +35,7 @@ const B = SAETZE_BETRAEGE.en;
 
 // ── “At a glance”: the rows that read the same on several pages ───────────────────────────────────────────────────
 /** Fees in three lines — always together: on engagement · on registration · from the second year (style guide 1.3, 5.6). */
-const Z_HONORAR: [string, string] = ["Fees", `${B.honorarAuftrag} on engagement. On registration, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`];
+const Z_HONORAR: [string, string] = ["Fees", `${B.honorarAuftrag} on engagement. On provision of security for your financing, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`];
 const Z_UEBERNEHMEN: [string, string] = ["We handle", "Formation, documents, the EIN and ITIN applications; prepared applications for accounts, credit cards on request and financing"];
 const Z_SELBST: [string, string] = ["You", "Choose the name, upload your passport, sign; submit the applications to the institutions yourself"];
 const Z_ENTSCHEIDET: [string, string] = ["Your choice", "The state, the name and the funding target"];

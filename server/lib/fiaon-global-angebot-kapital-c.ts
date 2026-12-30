@@ -76,7 +76,7 @@ import {
   kapitalCSeite, kapitalCBestellUebersicht, kapitalCAnnahmeTexte, kapitalCAnsprechpartner, kapitalCAnrede, kapitalCGruss, kapitalCName,
   kapitalCVertragTitel, kapitalCVertragUnterzeile, kapitalCRumpfHtml, kapitalCHashEingabe, kapitalCHeuteCents, kapitalCLaufzeitGueltig,
   kapitalCLaufzeitSatz, kapitalCPlan, kapitalCEurCent, kapitalCEur, kapitalCTeil2Pruefen, kapitalCMeinAuftrag, kapitalCStartAufgabe, kapitalCFristAufgabe,
-  kapitalCVertragsstand, kapitalCZahlbar,
+  kapitalCVertragsstand, kapitalCZahlbar, kapitalCErfolgZielTage,
   kapitalCKundeStrenge, kapitalCAngabenPruefen, kapitalCAngabenFehlen, kapitalCMitFastTrack, kapitalCTeil1Titel, KAPITAL_C_ANGABEN, KAPITAL_C_REISEPASS,
   KAPITAL_C_TEMPO_FASSUNG, kapitalCTempoFassungAus, kapitalCRuhenErweitert, kapitalCItinEigen, kapitalCNeuesAngebotParameter, kapitalCBestaetigungAbsaetze, kapitalCReisepassAufgabe,
   kapitalCRahmenGueltig, kapitalCRahmenAnwenden, kapitalCUsd,
@@ -415,7 +415,7 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
     const { pruefPhasenFuer, pruefPhasenPasst, phasenDatenSicht } = await import("./fiaon-pruef-phasen"); const { mailMaske } = await import("@shared/fiaon-angaben-aendern");
     if (pruefPhasenPasst(par, z.parameter) && (opts.phasen || (await pruefPhasenFuer(z.id)))) body.phasen = {
       // E-665: Handynummer (maskiert) und die eigenen Antworten — damit der Kunde weitermacht, wo er war.
-      mail: mailMaske(k.email), ...phasenDatenSicht(k.telefon, k.land, pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}))), selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
+      mail: mailMaske(k.email), staat: par.bundesstaat, honorarTage: par.erfolgZahlungszielTage ?? null, ...phasenDatenSicht(k.telefon, k.land, pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}))), selbstBestand: !par.bestand || !!json<Record<string, unknown>>((z as any).parameter, {}).vorBestand, bestand: par.bestand ? { name: par.bestand.name, bundesstaat: par.bestand.bundesstaat } : null };
   }
   // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die fertige Sicht bekommt Stand, Texte und Vorbelegung (Nachbearbeitung, rein;
   // shared/fiaon-global-angebot-kapital-c-anfrage.ts). Ohne den Schalter bleibt die Antwort byte-gleich.
@@ -1463,7 +1463,7 @@ export async function kapitalCGebuehrBerechnen(id: number, artRoh: unknown, ein:
   if (!ref1 || !(await globalAkteLesen(ref1))) return nein("Bestellung und Akte von Teil 1 fehlen noch — bitte erst „Nachholen“.", 409);
   await sqlPool`
     INSERT INTO fiaon_global_angebot_teile (angebot_id, nr, titel, betrag_cents, faelligkeit, zahlungsziel_tage, meilenstein_am, meilenstein_art, meilenstein_beleg, meilenstein_von, eingetragen_am)
-    VALUES (${id}, ${g.nr}, ${g.titel}, ${p.daten.betragCents}, 'meilenstein', ${d.parameter.zahlungszielTage}, ${p.daten.datum}::date, ${beiAuszahlung ? "auszahlung" : beiBuergschaft ? "buergschaft" : "eintragung"}, ${p.daten.beleg || null}, ${wer}, ${beiAuszahlung || beiBuergschaft ? null : p.daten.datum}::date)
+    VALUES (${id}, ${g.nr}, ${g.titel}, ${p.daten.betragCents}, 'meilenstein', ${kapitalCErfolgZielTage(d.parameter)}, ${p.daten.datum}::date, ${beiAuszahlung ? "auszahlung" : beiBuergschaft ? "buergschaft" : "eintragung"}, ${p.daten.beleg || null}, ${wer}, ${beiAuszahlung || beiBuergschaft ? null : p.daten.datum}::date)
     ON CONFLICT (angebot_id, nr) DO NOTHING`;
   await sqlPool`UPDATE fiaon_global_angebot_teile SET meilenstein_am = ${p.daten.datum}::date, eingetragen_am = ${beiAuszahlung || beiBuergschaft ? null : p.daten.datum}::date, meilenstein_beleg = ${p.daten.beleg || null}, meilenstein_von = ${wer}
                  WHERE angebot_id = ${id} AND nr = ${g.nr} AND bestell_ref IS NULL`;

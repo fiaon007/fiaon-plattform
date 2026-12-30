@@ -21,6 +21,7 @@
 // „Schließen“ suchen muss.
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { FirmaSeite } from "@shared/fiaon-global-angebot-firma-typen";
 import { Auf, Zeichen } from "./gemeinsam";
 
@@ -36,10 +37,16 @@ type Pdf = { titel: string; href: string };
  * `oeffner` (E-432, 27.10.2026, optional): Die Seite bekommt eine Funktion, die den Leser von außen öffnet — z. B. das Wort „Vertrag“
  * im Satz „Ich habe den Vertrag … gelesen“ in der Annahme. Der Fokus kehrt danach dorthin zurück, wo er vorher war.
  */
+/**
+ * `huelle` (E-669, 30.12.2026, optional): Klasse, unter der der Leser direkt an <body> hängt. Nötig, wo die Seite ihre Karten bewegt: Ein
+ * bewegter Vorfahre macht aus „fixed“ je nach Browser „in der Karte“, und der Vertrag war dort nicht lesbar. Dazu bekommt der offene
+ * Leser einen eigenen Schritt im Verlauf: „Zurück“ (Handy oder Browser) schließt nur den Vertrag. Ohne die Angabe bleibt alles wie bisher.
+ */
 /** `annehmen.satz` (E-432, optional): eigener Satz am Ende des Lesers (Fassung C: ein Haken und die Unterschrift, kein „zwei Bestätigungen“). */
-export default function VertragsLeser({ v, html, pdfs, annehmen, oeffner }: {
+export default function VertragsLeser({ v, html, pdfs, annehmen, oeffner, huelle }: {
   v: FirmaSeite["vertrag"]; html: string; pdfs: Pdf[]; annehmen?: { knopf: string; onAnnehmen: () => void; satz?: string };
   oeffner?: { current: ((anker: string | null) => void) | null };
+  huelle?: string;
 }) {
   const [offen, setOffen] = useState(false);
   const [ziel, setZiel] = useState<string | null>(null);
@@ -62,7 +69,7 @@ export default function VertragsLeser({ v, html, pdfs, annehmen, oeffner }: {
     return () => { oeffner.current = null; };
   }, [oeffner]);
   /** Abschluss-Block: Leser schließen, ohne den Fokus zum Auslöser zurückzugeben — die Annahme übernimmt ihn. */
-  const zurAnnahme = () => { ausloeser.current = null; setOffen(false); setInhaltAuf(false); window.setTimeout(() => annehmen?.onAnnehmen(), 30); };
+  const zurAnnahme = () => { ausloeser.current = null; setOffen(false); setInhaltAuf(false); window.setTimeout(() => annehmen?.onAnnehmen(), huelle ? 160 : 30); };
 
   /** Das Element einer Ziffer im Papier — die erste Fundstelle ist der Vertrag (Anlage 1 zählt ihre Ziffern noch einmal). */
   const element = useCallback((anker: string): HTMLElement | null => papier.current?.querySelector<HTMLElement>(`[id="${anker}"]`) ?? null, []);
@@ -85,6 +92,16 @@ export default function VertragsLeser({ v, html, pdfs, annehmen, oeffner }: {
       ausloeser.current?.focus({ preventScroll: true });
     };
   }, [offen, ziel, springen]);
+
+  // E-669: ein eigener Schritt im Verlauf, solange der Leser offen ist.
+  const eintrag = useRef(false);
+  useEffect(() => {
+    if (!offen || !huelle) return;
+    try { window.history.pushState({ ...(window.history.state ?? {}), vertragOffen: true }, ""); eintrag.current = true; } catch { /* dann ohne */ }
+    const zurueck = () => { eintrag.current = false; schliessen(); };
+    window.addEventListener("popstate", zurueck);
+    return () => { window.removeEventListener("popstate", zurueck); if (eintrag.current) { eintrag.current = false; window.history.back(); } };
+  }, [offen, huelle, schliessen]);
 
   // Escape schließt, Tab bleibt im Dialog.
   useEffect(() => {
@@ -120,7 +137,7 @@ export default function VertragsLeser({ v, html, pdfs, annehmen, oeffner }: {
   }, [offen, v.inhalt, element]);
 
   const verzeichnis = (klein: boolean) => (
-    <ol className={`gaf-leser-inhalt${klein ? " klein" : ""}`}>
+    <ol className={`gaf-leser-inhalt${klein ? " klein" : ""}${/^Anlage/i.test(v.inhalt[v.inhalt.length - 1]?.marke ?? "") ? "" : " ohne-anlage"}`}>
       {v.inhalt.map((z) => (
         <li key={z.anker}>
           <a href={`#${z.anker}`} aria-current={aktiv === z.anker ? "true" : undefined} onClick={(e) => { e.preventDefault(); springen(z.anker); }}>
@@ -129,6 +146,40 @@ export default function VertragsLeser({ v, html, pdfs, annehmen, oeffner }: {
         </li>
       ))}
     </ol>
+  );
+
+  const leser = () => (
+    <div className="gaf-leser" ref={dialog} role="dialog" aria-modal="true" aria-label={WORTE.leserTitel} data-fiaon="firma-leser">
+      <div className="gaf-leser-leiste">
+        <button type="button" className="gaf-leser-knopf gaf-leser-inhalt-knopf" aria-expanded={inhaltAuf} onClick={() => setInhaltAuf((x) => !x)}>
+          <span className="gaf-leser-striche" aria-hidden="true" /><span>{WORTE.inhalt}</span>
+        </button>
+        <p className="gaf-leser-titel">{v.dokument}</p>
+        {pdfs[0]?.href && <a className="gaf-leser-knopf gaf-leser-pdf" href={pdfs[0].href} target="_blank" rel="noreferrer"><Zeichen art="dokument" groesse={16} /><span>{WORTE.pdf}</span></a>}
+        <button type="button" ref={zu} className="gaf-leser-knopf gaf-leser-zu" onClick={schliessen} aria-label={WORTE.schliessen}>
+          <Zeichen art="kreuz" groesse={18} /><span className="gaf-leser-zu-text">{WORTE.schliessen}</span>
+        </button>
+      </div>
+      {inhaltAuf && <div className="gaf-leser-klapp">{verzeichnis(true)}</div>}
+      <div className="gaf-leser-buehne">
+        <nav className="gaf-leser-seite" aria-label={WORTE.inhalt}>{verzeichnis(false)}</nav>
+        <article className="gaf-leser-papier" ref={papier}>
+          <p className="gaf-leser-auge">FIAON LTD · London</p>
+          {/* Der Text kommt von unserem Server aus derselben Quelle wie das PDF. */}
+          <div className="gaf-leser-text" dangerouslySetInnerHTML={{ __html: html }} />
+          {annehmen && (
+            <div className="gaf-leser-ende" data-fiaon="firma-leser-ende">
+              <p className="gaf-leser-ende-auge">{WORTE.endeAuge}</p>
+              <p className="gaf-leser-ende-satz">{annehmen.satz ?? WORTE.endeSatz}</p>
+              <button type="button" className="gaf-knopf-annehmen" onClick={zurAnnahme} data-fiaon="firma-leser-annehmen">
+                <span>{annehmen.knopf}</span><Zeichen art="pfeilRunter" groesse={18} />
+              </button>
+              <button type="button" className="gaf-leser-ende-zu" onClick={schliessen}>{WORTE.schliessen}</button>
+            </div>
+          )}
+        </article>
+      </div>
+    </div>
   );
 
   return (
@@ -172,39 +223,7 @@ export default function VertragsLeser({ v, html, pdfs, annehmen, oeffner }: {
         </Auf>
       </div>
 
-      {offen && (
-        <div className="gaf-leser" ref={dialog} role="dialog" aria-modal="true" aria-label={WORTE.leserTitel} data-fiaon="firma-leser">
-          <div className="gaf-leser-leiste">
-            <button type="button" className="gaf-leser-knopf gaf-leser-inhalt-knopf" aria-expanded={inhaltAuf} onClick={() => setInhaltAuf((x) => !x)}>
-              <span className="gaf-leser-striche" aria-hidden="true" /><span>{WORTE.inhalt}</span>
-            </button>
-            <p className="gaf-leser-titel">{v.dokument}</p>
-            <a className="gaf-leser-knopf gaf-leser-pdf" href={pdfs[0]?.href} target="_blank" rel="noreferrer"><Zeichen art="dokument" groesse={16} /><span>{WORTE.pdf}</span></a>
-            <button type="button" ref={zu} className="gaf-leser-knopf gaf-leser-zu" onClick={schliessen} aria-label={WORTE.schliessen}>
-              <Zeichen art="kreuz" groesse={18} /><span className="gaf-leser-zu-text">{WORTE.schliessen}</span>
-            </button>
-          </div>
-          {inhaltAuf && <div className="gaf-leser-klapp">{verzeichnis(true)}</div>}
-          <div className="gaf-leser-buehne">
-            <nav className="gaf-leser-seite" aria-label={WORTE.inhalt}>{verzeichnis(false)}</nav>
-            <article className="gaf-leser-papier" ref={papier}>
-              <p className="gaf-leser-auge">FIAON LTD · London</p>
-              {/* Der Text kommt von unserem Server aus derselben Quelle wie das PDF. */}
-              <div className="gaf-leser-text" dangerouslySetInnerHTML={{ __html: html }} />
-              {annehmen && (
-                <div className="gaf-leser-ende" data-fiaon="firma-leser-ende">
-                  <p className="gaf-leser-ende-auge">{WORTE.endeAuge}</p>
-                  <p className="gaf-leser-ende-satz">{annehmen.satz ?? WORTE.endeSatz}</p>
-                  <button type="button" className="gaf-knopf-annehmen" onClick={zurAnnahme} data-fiaon="firma-leser-annehmen">
-                    <span>{annehmen.knopf}</span><Zeichen art="pfeilRunter" groesse={18} />
-                  </button>
-                  <button type="button" className="gaf-leser-ende-zu" onClick={schliessen}>{WORTE.schliessen}</button>
-                </div>
-              )}
-            </article>
-          </div>
-        </div>
-      )}
+      {offen && (huelle ? createPortal(<div className={huelle}>{leser()}</div>, document.body) : leser())}
     </>
   );
 }

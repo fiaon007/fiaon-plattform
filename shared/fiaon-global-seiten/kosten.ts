@@ -33,7 +33,7 @@ const KURS = VERKAUF_KURS_VORGABE.kursUsdJeEur.toLocaleString("de-DE", { minimum
 /** Das Honorar in drei Zeilen — der feste Satz S12, wortgleich. */
 const S12 = satz("S12");
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“) — für Antworten, in denen S12 zu lang wäre. */
-const HONORAR_KURZ = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Eintragung Ihrer Gesellschaft das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
+const HONORAR_KURZ = `${B.honorarAuftrag} mit Vertragsschluss. Mit der Absicherung Ihrer Finanzierung das Erfolgshonorar nach Ihrem Kapitalrahmen, mindestens ${B.erfolgMin}. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr.`;
 /** Schritt 5 (Finanzierung): die Folge, wenn sie ausbleibt — aus der Tabelle „Wer macht was“. */
 const WENN_ES_AUSBLEIBT = SECHS_SCHRITTE.de.find((s) => s.nr === 5)?.werMachtWas.wennEsAusbleibt ?? satz("S7");
 /** „60 $ bis 400 $“ — die Spanne der jährlichen Staatsgebühr, aus fakten.ts gebaut. */
@@ -57,7 +57,7 @@ export const KOSTEN: GlobalSeite[] = [
     // Das Honorar steht im Blickfang vollständig: drei Beträge, jeder mit seinem Zeitpunkt (Leitfaden 5.6).
     ziffern: [
       { wert: B.honorarAuftrag, label: "mit Vertragsschluss: Gründung und aktive Betreuung im ersten Jahr" },
-      { wert: `mindestens ${B.erfolgMin}`, label: "Erfolgshonorar, fällig mit der Eintragung Ihrer Gesellschaft" },
+      { wert: `mindestens ${B.erfolgMin}`, label: "Erfolgshonorar, fällig mit der Absicherung Ihrer Finanzierung" },
       { wert: `${B.jahresbetreuung} im Jahr`, label: "Jahresbetreuung ab dem zweiten Jahr, auf Wunsch" },
     ],
     blick: [
@@ -79,7 +79,7 @@ export const KOSTEN: GlobalSeite[] = [
         zeilen: [
           ["Mit Vertragsschluss", "Gründung und aktive Betreuung im ersten Jahr", B.honorarAuftrag],
           ["Mit Vertragsschluss, auf Wunsch", "Fast-Track: Vorrang in allen Schritten", B.fastTrack],
-          ["Mit der Eintragung Ihrer Gesellschaft", "Erfolgshonorar nach Ihrem Kapitalrahmen", `mindestens ${B.erfolgMin}`],
+          ["Mit der Absicherung Ihrer Finanzierung", "Erfolgshonorar nach Ihrem Kapitalrahmen", `mindestens ${B.erfolgMin}`],
           ["Ab dem zweiten Jahr, auf Wunsch", "Jahresbetreuung; sie verlängert sich nicht von selbst", `${B.jahresbetreuung} im Jahr`],
         ],
         hervor: 2,

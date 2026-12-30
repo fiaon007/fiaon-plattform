@@ -20,8 +20,8 @@ import { STAND_A2, quelleA2, verweis } from "./e530-a2";
 const STAND = STAND_A2;
 /** Das Honorar als eine Zeile für „Auf einen Blick“ — immer alle drei Teile, Beträge aus der Preisquelle. */
 const HONORAR_ZEILE = {
-  de: `${SAETZE_BETRAEGE.de.honorarAuftrag} mit Vertragsschluss · Erfolgshonorar mit der Eintragung, mindestens ${SAETZE_BETRAEGE.de.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${SAETZE_BETRAEGE.de.jahresbetreuung} im Jahr`,
-  en: `${SAETZE_BETRAEGE.en.honorarAuftrag} on engagement · success fee on registration, at least ${SAETZE_BETRAEGE.en.erfolgMin} · from the second year, on request, ${SAETZE_BETRAEGE.en.jahresbetreuung} a year`,
+  de: `${SAETZE_BETRAEGE.de.honorarAuftrag} mit Vertragsschluss · Erfolgshonorar mit der Absicherung Ihrer Finanzierung, mindestens ${SAETZE_BETRAEGE.de.erfolgMin} · ab dem zweiten Jahr auf Wunsch ${SAETZE_BETRAEGE.de.jahresbetreuung} im Jahr`,
+  en: `${SAETZE_BETRAEGE.en.honorarAuftrag} on engagement · success fee on provision of security for your financing, at least ${SAETZE_BETRAEGE.en.erfolgMin} · from the second year, on request, ${SAETZE_BETRAEGE.en.jahresbetreuung} a year`,
 } as const;
 /** Schritt 5 (Finanzierung): was gilt, wenn sie ausbleibt — die Zeile aus der Tabelle „Wer macht was“ (mit Fristbeginn und Ziffer 4). */
 const ERSTATTUNG = {

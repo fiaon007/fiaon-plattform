@@ -84,6 +84,25 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-669 (30.12.2026): der neue Prüfungsweg für Global-Kunden.
+    id: "2026-12-30-e669-pruefung-wahl",
+    date: "2026-12-30",
+    category: "Neu",
+    title: "Global: Neue Prüfungsseite mit Bundesstaat, US-Bankkonto und US-Kreditkarte",
+    summary:
+      "Global-Kunden gehen ihre Prüfung jetzt Schritt für Schritt durch. Sie wählen Bundesstaat, Konto und Karte selbst und sehen ihre Konditionen in einfachen Worten.",
+    changes: [
+      "Drei Bundesstaaten zur Wahl: Florida (US-Geschäft und Finanzierung), Delaware (nur Finanzierung), Wyoming (Investoren und Finanzierung). Der Preis ist überall gleich.",
+      "Der Kunde wählt US-Bankkonto (immer dabei) und US-Kreditkarte. Die Auswahl steht bei der Prüfung in der Nachricht an uns.",
+      "Beim Kapital stehen die Konditionen: sechs Monate keine Raten, ab dem 18. Monat 1,5 % Zins, danach 0,5 Prozentpunkte mehr je Jahr.",
+      "Bei neuen Seiten wird das Erfolgshonorar erst mit der Ausstellung der Bürgschaft fällig, mit 14 Tagen Zahlungsziel. Schon verschickte Seiten behalten ihren Vertrag.",
+    ],
+    howto: [
+      "Im Gespräch: Bitten Sie den Kunden, seinen persönlichen Link zu öffnen, und gehen Sie die Schritte gemeinsam durch. Für die Handynummer bekommt er einen Code per SMS.",
+      "Fragt er nach dem Honorar: Die Rechnung kommt erst, wenn wir die Bürgschaft für seine Finanzierung ausstellen. Er hat dann 14 Tage Zeit.",
+    ],
+  },
+  {
     // E-646 (28.12.2026): neue Vertragsart „Folgevertrag“. Hier steht nur, was das Team davon merkt.
     id: "2026-12-28-e646-folgevertrag",
     date: "2026-12-28",

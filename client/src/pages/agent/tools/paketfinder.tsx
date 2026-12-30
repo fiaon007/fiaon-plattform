@@ -265,7 +265,7 @@ function PaketfinderInnen() {
                     <li><span>Gründung mit aktiver Betreuung im 1. Jahr</span><b>{GL_BETRAG.honorarAuftrag}</b><small>Fällig mit Vertragsschluss.</small></li>
                     <li><span>Fast-Track auf Wunsch</span><b>{GL_BETRAG.fastTrack}</b><small>Für Vorrang in allen Schritten.</small></li>
                     <li><span>Jahresbetreuung ab dem 2. Jahr</span><b>{GL_BETRAG.jahresbetreuung}</b><small>Im Jahr, auf Wunsch; sie verlängert sich nicht von selbst.</small></li>
-                    <li><span>Erfolgshonorar</span><b>mindestens {GL_BETRAG.erfolgMin}</b><small>Fällig mit der Eintragung; es richtet sich nach dem Kapitalrahmen. Den Euro-Betrag nennst du nur aus dem Angebot des Kunden.</small></li>
+                    <li><span>Erfolgshonorar</span><b>mindestens {GL_BETRAG.erfolgMin}</b><small>Fällig mit der Ausstellung der Bürgschaft; es richtet sich nach dem Kapitalrahmen. Den Euro-Betrag nennst du nur aus dem Angebot des Kunden.</small></li>
                   </ul>
                 </div>
                 <div className="r-tools-details">

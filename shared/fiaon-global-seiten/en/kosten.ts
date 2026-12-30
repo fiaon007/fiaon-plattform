@@ -34,7 +34,7 @@ const KURS = VERKAUF_KURS_VORGABE.kursUsdJeEur.toLocaleString("en-GB", { minimum
 /** The fees in three lines — fixed sentence S12, word for word. */
 const S12 = satz("S12", "en");
 /** The fees in short form (guide 1.3, answer to “What does it cost — and when?”) — for answers in which S12 would be too long. */
-const HONORAR_KURZ = `${B.honorarAuftrag} on engagement. On registration of your company, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
+const HONORAR_KURZ = `${B.honorarAuftrag} on engagement. On provision of security for your financing, the success fee set by your funding target — at least ${B.erfolgMin}. From the second year, on request, ${B.jahresbetreuung} a year.`;
 /** Step 5 (financing): what applies if it does not come about — from the table “who does what”. */
 const WENN_ES_AUSBLEIBT = SECHS_SCHRITTE.en.find((s) => s.nr === 5)?.werMachtWas.wennEsAusbleibt ?? satz("S7", "en");
 /** “$60 to $400” — the range of the annual state fee, built from fakten-en.ts. */
@@ -61,7 +61,7 @@ export const KOSTEN_EN: GlobalSeite[] = [
     // The fees stand in the eye-catcher in full: three amounts, each with the point at which it falls due (guide 5.6).
     ziffern: [
       { wert: B.honorarAuftrag, label: "on engagement: formation and administration in the first year" },
-      { wert: `at least ${B.erfolgMin}`, label: "success fee, due on registration of your company" },
+      { wert: `at least ${B.erfolgMin}`, label: "success fee, due on provision of security for your financing" },
       { wert: `${B.jahresbetreuung} a year`, label: "annual administration from the second year, on request" },
     ],
     blick: [
@@ -83,7 +83,7 @@ export const KOSTEN_EN: GlobalSeite[] = [
         zeilen: [
           ["On engagement", "Formation and administration in the first year", B.honorarAuftrag],
           ["On engagement, on request", "Priority handling: precedence at each step", B.fastTrack],
-          ["On registration of your company", "Success fee set by your funding target", `at least ${B.erfolgMin}`],
+          ["On provision of security for your financing", "Success fee set by your funding target", `at least ${B.erfolgMin}`],
           ["From the second year, on request", "Annual administration; it does not renew automatically", `${B.jahresbetreuung} a year`],
         ],
         hervor: 2,

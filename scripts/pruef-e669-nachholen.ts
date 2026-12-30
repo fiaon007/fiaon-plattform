@@ -105,6 +105,15 @@ ok(!von(h3).length && (await stand(h3.id)).stand === "ausgelassen", `Prüfung sc
   ok(!von1(l1, t8) && await TEL.letztesTelefonat(t8.firmaId) === null, "ein Nein gilt weiter, auch wenn danach „Gespräch geführt“ eingetragen wird");
   ok(von1(l1, t9)?.stand === "senden" && !!(await TEL.letztesTelefonat(t9.firmaId)), "nach einem neuen Ja steht er wieder auf der Liste");
   ok(von1(l1, t2)?.notiz === "Erst im März melden." && von1(l1, t1)?.notiz === null, `die letzte Gesprächsnotiz steht dabei (${von1(l1, t2)?.notiz})`);
+  // Der Haken kommt oft Tage später: In Mail und Liste steht der Tag, an dem wirklich gesprochen wurde.
+  const echt = TEL.gespraechZeit({ ergebnis: "gespraech_gefuehrt", notiz: "Erstgespräch geführt (11.12.2026, 19:30 Uhr).", created_at: "2026-12-22T08:15:00Z" });
+  ok(echt.toISOString() === "2026-12-11T18:30:00.000Z", `der Gesprächstag kommt aus der Notiz (${echt.toISOString()})`);
+  ok(["Übernahme am 26.11.2026", null, "geführt (31.12.2026, 10:00 Uhr)", "geführt (99.99.2026, 10:00 Uhr)"].every((notiz) => TEL.gespraechZeit({ ergebnis: "gespraech_gefuehrt", notiz, created_at: "2026-12-22T08:15:00Z" }).toISOString() === "2026-12-22T08:15:00.000Z"), "ohne brauchbares Datum gilt der Eintrag");
+  const t10 = await mitKarte("t10", [["gespraech_gefuehrt", 1]]), vor = new Date(mittag.getTime() - 8 * 86400000);
+  const tagDe = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(vor);
+  await q`UPDATE fiaon_firmen_log SET notiz = ${`Erstgespräch geführt (${tagDe}, 10:00 Uhr).`} WHERE firma_id = ${t10.firmaId}`;
+  const am10 = await TEL.letztesTelefonat(t10.firmaId), l10 = von1(await liste(), t10);
+  ok(new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(am10!) === tagDe && l10?.telefonatAm === am10!.toISOString(), `Liste und Mail nennen denselben, echten Tag (${tagDe})`);
   ok(von1(l1, t6)?.stand === "nicht" && !!von1(l1, t6)?.grund, `Adresse kam zurück: sichtbar gesperrt (${von1(l1, t6)?.grund})`);
   ok(!von1(l1, t7), "dieselbe Nummer hat schon eine Prüfungsseite: nicht auf der Liste");
   ok(await LP.pruefNachholLauf(mittag) === 0 && !von(t1).length, "die Liste allein sendet nichts");

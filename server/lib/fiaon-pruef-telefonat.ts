@@ -9,10 +9,19 @@
 // Interesse, Kontakt-Sperre, höchstens eine Lead-Mail am Tag, Mo–Fr 9 bis 18 Uhr.
 // ═══════════════════════════════════════════════════════════════════════════
 import { sqlPool } from "./db-pool";
+import { parseBerlinInput } from "./fiaon-time";
 
 type Lauf = typeof sqlPool;
 /** So weit zurück zählt ein Telefonat. */
 export const TELEFONAT_TAGE = 90;
+
+/** Wann wirklich gesprochen wurde: „Gespräch geführt“ wird oft erst Tage später abgehakt, der echte Tag steht in der Notiz „(11.12.2026, 19:30 Uhr)“. Rein. */
+export function gespraechZeit(z: { ergebnis: string; notiz: string | null; created_at: Date | string }): Date {
+  const eintrag = new Date(z.created_at);
+  const m = z.ergebnis === "gespraech_gefuehrt" ? /\((\d{2})\.(\d{2})\.(\d{4}), (\d{2}:\d{2}) Uhr\)/.exec(z.notiz ?? "") : null;
+  const echt = m ? parseBerlinInput(`${m[3]}-${m[2]}-${m[1]}T${m[4]}`) : null;
+  return echt && !Number.isNaN(echt.getTime()) && echt < eintrag ? echt : eintrag;
+}
 
 /**
  * Wann zuletzt jemand mit Interesse dran war — oder null. Ein „kein Interesse“ gilt, bis er am Telefon wieder Ja sagt: Der Eintrag
@@ -21,12 +30,15 @@ export const TELEFONAT_TAGE = 90;
 export async function letztesTelefonat(firmaId: number | null, lauf: Lauf = sqlPool): Promise<Date | null> {
   if (!firmaId) return null;
   const [z] = (await lauf`
-    SELECT MAX(created_at) FILTER (WHERE created_at > NOW() - ${TELEFONAT_TAGE}::int * INTERVAL '1 day'
-             AND ((art = 'anruf' AND ergebnis IN ('erreicht_interesse', 'erreicht_termin')) OR (art = 'global' AND ergebnis = 'gespraech_gefuehrt'))) AS am,
-           COALESCE(MAX(created_at) FILTER (WHERE ergebnis = 'erreicht_kein_interesse')
+    SELECT COALESCE(MAX(created_at) FILTER (WHERE ergebnis = 'erreicht_kein_interesse')
              > COALESCE(MAX(created_at) FILTER (WHERE art = 'anruf' AND ergebnis IN ('erreicht_interesse', 'erreicht_termin')), '-infinity'), FALSE) AS nein
       FROM fiaon_firmen_log WHERE firma_id = ${firmaId}`) as any[];
-  return z?.am && !z.nein ? new Date(z.am) : null;
+  if (z?.nein) return null;
+  const zeilen = (await lauf`
+    SELECT ergebnis, notiz, created_at FROM fiaon_firmen_log
+     WHERE firma_id = ${firmaId} AND created_at > NOW() - ${TELEFONAT_TAGE}::int * INTERVAL '1 day'
+       AND ((art = 'anruf' AND ergebnis IN ('erreicht_interesse', 'erreicht_termin')) OR (art = 'global' AND ergebnis = 'gespraech_gefuehrt'))`) as any[];
+  return zeilen.length ? new Date(Math.max(...zeilen.map((e) => gespraechZeit(e).getTime()))) : null;
 }
 
 export interface TelefonatKandidat {
@@ -68,16 +80,16 @@ export async function telefonatKandidaten(jetzt: Date = new Date(), lauf: Lauf =
   const raus: TelefonatKandidat[] = [];
   for (let i = 0; i < zeilen.length; i += 4) {
     raus.push(...await Promise.all(zeilen.slice(i, i + 4).map(async (z): Promise<TelefonatKandidat> => {
-      const { urteil } = await pruefNachholPruefen(Number(z.id), null, jetzt, lauf);
+      const [{ urteil }, am] = await Promise.all([pruefNachholPruefen(Number(z.id), null, jetzt, lauf), letztesTelefonat(Number(z.firma_id), lauf)]);
       return {
         anfrageId: Number(z.id), name: String(z.name ?? "").trim() || `Anfrage #${z.id}`, firma: z.firma ? String(z.firma) : null,
-        telefonatAm: new Date(z.telefonat_am).toISOString(), gespraech: !!z.gespraech, geantwortet: !!z.antwort_am,
+        telefonatAm: (am ?? new Date(z.telefonat_am)).toISOString(), gespraech: !!z.gespraech, geantwortet: !!z.antwort_am,
         notiz: z.notiz ? String(z.notiz).replace(/\s+/g, " ").trim().slice(0, 220) : null,
         stand: urteil.art === "senden" ? "senden" : urteil.art === "wartet" ? "wartet" : "nicht", grund: urteil.art === "senden" ? null : urteil.grund,
       };
     })));
   }
-  return raus;
+  return raus.sort((a, b) => Number(b.gespraech) - Number(a.gespraech) || b.telefonatAm.localeCompare(a.telefonatAm));
 }
 
 /** Die ausgewählten auf die Sende-Liste — nur, wer JETZT noch in der Kandidatenliste steht und keine Sperre hat. */

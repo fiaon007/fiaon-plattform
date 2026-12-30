@@ -165,6 +165,8 @@ abschnitt("A5 Die Prüf-Mail — Prüfung statt Angebot, ohne Betrag, ohne Zins,
     const funde = await LP.leadMailPruefen(SP.selbstMailAlsLeadMail(m));
     ok(funde.length === 0, `${n}: die Wand lässt sie durch${funde.length ? ` — ${funde.join("; ")}` : ""}`);
   }
+  const offenSatz = "Sie möchten so bald wie möglich starten. Was genau Sie vorhaben, klären wir gern im Gespräch.", ohneFirma = { firma: null, ort: null, satz: null };
+  ok(/starten\.\n/.test(ein(ohneFirma, { telefonat: "heute", vorhabenSatz: offenSatz }).text) && /klären wir gern im Gespräch/.test(ein(ohneFirma, { vorhabenSatz: offenSatz }).text), "nach dem Telefonat steht nicht mehr da, das Vorhaben werde im Gespräch geklärt");
   gleich(S.telefonatTag(new Date("2026-12-10T22:59:00Z"), jetzt), "am 10. Dezember", "Tag des Telefonats, 23:59 Berliner Zeit");
   gleich(S.telefonatTag(new Date("2026-12-17T23:30:00Z"), jetzt), "heute", "00:30 Berliner Zeit zählt schon als heute");
   ok(S.telefonatTag(null, jetzt) === null && S.telefonatTag(new Date("2027-01-01T00:00:00Z"), jetzt) === null, "ohne Telefonat oder mit Datum in der Zukunft: kein Tag");

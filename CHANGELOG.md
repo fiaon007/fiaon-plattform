@@ -16,6 +16,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Nebenbei gefunden:** `fiaon_mail_log.payload` liegt als JSON-Text vor; `payload->>'…'` findet dort nichts. Gezählt wird deshalb im Text.
 - **Abnahme:** `scripts/pruef-e670-anrufliste.ts` und `scripts/pruef-e561-startansicht.ts` grün; jeder Weg lokal im Browser geklickt (nachgestellter Mail-Server, erfundene Kunden); tsc 183; vite build.
 - **Wo:** Office › Dashboard (Ansicht Back Office). `shared/fiaon-anrufliste.ts`, `server/lib/fiaon-anrufliste.ts`, `client/src/pages/agent/anrufliste.tsx`, `server/lib/fiaon-global-start.ts`, `server/lib/fiaon-global-angebot-office.ts`, `server/routes/fiaon-telefonie.ts`
+- **Nachtrag:** „Öffnen“ im Fenster „Neue Aufgaben“ führt jetzt direkt zur Aufgabe. Bei Aufgaben ohne Kunden landete man vorher in einem leeren Reiter (`server/routes/fiaon-agent-aufgaben-popup.ts`).
 
 ## 30.12.2026 — E-669: Prüfungsseite: Bundesstaat, US-Bankkonto und US-Kreditkarte wählen, Konditionen, Fast-Track, Vertrag lesen
 

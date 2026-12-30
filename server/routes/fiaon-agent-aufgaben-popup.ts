@@ -112,7 +112,7 @@ export function auszugVon(text: unknown, max = 180): string | null {
  *   3. Mit Referenz, aber ohne gefundene Person: /agent/kunden?ref=<ref> —
  *      die Pipeline löst die Referenz selbst auf und prüft den Zugriff.
  *   4. WhatsApp ohne Person (nur eine Nummer): der WhatsApp-Raum.
- *   5. Sonst die Aufgabenliste.
+ *   5. Sonst die Aufgabe selbst in der Liste (Reiter „Aufträge“).
  * Links ins Chefbüro (/chef/s/…, /admin/…) sind für Mitarbeiter
  * verschlossen und werden nie weitergereicht.
  */
@@ -128,7 +128,8 @@ export function zielVon(a: { link: string | null; personId: number | null; ref: 
   if (a.personId) return { href: `/agent/kunden?person=${a.personId}${auftrag}`, text: "Akte öffnen" };
   if (a.ref) return { href: `/agent/kunden?ref=${encodeURIComponent(a.ref)}${auftrag}`, text: "Akte öffnen" };
   if (a.kanal === "WhatsApp") return { href: "/agent/whatsapp", text: "WhatsApp öffnen" };
-  return { href: "/agent/aufgaben", text: "Aufgabe öffnen" };
+  // E-670: direkt zu DIESER Aufgabe — ohne Kennung landete man im Reiter „Zu tun“ vor „Keine Aufgaben“.
+  return { href: a.id ? `/agent/aufgaben?reiter=auftraege&auftrag=${Number(a.id)}` : "/agent/aufgaben", text: "Aufgabe öffnen" };
 }
 
 /** Die Person, soweit sie ohne Nachschlagen feststeht — aus dem Link oder dem Schlüssel. */

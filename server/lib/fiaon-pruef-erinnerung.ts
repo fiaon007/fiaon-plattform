@@ -24,6 +24,8 @@ const JS = "js@fiaon.com", WELCOME = "welcome@fiaon.com";
 let schema: Promise<void> | null = null;
 export function erinnerungSchema(): Promise<void> {
   if (!schema) schema = (async () => {
+    // Die Aufnahme liest Spalten, die der Lead-Weg und die Selbst-Prüfung erst beim ersten Gebrauch anlegen: hier sicherstellen, sonst scheitert der erste Lauf.
+    await (await import("./fiaon-lead-weg")).leadWegSchema(); await (await import("./fiaon-lead-selbst-pruefung")).selbstSchema();
     await sqlPool`
       CREATE TABLE IF NOT EXISTS fiaon_pruef_erinnerung (
         angebot_id    INTEGER PRIMARY KEY,

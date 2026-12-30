@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-671: Nach dem Telefonat die Prüfung schicken
+- **Was:** Neue Liste im Lead-Motor unter „Lead-Mails von Justin“: alle, die am Telefon Interesse hatten oder ein Gespräch geführt haben und noch keine Prüfungsseite besitzen. Haken setzen, „Senden“. Die Mail dankt für das Telefonat statt für die Anfrage.
+- **Warum:** Wer nach dem Telefonat keine Seite bekam, stand auf keiner Liste. Das Willkommen ließ ihn aus (zu alt), das Office legte die Seite nur an, wenn jemand daran dachte.
+- **Sicher:** Gesendet wird erst nach dem Knopf und über die Nachhol-Liste aus E-669 mit allen Sperren. Wer unter derselben Telefonnummer schon eine Seite hat, erscheint nicht.
+- **Wo:** `server/lib/fiaon-pruef-telefonat.ts`, `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-lead-selbst-pruefung.ts`, `server/routes/fiaon-lead-motor.ts`, `shared/fiaon-lead-selbst-pruefung.ts`, `client/src/components/admin/ChefLeadMotor.tsx`, `client/src/styles/chef-lead-motor.css`, `client/src/pages/agent/rundgaenge.ts`; Prüfstände `pruef-e599-selbst-pruefung`, `pruef-e669-nachholen`.
+
 ## 30.12.2026 — E-668 Nachtrag 2: Alle laufenden Global-Leads zählen für Meta
 - **Was:** Die Rückmeldung gilt jetzt für Formulare der letzten 90 Tage. Vorher zählten nur Formulare nach dem ersten Einschalten.
 - **Warum:** Meta lernt sofort aus den Gesprächen, Prüfungen und Verträgen dieser Woche, statt auf neue Formulare zu warten. Ereignisse bleiben höchstens sechs Tage alt, Abmeldungen und Sperren gelten weiter.

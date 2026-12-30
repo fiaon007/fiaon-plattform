@@ -761,6 +761,32 @@ router.get("/chef/lead-motor/lead-mails/vorschau", wache, async (req: ChefReques
   }
 });
 
+/** E-671: Wer schon telefoniert hat und noch keine Prüfungsseite besitzt — die Liste (liest nur). */
+router.get("/chef/lead-motor/lead-mails/telefonat", wache, async (_req: ChefRequest, res: Response) => {
+  try {
+    const { telefonatKandidaten } = await import("../lib/fiaon-pruef-telefonat");
+    res.json({ ok: true, kandidaten: await telefonatKandidaten() });
+  } catch (err) {
+    console.error("[LEAD-MOTOR] lead-mails/telefonat:", err);
+    res.status(500).json({ ok: false, error: "Die Liste ließ sich nicht laden." });
+  }
+});
+
+/** E-671: die ausgewählten bekommen die Prüf-Mail „nach dem Telefonat“ — über die Liste aus E-669, mit allen Sperren. */
+router.post("/chef/lead-motor/lead-mails/telefonat", wache, async (req: ChefRequest, res: Response) => {
+  try {
+    const ids = Array.isArray(req.body?.anfragen) ? req.body.anfragen.map(Number) : [];
+    if (!ids.length) return res.status(400).json({ ok: false, error: "Bitte mindestens eine Person auswählen." });
+    const { telefonatSenden } = await import("../lib/fiaon-pruef-telefonat");
+    const e = await telefonatSenden(ids, wer(req));
+    console.log(`[LEAD-MOTOR] Prüf-Mail nach dem Telefonat: ${e.aufgenommen} aufgenommen, ${e.ausgelassen} ausgelassen (${wer(req)})`);
+    res.json({ ok: true, ...e });
+  } catch (err) {
+    console.error("[LEAD-MOTOR] lead-mails/telefonat senden:", err);
+    res.status(500).json({ ok: false, error: "Die Auswahl ließ sich nicht übernehmen." });
+  }
+});
+
 /** Prüfversand: W (deutsch, englisch, Website), N1, N2, N3 mit dem Musterlead aus js@ an Justins Dossier-Adresse. */
 router.post("/chef/lead-motor/lead-mails/pruefversand", wache, async (req: ChefRequest, res: Response) => {
   try {

@@ -157,6 +157,17 @@ abschnitt("A5 Die Prüf-Mail — Prüfung statt Angebot, ohne Betrag, ohne Zins,
     const funde = await LP.leadMailPruefen(SP.selbstMailAlsLeadMail(m));
     ok(funde.length === 0, `${n}: die Lead-Mail-Wand lässt sie durch${funde.length ? ` — ${funde.join("; ")}` : ""}`);
   }
+  // E-671: nach dem Telefonat dankt die Mail für das Telefonat, nicht für die Anfrage.
+  for (const [n, m] of [["Telefonat mit Fund", ein(fundMit, { telefonat: "am 10. Dezember" })], ["Telefonat ohne Fund", ein({ firma: null, ort: null, satz: null }, { telefonat: "heute" })]] as const) {
+    ok(/vielen Dank für das Telefonat mit uns (heute|am 10\. Dezember)\./.test(m.text) && !/Dank für Ihre Anfrage|Erstgespräch/.test(m.text), `${n}: dankt für das Telefonat`);
+    ok(/Lieber noch einmal sprechen\?/.test(m.fussnote) && /Damit es für Sie weitergeht/.test(m.text), `${n}: nächster Schritt und Termin`);
+    ok(!/\d[\d.,]*\s?(\$|€|eur|usd|tsd|mio)|%|zins|bis zu|unverbindlich|keine zusage|bank/i.test(m.text) && /Vorher zahlen Sie nichts/.test(m.text), `${n}: kein Betrag, kein Zins, keine Bank`);
+    const funde = await LP.leadMailPruefen(SP.selbstMailAlsLeadMail(m));
+    ok(funde.length === 0, `${n}: die Wand lässt sie durch${funde.length ? ` — ${funde.join("; ")}` : ""}`);
+  }
+  gleich(S.telefonatTag(new Date("2026-12-10T22:59:00Z"), jetzt), "am 10. Dezember", "Tag des Telefonats, 23:59 Berliner Zeit");
+  gleich(S.telefonatTag(new Date("2026-12-17T23:30:00Z"), jetzt), "heute", "00:30 Berliner Zeit zählt schon als heute");
+  ok(S.telefonatTag(null, jetzt) === null && S.telefonatTag(new Date("2027-01-01T00:00:00Z"), jetzt) === null, "ohne Telefonat oder mit Datum in der Zukunft: kein Tag");
   const ohneP = ein(fundMit, { ansprechperson: null, terminLink: null });
   ok(/wir teilen Ihnen das Ergebnis/.test(ohneP.text) && /Antworten Sie einfach auf diese Mail/.test(ohneP.fussnote), "ohne Gesprächsperson und Termin-Link: „wir“ und „antworten“");
   gleich(ein(fundMit, { jetzt: new Date("2026-12-18T07:00:00Z") }).anrede, "Guten Morgen Herr Mustermann,", "08:00 → Guten Morgen");

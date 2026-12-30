@@ -233,6 +233,8 @@ export interface SelbstMailEingabe {
   ansprechperson: string | null;
   /** E-665: die Vorgangsnummer der Prüfung (FIAON-IA-…) für den Kopf der Mail. */
   vorgang?: string | null;
+  /** E-671: Wir haben schon miteinander telefoniert — „heute“ oder „am 10. Dezember“. Dann dankt die Mail für das Telefonat statt für die Anfrage. */
+  telefonat?: string | null;
 }
 export interface SelbstMail {
   betreff: string;
@@ -260,12 +262,17 @@ export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
   const anrede = `${gruss}${e.anredeName ? ` ${e.anredeName}` : ""},`;
   const absaetze: string[] = [];
   const f = e.fund;
-  if (f.firma) {
+  if (e.telefonat) {
+    const danke = `vielen Dank für das Telefonat mit uns ${e.telefonat}.`;
+    absaetze.push(f.firma
+      ? `${danke} Wir haben uns ${firmaImSatz(f.firma, f.ort)} inzwischen angesehen.${f.satz ? ` ${f.satz}` : ""} Grundsätzlich passen Sie hervorragend zu FIAON Global.`
+      : `${danke}${e.vorhabenSatz ? ` ${e.vorhabenSatz}` : ""}`);
+  } else if (f.firma) {
     absaetze.push(`vielen Dank für Ihre Anfrage. Wir haben sie erhalten und uns ${firmaImSatz(f.firma, f.ort)} bereits angesehen.${f.satz ? ` ${f.satz}` : ""} Grundsätzlich passen Sie hervorragend zu FIAON Global.`);
   } else {
     absaetze.push(`vielen Dank für Ihre Anfrage, sie ist bei mir angekommen.${e.vorhabenSatz ? ` ${e.vorhabenSatz}` : ""}`);
   }
-  absaetze.push("Ihre persönliche Prüfung liegt für Sie bereit. Ihr Name und Ihr Wunsch sind schon eingetragen, es fehlen nur noch wenige Angaben. Das geht in einigen Minuten, auch am Handy.");
+  absaetze.push(`${e.telefonat ? "Damit es für Sie weitergeht, liegt Ihre persönliche Prüfung jetzt bereit." : "Ihre persönliche Prüfung liegt für Sie bereit."} Ihr Name und Ihr Wunsch sind schon eingetragen, es fehlen nur noch wenige Angaben. Das geht in einigen Minuten, auch am Handy.`);
   absaetze.push(`Danach sieht sich unsere Compliance alles genau an, und ${e.ansprechperson ? `${e.ansprechperson} teilt` : "wir teilen"} Ihnen das Ergebnis persönlich mit, meist schon innerhalb weniger Stunden. Vorher zahlen Sie nichts.`);
   const daten = [
     ...(f.firma ? [{ label: "Ihr Unternehmen", wert: f.firma.replace(/\s+/g, " ").trim() }] : []),
@@ -273,8 +280,8 @@ export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
     { label: "Ihr Ergebnis", wert: "meist innerhalb weniger Stunden, persönlich" },
   ];
   const fussnote = e.terminLink
-    ? `Lieber erst sprechen? Ihren Termin für ein Erstgespräch wählen Sie hier: ${e.terminLink.replace(/^https?:\/\//, "")}`
-    : "Lieber erst sprechen? Antworten Sie einfach auf diese Mail.";
+    ? `${e.telefonat ? "Lieber noch einmal sprechen? Ihren Termin wählen Sie hier" : "Lieber erst sprechen? Ihren Termin für ein Erstgespräch wählen Sie hier"}: ${e.terminLink.replace(/^https?:\/\//, "")}`
+    : `Lieber ${e.telefonat ? "noch einmal" : "erst"} sprechen? Antworten Sie einfach auf diese Mail.`;
   const text = [anrede, "", ...absaetze.flatMap((a) => [a, ""]), ...daten.map((d) => `${d.label}: ${d.wert}`), "",
     `${SELBST_MAIL_KNOPF}: ${e.link}`, "", fussnote].join("\n");
   return {
@@ -288,6 +295,13 @@ export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
       { text: "Ihr Ergebnis", zusatz: `persönlich${e.ansprechperson ? ` von ${e.ansprechperson}` : ""}, meist innerhalb weniger Stunden`, zustand: "offen" },
     ], text,
   };
+}
+
+/** E-671: der Tag des Telefonats für die Mail — „heute“ oder „am 10. Dezember“ (Berliner Kalender). Rein. */
+export function telefonatTag(am: Date | null | undefined, jetzt: Date): string | null {
+  if (!am || Number.isNaN(am.getTime()) || am > jetzt) return null;
+  const tag = (d: Date) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "long" }).format(d);
+  return tag(am) === tag(jetzt) ? "heute" : `am ${tag(am)}`;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

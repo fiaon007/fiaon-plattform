@@ -388,7 +388,7 @@ async function seiteZumAngebot(id: number, lauf: Lauf): Promise<(SelbstSeite & {
  * Prüf-Mail statt Willkommen? Ruft willkommenSenden NACH allen Regeln (Stopp, Budget, Handmail, Tür) und VOR dem Versand.
  * „willkommen“ = die Willkommens-Mail wie bisher (Schalter aus, Lead passt nicht, Grund steht an der Anfrage). Wirft nie.
  */
-export async function selbstWeg(lage: LeadLage, jetzt: Date, opt: { lauf?: Lauf; terminLink: string | null; ansprechperson: string | null; frage?: SelbstKiFrage; erzwingen?: boolean; ohneTagesgrenze?: boolean; angebotId?: number | null }): Promise<SelbstWeg> {
+export async function selbstWeg(lage: LeadLage, jetzt: Date, opt: { lauf?: Lauf; terminLink: string | null; ansprechperson: string | null; frage?: SelbstKiFrage; erzwingen?: boolean; ohneTagesgrenze?: boolean; angebotId?: number | null; telefonat?: string | null }): Promise<SelbstWeg> {
   const lauf = opt.lauf ?? sqlPool;
   try {
     if (!opt.erzwingen && !(await selbstPruefungAn(lauf))) return { art: "willkommen", grund: null };
@@ -408,6 +408,7 @@ export async function selbstWeg(lage: LeadLage, jetzt: Date, opt: { lauf?: Lauf;
     const bauen = (fund: SelbstFirmenFund) => selbstPruefMail({
       jetzt, anredeName, vorhabenSatz: vorhabenSatz(lage.antworten, "de", leadLand(lage.land)).satz, fund,
       link: s.seite.link, reserviertBisText: tagLang(s.seite.gueltigBis), terminLink: opt.terminLink, ansprechperson: opt.ansprechperson, vorgang: s.seite.ref,
+      telefonat: opt.telefonat ?? null,
     });
     // Die Lead-Mail-Wand vorab: Hält sie den Satz der KI an, geht die Mail ohne ihn; hält sie die Mail selbst an, das Willkommen.
     const { leadMailPruefen } = await import("./fiaon-global-lead-post");
@@ -458,7 +459,7 @@ export async function selbstNachfass(stufe: 1 | 2, lage: LeadLage, terminLink: s
 // ═══════════════════════════════════════════════════════════════════════════
 // VORSCHAU (Chefbüro › Lead-Motor › Lead-Mails) — ein erfundener Musterlead, legt nichts an, sendet nichts
 // ═══════════════════════════════════════════════════════════════════════════
-export const SELBST_VORSCHAU_ARTEN = ["pruefmail", "pruefmail_ohne", "p1", "p2"] as const;
+export const SELBST_VORSCHAU_ARTEN = ["pruefmail", "pruefmail_ohne", "pruefmail_telefonat", "p1", "p2"] as const;
 export type SelbstVorschauArt = (typeof SELBST_VORSCHAU_ARTEN)[number];
 const MUSTER_LINK = "https://fiaon.com/business/angebot/FIAON-IA-CMUSTER.0.vorschau";
 const MUSTER_TERMIN = "https://fiaon.com/g/Muster0001";
@@ -482,6 +483,7 @@ export async function selbstMailVorschau(art: SelbstVorschauArt, ansprechperson:
     vorhabenSatz: "Sie möchten so bald wie möglich den Weg zum Kapital gehen, auch für Ihr Unternehmen hier.",
     fund: art === "pruefmail" ? MUSTER_FUND : { firma: null, ort: null, satz: null },
     link: MUSTER_LINK, reserviertBisText: tagLang(bis), terminLink: MUSTER_TERMIN, ansprechperson, vorgang: "FIAON-IA-MUSTER",
+    telefonat: art === "pruefmail_telefonat" ? "am 10. Dezember" : null,
   });
   const lm = selbstMailAlsLeadMail(mail);
   const r = await selbstMailHtml(mail, sig, lm.fussSatz);

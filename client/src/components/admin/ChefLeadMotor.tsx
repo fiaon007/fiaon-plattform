@@ -1216,11 +1216,81 @@ function MaraBusinessKarte({ melden }: { melden: (t: string) => void }) {
   );
 }
 
+/** E-671 (30.12.2026): Wer am Telefon Interesse hatte und noch keine Prüfungsseite besitzt. Auswählen, senden, fertig. */
+interface TelefonatKandidat { anfrageId: number; name: string; firma: string | null; telefonatAm: string; gespraech: boolean; geantwortet: boolean; stand: "senden" | "wartet" | "nicht"; grund: string | null }
+function NachTelefonat({ melden, zeigen }: { melden: (t: string) => void; zeigen: (betreff: string, html: string) => void }) {
+  const d = useDaten<{ kandidaten: TelefonatKandidat[] }>("/chef/lead-motor/lead-mails/telefonat");
+  const [ab, setAb] = useState<number[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const alle = d.daten?.kandidaten ?? [];
+  const frei = alle.filter((k) => k.stand !== "nicht"), gesperrt = alle.filter((k) => k.stand === "nicht");
+  const wahl = frei.filter((k) => !ab.includes(k.anfrageId));
+  const vorschau = async () => {
+    setBusy("vorschau");
+    try {
+      const r = await fetch(`${API}/chef/lead-motor/lead-mails/vorschau?art=pruefmail_telefonat`, { credentials: "include" });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j?.ok) throw new Error(j?.error || "Die Vorschau ließ sich nicht bauen.");
+      zeigen(j.betreff, j.html);
+    } catch (err: any) { melden(err.message); } finally { setBusy(null); }
+  };
+  const los = async () => {
+    if (!window.confirm(`Prüf-Mail an ${wahl.length} ${wahl.length === 1 ? "Person" : "Personen"} senden?\n\nDie Mails gehen aus js@, Mo–Fr 9 bis 18 Uhr, fünf alle zwei Minuten. Danach erinnert die Plattform von selbst.`)) return;
+    setBusy("senden");
+    try {
+      const j = await senden("/chef/lead-motor/lead-mails/telefonat", { anfragen: wahl.map((k) => k.anfrageId) });
+      melden(`${j.aufgenommen} Prüf-Mails gehen jetzt hinaus${j.ausgelassen ? `, ${j.ausgelassen} ausgelassen` : ""}.`); setAb([]); d.neu();
+    } catch (err: any) { melden(err.message); } finally { setBusy(null); }
+  };
+  return (
+    <section className="lm-telefonat" aria-label="Nach dem Telefonat: Prüfung schicken">
+      <div className="lm-karte-kopf">
+        <div>
+          <h3 className="lm-telefonat-titel">Nach dem Telefonat: Prüfung schicken</h3>
+          <p className="lm-still">Diese Personen hatten am Telefon Interesse und haben noch keine Prüfung bekommen.</p>
+        </div>
+        {frei.length > 0 && (
+          <div className="lm-reihe">
+            <button className="lm-knopf" onClick={vorschau} disabled={!!busy}>{busy === "vorschau" ? "Baut …" : "Mail ansehen"}</button>
+            <button className="lm-knopf voll" onClick={los} disabled={!!busy || !wahl.length}>{busy === "senden" ? "Sendet …" : `An ${wahl.length} senden`}</button>
+          </div>
+        )}
+      </div>
+      {d.fehler && <Fehlermeldung text={d.fehler} erneut={d.neu} />}
+      {d.laedt && !d.daten && <Geruest zeilen={3} />}
+      {d.daten && frei.length === 0 && <p className="lm-leer">Alle mit Telefonat haben ihre Prüfung.</p>}
+      {frei.length > 0 && (
+        <ul className="lm-liste">
+          {frei.map((k) => (
+            <li key={k.anfrageId} className="lm-zeile">
+              <label className="lm-telefonat-zeile">
+                <input type="checkbox" checked={!ab.includes(k.anfrageId)} disabled={!!busy}
+                  onChange={(e) => setAb((v) => (e.target.checked ? v.filter((x) => x !== k.anfrageId) : [...v, k.anfrageId]))} />
+                <span className="lm-name">{k.name}</span>
+                {k.firma && k.firma !== k.name && <span className="lm-still">{k.firma}</span>}
+                <span className={`lm-chip${k.gespraech ? " gruen" : ""}`}>{k.gespraech ? "Gespräch geführt" : "Interesse am Telefon"}</span>
+                {k.geantwortet && <span className="lm-chip">hat geschrieben</span>}
+                <span className="lm-still">{k.stand === "wartet" ? `geht später: ${k.grund}` : `zuletzt gesprochen ${zeit(k.telefonatAm)}`}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      {gesperrt.length > 0 && (
+        <details className="lm-telefonat-gesperrt">
+          <summary>{gesperrt.length} bekommen keine Mail</summary>
+          <ul className="lm-liste">{gesperrt.map((k) => <li key={k.anfrageId} className="lm-zeile"><span className="lm-name">{k.name}</span> <span className="lm-still">{k.grund}</span></li>)}</ul>
+        </details>
+      )}
+    </section>
+  );
+}
+
 function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (betreff: string, html: string) => void }) {
   const d = useDaten<LeadMailsStand>("/chef/lead-motor/lead-mails");
   const [busy, setBusy] = useState<string | null>(null);
   const [anfrage, setAnfrage] = useState("");
-  const [art, setArt] = useState<"willkommen" | "n1" | "n2" | "n3" | "pruefmail" | "pruefmail_ohne" | "p1" | "p2">("willkommen");
+  const [art, setArt] = useState<"willkommen" | "n1" | "n2" | "n3" | "pruefmail" | "pruefmail_ohne" | "pruefmail_telefonat" | "p1" | "p2">("willkommen");
   const [variante, setVariante] = useState<"meta" | "website" | "bestandskunde" | "oesterreich" | "en">("meta");
   const s = d.daten;
   const nummer = anfrage.replace(/\D/g, "");
@@ -1333,6 +1403,7 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
             <select id="lm-lm-art" className="lm-feld" value={art} onChange={(e) => setArt(e.target.value as any)}>
               <option value="willkommen">Willkommen</option><option value="n1">Nachfass 1</option><option value="n2">Nachfass 2</option><option value="n3">Nachfass 3 (letzte)</option>
               <option value="pruefmail">Prüf-Mail (Firma gefunden)</option><option value="pruefmail_ohne">Prüf-Mail (ohne Firma)</option>
+              <option value="pruefmail_telefonat">Prüf-Mail (nach dem Telefonat)</option>
               <option value="p1">Prüf-Erinnerung 1</option><option value="p2">Prüf-Erinnerung 2</option>
             </select>
             <label className="lm-etikett" htmlFor="lm-lm-variante">Fassung</label>
@@ -1375,6 +1446,7 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
               )}
             </div>
           )}
+          {s.selbst?.an && <NachTelefonat melden={melden} zeigen={zeigen} />}
           {s.letzte.length === 0 ? <p className="lm-leer">Noch keine Lead-Mail.</p> : (
             <ul className="lm-liste">
               {s.letzte.map((z) => (

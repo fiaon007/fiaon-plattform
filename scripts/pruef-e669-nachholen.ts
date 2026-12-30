@@ -43,7 +43,7 @@ await M.erinnerungSchalten(true);
 const n1 = await LP.pruefNachholLauf(mittag);
 ok(n1 === 1 && von(a).length === 1, `genau eine Mail, an den passenden Lead (${n1})`);
 ok(von(a)[0]?.p === "js@fiaon.com" && von(a)[0]?.betreff === "Ihre Prüfung liegt bereit" && /\/business\/(angebot|pruefung)\/FIAON-IA-/.test(von(a)[0]?.html ?? ""), `Betreff, Absender und eigener Link stimmen (${von(a)[0]?.betreff})`);
-ok((await stand(a.id)).stand === "gesendet" && (await stand(a.id)).gmail_id, "Liste sagt „gesendet“");
+{ const s = await stand(a.id); ok(s.stand === "gesendet" && s.gmail_id, `Liste sagt „gesendet“${s.grund ? ` (${s.grund})` : ""}`); }
 for (const [x, t, muster] of [[b, "nur ein Vorname", /./], [c, "Adresse kam zurück", /./], [e, "hat die Prüf-Mail schon", /schon/], [f, "abgemeldet", /./]] as const) { const s = await stand(x.id); ok(s.stand === "ausgelassen" && muster.test(s.grund ?? "") && !von(x).length, `${t}: keine Mail (${s.grund})`); }
 { const s = await stand(d.id); ok(s.stand === "offen" && !von(d).length, `heute schon von Hand geschrieben: wartet (${s.grund})`); }
 { const [neu] = (await q`SELECT COUNT(*)::int AS n FROM fiaon_global_angebote`) as any[]; ok(neu.n === alt.n + 1, `genau eine neue Seite angelegt (${neu.n - alt.n})`); }
@@ -76,6 +76,39 @@ ok(!von(h2).length && (await stand(h2.id)).stand === "ausgelassen", `wer schon g
 const h3 = await lead("h3"), ref4 = `FIAON-IA-T${K.toUpperCase()}`, sid4 = await machSeite(ref4, h3.mail, 9);
 await q`INSERT INTO fiaon_mail_log (event, empfaenger, status, payload, created_at) VALUES ('global_pruefmail_office', ${h3.mail}, 'versandt', '{}'::jsonb, NOW() - INTERVAL '2 days')`; await LP.pruefNachholAuftrag([{ anfrageId: h3.id, angebotId: sid4 }], "Prüfstand"); await LP.pruefNachholLauf(mittag);
 ok(!von(h3).length && (await stand(h3.id)).stand === "ausgelassen", `Prüfung schon aus dem Office geschickt: keine zweite (${(await stand(h3.id)).grund})`);
+
+// E-671: Nach dem Telefonat die Prüfung schicken — Liste, Sperren, Auswahl, Text.
+{
+  const TEL = await import("../server/lib/fiaon-pruef-telefonat");
+  const mitKarte = async (x: string, ergebnisse: [string, number][], status = "in_arbeit") => {
+    const l = await lead(x); await LW.leadCodeSichern(l.id, {});
+    const [fi] = (await q`INSERT INTO fiaon_firmen_leads (firma, ansprechpartner, email, quelle, status) VALUES (${`E671 Prüf ${x}`}, 'Max Mustermann', ${l.mail}, 'pruefstand', ${status}) RETURNING id`) as any[];
+    await q`UPDATE fiaon_lead_weg SET firma_id = ${fi.id} WHERE anfrage_id = ${l.id}`;
+    for (const [erg, tage] of ergebnisse) await q`INSERT INTO fiaon_firmen_log (firma_id, agent_name, art, ergebnis, created_at) VALUES (${fi.id}, 'Prüfstand', ${erg === "gespraech_gefuehrt" ? "global" : "anruf"}, ${erg}, ${mittag}::timestamptz - ${tage}::int * INTERVAL '1 day')`;
+    return { ...l, firmaId: Number(fi.id) };
+  };
+  const t1 = await mitKarte("t1", [["erreicht_interesse", 9], ["nicht_erreicht", 2]]), t2 = await mitKarte("t2", [["gespraech_gefuehrt", 12]]);
+  const t3 = await mitKarte("t3", [["erreicht_interesse", 9], ["erreicht_kein_interesse", 3]]), t4 = await mitKarte("t4", [["nicht_erreicht", 1]]);
+  const t5 = await mitKarte("t5", [["erreicht_interesse", 9]], "kein_interesse"), t6 = await mitKarte("t6", [["erreicht_termin", 5]]);
+  await q`INSERT INTO fiaon_lead_post (anfrage_id, richtung, art, am) VALUES (${t6.id}, 'ein', 'ruecklaeufer', NOW())`;
+  const t7 = await mitKarte("t7", [["erreicht_interesse", 4]]);
+  const nr = String(((await q`SELECT telefon FROM fiaon_anfragen WHERE id = ${t7.id}`) as any[])[0].telefon), sidT = await machSeite(`FIAON-IA-V${K.toUpperCase()}`, `andere-${K}@beispiel.example`, 9);
+  await q`UPDATE fiaon_global_angebote SET kunde = (CASE WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb ELSE kunde END) || ${q.json({ telefon: nr } as any)} WHERE id = ${sidT}`;
+  const liste = async () => (await TEL.telefonatKandidaten(mittag)), von1 = (l: any[], x: { id: number }) => l.find((k) => k.anfrageId === x.id);
+  const l1 = await liste();
+  ok(von1(l1, t1)?.stand === "senden" && von1(l1, t2)?.stand === "senden" && von1(l1, t2)?.gespraech === true, `Interesse am Telefon und geführtes Gespräch stehen auf der Liste (${von1(l1, t1)?.grund ?? "frei"}, ${von1(l1, t2)?.grund ?? "frei"})`);
+  ok(!von1(l1, t3) && !von1(l1, t4) && !von1(l1, t5), "nicht auf der Liste: zuletzt kein Interesse, nie erreicht, Karte geschlossen");
+  ok(von1(l1, t6)?.stand === "nicht" && !!von1(l1, t6)?.grund, `Adresse kam zurück: sichtbar gesperrt (${von1(l1, t6)?.grund})`);
+  ok(!von1(l1, t7), "dieselbe Nummer hat schon eine Prüfungsseite: nicht auf der Liste");
+  ok(await LP.pruefNachholLauf(mittag) === 0 && !von(t1).length, "die Liste allein sendet nichts");
+  const g1 = await TEL.telefonatSenden([t1.id, t6.id, t3.id, 0, NaN, t1.id], "Prüfstand", mittag);
+  ok(g1.aufgenommen === 1 && g1.ausgelassen === 2, `nur die ausgewählte, freie Person kommt auf die Sende-Liste (${g1.aufgenommen}/${g1.ausgelassen})`);
+  await LP.pruefNachholLauf(mittag);
+  ok(von(t1).length === 1 && !von(t2).length && !von(t6).length && !von(t3).length, "genau eine Mail, nur an die ausgewählte Person");
+  ok(/Dank für das Telefonat mit uns am \d+\. \S+\./.test(von(t1)[0]?.text ?? "") && !/Dank für Ihre Anfrage/.test(von(t1)[0]?.text ?? ""), "die Mail dankt für das Telefonat");
+  ok(/Dank für Ihre Anfrage/.test(von(a)[0]?.text ?? ""), "ohne Telefonat bleibt der bisherige Text");
+  ok(!von1(await liste(), t1) && (await TEL.telefonatSenden([t1.id], "Prüfstand", mittag)).aufgenommen === 0, "wer sie hat, steht nicht mehr auf der Liste und kann nicht noch einmal gewählt werden");
+}
 
 // Netz reißt ab: nie blind zweimal.
 const i = await lead("i"); await LP.pruefNachholAuftrag([{ anfrageId: i.id }], "Prüfstand"); kaputt = new Error("socket hang up"); await LP.pruefNachholLauf(mittag); kaputt = null;

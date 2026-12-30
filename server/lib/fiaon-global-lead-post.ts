@@ -1886,7 +1886,10 @@ export async function pruefNachholSenden(anfrageId: number, opt: { jetzt?: Date;
     if (!link) return ende("wartet", "kein persönlicher Link");
     const gl = await gespraechsLageLesen();
     const gespraechsperson = gl.justin ? null : gl.name;
-    const selbst = await sp.selbstWeg(lage, jetzt, { lauf, terminLink: link.url, ansprechperson: gespraechsperson, ohneTagesgrenze: true, angebotId });
+    // E-671: Haben wir schon telefoniert, dankt die Mail für das Telefonat statt für die Anfrage.
+    const { letztesTelefonat } = await import("./fiaon-pruef-telefonat");
+    const { telefonatTag } = await import("@shared/fiaon-lead-selbst-pruefung");
+    const selbst = await sp.selbstWeg(lage, jetzt, { lauf, terminLink: link.url, ansprechperson: gespraechsperson, ohneTagesgrenze: true, angebotId, telefonat: telefonatTag(await letztesTelefonat(lage.firmaId, lauf), jetzt) });
     if (selbst.art === "warten") return ende("wartet", selbst.grund);
     if (selbst.art !== "pruefung") return ende("ausgelassen", selbst.grund ?? "keine Prüfungsseite");
     if (angebotId) await lauf`UPDATE fiaon_lead_weg SET selbst_angebot_id = ${angebotId}, selbst_angebot_ref = ${selbst.seite.ref}, selbst_am = COALESCE(selbst_am, NOW()), selbst_grund = NULL, updated_at = NOW() WHERE anfrage_id = ${anfrageId}`;

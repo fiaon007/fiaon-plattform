@@ -3541,7 +3541,8 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "Leads von vorher bekommen nie eine automatische Mail (für sie gibt es Entwürfe in js@ per Skript). „Vorschau“ zeigt jede "
       + "Fassung (Meta, Website, Bestandskunde, Österreich, Englisch) oder die Mail zu einer echten Anfrage — ohne zu senden. "
       + "„Ausgelassene nachholen\u201c zeigt erst, wer in den letzten 24 Stunden nur wegen „Gespräche führt nicht Justin\u201c keine Mail "
-      + "bekam; „Jetzt senden\u201c holt sie dann mit allen Regeln nach.",
+      + "bekam; „Jetzt senden\u201c holt sie dann mit allen Regeln nach. „Nach dem Telefonat: Prüfung schicken\u201c listet alle, die am "
+      + "Telefon Interesse hatten und noch keine Prüfungsseite haben: Haken setzen, „Senden\u201c, fertig.",
   },
   // E-481 (05.11.2026): Mara Business — Justins digitale Assistentin für Business-Leads auf WhatsApp.
   {

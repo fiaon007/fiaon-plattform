@@ -375,12 +375,13 @@ export type SelbstWeg =
   | { art: "pruefung"; seite: SelbstSeite; mail: SelbstMail; fund: SelbstFirmenFund };
 
 /** E-669: eine offene, noch reservierte Seite der Fassung C mit ihrem Kundenlink — sonst null. */
-async function seiteZumAngebot(id: number, lauf: Lauf): Promise<SelbstSeite | null> {
+async function seiteZumAngebot(id: number, lauf: Lauf): Promise<(SelbstSeite & { name: string }) | null> {
   const { angebotTokenErzeugen } = await import("./fiaon-global-angebot");
-  const [a] = (await lauf`SELECT id, angebot_ref, gueltig_bis, status FROM fiaon_global_angebote WHERE id = ${id} AND fassung LIKE 'IA-KAPITAL-%-C'`) as any[];
+  const [a] = (await lauf`SELECT id, angebot_ref, gueltig_bis, status, kunde FROM fiaon_global_angebote WHERE id = ${id} AND fassung LIKE 'IA-KAPITAL-%-C'`) as any[];
   const bis = a?.gueltig_bis ? new Date(a.gueltig_bis).toISOString().slice(0, 10) : "";
   if (!a || String(a.status) !== "offen" || bis < berlinToday()) return null;
-  return { id: Number(a.id), ref: String(a.angebot_ref), link: absoluteUrl(selbstSeitenPfad(angebotTokenErzeugen(String(a.angebot_ref), bis))), gueltigBis: bis, neu: false };
+  const k = typeof a.kunde === "string" ? JSON.parse(a.kunde) : a.kunde;
+  return { id: Number(a.id), ref: String(a.angebot_ref), link: absoluteUrl(selbstSeitenPfad(angebotTokenErzeugen(String(a.angebot_ref), bis))), gueltigBis: bis, neu: false, name: [k?.vorname, k?.nachname].map((x) => String(x ?? "").trim()).filter(Boolean).join(" ") };
 }
 
 /**
@@ -402,7 +403,8 @@ export async function selbstWeg(lage: LeadLage, jetzt: Date, opt: { lauf?: Lauf;
     const s: SelbstSichern = eig?.ja ? await selbstSeiteSichern(lage, eig, lauf, { ohneTagesgrenze: opt.ohneTagesgrenze }) : { ok: true, seite: vorhandene! };
     if (!s.ok) return { art: "willkommen", grund: s.grund };
     const { leadAnredeZeile, vorhabenSatz, leadLand } = await import("@shared/fiaon-global-lead-texte");
-    const anredeName = leadAnredeZeile(lage.name, "de").replace(/^Guten Tag\s*/, "").replace(/,\s*$/, "").trim();
+    // Auf einer Seite aus dem Office steht der volle Name (im Formular oft nur der Nachname).
+    const anredeName = leadAnredeZeile(vorhandene?.name || lage.name, "de").replace(/^Guten Tag\s*/, "").replace(/,\s*$/, "").trim();
     const bauen = (fund: SelbstFirmenFund) => selbstPruefMail({
       jetzt, anredeName, vorhabenSatz: vorhabenSatz(lage.antworten, "de", leadLand(lage.land)).satz, fund,
       link: s.seite.link, reserviertBisText: tagLang(s.seite.gueltigBis), terminLink: opt.terminLink, ansprechperson: opt.ansprechperson, vorgang: s.seite.ref,
@@ -415,6 +417,13 @@ export async function selbstWeg(lage: LeadLage, jetzt: Date, opt: { lauf?: Lauf;
     if (funde.length && fund.satz) {
       console.log(`[SELBST-PRUEFUNG] Anfrage #${lage.anfrageId}: Wand hält den KI-Satz an (${funde.join("; ")}) — ohne ihn.`);
       fund = { ...fund, satz: null };
+      mail = bauen(fund);
+      funde = await leadMailPruefen(selbstMailAlsLeadMail(mail));
+    }
+    // E-669: Heißt die Firma wie eine Internetadresse („….com“), hält die Wand sie für einen fremden Link — dann geht die Mail ohne den Firmennamen.
+    if (funde.length && fund.firma) {
+      console.log(`[SELBST-PRUEFUNG] Anfrage #${lage.anfrageId}: Wand hält den Firmennamen an (${funde.join("; ")}) — ohne ihn.`);
+      fund = { firma: null, ort: null, satz: null } as SelbstFirmenFund;
       mail = bauen(fund);
       funde = await leadMailPruefen(selbstMailAlsLeadMail(mail));
     }

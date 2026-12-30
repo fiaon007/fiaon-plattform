@@ -1800,7 +1800,9 @@ export async function pruefNachholAuftrag(liste: { anfrageId: number; angebotId?
   await pruefNachholSchema(lauf);
   let n = 0;
   for (const x of liste) n += ((await lauf`
-    INSERT INTO fiaon_pruef_nachholen (anfrage_id, angebot_id, wer) VALUES (${x.anfrageId}, ${x.angebotId ?? null}, ${wer}) ON CONFLICT (anfrage_id) DO NOTHING RETURNING anfrage_id`) as any[]).length;
+    INSERT INTO fiaon_pruef_nachholen (anfrage_id, angebot_id, wer) VALUES (${x.anfrageId}, ${x.angebotId ?? null}, ${wer})
+    ON CONFLICT (anfrage_id) DO UPDATE SET stand = 'offen', grund = NULL, versuche = 0, wer = EXCLUDED.wer, angebot_id = EXCLUDED.angebot_id, updated_at = NOW()
+      WHERE fiaon_pruef_nachholen.stand = 'ausgelassen' RETURNING anfrage_id`) as any[]).length;
   return n;
 }
 export type NachholUrteil = { art: "senden"; an: string } | { art: "wartet" | "ausgelassen"; grund: string };

@@ -113,6 +113,7 @@ abschnitt("A3 Der persönliche Satz der KI — nur Geprüftes geht in Justins Ma
     "Bis zu 1 Mio. US-$ sind für Unternehmen wie Ihres im Maschinenbau drin.",
     "Kurz.",
   ];
+  ok(S.selbstSatzPruefen("Mit Ihrem Angebot an Webhosting ergänzen Sie unser Netzwerk um einen wichtigen Partner.") === null, "„unser Netzwerk“ und „Partner“ → verworfen");
   for (const b of boese) ok(S.selbstSatzPruefen(b) === null, `verworfen: „${b.slice(0, 50)}…“`);
   ok(S.selbstSatzPruefen("Ein Satz. Noch ein Satz. Und ein dritter Satz über Ihr Unternehmen.") === null, "mehr als zwei Sätze → verworfen");
   const k = S.selbstKiEingabe({ firma: "Muster Maschinenbau GmbH", ort: "Augsburg", fakten: [{ art: "Branche", text: "Präzisionsteile" }] });

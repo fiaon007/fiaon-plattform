@@ -90,6 +90,18 @@ await q`INSERT INTO fiaon_mail_log (event, empfaenger, status, ausgeloest_von, a
 await M.erinnerungAufnehmen(new Date(Date.now() - 3_600_000).toISOString());
 ok(((await q`SELECT 1 FROM fiaon_pruef_erinnerung WHERE angebot_id = ${kid}`) as any[]).length === 1, "Office-Prüf-Mail kommt in den Erinnerungsplan, auch doppelt verpackt");
 
+// Firma heißt wie eine Internetadresse: Die Mail geht ohne den Firmennamen hinaus statt gar nicht. Office-Seite: voller Name in der Anrede.
+await SP.selbstPruefungSchalten(true); const W = await import("../server/lib/fiaon-lead-weg");
+const n = await lead("n"); await W.leadCodeSichern(n.id, {}); await SP.selbstFirmenFund({ anfrageId: n.id, eingangAm: new Date(0) } as any, new Date()).catch(() => null);
+await q`UPDATE fiaon_lead_weg SET selbst_fund = ${JSON.stringify({ firma: "Mustershop.com", ort: null, satz: null })}::jsonb WHERE anfrage_id = ${n.id}`;
+await LP.pruefNachholAuftrag([{ anfrageId: n.id }], "Prüfstand"); await LP.pruefNachholLauf(mittag);
+ok(von(n).length === 1 && !(von(n)[0].text as string).includes("Mustershop"), "Firmenname wie eine Internetadresse: Mail geht ohne ihn hinaus");
+const o = await lead("o", { name: "Mustermann" }), oid = await machSeite(`FIAON-IA-U${K.toUpperCase()}`, o.mail, 9);
+await LP.pruefNachholAuftrag([{ anfrageId: o.id }], "Prüfstand"); await LP.pruefNachholLauf(mittag); const vorO = (await stand(o.id)).stand;
+await LP.pruefNachholAuftrag([{ anfrageId: o.id, angebotId: oid }], "Prüfstand"); await LP.pruefNachholLauf(mittag);
+ok(vorO === "ausgelassen" && von(o).length === 1 && (von(o)[0].text as string).includes("Max Mustermann,"), "Ausgelassener Lead noch einmal eingetragen: Mail mit dem vollen Namen von der Seite");
+await LP.pruefNachholAuftrag([{ anfrageId: o.id, angebotId: oid }], "Prüfstand"); await LP.pruefNachholLauf(mittag); ok(von(o).length === 1, "wer die Mail hat, bekommt sie nicht noch einmal");
+
 // Alter, abgelaufener Link führt zur neuen Seite desselben Kunden, ein fremder nicht.
 const refAlt = `FIAON-IA-P${K.toUpperCase()}`, m = `e669-${K}-m@beispiel.example`; await machSeite(refAlt, m, -5);
 const tokenAlt = A.angebotTokenErzeugen(refAlt, new Date(Date.now() - 5 * 86_400_000).toISOString().slice(0, 10)), sch = {} as any;

@@ -32,6 +32,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Kunde:** Ein alter, abgelaufener Link führt direkt zu seiner neuen, offenen Prüfung.
 - **Abnahme:** `scripts/pruef-e669-nachholen.ts` (28), `pruef-e667-erinnerung.ts` (339), `pruef-e599`, `pruef-lead-weg`, `pruef-pruefmail-e597`, `pruef-office-schranke-e621`, Wortwand, tsc 183, vite build.
 - **Wo:** `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-lead-selbst-pruefung.ts`, `server/lib/fiaon-pruef-erinnerung.ts`, `server/lib/fiaon-global-angebot-office.ts`, `server/lib/fiaon-global-angebot.ts`, `client/src/pages/agent/firmen-angebot.tsx`, `client/src/pages/business-angebot.tsx`.
+- **Nachtrag:** Heißt eine Firma wie eine Internetadresse („….com“), hielt die Text-Wand die Prüf-Mail ganz an; jetzt geht sie ohne den Firmennamen hinaus. Bei Seiten aus dem Office steht in der Anrede der volle Name von der Seite. Ausgelassene Leads lassen sich noch einmal eintragen. KI-Sätze mit „unser Netzwerk“ oder „Partner“ werden verworfen. Prüfstand 31, `pruef-e599` 124.
 
 ## 30.12.2026 — E-669: Prüfungsseite: Bundesstaat, US-Bankkonto und US-Kreditkarte wählen, Konditionen, Fast-Track, Vertrag lesen
 

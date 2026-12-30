@@ -205,6 +205,8 @@ export function selbstSatzPruefen(roh: unknown): string | null {
   if (/\b(bank|banken|kredit\w*|zins\w*|darlehen|finanzierung\w*|bürgschaft|bonität|schufa|garant\w*|sicher(e|er|es|n)?\b|zusage|bewilligt|genehmigt|angenommen|bis zu|unverbindlich|risiko|keine sorge|versprech\w*)\b/i.test(s)) return null;
   if (/\b(beste[nrs]?|größte[nrs]?|führend\w*|marktführer|einzigartig\w*|perfekt\w*)\b/i.test(s)) return null;
   if (/^(guten|hallo|liebe[rs]?|sehr geehrte)/i.test(s) || /grüß|grüße|gruß/i.test(s)) return null;
+  // E-669: Der Interessent ist kein Teil „unseres Netzwerks“ und kein „Partner“ — solche Sätze klingen nach Baukasten.
+  if (/\b(unser\w*|netzwerk\w*|partner\w*|portfolio)\b/i.test(s)) return null;
   // Nichts über das Private — die KI bekommt nur Firmenfakten, aber doppelt hält besser.
   if (/\b(familie|ehefrau|ehemann|kinder|wohnort|privat\w*|gesundheit|religion|herkunft|vermögen)\b/i.test(s)) return null;
   return s;

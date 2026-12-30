@@ -1217,14 +1217,14 @@ function MaraBusinessKarte({ melden }: { melden: (t: string) => void }) {
 }
 
 /** E-671 (30.12.2026): Wer am Telefon Interesse hatte und noch keine Prüfungsseite besitzt. Auswählen, senden, fertig. */
-interface TelefonatKandidat { anfrageId: number; name: string; firma: string | null; telefonatAm: string; gespraech: boolean; geantwortet: boolean; stand: "senden" | "wartet" | "nicht"; grund: string | null }
+interface TelefonatKandidat { anfrageId: number; name: string; firma: string | null; telefonatAm: string; gespraech: boolean; geantwortet: boolean; notiz: string | null; stand: "senden" | "wartet" | "nicht"; grund: string | null }
 function NachTelefonat({ melden, zeigen }: { melden: (t: string) => void; zeigen: (betreff: string, html: string) => void }) {
   const d = useDaten<{ kandidaten: TelefonatKandidat[] }>("/chef/lead-motor/lead-mails/telefonat");
-  const [ab, setAb] = useState<number[]>([]);
+  const [an, setAn] = useState<number[]>([]); // niemand ist vorausgewählt: erst die Notiz lesen, dann ankreuzen
   const [busy, setBusy] = useState<string | null>(null);
   const alle = d.daten?.kandidaten ?? [];
   const frei = alle.filter((k) => k.stand !== "nicht"), gesperrt = alle.filter((k) => k.stand === "nicht");
-  const wahl = frei.filter((k) => !ab.includes(k.anfrageId));
+  const wahl = frei.filter((k) => an.includes(k.anfrageId));
   const vorschau = async () => {
     setBusy("vorschau");
     try {
@@ -1239,7 +1239,7 @@ function NachTelefonat({ melden, zeigen }: { melden: (t: string) => void; zeigen
     setBusy("senden");
     try {
       const j = await senden("/chef/lead-motor/lead-mails/telefonat", { anfragen: wahl.map((k) => k.anfrageId) });
-      melden(`${j.aufgenommen} Prüf-Mails gehen jetzt hinaus${j.ausgelassen ? `, ${j.ausgelassen} ausgelassen` : ""}.`); setAb([]); d.neu();
+      melden(`${j.aufgenommen} Prüf-Mails gehen jetzt hinaus${j.ausgelassen ? `, ${j.ausgelassen} ausgelassen` : ""}.`); setAn([]); d.neu();
     } catch (err: any) { melden(err.message); } finally { setBusy(null); }
   };
   return (
@@ -1247,12 +1247,12 @@ function NachTelefonat({ melden, zeigen }: { melden: (t: string) => void; zeigen
       <div className="lm-karte-kopf">
         <div>
           <h3 className="lm-telefonat-titel">Nach dem Telefonat: Prüfung schicken</h3>
-          <p className="lm-still">Diese Personen hatten am Telefon Interesse und haben noch keine Prüfung bekommen.</p>
+          <p className="lm-still">Sie hatten am Telefon Interesse und haben noch keine Prüfung. Notiz lesen, ankreuzen, senden.</p>
         </div>
         {frei.length > 0 && (
           <div className="lm-reihe">
             <button className="lm-knopf" onClick={vorschau} disabled={!!busy}>{busy === "vorschau" ? "Baut …" : "Mail ansehen"}</button>
-            <button className="lm-knopf voll" onClick={los} disabled={!!busy || !wahl.length}>{busy === "senden" ? "Sendet …" : `An ${wahl.length} senden`}</button>
+            <button className="lm-knopf voll" onClick={los} disabled={!!busy || !wahl.length}>{busy === "senden" ? "Sendet …" : wahl.length ? `An ${wahl.length} senden` : "Senden"}</button>
           </div>
         )}
       </div>
@@ -1264,13 +1264,14 @@ function NachTelefonat({ melden, zeigen }: { melden: (t: string) => void; zeigen
           {frei.map((k) => (
             <li key={k.anfrageId} className="lm-zeile">
               <label className="lm-telefonat-zeile">
-                <input type="checkbox" checked={!ab.includes(k.anfrageId)} disabled={!!busy}
-                  onChange={(e) => setAb((v) => (e.target.checked ? v.filter((x) => x !== k.anfrageId) : [...v, k.anfrageId]))} />
+                <input type="checkbox" checked={an.includes(k.anfrageId)} disabled={!!busy}
+                  onChange={(e) => setAn((v) => (e.target.checked ? [...v, k.anfrageId] : v.filter((x) => x !== k.anfrageId)))} />
                 <span className="lm-name">{k.name}</span>
                 {k.firma && k.firma !== k.name && <span className="lm-still">{k.firma}</span>}
                 <span className={`lm-chip${k.gespraech ? " gruen" : ""}`}>{k.gespraech ? "Gespräch geführt" : "Interesse am Telefon"}</span>
                 {k.geantwortet && <span className="lm-chip">hat geschrieben</span>}
                 <span className="lm-still">{k.stand === "wartet" ? `geht später: ${k.grund}` : `zuletzt gesprochen ${zeit(k.telefonatAm)}`}</span>
+                {k.notiz && <span className="lm-telefonat-notiz">„{k.notiz}{k.notiz.length >= 220 ? " …" : ""}“</span>}
               </label>
             </li>
           ))}

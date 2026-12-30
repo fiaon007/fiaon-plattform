@@ -14,19 +14,25 @@ type Lauf = typeof sqlPool;
 /** So weit zurück zählt ein Telefonat. */
 export const TELEFONAT_TAGE = 90;
 
-/** Wann zuletzt jemand dran war — oder null, wenn er dabei kein Interesse hatte oder nie erreicht wurde. */
+/**
+ * Wann zuletzt jemand mit Interesse dran war — oder null. Ein „kein Interesse“ gilt, bis er am Telefon wieder Ja sagt: Der Eintrag
+ * „Gespräch geführt“ kommt oft erst danach (die Plattform schreibt ihn beim Abhaken des Termins) und hebt das Nein nicht auf.
+ */
 export async function letztesTelefonat(firmaId: number | null, lauf: Lauf = sqlPool): Promise<Date | null> {
   if (!firmaId) return null;
   const [z] = (await lauf`
-    SELECT ergebnis, created_at FROM fiaon_firmen_log
-     WHERE firma_id = ${firmaId} AND created_at > NOW() - ${TELEFONAT_TAGE}::int * INTERVAL '1 day'
-       AND ((art = 'anruf' AND ergebnis LIKE 'erreicht%') OR (art = 'global' AND ergebnis = 'gespraech_gefuehrt'))
-     ORDER BY created_at DESC LIMIT 1`) as any[];
-  return z && z.ergebnis !== "erreicht_kein_interesse" ? new Date(z.created_at) : null;
+    SELECT MAX(created_at) FILTER (WHERE created_at > NOW() - ${TELEFONAT_TAGE}::int * INTERVAL '1 day'
+             AND ((art = 'anruf' AND ergebnis IN ('erreicht_interesse', 'erreicht_termin')) OR (art = 'global' AND ergebnis = 'gespraech_gefuehrt'))) AS am,
+           COALESCE(MAX(created_at) FILTER (WHERE ergebnis = 'erreicht_kein_interesse')
+             > COALESCE(MAX(created_at) FILTER (WHERE art = 'anruf' AND ergebnis IN ('erreicht_interesse', 'erreicht_termin')), '-infinity'), FALSE) AS nein
+      FROM fiaon_firmen_log WHERE firma_id = ${firmaId}`) as any[];
+  return z?.am && !z.nein ? new Date(z.am) : null;
 }
 
 export interface TelefonatKandidat {
   anfrageId: number; name: string; firma: string | null; telefonatAm: string; gespraech: boolean; geantwortet: boolean;
+  /** Was er zuletzt am Telefon gesagt hat (die Notiz an der Karte) — „erst im März“ heißt: jetzt nicht anschreiben. */
+  notiz: string | null;
   /** „senden“ = kann heute raus, „wartet“ = geht von selbst später, „nicht“ = eine Sperre greift. */
   stand: "senden" | "wartet" | "nicht"; grund: string | null;
 }
@@ -42,14 +48,18 @@ export async function telefonatKandidaten(jetzt: Date = new Date(), lauf: Lauf =
        WHERE a.art = 'global' AND a.ist_test IS NOT TRUE AND COALESCE(a.status, '') <> 'privat' AND w.abgemeldet_am IS NULL
          AND COALESCE(f.status, '') NOT IN ('kein_interesse', 'ungueltig', 'kunde') AND a.created_at > ${jetzt}::timestamptz - ${TELEFONAT_TAGE}::int * INTERVAL '1 day'
        ORDER BY w.firma_id, a.id DESC)
-    SELECT k.*, t.ergebnis, t.created_at AS telefonat_am,
+    SELECT k.*, t.created_at AS telefonat_am,
+           (SELECT l.notiz FROM fiaon_firmen_log l WHERE l.firma_id = k.firma_id AND l.art = 'anruf' AND l.ergebnis LIKE 'erreicht%' AND COALESCE(l.notiz, '') <> ''
+             ORDER BY l.created_at DESC LIMIT 1) AS notiz,
            EXISTS (SELECT 1 FROM fiaon_firmen_log g WHERE g.firma_id = k.firma_id AND g.ergebnis = 'gespraech_gefuehrt') AS gespraech
       FROM k CROSS JOIN LATERAL (
-        SELECT l.ergebnis, l.created_at FROM fiaon_firmen_log l
+        SELECT l.created_at FROM fiaon_firmen_log l
          WHERE l.firma_id = k.firma_id AND l.created_at > ${jetzt}::timestamptz - ${TELEFONAT_TAGE}::int * INTERVAL '1 day'
-           AND ((l.art = 'anruf' AND l.ergebnis LIKE 'erreicht%') OR (l.art = 'global' AND l.ergebnis = 'gespraech_gefuehrt'))
+           AND ((l.art = 'anruf' AND l.ergebnis IN ('erreicht_interesse', 'erreicht_termin')) OR (l.art = 'global' AND l.ergebnis = 'gespraech_gefuehrt'))
          ORDER BY l.created_at DESC LIMIT 1) t
-     WHERE t.ergebnis <> 'erreicht_kein_interesse'
+     WHERE NOT EXISTS (SELECT 1 FROM fiaon_firmen_log n WHERE n.firma_id = k.firma_id AND n.ergebnis = 'erreicht_kein_interesse'
+             AND NOT EXISTS (SELECT 1 FROM fiaon_firmen_log j WHERE j.firma_id = k.firma_id AND j.art = 'anruf'
+                   AND j.ergebnis IN ('erreicht_interesse', 'erreicht_termin') AND j.created_at > n.created_at))
        AND NOT EXISTS (SELECT 1 FROM fiaon_pruef_nachholen n WHERE n.anfrage_id = k.id AND n.stand <> 'ausgelassen')
        -- Eine Seite unter anderer Mail-Adresse, aber derselben Nummer: Er hat sie schon.
        AND NOT (LENGTH(k.tel) = 8 AND EXISTS (SELECT 1 FROM fiaon_global_angebote o
@@ -62,6 +72,7 @@ export async function telefonatKandidaten(jetzt: Date = new Date(), lauf: Lauf =
       return {
         anfrageId: Number(z.id), name: String(z.name ?? "").trim() || `Anfrage #${z.id}`, firma: z.firma ? String(z.firma) : null,
         telefonatAm: new Date(z.telefonat_am).toISOString(), gespraech: !!z.gespraech, geantwortet: !!z.antwort_am,
+        notiz: z.notiz ? String(z.notiz).replace(/\s+/g, " ").trim().slice(0, 220) : null,
         stand: urteil.art === "senden" ? "senden" : urteil.art === "wartet" ? "wartet" : "nicht", grund: urteil.art === "senden" ? null : urteil.grund,
       };
     })));

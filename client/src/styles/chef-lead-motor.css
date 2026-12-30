@@ -105,6 +105,7 @@
 .lm-telefonat-titel { margin: 0; font-size: 16px; font-weight: 500; }
 .lm-telefonat-zeile { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 44px; cursor: pointer; }
 .lm-telefonat-zeile input { width: 18px; height: 18px; flex: none; accent-color: var(--lm-blau); }
+.lm-telefonat-notiz { flex: 1 0 100%; padding-left: 28px; font-size: 14px; line-height: 1.45; }
 .lm-telefonat-gesperrt > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .lm-klein {
   min-height: 30px; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer;

@@ -91,6 +91,10 @@ ok(!von(h3).length && (await stand(h3.id)).stand === "ausgelassen", `Prüfung sc
   const t3 = await mitKarte("t3", [["erreicht_interesse", 9], ["erreicht_kein_interesse", 3]]), t4 = await mitKarte("t4", [["nicht_erreicht", 1]]);
   const t5 = await mitKarte("t5", [["erreicht_interesse", 9]], "kein_interesse"), t6 = await mitKarte("t6", [["erreicht_termin", 5]]);
   await q`INSERT INTO fiaon_lead_post (anfrage_id, richtung, art, am) VALUES (${t6.id}, 'ein', 'ruecklaeufer', NOW())`;
+  // Das „Gespräch geführt“ kommt beim Abhaken oft erst nach dem Nein: Das Nein gilt. Sagt er später wieder Ja, gilt das Ja.
+  const t8 = await mitKarte("t8", [["erreicht_interesse", 9], ["erreicht_kein_interesse", 3], ["gespraech_gefuehrt", 2]]), t9 = await mitKarte("t9", [["erreicht_kein_interesse", 9], ["erreicht_interesse", 3]]);
+  await q`UPDATE fiaon_firmen_log SET notiz = 'Erst ab März interessant.' WHERE firma_id = ${t2.firmaId}`;
+  await q`INSERT INTO fiaon_firmen_log (firma_id, agent_name, art, ergebnis, notiz, created_at) VALUES (${t2.firmaId}, 'Prüfstand', 'anruf', 'erreicht_interesse', 'Erst  im März  melden.', ${mittag}::timestamptz - INTERVAL '13 days')`;
   const t7 = await mitKarte("t7", [["erreicht_interesse", 4]]);
   const nr = String(((await q`SELECT telefon FROM fiaon_anfragen WHERE id = ${t7.id}`) as any[])[0].telefon), sidT = await machSeite(`FIAON-IA-V${K.toUpperCase()}`, `andere-${K}@beispiel.example`, 9);
   await q`UPDATE fiaon_global_angebote SET kunde = (CASE WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb ELSE kunde END) || ${q.json({ telefon: nr } as any)} WHERE id = ${sidT}`;
@@ -98,6 +102,9 @@ ok(!von(h3).length && (await stand(h3.id)).stand === "ausgelassen", `Prüfung sc
   const l1 = await liste();
   ok(von1(l1, t1)?.stand === "senden" && von1(l1, t2)?.stand === "senden" && von1(l1, t2)?.gespraech === true, `Interesse am Telefon und geführtes Gespräch stehen auf der Liste (${von1(l1, t1)?.grund ?? "frei"}, ${von1(l1, t2)?.grund ?? "frei"})`);
   ok(!von1(l1, t3) && !von1(l1, t4) && !von1(l1, t5), "nicht auf der Liste: zuletzt kein Interesse, nie erreicht, Karte geschlossen");
+  ok(!von1(l1, t8) && await TEL.letztesTelefonat(t8.firmaId) === null, "ein Nein gilt weiter, auch wenn danach „Gespräch geführt“ eingetragen wird");
+  ok(von1(l1, t9)?.stand === "senden" && !!(await TEL.letztesTelefonat(t9.firmaId)), "nach einem neuen Ja steht er wieder auf der Liste");
+  ok(von1(l1, t2)?.notiz === "Erst im März melden." && von1(l1, t1)?.notiz === null, `die letzte Gesprächsnotiz steht dabei (${von1(l1, t2)?.notiz})`);
   ok(von1(l1, t6)?.stand === "nicht" && !!von1(l1, t6)?.grund, `Adresse kam zurück: sichtbar gesperrt (${von1(l1, t6)?.grund})`);
   ok(!von1(l1, t7), "dieselbe Nummer hat schon eine Prüfungsseite: nicht auf der Liste");
   ok(await LP.pruefNachholLauf(mittag) === 0 && !von(t1).length, "die Liste allein sendet nichts");

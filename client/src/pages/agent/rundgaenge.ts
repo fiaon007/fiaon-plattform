@@ -3542,7 +3542,7 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "Fassung (Meta, Website, Bestandskunde, Österreich, Englisch) oder die Mail zu einer echten Anfrage — ohne zu senden. "
       + "„Ausgelassene nachholen\u201c zeigt erst, wer in den letzten 24 Stunden nur wegen „Gespräche führt nicht Justin\u201c keine Mail "
       + "bekam; „Jetzt senden\u201c holt sie dann mit allen Regeln nach. „Nach dem Telefonat: Prüfung schicken\u201c listet alle, die am "
-      + "Telefon Interesse hatten und noch keine Prüfungsseite haben: Haken setzen, „Senden\u201c, fertig.",
+      + "Telefon Interesse hatten und noch keine Prüfungsseite haben, mit der letzten Gesprächsnotiz: lesen, ankreuzen, „Senden\u201c.",
   },
   // E-481 (05.11.2026): Mara Business — Justins digitale Assistentin für Business-Leads auf WhatsApp.
   {

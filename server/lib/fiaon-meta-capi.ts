@@ -51,7 +51,7 @@
 import { createHash } from "node:crypto";
 import { sqlPool } from "./db-pool";
 import { graph, metaKonfig, MetaFehler } from "./fiaon-meta";
-import { META_EREIGNIS, CRM_EREIGNIS, EREIGNIS_TEXT, META_PRODUKT, metaEreignisId, type MetaEreignis, type MetaProdukt } from "../../shared/fiaon-meta-ereignisse";
+import { META_EREIGNIS, CRM_EREIGNIS, GLOBAL_STUFE, EREIGNIS_TEXT, META_PRODUKT, metaEreignisId, type MetaEreignis, type MetaProdukt, type CrmEreignis, type GlobalStufe } from "../../shared/fiaon-meta-ereignisse";
 import { telefonE164 } from "../../shared/fiaon-dach-telefon";
 import { istGlobalPaket } from "../../shared/fiaon-pakete";
 
@@ -60,6 +60,14 @@ type Lauf = typeof sqlPool;
 export const DATENSATZ_SCHLUESSEL = "meta_dataset_id";
 export const WEB_SCHALTER = "meta_messung_web_an";
 export const CRM_SCHALTER = "meta_messung_crm_an";
+/**
+ * E-668 (30.12.2026): die Stufen der Global-Leads. Eigener Schalter, Vorgabe AUS: CRM_SCHALTER steht ohne Eintrag auf AN,
+ * Global wäre sonst mit dem Deploy losgelaufen. Gemeldet wird nur, wenn BEIDE an sind.
+ */
+export const GLOBAL_SCHALTER = "meta_messung_crm_global_an";
+/** Zeitpunkt des ersten Einschaltens. Nur Leads, deren Formular danach kam, werden je gemeldet. */
+export const GLOBAL_AB = "meta_messung_crm_global_ab";
+const GLOBAL_NAMEN: string[] = Object.values(GLOBAL_STUFE);
 
 // Die Ereignisnamen stehen in shared/fiaon-meta-ereignisse.ts — eine Quelle für
 // Browser und Server, damit die Doppel-Erkennung nie auseinanderläuft.
@@ -203,6 +211,17 @@ export async function datensatzId(lauf: Lauf = sqlPool): Promise<string | null> 
 async function anAus(key: string, standard: boolean, lauf: Lauf): Promise<boolean> {
   const v = await einstellung(key, lauf);
   return v === null ? standard : v === "1";
+}
+
+/** Dürfen Global-Stufen gemeldet werden? Der Schalter für Global und der für alle Lead-Stufen müssen an sein. */
+export async function globalStufenAn(lauf: Lauf = sqlPool): Promise<boolean> {
+  return (await anAus(GLOBAL_SCHALTER, false, lauf)) && (await anAus(CRM_SCHALTER, true, lauf));
+}
+
+/** Seit wann gemeldet werden darf (erstes Einschalten) — null: noch nie eingeschaltet. */
+export async function globalStufenAb(lauf: Lauf = sqlPool): Promise<Date | null> {
+  const t = new Date(String(await einstellung(GLOBAL_AB, lauf) ?? ""));
+  return Number.isNaN(t.getTime()) ? null : t;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -412,12 +431,17 @@ export async function webEreignis(
  * optimieren kann („dieser Lead hat wirklich bezahlt").
  */
 export async function crmEreignis(
-  stufe: "qualified_lead" | "converted_lead",
+  stufe: CrmEreignis | GlobalStufe,
   opts: { ref?: string | null; personId?: number | null; metaLeadId?: string | null; wertCents?: number | null; zeit?: Date | string | null },
   lauf: Lauf = sqlPool,
 ): Promise<"eingereiht" | "kein_lead" | "doppelt" | "aus"> {
   await capiTabellen(lauf);
   if (!(await anAus(CRM_SCHALTER, true, lauf))) return "aus";
+  // E-668: Global-Stufen haben einen zweiten Schalter und kommen immer mit ihrer Lead-Kennung (kein Suchen in fiaon_leads).
+  if (GLOBAL_NAMEN.includes(stufe)) {
+    if (!(await globalStufenAn(lauf))) return "aus";
+    if (!opts.metaLeadId) return "kein_lead";
+  }
   let metaLeadId = opts.metaLeadId ?? null;
   if (!metaLeadId) {
     const [l] = (await lauf`
@@ -554,9 +578,11 @@ export async function capiLauf(hoechstens = 50, lauf: Lauf = sqlPool): Promise<{
       UPDATE fiaon_meta_capi SET status = 'zu_alt', fehler = 'Älter als 7 Tage — Meta nimmt das Ereignis nicht mehr an.'
        WHERE status IN ('offen', 'fehler')
          AND (nutzlast->>'event_time')::bigint < EXTRACT(EPOCH FROM NOW())::bigint - (7 * 86400 - 3600)`;
+    // E-668: Aus heißt sofort aus. Wartende Global-Stufen gehen nur raus, solange beide Schalter an sind.
+    const ohneGlobal = (await globalStufenAn(lauf)) ? [] : GLOBAL_NAMEN;
     const offen = (await lauf`
       SELECT id, nutzlast, meta_lead_id FROM fiaon_meta_capi
-       WHERE status IN ('offen', 'fehler') AND versuche < 6
+       WHERE status IN ('offen', 'fehler') AND versuche < 6 AND name <> ALL(${ohneGlobal})
        ORDER BY created_at ASC LIMIT ${hoechstens}`) as any[];
     if (!offen.length) return { gesendet: 0, fehler: 0, offen: 0 };
     const teil = offen.map((z) => ({ id: Number(z.id), daten: versandNutzlast(z) }));
@@ -606,7 +632,7 @@ export function ereignisMitMessung(
 
 /** Zahlen für das Steuerpult. */
 export async function capiZahlen(lauf: Lauf = sqlPool): Promise<{
-  datensatz: string | null; web: boolean; crm: boolean;
+  datensatz: string | null; web: boolean; crm: boolean; global: boolean; globalAb: string | null;
   heute: { name: string; n: number }[]; offen: number; fehler: number; letzterFehler: string | null;
 }> {
   await capiTabellen(lauf);
@@ -623,6 +649,8 @@ export async function capiZahlen(lauf: Lauf = sqlPool): Promise<{
     datensatz: await datensatzId(lauf),
     web: await anAus(WEB_SCHALTER, true, lauf),
     crm: await anAus(CRM_SCHALTER, true, lauf),
+    global: await anAus(GLOBAL_SCHALTER, false, lauf),
+    globalAb: (await globalStufenAb(lauf))?.toISOString() ?? null,
     heute: heute.map((h) => ({ name: String(h.name), n: Number(h.n) })),
     offen: Number(z?.offen || 0), fehler: Number(z?.fehler || 0), letzterFehler: z?.letzter ?? null,
   };
@@ -677,9 +705,15 @@ export async function datensatzSetzen(id: string, lauf: Lauf = sqlPool): Promise
     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
 }
 
-/** Einen der beiden Messwege an- oder ausschalten. */
-export async function messungSchalten(welcher: "web" | "crm", an: boolean, lauf: Lauf = sqlPool): Promise<void> {
-  const key = welcher === "web" ? WEB_SCHALTER : CRM_SCHALTER;
+/** Einen der Messwege an- oder ausschalten. */
+export async function messungSchalten(welcher: "web" | "crm" | "global", an: boolean, lauf: Lauf = sqlPool): Promise<void> {
+  const key = welcher === "web" ? WEB_SCHALTER : welcher === "global" ? GLOBAL_SCHALTER : CRM_SCHALTER;
+  // E-668: Der Stichtag entsteht beim ersten Einschalten und bleibt danach stehen.
+  if (welcher === "global" && an) {
+    await lauf`
+      INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${GLOBAL_AB}, ${new Date().toISOString()}, NOW())
+      ON CONFLICT (key) DO NOTHING`;
+  }
   await lauf`
     INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${key}, ${an ? "1" : "0"}, NOW())
     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;

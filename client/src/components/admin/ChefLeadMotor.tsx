@@ -18,6 +18,7 @@ import "@/styles/chef-lead-motor.css";
 import { akteLink } from "@/lib/akte-link";
 // E-580 Punkt 3: Texte des Schalters „nicht erreicht“ nach einem Anruf.
 import { WA_ANRUF_NE_WORTE } from "@shared/fiaon-wa-anruf-nicht-erreicht";
+import { EREIGNIS_TEXT, GLOBAL_STUFE } from "@shared/fiaon-meta-ereignisse";
 
 interface Pruefpunkt { key: string; titel: string; ok: boolean | null; text: string }
 interface Kaestchen { key?: string; text?: string; is_required?: boolean }
@@ -58,7 +59,7 @@ interface Lead {
   strecke: { stufe: number; stopp: string | null };
 }
 interface Messung {
-  datensatz: string | null; web: boolean; crm: boolean;
+  datensatz: string | null; web: boolean; crm: boolean; global: boolean; globalAb: string | null;
   heute: { name: string; n: number }[]; offen: number; fehler: number; letzterFehler: string | null;
 }
 interface Ereignis {
@@ -76,16 +77,6 @@ async function senden(pfad: string, body: unknown): Promise<any> {
   if (!r.ok || !j?.ok) throw new Error(j?.error || "Das hat nicht geklappt.");
   return j;
 }
-
-/** Meta nennt die Ereignisse englisch — hier steht, was sie bei uns bedeuten. */
-const EREIGNIS_TEXT: Record<string, string> = {
-  InitiateCheckout: "Antrag begonnen",
-  CompleteRegistration: "Antrag abgeschickt",
-  Purchase: "Zahlung gebucht",
-  Schedule: "Startgespräch gebucht",
-  qualified_lead: "Lead hat den Antrag fertig",
-  converted_lead: "Lead hat bezahlt",
-};
 
 const BEGRUESSUNG_TEXT: Record<string, string> = {
   gesendet: "Begrüßt", fehler: "Begrüßung fehlgeschlagen", ausgelassen: "Keine Begrüßung", aus: "Begrüßung war aus", laeuft: "Begrüßung läuft",
@@ -158,12 +149,14 @@ export default function ChefLeadMotor() {
   const alarmErledigt = async (id: number) => {
     try { await senden(`/chef/lead-motor/alarm/${id}/erledigt`, {}); stand.neu(); } catch (err: any) { melden(err.message); }
   };
-  const messungSchalten = async (welcher: "web" | "crm", an: boolean) => {
+  const messungSchalten = async (welcher: "web" | "crm" | "global", an: boolean) => {
     setBeschaeftigt(`messung-${welcher}`);
     try {
       await senden("/chef/lead-motor/messung/schalter", { welcher, an });
       melden(welcher === "web"
         ? (an ? "Web-Messung an." : "Web-Messung aus.")
+        : welcher === "global"
+        ? (an ? "Global-Leads an — gemeldet wird, wer ab jetzt ein Formular ausfüllt." : "Global-Leads aus — ab sofort geht nichts mehr an Meta.")
         : (an ? "Stufenmeldung an — Meta erfährt, wer zahlt." : "Stufenmeldung aus."));
       stand.neu();
     } catch (err: any) { melden(err.message); } finally { setBeschaeftigt(null); }
@@ -340,13 +333,26 @@ export default function ChefLeadMotor() {
                   disabled={beschaeftigt === "messung-crm"} aria-pressed={s.messung.crm}>
                   <span className="lm-schalter-knopf" aria-hidden="true" />{s.messung.crm ? "An" : "Aus"}
                 </button>
-                <p className="lm-still" title="Grundlage für Conversion-Leads-Kampagnen">Meldet je Lead „Antrag fertig“ und „hat bezahlt“.</p>
+                <p className="lm-still" title="Grundlage für Conversion-Leads-Kampagnen">Meldet je Privat-Lead „Antrag fertig“ und „hat bezahlt“.</p>
+              </div>
+
+              {/* E-668: eigener Schalter für Firmenkunden, Vorgabe aus. */}
+              <div className="lm-mess-block">
+                <span className="lm-etikett">Global-Leads (Firmenkunden)</span>
+                <button className={`lm-schalter${s.messung.global ? " an" : ""}`} onClick={() => messungSchalten("global", !s.messung.global)}
+                  disabled={beschaeftigt === "messung-global"} aria-pressed={s.messung.global}>
+                  <span className="lm-schalter-knopf" aria-hidden="true" />{s.messung.global ? "An" : "Aus"}
+                </button>
+                <p className="lm-still" title="Nur Lead-Kennung, Stufe und Zeitpunkt. Kein Name, keine Mail, kein Telefon, kein Betrag.">
+                  Meldet Gespräch, Prüfung, Vertrag und erste Zahlung.{s.messung.globalAb ? ` Nur Formulare ab ${zeit(s.messung.globalAb)}.` : ""}
+                </p>
+                {s.messung.global && !s.messung.crm && <p className="lm-still">Ruht, solange die Stufenmeldung aus ist.</p>}
               </div>
             </div>
 
             <div className="lm-chips lm-mess-heute">
               {s.messung.heute.length
-                ? s.messung.heute.map((h) => <span key={h.name} className={`lm-chip${h.name === "Purchase" || h.name === "converted_lead" ? " gruen" : " blau"}`}>{EREIGNIS_TEXT[h.name] ?? h.name} {h.n}</span>)
+                ? s.messung.heute.map((h) => <span key={h.name} className={`lm-chip${h.name === "Purchase" || h.name === "converted_lead" || h.name === GLOBAL_STUFE.zahlung ? " gruen" : " blau"}`}>{EREIGNIS_TEXT[h.name] ?? h.name} {h.n}</span>)
                 : <span className="lm-still">Heute noch nichts gemeldet.</span>}
               {s.messung.offen > 0 && <span className={`lm-chip${s.messung.fehler ? " rot" : ""}`}>{s.messung.offen} wartet{s.messung.fehler ? ` · ${s.messung.fehler} mit Fehler` : ""}</span>}
             </div>

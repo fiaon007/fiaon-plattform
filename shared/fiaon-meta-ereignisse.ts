@@ -40,6 +40,18 @@ export type MetaProdukt = typeof META_PRODUKT[keyof typeof META_PRODUKT];
 export const CRM_EREIGNIS = { antragFertig: "qualified_lead", zahlung: "converted_lead" } as const;
 export type CrmEreignis = typeof CRM_EREIGNIS[keyof typeof CRM_EREIGNIS];
 
+/**
+ * E-668 (30.12.2026): die Stufen eines Global-Leads (Firmenkunden). Eigene Namen, damit Meta Privat und Global nie
+ * vermischt; im Events-Manager werden sie zu einem eigenen Trichter. Reihenfolge = Weg des Kunden.
+ */
+export const GLOBAL_STUFE = {
+  gespraech: "global_gespraech_gefuehrt",
+  pruefung: "global_pruefung_gestartet",
+  vertrag: "global_vertrag_angenommen",
+  zahlung: "global_erste_zahlung",
+} as const;
+export type GlobalStufe = typeof GLOBAL_STUFE[keyof typeof GLOBAL_STUFE];
+
 /** Wie die Ereignisse bei uns heißen — für jede Anzeige im Haus. */
 export const EREIGNIS_TEXT: Record<string, string> = {
   [META_EREIGNIS.antragBegonnen]: "Antrag begonnen",
@@ -49,6 +61,10 @@ export const EREIGNIS_TEXT: Record<string, string> = {
   [META_EREIGNIS.termin]: "Startgespräch gebucht",
   [CRM_EREIGNIS.antragFertig]: "Lead hat den Antrag fertig",
   [CRM_EREIGNIS.zahlung]: "Lead hat bezahlt",
+  [GLOBAL_STUFE.gespraech]: "Global: Gespräch geführt",
+  [GLOBAL_STUFE.pruefung]: "Global: Prüfung gestartet",
+  [GLOBAL_STUFE.vertrag]: "Global: Vertrag angenommen",
+  [GLOBAL_STUFE.zahlung]: "Global: erste Zahlung",
   [META_PAKETWECHSEL]: "Paket gewechselt",
   PageView: "Seite gesehen",
 };

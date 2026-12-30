@@ -299,10 +299,11 @@ router.post("/chef/lead-motor/alarm/:id/erledigt", wache, async (req: ChefReques
 // DIE MESSUNG (Pixel + Conversions API)
 // ═══════════════════════════════════════════════════════════════════════════
 
-/** Web-Messung oder Stufenmeldung an/aus. */
+/** Web-Messung, Stufenmeldung oder die Stufen der Global-Leads (E-668) an/aus. */
 router.post("/chef/lead-motor/messung/schalter", wache, async (req: ChefRequest, res: Response) => {
   try {
-    const welcher = req.body?.welcher === "crm" ? "crm" : "web";
+    const gewuenscht = String(req.body?.welcher ?? "");
+    const welcher = gewuenscht === "crm" || gewuenscht === "global" ? gewuenscht : "web";
     const an = req.body?.an === true;
     await messungSchalten(welcher, an);
     console.log(`[LEAD-MOTOR] Messung ${welcher} ${an ? "AN" : "AUS"} (Chef #${req.chef?.agentId ?? "?"})`);

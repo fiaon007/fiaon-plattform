@@ -342,7 +342,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     tageslauf('meta_waechter', async () => await (await import('./lib/fiaon-meta-leads')).waechterLauf(), 15 * 60 * 1000, { beimStartNach: 180_000 });
     tageslauf('lead_willkommen_nachholen', async () => await (await import('./lib/fiaon-lead-willkommen')).willkommenNachholen(), 5 * 60 * 1000, { beimStartNach: 150_000 });
     // Messung an Meta (Pixel + Conversions API): offene Ereignisse alle 3 Minuten nachsenden.
-    tageslauf('meta_messung', async () => await (await import('./lib/fiaon-meta-capi')).capiLauf(), 3 * 60 * 1000, { beimStartNach: 200_000 });
+    // E-668 (30.12.2026): vorher die Stufen der Global-Leads einreihen (eigener Schalter, Vorgabe aus). Scheitert das, wird trotzdem gesendet.
+    tageslauf('meta_messung', async () => {
+      await (await import('./lib/fiaon-meta-global-stufen')).globalStufenEinreihen().catch((e) => console.error('[META-MESSUNG] Global-Stufen:', e));
+      return await (await import('./lib/fiaon-meta-capi')).capiLauf();
+    }, 3 * 60 * 1000, { beimStartNach: 200_000 });
     tageslauf('meta_kosten', async () => await (await import('./lib/fiaon-meta-kosten')).kostenAbruf(7), 3 * 60 * 60 * 1000, { beimStartNach: 300_000 }); // E-239: Werbekosten je Anzeige und Tag (7 Tage, Meta korrigiert nach)
     // E-380 (15.10.2026): Meta-Automatik — freigegebene Studio-Posts zur Planzeit auf Instagram und Facebook
     // (nur mit Posting-Rechten, nie nachholen, nie doppelt) und utm-Parameter an jede laufende Website-Anzeige.

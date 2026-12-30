@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 30.12.2026 — E-668: Global-Leads an Meta zurückmelden: Gespräch, Prüfung, Vertrag, erste Zahlung (Schalter aus)
+
+- **Ausfall:** Facebook optimiert die Anzeigen für Firmenkunden nur auf ausgefüllte Formulare. Ob daraus ein Gespräch, eine Prüfung oder ein Vertrag wird, erfährt Meta nie.
+- **Ursache:** Die Stufenmeldung kannte nur Privat-Leads (`fiaon_leads`, Antrag und erste Rate). Global-Leads stehen in `fiaon_meta_leads` mit der Anfrage dahinter; kein Weg führte von dort zu Meta.
+- **Neu:** Ein Lauf im Takt `meta_messung` (alle 3 Minuten) liest den Stand aus der Datenbank und reiht je Lead vier Stufen ein: Gespräch geführt, Prüfung gestartet, Vertrag angenommen, erste Zahlung bankbestätigt. Jede Stufe geht je Lead genau einmal hinaus, mit ihrer echten Zeit; älter als sechs Tage wird nicht gemeldet statt umdatiert.
+- **Was Meta bekommt:** nur die eigene Lead-Kennung, die Stufe und den Zeitpunkt. Kein Name, keine Mail, kein Telefon, kein Betrag, keine Auftragsnummer. Person und E-Mail dienen nur im Haus der Zuordnung.
+- **Schalter:** neu `meta_messung_crm_global_an`, Vorgabe AUS; dazu muss `meta_messung_crm_an` an sein. Grund für den zweiten Schalter: `meta_messung_crm_an` gilt ohne Eintrag als AN, Global wäre sonst mit dem Deploy losgelaufen. Beim ersten Einschalten merkt sich die Plattform den Zeitpunkt (`meta_messung_crm_global_ab`); gemeldet werden nur Leads, deren Formular danach kam. Ausschalten hält auch an, was schon wartet.
+- **Nie gemeldet:** Tests, Stornos, zurückgezogene Angebote, Kooperationen, private, abgemeldete und gesperrte Kontakte (Kontakt-Sperre, Werbesperre).
+- **Vor dem Einschalten:** Die Datenschutzerklärung (Abschnitt VI a, Nr. 5) nennt bisher nur „Antrag fertig“ und „bezahlt“ und braucht die neuen Stufen. Privat-Leads laufen unverändert weiter.
+- **Abnahme:** `scripts/pruef-e668-meta-global-stufen.ts` 57 grün (eigenes Schema in einer lokalen Datenbank, nachgestelltes Meta), `scripts/pruef-lead-motor.ts` 1295 grün; Abfragen lesend gegen den echten Datenstand; Schalter im Chefbüro durchgeklickt; tsc 183; vite build.
+- **Wo:** Chefbüro › Lead-Motor › Messung an Meta › „Global-Leads (Firmenkunden)“. `shared/fiaon-meta-global-stufen.ts`, `server/lib/fiaon-meta-global-stufen.ts`, `server/lib/fiaon-meta-capi.ts`, `shared/fiaon-meta-ereignisse.ts`, `client/src/components/admin/ChefLeadMotor.tsx`
+
 ## 30.12.2026 — E-667: Vom Facebook-Formular bis zur Unterschrift aus einem Guss, tägliche Erinnerung (Schalter aus)
 
 - **Ausfall:** Die Vorführung zeigte ein Formular, das nicht nach Facebook aussah. Zwischen den Schritten der Prüfung sprang die Seite, zwischendurch war der Bildschirm weiß. Wer seine Prüfung liegen ließ, bekam zwei Erinnerungen in drei Werktagen, bei Seiten aus dem Office gar keine. Eine abgelaufene Seite sagte nur „schreiben Sie uns“.

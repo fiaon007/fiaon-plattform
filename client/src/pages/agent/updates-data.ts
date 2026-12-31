@@ -100,6 +100,7 @@ export const AGENT_UPDATES: AgentUpdate[] = [
       "Sagt ein Lead sein Gespräch ab und seine Prüfung läuft noch, steht das nur im Verlauf. Du musst nichts neu vereinbaren.",
       "Verlässt jemand seine Prüfung mittendrin, bekommst du keine Aufgabe mehr (die gab es seit dem 30.12.). E-Mail und WhatsApp erinnern ihn an genau diese Stelle.",
       "Erreicht einen neuen Lead drei Stunden lang nichts von uns, bekommst du die Aufgabe „Kontaktweg klären, bitte anrufen“ mit dem Grund.",
+      "Ist eine alte Aufgabe „bittet um einen Anruf“ plötzlich erledigt, macht dieser Lead schon seine Prüfung. Der Grund steht an der Aufgabe. Hast du ihm einen Rückruf zugesagt, bleibt sie offen.",
     ],
     howto: [
       "Startseite → zuerst „Glückwunsch-Anrufe“, dann „Warten auf dich“ → Namen antippen → „Karte öffnen“ → anrufen → Ergebnis eintragen.",

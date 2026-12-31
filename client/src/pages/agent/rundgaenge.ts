@@ -3643,7 +3643,8 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
       + "(Auftrag nicht geöffnet, kein Anruf), erinnert das System diese Adresse nach 15 Minuten in der Dienstzeit (Mo–Fr 9–18 Uhr; mehrere "
       + "Leads in EINER Mail), schreibt dir nach 60 Minuten eine Zeile und gibt der Vertretung den Rückruf; nach 120 Minuten ohne "
       + "Anruf meldet sich der Zusage-Wächter. Lead-Meldung und Erinnerungen haben je einen Schalter; „Anruf-Aufgabe bei jedem neuen Lead“ "
-      + "(Vorgabe aus) holt den Ablauf von früher zurück. Um 18:30 kommt die Übersicht "
+      + "(Vorgabe aus) holt den Ablauf von früher zurück. „Alte Anruf-Aufgaben“ zeigt, welche Aufgaben aus dem alten Ablauf überholt sind, weil der "
+      + "Lead schon in seiner Prüfung ist, und warum die anderen bleiben; geschlossen wird erst mit deinem JA. Um 18:30 kommt die Übersicht "
       + "des Tages: Sie sagt, wie viele neue Leads ihre Prüfung haben, und nennt jeden, der weder Prüfung noch Aufgabe hat. Die Lead-Wächter stehen im Lagezimmer: Kalender leer bei laufender Werbung, Lead ohne Dossier, Lead-Mail "
       + "gescheitert, Meta-Lead ohne Anfrage, ungewöhnlich viele Buchungen oder Leads, keine Vertretung; „Meta-Webhook still“ kommt nur einmal. "
       // E-487 (09.11.2026) mitgezogen: der Ergebnis-Wächter „Lead-Kette“.

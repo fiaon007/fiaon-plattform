@@ -118,14 +118,14 @@ export interface LaufendePruefungen { jeFirma: Map<number, LaufendePruefung>; je
 const keineLaufenden = (): LaufendePruefungen => ({ jeFirma: new Map(), jeAngebot: new Map() });
 
 /** Karten und Anfragen mit einer offenen Aufgabe zu einem Lead — dort wartet jemand auf uns, also bleibt der Lead oben. */
-async function offeneLeadAufgaben(lauf: Lauf): Promise<{ firmen: Set<number>; anfragen: Set<number> }> {
+export async function offeneLeadAufgaben(lauf: Lauf, arten: readonly ("anfrage" | "rueckruf" | "antwort")[] = ["anfrage", "rueckruf", "antwort"]): Promise<{ firmen: Set<number>; anfragen: Set<number> }> {
   const zeilen = (await lauf`
     SELECT SPLIT_PART(t.schluessel, ':', 2)::int AS anfrage_id,
            COALESCE(SUBSTRING(COALESCE(t.link, '') FROM '[?&]firma=([0-9]{1,9})')::int, tk.firma_id, w.firma_id) AS firma_id
       FROM fiaon_betreiber_todos t
       LEFT JOIN fiaon_lead_takt tk ON tk.anfrage_id = SPLIT_PART(t.schluessel, ':', 2)::int
       LEFT JOIN fiaon_lead_weg w ON w.anfrage_id = SPLIT_PART(t.schluessel, ':', 2)::int
-     WHERE t.status <> 'erledigt' AND t.schluessel ~ '^global-(anfrage|rueckruf|antwort):[0-9]{1,9}$'`) as any[];
+     WHERE t.status <> 'erledigt' AND t.schluessel ~ ${`^global-(${arten.join("|")}):[0-9]{1,9}$`}`) as any[];
   return { firmen: new Set(zeilen.filter((z) => z.firma_id).map((z) => Number(z.firma_id))), anfragen: new Set(zeilen.map((z) => Number(z.anfrage_id))) };
 }
 

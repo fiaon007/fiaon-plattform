@@ -1492,6 +1492,10 @@ interface TaktStand {
   alarme: { schluessel: string; titel: string; text: string | null; stufe: string; seit: string; zuletzt: string; vorbeiAm: string | null }[];
   vorgaben: { erinnerungMin: number; justinMin: number; zusageMin: number; dienst: string };
 }
+/** E-692: das Aufräumen der alten Anruf-Aufgaben (server/lib/fiaon-lead-anruf-aufraeumen.ts). */
+interface AufraeumZeile { aufgabeId: number; art: "anfrage" | "rueckruf" | "abbruch"; firmaId: number | null; anzeige: string; grund: string; satz: string | null }
+interface AufraeumStand { hinweis: string | null; geprueft: number; geschlossen: AufraeumZeile[]; bleibt: AufraeumZeile[]; karten: number }
+const AUFRAEUM_ART: Record<AufraeumZeile["art"], string> = { anfrage: "Anruf", rueckruf: "Rückruf der Vertretung", abbruch: "Prüfung unterbrochen" };
 interface AbleitungZeile { anfrageId: number; anzeige: string; vorher: string; nachher: string; auftragSchliessen: boolean; firma: { vorher: string; nachher: string; grund: string } | null; warum: string }
 const T1_STATUS: Record<string, string> = { gesendet: "Meldung raus", fehler: "Meldung gescheitert", nicht_noetig: "keine Meldung nötig", laeuft: "sendet", auftrag: "Auftrag-Mail raus" };
 
@@ -1501,6 +1505,7 @@ function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (b
   const [tag, setTag] = useState("");
   const [ab, setAb] = useState("2026-11-01");
   const [ableitung, setAbleitung] = useState<{ zeilen: AbleitungZeile[]; geprueft: number } | null>(null);
+  const [alte, setAlte] = useState<AufraeumStand | null>(null);
   const s = d.daten;
 
   const schalten = async (schalter: "meldung" | "takt" | "uebersicht" | "anruf", an: boolean) => {
@@ -1552,6 +1557,24 @@ function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (b
     if (go !== "JA") return;
     setBusy("anwenden");
     try { const j = await senden("/chef/lead-motor/takt/altbestand", { ab, go: "JA" }); melden(`Übernommen: ${j.geaendert} von ${j.geprueft} Anfragen.`); setAbleitung(null); d.neu(); }
+    catch (err: any) { melden(err.message); } finally { setBusy(null); }
+  };
+  // E-692 (31.12.2026): die Aufgaben aus dem alten Ablauf („bittet um einen Anruf“), deren Lead längst in seiner Prüfung ist. Erst ansehen, dann schließen.
+  const aufraeumenVorschau = async () => {
+    setBusy("aufraeumen");
+    try {
+      const r = await fetch(`${API}/chef/lead-motor/takt/anruf-aufraeumen`, { credentials: "include" });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j?.ok) throw new Error(j?.error || "Die Vorschau ließ sich nicht bauen.");
+      setAlte(j);
+    } catch (err: any) { melden(err.message); } finally { setBusy(null); }
+  };
+  const aufraeumenAnwenden = async () => {
+    if (!alte?.geschlossen.length) return;
+    const go = window.prompt(`${alte.geschlossen.length} alte Anruf-Aufgabe(n) schließen?\n\nDiese Leads machen gerade ihre Prüfung oder haben sie schon unterschrieben. An Leads geht nichts hinaus. Wer um einen Anruf gebeten hat oder einen Rückruf zugesagt bekam, bleibt offen.\n\nTippe JA.`);
+    if (go !== "JA") return;
+    setBusy("aufraeumen-an");
+    try { const j = await senden("/chef/lead-motor/takt/anruf-aufraeumen", { go: "JA" }); melden(`${j.geschlossen.length} Aufgaben geschlossen, ${j.bleibt.length} bleiben offen.`); setAlte(null); d.neu(); }
     catch (err: any) { melden(err.message); } finally { setBusy(null); }
   };
   const schalter = (welcher: "meldung" | "takt" | "uebersicht" | "anruf", an: boolean, text: string) => (
@@ -1630,6 +1653,30 @@ function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (b
                     {z.vertretung && <span className="lm-chip">Rückruf: {z.vertretung.split(" ")[0]}</span>}
                     <span className="lm-still">{zeit(z.eingangAm)}</span>
                   </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="lm-reihe">
+            <span className="lm-etikett">Alte Anruf-Aufgaben</span>
+            <button className="lm-knopf" onClick={aufraeumenVorschau} disabled={!!busy}>{busy === "aufraeumen" ? "Prüft …" : "Aufräumen (Vorschau)"}</button>
+            {alte && alte.geschlossen.length > 0 && (
+              <button className="lm-knopf" onClick={aufraeumenAnwenden} disabled={!!busy}>{busy === "aufraeumen-an" ? "Schließt …" : `${alte.geschlossen.length} schließen`}</button>
+            )}
+          </div>
+          {alte && (alte.hinweis || !alte.geprueft || !alte.geschlossen.length) && (
+            <p className="lm-leer">{alte.hinweis ?? (alte.geprueft ? "Keine Aufgabe zu schließen. Alle offenen brauchen wirklich einen Anruf." : "Keine alte Anruf-Aufgabe offen.")}</p>
+          )}
+          {alte && alte.geprueft > 0 && (
+            <ul className="lm-liste">
+              {[...alte.geschlossen, ...alte.bleibt].map((z) => (
+                <li key={z.aufgabeId} className="lm-zeile">
+                  <div className="lm-zeile-kopf">
+                    <span className={`lm-chip${z.satz ? " gruen" : ""}`}>{z.satz ? "wird geschlossen" : "bleibt offen"}</span>
+                    <span className="lm-name">{z.anzeige || `Aufgabe #${z.aufgabeId}`}</span>
+                    <span className="lm-chip">{AUFRAEUM_ART[z.art]}</span>
+                  </div>
+                  <p className="lm-still lm-takt-text">{z.grund}</p>
                 </li>
               ))}
             </ul>

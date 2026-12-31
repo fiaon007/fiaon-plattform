@@ -240,10 +240,10 @@ export function aufraeumUrteil(l: AufraeumLage): AufraeumUrteil {
       satz: `${AUFRAEUM_KOPF} ${pruefungLaeuftSatz({ bis: l.seite.bis })} (${ref}). Du musst nicht anrufen. Möchte der Lead Hilfe, bekommst du eine neue Aufgabe.`,
     };
   }
-  if (l.art === "abbruch") return nein(`Der Erinnerungsplan zu ${ref} läuft nicht`);
+  if (l.art === "abbruch") return nein(`E-Mail und WhatsApp zu ${ref} laufen nicht (Stand: ${status})`);
   if (status === "eingereicht") return { schliessen: true, grund: `Prüfung ${ref} ist eingereicht`, satz: `${AUFRAEUM_KOPF} Der Lead hat seine Prüfung ${ref} schon gestartet und unterschrieben. Alles Weitere steht beim Vorgang.` };
   if (status === "angenommen") return { schliessen: true, grund: `Prüfung ${ref} ist angenommen`, satz: `${AUFRAEUM_KOPF} Die Prüfung ${ref} ist schon angenommen, der Lead ist Klient. Alles Weitere steht beim Auftrag.` };
-  return nein(`Prüfung ${ref} läuft nicht mehr (${status})`);
+  return nein(`E-Mail und WhatsApp zu ${ref} laufen nicht mehr (Stand: ${status})`);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

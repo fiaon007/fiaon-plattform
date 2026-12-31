@@ -10,6 +10,7 @@
 // Die reinen Regeln und Sätze prüft scripts/pruef-e692-lead-ohne-anruf.ts.
 // ═══════════════════════════════════════════════════════════════════════════
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 
 if (!/@127\.0\.0\.1[:/].*pruefstand/.test(process.env.DATABASE_URL ?? "") || String(process.env.CRONS).toLowerCase() !== "aus") {
@@ -307,6 +308,101 @@ const dossier = async (id: number) => (await D.leadDossierBasis({ anlass: "anfra
 { const id = await eingang(67); const d = await dossier(id); ok(!d.offen && /^Kein Anruf nötig\. Der Lead bekommt zuerst seine Prüfung/.test(d.text), `geht er zuerst in die Prüfung: „${d.text}“`);
   await pruefMail(id); await rueckrufBitte(67, id); const e = await dossier(id); ok(e.offen && !/Kein Anruf nötig/.test(e.text), `bittet er um einen Rückruf, steht dort wieder der Auftrag („${e.text}“)`); }
 { await anrufNeu(true); const id = await eingang(68), d = await dossier(id); ok(d.offen && /Pruef Vertrieb/.test(d.text) && !/Kein Anruf nötig/.test(d.text), `Gegenprobe: Schalter AN → wie bisher („${d.text}“)`); await anrufNeu(null); }
+
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("Regel 10: Die alten Anruf-Aufgaben einmal aufräumen (erst trocken, dann echt)");
+const AR = await import("../server/lib/fiaon-lead-anruf-aufraeumen"), { AUFRAEUM_KOPF } = await import("../shared/fiaon-lead-ohne-anruf");
+{
+  await q`UPDATE fiaon_betreiber_todos SET status = 'erledigt' WHERE schluessel ~ '^global' AND status <> 'erledigt'`; // Was die Regeln darüber offen ließen, zählt hier nicht.
+  // Die beiden Tagesgrenzen (neue Seiten, erste Mails) sollen hier keinen Lead aufhalten.
+  await q`UPDATE fiaon_global_angebote SET created_at = created_at - INTERVAL '1 day'`; await setze("lead_global_willkommen_max_tag", "200");
+  /** Ein Lead aus der Zeit vor dem 31.12.2026: mit Anruf-Aufgabe und Wiedervorlage heute; `pruefung` = er hat inzwischen seine Prüfungsseite. */
+  const alt = async (n: number, pruefung: boolean, weg: Weg = "meta", x: Parameters<typeof eingang>[2] = {}) => { await anrufNeu(true); const id = await eingang(n, weg, x); await anrufNeu(null); if (pruefung) { const r = await pruefMail(id); if (r.ergebnis !== "gesendet") ok(false, `Lead ${n}: keine Prüf-Mail (${r.ergebnis}: ${r.grund})`); } return id; };
+  const seite = async (id: number, status: string) => { const p = await O.pruefungZuLead({ anfrageId: id }); await q`UPDATE fiaon_global_angebote SET status = ${status} WHERE id = ${p!.angebotId}`; return p!; };
+  const vonHand = async (schluessel: string, titel: string, firmaId: number | null) => q`INSERT INTO fiaon_betreiber_todos (titel, text, status, schluessel, bereich, zustaendig_agent_id, link) VALUES (${titel}, ${titel}, 'offen', ${schluessel}, 'sonstiges', ${VERTRETUNG}, ${firmaId ? `/agent/firmen?firma=${firmaId}` : "/agent/firmen"})`;
+  const F = async (n: number) => Number((await karte(n)).id);
+
+  // (a) Prüfung läuft — dazu die Rückruf-Aufgabe der Vertretung
+  const a70 = await alt(70, true); await vonHand(`global-rueckruf:${a70}`, "Rückruf der Vertretung", await F(70));
+  // (b) eingereicht, angenommen
+  const a71 = await alt(71, true); await seite(a71, "eingereicht"); const a72 = await alt(72, true); await seite(a72, "angenommen");
+  // bleiben: zugesagter Rückruf (kommt noch · schon überfällig · nur als Notiz mit Tag), Wunsch über Link und WhatsApp, Gespräch, ohne Seite, Beschwerde
+  const a73 = await alt(73, true); await q`UPDATE fiaon_firmen_leads SET rueckruf_um = ${um(16)}, rueckruf_agent_id = ${VERTRIEB}, wiedervorlage = ${TAG}::date WHERE id = ${await F(73)}`;
+  const a74 = await alt(74, true); await q`UPDATE fiaon_firmen_leads SET rueckruf_um = ${new Date(Date.now() - 86_400_000)}, rueckruf_agent_id = ${VERTRIEB} WHERE id = ${await F(74)}`;
+  const a75 = await alt(75, true); await q`INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz) VALUES (${await F(75)}, ${VERTRIEB}, 'Pruef Vertrieb', 'anruf', 'nicht_erreicht', 'Rückruf vereinbart: bitte am Montag')`; await q`UPDATE fiaon_firmen_leads SET wiedervorlage = ${isoPlus(HEUTE, 4)}::date WHERE id = ${await F(75)}`;
+  const a76 = await alt(76, true); await rueckrufBitte(76, a76, "abends");
+  const a77 = await alt(77, true), nr77 = nummer(77).replace(/\D/g, ""); await q`INSERT INTO fiaon_wa_global (nummer, anfrage_id, firma_id, weg, weg_am) VALUES (${nr77}, ${a77}, ${await F(77)}, 'telefon', NOW())`;
+  const a78 = await alt(78, true); { const [p] = (await q`INSERT INTO fiaon_persons (person_ref, kind, first_name, last_name, primary_email, primary_phone) VALUES (${`PRUEF-E692-${K}-78`}, 'business', 'Lea', ${nach(78)}, ${mail(78)}, ${nummer(78)}) RETURNING id`) as any[], [t] = (await q`INSERT INTO fiaon_termine (person_id, agent_id, beginn, dauer_min, status, quelle, herkunft, storno_token, created_at, updated_at) VALUES (${p.id}, ${KAL}, ${um(15)}, 30, 'gebucht', 'global', 'global_seite', ${randomBytes(24).toString("hex")}, NOW(), NOW()) RETURNING id`) as any[]; await q`INSERT INTO fiaon_lead_gespraech (termin_id, anfrage_id, firma_id, weg) VALUES (${t.id}, ${a78}, ${await F(78)}, 'seite')`; }
+  const a79 = await alt(79, false, "meta", { sprache: "en" });
+  const a80 = await alt(80, false, "website", { text: "Ich bin Kundin und wurde ignoriert, man hat mir etwas versprochen, ich will mein Geld zurück, sonst Anwalt." });
+  // Antwort des Leads: Seine Antwort-Aufgabe wird nie angefasst, die alte Anruf-Aufgabe schließt, die Karte bleibt vorn
+  const a81 = await alt(81, true); await vonHand(`global-antwort:${a81}`, "Der Lead hat geschrieben", await F(81));
+  // Website: Das Formular verspricht einen Anruf — sie bleibt, bis jemand mit ihm gesprochen oder er unterschrieben hat (seine Seite kam aus dem Office)
+  const a82 = await alt(82, true); await q`UPDATE fiaon_anfragen SET ip = '198.51.100.82' WHERE id = ${a82}`; const p82 = await ausDemOffice(a82);
+  const a85 = await alt(85, false, "website", { wunschzeit: "Donnerstag 10 Uhr" }), a86 = await alt(86, false, "website", { empfehlung: true }); await q`UPDATE fiaon_anfragen SET ip = 'partner-empfehlung' WHERE id = ${a86}`;
+  // E-672: Prüfung unterbrochen — mit laufendem und mit gestopptem Plan
+  const a83 = await alt(83, true), p83 = (await O.pruefungZuLead({ anfrageId: a83 }))!; await vonHand(`global:${p83.ref}:abbruch`, "Jetzt anrufen, der Moment ist warm", await F(83));
+  const a84 = await alt(84, true), p84 = (await O.pruefungZuLead({ anfrageId: a84 }))!; await vonHand(`global:${p84.ref}:abbruch`, "Jetzt anrufen, der Moment ist warm", await F(84)); await q`UPDATE fiaon_pruef_erinnerung SET stopp_am = NOW(), stopp_grund = 'antwort' WHERE angebot_id = ${p84.angebotId}`;
+
+  const alles = async () => JSON.stringify([await q`SELECT id, status, ergebnis FROM fiaon_betreiber_todos WHERE schluessel ~ '^global' ORDER BY id`, await q`SELECT id, status, wiedervorlage::text AS wv, rueckruf_um FROM fiaon_firmen_leads ORDER BY id`, await q`SELECT COUNT(*)::int AS n FROM fiaon_firmen_log`]);
+  // Lässt sich die Anrufseite nicht ganz lesen, schließt es gar nichts — sonst ginge ein zugesagter Rückruf verloren.
+  await q.unsafe(readFileSync(new URL("../db/migrations/134_global_notizen.sql", import.meta.url), "utf8")); await q`ALTER TABLE fiaon_global_notizen RENAME TO fiaon_global_notizen_weg`;
+  const vorher = await alles(), halt = await AR.leadAnrufAufraeumen({ trocken: false }).then(() => "—", (e) => String(e?.message ?? e)); await q`ALTER TABLE fiaon_global_notizen_weg RENAME TO fiaon_global_notizen`;
+  ok(/Es wurde nichts geschlossen/.test(halt) && vorher === await alles(), `Anrufseite nicht ganz lesbar: Es bricht ab, nichts ändert sich („${halt}“)`);
+  const T1 = await AR.leadAnrufAufraeumen({ trocken: true });
+  ok(vorher === await alles(), "trocken: Keine Aufgabe, keine Karte und kein Verlauf ändert sich");
+  const zu = (r: any) => r.geschlossen.map((x: any) => x.schluessel).sort(), sollZu = [`global-anfrage:${a70}`, `global-rueckruf:${a70}`, `global-anfrage:${a71}`, `global-anfrage:${a72}`, `global-anfrage:${a81}`, `global-anfrage:${a83}`, `global:${p83.ref}:abbruch`].sort();
+  gleich(zu(T1), sollZu, `trocken: genau diese würden schließen (${T1.geschlossen.length} von ${T1.geprueft})`);
+  const warum = (r: any, id: number) => r.bleibt.find((x: any) => x.schluessel === `global-anfrage:${id}`)?.grund ?? "—";
+  ok(/^Rückruf zugesagt \(\d\d\.\d\d\. 16:00\)$/.test(warum(T1, a73)), `bleibt: „${warum(T1, a73)}“`);
+  ok(/^Rückruf zugesagt/.test(warum(T1, a74)), `bleibt auch überfällig: „${warum(T1, a74)}“`);
+  ok(/^Rückruf zugesagt \(\d\d\.\d\d\.\)$/.test(warum(T1, a75)), `bleibt, wenn der Tag nur in der Notiz steht: „${warum(T1, a75)}“`);
+  ok(/über seinen Link um einen Anruf gebeten/.test(warum(T1, a76)), `bleibt: „${warum(T1, a76)}“`);
+  ok(/auf WhatsApp „telefonieren“ gewählt/.test(warum(T1, a77)), `bleibt: „${warum(T1, a77)}“`);
+  ok(/^Gespräch steht \(\d\d\.\d\d\. 15:00\)$/.test(warum(T1, a78)), `bleibt: „${warum(T1, a78)}“`);
+  gleich([warum(T1, a79), warum(T1, a80)], ["keine Prüfungsseite", "Privat-Weg oder Beschwerde"], "bleibt: ohne Prüfungsseite und Beschwerde");
+  ok((await O.pruefungZuLead({ anfrageId: a82, email: mail(82) }))?.laeuft === true && /^Anfrage über die Website/.test(warum(T1, a82)), `bleibt, obwohl seine Prüfung läuft: „${warum(T1, a82)}“`);
+  ok(/steht eine Wunschzeit/.test(warum(T1, a85)) && /^Empfehlung eines Partners/.test(warum(T1, a86)), `bleibt: „${warum(T1, a85)}“ · „${warum(T1, a86)}“`);
+  const ab84 = T1.bleibt.find((x: any) => x.schluessel === `global:${p84.ref}:abbruch`)?.grund ?? "—"; ok(/laufen nicht/.test(ab84) && /laufen nicht mehr/.test(warum(T1, a84)), `Prüfung unterbrochen, Plan gestoppt: bleibt („${ab84}“)`);
+  ok(![...T1.geschlossen, ...T1.bleibt].some((x: any) => /^global-antwort:/.test(x.schluessel)), "Antworten von Leads fasst es nie an");
+  ok(T1.geschlossen.every((x: any) => x.satz?.startsWith(AUFRAEUM_KOPF)) && T1.bleibt.every((x: any) => x.satz === null && x.grund), "jede Zeile nennt ihren Grund, jede geschlossene ihren Satz");
+  gleich(T1.karten, 2, "zwei Karten verlören ihren fälligen Tag (70 und 83)");
+  gleich((await inReihe(await F(70))).gruppe !== "pruefung", true, "vor dem Aufräumen steht der alte Lead weiter vorn (seine Aufgabe ist offen)");
+
+  await anrufNeu(true); const AN = await AR.leadAnrufAufraeumen({ trocken: false }); await anrufNeu(null);
+  ok(!AN.geschlossen.length && /ist an/.test(AN.hinweis ?? "") && vorher === await alles(), `Schalter AN: Es schließt nichts („${AN.hinweis}“)`);
+  await E.erinnerungSchalten(false); const OE = await AR.leadAnrufAufraeumen({}); await E.erinnerungSchalten(true);
+  gleich(zu(OE), [`global-anfrage:${a71}`, `global-anfrage:${a72}`].sort(), "sind die Erinnerungen aus, führt niemand den Lead: Nur die unterschriebenen schließen");
+
+  const E1 = await AR.leadAnrufAufraeumen({ trocken: false, wer: "Pruef Leitung" });
+  gleich([zu(E1), E1.karten], [sollZu, 2], "echt: genau dieselben wie trocken");
+  const t70 = await aufgabe(a70), r70 = await aufgabe(a70, "rueckruf"), t71 = await aufgabe(a71), t72 = await aufgabe(a72), [ab83] = (await q`SELECT status, ergebnis, erledigt_art, erledigt_von FROM fiaon_betreiber_todos WHERE schluessel = ${`global:${p83.ref}:abbruch`}`) as any[];
+  ok(t70.status === "erledigt" && r70.status === "erledigt" && /^Neuer Ablauf seit 31\.12\.2026: zuerst die Prüfung\. Prüfung läuft: E-Mail und WhatsApp bis \d\d\.\d\d\. \(FIAON-IA-/.test(t70.ergebnis) && /Du musst nicht anrufen/.test(t70.ergebnis), `an der Aufgabe steht: „${t70.ergebnis}“`);
+  ok(/schon gestartet und unterschrieben/.test(t71.ergebnis) && /schon angenommen, der Lead ist Klient/.test(t72.ergebnis), `eingereicht: „${t71.ergebnis}“ · angenommen: „${t72.ergebnis}“`);
+  gleich([ab83.status, ab83.ergebnis, ab83.erledigt_art, ab83.erledigt_von], ["erledigt", `${AUFRAEUM_KOPF} Der Kunde wird jetzt per E-Mail und WhatsApp erinnert.`, "verwaltung", "Pruef Leitung"], "Prüfung unterbrochen: Satz wie bestellt, geschlossen von der Person, die den Knopf drückt");
+  const k70 = await karte(70), k73 = await karte(73), k81 = await karte(81);
+  gleich([k70.status, k70.wv], ["in_arbeit", null], "seine Karte hat keinen fälligen Tag mehr");
+  ok(k73.status === "wiedervorlage" && !!k73.rueckruf_um && k81.wv === HEUTE, "ein zugesagter Rückruf und eine offene Antwort behalten ihren Tag");
+  const v70 = (await verlauf(70)).filter((z) => z.ergebnis === "stand"); ok(v70.length === 1 && /Du musst nicht anrufen\./.test(v70[0].notiz) && !/\.\./.test(v70[0].notiz), `im Verlauf steht: „${v70[0]?.notiz}“`);
+  const d70 = await inReihe(await F(70)), l70 = await liste("arbeit"); ok(d70.gruppe === "pruefung" && !d70.dran && !(l70.firmen ?? []).some((f: any) => Number(f.id) === Number(k70.id)), "danach: Anrufseite „Prüfung läuft“, nicht mehr in „Jetzt dran“");
+  const d71 = await inReihe(await F(71)), d72 = await inReihe(await F(72)); ok(!d71.dran && !d72.dran && d71.gruppe === "eingereicht" && d72.gruppe !== "pruefung", `wer unterschrieben hat oder Klient ist, steht in seiner eigenen Gruppe und nicht unter „jetzt anrufen“ (${d71.gruppe}, ${d72.gruppe})`);
+  const d81 = await inReihe(await F(81)); ok(d81.gruppe !== "pruefung", `wer geschrieben hat, bleibt vorn (${d81.gruppe})`);
+
+  const Z = await AR.leadAnrufAufraeumen({ trocken: false }); gleich([Z.geschlossen.length, Z.bleibt.length], [0, T1.bleibt.length], "ein zweiter Lauf schließt nichts mehr");
+  // Hat inzwischen jemand mit ihm gesprochen, ist sein Wunsch erfüllt; hat er unterschrieben, ist das Formular überholt
+  await q`INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz, created_at) VALUES (${await F(76)}, ${VERTRIEB}, 'Pruef Vertrieb', 'anruf', 'erreicht_interesse', 'Hat Interesse, macht die Prüfung selbst.', NOW() + INTERVAL '1 minute')`; await q`UPDATE fiaon_firmen_leads SET rueckruf_um = NULL WHERE id = ${await F(76)}`;
+  await q`UPDATE fiaon_global_angebote SET status = 'eingereicht' WHERE id = ${p82.angebotId}`;
+  const N = await AR.leadAnrufAufraeumen({ trocken: true }); gleich(zu(N), [`global-anfrage:${a76}`, `global-anfrage:${a82}`].sort(), "Gegenprobe: mit ihm gesprochen oder unterschrieben → jetzt schließt auch diese");
+
+  // Der Knopf im Lead-Motor: dieselbe Funktion, nur für den Inhaber, geschrieben wird nur mit JA
+  const LM = (await import("../server/routes/fiaon-lead-motor")).default as any, pfad = "/chef/lead-motor/takt/anruf-aufraeumen"; app.use("/api/fiaon", LM);
+  const fremd = async (method: string) => (await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/fiaon${pfad}`, { method, headers: { "Content-Type": "application/json" }, body: method === "POST" ? JSON.stringify({ go: "JA" }) : undefined })).status;
+  gleich([await fremd("GET"), await fremd("POST")], [401, 401], "ohne Anmeldung: weder Vorschau noch Schließen");
+  const route = async (methode: "get" | "post", body: any = {}) => { const res: any = { code: 200, body: null, status(c: number) { this.code = c; return this; }, json(b: any) { this.body = b; return this; } }; await LM.stack.find((l: any) => l.route?.path === pfad && l.route.methods[methode]).route.stack.at(-1).handle({ body, chef: { agentId: null, stufe: "inhaber" } }, res); return res; };
+  const vorschau = await route("get"), ohneJa = await route("post", { go: "ja bitte" }), nochOffen = (await aufgabe(a76)).status;
+  ok(vorschau.body.ok && vorschau.body.trocken === true && vorschau.body.geschlossen.length === 2 && ohneJa.code === 400 && nochOffen !== "erledigt", "Vorschau und ein Klick ohne „JA“ schreiben nichts");
+  const mitJa = await route("post", { go: "JA" }); ok(mitJa.body.ok && mitJa.body.trocken === false && (await aufgabe(a76)).status === "erledigt" && (await aufgabe(a82)).status === "erledigt" && (await aufgabe(a77)).status !== "erledigt", "mit „JA“ schließen genau diese zwei");
+}
 
 await new Promise<void>((r) => server.close(() => r()));
 console.log(`\nE-692 (mit Datenbank): ${gut} gut, ${rot} rot`); process.exit(rot ? 1 : 0);

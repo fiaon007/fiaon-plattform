@@ -827,7 +827,7 @@ router.post("/chef/lead-motor/lead-mails/nachholen", wache, async (req: ChefRequ
 // Lead-Meldung T1 an die Adresse „Lead-Meldungen an“ (Chefbüro › Rückholung › FIAON Global), Erinnerungen 15/60/120,
 // Übersicht 18:30, die Lead-Wächter. Zwei Schalter (Vorgabe AN — interne Meldungen, keine Kundenmail), die Übersicht als
 // Vorschau (sendet nie) und als Prüfversand an Justin, „Wächter jetzt prüfen“ und die einmalige Ableitung des Altbestands
-// (Vorschau liest; „Anwenden“ schreibt — nur mit Justins Go). Regeln: server/lib/fiaon-lead-takt.ts.
+// (Vorschau liest; „Anwenden“ schreibt — nur mit Justins Go). Regeln: server/lib/fiaon-lead-takt.ts. Dazu E-692: alte Anruf-Aufgaben aufräumen.
 // ═══════════════════════════════════════════════════════════════════════════
 router.get("/chef/lead-motor/takt", wache, async (_req: ChefRequest, res: Response) => {
   try {
@@ -917,6 +917,30 @@ router.post("/chef/lead-motor/takt/altbestand", wache, async (req: ChefRequest, 
   } catch (err) {
     console.error("[LEAD-MOTOR] takt/altbestand anwenden:", err);
     res.status(500).json({ ok: false, error: "Die Ableitung ist abgebrochen." });
+  }
+});
+
+// ── E-692 (31.12.2026): die alten Anruf-Aufgaben einmal aufräumen (server/lib/fiaon-lead-anruf-aufraeumen.ts) ──
+/** Vorschau: welche Aufgaben sich schlössen und welche bleiben, je mit Grund (nur Lesen). */
+router.get("/chef/lead-motor/takt/anruf-aufraeumen", wache, async (req: ChefRequest, res: Response) => {
+  try {
+    const { leadAnrufAufraeumen } = await import("../lib/fiaon-lead-anruf-aufraeumen");
+    res.json({ ok: true, ...(await leadAnrufAufraeumen({ trocken: true, wer: wer(req) })) });
+  } catch (err) {
+    console.error("[LEAD-MOTOR] takt/anruf-aufraeumen:", err);
+    res.status(500).json({ ok: false, error: String((err as Error)?.message || "Die Vorschau ließ sich nicht bauen.").slice(0, 300) });
+  }
+});
+
+/** Die Aufgaben schließen — schreibt in die Produktion, deshalb nur mit ausdrücklichem „JA“ (wie die Ableitung darüber). An Leads geht nichts. */
+router.post("/chef/lead-motor/takt/anruf-aufraeumen", wache, async (req: ChefRequest, res: Response) => {
+  try {
+    if (String(req.body?.go ?? "") !== "JA") return res.status(400).json({ ok: false, error: "Nur mit ausdrücklichem JA." });
+    const { leadAnrufAufraeumen } = await import("../lib/fiaon-lead-anruf-aufraeumen");
+    res.json({ ok: true, ...(await leadAnrufAufraeumen({ trocken: false, wer: wer(req) })) });
+  } catch (err) {
+    console.error("[LEAD-MOTOR] takt/anruf-aufraeumen anwenden:", err);
+    res.status(500).json({ ok: false, error: String((err as Error)?.message || "Das Aufräumen ist abgebrochen.").slice(0, 300) });
   }
 });
 

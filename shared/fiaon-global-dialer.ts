@@ -431,6 +431,9 @@ function rueckrufLage(l: DialerLage): { tag: string; ms: number | null; uhr: str
   return (l.letzterAnruf && berlinTag(l.letzterAnruf.am) > tag) || (gesprochenAm && berlinTag(gesprochenAm.am) > tag) ? null : { tag, ms: null, uhr: null };
 }
 
+/** Der zugesagte, noch nicht eingelöste Rückruf als Tag und Uhrzeit. Das Aufräumen der alten Aufgaben (E-692) lässt solche Leads in Ruhe. Rein. */
+export const dialerRueckruf = (l: DialerLage): { tag: string; uhr: string | null } | null => { const r = rueckrufLage(l); return r && { tag: r.tag, uhr: r.uhr }; };
+
 /**
  * Kam nach dem letzten „kein Interesse“ etwas Neues? Ohne Datum der Absage lässt sich das nicht belegen — dann bleibt es bei Nein.
  * Eine Unterschrift schlägt jedes Nein am Telefon: Ein eingereichtes Angebot darf nie unter „Kein Interesse“ verschwinden. Und ein Angebot, das NACH

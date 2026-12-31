@@ -97,15 +97,34 @@ abschnitt("Regel 5: Das Sicherheitsnetz, kein Lead geht verloren");
 const netz = (x: Partial<NetzLage> = {}): NetzLage => ({ ausgenommen: null, aufgabe: false, gespraech: false, mailRaus: false, mailZurueck: false, whatsapp: false, seiteBekannt: false, ...x });
 gleich([O.netzUrteil(netz()), O.netzUrteil(netz({ mailRaus: true, mailZurueck: true }))], [{ greift: true, art: "ohne_weg" }, { greift: true, art: "unzustellbar" }], "gar nichts bekommen, oder die Mail kam zurück und es gibt kein WhatsApp → Aufgabe");
 {
-  const lagen = alle<NetzLage>({ ausgenommen: [null, "Test-Anfrage"], aufgabe: JN, gespraech: JN, mailRaus: JN, mailZurueck: JN, whatsapp: JN, seiteBekannt: JN });
-  ok(lagen.every((l) => O.netzUrteil(l).greift === (!l.ausgenommen && !l.aufgabe && !l.gespraech && !l.whatsapp && (l.mailZurueck || (!l.mailRaus && !l.seiteBekannt)))), `alle ${lagen.length} Lagen: nie doppelt, nie bei Gespräch, WhatsApp oder angekommener Mail`);
+  const lagen = alle<NetzLage>({ ausgenommen: [null, "Test-Anfrage"], aufgabe: JN, gespraech: JN, mailRaus: JN, mailZurueck: JN, whatsapp: JN, seiteBekannt: JN, seiteOhnePlan: JN });
+  ok(lagen.every((l) => O.netzUrteil(l).greift === (!l.ausgenommen && !l.aufgabe && !l.gespraech && !l.whatsapp && (l.mailZurueck || (!l.mailRaus && (!l.seiteBekannt || !!l.seiteOhnePlan))))), `alle ${lagen.length} Lagen: nie doppelt, nie bei Gespräch, WhatsApp oder angekommener Mail`);
   ok(lagen.every((l) => { const u = O.netzUrteil(l); return u.greift || u.grund.length > 5; }), "greift es nicht, steht dabei warum");
 }
 {
   const satz = O.netzGrundSatz({ art: "ohne_weg", stunden: LEAD_TAKT_VORGABE.netzStunden, vermerkt: "Tagesgrenze erreicht. " });
   ok(satz === `Seit ${LEAD_TAKT_VORGABE.netzStunden} Stunden hat er weder seine Prüfung noch eine E-Mail oder WhatsApp von uns bekommen (Tagesgrenze erreicht).` && (satz.match(/[.!?](\s|$)/g) ?? []).length === 1, `ein Satz mit dem Grund: „${satz}“`);
   ok(/unzustellbar zurück/.test(O.netzGrundSatz({ art: "unzustellbar", stunden: 5, vermerkt: null })) && O.netzTitel("Muster GmbH") === "FIAON Global: Muster GmbH: Kontaktweg klären, bitte anrufen", "Titel und Satz bei einer Mail, die zurückkam");
+  // E-695: Er hat seine Seite selbst geöffnet (sofort auf „Prüfung starten“), und niemand schreibt ihm.
+  gleich([O.netzUrteil(netz({ seiteBekannt: true })).greift, O.netzUrteil(netz({ seiteBekannt: true, seiteOhnePlan: true }))], [false, { greift: true, art: "ohne_erinnerung" }], "er kennt seine Seite, aber es läuft keine Erinnerung dazu → Aufgabe");
+  const os = O.netzGrundSatz({ art: "ohne_erinnerung", stunden: 3, vermerkt: null });
+  ok(os === "Er hat seine Prüfung selbst geöffnet, bekommt aber seit 3 Stunden keine Nachricht von uns." && /ob er bei seiner Prüfung Hilfe braucht/.test(O.netzBitte("ohne_erinnerung")) && /richtige E-Mail-Adresse/.test(O.netzBitte("unzustellbar")) && O.netzBitte("ohne_weg") === O.netzBitte("unzustellbar"), `Satz und Bitte passen zur Lage: „${os}“`);
   gleich(["2027-01-04T09:00:00Z", "2027-01-04T18:30:00Z", "2027-01-02T10:00:00Z", "2027-01-01T10:00:00Z"].map((d) => TR.imDienst(new Date(d))), [true, false, false, false], "nur in der Dienstzeit: nicht abends, am Samstag oder an Neujahr");
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("E-695: Wer sofort startet, bekommt die Prüf-Mail, und am selben Tag nicht gleich noch eine");
+{
+  const { erinnerungWahl } = await import("../shared/fiaon-pruef-erinnerung");
+  // Eingang 09:00, ausgefüllt bis 09:15, die Prüf-Mail geht um 09:21 hinaus (Berliner Zeit).
+  const lage = (jetzt: string, zuletztDa: string, gesendet: { art: string; tag: string }[] = [], start: string | null = "2027-01-11T09:21:00+01:00") => erinnerungWahl({
+    jetzt: new Date(jetzt), startTag: "2027-01-11", stunde: 9, gesendet, gueltigBis: "2027-02-08", verlaengert: false, schritt: "vertrag" as any, zuletztDa: new Date(zuletztDa), start: start ? new Date(start) : null,
+  });
+  const vorher = "2027-01-11T09:15:00+01:00", nachher = "2027-01-11T11:00:00+01:00";
+  gleich([lage("2027-01-11T10:30:00+01:00", vorher), lage("2027-01-11T19:00:00+01:00", vorher)], [{ warten: "die Prüf-Mail ist von heute" }, { warten: "die Prüf-Mail ist von heute" }], "zuletzt vor der Prüf-Mail da: Heute kommt keine zweite Mail");
+  gleich(lage("2027-01-12T08:05:00+01:00", vorher), { art: "begonnen" }, "am nächsten Morgen: „Weiter, wo Sie aufgehört haben“");
+  gleich([lage("2027-01-11T11:30:00+01:00", nachher), lage("2027-01-11T12:30:00+01:00", nachher)], [{ warten: "ist gerade auf der Seite" }, { art: "begonnen" }], "Gegenprobe: Hat er nach der Prüf-Mail weitergemacht und bricht ab, kommt die Mail nach einer Stunde wie bisher");
+  gleich(lage("2027-01-11T10:30:00+01:00", vorher, [], null), { art: "begonnen" }, "Gegenprobe: Ohne die Uhrzeit der Prüf-Mail bleibt alles wie bisher");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

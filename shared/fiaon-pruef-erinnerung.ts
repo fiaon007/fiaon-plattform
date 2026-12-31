@@ -66,6 +66,8 @@ export interface ErinnerungStand {
   schritt: ErinnerungSchritt;
   /** Letzter Besuch oder letzte Angabe des Kunden. */
   zuletztDa: Date | null;
+  /** E-695: Wann die Prüf-Mail hinausging. */
+  start?: Date | null;
 }
 export type ErinnerungWahl = { art: ErinnerungArt } | { warten: string } | { ende: string };
 
@@ -80,7 +82,9 @@ export function erinnerungWahl(s: ErinnerungStand): ErinnerungWahl {
   if (s.gesendet.some((g) => g.tag === tag)) return { warten: "heute schon erinnert" };
   const seitDa = s.zuletztDa ? (s.jetzt.getTime() - s.zuletztDa.getTime()) / 60_000 : Infinity;
   if (seitDa < V.begonnenNachMin) return { warten: "ist gerade auf der Seite" };
-  if (rest >= 0 && s.schritt !== "start" && !schon("begonnen")) return { art: "begonnen" };
+  // E-695: War er zuletzt VOR der Prüf-Mail da, hat er heute schon Post mit seinem Link. „Weiter, wo Sie aufgehört haben“ kommt dann morgen früh.
+  const postNachBesuch = tag <= s.startTag && !!s.start && !!s.zuletztDa && s.zuletztDa < s.start;
+  if (rest >= 0 && s.schritt !== "start" && !schon("begonnen") && !postNachBesuch) return { art: "begonnen" };
   if (tag <= s.startTag) return { warten: "die Prüf-Mail ist von heute" };
   // Am letzten Tag spätestens mittags, damit ihm der Nachmittag bleibt.
   const soll = erinnerungStunde(abstand(s.startTag, tag), s.stunde);

@@ -915,7 +915,9 @@ export async function willkommenSenden(anfrageId: number, opt: { jetzt?: Date; l
     const tuer = await darfAnEmpfaenger(lage.email, EV.willkommen);
     if (!tuer.ok) return { ergebnis: await willkommenAuslassen(anfrageId, `Tür: ${tuer.grund ?? "abgelehnt"}`, lauf), grund: tuer.grund ?? "Tür" };
     const { firmaKundinAdresse } = await import("./fiaon-global-firma-post");
-    if (await firmaKundinAdresse(lage.email).catch(() => false)) return { ergebnis: await willkommenAuslassen(anfrageId, "Firmenangebots-Kundin (E-301): keine automatische Mail", lauf), grund: "E-301" };
+    // E-695: Seine eigene, noch offene Prüfungsseite (sofort auf „Prüfung starten“ getippt) hält die Mail nicht mehr auf.
+    const { eigeneOffeneSeiten } = await import("./fiaon-lead-selbst-pruefung");
+    if (await firmaKundinAdresse(lage.email, await eigeneOffeneSeiten(lage.email, lauf)).catch(() => false)) return { ergebnis: await willkommenAuslassen(anfrageId, "Firmenangebots-Kundin (E-301): keine automatische Mail", lauf), grund: "E-301" };
 
     // ── Der Tagesdeckel (Gutachten Sicherheit, Mangel 2): darüber wartet der Rest bis morgen, der Lauf meldet die Flut ──
     if (!opt.erzwingen) {
@@ -1892,7 +1894,7 @@ export async function pruefNachholPruefen(anfrageId: number, angebotId: number |
          AND LOWER(TRIM(COALESCE(CASE WHEN jsonb_typeof(kunde) = 'object' THEN kunde->>'email' WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb->>'email' END, ''))) = ${an}
       UNION ALL SELECT 1 FROM fiaon_global_auftraege WHERE LOWER(TRIM(COALESCE(email, ''))) = ${an} LIMIT 1`) as any[];
     if (v) return aus("hat schon eine Prüfung gestartet oder einen Vertrag");
-  } else if (await (await import("./fiaon-global-firma-post")).firmaKundinAdresse(an).catch(() => true)) return aus("Firmenangebots-Kundin (E-301): keine automatische Mail");
+  } else if (await (await import("./fiaon-global-firma-post")).firmaKundinAdresse(an, await (await import("./fiaon-lead-selbst-pruefung")).eigeneOffeneSeiten(an, lauf)).catch(() => true)) return aus("Firmenangebots-Kundin (E-301): keine automatische Mail");
   if (!angebotId) {
     const { selbstPruefungEignung } = await import("@shared/fiaon-lead-selbst-pruefung");
     const eig = selbstPruefungEignung({ kanal: lage.kanal, sprache: lage.sprache, land: lage.land, name: lage.name, email: an, antworten: lage.antworten, istTest: lage.istTest });

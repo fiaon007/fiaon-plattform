@@ -105,6 +105,20 @@ async function grundMerken(anfrageId: number, grund: string, lauf: Lauf): Promis
 }
 
 /**
+ * E-695 (31.12.2026): Wer im Formular sofort auf „Prüfung starten“ tippt, hat seine Seite, bevor unsere erste Mail geht. Diese offenen Seiten sind
+ * sein Weg und kein Grund, ihm nicht zu schreiben. Vorher hielt ihn die Wand E-301 für einen Bestandskunden: keine Prüf-Mail, kein Plan, keine
+ * Erinnerung. Nur Seiten aus diesem Weg und nur, solange sie offen sind. Eine Störung heißt „keine“, dann hält die Wand wie bisher.
+ */
+export async function eigeneOffeneSeiten(email: string, lauf: Lauf = sqlPool): Promise<number[]> {
+  const a = String(email ?? "").trim().toLowerCase();
+  if (!a) return [];
+  const r = (await lauf`
+    SELECT id FROM fiaon_global_angebote WHERE status = 'offen' AND erstellt_von = ${SELBST_PRUEFUNG_WER} AND fassung LIKE 'IA-KAPITAL-%-C'
+       AND LOWER(TRIM(COALESCE(CASE WHEN jsonb_typeof(kunde) = 'object' THEN kunde->>'email' WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb->>'email' END, ''))) = ${a}`.catch(() => [])) as any[];
+  return r.map((x) => Number(x.id));
+}
+
+/**
  * Die Prüfungsseite dieses Leads — vorhanden (dieselbe aus einem früheren Lauf) oder neu angelegt. Wirft nie: Jeder Grund
  * dagegen heißt „Willkommens-Mail wie bisher“ und steht an der Anfrage (fiaon_lead_weg.selbst_grund).
  */

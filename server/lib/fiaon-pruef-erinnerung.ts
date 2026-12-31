@@ -273,7 +273,7 @@ export async function erinnerungPruefen(z: Zeile, jetzt: Date, opt: { lauf?: Lau
   const geaendert = new Date((a as any).updated_at ?? 0), schritt = await schrittVon(a);
   const zuletztDa = [besuch?.am ? new Date(besuch.am) : null, schritt !== "start" && geaendert > new Date(z.start_am) ? geaendert : null].filter(Boolean).sort((x, y) => +y! - +x!)[0] ?? null;
   let bis = (a as any).gueltig_bis instanceof Date ? berlinTagStunde((a as any).gueltig_bis).tag : String((a as any).gueltig_bis).slice(0, 10);
-  const wahl = erinnerungWahl({ jetzt, startTag: berlinTagStunde(new Date(z.start_am)).tag, stunde: z.stunde, gesendet: z.gesendet, gueltigBis: bis, verlaengert: !!z.verlaengert_am, schritt, zuletztDa });
+  const wahl = erinnerungWahl({ jetzt, startTag: berlinTagStunde(new Date(z.start_am)).tag, stunde: z.stunde, gesendet: z.gesendet, gueltigBis: bis, verlaengert: !!z.verlaengert_am, schritt, zuletztDa, start: new Date(z.start_am) });
   const h = await hindernis(z, String(angebotStatusAus(a)), jetzt, lauf);
   if (h && "stopp" in h) return stopp(h.stopp);
   if ("ende" in wahl) return stopp(wahl.ende);

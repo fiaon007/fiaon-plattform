@@ -174,8 +174,11 @@ export interface NetzLage {
   whatsapp: boolean;
   /** Der Lead kennt seine Prüfungsseite: Er hat sie selbst geöffnet, oder er hat sie schon gestartet. */
   seiteBekannt: boolean;
+  /** E-695: Seine Seite ist noch offen, aber es läuft kein Erinnerungsplan dazu. Dann ist „er kennt seine Seite“ kein Kontakt. */
+  seiteOhnePlan?: boolean;
 }
-export type NetzUrteil = { greift: true; art: "ohne_weg" | "unzustellbar" } | { greift: false; grund: string };
+export type NetzArt = "ohne_weg" | "unzustellbar" | "ohne_erinnerung";
+export type NetzUrteil = { greift: true; art: NetzArt } | { greift: false; grund: string };
 
 /**
  * Braucht dieser Lead doch einen Anruf? Aufgerufen für neue Leads ab V.netzStunden nach dem Eingang. Eine Prüfungsseite, von der der
@@ -188,6 +191,7 @@ export function netzUrteil(l: NetzLage): NetzUrteil {
   if (l.whatsapp) return { greift: false, grund: "erreichbar über WhatsApp" };
   if (l.mailZurueck) return { greift: true, art: "unzustellbar" };
   if (l.mailRaus) return { greift: false, grund: "die Mail ist hinaus" };
+  if (l.seiteBekannt && l.seiteOhnePlan) return { greift: true, art: "ohne_erinnerung" };
   if (l.seiteBekannt) return { greift: false, grund: "der Lead kennt seine Prüfungsseite" };
   return { greift: true, art: "ohne_weg" };
 }
@@ -196,11 +200,17 @@ export function netzUrteil(l: NetzLage): NetzUrteil {
 export const netzTitel = (anzeige: string): string => `FIAON Global: ${anzeige}: Kontaktweg klären, bitte anrufen`;
 
 /** Warum bekam er nichts? Ein Satz aus dem Grund, den Willkommen oder Prüfungsseite hinterlassen haben. Rein. */
-export function netzGrundSatz(e: { art: "ohne_weg" | "unzustellbar"; stunden: number; vermerkt: string | null }): string {
+export function netzGrundSatz(e: { art: NetzArt; stunden: number; vermerkt: string | null }): string {
   if (e.art === "unzustellbar") return "Seine Prüf-Mail kam unzustellbar zurück, und über WhatsApp erreichen wir ihn auch nicht.";
   const warum = String(e.vermerkt ?? "").replace(/\s+/g, " ").trim().replace(/[.;:,\s]+$/, "").slice(0, 160);
+  if (e.art === "ohne_erinnerung") return `Er hat seine Prüfung selbst geöffnet, bekommt aber seit ${e.stunden} Stunden keine Nachricht von uns${warum ? ` (${warum})` : ""}.`;
   return `Seit ${e.stunden} Stunden hat er weder seine Prüfung noch eine E-Mail oder WhatsApp von uns bekommen${warum ? ` (${warum})` : ""}.`;
 }
+
+/** Was der Mensch am Telefon tun soll. Rein. */
+export const netzBitte = (art: NetzArt): string => art === "ohne_erinnerung"
+  ? "Bitte kurz anrufen und fragen, ob er bei seiner Prüfung Hilfe braucht. Seine Angaben sind gespeichert. Das Ergebnis hältst du im Firmen-Cockpit fest."
+  : "Bitte anrufen, die richtige E-Mail-Adresse erfragen und ihm seine Prüfung schicken. Das Ergebnis hältst du im Firmen-Cockpit fest.";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 4. AUFRÄUMEN DER ALTEN AUFGABEN (leadAnrufAufraeumen — nur auf Zuruf, nie von selbst)

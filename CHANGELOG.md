@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-695: Wer sofort auf „Prüfung starten“ tippt, bekommt seine Prüf-Mail und seine Erinnerungen
+- **Ausfall:** Ein Lead tippte gleich nach dem Formular auf „Prüfung starten“ und füllte fast alles aus. Danach bekam er keine E-Mail mit seinem Link, keine tägliche Erinnerung und auch keinen Anruf.
+- **Ursache:** Der Knopf legt die Prüfungsseite sofort an, die erste E-Mail geht zwanzig Minuten später. Die Schutzwand E-301 (keine automatische E-Mail an Bestandskunden) sah die neue Seite und hielt den Lead für einen Kunden. Ohne diese E-Mail beginnt der Erinnerungsplan nicht. Das Sicherheitsnetz (E-692) sah „er kennt seine Seite“ und legte deshalb keine Aufgabe an.
+- **Fix, Schutzwand:** Die eigene, noch offene Prüfungsseite eines Leads zählt für seine erste E-Mail nicht mehr. Hat er schon unterschrieben, gibt es eine zweite Seite aus dem Office oder einen Auftrag, hält die Wand wie bisher. Alle anderen Mailwege sind unverändert.
+- **Fix, Sicherheitsnetz und Wächter:** Eine offene Seite, an die niemand erinnert, gilt nicht mehr als „läuft“. Nach drei Stunden entsteht die Aufgabe „Kontaktweg klären, bitte anrufen“ mit der Bitte, bei der Prüfung zu helfen. Übersicht und Wächter nennen den Lead.
+- **Fix, nie zwei E-Mails kurz nacheinander:** War er zuletzt vor der Prüf-Mail auf der Seite, kommt „Weiter, wo Sie aufgehört haben“ erst am nächsten Morgen.
+- **Wo:** `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-global-firma-post.ts`, `server/lib/fiaon-lead-selbst-pruefung.ts` (`eigeneOffeneSeiten`), `server/lib/fiaon-lead-ohne-anruf.ts`, `shared/fiaon-lead-ohne-anruf.ts`, `shared/fiaon-pruef-erinnerung.ts`.
+- **Abnahme:** `scripts/pruef-e692-lead-ohne-anruf-db.ts` (129 grün, der ganze Weg vom Danke-Knopf bis zum Plan mit Gegenproben), `scripts/pruef-e692-lead-ohne-anruf.ts` (78 grün), dazu Selbst-Prüfung, Nachhol-Liste, Erinnerung, Weitermachen, WhatsApp, Lead-Takt und Lead-Weg grün.
+
 ## 31.12.2026 — E-692: Leads nur noch über E-Mail und WhatsApp, zuerst die Prüfung, ein Anruf nur bei Hilfe-Wunsch
 - **Ausfall:** Jeder neue Lead bekam seine Prüfung per E-Mail und WhatsApp und stand trotzdem sofort als dringende Aufgabe „bittet um einen Anruf“ da, mit einer Meldung nach 15, 60 und 120 Minuten und einem Rückruf an die Vertretung.
 - **Ursache:** Der Eingang einer Anfrage kannte nur den Weg „anrufen“. Dass die Prüfung seit E-599 und E-683 allein läuft, wusste er nicht.

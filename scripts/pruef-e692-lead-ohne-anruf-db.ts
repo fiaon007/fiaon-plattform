@@ -203,6 +203,55 @@ abschnitt("Regel 5: Sicherheitsnetz — kein Lead geht verloren");
 { const id = await eingang(23); await vorStunden(id, 4, um(12)); await q`UPDATE fiaon_anfragen SET ist_test = TRUE WHERE id = ${id}`; await O.leadNetzLauf(um(12)); gleich(await aufgabe(id), null, "ein Test-Lead löst nichts aus"); }
 { const id = await eingang(24); await vorStunden(id, 3.5, um(12)); await T.leadTaktLauf(um(12)); ok(/Kontaktweg klären/.test((await aufgabe(id))?.titel ?? ""), "das Netz läuft im vorhandenen Lauf lead_takt mit (werktags 12 Uhr)"); }
 
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("E-695: Wer sofort auf „Prüfung starten“ tippt, bekommt trotzdem seine Mail und seine Erinnerungen");
+const { selbstPruefungEignung } = await import("../shared/fiaon-lead-selbst-pruefung"), { firmaKundinAdresse } = await import("../server/lib/fiaon-global-firma-post");
+/** Der Danke-Knopf: dieselben Schritte wie GET /selbst-pruefung/bereit, dann ein Besuch auf der Seite. */
+const dankeKnopf = async (id: number) => {
+  const l = (await LP.leadLageLesen(id))!, eig = selbstPruefungEignung({ kanal: l.kanal, sprache: l.sprache, land: l.land, name: l.name, email: l.email, antworten: l.antworten, istTest: l.istTest });
+  if (!eig.ja) throw new Error(`nicht geeignet: ${eig.grund}`);
+  const s = await SP.selbstSeiteSichern(l, eig); if (!s.ok) throw new Error(`keine Seite: ${s.grund}`);
+  await q`INSERT INTO fiaon_global_angebot_aufrufe (angebot_id, am, art, intern, roboter) VALUES (${s.seite.id}, NOW(), 'seite', FALSE, FALSE)`;
+  return s.seite;
+};
+const zaehlSeiten = async (n: number) => Number(((await q`SELECT COUNT(*)::int AS n FROM fiaon_global_angebote WHERE LOWER(kunde->>'email') = ${mail(n)}`) as any[])[0].n);
+{
+  const id = await eingang(270), s = await dankeKnopf(id), r = await pruefMail(id), m = post.filter((x) => x.an === mail(270));
+  ok(r.ergebnis === "gesendet" && m.length === 1 && /Prüfung/.test(m[0]?.betreff ?? "") && String(m[0]?.html ?? "").includes(s.ref), `die Prüf-Mail geht hinaus, mit genau seiner Seite (${r.ergebnis}${r.grund ? `, ${r.grund}` : ""})`);
+  gleich(await zaehlSeiten(270), 1, "es bleibt bei einer Seite");
+  const [p] = (await q`SELECT an, stopp_am FROM fiaon_pruef_erinnerung WHERE angebot_id = ${s.id}`) as any[]; ok(p?.an === mail(270) && !p.stopp_am, "sein Erinnerungsplan läuft (jeden Tag E-Mail und WhatsApp)");
+  await vorStunden(id, 5, um(12)); await O.leadNetzLauf(um(12)); gleich(await aufgabe(id), null, "keine Anruf-Aufgabe, denn wir erreichen ihn");
+}
+{ // Die Wand E-301 bleibt für alles andere stehen.
+  const id = await eingang(271), s = await dankeKnopf(id); await q`UPDATE fiaon_global_angebote SET status = 'eingereicht' WHERE id = ${s.id}`;
+  const r = await pruefMail(id); ok(r.ergebnis === "ausgelassen" && !post.some((x) => x.an === mail(271)), `Gegenprobe: Hat er schon unterschrieben, geht keine Prüf-Mail (${r.grund})`);
+}
+{
+  const id = await eingang(272), s = await dankeKnopf(id);
+  gleich([await SP.eigeneOffeneSeiten(mail(272)), await firmaKundinAdresse(mail(272)), await firmaKundinAdresse(mail(272), [s.id])], [[s.id], true, false], "nur seine eigene offene Seite wird ausgenommen, alle anderen Wege sehen die Wand wie bisher");
+  await q`UPDATE fiaon_global_angebote SET erstellt_von = 'Pruef Vertrieb' WHERE id = ${s.id}`;
+  const r = await pruefMail(id); ok(r.ergebnis === "ausgelassen" && !post.some((x) => x.an === mail(272)), `Gegenprobe: Eine Seite aus dem Office hält die automatische Mail weiter auf (${r.grund})`);
+  // … und dann fällt er auf, statt liegen zu bleiben.
+  await vorStunden(id, 3.5, um(12)); await q`UPDATE fiaon_lead_weg SET selbst_am = ${new Date(um(12).getTime() - 3.4 * 3_600_000)} WHERE anfrage_id = ${id}`;
+  gleich([await O.pruefStandLesen({ anfrageId: id, email: mail(272), telefon: nummer(272) }, q, um(12)), (await O.leadsOhneWeg(um(13))).includes(id)], ["keine", true], "eine offene Seite ohne Erinnerung heißt nicht „läuft“, der Wächter nennt ihn");
+  await O.leadNetzLauf(um(12)); const a = await aufgabe(id);
+  ok(/: Kontaktweg klären, bitte anrufen$/.test(a?.titel ?? "") && /^Er hat seine Prüfung selbst geöffnet, bekommt aber seit 3 Stunden keine Nachricht von uns/.test(a?.text ?? "") && /Hilfe braucht/.test(a?.text ?? ""), `das Sicherheitsnetz legt die Aufgabe an: „${String(a?.text ?? "").split("\n")[0]}“`);
+  gleich((await O.leadsOhneWeg(um(13))).includes(id), false, "danach schweigt der Wächter, die Aufgabe steht");
+  await q`UPDATE fiaon_betreiber_todos SET status = 'erledigt' WHERE id = ${a?.id ?? 0}`;
+  // Seine eigene offene Seite UND eine zweite aus dem Office zur selben Adresse: Die Wand hält.
+  await q`UPDATE fiaon_global_angebote SET kunde = jsonb_set(kunde, '{email}', ${q.json(mail(270) as any)}) WHERE id = ${s.id}`;
+  const eigene = await SP.eigeneOffeneSeiten(mail(270)); gleich([eigene.length, await firmaKundinAdresse(mail(270), eigene)], [1, true], "Gegenprobe: Gibt es neben seiner eigenen noch eine Seite aus dem Office, hält die Wand");
+}
+{ // Die Nachhol-Liste geht durch dieselbe Tür.
+  const id = await eingang(273); await dankeKnopf(id);
+  const { urteil: u } = await LP.pruefNachholPruefen(id, null, um(12)); ok(u.art !== "ausgelassen", `auch die Nachhol-Liste lässt ihn durch („${u.art}“${(u as any).grund ? `, ${(u as any).grund}` : ""})`);
+}
+// Diese vier zählen für den Rest nicht mit (Tagesgrenze der Seiten, Reihe im Dialer, Startseite).
+await q`UPDATE fiaon_anfragen SET ist_test = TRUE WHERE LOWER(email) = ANY(${[270, 271, 272, 273].map(mail)}::text[])`;
+await q`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen', created_at = created_at - INTERVAL '3 days' WHERE LOWER(kunde->>'email') = ANY(${[270, 271, 272, 273].map(mail)}::text[])`;
+await q`UPDATE fiaon_firmen_leads SET status = 'erledigt' WHERE LOWER(email) = ANY(${[270, 271, 272, 273].map(mail)}::text[])`;
+
+// ═══════════════════════════════════════════════════════════════════════════
 abschnitt("Regel 6: Absage eines Gesprächs");
 /** Ein gebuchtes Lead-Gespräch zu Lead `n`, das er danach absagt. */
 const absage = async (n: number, anfrageId: number) => {

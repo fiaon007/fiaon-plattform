@@ -18,7 +18,7 @@ import { LEAD_TAKT_SCHLUESSEL, LEAD_TAKT_VORGABE as V, schalterLesen, STAND_ABSC
 import { berlinTagStunde, ERINNERUNG_VORGABE } from "@shared/fiaon-pruef-erinnerung";
 import { leadAnzeigeName, type LeadAntwort } from "@shared/fiaon-global-lead";
 import {
-  absageSatz, eingangsWeg, istRuhig, netzGrundSatz, netzTitel, netzUrteil, ohneAnrufGrund, pruefungLaeuftBis, rufWunschOffen, OHNE_ANRUF_GRUND_WA,
+  absageSatz, eingangsWeg, istRuhig, netzBitte, netzGrundSatz, netzTitel, netzUrteil, ohneAnrufGrund, pruefungLaeuftBis, rufWunschOffen, OHNE_ANRUF_GRUND_WA,
   type EingangsLage, type EingangsWeg, type LaufendePruefung, type LeadPruefStand, type OhneAnrufArt, type RufWunsch,
 } from "@shared/fiaon-lead-ohne-anruf";
 
@@ -44,6 +44,8 @@ export async function anrufNeuAn(lauf: Lauf = sqlPool): Promise<boolean> {
 interface Seite {
   id: number; ref: string; status: string; bis: string | null; email: string; tel9: string; personId: number | null;
   anfrageId: number | null; firmaId: number | null; laeuft: boolean; laeuftBis: string | null;
+  /** Es gibt eine Zeile im Erinnerungsplan. */
+  plan: boolean;
 }
 /** Wessen Seiten? Ohne Angabe: alle offenen und gerade abgelaufenen. */
 interface SeitenFrage { anfrageId?: number | null; email?: string | null; telefon?: string | null; personId?: number | null; gestartet?: boolean }
@@ -93,12 +95,13 @@ async function seitenLesen(f: SeitenFrage | null, jetzt: Date, lauf: Lauf): Prom
     return {
       id: Number(z.id), ref: String(z.angebot_ref), status: String(z.status), bis: z.bis ?? null, email: String(z.email || z.plan_an || ""), tel9: tel9(z.tel),
       personId: z.person_id ? Number(z.person_id) : null, anfrageId: z.anfrage_id ? Number(z.anfrage_id) : null, firmaId: z.firma_id ? Number(z.firma_id) : null,
-      laeuft: l.laeuft, laeuftBis: l.bis,
+      laeuft: l.laeuft, laeuftBis: l.bis, plan: !!z.plan_da,
     };
   });
 }
 
-export interface PruefungZuLead { angebotId: number; ref: string; status: string; laeuft: boolean; bis: string | null }
+/** `plan` = zu dieser Seite gibt es eine Zeile im Erinnerungsplan (laufend oder gestoppt). */
+export interface PruefungZuLead { angebotId: number; ref: string; status: string; laeuft: boolean; bis: string | null; plan: boolean }
 /**
  * Die Prüfung EINES Leads: die laufende vor einer gestarteten vor der neuesten anderen. null = er hat keine. Gilt unabhängig vom Schalter
  * (der Aufrufer entscheidet, was er daraus macht). Wirft bei einer Störung.
@@ -111,7 +114,7 @@ export async function pruefungZuLead(f: SeitenFrage, opt: { jetzt?: Date; lauf?:
   if (!s) return null;
   // „offen“ mit einem Tag in der Vergangenheit ist für den Kunden abgelaufen (die Datenbank zieht der Nachtlauf nach).
   const status = s.status === "offen" && s.bis && s.bis < heute ? "abgelaufen" : s.status;
-  return { angebotId: s.id, ref: s.ref, status, laeuft: s.laeuft, bis: s.laeuft ? s.laeuftBis : s.bis };
+  return { angebotId: s.id, ref: s.ref, status, laeuft: s.laeuft, bis: s.laeuft ? s.laeuftBis : s.bis, plan: s.plan };
 }
 
 export interface LaufendePruefungen { jeFirma: Map<number, LaufendePruefung>; jeAngebot: Map<number, LaufendePruefung> }
@@ -208,7 +211,8 @@ export async function rueckrufBitte(firmaId: number, lauf: Lauf = sqlPool): Prom
 export async function pruefStandLesen(l: { anfrageId: number; email: string; telefon: string }, lauf: Lauf = sqlPool, jetzt: Date = new Date()): Promise<LeadPruefStand> {
   try {
     const p = await pruefungZuLead({ anfrageId: l.anfrageId, email: l.email, telefon: l.telefon }, { lauf, jetzt });
-    if (p && (p.laeuft || p.status === "offen")) return "laeuft";
+    // E-695: Eine offene Seite, an die ihn niemand erinnert, läuft nicht. Vorher stand hier „läuft“, und der Lead fiel nirgends auf.
+    if (p && (p.laeuft || (p.status === "offen" && p.plan))) return "laeuft";
     if (p && (p.status === "eingereicht" || p.status === "angenommen")) return "gestartet";
     const [t] = (await lauf`SELECT ohne_anruf_am, anruf_ab, t1_grund FROM fiaon_lead_takt WHERE anfrage_id = ${l.anfrageId}`) as any[];
     if (!t?.ohne_anruf_am || t.anruf_ab) return "keine";
@@ -229,8 +233,8 @@ export async function leadAufgabenStand(anfrageId: number, lauf: Lauf = sqlPool)
 }
 
 /**
- * Neue Leads der letzten drei Tage, um die sich niemand kümmert: keine Prüfung, nie eine Aufgabe, kein Gespräch, kein Anruf. Eine Stunde
- * länger als das Sicherheitsnetz — was es auffängt, ist hier schon versorgt. Schalter AN = leer. Wirft bei einer Störung.
+ * Neue Leads der letzten drei Tage, um die sich niemand kümmert: keine Prüfung (oder eine offene ohne Erinnerungsplan, E-695), nie eine Aufgabe,
+ * kein Gespräch, kein Anruf. Eine Stunde länger als das Sicherheitsnetz — was es auffängt, ist hier schon versorgt. Schalter AN = leer. Wirft bei einer Störung.
  */
 export async function leadsOhneWeg(jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<number[]> {
   if (await anrufNeuAn(lauf)) return [];
@@ -241,7 +245,8 @@ export async function leadsOhneWeg(jetzt: Date = new Date(), lauf: Lauf = sqlPoo
     SELECT a.id FROM fiaon_anfragen a LEFT JOIN fiaon_lead_takt tk ON tk.anfrage_id = a.id LEFT JOIN fiaon_lead_weg w ON w.anfrage_id = a.id
      WHERE a.art = 'global' AND NOT COALESCE(a.ist_test, FALSE) AND COALESCE(a.status, 'neu') IN ('neu', 'in_arbeit')
        AND a.created_at <= ${jetzt}::timestamptz - ${V.netzStunden + 1}::int * INTERVAL '1 hour' AND a.created_at > ${jetzt}::timestamptz - INTERVAL '3 days'
-       AND a.created_at >= ${ab ?? new Date(0).toISOString()}::timestamptz AND w.selbst_angebot_id IS NULL AND tk.abgesagt_am IS NULL
+       AND a.created_at >= ${ab ?? new Date(0).toISOString()}::timestamptz AND tk.abgesagt_am IS NULL
+       AND (w.selbst_angebot_id IS NULL OR NOT EXISTS (SELECT 1 FROM fiaon_pruef_erinnerung e WHERE e.angebot_id = w.selbst_angebot_id))
        AND NOT EXISTS (SELECT 1 FROM fiaon_betreiber_todos t WHERE t.schluessel IN ('global-anfrage:' || a.id, 'global-rueckruf:' || a.id, 'global-antwort:' || a.id))
      ORDER BY a.id DESC LIMIT 20`) as any[];
   const ohne: number[] = [];
@@ -446,7 +451,8 @@ const KONTAKT_MAILS = ["global_lead_pruefmail", "global_lead_willkommen", "globa
 
 /**
  * Wen haben wir nicht erreicht? Neue Leads ohne jede Aufgabe, deren Eingang mindestens V.netzStunden her ist: kein Termin, keine Mail, kein
- * WhatsApp, die Prüfungsseite nie geöffnet — oder die Mail kam zurück. Einmal je Lead (netz_am), derselbe Aufgaben-Schlüssel wie am Eingang.
+ * WhatsApp, die Prüfungsseite nie geöffnet — oder die Mail kam zurück, oder er hat seine Seite offen und es läuft keine Erinnerung dazu (E-695).
+ * Einmal je Lead (netz_am), derselbe Aufgaben-Schlüssel wie am Eingang.
  * Gibt die Zahl der neuen Aufgaben zurück. Wirft nie je Lead.
  */
 export async function leadNetzLauf(jetzt: Date = new Date(), lauf: Lauf = sqlPool, ab: string | null = null): Promise<number> {
@@ -492,10 +498,11 @@ async function netzPruefen(anfrageId: number, jetzt: Date, lauf: Lauf): Promise<
   const seiten = await seitenLesen({ anfrageId, email: l.email, telefon: l.telefon, gestartet: true }, jetzt, lauf);
   const [auf] = seiten.length ? (await lauf`
     SELECT 1 AS ja FROM fiaon_global_angebot_aufrufe WHERE angebot_id = ANY(${seiten.map((s) => s.id)}::int[]) AND NOT intern AND NOT roboter LIMIT 1`.catch(() => [])) as any[] : [];
+  const gestartet = seiten.some((s) => s.status === "eingereicht" || s.status === "angenommen");
   const urteil = netzUrteil({
     ausgenommen, aufgabe: !!l.auftrag || !!l.rueckruf, gespraech: l.terminGebucht || l.gefuehrt || l.anrufeN > 0 || !!l.selbst,
     mailRaus: !!w?.willkommen_am || Number(m?.raus) > 0, mailZurueck: !!r || Number(m?.zurueck) > 0 || w?.stopp_grund === "unzustellbar",
-    whatsapp: !!wa, seiteBekannt: !!auf || seiten.some((s) => s.status === "eingereicht" || s.status === "angenommen"),
+    whatsapp: !!wa, seiteBekannt: !!auf || gestartet, seiteOhnePlan: !gestartet && seiten.some((s) => s.status === "offen") && !seiten.some((s) => s.laeuft),
   });
   if (!urteil.greift) return false;
   const satz = netzGrundSatz({ art: urteil.art, stunden: Math.max(V.netzStunden, Math.floor((jetzt.getTime() - l.eingangAm.getTime()) / STUNDE_MS)), vermerkt: w?.willkommen_grund ?? w?.selbst_grund ?? null });
@@ -511,7 +518,7 @@ async function netzPruefen(anfrageId: number, jetzt: Date, lauf: Lauf): Promise<
   try {
     const neu = await anrufAufgabeSichern({
       anfrageId, firmaId: l.firmaId, titel: netzTitel(leadAnzeigeName(l.firmaRoh, l.name)), meldung: "auftrag",
-      text: [satz, `Telefon: ${l.telefon || "—"} · E-Mail: ${l.email || "—"}`, "Bitte anrufen, die richtige E-Mail-Adresse erfragen und ihm seine Prüfung schicken. Das Ergebnis hältst du im Firmen-Cockpit fest."].join("\n"),
+      text: [satz, `Telefon: ${l.telefon || "—"} · E-Mail: ${l.email || "—"}`, netzBitte(urteil.art)].join("\n"),
       anlass: "Sicherheitsnetz: Unsere Nachrichten erreichen diesen Lead nicht (E-692).",
     }, lauf);
     if (neu) await (await import("./fiaon-global-lead-post")).leadCockpitZeile(l.firmaId, "anruf_noetig", `Kontaktweg klären: ${satz} Die Aufgabe zum Anrufen steht.`, lauf);

@@ -53,7 +53,9 @@ export function istFirmenAkte(akte: { bestaetigungen?: unknown } | null | undefi
 // (zurueckgezogen mit Prüfvermerk) — während und nach der Prüfung schweigen Mara und die Automatik. „strpos“ ohne Anführungszeichen
 // trifft auch schalter als JSON-Text (E-238). Die Pflichtmails der Prüfung gehen über freitextSenden an der Wand vorbei.
 // E-550 (07.12.2026): ebenso nach einer Anfrage (Prüfung vor dem Auftrag), deren Angebot geschlossen ist (zurueckgezogen mit pruefAnfrage).
-export async function firmaKundinAdresse(email: string): Promise<boolean> {
+// E-695 (31.12.2026): `ohne` nimmt genau diese Seiten aus. Nur der Lead-Weg nutzt es, für die eigene, noch offene Prüfungsseite eines Leads
+// (eigeneOffeneSeiten). Alles andere zur selben Adresse hält die Wand weiter an.
+export async function firmaKundinAdresse(email: string, ohne: readonly number[] = []): Promise<boolean> {
   const a = String(email || "").trim().toLowerCase();
   if (!a || !process.env.DATABASE_URL) return false;
   const { sqlPool } = await import("./db-pool");
@@ -63,6 +65,7 @@ export async function firmaKundinAdresse(email: string): Promise<boolean> {
     SELECT 1 AS treffer FROM fiaon_global_angebote
      WHERE (fassung LIKE 'IA-FIRMA-%' OR fassung LIKE 'IA-KAPITAL-%') AND (status IN ('offen', 'abgelaufen', 'angenommen', 'eingereicht') OR (status = 'zurueckgezogen' AND (strpos(schalter::text, 'pruefung') > 0 OR strpos(schalter::text, 'pruefAnfrage') > 0)))
        AND LOWER(TRIM(COALESCE(kunde->>'email', CASE WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb ->> 'email' END, ''))) = ${a}
+       AND NOT (id = ANY(${[...ohne]}::int[]))
      LIMIT 1`) as any[];
   if (x) return true;
   if (!t.akten) return false;

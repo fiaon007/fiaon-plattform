@@ -19,6 +19,7 @@
 // Abfrage lassen die Wände durch wie die übrigen Wände an diesen Türen — und schreiben es ins Log.
 // ═══════════════════════════════════════════════════════════════════════════
 import { KONTO_MAILS } from "@shared/fiaon-global-konto";
+import { KUNDENDATEN_AN_MITARBEITER } from "./fiaon-gesperrt-mail";
 // Die Datenbank wird erst in der Abfrage geladen — istFirmenAkte und globalAutomatik bleiben rein (Prüfstände ohne DB,
 // der Zahlungstakt importiert diese Datei).
 
@@ -87,6 +88,44 @@ export async function firmaKundinAdresse(email: string): Promise<boolean> {
      WHERE r.art = 'auftrag' AND r.entfernt_am IS NULL AND ko.email = ${a} AND (g.bestaetigungen->>'firmenangebot') = 'true'
      LIMIT 1`) as any[];
   return !!w;
+}
+
+// ── E-693 (31.12.2026): WAS TROTZ DER WAND HINAUSGEHT ───────────────────────
+// Zwei Löcher, beide erst sichtbar, seit jeder Lead eine eigene Prüfungsseite hat:
+//   1. Post ans eigene Team. Seit dem 17.12. bekam eine Mitarbeiterin keine einzige Aufgaben-Mail mehr: Ihre Adresse stand als Kundin auf
+//      einer Test-Prüfungsseite, und die Wand hielt sie damit für die Kundin. Diese Ereignisse gehen nur an Mitarbeiter, die Frage
+//      „ist das eine Kundin?“ stellt sich dort nicht. Kundenpost an dieselbe Adresse bleibt gesperrt.
+//   2. Die Bestätigung und die Erinnerung zu einem Gespräch, das der Lead selbst gebucht hat. Wer nur eine offene (oder abgelaufene)
+//      Prüfungsseite hat, ist noch keine Kundin eines Firmenangebots; ohne diese Mails wüsste er nicht, dass seine Zeit steht.
+//      Eingereicht, angenommen, ein echtes Firmenangebot oder eine Akte: wie bisher nur von Hand.
+
+/** Post, die nur an Mitarbeiter geht (Aufgaben, Rückrufe, Zugang, Auszahlung, Abrechnung). Rein. */
+export function istTeamPost(event: string): boolean {
+  const e = String(event ?? "");
+  return e.startsWith("agent_") || KUNDENDATEN_AN_MITARBEITER.has(e) || e === "commission_statement_issued" || e === "contract_signed";
+}
+
+/** Mails zu einem Gespräch, das der Lead selbst gebucht hat. */
+export const GESPRAECH_POST: ReadonlySet<string> = new Set(["global_termin", "global_termin_erinnerung", "global_termin_kurz", "global_termin_absage"]);
+
+/** Hat diese Adresse NUR offene oder abgelaufene Prüfungsseiten (kein Firmenangebot, nichts eingereicht oder angenommen, keine Akte)? */
+export async function nurPruefungsLead(email: string): Promise<boolean> {
+  const a = String(email || "").trim().toLowerCase();
+  if (!a || !process.env.DATABASE_URL) return false;
+  const { sqlPool } = await import("./db-pool");
+  const [t] = (await sqlPool`SELECT to_regclass('public.fiaon_global_angebote') AS angebote, to_regclass('public.fiaon_global_auftraege') AS akten`) as any[];
+  if (!t?.angebote) return false;
+  const [x] = (await sqlPool`
+    SELECT COUNT(*) FILTER (WHERE fassung LIKE 'IA-KAPITAL-%' AND status IN ('offen', 'abgelaufen'))::int AS lead,
+           COUNT(*) FILTER (WHERE fassung LIKE 'IA-FIRMA-%' OR status IN ('angenommen', 'eingereicht')
+             OR (status = 'zurueckgezogen' AND (strpos(schalter::text, 'pruefung') > 0 OR strpos(schalter::text, 'pruefAnfrage') > 0)))::int AS mehr
+      FROM fiaon_global_angebote
+     WHERE (fassung LIKE 'IA-FIRMA-%' OR fassung LIKE 'IA-KAPITAL-%')
+       AND LOWER(TRIM(COALESCE(kunde->>'email', CASE WHEN jsonb_typeof(kunde) = 'string' THEN (kunde #>> '{}')::jsonb ->> 'email' END, ''))) = ${a}`) as any[];
+  if (!(Number(x?.lead) > 0) || Number(x?.mehr) > 0) return false;
+  if (!t.akten) return true;
+  const [y] = (await sqlPool`SELECT 1 AS treffer FROM fiaon_global_auftraege g WHERE LOWER(TRIM(COALESCE(g.email, ''))) = ${a} LIMIT 1`) as any[];
+  return !y;
 }
 
 // ── E-350 (14.10.2026): AUCH MARA ANTWORTET NIE AUTOMATISCH ─────────────────

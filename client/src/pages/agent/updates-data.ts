@@ -84,6 +84,19 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-693 (31.12.2026): Aufgaben-Mails und Terminbestätigungen kommen wieder an.
+    id: "2026-12-31-e693-aufgaben-mails",
+    date: "2026-12-31",
+    category: "Behoben",
+    title: "Aufgaben-Mails kommen wieder bei allen im Team an",
+    summary:
+      "Bei einer Person im Team kamen seit dem 17.12. keine E-Mails zu neuen Aufgaben und Rückrufen an. Das ist behoben.",
+    changes: [
+      "Jede neue Aufgabe und jeder fällige Rückruf meldet sich wieder per E-Mail.",
+      "Bucht ein Interessent mit eigener Prüfungsseite ein Gespräch, bekommt er wieder die Bestätigung und die Erinnerung.",
+    ],
+  },
+  {
     // E-690 (31.12.2026): Konto-Hilfe, jedes Feld im Antrag mit einem Klick erklärt.
     id: "2026-12-31-e690-konto-hilfe",
     date: "2026-12-31",

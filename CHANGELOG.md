@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-693: Aufgaben-Mails kommen beim Team wieder an, Terminbestätigungen auch bei Leads mit Prüfungsseite
+- **Ausfall:** Eine Person im Team bekam seit dem 17.12. keine E-Mail zu neuen Aufgaben und Rückrufen mehr. Außerdem bekam ein Lead mit eigener Prüfungsseite keine Bestätigung und keine Erinnerung, wenn er selbst ein Gespräch gebucht hatte.
+- **Ursache:** Die Wand E-301 („keine automatische Mail an die Kundin eines Firmenangebots“) erkennt die Kundin an der Adresse. Die Team-Adresse stand auf einer Test-Prüfungsseite und galt damit als Kundin. Und seit jeder Lead eine Prüfungsseite hat, galt auch jeder Lead als Kundin.
+- **Fix:** Post, die nur ans Team geht (`istTeamPost`), überspringt die Frage. Bestätigung, Erinnerung und Absage eines Gesprächs gehen an Leads, die nur eine offene oder abgelaufene Prüfungsseite haben (`nurPruefungsLead`). Eingereicht, angenommen, Firmenangebot oder Akte: weiter nur von Hand. Kundenpost an eine Team-Adresse bleibt gesperrt.
+- **Abnahme:** `scripts/pruef-e693-team-post.ts` (36 grün, mit Gegenproben), vite build, tsc 183.
+- **Wo:** `server/lib/fiaon-global-firma-post.ts`, `server/make-webhook.ts`.
+
 ## 31.12.2026 — E-690: Konto-Hilfe, jedes Feld im Antrag für US-Konto und Kreditkarte mit einem Klick erklärt
 - **Ausfall:** Blieb ein Kunde im englischen Antrag für das US-Konto oder die Kreditkarte an einem Feld hängen, musste das Team die Erklärung jedes Mal selbst suchen, übersetzen und tippen. Die häufigste Verwechslung waren die zwei Adressen: Firma und Person.
 - **Ursache:** Die Plattform schickte nur die E-Mail mit Link und Firmendaten (E-606). Was in den einzelnen Feldern gemeint ist, stand nirgends.

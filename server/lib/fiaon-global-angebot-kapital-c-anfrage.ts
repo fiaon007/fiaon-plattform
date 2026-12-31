@@ -23,6 +23,8 @@ import { sqlPool } from "./db-pool";
 import { berlinToday } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
 import { angebotLesen, angebotStatusAus, angebotTokenErzeugen, angebotKundenPfad, angebotTokenPruefen, verlaufAngebot, type AngebotZeile, type AnnahmeKontext } from "./fiaon-global-angebot";
+import { pruefDatenDerZeile } from "./fiaon-pruef-daten";
+import { pruefDatenZeilen } from "@shared/fiaon-pruef-phasen";
 import { GLOBAL_ROLLEN } from "@shared/fiaon-global";
 import { istKapitalCFassung, kapitalTag } from "@shared/fiaon-global-angebot-kapital";
 import { plusTageIso } from "@shared/fiaon-global-angebot-firma";
@@ -143,17 +145,24 @@ async function anfrageVorgespraech(z: AngebotZeile, d: KapitalCDaten, a: Kapital
   try {
     const V = await import("./fiaon-global-pruef-vorgespraech");
     const S = await import("@shared/fiaon-global-pruef-vorgespraech");
-    const vg = await V.vorgespraechLesen(d.kunde.email);
+    const { whatsappLesen } = await import("./fiaon-global-pruef-whatsapp");
+    const pd = pruefDatenDerZeile(z);
+    // E-681: dazu Chat, Bildunterschriften und PDFs aus WhatsApp und seine Angaben aus der Prüfung.
+    const [vg, wa] = await Promise.all([
+      V.vorgespraechLesen(d.kunde.email),
+      whatsappLesen({ telefon: d.kunde.telefon, land: d.kunde.land, handy: pd?.handy?.bestaetigtAm ? pd.handy.nummer : null }),
+    ]);
     const par = d.parameter;
     const jahre = a.wahl.laufzeitJahre;
     const e = await V.pruefEinschaetzung({
       name: kapitalCName(d.kunde) || d.ref, land: String((d.kunde as { land?: unknown }).land ?? ""),
       rahmenUsd: a.rahmenUsd ?? kapitalCRahmenUsd(par),
       laufzeit: jahre && kapitalCLaufzeitGueltig(jahre, par) ? kapitalCLaufzeitSatz(par, jahre) : "",
-      gesellschaft: a.wahl.llc.wunsch ?? "", vorgespraech: vg,
+      gesellschaft: a.wahl.llc.wunsch ?? "", vorgespraech: vg, whatsapp: wa,
+      angaben: pd ? pruefDatenZeilen({ vorhaben: pd.vorhaben, zahlen: pd.zahlen, leistungen: pd.leistungen }) : [],
     });
-    const zeilen = S.pruefZeilen(vg, e);
-    await verlaufAngebot(Number(z.id), SYSTEM, `Einschätzung vor der Prüfung (${e.quelle === "ki" ? "KI" : "Regel, ohne KI"}): ${e.ampel.toUpperCase()} — ${e.satz} · Vorgespräch: ${vg.notizen.length} Notiz(en)${vg.firmaId ? ` (Karte ${vg.firmaId})` : ""}.`).catch(() => {});
+    const zeilen = S.pruefZeilen(vg, e, wa);
+    await verlaufAngebot(Number(z.id), SYSTEM, `Einschätzung vor der Prüfung (${e.quelle === "ki" ? "KI" : "Regel, ohne KI"}): ${e.ampel.toUpperCase()} — ${e.satz} · Vorgespräch: ${vg.notizen.length} Notiz(en)${vg.firmaId ? ` (Karte ${vg.firmaId})` : ""} · ${S.pruefVerlaufZusatz(e, wa)}.`).catch(() => {});
     const [t] = (await sqlPool`SELECT id FROM fiaon_betreiber_todos WHERE schluessel = ${schluesselAufgabe(d.ref)} LIMIT 1`.catch(() => [])) as any[];
     if (t) {
       const { auftragBeitrag } = await import("./fiaon-auftraege");

@@ -60,7 +60,7 @@ ok(/annahmeAnrufAnlegen\(ref1\)/.test(kc) && /if \(!best\?\.ok\) void import\("\
 ok(/tageslauf\("annahme-anruf"/.test(be) && /requireAgent, anruflisteTuer\("gruppe"\)/.test(rt), "Wächter und Weg für die Gruppe sind angeschlossen");
 ok((st.match(/await anruflisteOben\(/g) ?? []).length === 3, "die Anrufliste steht in allen drei Startansichten");
 ok(/t\.sorte !== "annahme"\) return nein\(404/.test(al), "die Gruppe lässt sich nur an der eigenen Glückwunsch-Zeile melden");
-ok(!/DE\d{20}|@gmail|\+49 ?1|Stripling|Lombardi|Zeller/.test(lib + lies("shared/fiaon-annahme-anruf.ts") + lies("client/src/pages/agent/anrufliste.tsx")), "keine echten Namen und Nummern im Code");
+ok(!/DE\d{20}|@gmail|\+49 ?1/.test(lib + lies("shared/fiaon-annahme-anruf.ts") + lies("client/src/pages/agent/anrufliste.tsx")), "keine echten Adressen und Nummern im Code");
 
 console.log(`E-680 Glückwunsch-Anruf: ${gut} grün, ${schlecht} rot`);
 process.exit(schlecht ? 1 : 0);

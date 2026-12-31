@@ -67,11 +67,14 @@ export async function pdfSeiten(buf: Buffer): Promise<number> {
  * pdfjs liefert Textstücke mit Positionen. Sie werden mit Leerzeichen verbunden;
  * für unsere Fragen („kommt das Wort vor", „wie oft") genügt das. Eine echte
  * Spalten- und Zeilenrekonstruktion wäre mehr Aufwand als Nutzen.
+ *
+ * `maxSeiten` (E-681): nur die ersten Seiten lesen — für Dateien, die ein Kunde schickt (ein 900-Seiten-PDF soll den Server nicht aufhalten).
  */
-export async function pdfTextJeSeite(buf: Buffer): Promise<string[]> {
+export async function pdfTextJeSeite(buf: Buffer, maxSeiten?: number): Promise<string[]> {
   const doc = await dokument(buf);
   const seiten: string[] = [];
-  for (let i = 1; i <= doc.numPages; i++) {
+  const bis = maxSeiten && maxSeiten > 0 ? Math.min(Number(doc.numPages), maxSeiten) : Number(doc.numPages);
+  for (let i = 1; i <= bis; i++) {
     const seite = await doc.getPage(i);
     const inhalt = await seite.getTextContent();
     const text = (inhalt.items as any[])

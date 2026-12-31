@@ -1893,6 +1893,7 @@ function kapitalCGewaehlt(d: KapitalCDaten, w: ReturnType<typeof kapitalCWahlAus
   ].join(" · ");
 }
 /**
+ * E-681: dazu, was der Kunde per WhatsApp geschickt hat (Chat, Bildunterschriften, PDFs), und seine Angaben aus der Prüfung.
  * E-570: Einschätzung vor der Prüfung — Formular-Antworten und Notizen aus der Cockpit-Karte (Vorgespräch), dazu die KI (oder die
  * Regel, wenn die KI pausiert). Die Zeilen gehen in die Mail „Zur Prüfung“; der Verlauf und die Prüf-Aufgabe bekommen sie auch. Wirft nie.
  */
@@ -1900,14 +1901,20 @@ async function kapitalCPruefVorgespraech(z: AngebotZeile, d: KapitalCDaten, w: R
   try {
     const V = await import("./fiaon-global-pruef-vorgespraech");
     const S = await import("@shared/fiaon-global-pruef-vorgespraech");
-    const vg = await V.vorgespraechLesen(d.kunde.email);
+    const { whatsappLesen } = await import("./fiaon-global-pruef-whatsapp");
+    const pd = pruefDatenAus(json<Record<string, unknown>>(z.schalter, {}));
+    const [vg, wa] = await Promise.all([
+      V.vorgespraechLesen(d.kunde.email),
+      whatsappLesen({ telefon: d.kunde.telefon, land: d.kunde.land, handy: pd?.handy?.bestaetigtAm ? pd.handy.nummer : null }),
+    ]);
     const e = await V.pruefEinschaetzung({
       name: kapitalCName(d.kunde) || d.ref, land: String((d.kunde as any).land ?? ""), rahmenUsd: kapitalCRahmenUsd(d.parameter),
       laufzeit: w && kapitalCLaufzeitGueltig(w.laufzeitJahre, d.parameter) ? kapitalCLaufzeitSatz(d.parameter, w.laufzeitJahre) : "",
-      gesellschaft: w?.llc.wunsch ?? "", vorgespraech: vg,
+      gesellschaft: w?.llc.wunsch ?? "", vorgespraech: vg, whatsapp: wa,
+      angaben: pd ? pruefDatenZeilen({ vorhaben: pd.vorhaben, zahlen: pd.zahlen, leistungen: pd.leistungen }) : [],
     });
-    const zeilen = S.pruefZeilen(vg, e);
-    await verlaufAngebot(Number(z.id), PRUEF_SYSTEM, `Einschätzung vor der Prüfung (${e.quelle === "ki" ? "KI" : "Regel, ohne KI"}): ${e.ampel.toUpperCase()} — ${e.satz} · Vorgespräch: ${vg.notizen.length} Notiz(en)${vg.firmaId ? ` (Karte K${vg.firmaId})` : ""}.`).catch(() => {});
+    const zeilen = S.pruefZeilen(vg, e, wa);
+    await verlaufAngebot(Number(z.id), PRUEF_SYSTEM, `Einschätzung vor der Prüfung (${e.quelle === "ki" ? "KI" : "Regel, ohne KI"}): ${e.ampel.toUpperCase()} — ${e.satz} · Vorgespräch: ${vg.notizen.length} Notiz(en)${vg.firmaId ? ` (Karte K${vg.firmaId})` : ""} · ${S.pruefVerlaufZusatz(e, wa)}.`).catch(() => {});
     const [t] = (await sqlPool`SELECT id FROM fiaon_betreiber_todos WHERE schluessel = ${`global:${d.ref}:kapital-pruefen`} LIMIT 1`.catch(() => [])) as any[];
     if (t) {
       const { auftragBeitrag } = await import("./fiaon-auftraege");

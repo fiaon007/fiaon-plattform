@@ -166,6 +166,8 @@ const ZUORDNUNG: Readonly<Record<string, KasseBereich>> = {
   "mara-business": "menschen",
   // E-599 (18.12.2026): der persönliche Satz zur Firma in der Prüf-Mail an einen Lead — ein Mensch hat uns gerade angefragt.
   "lead-pruefmail": "menschen",
+  // E-681 (31.12.2026): die Einschätzung vor Justins Annahme — ein Kunde hat unterschrieben und wartet. Eigener Tagesdeckel (3 $, PRUEF_DECKEL_USD).
+  "global-pruefung": "menschen",
   // E-611 (21.12.2026): Justins Telefonate mit Business-Leads auswerten — er hat eben mit dem Menschen gesprochen, Ergebnis und Rückruf
   // dürfen nicht hinter der Vorbereitung warten. Ein Aufruf je Gespräch (höchstens zwei, wenn eine Mail nachgebessert wird).
   "global-dialer": "menschen",

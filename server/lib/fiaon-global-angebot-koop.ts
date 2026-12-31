@@ -358,7 +358,17 @@ export async function koopNacharbeit(id: number): Promise<void> {
      WHERE id = ${id} AND bestaetigung_mail_am IS NULL RETURNING id`) as any[];
   if (!marke) return;
   await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name, art: "Kooperationsvertrag", betrag: modell === "platz" ? `heute nichts (Partnerplatz ${koopEur(par.preisCents)} netto im Monat ab dem Ersten des Folgemonats)` : modell === "abschluss" ? `heute nichts (${koopEur(par.preisCents)} / ${koopEur(par.zweitCents)} netto je gemeldetem Abschluss)` : `heute nichts (${koopEur(par.preisCents)} netto je Kontakt, Abrechnung zum Monatsende)`, zeilen }))
+    .then((A) => A.annahmeMelden({
+      ref: d.ref, name, art: "Kooperationsvertrag", jetzt: null,
+      spaeter: [modell === "platz" ? { betrag: `${koopEur(par.preisCents)} netto im Monat`, wann: "ab dem Ersten des Folgemonats" }
+        : modell === "abschluss" ? { betrag: `${koopEur(par.preisCents)} oder ${koopEur(par.zweitCents)} netto je Abschluss`, wann: "Rechnung zum Monatsende" }
+        : { betrag: `${koopEur(par.preisCents)} netto je Kontakt`, wann: "Rechnung zum Monatsende" }],
+      daten: [
+        { label: "Bereich", wert: KOOP_BEREICH[par.bereich].name }, { label: "Region", wert: modell === "platz" ? par.region : null },
+        { label: "Kontakte je Woche", wert: modell === "kontakt" && w?.wunschWoche ? String(w.wunschWoche) : null },
+      ],
+      ohneMail: "Der Partner bekommt seinen Partnerbereich automatisch per E-Mail. Den Vertrag schicke bitte selbst.",
+    }))
     .then((s) => console.log(`[FIAON-KOOP] ${d.ref}: Annahme — ${s}`))
     .catch((e) => console.error(`[FIAON-KOOP] ${d.ref}: Annahme-Mail an Justin:`, e));
 }
@@ -386,7 +396,11 @@ async function koopNacharbeitEmpfehlung(z: AngebotZeile, d: KoopDaten): Promise<
      WHERE id = ${Number(z.id)} AND bestaetigung_mail_am IS NULL RETURNING id`) as any[];
   if (!marke) return;
   await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name, art: "Kooperationsvertrag", betrag: `nichts fällig (Empfehlungs-Vereinbarung: ${satz} Provision per Gutschrift)`, zeilen }))
+    .then((A) => A.annahmeMelden({
+      ref: d.ref, name, art: "Kooperationsvertrag", jetzt: null,
+      daten: [{ label: "Bereich", wert: "Empfehlungspartner" }, { label: "Provision", wert: `${satz} auf Zahlungen der ersten ${KOOP_PROVISION_MONATE} Monate` }],
+      ohneMail: "Der Partner bekommt den Link zu seiner Partnerseite automatisch per E-Mail.",
+    }))
     .then((s) => console.log(`[FIAON-KOOP] ${d.ref}: Annahme — ${s}`))
     .catch((e) => console.error(`[FIAON-KOOP] ${d.ref}: Annahme-Mail an Justin:`, e));
 }

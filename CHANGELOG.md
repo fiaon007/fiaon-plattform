@@ -14,6 +14,23 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Abnahme:** `scripts/pruef-e690-konto-hilfe.ts` (Texte, Wortwand, verbotene Felder), `scripts/pruef-e690-konto-hilfe-db.ts` (Versand mit Attrappe, erfundener Kunde), `scripts/pruef-e606-konto-mail.ts`, Rechner und Handy angesehen, vite build, tsc 183.
 - **Wo:** `shared/fiaon-konto-felder.ts`, `server/lib/fiaon-konto-hilfe.ts`, `server/routes/fiaon-global-bereich.ts`, `server/routes/fiaon-chef-global.ts`, `client/src/components/global/KontoHilfe.tsx`, `client/src/styles/konto-hilfe.css`, eingebaut in `client/src/pages/agent/global-akte.tsx` und `client/src/components/admin/ChefGlobalKunden.tsx`.
 
+## 31.12.2026 — E-691: Links in WhatsApp-Nachrichten lassen sich anklicken, neuer Wortlaut für den Glückwunsch-Anruf
+- **Ausfall:** Im WhatsApp-Raum stand ein Link in einer Nachricht nur als Text da. Wer ihn öffnen wollte, musste ihn von Hand kopieren.
+- **Ursache:** Die Blase gab den Text der Nachricht unverändert aus, Adressen erkannte sie nicht.
+- **Fix, Links:** Adressen mit http, https, www oder fiaon.com sind jetzt unterstrichen und öffnen einen neuen Tab, im Office und im Chefbüro. Ein Punkt oder eine Klammer am Satzende gehört nicht zur Adresse. Bei Nachrichten vom Kunden nennt der Hinweis, auf welche Seite der Link führt. Öffnet jemand aus dem Team eine Prüfungsseite, zählt das weiter nicht als Besuch des Kunden.
+- **Fix, Anruf (Nachtrag zu E-688, Wortlaut der Geschäftsleitung):** Der Leitfaden bittet freundlich um die Überweisung und fragt „Für wann darf ich der Buchhaltung melden, dass die Zahlung eingeht?“. Die nächsten Schritte sind ein Satz: „Während Sie die Zahlung tätigen, leiten wir bereits alles für Sie ein.“ Neu ist auch, wie der Kunde in sein Portal kommt. Die E-Mail bei „Nicht erreicht“ sagt dasselbe.
+- **Abnahme:** `scripts/pruef-wa-neubau.ts` (fünf neue Punkte), `scripts/pruef-e680-annahme-anruf.ts` (44 grün), beide Räume angesehen, vite build, tsc 183.
+- **Wo:** `client/src/components/whatsapp/wr-format.ts` (`textTeile`), `client/src/components/whatsapp/Verlauf.tsx`, `client/src/styles/whatsapp-raum.css`, `shared/fiaon-annahme-anruf.ts`.
+
+## 31.12.2026 — E-689: Jede Annahme kommt als gestaltete E-Mail zu Justin
+- **Ausfall:** Nahm FIAON oder ein Kunde einen Global-Auftrag an, bekam Justin nur eine schlichte Textmail. Betrag, Anruf, Frist und der Stand der Kundenmail standen verstreut oder gar nicht darin.
+- **Ursache:** Jede Vertragsart schrieb ihren eigenen Text. Beim Kapital-Angebot mit Prüfvorbehalt gab es dafür sogar einen zweiten Weg neben `annahmeMelden`.
+- **Fix:** Eine Stelle baut und verschickt die Mail für alle Wege: Kapital-Angebot (Klick im Chefbüro oder Annahme durch den Kunden), Individual- und Firmenangebot, Kooperations-, Begleit- und Folgevertrag. Der Selbstkauf auf der Website nutzt dieselbe Gestaltung mit seinem bisherigen Betreff.
+- **Inhalt auf einen Blick:** wer der neue Kunde ist, was jetzt und was später fällig ist, ob die Mail an den Kunden raus ist, wer ihn bis wann anruft, die zwei nächsten Schritte (Zahlung, dann Reisepass), dazu Rechnung, Vertrag und Client-ID. Ein Hauptknopf öffnet den Auftrag im Chefbüro, daneben „Anrufen“ und „WhatsApp“. Ging die Kundenmail nicht raus, steht das oben mit dem nächsten Handgriff.
+- **Sicher:** Genau eine Mail je Annahme, nur an js@fiaon.com, die alte Textmail ist ersetzt. Fehler beim Versand halten die Annahme nie auf und stehen im Mail-Protokoll. Alle anderen Mails aus dem Gerüst bleiben unverändert.
+- **Abnahme:** `scripts/pruef-e689-annahme-mail-justin.ts` (101 grün, ohne Netz), `scripts/pruef-e689-annahme-mail-db.ts` (38 grün, echter Klick und alle Vertragsarten mit erfundenen Kunden), Mail in Rechner- und Handybreite angesehen, tsc 183.
+- **Wo:** `server/lib/fiaon-annahme-mail-justin.ts`, `server/lib/fiaon-global-angebot-aufrufe.ts`, die Vertragsarten in `server/lib/fiaon-global-angebot*.ts`, `server/lib/fiaon-global-auftrag.ts`, `server/mail/geruest.ts`.
+
 ## 31.12.2026 — E-683: Die Prüfung läuft jetzt auch über WhatsApp
 - **Ausfall:** WhatsApp führte jeden Lead zum Erstgespräch statt in die Prüfung. Wer eine offene Prüfungsseite hatte, bekam auf Fragen gar keine Antwort von Mara. Eine einzige WhatsApp beendete außerdem alle Erinnerungen, auch die per E-Mail, und nach dem fünften Tag war eine Woche Stille.
 - **Ursache:** Mit der Prüfungsseite galt der Lead als Global-Kunde, und bei Kunden schweigt Mara (E-272). Der Erinnerungsplan kannte nur E-Mail und fünf Texte, die Reservierung dauert aber vierzehn Tage.

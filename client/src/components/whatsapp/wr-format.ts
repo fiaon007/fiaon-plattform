@@ -149,6 +149,34 @@ export function hakenStufe(n: { status?: string | null; zugestellt_am?: string |
   return "gesendet";
 }
 
+// ── Links im Text (E-691) ───────────────────────────────────────────────────
+/** Ein Stück der Nachricht. Mit `url` ist es ein Link; `haus` ist die Adresse, zu der er führt („fiaon.com“). */
+export interface TextTeil { text: string; url?: string; haus?: string }
+const LINK_IM_TEXT = /(?:https?:\/\/|www\.|fiaon\.com\/)[^\s<>"„“”«»]+/gi;
+
+/**
+ * Zerlegt eine Nachricht in Text und Links, wie WhatsApp sie zeigt. Rein, wirft nie; aneinandergesetzt ergibt sich wieder genau der Text.
+ * Nur http und https werden zu Links. Satzzeichen am Ende gehören zum Satz, nicht zur Adresse („… hier: https://fiaon.com/p/abc.“).
+ */
+export function textTeile(text: string | null | undefined): TextTeil[] {
+  const t = String(text ?? ""); const teile: TextTeil[] = []; let ab = 0;
+  LINK_IM_TEXT.lastIndex = 0;
+  for (let m = LINK_IM_TEXT.exec(t); m; m = LINK_IM_TEXT.exec(t)) {
+    // Mitten im Wort oder in einer E-Mail-Adresse ist es kein Link („js@fiaon.com/…“, „wwwwww.x“).
+    if (m.index > 0 && /[\w@./-]/.test(t.charAt(m.index - 1))) continue;
+    let roh = m[0];
+    while (/[)\].,;:!?'’*~]$/.test(roh) && !(roh.endsWith(")") && roh.split("(").length >= roh.split(")").length)) roh = roh.slice(0, -1);
+    let ziel: URL;
+    try { ziel = new URL(/^https?:/i.test(roh) ? roh : `https://${roh}`); } catch { continue; }
+    if (!/^https?:$/.test(ziel.protocol) || ziel.username || !/^[^.]+(\.[^.]+)+$/.test(ziel.hostname)) continue;
+    if (m.index > ab) teile.push({ text: t.slice(ab, m.index) });
+    teile.push({ text: roh, url: ziel.href, haus: ziel.hostname.replace(/^www\./, "") });
+    ab = m.index + roh.length; LINK_IM_TEXT.lastIndex = ab;
+  }
+  if (ab < t.length) teile.push({ text: t.slice(ab) });
+  return teile;
+}
+
 // ── Zeit ────────────────────────────────────────────────────────────────────
 const BERLIN = "Europe/Berlin";
 const teileFmt = new Intl.DateTimeFormat("de-DE", { timeZone: BERLIN, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

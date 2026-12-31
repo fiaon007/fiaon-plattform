@@ -444,7 +444,18 @@ export async function kapitalNacharbeit(id: number): Promise<void> {
      WHERE id = ${id} AND bestaetigung_mail_am IS NULL RETURNING id`) as any[];
   if (!marke) return;
   await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name: `${name} (${d.kunde.firma.name})`, art: "Kapital-Angebot", betrag: `${kapitalEur(par.preisCents)} netto (Rechnung sofort), ab Jahr 2 ${kapitalEur(par.jahresCents)} je Jahr`, zeilen }))
+    .then((A) => A.annahmeMelden({
+      ref: d.ref, name: `${name} (${d.kunde.firma.name})`, art: "Kapital-Angebot", jetzt: { betrag: kapitalEur(par.preisCents), wofuer: "einmaliger Festpreis, netto" },
+      spaeter: [
+        ...(kapitalMitGebuehren(d.fassung) && par.buergschaftCents > 0 ? [{ betrag: kapitalEur(par.buergschaftCents), wann: "sobald die Bürgschaft zugesagt ist" }] : []),
+        ...(kapitalMitGebuehren(d.fassung) && par.auszahlungCents > 0 ? [{ betrag: kapitalEur(par.auszahlungCents), wann: "sobald die Finanzierung ausgezahlt ist" }] : []),
+      ],
+      daten: [
+        { label: "Wunschkapital", wert: kapitalChf(par.kapitalChf) }, { label: "Neue Gesellschaft", wert: namen[0] }, { label: "Bundesstaat", wert: par.bundesstaat },
+        { label: "Jahresbetreuung", wert: `${kapitalEur(par.jahresCents)} je Jahr ab dem zweiten Jahr` },
+      ],
+      ohneMail: "Hier geht keine automatische E-Mail an den Kunden. Bitte schicke Vertrag und Rechnung heute selbst.",
+    }))
     .then((s) => console.log(`[FIAON-KAPITAL] ${d.ref}: Annahme — ${s}`))
     .catch((e) => console.error(`[FIAON-KAPITAL] ${d.ref}: Annahme-Mail an Justin:`, e));
 }

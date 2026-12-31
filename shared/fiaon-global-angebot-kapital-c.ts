@@ -2506,8 +2506,6 @@ export const KAPITAL_C_PRUEFUNG = {
     ],
     mailEingangBetreff: (e: { name: string; ref: string }) => `Zur Prüfung: ${e.name} (privat) — Kapital-Angebot ${e.ref}`,
     mailEingangSatz: (e: { name: string; ref: string; bis: string; betrag: string }) => `${e.name} (privat) hat das Kapital-Angebot ${e.ref} soeben unterschrieben und den Auftrag erteilt. Der Vertrag gilt erst mit eurer Annahme — bitte bis ${e.bis} „Auftrag annehmen“ oder „Ablehnen“ drücken. Erwartet nach der Annahme: ${e.betrag}.`,
-    mailAngenommenBetreff: (e: { wer: string; name: string; ref: string }) => `Angenommen (durch ${e.wer}): ${e.name} — Kapital-Angebot ${e.ref}`,
-    mailAngenommenSatz: (e: { wer: string; name: string; ref: string; betrag: string }) => `${e.wer} hat den Auftrag von ${e.name} (Kapital-Angebot ${e.ref}) angenommen — der Vertrag ist geschlossen. Erwartet: ${e.betrag}.`,
     // Kritik: robust (Marke statt genauer Tag) — darum sagt der Betreff die echten Tage („noch ein Tag“, wenn der Lauf erst dann kommt).
     erinnerungZweiBetreff: (e: { ref: string; name: string; rest: number }) => `${e.rest === 1 ? "Noch ein Tag" : "Noch zwei Tage"}: Kapital-Auftrag ${e.ref} von ${e.name} wartet auf deine Entscheidung`,
     erinnerungLetzterBetreff: (e: { ref: string; name: string }) => `Heute letzter Tag: Kapital-Auftrag ${e.ref} von ${e.name} — annehmen oder ablehnen`,

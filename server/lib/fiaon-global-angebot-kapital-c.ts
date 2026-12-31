@@ -46,12 +46,13 @@ import { kapitalAnnahmeMail } from "../../shared/fiaon-kapital-annahme-mail";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { kapitalRuhenLage } from "@shared/fiaon-global-angebot-kapital-ruhen";
 import { garantieAufgehobenAus, GARANTIE_AUFGEHOBEN_TEXTE } from "@shared/fiaon-global-angebot-folge";
-import { PRUEF_DATEN_SCHLUESSEL, pruefDatenAus, pruefDatenZeilen } from "@shared/fiaon-pruef-phasen";
+import { PRUEF_DATEN_SCHLUESSEL, pruefDatenAus, pruefDatenZeilen, vorhabenText } from "@shared/fiaon-pruef-phasen";
 import { telefonText } from "@shared/fiaon-angaben-aendern";
 import { sqlPool } from "./db-pool";
 import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { berlinToday } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
+import { annahmeKapitalAngaben } from "./fiaon-annahme-mail-justin";
 import { wrapFiaonDocument, htmlZuPdfMitFusszeile, docHash } from "./fiaon-html-pdf";
 import { GLOBAL_VERTRAG_CSS } from "./fiaon-global-vertrag";
 import { ANGEBOT_VERTRAG_CSS } from "./fiaon-global-angebot-vertrag";
@@ -1178,18 +1179,18 @@ async function kapitalCNacharbeitLauf(id: number, opt: { ausgeloestVon?: string;
     UPDATE fiaon_global_angebote SET bestaetigung_mail_am = NOW(), updated_at = NOW()
      WHERE id = ${id} AND bestaetigung_mail_am IS NULL RETURNING id`) as any[];
   if (!marke) return { bestaetigung: best };
-  if (pr) {
-    // E-540: Justin hat selbst angenommen — die Mail sagt „angenommen durch …“ (nicht „soeben angenommen“ durch den Kunden).
-    const wer = pr.von || "FIAON";
-    // Wie annahmeMelden: am Ende „SO HAT ER GELESEN“ (Plan 4.7, Stufe „angenommen“).
-    const v = await kapitalCJustinMail(PI.mailAngenommenBetreff({ wer, name, ref: d.ref }), [PI.mailAngenommenSatz({ wer, name, ref: d.ref, betrag: kapitalCErwartet(par, ft) }), ...zeilen, ...(await kapitalCLeseweg(d.ref))], d.ref);
-    console.log(`[FIAON-KAPITAL-C] ${d.ref}: Annahme durch FIAON — Mail an js@ ${v.ok ? "gesendet" : `nicht gesendet (${v.grund})`}`);
-    return { bestaetigung: best };
-  }
-  await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name: `${name} (privat)`, art: "Kapital-Angebot", betrag: `${kapitalEur(kapitalCHeuteCents(par, ft))} Endpreis${par.fastTrackWahl ? (ft ? " mit Fast-Track" : " ohne Fast-Track") : ""} (Rechnung mit der Annahme, zahlbar ${kapitalCZahlbar(par.zahlungszielTage)}${par.zahlungszielTage > 0 && b?.payment_due_date ? ` bis ${kapitalTag(berlinToday(new Date(b.payment_due_date)))}` : ""}), ${kapitalEur(par.erfolgCents)} ${kapitalCHonorarBeiAuszahlung(par) ? "nach Auszahlung" : kapitalCHonorarBeiBuergschaft(par) ? "mit der Bürgschaft" : "bei Eintragung"}, ab Jahr 2 ${kapitalEur(par.jahresCents)} je Jahr`, zeilen }))
-    .then((s) => console.log(`[FIAON-KAPITAL-C] ${d.ref}: Annahme — ${s}`))
+  // E-689: EINE gestaltete Mail an Justin, egal ob der Kunde auf seiner Seite oder FIAON im Chefbüro (E-540) angenommen hat.
+  const vorhaben = pruefDatenAus(json<Record<string, unknown>>(z2.schalter, {}))?.vorhaben;
+  const melden = import("./fiaon-global-angebot-aufrufe")
+    .then((A) => A.annahmeMelden({
+      ref: d.ref, name, art: "Kapital-Angebot", durch: pr ? pr.von || "FIAON" : null, passDa: !par.datenVomKunden,
+      ...annahmeKapitalAngaben(par, { llc: namen[0] ?? null, fastTrack: ft, vorhaben: vorhaben ? vorhabenText(vorhaben) : null }),
+      mailInhalt: `${pr ? "Glückwunsch, " : ""}Vertrag und Rechnung als PDF${b?.payment_reference ? ", dazu der Knopf zum Bezahlen" : ""}`, mailFehler: best.ok ? null : best.grund ?? "unbekannt",
+    }))
+    .then((s) => console.log(`[FIAON-KAPITAL-C] ${d.ref}: Annahme${pr ? " durch FIAON" : ""} — ${s}`))
     .catch((e) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Annahme-Mail an Justin:`, e));
+  // Der Klick „Auftrag annehmen“ wartet nicht auf diese Mail (Brevo darf bis zu 15 Sekunden brauchen).
+  if (!pr) await melden;
   return { bestaetigung: best };
 }
 

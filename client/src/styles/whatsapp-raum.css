@@ -428,6 +428,10 @@ button.wr-chat-person { cursor: pointer; }
 .wr-blase.mara.zipfel::before { box-shadow: none; }
 
 .wr-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* E-691: Links wie in WhatsApp — unterstrichen in der Farbe der Blase, damit sie auf jedem Grund lesbar sind. */
+.wr-text .wr-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.wr-text .wr-link:hover { text-decoration-thickness: 2px; }
+.wr-text .wr-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 3px; }
 .wr-text.gekuerzt { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
 .wr-blase.vorlage .wr-text.gekuerzt { -webkit-line-clamp: 6; }
 /* Platzhalter am Textende: hält die Zeit frei — wie bei WhatsApp steht sie neben der letzten Zeile oder darunter. */

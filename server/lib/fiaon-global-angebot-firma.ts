@@ -35,6 +35,7 @@ import { inflateSync } from "node:zlib";
 import { sqlPool } from "./db-pool";
 import { berlinToday } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
+import { annahmeGespraech } from "./fiaon-annahme-mail-justin";
 import { wrapFiaonDocument, htmlZuPdfMitFusszeile, docHash } from "./fiaon-html-pdf";
 import { GLOBAL_VERTRAG_CSS } from "./fiaon-global-vertrag";
 import { ANGEBOT_VERTRAG_CSS } from "./fiaon-global-angebot-vertrag";
@@ -776,7 +777,10 @@ export async function firmaNacharbeit(id: number): Promise<void> {
   }).catch((e) => console.error(`[FIAON-FIRMA] ${d.ref}: Aufgabe an Justin:`, e));
   // Justin 08.10.2026: dazu SOFORT eine Mail an ihn — die Aufgabe auf dem Board allein mailt nicht.
   await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name, art: "Firmenangebot", betrag: firmaEur(d.parameter.startCents), zeilen: [teilText, sgZeile] }))
+    .then((A) => A.annahmeMelden({ ref: d.ref, name, art: "Firmenangebot", jetzt: { betrag: firmaEur(d.parameter.startCents), wofuer: "für die Gründung" },
+      spaeter: d.parameter.monatCents > 0 ? [{ betrag: `${firmaEur(d.parameter.monatCents)} im Monat`, wann: sch.starttag ? `ab ${firmaTag(sch.starttag)}` : "sobald der Shop live ist" }] : [],
+      daten: [{ label: "Erste Runde", wert: firmaUsd(d.parameter.kapitalUsd) }], mensch: annahmeGespraech(sg),
+      ohneMail: "Hier geht keine automatische E-Mail an den Kunden. Vertrag und Rechnung schickt der Ansprechpartner heute von Hand." }))
     .then((s) => console.log(`[FIAON-FIRMA] ${d.ref}: Annahme — ${s}`))
     .catch((e) => console.error(`[FIAON-FIRMA] ${d.ref}: Annahme-Mail an Justin:`, e));
   await globalVerlauf(ref1, `FIAON Global: Firmenangebot ${d.ref} angenommen (${FIRMA_KNOPF}). Vertrag mit Prüfsumme in der Akte; Rechnung Gründung ${b?.invoice_number ?? ""} über ${firmaEur(d.parameter.startCents)}, sofort fällig, Reverse Charge. Starttag ${firmaTag(sch.starttag)}.`);

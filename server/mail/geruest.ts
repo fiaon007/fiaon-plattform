@@ -189,6 +189,10 @@ export interface MailBaustein {
   automatischSatz?: string;
   /** E-476 Nachbesserung (Mangel 17): der Fuß verweist auf fiaon.com statt fiaon.com/business (dort steht seit E-461 FIAON Global). */
   fussStartseite?: boolean;
+  /** E-689: eigener Satz statt „Fragen? Antworten Sie einfach …“ (interne Mail an Justin). Ohne Angabe bleibt jede Mail Byte für Byte, wie sie war. */
+  fragenSatz?: string;
+  /** E-689: Die Eckzellen der Eckdaten-Tabelle sind mit gerundet, sonst deckt ihr weißer Grund den Rahmen in den vier Ecken ab. Nur auf Wunsch, sonst Byte für Byte wie bisher. */
+  datenRund?: boolean;
 }
 
 const KOPF_SATZ = "Bonität ist machbar.";
@@ -316,11 +320,13 @@ export function mailHtml(b: MailBaustein): string {
   const marke = b.marke
     ? `<div style="display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;background:${HIMMEL};font:600 12px/1 ${SCHRIFT};letter-spacing:.06em;text-transform:uppercase;color:${BLAU};">${b.marke}</div>` : "";
 
+  const ecke = (i: number, seite: "left" | "right") => !b.datenRund ? ""
+    : `${i === 0 ? `border-top-${seite}-radius:11px;` : ""}${i === b.daten!.length - 1 ? `border-bottom-${seite}-radius:11px;` : ""}`;
   const daten = b.daten?.length
     ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:8px 0 24px;background:#fafbfe;border:1px solid ${LINIE};border-radius:12px;">
               ${b.daten.map((d, i) => `<tr>
-                <td style="padding:13px 18px;font:400 13px/1.4 ${SCHRIFT};color:${LEISE};${i ? `border-top:1px solid ${LINIE};` : ""}">${d.label}</td>
-                <td style="padding:13px 18px;font:600 15px/1.4 ${SCHRIFT};color:${TEXT};text-align:right;${i ? `border-top:1px solid ${LINIE};` : ""}">${d.wert}</td>
+                <td style="padding:13px 18px;font:400 13px/1.4 ${SCHRIFT};color:${LEISE};${i ? `border-top:1px solid ${LINIE};` : ""}${ecke(i, "left")}">${d.label}</td>
+                <td style="padding:13px 18px;font:600 15px/1.4 ${SCHRIFT};color:${TEXT};text-align:right;${i ? `border-top:1px solid ${LINIE};` : ""}${ecke(i, "right")}">${d.wert}</td>
               </tr>`).join("\n              ")}
             </table>` : "";
 
@@ -458,7 +464,7 @@ export function mailHtml(b: MailBaustein): string {
 
         <tr><td class="fiaon-rand" style="padding:22px 34px 30px;">
           <p style="margin:0 0 10px;font:400 13px/1.6 ${SCHRIFT};color:${LEISE};">
-            ${b.du ? "Fragen? Antworte einfach auf diese E-Mail — sie landet direkt bei uns." : r.fragen}
+            ${b.fragenSatz ?? (b.du ? "Fragen? Antworte einfach auf diese E-Mail — sie landet direkt bei uns." : r.fragen)}
           </p>
           <p style="margin:0;font:400 12px/1.6 ${SCHRIFT};color:#9ca3af;">
             FIAON LTD · <a href="${b.bereich === "business" && !b.fussStartseite ? `${BASIS_URL}/business` : BASIS_URL}" style="color:#9ca3af;">${b.bereich === "business" && !b.fussStartseite ? "fiaon.com/business" : "fiaon.com"}</a> ·

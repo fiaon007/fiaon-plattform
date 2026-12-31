@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — Nachtrag zu E-683: Mara hilft auf WhatsApp bei jedem Schritt der Prüfung
+- **Warum:** Wer in der Prüfung hängt, soll die Hilfe gleich im Chat bekommen, nicht erst nach einem Telefonat. In der Probe mit der echten KI (46 erfundene Fragen) fehlte bei „Welche Unterlagen?“ die Zahlung vor dem Reisepass, „Bekomme ich das sicher?“ begann zu negativ, und auf „Kann ich widerrufen?“ kam ein „Ja“.
+- **Was:** Mara kennt jetzt jeden Schritt der Seite (Code per SMS, Zahlen, Bundesstaat, Name, Karte, Kapital, Unterschrift) und die häufigsten Fragen. Widerruf, Rücktritt, Löschung von Daten, Warnungen und Referenzen gibt sie immer an einen Menschen weiter. Auf „Danke“ antwortet sie kurz und ohne Link, auf „keine Nachrichten mehr“ mit einem ruhigen Abschied. In englischen Chats heißt es „Mr/Ms“ statt „Herr/Frau“.
+- **Abnahme:** `scripts/pruef-e683-pruefung-whatsapp.ts` (mit neuen Punkten zu jedem Schritt), Probe mit der echten KI ohne Versand: 46 Antworten, keine von der Wand gehalten, vite build, tsc 183.
+- **Wo:** `shared/fiaon-mara-pruefung.ts` (`PRUEF_SCHRITTE`, `PRUEF_FRAGEN`).
+
 ## 31.12.2026 — E-688 Sicherheitsnetz: Eine vergessene Nachricht geht nach 15 Minuten von selbst hinaus (Schalter, Vorgabe aus)
 - **Warum:** „Nicht erreicht“ ohne Nachricht heißt: Der Kunde weiß nicht, dass ihm jemand gratulieren wollte. Der Knopf allein reicht nicht, wenn eine alte Seite offen ist.
 - **Was:** Steht heute zuletzt „Nicht erreicht“ in der Zeile und ging dem Kunden diese Nachricht noch nie zu, schickt der Wächter (alle 5 Minuten) sie nach einer Viertelstunde im Namen der zuständigen Person: E-Mail mit Rechnung und WhatsApp, einmal je Kunde, nur in der Rufzeit. „Ohne Nachricht speichern“ gilt als Nein. Wer erreicht wurde oder bezahlt hat, bekommt nichts. Schalter `annahme_verpasst_auto` („1“ = an), Vorgabe AUS.

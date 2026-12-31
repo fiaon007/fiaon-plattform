@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-681: Die Einschätzung vor der Annahme liest auch WhatsApp
+- **Ausfall:** Die KI-Einschätzung in der Mail „Zur Prüfung“ nannte ein Vorhaben „unklar“, obwohl der Kunde es per WhatsApp erklärt und ein Programm als PDF geschickt hatte.
+- **Ursache:** Sie kannte nur das Lead-Formular und die Notizen der Cockpit-Karte. Chat, Bildunterschriften, PDFs und die Angaben aus der Prüfung selbst fehlten.
+- **Neu:** Sie liest den WhatsApp-Verlauf der letzten 90 Tage, die Bildunterschriften, bis zu drei PDFs (gekürzt) und die Angaben aus der Prüfung. In der Mail und in der Aufgabe stehen das Vorhaben in den Worten des Kunden und die gefundenen Prüfpunkte mit Zitat, zum Beispiel genehmigungspflichtige Waren, Spendensammlung oder zwei verschiedene Zahlen zum Eigengeld. Eine Zeile sagt, was gelesen wurde und was Justin selbst ansehen muss (Bilder ohne Text, Sprachnachrichten, gesperrte Dateien).
+- **Prüfpunkte auch ohne KI:** Feste Regeln suchen immer mit. Solange ein Prüfpunkt offen ist, gibt es kein Grün. Jedes Zitat der KI wird gegen den Text geprüft; steht es dort nicht wörtlich, sagt die Zeile das.
+- **Sicher:** Alles vom Kunden geht als Daten gekennzeichnet an die KI, nie als Anweisung; ein Satz, der sich an die KI richtet, wird selbst zum Prüfpunkt. Ausweise werden nach dem Dateinamen gar nicht erst geladen, Bankunterlagen am Namen und am Inhalt erkannt und nicht mitgegeben. IBAN, Karten-, Ausweis- und Telefonnummern sowie Mailadressen sind geschwärzt. Religion, Herkunft, Gesundheit und Politik sind nie ein Prüfpunkt.
+- **Kosten:** Obergrenze für Länge, Seiten, Dateigröße und Zeit, dazu 3 US-Dollar am Tag; darüber gelten die festen Regeln. Das Modell ist jetzt gpt-5.5 (vorher gpt-4o-mini, das sich im Versuch von einem Satz im Chat lenken ließ), Ersatz gpt-4.1-mini, Notfall-Weiche `PRUEF_MODELL`.
+- **Mitgezogen:** Beträge ab einer Million und Datumsangaben wurden beim Schwärzen bisher zu „[Nummer]“, jetzt bleiben sie lesbar.
+- **Unverändert:** Bestehende Einschätzungen, Verträge und Prüfsummen; entschieden wird weiter von Justin.
+- **Abnahme:** `scripts/pruef-e681-einschaetzung-whatsapp.ts` (rein, mit lokaler Datenbank und mit echter KI an erfundenen Fällen), E-570 (29), die Prüfstände zu Prüfungsseite, Annahme, KI-Kasse und KI-Pause, tsc 183, vite build.
+- **Wo:** `shared/fiaon-global-pruef-whatsapp.ts`, `server/lib/fiaon-global-pruef-whatsapp.ts`, `shared/fiaon-global-pruef-vorgespraech.ts`, `server/lib/fiaon-global-pruef-vorgespraech.ts`, `server/lib/fiaon-global-angebot-kapital-c.ts`, `server/lib/fiaon-global-angebot-kapital-c-anfrage.ts`, `server/lib/fiaon-pdf-lesen.ts`, `shared/fiaon-ki-kasse.ts`.
+
 ## 31.12.2026 — E-679: Überall derselbe Weg in die Prüfung
 - **Ausfall:** Auf den Themenseiten und auf der Prüfungsseite sprachen wir von der Prüfung, auf der Startseite, in den Leistungen, im Ratgeber und in der ersten Kundenmail noch vom Angebot. Wer Florida oder Wyoming wählte oder schon eine US-Gesellschaft hat, landete im Gespräch statt in der Prüfung, und die Leistungsseiten kannten nur das Gespräch.
 - **Ursache:** Die geführte Prüfung (E-662) kam hinter den Honorarrechner, Knöpfe, feste Sätze und Weichen davor blieben auf dem alten Stand.

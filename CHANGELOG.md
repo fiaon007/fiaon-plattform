@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-684: Datenschutzseite erklärt WhatsApp und die KI
+- **Ausfall:** Die Datenschutzerklärung nannte WhatsApp nur nebenbei. Dass Mara (KI) dort mitliest und dass die Einschätzung vor der Annahme seit E-681 den Verlauf und PDFs liest, stand nirgends.
+- **Ursache:** Der Abschnitt fehlte seit dem Start von WhatsApp Business; der Kopf der Seite vermerkte das selbst.
+- **Fix:** Neuer Abschnitt VII e „WhatsApp und Mara (KI)“: was wir verarbeiten, WhatsApp als Dienstleister, was Mara liest, was die Einschätzung liest und was nie, der KI-Dienst, Speicherdauer und „STOPP“. VII a Nr. 7 nennt jetzt die KI-Einschätzung und verweist darauf. Stand 31. Dezember 2026.
+- **Sicher:** Beschrieben ist nur, was der Code tut (Belege im Kopf der Datei). Eine feste Löschfrist für WhatsApp-Nachrichten gibt es nicht, also steht auch keine da.
+- **Wo:** `client/src/pages/privacy.tsx`, erreichbar unter /datenschutz#whatsapp.
+
 ## 31.12.2026 — E-687: Zahlungsseite von FIAON Global am Handy aufgeräumt
 - **Ausfall:** Am Handy stand die IBAN mit zwei einzelnen Ziffern in der zweiten Zeile, bei „Ihre Rechnung“ fehlte der Hinweis zum Öffnen, und oben wie unten warb „Prüfung starten“ um Kunden, die schon unterschrieben haben.
 - **Ursache:** Die IBAN brach an jeder Stelle um, der Hinweis war unter 480 Pixeln ausgeblendet, und Kopf und Fuß kannten die Zahlungsseite nicht als Teil des Auftrags.

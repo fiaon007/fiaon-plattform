@@ -1104,6 +1104,8 @@ export async function leadStandAnsicht(firmaId: number, lauf: Lauf = sqlPool, je
   // „wartet seit … Min.“ zählt Dienstminuten, solange niemand angerufen hat (ein geöffneter Auftrag ist noch kein Anruf).
   // E-692 (31.12.2026): Wurde aus „nur Prüfung“ später doch ein Anruf, zählt es ab diesem Moment — vorher seit dem Eingang vor Tagen.
   const wartetMin = !hatAngerufen(l) ? dienstMinuten(d(l.takt?.anruf_ab) ?? l.eingangAm, jetzt) : null;
+  // E-692 (31.12.2026), neu: Hat er über seinen Link um einen Anruf gebeten, steht seine Wunschzeit auch hier — vorher nur in der Aufgabe.
+  const bitte = l.anrufeN === 0 && !ruhig ? await import("./fiaon-lead-ohne-anruf").then((m) => m.rueckrufBitte(firmaId, lauf)).catch(() => null) : null;
   let naechster: string;
   if (l.abgesagt) naechster = "Nicht anrufen — schriftlich abgesagt (kein Interesse).";
   else if ((STAND_ABSCHLUSS as readonly string[]).includes(stand)) naechster = `Abgeschlossen: ${ANFRAGE_STAND_WORT[stand]}.`;
@@ -1111,7 +1113,7 @@ export async function leadStandAnsicht(firmaId: number, lauf: Lauf = sqlPool, je
   else if (l.selbst && l.anrufeN === 0) naechster = "Justin ruft selbst an — für dich nichts zu tun.";
   else if (l.gefuehrt) naechster = "Gespräch geführt — wie es weitergeht, steht in der Wiedervorlage.";
   else if (ruhig) naechster = `${pruefungLaeuftSatz(ruhig).replace(/\.$/, "")}. Du musst nicht anrufen. Möchte er Hilfe, bekommst du eine Aufgabe.`;
-  else if (l.anrufeN === 0) naechster = `Jetzt: anrufen${l.wunschzeit ? ` (Wunschzeit: ${linksEntschaerfen(l.wunschzeit).slice(0, 60)})` : ""}${l.englisch ? " — auf Englisch" : ""}${wartetMin != null && wartetMin > 0 ? ` — wartet seit ${wartetMin} Min. (Dienstzeit)` : ""}.`;
+  else if (l.anrufeN === 0) naechster = `Jetzt: anrufen${bitte?.zeit ? ` (Wunschzeit: ${linksEntschaerfen(bitte.zeit).slice(0, 60)}, gesagt ${tagUhr(new Date(bitte.am))})` : l.wunschzeit ? ` (Wunschzeit: ${linksEntschaerfen(l.wunschzeit).slice(0, 60)})` : ""}${l.englisch ? " — auf Englisch" : ""}${wartetMin != null && wartetMin > 0 ? ` — wartet seit ${wartetMin} Min. (Dienstzeit)` : ""}.`;
   else if (["nicht_erreicht", "mailbox"].includes(l.letzterAnruf!.ergebnis)) naechster = "Nächster Versuch laut Wiedervorlage — trag jeden Versuch ein.";
   else if (l.letzterAnruf!.ergebnis === "erreicht_interesse") naechster = "Interesse: „Termin bei Justin eintragen“.";
   // E-611: gesprochen, aber noch kein Ergebnis — das sagt die Leiste, statt nur „in Arbeit“.

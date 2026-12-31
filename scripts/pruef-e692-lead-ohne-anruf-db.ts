@@ -60,6 +60,7 @@ for (const [k, v] of Object.entries({
 await (await import("../server/lib/fiaon-meta-leads")).metaTabellen(); await D.leadDossierSchema(); await LW.leadWegSchema(); await LP.leadPostSchema();
 await (await import("../server/lib/fiaon-global-gespraech")).ensureGlobalGespraechSpalten(); await (await import("../server/lib/fiaon-meta-kosten")).kostenTabelle(); await T.leadTaktBereit();
 await E.erinnerungSchema(); await E.erinnerungSchalten(true); await SP.selbstPruefungSchalten(true); await LP.leadPostSchalten("willkommen", true); await LP.leadPostSchalten("nachfass", false);
+await q.unsafe(readFileSync(new URL("../db/migrations/134_global_notizen.sql", import.meta.url), "utf8")); // steht im Betrieb längst, fehlt in älteren Vorlagen
 await setze(TS.ab, new Date(Date.now() - 3_600_000).toISOString()); await setze("lead_global_mails_ab", new Date(Date.now() - 3_600_000).toISOString());
 /** Alles, was die Vorlage an Altbestand mitbringt, aus dem Blick: Hier zählen nur die eigenen Leads. */
 await q`UPDATE fiaon_anfragen SET ist_test = TRUE`; await q`DELETE FROM fiaon_pruef_erinnerung`; await q`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen' WHERE status IN ('offen', 'abgelaufen')`;
@@ -139,6 +140,11 @@ gleich((await O.pruefungenLesen()).jeFirma.size, 0, "mit dem Schalter AN gibt es
 await anrufNeu(false);
 gleich([await O.anrufNeuAn(), (await T.taktEinstellungen()).anrufNeuAn], [false, false], "wieder AUS — Weiche und Lead-Motor lesen dasselbe");
 { const e = await T.taktSchalten("anruf", true); const an = await O.anrufNeuAn(); await T.taktSchalten("anruf", false); await anrufNeu(null); ok(e.anrufNeuAn && an && !(await O.anrufNeuAn()), "der Knopf im Lead-Motor legt genau diesen Schalter um; ohne Wert gilt AUS"); }
+{ // Noch hat niemand die Anrufseite geöffnet, ihre Tabelle fehlt. Vorher → nachher: das Aufräumen lehnte ab („ließ sich nicht ganz lesen“) → es legt sie an.
+  const da = async () => !!((await q`SELECT to_regclass('public.fiaon_dialer_anruf')::text AS t`) as any[])[0]?.t;
+  const vorher = await da(), r = await (await import("../server/lib/fiaon-lead-anruf-aufraeumen")).leadAnrufAufraeumen({ trocken: true }).catch((e) => String(e));
+  ok(typeof r !== "string" && r.trocken && r.geprueft > 0 && await da(), `das Aufräumen liest auch, bevor jemand die Anrufseite geöffnet hat (Tabelle vorher ${vorher ? "da" : "nicht da"}${typeof r === "string" ? `, ${r.slice(0, 160)}` : ""})`);
+}
 
 abschnitt("Regel 3: Will der Lead Hilfe, gibt es eine Aufgabe");
 { // Rückruf-Bitte über seinen persönlichen Link
@@ -147,6 +153,8 @@ abschnitt("Regel 3: Will der Lead Hilfe, gibt es eine Aufgabe");
   const a = await aufgabe(id), t = await takt(id);
   ok(r.ok && a?.status !== "erledigt" && /bittet um einen Rückruf — morgen 16 Uhr/.test(a?.titel ?? "") && t?.t1_status === "auftrag" && !!t.anruf_ab, `Rückruf-Bitte → Aufgabe („${a?.titel}“)`);
   ok(new Date(t.anruf_ab).getTime() > Date.now(), "die Erinnerungen zählen ab seiner Wunschzeit, nicht ab dem Eingang");
+  { const s = await T.leadStandAnsicht((await karte(3)).id), leer = await T.leadStandAnsicht((await karte(2)).id);
+    ok(/^Jetzt: anrufen \(Wunschzeit: morgen 16 Uhr, gesagt \S+ \d\d\.\d\d\., \d\d:\d\d\)/.test(s?.jetzt ?? "") && /^Jetzt: anrufen(\.| —)/.test(leer?.jetzt ?? ""), `die Karte im Raum Firmen nennt seine Wunschzeit („${s?.jetzt}“), ohne Bitte steht dort keine („${leer?.jetzt}“)`); }
 }
 { const id = await eingang(4, "website", { wunschzeit: "Donnerstag 10 Uhr" }); ok(/bittet um einen Anruf/.test((await aufgabe(id))?.titel ?? "") && (await karte(4))?.status === "wiedervorlage", "Formular der Website mit Wunschzeit → Aufgabe wie bisher"); }
 { const id = await eingang(5, "website"); ok(!!(await aufgabe(id)), "Formular der Website ohne Wunschzeit → Aufgabe (dort steht „wir melden uns persönlich“)"); }
@@ -346,7 +354,7 @@ const AR = await import("../server/lib/fiaon-lead-anruf-aufraeumen"), { AUFRAEUM
 
   const alles = async () => JSON.stringify([await q`SELECT id, status, ergebnis FROM fiaon_betreiber_todos WHERE schluessel ~ '^global' ORDER BY id`, await q`SELECT id, status, wiedervorlage::text AS wv, rueckruf_um FROM fiaon_firmen_leads ORDER BY id`, await q`SELECT COUNT(*)::int AS n FROM fiaon_firmen_log`]);
   // Lässt sich die Anrufseite nicht ganz lesen, schließt es gar nichts — sonst ginge ein zugesagter Rückruf verloren.
-  await q.unsafe(readFileSync(new URL("../db/migrations/134_global_notizen.sql", import.meta.url), "utf8")); await q`ALTER TABLE fiaon_global_notizen RENAME TO fiaon_global_notizen_weg`;
+  await q`ALTER TABLE fiaon_global_notizen RENAME TO fiaon_global_notizen_weg`;
   const vorher = await alles(), halt = await AR.leadAnrufAufraeumen({ trocken: false }).then(() => "—", (e) => String(e?.message ?? e)); await q`ALTER TABLE fiaon_global_notizen_weg RENAME TO fiaon_global_notizen`;
   ok(/Es wurde nichts geschlossen/.test(halt) && vorher === await alles(), `Anrufseite nicht ganz lesbar: Es bricht ab, nichts ändert sich („${halt}“)`);
   const T1 = await AR.leadAnrufAufraeumen({ trocken: true });

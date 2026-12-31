@@ -129,7 +129,10 @@ export async function leadAnrufAufraeumen(opt: { trocken?: boolean; wer?: string
      WHERE status <> 'erledigt' AND (schluessel ~ '^global-(anfrage|rueckruf):[0-9]{1,9}$' OR schluessel ~ '^global:.+:abbruch$') ORDER BY id`) as any[];
   erg.geprueft = aufgaben.length;
   if (!aufgaben.length) return erg;
-  const bestand = await (await import("./fiaon-global-dialer")).dialerBestand({ jetzt }, lauf);
+  const { dialerBereit, dialerBestand } = await import("./fiaon-global-dialer");
+  // Hat noch niemand die Anrufseite geöffnet, fehlt ihre Tabelle. Das ist keine Lücke im Bestand: anlegen, dann lesen.
+  await dialerBereit();
+  const bestand = await dialerBestand({ jetzt }, lauf);
   if (bestand.luecken.length) throw new Error(`Die Anrufseite ließ sich nicht ganz lesen (${bestand.luecken.join(", ")}). Es wurde nichts geschlossen.`);
   const laufend = await O.pruefungenLesen({ jetzt, lauf });
   const { auftragErledigen } = await import("./fiaon-auftraege");

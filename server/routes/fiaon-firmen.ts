@@ -457,8 +457,8 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
             f.status IN ('neu', 'in_arbeit', 'wiedervorlage', 'termin')
             AND (f.zustaendig_agent_id IS NULL OR f.zustaendig_agent_id = $1)
             AND (f.wiedervorlage IS NULL OR f.wiedervorlage <= ${HEUTE_BERLIN})
-            AND NOT ${gesperrtSql}
             AND NOT (f.id = ANY($5::int[]) AND f.status <> 'termin' AND NOT ${rueckrufFaellig})
+            AND NOT ${gesperrtSql}
           )
         END
       ORDER BY (f.wiedervorlage IS NOT NULL AND f.wiedervorlage <= ${HEUTE_BERLIN}) DESC,

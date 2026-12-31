@@ -18,8 +18,8 @@ import { LEAD_TAKT_SCHLUESSEL, LEAD_TAKT_VORGABE as V, schalterLesen, STAND_ABSC
 import { berlinTagStunde, ERINNERUNG_VORGABE } from "@shared/fiaon-pruef-erinnerung";
 import { leadAnzeigeName, type LeadAntwort } from "@shared/fiaon-global-lead";
 import {
-  absageSatz, eingangsWeg, istRuhig, netzGrundSatz, netzTitel, netzUrteil, ohneAnrufGrund, pruefungLaeuftBis, OHNE_ANRUF_GRUND_WA,
-  type EingangsLage, type EingangsWeg, type LaufendePruefung, type LeadPruefStand, type OhneAnrufArt,
+  absageSatz, eingangsWeg, istRuhig, netzGrundSatz, netzTitel, netzUrteil, ohneAnrufGrund, pruefungLaeuftBis, rufWunschOffen, OHNE_ANRUF_GRUND_WA,
+  type EingangsLage, type EingangsWeg, type LaufendePruefung, type LeadPruefStand, type OhneAnrufArt, type RufWunsch,
 } from "@shared/fiaon-lead-ohne-anruf";
 
 type Lauf = typeof sqlPool;
@@ -194,6 +194,14 @@ export async function ruhigeFirmen(lauf: Lauf = sqlPool): Promise<number[]> {
 export async function ruhigePruefungDerFirma(firmaId: number, lauf: Lauf = sqlPool, jetzt: Date = new Date()): Promise<LaufendePruefung | null> {
   const p = (await pruefungenLesen({ jetzt, lauf })).jeFirma.get(firmaId) ?? null;
   return istRuhig(p) ? p : null;
+}
+
+/** Seine letzte Bitte um einen Anruf über seinen Link, mit der Wunschzeit in seinen Worten (Stand-Leiste). Null = keine, oder gerade nicht lesbar. */
+export async function rueckrufBitte(firmaId: number, lauf: Lauf = sqlPool): Promise<RufWunsch | null> {
+  const [z] = (await lauf`
+    SELECT created_at, notiz FROM fiaon_firmen_log
+     WHERE firma_id = ${firmaId} AND art = 'global' AND ergebnis = 'rueckruf' ORDER BY created_at DESC, id DESC LIMIT 1`.catch(() => [])) as any[];
+  return z ? rufWunschOffen({ bitteAm: new Date(z.created_at).toISOString(), bitte: z.notiz ?? null, wegAm: null, weg: null }, 0) : null;
 }
 
 /** Wie steht es um die Prüfung dieses Leads (Übersicht um 18:30, Wächter)? Wirft nie: Eine Störung heißt „keine“, dann fällt er auf. */

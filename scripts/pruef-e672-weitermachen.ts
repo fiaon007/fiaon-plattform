@@ -79,8 +79,9 @@ const { verkaufAngebotParameter } = await import("../shared/fiaon-global-verkauf
 const est = { an: true, buergin: null, kursUsdJeEur: 1.0711, kursDatum: "2026-12-29", team: [] } as any, bis = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), wer = "Prüfstand E-672";
 const buergin = { name: "Prüf Bürgin LLC", bundesstaat: "Florida", anschrift: "1 Test St, Miami, FL 33101", registernummer: "PRUEF672", vertreter: "Pia Prüfer", funktion: "Manager" } as any;
 // Alte und neue Seiten nebeneinander: Der Schalter gilt hier nur für einzeln umgestellte Seiten.
-const { PRUEF_PHASEN_AB } = await import("../shared/fiaon-pruef-phasen"), [abVorher] = (await q`SELECT value FROM fiaon_settings WHERE key = ${PRUEF_PHASEN_AB}`) as any[];
+const { PRUEF_PHASEN_AB, PRUEF_PHASEN_SCHALTER } = await import("../shared/fiaon-pruef-phasen"), SCHALTER_VORHER = (await q`SELECT key, value FROM fiaon_settings WHERE key IN (${PRUEF_PHASEN_SCHALTER}, ${PRUEF_PHASEN_AB})`) as any[];
 await q`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${PRUEF_PHASEN_AB}, '999999999', NOW()) ON CONFLICT (key) DO UPDATE SET value = '999999999'`;
+await PH.pruefPhasenSchalten(true); // E-685: in einer frischen Prüfdatenbank fehlt der Schalter ganz — ohne ihn gilt der geführte Weg für keine Seite
 let lfd = 0; const K = Date.now().toString(36).slice(-5);
 const seite = async (name: string, phasen: boolean) => {
   const email = `e672-${K}-${++lfd}@beispiel.example`;
@@ -102,6 +103,8 @@ LP.leadPostGmailSetzen({ senden: async (p: string, i: any) => { post.push({ p, .
 const kunde = { ip: "203.0.113.7", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1", kopf: {} as any, sitzung: null, leitung: false } as any, team = { ...kunde, sitzung: { grund: "mitarbeiter", agentId: 8 } }, kontext = { ip: "203.0.113.7", userAgent: kunde.userAgent, leitung: false } as any;
 const zeile = async (x: { id: number }) => (await A.angebotLesen({ id: x.id }))!, sicht = async (x: { id: number; token: string }) => ((await KS.kapitalCKundenSicht(x.token, await zeile(x), { phasen: undefined } as any)) as any).body, stand = async (id: number) => ((await q`SELECT * FROM fiaon_pruef_stand WHERE angebot_id = ${id}`) as any[])[0];
 const hoch = async (x: { id: number }) => ((await q`SELECT updated_at, status, parameter::text AS p FROM fiaon_global_angebote WHERE id = ${x.id}`) as any[])[0];
+// E-685: die Spalten der Lead-Post (z. B. abgemeldet_am) legt der Server beim ersten Lauf an — auf einer frischen Prüfdatenbank tut es der Prüfstand.
+await LP.leadPostSchema();
 await ST.standSchema(); await ST.abbruchSchalten(false); await ST.abbruchNichtSetzen([]); await q`DELETE FROM fiaon_pruef_stand`;
 
 // 5a. Speichern: je Abschnitt gewinnt der neueste, nichts am Vertrag ändert sich
@@ -171,5 +174,5 @@ await q`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen' WHERE id = ${
 ok((await aufgabe(a))[0].status === "erledigt" && JSON.stringify((await stand(a.id)).entwurf) === "{}", "beendet: Aufgabe schließt sich, Entwurf ist gelöscht");
 ok(!(await S1({ tab: "tab-9", nr: 1, schritt: "person" })).ok, "danach wird nichts mehr gespeichert");
 await ST.abbruchSchalten(false); for (const x of [b, c, d, h, s2]) await q`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen' WHERE id = ${x.id}`; await ST.abbruchLauf(jetztTag);
-if (abVorher) await q`UPDATE fiaon_settings SET value = ${abVorher.value} WHERE key = ${PRUEF_PHASEN_AB}`;
+for (const k of [PRUEF_PHASEN_SCHALTER, PRUEF_PHASEN_AB]) { const alt = SCHALTER_VORHER.find((x) => x.key === k); alt ? await q`UPDATE fiaon_settings SET value = ${alt.value} WHERE key = ${k}` : await q`DELETE FROM fiaon_settings WHERE key = ${k}`; }
 console.log(`E-672: ${gut} gut, ${schlecht} offen`); process.exit(schlecht ? 1 : 0);

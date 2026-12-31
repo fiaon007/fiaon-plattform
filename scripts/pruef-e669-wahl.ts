@@ -45,7 +45,14 @@ ok(!/14 Tage/.test(P.pruefKostenSatz({ ...kosten, honorarTage: undefined })) && 
 
 // Mit Datenbank: Kunde wählt Bundesstaat und Leistungen, die Leitung stellt einzelne Seiten um
 const { sqlPool } = await import("../server/lib/db-pool"); const KS = await import("../server/lib/fiaon-global-angebot-kapital-c"); const A = await import("../server/lib/fiaon-global-angebot"); const PH = await import("../server/lib/fiaon-pruef-phasen");
-const wer = "Prüfstand E-669"; const buergin = { name: "Prüf Bürgin LLC", anschrift: "1 Test St, Miami, FL", vertreten: "Prüfer", staat: "Florida", register: "PRUEF669", aktiv: true } as any;
+const wer = "Prüfstand E-669"; 
+// E-685: dieselben Feldnamen wie am Angebot (vorher „vertreten, staat, register“) — auf einer leeren Prüfdatenbank schlug das Anlegen sonst fehl.
+const buergin = { name: "Prüf Bürgin LLC", bundesstaat: "Florida", anschrift: "1 Test St, Miami, FL 33100, USA", registernummer: "L00000000669", vertreter: "Erika Muster", funktion: "Manager" } as any;
+// E-685: Der geführte Weg gilt nur mit Schalter und gemerkter Nummer. In einer frischen Prüfdatenbank fehlt beides — hier an, aber nur für einzeln
+// umgestellte Seiten (keine Nummer liegt über 999999999). Am Ende steht alles wieder wie vorher.
+const SCHALTER_VORHER = (await sqlPool`SELECT key, value FROM fiaon_settings WHERE key IN (${P.PRUEF_PHASEN_SCHALTER}, ${P.PRUEF_PHASEN_AB})`) as any[];
+await sqlPool`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${P.PRUEF_PHASEN_AB}, '999999999', NOW()) ON CONFLICT (key) DO UPDATE SET value = '999999999'`;
+await PH.pruefPhasenSchalten(true);
 const [vorher] = (await sqlPool`SELECT buergin FROM fiaon_global_angebote WHERE buergin IS NOT NULL ORDER BY id DESC LIMIT 1`.catch(() => [])) as any[];
 const roh = typeof vorher?.buergin === "string" ? JSON.parse(vorher.buergin) : vorher?.buergin;
 const erg = await KS.kapitalCAnlegen({ kunde: { art: "privat", anrede: "", vorname: "Mara", nachname: "Prüfwahl", email: `e669-${Date.now()}@example.org`, telefon: "+4915112345678", land: "DE" } as any, buergin: roh ?? buergin, parameter: verkaufAngebotParameter(250_000, est), gueltigBis: new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), personId: null } as any, wer);
@@ -73,4 +80,5 @@ if (erg.ok) {
   const teile = (await sqlPool`SELECT nr, betrag_cents FROM fiaon_global_angebot_teile WHERE angebot_id = ${id} ORDER BY nr`) as any[]; ok(Number(teile[0]?.betrag_cents) === K.kapitalCHeuteCents(dz.parameter), "erste Rechnung passt zum Vertrag");
   await sqlPool`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen' WHERE id = ${id}`.catch(() => {});
 }
+for (const k of [P.PRUEF_PHASEN_SCHALTER, P.PRUEF_PHASEN_AB]) { const alt = SCHALTER_VORHER.find((x) => x.key === k); alt ? await sqlPool`UPDATE fiaon_settings SET value = ${alt.value} WHERE key = ${k}` : await sqlPool`DELETE FROM fiaon_settings WHERE key = ${k}`; }
 console.log(`E-669: ${gut} gut, ${schlecht} offen`); process.exit(schlecht ? 1 : 0);

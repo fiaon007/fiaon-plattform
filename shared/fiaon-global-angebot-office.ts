@@ -29,7 +29,7 @@ import { vertragsNamePruefen } from "./fiaon-namen-titel";
 import { STAATEN_ZUR_WAHL, STAAT_VORGABE_NAME, staatAngeboten, staatName } from "./fiaon-global-bundesstaaten";
 import { kapitalCRahmenEuroCents, KAPITAL_C_BINDUNG_TAGE, KAPITAL_C_UNTERNEHMER, KAPITAL_C_ERGEBNIS_ZEIT, type KapitalCParameter, type KapitalCLand } from "./fiaon-global-angebot-kapital-c";
 
-/** So lange gilt ein Angebot aus dem Office (wie der Honorarrechner: sieben Tage). */
+/** So lange gilt ein Angebot aus dem Office (wie der Honorarrechner: vierzehn Tage, E-662). */
 export const OFFICE_ANGEBOT_GUELTIG_TAGE = VERKAUF_GUELTIG_TAGE;
 /** Wer im Verlauf des Angebots und in „erstellt von“ steht. */
 export const officeAngebotWer = (name: string): string => `Office · ${String(name || "").trim() || "Mitarbeiter"}`;

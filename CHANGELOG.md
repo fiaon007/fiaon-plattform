@@ -13,6 +13,22 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Abnahme:** Rechner und Handy (360, 375 und 390 Pixel) angesehen, vite build, tsc 183.
 - **Wo:** `client/src/pages/zahlung.tsx`, `client/src/components/zahlung/AuftragBlock.tsx`, `client/src/components/site/GlobalNav.tsx`, `client/src/components/site/GlobalFuss.tsx`, `client/src/i18n/zahlung.ts`.
 
+## 31.12.2026 — E-685: Fünf weitere Prüfstände wieder grün, der Vertragstext bekommt eine eigene Prüfzahl
+- **Ausfall:** Neben den drei Prüfständen aus E-686 waren auf main auch `pruef-angebot-knopf-e578`, `pruef-ki-pause`, `pruef-e669-wahl`, `pruef-e672-weitermachen` und `pruef-datenraum` rot.
+- **Ursache:** Die Prüfstände waren veraltet, der Code war richtig. Sie suchten alten Quelltext (E-458, E-662, später ergänzte Adressen beim Datenraum) oder brauchten Daten, die in einer frischen Prüfdatenbank fehlen (Bürgin, Schalter, Spalten der Lead-Post).
+- **Fix:** Prüfungen an den heutigen Quelltext angepasst, Prüfdaten vollständig, Schalter werden am Ende zurückgestellt. Die Telefon-Leitung zu OpenAI hat jetzt eine eigene Prüfung: Sie muss die KI-Pause befolgen.
+- **Neu in E-550:** eine eigene Prüfzahl nur für den Vertrag (alle 3.840 Varianten) und eine Prüfung am gerenderten Fast-Track-Kästchen.
+- **Sicher:** Kein Produktcode geändert, nur ein Kommentar. Der Stand c197ebe5 und der heutige ergeben dieselbe Vertragszahl.
+- **Wo:** die genannten Dateien in `scripts/`, dazu `scripts/pruef-kapital-e550.ts`.
+
+## 31.12.2026 — E-686: Die Prüfstände der Prüfungsseite laufen wieder schnell und sind grün
+- **Ausfall:** Der Prüfstand E-550 war nach zehn Minuten nicht fertig und belegte einen der zwei Prüfplätze. Er und die Prüfstände zu Prüfvorbehalt und Fassung C zeigten seit Tagen dieselben sieben roten Punkte, ein neuer Fehler wäre darin kaum aufgefallen.
+- **Ursache:** Seit E-672 fragt jede Kundensicht nach dem gespeicherten Stand. Im Prüfstand gibt es absichtlich keine Datenbank, und der Treiber wartet nach jeder abgelehnten Verbindung länger. Die roten Punkte kamen von gewollten Änderungen (E-585, E-590, E-594, E-597, E-599, E-672, E-680) und von einem neuen Foto, dessen Adresse mitgezählt wurde.
+- **Fix:** E-550 wartet nicht mehr (`PGBACKOFF=0`, nur im Prüfstand) und ist in rund einer Minute fertig. Jede Ursache ist einzeln nachgerechnet, erst danach sind die Grundlinien neu gesetzt; die Begründung steht daneben. Die Foto-Adresse zählt nicht mehr mit. Drei Quelltext-Prüfungen kennen den gespeicherten Entwurf des Kunden und den Vorrang-Anruf für Leads.
+- **Sicher:** Nur Prüfstände geändert, kein Code der Seite. Alle angenommenen Zeilen (Vertrag, Prüfsumme, Antworten) sind mit altem und neuem Stand gleich.
+- **Abnahme:** E-550 196, Prüfvorbehalt 195, Fassung C 599, alle ohne roten Punkt. Drei absichtlich eingebaute Fehler (Vorauswahl beim Aufpreis, Filter im Stundenlauf, ein geändertes Wort im Vertrag) werden gefunden. tsc 183, vite build.
+- **Wo:** `scripts/pruef-kapital-e550.ts`, `scripts/pruef-kapital-pruefvorbehalt.ts`, `scripts/pruef-kapital-fassung-c.ts`.
+
 ## 31.12.2026 — E-682: Ein Titel ist kein Nachname
 - **Ausfall:** Schrieb jemand im Formular „Max Mustermann Dipl.-Ing“, stand auf seiner Prüfungsseite und im Vertrag der ganze Name als Vorname und der Titel als Nachname.
 - **Ursache:** Beim Anlegen der Seite aus der Anfrage galt immer das letzte Wort als Nachname (`selbstNameTeilen`). Titel vor dem Namen kannten nur einzelne Stellen, Titel hinter dem Namen keine.

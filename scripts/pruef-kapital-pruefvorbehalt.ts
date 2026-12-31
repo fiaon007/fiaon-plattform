@@ -72,9 +72,13 @@ const sha = (x: unknown): string => createHash("sha256").update(typeof x === "st
 // E-594, jetzt aus dem festgeschriebenen Stand VERTRAG_HOTLINES["2026-12-18"] statt der Live-Liste. Mit --gegen main 7278ff29
 // (Grundlinie de01942b…) weichen genau 2304 von 3744 Varianten ab, und zwar NUR nie unterschriebene Zeilen: offen 1152, abgelaufen
 // 576, zurückgezogen 576. Alle angenommenen Zeilen sind byte-gleich. In Produktion hatte bis dahin niemand E-594 angenommen.
-const A2_GRUNDLINIE = "a6693ab3abf75406e8cfb25452ea611c395b2761d683f0fb4c6929c6fd7fcc6c";
+// E-686 (31.12.2026): neue Grundlinie — der Stand der Foto-Adresse (?v=…, E-645) zählt nicht mehr (ohneFotoStand). Nur er hatte die Zahl
+// geändert: Mit --gegen main c197ebe5 (alte Rechnung dort genau a6693ab3…) sind alle 3744 Varianten byte-gleich.
+const A2_GRUNDLINIE = "352633680fc40ee8383c8766ea2111aee98eb1da6a649eec1f6abeec2e7c5065";
 const A2_ANZAHL = 3744;
 const A2_MARKE = "E540-A2:";
+// Die Hausporträts tragen einen Stand in der Adresse (?v=…, E-645). Ein neues Foto ist keine Änderung an Vertrag oder Antwort und zählt nicht.
+const ohneFotoStand = (x: unknown): string => (typeof x === "string" ? x : JSON.stringify(x === undefined ? "__undefined__" : x)).replace(/(\/portraits\/[\w-]+\.\w+)\?v=[\w.-]+/g, "$1");
 /** Dieselbe Umgebung wie pruef-mit-sperre.sh — Token und Fingerabdrücke hängen am SESSION_SECRET, also immer genau diese. */
 const A2_UMGEBUNG: Record<string, string> = {
   HOME: process.env.HOME ?? "", PATH: process.env.PATH ?? "", TZ: "Europe/Berlin", CRONS: "aus", DOTENV_CONFIG_PATH: "/dev/null",
@@ -201,7 +205,7 @@ async function a2Varianten(baum: string, mitTeilen: boolean): Promise<A2Erg> {
   for (const v of varianten) {
     const t = await v.teile();
     const teileSha: Record<string, string> = {};
-    for (const [k, x] of Object.entries(t)) teileSha[k] = sha(x);
+    for (const [k, x] of Object.entries(t)) teileSha[k] = sha(ohneFotoStand(x));
     aus.push({ key: v.key, sha: sha(teileSha), ...(mitTeilen ? { teile: teileSha } : {}) });
   }
   return { baum, gesamt: sha(aus.map((v) => `${v.key}=${v.sha}`).join("\n")), anzahl: aus.length, varianten: aus };
@@ -1069,7 +1073,9 @@ abschnitt("H", "H E-553 — Honorarrechner mit Prüfvorbehalt: ein INSERT, derse
   ok(LE.status === "eingereicht" && LE.knoepfe.annehmen === null && LE.knoepfe.ablehnen === null && LE.pruefung?.statusText === "Eingereicht — bitte prüfen", "H4 Chefbüro › Individualangebote: „Auftrag annehmen“ und „Ablehnen“ frei, Status „Eingereicht — bitte prüfen“");
   ok((KS.kapitalCListenEintrag(zE as any, { heute: "2026-12-09", aufrufe: null, teile: [] }) as any).knoepfe.annehmen === P.chef.bindungVorbei("08.12.2026"), "H4 nach den sieben Tagen: „Auftrag annehmen“ gesperrt (Verfall)");
   const lauf = stueckH(kapC, "export async function kapitalCPruefLauf", "\n}\n");
-  ok(/WHERE status = 'eingereicht' AND fassung LIKE 'IA-KAPITAL-%-C'/.test(lauf) && !/erstellt_von\s*(=|<>|LIKE|IN)/.test(kapC) && !/Konfigurator/.test(kapC.replace(/\/\/[^\n]*/g, "")),
+  // E-599: einzige erlaubte Stelle — hat ein Lead selbst gestartet, kommt nach Eingangsmail und Aufgabe ein Vorrang-Anruf DAZU. Kein Auftrag fällt heraus.
+  const LEAD_ANRUF = 'if (z.erstellt_von === "Lead (Selbst-Prüfung)") await import("./fiaon-lead-selbst-pruefung").then((m) => m.selbstNachEingang(id))';
+  ok(/WHERE status = 'eingereicht' AND fassung LIKE 'IA-KAPITAL-%-C'/.test(lauf) && !/erstellt_von/.test(lauf) && !/erstellt_von\s*(=|<>|LIKE|IN)/.test(kapC.replace(LEAD_ANRUF, "")) && !/Konfigurator/.test(kapC.replace(/\/\/[^\n]*/g, "")),
     "H4 Stundenlauf (Aufgabe, Erinnerungen, Verfall) nimmt jeden eingereichten Auftrag — kein Filter auf die Herkunft");
   // H5 — unverändert: die Sperre nach Ablehnung oder Verfall und der Zweig „Auftrag liegt vor“ im Honorarrechner
   ok(/if \(offen && String\(offen\.status\) === "eingereicht"\) return verkaufAuftragLiegtVor\(/.test(vk) && /strpos\(schalter::text, 'pruefung'\) > 0 OR strpos\(schalter::text, 'pruefAnfrage'\) > 0/.test(vk),

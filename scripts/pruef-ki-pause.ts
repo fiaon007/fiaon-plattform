@@ -373,7 +373,11 @@ try {
   ok(kp.istKiPause(fF), "mailSchreiben wirft den Pausenfehler weiter (statt „abgelehnt“)");
   ok((await zustand()).an, "Pausiert");
   const quelleAktion = readFileSync(new URL("../server/lib/fiaon-mara-aktion.ts", import.meta.url), "utf8");
-  ok(/if \(istKiPause\(err\)\) \{ pausiert = true; break; \}/.test(quelleAktion), "Durchgang bricht bei der Pause ab — ohne „abgelehnt“-Zeile (keine 24 h Ruhe)");
+  // E-685: Seit E-458 laufen mehrere Mails nebeneinander — statt „break“ setzt die erste gescheiterte die Marke, und alle Schleifen hören auf.
+  // Nur die KI-Kasse (Topf leer) hält allein diese eine Mail an: Feste Texte ohne KI dürfen weiter hinaus.
+  ok(/if \(istKiPause\(err\)\) \{\s*if \(err\?\.art !== "kasse"\) pausiert = true;\s*await sqlPool`DELETE FROM fiaon_mara_aktion WHERE id = \$\{id\} AND status = 'in_arbeit'`/.test(quelleAktion)
+    && /while \(!pausiert && !gestoppt\)/.test(quelleAktion) && /if \(pausiert\) return \{ gesendet, abgelehnt, fehler, grund: "KI pausiert" \};/.test(quelleAktion),
+    "Durchgang bricht bei der Pause ab — ohne „abgelehnt“-Zeile (keine 24 h Ruhe)");
   const [abgF] = (await sql`SELECT COUNT(*)::int AS n FROM fiaon_mara_aktion WHERE person_id = ${personB}`) as any[];
   ok(Number(abgF.n) === 0, "Keine Zeile in fiaon_mara_aktion für diesen Menschen");
 
@@ -705,7 +709,12 @@ try {
   };
   for (const d of ["server", "shared"]) gehen(join(wurzel, d));
   const helfer = join(wurzel, "server/lib/fiaon-ki-pause.ts");
-  const urlFunde = dateien.filter((f) => f !== helfer && readFileSync(f, "utf8").includes("api.openai.com"));
+  // E-685: Die Telefon-Leitung (E-458) ist eine WebSocket-Verbindung — sie kann nicht durch openaiFetch laufen. Sie darf die Adresse nur nennen,
+  // solange sie die Pause selbst befolgt: Schlüssel vom Helfer, kiBereit vor dem Wählen, pausieren bei einem Abrechnungsfehler.
+  const leitung = join(wurzel, "server/lib/fiaon-aras-adapter-openai-live.ts"), qL = readFileSync(leitung, "utf8").replace(/^\s*\/\/.*$/gm, "");
+  ok((qL.match(/api\.openai\.com/g) ?? []).length === 1 && /"wss:\/\/api\.openai\.com\/v1\/live\/sessions"/.test(qL) && /const schluessel = kiSchluessel\(\);/.test(qL) && /await kiBereit\(DIENST, "openai"\)/.test(qL) && /pausieren\(/.test(qL) && !/OPENAI_API_KEY\]|env\.OPENAI_API_KEY/.test(qL),
+    "Telefon-Leitung (WebSocket) befolgt die Pause selbst: Schlüssel vom Helfer, kiBereit vor dem Wählen, pausieren bei Abrechnungsfehler");
+  const urlFunde = dateien.filter((f) => f !== helfer && f !== leitung && readFileSync(f, "utf8").includes("api.openai.com"));
   ok(urlFunde.length === 0, `Keine OpenAI-URL außerhalb des Helfers${urlFunde.length ? `: ${urlFunde.map((f) => f.replace(wurzel, "")).join(", ")}` : ""}`);
   const sdkFunde = dateien.filter((f) => { const t = readFileSync(f, "utf8"); return /new OpenAI\(/.test(t) && !/new OpenAI\(\{[^}]*fetch: sdkFetch\(/.test(t); });
   ok(sdkFunde.length === 0, `Jedes OpenAI-SDK läuft über sdkFetch${sdkFunde.length ? `: ${sdkFunde.map((f) => f.replace(wurzel, "")).join(", ")}` : ""}`);

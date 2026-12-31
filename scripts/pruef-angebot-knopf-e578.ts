@@ -162,8 +162,8 @@ async function main() {
   ok("B1 angelegt: neu, Ref, absoluter Link auf /business/angebot/…", r1.ok && r1.neu === true && /^FIAON-IA-C[0-9A-F]{6}$/.test(r1.ref) && /^https?:\/\/[^/]+\/business\/angebot\/FIAON-IA-C/.test(r1.link), r1);
   const [zA] = await angeboteZu("a");
   const pA = obj(zA?.parameter);
-  ok("B1 Zeile: offen, Fassung C, „Office · Prüf Daniel E578“, gültig sieben Tage", zA && zA.status === "offen" && /^IA-KAPITAL-.*-C$/.test(zA.fassung) && zA.erstellt_von === "Office · Prüf Daniel E578"
-    && new Date(zA.gueltig_bis).toLocaleDateString("en-CA", { timeZone: "UTC" }) === berlinTag(7), { status: zA?.status, fassung: zA?.fassung, von: zA?.erstellt_von, bis: zA?.gueltig_bis });
+  ok("B1 Zeile: offen, Fassung C, „Office · Prüf Daniel E578“, gültig vierzehn Tage (seit E-662, vorher sieben)", zA && zA.status === "offen" && /^IA-KAPITAL-.*-C$/.test(zA.fassung) && zA.erstellt_von === "Office · Prüf Daniel E578"
+    && new Date(zA.gueltig_bis).toLocaleDateString("en-CA", { timeZone: "UTC" }) === berlinTag(14) && O.OFFICE_ANGEBOT_GUELTIG_TAGE === 14, { status: zA?.status, fassung: zA?.fassung, von: zA?.erstellt_von, bis: zA?.gueltig_bis });
   ok("B1 Parameter in der Datenbank: alle Schalter, Regler, Delaware, Kurs/Bürgin-Stand aus der Einstellung",
     pA.pruefVorbehalt === true && pA.unterschriftFrei === true && pA.unternehmer === true && !pA.pruefAnfrage && pA.tonZusage === true && pA.buerginMitAnnahme === true && pA.datenVomKunden === true && pA.fastTrackWahl === true && pA.kostenLeise === true
     && pA.rahmenWahl?.minUsd === 100_000 && pA.rahmenWahl?.maxUsd === 300_000 && pA.rahmenWahl?.gewaehltUsd === 250_000 && pA.bundesstaat === "Delaware" && pA.kursUsdJeEur === 1.0733 && pA.buerginStandAm === berlinTag(), pA);

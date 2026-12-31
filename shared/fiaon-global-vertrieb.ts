@@ -336,6 +336,8 @@ export function globalLeitfaden(): LeitfadenBlock[] {
       // E-576 (17.12.2026), vorher → nachher: „Unterschrift heißt „eingereicht“ …“ → „Beim Honorarrechner heißt die Unterschrift
       // „eingereicht“ …“. Seit dem persönlichen Angebot (E-578) gibt es zwei Wege; dieser Satz beschreibt sicher nur den Honorarrechner.
       intern("Beim Honorarrechner heißt die Unterschrift „eingereicht“ — noch kein Vertrag, keine Rechnung. NUR Justin nimmt an oder lehnt ab, binnen 7 Tagen; erst mit seiner Auftragsbestätigung kommt der Vertrag zustande. Bei einem Selbst-Angebot nie „freigegeben“ sagen — und nie „angenommen“ oder „Glückwunsch“ vor Justins Annahme."),
+      // E-680 (31.12.2026, Justin): nach der Annahme ruft das Team an, binnen zwei Stunden, danach die WhatsApp-Gruppe.
+      intern("Nach Justins Annahme geht die Glückwunsch-Mail von selbst raus, und auf deiner Startseite steht „Glückwunsch-Anrufe“. Ruf binnen zwei Stunden an (Mo–Fr 9–20 Uhr): gratulieren, die Rechnung noch heute überweisen lassen, die nächsten Schritte erklären. Direkt danach die WhatsApp-Gruppe erstellen. Der Satz heißt „Ihre Finanzierungsanfrage ist angenommen“, nie „genehmigt“."),
     ]},
     // E-597 (18.12.2026), vorher → nachher: „Erstanruf: Nutzen und Termin“ und „Erstanruf: Festmachen“ (der Termin war das Ziel jedes
     // Anrufs) → nur noch, wenn er gerade keine Zeit hat: am liebsten ein Rückruf von dir, sonst der Termin bei der Gesprächsperson

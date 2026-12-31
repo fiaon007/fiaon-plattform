@@ -6,19 +6,22 @@
 //
 // Eine Zeile der Liste = eine Aufgabe in fiaon_betreiber_todos (zugewiesen an die Person, die anruft). Der Schlüssel sagt, worum es geht:
 //   global:anrufliste:rechnung:<Auftrags-Ref>     global:anrufliste:pruefung:<Nummer der Prüfungsseite>
+//   global:anrufliste:annahme:<Auftrags-Ref>      E-680: der Glückwunsch-Anruf nach der Annahme (shared/fiaon-annahme-anruf.ts)
 // Was zum Kunden zu wissen und zu sagen ist, steht im Text der Aufgabe (nur in der Datenbank — dieses Repo ist öffentlich).
 // Das RECHT hängt an der Aufgabe: Wer sie hat, darf zu genau diesem Kunden ein Ergebnis eintragen und die Mail auslösen — sonst nichts.
 // Datenbank-Teil: server/lib/fiaon-anrufliste.ts · Seite: client/src/pages/agent/anrufliste.tsx
 // ═══════════════════════════════════════════════════════════════════════════
-export type AnrufSorte = "rechnung" | "pruefung";
+import type { AnnahmeKarte } from "./fiaon-annahme-anruf";
+
+export type AnrufSorte = "rechnung" | "pruefung" | "annahme";
 export const ANRUFLISTE_VORNE = "global:anrufliste:";
 
 export function anruflisteSchluessel(sorte: AnrufSorte, ziel: string | number): string { return `${ANRUFLISTE_VORNE}${sorte}:${ziel}`; }
 /** Der Schlüssel, in seine Teile zerlegt — null, wenn die Aufgabe nicht zur Anrufliste gehört. */
 export function anruflisteSchluesselLesen(roh: unknown): { sorte: AnrufSorte; ref: string | null; angebotId: number | null } | null {
   const s = String(roh ?? "");
-  const r = /^global:anrufliste:rechnung:(FIAON-[A-Z0-9]{4,12}-[A-Z0-9]{2,8})$/.exec(s);
-  if (r) return { sorte: "rechnung", ref: r[1], angebotId: null };
+  const r = /^global:anrufliste:(rechnung|annahme):(FIAON-[A-Z0-9]{4,12}-[A-Z0-9]{2,8})$/.exec(s);
+  if (r) return { sorte: r[1] as AnrufSorte, ref: r[2], angebotId: null };
   const p = /^global:anrufliste:pruefung:([1-9][0-9]{0,8})$/.exec(s);
   return p ? { sorte: "pruefung", ref: null, angebotId: Number(p[1]) } : null;
 }
@@ -31,6 +34,13 @@ export interface AnrufWahl { key: AnrufErgebnis; text: string; hinweis: string; 
 export function anrufWahlen(sorte: AnrufSorte, helfer: string): AnrufWahl[] {
   const wer = helfer.trim() || "Der Vertrieb";
   const re = sorte === "rechnung";
+  // E-680: „Erreicht …“ steht vorne im Satz — daran erkennt der Server, dass gratuliert wurde (ANNAHME_ERREICHT_VORNE).
+  if (sorte === "annahme") return [
+    { key: "zusage", text: "Erreicht, überweist", tag: "Bis wann überweist der Kunde?", notizPflicht: false, hinweis: "Großartig. Kommt das Geld bis dahin nicht, steht die Zeile an diesem Tag wieder oben." },
+    { key: "nicht_erreicht", text: "Nicht erreicht", tag: null, notizPflicht: false, hinweis: "Versuch es in 30 Minuten noch einmal. Die Zeile bleibt oben, bis du gratuliert hast." },
+    { key: "rueckruf", text: "Rückruf vereinbart", tag: "Wann rufst du wieder an?", notizPflicht: false, hinweis: "Die Zeile kommt an diesem Tag von selbst wieder nach oben." },
+    { key: "frage", text: "Erreicht, hat eine Frage", tag: null, notizPflicht: true, hinweis: `Schreib die Frage in die Notiz. ${wer} bekommt sie sofort als Aufgabe.` },
+  ];
   const alle: AnrufWahl[] = [
     { key: "zusage", text: re ? "Überweist" : "Macht die Prüfung", tag: re ? "Bis wann überweist der Kunde?" : "Bis wann macht der Kunde die Prüfung?", notizPflicht: false,
       hinweis: "Die Zeile kommt an diesem Tag von selbst wieder nach oben. Dann fragst du kurz nach." },
@@ -88,9 +98,9 @@ export function anrufTextLesen(roh: unknown): AnrufText {
 // ── Reihenfolge und Marke ────────────────────────────────────────────────────
 export interface AnrufStand { id: number; faelligAm: string | null; heuteVersucht: boolean }
 /** Erst was heute dran ist, dann was heute schon versucht wurde, dann was später dran ist (nach Tag). Sonst: wie angelegt. */
-export function anrufOrdnen<T extends AnrufStand>(liste: ReadonlyArray<T>, heute: string): T[] {
+export function anrufOrdnen<T extends AnrufStand>(liste: ReadonlyArray<T>, heute: string, /** E-680: die Liste kommt schon nach Frist sortiert — diese Reihenfolge bleibt. */ sortiert = false): T[] {
   const rang = (x: AnrufStand) => (x.faelligAm && x.faelligAm > heute ? 2 : x.heuteVersucht ? 1 : 0);
-  return [...liste].sort((a, b) => rang(a) - rang(b) || (rang(a) === 2 ? String(a.faelligAm).localeCompare(String(b.faelligAm)) : 0) || a.id - b.id);
+  return [...liste].sort((a, b) => rang(a) - rang(b) || (rang(a) === 2 ? String(a.faelligAm).localeCompare(String(b.faelligAm)) : 0) || (sortiert ? 0 : a.id - b.id));
 }
 /** Zählt die Zeile für „heute dran“? */
 export const anrufIstDran = (x: AnrufStand, heute: string): boolean => !x.heuteVersucht && !(x.faelligAm && x.faelligAm > heute);
@@ -105,15 +115,19 @@ export interface AnrufKarte {
   mail: { an: string; zuletzt: string | null } | null;
   /** Was zuletzt eingetragen wurde (neueste zuerst, höchstens drei). */
   verlauf: string[];
+  /** E-680: Frist, Leitfaden, Portal-Stand und WhatsApp-Gruppe — nur bei der Sorte „annahme“. */
+  annahme?: AnnahmeKarte;
 }
 
 export const ANRUF_TEXT = {
+  annahme: { titel: "Glückwunsch-Anrufe", hinweis: "Neue Kunden: gratulieren, zur Rechnung führen, WhatsApp-Gruppe erstellen. Spätestens zwei Stunden nach der Annahme.", leer: "Kein Glückwunsch-Anruf offen." },
   rechnung: { titel: "Anrufen: offene Rechnungen", hinweis: "Fang hier an. Oben beginnen, nach jedem Anruf das Ergebnis eintragen.", leer: "Keine Rechnung offen." },
   pruefung: { titel: "Anrufen: offene Prüfungen", hinweis: "Frag freundlich, wie weit der Kunde mit seiner Prüfung ist. Danach das Ergebnis eintragen.", leer: "Keine Prüfung offen." },
-  schritt: { lesen: "Lesen", anrufen: "Anrufen", mail: "Noch einmal per E-Mail senden", eintragen: "Ergebnis eintragen" },
-  mailKnopf: { rechnung: "Rechnung noch einmal senden", pruefung: "Prüfung noch einmal senden" },
+  schritt: { lesen: "Lesen", anrufen: "Anrufen", mail: "Noch einmal per E-Mail senden", eintragen: "Ergebnis eintragen", leitfaden: "Lesen: Das ist der Kunde", gruppe: "WhatsApp-Gruppe erstellen" },
+  mailKnopf: { rechnung: "Rechnung noch einmal senden", pruefung: "Prüfung noch einmal senden", annahme: "Rechnung noch einmal senden" },
   mailHinweis: {
     rechnung: "Der Kunde findet die Rechnung nicht? Sag: „Warten Sie, ich schicke sie Ihnen gleich noch einmal per E-Mail.“ Dann drück diesen Knopf.",
+    annahme: "Der Kunde findet die Rechnung nicht? Sag: „Warten Sie, ich schicke sie Ihnen gleich noch einmal per E-Mail.“ Dann drück diesen Knopf.",
     pruefung: "Der Kunde findet die E-Mail nicht? Sag: „Warten Sie, ich schicke sie Ihnen gleich noch einmal per E-Mail.“ Dann drück diesen Knopf.",
   },
 } as const;

@@ -221,6 +221,29 @@
 .ar-form{display:flex;flex-direction:column;gap:14px;width:100%}
 .ar-form .on-wahl button{min-height:46px;font-size:15px}
 .ar-speichern.on-knopf{align-self:flex-start;min-height:50px;padding:0 30px;font-size:16px}
+/* E-680: der Glückwunsch-Anruf — Frist, Stand im Portal, Leitfaden zum Vorlesen, WhatsApp-Gruppe */
+.ar-frist{width:100%;padding:12px 16px;border-radius:14px;background:var(--on-tinte);color:#fff;font:400 16px/1.4 var(--on-schrift)}
+.ar-frist b{font-weight:600}
+.ar-stand{display:flex;flex-direction:column;gap:9px;width:100%;margin:0;padding:0;list-style:none;font:400 15px/1.5 var(--on-schrift);color:var(--on-text)}
+.ar-stand li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.ar-stand i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:600 12px/1 var(--on-schrift);font-style:normal;background:#fdeccb;color:#7a5200}
+.ar-stand li[data-ton="gut"] i{background:#d9f2e1;color:#0c6b34}
+.ar-leitfaden{width:100%;padding:18px;border-radius:18px;background:#f3f7ff;border:1px solid #dbe7ff}
+.ar-leitfaden ol{display:flex;flex-direction:column;gap:20px;margin:0;padding:0;list-style:none;counter-reset:lf}
+.ar-leitfaden li{position:relative;padding-left:38px;counter-increment:lf}
+.ar-leitfaden li::before{content:counter(lf);position:absolute;left:0;top:0;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid #d6e4ff;color:var(--on-tinte);font:600 13px/1 var(--on-schrift)}
+.ar-leitfaden h4{margin:0 0 6px;font:600 15px/26px var(--on-schrift);color:var(--on-tinte)}
+.ar-satz{margin:0;font:400 17px/1.55 var(--on-schrift);color:var(--on-tinte)}
+.ar-satz+.ar-satz{margin-top:8px}
+.ar-tun{margin-top:8px!important;font:400 14px/1.5 var(--on-schrift);color:#47556f}
+.ar-fragen-titel{margin:22px 0 4px!important;padding-top:16px;border-top:1px solid #dbe7ff}
+.ar-kundenfrage{padding:8px 0}
+.ar-kundenfrage b{display:block;font:500 15px/1.45 var(--on-schrift);color:var(--on-tinte)}
+.ar-kundenfrage p{margin-top:3px;font:400 15px/1.55 var(--on-schrift);color:var(--on-text)}
+.ar-gruppe{display:flex;flex-direction:column;gap:16px;width:100%;margin:0;padding-left:20px;font:400 15px/1.5 var(--on-schrift);color:var(--on-text)}
+.ar-gruppe b{font-weight:600;color:var(--on-tinte)}
+.ar-gruppe p{margin:4px 0 8px;overflow-wrap:anywhere}
+.ar-kopie{padding:12px 14px;border-radius:14px;background:#f6f6f8;white-space:pre-wrap;user-select:all;font:400 14.5px/1.55 var(--on-schrift);color:var(--on-tinte)}
 @media (max-width:899px){
   .ar-schritt{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px}
   .ar-gross.on-knopf,.ar-gross.on-leise-knopf,.ar-speichern.on-knopf{width:100%}

@@ -123,6 +123,17 @@ export interface MailBaustein {
   anhang?: { titel: string; absaetze: string[] }[];
   /** Großes Kartenbild direkt unter dem Kopf — für die Ankunftsmomente. */
   heroKarte?: boolean;
+  /**
+   * E-680 (31.12.2026, Justin: „viel visuell schöner“): die Glückwunsch-Fassung der Annahme-Mail von FIAON Global. Großes Bild unter dem Kopf,
+   * Titel mittig, darunter die Karte mit der angenommenen Finanzierungsanfrage; die `punkte` werden zu Schritten mit Nummer, `mensch` stellt vor, wer anruft.
+   * Alle Texte sind HTML und kommen schon entschärft herein. Ohne Angabe bleibt jede Mail Byte für Byte, wie sie war (HTML und Text).
+   */
+  feier?: {
+    bild: string; bildAlt: string; auge: string;
+    karte: { label: string; wert: string; unter: string };
+    schritteTitel: string;
+    mensch?: { kuerzel: string; titel: string; text: string };
+  };
   /** Der Karten-Ziel-Block vor der Fußzeile (Bild + KARTE_SATZ). */
   karteZiel?: boolean;
   /**
@@ -251,6 +262,46 @@ export function absatzHtml(a: string, rand = "0 0 16px"): string {
   return `<p class="fiaon-text" style="margin:${rand};font:400 16px/1.65 ${SCHRIFT};color:${TEXT} !important;"><font color="${TEXT}" style="color:${TEXT} !important;">${String(a).replace(/\n/g, "<br />")}</font></p>`;
 }
 
+/** E-680: Text in Textfarbe mit derselben doppelten Absicherung gegen Gmails Dunkelmodus wie absatzHtml. */
+const farbig = (t: string, farbe: string) => `<font color="${farbe}" style="color:${farbe} !important;">${t}</font>`;
+/** E-680: Grundfarbe dieser Karte (darüber liegt der Verlauf). `!important` in den Zellen: Im Dunkelmodus färbt der Kopf sonst jede Zelle weiß. */
+const ZIEL = "#1d4ed8";
+/** E-680: Zeile über dem Titel, Titel und die blaue Karte. Nur Tabellen und inline-Stile (Outlook, Gmail, Apple Mail). */
+function feierOben(b: MailBaustein): string {
+  const f = b.feier!;
+  return `<p style="margin:0 0 10px;font:600 13px/1.4 ${SCHRIFT};letter-spacing:.02em;color:${BLAU};text-align:center;">${f.auge}</p>
+            <h1 style="margin:0 0 24px;font:300 32px/1.22 ${SCHRIFT};color:${NAVY};letter-spacing:-.02em;text-align:center;">${b.titel}</h1>
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 28px;"><tr><td align="center" bgcolor="${ZIEL}" style="padding:30px 18px 28px;background-color:${ZIEL} !important;background-image:linear-gradient(135deg,#3b82f6,#1d4ed8 52%,#12307f);border-radius:22px;box-shadow:0 14px 30px rgba(29,78,216,.24);">
+              <p style="margin:0 0 10px;font:400 15px/1.4 ${SCHRIFT};color:#dbeafe !important;">${farbig(f.karte.label, "#dbeafe")}</p>
+              <p style="margin:0 0 10px;font:300 46px/1.05 ${SCHRIFT};letter-spacing:-.03em;color:#ffffff !important;">${farbig(f.karte.wert, "#ffffff")}</p>
+              <p style="margin:0;font:400 14px/1.5 ${SCHRIFT};color:#dbeafe !important;">${farbig(f.karte.unter, "#dbeafe")}</p>
+            </td></tr></table>`;
+}
+/** E-680: unter dem Bezahlknopf — wer anruft, dann die Schritte mit Nummer und Linie. */
+function feierUnten(b: MailBaustein): string {
+  const f = b.feier!; const m = f.mensch; const n = b.punkte?.length ?? 0;
+  return `${m ? `
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 34px;"><tr><td bgcolor="#f6f9ff" style="padding:20px;background-color:#f6f9ff !important;border:1px solid #dfe9fa;border-radius:20px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>
+                <td width="56" valign="top" style="width:56px;background-color:#f6f9ff !important;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="48" height="48" align="center" valign="middle" bgcolor="${BLAU}" style="width:48px;height:48px;background-color:${BLAU} !important;border-radius:24px;font:400 17px/48px ${SCHRIFT};color:#ffffff !important;">${farbig(m.kuerzel, "#ffffff")}</td></tr></table></td>
+                <td valign="top" style="padding-left:14px;background-color:#f6f9ff !important;">
+                  <p class="fiaon-text" style="margin:0 0 4px;font:600 17px/1.35 ${SCHRIFT};color:${TEXT} !important;">${farbig(m.titel, TEXT)}</p>
+                  <p style="margin:0;font:400 15px/1.55 ${SCHRIFT};color:${LEISE};">${m.text}</p>
+                </td>
+              </tr></table>
+            </td></tr></table>` : ""}${n ? `
+            <h2 style="margin:0 0 18px;font:300 24px/1.3 ${SCHRIFT};letter-spacing:-.01em;color:${NAVY};">${f.schritteTitel}</h2>
+            <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 26px;">
+              ${b.punkte!.map((x, i) => `<tr>
+                <td width="38" valign="top" style="width:38px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="36" height="36" align="center" valign="middle" bgcolor="${i ? HIMMEL : BLAU}" style="width:36px;height:36px;background-color:${i ? HIMMEL : BLAU} !important;border-radius:18px;font:600 15px/36px ${SCHRIFT};color:${i ? BLAU : "#ffffff"} !important;">${farbig(String(i + 1), i ? BLAU : "#ffffff")}</td></tr></table></td>
+                <td valign="top" style="padding:6px 0 ${i < n - 1 ? 22 : 4}px 14px;">
+                  <p class="fiaon-text" style="margin:0 0 4px;font:600 17px/1.35 ${SCHRIFT};color:${TEXT} !important;">${farbig(x.titel, TEXT)}</p>
+                  <p style="margin:0;font:400 15px/1.55 ${SCHRIFT};color:${LEISE};">${x.text}</p>
+                </td>
+              </tr>`).join("\n              ")}
+            </table>` : ""}`;
+}
+
 /** Baut das vollständige HTML einer Vorlage (Platzhalter bleiben drin). */
 export function mailHtml(b: MailBaustein): string {
   const r = RAHMEN[b.sprache === "en" ? "en" : "de"];
@@ -294,7 +345,7 @@ export function mailHtml(b: MailBaustein): string {
                 <a href="${b.knopf.url}" style="display:block;padding:19px 18px;font:600 17px/1.2 ${SCHRIFT};color:#ffffff;text-decoration:none;border-radius:14px;">${b.knopf.text}&nbsp;&nbsp;&rarr;</a>
               </td></tr>
             </table>${b.knopfZeile ? `
-            <p style="margin:0 0 28px;font:400 14px/1.5 ${SCHRIFT};color:${LEISE};text-align:center;">${b.knopfZeile}</p>` : ""}${b.punkte?.length ? `
+            <p style="margin:0 0 28px;font:400 14px/1.5 ${SCHRIFT};color:${LEISE};text-align:center;">${b.knopfZeile}</p>` : ""}${b.feier ? feierUnten(b) : b.punkte?.length ? `
             <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 22px;border-bottom:1px solid ${LINIE};">
               ${b.punkte.map((x) => `<tr><td style="padding:15px 0;border-top:1px solid ${LINIE};">
                 <p class="fiaon-text" style="margin:0 0 3px;font:600 17px/1.35 ${SCHRIFT};color:${TEXT} !important;"><font color="${TEXT}" style="color:${TEXT} !important;">${x.titel}</font></p>
@@ -369,7 +420,7 @@ export function mailHtml(b: MailBaustein): string {
   [data-ogsc] .fiaon-text, [data-ogsc] .fiaon-text font { color:#1f2937 !important; }
   [data-ogsb] .fiaon-karte { background-color:#ffffff !important; }
 </style>
-<title>${b.titel}</title>
+<title>${b.titel.replace(/<br \/>/g, " ")}</title>
 </head>
 <body style="margin:0;padding:0;background:#f0f4fa;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#f0f4fa;">${b.preheader}&#8203;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;</div>
@@ -388,11 +439,11 @@ export function mailHtml(b: MailBaustein): string {
             <td align="right" style="font:400 12px/1 ${SCHRIFT};color:#93c5fd;">${b.kopfSatz ?? KOPF_SATZ}</td>
           </tr></table>
         </td></tr>
-        ${hero}
+        ${hero}${b.feier ? `<tr><td style="line-height:0;font-size:0;background:#ffffff;"><img src="${b.feier.bild}" width="600" alt="${b.feier.bildAlt}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:600 18px/1.4 ${SCHRIFT};color:${NAVY};text-align:center;" /></td></tr>` : ""}
 
-        <tr><td class="fiaon-rand" style="padding:34px 34px 26px;">
-            ${marke}
-            <h1 style="margin:0 0 18px;font:700 25px/1.3 ${SCHRIFT};color:${NAVY};letter-spacing:-.01em;">${b.titel}</h1>
+        <tr><td class="fiaon-rand" style="padding:${b.feier ? "6px 34px 26px" : "34px 34px 26px"};">
+            ${b.feier ? feierOben(b) : `${marke}
+            <h1 style="margin:0 0 18px;font:700 25px/1.3 ${SCHRIFT};color:${NAVY};letter-spacing:-.01em;">${b.titel}</h1>`}
             ${absaetze}${b.signatur && !b.signaturUnten ? `\n            ${b.signatur}` : ""}
             ${leiste}
             ${daten}
@@ -463,9 +514,10 @@ export function mailText(b: MailBaustein, titelFuellen: (s: string) => string = 
   return [
     `FIAON — ${b.kopfSatz ?? KOPF_SATZ}`,
     "",
-    titelFuellen(b.titel).toUpperCase(),
+    titelFuellen(b.titel).replace(/<br \/>/g, " ").toUpperCase(),
     "",
-    ...(hoch ? [...b.absaetze.slice(0, hoch).map(ohneTags), "", knopfText, ...(b.knopfZeile ? [ohneTags(b.knopfZeile)] : []), "", ...(b.punkte ?? []).map((x) => `${x.titel} ${ohneTags(x.text)}`), "", ...b.absaetze.slice(hoch).map(ohneTags)] : b.absaetze.map(ohneTags)),
+    ...(b.feier ? [`${b.feier.karte.label}: ${ohneTags(b.feier.karte.wert)} (${ohneTags(b.feier.karte.unter)})`, ""] : []),
+    ...(hoch ? [...b.absaetze.slice(0, hoch).map(ohneTags), "", knopfText, ...(b.knopfZeile ? [ohneTags(b.knopfZeile)] : []), "", ...(b.feier?.mensch ? [`${ohneTags(b.feier.mensch.titel)}. ${ohneTags(b.feier.mensch.text)}`, ""] : []), ...(b.punkte ?? []).map((x, i) => `${b.feier ? `${i + 1}. ` : ""}${x.titel}${b.feier ? ":" : ""} ${ohneTags(x.text)}`), "", ...b.absaetze.slice(hoch).map(ohneTags)] : b.absaetze.map(ohneTags)),
     // E-487: die Unterschrift zur Karte (nur wenn die Vorlage sie trägt — sonst kein Byte anders).
     ...(b.signaturText ? [b.signaturText] : []),
     ...(b.daten?.length ? ["", ...b.daten.map((d) => `${d.label}: ${ohneTags(d.wert)}`)] : []),

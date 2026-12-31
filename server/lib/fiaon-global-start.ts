@@ -586,6 +586,14 @@ async function aufgabenBlock(agentId: number, ansicht: StartAnsicht, heute: stri
 // ═══════════════════════════════════════════════════════════════════════════
 export interface StartDaten { satz: string; bloecke: StartBlock[]; luecken: string[] }
 
+/** E-670/E-680: die Anrufliste der Person ganz oben (Glückwunsch-Anrufe, offene Rechnungen, offene Prüfungen) — in jeder Ansicht gleich. */
+async function anruflisteOben(agentId: number, heute: string, bloecke: StartBlock[], luecken: string[]): Promise<{ ids: ReadonlySet<number>; dran: number; glueckwunsch: number }> {
+  const { anruflisteLesen } = await import("./fiaon-anrufliste");
+  const a = await anruflisteLesen(agentId, heute).catch((e) => { console.error("[GLOBAL-START] Anrufliste:", String(e).slice(0, 200)); luecken.push("die Anrufliste"); return null; });
+  if (a) bloecke.unshift(...a.bloecke);
+  return { ids: new Set(a?.ids ?? []), dran: a?.dran ?? 0, glueckwunsch: a?.bloecke.find((b) => b.key === "anruf_annahme")?.zeilen.length ?? 0 };
+}
+
 /** VERTRIEB: Leads anrufen, Erstgespräche buchen. */
 export async function startVertrieb(agentId: number, ich: StartIch, jetzt: Date = new Date()): Promise<StartDaten> {
   const heute = berlinToday(jetzt);
@@ -633,11 +641,13 @@ export async function startVertrieb(agentId: number, ich: StartIch, jetzt: Date 
     bloecke.push(b);
   }
 
-  const auf = await aufgabenBlock(agentId, "vertrieb", heute).catch((e) => { console.error("[GLOBAL-START] Aufgaben:", String(e).slice(0, 200)); luecken.push("die Aufgaben"); return null; });
+  const anrufe = await anruflisteOben(agentId, heute, bloecke, luecken);
+  const auf = await aufgabenBlock(agentId, "vertrieb", heute, anrufe.ids).catch((e) => { console.error("[GLOBAL-START] Aufgaben:", String(e).slice(0, 200)); luecken.push("die Aufgaben"); return null; });
   if (auf) bloecke.push(auf.block);
 
   return {
     satz: startSatz([
+      [anrufe.glueckwunsch, "Glückwunsch-Anruf", "Glückwunsch-Anrufe"],
       [wartet.length, "wartet auf dich", "warten auf dich"],
       [neu.length, "neuer Lead", "neue Leads"],
       [geplatzt.length, "geplatzter Termin", "geplatzte Termine"],
@@ -775,7 +785,9 @@ export async function startGespraeche(agentId: number, ich: StartIch, jetzt: Dat
   let nachfassenZahl = 0, zahlungZahl = 0;
   if (ich.darfAngebote) {
     const angebote = await angeboteLesen(karten, heute).catch((e) => { console.error("[GLOBAL-START] Angebote:", String(e).slice(0, 200)); luecken.push("die Angebote"); return [] as AngebotZeile[]; });
-    const zahlung = angebote.filter((a) => a.korb === "zahlung_offen");
+    // E-680: Wer schon als Glückwunsch-Anruf bei jemandem liegt, steht hier nicht noch einmal.
+    const schonDran = new Set(((await sqlPool`SELECT schluessel FROM fiaon_betreiber_todos WHERE schluessel LIKE 'global:anrufliste:annahme:%' AND status <> 'erledigt' LIMIT 200`.catch(() => [])) as any[]).map((t) => String(t.schluessel).split(":").pop()));
+    const zahlung = angebote.filter((a) => a.korb === "zahlung_offen" && !(a.auftragRef && schonDran.has(a.auftragRef)));
     const justin = angebote.filter((a) => a.korb === "bei_justin");
     const nach = angeboteNachfassen(angebote);
     const abgelaufen = angebote.filter((a) => a.korb === "abgelaufen").length;
@@ -802,11 +814,13 @@ export async function startGespraeche(agentId: number, ich: StartIch, jetzt: Dat
     if (zeilen.length) { const b = block(GESPRAECHE_BLOCK.leads, "leads", "info", zeilen); b.mehr = { text: "Zur Ansicht Vertrieb", ziel: "?ansicht=vertrieb" }; bloecke.push(b); }
   }
 
-  const auf = await aufgabenBlock(agentId, "gespraeche", heute).catch((e) => { console.error("[GLOBAL-START] Aufgaben:", String(e).slice(0, 200)); luecken.push("die Aufgaben"); return null; });
+  const anrufe = await anruflisteOben(agentId, heute, bloecke, luecken);
+  const auf = await aufgabenBlock(agentId, "gespraeche", heute, anrufe.ids).catch((e) => { console.error("[GLOBAL-START] Aufgaben:", String(e).slice(0, 200)); luecken.push("die Aufgaben"); return null; });
   if (auf) bloecke.push(auf.block);
 
   return {
     satz: startSatz([
+      [anrufe.glueckwunsch, "Glückwunsch-Anruf", "Glückwunsch-Anrufe"],
       [ergebnisFehlt.length, "Ergebnis fehlt", "Ergebnisse fehlen"],
       [amTag(heute).length, "Gespräch", "Gespräche"],
       [zahlungZahl, "Anruf nach der Annahme", "Anrufe nach der Annahme"],
@@ -909,14 +923,13 @@ export async function startBackoffice(agentId: number, _ich: StartIch, jetzt: Da
   // Aufgaben zu einer Akte stehen in „Gründung bestellen“ und „Das wartet auf dich“ unter ihrer Firma (höchstens drei je Akte).
   const unterAkte = new Set(zeilen.filter((z) => ["bestellen", "bei_mir"].includes(backofficeKorb(z))).flatMap((z) => z.meineAufgaben.slice(0, 3).map((a) => a.id)));
   // E-670: die Anrufliste (offene Rechnungen, offene Prüfungen) steht ganz oben — ihre Aufgaben dann nicht noch einmal unten.
-  const { anruflisteLesen } = await import("./fiaon-anrufliste");
-  const anrufe = await anruflisteLesen(agentId, heute).catch((e) => { console.error("[GLOBAL-START] Anrufliste:", String(e).slice(0, 200)); luecken.push("die Anrufliste"); return null; });
-  if (anrufe) { bloecke.unshift(...anrufe.bloecke); anrufe.ids.forEach((id) => unterAkte.add(id)); }
+  const anrufe = await anruflisteOben(agentId, heute, bloecke, luecken);
+  anrufe.ids.forEach((id) => unterAkte.add(id));
   const auf = await aufgabenBlock(agentId, "backoffice", heute, unterAkte).catch((e) => { console.error("[GLOBAL-START] Aufgaben:", String(e).slice(0, 200)); luecken.push("die Aufgaben"); return null; });
   if (auf) bloecke.push(auf.block);
   if (laeuft.length) bloecke.push(block(BACKOFFICE_BLOCK.laeuft, "laeuft", "info", laeuft, alleAuftraege, 12));
 
-  const dran = (anrufe?.dran ?? 0) + bestellen.length + beiMir.length + (auf?.faellig ?? 0);
+  const dran = anrufe.dran + bestellen.length + beiMir.length + (auf?.faellig ?? 0);
   return {
     satz: dran === 0 ? "Heute ist nichts dran. Alles läuft." : dran === 1 ? "Heute ist eine Sache dran." : `Heute sind ${dran} Dinge dran.`,
     bloecke, luecken,

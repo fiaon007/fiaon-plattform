@@ -41,13 +41,13 @@ ok(/Guten Tag Erika Muster/.test(A.rechnungNochmalMail({ anrede: "", name: "Erik
 // 6. Wände im Quelltext
 const s = lies("server/lib/fiaon-anrufliste.ts"), r = lies("server/routes/fiaon-global-start.ts"), o = lies("server/lib/fiaon-global-angebot-office.ts"), te = lies("server/routes/fiaon-telefonie.ts"), pop = lies("server/routes/fiaon-agent-aufgaben-popup.ts");
 ok(/WHERE id = \$\{id\} AND zustaendig_art = 'agent' AND zustaendig_agent_id = \$\{agentId\}/.test(s), "jede Schreibstelle lädt nur die eigene Aufgabe");
-ok((s.match(/await meineAufgabe\(todoId, agent\.id\)/g) ?? []).length === 2, "beide Schreibwege gehen durch diese Tür");
+ok((s.match(/await meineAufgabe\(todoId, agent\.id\)/g) ?? []).length === 3, "alle drei Schreibwege gehen durch diese Tür");
 ok(/if \(!\(await rechnungMailAn\(\)\)\) return nein/.test(s), "die Rechnungs-Mail hängt am Schalter");
 ok(/requireAgent, anruflisteTuer\("kontakt"\)/.test(r) && /requireAgent, anruflisteTuer\("mail"\)/.test(r) && /403/.test(r), "beide Wege nur angemeldet, nie in der Ansichts-Sitzung");
 ok(/PRUEF_MAIL_LISTE_TAG = 2/.test(o) && /payload::text LIKE/.test(o), "höchstens zwei Prüf-Mails am Tag, gezählt im Text des Protokolls");
 ok(/pruefVorbehalt/.test(s), "eine Seite ohne Knopf „Prüfung starten“ bekommt keine Prüf-Mail");
 ok(/darfAnKunde\(req\.agent!\.id, rolle, echtePersonId\)\)\) \{[\s\S]{0,420}anruflisteDarfWaehlen/.test(te), "Telefon: die eigene Anrufliste erlaubt den Anruf");
-ok(/NOT LIKE 'global:anrufliste:%'/.test(pop), "das Fenster „Neue Aufgaben“ zeigt die Anrufliste nicht doppelt");
+ok(/!~ '\^global:anrufliste:\(rechnung\|pruefung\):'/.test(pop), "das Fenster „Neue Aufgaben“ zeigt die Anrufliste nicht doppelt");
 const seite = lies("client/src/pages/agent/anrufliste.tsx");
 ok(!/href=.?.?tel:/.test(seite) && /fiaon-anrufen/.test(seite), "der Anruf-Knopf öffnet das Firmentelefon");
 ok(/Ja, jetzt senden/.test(seite), "vor dem Senden wird einmal nachgefragt");

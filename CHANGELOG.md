@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-680: Glückwunsch-Mail neu, Anruf binnen zwei Stunden, WhatsApp-Gruppe
+- **Ausfall:** Nach der Annahme bekam der Klient eine sachliche Mail, und niemand hatte den Auftrag, ihn sofort anzurufen. Eine gemeinsame WhatsApp-Gruppe und die Übergabe an die Person für Konto und Karten gab es nur auf Zuruf.
+- **Ursache:** Die Annahme endete technisch mit dem Versand der Mail.
+- **Neu, Mail:** Bild, „Herzlichen Glückwunsch“, die angenommene Finanzierungsanfrage groß als Karte mit Geld-zurück-Garantie, die Rechnung als erster Schritt mit Knopf, wer anruft, und fünf nummerierte Schritte. Kein Wort zum Erfolgshonorar; es steht im Vertrag im Anhang. Die Mail bleibt die Annahme nach Ziffer 9.
+- **Neu, Anruf:** Mit der Mail entsteht der Glückwunsch-Anruf für die zuständige Person: höchstens zwei Stunden Rufzeit (Mo bis Fr 9 bis 20 Uhr, Feiertage ruhen), Erinnerung eine halbe Stunde vorher, Meldung an die Leitung nach Ablauf. Leitfaden, Portal-Stand und WhatsApp-Gruppe (Name mit Client-ID und Vertragsnummer, erste Nachricht, Kontakt) stehen in der Anrufliste.
+- **Neu, Übergabe:** Ist bezahlt und die EIN da, entsteht die Aufgabe „Konto und Karte eröffnen“.
+- **Neu, Absage:** Die Mitteilung nach einer Ablehnung lädt freundlich ein, es später noch einmal zu versuchen.
+- **Unverändert:** Verträge, Preise und Prüfsummen; jede Mail ohne den neuen Rahmen.
+- **Wo:** `server/mail/geruest.ts`, `shared/fiaon-kapital-annahme-mail.ts`, `shared/fiaon-annahme-anruf.ts`, `server/lib/fiaon-annahme-anruf.ts`, Anrufliste im Office, Rundgang und Team-Leitfaden. Prüfstand `scripts/pruef-e680-annahme-anruf.ts`.
+
 ## 31.12.2026 — E-679: Überall derselbe Weg in die Prüfung
 - **Ausfall:** Auf den Themenseiten und auf der Prüfungsseite sprachen wir von der Prüfung, auf der Startseite, in den Leistungen, im Ratgeber und in der ersten Kundenmail noch vom Angebot. Wer Florida oder Wyoming wählte oder schon eine US-Gesellschaft hat, landete im Gespräch statt in der Prüfung, und die Leistungsseiten kannten nur das Gespräch.
 - **Ursache:** Die geführte Prüfung (E-662) kam hinter den Honorarrechner, Knöpfe, feste Sätze und Weichen davor blieben auf dem alten Stand.

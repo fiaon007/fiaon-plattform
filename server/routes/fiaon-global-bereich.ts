@@ -1083,4 +1083,13 @@ tageslauf("gruendung-auftrag", async () => {
   return e.angelegt + e.geschlossen + e.eskaliert > 0;
 }, 10 * 60_000, { beimStartNach: 5 * 60_000, nurMitErgebnis: true });
 
+// ── E-680 (31.12.2026): DER GLÜCKWUNSCH-ANRUF NACH DER ANNAHME (nur im Betrieb, CRONS_AN) ─────────────────────────
+// Alle 5 Minuten: Auftrag nachholen, kurz vor der Zwei-Stunden-Frist erinnern, danach die Leitung melden, Fertiges schließen;
+// nach der EIN den Auftrag „Konto und Karte eröffnen“ anlegen (server/lib/fiaon-annahme-anruf.ts).
+tageslauf("annahme-anruf", async () => {
+  const { annahmeWaechter } = await import("../lib/fiaon-annahme-anruf");
+  const e = await annahmeWaechter();
+  return e.angelegt + e.erinnert + e.gemeldet + e.geschlossen + e.uebergeben > 0;
+}, 5 * 60_000, { beimStartNach: 3 * 60_000, nurMitErgebnis: true });
+
 export default router;

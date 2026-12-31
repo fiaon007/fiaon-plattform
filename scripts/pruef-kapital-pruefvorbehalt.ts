@@ -606,7 +606,7 @@ abschnitt("E", "E Zustände und Server — eingefroren, Bindung, Entscheidung, L
   ok(L.pruefung?.bindungBis === "2026-12-08" && L.pruefung.tageRest === 5 && L.pruefung.statusText === "Eingereicht — bitte prüfen" && L.pruefung.email === "erika.musterfrau@beispiel.example"
     && /^Unterschrieben am 01\.12\.2026 14:05 · IP 203\.0\.113\.7 · Prüfsumme [0-9a-f]{16}… · bindend bis 08\.12\.2026 \(noch fünf Tage\) · Eingangsbestätigung noch nicht raus$/.test(L.pruefung.zeile),
   "E4 Prüfblock: Zeile (Plan 4.8), Rest, Status, E-Mail", L.pruefung?.zeile);
-  ok(L.pruefung.annehmenHinweis === P.chef.annehmenHinweis("erika.musterfrau@beispiel.example") && L.pruefung.ablehnungBetreff === "Ihr Auftrag bei FIAON Global (FIAON-IA-CMUSTER)" && L.pruefung.ablehnungVorschau.length === 3 && !/Grund/.test(JSON.stringify(L.pruefung.ablehnungVorschau)),
+  ok(L.pruefung.annehmenHinweis === P.chef.annehmenHinweis("erika.musterfrau@beispiel.example") && L.pruefung.ablehnungBetreff === "Ihr Auftrag bei FIAON Global (FIAON-IA-CMUSTER)" && L.pruefung.ablehnungVorschau.length === 4 /* E-680: später noch einmal */ && !/Grund/.test(JSON.stringify(L.pruefung.ablehnungVorschau)),
     "E4 Formulare: Hinweis zum Annehmen, Vorschau der Ablehnungs-Mail (ohne Grund)");
   ok(KS.kapitalCListenEintrag(zE, { heute: "2026-12-09", aufrufe: null, teile: [] }).knoepfe && (KS.kapitalCListenEintrag(zE, { heute: "2026-12-09", aufrufe: null, teile: [] }) as any).knoepfe.annehmen === P.chef.bindungVorbei("08.12.2026")
     && (KS.kapitalCListenEintrag(zE, { heute: "2026-12-07", aufrufe: null, teile: [] }) as any).pruefung.zeile.includes("(noch ein Tag)"), "E4 nach der Bindung „Auftrag annehmen“ gesperrt; „noch ein Tag“");
@@ -660,7 +660,7 @@ abschnitt("E", "E Zustände und Server — eingefroren, Bindung, Entscheidung, L
     "E9 Eingangsbestätigung: Daten, Knopf, Anhang, Ansprechpartner");
   const AB = C.kapitalCAblehnungMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, eingereichtAm: UNTERSCHRIFT.am, ansprech: null });
   ok(AB.betreff === "Ihr Auftrag bei FIAON Global (FIAON-IA-CMUSTER)" && AB.absaetze[0] === "Sehr geehrte Frau Musterfrau, vielen Dank für Ihr Vertrauen und Ihren Auftrag vom 01.12.2026."
-    && AB.absaetze[1] === "Nach sorgfältiger Prüfung können wir ihn leider nicht annehmen. Ein Vertrag ist damit nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten." && !/Grund/.test(JSON.stringify(AB)),
+    && AB.absaetze[1] === "Nach sorgfältiger Prüfung können wir ihn leider nicht annehmen. Ein Vertrag ist damit nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten." && AB.absaetze.length === 3 && AB.absaetze[2].includes("zu einem späteren Zeitpunkt noch einmal") && !/Grund/.test(JSON.stringify(AB)),
   "E9 Ablehnung: höflich, ohne Grund, keine Kosten (Plan 4.6)", AB);
   const VM = C.kapitalCVerfallMail({ ref: "FIAON-IA-CMUSTER", kunde: dE.kunde, eingereichtAm: UNTERSCHRIFT.am, ansprech: { name: "Max Muster", telefon: "+49 000 000", email: "team@beispiel.example" } });
   ok(VM.betreff === "Ihr Auftrag bei FIAON Global (FIAON-IA-CMUSTER)" && VM.absaetze.length === 3 && VM.absaetze[0] === "Sehr geehrte Frau Musterfrau, vielen Dank für Ihr Vertrauen und Ihren Auftrag vom 01.12.2026."

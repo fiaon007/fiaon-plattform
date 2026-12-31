@@ -1243,9 +1243,10 @@ export async function kapitalCVertragsbestaetigung(id: number, ausgeloestVon = "
     const datenRoh = T.daten({ ref: d.ref, llc, laufzeit, heute: kapitalCEur(kapitalCHeuteCents(par, ft)), zweck, sofort: par.zahlungszielTage <= 0, faellig: b?.payment_due_date ? kapitalTag(berlinToday(new Date(b.payment_due_date))) : null });
     const PB = KAPITAL_C_PRUEFUNG.bestaetigung;
     const daten = pr ? datenRoh.map((x) => (x.label === PB.faelligLabelAlt ? { ...x, label: PB.faelligLabel } : x)) : datenRoh;
-    // E-677 (Justin 31.12.2026): mit Prüfvorbehalt kommt die Annahme als Glückwunsch — Ziel der Finanzierung, Rechnung als erster Schritt,
-    // vier kurze Schritte; ein vereinbartes Widerrufsrecht steht wortgleich unter der Mail. Ohne Prüfvorbehalt bleibt jede Zeile wie bisher.
-    const G = pr ? kapitalAnnahmeMail(d, { absaetze, llc, fastTrack: ft, reisepassFehlt: passFehlt, eingegangen: kapitalCBerlinDatum(pr.eingereichtAm), zweck }) : null;
+    // E-677 (Justin 31.12.2026): mit Prüfvorbehalt kommt die Annahme als Glückwunsch — Finanzierungsanfrage angenommen, Rechnung als erster Schritt,
+    // fünf kurze Schritte (E-680: Bild, Karte und wer anruft); ein vereinbartes Widerrufsrecht steht wortgleich unter der Mail. Ohne Prüfvorbehalt bleibt jede Zeile wie bisher.
+    const anrufer = pr ? await import("./fiaon-annahme-anruf").then((m) => m.annahmeAnrufer()).catch(() => null) : null;
+    const G = pr ? kapitalAnnahmeMail(d, { absaetze, llc, fastTrack: ft, reisepassFehlt: passFehlt, eingegangen: kapitalCBerlinDatum(pr.eingereichtAm), zweck, anrufer }) : null;
     const betreff = G ? G.betreff : T.betreff(d.ref);
     // Runde 2: Brevo verwirft Mails an gesperrte Adressen still (auch Abmelder, auch Service-Mails). Die Vertragsbestätigung ist
     // Pflicht (§ 312f BGB) und vom Kunden eben ausgelöst — die Sperre wird vorher aufgehoben (204 = war gesperrt, 404 = war frei).
@@ -1265,7 +1266,7 @@ export async function kapitalCVertragsbestaetigung(id: number, ausgeloestVon = "
       baustein: {
         betreff, preheader: G ? G.preheader : T.preheader, titel: G ? G.titel : T.titel, persoenlich: true,
         bereich: "business", kopfSatz: "FIAON Global", rechtsSatz: GLOBAL_ROLLEN.de.fiaon,
-        absaetze: G ? G.absaetze : absaetze.map(escape), daten: [...(G ? [G.ziel] : []), ...daten].map((x) => ({ label: escape(x.label), wert: escape(x.wert) })),
+        absaetze: G ? G.absaetze : absaetze.map(escape), daten: daten.map((x) => ({ label: escape(x.label), wert: escape(x.wert) })), ...(G ? { feier: G.feier } : {}),
         ...(zahlungsseite ? { knopf: { text: G ? G.knopf : T.knopf, url: zahlungsseite } } : {}),
         // Ohne Zahlungsseite (kein Verwendungszweck) keine hohe Schrittliste — das Gerüst setzt sie nur zusammen mit dem Knopf.
         ...(G && zahlungsseite ? { knopfNach: G.knopfNach, knopfZeile: G.knopfZeile, punkte: G.punkte } : {}),
@@ -1306,6 +1307,8 @@ export async function kapitalCVertragsbestaetigung(id: number, ausgeloestVon = "
 export async function kapitalCNachAuftragsbestaetigung(id: number, ref1: string, opt: { einladung: boolean }): Promise<{ unterschrieben: boolean; einladung: "eingeladen" | "verknuepft" | "keine_adresse" | "fehler" | "aufrufer" }> {
   const [u] = (await sqlPool`UPDATE fiaon_global_auftraege SET unterschrieben_am = NOW(), updated_at = NOW() WHERE ref = ${ref1} RETURNING ref`
     .catch((e) => { console.error(`[FIAON-KAPITAL-C] ${ref1}: Vertragsschluss (unterschrieben_am) nicht gesetzt:`, e); return []; })) as any[];
+  // E-680: Die Annahme ist beim Kunden — jetzt läuft die Zwei-Stunden-Frist für den Glückwunsch-Anruf (der Wächter holt nach, was hier scheitert).
+  await import("./fiaon-annahme-anruf").then((m) => m.annahmeAnrufAnlegen(ref1)).catch((e) => console.error(`[FIAON-KAPITAL-C] ${ref1}: Auftrag Glückwunsch-Anruf:`, e));
   if (!opt.einladung) return { unterschrieben: !!u, einladung: "aufrufer" };
   const [a] = (await sqlPool`SELECT angebot_ref FROM fiaon_global_angebote WHERE id = ${id} LIMIT 1`.catch(() => [])) as any[];
   if (!a?.angebot_ref) return { unterschrieben: !!u, einladung: "keine_adresse" };
@@ -2144,7 +2147,8 @@ export async function kapitalCAuftragAnnehmen(id: number, wer: string): Promise<
   let meldung = !f.ok ? C.angenommenHaengt(f.grund ?? "unbekannt", bis) : best?.ok ? C.angenommen(d.kunde.email) : C.angenommenOhneMail(best?.grund ?? "unbekannt", bis);
   if (rueckfall) meldung += C.rueckfallZusatz(rueckfall);
   // E-570: Die Gesprächsperson meldet dem Kunden das Ergebnis (Auftrag im Office; nicht, wenn Justin selbst die Gespräche führt).
-  void import("./fiaon-global-pruef-vorgespraech").then((m) => m.ergebnisMeldenAuftrag({
+  // E-680: Ist die Glückwunsch-Mail raus, ruft der Vertrieb an (Auftrag mit Frist und Leitfaden) — dann kein zweiter Auftrag für dasselbe Gespräch.
+  if (!best?.ok) void import("./fiaon-global-pruef-vorgespraech").then((m) => m.ergebnisMeldenAuftrag({
     angebotRef: d.ref, name: kapitalCName(d.kunde) || d.ref, personId: z.person_id != null ? Number(z.person_id) : null, angenommen: true, mailRaus: !!best?.ok,
   })).catch((e) => console.error(`[FIAON-KAPITAL-C] ${d.ref}: Ergebnis melden:`, e));
   return { ok: true, meldung };

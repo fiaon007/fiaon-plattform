@@ -84,6 +84,25 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-680 (31.12.2026): der Glückwunsch-Anruf nach der Annahme.
+    id: "2026-12-31-e680-glueckwunsch-anruf",
+    date: "2026-12-31",
+    category: "Neu",
+    title: "Global: Glückwunsch-Anruf binnen zwei Stunden, danach die WhatsApp-Gruppe",
+    important: true,
+    summary:
+      "Nimmt Justin einen Auftrag an, bekommt der Kunde sofort eine Glückwunsch-Mail. Im selben Moment steht der Anruf auf deiner Startseite, mit Uhrzeit, Leitfaden und allem, was im Portal noch fehlt.",
+    changes: [
+      "Neue Kachel „Glückwunsch-Anrufe“ ganz oben. Die Frist sind zwei Stunden, Montag bis Freitag zwischen 9 und 20 Uhr. Eine halbe Stunde vorher erinnern wir dich.",
+      "Der Leitfaden steht Satz für Satz daneben: gratulieren, Rechnung heute überweisen, US-Telefonnummer, Gesellschaft mit Adresse, Post und Assistenz, US-Konto, US-Kreditkarte, Finanzierung.",
+      "WhatsApp-Gruppe: Den Gruppennamen mit Client-ID und Vertragsnummer und die erste Nachricht kopierst du mit einem Klick, den Kontakt lädst du dir aufs Handy.",
+      "Hat der Kunde bezahlt und steht die EIN, bekommt die Person für Konto und Karten ihre Aufgabe von selbst.",
+    ],
+    howto: [
+      "Startseite → „Glückwunsch-Anrufe“ → Namen antippen → rechts von oben nach unten: Stand lesen, anrufen, Leitfaden durchgehen, WhatsApp-Gruppe erstellen und „Gruppe steht“ drücken, Ergebnis eintragen.",
+    ],
+  },
+  {
     // E-679 (31.12.2026): überall derselbe Prüfungsweg.
     id: "2026-12-31-e679-pruefungsweg",
     date: "2026-12-31",

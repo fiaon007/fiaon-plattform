@@ -4,10 +4,13 @@
 // Vier Schritte untereinander, immer alle sichtbar, nichts zum Aufklappen: Lesen → Anrufen → noch einmal senden → Ergebnis eintragen.
 // Gebaut für jemanden, der mit Technik wenig zu tun hat: je Schritt ein Knopf, und nach jedem Klick ein Satz, was passiert ist.
 // Rechte und Schreibwege: server/lib/fiaon-anrufliste.ts · Sätze: shared/fiaon-anrufliste.ts
+// E-680 (31.12.2026): Beim Glückwunsch-Anruf (Sorte „annahme“) kommen Frist, Stand im Portal, der Leitfaden zum Vorlesen und die WhatsApp-Gruppe dazu.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { Link } from "wouter";
 import { api } from "./shared";
 import { RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
+import type { AnnahmeKarte } from "@shared/fiaon-annahme-anruf";
 import { ANRUF_TEXT, anrufTag, anrufWahlen, type AnrufErgebnis, type AnrufKarte } from "@shared/fiaon-anrufliste";
 
 function Schritt({ nr, titel, ziel, children }: { nr: number; titel: string; ziel: string; children: ReactNode }) {
@@ -19,11 +22,86 @@ function Schritt({ nr, titel, ziel, children }: { nr: number; titel: string; zie
   );
 }
 
+/** Der Stand im Portal: vor dem Anruf ein Blick, was schon da ist und was fehlt. */
+function AnnahmeStand({ a }: { a: AnnahmeKarte }) {
+  return (
+    <>
+      <ul className="ar-stand">{a.stand.map((x, i) => <li key={i} data-ton={x.ton}><i aria-hidden="true">{x.ton === "gut" ? "✓" : "!"}</i><span>{x.text}</span></li>)}</ul>
+      <Link href={a.akte} className="on-leise-knopf ar-akte">Akte öffnen</Link>
+    </>
+  );
+}
+/** Der Leitfaden: sechs kurze Teile in der Reihenfolge des Gesprächs, danach drei Fragen, die fast jeder stellt. */
+function AnnahmeLeitfaden({ a }: { a: AnnahmeKarte }) {
+  return (
+    <div className="ar-leitfaden">
+      <ol>
+        {a.leitfaden.map((t, i) => (
+          <li key={i}>
+            <h4>{t.titel}</h4>
+            {t.sagen.map((x, n) => <p key={n} className="ar-satz">„{x}“</p>)}
+            {t.tun && <p className="ar-tun">{t.tun}</p>}
+          </li>
+        ))}
+      </ol>
+      <h4 className="ar-fragen-titel">Wenn der Kunde fragt</h4>
+      {a.fragen.map((f, i) => <div key={i} className="ar-kundenfrage"><b>{f.frage}</b><p>„{f.antwort}“</p></div>)}
+    </div>
+  );
+}
+function Kopieren({ text, wort }: { text: string; wort: string }) {
+  const [da, setDa] = useState<"ja" | "nein" | null>(null);
+  const kopieren = async () => {
+    try { await navigator.clipboard.writeText(text); setDa("ja"); } catch { setDa("nein"); }
+    window.setTimeout(() => setDa(null), 2500);
+  };
+  return <button type="button" className="on-leise-knopf" onClick={() => void kopieren()} aria-live="polite">{da === "ja" ? "Kopiert" : da === "nein" ? "Bitte von Hand markieren" : wort}</button>;
+}
+/** Kontakt fürs Handy: eine kleine Datei, die das Telefon als „Neuer Kontakt“ öffnet. */
+function kontaktLaden(name: string, telefon: string): void {
+  const sauber = (x: string) => x.replace(/[\\;,]/g, " ").replace(/\s+/g, " ").trim();
+  const v = ["BEGIN:VCARD", "VERSION:3.0", `N:${sauber(name)};;;;`, `FN:${sauber(name)} (FIAON Global)`, `TEL;TYPE=CELL:${telefon.replace(/[^\d+]/g, "")}`, "END:VCARD"].join("\r\n");
+  const url = URL.createObjectURL(new Blob([v], { type: "text/vcard;charset=utf-8" }));
+  const l = document.createElement("a"); l.href = url; l.download = `${sauber(name).replace(/\s+/g, "_") || "Kunde"}.vcf`; document.body.appendChild(l); l.click(); l.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+/** Die WhatsApp-Gruppe: Kontakt, Name, Mitglieder, erste Nachricht — alles zum Kopieren, dann ein Klick „Gruppe steht“. */
+function AnnahmeGruppe({ k, a, nurLesen, gespeichert }: { k: AnrufKarte; a: AnnahmeKarte; nurLesen: boolean; gespeichert: (text: string) => Promise<void> }) {
+  const [laeuft, setLaeuft] = useState(false);
+  const [fehler, setFehler] = useState<string | null>(null);
+  const melden = async (keine: boolean) => {
+    if (laeuft) return;
+    setLaeuft(true); setFehler(null);
+    try {
+      const r = await api(`/agent/global/anrufliste/${k.todoId}/gruppe`, { method: "POST", body: JSON.stringify({ keine }) });
+      if (r.ok) await gespeichert(String(r.json?.meldung || "Gespeichert.")); else setFehler(String(r.json?.error || "Das ließ sich nicht speichern."));
+    } catch { setFehler("Keine Verbindung zum Server. Bitte noch einmal."); }
+    setLaeuft(false);
+  };
+  if (a.gruppe.erledigt) return <p className="ow-gut" role="status">{a.gruppe.erledigt}</p>;
+  return (
+    <>
+      <p className="ar-klein">Direkt nach dem Anruf, auf deinem Handy in WhatsApp. Das dauert zwei Minuten.</p>
+      <ol className="ar-gruppe">
+        <li><b>Kontakt speichern</b><p>{k.name}{k.telefon ? `, ${k.telefon}` : ""}</p>{k.telefon && <button type="button" className="on-leise-knopf" onClick={() => kontaktLaden(k.name, k.telefon!)}>Kontakt aufs Handy laden</button>}</li>
+        <li><b>Neue Gruppe öffnen und alle hinzufügen</b><p>{a.gruppe.mitglieder.join(", ")}</p></li>
+        <li><b>Gruppenname einfügen</b><p className="ar-kopie">{a.gruppe.name}</p><Kopieren text={a.gruppe.name} wort="Namen kopieren" /></li>
+        <li><b>Erste Nachricht einfügen und senden</b><p className="ar-kopie">{a.gruppe.text}</p><Kopieren text={a.gruppe.text} wort="Nachricht kopieren" /></li>
+      </ol>
+      <div className="ow-form-reihe">
+        <button type="button" className="on-knopf" disabled={nurLesen || laeuft} onClick={() => void melden(false)}>{laeuft ? "Speichert …" : "Die Gruppe steht"}</button>
+        <button type="button" className="on-leise-knopf" disabled={nurLesen || laeuft} onClick={() => void melden(true)}>Kunde möchte keine Gruppe</button>
+      </div>
+      {fehler && <p className="oh-fehler" role="alert">{fehler}</p>}
+    </>
+  );
+}
+
 export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
   k: AnrufKarte; heute: string; nurLesen: boolean;
   /** Ergebnis gespeichert — die Liste lädt neu und springt zur nächsten Zeile. */
   fertig: (text: string) => Promise<void>;
-  /** Mail gesendet — die Zeile bleibt offen, das Gespräch läuft ja noch. */
+  /** Mail gesendet oder Gruppe erstellt — die Zeile bleibt offen, das Gespräch läuft ja noch. */
   gesendet: (text: string) => Promise<void>;
 }) {
   const wahlen = useMemo(() => anrufWahlen(k.sorte, k.helfer), [k.sorte, k.helfer]);
@@ -38,6 +116,7 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
   const [fehler, setFehler] = useState<{ text: string; feld: string | null } | null>(null);
   const form = useRef<HTMLDivElement>(null);
   const jetzt = wahlen.find((w) => w.key === wahl) ?? null;
+  const a = k.annahme ?? null;
 
   const anrufen = () => { if (k.telefon) window.dispatchEvent(new CustomEvent("fiaon-anrufen", { detail: { nummer: k.telefon, personId: k.personId, firmaId: k.firmaId, angebotId: k.angebotId, name: k.name } })); };
   const senden = async () => {
@@ -64,9 +143,10 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
 
   return (
     <div className="ar">
-      <Schritt nr={1} titel={ANRUF_TEXT.schritt.lesen} ziel="ar-lesen">
+      <Schritt nr={1} titel={a ? ANRUF_TEXT.schritt.leitfaden : ANRUF_TEXT.schritt.lesen} ziel="ar-lesen">
+        {a && !a.versucht && <p className="ar-frist">Anrufen: <b>{a.fristText}</b></p>}
         {k.achtung && <p className="ar-achtung">{k.achtung}</p>}
-        <ul className="ar-wissen">{k.wissen.map((x, i) => <li key={i}>{x}</li>)}</ul>
+        {a ? <AnnahmeStand a={a} /> : <ul className="ar-wissen">{k.wissen.map((x, i) => <li key={i}>{x}</li>)}</ul>}
         {k.verlauf.length > 0 && <div className="ar-verlauf"><b>Schon eingetragen</b>{k.verlauf.map((x, i) => <p key={i}>{x}</p>)}</div>}
       </Schritt>
 
@@ -74,7 +154,7 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
         {k.telefon
           ? <button type="button" className="on-knopf ar-gross" onClick={anrufen} disabled={nurLesen}>{k.name} anrufen<small>{k.telefon}</small></button>
           : <p className="ar-achtung">Hier fehlt die Telefonnummer. Schreib kurz {k.helfer || "Justin"}.</p>}
-        {k.sagen.length > 0 && <div className="ar-sagen"><b>Das sagst du</b>{k.sagen.map((x, i) => <p key={i}>{x}</p>)}</div>}
+        {a ? <AnnahmeLeitfaden a={a} /> : k.sagen.length > 0 && <div className="ar-sagen"><b>Das sagst du</b>{k.sagen.map((x, i) => <p key={i}>{x}</p>)}</div>}
       </Schritt>
 
       {k.mail && (
@@ -94,7 +174,9 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
         </Schritt>
       )}
 
-      <Schritt nr={k.mail ? 4 : 3} titel={ANRUF_TEXT.schritt.eintragen} ziel="ar-eintragen">
+      {a && <Schritt nr={k.mail ? 4 : 3} titel={ANRUF_TEXT.schritt.gruppe} ziel="ar-gruppe"><AnnahmeGruppe k={k} a={a} nurLesen={nurLesen} gespeichert={gesendet} /></Schritt>}
+
+      <Schritt nr={(k.mail ? 4 : 3) + (a ? 1 : 0)} titel={ANRUF_TEXT.schritt.eintragen} ziel="ar-eintragen">
         <div className="ar-form" ref={form}>
           <p className="ar-klein">Was kam beim Anruf heraus? Drück auf das, was passt.</p>
           <div className="on-wahl" role="group" aria-label="Ergebnis">

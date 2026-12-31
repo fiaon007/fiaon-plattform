@@ -34,6 +34,16 @@ const ANSICHTEN: RundgangSchritt = {
     + "wenn du für jemanden einspringst. Beim nächsten Öffnen steht wieder deine eigene Ansicht da.",
 };
 
+// E-680 (31.12.2026): der Glückwunsch-Anruf nach der Annahme. Derselbe Schritt für jede Ansicht, in der die Anrufliste oben steht.
+const GLUECKWUNSCH: RundgangSchritt = {
+  ziel: '[data-block="anruf_annahme"]',
+  titel: "Glückwunsch-Anrufe: höchstens zwei Stunden.",
+  text: "Justin hat einen Auftrag angenommen, der Kunde hat seine Glückwunsch-Mail. Jetzt rufst du an. Tippe den Namen "
+    + "an: Rechts steht der Leitfaden Satz für Satz, dazu, was im Portal noch fehlt. Nach dem Gespräch erstellst du die "
+    + "WhatsApp-Gruppe – Name und erste Nachricht kopierst du mit einem Klick – und trägst das Ergebnis ein.",
+  tipp: "Bitte am Telefon um die Überweisung der Rechnung noch heute. Unterlagen lädt der Kunde ins Portal, nie in die Gruppe.",
+};
+
 const VERTRIEB: RundgangSchritt[] = [
   {
     titel: "Dein Tag auf einen Blick.",
@@ -41,6 +51,7 @@ const VERTRIEB: RundgangSchritt[] = [
       + "Zahl sagt, wie viele es sind. Tippe eine Kachel an: Links steht die Liste, rechts die Akte mit allen Knöpfen.",
     tipp: "„Als Nächstes“ (die blaue Kachel) ist immer das Wichtigste. Was erledigt ist, verschwindet von selbst.",
   },
+  GLUECKWUNSCH,
   {
     ziel: '[data-block="wartet"]',
     titel: "Zuerst: Wer auf dich wartet.",
@@ -81,6 +92,7 @@ const GESPRAECHE: RundgangSchritt[] = [
     text: "Oben steht in einem Satz, was heute dran ist. Darunter je Aufgabe eine Kachel: deine Gespräche, die Angebote, "
       + "deine Aufgaben. Tippe eine Kachel an – links die Liste, rechts die Akte mit Mappe und Ergebnis-Knopf.",
   },
+  GLUECKWUNSCH,
   {
     ziel: '[data-block="heute"], [data-block="morgen"]',
     titel: "Deine Gespräche – mit Mappe.",
@@ -99,8 +111,8 @@ const GESPRAECHE: RundgangSchritt[] = [
   {
     ziel: '[data-block="zahlung"]',
     titel: "Angenommen – dein zweiter Anruf.",
-    text: "Justin hat den Auftrag angenommen, die Rechnung ist noch offen. Jetzt rufst du an: gratulieren und um die "
-      + "Überweisung bitten. Darunter steht, was unterschrieben ist und noch bei Justin liegt – dort wartest du.",
+    text: "Justin hat den Auftrag angenommen, die Rechnung ist noch offen. Hier fragst du nach der Überweisung; der erste "
+      + "Anruf nach der Annahme steht oben unter „Glückwunsch-Anrufe“. Darunter steht, was unterschrieben ist und noch bei Justin liegt – dort wartest du.",
     tipp: "Vor Justins Bestätigung sagst du nie „Sie sind angenommen“.",
   },
   {

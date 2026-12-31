@@ -8,6 +8,8 @@
 //   POST /agent/global/anrufliste/:todoId/kontakt   E-670: das Ergebnis eines Anrufs (nur zur eigenen Aufgabe)
 //   POST /agent/global/anrufliste/:todoId/mail      E-670: Prüfung oder Rechnung noch einmal per E-Mail (nur zur eigenen Aufgabe)
 //
+//   POST /agent/global/anrufliste/:todoId/gruppe    E-680: WhatsApp-Gruppe erstellt oder nicht gewünscht (nur zur eigenen Aufgabe)
+//
 // Die Listen sind nur lesend; geschrieben werden die eine Wahl und die Anrufliste (server/lib/fiaon-anrufliste.ts). Regeln: shared/fiaon-global-start.ts, Daten: server/lib/fiaon-global-start.ts.
 // Wer keine Rolle in FIAON Global hat, bekommt bei /ich eine leere Liste (kein Fehler — die Leiste bleibt, wie sie ist)
 // und bei der Liste 403. Eine fremde Ansicht (nicht in den eigenen Ansichten) gibt ebenfalls 403.
@@ -78,12 +80,12 @@ router.post("/agent/global/start/ansicht", requireAgent, async (req: AgentReques
 });
 
 // ── E-670: DIE ANRUFLISTE — das Recht prüft der Datenbank-Teil an der Aufgabe selbst (zugewiesen an die angemeldete Person) ──
-const anruflisteTuer = (was: "kontakt" | "mail") => async (req: AgentRequest, res: Response) => {
+const anruflisteTuer = (was: "kontakt" | "mail" | "gruppe") => async (req: AgentRequest, res: Response) => {
   try {
     if (req.agent?.ansicht) return res.status(403).json({ ok: false, error: "In der Ansicht lässt sich nichts ändern." });
     const L = await import("../lib/fiaon-anrufliste");
     const agent = { id: Number(req.agent!.id), name: String(req.agent!.name) };
-    const r = was === "kontakt" ? await L.anruflisteKontakt(req.params.todoId, req.body ?? {}, agent) : await L.anruflisteMail(req.params.todoId, agent);
+    const r = was === "kontakt" ? await L.anruflisteKontakt(req.params.todoId, req.body ?? {}, agent) : was === "gruppe" ? await L.anruflisteGruppe(req.params.todoId, req.body ?? {}, agent) : await L.anruflisteMail(req.params.todoId, agent);
     if (!r.ok) return res.status(r.status).json({ ok: false, error: r.error, ...(r.feld ? { feld: r.feld } : {}) });
     res.json(r);
   } catch (err) {
@@ -93,5 +95,6 @@ const anruflisteTuer = (was: "kontakt" | "mail") => async (req: AgentRequest, re
 };
 router.post("/agent/global/anrufliste/:todoId/kontakt", requireAgent, anruflisteTuer("kontakt"));
 router.post("/agent/global/anrufliste/:todoId/mail", requireAgent, anruflisteTuer("mail"));
+router.post("/agent/global/anrufliste/:todoId/gruppe", requireAgent, anruflisteTuer("gruppe"));
 
 export default router;

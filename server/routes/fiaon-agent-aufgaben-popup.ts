@@ -124,6 +124,7 @@ export function zielVon(a: { link: string | null; personId: number | null; ref: 
   // auch eine fürs Chefbüro gedachte führt den Mitarbeiter in SEINEN Raum, direkt ins Gespräch.
   const waNummer = a.personId ? null : nummerAusRaumPfad(link);
   if (waNummer) return { href: raumPfad("agent", waNummer), text: "WhatsApp öffnen" };
+  if (link.startsWith("/agent/start?block=anruf_")) return { href: link, text: "Jetzt anrufen" }; // E-680
   if (link.startsWith("/agent/") && !/^\/agent\/(kunden|pipeline)(\?|$)/.test(link)) return { href: link, text: "Akte öffnen" };
   if (a.personId) return { href: `/agent/kunden?person=${a.personId}${auftrag}`, text: "Akte öffnen" };
   if (a.ref) return { href: `/agent/kunden?ref=${encodeURIComponent(a.ref)}${auftrag}`, text: "Akte öffnen" };
@@ -188,7 +189,7 @@ export async function neueAufgaben(agentId: number): Promise<{ gesamt: number; s
      WHERE t.zustaendig_art = 'agent' AND t.zustaendig_agent_id = ${agentId}
        AND t.status <> 'erledigt'
        AND COALESCE(t.neu_seit, t.created_at) > COALESCE(t.agent_gelesen_am, TIMESTAMPTZ 'epoch')
-       AND COALESCE(t.schluessel, '') NOT LIKE 'global:anrufliste:%'   -- E-670: steht schon als eigene Kachel auf der Startseite, das Fenster läge über den Schritten
+       AND COALESCE(t.schluessel, '') !~ '^global:anrufliste:(rechnung|pruefung):'   -- E-670: steht schon als eigene Kachel auf der Startseite, das Fenster läge über den Schritten (E-680: der Glückwunsch-Anruf hat zwei Stunden Frist und meldet sich sofort)
        -- 25.09.2026: nur, was in den letzten 7 Tagen neu ist — das Popup meldet Neues, nicht den Rückstand.
        AND COALESCE(t.neu_seit, t.created_at) > NOW() - INTERVAL '7 days'
      ORDER BY neu_seit DESC, t.id DESC

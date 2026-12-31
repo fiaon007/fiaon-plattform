@@ -2456,6 +2456,8 @@ export const KAPITAL_C_PRUEFUNG = {
     absaetze: (e: { anrede: string; datum: string }) => [
       `${e.anrede}, vielen Dank für Ihr Vertrauen und Ihren Auftrag vom ${e.datum}.`,
       "Nach sorgfältiger Prüfung können wir ihn leider nicht annehmen. Ein Vertrag ist damit nicht zustande gekommen; Sie sind an Ihren Auftrag nicht mehr gebunden, und es entstehen Ihnen keine Kosten.",
+      // E-680 (Justin 31.12.2026): die Tür bleibt offen.
+      "Das gilt für heute. Ihre Lage kann sich ändern: Versuchen Sie es gern zu einem späteren Zeitpunkt noch einmal. Wir freuen uns, wieder von Ihnen zu hören.",
     ],
   },
   // ── Verfall (welcome@, automatisch beim Ende der Bindung — Justin 01.12.2026: der Kunde hört immer von uns) ──

@@ -1,7 +1,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // E-670 (30.12.2026): DIE ANRUFLISTE IM BACK OFFICE — Datenbank-Teil
 //
-//   anruflisteLesen()    die zwei Blöcke der Startansicht (nur lesen)
+//   anruflisteLesen()    die Blöcke der Startansicht (nur lesen); E-680: auch „Glückwunsch-Anrufe“ (server/lib/fiaon-annahme-anruf.ts)
+//   anruflisteGruppe()   E-680: „WhatsApp-Gruppe steht“ / „möchte keine Gruppe“
 //   anruflisteKontakt()  das Ergebnis eines Anrufs: erst an die Quelle (Auftrag oder Prüfungsseite samt Karte), dann an die Aufgabe
 //   anruflisteMail()     „noch einmal per E-Mail“ — bei Prüfungen die freigegebene Prüf-Mail (E-597), bei Rechnungen eine eigene kurze Mail
 //                        (Schalter anrufliste_rechnung_mail_an, Vorgabe aus)
@@ -52,7 +53,7 @@ async function helferLesen(): Promise<Wer | null> {
 }
 
 // ── 1. Lesen ────────────────────────────────────────────────────────────────
-interface Zeile { id: number; faelligAm: string | null; heuteVersucht: boolean; versuche: number; sorte: AnrufSorte; zeile: StartZeile }
+interface Zeile { id: number; faelligAm: string | null; heuteVersucht: boolean; versuche: number; sorte: AnrufSorte; zeile: StartZeile; /** E-680: Ende der Frist — die knappste zuerst. */ rang?: number }
 export async function anruflisteLesen(agentId: number, heute: string): Promise<{ bloecke: StartBlock[]; ids: number[]; dran: number }> {
   const rows = (await sqlPool`
     SELECT t.id, t.schluessel, t.text, t.faellig_am::text AS faellig_am,
@@ -60,7 +61,8 @@ export async function anruflisteLesen(agentId: number, heute: string): Promise<{
            EXISTS (SELECT 1 FROM fiaon_betreiber_todo_beitraege b WHERE b.todo_id = t.id AND b.text LIKE 'Anruf: Nicht erreicht%'
                     AND (b.created_at AT TIME ZONE 'Europe/Berlin')::date = ${heute}::date) AS heute_versucht,
            (SELECT json_agg(x) FROM (SELECT b.text, b.created_at FROM fiaon_betreiber_todo_beitraege b
-                                      WHERE b.todo_id = t.id AND (b.text LIKE 'Anruf: %' OR b.text LIKE 'Mail: %') ORDER BY b.created_at DESC, b.id DESC LIMIT 3) x) AS verlauf
+                                      WHERE b.todo_id = t.id AND (b.text LIKE 'Anruf: %' OR b.text LIKE 'Mail: %') ORDER BY b.created_at DESC, b.id DESC LIMIT 3) x) AS verlauf,
+           CASE WHEN t.schluessel LIKE 'global:anrufliste:annahme:%' THEN (SELECT json_agg(b.text) FROM fiaon_betreiber_todo_beitraege b WHERE b.todo_id = t.id AND (b.text LIKE 'Anruf: %' OR b.text LIKE 'Gruppe: %')) END AS alles
       FROM fiaon_betreiber_todos t
      WHERE t.zustaendig_art = 'agent' AND t.zustaendig_agent_id = ${agentId} AND t.status <> 'erledigt' AND t.schluessel LIKE ${`${ANRUFLISTE_VORNE}%`}
      ORDER BY t.id LIMIT 200`) as any[];
@@ -75,6 +77,8 @@ export async function anruflisteLesen(agentId: number, heute: string): Promise<{
     nrs.length ? sqlPool`SELECT id, status, kunde, person_id, gueltig_bis::text AS gueltig_bis, parameter->>'pruefVorbehalt' AS vorbehalt FROM fiaon_global_angebote WHERE id = ANY(${nrs})` as unknown as Promise<any[]> : Promise.resolve([] as any[]),
     helferLesen(), rechnungMailAn(),
   ]);
+  const annahmen = alle.filter((x) => x.k!.sorte === "annahme");
+  const glueckwunsch = annahmen.length ? await import("./fiaon-annahme-anruf").then((m) => m.annahmeKarten(annahmen.map(({ r, k }) => ({ ref: k!.ref!, beitraege: (Array.isArray(r.alles) ? r.alles : []) as string[] })))) : null;
   // Die Karte im Raum Firmen (gleiche E-Mail oder Person) — nur, wenn dort dieselbe Nummer steht: Sonst nimmt das Telefon sie nicht an.
   const mails = seiten.map((s) => String(objekt(s.kunde).email ?? "").trim().toLowerCase()).filter(Boolean);
   const personen = seiten.map((s) => Number(s.person_id)).filter((n) => n > 0);
@@ -84,6 +88,31 @@ export async function anruflisteLesen(agentId: number, heute: string): Promise<{
   const jeRef = new Map(auftraege.map((a) => [String(a.ref), a])), jeNr = new Map(seiten.map((s) => [Number(s.id), s]));
   const zeilen: Zeile[] = [];
   for (const { r, k } of alle) {
+    if (k!.sorte === "annahme") {
+      const g = glueckwunsch?.get(k!.ref!);
+      if (!g || g.fertig) continue;
+      const c = g.karte; const tag = /^\d{4}-\d{2}-\d{2}/.test(String(r.faellig_am ?? "")) ? String(r.faellig_am).slice(0, 10) : null;
+      const erreicht = ((r.alles ?? []) as string[]).some((x) => x.startsWith("Anruf: Erreicht"));
+      // Ein vereinbarter Tag zählt erst, wenn die Gruppe geklärt ist — vorher ist heute noch etwas zu tun.
+      const spaeter = !!tag && tag > heute && c.versucht && (!erreicht || !!c.gruppe.erledigt); const versuche = Number(r.versuche) || 0;
+      const verlauf = (Array.isArray(r.verlauf) ? r.verlauf : []) as { text: string; created_at: string }[]; const mail = verlauf.find((v) => v.text.startsWith("Mail: "));
+      const ueber = !c.versucht && Date.now() > g.frist.getTime();
+      zeilen.push({
+        id: Number(r.id), faelligAm: spaeter ? tag : null, heuteVersucht: false, versuche, sorte: "annahme", rang: g.frist.getTime(),
+        zeile: {
+          ...zeileLeer(`r${r.id}`),
+          marke: spaeter ? anrufTag(tag!) : ueber ? "überfällig" : !c.versucht ? c.fristText : erreicht && !c.gruppe.erledigt ? "Gruppe fehlt" : erreicht ? "Zahlung offen" : `${versuche || 1}× versucht`,
+          markeTon: spaeter ? "still" : ueber ? "rot" : c.versucht ? "warn" : "blau",
+          titel: g.name, text: verlauf.find((v) => v.text.startsWith("Anruf: "))?.text.replace(/^Anruf: /, "").slice(0, 160) ?? "Angenommen. Jetzt anrufen und gratulieren.",
+          anruf: {
+            todoId: Number(r.id), sorte: "annahme", name: g.name, telefon: nummer(g.telefon), helfer: "", personId: g.personId, firmaId: null, angebotId: null,
+            ...anrufTextLesen(r.text), mail: g.email && mitRechnungsMail && !c.bezahlt ? { an: g.email, zuletzt: mail ? uhr(mail.created_at) : null } : null,
+            verlauf: verlauf.map((v) => `${uhr(v.created_at)}: ${v.text.replace(/^(Anruf|Mail): /, "")}`), annahme: c,
+          },
+        },
+      });
+      continue;
+    }
     const sorte = k!.sorte, a = k!.ref ? jeRef.get(k!.ref) : jeNr.get(k!.angebotId!);
     if (!a) continue;
     // Bezahlt, storniert, Prüfung gestartet oder zurückgezogen: Hier ist kein Anruf mehr nötig — die Zeile verschwindet von selbst.
@@ -118,11 +147,11 @@ export async function anruflisteLesen(agentId: number, heute: string): Promise<{
     });
   }
   const block = (sorte: AnrufSorte): StartBlock | null => {
-    const z = anrufOrdnen(zeilen.filter((x) => x.sorte === sorte), heute);
+    const z = anrufOrdnen(zeilen.filter((x) => x.sorte === sorte).sort((a, b) => (a.rang ?? 0) - (b.rang ?? 0)), heute, sorte === "annahme");
     return z.length ? { key: `anruf_${sorte}`, titel: ANRUF_TEXT[sorte].titel, hinweis: ANRUF_TEXT[sorte].hinweis, ton: "jetzt", zeilen: z.map((x) => x.zeile), mehr: null, leer: ANRUF_TEXT[sorte].leer, anzahl: z.length } : null;
   };
   return {
-    bloecke: [block("rechnung"), block("pruefung")].filter(Boolean) as StartBlock[],
+    bloecke: [block("annahme"), block("rechnung"), block("pruefung")].filter(Boolean) as StartBlock[],
     ids: rows.map((r) => Number(r.id)), dran: zeilen.filter((x) => anrufIstDran(x, heute)).length,
   };
 }
@@ -180,7 +209,8 @@ export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unkno
   if (t.status === "erledigt") return { ok: true, meldung: "Das war schon eingetragen." };
   const e = anrufErgebnisLesen(ein.ergebnis, t.sorte);
   if (!e) return nein(400, "Bitte zuerst wählen, was herauskam.");
-  const helfer = await helferLesen();
+  // E-680: Beim Glückwunsch-Anruf ruft die zuständige Person selbst an — eine Frage geht dann an die Leitung.
+  const helfer = t.sorte === "annahme" ? null : await helferLesen();
   const wahl = anrufWahlen(t.sorte, vorname(helfer?.name)).find((w) => w.key === e)!;
   const notiz = String(ein.notiz ?? "").replace(/\s+/g, " ").trim().slice(0, 1000);
   if (wahl.notizPflicht && notiz.length < 5) return nein(400, "Bitte schreib die Frage des Kunden in die Notiz.", "notiz");
@@ -199,9 +229,9 @@ export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unkno
   if (doppelt) return { ok: true, meldung: "Schon gespeichert. Es ist nichts doppelt." };
 
   // ── a) An die Quelle: Auftrag oder Prüfungsseite (mit Karte) — damit alle anderen den Stand sehen.
-  if (t.sorte === "rechnung") {
+  if (t.sorte === "rechnung" || t.sorte === "annahme") {
     const { globalNotizSchreiben } = await import("./fiaon-global-bereich");
-    const r = await globalNotizSchreiben(t.ref!, { text: `Anruf der Buchhaltung (${agent.name}): ${satz}`, sichtbar: false }, agent);
+    const r = await globalNotizSchreiben(t.ref!, { text: `${t.sorte === "annahme" ? "Glückwunsch-Anruf" : "Anruf der Buchhaltung"} (${agent.name}): ${satz}`, sichtbar: false }, agent);
     if (!r.ok) return nein(r.status, r.error);
   } else {
     const { angebotLesen, verlaufAngebot } = await import("./fiaon-global-angebot");
@@ -225,12 +255,12 @@ export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unkno
   }
 
   // ── b) Eine Frage geht sofort weiter — mit allem, was für den Rückruf nötig ist.
-  const name = t.titel.replace(/^[^:]*:\s*/, "").trim() || "Kunde";
+  const name = (t.sorte === "annahme" ? t.titel.replace(/^[^:]*:\s*/, "").split(",")[0] : t.titel.replace(/^[^:]*:\s*/, "")).trim() || "Kunde";
   if (e === "frage") {
     const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
     const a = await auftragFuerKunden({
       personId: t.personId, ref: t.ref, faelligAm: heute, dringend: true, ...(helfer ? { agentId: helfer.id, vorrang: true } : { anBetreiber: true }),
-      titel: `Bitte anrufen: ${name} hat eine Frage zur ${t.sorte === "rechnung" ? "Rechnung" : "Prüfung"}`.slice(0, 160),
+      titel: `Bitte anrufen: ${name} hat eine Frage ${t.sorte === "annahme" ? "nach der Annahme" : t.sorte === "rechnung" ? "zur Rechnung" : "zur Prüfung"}`.slice(0, 160),
       text: `${name} hat am Telefon mit ${agent.name} gesprochen und fragt:\n${notiz}\n\n${agent.name} hat zugesagt, dass jemand zurückruft.`,
       schluessel: `global:anruffrage:${t.id}:${heute}`, quelle: "global", bereich: "sonstiges", autorName: agent.name, anlageText: `Angelegt von ${agent.name} aus der Anrufliste.`,
     }).catch((x) => { console.error("[ANRUFLISTE] Frage weitergeben:", String(x).slice(0, 200)); return null; });
@@ -248,16 +278,24 @@ export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unkno
     await sqlPool`UPDATE fiaon_betreiber_todos SET faellig_am = ${neu}::date, agent_gelesen_am = COALESCE(agent_gelesen_am, NOW()), updated_at = NOW() WHERE id = ${t.id} AND status <> 'erledigt'`;
   }
   const folge = e === "zusage" || e === "rueckruf" ? `Die Zeile kommt am ${anrufTag(tag!)} von selbst wieder nach oben.`
-    : e === "nicht_erreicht" ? "Die Zeile ist jetzt weiter unten. Ruf die nächste an."
+    : e === "nicht_erreicht" ? (t.sorte === "annahme" ? "Versuch es in 30 Minuten noch einmal." : "Die Zeile ist jetzt weiter unten. Ruf die nächste an.")
     : e === "frage" ? `${vorname(helfer?.name) || "Justin"} hat die Frage jetzt als Aufgabe und ruft zurück.` : "Die Zeile ist fertig.";
   return { ok: true, meldung: `Gespeichert: ${name}, ${wahl.text}. ${folge}` };
+}
+
+/** E-680: „WhatsApp-Gruppe steht“ oder „Kunde möchte keine Gruppe“ — nur zur eigenen Zeile, nur beim Glückwunsch-Anruf. */
+export async function anruflisteGruppe(todoId: unknown, ein: { keine?: unknown }, agent: Wer): Promise<Erg<{ meldung: string }>> {
+  const t = await meineAufgabe(todoId, agent.id);
+  if (!t || t.sorte !== "annahme") return nein(404, "Diese Zeile gehört nicht zu deiner Liste.");
+  const { annahmeGruppe } = await import("./fiaon-annahme-anruf");
+  return { ok: true, ...(await annahmeGruppe({ id: t.id, ref: t.ref! }, ein.keine === true, agent)) };
 }
 
 // ── 3. „Ich schicke es Ihnen noch einmal“ ────────────────────────────────────
 export async function anruflisteMail(todoId: unknown, agent: Wer): Promise<Erg<{ meldung: string }>> {
   const t = await meineAufgabe(todoId, agent.id);
   if (!t) return nein(404, "Diese Zeile gehört nicht zu deiner Liste.");
-  if (t.sorte === "rechnung") return rechnungSenden(t, agent);
+  if (t.sorte !== "pruefung") return rechnungSenden(t, agent);
   const { angebotLesen, angebotStatusAus } = await import("./fiaon-global-angebot");
   let z = await angebotLesen({ id: t.angebotId! });
   if (!z) return nein(404, "Diese Prüfungsseite gibt es nicht mehr.");

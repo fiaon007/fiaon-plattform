@@ -49,6 +49,8 @@ const arg = (n: string): string | null => { const i = process.argv.indexOf(n); r
 const SKRIPT = fileURLToPath(import.meta.url);
 const WURZEL = path.resolve(path.dirname(SKRIPT), "..");
 const sha = (x: unknown): string => createHash("sha256").update(typeof x === "string" ? x : JSON.stringify(x === undefined ? "__undefined__" : x)).digest("hex");
+// Die Hausporträts tragen einen Stand in der Adresse (?v=…, E-645). Ein neues Foto ist keine Änderung an Vertrag oder Antwort und zählt nicht.
+const ohneFotoStand = (x: unknown): string => (typeof x === "string" ? x : JSON.stringify(x === undefined ? "__undefined__" : x)).replace(/(\/portraits\/[\w-]+\.\w+)\?v=[\w.-]+/g, "$1");
 
 // ═══ A2 — DIE VARIANTENRECHNUNG (E-550) ═══════════════════════════════════════════════════════════════════
 // NIE ÄNDERN — die Grundlinie hängt an jedem Zeichen dieser Rechnung (Daten, Reihenfolge, Teile, Schlüssel). Gerechnet am 07.12.2026 auf dem
@@ -57,12 +59,21 @@ const sha = (x: unknown): string => createHash("sha256").update(typeof x === "st
 // E-590 (17.12.2026): neue Grundlinie — Ursache: die neue Fassung „E-590“ (ITIN als eigene Leistung). Mit --gegen main 50bffbd1
 // (Grundlinie b25ec7fc…) weichen 2400 von 3840 Varianten ab, NUR nie unterschriebene Zeilen: offen 1824, abgelaufen 288, zurückgezogen
 // ohne Prüfvermerk 288. Jede angenommene oder eingereichte Zeile ist byte-gleich — der unterschriebene Wortlaut bleibt.
-const A2_GRUNDLINIE = "efd1bb08cf1073b6691fc1cf3c27f8dc62b080b378fc0b796f03039b51cb2edb";
+// E-686 (31.12.2026): neue Grundlinie — der Stand der Foto-Adresse zählt nicht mehr (ohneFotoStand); sonst ist die Rechnung gleich. Mit
+// --gegen main 67fa65c6 (alte Rechnung dort genau efd1bb08…) weichen 2976 von 3840 Varianten ab, Schritt für Schritt nachgerechnet:
+//   E-594 und E-585 Nachtrag 8 (Hotline im Vertrag, neue Fassung): offen 1824, abgelaufen 288, zurückgezogen 288
+//   E-597 (Text nach dem Einreichen): eingereicht 288, nur eingereichtAntwort · E-672 (Feld „stand“, hier null): offen 384, nur Kundensicht
+//   E-680 (Text der Ablehnung in der Vorschau): eingereicht 288 und abgelehnt 288, nur liste
+// Alle 864 angenommenen Zeilen sind byte-gleich; bei eingereichten und abgelehnten sind Vertrag und Prüfsumme gleich.
+const A2_GRUNDLINIE = "3c05993a7780771c1f18b9f03421b8ff33dc87c75fdacbe0290bad936b8a40f9";
 const A2_ANZAHL = 3840;
 const A2_MARKE = "E550-A2:";
+// Hier gibt es absichtlich keine Datenbank. Seit E-672 fragt jede Kundensicht nach dem gespeicherten Stand; der Treiber wartet nach jeder
+// abgelehnten Verbindung länger (bis 20 s) und A2 stand über zehn Minuten still. PGBACKOFF=0: sofort abgelehnt, sofort weiter. Nur hier.
+const OHNE_WARTEN = { PGBACKOFF: "0" };
 const A2_UMGEBUNG: Record<string, string> = {
   HOME: process.env.HOME ?? "", PATH: process.env.PATH ?? "", TZ: "Europe/Berlin", CRONS: "aus", DOTENV_CONFIG_PATH: "/dev/null",
-  SESSION_SECRET: "pruefstand", DATABASE_URL: "postgresql://pruef@127.0.0.1:9/keine",
+  SESSION_SECRET: "pruefstand", DATABASE_URL: "postgresql://pruef@127.0.0.1:9/keine", ...OHNE_WARTEN,
 };
 const A2_KUNDE_VOLL = {
   art: "privat", anrede: "Herr", vorname: "Max", nachname: "Mustermann", geburtsdatum: "1980-01-15", geburtsort: "Musterstadt", staatsangehoerigkeit: "deutsch",
@@ -199,7 +210,7 @@ async function a2Varianten(baum: string, mitTeilen: boolean): Promise<A2Erg> {
     const t = await v.teile();
     const teileSha: Record<string, string> = {};
     for (const [k, x] of Object.entries(t)) {
-      teileSha[k] = sha(x);
+      teileSha[k] = sha(ohneFotoStand(x));
       if (x && typeof x === "object" && "WIRFT" in (x as object) && !String((x as any).WIRFT).startsWith("Laufzeit")) wirft[k] = (wirft[k] ?? 0) + 1;
     }
     aus.push({ key: v.key, sha: sha(teileSha), ...(mitTeilen ? { teile: teileSha } : {}) });
@@ -250,7 +261,9 @@ async function seiteBuendeln(baum: string): Promise<SeiteModul> {
 // E-584 (17.12.2026): neue Grundlinie — einzige Änderung gegenüber 97aae463 (30c08e25…): In der Vorschau der Leitung ist der Regler
 // beweglich und zeigt den Hinweis „gespeichert wird nichts“ (Justin: „warum kann ich beim Kapitalregler nicht schieben?“). Geprüft am
 // 17.12.: mit dem alten Regler ergibt dieselbe Rechnung wieder 30c08e25… (196 grün).
-const A4_GRUNDLINIE = "8f833f3dc6bfc3803d10f8e27c20deab81be16e6b3e9b97edb8433acc0c63442";
+// E-686 (31.12.2026): neue Grundlinie, ohne den Stand der Foto-Adresse. Die alte Zahl galt bis main 50bffbd1; seitdem änderten nur Wortlaute
+// der Fassungen die Seite: E-590 (ITIN bei Bedarf, Vertragsstand), E-594 und E-585 Nachtrag 8 (Hotline). Sonst kein Zeichen.
+const A4_GRUNDLINIE = "e487f43f8b22095af103097397e4cc3e993f0cb81a1da1a20bab62ea5a41ca21";
 const A4_ANZAHL = 96;
 async function a4Sichten(KS: any, C: any): Promise<{ key: string; sicht: unknown }[]> {
   const aus: { key: string; sicht: unknown }[] = [];
@@ -261,7 +274,7 @@ async function a4Sichten(KS: any, C: any): Promise<{ key: string; sicht: unknown
         ...(bestand ? { bestand: A2_BESTAND } : {}), ...(rahmen ? { rahmenWahl: A2_RAHMEN } : {}), ...(pv ? { pruefVorbehalt: true } : {}) };
       const z = { id: 7, angebot_ref: "FIAON-IA-CMUSTER", fassung: C.KAPITAL_C_FASSUNG, status: "offen", kunde, parameter, buergin: A2_BUERGIN, gueltig_bis: "2099-12-31",
         created_at: "2026-12-01T10:00:00.000Z", updated_at_txt: "x", schalter: null, erstellt_von: "Prüfstand", verlauf: [] };
-      aus.push({ key: `ft${+ft}|${kundeArt}|best${+bestand}|rahmen${+rahmen}|pv${+pv}|leitung${+leitung}`, sicht: (await KS.kapitalCKundenSicht("TOKEN", z, { leitung })).body });
+      aus.push({ key: `ft${+ft}|${kundeArt}|best${+bestand}|rahmen${+rahmen}|pv${+pv}|leitung${+leitung}`, sicht: { ...(await KS.kapitalCKundenSicht("TOKEN", z, { leitung })).body, stand: null } }); // ohne gespeicherten Stand, auch mit Datenbank (--lokal)
     }
   return aus;
 }
@@ -284,7 +297,7 @@ if (LOKAL) {
   // Die Bestellzeile entsteht über einen Rückruf an den eigenen Server (http://127.0.0.1:$PORT) — ohne PORT der des lokalen Servers.
   if (!process.env.PORT) process.env.PORT = new URL(PRUEF_BASIS).port;
 } else {
-  process.env.DATABASE_URL = "postgres://pruefstand:ohne@127.0.0.1:1/keine-datenbank";
+  process.env.DATABASE_URL = "postgres://pruefstand:ohne@127.0.0.1:1/keine-datenbank"; Object.assign(process.env, OHNE_WARTEN);
   globalThis.fetch = (async () => { throw new Error("Prüfstand: kein Netz"); }) as typeof fetch;
 }
 
@@ -404,7 +417,7 @@ abschnitt("A", "A Rückwärts — ohne die neuen Schalter byte-gleich zum Ausgan
     const t4 = Date.now();
     const sichten = await a4Sichten(KS, C);
     const neuSeite = await seiteBuendeln(WURZEL);
-    const neuHtml = sichten.map((x) => ({ key: x.key, html: neuSeite.rendern(x.sicht) }));
+    const neuHtml = sichten.map((x) => ({ key: x.key, html: ohneFotoStand(neuSeite.rendern(x.sicht)) }));
     const gesamt4 = sha(neuHtml.map((x) => `${x.key}=${sha(x.html)}`).join("\n"));
     console.log(`  A4 ${neuHtml.length} Seiten in ${Math.round((Date.now() - t4) / 1000)} s · Gesamt-SHA-256 ${gesamt4}`);
     ok(neuHtml.length === A4_ANZAHL && neuHtml.every((x) => x.html.length > 20_000 && x.html.includes('data-fiaon="angebot-kapital-c"')), `A4 ${A4_ANZAHL} Seiten gerendert (jede mit Hero, Rechner, Vertrag und Auftrag)`, neuHtml.length);
@@ -413,8 +426,8 @@ abschnitt("A", "A Rückwärts — ohne die neuen Schalter byte-gleich zum Ausgan
       `${gesamt4} — Ursache suchen: … --gegen <ausgangsstand>`);
     if (GEGEN) {
       const altSeite = await seiteBuendeln(path.resolve(GEGEN));
-      const abw = neuHtml.filter((x, i) => altSeite.rendern(sichten[i].sicht) !== x.html).map((x) => x.key);
-      const altGesamt = sha(sichten.map((x) => `${x.key}=${sha(altSeite.rendern(x.sicht))}`).join("\n"));
+      const abw = neuHtml.filter((x, i) => ohneFotoStand(altSeite.rendern(sichten[i].sicht)) !== x.html).map((x) => x.key);
+      const altGesamt = sha(sichten.map((x) => `${x.key}=${sha(ohneFotoStand(altSeite.rendern(x.sicht)))}`).join("\n"));
       console.log(`  A4 --gegen Gesamt-SHA-256 der Seite im Ausgangsstand ${altGesamt}`);
       ok(abw.length === 0 && altGesamt === gesamt4, "A4 --gegen: jede Seite Zeichen für Zeichen gleich der Seite des Ausgangsstands", abw.slice(0, 8));
     }
@@ -873,7 +886,8 @@ abschnitt("F", "F Quelltext- und Seiten-Wachen — Server, Routen, Läufe, Skrip
     ok(kOffen.includes('type="checkbox"') && !/\bchecked\b/.test(kOffen) && !aOffen.includes('data-fiaon="kapital-c-ft-mit"'), "F15 „Kosten leise“: EIN Kästchen statt der Karten — es beginnt NICHT angehakt (§ 312a Abs. 3 BGB)", kOffen);
     ok(/aria-labelledby="gkc-ft-text"/.test(kOffen) && /aria-describedby="gkc-ft-unter"/.test(kOffen) && /<span id="gkc-ft-text">/.test(aOffen), "F15 Kästchen: Name = der Hauptsatz, Beschreibung = die feine Zeile (der Vorleser liest sie nur einmal)", kOffen);
     ok(aOffen.includes(">Ihre Angaben</h3>") && !/In Ihrem Vertrag|stehen jetzt in Ihrem Vertrag|Ihre Angaben für den Vertrag/.test(aOffen), "F14 Stufe 1 (gerendert): der Angaben-Block heißt „Ihre Angaben“ — kein „Vertrag“ vor dem Vertrag");
-    ok(/const \[ft, setFt\] = useState<boolean \| null>\(null\);/.test(client) && /const ftVorgabe = sichtVomServer\.pruefAnfrage\?\.vorbelegung\?\.fastTrack \?\? \(sichtVomServer\.seite\.fastTrack\?\.kaestchen \? false : null\);/.test(client)
+    // E-672: Startwert ist die Wahl aus dem eigenen gespeicherten Entwurf des Kunden (sonst null) — nie eine Vorauswahl von uns.
+    ok(/const \[ft, setFt\] = useState<boolean \| null>\(E\.ft \?\? null\);/.test(client) && /const E = useMemo<PruefEntwurf>\(\(\) => SD\?\.entwurf \?\? \{\}, \[\]\);/.test(client) && /const ftVorgabe = sichtVomServer\.pruefAnfrage\?\.vorbelegung\?\.fastTrack \?\? \(sichtVomServer\.seite\.fastTrack\?\.kaestchen \? false : null\);/.test(client)
       && /checked=\{ft === true\} onChange=\{\(e\) => setFt\(e\.target\.checked\)\}/.test(client),
       "F15 Quelltext: das Kästchen startet bei false (angehakt nur mit der eigenen früheren Wahl des Kunden in Stufe 2)");
     const iInv = hOffen.indexOf('id="investition"'); const iVer = hOffen.indexOf('id="vertrag"'); const iAnsp = hOffen.indexOf('id="ansprechpartner"'); const iWeg = hOffen.indexOf('id="weg"');

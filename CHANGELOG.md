@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-686: Die Prüfstände der Prüfungsseite laufen wieder schnell und sind grün
+- **Ausfall:** Der Prüfstand E-550 war nach zehn Minuten nicht fertig und belegte einen der zwei Prüfplätze. Er und die Prüfstände zu Prüfvorbehalt und Fassung C zeigten seit Tagen dieselben sieben roten Punkte, ein neuer Fehler wäre darin kaum aufgefallen.
+- **Ursache:** Seit E-672 fragt jede Kundensicht nach dem gespeicherten Stand. Im Prüfstand gibt es absichtlich keine Datenbank, und der Treiber wartet nach jeder abgelehnten Verbindung länger. Die roten Punkte kamen von gewollten Änderungen (E-585, E-590, E-594, E-597, E-599, E-672, E-680) und von einem neuen Foto, dessen Adresse mitgezählt wurde.
+- **Fix:** E-550 wartet nicht mehr (`PGBACKOFF=0`, nur im Prüfstand) und ist in rund einer Minute fertig. Jede Ursache ist einzeln nachgerechnet, erst danach sind die Grundlinien neu gesetzt; die Begründung steht daneben. Die Foto-Adresse zählt nicht mehr mit. Drei Quelltext-Prüfungen kennen den gespeicherten Entwurf des Kunden und den Vorrang-Anruf für Leads.
+- **Sicher:** Nur Prüfstände geändert, kein Code der Seite. Alle angenommenen Zeilen (Vertrag, Prüfsumme, Antworten) sind mit altem und neuem Stand gleich.
+- **Abnahme:** E-550 196, Prüfvorbehalt 195, Fassung C 599, alle ohne roten Punkt. Drei absichtlich eingebaute Fehler (Vorauswahl beim Aufpreis, Filter im Stundenlauf, ein geändertes Wort im Vertrag) werden gefunden. tsc 183, vite build.
+- **Wo:** `scripts/pruef-kapital-e550.ts`, `scripts/pruef-kapital-pruefvorbehalt.ts`, `scripts/pruef-kapital-fassung-c.ts`.
+
 ## 31.12.2026 — E-682: Ein Titel ist kein Nachname
 - **Ausfall:** Schrieb jemand im Formular „Max Mustermann Dipl.-Ing“, stand auf seiner Prüfungsseite und im Vertrag der ganze Name als Vorname und der Titel als Nachname.
 - **Ursache:** Beim Anlegen der Seite aus der Anfrage galt immer das letzte Wort als Nachname (`selbstNameTeilen`). Titel vor dem Namen kannten nur einzelne Stellen, Titel hinter dem Namen keine.

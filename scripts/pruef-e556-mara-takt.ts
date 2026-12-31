@@ -255,7 +255,7 @@ abschnitt("A5 Quelltext: Gastgeber, Weiche, „wartet“, gp an die Absage");
   const iAuslass = takt.indexOf('await waAuslassGrund(ziel.nummer, "begruessung", lauf)');
   const iWartet = takt.indexOf("if (gpB && !nutzbar(VORLAGE_V2.willkommen)) {");
   const iKontakt = takt.indexOf("const k = await businessKontakt(ziel.nummer, null, lauf);");
-  const iWeiche = takt.indexOf('const wv = gespraechsVorlage("willkommen", { gp: gpB, anrede: k.anrede || "und willkommen", nutzbar });');
+  const iWeiche = takt.indexOf(': gespraechsVorlage("willkommen", { gp: gpB, anrede: k.anrede || "und willkommen", nutzbar });');
   ok(iFenster > 0 && iJustin > iFenster && iAuslass > iJustin && iWartet > iAuslass && iKontakt > iWartet && iWeiche > iKontakt,
     "Begrüßung: Fenster/Deckel → führt Justin und alt nicht frei: nichts → Auslass-Prüfung → Team und neu nicht frei: „wartet“ → Kontakt → Weiche (die teuren Schritte erst, wenn gesendet werden kann)");
   const wartetBlock = takt.slice(iWartet, iKontakt);
@@ -269,9 +269,9 @@ abschnitt("A5 Quelltext: Gastgeber, Weiche, „wartet“, gp an die Absage");
   ok(/\} else if \(urteil === "abgelehnt"\) \{\s*await lauf`UPDATE fiaon_wa_global SET willkommen_status = NULL, updated_at = NOW\(\)\s*WHERE nummer = \$\{ziel\.nummer\} AND willkommen_am IS NULL AND willkommen_status = \$\{BEGRUESSUNG_WARTET_V2\}`\s*\.catch\(/.test(wartetCode),
     "Begrüßung (T2-5): abgelehnt/pausiert → ein gesetzter Vermerk fällt weg (nur genau dieser Stand, nur ohne Begrüßung, nie geworfen)");
   ok(/\}\s*continue;\s*\}\s*$/.test(wartetCode.trimEnd()) && !/vorlageSenden\(/.test(wartetCode), "Begrüßung (T2-5): in jedem Fall keine Vorlage (auch „unbekannt“ — die Zeile bleibt, wie sie ist)");
-  ok(/vorlageSenden\(ziel\.nummer, wv\.vorlage, wv\.werte\)/.test(taktCode) && !/vorlageSenden\([^)]*VORLAGE\.(?:willkommen|nachfrage|termin|erinnerung)\b/.test(taktCode),
+  ok(/vorlageSenden\(ziel\.nummer, wv\.vorlage, wv\.werte, mitKnopf \? k\.code \?\? undefined : undefined\)/.test(taktCode) && !/vorlageSenden\([^)]*VORLAGE\.(?:willkommen|nachfrage|termin|erinnerung)\b/.test(taktCode),
     "Begrüßung, Nachfrage, Termin, Erinnerung: keine alte Vorlage an der Weiche vorbei");
-  ok(/gespraechsVorlage\("nachfrage", \{ gp, anrede: k\.anrede \|\| "und willkommen", nutzbar \}\)/.test(takt) && /vorlageSenden\(nummer, nv\.vorlage, nv\.werte\)/.test(takt)
+  ok(/gespraechsVorlage\("nachfrage", \{ gp, anrede: k\.anrede \|\| "und willkommen", nutzbar \}\)/.test(takt) && /vorlageSenden\(nummer, nv\.vorlage, nv\.werte, nv\.knopf\)/.test(takt)
     && /const nv = fenster && imGespraech && !termin && !offen && !z\.nachfrage_am && !z\.spaeter_am/.test(takt),
     "Nachfrage (K9/T8): über die Weiche, Bedingungen wie bisher — ohne Freigabe im Team-Modus keine (und kein nachfrage_am, sie kann noch kommen)");
   // Die Terminnachricht wartet (T2).

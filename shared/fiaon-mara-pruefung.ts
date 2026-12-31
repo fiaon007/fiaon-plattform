@@ -22,7 +22,11 @@ export interface MbPruefung {
   schritt: string; rest: string; bis: string;
   /** Der Kurzlink fiaon.com/p/… — das Modell schreibt nur den Platzhalter. */
   link: string;
+  /** Er hat noch keine eigene Seite: Der Link führt zum Anfang der Prüfung für alle (PRUEF_ALLGEMEIN). */
+  allgemein?: boolean;
 }
+/** Für alle, die (noch) keine eigene Prüfungsseite haben — auch sie führt Mara zuerst in die Prüfung, nicht zum Telefonat (Justin 31.12.2026). */
+export const PRUEF_ALLGEMEIN: MbPruefung = { stand: "offen", begonnen: false, schritt: "Ihre Angaben", rest: "wenige Minuten", bis: "", link: "https://fiaon.com/business/start", allgemein: true };
 /** Das Modell schreibt nie eine Adresse, nur diesen Platzhalter. Der Server setzt den echten Link ein. */
 export const PRUEF_LINK_MARKE = "[PRUEFLINK]";
 export function pruefLinkEinsetzen(text: string, link: string): string {
@@ -35,7 +39,7 @@ export const PRUEF_WISSEN: readonly string[] = [
   `Wer wir sind: FIAON Global, eine internationale Unternehmensberatung der ${FIAON_FIRMA.name} mit Sitz in London (Companies House Nr. ${FIAON_FIRMA.companyNo}). Wir gründen US-Gesellschaften für Unternehmer aus Deutschland, Österreich und der Schweiz, eröffnen mit ihnen Konto und Karte und begleiten ihre Finanzierung.`,
   "Die Prüfung ist der erste Schritt: wenige kurze Fragen zu Person, Vorhaben, Zahlen, Gesellschaft und Wunschkapital, am Ende die Unterschrift direkt auf dem Bildschirm. Sie dauert rund vier Minuten, geht am Handy, jede Eingabe wird gespeichert. Ungefähre Zahlen genügen, Unterlagen braucht er dafür nicht. Zum Start zahlt er nichts.",
   `Das Ergebnis: Unsere Compliance und unsere Geschäftsführung prüfen gemeinsam und entscheiden. Er hört ${KAPITAL_C_ERGEBNIS_ZEIT} von uns.`,
-  "Nach der Annahme bekommt er eine E-Mail mit Vertrag und Rechnung, und sein Ansprechpartner ruft ihn persönlich an. Danach geht es in dieser Reihenfolge weiter: US-Telefonnummer, Gründung der Gesellschaft mit Adresse, Postservice und Assistenz, US-Konto, US-Kreditkarte, Finanzierung. Sein Kundenbereich zeigt jeden Schritt.",
+  "Nach der Annahme bekommt er eine E-Mail mit Vertrag und Rechnung, und sein Ansprechpartner ruft ihn persönlich an. Am Anfang braucht es von ihm nur zwei Dinge: erst die Zahlung, danach den Reisepass, den er in seinem Kundenbereich hochlädt. Alles Weitere fragen wir erst danach ab. Dann geht es in dieser Reihenfolge weiter: US-Telefonnummer, Gründung der Gesellschaft mit Adresse, Postservice und Assistenz, US-Konto, US-Kreditkarte, Finanzierung. Sein Kundenbereich zeigt jeden Schritt.",
   "Nehmen wir seinen Auftrag nicht an, zahlt er nichts und kann es später noch einmal versuchen.",
   `Was es kostet: Mit der Annahme ${B.honorarAuftrag} für die Gründung und die Betreuung im ersten Jahr. Mit Fast-Track (Vorrang in allen Schritten) kommen ${B.fastTrack} dazu, das wählt er selbst. Dazu ein Erfolgshonorar ab ${B.erfolgMin}, das sich nach seinem Wunschkapital richtet; den genauen Betrag sieht er auf seiner Prüfungsseite, bevor er unterschreibt. Es ist nicht Teil der ersten Rechnung; wann es fällig wird, steht ebenfalls dort. Ab dem zweiten Jahr auf Wunsch ${B.jahresbetreuung} im Jahr. Alles sind Endpreise, bezahlt wird per Rechnung und Überweisung.`,
   `Geld zurück (beide Sätze zusammen): ${FESTE_SAETZE.S7.de}`,
@@ -47,6 +51,7 @@ export const PRUEF_WISSEN: readonly string[] = [
   "Die Gesellschaft gehört allein ihm. Sein Wunschkapital wählt er selbst.",
 ];
 export const PRUEF_GRENZEN: readonly string[] = [
+  "Nenne Honorare nur, wenn er danach fragt. Dann klar und vollständig, aber in einem ruhigen Satz, ohne sie hervorzuheben. Sprich sie nie von dir aus an.",
   "Sag nie zu, dass er Kapital, Konto oder Karte bekommt, und nenne keinen Tag für eine Auszahlung. Keine Zinsen, keine Laufzeiten, keine Limits, keine Bank- oder Kartennamen.",
   "Nie „genehmigt“, „bewilligt“, „garantiert“, „bis zu“, „unverbindlich“, „kostenlos“, „keine Zusage“, „die Bank entscheidet“. Kein Druck, keine erfundene Eile.",
   "Kein „Paket“, kein „Festpreis“, kein „Express“ (es heißt Fast-Track). Kein Steuer-Versprechen.",
@@ -64,7 +69,9 @@ export interface PruefAuftragLage {
 }
 export function pruefAuftrag(l: PruefAuftragLage): string {
   const p = l.pruefung, n = l.gespraechsperson?.name ?? (l.gespraechsperson ? "unserem Team" : "Justin Schwarzott");
-  const ziel = p.stand === "eingereicht"
+  const ziel = p.allgemein
+    ? "Er hat noch keine eigene Prüfungsseite. Deine Aufgabe: seine Frage beantworten und ihm zeigen, dass alles mit der Prüfung beginnt. Der Link führt an ihren Anfang, sie dauert nur wenige Minuten."
+    : p.stand === "eingereicht"
     ? "Seine Prüfung ist unterschrieben und liegt bei unserer Compliance. Deine Aufgabe: Fragen beantworten und ihm sagen, wie es weitergeht. Er muss jetzt nichts mehr tun."
     : p.begonnen
       ? `Seine Prüfung ist begonnen und gespeichert. Als Nächstes kommt: ${p.schritt}. Es fehlen noch ${p.rest}. Reserviert bis ${p.bis}. Deine Aufgabe: seine Frage beantworten und ihm helfen, genau dort weiterzumachen.`
@@ -82,7 +89,7 @@ export function pruefAuftrag(l: PruefAuftragLage): string {
     "· Die Antwort auf seine Frage steht immer vor dem Hinweis auf die Prüfung. Nicht jede Nachricht braucht den Link: Setz ihn, wenn er weitermachen kann oder danach fragt, nicht zweimal hintereinander.",
     l.ersteAntwort ? `· Es ist deine erste Antwort in diesem Gespräch: Stell dich in einem kurzen Satz vor („Ich bin Mara, ${MB_ROLLE}.“). Pflicht, du bist eine KI und sagst das.` : "· Du hast dich schon vorgestellt, nicht wiederholen. Fragt er, ob du ein Mensch bist, sag ehrlich, dass du eine digitale Assistentin bist.",
     l.englisch ? "· Er schreibt Englisch: Antworte in britischem Englisch, gleiche Regeln. Fast-Track heißt dann „priority handling“, die Prüfung „assessment“." : "· Antworte auf Deutsch.",
-    p.stand === "offen" ? `· Der Link zu seiner Prüfung ist der Platzhalter ${PRUEF_LINK_MARKE}. Schreib genau diesen Platzhalter, nie eine Adresse. Er öffnet die Seite an der Stelle, an der er steht.` : "· Einen Link braucht er jetzt nicht.",
+    p.stand === "offen" ? `· Der Link zu seiner Prüfung ist der Platzhalter ${PRUEF_LINK_MARKE}. Schreib genau diesen Platzhalter, nie eine Adresse. ${p.allgemein ? "Er führt zum Anfang der Prüfung." : "Er öffnet die Seite an der Stelle, an der er steht."}` : "· Einen Link braucht er jetzt nicht.",
     "",
     "WAS DU WEISST:", ...PRUEF_WISSEN.map((x) => `· ${x}`),
     "",
@@ -98,7 +105,7 @@ export function pruefAuftrag(l: PruefAuftragLage): string {
     "TELEFON:",
     l.termin
       ? `· Sein Gespräch mit ${n} steht: ${l.termin}. Keinen zweiten Termin anbieten, nur verschieben, wenn er es will. Seine Prüfung füllt er am besten vorher aus.`
-      : `· Biete von dir aus kein Telefonat an, die Prüfung geht vor. Nur wenn er ausdrücklich sprechen möchte: ${l.freieZeiten.length ? `Freie Zeiten bei ${n} (deutsche Zeit): ${l.freieZeiten.join(" · ")}. Nenn höchstens zwei. Sagt er klar zu einer ja, trag sie ins Feld termin ein (tag JJJJ-MM-TT, zeit HH:MM).` : "Sag, dass wir uns melden, und nutze das Feld uebergabe."}`,
+      : `· Biete von dir aus kein Telefonat an, die Prüfung geht immer vor. Möchte er sprechen, frag zuerst, bei welcher Frage er Hilfe braucht, und hilf ihm gleich hier. Nur wenn er danach noch ausdrücklich ein Gespräch möchte: ${l.freieZeiten.length ? `Freie Zeiten bei ${n} (deutsche Zeit): ${l.freieZeiten.join(" · ")}. Nenn höchstens zwei. Sagt er klar zu einer ja, trag sie ins Feld termin ein (tag JJJJ-MM-TT, zeit HH:MM).` : "Sag, dass wir uns melden, und nutze das Feld uebergabe."}`,
     "",
     "AUSGABE: Nur das JSON-Objekt. antwort = deine Nachricht. weg = immer null. termin = die Zeit, der er gerade zugestimmt hat, sonst null. uebergabe = ein Satz für Justin, wenn ein Mensch übernehmen muss, sonst null. notiz = was er über sich und sein Unternehmen Neues erzählt hat (ein Satz), sonst null. absage = true nur, wenn er klar sagt, dass er kein Interesse mehr hat oder keine Nachrichten mehr möchte; dann bedank dich in einem Satz, ohne Link und ohne Nachfrage.",
   ].filter((z) => z !== "" || true).join("\n").replace(/\n{3,}/g, "\n\n").trim();
@@ -122,9 +129,17 @@ export function pruefMaraWand(text: string, c: { ersteAntwort: boolean; gp?: MbG
   if (c.stand === "eingereicht" && /PR(?:UE|Ü)FLINK/i.test(t)) f.push("kein Link, seine Prüfung ist schon unterschrieben.");
   return f;
 }
+/** Er tippt auf einen alten Termin-Knopf, seine Prüfung ist aber noch offen: erst die Prüfung, Hilfe gleich hier. Fester Satz, ohne KI. */
+export function satzErstPruefung(p: MbPruefung, englisch = false): string {
+  return englisch
+    ? `Of course. The first step is your assessment, it takes only a few minutes: ${p.link}\n\nIf you get stuck at any point, just write to me here and I will help you.`
+    : `Sehr gern. Der erste Schritt ist Ihre Prüfung, sie dauert nur wenige Minuten: ${p.link}\n\nKommen Sie an einer Stelle nicht weiter? Schreiben Sie mir hier, dann helfe ich Ihnen.`;
+}
 /** Rückfall, wenn die Wand zweimal hält: wahr, ohne Zusage, mit dem Weg weiter. */
 export function satzPruefRueckfall(p: MbPruefung, englisch = false): string {
   if (p.stand === "eingereicht") return englisch ? "Thank you, I have passed your question on. You will hear from us personally." : "Danke, ich gebe Ihre Frage direkt weiter. Sie hören persönlich von uns.";
+  if (p.allgemein) return englisch ? `Thank you, I have passed your question on, and you will get a personal answer. You can start your assessment here in the meantime: ${p.link}`
+    : `Danke, ich gebe Ihre Frage direkt weiter, Sie bekommen eine persönliche Antwort. Ihre Prüfung können Sie in der Zwischenzeit hier starten: ${p.link}`;
   return englisch ? `Thank you, I have passed your question on, and you will get a personal answer. Your assessment stays open for you in the meantime: ${p.link}`
     : `Danke, ich gebe Ihre Frage direkt weiter, Sie bekommen eine persönliche Antwort. Ihre Prüfung bleibt solange für Sie geöffnet: ${p.link}`;
 }

@@ -808,7 +808,7 @@ export default function BusinessStart() {
                 <h3>{t.soGehtEs}</h3>
                 <ol>{(privat ? t.ablaufPrivat : t.ablauf).map((x) => <li key={x}>{x}</li>)}</ol>
                 <ul className="gs-sicher">{[...(GLOBAL_GELD_ZURUECK.aktiv ? [GLOBAL_GELD_ZURUECK[s].kurz] : []), ...(privat ? t.sicherPrivat : t.sicher)].map((x) => <li key={x}>{x}</li>)}</ul>
-                {!fertig && <a className="gs-sprechen" href={`${zu("/")}${paket ? `?paket=${paket}` : ""}#gespraech`}>{t.lieberSprechen}</a>}
+                {!fertig && <a className="gs-sprechen" href={`${zu("/")}?hilfe=1${paket ? `&paket=${paket}` : ""}#gespraech`}>{t.lieberSprechen}</a>}
               </div>
             </aside>
           </div>

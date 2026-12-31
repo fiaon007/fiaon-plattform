@@ -72,8 +72,8 @@ export { VERKAUF_INTERESSEN, VERKAUF_LAENDER };
 
 /** Rückfall-Kurs für die Anzeige, bis die Server-Einstellung geladen ist (EZB-Referenzkurs vom 06.11.2026). */
 export const VERKAUF_KURS_VORGABE = { kursUsdJeEur: 1.1165, kursDatum: "2026-11-06" } as const;
-/** So lange gilt eine Prüfungsseite ab Versand. Vorher sieben Tage (Justin 12.11.2026); E-662: vierzehn, weil zwölf Seiten ohne Absage abliefen. */
-export const VERKAUF_GUELTIG_TAGE = 14;
+/** So lange gilt eine Prüfungsseite ab Versand. Vorher sieben Tage (Justin 12.11.2026); E-662: vierzehn, weil zwölf Seiten ohne Absage abliefen. E-683 (Justin 31.12.2026: „28 Tage aktiv stellen“): so lange wie die tägliche Erinnerung (ERINNERUNG_TAGE). */
+export const VERKAUF_GUELTIG_TAGE = 28;
 /** Bundesstaat des Selbstabschlusses (E-465: ohne Angabe Delaware). */
 export const VERKAUF_BUNDESSTAAT = "Delaware";
 

@@ -15,7 +15,7 @@ const plus = (tag: string, n: number) => new Date(Date.parse(`${tag}T12:00:00Z`)
 function leben(opt: { gueltig: number; schrittAb?: { tag: number; uhr: string; schritt: E.ErinnerungSchritt }; stunde?: number }) {
   const start = "2027-01-04"; let bis = plus(start, opt.gueltig), verlaengert = false, schritt: E.ErinnerungSchritt = "start", da: Date | null = null, ende = "";
   const gesendet: { art: string; tag: string; uhr: string }[] = [];
-  for (let t = um(start, "14:10").getTime(); t < um(plus(start, 26), "23:50").getTime() && !ende; t += 600_000) {
+  for (let t = um(start, "14:10").getTime(); t < um(plus(start, Math.max(26, opt.gueltig + 14)), "23:50").getTime() && !ende; t += 600_000) {
     const jetzt = new Date(t);
     if (opt.schrittAb && schritt === "start" && jetzt >= um(plus(start, opt.schrittAb.tag), opt.schrittAb.uhr)) { schritt = opt.schrittAb.schritt; da = jetzt; }
     const w = E.erinnerungWahl({ jetzt, startTag: start, stunde: opt.stunde ?? 14, gesendet, gueltigBis: bis, verlaengert, schritt, zuletztDa: da });
@@ -32,17 +32,22 @@ function leben(opt: { gueltig: number; schrittAb?: { tag: number; uhr: string; s
   const l = leben({ gueltig: 7 });
   ok(l.gesendet.map((g) => g.art).join() === "tag1,tag2,tag3,tag4,tag5,endet_morgen,endet_heute,wieder_offen,letzte", `Folge ohne Reaktion: ${l.gesendet.map((g) => g.art).join()}`);
   ok(l.gesendet.slice(0, 7).every((g, i) => g.tag === plus(l.start, i + 1)), "sieben Tage lang jeden Tag eine");
-  ok(l.gesendet.every((g) => g.uhr === "14:00" || g.uhr === "14:10"), `immer zur Uhrzeit der Anfrage: ${l.gesendet.map((g) => g.uhr).join()}`);
+  // E-683 (Justin 31.12.2026): jeden Tag eine andere Uhrzeit; am ersten Tag die seiner Anfrage, am letzten spätestens mittags.
+  ok(l.gesendet[0].uhr === "14:00", `erster Tag zur Uhrzeit der Anfrage: ${l.gesendet[0].uhr}`);
+  ok(l.gesendet.slice(1, 6).every((g, i) => Number(g.uhr.slice(0, 2)) === E.erinnerungStunde(i + 2, 14)), `danach wechselnd: ${l.gesendet.map((g) => g.uhr).join()}`);
+  ok(Number(l.gesendet[6].uhr.slice(0, 2)) <= 12, `letzter Tag spätestens mittags: ${l.gesendet[6].uhr}`);
   ok(new Set(l.gesendet.map((g) => g.tag)).size === l.gesendet.length, "nie zwei an einem Tag"); ok(new Set(l.gesendet.map((g) => g.art)).size === l.gesendet.length, "nie zweimal dieselbe");
   ok(l.ende === "Reservierung vorbei", "danach ist Schluss");
   const b = leben({ gueltig: 7, schrittAb: { tag: 0, uhr: "15:00", schritt: "vorhaben" } });
   ok(b.gesendet[0].art === "begonnen" && b.gesendet[0].tag === b.start && b.gesendet[0].uhr === "16:00", `angefangen um 15 Uhr → eine Stunde später: ${JSON.stringify(b.gesendet[0])}`);
   const n = leben({ gueltig: 7, schrittAb: { tag: 1, uhr: "22:00", schritt: "zahlen" } });
   ok(n.gesendet[1].art === "begonnen" && n.gesendet[1].uhr === "08:00" && n.gesendet[1].tag === plus(n.start, 2), `nachts angefangen → morgens um acht: ${JSON.stringify(n.gesendet[1])}`);
-  const s = leben({ gueltig: 14, stunde: 23 });
+  const s = leben({ gueltig: E.ERINNERUNG_TAGE, stunde: 23 });
   ok(s.gesendet[0].uhr === "19:00", `Anfrage um 23 Uhr → um 19 Uhr: ${s.gesendet[0].uhr}`);
-  // E-683 (31.12.2026): vorher nach Tag 5 eine Woche Ruhe, jetzt jeden Tag ein eigener Gedanke.
-  ok(s.gesendet.map((g) => g.art).slice(0, 14).join() === [...E.TAG_ARTEN, "endet_morgen", "endet_heute"].join() && s.gesendet[12].tag === plus(s.start, 13), "längere Reservierung: vierzehn Tage, jeden Tag eine andere");
+  // E-683 (31.12.2026): vorher nach Tag 5 eine Woche Ruhe, jetzt 28 Tage lang jeden Tag ein eigener Gedanke zu wechselnder Uhrzeit.
+  ok(E.ERINNERUNG_TAGE === 28 && s.gesendet.map((g) => g.art).slice(0, 28).join() === [...E.TAG_ARTEN, "endet_morgen", "endet_heute"].join() && s.gesendet[27].tag === plus(s.start, 28), "28 Tage, jeden Tag eine andere Mail");
+  ok(s.gesendet.slice(0, 28).every((g, i, f) => !i || g.uhr.slice(0, 2) !== f[i - 1].uhr.slice(0, 2)), `nie zweimal hintereinander dieselbe Stunde: ${s.gesendet.map((g) => g.uhr.slice(0, 2)).join()}`);
+  for (let h = 0; h < 24; h++) for (let n = 1; n <= 28; n++) { const x = E.erinnerungStunde(n, h); if (x < 8 || x > 19) ok(false, `Stunde außerhalb: Tag ${n}, Anfrage ${h} → ${x}`); }
   const kurz = leben({ gueltig: 3 });
   ok(kurz.gesendet.slice(0, 3).map((g) => g.art).join() === "tag1,endet_morgen,endet_heute", "kurze Reservierung: die letzten zwei Tage gehen vor");
 }
@@ -124,12 +129,18 @@ if (/@127\.0\.0\.1[:/]/.test(process.env.DATABASE_URL ?? "")) {
   await sqlPool`INSERT INTO fiaon_mail_log (event, empfaenger, status, payload, created_at) VALUES ('global_info', ${g.mail}, 'versandt', '{}'::jsonb, NOW())`;
   const l = await M.erinnerungLauf(mittag);
   ok(!(await zeile(alt.id)), "Prüf-Mail von vor dem Einschalten: bleibt draußen");
-  ok(l.aufgenommen === 5 && l.versandt === 3, `aufgenommen ${l.aufgenommen}, versandt ${l.versandt} (${post.map((x) => x.betreff).join(" | ")})`);
+  const meine = async () => Number(((await sqlPool`SELECT COUNT(*)::int AS n FROM fiaon_pruef_erinnerung WHERE angebot_ref LIKE ${`FIAON-IA-E${kennung}%`}`) as any[])[0].n);
+  ok((await meine()) === 5 && post.filter((x) => x.an.startsWith(`e667-${kennung.toLowerCase()}-`)).length === 3, `aufgenommen ${await meine()}, versandt ${post.length} (${post.map((x) => x.betreff).join(" | ")})`);
   const von = (x: { mail: string }) => post.filter((m) => m.an === x.mail);
   ok(von(a)[0]?.betreff === "Ihre Prüfung wartet auf Sie" && von(a)[0].p === "welcome@fiaon.com" && /Daniel/.test(von(a)[0].vonName) && von(a)[0].antwortAn?.email, `Office-Seite: aus welcome@ mit dem Namen der Gesprächsperson (${von(a)[0]?.vonName})`);
   ok(/\/business\/angebot\/[^"?]+\?weiter=1&amp;e=tag1/.test(von(a)[0]?.html ?? "") && /pruef-erinnerung\/aus\/\d+\.[0-9a-f]{32}/.test(von(a)[0]?.abmeldenUrl ?? ""), "Knopf öffnet den offenen Schritt, Abmelden mit einem Klick");
   ok(von(b)[0]?.betreff === "Ihre Angaben sind gespeichert" && /Ihre Zahlen im Überblick/.test(von(b)[0].text), `begonnen: nennt den nächsten Schritt (${von(b)[0]?.betreff})`);
-  ok(von(c)[0]?.betreff === "Ihre Reservierung endet heute", `letzter Tag (${von(c)[0]?.betreff})`);
+  // E-683 (Justin 31.12.2026): Die Seite bleibt so lange offen, wie erinnert wird — 28 Tage ab der ersten Mail. c war nur bis heute reserviert.
+  const bisC = async () => ((await sqlPool`SELECT gueltig_bis::text AS bis, updated_at < NOW() - INTERVAL '1 day' AS ruhig FROM fiaon_global_angebote WHERE id = ${c.id}`) as any[])[0];
+  const startC = E.berlinTagStunde(new Date((await zeile(c.id)).start_am)).tag, bc = await bisC();
+  ok(bc.bis === plus(startC, E.ERINNERUNG_TAGE) && bc.ruhig && von(c)[0]?.betreff === "Ihre Prüfung wartet auf Sie", `kurze Reservierung gilt jetzt bis ${bc.bis}, erste Mail „${von(c)[0]?.betreff}“`);
+  await sqlPool`UPDATE fiaon_pruef_erinnerung SET start_am = NOW() - ${`${E.ERINNERUNG_TAGE} days`}::interval, gesendet = '[]'::jsonb WHERE angebot_id = ${c.id}`; await sqlPool`UPDATE fiaon_global_angebote SET gueltig_bis = ${heute}::date WHERE id = ${c.id}`;
+  await M.erinnerungLauf(mittag); ok(von(c)[1]?.betreff === "Ihre Reservierung endet heute" && (await bisC()).bis === heute, `letzter der 28 Tage (${von(c)[1]?.betreff}, bis ${(await bisC()).bis})`);
   ok(!(await zeile(d.id)), "schon gestartet: gar nicht aufgenommen"); ok(!von(f).length && (await zeile(f.id)).stopp_grund === "hat geantwortet", "Antwort im Postfach: Stopp"); ok(!von(g).length && !(await zeile(g.id)).stopp_am, "heute ging schon eine andere Mail: Pause, kein Stopp");
   const n = post.length; await M.erinnerungLauf(new Date(mittag.getTime() + 600_000)); ok(post.length === n, "der nächste Lauf schickt nichts doppelt");
   // Netz reißt ab: gilt nach einer halben Stunde als gesendet, nie ein zweites Mal.
@@ -139,7 +150,7 @@ if (/@127\.0\.0\.1[:/]/.test(process.env.DATABASE_URL ?? "")) {
   const aus = M.erinnerungAusLink(a.id).split("/").pop(); ok(M.erinnerungAusLesen(aus) === a.id && M.erinnerungAusLesen(`${a.id}.${"0".repeat(32)}`) === null, "Abmelde-Link: nur die echte Unterschrift zählt");
   await M.erinnerungStoppen(a.id, "abgemeldet"); await M.erinnerungLauf(new Date(mittag.getTime() + 864e5)); ok(von(a).length === 1, "abgemeldet: morgen kommt nichts mehr");
   // Abgelaufen seit drei Tagen → einmal wieder geöffnet
-  const w = await seite(8, -3); await gesendetVor(w, 50); const vorher = post.length; await M.erinnerungLauf(mittag);
+  const w = await seite(8, -3); await gesendetVor(w, 50); const vorher = post.length; await M.erinnerungLauf(new Date(`${heute}T19:10:00+01:00`));
   const [wz] = (await sqlPool`SELECT status, gueltig_bis::text AS bis FROM fiaon_global_angebote WHERE id = ${w.id}`) as any[];
   ok(von(w)[0]?.betreff === "Ihre Prüfung ist wieder geöffnet" && wz.status === "offen" && wz.bis === plus(heute, 7), `wieder geöffnet bis ${wz.bis} (${von(w)[0]?.betreff ?? `nichts gesendet, ${(await zeile(w.id))?.stand}`}, ${post.length - vorher} Mail)`);
   // Der Kunde öffnet selbst

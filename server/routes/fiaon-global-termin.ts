@@ -116,7 +116,7 @@ export function leadCookieSetzen(res: Response, code: string): void {
 }
 
 /** Die Vorlage aus dem Link — oder (Danke-Knopf) „folgt“, solange die Anfrage aus Meta noch unterwegs ist. */
-async function vorlageFuer(req: Request, res: Response): Promise<{ vorlage: { name: string; firma: string; email: string; telefon: string } | null; folgt: boolean }> {
+async function vorlageFuer(req: Request, res: Response): Promise<{ vorlage: { name: string; firma: string; email: string; telefon: string } | null; folgt: boolean; anfrageId?: number }> {
   const { leadCodeLesen, leadCodeSichern, metaDankeAufloesen } = await import("../lib/fiaon-lead-weg");
   let code = codeAus(req);
   if (!code) {
@@ -140,7 +140,7 @@ async function vorlageFuer(req: Request, res: Response): Promise<{ vorlage: { na
     res.clearCookie(LEAD_CODE_COOKIE, { path: LEAD_COOKIE_PFAD });
     return { vorlage: null, folgt: false };
   }
-  return { vorlage: { name: v.name, firma: v.firma, email: v.email, telefon: v.telefon }, folgt: false };
+  return { vorlage: { name: v.name, firma: v.firma, email: v.email, telefon: v.telefon }, folgt: false, anfrageId: v.anfrageId };
 }
 
 // ── GET /termine/frei ───────────────────────────────────────────────────────
@@ -151,12 +151,15 @@ router.get("/termine/frei", async (req: Request, res: Response) => {
     const a = await globalAngebotLaden(tage);
     if (a.rueckfall) console.log(`[GLOBAL-TERMIN] Rückfall auf die Anfrage: ${a.grund}${a.person ? ` (${a.person.name})` : ""}`);
     // Die Vorlage hängt nie am Kalender: eine Störung hier = die normale Fläche.
-    const v = await vorlageFuer(req, res).catch((e) => { console.error("[GLOBAL-TERMIN] Vorlage:", String(e).slice(0, 160)); return { vorlage: null, folgt: false }; });
+    const v = await vorlageFuer(req, res).catch((e): Awaited<ReturnType<typeof vorlageFuer>> => { console.error("[GLOBAL-TERMIN] Vorlage:", String(e).slice(0, 160)); return { vorlage: null, folgt: false }; });
+    // E-683: Hat er schon eine eigene Prüfung? Dann führt die Fläche zuerst dorthin, genau an seine Stelle.
+    const p = v.anfrageId ? await (await import("../lib/fiaon-pruef-whatsapp")).pruefungFuerMara({ anfrageId: v.anfrageId, nummer: "" }).catch(() => null) : null;
+    const pruefung = p ? { stand: p.lage.stand, begonnen: p.lage.begonnen, link: p.lage.stand === "offen" ? p.lage.link : null } : null;
     // E-481: die Wahl „lieber schriftlich“ — der WhatsApp-Link zu Mara (mit Kennung, wenn der persönliche Link mitkam).
     const waLink = await waLinkFuer(req, String(req.query.sprache ?? "").toLowerCase().startsWith("en") ? "en" : "de");
     // Freie Zeiten sind flüchtig — kein Zwischenspeicher darf sie festhalten; die Vorlage gehört niemandem sonst.
     schutzKoepfe(res);
-    res.json({ ok: true, ...angebotAntwort(a), ...(v.vorlage ? { vorlage: v.vorlage, persoenlich: true } : {}), ...(v.folgt ? { vorlageFolgt: true } : {}), ...(waLink ? { waLink } : {}) });
+    res.json({ ok: true, ...angebotAntwort(a), ...(v.vorlage ? { vorlage: v.vorlage, persoenlich: true } : {}), ...(v.folgt ? { vorlageFolgt: true } : {}), ...(waLink ? { waLink } : {}), ...(pruefung ? { pruefung } : {}) });
   } catch (err) {
     console.error("[GLOBAL-TERMIN] frei:", err);
     res.status(500).json({ ok: false, error: GLOBAL_TEXTE.de.fehlerLaden });

@@ -618,9 +618,14 @@ export async function rufLageFuer(lage: Pick<LeadLage, "zustaendig" | "letzterAn
 function linkTeil(link: { url: string; bis?: Date | null }): { url: string; anzeige: string; bis: Date | null } {
   return { url: link.url, anzeige: linkAnzeige(link.url), bis: link.bis ?? null };
 }
+/** E-683 (Justin 31.12.2026: „genau jeder soll zuerst die Prüfung machen“): Deutsche Leads aus DE/AT/CH ohne eigene Seite → fiaon.com/p/<Code>. */
+function pruefWegLink(lage: LeadLage, link: { url: string }): string | null {
+  return lage.sprache === "de" && leadLand(lage.land) !== "ANDERES" && /\/g\/[^/?#]+$/.test(link.url) ? link.url.replace(/\/g\/([^/?#]+)$/, "/p/$1") : null;
+}
 
 export async function willkommenFuer(lage: LeadLage, link: { url: string; bis?: Date | null }, jetzt: Date, opt: { kalenderLeer?: boolean; gespraechsperson?: string | null } = {}): Promise<LeadMailText> {
   return willkommenText({
+    pruefLink: pruefWegLink(lage, link),
     sprache: lage.sprache, name: lage.name, kanal: lage.kanal, antworten: lage.antworten, mitNachricht: lage.mitNachricht,
     paketName: lage.paketName, oesterreich: lage.oesterreich, bestandskunde: lage.bestandskunde,
     // E-556 Runde 2 (08.12.2026, Fund K3): das Land der Lead-Lage (Spalte der Anfrage → Vorwahl → Mail-Endung, wie die Feiertage) —
@@ -684,6 +689,7 @@ export function nachfassFuer(stufe: 1 | 2 | 3, lage: LeadLage, link: { url: stri
   const v = anrufVersuchVon(lage);
   const versuch = v && (!lage.weg?.willkommenAm || v.am > lage.weg.willkommenAm) ? v : null;
   return nachfassText(stufe, {
+    pruefLink: pruefWegLink(lage, link),
     sprache: lage.sprache, name: lage.name, link: linkTeil(link), willkommenAm: lage.weg?.willkommenAm ?? lage.eingangAm, jetzt,
     anrufVersuch: stufe === 1 ? versuch : null,
     angaben: lage.antworten.length ? "antworten" : lage.mitNachricht ? "nachricht" : null,

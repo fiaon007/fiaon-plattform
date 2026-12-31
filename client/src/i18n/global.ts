@@ -321,6 +321,15 @@ const gespraechDe = {
   wegMailFertig: (email: string) => `Sehr gern — Justin Schwarzott schreibt Ihnen persönlich${email ? ` an ${email}` : ""}.`,
   wegMailOhne: "Sehr gern — antworten Sie auf unsere E-Mail; Justin Schwarzott schreibt Ihnen persönlich.",
   waHinweis: GLOBAL_WA_HINWEIS.de as string,
+  // E-683: erst die Prüfung, ein Gespräch, wenn er Hilfe braucht.
+  zuerstTitel: "Zuerst Ihre Prüfung",
+  zuerstText: "Sie beantworten wenige kurze Fragen, auch am Handy. Danach meldet sich Ihr Ansprechpartner persönlich mit dem Ergebnis bei Ihnen.",
+  zuerstBereit: (begonnen: boolean) => (begonnen
+    ? "Ihre Prüfung ist begonnen und gespeichert. Der Knopf öffnet genau die Stelle, an der Sie aufgehört haben."
+    : "Ihre Prüfung ist schon für Sie vorbereitet. Danach meldet sich Ihr Ansprechpartner persönlich mit dem Ergebnis bei Ihnen."),
+  zuerstKnopf: handlung("angebot", "de"),
+  zuerstWeiter: "Prüfung fortsetzen",
+  zuerstHilfe: "Ich brauche vorher Hilfe",
 };
 
 const gespraechEn: typeof gespraechDe = {
@@ -373,6 +382,14 @@ const gespraechEn: typeof gespraechDe = {
   wegMailFertig: (email: string) => `Of course — Justin Schwarzott will write to you personally${email ? ` at ${email}` : ""}.`,
   wegMailOhne: "Of course — reply to our email and Justin Schwarzott will write to you personally.",
   waHinweis: GLOBAL_WA_HINWEIS.en,
+  zuerstTitel: "Your assessment first",
+  zuerstText: "You answer a few short questions, on your phone if you like. Your contact then gets in touch with you personally about the result.",
+  zuerstBereit: (begonnen: boolean) => (begonnen
+    ? "Your assessment has been started and saved. The button opens exactly the point where you left off."
+    : "Your assessment is already prepared for you. Your contact then gets in touch with you personally about the result."),
+  zuerstKnopf: handlung("angebot", "en"),
+  zuerstWeiter: "Continue your assessment",
+  zuerstHilfe: "I need help first",
 };
 
 export const GLOBAL_GESPRAECH_WOERTER = { de: gespraechDe, en: gespraechEn };

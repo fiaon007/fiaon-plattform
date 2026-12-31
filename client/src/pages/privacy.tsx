@@ -82,6 +82,16 @@
 // 09.11.2026 (E-489, Nachbesserung): VII d neu — der Datenraum für Investoren (Angaben für die Vertraulichkeitsvereinbarung,
 // Unterschrift mit Nachweis, Bestätigungscode bei neuer E-Mail, Protokoll jedes Abrufs, Vermerk mit Vorgangsnummer, Cookie fiaon_dr,
 // keine Messung). Beschrieben ist, was server/lib/fiaon-datenraum.ts tut. ANWALT: Rechtsgrundlagen und Aufbewahrung prüfen.
+//
+// 31.12.2026 (E-684): VII e neu — WhatsApp. Die Seite nannte WhatsApp bisher nur nebenbei (Upload-Link, Ja zum Anruf). Beschrieben ist, was der
+// Code tut: WhatsApp Business Platform von Meta (server/lib/fiaon-meta.ts, fiaon-whatsapp.ts); Dateien bleiben bei Meta, gespeichert werden Art,
+// Name, Unterschrift und Kennung (fiaon-wa-medien.ts); Mara (KI, OpenAI) antwortet bei Anfragen zu FIAON Global (fiaon-mara-business.ts, letzte
+// 16 Zeilen), bei Privatkunden nur, wenn der Schalter mara_wa_privat an ist (letzte 20 Zeilen) — am 31.12.2026 steht er auf „aus“ (fester
+// Hinweis + Mensch); Mara öffnet keine Dateien; Prüf-Mara liest nur UNSERE Nachrichten; die Einschätzung vor der Annahme liest seit E-681 bis zu
+// 90 Tage Verlauf, Unterschriften und bis zu drei PDFs (fiaon-global-pruef-whatsapp.ts: Ausweis, Bank, Bonität bleiben draußen, Nummern geschwärzt).
+// Dazu VII a Nr. 7 um diese Einschätzung ergänzt (sie liest auch die öffentliche Prüfung). Eine feste Löschfrist für WhatsApp-Nachrichten gibt es
+// im Code NICHT (heute: Löschung auf Wunsch) — so steht es auch da. ANWALT: Vertragspartner bei WhatsApp (Ireland Limited oder LLC, FIAON sitzt
+// im Vereinigten Königreich), Rechtsträger von OpenAI, Speicherfrist.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect } from "react";
 import GlassNav from "@/components/GlassNav";
@@ -568,7 +578,7 @@ export default function PrivacyPage() {
                       (heute keine Löschfrist im Code — Löschung auf Wunsch). */}
                   <div id="pruefung-vor-dem-auftrag">
                     <h3 className="font-semibold mb-2">7. Prüfung vor dem Auftrag (Kapital-Angebot für Privatpersonen)</h3>
-                    <p className="text-sm">Bei manchen Angeboten reichen Sie Ihre Angaben und Ihre Auswahl zuerst zur Prüfung ein, bevor Sie einen Auftrag erteilen können. Dafür verarbeiten wir Ihren Namen, Geburtsdatum und Geburtsort, Ihre Staatsangehörigkeit, Ihre Anschrift und E-Mail-Adresse, Ihre Auswahl (Rahmen, Laufzeit, Name der Gesellschaft, Fast-Track) sowie Zeitpunkt, IP-Adresse und Browser-Kennung des Einreichens. Wir gleichen Ihre Angaben mit Sanktionslisten ab und prüfen öffentlich zugängliche Quellen wie Handels- und Firmenregister und Impressumsangaben. Über die Freigabe entscheidet ein Mensch bei uns; eine ausschließlich automatisierte Entscheidung im Sinne von Art. 22 DSGVO findet nicht statt.</p>
+                    <p className="text-sm">Bei manchen Angeboten reichen Sie Ihre Angaben und Ihre Auswahl zuerst zur Prüfung ein, bevor Sie einen Auftrag erteilen können. Dafür verarbeiten wir Ihren Namen, Geburtsdatum und Geburtsort, Ihre Staatsangehörigkeit, Ihre Anschrift und E-Mail-Adresse, Ihre Auswahl (Rahmen, Laufzeit, Name der Gesellschaft, Fast-Track) sowie Zeitpunkt, IP-Adresse und Browser-Kennung des Einreichens. Wir gleichen Ihre Angaben mit Sanktionslisten ab und prüfen öffentlich zugängliche Quellen wie Handels- und Firmenregister und Impressumsangaben. Zur Vorbereitung fasst ein KI-Dienst (OpenAI) Ihre Angaben, unsere Gesprächsnotizen und, soweit vorhanden, unseren WhatsApp-Verlauf in einer kurzen Einschätzung zusammen; was er davon liest und was nicht, steht in <a href="#whatsapp" className="text-blue-600 hover:text-blue-700 underline">Abschnitt VII e Nr. 4</a>. Über die Freigabe entscheidet ein Mensch bei uns; eine ausschließlich automatisierte Entscheidung im Sinne von Art. 22 DSGVO findet nicht statt.</p>
                     <p className="text-sm mt-2">Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen auf Ihre Anfrage); für den Abgleich mit Sanktionslisten zusätzlich Art. 6 Abs. 1 lit. c und lit. f DSGVO (Einhaltung von Sanktionsvorschriften, keine Geschäfte mit gelisteten Personen). Geben wir Ihre Auswahl frei und erteilen Sie den Auftrag, gelten die Abschnitte 1 bis 5. Kommt kein Vertrag zustande, bewahren wir Ihre Angaben und den Vermerk über unsere Entscheidung auf, solange wir sie zur Abwehr von Ansprüchen aus der Anfrage benötigen können; auf Ihren Wunsch löschen wir sie früher, soweit keine Pflicht entgegensteht — eine Nachricht an support@fiaon.com genügt.</p>
                   </div>
                 </div>
@@ -671,6 +681,46 @@ export default function PrivacyPage() {
               </div>
             </div>
 
+            {/* VII e. WhatsApp (E-684, 31.12.2026) */}
+            {/* LEGAL REVIEW REQUIRED: Vertragspartner bei WhatsApp (Ireland Limited / LLC), Rechtsträger von OpenAI, Rechtsgrundlagen (lit. a/b/f), feste Speicherdauer
+                der Nachrichten (heute keine Löschfrist im Code — Löschung auf Wunsch). */}
+            <div id="whatsapp" className="fiaon-glass-panel rounded-2xl p-8 relative overflow-hidden scroll-mt-28">
+              <div className="absolute inset-0 opacity-15 pointer-events-none" style={{
+                background: "linear-gradient(135deg, rgba(37,99,235,0.1), rgba(147,197,253,0.2), rgba(37,99,235,0.1))",
+                backgroundSize: "200% 200%",
+                animation: "limitGlow 6s ease-in-out infinite"
+              }} />
+              <div className="relative z-10">
+                <h2 className="text-xl font-semibold text-gray-900 mb-4">VII e. WhatsApp und Mara (KI)</h2>
+                <div className="space-y-4 text-gray-700">
+                  <div>
+                    <h3 className="font-semibold mb-2">1. Was wir verarbeiten und wozu</h3>
+                    <p className="text-sm">Schreiben wir uns auf WhatsApp, verarbeiten wir Ihre Telefonnummer, Ihre Nachrichten und die Knöpfe, die Sie antippen, die Zeitpunkte und den Zustellstatus (gesendet, zugestellt, gelesen). Bei Bildern, Sprachnachrichten, Videos und Dokumenten speichern wir nur die Art, den Dateinamen, Ihre Bildunterschrift und eine Kennung; die Datei selbst liegt bei WhatsApp und wird von dort abgerufen, wenn wir sie für Ihr Anliegen brauchen. Wir nutzen das, um Ihre Fragen zu beantworten, Termine abzustimmen und Sie zu Ihrer Anfrage oder Ihrem Vertrag zu informieren. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Ihre Anfrage oder Ihr Vertrag) und, soweit Sie uns die Kontaktaufnahme per WhatsApp erlaubt haben, Art. 6 Abs. 1 lit. a DSGVO.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-2">2. WhatsApp als Dienstleister</h3>
+                    <p className="text-sm">Wir nutzen die WhatsApp Business Platform. Anbieter sind WhatsApp Ireland Limited, Merrion Road, Dublin 4, D04 X2K5, Irland, bzw. WhatsApp LLC, USA — beide gehören zu Meta. Für die Übertragung unserer Nachrichten arbeitet der Anbieter in unserem Auftrag (Art. 28 DSGVO); nach seinen Angaben hält er sie dafür höchstens 30 Tage vor. Dabei können Daten an WhatsApp LLC und Meta Platforms, Inc. in den USA gehen; diese Übermittlung stützt der Anbieter auf das EU-U.S. Data Privacy Framework (Art. 45 DSGVO) und ersatzweise auf die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO). Für Ihr eigenes WhatsApp-Konto ist WhatsApp selbst verantwortlich: <a href="https://www.whatsapp.com/legal/privacy-policy-eea" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline">Datenschutzrichtlinie von WhatsApp</a>.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-2">3. Mara liest und antwortet mit</h3>
+                    <p className="text-sm">Auf WhatsApp antworten Ihnen unser Team und Mara, die digitale Assistentin von FIAON — eine künstliche Intelligenz. Mara antwortet vor allem bei Anfragen zu FIAON Global. Damit sie antworten kann, gehen die letzten Nachrichten unseres Gesprächs an einen KI-Dienst, zusammen mit den Angaben, die sie dafür braucht: Ihr Name, Ihre Firma und E-Mail-Adresse, Ihre Angaben aus der Anfrage oder der Stand Ihres Vertrags, Termine und kurze Hinweise aus Ihrer Akte. Bilder, Sprachnachrichten und Dateien öffnet Mara nicht. Was Mara schreibt, prüft eine zweite KI stichprobenartig darauf, ob es richtig und fair ist (Art. 6 Abs. 1 lit. f DSGVO, unser berechtigtes Interesse an guter Beratung). Möchten Sie lieber mit einem Menschen schreiben, sagen Sie es einfach.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-2">4. Einschätzung, bevor wir Ihren Auftrag annehmen (FIAON Global)</h3>
+                    <p className="text-sm">Reichen Sie bei FIAON Global eine Prüfung ein, fasst ein KI-Dienst für uns zusammen, worum es geht und welche Fragen noch offen sind. Dafür liest er unseren WhatsApp-Verlauf der letzten 90 Tage, Ihre Bildunterschriften und den gekürzten Text von bis zu drei PDFs, die Sie uns auf WhatsApp geschickt haben. Ausweise, Bankunterlagen und Bonitätsauskünfte sortiert unser System vorher aus, sobald es sie am Namen oder am Inhalt erkennt. In den Texten schwärzt es Telefonnummern, E-Mail-Adressen, Bankdaten, Ausweisnummern und Geburtsdaten, die es erkennt. Bilder und Sprachnachrichten gehen nicht an die KI. Die Einschätzung ist eine Hilfe für unser Team; über Ihren Auftrag entscheidet ein Mensch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-2">5. Der KI-Dienst</h3>
+                    <p className="text-sm">Der KI-Dienst ist OpenAI (OpenAI Ireland Limited, Dublin, bzw. OpenAI, L.L.C., USA). Er arbeitet in unserem Auftrag (Art. 28 DSGVO) und nutzt die Inhalte nach seinen Bedingungen nicht, um seine Modelle zu trainieren; er kann sie bis zu 30 Tage vorhalten, unter anderem zur Erkennung von Missbrauch. Übermittlungen in die USA stützen wir auf die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO) und, soweit der Anbieter zertifiziert ist, auf das EU-U.S. Data Privacy Framework (Art. 45 DSGVO).</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-2">6. Speicherdauer und Ihre Rechte</h3>
+                    <p className="text-sm">Unser Gespräch bleibt in Ihrer Akte, solange wir es für Ihre Anfrage oder Ihren Vertrag brauchen, und danach so lange, wie wir es für Nachweise und gesetzliche Aufbewahrungspflichten benötigen (siehe Abschnitt II Nr. 3). Auf Ihren Wunsch löschen wir es früher, soweit keine Pflicht entgegensteht. Möchten Sie keine WhatsApp-Nachrichten mehr von uns, schreiben Sie „STOPP“. Eine Einwilligung können Sie jederzeit widerrufen und der Verarbeitung nach Art. 21 DSGVO widersprechen — auf WhatsApp oder per E-Mail an <a href="mailto:support@fiaon.com" className="text-blue-600 hover:text-blue-700 underline">support@fiaon.com</a>.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* VIII. Datensicherheit */}
             <div className="fiaon-glass-panel rounded-2xl p-8 relative overflow-hidden border-2 border-blue-200/50">
               <div className="absolute inset-0 opacity-10 pointer-events-none" style={{
@@ -752,7 +802,7 @@ export default function PrivacyPage() {
               <div className="relative z-10">
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">X. Aktualität und Änderung dieser Datenschutzerklärung</h2>
                 <p className="text-gray-700 leading-relaxed">
-                  Diese Datenschutzerklärung ist aktuell gültig und hat den Stand 30. Dezember 2026. Durch die Weiterentwicklung unserer SaaS-Plattform, die Implementierung neuer KI-Features oder aufgrund geänderter gesetzlicher bzw. behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern. Die jeweils aktuelle Datenschutzerklärung kann jederzeit auf unserer Website unter <a href="/privacy" className="text-blue-600 hover:text-blue-700 underline">fiaon.com/privacy</a> von Ihnen abgerufen und ausgedruckt werden.
+                  Diese Datenschutzerklärung ist aktuell gültig und hat den Stand 31. Dezember 2026. Durch die Weiterentwicklung unserer SaaS-Plattform, die Implementierung neuer KI-Features oder aufgrund geänderter gesetzlicher bzw. behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern. Die jeweils aktuelle Datenschutzerklärung kann jederzeit auf unserer Website unter <a href="/privacy" className="text-blue-600 hover:text-blue-700 underline">fiaon.com/privacy</a> von Ihnen abgerufen und ausgedruckt werden.
                 </p>
               </div>
             </div>

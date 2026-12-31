@@ -8,14 +8,58 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 ## 31.12.2026 — E-683: Die Prüfung läuft jetzt auch über WhatsApp
 - **Ausfall:** WhatsApp führte jeden Lead zum Erstgespräch statt in die Prüfung. Wer eine offene Prüfungsseite hatte, bekam auf Fragen gar keine Antwort von Mara. Eine einzige WhatsApp beendete außerdem alle Erinnerungen, auch die per E-Mail, und nach dem fünften Tag war eine Woche Stille.
 - **Ursache:** Mit der Prüfungsseite galt der Lead als Global-Kunde, und bei Kunden schweigt Mara (E-272). Der Erinnerungsplan kannte nur E-Mail und fünf Texte, die Reservierung dauert aber vierzehn Tage.
+- **Neu, 28 Tage (Entscheidung Justin):** Der Plan läuft jetzt 28 statt 14 Tage, jeden Tag ein anderer Text zu einer anderen Uhrzeit (am ersten Tag die Stunde der Anfrage, am letzten spätestens mittags). Die Prüfungsseite bleibt genauso lange offen; laufende Seiten gleicht der Lauf einmal an, nie eine von Hand geführte und nie, während der Kunde auf der Seite ist.
+- **Neu, zuerst die Prüfung (Entscheidung Justin):** Vor dem Kalender steht jetzt „Zuerst Ihre Prüfung“. Ein Gespräch gibt es für alle, die Hilfe brauchen („Ich brauche Hilfe“, `?hilfe=1`). Prüf-Mails, Erinnerungen, Willkommens- und Nachfass-Mails, Begrüßung und Nachfrage auf WhatsApp führen alle in die Prüfung. Andere Länder und Englisch bleiben beim Gespräch. Beträge nennt Mara nur, wenn jemand danach fragt.
 - **Neu, tägliche Nachricht:** Wer WhatsApp erlaubt hat, bekommt höchstens eine Nachricht am Tag, zu einer anderen Tageszeit als die E-Mail. Zwei Stunden nach dem Unterbrechen kommt „genau hier weiter“. Nie zweimal hintereinander derselbe Text. An Tagen, an denen er mit uns schreibt, ist Ruhe.
 - **Neu, Kurzlink:** `fiaon.com/p/<Kennung>` öffnet die Prüfung an der Stelle, an der er steht. Ein unbekannter oder alter Link führt zur allgemeinen Prüfung.
 - **Neu, Mara:** Sie kennt den Stand seiner Prüfung, beantwortet zuerst seine Frage und hilft ihm dann weiter. Ein Telefonat gibt es auf Wunsch. Sie kennt den ganzen Ablauf bis Telefonnummer, Gesellschaft, Konto, Karte und Finanzierung. Sagt jemand ab oder schreibt STOPP, enden alle Erinnerungen, auch die E-Mails.
-- **Neu, Begrüßung:** Neue Leads bekommen als erste Nachricht den Knopf „Prüfung starten“.
-- **E-Mails:** Sieben neue Texte füllen die zweite Woche.
+- **Neu, Begrüßung:** Neue Leads bekommen als erste Nachricht den Knopf „Prüfung starten“, auch wenn ihre eigene Seite noch nicht steht.
+- **Neu, Altkontakte:** Fragt ein alter Privatkontakt nach dem Geschäft (US-Firma, Firmenkonto, „Was macht FIAON?“), antwortet Mara Business statt des Hinweises auf eine E-Mail. Nie bei zahlenden Privatkunden oder heiklen Wörtern. Auf ein bloßes 👍 antwortet sie nicht mehr.
+- **E-Mails:** Einundzwanzig neue Texte füllen die zweite bis vierte Woche.
 - **Sicher:** Gesendet wird nur mit Ja zu WhatsApp, nie nach STOPP, zwischen 9 und 20 Uhr, höchstens 200 am Tag. Vier ungelesene Nachrichten hintereinander, und WhatsApp ruht für ihn. Neue Vorlagen gehen erst nach Metas Freigabe hinaus. Schalter `pruef_whatsapp_an` („0“ hält an). Unterschriebene Aufträge bleiben bei der Geschäftsführung.
-- **Abnahme:** `scripts/pruef-e683-pruefung-whatsapp.ts` (mit Datenbank über Lauf, Kurzlink, Pause, Stopp), zehn Kundenfragen mit echter KI an erfundenen Fällen, Mara Business 969, E-667, tsc 183, vite build.
+- **Abnahme:** `scripts/pruef-e683-pruefung-whatsapp.ts` (mit Datenbank über Lauf, Kurzlink, Pause, Stopp), zehn Kundenfragen mit echter KI an erfundenen Fällen, Mara Business 969, E-667 (28 Tage, Angleichen der Seite), E-599, Lead-Mails 564, Mara-Takt 190, tsc 183, vite build.
 - **Wo:** `shared/fiaon-pruef-whatsapp.ts`, `shared/fiaon-mara-pruefung.ts`, `server/lib/fiaon-pruef-whatsapp.ts`, `shared/fiaon-pruef-erinnerung.ts`, `shared/fiaon-lead-texte.ts`, `server/lib/fiaon-mara-business.ts`, `server/lib/fiaon-whatsapp-mara.ts`, `server/routes.ts`.
+
+## 31.12.2026 — E-688: „Nicht erreicht“ schreibt dem Kunden, am Anfang nur Zahlung und Reisepass
+- **Ausfall:** Ging ein angenommener Kunde nicht ans Telefon, blieb nur ein neuer Versuch, geschrieben wurde von Hand. Die Glückwunsch-Zeile nannte fünf Punkte als offen, obwohl am Anfang nur Zahlung und Reisepass zählen. Und im WhatsApp-Raum lag der runde Telefonknopf im Chefbüro genau auf „Senden“.
+- **Fix, Nachricht:** Beim Ergebnis „Nicht erreicht“ schickt derselbe Klick eine E-Mail (Glückwunsch, Knopf zur Rechnung, Rechnung als PDF, Bitte um eine Uhrzeit) und eine WhatsApp mit demselben Inhalt, höchstens einmal am Tag je Weg. Ist das 24-Stunden-Fenster offen, geht freier Text hinaus, sonst die neue Vorlage `fiaon_gl_annahme_verpasst`. Bis Meta sie freigibt, öffnet sich WhatsApp mit dem fertigen Text auf dem Gerät der anrufenden Person.
+- **Fix, Regel:** Offen sind am Anfang bei jedem Kunden genau zwei Punkte: erst die Zahlung, dann der Reisepass. Alles andere kommt erst nach dem Zahlungseingang. Zeile, Leitfaden, Aufgabe, Gruppentext und Rundgang sagen das jetzt gleich.
+- **Fix, Reihenfolge:** Die WhatsApp-Gruppe kommt nach dem Ergebnis. Ohne eingetragenes „Erreicht“ nimmt auch der Server sie nicht an.
+- **Fix, Telefonknopf:** Der Raum hält die Ecke frei, sobald der Knopf wirklich da ist, nicht mehr nur im Office.
+- **Sicher:** Kontakt-Sperre, bezahlte und beendete Aufträge werden vor dem Senden geprüft. Kein Betrag und kein Erfolgshonorar im Text.
+- **Abnahme:** `scripts/pruef-e688-nicht-erreicht-db.ts` (ganzer Ablauf mit erfundenem Kunden, 26 grün), `scripts/pruef-e680-annahme-anruf.ts` (43 grün), Seite angesehen, vite build, tsc 183.
+- **Wo:** `server/lib/fiaon-annahme-verpasst.ts`, `server/lib/fiaon-annahme-anruf.ts`, `server/lib/fiaon-anrufliste.ts`, `shared/fiaon-annahme-anruf.ts`, `shared/fiaon-lead-texte.ts`, `client/src/pages/agent/anrufliste.tsx`, `client/src/styles/whatsapp-raum.css`.
+
+## 31.12.2026 — E-684: Datenschutzseite erklärt WhatsApp und die KI
+- **Ausfall:** Die Datenschutzerklärung nannte WhatsApp nur nebenbei. Dass Mara (KI) dort mitliest und dass die Einschätzung vor der Annahme seit E-681 den Verlauf und PDFs liest, stand nirgends.
+- **Ursache:** Der Abschnitt fehlte seit dem Start von WhatsApp Business; der Kopf der Seite vermerkte das selbst.
+- **Fix:** Neuer Abschnitt VII e „WhatsApp und Mara (KI)“: was wir verarbeiten, WhatsApp als Dienstleister, was Mara liest, was die Einschätzung liest und was nie, der KI-Dienst, Speicherdauer und „STOPP“. VII a Nr. 7 nennt jetzt die KI-Einschätzung und verweist darauf. Stand 31. Dezember 2026.
+- **Sicher:** Beschrieben ist nur, was der Code tut (Belege im Kopf der Datei). Eine feste Löschfrist für WhatsApp-Nachrichten gibt es nicht, also steht auch keine da.
+- **Wo:** `client/src/pages/privacy.tsx`, erreichbar unter /datenschutz#whatsapp.
+
+## 31.12.2026 — E-687: Zahlungsseite von FIAON Global am Handy aufgeräumt
+- **Ausfall:** Am Handy stand die IBAN mit zwei einzelnen Ziffern in der zweiten Zeile, bei „Ihre Rechnung“ fehlte der Hinweis zum Öffnen, und oben wie unten warb „Prüfung starten“ um Kunden, die schon unterschrieben haben.
+- **Ursache:** Die IBAN brach an jeder Stelle um, der Hinweis war unter 480 Pixeln ausgeblendet, und Kopf und Fuß kannten die Zahlungsseite nicht als Teil des Auftrags.
+- **Fix:** Die IBAN bricht zwischen den Vierergruppen in zwei gleich lange Zeilen. „PDF öffnen“ steht am Handy unter der Rechnung. Kopf, Menü und Fuß zeigen auf der Zahlungsseite kein „Prüfung starten“ mehr. Dazu richtige Anführungszeichen in der Anleitung.
+- **Unverändert:** Bankdaten, Beträge, Verwendungszweck, QR-Code und alle Texte zum Bezahlen.
+- **Abnahme:** Rechner und Handy (360, 375 und 390 Pixel) angesehen, vite build, tsc 183.
+- **Wo:** `client/src/pages/zahlung.tsx`, `client/src/components/zahlung/AuftragBlock.tsx`, `client/src/components/site/GlobalNav.tsx`, `client/src/components/site/GlobalFuss.tsx`, `client/src/i18n/zahlung.ts`.
+
+## 31.12.2026 — E-685: Fünf weitere Prüfstände wieder grün, der Vertragstext bekommt eine eigene Prüfzahl
+- **Ausfall:** Neben den drei Prüfständen aus E-686 waren auf main auch `pruef-angebot-knopf-e578`, `pruef-ki-pause`, `pruef-e669-wahl`, `pruef-e672-weitermachen` und `pruef-datenraum` rot.
+- **Ursache:** Die Prüfstände waren veraltet, der Code war richtig. Sie suchten alten Quelltext (E-458, E-662, später ergänzte Adressen beim Datenraum) oder brauchten Daten, die in einer frischen Prüfdatenbank fehlen (Bürgin, Schalter, Spalten der Lead-Post).
+- **Fix:** Prüfungen an den heutigen Quelltext angepasst, Prüfdaten vollständig, Schalter werden am Ende zurückgestellt. Die Telefon-Leitung zu OpenAI hat jetzt eine eigene Prüfung: Sie muss die KI-Pause befolgen.
+- **Neu in E-550:** eine eigene Prüfzahl nur für den Vertrag (alle 3.840 Varianten) und eine Prüfung am gerenderten Fast-Track-Kästchen.
+- **Sicher:** Kein Produktcode geändert, nur ein Kommentar. Der Stand c197ebe5 und der heutige ergeben dieselbe Vertragszahl.
+- **Wo:** die genannten Dateien in `scripts/`, dazu `scripts/pruef-kapital-e550.ts`.
+
+## 31.12.2026 — E-686: Die Prüfstände der Prüfungsseite laufen wieder schnell und sind grün
+- **Ausfall:** Der Prüfstand E-550 war nach zehn Minuten nicht fertig und belegte einen der zwei Prüfplätze. Er und die Prüfstände zu Prüfvorbehalt und Fassung C zeigten seit Tagen dieselben sieben roten Punkte, ein neuer Fehler wäre darin kaum aufgefallen.
+- **Ursache:** Seit E-672 fragt jede Kundensicht nach dem gespeicherten Stand. Im Prüfstand gibt es absichtlich keine Datenbank, und der Treiber wartet nach jeder abgelehnten Verbindung länger. Die roten Punkte kamen von gewollten Änderungen (E-585, E-590, E-594, E-597, E-599, E-672, E-680) und von einem neuen Foto, dessen Adresse mitgezählt wurde.
+- **Fix:** E-550 wartet nicht mehr (`PGBACKOFF=0`, nur im Prüfstand) und ist in rund einer Minute fertig. Jede Ursache ist einzeln nachgerechnet, erst danach sind die Grundlinien neu gesetzt; die Begründung steht daneben. Die Foto-Adresse zählt nicht mehr mit. Drei Quelltext-Prüfungen kennen den gespeicherten Entwurf des Kunden und den Vorrang-Anruf für Leads.
+- **Sicher:** Nur Prüfstände geändert, kein Code der Seite. Alle angenommenen Zeilen (Vertrag, Prüfsumme, Antworten) sind mit altem und neuem Stand gleich.
+- **Abnahme:** E-550 196, Prüfvorbehalt 195, Fassung C 599, alle ohne roten Punkt. Drei absichtlich eingebaute Fehler (Vorauswahl beim Aufpreis, Filter im Stundenlauf, ein geändertes Wort im Vertrag) werden gefunden. tsc 183, vite build.
+- **Wo:** `scripts/pruef-kapital-e550.ts`, `scripts/pruef-kapital-pruefvorbehalt.ts`, `scripts/pruef-kapital-fassung-c.ts`.
 
 ## 31.12.2026 — E-682: Ein Titel ist kein Nachname
 - **Ausfall:** Schrieb jemand im Formular „Max Mustermann Dipl.-Ing“, stand auf seiner Prüfungsseite und im Vertrag der ganze Name als Vorname und der Titel als Nachname.

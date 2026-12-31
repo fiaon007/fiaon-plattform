@@ -12,7 +12,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { sqlPool } from "./db-pool";
 import { absoluteUrl } from "../fiaon-base-url";
 import {
-  ERINNERUNG_AB, ERINNERUNG_EVENT, ERINNERUNG_SCHALTER, ERINNERUNG_VORGABE as V, berlinTagStunde, erinnerungMail, erinnerungSchritt, erinnerungWahl,
+  ERINNERUNG_AB, ERINNERUNG_EVENT, ERINNERUNG_SCHALTER, ERINNERUNG_TAGE, ERINNERUNG_VORGABE as V, berlinTagStunde, erinnerungMail, erinnerungSchritt, erinnerungWahl,
   type ErinnerungArt, type ErinnerungSchritt,
 } from "@shared/fiaon-pruef-erinnerung";
 import { SELBST_PRUEFUNG_EVENT, type SelbstMail } from "@shared/fiaon-lead-selbst-pruefung";
@@ -137,6 +137,28 @@ export async function erinnerungAufnehmen(ab: string, lauf: Lauf = sqlPool): Pro
     UPDATE fiaon_lead_weg w SET nachfass_faellig = NULL, updated_at = NOW()
       FROM fiaon_pruef_erinnerung p WHERE p.anfrage_id = w.anfrage_id AND p.stopp_am IS NULL AND w.nachfass_faellig IS NOT NULL AND w.nachfass_laeuft IS NULL`;
   return auto.length + office.length;
+}
+
+/**
+ * E-683 (Justin 31.12.2026): Der Plan läuft 28 Tage, also bleibt auch die Seite so lange offen. Gleicht offene Seiten im laufenden Plan an — einmal,
+ * nur das Datum: kein Preis, kein Text, keine Mail. Nie eine Seite, die Justin selbst führt (pruef_abbruch_nicht), nie eine schon verlängerte, nie eine
+ * alte Vertragsform, und nie, während der Kunde gerade auf der Seite ist. `updated_at` bleibt stehen: Das ist die Zeit SEINER letzten Angabe.
+ */
+export async function reservierungAngleichen(jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<number> {
+  const heute = berlinTagStunde(jetzt).tag;
+  const selbst = (await einst("pruef_abbruch_nicht", lauf)).split(",").map((x) => Number(x.trim())).filter((n) => n > 0);
+  const r = (await lauf`
+    UPDATE fiaon_global_angebote g SET gueltig_bis = (p.start_am AT TIME ZONE 'Europe/Berlin')::date + ${ERINNERUNG_TAGE}::int,
+           verlauf = COALESCE(g.verlauf, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('am', ${jetzt.toISOString()}::text, 'wer', 'Prüf-Erinnerung', 'was',
+             'Prüfungsseite bleibt so lange offen, wie die Erinnerung läuft: reserviert bis ' || to_char((p.start_am AT TIME ZONE 'Europe/Berlin')::date + ${ERINNERUNG_TAGE}::int, 'DD.MM.YYYY') || ' (28 Tage, E-683).'))
+      FROM fiaon_pruef_erinnerung p
+     WHERE p.angebot_id = g.id AND p.stopp_am IS NULL AND p.verlaengert_am IS NULL AND g.status = 'offen' AND g.fassung LIKE 'IA-KAPITAL-%-C'
+       AND (CASE WHEN jsonb_typeof(g.parameter) = 'string' THEN (g.parameter #>> '{}')::jsonb ELSE g.parameter END)->>'pruefVorbehalt' = 'true'
+       AND g.gueltig_bis >= ${heute}::date AND g.gueltig_bis < (p.start_am AT TIME ZONE 'Europe/Berlin')::date + ${ERINNERUNG_TAGE}::int
+       AND NOT (g.id = ANY(${selbst.length ? selbst : [0]}::int[]))
+       AND NOT EXISTS (SELECT 1 FROM fiaon_global_angebot_aufrufe b WHERE b.angebot_id = g.id AND NOT b.intern AND NOT b.roboter AND b.am > ${jetzt}::timestamptz - INTERVAL '2 hours')
+    RETURNING g.id`) as any[];
+  return r.length;
 }
 
 // ── 2. Was spricht dagegen? ─────────────────────────────────────────────────
@@ -349,6 +371,7 @@ export async function erinnerungLauf(jetzt: Date = new Date()): Promise<{ aus: b
   await erinnerungSchema();
   const erg = { ...nichts, aus: false };
   erg.aufgenommen = await erinnerungAufnehmen(await einst(ERINNERUNG_AB));
+  await reservierungAngleichen(jetzt).catch((e) => console.error("[PRUEF-ERINNERUNG] Reservierung angleichen:", String((e as Error)?.message ?? e).slice(0, 200)));
   // Hängende Versuche (Neustart, Netz): gelten als gesendet.
   for (const h of (await sqlPool`SELECT angebot_id, laeuft, laeuft_art FROM fiaon_pruef_erinnerung WHERE laeuft < NOW() - INTERVAL '30 minutes'`) as any[]) await buchen(h, String(h.laeuft_art ?? "unklar"), new Date(h.laeuft), sqlPool);
   const { stunde, tag } = berlinTagStunde(jetzt);

@@ -609,7 +609,7 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
                 <p className="fg-lead">{t.gespraechLead}</p>
               </div>
             </Auf>
-            <GespraechKarte sp={sp} offen={gespraechOffen} onOeffnen={() => setGespraechOffen(true)} paket={null} team={<TeamLeiste sp={sp} />} />
+            <GespraechKarte sp={sp} offen={gespraechOffen} onOeffnen={() => setGespraechOffen(true)} paket={null} nurGespraech={nurGespraech} team={<TeamLeiste sp={sp} />} />
           </div>
         </section>
 

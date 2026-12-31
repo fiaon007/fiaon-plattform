@@ -970,6 +970,16 @@ export const WA_VORLAGEN_GLOBAL: WaVorlage[] = [
     knoepfe: [{ typ: "URL", text: "Prüfung starten", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
   },
   {
+    name: "fiaon_gl_pruefung_willkommen", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "Begrüßung eines neuen Business-Leads, der noch keine eigene Prüfungsseite hat: Der Knopf führt an den Anfang der Prüfung. KI-Hinweis im Text.",
+    wann: "Einmal nach der Global-Anfrage (8–20 Uhr, nur mit seinem Ja zu WhatsApp), wenn nach 45 Minuten keine eigene Seite da ist (E-683).",
+    text: "Guten Tag {{1}},\n\nvielen Dank für Ihre Anfrage. Ich bin Mara, die digitale Assistentin von Justin Schwarzott.\n\n"
+      + "Der erste Schritt ist Ihre Prüfung: wenige Fragen zu Ihnen und Ihrem Vorhaben, das geht auch am Handy. "
+      + "Ihr Ergebnis erhalten Sie meist schon innerhalb weniger Stunden.\n\nHaben Sie vorher eine Frage? Schreiben Sie mir gern hier.",
+    beispiele: ["Herr Muster"],
+    knoepfe: [{ typ: "URL", text: "Prüfung starten", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
+  },
+  {
     name: "fiaon_gl_pruefung_start", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
     zweck: "Seine Prüfung liegt bereit und ist noch nicht begonnen.",
     wann: "Eine der täglichen Nachrichten zur offenen Prüfung (höchstens eine am Tag, server/lib/fiaon-pruef-whatsapp.ts).",
@@ -1031,6 +1041,82 @@ export const WA_VORLAGEN_GLOBAL: WaVorlage[] = [
       + "Starten Sie heute, dann haben Sie Ihr Ergebnis meist schon innerhalb weniger Stunden.",
     beispiele: ["Herr Muster", "heute um Mitternacht"],
     knoepfe: [{ typ: "URL", text: "Zu meiner Prüfung", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
+  },
+  // Zweite Hälfte der 28 Tage: sieben weitere Gedanken, damit sich in vier Wochen kein Text öfter als zweimal wiederholt.
+  {
+    name: "fiaon_gl_pruefung_ergebnis", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "So hört er sein Ergebnis.",
+    wann: "Eine der täglichen Nachrichten zur offenen Prüfung (höchstens eine am Tag, server/lib/fiaon-pruef-whatsapp.ts).",
+    text: "Guten Tag {{1}},\n\nIhr Ergebnis hören Sie persönlich von uns, meist schon innerhalb weniger Stunden.\n\n"
+      + "Dafür brauchen wir nur noch Ihre Angaben aus der Prüfung. Es fehlen noch {{2}}, danach liegt alles bei uns.",
+    beispiele: ["Herr Muster", "etwa vier Minuten"],
+    knoepfe: [{ typ: "URL", text: "Zu meiner Prüfung", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
+  },
+  {
+    name: "fiaon_gl_pruefung_adresse", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "US-Telefonnummer und Adresse mit Postservice.",
+    wann: "Eine der täglichen Nachrichten zur offenen Prüfung (höchstens eine am Tag, server/lib/fiaon-pruef-whatsapp.ts).",
+    text: "Guten Tag {{1}},\n\nIhre US-Gesellschaft bekommt eine eigene Telefonnummer und eine Adresse mit Postservice. Ihre Post wird dort angenommen und für Sie gescannt.\n\n"
+      + "Der Weg dorthin beginnt mit Ihrer Prüfung.",
+    beispiele: ["Herr Muster"],
+    knoepfe: [{ typ: "URL", text: "Zu meiner Prüfung", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
+  },
+  {
+    name: "fiaon_gl_pruefung_zuhause", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "Keine Reise in die USA nötig.",
+    wann: "Eine der täglichen Nachrichten zur offenen Prüfung (höchstens eine am Tag, server/lib/fiaon-pruef-whatsapp.ts).",
+    text: "Guten Tag {{1}},\n\nfür die Gründung Ihrer US-Gesellschaft müssen Sie nicht in die USA reisen. Sie unterschreiben von zu Hause aus, wir bereiten alles vor.\n\n"
+      + "Der erste Schritt ist Ihre Prüfung, sie dauert nur wenige Minuten.",
+    beispiele: ["Herr Muster"],
+    knoepfe: [{ typ: "URL", text: "Zu meiner Prüfung", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
+  },
+  {
+    name: "fiaon_gl_pruefung_konto", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "Konto und Karte nach der Gründung.",
+    wann: "Eine der täglichen Nachrichten zur offenen Prüfung (höchstens eine am Tag, server/lib/fiaon-pruef-whatsapp.ts).",
+    text: "Guten Tag {{1}},\n\nsteht Ihre Gesellschaft, eröffnen Sie gemeinsam mit uns das US-Konto und beantragen die US-Kreditkarte. Wir bereiten jeden Antrag vor, Sie prüfen und unterschreiben.\n\n"
+      + "Los geht es mit Ihrer Prüfung.",
+    beispiele: ["Herr Muster"],
+    knoepfe: [{ typ: "URL", text: "Zu meiner Prüfung", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
+  },
+  {
+    name: "fiaon_gl_pruefung_wunsch", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "Sein Wunsch ist schon eingetragen und lässt sich ändern.",
+    wann: "Eine der täglichen Nachrichten zur offenen Prüfung (höchstens eine am Tag, server/lib/fiaon-pruef-whatsapp.ts).",
+    text: "Guten Tag {{1}},\n\nIhr Wunsch aus der Anfrage steht schon in Ihrer Prüfung. Möchten Sie etwas daran ändern, geht das dort mit wenigen Klicks.\n\n"
+      + "Schauen Sie kurz hinein, alles wird gespeichert.",
+    beispiele: ["Herr Muster"],
+    knoepfe: [{ typ: "URL", text: "Zu meiner Prüfung", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
+  },
+  {
+    name: "fiaon_gl_pruefung_hilfe", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "Hilfe beim Ausfüllen, direkt im Chat.",
+    wann: "Eine der täglichen Nachrichten zur offenen Prüfung (höchstens eine am Tag, server/lib/fiaon-pruef-whatsapp.ts).",
+    text: "Guten Tag {{1}},\n\nkommen Sie in Ihrer Prüfung an einer Stelle nicht weiter? Schreiben Sie mir hier, welche Frage offen ist, ich erkläre sie Ihnen gern.\n\n"
+      + "Danach machen Sie genau dort weiter.",
+    beispiele: ["Herr Muster"],
+    knoepfe: [{ typ: "URL", text: "Zu meiner Prüfung", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich brauche Hilfe" }],
+  },
+  {
+    name: "fiaon_gl_pruefung_platz", kopf: GL_KOPF, fuss: GL_FUSS, kategorie: "MARKETING",
+    zweck: "Die Prüfung ist weiter für ihn reserviert.",
+    wann: "Eine der täglichen Nachrichten zur offenen Prüfung (höchstens eine am Tag, server/lib/fiaon-pruef-whatsapp.ts).",
+    text: "Guten Tag {{1}},\n\nIhre Prüfung ist weiter für Sie reserviert, bis {{2}}. Alles, was Sie schon eingetragen haben, ist gespeichert.\n\n"
+      + "Sie können jederzeit weitermachen, auch in kleinen Schritten.",
+    beispiele: ["Herr Muster", "Mittwoch, 20. Januar"],
+    knoepfe: [{ typ: "URL", text: "Zu meiner Prüfung", url: "https://fiaon.com/p/{{1}}", beispiel: "https://fiaon.com/p/Ab3dEf7hJk" }, { typ: "QUICK_REPLY", text: "Ich habe eine Frage" }],
+  },
+  // E-688 (31.12.2026): Der Kunde ist angenommen, geht aber nicht ans Telefon. Die anrufende Person schickt mit einem Klick Glückwunsch und Rechnung
+  // (server/lib/fiaon-annahme-verpasst.ts). {{2}} = ihr voller Name, {{3}} = der Wunsch zum Tag (verpasstWunsch). Der Fuß nennt bewusst nicht Mara.
+  {
+    name: "fiaon_gl_annahme_verpasst", kopf: GL_KOPF, fuss: "FIAON Global · FIAON LTD", kategorie: "UTILITY",
+    zweck: "Glückwunsch und Rechnung, wenn ein angenommener Kunde nicht ans Telefon geht.",
+    wann: "Nach „Nicht erreicht“ beim Glückwunsch-Anruf, höchstens einmal am Tag. Ist das 24-Stunden-Fenster offen, geht derselbe Text als freie Nachricht.",
+    text: "Guten Tag {{1}},\n\nhier ist {{2}} von FIAON Global. Ich habe gerade versucht, Sie anzurufen, denn ich wollte Ihnen persönlich gratulieren: "
+      + "Ihre Finanzierungsanfrage ist angenommen. Herzlichen Glückwunsch!\n\nÜber den Knopf kommen Sie direkt zu Ihrer Rechnung. Sobald Ihre Zahlung da ist, "
+      + "legen wir los.\n\nWann darf ich Sie anrufen? Schreiben Sie mir hier eine Uhrzeit. Ich wünsche Ihnen {{3}} und freue mich auf Ihre Rückmeldung.",
+    beispiele: ["Herr Muster", "Erika Beispiel", "einen guten Rutsch ins neue Jahr"],
+    knoepfe: [{ typ: "URL", text: "Zur Rechnung", url: "https://fiaon.com/zahlung/{{1}}", beispiel: "https://fiaon.com/zahlung/FIAON-ABC123" }],
   },
 ];
 

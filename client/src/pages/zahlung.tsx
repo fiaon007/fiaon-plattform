@@ -100,7 +100,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-function CopyField({ label, display, copyValue, highlight, hint, w = WORTE.de }: { label: string; display: string; copyValue: string; highlight?: boolean; hint?: string; w?: Worte }) {
+function CopyField({ label, display, copyValue, highlight, hint, inGruppen, w = WORTE.de }: { label: string; display: string; copyValue: string; highlight?: boolean; hint?: string; inGruppen?: boolean; w?: Worte }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(
@@ -124,7 +124,7 @@ function CopyField({ label, display, copyValue, highlight, hint, w = WORTE.de }:
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">{label}</p>
-          <p className={`text-[14px] sm:text-[15px] font-semibold break-all ${highlight ? "text-amber-900" : "text-slate-900"}`}>{display}</p>
+          <p className={`text-[14px] sm:text-[15px] font-semibold ${inGruppen ? "" : "break-all"} ${highlight ? "text-amber-900" : "text-slate-900"}`} style={inGruppen ? { textWrap: "balance" } as React.CSSProperties : undefined}>{display}</p>
         </div>
         <button
           type="button"
@@ -871,7 +871,8 @@ export default function ZahlungPage() {
             {/* 5. Bankdaten einzeln (Alternativ-Weg) */}
             <div id="bankdaten" className="space-y-2.5 mb-5" style={{ scrollMarginTop: 96 }}>
               <CopyField w={w} label={w.empfaenger} display={order.bank.recipient} copyValue={order.bank.recipient} />
-              <CopyField w={w} label="IBAN" display={order.bank.ibanDisplay} copyValue={order.bank.iban} />
+              {/* E-687: Am Handy bricht die IBAN zwischen den Vierergruppen in zwei gleich lange Zeilen, nie mit zwei einzelnen Ziffern. */}
+              <CopyField w={w} label="IBAN" inGruppen display={order.bank.ibanDisplay} copyValue={order.bank.iban} />
               <CopyField w={w} label="BIC" display={order.bank.bic} copyValue={order.bank.bic} />
               <CopyField
                 w={w}

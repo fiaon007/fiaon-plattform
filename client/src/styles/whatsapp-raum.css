@@ -116,8 +116,10 @@
    der rechten unteren Ecke des Raums. Statt eines Streifens über die volle
    Breite hält nur die Spalte darunter Abstand: mit Kontaktinfo deren Ende,
    sonst die Eingabezeile (der Senden-Knopf liegt nie darunter). */
-html.wr-telefon .wr { --wr-knopf-zone: 78px; }
-html.wr-telefon:has(.fi-tel-pille) .wr { --wr-unten-zone: 80px; }
+/* E-688 (31.12.2026): Seit E-585 läuft das Telefon auch im Chefbüro, dort setzte der Raum die Klasse aber nicht — der Telefonknopf lag genau auf
+   „Senden“. Jetzt zählt, ob der Knopf wirklich da ist. */
+html:is(.wr-telefon, :has(.fi-telefonknopf)) .wr { --wr-knopf-zone: 78px; }
+html:is(.wr-telefon, .wr-da):has(.fi-tel-pille) .wr { --wr-unten-zone: 80px; }
 .wr-raum.mit-fall > .wr-person .wr-person-inhalt { padding-bottom: calc(16px + var(--wr-knopf-zone, 0px)); }
 .wr-raum:not(.mit-fall) .wr-eingabe { padding-right: calc(12px + var(--wr-knopf-zone, 0px)); }
 

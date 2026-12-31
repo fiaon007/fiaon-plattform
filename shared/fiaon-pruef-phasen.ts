@@ -130,7 +130,7 @@ export const PRUEF_TEXTE = {
     nummerTitel: "Öffnen Sie Ihre Prüfung.", nummerText: "Geben Sie die Handynummer aus Ihrer Anfrage ein. Sie bekommen einen Code per SMS, dann geht es direkt los.",
     fehlt: "Bitte tragen Sie Ihre Handynummer ein.", oeffnen: "Prüfung öffnen",
     mailTitel: "Danke. Ihre E-Mail ist unterwegs.", mailText: "In wenigen Minuten bekommen Sie den Link zu Ihrer Prüfung per E-Mail.",
-    lieber: "Lieber erst sprechen?", termin: "Termin wählen",
+    lieber: "Sie kommen nicht weiter?", termin: "Hier bekommen Sie Hilfe",
   },
   sicher: "Verschlüsselte Verbindung", rolle: "FIAON Global ist eine Unternehmensberatung.",
   zurueck: "Zurück", weiter: "Weiter", nochmal: "Noch einmal versuchen",

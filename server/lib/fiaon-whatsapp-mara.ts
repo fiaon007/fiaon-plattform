@@ -3351,6 +3351,12 @@ export async function maraAntwortet(nummer: string): Promise<Ergebnis> {
     const personId = verlauf.find((v) => v.person_id)?.person_id ?? null;
     const leadId = verlauf.find((v) => v.lead_id)?.lead_id ?? null;
 
+    // E-683 (31.12.2026): Ein 👍 auf eine Nachricht ist keine Frage. Vorher bekam ein Lead nachts zweimal eine neue Antwort auf seinen Daumen.
+    if (offeneRein.length && offeneRein.every((v) => v.typ === "reaction")) {
+      await stillSetzen(nummer, Number(neuesteRein.id));
+      return { gesendet: false, grund: "Mara schweigt: nur eine Reaktion auf eine Nachricht." };
+    }
+
     // ── E-248: SCHWEIGEN (vor der Übernahme-Regel und vor dem Modell) ─────────
     // Autoantworten und reine Bestätigungen brauchen weder KI noch Mensch. Rein entschieden in
     // fiaon-mara-schweigen.ts; hier nur die Folgen (Marke, still_bis_id, Protokoll).
@@ -3475,7 +3481,14 @@ export async function maraAntwortet(nummer: string): Promise<Ergebnis> {
     // Zahlende Privatkunden bleiben bei der Privat-Mara (businessKontakt gibt dann null).
     {
       const mb = await import("./fiaon-mara-business");
-      const biz = await mb.businessKontakt(nummer, personId ? Number(personId) : null).catch(() => null);
+      let biz = await mb.businessKontakt(nummer, personId ? Number(personId) : null).catch(() => null);
+      // E-683: Ein alter Privatkontakt fragt nach dem Geschäft („Was macht FIAON?“, US-Firma, Firmenkonto) → Mara Business statt „schriftlich per E-Mail“.
+      if (!biz) {
+        const frageText = offeneRein.map((v) => String(v.text || v.knopf || "")).join(" ");
+        if (!waPrivatWoerter(frageText).length && await mb.businessAusAltkontakt(nummer, personId ? Number(personId) : null, frageText)) {
+          biz = await mb.businessKontakt(nummer, personId ? Number(personId) : null).catch(() => null);
+        }
+      }
       if (biz) {
         return await mb.maraBusinessAntwortet({
           nummer, kontakt: biz, verlauf, offeneRein, neuesteRein,

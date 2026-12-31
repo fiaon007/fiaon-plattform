@@ -272,7 +272,7 @@ export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
   } else if (f.firma) {
     absaetze.push(`vielen Dank für Ihre Anfrage. Wir haben sie erhalten und uns ${firmaImSatz(f.firma, f.ort)} bereits angesehen.${f.satz ? ` ${f.satz}` : ""} Grundsätzlich passen Sie hervorragend zu FIAON Global.`);
   } else {
-    absaetze.push(`vielen Dank für Ihre Anfrage, sie ist bei mir angekommen.${e.vorhabenSatz ? ` ${e.vorhabenSatz}` : ""}`);
+    absaetze.push(`vielen Dank für Ihre Anfrage, sie ist bei mir angekommen.${e.vorhabenSatz ? ` ${e.vorhabenSatz.replace("klären wir gern im Gespräch.", "tragen Sie einfach in Ihrer Prüfung ein.")}` : ""}`);
   }
   absaetze.push(`${e.telefonat ? "Damit es für Sie weitergeht, liegt Ihre persönliche Prüfung jetzt bereit." : "Ihre persönliche Prüfung liegt für Sie bereit."} Ihr Name und Ihr Wunsch sind schon eingetragen, es fehlen nur noch wenige Angaben. Das geht in einigen Minuten, auch am Handy.`);
   absaetze.push(`Danach sieht sich unsere Compliance alles genau an, und ${e.ansprechperson ? `${e.ansprechperson} teilt` : "wir teilen"} Ihnen das Ergebnis persönlich mit, meist schon innerhalb weniger Stunden. Vorher zahlen Sie nichts.`);
@@ -281,9 +281,8 @@ export function selbstPruefMail(e: SelbstMailEingabe): SelbstMail {
     { label: "Ihre Prüfung", wert: `reserviert bis ${e.reserviertBisText}` },
     { label: "Ihr Ergebnis", wert: "meist innerhalb weniger Stunden, persönlich" },
   ];
-  const fussnote = e.terminLink
-    ? `${e.telefonat ? "Lieber noch einmal sprechen? Ihren Termin wählen Sie hier" : "Lieber erst sprechen? Ihren Termin für ein Erstgespräch wählen Sie hier"}: ${e.terminLink.replace(/^https?:\/\//, "")}`
-    : `Lieber ${e.telefonat ? "noch einmal" : "erst"} sprechen? Antworten Sie einfach auf diese Mail.`;
+  // E-683 (Justin 31.12.2026): „alle auf zuerst Prüfung, DANN Call oder Meeting, nur wenn der Klient WIRKLICH Hilfe benötigt“ — vorher stand hier der Terminlink.
+  const fussnote = "Kommen Sie an einer Stelle nicht weiter? Antworten Sie einfach auf diese Mail, dann helfen wir Ihnen.";
   const text = [anrede, "", ...absaetze.flatMap((a) => [a, ""]), ...daten.map((d) => `${d.label}: ${d.wert}`), "",
     `${SELBST_MAIL_KNOPF}: ${e.link}`, "", fussnote].join("\n");
   return {
@@ -344,9 +343,7 @@ export function selbstNachfassText(stufe: 1 | 2, e: SelbstNachfassEingabe): Lead
   const anrede = `${selbstGruss(e.jetzt)}${e.anredeName ? ` ${e.anredeName}` : ""},`;
   const anzeige = (u: string) => u.replace(/^https?:\/\//, "");
   const ergebnis = `${e.ansprechperson ? `${e.ansprechperson} teilt` : "wir teilen"} Ihnen das Ergebnis persönlich mit, meist schon innerhalb weniger Stunden`;
-  const termin: LeadBlock[] = e.terminLink
-    ? [{ art: "satzMitLink", vor: "Haben Sie vorher noch eine Frage? Antworten Sie einfach auf diese Mail, oder wählen Sie hier einen Termin für ein kurzes Gespräch: ", url: e.terminLink, anzeige: anzeige(e.terminLink), nach: "" }]
-    : [{ art: "absatz", text: "Haben Sie vorher noch eine Frage? Antworten Sie einfach auf diese Mail." }];
+  const termin: LeadBlock[] = [{ art: "absatz", text: "Haben Sie vorher noch eine Frage? Antworten Sie einfach auf diese Mail, dann helfen wir Ihnen." }];
   const bloecke: LeadBlock[] = stufe === 1
     ? [
       { art: "absatz", text: `kurz nachgefragt: Ihre persönliche Prüfung ist weiter für Sie reserviert, bis ${e.reserviertBisText}. Ihre Angaben sind schon eingetragen, der Rest geht in wenigen Minuten; ${ergebnis}.` },

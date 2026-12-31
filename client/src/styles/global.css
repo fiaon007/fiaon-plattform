@@ -204,6 +204,9 @@
 .fg-zeit:hover{border-color:var(--linie-2)}
 .fg-zeit[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .fg-kal .hinweis{margin-top:14px;font-size:12.5px;color:var(--leise);line-height:1.6}
+/* E-683: vor dem Kalender steht die Prüfung */
+.fg-zuerst-text{margin:0 0 20px;font-size:15.5px;line-height:1.6;color:var(--navy);font-weight:300}
+.fg-zuerst .fg-rueckruf-schalter{margin-top:14px}
 .fg-kal .fehler{margin-top:14px;font-size:13.5px;color:#b42318}
 .fg-gewaehlt{margin:20px 0 0;padding:14px 16px;border-radius:8px;background:var(--blau-hell);border:1px solid #d6e1fb;font-size:14px;color:var(--tinte)}
 .fg-gewaehlt b{font-weight:500}

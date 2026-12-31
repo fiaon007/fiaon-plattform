@@ -5,9 +5,10 @@
 // dreifach, sondern das Bestehende überschreiben“. Bis dahin bekam ein Lead nach der Prüf-Mail zwei Erinnerungen in drei Werktagen, eine Seite
 // aus dem Office gar keine, und eine abgelaufene Seite fasste niemand mehr an.
 //
-// DER PLAN (höchstens eine Mail am Tag, zu der Uhrzeit seiner Anfrage, auch am Wochenende):
+// DER PLAN (höchstens eine Mail am Tag, auch am Wochenende). E-683 (Justin 31.12.2026: „28 Tage aktiv stellen“, jeden Tag zu einer anderen Uhrzeit):
 //   · begonnen und liegen gelassen → eine Stunde später: „Weiter, wo Sie aufgehört haben“
-//   · Tag 1 bis 12 → je ein Gedanke, nie zweimal derselbe Text (E-683: vorher nur bis Tag 5, bei 14 Tagen Reservierung war danach eine Woche Stille)
+//   · Tag 1 bis 26 → je ein Gedanke, nie zweimal derselbe Text; am ersten Tag zur Stunde seiner Anfrage, danach wechselnd (erinnerungStunde)
+//   · kein Preis und kein Terminlink: Zuerst kommt die Prüfung. Wer nicht weiterkommt, antwortet auf die Mail und bekommt Hilfe.
 //   · die letzten zwei Tage der Reservierung → „endet morgen“, „endet heute“ (die Seite schließt wirklich)
 //   · drei Tage nach dem Ende → einmal sieben Tage länger geöffnet, am letzten Tag die letzte Nachricht
 // Jeder Knopf öffnet genau den Schritt, an dem der Kunde steht. Rein: Texte und Regeln, kein Netz, keine Datenbank
@@ -24,8 +25,18 @@ export const ERINNERUNG_EVENT = "global_pruef_erinnerung";
 export const ERINNERUNG_VORGABE = { stundeVon: 8, stundeBis: 20, begonnenNachMin: 60, wiederNachTagen: 3, wiederHoechstens: 10, wiederTage: 7, proLauf: 25, proTag: 150 } as const;
 const V = ERINNERUNG_VORGABE;
 
-/** Je Tag ein Gedanke. Zwölf Tage plus „endet morgen“ und „endet heute“ = die ganze Reservierung von 14 Tagen. */
-export const TAG_ARTEN = ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7", "tag8", "tag9", "tag10", "tag11", "tag12"] as const;
+/** So lange läuft der Plan ab der Prüf-Mail (und so lange bleibt die Seite offen, server/lib/fiaon-pruef-erinnerung.ts). */
+export const ERINNERUNG_TAGE = 28;
+/** Je Tag ein Gedanke. 26 Tage plus „endet morgen“ und „endet heute“ = die ganze Reservierung von 28 Tagen. */
+export const TAG_ARTEN = ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7", "tag8", "tag9", "tag10", "tag11", "tag12", "tag13",
+  "tag14", "tag15", "tag16", "tag17", "tag18", "tag19", "tag20", "tag21", "tag22", "tag23", "tag24", "tag25", "tag26"] as const;
+/** Die Stunden der Mail ab dem zweiten Tag: morgens, abends, mittags im Wechsel. Am ersten Tag gilt die Stunde seiner Anfrage. */
+const MAIL_STUNDEN = [18, 9, 12, 17, 8, 13, 19] as const;
+/** Zu welcher Stunde geht die Mail an Tag `n` (1 = der Tag nach der Prüf-Mail) hinaus? Rein und ohne Zufall. */
+export function erinnerungStunde(n: number, anfrageStunde: number): number {
+  const erste = Math.min(V.stundeBis - 1, Math.max(V.stundeVon, anfrageStunde));
+  return n <= 1 ? erste : MAIL_STUNDEN[(n - 2) % MAIL_STUNDEN.length];
+}
 export type TagArt = (typeof TAG_ARTEN)[number];
 export type ErinnerungArt = "begonnen" | TagArt | "endet_morgen" | "endet_heute" | "wieder_offen" | "letzte";
 export const ERINNERUNG_ARTEN: readonly ErinnerungArt[] = ["begonnen", ...TAG_ARTEN, "endet_morgen", "endet_heute", "wieder_offen", "letzte"];
@@ -71,7 +82,9 @@ export function erinnerungWahl(s: ErinnerungStand): ErinnerungWahl {
   if (seitDa < V.begonnenNachMin) return { warten: "ist gerade auf der Seite" };
   if (rest >= 0 && s.schritt !== "start" && !schon("begonnen")) return { art: "begonnen" };
   if (tag <= s.startTag) return { warten: "die Prüf-Mail ist von heute" };
-  if (stunde < Math.min(V.stundeBis - 1, Math.max(V.stundeVon, s.stunde))) return { warten: "zur Uhrzeit seiner Anfrage" };
+  // Am letzten Tag spätestens mittags, damit ihm der Nachmittag bleibt.
+  const soll = erinnerungStunde(abstand(s.startTag, tag), s.stunde);
+  if (stunde < (rest === 0 ? Math.min(soll, 12) : soll)) return { warten: `heute ab ${soll} Uhr` };
   if (rest < 0) return -rest >= V.wiederNachTagen ? { art: "wieder_offen" } : { warten: "Reservierung vorbei, wird später wieder geöffnet" };
   if (s.verlaengert) return rest === 0 && !schon("letzte") ? { art: "letzte" } : { warten: "die verlängerte Reservierung läuft" };
   if (rest === 0) return schon("endet_heute") ? { warten: "heute schon erinnert" } : { art: "endet_heute" };
@@ -81,6 +94,11 @@ export function erinnerungWahl(s: ErinnerungStand): ErinnerungWahl {
 }
 
 // ── Die Texte ───────────────────────────────────────────────────────────────
+/**
+ * Der eine Satz unter jeder Mail zur Prüfung. E-683 (Justin 31.12.2026: „alle auf zuerst Prüfung, DANN Call oder Meeting, nur wenn der Klient
+ * WIRKLICH Hilfe benötigt“) — vorher stand hier „Lieber erst sprechen?“ mit dem Terminlink.
+ */
+export const PRUEF_HILFE_SATZ = "Kommen Sie an einer Stelle nicht weiter? Antworten Sie einfach auf diese Mail, dann helfen wir Ihnen.";
 export interface ErinnerungEingabe {
   jetzt: Date; anredeName: string; schritt: ErinnerungSchritt; link: string;
   /** „Mittwoch, 6. Januar“. */
@@ -120,7 +138,7 @@ export function erinnerungMail(art: ErinnerungArt, e: ErinnerungEingabe): Selbst
     },
     tag3: {
       betreff: "Was fehlt Ihnen noch?", titel: "Eine kurze Frage an Sie.",
-      absaetze: ["Ihre Prüfung ist noch offen. Was brauchen Sie, damit Sie starten können?", "Antworten Sie einfach mit einer Zahl: 1 für „Ich möchte erst kurz sprechen“, 2 für „Ich habe eine Frage“, 3 für „Ich starte später“. Wir kümmern uns um den Rest."],
+      absaetze: ["Ihre Prüfung ist noch offen. Was brauchen Sie, damit Sie starten können?", "Antworten Sie einfach mit einer Zahl: 1 für „Ich habe eine Frage“, 2 für „Ich brauche Hilfe beim Ausfüllen“, 3 für „Ich starte später“. Wir kümmern uns um den Rest."],
     },
     tag4: {
       betreff: "Dafür genügt Ihr Handy", titel: "Unterlagen brauchen Sie heute nicht.",
@@ -131,8 +149,8 @@ export function erinnerungMail(art: ErinnerungArt, e: ErinnerungEingabe): Selbst
       absaetze: ["Sie führen Ihr Unternehmen, wir übernehmen die Arbeit dahinter: Ihre US-Gesellschaft, die Anträge für Konto und Karten und jeden Finanzierungsantrag, vollständig vorbereitet.", "Dabei haben Sie einen festen Ansprechpartner, auf Deutsch. Los geht es mit Ihrer Prüfung."],
     },
     tag6: {
-      betreff: "Was kostet der Start Ihrer Prüfung?", titel: "Zum Start zahlen Sie nichts.",
-      absaetze: ["Ihr Honorar sehen Sie als festen Betrag auf Ihrer Prüfungsseite, bevor Sie unterschreiben.", "Eine Rechnung bekommen Sie erst, wenn wir Ihren Auftrag angenommen haben."],
+      betreff: "Von zu Hause aus, auch am Handy", titel: "Sie brauchen keinen Drucker.",
+      absaetze: ["Ihre Prüfung füllen Sie auf dem Handy oder am Rechner aus und unterschreiben direkt auf dem Bildschirm.", "Sie können jederzeit unterbrechen. Jede Eingabe wird gespeichert, und Sie machen später an derselben Stelle weiter."],
     },
     tag7: {
       betreff: "Ihre Adresse und Telefonnummer in den USA", titel: "Von Anfang an erreichbar.",
@@ -158,6 +176,62 @@ export function erinnerungMail(art: ErinnerungArt, e: ErinnerungEingabe): Selbst
       betreff: "So erfahren Sie Ihr Ergebnis", titel: "Sie hören es persönlich von uns.",
       absaetze: ["Nach Ihrem Klick prüft unsere Compliance Ihr Vorhaben gemeinsam mit unserer Geschäftsführung.", `Nehmen wir Ihren Auftrag an, ${e.ansprechperson ? `ruft ${e.ansprechperson} Sie persönlich an` : "rufen wir Sie persönlich an"}, und wir beginnen sofort mit Ihrer Gründung.`],
     },
+    tag13: {
+      betreff: "Ihr Wunsch steht schon in Ihrer Prüfung", titel: "Sie müssen nicht neu anfangen.",
+      absaetze: [`Aus Ihrer Anfrage haben wir Ihre Angaben schon übernommen. ${begonnen ? `Es fehlen noch ${offen.rest}.` : "Sie ergänzen nur noch, was fehlt."}`, "Möchten Sie etwas ändern? Das geht direkt in der Prüfung."],
+    },
+    tag14: {
+      betreff: "Sie kommen an einer Stelle nicht weiter?", titel: "Wir helfen Ihnen beim Ausfüllen.",
+      absaetze: ["Schreiben Sie uns auf diese Mail, bei welcher Frage Sie hängen. Wir erklären Ihnen genau dieses Feld.", "Danach machen Sie an derselben Stelle weiter."],
+    },
+    tag15: {
+      betreff: "Welcher Bundesstaat passt zu Ihnen?", titel: "Delaware, Wyoming oder Florida.",
+      absaetze: ["In Ihrer Prüfung wählen Sie den Bundesstaat Ihrer Gesellschaft. Zu jedem steht eine kurze Erklärung dabei.", "Sind Sie unsicher? Antworten Sie kurz auf diese Mail, dann helfen wir Ihnen bei der Wahl."],
+    },
+    tag16: {
+      betreff: "Haben Sie schon eine US-Gesellschaft?", titel: "Dann bringen Sie sie einfach mit.",
+      absaetze: ["Gibt es Ihre US-Gesellschaft schon, tragen Sie sie in Ihrer Prüfung ein. Dann gründen wir nicht neu, sondern bauen darauf auf.", "Gibt es noch keine, übernehmen wir die Gründung für Sie."],
+    },
+    tag17: {
+      betreff: "Ihre Prüfung ist noch da", titel: begonnen ? "Sie haben den Anfang schon gemacht." : "Heute passt es vielleicht besser.",
+      absaetze: [begonnen ? `Alles bisher Eingetragene ist gespeichert. Als Nächstes kommt: ${offen.text}.` : `Ihre Prüfung dauert ${offen.rest}. Sie geht auch in kleinen Schritten.`, `Reserviert ist sie für Sie bis ${e.bisText}.`],
+    },
+    tag18: {
+      betreff: "Wer kümmert sich um Ihren Auftrag?", titel: "Feste Ansprechpartner, auf Deutsch.",
+      absaetze: ["Nach der Annahme ist immer jemand für Sie da: für die Zahlung und den Start, für die Gründung und für Konto und Karte.", "Sie erreichen uns am Telefon, per E-Mail und auf WhatsApp."],
+    },
+    tag19: {
+      betreff: "Der Name Ihrer neuen Gesellschaft", titel: "Haben Sie schon eine Idee?",
+      absaetze: ["In Ihrer Prüfung tragen Sie Ihren Wunschnamen ein, dazu zwei Ausweichnamen. Fällt Ihnen keiner ein, bekommen Sie dort Vorschläge.", "Ob der Name frei ist, klären wir für Sie."],
+    },
+    tag20: {
+      betreff: "Sie sehen jeden Schritt", titel: "Ihr eigener Kundenbereich.",
+      absaetze: ["Nach der Annahme öffnen wir Ihren persönlichen Kundenbereich. Dort sehen Sie, was erledigt ist und was als Nächstes kommt: Telefonnummer, Gründung, Konto, Karte und Finanzierung.", "Der Weg dorthin beginnt mit Ihrer Prüfung."],
+    },
+    tag21: {
+      betreff: "Wo stehen Sie gerade?", titel: "Ein Wort genügt.",
+      absaetze: ["Antworten Sie mit „Hilfe“, dann melden wir uns bei Ihnen und gehen die offenen Fragen mit Ihnen durch. Antworten Sie mit „später“, dann warten wir, bis es Ihnen passt.", `Oder Sie machen gleich weiter, es fehlen noch ${offen.rest}.`],
+    },
+    tag22: {
+      betreff: "Eine Frage nach der anderen", titel: "Mehr ist es nicht.",
+      absaetze: ["Ihre Prüfung fragt Schritt für Schritt nach Ihrer Person, Ihrem Vorhaben, Ihren Zahlen und Ihrer Gesellschaft. Ungefähre Zahlen genügen.", "Am Ende unterschreiben Sie auf dem Bildschirm, und wir beginnen mit der Prüfung."],
+    },
+    tag23: {
+      betreff: "Ihre US-Gesellschaft gehört allein Ihnen", titel: "Sie bleiben der Inhaber.",
+      absaetze: ["Wir gründen Ihre Gesellschaft auf Ihren Namen. Sie entscheiden, wir erledigen die Arbeit dahinter.", "Der erste Schritt dorthin ist Ihre Prüfung."],
+    },
+    tag24: {
+      betreff: "Noch wenige Tage für Sie reserviert", titel: "Ihre Prüfung ist weiter offen.",
+      absaetze: [`Ihre Prüfung ist noch bis ${e.bisText} für Sie reserviert.`, begonnen ? `Alles bisher Eingetragene ist gespeichert, es fehlen noch ${offen.rest}.` : `Der Knopf öffnet sie direkt, der Rest dauert ${offen.rest}.`],
+    },
+    tag25: {
+      betreff: "Sollen wir Ihnen helfen?", titel: "Wir gehen es gemeinsam durch.",
+      absaetze: ["Kommen Sie allein nicht weiter? Antworten Sie mit „Hilfe“ und Ihrer besten Uhrzeit. Dann rufen wir Sie an und füllen die offenen Punkte mit Ihnen aus.", "Danach liegt Ihre Prüfung bei uns, und Sie hören das Ergebnis persönlich."],
+    },
+    tag26: {
+      betreff: "Bald endet Ihre Reservierung", titel: begonnen ? "Nur noch wenige Schritte." : "Ein guter Moment für den Anfang.",
+      absaetze: [`Ihre Prüfung bleibt noch bis ${e.bisText} für Sie geöffnet.`, begonnen ? `Als Nächstes kommt: ${offen.text}. Der Knopf öffnet genau diese Stelle.` : "Ihr Name und Ihr Wunsch sind schon eingetragen."],
+    },
     endet_morgen: {
       betreff: "Ihre Reservierung endet morgen", titel: "Noch bis morgen für Sie reserviert.",
       absaetze: [`Ihre Prüfung ist mit allen Angaben bis ${e.bisText} für Sie reserviert.`, "Starten Sie heute, dann haben Sie Ihr Ergebnis meist schon innerhalb weniger Stunden."],
@@ -178,7 +252,7 @@ export function erinnerungMail(art: ErinnerungArt, e: ErinnerungEingabe): Selbst
   const t = T[art];
   const knopf = begonnen ? "Prüfung fortsetzen" : "Prüfung starten";
   const anrede = `${selbstGruss(e.jetzt)}${e.anredeName ? ` ${e.anredeName}` : ""},`;
-  const fussnote = e.terminLink ? `Lieber erst sprechen? Ihren Termin für ein Erstgespräch wählen Sie hier: ${e.terminLink.replace(/^https?:\/\//, "")}` : "Lieber erst sprechen? Antworten Sie einfach auf diese Mail.";
+  const fussnote = PRUEF_HILFE_SATZ;
   const stand: SelbstMail["stand"] = [
     { text: begonnen ? "Ihre Person" : "Ihre Anfrage", zusatz: begonnen ? "eingetragen und gespeichert" : "Ihr Name und Ihr Wunsch sind da", zustand: "da" },
     { text: begonnen ? offen.text : "Ihre Prüfung", zusatz: art === "endet_heute" || art === "letzte" ? "noch bis heute um Mitternacht" : `${offen.rest}, reserviert bis ${e.bisText}`, zustand: "jetzt" },

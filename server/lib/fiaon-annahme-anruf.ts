@@ -16,9 +16,9 @@ import { absoluteUrl } from "../fiaon-base-url";
 import { anrufTextBauen, anruflisteSchluessel } from "../../shared/fiaon-anrufliste";
 import {
   ANNAHME_ACHTUNG, ANNAHME_ERINNERN_MINUTEN, ANNAHME_ERREICHT_VORNE, ANNAHME_GRUPPE_FERTIG, ANNAHME_GRUPPE_KEINE, annahmeAufgabe, annahmeFragen, annahmeFrist,
-  annahmeFristText, annahmeGruppenName, annahmeGruppenText, annahmeLeitfaden, annahmeRufzeit, kontoAuftragText, type AnnahmeEin, type AnnahmeKarte, type AnnahmeMensch,
+  annahmeFristText, annahmeGruppenName, annahmeGruppenText, annahmeLeitfaden, annahmeRufzeit, annahmeStand, kontoAuftragText, type AnnahmeEin, type AnnahmeKarte, type AnnahmeMensch, type VerpasstAngebot,
 } from "../../shared/fiaon-annahme-anruf";
-import { annahmeAnsprache, annahmeNameUnklar, kapitalHonorarSatz, zielKurz, type AnnahmeAnrufer } from "../../shared/fiaon-kapital-annahme-mail";
+import { annahmeAnsprache, kapitalHonorarSatz, zielKurz, type AnnahmeAnrufer } from "../../shared/fiaon-kapital-annahme-mail";
 import { kapitalCEur, kapitalCHeuteCents, kapitalCMitFastTrack, type KapitalCKunde, type KapitalCParameter } from "../../shared/fiaon-global-angebot-kapital-c";
 import { KONTO_PFADE } from "../../shared/fiaon-global-konto";
 import { globalOfficeAuftragPfad } from "../../shared/fiaon-global-wege";
@@ -102,36 +102,45 @@ async function teamLesen(): Promise<{ wer: Mensch | null; team: AnnahmeMensch[] 
 
 export interface AnnahmeZeile { ref: string; name: string; telefon: string | null; email: string; personId: number | null; frist: Date; fertig: boolean; karte: AnnahmeKarte }
 /** Je Auftrags-Ref alles, was die Zeile braucht. `beitraege` = der Verlauf der Aufgabe (Texte). */
-export async function annahmeKarten(eintraege: { ref: string; beitraege: string[] }[], jetzt = new Date()): Promise<Map<string, AnnahmeZeile>> {
+export async function annahmeKarten(eintraege: { ref: string; beitraege: string[] }[], jetzt = new Date(), mitVerpasst = false): Promise<Map<string, AnnahmeZeile>> {
   const aus = new Map<string, AnnahmeZeile>();
   if (!eintraege.length) return aus;
   const [zeilen, t] = await Promise.all([zeilenLesen(eintraege.map((e) => e.ref)), teamLesen()]);
+  // E-688: Was der Knopf bei „Nicht erreicht“ schicken würde (nur wenn der Aufrufer es braucht: die Startseite, nicht der Wächter).
+  const V = mitVerpasst ? await import("./fiaon-annahme-verpasst") : null; const laufend = Array.from(zeilen.values()).filter((z) => z.auftrag_mail_am && !storniert(z));
+  const melden = (was: string) => (e: unknown) => { console.error(`[ANNAHME-ANRUF] ${was}:`, String(e).slice(0, 200)); return new Map<string, any>(); };
+  const [verpasst, antworten] = V ? await Promise.all([
+    V.verpasstAngebote(laufend.filter((z) => !bezahlt(z)).map((z) => ({ ref: String(z.ref), ein: einAus(z, t.wer, t.team), kunde: objekt(z.kunde), personId: z.person_id })), jetzt).catch(melden("Nicht erreicht")) as Promise<Map<string, VerpasstAngebot>>,
+    V.kundenAntworten(laufend.map((z) => ({ ref: String(z.ref), kunde: objekt(z.kunde), seit: new Date(z.auftrag_mail_am!) }))).catch(melden("Antworten")) as Promise<Map<string, string>>,
+  ]) : [new Map<string, VerpasstAngebot>(), new Map<string, string>()];
   for (const { ref, beitraege } of eintraege) {
     const z = zeilen.get(ref);
     if (!z || !z.auftrag_mail_am || storniert(z)) continue;
     const e = einAus(z, t.wer, t.team); const k = objekt(z.kunde); const frist = annahmeFrist(new Date(z.auftrag_mail_am)); const zahl = bezahlt(z);
     const erreicht = beitraege.some((x) => x.startsWith(ANNAHME_ERREICHT_VORNE)); const versucht = beitraege.some((x) => x.startsWith("Anruf: "));
     const gruppe = beitraege.includes(ANNAHME_GRUPPE_FERTIG) ? "Die Gruppe ist erstellt." : beitraege.includes(ANNAHME_GRUPPE_KEINE) ? "Der Kunde möchte keine Gruppe." : null;
-    const m = String(z.mail_stand ?? ""); const da = ["zugestellt", "geoeffnet", "geklickt"].includes(m); const weg = ["gebounct", "blockiert", "spam", "fehler"].includes(m);
+    const weg = ["gebounct", "blockiert", "spam", "fehler"].includes(String(z.mail_stand ?? ""));
     aus.set(ref, {
       ref, name: `${k.vorname ?? ""} ${k.nachname ?? ""}`.trim() || e.kunde, telefon: k.telefon ? String(k.telefon) : null, email: String(k.email ?? "").trim().toLowerCase(), personId: e.clientId, frist,
       fertig: erreicht && !!gruppe && zahl,
       karte: {
         frist: frist.toISOString(), fristText: annahmeFristText(frist, jetzt), versucht, bezahlt: zahl,
-        stand: [
-          { ton: da ? "gut" : "warn", text: da ? `Glückwunsch-Mail ist angekommen${m === "zugestellt" ? "" : " und geöffnet"}.` : weg ? "Die Glückwunsch-Mail kam NICHT an. Frag nach der richtigen E-Mail-Adresse." : "Glückwunsch-Mail ist gesendet. Frag, ob sie da ist." },
-          { ton: zahl ? "gut" : "warn", text: zahl ? "Die Rechnung ist bezahlt." : `Rechnung über ${e.rechnung} ist offen.` },
-          { ton: z.konto_login ? "gut" : "warn", text: z.konto_login ? "Der Kunde war schon in seinem Portal." : z.konto_status ? "Portal: eingeladen, aber noch nicht angemeldet." : "Portal: Die Einladung kommt etwa eine Minute nach der Mail." },
-          { ton: z.pass_da ? "gut" : "warn", text: z.pass_da ? "Der Reisepass ist da." : "Der Reisepass fehlt noch." },
-          ...(annahmeNameUnklar(k as any) ? [{ ton: "warn" as const, text: "Im Vertrag steht beim Nachnamen nur ein Titel. Frag nach dem vollen Namen und schreib ihn in die Notiz." }] : []),
-        ],
+        stand: annahmeStand({ rechnung: e.rechnung, bezahlt: zahl, passDa: !!z.pass_da, mailWeg: weg }),
         leitfaden: annahmeLeitfaden(e), fragen: annahmeFragen(e),
         gruppe: { name: annahmeGruppenName(e), text: annahmeGruppenText(e), mitglieder: [...t.team.map((x) => x.name), `${k.vorname ?? ""} ${k.nachname ?? ""}`.trim() || e.kunde], erledigt: gruppe },
-        akte: globalOfficeAuftragPfad(ref),
+        akte: globalOfficeAuftragPfad(ref), erreicht,
+        verpasst: erreicht || zahl ? null : verpasst.get(ref) ?? null, antwort: antworten.get(ref) ?? null,
       },
     });
   }
   return aus;
+}
+
+/** E-688: dieselben Angaben für EINEN Auftrag — für den Versand bei „Nicht erreicht“. null = beendet, bezahlt oder nicht vorhanden. */
+export async function annahmeVerpasstLesen(ref: string): Promise<{ ref: string; ein: AnnahmeEin; kunde: Record<string, any>; personId: number | null } | null> {
+  const [zeilen, t] = await Promise.all([zeilenLesen([ref]), teamLesen()]);
+  const z = zeilen.get(ref);
+  return !z || !z.auftrag_mail_am || storniert(z) || bezahlt(z) ? null : { ref, ein: einAus(z, t.wer, t.team), kunde: objekt(z.kunde), personId: z.person_id != null ? Number(z.person_id) : null };
 }
 
 // ── 2. Anlegen ───────────────────────────────────────────────────────────────
@@ -156,7 +165,10 @@ export async function annahmeAnrufAnlegen(ref: string, jetzt = new Date()): Prom
 
 // ── 3. Die Gruppe ────────────────────────────────────────────────────────────
 /** Ein Klick im Schritt „WhatsApp-Gruppe“. Der Aufrufer hat geprüft, dass die Aufgabe dieser Person gehört. */
-export async function annahmeGruppe(t: { id: number; ref: string }, keine: boolean, agent: Wer): Promise<{ meldung: string }> {
+export async function annahmeGruppe(t: { id: number; ref: string }, keine: boolean, agent: Wer): Promise<{ meldung: string } | { fehler: string }> {
+  // E-688 (Justin, 31.12.2026): Die Gruppe kommt erst NACH dem Gespräch — ohne eingetragenes „Erreicht …“ gibt es keine.
+  const [gesprochen] = (await sqlPool`SELECT 1 FROM fiaon_betreiber_todo_beitraege WHERE todo_id = ${t.id} AND text LIKE ${`${ANNAHME_ERREICHT_VORNE}%`} LIMIT 1`) as any[];
+  if (!gesprochen) return { fehler: "Erst anrufen und das Ergebnis eintragen. Danach kommt die Gruppe." };
   const text = keine ? ANNAHME_GRUPPE_KEINE : ANNAHME_GRUPPE_FERTIG;
   const { auftragBeitrag } = await import("./fiaon-auftraege");
   const [doppelt] = (await sqlPool`SELECT 1 FROM fiaon_betreiber_todo_beitraege WHERE todo_id = ${t.id} AND text = ${text} LIMIT 1`) as any[];
@@ -165,7 +177,7 @@ export async function annahmeGruppe(t: { id: number; ref: string }, keine: boole
     const { globalNotizSchreiben } = await import("./fiaon-global-bereich");
     await globalNotizSchreiben(t.ref, { text: keine ? `WhatsApp-Gruppe: Der Kunde möchte keine (${agent.name}).` : `WhatsApp-Gruppe mit dem Kunden erstellt (${agent.name}).`, sichtbar: false }, agent).catch(() => {});
   }
-  return { meldung: keine ? "Gespeichert. Alles läuft dann per E-Mail und Telefon." : "Gespeichert: Die Gruppe steht. Jetzt noch das Ergebnis des Anrufs eintragen, wenn es fehlt." };
+  return { meldung: keine ? "Gespeichert. Alles läuft dann per E-Mail und Telefon." : "Gespeichert: Die Gruppe steht. Gut gemacht!" };
 }
 
 // ── 4. Der Wächter ───────────────────────────────────────────────────────────

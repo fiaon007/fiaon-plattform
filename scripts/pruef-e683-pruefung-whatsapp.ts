@@ -12,11 +12,12 @@ let gut = 0, schlecht = 0;
 const ok = (b: unknown, t: string) => { if (b) gut++; else { schlecht++; console.log("FEHLT:", t); } };
 const plus = (tag: string, n: number) => new Date(Date.parse(`${tag}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
-// ── 1. Vierzehn Tage im Zehn-Minuten-Takt ──
+// ── 1. Achtundzwanzig Tage im Zehn-Minuten-Takt (Justin 31.12.2026) ──
+const TAGE = E.ERINNERUNG_TAGE;
 type G = { art: string; tag: string; uhr: string };
 function leben(o: { stunde: number; schritt: E.ErinnerungSchritt; seit?: string; bis?: number; chatTage?: number[]; ungelesen?: (g: G[]) => number }) {
-  const start = "2027-01-04", bis = plus(start, o.bis ?? 14), g: G[] = [];
-  for (let t = Date.parse(`${start}T14:10:00+01:00`); t < Date.parse(`${plus(start, 17)}T00:00:00+01:00`); t += 600_000) {
+  const start = "2027-01-04", bis = plus(start, o.bis ?? TAGE), g: G[] = [];
+  for (let t = Date.parse(`${start}T14:10:00+01:00`); t < Date.parse(`${plus(start, TAGE + 3)}T00:00:00+01:00`); t += 600_000) {
     const jetzt = new Date(t), tag = E.berlinTagStunde(jetzt).tag;
     const w = W.pruefWaWahl({ jetzt, startTag: start, stunde: o.stunde, gueltigBis: bis, schritt: o.schritt, zuletztDa: o.seit ? new Date(o.seit) : null, gesendet: g, heuteImChat: (o.chatTage ?? []).some((n) => plus(start, n) === tag), ungelesen: o.ungelesen?.(g) ?? 0 });
     if ("art" in w) g.push({ art: w.art, tag, uhr: jetzt.toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }) });
@@ -27,12 +28,14 @@ for (const stunde of [2, 9, 13, 14, 19, 23]) for (const schritt of ["start", "ha
   const l = leben({ stunde, schritt, seit: schritt === "start" ? undefined : "2027-01-04T14:00:00+01:00" }), n = `${stunde} Uhr/${schritt}`;
   const tage = l.g.map((x) => x.tag);
   ok(new Set(tage).size === tage.length, `${n}: höchstens eine am Tag`);
-  ok(Array.from({ length: 14 }, (_x, i) => plus(l.start, i + 1)).every((t) => tage.includes(t)), `${n}: jeden Tag eine, bis zum Ende: ${l.g.map((x) => `${x.tag.slice(8)} ${x.art}`).join(", ")}`);
+  ok(Array.from({ length: TAGE }, (_x, i) => plus(l.start, i + 1)).every((t) => tage.includes(t)), `${n}: jeden Tag eine, bis zum Ende: ${l.g.map((x) => `${x.tag.slice(8)} ${x.art}`).join(", ")}`);
   ok(l.g.every((x, i) => !i || x.art !== l.g[i - 1].art || x.art === "endet"), `${n}: nie zweimal hintereinander derselbe Text`);
   ok(l.g.every((x) => Number(x.uhr.slice(0, 2)) >= 9 && Number(x.uhr.slice(0, 2)) < 20), `${n}: nur zwischen 9 und 20 Uhr`);
   ok(l.g.slice(-2).every((x) => x.art === "endet") && tage[tage.length - 1] === l.bis, `${n}: die letzten zwei Tage sagen, dass die Reservierung endet`);
   ok(Object.values(l.g.reduce((a, x) => ({ ...a, [x.art]: (a[x.art] ?? 0) + 1 }), {} as Record<string, number>)).every((z) => z <= W.PRUEF_WA_VORGABE.jeVorlage), `${n}: jeder Text höchstens dreimal`);
-  const mail = Math.min(19, Math.max(8, stunde)); ok(l.g.filter((x) => x.art !== "weiter").every((x) => Math.abs(Number(x.uhr.slice(0, 2)) - mail) >= 2), `${n}: nicht zur Stunde der Mail (${mail} Uhr, WhatsApp ${W.pruefWaStunde(stunde)} Uhr)`);
+  const nr = (t: string) => Math.round((Date.parse(t) - Date.parse(l.start)) / 864e5), h = (x: G) => Number(x.uhr.slice(0, 2));
+  ok(l.g.filter((x) => nr(x.tag) >= 1 && x.art !== "endet").every((x) => Math.abs(h(x) - E.erinnerungStunde(nr(x.tag), stunde)) >= 4), `${n}: jeden Tag mindestens vier Stunden neben der Mail: ${l.g.map((x) => `${h(x)}/${E.erinnerungStunde(nr(x.tag), stunde)}`).join(" ")}`);
+  ok(new Set(l.g.map(h)).size >= 4, `${n}: wechselnde Uhrzeiten (${l.g.map(h).join()})`);
 }
 {
   const l = leben({ stunde: 9, schritt: "zahlen", seit: "2027-01-04T14:00:00+01:00" });
@@ -42,18 +45,18 @@ for (const stunde of [2, 9, 13, 14, 19, 23]) for (const schritt of ["start", "ha
   const u = leben({ stunde: 9, schritt: "start", ungelesen: (g) => g.length });
   ok(u.g.length === 4, `vier ungelesen: WhatsApp ruht (${u.g.length})`);
 }
-// ── 2. Der Mail-Plan füllt jetzt auch die zweite Woche ──
+// ── 2. Der Mail-Plan füllt alle vier Wochen ──
 {
-  const start = "2027-01-04", bis = plus(start, 14), g: { art: string; tag: string }[] = [];
-  for (let t = Date.parse(`${start}T14:10:00+01:00`); t < Date.parse(`${plus(start, 14)}T23:00:00+01:00`); t += 600_000) {
+  const start = "2027-01-04", bis = plus(start, TAGE), g: { art: string; tag: string }[] = [];
+  for (let t = Date.parse(`${start}T14:10:00+01:00`); t < Date.parse(`${plus(start, TAGE)}T23:00:00+01:00`); t += 600_000) {
     const w = E.erinnerungWahl({ jetzt: new Date(t), startTag: start, stunde: 14, gesendet: g as any, gueltigBis: bis, verlaengert: false, schritt: "start", zuletztDa: null });
     if ("art" in w) g.push({ art: w.art, tag: E.berlinTagStunde(new Date(t)).tag });
   }
-  ok(g.length === 14 && g.map((x) => x.art).join() === [...E.TAG_ARTEN, "endet_morgen", "endet_heute"].join(), `vierzehn Tage, vierzehn verschiedene Mails: ${g.map((x) => x.art).join()}`);
+  ok(g.length === TAGE && g.map((x) => x.art).join() === [...E.TAG_ARTEN, "endet_morgen", "endet_heute"].join(), `28 Tage, 28 verschiedene Mails: ${g.map((x) => x.art).join()}`);
 }
 // ── 3. Vorlagen: vollständig, sauber, ohne gesperrte Wörter ──
 const EX = { anrede: "Herr Muster", bisText: "Mittwoch, 6. Januar", endetHeute: true };
-for (const name of [W.PRUEF_WA_WILLKOMMEN, ...Object.values(W.PRUEF_WA_VORLAGEN)]) {
+for (const name of [W.PRUEF_WA_WILLKOMMEN, W.PRUEF_WA_WILLKOMMEN_ALLGEMEIN, ...Object.values(W.PRUEF_WA_VORLAGEN)]) {
   const v = WA_VORLAGEN_GLOBAL.find((x) => x.name === name)!; ok(!!v, `${name}: vorhanden`); if (!v) continue;
   const nr = [...v.text.matchAll(/\{\{(\d)\}\}/g)].map((x) => Number(x[1]));
   ok(new Set(nr).size === v.beispiele.length && Math.max(...nr) === v.beispiele.length, `${name}: Beispiele passen zu den Platzhaltern`);
@@ -87,10 +90,32 @@ for (const [t, w] of [["Hier: https://fiaon.com/business/start", "eigene Adresse
 ok(wand("Hier weiter: [PRUEFLINK]", "eingereicht").length, "Wand: kein Link mehr nach der Unterschrift");
 ok(M.pruefLinkEinsetzen("Hier weiter: [PRUEFLINK]", LAGE.link) === `Hier weiter: ${LAGE.link}` && M.pruefLinkEinsetzen("Hier:[PRÜFLINK].", LAGE.link).includes(LAGE.link), "der Server setzt den Link ein");
 for (const e of [false, true]) for (const stand of ["offen", "eingereicht"] as const) ok(!wand(M.satzPruefRueckfall({ ...LAGE, stand, link: M.PRUEF_LINK_MARKE }, e), stand).length, `Rückfallsatz ${stand}/${e ? "en" : "de"} besteht die eigene Wand`);
+// ── 4b. Zuerst die Prüfung, für jeden (Justin 31.12.2026) ──
+const ALLG = M.PRUEF_ALLGEMEIN;
+ok(/noch keine eigene Prüfungsseite/.test(auftrag({ pruefung: ALLG })) && /beginnt mit der Prüfung|mit der Prüfung beginnt/.test(auftrag({ pruefung: ALLG })) && !/undefined|reserviert bis\s*\./.test(auftrag({ pruefung: ALLG })), "ohne eigene Seite: der Auftrag führt an den Anfang der Prüfung");
+ok(/Möchte er sprechen, frag zuerst, bei welcher Frage er Hilfe braucht/.test(auftrag()), "Gespräch nur, wenn er wirklich Hilfe braucht");
+ok(/Nenne Honorare nur, wenn er danach fragt/.test(auftrag()), "Preise nie von sich aus");
+ok(/erst die Zahlung, danach den Reisepass/.test(auftrag()) && /Alles Weitere fragen wir erst danach ab/.test(auftrag()), "nach der Annahme: erst Zahlung, dann Reisepass, sonst nichts");
+for (const e of [false, true]) { ok(M.satzErstPruefung(LAGE, e).includes(LAGE.link) && !wand(M.satzErstPruefung({ ...LAGE, link: M.PRUEF_LINK_MARKE }, e)).length, `alter Termin-Knopf → erst die Prüfung (${e ? "en" : "de"})`); ok(!/ bis \.|undefined/.test(M.satzPruefRueckfall(ALLG, e)) && M.satzPruefRueckfall(ALLG, e).includes(ALLG.link), `Rückfallsatz ohne eigene Seite (${e ? "en" : "de"})`); }
+const MBS = await import("../shared/fiaon-mara-business");
+for (const t of ["Ok was macht FIAO N?", "Was bietet FIAON?", "Ich brauche eine US-Firma", "Wie bekomme ich ein Firmenkonto in den USA?", "Finanzierung für mein Unternehmen", "Ich möchte eine LLC gründen"]) ok(MBS.istGeschaeftsfrage(t), `Geschäftsfrage erkannt: ${t}`);
+for (const t of ["Wann kommt meine Karte?", "Ich habe die Rate überwiesen", "Wer sind Sie?", "Mein Antrag dauert so lange", "Ok danke", ""]) ok(!MBS.istGeschaeftsfrage(t), `keine Geschäftsfrage: ${t}`);
+{
+  const LT = await import("../shared/fiaon-global-lead-texte"), LP = await import("../server/lib/fiaon-global-lead-post");
+  const basis = { sprache: "de" as const, name: "Max Mustermann", kanal: "meta" as const, antworten: [], mitNachricht: false, land: "DE" as any, link: { url: "https://www.fiaon.com/g/Ab3dEf7hJk", anzeige: "www.fiaon.com/g/Ab3dEf7hJk", bis: new Date("2027-01-30T10:00:00Z") }, eingangAm: new Date("2027-01-04T09:00:00Z"), jetzt: new Date("2027-01-04T09:12:00Z"), ruf: { kollege: "Mia Muster", weiblich: true, art: "persoenlich" as const }, gespraechsperson: "Mia Muster", pruefLink: "https://www.fiaon.com/p/Ab3dEf7hJk" };
+  const mails = [LT.willkommenText(basis as any), LT.willkommenText({ ...basis, kanal: "website", mitNachricht: true } as any), LT.willkommenText({ ...basis, antworten: [{ code: "vorhaben_4" }, { code: "wann_starten_1" }] } as any),
+    ...([1, 2, 3] as const).map((st) => LT.nachfassText(st, { ...basis, willkommenAm: basis.eingangAm, jetzt: new Date("2027-01-06T09:12:00Z"), angaben: "antworten" } as any))];
+  for (const [i, m] of mails.entries()) { const t = LT.leadMailKlartext(m), f = await LP.leadMailPruefen(m); ok(/fiaon\.com\/p\/Ab3dEf7hJk/.test(t) && !/\/g\/|Erstgespräch|Termin|im Gespräch/.test(t) && !f.length, `Lead-Mail ${i + 1} führt in die Prüfung: ${f.join("; ")} ${t.match(/[^\n]*(?:\/g\/|Erstgespräch|Termin|im Gespräch)[^\n]*/)?.[0] ?? ""}`); }
+  ok(/\/g\//.test(LT.leadMailKlartext(LT.willkommenText({ ...basis, pruefLink: null } as any))), "ohne Prüfungsweg (anderes Land, Englisch): wie bisher");
+  ok(/Mia Muster/.test(LT.leadMailKlartext(LT.willkommenText({ ...basis, kanal: "website", wunschzeit: "morgen um 10 Uhr" } as any))), "eigene Wunschzeit für einen Rückruf: bleibt");
+  if (process.env.PRUEF_TEXT) for (const m of mails) console.log(`\n──────── ${m.betreff}\n${LT.leadMailKlartext(m)}`);
+}
 // ── 5. Einbau ──
 const mb = readFileSync("server/lib/fiaon-mara-business.ts", "utf8"), wm = readFileSync("server/lib/fiaon-whatsapp-mara.ts", "utf8"), ro = readFileSync("server/routes.ts", "utf8");
 ok((mb.match(/pruefPlanAktiv\(/g) ?? []).length === 3, "Antwort, Weg und Nachfrage kennen den Prüf-Plan"); ok(/!nurPruefung && await globalKundeWa/.test(wm), "offene Prüfung ist noch kein Kunde");
 ok(/app\.get\('\/p\/:kennung'/.test(ro) && /tageslauf\('pruef_whatsapp'/.test(ro), "Kurzlink und Lauf sind verdrahtet");
+ok(/offeneRein\.every\(\(v\) => v\.typ === "reaction"\)/.test(wm) && wm.indexOf('v.typ === "reaction")') < wm.indexOf("const urteil: SchweigenUrteil"), "nur ein Daumen: Mara schweigt, vor jeder anderen Regel");
+ok(/!waPrivatWoerter\(frageText\)\.length && await mb\.businessAusAltkontakt/.test(wm) && /await zahlenderPrivatkunde\(nummer, personId, lauf\)\) return false/.test(mb), "Altkontakt mit Geschäftsfrage → Business, nie bei heiklen Wörtern oder zahlenden Privatkunden");
 
 // ── 6. Mit Datenbank ──
 if (/@127\.0\.0\.1[:/]/.test(process.env.DATABASE_URL ?? "") && !/:1\/|:9\//.test(process.env.DATABASE_URL ?? "")) {
@@ -131,9 +156,9 @@ if (/@127\.0\.0\.1[:/]/.test(process.env.DATABASE_URL ?? "") && !/:1\/|:9\//.tes
   await S.pruefWaLauf(um(19), opt); ok(post.length === 2, "derselbe Tag: nie eine zweite");
   // Offenes Gespräch (24 Stunden): freier Text mit ganzem Link statt Vorlage.
   await db`UPDATE fiaon_pruef_erinnerung SET wa_gesendet = '[]'::jsonb WHERE angebot_id = ${a.id}`; await db`UPDATE fiaon_whatsapp SET created_at = NOW() - INTERVAL '26 hours' WHERE nummer = ${c.nummer}`;
-  await db`INSERT INTO fiaon_whatsapp (nummer, richtung, text, status, created_at) VALUES (${a.nummer}, 'rein', 'Danke', 'empfangen', ${new Date(Date.parse(`${heute}T00:00:00+01:00`) - 60_000)})`;
+  await db`INSERT INTO fiaon_whatsapp (nummer, richtung, text, status, created_at, empfangen_am) VALUES (${a.nummer}, 'rein', 'Danke', 'empfangen', ${new Date(Date.parse(`${heute}T00:00:00+01:00`) - 60_000)}, ${new Date(Date.parse(`${heute}T00:00:00+01:00`) - 60_000)})`;
   const [fenster] = (await db`SELECT ${new Date(Date.parse(`${heute}T00:00:00+01:00`) - 60_000)}::timestamptz > NOW() - INTERVAL '24 hours' AS offen`) as any[];
-  await S.pruefWaLauf(um(18), opt); const zw = von(a)[1]; ok(zw && zw.offen === fenster.offen && zw.text.includes(S.pruefKurzlink(a.code)) && S.pruefKurzlink(a.code).endsWith(`/p/${a.code}`) && !/\{\{/.test(zw.text), `im offenen Gespräch: freier Text mit Link: ${zw?.text?.slice(0, 90)}`);
+  await S.pruefWaLauf(um(18), opt); const zw = von(a)[1]; ok(zw && zw.offen === fenster.offen && zw.text.includes(S.pruefKurzlink(a.code)) && S.pruefKurzlink(a.code).endsWith(`/p/${a.code}`) && !/\{\{/.test(zw.text), `im offenen Gespräch: freier Text mit Link (offen ${zw?.offen}/${fenster.offen}): ${zw?.text?.slice(0, 90)}`);
   ok(von(c).length === 1, "gestern im Chat: heute geht der Plan weiter");
   // Ohne Metas Freigabe geht nichts hinaus, und der Tag bleibt frei.
   const g = await lead(7); await S.pruefWaLauf(um(18), { ...opt, vorlagenFrei: new Set() }); ok(!von(g).length && /Freigabe/.test((await zeile(g)).wa_stand) && !(await zeile(g)).wa_gesendet.length, "Vorlage noch nicht frei: warten, Tag bleibt frei");

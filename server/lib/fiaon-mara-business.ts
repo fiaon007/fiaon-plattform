@@ -68,8 +68,9 @@ import {
   satzWegMail, satzWegWhatsapp, satzTelefon, satzSpaeter, satzPasst, satzGebucht, satzErinnerung, satzUebergabe, satzAntwortHier, istGespraechsweg,
   wegText, mbGp, mbLandAusNummer, maraLand, mbVorlagePerson, waGlobalLink, type Gespraechsweg, type MbGp, type MbLand,
 } from "@shared/fiaon-mara-business";
-import { PRUEF_MB_SCHEMA, pruefAuftrag, pruefLinkEinsetzen, pruefMaraWand, satzPruefRueckfall } from "@shared/fiaon-mara-pruefung";
-import { PRUEF_WA_WILLKOMMEN } from "@shared/fiaon-pruef-whatsapp";
+import { PRUEF_ALLGEMEIN, PRUEF_MB_SCHEMA, pruefAuftrag, pruefLinkEinsetzen, pruefMaraWand, satzErstPruefung, satzPruefRueckfall } from "@shared/fiaon-mara-pruefung";
+import { globalStartPfad } from "@shared/fiaon-global-wege";
+import { PRUEF_WA_VORLAGEN, PRUEF_WA_WILLKOMMEN, PRUEF_WA_WILLKOMMEN_ALLGEMEIN } from "@shared/fiaon-pruef-whatsapp";
 import { gespraechspersonFuerText, leadLand } from "@shared/fiaon-global-lead-texte";
 // E-556 Runde 5: das Land einer Anfrage mit derselben Regel wie W/N, Info-Mail und Cockpit (Österreich gewinnt immer).
 import { landWieLeadLage } from "@shared/fiaon-global-vertrieb";
@@ -417,6 +418,23 @@ async function anfrageAusWhatsapp(nummer: string, text: string, lauf: Lauf): Pro
   return erg?.anfrageId ?? null;
 }
 
+/**
+ * E-683 (Justin 31.12.2026: „wirklich vollständig auf unser Business-Konzept trainieren“): Ein alter Kontakt aus dem Privatbereich fragt nach dem
+ * Geschäft — dann antwortet Mara Business statt des Satzes „Wir beantworten Ihr Anliegen schriftlich per E-Mail“. Nie bei zahlenden Privatkunden;
+ * heikle Wörter (Kündigung, Widerruf, Anwalt …) prüft der Aufrufer vorher. true = ab jetzt Business-Kontakt. Wirft nie.
+ */
+export async function businessAusAltkontakt(nummerRoh: string, personId: number | null, text: string, lauf: Lauf = sqlPool): Promise<boolean> {
+  try {
+    const nummer = waKanonisch(nummerRoh);
+    if (!nummer || !istGeschaeftsfrage(text) || await zahlenderPrivatkunde(nummer, personId, lauf)) return false;
+    await mbSchema(lauf);
+    const anfrageId = await anfrageAusWhatsapp(nummer, text, lauf).catch((e) => { console.error("[MARA-BUSINESS] Anfrage aus Altkontakt:", String(e?.message ?? e).slice(0, 160)); return null; });
+    await zeileMerken(nummer, { anfrageId, optinQuelle: "whatsapp_selbst" }, lauf);
+    await wegSetzen(nummer, "whatsapp", "whatsapp_link", lauf).catch(() => {});
+    return true;
+  } catch (e) { console.error("[MARA-BUSINESS] businessAusAltkontakt:", String((e as Error)?.message || e).slice(0, 200)); return false; }
+}
+
 // ── Der gewählte Weg ───────────────────────────────────────────────────────
 /**
  * Merkt den Weg (telefon | mail | whatsapp). Wählt er E-Mail, schließt sich Daniels Anruf-Auftrag mit Vermerk
@@ -642,7 +660,7 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
   const PW = await import("./fiaon-pruef-whatsapp");
   if (k.anfrageId && !(await PW.pruefPlanAktiv(k.anfrageId))) await sqlPool`UPDATE fiaon_lead_weg SET antwort_am = COALESCE(antwort_am, NOW()), updated_at = NOW() WHERE anfrage_id = ${k.anfrageId}`.catch(() => {});
   // Seine Prüfung, genau so weit, wie er sie ausgefüllt hat. Gibt es eine, führt Mara dorthin (shared/fiaon-mara-pruefung.ts).
-  const pruefung = (await PW.pruefungFuerMara({ anfrageId: k.anfrageId, nummer }))?.lage ?? null;
+  const eigenePruefung = (await PW.pruefungFuerMara({ anfrageId: k.anfrageId, nummer }))?.lage ?? null;
   // E-556 (08.12.2026): wer das Erstgespräch führt — EINMAL je Bearbeitung (gespraechsLageLesen) — und das Land aus seiner
   // WhatsApp-Nummer (49/43/41, sonst unbekannt = so vorsichtig wie Österreich). Beides geht an Sätze, Auftrag und Wand.
   // E-556 Runde 3 (K2-14): das Land zuerst aus SEINER Anfrage (k.land), dann aus der Nummer. Vorher nur die Nummer — ein Lead mit
@@ -653,11 +671,17 @@ export async function maraBusinessAntwortet(ein: MbEin): Promise<{ gesendet: boo
   const gp = await mbGespraechspersonLesen();
   // Runde 5: dieselbe Regel als reine Funktion (maraLand, mit Fällen geprüft).
   const land = maraLand(k.land, nummer);
+  // E-683: Ohne eigene Seite führt sie zum Anfang der Prüfung (Deutschland, Österreich, Schweiz). Andere Länder: wie bisher das Gespräch.
+  const pruefung = eigenePruefung ?? (land === "DE" || land === "AT" || land === "CH" ? { ...PRUEF_ALLGEMEIN, link: absoluteUrl(globalStartPfad(undefined, k.englisch ? "en" : "de")) } : null);
 
   // 1. Ein Knopf einer Business-Vorlage — feste Sätze, ohne KI (auch in der KI-Pause).
   const knopf = knopfAktion(ein.neuesteRein.text, ein.neuesteRein.knopf);
   if (knopf && ein.offeneRein.length === 1) {
     const termin = await kommendesGespraech(k, sqlPool).catch(() => null);
+    // E-683: Ein alter Termin-Knopf, aber die Prüfung ist noch offen → erst die Prüfung, Hilfe gleich hier (kein neuer Termin von selbst).
+    if (!termin && pruefung?.stand === "offen" && (knopf.art === "termin_ja" || (knopf.art === "weg" && knopf.weg === "telefon"))) {
+      return fertig(satzErstPruefung(pruefung, k.englisch), "Termin gewünscht — zuerst in die Prüfung geführt");
+    }
     if (knopf.art === "weg") {
       await wegSetzen(nummer, knopf.weg, "knopf", sqlPool, gp);
       // E-556 Runde 4 (Gegenprüfung 3, Fund 5): mit der Person des Falls — im Team-Modus „Justin Schwarzott schreibt Ihnen …“.
@@ -859,6 +883,11 @@ export function gespraechsVorlage(
   return mitZeit
     ? { vorlage: VORLAGE_V2[art], werte: [ein.anrede, mbVorlagePerson(ein.gp), zeit] }
     : { vorlage: VORLAGE_V2[art], werte: [ein.anrede, vorlagePersonFuehrt(ein.gp)] };
+}
+
+/** E-683 (Justin 31.12.2026: „genau jeder soll zuerst die Prüfung machen“): Deutsch und DE/AT/CH → die Prüfung, sonst weiter das Gespräch. Rein. */
+export function pruefWegFuer(k: { land?: MbLand | null; englisch: boolean }, nummer: string): boolean {
+  return !k.englisch && ["DE", "AT", "CH"].includes(String(maraLand(k.land, nummer)));
 }
 
 /** E-556 Runde 2 (T2): der Stand an der Zeile, solange die neue Begrüßung im Team-Modus auf Metas Freigabe wartet (Muster „wartet: …“). */
@@ -1086,7 +1115,7 @@ export async function waAuslassGrund(nummer: string, art: "begruessung" | "folge
 /** E-487 Nachbesserung: dazu gebremst (die Bremse hielt an — nichts ging an Meta) und Metas Code (Meta lehnte synchron ab). */
 async function vorlageSenden(nummer: string, vorlage: string, werte: string[], knopfWert?: string): Promise<{ ok: boolean; grund?: string; gebremst: boolean; code: number | null }> {
   // E-556 Runde 2: die neue Begrüßung (…_v2) ist genauso der erste Kontakt eines frischen Leads wie die alte (Bremse, E-487).
-  const erg: any = await waSenden(nummer, { vorlage, werte, ...(knopfWert ? { knopfWert } : {}) }, { personId: null, leadId: null, von: "Mara", frischerLead: vorlage === VORLAGE.willkommen || vorlage === VORLAGE_V2.willkommen || vorlage === PRUEF_WA_WILLKOMMEN });
+  const erg: any = await waSenden(nummer, { vorlage, werte, ...(knopfWert ? { knopfWert } : {}) }, { personId: null, leadId: null, von: "Mara", frischerLead: vorlage === VORLAGE.willkommen || vorlage === VORLAGE_V2.willkommen || vorlage === PRUEF_WA_WILLKOMMEN || vorlage === PRUEF_WA_WILLKOMMEN_ALLGEMEIN });
   return { ok: !!erg?.ok, grund: erg?.grund, gebremst: !!erg?.gebremst, code: erg?.code ? Number(erg.code) : null };
 }
 async function textSenden(nummer: string, text: string): Promise<{ ok: boolean }> {
@@ -1385,9 +1414,12 @@ export async function waGlobalTakt(lauf: Lauf = sqlPool): Promise<Record<string,
       const mitPruefung = pr?.lage.stand === "offen";
       // Seine Seite entsteht rund zwölf Minuten nach der Anfrage, der Gruß wäre nach dreizehn dran: bis 45 Minuten auf die Seite warten.
       if (!pr && selbstPruefungAn && nutzbar(PRUEF_WA_WILLKOMMEN) && Date.now() - new Date(a.created_at).getTime() < 45 * 60_000) continue;
-      const wv = mitPruefung ? { vorlage: PRUEF_WA_WILLKOMMEN as string, werte: [k.anrede || "und willkommen"] } : gespraechsVorlage("willkommen", { gp: gpB, anrede: k.anrede || "und willkommen", nutzbar });
+      // Ohne eigene Seite (Deutsch, DE/AT/CH) führt der Knopf an den Anfang der Prüfung; sonst wie bisher die Wahl des Gesprächswegs.
+      const mitKnopf = mitPruefung || (!!k.code && pruefWegFuer(k, ziel.nummer) && nutzbar(PRUEF_WA_WILLKOMMEN_ALLGEMEIN));
+      const wv = mitKnopf ? { vorlage: (mitPruefung ? PRUEF_WA_WILLKOMMEN : PRUEF_WA_WILLKOMMEN_ALLGEMEIN) as string, werte: [k.anrede || "und willkommen"] }
+        : gespraechsVorlage("willkommen", { gp: gpB, anrede: k.anrede || "und willkommen", nutzbar });
       if (!wv) continue;
-      const erg = await vorlageSenden(ziel.nummer, wv.vorlage, wv.werte, mitPruefung ? k.code ?? undefined : undefined);
+      const erg = await vorlageSenden(ziel.nummer, wv.vorlage, wv.werte, mitKnopf ? k.code ?? undefined : undefined);
       if (erg.gebremst) {
         // E-487 Nachbesserung: Die Bremse hielt an (WhatsApp pausiert) — nichts ging an Meta. Nicht als begrüßt verbuchen
         // (vorher „fehler“ für immer), sondern „wartet“: der nächste Takt versucht es wieder, sobald die Pause vorbei ist.
@@ -1526,12 +1558,14 @@ export async function waGlobalTakt(lauf: Lauf = sqlPool): Promise<Record<string,
       //    mit Herrn Schwarzott“). Ohne nachfrage_am — gibt Meta in den zehn Tagen frei, kommt sie noch.
       //    E-683: Läuft sein täglicher Prüf-Plan, übernimmt der (shared/fiaon-pruef-whatsapp.ts) — nie zwei Nachfragen nebeneinander.
       const nv = fenster && imGespraech && !termin && !offen && !z.nachfrage_am && !z.spaeter_am && !(await (await import("./fiaon-pruef-whatsapp")).pruefPlanAktiv(k.anfrageId, lauf))
-        ? gespraechsVorlage("nachfrage", { gp, anrede: k.anrede || "und willkommen", nutzbar }) : null;
-      if (nv) {
+        ? (k.code && pruefWegFuer(k, nummer) && nutzbar(PRUEF_WA_VORLAGEN.zuhause)
+          ? { vorlage: PRUEF_WA_VORLAGEN.zuhause as string, werte: [k.anrede || "und willkommen"], knopf: k.code as string | undefined }
+          : { ...gespraechsVorlage("nachfrage", { gp, anrede: k.anrede || "und willkommen", nutzbar }), knopf: undefined as string | undefined }) : null;
+      if (nv?.vorlage && nv.werte) {
         const [letzte] = (await lauf`SELECT MAX(created_at) AS am FROM fiaon_whatsapp WHERE nummer = ${nummer}`) as any[];
         const still = letzte?.am ? Date.now() - new Date(letzte.am).getTime() : 0;
         if (still > 2 * 24 * 3_600_000 && still < 10 * 24 * 3_600_000) {
-          const ok = (await vorlageSenden(nummer, nv.vorlage, nv.werte)).ok;
+          const ok = (await vorlageSenden(nummer, nv.vorlage, nv.werte, nv.knopf)).ok;
           await lauf`UPDATE fiaon_wa_global SET nachfrage_am = NOW(), updated_at = NOW() WHERE nummer = ${nummer}`;
           if (ok) zahl.nachfrage++;
         }
@@ -1585,6 +1619,14 @@ export async function vorlageWeltSperre(vorlage: string, nummer: string, personI
   const privat = /^fiaon_kkb?_/.test(vorlage);
   if (!global && !privat) return null;
   const k = await businessKontakt(nummer, personId, lauf);
+  // E-688: Nach der Annahme ist die Anfrage erledigt und oft kein „Business-Kontakt“ mehr da. Glückwunsch und Rechnung dürfen trotzdem zum Kunden — aber nur, wenn
+  // zu dieser Person wirklich ein laufender Global-Auftrag gehört.
+  if (global && !k && vorlage === "fiaon_gl_annahme_verpasst" && personId) {
+    const [auftrag] = (await lauf`
+      SELECT 1 FROM fiaon_global_auftraege g LEFT JOIN fiaon_applications b ON b.ref = g.ref
+       WHERE COALESCE(b.person_id, g.person_id) = ${personId} AND g.storniert_am IS NULL LIMIT 1`) as any[];
+    if (auftrag) return null;
+  }
   if (global && !k) return "Business-Vorlage nur an Business-Kontakte (E-481).";
   if (privat && k) return "Privat-Vorlage nie an einen Business-Kontakt (E-481) — Mara Business übernimmt.";
   return null;

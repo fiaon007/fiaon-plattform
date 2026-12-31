@@ -38,11 +38,17 @@
 // Absenden springt der Fokus ins erste Feld mit Fehler; darüber steht eine kurze Zusammenfassung (role="alert"). Jede
 // Meldung sagt, was zu tun ist. Beschriftung und Feld gehören per id zusammen; die Meldung hängt per aria-describedby am
 // Feld. Senden zeigt den Zustand am Knopf (aria-busy), der Erfolg ist eine Statusmeldung mit einem Haken, der sich zeichnet.
+//
+// E-683 (Justin 31.12.2026): „alle auf zuerst Prüfung, DANN Call oder Meeting (nur wenn der Klient WIRKLICH Hilfe benötigt)“. Vor dem Kalender
+// steht darum die Prüfung: Wer schon eine offene Prüfung hat (persönlicher Link), setzt sie genau dort fort; alle anderen beginnen sie. Der
+// Kalender öffnet sich mit „Ich brauche vorher Hilfe“ — und gleich, wer von einer Hilfe-Stelle kommt (?hilfe=1) oder seine Prüfung schon
+// abgegeben hat. Auf der Österreich-Seite bleibt das Gespräch die eine Handlung (pruefungZuerst={false}).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { useWoerter, useSprache } from "@/i18n/sprache";
 import { GLOBAL_GESPRAECH_WOERTER } from "@/i18n/global";
 import { globalPaket } from "@shared/fiaon-global";
+import { globalStartPfad } from "@shared/fiaon-global-wege";
 import { HotlineNummern } from "@/components/site/HotlineNummern";
 import { kampagne, messungsDaten, werbeKonversion } from "@/lib/werbung";
 import { visitenkarte, telefonLink } from "@shared/fiaon-visitenkarte";
@@ -56,6 +62,8 @@ type Frei = {
   vorlage?: Vorlage | null; persoenlich?: boolean; vorlageFolgt?: boolean;
   /** E-481 (Mara Business): der WhatsApp-Link zu Mara (mit Anfrage-Kennung, wenn der persönliche Link mitkam). */
   waLink?: string | null;
+  /** E-683: seine eigene Prüfung zum persönlichen Link — offen (mit Link an seine Stelle) oder schon abgegeben. */
+  pruefung?: { stand: "offen" | "eingereicht"; begonnen: boolean; link: string | null } | null;
 };
 
 const leer = { name: "", firma: "", email: "", telefon: "", thema: "", wunschzeit: "", falle: "" };
@@ -86,7 +94,7 @@ function pruefeFeld(k: Pflichtfeld, wert: string): Feldfehler | null {
   return null;
 }
 
-export default function GlobalGespraech({ paket, thema, punkte = true }: { paket?: string | null; thema?: string | null; punkte?: boolean }) {
+export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZuerst = true }: { paket?: string | null; thema?: string | null; punkte?: boolean; pruefungZuerst?: boolean }) {
   const t = useWoerter(GLOBAL_GESPRAECH_WOERTER);
   const sprache = useSprache();
   const [frei, setFrei] = useState<Frei | null>(null);
@@ -105,6 +113,8 @@ export default function GlobalGespraech({ paket, thema, punkte = true }: { paket
   const [fertig, setFertig] = useState<null | { art: "termin" | "anfrage"; wann?: string; wer?: string }>(null);
   const [persoenlich, setPersoenlich] = useState(false);
   const [vorlageFolgt, setVorlageFolgt] = useState(false);
+  // E-683: Der Kalender steht erst offen, wenn er Hilfe möchte.
+  const [hilfe, setHilfe] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("hilfe") === "1");
   // E-481: „Lieber schriftlich?“ — die Bestätigung nach „Per E-Mail“.
   const [wegMail, setWegMail] = useState<string | null>(null);
 
@@ -364,6 +374,13 @@ export default function GlobalGespraech({ paket, thema, punkte = true }: { paket
           </div>
         ) : !frei ? (
           <p className="hinweis">{t.laedt}</p>
+        ) : pruefungZuerst && !hilfe && frei.pruefung?.stand !== "eingereicht" ? (
+          <div className="fg-schritt eins fg-zuerst">
+            <h3>{t.zuerstTitel}</h3>
+            <p className="fg-zuerst-text">{frei.pruefung?.link ? t.zuerstBereit(frei.pruefung.begonnen) : t.zuerstText}</p>
+            <a className="fg-knopf voll" href={frei.pruefung?.link || globalStartPfad(undefined, sprache === "en" ? "en" : "de")}>{frei.pruefung?.begonnen ? t.zuerstWeiter : t.zuerstKnopf}</a>
+            <button type="button" className="fg-rueckruf-schalter" onClick={() => setHilfe(true)}>{t.zuerstHilfe}</button>
+          </div>
         ) : (
           <form onSubmit={absenden} noValidate>
             {formularRueckruf ? (

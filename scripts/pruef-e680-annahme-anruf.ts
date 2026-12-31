@@ -62,5 +62,28 @@ ok((st.match(/await anruflisteOben\(/g) ?? []).length === 3, "die Anrufliste ste
 ok(/t\.sorte !== "annahme"\) return nein\(404/.test(al), "die Gruppe lässt sich nur an der eigenen Glückwunsch-Zeile melden");
 ok(!/DE\d{20}|@gmail|\+49 ?1/.test(lib + lies("shared/fiaon-annahme-anruf.ts") + lies("client/src/pages/agent/anrufliste.tsx")), "keine echten Adressen und Nummern im Code");
 
+// 7. E-688: am Anfang nur zwei Punkte, „Nicht erreicht“ schreibt dem Kunden, die Gruppe erst nach dem Gespräch
+const st1 = A.annahmeStand({ rechnung: "3.298 €", bezahlt: false, passDa: false, mailWeg: false }), st2 = A.annahmeStand({ rechnung: "3.298 €", bezahlt: true, passDa: true, mailWeg: false });
+ok(st1.length === 2 && st1[0].text.startsWith("Zahlung:") && st1[1].text.startsWith("Reisepass:") && st1.every((x) => x.ton === "warn") && st2.length === 2 && st2.every((x) => x.ton === "gut"), "genau zwei Punkte: erst Zahlung, dann Reisepass", st1);
+ok(A.annahmeStand({ rechnung: "1 €", bezahlt: false, passDa: false, mailWeg: true }).length === 3, "nur eine unzustellbare Mail kommt dazu");
+ok(!/Adresse, E-Mail und Telefonnummer|andere Unterlagen|was noch fehlt|Schritt \d/.test(JSON.stringify(lf) + A.annahmeGruppenText(e)) && /erst die Zahlung, dann den Reisepass/.test(A.ANNAHME_ACHTUNG), "Leitfaden, Gruppe und Hinweis fragen nach nichts anderem");
+const w = (x: string) => A.verpasstWunsch(new Date(x));
+ok(w("2026-12-31T12:00:00Z") === "einen guten Rutsch ins neue Jahr" && w("2026-12-31T23:30:00Z") === "ein gutes neues Jahr" && w("2027-01-10T10:00:00Z") === "ein gutes neues Jahr" && w("2027-01-15T10:00:00Z") === "ein schönes Wochenende" && w("2027-02-02T10:00:00Z") === "einen schönen Tag" && w("2027-02-02T17:30:00Z") === "einen schönen Abend", "der Wunsch passt zum Berliner Tag");
+const vm = A.verpasstMail(e, "Mia Muster", "einen guten Rutsch ins neue Jahr"), vw = A.verpasstWhatsApp("Herr Mustermann", "Mia Muster", "https://fiaon.com/zahlung/FIAON-ABC123?bereich=business", "einen guten Rutsch ins neue Jahr");
+const vt = [vm.betreff, vm.preheader, ...vm.absaetze, ...vm.danach, vm.gruss, vw].join(" ");
+ok(/Finanzierungsanfrage ist angenommen/.test(vm.absaetze.join(" ")) && /guten Rutsch ins neue Jahr und freue mich auf Ihre Rückmeldung/.test(vm.danach.join(" ")) && /Mia Muster/.test(vm.gruss) && /Zur Rechnung/.test(vm.knopf), "Mail: Glückwunsch, Rechnung, guter Rutsch, Rückmeldung, Name");
+ok(!/genehmigt|bewilligt|Honorar|€|\d{3}|unverbindlich|leider/i.test(vt.replace(/FIAON-ABC123/g, "")) && !/\b(du|dein\w*|dir|dich)\b/.test(vt), "kein Betrag, kein Honorar, nie „genehmigt“, gesiezt");
+const { WA_VORLAGEN_GLOBAL } = await import("../shared/fiaon-lead-texte"); const vl = WA_VORLAGEN_GLOBAL.find((x) => x.name === A.VERPASST_VORLAGE)!;
+const gefuellt = vl.text.replace("{{1}}", "Herr Mustermann").replace("{{2}}", "Mia Muster").replace("{{3}}", "einen guten Rutsch ins neue Jahr");
+const kern = (x: string) => x.replace(/Ihre Rechnung finden Sie hier: \S+\n|Über den Knopf kommen Sie direkt zu Ihrer Rechnung\. /, "").replace(/\s+/g, " ").trim();
+ok(kern(gefuellt) === kern(vw) && gefuellt.length < 1024, "Vorlage und freier Text sind wortgleich (Knopf statt Link)", [kern(gefuellt), kern(vw)]);
+process.env.DATABASE_URL ??= "postgresql://pruefstand@127.0.0.1:9/nichts"; const { sendePruefung } = await import("../server/lib/fiaon-whatsapp"); ok(sendePruefung(vw).length === 0 && sendePruefung(gefuellt).length === 0, "beide bestehen die Wand vor dem Senden", [...sendePruefung(vw), ...sendePruefung(gefuellt)]);
+ok(/Mustermann/.test(mailHtml({ ...b, absaetze: vm.absaetze })) , "die Mail lässt sich bauen");
+const vs = lies("server/lib/fiaon-annahme-verpasst.ts"), sei = lies("client/src/pages/agent/anrufliste.tsx");
+ok(/annahmeGruppe[\s\S]{0,900}Erst anrufen und das Ergebnis eintragen/.test(lib) && sei.indexOf('ziel="ar-eintragen"') < sei.indexOf('ziel="ar-gruppe"') && /if \(!a\.erreicht\)/.test(sei), "die Gruppe kommt nach dem Ergebnis — Seite und Server");
+ok(/kontaktSperreFinden/.test(vs) && /heute\.mail/.test(vs) && /heute\.wa/.test(vs) && /ein\.nachricht === true/.test(al), "Sperre geprüft, höchstens einmal am Tag je Weg, nur auf den Klick");
+ok(/window\.open\(v!\.wa!\.link/.test(sei) && sei.indexOf("window.open(v!.wa!.link") < sei.indexOf('/kontakt`, { method: "POST"'), "WhatsApp geht im Klick auf, vor dem Speichern (sonst sperrt der Browser)");
+const css = lies("client/src/styles/whatsapp-raum.css"); ok(/:has\(\.fi-telefonknopf\)\) \.wr \{ --wr-knopf-zone: 78px/.test(css), "der Telefonknopf bekommt überall seine Ecke");
+
 console.log(`E-680 Glückwunsch-Anruf: ${gut} grün, ${schlecht} rot`);
 process.exit(schlecht ? 1 : 0);

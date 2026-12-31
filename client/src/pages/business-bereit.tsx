@@ -13,7 +13,8 @@ import { Haken, Schloss } from "@/pages/business-pruefung-phasen";
 import { seitenWechsel } from "@/lib/seiten-wechsel";
 import "@/styles/business-pruefung-phasen.css";
 
-const KALENDER = "/#gespraech";
+// E-683: Wer hier Hilfe sucht, kommt direkt zum Kalender (ohne „Zuerst Ihre Prüfung“).
+const KALENDER = "/?hilfe=1#gespraech";
 const B = T.bereit;
 type Antwort = { ok: boolean; j: any };
 /** Der Weg zum Server — die Vorführung (E-665) setzt ihren eigenen ein. */

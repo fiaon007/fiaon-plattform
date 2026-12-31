@@ -1121,7 +1121,8 @@ const KS12 = await import("../server/lib/fiaon-global-angebot-kapital-c");
 
   // 12i — NICHTS VORGEWÄHLT (§ 312a Abs. 3 BGB): Die Seite startet ohne Wahl und ohne Haken, der Server nimmt nur true/false.
   const tsx = readFileSync(path.join(WURZEL, "client/src/pages/business-angebot-kapital-c.tsx"), "utf8");
-  ok(/const \[ft, setFt\] = useState<boolean \| null>\(null\);/.test(tsx) && /const \[sofort, setSofort\] = useState\(false\);/.test(tsx) && /const an = ft !== null && ft === \(c\.schluessel === "mit"\);/.test(tsx)
+  // E-672: Startwert ist die Wahl aus dem eigenen gespeicherten Entwurf des Kunden (sonst null) — nie eine Vorauswahl von uns.
+  ok(/const \[ft, setFt\] = useState<boolean \| null>\(E\.ft \?\? null\);/.test(tsx) && /const E = useMemo<PruefEntwurf>\(\(\) => SD\?\.entwurf \?\? \{\}, \[\]\);/.test(tsx) && /const \[sofort, setSofort\] = useState\(false\);/.test(tsx) && /const an = ft !== null && ft === \(c\.schluessel === "mit"\);/.test(tsx)
     && /if \(F && ft === null\) fehlt\.push/.test(tsx), "Seite: Fast-Track-Wahl startet leer (null), Haken „sofort“ leer, keine Karte vorab aktiv, ohne Wahl kein Absenden");
   ok(!sammle(sOffen.fastTrack, []).some((t) => /vorgewählt|empfohlen|Unsere Empfehlung/i.test(t)), "Karten: kein „vorgewählt“, kein „empfohlen“");
   // Das offene Angebot mit eingetragenen Angaben und Freigabe: Die Annahme prüft Wahl und Haken, bevor sie die Prüfsumme vergleicht.
@@ -1291,7 +1292,7 @@ abschnitt("E-491 Namensvorschlag (Wunschname vorausgefüllt)");
   ok(typeof sv.seite?.llc?.subVorschlag === "string" && /schon eingetragen/.test(sv.seite.llc.subVorschlag) && /jederzeit ändern/.test(sv.seite.llc.subVorschlag), "Seite: Satz „schon eingetragen — jederzeit ändern“");
   ok(sv.textHash === s0.textHash && sv.html === s0.html, "Kundensicht: Prüfsumme und Vertrag gleich");
   const seiteQ = readFileSync(path.join(WURZEL, "client/src/pages/business-angebot-kapital-c.tsx"), "utf8");
-  ok(/useState<BegleitLlcWahl>\(\(\) => sichtVomServer\.llcVorschlag \?\?/.test(seiteQ) && /T\.subVorschlag/.test(seiteQ), "Seite: Felder starten mit dem Vorschlag, Satz wechselt");
+  ok(/useState<BegleitLlcWahl>\(\(\) => E\.llc \?\? sichtVomServer\.llcVorschlag \?\?/.test(seiteQ) && /T\.subVorschlag/.test(seiteQ), "Seite: Felder starten mit dem eigenen Entwurf, sonst mit dem Vorschlag, Satz wechselt");
 }
 
 abschnitt("E-493 Lange Zeilen laufen nicht mehr aus dem Rahmen (Fast-Track-Karte, Investition)");

@@ -205,5 +205,5 @@ export const AUFTRAG_CSS = `
   .za-pruef li{animation:none;opacity:1;transform:none}
   .za-cursor{display:none}
 }
-@media (max-width:480px){.za-block{padding:18px 16px}.za-urkunde-innen{padding:22px 20px 18px}.za-dok-pfeil{display:none}}
+@media (max-width:480px){.za-block{padding:18px 16px}.za-urkunde-innen{padding:22px 20px 18px}.za-dokument{flex-wrap:wrap;row-gap:6px}.za-dok-text{flex:1 1 0}.za-dok-pfeil{flex:1 0 100%;padding-left:52px;font-size:13.5px}}
 `;

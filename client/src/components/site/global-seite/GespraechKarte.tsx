@@ -24,13 +24,15 @@ import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
 
 const GlobalGespraech = lazy(() => import("@/components/site/GlobalGespraech"));
 
-export default function GespraechKarte({ sp, offen, onOeffnen, paket, team }: {
+export default function GespraechKarte({ sp, offen, onOeffnen, paket, team, nurGespraech }: {
   sp: "de" | "en";
   offen: boolean;
   onOeffnen: () => void;
   paket?: string | null;
   /** Die Team-Leiste (E-542 Bau-3) — nur auf den Unterseiten, nie auf den Landingpages. */
   team?: ReactNode;
+  /** E-683: Wo das Gespräch die eine Handlung ist (Österreich-Seite), öffnet sich der Kalender direkt, ohne „Zuerst Ihre Prüfung“. */
+  nurGespraech?: boolean;
 }) {
   const u = GLOBAL_SEITE_WOERTER[sp];
   const rahmen = useRef<HTMLDivElement>(null);
@@ -46,7 +48,7 @@ export default function GespraechKarte({ sp, offen, onOeffnen, paket, team }: {
     return (
       <div ref={rahmen} className="fd-gespraech-kalender">
         <Suspense fallback={<div className="fd-gespraech-laedt" aria-busy="true" />}>
-          <GlobalGespraech paket={paket} punkte={false} />
+          <GlobalGespraech paket={paket} punkte={false} pruefungZuerst={!nurGespraech} />
         </Suspense>
       </div>
     );

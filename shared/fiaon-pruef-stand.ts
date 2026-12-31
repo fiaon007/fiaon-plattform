@@ -287,7 +287,8 @@ export function abbruchMail(e: AbbruchMailEingabe): SelbstMail {
   const t = T[e.schritt], begonnen = e.schritt !== "start";
   const knopf = !begonnen ? "Prüfung starten" : e.schritt === "unterschrift" ? "Jetzt unterschreiben" : "Genau hier weitermachen";
   const anrede = `${selbstGruss(e.jetzt)}${e.anredeName ? ` ${e.anredeName}` : ""},`;
-  const fussnote = e.terminLink ? `Lieber erst sprechen? Ihren Termin für ein Erstgespräch wählen Sie hier: ${e.terminLink.replace(/^https?:\/\//, "")}` : "Lieber erst sprechen? Antworten Sie einfach auf diese Mail.";
+  // E-683: erst die Prüfung, ein Gespräch nur, wenn er wirklich Hilfe braucht (derselbe Satz wie PRUEF_HILFE_SATZ in fiaon-pruef-erinnerung.ts).
+  const fussnote = "Kommen Sie an einer Stelle nicht weiter? Antworten Sie einfach auf diese Mail, dann helfen wir Ihnen.";
   const stand: SelbstMail["stand"] = [
     { text: begonnen ? "Bisher eingetragen" : "Ihre Anfrage", zusatz: begonnen ? "gespeichert, nichts geht verloren" : "Ihr Name und Ihr Wunsch sind da", zustand: "da" },
     { text: t.jetzt, zusatz: `noch ${t.dauer} bis zum Ende, reserviert bis ${e.bisText}`, zustand: "jetzt" },

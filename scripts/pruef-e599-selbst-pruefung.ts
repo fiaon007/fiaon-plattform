@@ -153,20 +153,21 @@ abschnitt("A5 Die Prüf-Mail — Prüfung statt Angebot, ohne Betrag, ohne Zins,
     ok(/Florentine Muster teilt Ihnen das Ergebnis persönlich mit/.test(m.text), `${n}: das Ergebnis teilt die Gesprächsperson persönlich mit`);
     ok(/meist schon innerhalb weniger Stunden/.test(m.text), `${n}: Ergebnis-Zeit wie E-597`);
     ok(m.knopf.text === "Prüfung starten" && /^https:\/\/fiaon\.com\//.test(m.knopf.url), `${n}: ein Knopf zur Prüfungsseite (fiaon.com)`);
-    ok(/fiaon\.com\/g\/Muster0001/.test(m.fussnote), `${n}: Termin als zweite Wahl`);
+    // E-683 (Justin 31.12.2026): erst die Prüfung, ein Gespräch nur bei echtem Hilfebedarf — kein Terminlink mehr in der Prüf-Mail.
+    ok(!/fiaon\.com\/g\/|Termin|Erstgespräch/.test(m.text) && /Kommen Sie an einer Stelle nicht weiter\?/.test(m.fussnote), `${n}: Hilfe per Antwort statt Terminlink`);
     const funde = await LP.leadMailPruefen(SP.selbstMailAlsLeadMail(m));
     ok(funde.length === 0, `${n}: die Lead-Mail-Wand lässt sie durch${funde.length ? ` — ${funde.join("; ")}` : ""}`);
   }
   // E-671: nach dem Telefonat dankt die Mail für das Telefonat, nicht für die Anfrage.
   for (const [n, m] of [["Telefonat mit Fund", ein(fundMit, { telefonat: "am 10. Dezember" })], ["Telefonat ohne Fund", ein({ firma: null, ort: null, satz: null }, { telefonat: "heute" })]] as const) {
     ok(/vielen Dank für das Telefonat mit uns (heute|am 10\. Dezember)\./.test(m.text) && !/Dank für Ihre Anfrage|Erstgespräch/.test(m.text), `${n}: dankt für das Telefonat`);
-    ok(/Lieber noch einmal sprechen\?/.test(m.fussnote) && /Damit es für Sie weitergeht/.test(m.text), `${n}: nächster Schritt und Termin`);
+    ok(!/fiaon\.com\/g\//.test(m.text) && /Damit es für Sie weitergeht/.test(m.text), `${n}: nächster Schritt ist die Prüfung, kein Terminlink`);
     ok(!/\d[\d.,]*\s?(\$|€|eur|usd|tsd|mio)|%|zins|bis zu|unverbindlich|keine zusage|bank/i.test(m.text) && /Vorher zahlen Sie nichts/.test(m.text), `${n}: kein Betrag, kein Zins, keine Bank`);
     const funde = await LP.leadMailPruefen(SP.selbstMailAlsLeadMail(m));
     ok(funde.length === 0, `${n}: die Wand lässt sie durch${funde.length ? ` — ${funde.join("; ")}` : ""}`);
   }
   const offenSatz = "Sie möchten so bald wie möglich starten. Was genau Sie vorhaben, klären wir gern im Gespräch.", ohneFirma = { firma: null, ort: null, satz: null };
-  ok(/starten\.\n/.test(ein(ohneFirma, { telefonat: "heute", vorhabenSatz: offenSatz }).text) && /klären wir gern im Gespräch/.test(ein(ohneFirma, { vorhabenSatz: offenSatz }).text), "nach dem Telefonat steht nicht mehr da, das Vorhaben werde im Gespräch geklärt");
+  ok(/starten\.\n/.test(ein(ohneFirma, { telefonat: "heute", vorhabenSatz: offenSatz }).text) && /tragen Sie einfach in Ihrer Prüfung ein/.test(ein(ohneFirma, { vorhabenSatz: offenSatz }).text) && !/im Gespräch/.test(ein(ohneFirma, { vorhabenSatz: offenSatz }).text), "das Vorhaben kommt in die Prüfung, nicht ins Gespräch");
   gleich(S.telefonatTag(new Date("2026-12-10T22:59:00Z"), jetzt), "am 10. Dezember", "Tag des Telefonats, 23:59 Berliner Zeit");
   gleich(S.telefonatTag(new Date("2026-12-17T23:30:00Z"), jetzt), "heute", "00:30 Berliner Zeit zählt schon als heute");
   ok(S.telefonatTag(null, jetzt) === null && S.telefonatTag(new Date("2027-01-01T00:00:00Z"), jetzt) === null, "ohne Telefonat oder mit Datum in der Zukunft: kein Tag");
@@ -186,7 +187,7 @@ abschnitt("A6 Die Erinnerungen N1/N2 an die reservierte Seite");
     const m = S.selbstNachfassText(st, { jetzt, anredeName: "Frau Musterfrau", link: "https://fiaon.com/business/angebot/FIAON-IA-CTEST01.0.x", reserviertBisText: "Freitag, 25. Dezember", terminLink: "https://fiaon.com/g/Muster0001", ansprechperson: "Florentine Muster" });
     const klar = T.leadMailKlartext(m);
     ok(/reserviert/.test(klar) && /Prüfung/.test(klar) && !/Angebot/.test(klar), `N${st}: reservierte Prüfungsseite, nie „Angebot“`);
-    ok(/fiaon\.com\/business\/angebot\//.test(klar) && /fiaon\.com\/g\/Muster0001/.test(klar), `N${st}: Link zur Seite und Termin als zweite Wahl`);
+    ok(/fiaon\.com\/business\/angebot\//.test(klar) && !/fiaon\.com\/g\//.test(klar) && /dann helfen wir Ihnen/.test(klar), `N${st}: Link zur Seite, Hilfe per Antwort, kein Terminlink`);
     gleich(m.anrede, "Guten Morgen Frau Musterfrau,", `N${st}: Gruß 10:00 Berlin → Guten Morgen`);
     const funde = await LP.leadMailPruefen(m);
     ok(funde.length === 0, `N${st}: durch die Wand${funde.length ? ` — ${funde.join("; ")}` : ""}`);

@@ -589,7 +589,7 @@ export interface StartDaten { satz: string; bloecke: StartBlock[]; luecken: stri
 /** E-670/E-680: die Anrufliste der Person ganz oben (Glückwunsch-Anrufe, offene Rechnungen, offene Prüfungen) — in jeder Ansicht gleich. */
 async function anruflisteOben(agentId: number, heute: string, bloecke: StartBlock[], luecken: string[]): Promise<{ ids: ReadonlySet<number>; dran: number; glueckwunsch: number }> {
   const { anruflisteLesen } = await import("./fiaon-anrufliste");
-  const a = await anruflisteLesen(agentId, heute).catch((e) => { console.error("[GLOBAL-START] Anrufliste:", String(e).slice(0, 200)); luecken.push("die Anrufliste"); return null; });
+  const a = await anruflisteLesen(agentId, heute, true).catch((e) => { console.error("[GLOBAL-START] Anrufliste:", String(e).slice(0, 200)); luecken.push("die Anrufliste"); return null; });
   if (a) bloecke.unshift(...a.bloecke);
   return { ids: new Set(a?.ids ?? []), dran: a?.dran ?? 0, glueckwunsch: a?.bloecke.find((b) => b.key === "anruf_annahme")?.zeilen.length ?? 0 };
 }

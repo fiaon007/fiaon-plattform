@@ -192,6 +192,18 @@ export function kennungAusText(text: unknown): string | null {
 export function istGlobalEinstieg(text: unknown): boolean {
   return /\bFIAON\s+Global\b/i.test(String(text ?? ""));
 }
+/**
+ * E-683: Fragt jemand nach unserem Geschäft — was FIAON macht, nach US-Gesellschaft, Firmenkonto oder einer Finanzierung für sein Unternehmen?
+ * Nur dann übernimmt Mara Business einen alten Privatkontakt. „Wer sind Sie?“ und Fragen zu Rate, Karte oder Antrag zählen bewusst nicht. Rein.
+ */
+export function istGeschaeftsfrage(text: unknown): boolean {
+  const t = String(text ?? "");
+  return istGlobalEinstieg(t)
+    || /\bwas\s+(?:genau\s+)?(?:macht|bietet|ist|machen|bieten)\b[^?.!]{0,40}\bf\s?i\s?a\s?o\s?n\b/i.test(t)
+    || /\b(?:us|usa|amerikanische[rns]?)[\s-]*(?:firma|gesellschaft|llc|konto|gründung|unternehmen)\b|\bLLC\b/i.test(t)
+    || /\b(?:firmen|geschäfts|unternehmens|betriebsmittel)[\s-]?(?:kredit|finanzierung|konto)\b/i.test(t)
+    || /\b(?:finanzierung|kapital)\b[^?.!]{0,40}\b(?:firma|unternehmen|geschäft|betrieb|selbstständig|gmbh)\b/i.test(t);
+}
 
 // ── Das Wissen (E-556: nur feste Sätze und Sätze aus dem Team-Leitfaden) ─────────
 // E-556 (08.12.2026): mbAbPreis() ist weg — vorher der kleinste Paketpreis aus dem Katalog („Pakete ab …“). Seit dem einen

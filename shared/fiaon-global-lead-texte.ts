@@ -643,7 +643,12 @@ export function linkAnzeige(url: string): string {
   return String(url ?? "").replace(/^https?:\/\//, "");
 }
 
+/** E-683: der Hilfe-Satz unter jedem Prüfungslink — Hilfe per Antwort, kein Terminlink (Justin 31.12.2026: erst die Prüfung). */
+const PRUEF_WEG_HILFE = "Kommen Sie an einer Stelle nicht weiter? Antworten Sie einfach auf diese Mail, dann helfen wir Ihnen.";
+
 export interface WillkommenEingang {
+  /** E-683: Hat der Lead (noch) keine eigene Prüfungsseite, führt die Mail zum Anfang der Prüfung statt in den Kalender (nur Deutsch, DE/AT/CH). */
+  pruefLink?: string | null;
   sprache: LeadSprache;
   /** Voller Name aus dem Formular. */
   name: string;
@@ -723,6 +728,7 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   // E-556 Runde 2: das Land (fehlt `land`, gilt das Altfeld `oesterreich` — dann wie vorher Österreich oder Deutschland).
   const land: SatzLand | null = e.land !== undefined ? leadLand(e.land) : e.oesterreich ? "AT" : "DE";
   const fassung = landFassung(land);
+  const pruefWeg = !en && !wunschzeit && e.pruefLink ? e.pruefLink : null;
 
   // 1. Einstieg — „angekommen“, nie „gelesen“; der Nachtrag entschuldigt sich erst ab dem nächsten Tag bzw. nach 12 Stunden.
   // E-487: Empfehlung — die Person hat selbst nichts angefragt: Der erste Satz nennt den Empfehlenden (kein „Dank für Ihre
@@ -767,7 +773,9 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
   const danach = fassung === "at"
     ? (en ? "whether a US company suits your plans and how we form it." : "ob eine US-Gesellschaft zu Ihrem Vorhaben passt und wie wir sie gründen.")
     : (en ? "whether a US company suits your plans, how the process works and what it costs." : "ob eine US-Gesellschaft zu Ihrem Vorhaben passt, wie der Ablauf ist und was es kostet.");
-  const gespraech = gp
+  const gespraech = pruefWeg
+    ? "Der erste Schritt ist Ihre Prüfung: wenige Fragen zu Ihnen und Ihrem Vorhaben, sie dauert nur einige Minuten. Danach hören Sie das Ergebnis persönlich von uns."
+    : gp
     ? (en
       ? `Your initial call will be with ${gp} from our team: free of charge, around ${dauerWort} minutes, by phone. Afterwards, you will know ${danach}`
       : `Ihr Erstgespräch führt ${gp} aus unserem Team: kostenfrei, etwa ${dauerWort} Minuten, am Telefon, auf Deutsch. Danach wissen Sie, ${danach}`)
@@ -783,14 +791,16 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
     // ist kostenfrei.“ / EN) fiele doppelt aus.
     // E-556 Runde 2 (08.12.2026, BERICHTE Runde 1): vorher entfiel er nur mit Gesprächsperson, Justins eigene Fassung sagte bei
     // Start 3/4 „kostenfrei“ zweimal → nachher entfällt er immer dann, wenn der Gesprächs-Satz schon „kostenfrei“/„free“ sagt.
-    const folge = (v.folge === FOLGE_DE[3] || v.folge === FOLGE_EN[3]) && /kostenfrei|\bfree\b/i.test(gespraech) ? "" : v.folge;
-    bloecke.push({ art: "absatz", text: [v.satz, folge].filter(Boolean).join(" ") });
+    const folge = (v.folge === FOLGE_DE[3] || v.folge === FOLGE_EN[3]) && /kostenfrei|\bfree\b/i.test(gespraech) || (pruefWeg && /Gespräch/.test(v.folge)) ? "" : v.folge;
+    const satz = pruefWeg ? v.satz.replace("klären wir gern im Gespräch.", "tragen Sie einfach in Ihrer Prüfung ein.") : v.satz;
+    bloecke.push({ art: "absatz", text: [satz, folge].filter(Boolean).join(" ") });
   } else if (!empfehler) {
     // E-556 Runde 2 (08.12.2026, BERICHTE Runde 1): vorher „Sie interessieren sich für <Paket>.“ aus dem Paketwunsch der Website (alte
     // Paketnamen, seit E-509 nicht mehr im Verkauf) → nachher dieselbe Weiche wie ohne Paketwunsch: mit Nachricht „Sie haben uns kurz
     // beschrieben …“, sonst der neutrale Satz „Sie möchten wissen, wie FIAON Global für Sie funktioniert.“
     const website = e.mitNachricht
-      ? (gp
+      ? pruefWeg ? "Sie haben uns kurz beschrieben, worum es Ihnen geht."
+      : (gp
         ? (en ? "You have briefly described what matters to you, and we will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehen wir im Gespräch ein.")
         : (en ? "You have briefly described what matters to you, and I will go into exactly that in the call." : "Sie haben uns kurz beschrieben, worum es Ihnen geht. Genau darauf gehe ich im Gespräch ein."))
       : (en ? "You would like to know how FIAON Global works for you." : "Sie möchten wissen, wie FIAON Global für Sie funktioniert.");
@@ -853,6 +863,9 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
         url: e.link.url, anzeige: e.link.anzeige,
       });
     }
+  } else if (pruefWeg) {
+    bloecke.push({ art: "link", text: "Ihre Prüfung starten Sie hier, auch am Handy:", url: pruefWeg, anzeige: "Prüfung starten" });
+    bloecke.push({ art: "absatz", text: PRUEF_WEG_HILFE });
   } else if (e.kalenderLeer) {
     bloecke.push({ art: "absatz", text: rufSatzOhneKalender(e.ruf, e.sprache, gp) });
   } else {
@@ -894,6 +907,8 @@ export function willkommenText(e: WillkommenEingang): LeadMailText {
 }
 
 export interface NachfassEingang {
+  /** E-683: wie in W — der Weg in die Prüfung statt in den Kalender. */
+  pruefLink?: string | null;
   sprache: LeadSprache;
   name: string;
   anrede?: string | null;
@@ -953,6 +968,7 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
   const gp = gespraechspersonFuerText(e.gespraechsperson);
   // E-556 Runde 2: das Land (fehlt `land`, gilt Deutschland wie vorher).
   const fassung = landFassung(e.land !== undefined ? leadLand(e.land) : "DE");
+  const pruefWeg = !en && e.pruefLink ? e.pruefLink : null;
   if (stufe === 1) {
     if (e.anrufVersuch?.selbst) {
       const wann = tagBezug(e.anrufVersuch.am, e.jetzt, e.sprache).wort;
@@ -966,7 +982,10 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
       const von = en ? (b.heute ? "from earlier today" : b.gestern ? "from yesterday" : `from ${b.wort.replace(/^on /, "")}`) : (b.heute ? "von heute" : b.gestern ? "von gestern" : `vom ${berlinZeit(e.willkommenAm).wochentag}`);
       bloecke.push({ art: "absatz", text: en ? `Just a quick note to check whether my message ${von} reached you.` : `kurz nachgefragt, ob meine Nachricht ${von} angekommen ist.` });
     }
-    if (e.kalenderLeer) {
+    if (pruefWeg) {
+      bloecke.push({ art: "link", text: "Ihre Prüfung dauert nur wenige Minuten und geht auch am Handy:", url: pruefWeg, anzeige: "Prüfung starten" });
+      bloecke.push({ art: "absatz", text: PRUEF_WEG_HILFE });
+    } else if (e.kalenderLeer) {
       bloecke.push({
         art: "absatz",
         text: gp
@@ -985,6 +1004,15 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
       bloecke.push({ art: "absatz", text: en ? "Or reply with two or three times that suit you and we will arrange the call with you." : "Oder nennen Sie mir in einer kurzen Antwort zwei, drei Zeiten, dann stimmen wir den Termin mit Ihnen ab." });
     }
     if (e.whatsapp?.url) bloecke.push(nachfassWhatsappBlock(1, e.whatsapp.url, en));
+  } else if (stufe === 2 && pruefWeg) {
+    bloecke.push({ art: "absatz", text: "damit Sie wissen, wie es weitergeht:" });
+    bloecke.push({ art: "zeilen", zeilen: [
+      "1. Sie beantworten in Ihrer Prüfung wenige Fragen zu sich und Ihrem Vorhaben.",
+      "2. Wir sehen uns alles an, und Sie hören das Ergebnis persönlich von uns.",
+      "3. Passt es, beginnen wir sofort mit der Gründung Ihrer US-Gesellschaft.",
+    ] });
+    bloecke.push({ art: "link", text: "Ihre Prüfung starten Sie hier:", url: pruefWeg, anzeige: "Prüfung starten" });
+    if (e.whatsapp?.url) bloecke.push(nachfassWhatsappBlock(2, e.whatsapp.url, en));
   } else if (stufe === 2) {
     const schon = gp
       ? (e.angaben === "antworten"
@@ -1059,7 +1087,7 @@ export function nachfassText(stufe: 1 | 2 | 3, e: NachfassEingang): LeadMailText
     bloecke.push({
       art: "satzMitLink",
       vor: en ? "If the topic becomes relevant again later: your link " : "Wenn das Thema später wieder aktuell wird: Ihr Link ",
-      url: e.link.url, anzeige: e.link.anzeige,
+      url: pruefWeg ?? e.link.url, anzeige: pruefWeg ? "zur Prüfung" : e.link.anzeige,
       nach: en
         ? `${bis ? ` is valid until ${bis}` : " stays valid for a while"}, and a short reply to this email is enough.`
         : `${bis ? ` gilt noch bis ${bis}` : " gilt noch eine Weile"}, und eine kurze Antwort auf diese Mail genügt.`,

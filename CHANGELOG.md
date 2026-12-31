@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — Nachtrag zu E-688: „Nicht erreicht“ ohne Nachricht sagt jetzt, dass der Kunde noch nichts bekommen hat
+- **Ausfall:** Alle neuen Kunden wurden zweimal nicht erreicht, und keiner bekam die Nachricht mit Glückwunsch und Rechnung.
+- **Ursache:** Der Knopf „Speichern, E-Mail und WhatsApp senden“ steht nur auf Seiten, die nach dem Einbau neu geladen wurden, und daneben liegt „Nur speichern“. Wer ohne Nachricht speicherte, las nur „Versuch es in 30 Minuten noch einmal“.
+- **Fix:** Ging heute noch nichts hinaus, sagt die Rückmeldung es deutlich und nennt den Knopf und das Neuladen (F5). Sie kommt vom Server, also auch auf einer Seite, die seit Stunden offen ist. Der leise Knopf heißt jetzt „Ohne Nachricht speichern“. Längere Rückmeldungen im Office bleiben so lange stehen, wie man zum Lesen braucht.
+- **Abnahme:** `scripts/pruef-e688-nicht-erreicht-db.ts` (30 grün, vier neue Punkte), `pruef-e680-annahme-anruf` 44, `pruef-e670-anrufliste` 37, vite build, tsc 183.
+- **Wo:** `server/lib/fiaon-annahme-verpasst.ts` (`verpasstFehltSatz`), `server/lib/fiaon-anrufliste.ts`, `client/src/pages/agent/anrufliste.tsx`, `client/src/pages/agent/OfficeNeuRahmen.tsx`.
+
 ## 31.12.2026 — E-693: Aufgaben-Mails kommen beim Team wieder an, Terminbestätigungen auch bei Leads mit Prüfungsseite
 - **Ausfall:** Eine Person im Team bekam seit dem 17.12. keine E-Mail zu neuen Aufgaben und Rückrufen mehr. Außerdem bekam ein Lead mit eigener Prüfungsseite keine Bestätigung und keine Erinnerung, wenn er selbst ein Gespräch gebucht hatte.
 - **Ursache:** Die Wand E-301 („keine automatische Mail an die Kundin eines Firmenangebots“) erkennt die Kundin an der Adresse. Die Team-Adresse stand auf einer Test-Prüfungsseite und galt damit als Kundin. Und seit jeder Lead eine Prüfungsseite hat, galt auch jeder Lead als Kundin.

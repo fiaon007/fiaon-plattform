@@ -171,6 +171,7 @@ export const AGENT_UPDATES: AgentUpdate[] = [
       "Geht ein neuer Kunde nicht ans Telefon, bekommt er deinen Glückwunsch und den Link zur Rechnung sofort schriftlich. Und am Anfang gibt es bei jedem Kunden nur zwei offene Punkte: erst die Zahlung, dann der Reisepass.",
     changes: [
       "Wähle beim Ergebnis „Nicht erreicht“. Darunter siehst du den Text und den Knopf „Speichern, E-Mail und WhatsApp senden“. Höchstens einmal am Tag je Kunde.",
+      "Speicherst du ohne Nachricht, sagt dir die Plattform, dass der Kunde noch nichts bekommen hat. Fehlt dir der Knopf, lade die Seite einmal neu (F5).",
       "Kann die Plattform die WhatsApp nicht selbst schicken, öffnet sich WhatsApp mit dem fertigen Text. Dann drückst du dort nur noch auf Senden.",
       "Schreibt der Kunde auf WhatsApp zurück, steht seine Antwort oben in der Zeile.",
       "Offen sind am Anfang nur Zahlung und Reisepass. Alle anderen Unterlagen kommen erst, wenn die Rechnung bezahlt ist. Bitte frag vorher nach nichts anderem.",

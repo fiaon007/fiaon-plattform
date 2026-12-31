@@ -98,6 +98,19 @@ export async function kundenAntworten(liste: { ref: string; kunde: Record<string
   return aus;
 }
 
+/**
+ * „Nicht erreicht“ ohne Nachricht gespeichert: Der Satz sagt es, solange heute auf keinem Weg etwas hinausging. Er steht in der Antwort des Servers und
+ * kommt darum auch auf einer Seite an, die noch von vor dem Einbau des Knopfs offen ist (31.12.: fünf Kunden, zweimal nicht erreicht, keine Nachricht).
+ */
+export async function verpasstFehltSatz(ref: string, jetzt = new Date()): Promise<string> {
+  const { annahmeVerpasstLesen } = await import("./fiaon-annahme-anruf");
+  const q = await annahmeVerpasstLesen(ref);
+  if (!q || !(await rechnungen([ref])).get(ref)) return "";
+  const h = (await heuteSchon([ref], jetzt)).get(ref)!;
+  if (h.mail || h.wa || !(mailGueltig(q.kunde.email) || verpasstNummer(q.kunde))) return "";
+  return "Der Kunde hat noch KEINE Nachricht bekommen. Drück noch einmal auf „Nicht erreicht“ und dann auf den großen Knopf „Speichern, E-Mail und WhatsApp senden“. Siehst du den Knopf nicht, lade die Seite einmal neu (F5).";
+}
+
 export interface VerpasstErgebnis { satz: string; mailRaus: boolean; waRaus: boolean }
 /**
  * Beides schicken. Der Aufrufer hat geprüft, dass die Aufgabe dieser Person gehört. `selbst` = die Seite hat WhatsApp mit dem fertigen Text schon

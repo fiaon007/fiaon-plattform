@@ -234,7 +234,7 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
               {mailOffen || waOffen ? (
                 <div className="ow-form-reihe">
                   <button type="button" className="on-knopf ar-speichern" disabled={!!laeuft} onClick={() => void speichern(true)}>{laeuft === "nachricht" ? "Wird gesendet …" : mailOffen && waOffen ? "Speichern, E-Mail und WhatsApp senden" : mailOffen ? "Speichern und E-Mail senden" : "Speichern und WhatsApp senden"}</button>
-                  <button type="button" className="on-leise-knopf" disabled={!!laeuft} onClick={() => void speichern()}>{laeuft === "speichern" ? "Speichert …" : "Nur speichern"}</button>
+                  <button type="button" className="on-leise-knopf" disabled={!!laeuft} onClick={() => void speichern()}>{laeuft === "speichern" ? "Speichert …" : "Ohne Nachricht speichern"}</button>
                   {waOffen && v!.wa!.weg === "auto" && <button type="button" className="on-leise-knopf" disabled={!!laeuft} onClick={() => void speichern(true, true)}>WhatsApp selbst öffnen</button>}
                 </div>
               ) : <button type="button" className="on-knopf ar-speichern" disabled={!!laeuft} onClick={() => void speichern()}>{laeuft === "speichern" ? "Speichert …" : "Speichern"}</button>}

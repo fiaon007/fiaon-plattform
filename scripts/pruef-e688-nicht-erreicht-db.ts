@@ -62,8 +62,16 @@ async function main() {
   const zu = await L.anruflisteGruppe(id, {}, agent); ok(!zu.ok && zu.status === 409, "die Gruppe geht nicht vor dem Gespräch", zu);
   ok(!(await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht", nachricht: true }, { id: 531, name: "Fremd" })).ok && BREVO.length === 0, "eine fremde Person kann nichts auslösen");
 
+  // 1b. Ohne Nachricht gespeichert (auch eine Seite von vor dem Einbau des Knopfs): nichts geht hinaus, und die Antwort sagt es
+  const FEHLT = /noch KEINE Nachricht bekommen\. .*Speichern, E-Mail und WhatsApp senden.*F5/;
+  let r: any = await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht" }, agent);
+  ok(r.ok && FEHLT.test(r.meldung) && !/30 Minuten/.test(r.meldung) && BREVO.length === 0 && META.length === 0, "ohne Nachricht: Hinweis, nichts geht hinaus", r);
+  r = await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht" }, agent);
+  ok(r.ok && /Schon gespeichert/.test(r.meldung) && FEHLT.test(r.meldung) && BREVO.length === 0, "gleich noch einmal ohne Nachricht: der Hinweis bleibt", r);
+  id = await leeren();
+
   // 2. Nicht erreicht, ohne Freigabe: Die Mail geht, WhatsApp hat die Seite geöffnet
-  let r: any = await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht", nachricht: true, waSelbst: true }, agent);
+  r = await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht", nachricht: true, waSelbst: true }, agent);
   ok(r.ok && /Die E-Mail ist raus\./.test(r.meldung) && /Drück dort auf Senden/.test(r.meldung) && /30 Minuten/.test(r.meldung), "ehrliche Meldung, Weg „selbst“", r);
   ok(BREVO.length === 1 && META.length === 0, "genau eine Mail, keine WhatsApp von uns", [BREVO.length, META.length]);
   const m = BREVO[0] ?? {};
@@ -77,6 +85,9 @@ async function main() {
   // 3. Noch ein Klick am selben Tag: nichts doppelt
   r = await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht", nachricht: true, waSelbst: false }, agent);
   ok(r.ok && BREVO.length === 1 && META.length === 0 && /heute schon/.test(r.meldung), "am selben Tag geht nichts doppelt hinaus", [r, BREVO.length]);
+  await sql`UPDATE fiaon_betreiber_todo_beitraege SET created_at = created_at - INTERVAL '2 minutes' WHERE todo_id = ${id}`;
+  r = await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht" }, agent);
+  ok(r.ok && !FEHLT.test(r.meldung) && /30 Minuten/.test(r.meldung) && BREVO.length === 1, "die Nachricht ist schon raus: kein Hinweis mehr", r);
 
   // 4. Offenes Fenster: Text geht von selbst, seine Antwort steht in der Zeile
   id = await leeren();
@@ -108,6 +119,7 @@ async function main() {
   // 7. Bezahlt: keine Nachricht mehr
   id = await leeren(); await sql`UPDATE fiaon_applications SET payment_status = 'paid', paid_at = NOW() WHERE ref = ${g.ref}`;
   r = await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht", nachricht: true }, agent); ok(BREVO.length === 0 && META.length === 0 && /keine Nachricht hinaus/.test(String(r.meldung ?? r.error)), "bezahlt: nichts geht hinaus", r);
+  r = await L.anruflisteKontakt(id, { ergebnis: "nicht_erreicht" }, agent); ok(!FEHLT.test(String(r.meldung ?? "")), "bezahlt: kein Hinweis auf eine Nachricht", r);
   await sql`UPDATE fiaon_applications SET payment_status = 'pending_payment', paid_at = NULL WHERE ref = ${g.ref}`;
   ok(!FREMD.length, "kein fremder Netzaufruf", FREMD);
   console.log(`E-688 Nicht erreicht: ${gut} grün, ${schlecht} rot`);

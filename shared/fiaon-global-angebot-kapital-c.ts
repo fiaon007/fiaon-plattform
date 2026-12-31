@@ -106,6 +106,7 @@ import {
 } from "./fiaon-global-angebot-kapital";
 // E-550: nur der Typ der Kundensicht (Prüfung vor dem Auftrag) — zur Laufzeit importiert diese Datei nichts aus der Anfrage-Datei.
 import type { KapitalCAnfrageSicht } from "./fiaon-global-angebot-kapital-c-anfrage";
+import { NAME_TEXTE, vertragsNamePruefen } from "./fiaon-namen-titel";
 
 export { KAPITAL_C_FASSUNG };
 export const KAPITAL_C_MARKE = "FIAON Global · Ihre Finanzierung";
@@ -142,6 +143,11 @@ export interface KapitalCKunde {
   email: string;
   telefon: string;
   ausweise: KapitalCAusweis[];
+  /**
+   * E-682: der Name („Vorname Nachname“), den der Kunde auf seiner Seite als „genau wie im Reisepass“ bestätigt hat. Nur gesetzt, wenn die
+   * Seite danach gefragt hat; steht in keinem Vertragstext und in keinem Fingerabdruck.
+   */
+  nameWiePass?: string;
 }
 /**
  * Das Vorhaben des Kunden — NUR noch Datenfeld (Akte, interne Notiz). Justin 27.10.2026, 17:40: „Was er mit dem Geld macht, ist
@@ -3006,6 +3012,7 @@ export function kapitalCKundePruefen(roh: any, strenge: KapitalCKundeStrenge = {
     strasse: textAus(roh?.strasse, 160), plz: textAus(roh?.plz, 10), ort: textAus(roh?.ort, 120), land,
     email: textAus(roh?.email, 160).toLowerCase(), telefon: textAus(roh?.telefon, 40),
     ausweise,
+    ...(roh?.nameWiePass ? { nameWiePass: textAus(roh.nameWiePass, 161) } : {}),
   };
   if (!kunde.vorname || !kunde.nachname) return { ok: false, error: "Vorname und Nachname fehlen." };
   if (strenge.nurKontakt) {
@@ -3029,6 +3036,14 @@ export function kapitalCKundePruefen(roh: any, strenge: KapitalCKundeStrenge = {
  * bleibt die des Angebots. Strenger als kapitalCKundePruefen (volljährig, kein Datum in der Zukunft) — gerufen nur von dieser Route.
  * `feld` sagt der Seite, an welches Feld der Hinweis gehört.
  */
+/**
+ * E-682: Wartet der Name noch auf den Kunden? Ja, wenn als Vor- oder Nachname nur ein Titel steht (so ein Name lässt sich nicht bestätigen)
+ * oder der Nachname wie ein Titel aussieht und der Kunde genau diesen Namen noch nicht bestätigt hat. Rein.
+ */
+export function kapitalCNameFrage(k: Pick<KapitalCKunde, "vorname" | "nachname" | "nameWiePass">): boolean {
+  const n = vertragsNamePruefen(k);
+  return !!n.nurTitel || (n.frage && k.nameWiePass !== kapitalCName(k));
+}
 export type KapitalCAngabenFeld = "vorname" | "nachname" | "geburtsdatum" | "geburtsort" | "staatsangehoerigkeit" | "strasse" | "plz" | "ort" | "land";
 export function kapitalCAngabenPruefen(alt: KapitalCKunde, roh: any, heute: string): { ok: true; kunde: KapitalCKunde } | { ok: false; error: string; feld: KapitalCAngabenFeld } {
   const nein = (feld: KapitalCAngabenFeld, error: string) => ({ ok: false as const, error, feld });
@@ -3043,6 +3058,18 @@ export function kapitalCAngabenPruefen(alt: KapitalCKunde, roh: any, heute: stri
   };
   if (neu.vorname.length < 2) return nein("vorname", "Bitte Ihren Vornamen eintragen.");
   if (neu.nachname.length < 2) return nein("nachname", "Bitte Ihren Nachnamen eintragen.");
+  // E-682: Der Nachname ist nie nur ein Titel. Sieht der neue Name oder der bisherige danach aus, bestätigt der Kunde ihn wie im Reisepass;
+  // schon bestätigt und unverändert fragt niemand noch einmal.
+  const name = vertragsNamePruefen(neu);
+  if (name.nurTitel) return nein(name.nurTitel, NAME_TEXTE.nurTitel[name.nurTitel]);
+  const bestaetigt = !!alt.nameWiePass && alt.nameWiePass === kapitalCName(neu);
+  if (!bestaetigt) {
+    delete neu.nameWiePass;
+    if (name.frage || kapitalCNameFrage(alt)) {
+      if (roh?.nameWiePass !== true) return nein("nachname", NAME_TEXTE.neuLaden);
+      neu.nameWiePass = kapitalCName(neu);
+    }
+  }
   if (!ISO.test(neu.geburtsdatum)) return nein("geburtsdatum", "Bitte Ihr Geburtsdatum eintragen.");
   const [j, m, t] = neu.geburtsdatum.split("-").map(Number);
   const echt = new Date(Date.UTC(j, m - 1, t));
@@ -3059,9 +3086,9 @@ export function kapitalCAngabenPruefen(alt: KapitalCKunde, roh: any, heute: stri
   if (!k.ok) return nein("strasse", k.error);
   return { ok: true, kunde: k.kunde };
 }
-/** E-474: Fehlen die Angaben, die der Kunde selbst einträgt? Nur bei datenVomKunden — sonst immer false. */
+/** E-474: Fehlen die Angaben, die der Kunde selbst einträgt? Nur bei datenVomKunden — sonst immer false. E-682: auch, solange sein Name auf ihn wartet. */
 export function kapitalCAngabenFehlen(d: Pick<KapitalCDaten, "kunde" | "parameter">): boolean {
-  return d.parameter.datenVomKunden && !kapitalCKundePruefen(d.kunde, { ohneAusweis: true }).ok;
+  return d.parameter.datenVomKunden && (!kapitalCKundePruefen(d.kunde, { ohneAusweis: true }).ok || kapitalCNameFrage(d.kunde));
 }
 /** E-474: Texte des Schritts „Ihre Angaben für den Vertrag“ (vor der Unterschrift) — Kunden gesiezt, wenig Text. */
 export const KAPITAL_C_ANGABEN = {
@@ -3107,6 +3134,9 @@ export function kapitalCPflichtFehlen(d: Pick<KapitalCDaten, "kunde" | "paramete
   // E-474: mit datenVomKunden ohne Ausweis (der Reisepass kommt nach der Annahme); sonst streng wie bisher.
   const k = kapitalCKundePruefen(d.kunde, kapitalCKundeStrenge(d.parameter));
   if (!k.ok) fehlt.push(`Auftraggeber: ${k.error}`);
+  // E-682: keine Unterschrift unter einen Titel. Bestätigen kann der Kunde seinen Namen nur dort, wo er ihn selbst einträgt (datenVomKunden).
+  else if (d.parameter.datenVomKunden && kapitalCNameFrage(d.kunde)) fehlt.push(NAME_TEXTE.intern);
+  else if (vertragsNamePruefen(d.kunde).nurTitel) fehlt.push(NAME_TEXTE.internNurTitel);
   const pf = kapitalCParameterFehler(d.parameter); if (pf) fehlt.push(pf);
   const bf = kapitalCBuerginFehler(d.buergin); if (bf) fehlt.push(bf);
   if (!d.parameter.unterschriftFrei) fehlt.push("Freigabe zur Unterschrift (Justins GO) — Parameter unterschriftFrei");
@@ -3431,6 +3461,8 @@ export interface KapitalCKundenSicht {
     fehlen: boolean; texte: KapitalCAngabenTexte;
     werte: { vorname: string; nachname: string; geburtsdatum: string; geburtsort: string; staatsangehoerigkeit: string; strasse: string; plz: string; ort: string; land: KapitalCLand };
     speichern: string;
+    /** E-682: Der Name am Vertrag sieht wie ein Titel aus — die Seite fragt nach · der Kunde hat genau diesen Namen schon bestätigt. */
+    nameFrage?: true; nameBestaetigt?: true;
     /** E-550: nach dem Einreichen und nach der Freigabe nicht mehr änderbar — der ruhige Satz dazu (sonst fehlt der Schlüssel). */
     gesperrt?: string;
   } | null;

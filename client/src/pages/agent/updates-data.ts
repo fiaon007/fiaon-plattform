@@ -84,6 +84,23 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-682 (31.12.2026): Titel im Namen.
+    id: "2026-12-31-e682-titel-im-namen",
+    date: "2026-12-31",
+    category: "Behoben",
+    title: "Global: Ein Titel wie „Dipl.-Ing.“ landet nicht mehr als Nachname im Vertrag",
+    summary:
+      "Schreibt ein Kunde seinen Titel hinter den Namen, erkennt das System ihn jetzt. Auf der Prüfungsseite steht der richtige Name.",
+    changes: [
+      "Titel vor oder hinter dem Namen werden erkannt und getrennt: Dr., Prof., Dipl.-Ing., Mag., MBA, MSc und viele mehr.",
+      "Sieht ein Nachname trotzdem wie ein Titel aus, bestätigt der Kunde auf seiner Seite, dass sein Name genau so in seinem Reisepass steht. Erst dann geht es weiter.",
+      "Legst du selbst ein Angebot an, nimmt das Feld einen Titel allein nicht mehr als Vor- oder Nachnamen an.",
+    ],
+    howto: [
+      "Fragt ein Kunde nach dem Haken bei seinem Namen: „Bitte tragen Sie Vor- und Nachnamen genau so ein, wie sie in Ihrem Reisepass stehen, und setzen Sie dann den Haken.“",
+    ],
+  },
+  {
     // E-679 (31.12.2026): überall derselbe Prüfungsweg.
     id: "2026-12-31-e679-pruefungsweg",
     date: "2026-12-31",

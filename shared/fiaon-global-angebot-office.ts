@@ -25,6 +25,7 @@ import {
   VERKAUF_RAHMEN, VERKAUF_PREISE, VERKAUF_GUELTIG_TAGE, verkaufStopps, verkaufAngebotParameter, verkaufPreis, verkaufEur, verkaufUsd,
   type VerkaufEinstellung,
 } from "./fiaon-global-verkauf";
+import { vertragsNamePruefen } from "./fiaon-namen-titel";
 import { STAATEN_ZUR_WAHL, STAAT_VORGABE_NAME, staatAngeboten, staatName } from "./fiaon-global-bundesstaaten";
 import { kapitalCRahmenEuroCents, KAPITAL_C_BINDUNG_TAGE, KAPITAL_C_UNTERNEHMER, KAPITAL_C_ERGEBNIS_ZEIT, type KapitalCParameter, type KapitalCLand } from "./fiaon-global-angebot-kapital-c";
 
@@ -109,6 +110,8 @@ export function officeAngebotEingabeLesen(roh: any, maxUsd: number): { ok: true;
   const vorname = sauber(roh?.vorname, 80); const nachname = sauber(roh?.nachname, 80);
   if (!NAME.test(vorname)) return nein("vorname", "Bitte den Vornamen eintragen (so, wie er im Vertrag stehen soll).");
   if (!NAME.test(nachname)) return nein("nachname", "Bitte den Nachnamen eintragen.");
+  const nurTitel = vertragsNamePruefen({ vorname, nachname }).nurTitel;
+  if (nurTitel) return nein(nurTitel, `Hier steht nur ein Titel. Bitte den ${nurTitel === "vorname" ? "Vornamen" : "Nachnamen"} eintragen, wie er im Reisepass steht.`);
   const email = sauber(roh?.email, 160).toLowerCase();
   if (!MAIL.test(email)) return nein("email", "Bitte eine gültige E-Mail-Adresse eintragen — an ihr hängt das Angebot.");
   const telefon = sauber(roh?.telefon, 40);

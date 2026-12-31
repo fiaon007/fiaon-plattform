@@ -22,6 +22,7 @@
 //   · Kundensicht: „Prüfung“, nie „Angebot“ (E-597); keine Angst-Sätze, kein „bis zu“, kein „Sie sind angenommen“ vor der Annahme.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { LeadAntwort } from "./fiaon-global-lead";
+import { vollnameTeilen } from "./fiaon-namen-titel";
 import type { LeadMailText, LeadBlock } from "./fiaon-global-lead-texte";
 
 /** So steht es in fiaon_global_angebote.erstellt_von — Marke für Zählung, Tagesgrenze und Lead-Mail-Stopp. */
@@ -95,12 +96,11 @@ export function selbstVorhabenStufe(antworten: readonly LeadAntwort[]): Stufe | 
 const BUCHSTABE = "A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u1E00-\\u1EFF";
 const NAME = new RegExp(`^[${BUCHSTABE}][${BUCHSTABE} .'’-]{0,78}$`);
 
-/** Ein voller Name → Vor- und Nachname (letztes Wort = Nachname), nur wenn beide in einen Vertrag taugen. Rein. */
+/** Ein voller Name → Vor- und Nachname (letztes Wort = Nachname), ohne Titel am Anfang oder Ende, nur wenn beide in einen Vertrag taugen. Rein. */
 export function selbstNameTeilen(voll: unknown): { vorname: string; nachname: string } | null {
-  const teile = String(voll ?? "").normalize("NFKC").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-  if (teile.length < 2) return null;
-  const vorname = teile.slice(0, -1).join(" ");
-  const nachname = teile[teile.length - 1];
+  const n = vollnameTeilen(voll);
+  if (!n) return null;
+  const { vorname, nachname } = n;
   if (!NAME.test(vorname) || !NAME.test(nachname)) return null;
   // Großschreibung wie im Vertrag: „max mustermann“ → „Max Mustermann“ (nur ganz klein oder ganz groß getippte Namen).
   // Ohne das Regex-Flag „u“ (das Ziel der Übersetzung kennt es nicht) — dieselbe Buchstaben-Klasse wie oben.

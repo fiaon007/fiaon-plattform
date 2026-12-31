@@ -69,6 +69,7 @@ import {
 import { GLOBAL_PAKETE, GLOBAL_KAPITAL_FREI, globalPreisText, globalKapital } from "@shared/fiaon-global";
 import { globalWortPruefen } from "@shared/fiaon-global-wortregeln";
 import { FIAON_FIRMA, hotlinesNummern } from "@shared/fiaon-firma";
+import { titelTrennen } from "@shared/fiaon-namen-titel";
 import { signaturHtml, signaturText, signaturAlsText, persoenlicheMailHtml, persoenlicheMailText, maraSignatur } from "./fiaon-signatur";
 
 // ── Einstellungen ────────────────────────────────────────────────────────────
@@ -1201,7 +1202,10 @@ const SCHEMA_MAIL = {
 
 /** Die Anrede: mit dem Namen aus dem Impressum, sonst neutral. Das Geschlecht wird nie geraten. */
 export function anredeFuer(ansprechpartner: string | null | undefined, form?: "Herr" | "Frau" | null, o: { partner?: boolean } = {}): string {
-  const name = String(ansprechpartner ?? "").replace(/\s*\(.*\)\s*$/, "").replace(/^(herr|frau)\s+/i, "").replace(/\s+/g, " ").trim();
+  let name = String(ansprechpartner ?? "").replace(/\s*\(.*\)\s*$/, "").replace(/^(herr|frau)\s+/i, "").replace(/\s+/g, " ").trim();
+  // Ein Titel HINTER dem Namen ist kein Nachname („Max Mustermann Dipl.-Ing.“): er fällt weg, „Dr.“ und „Prof.“ rücken nach vorn.
+  const t = titelTrennen(name);
+  if (t.hinten.length && t.kern) name = [...t.vorn, ...t.hinten.filter((x) => /^(?:prof|dr)/i.test(x)), t.kern].join(" ");
   if (!(name && name.split(/\s+/).length >= 2 && name.length <= 60)) return "Guten Tag,";
   // E-337 (Justin: „menschlicher, wie Öl“): „Hallo Herr zur Linden,“ — aber NUR, wenn „Herr“/„Frau“ wörtlich auf der
   // Quelle steht (fiaon-radar-entscheider.ts). Sonst bleibt es beim vollen Namen ohne geratenes Geschlecht.

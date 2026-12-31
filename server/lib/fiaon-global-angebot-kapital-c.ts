@@ -78,7 +78,7 @@ import {
   kapitalCVertragTitel, kapitalCVertragUnterzeile, kapitalCRumpfHtml, kapitalCHashEingabe, kapitalCHeuteCents, kapitalCLaufzeitGueltig,
   kapitalCLaufzeitSatz, kapitalCPlan, kapitalCEurCent, kapitalCEur, kapitalCTeil2Pruefen, kapitalCMeinAuftrag, kapitalCStartAufgabe, kapitalCFristAufgabe,
   kapitalCVertragsstand, kapitalCZahlbar, kapitalCErfolgZielTage,
-  kapitalCKundeStrenge, kapitalCAngabenPruefen, kapitalCAngabenFehlen, kapitalCMitFastTrack, kapitalCTeil1Titel, KAPITAL_C_ANGABEN, KAPITAL_C_REISEPASS,
+  kapitalCKundeStrenge, kapitalCAngabenPruefen, kapitalCAngabenFehlen, kapitalCNameFrage, kapitalCMitFastTrack, kapitalCTeil1Titel, KAPITAL_C_ANGABEN, KAPITAL_C_REISEPASS,
   KAPITAL_C_TEMPO_FASSUNG, kapitalCTempoFassungAus, kapitalCRuhenErweitert, kapitalCItinEigen, kapitalCNeuesAngebotParameter, kapitalCBestaetigungAbsaetze, kapitalCReisepassAufgabe,
   kapitalCRahmenGueltig, kapitalCRahmenAnwenden, kapitalCUsd,
   kapitalCTeil1TitelFuer, kapitalCTeil2Fuer, kapitalCBestandStamm, kapitalCHonorarBeiAuszahlung, kapitalCHonorarBeiBuergschaft,
@@ -95,6 +95,7 @@ import {
   KAPITAL_C_ANFRAGE, kapitalCAnfrageAus, kapitalCAnfrageSichtErgaenzen, kapitalCAnfrageListe, kapitalCAnfrageAnnahmeSperre, kapitalCAnfrageVerloren,
   kapitalCAnfrageMarkeImVerlauf, kapitalCAnfrageAenderSperre, kapitalCAnfrageSchlussSicht,
 } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
+import { NAME_TEXTE, vertragsNamePruefen } from "@shared/fiaon-namen-titel";
 
 function json<T>(v: unknown, leer: T): T {
   if (v && typeof v === "object" && !Buffer.isBuffer(v)) return v as T;
@@ -243,6 +244,8 @@ export async function kapitalCAnlegen(ein: any, wer: string): Promise<Ergebnis<{
   // E-474: mit datenVomKunden genügen Anrede, Name und E-Mail — Geburtsdatum und Anschrift trägt der Kunde auf seiner Seite ein.
   const k = kapitalCKundePruefen(ein?.kunde, parameter.datenVomKunden ? { nurKontakt: true } : {});
   if (!k.ok) return nein(`Auftraggeber: ${k.error}`);
+  // E-682: letzter Riegel für jeden Weg — kein Angebot, dessen Vor- oder Nachname nur ein Titel ist.
+  if (vertragsNamePruefen(k.kunde).nurTitel) return nein(NAME_TEXTE.internNurTitel);
   // E-580 (17.12.2026): „Nicht mehr kontaktieren“ zu dieser Adresse/Nummer/Person — kein Angebot (erst die Leitung hebt auf, mit Grund).
   const ks = await (await import("./fiaon-kontakt-sperre")).angebotAnlageSperre(k.kunde as any, ein?.personId);
   if (ks) return nein(ks, 409);
@@ -400,6 +403,8 @@ export async function kapitalCKundenSicht(token: string, z: AngebotZeile, opts: 
       fehlen: angabenFehlen, texte: kapitalCAngabenTexte(par),
       werte: { vorname: k.vorname, nachname: k.nachname, geburtsdatum: k.geburtsdatum, geburtsort: k.geburtsort, staatsangehoerigkeit: k.staatsangehoerigkeit, strasse: k.strasse, plz: k.plz, ort: k.ort, land: k.land },
       speichern: `/api/fiaon/global/angebot/${t}/kapital-angaben`,
+      // E-682: nur wenn der Name eine Rolle spielt — sonst bleibt die Antwort byte-gleich.
+      ...(kapitalCNameFrage(k) ? { nameFrage: true as const } : k.nameWiePass === kapitalCName(k) ? { nameBestaetigt: true as const } : {}),
     } : null,
     ...(opts.leitung ? { vorschauLeitung: true, fehlt } : {}),
     // E-491: der Namensvorschlag aus dem Gespräch füllt die Namensfelder vor (nur wenn gesetzt — Bestand ohne Schlüssel).
@@ -1687,7 +1692,11 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
   const d = kapitalCDatenAus(z); const par = d.parameter;
   const status = angebotStatusAus(z, ext.heute);
   // E-540 (Kritik #1): Ging der Prüfvorbehalt verloren, steht es unter „Fehlt für die Annahme“ (und „annahmeBereit“ ist false).
-  const fehlt = kapitalCPruefVorbehaltVerloren(z, par) ? [...kapitalCPflichtFehlen(d), KAPITAL_C_PRUEFUNG.intern.verlorenFehlt] : kapitalCPflichtFehlen(d);
+  // E-682: Der Hinweis auf den Namen gilt nur, solange der Kunde ihn noch ändern kann — die Zeilen unterschriebener Verträge bleiben, wie sie sind.
+  const nochOffen = String(z.status) === "offen";
+  const pflicht = kapitalCPflichtFehlen(d).filter((x) => nochOffen || (x !== NAME_TEXTE.intern && x !== NAME_TEXTE.internNurTitel));
+  const angabenOffen = nochOffen ? kapitalCAngabenFehlen(d) : !kapitalCKundePruefen(d.kunde, { ohneAusweis: true }).ok;
+  const fehlt = kapitalCPruefVorbehaltVerloren(z, par) ? [...pflicht, KAPITAL_C_PRUEFUNG.intern.verlorenFehlt] : pflicht;
   // E-550 (Justin 07.12.2026): Prüfung vor dem Auftrag — die Unterschrift gibt „Freigeben“ frei (nicht die Datei), und ein verlorener
   // Schalter steht unter „Fehlt“. Ohne Schalter und ohne Marke ist fehltListe genau fehlt (die Liste bleibt byte-gleich).
   const anfrage550 = kapitalCAnfrageAus(json<Record<string, unknown>>(z.schalter, {}));
@@ -1732,7 +1741,7 @@ export function kapitalCListenEintrag(z: AngebotZeile, ext: { heute: string; auf
     pruefberichtUrl: null, anlage1Url: null, pruefbericht: null, buergin: d.buergin,
     angenommenAm: z.angenommen_am ? new Date(z.angenommen_am).toISOString() : null, ip: z.ip ?? null, textHash: z.text_hash ?? null,
     schalter: null,
-    kapital: { llc: w?.llc ?? null, zeile: `LLC in ${par.bundesstaat} · ${kapitalEur(kapitalCHeuteCents(par, ftL))} heute + ${kapitalEur(par.erfolgCents)} ${kapitalCHonorarBeiAuszahlung(par) ? "nach Auszahlung" : kapitalCHonorarBeiBuergschaft(par) ? "mit der Bürgschaft" : "bei Eintragung"} + ${kapitalEur(par.jahresCents)}/Jahr ab Jahr 2 (Endpreise) · Finanzierung ${kapitalEur(par.betragCents)} in USD${laufzeit}${ftZeile}${par.datenVomKunden ? (kapitalCAngabenFehlen(d) ? " · Angaben trägt der Kunde ein (noch offen)" : " · Angaben vom Kunden eingetragen") : ""} · Privatperson (Fassung C)` },
+    kapital: { llc: w?.llc ?? null, zeile: `LLC in ${par.bundesstaat} · ${kapitalEur(kapitalCHeuteCents(par, ftL))} heute + ${kapitalEur(par.erfolgCents)} ${kapitalCHonorarBeiAuszahlung(par) ? "nach Auszahlung" : kapitalCHonorarBeiBuergschaft(par) ? "mit der Bürgschaft" : "bei Eintragung"} + ${kapitalEur(par.jahresCents)}/Jahr ab Jahr 2 (Endpreise) · Finanzierung ${kapitalEur(par.betragCents)} in USD${laufzeit}${ftZeile}${par.datenVomKunden ? (angabenOffen ? " · Angaben trägt der Kunde ein (noch offen)" : " · Angaben vom Kunden eingetragen") : ""} · Privatperson (Fassung C)` },
     auftragRef: z.auftrag_ref ?? null, officeLink: z.auftrag_ref ? globalOfficeAuftragPfad(String(z.auftrag_ref)) : null,
     teile: [...teile].sort((a, b) => Number(a.nr) - Number(b.nr)).map((t) => ({
       nr: Number(t.nr), titel: String(t.titel), betragCents: Number(t.betrag_cents), bestellRef: t.bestell_ref ?? null,

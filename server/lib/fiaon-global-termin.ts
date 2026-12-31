@@ -86,6 +86,7 @@ import {
 } from "./fiaon-lead-weg";
 // E-476 Nachbesserung (Gutachten Sicherheit, Mangel 1): was ein Besucher eintippt, steht nur unschädlich gemacht in einer Mail.
 import { escapeHtml } from "./fiaon-html-pdf";
+import { titelTrennen } from "@shared/fiaon-namen-titel";
 
 const SETTING_ZUSTAENDIG = "global_zustaendig_agent_id";
 /** Nachbesserung (Gutachten Sicherheit, Mangel 7): Buchungen ohne persönlichen Link und ohne passende Anfrage je Berliner Tag. */
@@ -259,7 +260,8 @@ const LAND_TEXT: Record<string, string> = { DE: "Deutschland", AT: "Österreich"
 
 /** Titel und Anreden gehören nicht in den Vornamen. */
 function nameTeilen(name: string): { vorname: string | null; nachname: string | null } {
-  const teile = name.replace(/\b(herrn?|frau|dr\.?|prof\.?|mr\.?|mrs\.?|ms\.?)(?=\s)/gi, " ").trim().split(/\s+/).filter(Boolean);
+  // Auch Titel HINTER dem Namen („Max Mustermann Dipl.-Ing.“) gehören nicht in den Nachnamen.
+  const teile = (titelTrennen(name).kern || name).replace(/\b(herrn?|frau|dr\.?|prof\.?|mr\.?|mrs\.?|ms\.?)(?=\s)/gi, " ").trim().split(/\s+/).filter(Boolean);
   if (teile.length === 0) return { vorname: null, nachname: null };
   if (teile.length === 1) return { vorname: null, nachname: teile[0] };
   return { vorname: teile[0], nachname: teile.slice(1).join(" ") };

@@ -37,7 +37,7 @@ export function anrufWahlen(sorte: AnrufSorte, helfer: string): AnrufWahl[] {
   // E-680: „Erreicht …“ steht vorne im Satz — daran erkennt der Server, dass gratuliert wurde (ANNAHME_ERREICHT_VORNE).
   if (sorte === "annahme") return [
     { key: "zusage", text: "Erreicht, überweist", tag: "Bis wann überweist der Kunde?", notizPflicht: false, hinweis: "Großartig. Kommt das Geld bis dahin nicht, steht die Zeile an diesem Tag wieder oben." },
-    { key: "nicht_erreicht", text: "Nicht erreicht", tag: null, notizPflicht: false, hinweis: "Versuch es in 30 Minuten noch einmal. Die Zeile bleibt oben, bis du gratuliert hast." },
+    { key: "nicht_erreicht", text: "Nicht erreicht", tag: null, notizPflicht: false, hinweis: "Versuch es in 30 Minuten noch einmal. Bis dahin schreiben wir dem Kunden." },
     { key: "rueckruf", text: "Rückruf vereinbart", tag: "Wann rufst du wieder an?", notizPflicht: false, hinweis: "Die Zeile kommt an diesem Tag von selbst wieder nach oben." },
     { key: "frage", text: "Erreicht, hat eine Frage", tag: null, notizPflicht: true, hinweis: `Schreib die Frage in die Notiz. ${wer} bekommt sie sofort als Aufgabe.` },
   ];
@@ -120,10 +120,10 @@ export interface AnrufKarte {
 }
 
 export const ANRUF_TEXT = {
-  annahme: { titel: "Glückwunsch-Anrufe", hinweis: "Neue Kunden: gratulieren, zur Rechnung führen, WhatsApp-Gruppe erstellen. Spätestens zwei Stunden nach der Annahme.", leer: "Kein Glückwunsch-Anruf offen." },
+  annahme: { titel: "Glückwunsch-Anrufe", hinweis: "Neue Kunden: gratulieren und zur Rechnung führen, danach die WhatsApp-Gruppe. Spätestens zwei Stunden nach der Annahme.", leer: "Kein Glückwunsch-Anruf offen." },
   rechnung: { titel: "Anrufen: offene Rechnungen", hinweis: "Fang hier an. Oben beginnen, nach jedem Anruf das Ergebnis eintragen.", leer: "Keine Rechnung offen." },
   pruefung: { titel: "Anrufen: offene Prüfungen", hinweis: "Frag freundlich, wie weit der Kunde mit seiner Prüfung ist. Danach das Ergebnis eintragen.", leer: "Keine Prüfung offen." },
-  schritt: { lesen: "Lesen", anrufen: "Anrufen", mail: "Noch einmal per E-Mail senden", eintragen: "Ergebnis eintragen", leitfaden: "Lesen: Das ist der Kunde", gruppe: "WhatsApp-Gruppe erstellen" },
+  schritt: { lesen: "Lesen", anrufen: "Anrufen", mail: "Noch einmal per E-Mail senden", eintragen: "Ergebnis eintragen", leitfaden: "Lesen: Das ist der Kunde", gruppe: "Nach dem Anruf: WhatsApp-Gruppe" },
   mailKnopf: { rechnung: "Rechnung noch einmal senden", pruefung: "Prüfung noch einmal senden", annahme: "Rechnung noch einmal senden" },
   mailHinweis: {
     rechnung: "Der Kunde findet die Rechnung nicht? Sag: „Warten Sie, ich schicke sie Ihnen gleich noch einmal per E-Mail.“ Dann drück diesen Knopf.",

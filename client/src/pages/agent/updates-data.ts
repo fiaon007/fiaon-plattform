@@ -84,6 +84,28 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-688 (31.12.2026): „Nicht erreicht“ schreibt dem Kunden; am Anfang nur Zahlung und Reisepass; die Gruppe nach dem Gespräch.
+    id: "2026-12-31-e688-nicht-erreicht",
+    date: "2026-12-31",
+    category: "Neu",
+    title: "Global: Nicht erreicht? Ein Klick schickt Glückwunsch und Rechnung per E-Mail und WhatsApp",
+    important: true,
+    summary:
+      "Geht ein neuer Kunde nicht ans Telefon, bekommt er deinen Glückwunsch und den Link zur Rechnung sofort schriftlich. Und am Anfang gibt es bei jedem Kunden nur zwei offene Punkte: erst die Zahlung, dann der Reisepass.",
+    changes: [
+      "Wähle beim Ergebnis „Nicht erreicht“. Darunter siehst du den Text und den Knopf „Speichern, E-Mail und WhatsApp senden“. Höchstens einmal am Tag je Kunde.",
+      "Kann die Plattform die WhatsApp nicht selbst schicken, öffnet sich WhatsApp mit dem fertigen Text. Dann drückst du dort nur noch auf Senden.",
+      "Schreibt der Kunde auf WhatsApp zurück, steht seine Antwort oben in der Zeile.",
+      "Offen sind am Anfang nur Zahlung und Reisepass. Alle anderen Unterlagen kommen erst, wenn die Rechnung bezahlt ist. Bitte frag vorher nach nichts anderem.",
+      "Die WhatsApp-Gruppe kommt jetzt nach dem Gespräch: Erst trägst du „Erreicht“ ein, dann öffnet sich der Schritt mit Namen und Begrüßung zum Kopieren.",
+      "WhatsApp-Raum: Der runde Telefonknopf liegt nicht mehr auf „Senden“.",
+    ],
+    howto: [
+      "Startseite → „Glückwunsch-Anrufe“ → Namen antippen → anrufen → „Ergebnis eintragen“ → „Nicht erreicht“ → „Speichern, E-Mail und WhatsApp senden“. Nach 30 Minuten noch einmal anrufen.",
+      "Kunde erreicht? „Erreicht, überweist“ mit Tag eintragen und speichern. Direkt darunter steht dann die WhatsApp-Gruppe.",
+    ],
+  },
+  {
     // E-680 (31.12.2026): der Glückwunsch-Anruf nach der Annahme.
     id: "2026-12-31-e680-glueckwunsch-anruf",
     date: "2026-12-31",
@@ -91,15 +113,15 @@ export const AGENT_UPDATES: AgentUpdate[] = [
     title: "Global: Glückwunsch-Anruf binnen zwei Stunden, danach die WhatsApp-Gruppe",
     important: true,
     summary:
-      "Nimmt Justin einen Auftrag an, bekommt der Kunde sofort eine Glückwunsch-Mail. Im selben Moment steht der Anruf auf deiner Startseite, mit Uhrzeit, Leitfaden und allem, was im Portal noch fehlt.",
+      "Nimmt Justin einen Auftrag an, bekommt der Kunde sofort eine Glückwunsch-Mail. Im selben Moment steht der Anruf auf deiner Startseite, mit Uhrzeit und Leitfaden.",
     changes: [
       "Neue Kachel „Glückwunsch-Anrufe“ ganz oben. Die Frist sind zwei Stunden, Montag bis Freitag zwischen 9 und 20 Uhr. Eine halbe Stunde vorher erinnern wir dich.",
       "Der Leitfaden steht Satz für Satz daneben: gratulieren, Rechnung heute überweisen, US-Telefonnummer, Gesellschaft mit Adresse, Post und Assistenz, US-Konto, US-Kreditkarte, Finanzierung.",
-      "WhatsApp-Gruppe: Den Gruppennamen mit Client-ID und Vertragsnummer und die erste Nachricht kopierst du mit einem Klick, den Kontakt lädst du dir aufs Handy.",
+      "WhatsApp-Gruppe: Den Gruppennamen mit Client-ID und Vertragsnummer und die Begrüßung kopierst du mit einem Klick, den Kontakt lädst du dir aufs Handy.",
       "Hat der Kunde bezahlt und steht die EIN, bekommt die Person für Konto und Karten ihre Aufgabe von selbst.",
     ],
     howto: [
-      "Startseite → „Glückwunsch-Anrufe“ → Namen antippen → rechts von oben nach unten: Stand lesen, anrufen, Leitfaden durchgehen, WhatsApp-Gruppe erstellen und „Gruppe steht“ drücken, Ergebnis eintragen.",
+      "Startseite → „Glückwunsch-Anrufe“ → Namen antippen → rechts von oben nach unten: lesen, anrufen, Leitfaden durchgehen, Ergebnis eintragen, WhatsApp-Gruppe erstellen und „Die Gruppe steht“ drücken.",
     ],
   },
   {

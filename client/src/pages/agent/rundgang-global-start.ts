@@ -39,9 +39,10 @@ const GLUECKWUNSCH: RundgangSchritt = {
   ziel: '[data-block="anruf_annahme"]',
   titel: "Glückwunsch-Anrufe: höchstens zwei Stunden.",
   text: "Justin hat einen Auftrag angenommen, der Kunde hat seine Glückwunsch-Mail. Jetzt rufst du an. Tippe den Namen "
-    + "an: Rechts steht der Leitfaden Satz für Satz, dazu, was im Portal noch fehlt. Nach dem Gespräch erstellst du die "
-    + "WhatsApp-Gruppe – Name und erste Nachricht kopierst du mit einem Klick – und trägst das Ergebnis ein.",
-  tipp: "Bitte am Telefon um die Überweisung der Rechnung noch heute. Unterlagen lädt der Kunde ins Portal, nie in die Gruppe.",
+    + "an: Rechts steht der Leitfaden Satz für Satz. Offen sind am Anfang bei jedem Kunden nur zwei Punkte: erst die Zahlung, "
+    + "dann der Reisepass. Danach trägst du das Ergebnis ein. Hast du den Kunden erreicht, erstellst du die WhatsApp-Gruppe – "
+    + "Name und Begrüßung kopierst du mit einem Klick.",
+  tipp: "Niemand da? Wähle „Nicht erreicht“: Mit einem Klick bekommt der Kunde deinen Glückwunsch und den Link zur Rechnung per E-Mail und WhatsApp.",
 };
 
 const VERTRIEB: RundgangSchritt[] = [

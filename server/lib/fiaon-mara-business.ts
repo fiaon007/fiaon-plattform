@@ -1562,6 +1562,14 @@ export async function vorlageWeltSperre(vorlage: string, nummer: string, personI
   const privat = /^fiaon_kkb?_/.test(vorlage);
   if (!global && !privat) return null;
   const k = await businessKontakt(nummer, personId, lauf);
+  // E-688: Nach der Annahme ist die Anfrage erledigt und oft kein „Business-Kontakt“ mehr da. Glückwunsch und Rechnung dürfen trotzdem zum Kunden — aber nur, wenn
+  // zu dieser Person wirklich ein laufender Global-Auftrag gehört.
+  if (global && !k && vorlage === "fiaon_gl_annahme_verpasst" && personId) {
+    const [auftrag] = (await lauf`
+      SELECT 1 FROM fiaon_global_auftraege g LEFT JOIN fiaon_applications b ON b.ref = g.ref
+       WHERE COALESCE(b.person_id, g.person_id) = ${personId} AND g.storniert_am IS NULL LIMIT 1`) as any[];
+    if (auftrag) return null;
+  }
   if (global && !k) return "Business-Vorlage nur an Business-Kontakte (E-481).";
   if (privat && k) return "Privat-Vorlage nie an einen Business-Kontakt (E-481) — Mara Business übernimmt.";
   return null;

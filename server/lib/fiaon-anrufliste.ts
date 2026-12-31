@@ -16,6 +16,7 @@ import {
   ANRUFLISTE_VORNE, ANRUF_TEXT, RECHNUNG_MAIL_SCHALTER, anruflisteSchluesselLesen, anrufErgebnisLesen, anrufIstDran, anrufOrdnen, anrufSatz, anrufTag,
   anrufTextLesen, anrufWahlen, rechnungNochmalMail, type AnrufKarte, type AnrufSorte,
 } from "../../shared/fiaon-anrufliste";
+import { ANNAHME_ACHTUNG } from "../../shared/fiaon-annahme-anruf";
 import { zeileLeer, type StartBlock, type StartZeile } from "../../shared/fiaon-global-start";
 
 type Wer = { id: number; name: string };
@@ -54,14 +55,14 @@ async function helferLesen(): Promise<Wer | null> {
 
 // ── 1. Lesen ────────────────────────────────────────────────────────────────
 interface Zeile { id: number; faelligAm: string | null; heuteVersucht: boolean; versuche: number; sorte: AnrufSorte; zeile: StartZeile; /** E-680: Ende der Frist — die knappste zuerst. */ rang?: number }
-export async function anruflisteLesen(agentId: number, heute: string): Promise<{ bloecke: StartBlock[]; ids: number[]; dran: number }> {
+export async function anruflisteLesen(agentId: number, heute: string, /** E-688: nur die Startseite braucht, was „Nicht erreicht“ schicken würde. */ mitVerpasst = false): Promise<{ bloecke: StartBlock[]; ids: number[]; dran: number }> {
   const rows = (await sqlPool`
     SELECT t.id, t.schluessel, t.text, t.faellig_am::text AS faellig_am,
            (SELECT COUNT(*)::int FROM fiaon_betreiber_todo_beitraege b WHERE b.todo_id = t.id AND b.text LIKE 'Anruf: Nicht erreicht%') AS versuche,
            EXISTS (SELECT 1 FROM fiaon_betreiber_todo_beitraege b WHERE b.todo_id = t.id AND b.text LIKE 'Anruf: Nicht erreicht%'
                     AND (b.created_at AT TIME ZONE 'Europe/Berlin')::date = ${heute}::date) AS heute_versucht,
            (SELECT json_agg(x) FROM (SELECT b.text, b.created_at FROM fiaon_betreiber_todo_beitraege b
-                                      WHERE b.todo_id = t.id AND (b.text LIKE 'Anruf: %' OR b.text LIKE 'Mail: %') ORDER BY b.created_at DESC, b.id DESC LIMIT 3) x) AS verlauf,
+                                      WHERE b.todo_id = t.id AND (b.text LIKE 'Anruf: %' OR b.text LIKE 'Mail: %' OR b.text LIKE 'WhatsApp: %') ORDER BY b.created_at DESC, b.id DESC LIMIT 4) x) AS verlauf,
            CASE WHEN t.schluessel LIKE 'global:anrufliste:annahme:%' THEN (SELECT json_agg(b.text) FROM fiaon_betreiber_todo_beitraege b WHERE b.todo_id = t.id AND (b.text LIKE 'Anruf: %' OR b.text LIKE 'Gruppe: %')) END AS alles
       FROM fiaon_betreiber_todos t
      WHERE t.zustaendig_art = 'agent' AND t.zustaendig_agent_id = ${agentId} AND t.status <> 'erledigt' AND t.schluessel LIKE ${`${ANRUFLISTE_VORNE}%`}
@@ -78,7 +79,7 @@ export async function anruflisteLesen(agentId: number, heute: string): Promise<{
     helferLesen(), rechnungMailAn(),
   ]);
   const annahmen = alle.filter((x) => x.k!.sorte === "annahme");
-  const glueckwunsch = annahmen.length ? await import("./fiaon-annahme-anruf").then((m) => m.annahmeKarten(annahmen.map(({ r, k }) => ({ ref: k!.ref!, beitraege: (Array.isArray(r.alles) ? r.alles : []) as string[] })))) : null;
+  const glueckwunsch = annahmen.length ? await import("./fiaon-annahme-anruf").then((m) => m.annahmeKarten(annahmen.map(({ r, k }) => ({ ref: k!.ref!, beitraege: (Array.isArray(r.alles) ? r.alles : []) as string[] })), new Date(), mitVerpasst)) : null;
   // Die Karte im Raum Firmen (gleiche E-Mail oder Person) — nur, wenn dort dieselbe Nummer steht: Sonst nimmt das Telefon sie nicht an.
   const mails = seiten.map((s) => String(objekt(s.kunde).email ?? "").trim().toLowerCase()).filter(Boolean);
   const personen = seiten.map((s) => Number(s.person_id)).filter((n) => n > 0);
@@ -92,7 +93,7 @@ export async function anruflisteLesen(agentId: number, heute: string): Promise<{
       const g = glueckwunsch?.get(k!.ref!);
       if (!g || g.fertig) continue;
       const c = g.karte; const tag = /^\d{4}-\d{2}-\d{2}/.test(String(r.faellig_am ?? "")) ? String(r.faellig_am).slice(0, 10) : null;
-      const erreicht = ((r.alles ?? []) as string[]).some((x) => x.startsWith("Anruf: Erreicht"));
+      const erreicht = c.erreicht;
       // Ein vereinbarter Tag zählt erst, wenn die Gruppe geklärt ist — vorher ist heute noch etwas zu tun.
       const spaeter = !!tag && tag > heute && c.versucht && (!erreicht || !!c.gruppe.erledigt); const versuche = Number(r.versuche) || 0;
       const verlauf = (Array.isArray(r.verlauf) ? r.verlauf : []) as { text: string; created_at: string }[]; const mail = verlauf.find((v) => v.text.startsWith("Mail: "));
@@ -106,7 +107,8 @@ export async function anruflisteLesen(agentId: number, heute: string): Promise<{
           titel: g.name, text: verlauf.find((v) => v.text.startsWith("Anruf: "))?.text.replace(/^Anruf: /, "").slice(0, 160) ?? "Angenommen. Jetzt anrufen und gratulieren.",
           anruf: {
             todoId: Number(r.id), sorte: "annahme", name: g.name, telefon: nummer(g.telefon), helfer: "", personId: g.personId, firmaId: null, angebotId: null,
-            ...anrufTextLesen(r.text), mail: g.email && mitRechnungsMail && !c.bezahlt ? { an: g.email, zuletzt: mail ? uhr(mail.created_at) : null } : null,
+            // Die Hinweise kommen aus dem Code, nicht aus dem gespeicherten Text: So gilt eine neue Regel sofort auch für ältere Aufgaben.
+            ...anrufTextLesen(r.text), achtung: ANNAHME_ACHTUNG, mail: g.email && mitRechnungsMail && !c.bezahlt ? { an: g.email, zuletzt: mail ? uhr(mail.created_at) : null } : null,
             verlauf: verlauf.map((v) => `${uhr(v.created_at)}: ${v.text.replace(/^(Anruf|Mail): /, "")}`), annahme: c,
           },
         },
@@ -203,7 +205,7 @@ async function erinnerungStoppen(z: any): Promise<void> {
     ON CONFLICT (angebot_id) DO UPDATE SET stopp_am = NOW(), stopp_grund = EXCLUDED.stopp_grund, updated_at = NOW()`;
 }
 
-export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unknown; notiz?: unknown; tag?: unknown; zeit?: unknown }, agent: Wer): Promise<Erg<{ meldung: string }>> {
+export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unknown; notiz?: unknown; tag?: unknown; zeit?: unknown; /** E-688: „Nicht erreicht“ und gleich schreiben. */ nachricht?: unknown; waSelbst?: unknown }, agent: Wer): Promise<Erg<{ meldung: string }>> {
   const t = await meineAufgabe(todoId, agent.id);
   if (!t) return nein(404, "Diese Zeile gehört nicht zu deiner Liste.");
   if (t.status === "erledigt") return { ok: true, meldung: "Das war schon eingetragen." };
@@ -226,7 +228,11 @@ export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unkno
   const satz = anrufSatz(t.sorte, e, tag, zeit, notiz);
   const [doppelt] = (await sqlPool`
     SELECT 1 FROM fiaon_betreiber_todo_beitraege WHERE todo_id = ${t.id} AND text = ${`Anruf: ${satz}`} AND created_at > NOW() - INTERVAL '60 seconds' LIMIT 1`) as any[];
-  if (doppelt) return { ok: true, meldung: "Schon gespeichert. Es ist nichts doppelt." };
+  // E-688: Glückwunsch-Anruf, nicht erreicht: Mit demselben Klick geht die Nachricht hinaus (E-Mail und WhatsApp, höchstens einmal am Tag je Weg).
+  const mitNachricht = t.sorte === "annahme" && e === "nicht_erreicht" && ein.nachricht === true;
+  const nachricht = async () => (await import("./fiaon-annahme-verpasst").then((m) => m.verpasstSenden({ id: t.id, ref: t.ref! }, agent, ein.waSelbst === true))
+    .catch((x) => { console.error("[ANRUFLISTE] Nicht erreicht:", String(x).slice(0, 300)); return { satz: "Die Nachricht ging NICHT hinaus. Öffne den Kunden noch einmal und versuch es erneut." }; })).satz;
+  if (doppelt) return { ok: true, meldung: mitNachricht ? `Der Anruf war schon gespeichert. ${await nachricht()}` : "Schon gespeichert. Es ist nichts doppelt." };
 
   // ── a) An die Quelle: Auftrag oder Prüfungsseite (mit Karte) — damit alle anderen den Stand sehen.
   if (t.sorte === "rechnung" || t.sorte === "annahme") {
@@ -277,10 +283,12 @@ export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unkno
     const neu = tag ?? (e === "frage" ? naechsterWerktag(heute) : heute);
     await sqlPool`UPDATE fiaon_betreiber_todos SET faellig_am = ${neu}::date, agent_gelesen_am = COALESCE(agent_gelesen_am, NOW()), updated_at = NOW() WHERE id = ${t.id} AND status <> 'erledigt'`;
   }
-  const folge = e === "zusage" || e === "rueckruf" ? `Die Zeile kommt am ${anrufTag(tag!)} von selbst wieder nach oben.`
+  // E-688: Erreicht, aber die Gruppe fehlt noch? Dann ist sie der nächste Schritt — die Zeile bleibt offen stehen.
+  const folge = t.sorte === "annahme" && e === "zusage" ? `Jetzt noch die WhatsApp-Gruppe, gleich darunter. Danach kommt die Zeile am ${anrufTag(tag!)} von selbst wieder.`
+    : e === "zusage" || e === "rueckruf" ? `Die Zeile kommt am ${anrufTag(tag!)} von selbst wieder nach oben.`
     : e === "nicht_erreicht" ? (t.sorte === "annahme" ? "Versuch es in 30 Minuten noch einmal." : "Die Zeile ist jetzt weiter unten. Ruf die nächste an.")
     : e === "frage" ? `${vorname(helfer?.name) || "Justin"} hat die Frage jetzt als Aufgabe und ruft zurück.` : "Die Zeile ist fertig.";
-  return { ok: true, meldung: `Gespeichert: ${name}, ${wahl.text}. ${folge}` };
+  return { ok: true, meldung: `Gespeichert: ${name}, ${wahl.text}. ${mitNachricht ? `${await nachricht()} ` : ""}${folge}` };
 }
 
 /** E-680: „WhatsApp-Gruppe steht“ oder „Kunde möchte keine Gruppe“ — nur zur eigenen Zeile, nur beim Glückwunsch-Anruf. */
@@ -288,7 +296,8 @@ export async function anruflisteGruppe(todoId: unknown, ein: { keine?: unknown }
   const t = await meineAufgabe(todoId, agent.id);
   if (!t || t.sorte !== "annahme") return nein(404, "Diese Zeile gehört nicht zu deiner Liste.");
   const { annahmeGruppe } = await import("./fiaon-annahme-anruf");
-  return { ok: true, ...(await annahmeGruppe({ id: t.id, ref: t.ref! }, ein.keine === true, agent)) };
+  const r = await annahmeGruppe({ id: t.id, ref: t.ref! }, ein.keine === true, agent);
+  return "fehler" in r ? nein(409, r.fehler) : { ok: true, ...r };
 }
 
 // ── 3. „Ich schicke es Ihnen noch einmal“ ────────────────────────────────────

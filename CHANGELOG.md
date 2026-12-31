@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-688: „Nicht erreicht“ schreibt dem Kunden, am Anfang nur Zahlung und Reisepass
+- **Ausfall:** Ging ein angenommener Kunde nicht ans Telefon, blieb nur ein neuer Versuch, geschrieben wurde von Hand. Die Glückwunsch-Zeile nannte fünf Punkte als offen, obwohl am Anfang nur Zahlung und Reisepass zählen. Und im WhatsApp-Raum lag der runde Telefonknopf im Chefbüro genau auf „Senden“.
+- **Fix, Nachricht:** Beim Ergebnis „Nicht erreicht“ schickt derselbe Klick eine E-Mail (Glückwunsch, Knopf zur Rechnung, Rechnung als PDF, Bitte um eine Uhrzeit) und eine WhatsApp mit demselben Inhalt, höchstens einmal am Tag je Weg. Ist das 24-Stunden-Fenster offen, geht freier Text hinaus, sonst die neue Vorlage `fiaon_gl_annahme_verpasst`. Bis Meta sie freigibt, öffnet sich WhatsApp mit dem fertigen Text auf dem Gerät der anrufenden Person.
+- **Fix, Regel:** Offen sind am Anfang bei jedem Kunden genau zwei Punkte: erst die Zahlung, dann der Reisepass. Alles andere kommt erst nach dem Zahlungseingang. Zeile, Leitfaden, Aufgabe, Gruppentext und Rundgang sagen das jetzt gleich.
+- **Fix, Reihenfolge:** Die WhatsApp-Gruppe kommt nach dem Ergebnis. Ohne eingetragenes „Erreicht“ nimmt auch der Server sie nicht an.
+- **Fix, Telefonknopf:** Der Raum hält die Ecke frei, sobald der Knopf wirklich da ist, nicht mehr nur im Office.
+- **Sicher:** Kontakt-Sperre, bezahlte und beendete Aufträge werden vor dem Senden geprüft. Kein Betrag und kein Erfolgshonorar im Text.
+- **Abnahme:** `scripts/pruef-e688-nicht-erreicht-db.ts` (ganzer Ablauf mit erfundenem Kunden, 26 grün), `scripts/pruef-e680-annahme-anruf.ts` (43 grün), Seite angesehen, vite build, tsc 183.
+- **Wo:** `server/lib/fiaon-annahme-verpasst.ts`, `server/lib/fiaon-annahme-anruf.ts`, `server/lib/fiaon-anrufliste.ts`, `shared/fiaon-annahme-anruf.ts`, `shared/fiaon-lead-texte.ts`, `client/src/pages/agent/anrufliste.tsx`, `client/src/styles/whatsapp-raum.css`.
+
 ## 31.12.2026 — E-684: Datenschutzseite erklärt WhatsApp und die KI
 - **Ausfall:** Die Datenschutzerklärung nannte WhatsApp nur nebenbei. Dass Mara (KI) dort mitliest und dass die Einschätzung vor der Annahme seit E-681 den Verlauf und PDFs liest, stand nirgends.
 - **Ursache:** Der Abschnitt fehlte seit dem Start von WhatsApp Business; der Kopf der Seite vermerkte das selbst.

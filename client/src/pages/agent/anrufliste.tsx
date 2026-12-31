@@ -4,13 +4,14 @@
 // Vier Schritte untereinander, immer alle sichtbar, nichts zum Aufklappen: Lesen → Anrufen → noch einmal senden → Ergebnis eintragen.
 // Gebaut für jemanden, der mit Technik wenig zu tun hat: je Schritt ein Knopf, und nach jedem Klick ein Satz, was passiert ist.
 // Rechte und Schreibwege: server/lib/fiaon-anrufliste.ts · Sätze: shared/fiaon-anrufliste.ts
+// E-688 (31.12.2026): „Nicht erreicht“ schickt mit demselben Klick E-Mail und WhatsApp (Glückwunsch, Rechnung). Die Gruppe steht jetzt NACH dem Ergebnis.
 // E-680 (31.12.2026): Beim Glückwunsch-Anruf (Sorte „annahme“) kommen Frist, Stand im Portal, der Leitfaden zum Vorlesen und die WhatsApp-Gruppe dazu.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { api } from "./shared";
 import { RUECKRUF_ZEITEN, rueckrufTage } from "@shared/fiaon-lead-takt";
-import type { AnnahmeKarte } from "@shared/fiaon-annahme-anruf";
+import type { AnnahmeKarte, VerpasstAngebot } from "@shared/fiaon-annahme-anruf";
 import { ANRUF_TEXT, anrufTag, anrufWahlen, type AnrufErgebnis, type AnrufKarte } from "@shared/fiaon-anrufliste";
 
 function Schritt({ nr, titel, ziel, children }: { nr: number; titel: string; ziel: string; children: ReactNode }) {
@@ -79,14 +80,15 @@ function AnnahmeGruppe({ k, a, nurLesen, gespeichert }: { k: AnrufKarte; a: Anna
     setLaeuft(false);
   };
   if (a.gruppe.erledigt) return <p className="ow-gut" role="status">{a.gruppe.erledigt}</p>;
+  if (!a.erreicht) return <p className="ar-klein">Erst telefonieren und oben „Erreicht“ eintragen. Dann steht hier alles für die Gruppe bereit, mit Namen und Begrüßung zum Kopieren.</p>;
   return (
     <>
-      <p className="ar-klein">Direkt nach dem Anruf, auf deinem Handy in WhatsApp. Das dauert zwei Minuten.</p>
+      <p className="ar-klein">Jetzt auf deinem Handy in WhatsApp. Das dauert zwei Minuten.</p>
       <ol className="ar-gruppe">
         <li><b>Kontakt speichern</b><p>{k.name}{k.telefon ? `, ${k.telefon}` : ""}</p>{k.telefon && <button type="button" className="on-leise-knopf" onClick={() => kontaktLaden(k.name, k.telefon!)}>Kontakt aufs Handy laden</button>}</li>
         <li><b>Neue Gruppe öffnen und alle hinzufügen</b><p>{a.gruppe.mitglieder.join(", ")}</p></li>
         <li><b>Gruppenname einfügen</b><p className="ar-kopie">{a.gruppe.name}</p><Kopieren text={a.gruppe.name} wort="Namen kopieren" /></li>
-        <li><b>Erste Nachricht einfügen und senden</b><p className="ar-kopie">{a.gruppe.text}</p><Kopieren text={a.gruppe.text} wort="Nachricht kopieren" /></li>
+        <li><b>Diese Begrüßung in die Gruppe schicken</b><p className="ar-kopie">{a.gruppe.text}</p><Kopieren text={a.gruppe.text} wort="Begrüßung kopieren" /></li>
       </ol>
       <div className="ow-form-reihe">
         <button type="button" className="on-knopf" disabled={nurLesen || laeuft} onClick={() => void melden(false)}>{laeuft ? "Speichert …" : "Die Gruppe steht"}</button>
@@ -94,6 +96,19 @@ function AnnahmeGruppe({ k, a, nurLesen, gespeichert }: { k: AnrufKarte; a: Anna
       </div>
       {fehler && <p className="oh-fehler" role="alert">{fehler}</p>}
     </>
+  );
+}
+
+/** E-688: Was bei „Nicht erreicht“ hinausgeht — kurz gesagt, darunter der Text der WhatsApp zum Mitlesen. */
+function VerpasstVorschau({ v }: { v: VerpasstAngebot }) {
+  const mail = v.mail && !v.mail.heute, wa = v.wa && !v.wa.heute;
+  if (!mail && !wa) return <p className="ar-klein">Heute ging schon eine Nachricht hinaus{v.mail?.heute ? `: E-Mail um ${v.mail.heute}` : ""}{v.wa?.heute ? `${v.mail?.heute ? ", " : ": "}WhatsApp um ${v.wa.heute}` : ""}. Morgen geht wieder eine.</p>;
+  return (
+    <div className="ar-frage">
+      <p><b>{mail && wa ? "Der Kunde bekommt gleich eine E-Mail und eine WhatsApp" : mail ? "Der Kunde bekommt gleich eine E-Mail" : "Der Kunde bekommt gleich eine WhatsApp"}</b> mit deinem Glückwunsch und dem Link zur Rechnung.{mail ? ` Die E-Mail geht an ${v.mail!.an}, die Rechnung hängt daran.` : ""}</p>
+      {wa && v.wa!.weg === "selbst" && <p>WhatsApp öffnet sich mit dem fertigen Text. Drück dort nur noch auf Senden.</p>}
+      <p className="ar-kopie">{wa ? v.waText : v.mailText.join("\n\n")}</p>
+    </div>
   );
 }
 
@@ -110,7 +125,7 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
   const [tag, setTag] = useState("");
   const [zeit, setZeit] = useState("");
   const [notiz, setNotiz] = useState("");
-  const [laeuft, setLaeuft] = useState<"mail" | "speichern" | null>(null);
+  const [laeuft, setLaeuft] = useState<"mail" | "speichern" | "nachricht" | null>(null);
   const [fragt, setFragt] = useState(false);
   const [mailText, setMailText] = useState<{ gut: boolean; text: string } | null>(null);
   const [fehler, setFehler] = useState<{ text: string; feld: string | null } | null>(null);
@@ -130,12 +145,18 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
     } catch { setMailText({ gut: false, text: "Keine Verbindung zum Server. Bitte noch einmal." }); }
     setLaeuft(null);
   };
-  const speichern = async () => {
+  // E-688: Bei „Nicht erreicht“ geht mit demselben Klick die Nachricht hinaus — was heute schon hinausging, nicht noch einmal.
+  const v = wahl === "nicht_erreicht" ? a?.verpasst ?? null : null;
+  const mailOffen = !!v?.mail && !v.mail.heute, waOffen = !!v?.wa && !v.wa.heute;
+  const speichern = async (mitNachricht = false, waSelbst = waOffen && v!.wa!.weg === "selbst") => {
     if (laeuft || !jetzt) return;
-    setLaeuft("speichern"); setFehler(null);
+    // Das WhatsApp-Fenster muss im Klick selbst aufgehen — nach dem Warten auf den Server hielte der Browser es für Werbung und sperrte es.
+    if (mitNachricht && waSelbst) window.open(v!.wa!.link, "_blank", "noopener");
+    setLaeuft(mitNachricht ? "nachricht" : "speichern"); setFehler(null);
     try {
-      const r = await api(`/agent/global/anrufliste/${k.todoId}/kontakt`, { method: "POST", body: JSON.stringify({ ergebnis: wahl, notiz, ...(jetzt.tag ? { tag, zeit } : {}) }) });
-      if (r.ok) { setLaeuft(null); await fertig(String(r.json?.meldung || "Gespeichert.")); return; }
+      const r = await api(`/agent/global/anrufliste/${k.todoId}/kontakt`, { method: "POST", body: JSON.stringify({ ergebnis: wahl, notiz, ...(jetzt.tag ? { tag, zeit } : {}), ...(mitNachricht ? { nachricht: true, waSelbst } : {}) }) });
+      // Erreicht, aber die Gruppe fehlt noch: bei diesem Kunden bleiben (der nächste Schritt steht gleich darunter), nicht zur nächsten Zeile springen.
+      if (r.ok) { setLaeuft(null); setWahl(null); setNotiz(""); await (a && (wahl === "zusage" || wahl === "frage") && !a.gruppe.erledigt ? gesendet : fertig)(String(r.json?.meldung || "Gespeichert.")); return; }
       setFehler({ text: String(r.json?.error || "Das ließ sich nicht speichern."), feld: typeof r.json?.feld === "string" ? r.json.feld : null });
     } catch { setFehler({ text: "Keine Verbindung zum Server. Bitte noch einmal.", feld: null }); }
     setLaeuft(null);
@@ -146,6 +167,7 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
       <Schritt nr={1} titel={a ? ANRUF_TEXT.schritt.leitfaden : ANRUF_TEXT.schritt.lesen} ziel="ar-lesen">
         {a && !a.versucht && <p className="ar-frist">Anrufen: <b>{a.fristText}</b></p>}
         {k.achtung && <p className="ar-achtung">{k.achtung}</p>}
+        {a?.antwort && <p className="ar-achtung" role="status">{a.antwort}</p>}
         {a ? <AnnahmeStand a={a} /> : <ul className="ar-wissen">{k.wissen.map((x, i) => <li key={i}>{x}</li>)}</ul>}
         {k.verlauf.length > 0 && <div className="ar-verlauf"><b>Schon eingetragen</b>{k.verlauf.map((x, i) => <p key={i}>{x}</p>)}</div>}
       </Schritt>
@@ -174,9 +196,7 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
         </Schritt>
       )}
 
-      {a && <Schritt nr={k.mail ? 4 : 3} titel={ANRUF_TEXT.schritt.gruppe} ziel="ar-gruppe"><AnnahmeGruppe k={k} a={a} nurLesen={nurLesen} gespeichert={gesendet} /></Schritt>}
-
-      <Schritt nr={(k.mail ? 4 : 3) + (a ? 1 : 0)} titel={ANRUF_TEXT.schritt.eintragen} ziel="ar-eintragen">
+      <Schritt nr={k.mail ? 4 : 3} titel={ANRUF_TEXT.schritt.eintragen} ziel="ar-eintragen">
         <div className="ar-form" ref={form}>
           <p className="ar-klein">Was kam beim Anruf heraus? Drück auf das, was passt.</p>
           <div className="on-wahl" role="group" aria-label="Ergebnis">
@@ -209,12 +229,21 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
                 <span>{jetzt.notizPflicht ? "Notiz: Was möchte der Kunde wissen?" : "Notiz (freiwillig)"}</span>
                 <textarea className="on-eingabe" value={notiz} maxLength={1000} onChange={(e) => { setNotiz(e.target.value); setFehler(null); }} aria-invalid={fehler?.feld === "notiz"} placeholder="Ein, zwei Sätze reichen." />
               </label>
+              {v && <VerpasstVorschau v={v} />}
               {fehler && <p className="oh-fehler" role="alert">{fehler.text}</p>}
-              <button type="button" className="on-knopf ar-speichern" disabled={!!laeuft} onClick={() => void speichern()}>{laeuft === "speichern" ? "Speichert …" : "Speichern"}</button>
+              {mailOffen || waOffen ? (
+                <div className="ow-form-reihe">
+                  <button type="button" className="on-knopf ar-speichern" disabled={!!laeuft} onClick={() => void speichern(true)}>{laeuft === "nachricht" ? "Wird gesendet …" : mailOffen && waOffen ? "Speichern, E-Mail und WhatsApp senden" : mailOffen ? "Speichern und E-Mail senden" : "Speichern und WhatsApp senden"}</button>
+                  <button type="button" className="on-leise-knopf" disabled={!!laeuft} onClick={() => void speichern()}>{laeuft === "speichern" ? "Speichert …" : "Nur speichern"}</button>
+                  {waOffen && v!.wa!.weg === "auto" && <button type="button" className="on-leise-knopf" disabled={!!laeuft} onClick={() => void speichern(true, true)}>WhatsApp selbst öffnen</button>}
+                </div>
+              ) : <button type="button" className="on-knopf ar-speichern" disabled={!!laeuft} onClick={() => void speichern()}>{laeuft === "speichern" ? "Speichert …" : "Speichern"}</button>}
             </>
           )}
         </div>
       </Schritt>
+
+      {a && <Schritt nr={k.mail ? 5 : 4} titel={ANRUF_TEXT.schritt.gruppe} ziel="ar-gruppe"><AnnahmeGruppe k={k} a={a} nurLesen={nurLesen} gespeichert={gesendet} /></Schritt>}
     </div>
   );
 }

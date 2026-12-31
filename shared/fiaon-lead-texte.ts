@@ -956,6 +956,18 @@ export const WA_VORLAGEN_GLOBAL: WaVorlage[] = [
     beispiele: ["Herr Muster", "Erika Beispiel"],
     knoepfe: [{ typ: "QUICK_REPLY", text: "Ja, gern" }, { typ: "QUICK_REPLY", text: "Später" }, { typ: "QUICK_REPLY", text: "Keine Nachrichten mehr" }],
   },
+  // E-688 (31.12.2026): Der Kunde ist angenommen, geht aber nicht ans Telefon. Die anrufende Person schickt mit einem Klick Glückwunsch und Rechnung
+  // (server/lib/fiaon-annahme-verpasst.ts). {{2}} = ihr voller Name, {{3}} = der Wunsch zum Tag (verpasstWunsch). Der Fuß nennt bewusst nicht Mara.
+  {
+    name: "fiaon_gl_annahme_verpasst", kopf: GL_KOPF, fuss: "FIAON Global · FIAON LTD", kategorie: "UTILITY",
+    zweck: "Glückwunsch und Rechnung, wenn ein angenommener Kunde nicht ans Telefon geht.",
+    wann: "Nach „Nicht erreicht“ beim Glückwunsch-Anruf, höchstens einmal am Tag. Ist das 24-Stunden-Fenster offen, geht derselbe Text als freie Nachricht.",
+    text: "Guten Tag {{1}},\n\nhier ist {{2}} von FIAON Global. Ich habe gerade versucht, Sie anzurufen, denn ich wollte Ihnen persönlich gratulieren: "
+      + "Ihre Finanzierungsanfrage ist angenommen. Herzlichen Glückwunsch!\n\nÜber den Knopf kommen Sie direkt zu Ihrer Rechnung. Sobald Ihre Zahlung da ist, "
+      + "legen wir los.\n\nWann darf ich Sie anrufen? Schreiben Sie mir hier eine Uhrzeit. Ich wünsche Ihnen {{3}} und freue mich auf Ihre Rückmeldung.",
+    beispiele: ["Herr Muster", "Erika Beispiel", "einen guten Rutsch ins neue Jahr"],
+    knoepfe: [{ typ: "URL", text: "Zur Rechnung", url: "https://fiaon.com/zahlung/{{1}}", beispiel: "https://fiaon.com/zahlung/FIAON-ABC123" }],
+  },
 ];
 
 /**

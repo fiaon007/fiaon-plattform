@@ -18,7 +18,7 @@ import { amTag, berlinJetzt, leseWort, mehrzahl, tagPlus, tagWort, webAdresse, z
 /** Farbe nur als kleiner Punkt; Rot nur, wo etwas abgelaufen oder gesperrt ist. */
 export const GRUPPE_PUNKT: Record<DialerGruppe, string> = {
   rueckruf: "warn", neu: "voll", angebot: "gruen", abgelaufen: "rot", geplatzt: "warn-ring", interesse: "gruen-ring", nicht_erreicht: "still",
-  eingereicht: "warn", termin: "gruen", schriftlich: "still", kunde: "gruen", abgelehnt: "still", falsche_nummer: "rot", gesperrt: "rot",
+  pruefung: "gruen-ring", eingereicht: "warn", termin: "gruen", schriftlich: "still", kunde: "gruen", abgelehnt: "still", falsche_nummer: "rot", gesperrt: "rot",
 };
 export const gruppenTitel = (g: DialerGruppe): string => DIALER_GRUPPEN.find((x) => x.key === g)?.titel ?? g;
 

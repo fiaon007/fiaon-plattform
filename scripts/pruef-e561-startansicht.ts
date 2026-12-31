@@ -110,8 +110,20 @@ gleich(b({ selbst: true }), "nicht_anrufen", "Justin ruft selbst an → nicht an
 gleich(b({ nachricht: wa, termin: termin("gebucht", "2026-12-09T16:00:00Z") }), "termin_steht", "hat geschrieben UND hat heute ein Gespräch → bleibt beim Termin (mit Hinweis)");
 ok(/bitte kurz antworten/.test(S.leadEinordnen(lead({ nachricht: wa, termin: termin("gebucht", "2026-12-09T16:00:00Z") }), jetzt, heute).grund), "… und der Satz bittet um eine kurze Antwort");
 gleich(b({ status: "termin" }), "neu", "Karte auf „Termin“, aber kein Termin im Kalender → zurück in die Arbeit (nie still verschwunden)");
+// E-692 (31.12.2026), vorher → nachher: jeder neue Lead stand zum Anrufen da → zuerst seine Prüfung per E-Mail und WhatsApp.
+const laeuft = { bis: "2026-12-30", vorbereitung: false, hilfe: false };
+gleich([b({ pruefung: laeuft }), S.leadEinordnen(lead({ pruefung: laeuft }), jetzt, heute).grund], ["pruefung", "Prüfung läuft: E-Mail und WhatsApp bis 30.12."], "E-692: seine Prüfung läuft → ruhige Gruppe, der Satz sagt bis wann");
+gleich([b({ pruefung: null }), b({ pruefung: { ...laeuft, hilfe: true } })], ["neu", "neu"], "E-692 Gegenprobe: ohne laufende Prüfung oder mit wartender Aufgabe → bleibt bei den neuen Leads");
+gleich([b({ pruefung: laeuft, hatAngebot: true }), b({ hatAngebot: true }), b({ pruefung: laeuft, hatAngebot: true, nachricht: wa })], ["pruefung", "angebot", "angebot"], "E-692: läuft die Prüfung hinter dem Angebot noch → ruhig; sonst (oder wenn er schreibt) wie bisher beim Angebot");
+gleich([b({ pruefung: laeuft, nachricht: wa }), b({ pruefung: laeuft, rueckrufUm: "2026-12-09T08:00:00Z" }), b({ pruefung: laeuft, termin: termin("gebucht", "2026-12-09T16:00:00Z") })], ["wartet", "rueckruf", "termin_steht"], "E-692: Nachricht, fälliger Rückruf und gebuchtes Gespräch gehen vor");
+gleich([b({ pruefung: laeuft, termin: termin("abgesagt", "2026-12-03T08:00:00Z") }), b({ pruefung: laeuft, anrufe: 3, erreicht: false }), b({ pruefung: laeuft, wiedervorlage: "2026-12-01" })], ["pruefung", "pruefung", "pruefung"], "E-692: Absage, alte Versuche und alte Wiedervorlage bringen ihn nicht zurück, solange die Prüfung läuft");
+gleich([b({ pruefung: laeuft, hatAuftrag: true }), b({ pruefung: laeuft, status: "kein_interesse" }), b({ pruefung: laeuft, abgesagt: true })], ["kunde", "aus", "nicht_anrufen"], "E-692: Kunde, kein Interesse und schriftliche Absage bleiben, wie sie sind");
+const rufWunsch = { am: "2026-12-09T07:30:00Z", zeit: "ab 17 Uhr" };
+gleich([b({ rufWunsch }), b({ rufWunsch, pruefung: laeuft }), b({ rufWunsch, hatAngebot: true }), b({ rufWunsch, wiedervorlage: "2026-12-20" })], ["rueckruf", "rueckruf", "rueckruf", "rueckruf"], "E-692: er bittet um einen Anruf → oben bei „Warten auf dich“, egal wie weit er ist");
+gleich(S.leadEinordnen(lead({ rufWunsch }), jetzt, heute).grund, "Möchte angerufen werden (heute, 08:30) – am liebsten: ab 17 Uhr.", "… und der Satz nennt seine Wunschzeit");
+ok(/Seine Prüfung ist abgelaufen/.test(S.leadEinordnen(lead({ pruefungVorbei: true }), jetzt, heute).grund) && b({ pruefungVorbei: true }) === "neu", "E-692: Prüfung ungestartet abgelaufen → er steht wieder da, mit Hinweis");
 gleich(S.VERTRIEB_ARBEIT, ["wartet", "rueckruf", "neu", "geplatzt", "nachfassen"], "Reihenfolge des Tages im Vertrieb");
-const alleBloecke = new Set(["wartet", "rueckruf", "neu", "geplatzt", "nachfassen", "spaeter", "ruhen", "nicht_anrufen", "termin_steht", "ergebnis_fehlt", "ohne_angebot", "angebot", "kunde", "aus"]);
+const alleBloecke = new Set(["wartet", "rueckruf", "pruefung" /* E-692 */, "neu", "geplatzt", "nachfassen", "spaeter", "ruhen", "nicht_anrufen", "termin_steht", "ergebnis_fehlt", "ohne_angebot", "angebot", "kunde", "aus"]);
 ok([{}, { anrufe: 3 }, { hatAuftrag: true }, { abgesagt: true }, { termin: termin("gebucht", "2027-01-01T10:00:00Z") }].every((x) => alleBloecke.has(b(x as any))), "jeder Lead landet in genau einem bekannten Block");
 // E-576 (17.12.2026), vorher → nachher: „Österreich-Hinweis aus Land oder Vorwahl (E-488)“ und „Österreich: nur den Termin vereinbaren –
 // nichts zu Kapital, Konto oder Karte“ → kein Länder-Hinweis mehr (Justin 16.12.: „Österreich FMA Regel löschen und behandeln wie jeden

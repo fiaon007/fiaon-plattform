@@ -14,6 +14,7 @@ import type { WebsiteKandidat, SuchLinks } from "./fiaon-lead-website";
 import { istFeiertag } from "./fiaon-feiertage";
 import { GESPRAECH_LAEUFT_MIN, startTageZwischen, startTagPlus } from "./fiaon-global-start";
 import { RUECKRUF_ZEITEN, rueckrufLesen } from "./fiaon-lead-takt";
+import { istRuhig, pruefTagKurz, pruefungLaeuftSatz, type LaufendePruefung } from "./fiaon-lead-ohne-anruf";
 
 /** So steht es unter `erledigt`, sobald der Mail-Entwurf in Gmail liegt — Server und Seite erkennen daran, dass er nicht noch einmal nötig ist. */
 export const DIALER_MAIL_LIEGT = "Mail-Entwurf liegt in js@";
@@ -23,7 +24,7 @@ export type DialerKey = `k${number}` | `a${number}`;
 
 export type DialerGruppe =
   | "rueckruf" | "neu" | "angebot" | "abgelaufen" | "geplatzt" | "interesse" | "nicht_erreicht"  // zum Anrufen
-  | "eingereicht" | "termin" | "schriftlich" | "kunde" | "abgelehnt" | "falsche_nummer" | "gesperrt"; // nur zum Nachsehen
+  | "pruefung" | "eingereicht" | "termin" | "schriftlich" | "kunde" | "abgelehnt" | "falsche_nummer" | "gesperrt"; // nur zum Nachsehen
 
 export interface DialerGruppeInfo {
   key: DialerGruppe;
@@ -36,13 +37,15 @@ export interface DialerGruppeInfo {
 
 /** Die Reihenfolge hier IST die Reihenfolge zum Anrufen (Justin: neue zuerst, dann Angebot draußen, dann abgelaufen …). */
 export const DIALER_GRUPPEN: readonly DialerGruppeInfo[] = [
-  { key: "rueckruf", titel: "Rückruf", satz: "Zugesagt oder der Lead hat geschrieben.", anrufbar: true },
+  { key: "rueckruf", titel: "Rückruf", satz: "Zugesagt, gewünscht oder der Lead hat geschrieben.", anrufbar: true },
   { key: "neu", titel: "Neu", satz: "Noch nie kontaktiert, neueste zuerst.", anrufbar: true },
   { key: "angebot", titel: "Angebot draußen", satz: "Gültig, noch nicht angenommen.", anrufbar: true },
   { key: "abgelaufen", titel: "Angebot abgelaufen", satz: "Verlängern oder neu ansetzen.", anrufbar: true },
   { key: "geplatzt", titel: "Termin geplatzt", satz: "Verpasst, abgesagt oder ohne Ergebnis.", anrufbar: true },
   { key: "interesse", titel: "Interesse", satz: "Gesprochen, aber noch kein Angebot.", anrufbar: true },
   { key: "nicht_erreicht", titel: "Nicht erreicht", satz: "Schon versucht, noch kein Gespräch.", anrufbar: true },
+  // E-692 (31.12.2026): die ruhige Gruppe. Wer Hilfe möchte, schreibt oder einen Rückruf zugesagt bekam, steht weiter oben in der Reihe.
+  { key: "pruefung", titel: "Prüfung läuft", satz: "E-Mail und WhatsApp führen den Lead, kein Anruf nötig.", anrufbar: false },
   { key: "eingereicht", titel: "Bei dir zur Prüfung", satz: "Unterschrieben, wartet auf deine Annahme.", anrufbar: false },
   { key: "termin", titel: "Termin steht", satz: "Gespräch ist gebucht.", anrufbar: false },
   { key: "schriftlich", titel: "Lieber schriftlich", satz: "Wollte Mail oder WhatsApp statt Anruf.", anrufbar: false },
@@ -114,8 +117,18 @@ export interface DialerLage {
   nachrichtOffen: { am: string; kanal: "whatsapp" | "mail"; text: string | null } | null;
   /** „Justin ruft selbst an“ geklickt und seither kein Anruf. */
   selbstVorgemerkt: boolean;
+  /**
+   * E-692: Er hat ausdrücklich um einen Anruf gebeten (Rückruf-Bitte über seinen Link, „lieber telefonieren“ auf WhatsApp), und seither hat sich
+   * niemand gemeldet. `zeit` = seine Wunschzeit in seinen Worten. Dafür gibt es die Anrufe noch, also steht er oben.
+   */
+  rufWunsch?: { am: string; zeit: string | null } | null;
   wunschweg: "mail" | "whatsapp" | "telefon" | null;
   eingangAm: string;
+  /**
+   * E-692: Seine Prüfung läuft noch, E-Mail und WhatsApp erinnern ihn (server/lib/fiaon-lead-ohne-anruf.ts › pruefungenLesen). `hilfe` = zu ihm
+   * wartet eine Aufgabe, dann bleibt er in der Reihe. Leer = keine laufende Prüfung (oder der Schalter lead_anruf_neu_an ist an).
+   */
+  pruefung?: Pick<LaufendePruefung, "bis" | "vorbereitung" | "hilfe"> | null;
 }
 
 export interface DialerUrteil {
@@ -279,10 +292,11 @@ export interface AnrufAbgelehntDetail { grund: string; firmaId: number | null; a
 //    2 kunde           Auftrag, angenommenes Angebot oder Karte auf Antrag/Kunde
 //    3 falsche_nummer  4 abgelehnt (außer: danach kam ein neues Angebot oder eine Nachricht)
 //    5 eingereicht     6 termin (steht noch bevor)
-//    7 rueckruf        Nachricht ohne Antwort, fälliger Rückruf, „ich rufe selbst an“
-//    8 angebot         9 abgelaufen
-//   10 geplatzt       11 interesse (gesprochen, kein Angebot)
-//   12 neu            13 schriftlich   14 nicht_erreicht (der Rest)
+//    7 rueckruf        Nachricht ohne Antwort, fälliger Rückruf, seine Bitte um einen Anruf (E-692), „ich rufe selbst an“
+//    8 pruefung        seine Prüfung läuft per E-Mail und WhatsApp, und niemand wartet auf uns (E-692, 31.12.2026)
+//    9 angebot        10 abgelaufen
+//   11 geplatzt       12 interesse (gesprochen, kein Angebot)
+//   13 neu            14 schriftlich   15 nicht_erreicht (der Rest)
 //
 // Eine fällige Wiedervorlage ist KEINE Gruppe: Sie träfe fast jede Karte. Sie entscheidet nur über „dran“.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -428,7 +442,7 @@ function absageUeberholt(l: DialerLage, heute: string): boolean {
   const neinAm = zeitMs(l.letztesKeinInteresseAm);
   if (neinAm === null) return false;
   const danach = (roh: string | null | undefined): boolean => (zeitMs(roh) ?? 0) > neinAm;
-  return danach(l.nachrichtOffen?.am) || l.angebote.some((a) => (angebotGueltig(a, heute) || angebotVorbei(a, heute)) && danach(a.erstelltAm));
+  return danach(l.nachrichtOffen?.am) || danach(l.rufWunsch?.am) || l.angebote.some((a) => (angebotGueltig(a, heute) || angebotVorbei(a, heute)) && danach(a.erstelltAm));
 }
 
 /** Wollte er es lieber schriftlich — und hat noch niemand mit ihm gesprochen? */
@@ -454,7 +468,10 @@ function gruppeBestimmen(l: DialerLage, jetzt: Date, heute: string): DialerGrupp
   if (stehtBevor(l.termin, jetzt)) return "termin";
 
   const rueckruf = rueckrufLage(l);
-  if (l.nachrichtOffen || (rueckruf && rueckruf.tag <= heute) || l.selbstVorgemerkt) return "rueckruf";
+  if (l.nachrichtOffen || (rueckruf && rueckruf.tag <= heute) || l.rufWunsch || l.selbstVorgemerkt) return "rueckruf";
+  // E-692 (31.12.2026), vorher → nachher: jeder Lead stand sofort zum Anrufen bereit → zuerst die Prüfung, ein Anruf nur bei Hilfe-Wunsch. Endet
+  // die Prüfung ohne Abschluss, gilt wieder die Regel darunter: Der Lead taucht von selbst wieder auf.
+  if (istRuhig(l.pruefung)) return "pruefung";
   if (l.angebote.some((a) => angebotGueltig(a, heute))) return "angebot";
   if (l.angebote.some((a) => angebotVorbei(a, heute))) return "abgelaufen";
   // Alles, was nicht „erledigt“ ist und nicht mehr bevorsteht: verpasst, abgesagt oder gebucht ohne Ergebnis. Hat an einem späteren Tag jemand
@@ -522,6 +539,12 @@ function standNachAnruf(l: DialerLage, heute: string, nurNach: number | null = n
   return wort ? `zuletzt ${vergangen(berlinTag(v.am), heute)} ${wort}` : "";
 }
 
+/** „Prüfung läuft bis 14.01.“ — für Leads, die in der Reihe stehen, obwohl ihre Prüfung läuft (jemand wartet auf uns). "" = keine Prüfung. */
+const pruefungKurz = (p: DialerLage["pruefung"]): string =>
+  !p ? "" : p.vorbereitung ? "seine Prüfung entsteht gerade" : p.bis ? `Prüfung läuft bis ${pruefTagKurz(p.bis)}` : "Prüfung läuft";
+/** In diesen Gruppen gehört der Hinweis auf die laufende Prüfung dazu: Sonst fängt am Telefon jemand bei null an. */
+const MIT_PRUEFUNG: readonly DialerGruppe[] = ["neu", "nicht_erreicht", "interesse", "geplatzt"];
+
 function standBauen(l: DialerLage, gruppe: DialerGruppe, ruht: boolean, jetzt: Date, heute: string): string {
   const v = letzterVersuch(l);
   switch (gruppe) {
@@ -549,6 +572,13 @@ function standBauen(l: DialerLage, gruppe: DialerGruppe, ruht: boolean, jetzt: D
       return teileSatz(laeuft ? `Gespräch läuft gerade, seit ${uhrzeit(beginn)}` : `Gespräch gebucht für ${wann}`, l.nachrichtOffen && `hat ${vergangenMitUhr(l.nachrichtOffen.am, heute)} geschrieben`);
     }
     case "rueckruf": return standRueckruf(l, heute);
+    case "pruefung": {
+      const r = rueckrufLage(l), offen = l.angebote.filter((a) => angebotGueltig(a, heute));
+      return teileSatz(
+        pruefungLaeuftSatz(l.pruefung ?? { bis: null }), r && `Rückruf zugesagt für ${kommend(r.tag, heute)}${r.uhr ? ` ${r.uhr}` : ""}`,
+        offen.length > 0 && geoeffnetText(offen, heute, "noch nicht geöffnet"), standNachAnruf(l, heute),
+      );
+    }
     case "angebot": return standAngebot(l, heute);
     case "abgelaufen": { const a = zuletztAbgelaufen(l, heute); return a ? standAbgelaufen(l, a, heute) : "Angebot abgelaufen"; }
     case "geplatzt": {
@@ -591,7 +621,8 @@ function standRueckruf(l: DialerLage, heute: string): string {
   const gueltig = l.angebote.filter((a) => angebotGueltig(a, heute));
   const vorbei = zuletztAbgelaufen(l, heute);
   const erstes = gueltig.map(ablauf).sort()[0];
-  const dazu = erstes ? (erstes === "9999-12-31" ? "Angebot draußen" : `Angebot gültig bis ${kommend(erstes, heute)}`) : vorbei?.gueltigBis ? `Angebot ${vergangen(vorbei.gueltigBis, heute)} abgelaufen` : "";
+  // E-692: Läuft seine Prüfung, ist sie das Thema — „Angebot“ hieße dieselbe Seite nur unter altem Namen.
+  const dazu = l.pruefung ? pruefungKurz(l.pruefung) : erstes ? (erstes === "9999-12-31" ? "Angebot draußen" : `Angebot gültig bis ${kommend(erstes, heute)}`) : vorbei?.gueltigBis ? `Angebot ${vergangen(vorbei.gueltigBis, heute)} abgelaufen` : "";
 
   const rueckruf = rueckrufLage(l);
   const zugesagt = rueckruf && rueckruf.tag <= heute
@@ -604,6 +635,7 @@ function standRueckruf(l: DialerLage, heute: string): string {
     return `${teileSatz(`Hat ${vergangenMitUhr(n.am, heute)} ${n.kanal === "whatsapp" ? "per WhatsApp" : "per Mail"} geschrieben`, zugesagt, dazu, frueheresNein(l, heute))}${zitat}`;
   }
   if (zugesagt) return teileSatz(zugesagt, dazu, !dazu && l.wunschweg === "mail" && !l.jeErreicht && "wollte lieber E-Mail");
+  if (l.rufWunsch) return teileSatz(`Möchte angerufen werden, gesagt ${vergangenMitUhr(l.rufWunsch.am, heute)}`, l.rufWunsch.zeit && `am liebsten: ${kuerzen(l.rufWunsch.zeit, 40)}`, dazu, frueheresNein(l, heute));
   return teileSatz("Du wolltest selbst anrufen", berlinTag(l.eingangAm) && `gemeldet ${vergangenMitUhr(l.eingangAm, heute)}`, dazu);
 }
 
@@ -616,14 +648,14 @@ function dranBestimmen(l: DialerLage, gruppe: DialerGruppe, jetzt: Date, heute: 
   if (!istAnrufbar(gruppe)) return { dran: false, wiederAm: null };
   // Mit ihm ist gesprochen, nur das Ergebnis fehlt: Er kommt nicht noch einmal an die Reihe, solange Justin es nicht eingetragen hat (das Gespräch
   // steht oben unter „wartet auf dich“). Schreibt er danach, zählt die Nachricht.
-  if (offenesGespraech(l) && !l.nachrichtOffen) return { dran: false, wiederAm: null };
+  if (offenesGespraech(l) && !l.nachrichtOffen && !l.rufWunsch) return { dran: false, wiederAm: null };
   const wieder = (tag: string, uhr: string | null): string => {
     const n = startTageZwischen(heute, tag);
     return `Wieder dran ${n === 0 ? "heute" : n === 1 ? "morgen" : `am ${mitWochentag(tag, heute)}`}${uhr ? ` um ${uhr}` : ""}`;
   };
   const rueckruf = rueckrufLage(l);
   if (gruppe === "rueckruf") {
-    if (l.nachrichtOffen || l.selbstVorgemerkt) return { dran: true, wiederAm: null };
+    if (l.nachrichtOffen || l.rufWunsch || l.selbstVorgemerkt) return { dran: true, wiederAm: null };
     // Zugesagt ist 16:00, nicht 10:00: Bis kurz vorher überspringt ihn die Reihe.
     const zuFrueh = !!rueckruf && rueckruf.ms !== null && rueckruf.ms - jetzt.getTime() > DIALER_RUECKRUF_VORLAUF_MIN * 60_000;
     return zuFrueh ? { dran: false, wiederAm: wieder(heute, rueckruf!.uhr) } : { dran: true, wiederAm: null };
@@ -649,11 +681,11 @@ function rangBestimmen(l: DialerLage, gruppe: DialerGruppe, jetzt: Date, heute: 
       const zuFrueh = heuteMitUhr && r!.ms! - jetzt.getTime() > DIALER_RUECKRUF_VORLAUF_MIN * 60_000;
       // Zuerst die Zusage von heute, deren Zeit da ist; dann, was zuletzt hereinkam; am Ende, was erst später am Tag dran ist.
       if (heuteMitUhr && !zuFrueh) return r!.ms! - BLOCK;
-      if (zuFrueh && !l.nachrichtOffen && !l.selbstVorgemerkt) return BLOCK + r!.ms!;
+      if (zuFrueh && !l.nachrichtOffen && !l.rufWunsch && !l.selbstVorgemerkt) return BLOCK + r!.ms!;
       const faelligSeit = r && r.tag <= heute ? r.ms ?? tagMitte(r.tag) : 0;
-      return -Math.max(faelligSeit, zeitMs(l.nachrichtOffen?.am) ?? 0, l.selbstVorgemerkt ? zeitMs(l.eingangAm) ?? 0 : 0);
+      return -Math.max(faelligSeit, zeitMs(l.nachrichtOffen?.am) ?? 0, zeitMs(l.rufWunsch?.am) ?? 0, l.selbstVorgemerkt ? zeitMs(l.eingangAm) ?? 0 : 0);
     }
-    case "neu": return neuesteZuerst(l.eingangAm);
+    case "neu": case "pruefung": return neuesteZuerst(l.eingangAm);
     case "angebot": {
       const gueltig = l.angebote.filter((a) => angebotGueltig(a, heute));
       const erstes = gueltig.map(ablauf).sort()[0] ?? "9999-12-31";
@@ -685,7 +717,7 @@ export function dialerEinordnen(lage: DialerLage, jetzt: Date, heute: string): D
   const ruht = gruppe === "nicht_erreicht" && !lage.jeErreicht && lage.anrufe >= DIALER_VERSUCHE_RUHT;
   const dran = dranBestimmen(lage, gruppe, jetzt, heute);
   const offen = istAnrufbar(gruppe) ? offenesGespraech(lage) : null;
-  const sonst = standBauen(lage, gruppe, ruht, jetzt, heute);
+  const sonst = teileSatz(standBauen(lage, gruppe, ruht, jetzt, heute), MIT_PRUEFUNG.includes(gruppe) && pruefungKurz(lage.pruefung));
   const ohneErgebnis = offen ? `${gross(vergangenMitUhr(offen.am, heute))} angerufen, Ergebnis fehlt` : "";
   const rueckruf = gruppe === "rueckruf" && dran.dran ? rueckrufLage(lage) : null;
   return {
@@ -712,7 +744,7 @@ export function dialerSortieren<Z extends Pick<DialerZeile, "key" | "gruppe" | "
     || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
 
-/** Die Zahlen am Gruppen-Filter — alle vierzehn, auch die leeren. Die Summe ist immer die Zahl der Zeilen. Rein. */
+/** Die Zahlen am Gruppen-Filter — alle fünfzehn, auch die leeren. Die Summe ist immer die Zahl der Zeilen. Rein. */
 export function dialerGruppenZaehlen(zeilen: readonly Pick<DialerZeile, "gruppe" | "dran">[]): DialerListe["gruppen"] {
   return DIALER_GRUPPEN.map((g) => {
     const meine = zeilen.filter((z) => z.gruppe === g.key);
@@ -773,6 +805,7 @@ export function dialerEinstieg(ein: { lage: DialerLage; urteil: DialerUrteil; na
       if (n) return sage(`Sie haben uns ${tagWort(n.am)} ${n.kanal === "whatsapp" ? "per WhatsApp" : "per Mail"} geschrieben, und ich melde mich jetzt direkt`);
       const r = rueckrufLage(l);
       if (r) return sage(`wir hatten für ${fuerTag(l.rueckrufUm ?? r.tag)}${r.uhr ? ` um ${r.uhr} Uhr` : ""} einen Rückruf vereinbart`);
+      if (l.rufWunsch) return sage(`Sie haben${tagWort(l.rufWunsch.am) ? ` ${tagWort(l.rufWunsch.am)}` : ""} um einen Anruf gebeten, und ich helfe Ihnen jetzt gern direkt weiter`);
       return sage(mitVorhaben);
     }
     case "neu": return sage(mitVorhaben);
@@ -797,6 +830,8 @@ export function dialerEinstieg(ein: { lage: DialerLage; urteil: DialerUrteil; na
       return sage("wir haben schon miteinander gesprochen, und daran möchte ich anknüpfen");
     }
     case "nicht_erreicht": return l.jeErreicht ? sage("wir haben schon einmal miteinander telefoniert") : sage(`${mitVorhaben}, und am Telefon haben wir uns bisher nicht erreicht`);
+    case "pruefung": return l.pruefung?.vorbereitung ? "Kein Anruf nötig: Seine Prüfung wird gerade vorbereitet und kommt per E-Mail."
+      : "Kein Anruf nötig: E-Mail und WhatsApp führen ihn durch die Prüfung. Rufst du trotzdem an, frag ihn, wo er Hilfe braucht.";
     case "eingereicht": return "Hat unterschrieben: Die Annahme liegt bei dir.";
     case "termin": return sage(`unser Gespräch ist für ${fuerTag(l.termin?.beginn)}${mitUhr(l.termin?.beginn ?? "")} eingetragen`);
     case "schriftlich": return `Bitte schreiben statt anrufen: Er hat ${l.wunschweg === "whatsapp" ? "WhatsApp" : "E-Mail"} gewählt.`;

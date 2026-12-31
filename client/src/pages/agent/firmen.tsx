@@ -246,8 +246,8 @@ const GLOBAL_EREIGNIS: Record<string, string> = {
   termin_gebucht: "FIAON Global — Erstgespräch gebucht",
   // E-692 (31.12.2026): vorher „bittet um einen Anruf“ — ein neuer Lead bekommt jetzt zuerst seine Prüfung; ob er angerufen werden möchte, steht in der Zeile.
   anfrage: "FIAON Global — neue Anfrage",
-  // E-692: Unsere Nachrichten erreichen ihn nicht — das Sicherheitsnetz hat die Aufgabe zum Anrufen angelegt.
-  netz: "FIAON Global — Kontaktweg klären",
+  // E-692: Er bekommt keine eigene Prüfungsseite, oder unsere Nachrichten erreichen ihn nicht — dann gibt es doch eine Aufgabe zum Anrufen.
+  anruf_noetig: "FIAON Global — Anruf nötig",
   termin_abgesagt: "FIAON Global — Gespräch abgesagt",
   gespraech_gefuehrt: "FIAON Global — Erstgespräch geführt",
   gespraech_nicht_zustande: "FIAON Global — Gespräch kam nicht zustande",
@@ -349,6 +349,8 @@ const J_FELD: Record<string, string> = { erzaehlt: "text", einschaetzung: "einsc
 const RUNDGANG_ZIEL = { ring: "fk-ring", liste: "fk-liste", karte: "fk-karte", termin: "fk-justin-knopf" } as const;
 /** Ton einer Marke → Farbpunkt (Farbe nur als kleiner Punkt; „blau“ ist dort ein Graphit-Punkt). */
 const PUNKT: Record<string, string> = { gut: "gruen", warte: "warn", blau: "blau", still: "still", rot: "rot" };
+/** E-692 (31.12.2026): was „Prüfung läuft“ in der Liste heißt. */
+const PRUEFUNG_LAEUFT_HINWEIS = "E-Mail und WhatsApp führen ihn durch seine Prüfung. Du musst nicht anrufen. Möchte er Hilfe, bekommst du eine Aufgabe.";
 /** Was ein Reiter zeigt — in einem Satz unter der Suche. */
 const FILTER_SATZ: Record<string, string> = {
   arbeit: "zuerst fällige Rückrufe, dann neue Firmen",
@@ -1228,7 +1230,7 @@ function FirmenInnen() {
                     <li key={f.id}>
                       <button type="button" id={`r-firmen-z-${f.id}`} className={`on-zeile r-firmen-zeile${an ? " an" : ""}`} aria-current={an ? "true" : undefined}
                               style={{ ["--i" as any]: Math.min(i, 14) }} onClick={() => void oeffnen(f)}>
-                        <i className={`on-punkt-farbe ${f.kontakt_gesperrt ? "rot" : rr ? rueckrufPunkt(f.rueckruf_um) : PUNKT[ton] ?? "still"}`} aria-hidden="true" />
+                        <i className={`on-punkt-farbe ${f.kontakt_gesperrt ? "rot" : rr ? rueckrufPunkt(f.rueckruf_um) : f.pruefung_laeuft && f.status !== "termin" ? "gruen" : PUNKT[ton] ?? "still"}`} aria-hidden="true" />
                         <span className="on-zeile-text fk-liste-wer"><b>{firmaAnzeige(f)}</b><small>{(() => {
                           // E-516: Den echten Namen aus der Anfrage zeigen, wenn die Karte nur „GmbH“, „Selbständig“ o. Ä. heißt.
                           const zweiter = zweiterName(firmaAnzeige(f), f.mappe_firma);
@@ -1239,6 +1241,9 @@ function FirmenInnen() {
                         {/* E-580: „Nicht mehr kontaktieren“ geht vor jeden Status (in „Jetzt dran“ stehen Gesperrte gar nicht). */}
                         {f.kontakt_gesperrt
                           ? <span className="on-zeile-meta" data-fiaon="kontakt-sperre-zeile" title={KONTAKT_SPERRE_WORTE.marke}>{KONTAKT_SPERRE_WORTE.markeKurz}</span>
+                          : f.pruefung_laeuft && !rr && f.status !== "termin"
+                          // E-692: E-Mail und WhatsApp führen ihn durch seine Prüfung — kein Anruf nötig.
+                          ? <span className="on-zeile-meta" title={PRUEFUNG_LAEUFT_HINWEIS}>Prüfung läuft</span>
                           : <span className="on-zeile-meta">{rr && rr.includes(",") ? <span className="r-firmen-rr"><span>Rückruf</span><span>{rr.replace(/^Rückruf /, "")}</span></span> : (rr ?? st)}</span>}
                       </button>
                     </li>
@@ -1250,6 +1255,8 @@ function FirmenInnen() {
                       ? <p className="r-firmen-leise">Keine Firma passt zu „{suche.trim()}“ — gesucht in Firma, Ansprechpartner, Person, E-Mail, Website, Ort, Branche, Nummer und Firma aus der Anfrage.</p>
                       : <Leer titel={filter === "arbeit" ? "Gerade ist niemand dran." : filter === "meine" ? "Dir ist noch keine Firma zugeteilt." : "Noch keine Firmen da."}
                               text={filter === "alle" ? "Neue Anfragen kommen von selbst. Für die Kaltakquise fügst du eine Liste ein."
+                                : filter === "arbeit" && Number(zahlen.in_pruefung || 0) > 0
+                                ? `${Number(zahlen.in_pruefung) === 1 ? "Ein Lead ist" : `${Number(zahlen.in_pruefung)} Leads sind`} gerade in der Prüfung: E-Mail und WhatsApp führen sie von selbst. Möchte jemand Hilfe, steht er hier. Alle findest du unter „Alle“.`
                                 : "Hier stehen nur deine und freie Firmen. Alle anderen findest du unter „Alle“. Für die Kaltakquise fügst du eine Liste ein."}
                               knopf={<span className="r-firmen-leer-knoepfe">
                                 {filter !== "alle" && <button type="button" className="on-knopf" onClick={() => setFilter("alle")}>Alle Firmen zeigen</button>}

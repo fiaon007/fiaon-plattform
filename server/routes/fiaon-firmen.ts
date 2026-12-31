@@ -402,6 +402,10 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
     const { kontaktSperreBereit, kontaktSperreSql } = await import("../lib/fiaon-kontakt-sperre");
     const sperreDa = await kontaktSperreBereit().then(() => true).catch((e) => { console.error("[FIRMEN] Kontakt-Sperre nicht lesbar:", String(e).slice(0, 160)); return false; });
     const gesperrtSql = sperreDa ? kontaktSperreSql({ firma: "f.id", person: "f.person_id", email: "f.email", telefon: "f.telefon" }) : "FALSE";
+    // E-692 (31.12.2026), vorher → nachher: jeder neue Lead stand sofort in „Jetzt dran“ → zuerst die Prüfung: Wen E-Mail und WhatsApp gerade führen,
+    // der steht nur unter „Meine“ und „Alle“ (Marke „Prüfung läuft“). Ein fälliger Rückruf und ein gebuchtes Gespräch gehen vor.
+    const ruhig = await (await import("../lib/fiaon-lead-ohne-anruf")).ruhigeFirmen();
+    const rueckrufFaellig = `(f.rueckruf_um IS NOT NULL AND (f.rueckruf_um AT TIME ZONE 'Europe/Berlin')::date <= ${HEUTE_BERLIN})`;
 
     // Arbeit = was JETZT dran ist: fällige Wiedervorlagen zuerst, dann Neues.
     // „Kein Interesse"/ungültig/Antrag sind raus; fremd zugeteilte auch.
@@ -413,7 +417,8 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
       SELECT f.*, x.mappe_firma, ${gesperrtSql} AS kontakt_gesperrt,
              (SELECT split_part(ra.name, ' ', 1) FROM fiaon_agents ra WHERE ra.id = f.rueckruf_agent_id) AS rueckruf_von,
              (SELECT COUNT(*)::int FROM fiaon_firmen_log l WHERE l.firma_id = f.id AND l.art = 'anruf') AS anrufe,
-             (SELECT MAX(l.created_at) FROM fiaon_firmen_log l WHERE l.firma_id = f.id) AS letzte_bewegung
+             (SELECT MAX(l.created_at) FROM fiaon_firmen_log l WHERE l.firma_id = f.id) AS letzte_bewegung,
+             (f.id = ANY($5::int[])) AS pruefung_laeuft
       FROM fiaon_firmen_leads f
       LEFT JOIN fiaon_persons p ON p.id = f.person_id
       ${mappe ? `LEFT JOIN LATERAL (
@@ -453,6 +458,7 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
             AND (f.zustaendig_agent_id IS NULL OR f.zustaendig_agent_id = $1)
             AND (f.wiedervorlage IS NULL OR f.wiedervorlage <= ${HEUTE_BERLIN})
             AND NOT ${gesperrtSql}
+            AND NOT (f.id = ANY($5::int[]) AND f.status <> 'termin' AND NOT ${rueckrufFaellig})
           )
         END
       ORDER BY (f.wiedervorlage IS NOT NULL AND f.wiedervorlage <= ${HEUTE_BERLIN}) DESC,
@@ -463,7 +469,7 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
                f.status = 'termin' DESC, f.status = 'in_arbeit' DESC,
                f.created_at ASC
       LIMIT 80
-    `, [me, suche.text, filter, suche.ziffern]);
+    `, [me, suche.text, filter, suche.ziffern, ruhig]);
 
     const [z] = (await sqlPool`
       SELECT
@@ -476,10 +482,13 @@ router.get("/agent/firmen/liste", requireAgent, async (req: AgentRequest, res: R
         (SELECT COUNT(*)::int FROM fiaon_firmen_leads WHERE status = 'neu') AS vorrat_neu,
         (SELECT COUNT(*)::int FROM fiaon_firmen_leads
           WHERE wiedervorlage IS NOT NULL AND wiedervorlage <= (NOW() AT TIME ZONE 'Europe/Berlin')::date
-            AND status NOT IN ('kein_interesse', 'ungueltig', 'antrag')) AS faellig
+            AND status NOT IN ('kein_interesse', 'ungueltig', 'antrag')
+            -- E-692: Wessen Prüfung läuft, der ist nicht fällig (außer ein zugesagter Rückruf) — dieselbe Regel wie in der Liste.
+            AND NOT (id = ANY(${ruhig}::int[]) AND status <> 'termin'
+                     AND NOT (rueckruf_um IS NOT NULL AND (rueckruf_um AT TIME ZONE 'Europe/Berlin')::date <= (NOW() AT TIME ZONE 'Europe/Berlin')::date))) AS faellig
     `) as any[];
 
-    res.json({ ok: true, firmen: zeilen, zahlen: { ...z, ziel: FIRMEN_TAGESZIEL }, sucheAlle: suche.aktiv });
+    res.json({ ok: true, firmen: zeilen, zahlen: { ...z, ziel: FIRMEN_TAGESZIEL, in_pruefung: ruhig.length }, sucheAlle: suche.aktiv });
   } catch (err) {
     console.error("[FIRMEN] liste:", err);
     res.status(500).json({ ok: false, error: "Serverfehler" });

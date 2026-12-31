@@ -78,6 +78,8 @@ export default function ChefGlobalAnrufen() {
   const inArbeit = still ? zustand.ziel?.key ?? null : null;
   const sichtbar = useMemo(() => reiheFiltern(reihe, filter, inArbeit), [reihe, filter, inArbeit]);
   const dranZahl = useMemo(() => reiheFiltern(reihe, null).length, [reihe]);
+  /** E-692: so viele Leads führen E-Mail und WhatsApp gerade durch ihre Prüfung — die leere Reihe sagt es, statt nur leer zu sein. */
+  const inPruefung = daten?.gruppen.find((g) => g.key === "pruefung")?.anzahl ?? 0;
 
   // Wer stand zuletzt unter diesem Lead? Fällt er selbst aus der Reihe (eingetragen, ein Kollege war schneller), geht es dort weiter, nicht von vorn.
   const danach = useRef<{ key: DialerKey | null; keys: DialerKey[] }>({ key: null, keys: [] });
@@ -259,7 +261,7 @@ export default function ChefGlobalAnrufen() {
             {daten && <Filterleiste gruppen={daten.gruppen} filter={filter} setzen={setFilter} dran={dranZahl} />}
             {laedt && !daten && <Geruest zeilen={8} />}
             {daten && <Reihe plaetze={sichtbar} gruppen={daten.gruppen} gewaehlt={gewaehlt} amApparat={amApparat?.key ?? null} uebersprungen={uebersprungen} waehlen={(k) => waehlen(k)}
-                             leer={filter ? "Hier ist niemand." : "Niemand ist gerade dran."} />}
+                             leer={filter ? "Hier ist niemand." : `Niemand ist gerade dran.${inPruefung ? ` ${mehrzahl(inPruefung, "Lead ist", "Leads sind")} in der Prüfung.` : ""}`} />}
             {daten && <KiSchalter an={daten.kiAllein} onGeaendert={neu} />}
           </aside>
 
@@ -268,7 +270,7 @@ export default function ChefGlobalAnrufen() {
             {meldungen}
 
             {!gewaehlt || (durch && !still && !nachZeigen) ? (
-              daten && <Durch reiheLeer={dranZahl === 0} filter={filter} uebersprungen={sichtbar.filter((p) => uebersprungen.has(p.zeile.key)).length}
+              daten && <Durch reiheLeer={dranZahl === 0} filter={filter} inPruefung={inPruefung} uebersprungen={sichtbar.filter((p) => uebersprungen.has(p.zeile.key)).length}
                               alle={() => { setFilterRoh(null); merken("cga-filter", ""); const k = naechsterLead(reiheFiltern(reihe, null), gewaehlt, uebersprungen, { jetzt: Date.now() }); if (k) waehlen(k); }}
                               nochmal={() => { setUebersprungen(new Set()); merken("cga-uebersprungen", ""); const k = naechsterLead(sichtbar, gewaehlt, new Set()) ?? sichtbar[0]?.zeile.key; if (k) { setDurch(false); waehlen(k); } }} />
             ) : !zeile ? (
@@ -305,11 +307,11 @@ export default function ChefGlobalAnrufen() {
   );
 }
 
-function Durch({ reiheLeer, filter, uebersprungen, alle, nochmal }: { reiheLeer: boolean; filter: Filter; uebersprungen: number; alle: () => void; nochmal: () => void }) {
+function Durch({ reiheLeer, filter, inPruefung, uebersprungen, alle, nochmal }: { reiheLeer: boolean; filter: Filter; inPruefung: number; uebersprungen: number; alle: () => void; nochmal: () => void }) {
   return (
     <div className="cga-durch" data-cga="leer">
       <h2>{filter && !reiheLeer ? "Diese Gruppe ist durch." : "Alles geschafft."}</h2>
-      <p>{filter && !reiheLeer ? "Weiter geht es mit der ganzen Reihe." : uebersprungen ? "Alle anderen sind angerufen." : "Gerade ist niemand dran. Neue Leads erscheinen hier von selbst."}</p>
+      <p>{filter && !reiheLeer ? "Weiter geht es mit der ganzen Reihe." : uebersprungen ? "Alle anderen sind angerufen." : `Gerade ist niemand dran. Möchte ein Lead Hilfe, erscheint er hier von selbst.${inPruefung ? ` ${mehrzahl(inPruefung, "Lead ist", "Leads sind")} gerade in der Prüfung, E-Mail und WhatsApp laufen von selbst.` : ""}`}</p>
       <div className="cga-reihe">
         {filter && !reiheLeer && <button type="button" className="cga-knopf voll" onClick={alle}>Zur ganzen Reihe</button>}
         {uebersprungen > 0 && <button type="button" className="cga-knopf" onClick={nochmal}>Übersprungene zeigen ({uebersprungen})</button>}

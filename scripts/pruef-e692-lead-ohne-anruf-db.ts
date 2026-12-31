@@ -1,0 +1,279 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// PRÜFSTAND E-692 (31.12.2026), Teil 2: LEADS NUR NOCH ÜBER E-MAIL UND WHATSAPP — der ganze Weg mit Datenbank
+//
+// Je Regel ein echter Durchlauf und die Gegenprobe: der Eingang (keine Anruf-Aufgabe, keine Lead-Meldung, keine Leiter), Hilfe-Wunsch
+// → Aufgabe, keine eigene Prüfungsseite → Aufgabe, das Sicherheitsnetz, die Absage, Dialer/Startseite/Raum Firmen, Übersicht und Wächter,
+// der Schalter in beiden Stellungen, das Aufräumen der alten Aufgaben (trocken und echt).
+//
+// Nur gegen eine örtliche Prüf-Datenbank (127.0.0.1), nur mit CRONS=aus; jeder Versand ist eine Attrappe. Nur erfundene Menschen.
+//   CRONS=aus DATABASE_URL=postgresql://…@127.0.0.1:…/…pruefstand… node_modules/.bin/tsx scripts/pruef-e692-lead-ohne-anruf-db.ts
+// Die reinen Regeln und Sätze prüft scripts/pruef-e692-lead-ohne-anruf.ts.
+// ═══════════════════════════════════════════════════════════════════════════
+import { randomBytes } from "node:crypto";
+import type { AddressInfo } from "node:net";
+
+if (!/@127\.0\.0\.1[:/].*pruefstand/.test(process.env.DATABASE_URL ?? "") || String(process.env.CRONS).toLowerCase() !== "aus") {
+  console.error("ABBRUCH: nur mit der örtlichen Prüf-Datenbank (127.0.0.1, …pruefstand…) und CRONS=aus."); process.exit(3);
+}
+// Erfundene Angaben, damit eine Prüfungsseite entstehen kann (wie pruef-pruefmail-e597). Vor den Importen: Der Motor liest sie beim Start.
+process.env.GLOBAL_VERKAUF = JSON.stringify({ an: true, buerginRegister: "PRUEF692X", buerginAktiv: true, kursUsdJeEur: 1.0711, kursDatum: "2026-12-29", team: [], tagesGrenze: 200, selbstMaxUsd: 950000 });
+
+let gut = 0, rot = 0;
+const ok = (b: unknown, t: string) => { if (b) gut++; else rot++; console.log(`${b ? "✓" : "✗ ROT"} ${t}`); };
+const gleich = (ist: unknown, soll: unknown, t: string) => ok(JSON.stringify(ist) === JSON.stringify(soll), JSON.stringify(ist) === JSON.stringify(soll) ? t : `${t} — ist ${JSON.stringify(ist)}, soll ${JSON.stringify(soll)}`);
+const abschnitt = (t: string) => console.log(`\n── ${t} ──`);
+
+const { sqlPool: q } = await import("../server/lib/db-pool");
+const G = await import("../server/lib/fiaon-global-termin"), T = await import("../server/lib/fiaon-lead-takt"), O = await import("../server/lib/fiaon-lead-ohne-anruf");
+const LP = await import("../server/lib/fiaon-global-lead-post"), LW = await import("../server/lib/fiaon-lead-weg"), SP = await import("../server/lib/fiaon-lead-selbst-pruefung");
+const E = await import("../server/lib/fiaon-pruef-erinnerung"), D = await import("../server/lib/fiaon-lead-dossier"), MB = await import("../server/lib/fiaon-mara-business");
+const DI = await import("../server/lib/fiaon-global-dialer"), ST = await import("../server/lib/fiaon-global-start");
+const { OHNE_ANRUF_GRUND, OHNE_ANRUF_GRUND_WA } = await import("../shared/fiaon-lead-ohne-anruf");
+const { LEAD_TAKT_SCHLUESSEL: TS } = await import("../shared/fiaon-lead-takt");
+const { isoPlus, istWerktag } = await import("../shared/fiaon-global-lead-texte"), { berlinZeit } = await import("../shared/fiaon-global-lead");
+const { feiertagDE } = await import("../server/lib/fiaon-lead-takt-regeln"), { berlinZeitpunkt } = await import("../server/lib/fiaon-time");
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 0. Aufbau: Testkonten, Schalter, Attrappen
+// ═══════════════════════════════════════════════════════════════════════════
+const K = randomBytes(3).toString("hex"), DOM = `e692-${K}.example`, MELDE = `e692-${K}@fiaon.com`;
+const mail = (n: number) => `lead${n}@${DOM}`, nummer = (n: number) => `+49152${String(parseInt(K, 16) % 100000).padStart(5, "0")}${String(n).padStart(3, "0")}`;
+const setze = (k: string, v: string | null) => v === null ? q`DELETE FROM fiaon_settings WHERE key = ${k}` : q`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${k}, ${v}, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+const warte = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Was hinausginge: Lead-Meldungen, Erinnerungen und Übersichten (team), Mails aus js@ an Leads (post). */
+const team: any[] = [], post: any[] = []; let zustandBeimVersand: ((an: string) => Promise<void>) | null = null;
+T.leadTaktVersandSetzen(async (m: any) => { team.push(m); return { ok: true, messageId: `<e692-${K}-${team.length}@example.com>` }; });
+LW.leadWegVersandSetzen(async () => ({ ok: true, messageId: null })); D.dossierVersandSetzen(async () => ({ ok: true, messageId: null }));
+LP.leadPostGmailSetzen({
+  senden: async (p: string, i: any) => { await zustandBeimVersand?.(i.an); post.push({ p, ...i }); return { id: `n${Date.now()}${post.length}`, threadId: `t${Date.now()}${post.length}` }; },
+  schonGeschrieben: async () => false, gesendetSuchen: async () => null, suchen: async () => [], absender: async () => ({ name: "Justin Schwarzott", signaturHtml: "<p>Justin</p>", signaturText: "Justin" }),
+} as any);
+
+const konto = async (wer: string, rolle: string) => Number(((await q`INSERT INTO fiaon_agents (name, first_name, email, active, is_test_account, rolle) VALUES (${`Pruef ${wer}`}, ${wer}, ${`${wer.toLowerCase()}-${K}@example.com`}, TRUE, FALSE, ${rolle}) RETURNING id`) as any[])[0].id);
+const KAL = await konto("Kalender", "agent"), VERTRIEB = await konto("Vertrieb", "agent"), VERTRETUNG = await konto("Vertretung", "vertriebsleiter"), LEITUNG = await konto("Leitung", "admin");
+for (const wt of [1, 2, 3, 4, 5]) await q`INSERT INTO fiaon_agent_verfuegbarkeit (agent_id, wochentag, von, bis, aktiv) VALUES (${KAL}, ${wt}, '07:00', '20:00', TRUE)`;
+for (const [k, v] of Object.entries({
+  gruender_termin_agent_id: String(KAL), global_zustaendig_agent_id: String(VERTRIEB), global_vertretung_agent_id: String(VERTRETUNG), global_termin_pro_tag: "8", global_lead_meldung_an: MELDE, lead_mail_karte_an: "aus",
+  lead_dossier_an: "0", mara_business_an: "1", global_kalender_agent_id: null, global_lead_pro_tag: null, global_kalender_gesamt_pro_tag: null, lead_uebersicht_tag: null, [TS.taktAn]: null, [TS.meldungT1An]: null, [TS.uebersichtAn]: null, [TS.anrufNeuAn]: null,
+})) await setze(k, v);
+await (await import("../server/lib/fiaon-meta-leads")).metaTabellen(); await D.leadDossierSchema(); await LW.leadWegSchema(); await LP.leadPostSchema();
+await (await import("../server/lib/fiaon-global-gespraech")).ensureGlobalGespraechSpalten(); await (await import("../server/lib/fiaon-meta-kosten")).kostenTabelle(); await T.leadTaktBereit();
+await E.erinnerungSchema(); await E.erinnerungSchalten(true); await SP.selbstPruefungSchalten(true); await LP.leadPostSchalten("willkommen", true); await LP.leadPostSchalten("nachfass", false);
+await setze(TS.ab, new Date(Date.now() - 3_600_000).toISOString()); await setze("lead_global_mails_ab", new Date(Date.now() - 3_600_000).toISOString());
+/** Alles, was die Vorlage an Altbestand mitbringt, aus dem Blick: Hier zählen nur die eigenen Leads. */
+await q`UPDATE fiaon_anfragen SET ist_test = TRUE`; await q`DELETE FROM fiaon_pruef_erinnerung`; await q`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen' WHERE status IN ('offen', 'abgelaufen')`;
+
+const ANTW = [
+  { schluessel: "vorhaben", frage: "Was planen Sie?", antwort: "Weg zum Kapital", code: "vorhaben_1" },
+  { schluessel: "kapitalrahmen_ziel", frage: "Welchen Kapitalrahmen möchten Sie erreichen?", antwort: "100.000 $ – 250.000 $", code: "kapitalrahmen_ziel_2" },
+  { schluessel: "wann_starten", frage: "Wann möchten Sie starten?", antwort: "Sofort", code: "wann_starten_1" },
+];
+type Weg = "meta" | "website" | "whatsapp";
+/** Ein Nachname ohne Ziffern — mit Ziffer taugt er nicht für den Vertrag, dann gibt es keine Prüfungsseite. */
+const nach = (n: number) => `Muster${[...String(n)].map((z) => "abcdefghij"[Number(z)]).join("")}`;
+const kontakt = (n: number, x: { sprache?: "de" | "en"; land?: string; telefon?: string } = {}) => ({ name: `Lea ${nach(n)}`, vorname: "Lea", nachname: nach(n), firma: `Prüfwerk ${K} ${n} GmbH`, email: mail(n), telefon: x.telefon ?? nummer(n), paket: null, paketText: null, land: x.land ?? "DE", sprache: x.sprache ?? "de" });
+/** Ein neuer Lead über den echten Eingang. */
+const eingang = async (n: number, weg: Weg = "meta", x: { sprache?: "de" | "en"; land?: string; telefon?: string; wunschzeit?: string; text?: string; empfehlung?: boolean } = {}) => {
+  const r = await G.globalAnfrageAnnehmen({
+    kontakt: kontakt(n, x) as any, wunschzeit: x.wunschzeit ?? null, text: x.text ?? "Anfrage über das Formular", ip: weg === "meta" ? "meta-sofortformular" : `198.51.100.${n % 250}`, empfehlung: x.empfehlung,
+    ...(weg === "meta" ? { herkunft: { wo: "das Meta-Sofortformular (Instagram/Facebook)", quelle: "meta", autor: "Meta-Sofortformular" }, lead: { kanal: "meta" as const, antworten: ANTW as any, weg: "meta_webhook", metaErstellt: new Date().toISOString() } }
+      : weg === "whatsapp" ? { herkunft: { wo: "WhatsApp", quelle: "whatsapp", autor: "Mara (WhatsApp)" } } : {}),
+  });
+  if (weg === "meta") await q`INSERT INTO fiaon_lead_dossier (anlass, anlass_id, anfrage_id, antworten) VALUES ('anfrage', ${r.anfrageId}, ${r.anfrageId}, ${q.json(ANTW as any)}) ON CONFLICT DO NOTHING`;
+  await warte(250); // der angestoßene Vermerk (nie abgewartet)
+  return r.anfrageId;
+};
+const aufgabe = async (id: number, art = "anfrage") => ((await q`SELECT id, titel, text, status, ergebnis, zustaendig_agent_id, faellig_am::text AS faellig, link FROM fiaon_betreiber_todos WHERE schluessel = ${`global-${art}:${id}`}`) as any[])[0] ?? null;
+const karte = async (n: number) => ((await q`SELECT id, status, wiedervorlage::text AS wv, rueckruf_um FROM fiaon_firmen_leads WHERE LOWER(email) = ${mail(n)} ORDER BY id LIMIT 1`) as any[])[0] ?? null;
+const verlauf = async (n: number): Promise<any[]> => (await q`SELECT ergebnis, notiz FROM fiaon_firmen_log WHERE firma_id = ${(await karte(n))?.id ?? 0} ORDER BY id`) as any[];
+const takt = async (id: number) => ((await q`SELECT * FROM fiaon_lead_takt WHERE anfrage_id = ${id}`) as any[])[0] ?? null;
+/** Der Lead ist vor `h` Stunden gekommen (Anfrage und Takt-Zeile) — gerechnet ab `bezug`. */
+const vorStunden = async (id: number, h: number, bezug: Date = new Date()) => { const am = new Date(bezug.getTime() - h * 3_600_000); await q`UPDATE fiaon_anfragen SET created_at = ${am} WHERE id = ${id}`; await q`UPDATE fiaon_lead_takt SET eingang_am = ${am}, ohne_anruf_am = CASE WHEN ohne_anruf_am IS NULL THEN NULL ELSE ${am}::timestamptz END WHERE anfrage_id = ${id}`; };
+/** Seine Prüf-Mail geht hinaus und der Erinnerungsplan beginnt — derselbe Weg wie im Betrieb (lead_post, dann pruef_erinnerung), 21 Minuten nach dem Eingang. */
+const pruefMail = async (id: number) => { const r = await LP.willkommenSenden(id, { jetzt: new Date(Date.now() + 21 * 60_000) }); await E.erinnerungAufnehmen(new Date(Date.now() - 3_600_000).toISOString()); return r; };
+const anrufNeu = (an: boolean | null) => setze(TS.anrufNeuAn, an === null ? null : an ? "1" : "0");
+
+// Ein Werktag nach heute — für alles, was nur in der Dienstzeit läuft.
+let TAG = isoPlus(berlinZeit(new Date()).iso, 1); while (!istWerktag(TAG, feiertagDE)) TAG = isoPlus(TAG, 1);
+const um = (std: number, min = 0) => berlinZeitpunkt(TAG, std * 60 + min);
+
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("Regel 2: Neuer Lead mit eigener Prüfung → keine Anruf-Aufgabe, keine Lead-Meldung, keine Leiter");
+const L1 = await eingang(1);
+{
+  const k = await karte(1), v = await verlauf(1), t = await takt(L1);
+  gleich(await aufgabe(L1), null, "keine Aufgabe „bittet um einen Anruf“");
+  ok(k && k.status === "in_arbeit" && k.wv === null, `die Karte im Raum Firmen entsteht, ohne Wiedervorlage (${k?.status}, ${k?.wv})`);
+  ok(v.some((z) => z.ergebnis === "anfrage" && /Zuerst die Prüfung/.test(z.notiz) && /Du musst nicht anrufen/.test(z.notiz)) && !v.some((z) => /Bittet um einen Anruf/.test(z.notiz)), "der Verlauf sagt verständlich: zuerst die Prüfung, kein Anruf nötig");
+  ok(t?.t1_status === "nicht_noetig" && t.t1_grund === OHNE_ANRUF_GRUND && !!t.ohne_anruf_am && !t.anruf_ab, `der Vermerk steht an der Takt-Zeile („${t?.t1_grund}“)`);
+  { const r = await T.t1Senden(L1); ok(r.ergebnis !== "gesendet" && !team.length, `keine Lead-Meldung „bitte in 15 Minuten anrufen“ (${r.ergebnis})`); }
+  await vorStunden(L1, 2.5, um(12)); gleich([await T.eskalationenPruefen(um(12)), team.length, await aufgabe(L1, "rueckruf")], [0, 0, null], "nach 2,5 Dienststunden: keine Erinnerung, kein Rückruf für die Vertretung, keine Mail ans Team");
+  await vorStunden(L1, 0);
+}
+{
+  const r = await pruefMail(L1), m = post.find((x) => x.an === mail(1));
+  ok(r.ergebnis === "gesendet" && /Prüfung/.test(m?.betreff ?? ""), `die Prüf-Mail geht hinaus („${m?.betreff}“, ${r.ergebnis}${r.grund ? `, ${r.grund}` : ""})`);
+  gleich(await aufgabe(L1), null, "auch danach keine Anruf-Aufgabe");
+  const p = await O.pruefungZuLead({ anfrageId: L1 }); ok(p?.laeuft === true && /^\d{4}-\d{2}-\d{2}$/.test(p.bis ?? ""), `die Prüfung läuft (bis ${p?.bis})`);
+}
+{ // Meldet er sich noch einmal, bleibt es dabei.
+  const id = await eingang(1); const t = await takt(id);
+  ok(!(await aufgabe(id)) && t?.t1_status === "nicht_noetig" && (await verlauf(1)).some((z) => /noch einmal gemeldet/.test(z.notiz)), "dieselbe Person schickt das Formular noch einmal: weiter keine Aufgabe");
+  await q`UPDATE fiaon_anfragen SET ist_test = TRUE WHERE id = ${id}`;
+}
+
+abschnitt("Regel 9: Schalter „Anruf bei neuen Leads“ AN → alles wie bis 31.12.2026");
+await anrufNeu(true); team.length = 0;
+const L2 = await eingang(2);
+{
+  const a = await aufgabe(L2), k = await karte(2);
+  ok(a && /bittet um einen Anruf$/.test(a.titel) && Number(a.zustaendig_agent_id) === VERTRIEB, `die Aufgabe entsteht („${a?.titel}“)`);
+  ok(k?.status === "wiedervorlage" && !!k.wv && (await verlauf(2)).some((z) => /Bittet um einen Anruf/.test(z.notiz)), "die Karte steht auf Wiedervorlage heute, der Verlauf sagt „Bittet um einen Anruf“");
+  gleich([(await T.t1Senden(L2)).ergebnis, team.length], ["gesendet", 1], "die Lead-Meldung geht hinaus");
+  await q`UPDATE fiaon_lead_takt SET eingang_am = ${um(9)} WHERE anfrage_id = ${L2}`; await q`UPDATE fiaon_anfragen SET created_at = ${um(9)} WHERE id = ${L2}`;
+  gleich([await T.eskalationenPruefen(um(9, 15)), /LEAD WARTET SEIT 15 MIN/.test(String(team[1]?.text))], [1, true], "nach 15 Minuten die erste Erinnerung");
+  await q`UPDATE fiaon_anfragen SET created_at = NOW() WHERE id = ${L2}`; await q`UPDATE fiaon_lead_takt SET eingang_am = NOW() WHERE anfrage_id = ${L2}`;
+}
+gleich((await O.pruefungenLesen()).jeFirma.size, 0, "mit dem Schalter AN gibt es keine ruhige Gruppe");
+await anrufNeu(false);
+gleich([await O.anrufNeuAn(), (await T.taktEinstellungen()).anrufNeuAn], [false, false], "wieder AUS — Weiche und Lead-Motor lesen dasselbe");
+{ const e = await T.taktSchalten("anruf", true); const an = await O.anrufNeuAn(); await T.taktSchalten("anruf", false); await anrufNeu(null); ok(e.anrufNeuAn && an && !(await O.anrufNeuAn()), "der Knopf im Lead-Motor legt genau diesen Schalter um; ohne Wert gilt AUS"); }
+
+abschnitt("Regel 3: Will der Lead Hilfe, gibt es eine Aufgabe");
+{ // Rückruf-Bitte über seinen persönlichen Link
+  const id = await eingang(3); await pruefMail(id); gleich(await aufgabe(id), null, "vorher: keine Aufgabe");
+  const r = await LP.leadRueckrufWunsch(id, { wunschzeit: "morgen 16 Uhr", text: "Bitte rufen Sie mich an.", firma: `Prüfwerk ${K} 3 GmbH`, name: `Lea ${nach(3)}`, telefon: nummer(3), email: mail(3) });
+  const a = await aufgabe(id), t = await takt(id);
+  ok(r.ok && a?.status !== "erledigt" && /bittet um einen Rückruf — morgen 16 Uhr/.test(a?.titel ?? "") && t?.t1_status === "auftrag" && !!t.anruf_ab, `Rückruf-Bitte → Aufgabe („${a?.titel}“)`);
+  ok(new Date(t.anruf_ab).getTime() > Date.now(), "die Erinnerungen zählen ab seiner Wunschzeit, nicht ab dem Eingang");
+}
+{ const id = await eingang(4, "website", { wunschzeit: "Donnerstag 10 Uhr" }); ok(/bittet um einen Anruf/.test((await aufgabe(id))?.titel ?? "") && (await karte(4))?.status === "wiedervorlage", "Formular der Website mit Wunschzeit → Aufgabe wie bisher"); }
+{ const id = await eingang(5, "website"); ok(!!(await aufgabe(id)), "Formular der Website ohne Wunschzeit → Aufgabe (dort steht „wir melden uns persönlich“)"); }
+{ // WhatsApp: Mara führt in die Prüfung — sagt er „lieber telefonieren“, gibt es die Aufgabe.
+  await MB.mbSchema?.(); const id = await eingang(6, "whatsapp"), nr = nummer(6).replace(/\D/g, ""), t = await takt(id);
+  ok(!(await aufgabe(id)) && t?.t1_grund === OHNE_ANRUF_GRUND_WA, "schreibt er zuerst auf WhatsApp: keine Aufgabe, Mara führt ihn in die Prüfung");
+  await q`INSERT INTO fiaon_wa_global (nummer, anfrage_id, firma_id) VALUES (${nr}, ${id}, ${(await karte(6)).id}) ON CONFLICT (nummer) DO UPDATE SET anfrage_id = EXCLUDED.anfrage_id, firma_id = EXCLUDED.firma_id`;
+  await MB.wegSetzen(nr, "whatsapp", "pruefstand"); gleich(await aufgabe(id), null, "wählt er „WhatsApp“: weiter keine Aufgabe");
+  await MB.wegSetzen(nr, "telefon", "pruefstand"); ok(/möchte telefonieren/.test((await aufgabe(id))?.titel ?? ""), "wählt er „telefonieren“ → Aufgabe");
+  await MB.wegSetzen(nr, "whatsapp", "pruefstand"); await MB.wegSetzen(nr, "telefon", "pruefstand"); gleich(Number(((await q`SELECT COUNT(*)::int AS n FROM fiaon_betreiber_todos WHERE schluessel = ${`global-anfrage:${id}`}`) as any[])[0].n), 1, "zweimal gewählt: trotzdem nur eine Aufgabe");
+}
+{ const id = await eingang(7, "website", { empfehlung: true, text: "Notiz des Partners" }); ok(!!(await aufgabe(id)), "Empfehlung eines Partners → Aufgabe (die Einladung kündigt einen Anruf an)"); }
+{ const id = await eingang(8, "website", { text: "Ich bin Kundin und wurde ignoriert, man hat mir etwas versprochen, ich will mein Geld zurück, sonst Anwalt." }); const [a] = (await q`SELECT status FROM fiaon_anfragen WHERE id = ${id}`) as any[], t = await aufgabe(id); ok(a.status !== "privat" ? !!t : /^Beschwerde/.test(t?.titel ?? "") && !(await karte(8)), `Beschwerde: unverändert an die Leitung („${t?.titel}“)`); }
+
+abschnitt("Regel 4: Keine eigene Prüfungsseite möglich → Aufgabe wie bisher");
+{ const id = await eingang(10, "meta", { sprache: "en" }); ok(!!(await aufgabe(id)) && (await karte(10))?.status === "wiedervorlage", "Englisch → Aufgabe"); }
+{ const id = await eingang(11, "meta", { land: "US", telefon: "+12125550111" }); ok(!!(await aufgabe(id)), "anderes Land → Aufgabe"); }
+{ await SP.selbstPruefungSchalten(false); const id = await eingang(12); ok(!!(await aufgabe(id)), "„Leads starten ihre Prüfung selbst“ ist aus → Aufgabe"); await SP.selbstPruefungSchalten(true); }
+{ const alt = process.env.GLOBAL_VERKAUF; process.env.GLOBAL_VERKAUF = JSON.stringify({ ...JSON.parse(alt!), an: false }); const id = await eingang(13); ok(!!(await aufgabe(id)), "der Notschalter für neue Seiten ist zu → Aufgabe"); process.env.GLOBAL_VERKAUF = alt; }
+{ // Beim Eingang möglich, beim Versand nicht mehr: Die Willkommens-Mail geht hinaus — und VORHER steht die Aufgabe.
+  const id = await eingang(14); gleich(await aufgabe(id), null, "beim Eingang ist die Seite möglich: keine Aufgabe");
+  const alt = process.env.GLOBAL_VERKAUF; process.env.GLOBAL_VERKAUF = JSON.stringify({ ...JSON.parse(alt!), an: false });
+  let schonDa = false; zustandBeimVersand = async (an) => { if (an === mail(14)) schonDa = !!(await aufgabe(id)); };
+  const r = await pruefMail(id); zustandBeimVersand = null; process.env.GLOBAL_VERKAUF = alt;
+  const a = await aufgabe(id), t = await takt(id);
+  ok(r.ergebnis === "gesendet" && schonDa && /bittet um einen Anruf/.test(a?.titel ?? ""), `scheitert die Seite erst beim Versand, steht die Aufgabe schon, bevor die Willkommens-Mail hinausgeht (${r.ergebnis})`);
+  ok(!!t?.anruf_ab && t.t1_status === null && (await verlauf(14)).some((z) => z.ergebnis === "anruf_noetig"), "die Lead-Meldung folgt, der Verlauf sagt „Doch ein Anruf“");
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("Regel 5: Sicherheitsnetz — kein Lead geht verloren");
+{
+  const id = await eingang(20); gleich(await aufgabe(id), null, "ein Lead, der seine Prüf-Mail nie bekommt: zuerst keine Aufgabe");
+  await vorStunden(id, 2.9, um(12)); await O.leadNetzLauf(um(12)); gleich(await aufgabe(id), null, "nach 2 Stunden 54 Minuten: noch nichts");
+  await vorStunden(id, 3.1, um(12));
+  await vorStunden(id, 14, um(8)); await T.leadTaktLauf(um(8)); gleich(await aufgabe(id), null, "um 8 Uhr früh ruft das Netz niemanden");
+  await vorStunden(id, 3.1, um(12)); await O.leadNetzLauf(um(12)); const a = await aufgabe(id), t = await takt(id);
+  ok(/: Kontaktweg klären, bitte anrufen$/.test(a?.titel ?? "") && /^Seit 3 Stunden hat er weder seine Prüfung noch eine E-Mail oder WhatsApp/.test(a?.text ?? ""), `nach 3 Stunden: „${a?.titel}“ · ${String(a?.text ?? "").split("\n")[0]}`);
+  ok(!!t.netz_am && !!t.netz_grund && (await verlauf(20)).some((z) => z.ergebnis === "anruf_noetig" && /Kontaktweg klären/.test(z.notiz)), "der Grund steht an der Karte");
+  await q`UPDATE fiaon_betreiber_todos SET status = 'erledigt' WHERE id = ${a.id}`; await O.leadNetzLauf(um(15)); await O.leadNetzLauf(um(16)); const n = (await q`SELECT status FROM fiaon_betreiber_todos WHERE schluessel = ${`global-anfrage:${id}`}`) as any[];
+  gleich(n.map((x) => x.status), ["erledigt"], "einmalig: Ist sie erledigt, kommt sie nicht wieder und nicht doppelt");
+}
+{ const id = await eingang(21); await vorStunden(id, 3.1, um(12)); await q`INSERT INTO fiaon_whatsapp (nummer, richtung, text, created_at) VALUES (${nummer(21).replace(/\D/g, "")}, 'raus', 'Ihre Prüfung liegt bereit.', ${um(11)})`; await O.leadNetzLauf(um(12)); gleich(await aufgabe(id), null, "Gegenprobe: WhatsApp hat ihn erreicht → keine Aufgabe"); }
+{ const id = await eingang(22); await pruefMail(id); await vorStunden(id, 5, um(12)); await O.leadNetzLauf(um(12)); gleich(await aufgabe(id), null, "Gegenprobe: die Prüf-Mail ist hinaus → keine Aufgabe");
+  await q`UPDATE fiaon_mail_log SET zustellung = 'gebounct' WHERE LOWER(empfaenger) = ${mail(22)}`; await O.leadNetzLauf(um(12)); ok(/unzustellbar zurück/.test((await aufgabe(id))?.text ?? ""), "kommt sie unzustellbar zurück und gibt es kein WhatsApp → Aufgabe"); }
+{ const id = await eingang(23); await vorStunden(id, 4, um(12)); await q`UPDATE fiaon_anfragen SET ist_test = TRUE WHERE id = ${id}`; await O.leadNetzLauf(um(12)); gleich(await aufgabe(id), null, "ein Test-Lead löst nichts aus"); }
+{ const id = await eingang(24); await vorStunden(id, 3.5, um(12)); await T.leadTaktLauf(um(12)); ok(/Kontaktweg klären/.test((await aufgabe(id))?.titel ?? ""), "das Netz läuft im vorhandenen Lauf lead_takt mit (werktags 12 Uhr)"); }
+
+abschnitt("Regel 6: Absage eines Gesprächs");
+/** Ein gebuchtes Lead-Gespräch zu Lead `n`, das er danach absagt. */
+const absage = async (n: number, anfrageId: number) => {
+  const k = await karte(n), [p] = (await q`INSERT INTO fiaon_persons (person_ref, kind, first_name, last_name, company_name, primary_email, primary_phone) VALUES (${`PRUEF-E692-${K}-${n}`}, 'business', 'Lea', ${nach(n)}, ${`Prüfwerk ${K} ${n} GmbH`}, ${mail(n)}, ${nummer(n)}) RETURNING id`) as any[];
+  await q`UPDATE fiaon_firmen_leads SET person_id = ${p.id}, status = 'termin', wiedervorlage = NULL WHERE id = ${k.id}`;
+  const beginn = um(15), [t] = (await q`INSERT INTO fiaon_termine (person_id, agent_id, beginn, dauer_min, status, quelle, herkunft, storno_token, created_at, updated_at) VALUES (${p.id}, ${KAL}, ${beginn}, 30, 'gebucht', 'global', 'global_seite', ${randomBytes(24).toString("hex")}, NOW(), NOW()) RETURNING id`) as any[];
+  await q`INSERT INTO fiaon_lead_gespraech (termin_id, anfrage_id, firma_id, weg) VALUES (${t.id}, ${anfrageId}, ${k.id}, 'seite') ON CONFLICT DO NOTHING`; await q`UPDATE fiaon_anfragen SET status = 'termin' WHERE id = ${anfrageId}`;
+  await q`UPDATE fiaon_termine SET status = 'abgesagt' WHERE id = ${t.id}`; await G.globalTerminAbgesagt({ terminId: Number(t.id), personId: Number(p.id), beginn, wer: "kunde" });
+};
+{
+  const id = await eingang(30); await pruefMail(id); await absage(30, id); const k = await karte(30), v = await verlauf(30);
+  gleich([await aufgabe(id), k.status, k.wv], [null, "in_arbeit", null], "die Prüfung läuft: keine Aufgabe „neu vereinbaren“, keine Wiedervorlage");
+  ok(v.some((z) => z.ergebnis === "termin_abgesagt" && /Prüfung läuft weiter: E-Mail und WhatsApp bis \d\d\.\d\d\. Du musst nicht neu vereinbaren\./.test(z.notiz)), `nur der Vermerk im Verlauf („${v.find((z) => z.ergebnis === "termin_abgesagt")?.notiz}“)`);
+}
+{ const id = await eingang(31, "website"); const a = await aufgabe(id); await q`UPDATE fiaon_betreiber_todos SET status = 'erledigt' WHERE id = ${a.id}`; await absage(31, id); const b = await aufgabe(id), k = await karte(31); ok(b.status !== "erledigt" && k.status === "wiedervorlage" && !!k.wv, "Gegenprobe: ohne laufende Prüfung geht die Aufgabe wieder auf (neu vereinbaren)"); }
+{ await anrufNeu(true); const id = await eingang(32); await pruefMail(id); await q`UPDATE fiaon_betreiber_todos SET status = 'erledigt' WHERE schluessel = ${`global-anfrage:${id}`}`; await absage(32, id); ok((await aufgabe(id))?.status !== "erledigt" && (await karte(32)).status === "wiedervorlage", "Gegenprobe: Schalter AN → wie bis 31.12.2026"); await anrufNeu(null); await q`UPDATE fiaon_betreiber_todos SET status = 'erledigt' WHERE schluessel = ${`global-anfrage:${id}`}`; }
+
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("Regel 7: „Jetzt anrufen“, Startseite Global und Raum Firmen");
+const L40 = await eingang(40); await pruefMail(L40); const F40 = Number((await karte(40)).id);
+const wer = { id: LEITUNG, name: "Pruef Leitung" }, ich = await ST.startIch({ agentId: LEITUNG, rolle: "admin", chef: true });
+const inReihe = async (firmaId: number, jetzt = new Date()) => { const l = await DI.dialerListe(wer, { jetzt }); const z = l.zeilen.find((x: any) => Number(x.firmaId) === firmaId) as any; return { gruppe: z?.gruppe ?? null, dran: z?.dran ?? null, z, l }; };
+const block = async (firmaId: number, jetzt = new Date()) => { const l: any[] = []; const kn = (d: any) => d.bloecke.flatMap((b: any) => (b.zeilen ?? []).map((z: any) => ({ block: b.key, ...z }))); for (const z of kn(await ST.startVertrieb(LEITUNG, ich, jetzt))) if (String(z.ziel ?? "").includes(`firma=${firmaId}`) || JSON.stringify(z).includes(`firma=${firmaId}`)) l.push(z.block); return l; };
+{
+  const r = await inReihe(F40), p = (await O.pruefungenLesen()).jeFirma.get(F40);
+  ok(p && !p.hilfe && p.angebotId, "eine laufende Prüfung gehört zu seiner Karte");
+  gleich([r.gruppe, r.dran], ["pruefung", false], "Dialer: Gruppe „Prüfung läuft“, nicht dran");
+  ok(/Prüfung läuft: E-Mail und WhatsApp bis \d\d\.\d\d\./.test(JSON.stringify(r.z)), `… mit dem Satz und dem Tag („${r.z?.stand?.satz ?? r.z?.stand ?? ""}“)`);
+  gleich(await block(F40), [], "Startseite: weder „wartet auf deinen Anruf“ noch „neu“");
+  const v = await ST.startVertrieb(LEITUNG, ich); ok(/Prüfung/.test(JSON.stringify(v.bloecke)) && !v.luecken.length, `… sondern eine ruhige Zeile mit der Zahl (Lücken: ${v.luecken.join(", ") || "keine"})`);
+}
+
+// Raum Firmen über die echte Route
+const express = (await import("express")).default, cookieParser = (await import("cookie-parser")).default;
+const { signAgentToken, AGENT_COOKIE_NAME } = await import("../server/routes/fiaon-agent");
+const app = express(); app.use(express.json()); app.use(cookieParser()); app.use("/api/fiaon", (await import("../server/routes/fiaon-firmen")).default);
+const server = app.listen(0, "127.0.0.1"); await new Promise<void>((r) => server.once("listening", () => r()));
+const epoch = Number(((await q`SELECT COALESCE(session_epoch, 0) AS e FROM fiaon_agents WHERE id = ${VERTRIEB}`) as any[])[0].e);
+const liste = async (filter: string): Promise<any> => (await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/fiaon/agent/firmen/liste?filter=${filter}`, { headers: { Cookie: `${AGENT_COOKIE_NAME}=${signAgentToken(VERTRIEB, epoch)}` } })).json();
+{
+  const arbeit = await liste("arbeit"), meine = await liste("meine"), in40 = (l: any) => (l.firmen ?? []).find((f: any) => Number(f.id) === F40);
+  ok(arbeit.ok && !in40(arbeit) && in40(meine)?.pruefung_laeuft === true && Number(arbeit.zahlen?.in_pruefung) > 0, `Raum Firmen: nicht in „Jetzt dran“, unter „Meine“ mit der Marke „Prüfung läuft“ (${arbeit.zahlen?.in_pruefung} in der Prüfung)`);
+  const F31 = Number((await karte(31)).id); ok((arbeit.firmen ?? []).some((f: any) => Number(f.id) === F31), "Gegenprobe: wer auf einen Anruf wartet, steht weiter in „Jetzt dran“");
+}
+{ // Eine offene Aufgabe (er hat geantwortet) holt ihn nach oben
+  await q`INSERT INTO fiaon_betreiber_todos (titel, text, status, schluessel, bereich, zustaendig_agent_id, link) VALUES ('FIAON Global: Antwort', 'Er hat geschrieben.', 'offen', ${`global-antwort:${L40}`}, 'sonstiges', ${VERTRIEB}, ${`/agent/firmen?firma=${F40}`})`;
+  const r = await inReihe(F40), a = await liste("arbeit"); ok(r.gruppe !== "pruefung" && (a.firmen ?? []).some((f: any) => Number(f.id) === F40), `hat er geschrieben, steht er wieder oben (${r.gruppe})`);
+  await q`UPDATE fiaon_betreiber_todos SET status = 'erledigt' WHERE schluessel = ${`global-antwort:${L40}`}`; gleich((await inReihe(F40)).gruppe, "pruefung", "ist die Aufgabe erledigt, wird es wieder ruhig");
+}
+{ // Zugesagter Rückruf geht vor
+  await q`UPDATE fiaon_firmen_leads SET rueckruf_um = ${new Date(Date.now() - 600_000)}, rueckruf_agent_id = ${VERTRIEB}, status = 'wiedervorlage', wiedervorlage = (NOW() AT TIME ZONE 'Europe/Berlin')::date WHERE id = ${F40}`;
+  const r = await inReihe(F40), a = await liste("arbeit"); ok(r.gruppe === "rueckruf" && r.dran && (a.firmen ?? []).some((f: any) => Number(f.id) === F40), "ein zugesagter Rückruf geht vor (Dialer und Raum Firmen)");
+  await q`UPDATE fiaon_firmen_leads SET rueckruf_um = NULL, rueckruf_agent_id = NULL, status = 'in_arbeit', wiedervorlage = NULL WHERE id = ${F40}`;
+}
+{ // Ein ausdrücklicher Wunsch nach einem Anruf steht oben
+  const id = await eingang(41); await pruefMail(id); const F = Number((await karte(41)).id); gleich((await inReihe(F)).gruppe, "pruefung", "Lead 41: Prüfung läuft");
+  await LP.leadRueckrufWunsch(id, { wunschzeit: null, text: null, firma: `Prüfwerk ${K} 41 GmbH`, name: `Lea ${nach(41)}`, telefon: nummer(41), email: mail(41) });
+  const r = await inReihe(F), b = await block(F); ok(r.gruppe === "rueckruf" && r.dran && b.length > 0, `bittet er um einen Rückruf, steht er in „Rückruf“ (Dialer) und oben auf der Startseite (${b.join(", ")})`);
+}
+{ // Der Plan endet ohne Abschluss: Er taucht wieder normal auf
+  await q`UPDATE fiaon_pruef_erinnerung SET stopp_am = NOW(), stopp_grund = 'plan_ende' WHERE anfrage_id = ${L40}`;
+  const r = await inReihe(F40); ok(r.gruppe !== "pruefung" && r.gruppe !== null, `endet der Plan, taucht er wieder normal auf (${r.gruppe})`);
+  await q`UPDATE fiaon_pruef_erinnerung SET stopp_am = NULL, stopp_grund = NULL WHERE anfrage_id = ${L40}`;
+  await anrufNeu(true); const s = await inReihe(F40); ok(s.gruppe !== "pruefung", `Schalter AN: keine ruhige Gruppe (${s.gruppe})`); await anrufNeu(null);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("Regel 8: Übersicht um 18:30 und Wächter");
+{
+  await q`UPDATE fiaon_anfragen SET ist_test = TRUE`;
+  const ids = [await eingang(50), await eingang(51), await eingang(52)]; for (const id of ids) await pruefMail(id);
+  for (const id of ids) await vorStunden(id, 6, um(18, 31));
+  const v = await T.uebersichtVorschau({ tag: TAG, jetzt: um(18, 31), fuer: "team" });
+  ok(/3 neue Leads, alle haben ihre Prüfung\./.test(v.text) && !/wartet auf (?:deinen )?Anruf|noch nicht angerufen/i.test(v.text), `„3 neue Leads, alle haben ihre Prüfung.“ — niemand „wartet auf Anruf“`);
+  const ohne = await eingang(53); await vorStunden(ohne, 5, um(18, 31)); await q`UPDATE fiaon_lead_takt SET ohne_anruf_am = NULL, t1_status = NULL, t1_grund = NULL WHERE anfrage_id = ${ohne}`;
+  const w = await T.uebersichtVorschau({ tag: TAG, jetzt: um(18, 31), fuer: "team" });
+  ok(/1 ohne Prüfung und ohne Aufgabe/.test(w.text) && /Kontaktweg klären/.test(w.text), "ein neuer Lead ohne Prüfung und ohne Aufgabe fällt in der Übersicht auf");
+  ok((await O.leadsOhneWeg(um(18, 31))).includes(ohne) && !(await O.leadsOhneWeg(um(18, 31))).includes(ids[0]), "der Wächter nennt genau diesen Lead, nicht die mit Prüfung");
+  await anrufNeu(true); gleich(await O.leadsOhneWeg(um(18, 31)), [], "Schalter AN: dieser Wächter schweigt (dann hat jeder Lead seine Aufgabe)"); await anrufNeu(null);
+}
+
+await new Promise<void>((r) => server.close(() => r()));
+console.log(`\nE-692 (mit Datenbank): ${gut} gut, ${rot} rot`); process.exit(rot ? 1 : 0);

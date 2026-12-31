@@ -33,6 +33,8 @@ import {
 } from "../../shared/fiaon-global-start";
 import { angebotKontakt, karteZuordnen, telefonSchluessel, kontaktErgebnisLesen, rueckrufLage, KONTAKT_TEXT, ANGEBOT_ART_TEXT, angebotArt } from "../../shared/fiaon-global-backoffice";
 import { kapitalCAnfrageWartet } from "../../shared/fiaon-global-angebot-kapital-c-anfrage";
+import { istRuhig, rufWunschOffen } from "../../shared/fiaon-lead-ohne-anruf";
+import { SELBST_PRUEFUNG_WER } from "../../shared/fiaon-lead-selbst-pruefung";
 import { firmaBrauchbar } from "../../shared/fiaon-global-lead";
 import { globalUnterlagenStand } from "../../shared/fiaon-global-bereich";
 import { istAngebotsPaket } from "../../shared/fiaon-pakete";
@@ -197,6 +199,8 @@ export interface LeadKarte {
   /** Wer das Gespräch führt bzw. geführt hat (Konto-Nummer) — für „meine Gespräche ohne Angebot“. */
   terminAgentId: number | null;
   nachrichtOffen: boolean;
+  /** E-692: Das Sicherheitsnetz hat gegriffen, und seither hat niemand angerufen — der Grund in einem Satz. */
+  kontaktKlaeren: string | null;
 }
 
 /** Der Name der Zeile: die Firma — steht dort nur ein Platzhalter („Selbständig“, der eigene Name), der Mensch. */
@@ -239,7 +243,7 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
   const mails = Array.from(new Set(karten.map((f) => String(f.email || "")).filter(Boolean)));
   const nummern = Array.from(new Set(karten.map((f) => k9(f.telefon)).filter((x): x is string => !!x)));
 
-  const [log, anfragen, dossiers, termine, wa, angebote, auftraege] = await Promise.all([
+  const [log, anfragen, dossiers, termine, wa, angebote, auftraege, laufend] = await Promise.all([
     // Anrufe (60 Tage), die letzte Regung eines Menschen, der gewählte Gesprächsweg, „Justin ruft selbst an“.
     lauf`
       SELECT firma_id,
@@ -252,6 +256,10 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
              MAX(created_at) FILTER (WHERE agent_id IS NOT NULL
                                         OR (art = 'global' AND ergebnis IN ('termin_gebucht', 'termin_eingetragen', 'termin_verschoben'))) AS regung_am,
              (ARRAY_AGG(notiz ORDER BY created_at DESC) FILTER (WHERE art = 'global' AND ergebnis = 'gespraechsweg'))[1] AS weg,
+             -- E-692: Wann hat er zuletzt um einen Anruf gebeten (über seinen Link oder bei Mara)?
+             MAX(created_at) FILTER (WHERE art = 'global' AND ergebnis = 'gespraechsweg') AS weg_am,
+             MAX(created_at) FILTER (WHERE art = 'global' AND ergebnis = 'rueckruf') AS ruf_bitte_am,
+             (ARRAY_AGG(notiz ORDER BY created_at DESC) FILTER (WHERE art = 'global' AND ergebnis = 'rueckruf'))[1] AS ruf_bitte,
              COALESCE(BOOL_OR(art = 'global' AND ergebnis = 'selbst'), FALSE) AS selbst
         FROM fiaon_firmen_log
        WHERE firma_id = ANY(${ids}::int[]) AND created_at > NOW() - INTERVAL '60 days'
@@ -262,6 +270,8 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
              COALESCE((SELECT MIN(m.erstellt_am) FROM fiaon_meta_leads m WHERE m.global_anfrage_id = a.id), a.created_at) AS eingang_am,
              (a.text ~ '(^|\\n)Sprache:\\s*Englisch') AS englisch,
              (SELECT k.abgesagt_am FROM fiaon_lead_takt k WHERE k.anfrage_id = a.id LIMIT 1) AS abgesagt_am,
+             -- E-692: der Grund aus dem Sicherheitsnetz. Über to_jsonb, damit die Liste auch ohne die neuen Spalten (Migration 149) lädt.
+             (SELECT jsonb_build_object('am', to_jsonb(k)->>'netz_am', 'grund', to_jsonb(k)->>'netz_grund') FROM fiaon_lead_takt k WHERE k.anfrage_id = a.id LIMIT 1) AS netz,
              (SELECT t.created_at FROM fiaon_betreiber_todos t
                WHERE t.schluessel = 'global-antwort:' || a.id AND t.status <> 'erledigt' LIMIT 1) AS antwort_offen_am
         FROM (SELECT firma_id, anfrage_id FROM fiaon_lead_weg WHERE firma_id = ANY(${ids}::int[])
@@ -301,7 +311,7 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
        GROUP BY 1`.catch(fehlt("die WhatsApp-Nachrichten")) as Promise<any[]> : Promise.resolve([] as any[]),
     // Angebote, die zu einer Karte gehören könnten (ohne Kooperationen, ohne zurückgezogene).
     lauf`
-      SELECT a.id, a.person_id, a.kunde, a.status, a.erstellt_von, p.primary_phone, p.primary_email
+      SELECT a.id, a.person_id, a.kunde, a.status, a.gueltig_bis::text AS gueltig_bis, a.schalter, a.erstellt_von, p.primary_phone, p.primary_email
         FROM fiaon_global_angebote a
         LEFT JOIN fiaon_persons p ON p.id = a.person_id
        WHERE a.fassung NOT LIKE 'IA-KOOP%' AND a.status IN ('offen', 'eingereicht', 'angenommen', 'abgelaufen')
@@ -313,6 +323,8 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
        WHERE g.ist_test_am IS NULL AND COALESCE(g.status, '') <> 'storniert' AND g.storniert_am IS NULL
          AND (g.person_id = ANY(${pids.length ? pids : [0]}::int[]) OR LOWER(COALESCE(g.email, '')) = ANY(${mails.length ? mails : ["-"]}))`.catch(fehlt("die Aufträge")) as Promise<any[]>
       : Promise.resolve([] as any[]),
+    // E-692 (31.12.2026): Wessen Prüfung läuft noch per E-Mail und WhatsApp? Fällt die Frage aus, steht jeder in der Arbeit wie vorher.
+    import("./fiaon-lead-ohne-anruf").then((m) => m.pruefungenMitFrist({ jetzt, lauf })).catch((e) => { fehlt("die laufenden Prüfungen")(e); return null; }),
   ]);
 
   const logJe = new Map(log.map((x) => [Number(x.firma_id), x]));
@@ -327,11 +339,19 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
   const mitAngebot = new Set<number>();
   // E-599: die automatisch angelegte, noch nicht gestartete Prüfungsseite eines Leads — der Lead bleibt in der Anrufliste.
   const mitPruefungsseite = new Set<number>();
+  // E-692: Lief sie ungestartet ab, ist das kein abgelaufenes Angebot — vorher verschwand der Lead damit aus jeder Liste, jetzt steht er wieder da.
+  const mitVorbei = new Set<number>();
+  const pruefungJe = new Map<number, LeadLage["pruefung"]>(laufend?.jeFirma ?? []);
   for (const a of angebote) {
     const k = angebotKontakt(a.kunde);
     const mailP = String(a.primary_email ?? "").trim().toLowerCase();
     const treffer = karteLesend({ personId: a.person_id != null ? Number(a.person_id) : null, email: k.email ?? (mailP || null), telefon: k.telefon ?? (a.primary_phone ? String(a.primary_phone) : null) }, zuordnen);
-    if (treffer) (String(a.erstellt_von ?? "") === "Lead (Selbst-Prüfung)" && String(a.status) === "offen" ? mitPruefungsseite : mitAngebot).add(treffer.firmaId);
+    if (!treffer) continue;
+    const p = laufend?.jeAngebot.get(Number(a.id));
+    if (p && !pruefungJe.has(treffer.firmaId)) pruefungJe.set(treffer.firmaId, p);
+    const ungestartet = String(a.erstellt_von ?? "") === SELBST_PRUEFUNG_WER && ["offen", "abgelaufen"].includes(String(a.status)) && !kapitalCAnfrageWartet(a.schalter);
+    const vorbei = String(a.status) === "abgelaufen" || (/^\d{4}-\d{2}-\d{2}/.test(String(a.gueltig_bis ?? "")) && String(a.gueltig_bis).slice(0, 10) < heute);
+    (!ungestartet ? mitAngebot : vorbei ? mitVorbei : mitPruefungsseite).add(treffer.firmaId);
   }
   const auftragPid = new Set(auftraege.map((g) => Number(g.person_id)).filter((n) => n > 0));
   const auftragMail = new Set(auftraege.map((g) => String(g.email || "")).filter(Boolean));
@@ -362,6 +382,9 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
     // E-611: Es gibt ein Gesprächsprotokoll, aber noch gar kein eingetragenes Ergebnis → einmal telefoniert, nicht „noch nie
     // angerufen“ (sonst ruft das Team jemanden an, mit dem gerade gesprochen wurde). Sobald ein Ergebnis steht, zählt nur das.
     const nurProtokoll = !(Number(l?.anrufe) > 0) && !!l?.protokoll_am;
+    // E-692: Seine Bitte um einen Anruf steht, bis sich ein Mensch gemeldet hat (Maras Antwort auf WhatsApp zählt nicht) oder ein Gespräch gebucht ist.
+    const seither = Math.max(0, ...[l?.regung_am, l?.letzter_am, l?.protokoll_am].map((x) => (x ? new Date(x).getTime() : 0)));
+    const netz = alsObjekt(a?.netz);
     const lage: LeadLage = {
       firmaId: id, status: String(f.status || "neu"),
       anrufe: nurProtokoll ? 1 : Number(l?.anrufe) || 0, erreicht: !!l?.erreicht,
@@ -373,6 +396,9 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
       termin: termin ? { id: Number(termin.id), beginn: iso(termin.beginn)!, status: String(termin.status), bei: vorname(termin.bei) || null } : null,
       hatAngebot: mitAngebot.has(id),
       pruefungsseite: !mitAngebot.has(id) && mitPruefungsseite.has(id),
+      pruefungVorbei: !mitAngebot.has(id) && !mitPruefungsseite.has(id) && mitVorbei.has(id),
+      pruefung: pruefungJe.get(id) ?? null,
+      rufWunsch: rufWunschOffen({ bitteAm: iso(l?.ruf_bitte_am), bitte: l?.ruf_bitte ?? null, wegAm: iso(l?.weg_am), weg: wegText }, seither),
       hatAuftrag: (pid != null && auftragPid.has(pid)) || (!!f.email && auftragMail.has(String(f.email))),
       wunsch, abgesagt: !!a?.abgesagt_am, selbst: !!l?.selbst || !!d?.selbst_am,
       eingangAm: iso(a?.eingang_am) ?? iso(f.global_am) ?? iso(f.created_at) ?? jetzt.toISOString(),
@@ -390,6 +416,7 @@ export async function leadsLesen(jetzt: Date = new Date(), lauf: Lauf = sqlPool,
       lage, urteil,
       terminAgentId: termin?.agent_id != null ? Number(termin.agent_id) : null,
       nachrichtOffen: !!nachricht && new Date(nachricht.am).getTime() > (reaktion ? new Date(reaktion).getTime() : 0),
+      kontaktKlaeren: netz.am && netz.grund && new Date(String(netz.am)).getTime() > seither ? sauber(netz.grund, 220) : null,
     };
   });
 }
@@ -421,7 +448,8 @@ function leadZeile(k: LeadKarte, ichId: number): StartZeile {
   return {
     ...zeileLeer(`f${k.firmaId}`),
     marke: k.urteil.marke, markeTon: k.urteil.markeTon, titel: k.titel, text: k.urteil.grund, zusatz,
-    achtung: leadAchtung({ land: k.land, telefon: k.telefon, email: k.email, englisch: k.englisch }),
+    // E-692: Die Aufgabe „Kontaktweg klären“ steht hier als Zeile (aufgabeIstDoppelt) — also gehört ihr Grund dazu.
+    achtung: [leadAchtung({ land: k.land, telefon: k.telefon, email: k.email, englisch: k.englisch }), k.kontaktKlaeren && `Kontaktweg klären: ${k.kontaktKlaeren}`].filter(Boolean).join(" ") || null,
     telefon: k.telefon,
     knopf: { text: "Karte öffnen", ziel: karteZiel(k.firmaId) },
     zweit: k.urteil.block === "wartet" && k.lage.nachricht?.kanal === "whatsapp" ? { text: "WhatsApp", ziel: "/agent/whatsapp" } : null,
@@ -450,9 +478,13 @@ interface AngebotZeile {
   letzter: { am: string; text: string; wer: string } | null; rueckruf: "heute" | "ueberfaellig" | null;
   /** Die Karte im Raum Firmen (zum Lesen zugeordnet) — und ob auch ein Ergebnis sicher dorthin geht (karteZuordnen). */
   firmaId: number | null; karteSicher: boolean;
+  /** E-692: Diese Prüfung erinnern E-Mail und WhatsApp noch selbst, und niemand wartet auf uns — dann gehört sie nicht zum Nachfassen. */
+  ruhig: boolean;
 }
 
 async function angeboteLesen(karten: LeadKarte[], heute: string, lauf: Lauf = sqlPool): Promise<AngebotZeile[]> {
+  // E-692: dieselbe Frage wie bei den Leads. Eine Störung meldet dort schon die Lücke; hier heißt sie „keine läuft“, dann steht jedes da wie vorher.
+  const laufend = await import("./fiaon-lead-ohne-anruf").then((m) => m.pruefungenMitFrist({ lauf })).catch(() => null);
   const rows = (await lauf`
     SELECT DISTINCT ON (a.id) a.id, a.angebot_ref, a.fassung, a.status, a.kunde, a.gueltig_bis::text AS gueltig_bis, a.person_id, a.schalter,
            a.angenommen_am, a.updated_at, a.auftrag_ref, p.primary_phone, p.primary_email,
@@ -467,6 +499,7 @@ async function angeboteLesen(karten: LeadKarte[], heute: string, lauf: Lauf = sq
      ORDER BY a.id DESC, g.created_at DESC NULLS LAST
      LIMIT 400`) as any[];
   const zuordnen = karten.map((k) => ({ id: k.firmaId, personId: k.personId, email: k.email, telefon: k.telefon, updatedAt: null }));
+  const karteJe = new Map(karten.map((k) => [k.firmaId, k]));
   const aus: AngebotZeile[] = [];
   for (const a of rows) {
     if (a.ist_test_am) continue;
@@ -483,6 +516,8 @@ async function angeboteLesen(karten: LeadKarte[], heute: string, lauf: Lauf = sq
     const rueckrufUm = lk.am && ergebnis === "rueckruf" && lk.rueckrufUm ? String(lk.rueckrufUm) : null;
     const sch = alsObjekt(a.schalter);
     const karte = karteLesend({ personId: a.person_id != null ? Number(a.person_id) : null, email: k.email ?? (mailP || null), telefon }, zuordnen);
+    const anKarte = karte ? karteJe.get(karte.firmaId) : undefined;
+    const rueckruf = rueckrufLage(rueckrufUm, heute);
     aus.push({
       id: Number(a.id), ref: String(a.angebot_ref), art: ANGEBOT_ART_TEXT[angebotArt(a.fassung)] ?? "Angebot",
       kunde: k.name, firma: k.firma, telefon, gueltigBis, status: String(a.status), korb,
@@ -491,8 +526,9 @@ async function angeboteLesen(karten: LeadKarte[], heute: string, lauf: Lauf = sq
       eingereichtAm: iso(alsObjekt(sch.pruefung).eingereichtAm) ?? iso(alsObjekt(sch.pruefAnfrage).am) ?? iso(a.updated_at),
       zurPruefung,
       letzter: lk.am ? { am: String(lk.am), text: ergebnis ? KONTAKT_TEXT[ergebnis] : sauber(lk.was, 60), wer: vorname(lk.wer) } : null,
-      rueckruf: rueckrufLage(rueckrufUm, heute),
+      rueckruf,
       firmaId: karte?.firmaId ?? null, karteSicher: !!karte?.sicher,
+      ruhig: istRuhig(laufend?.jeAngebot.get(Number(a.id))) && !rueckruf && !anKarte?.nachrichtOffen && !anKarte?.lage.rufWunsch,
     });
   }
   return aus;
@@ -504,7 +540,9 @@ function angebotZeile(a: AngebotZeile, heute: string, karteJe: Map<number, LeadK
   const karte = a.firmaId ? karteJe.get(a.firmaId) : undefined;
   const basis = { ...zeileLeer(`a${a.id}`), titel: angebotTitel(a), telefon: a.telefon };
   const geschrieben = karte?.nachrichtOffen && karte.lage.nachricht
-    ? `Hat geschrieben (${karte.lage.nachricht.kanal === "whatsapp" ? "WhatsApp" : "E-Mail"}, ${startZeitWort(karte.lage.nachricht.am, heute)}) – bitte antworten.` : null;
+    ? `Hat geschrieben (${karte.lage.nachricht.kanal === "whatsapp" ? "WhatsApp" : "E-Mail"}, ${startZeitWort(karte.lage.nachricht.am, heute)}) – bitte antworten.`
+    // E-692: Er bittet ausdrücklich um einen Anruf.
+    : karte?.lage.rufWunsch ? `Möchte angerufen werden (${startZeitWort(karte.lage.rufWunsch.am, heute)}).` : null;
   const zurKarte = a.firmaId ? { text: "Karte", ziel: karteZiel(a.firmaId) } : null;
   if (a.korb === "zahlung_offen") {
     return {
@@ -539,7 +577,9 @@ function angebotZeile(a: AngebotZeile, heute: string, karteJe: Map<number, LeadK
 }
 
 const angebotRang = (a: AngebotZeile) => (a.rueckruf === "ueberfaellig" ? 0 : a.rueckruf === "heute" ? 1 : 2);
-const angeboteNachfassen = (liste: AngebotZeile[]) => liste.filter((a) => a.korb === "nachfassen")
+// E-692 (31.12.2026), vorher → nachher: jede offene Prüfung stand hier zum Nachfassen → nur noch die, die E-Mail und WhatsApp nicht mehr erinnern,
+// und die, bei denen jemand auf uns wartet (Rückruf, Nachricht, Bitte um einen Anruf, offene Aufgabe).
+const angeboteNachfassen = (liste: AngebotZeile[]) => liste.filter((a) => a.korb === "nachfassen" && !a.ruhig)
   .sort((x, y) => angebotRang(x) - angebotRang(y) || String(x.gueltigBis ?? "9999").localeCompare(String(y.gueltigBis ?? "9999")) || y.id - x.id);
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -601,18 +641,19 @@ export async function startVertrieb(agentId: number, ich: StartIch, jetzt: Date 
   const karten = await leadsLesen(jetzt, sqlPool, luecken).catch((e) => { console.error("[GLOBAL-START] Leads:", String(e).slice(0, 200)); luecken.push("die Leads"); return [] as LeadKarte[]; });
   const je = (b: LeadBlock) => karten.filter((k) => k.urteil.block === b).sort((x, y) => x.urteil.rang - y.urteil.rang);
   const cockpit = { text: "Alle im Raum Firmen ansehen", ziel: "/agent/firmen" };
-  const bei = ich.gespraechsperson?.vorname ? ` bei ${ich.gespraechsperson.vorname}` : "";
 
   const wartet = [...je("wartet"), ...je("rueckruf")];
   const neu = je("neu"), geplatzt = je("geplatzt"), nachfassen = je("nachfassen");
   const termine = je("termin_steht");
   // Die jüngsten zuerst: Ein Gespräch von gestern ohne Ergebnis lässt sich noch klären, eines von vor vier Wochen kaum.
   const ohneErgebnis = je("ergebnis_fehlt").sort((x, y) => y.urteil.rang - x.urteil.rang);
+  // E-692: Sie führt ihre Prüfung per E-Mail und WhatsApp — eine Zeile mit der Zahl, kein Anruf.
+  const inPruefung = je("pruefung").length;
   const spaeter = je("spaeter").length, ruhen = je("ruhen").length, nicht = je("nicht_anrufen").length, ohneAngebot = je("ohne_angebot").length;
 
   const bloecke: StartBlock[] = [
     block(VERTRIEB_BLOCK.wartet, "wartet", "jetzt", wartet.map((k) => leadZeile(k, agentId)), cockpit),
-    block({ ...VERTRIEB_BLOCK.neu, hinweis: `Die neuesten zuerst. Ziel: ein Erstgespräch${bei} eintragen.` }, "neu", "normal", neu.map((k) => leadZeile(k, agentId)), cockpit),
+    block(VERTRIEB_BLOCK.neu, "neu", "normal", neu.map((k) => leadZeile(k, agentId)), cockpit),
     block(VERTRIEB_BLOCK.geplatzt, "geplatzt", "normal", geplatzt.map((k) => leadZeile(k, agentId)), cockpit),
     block(VERTRIEB_BLOCK.nachfassen, "nachfassen", "normal", nachfassen.map((k) => leadZeile(k, agentId)), cockpit),
     block(VERTRIEB_BLOCK.termine, "termine", "info", termine.map((k) => leadZeile(k, agentId)), { text: "Alle Termine im Kalender", ziel: "/agent/kalender" }),
@@ -620,6 +661,7 @@ export async function startVertrieb(agentId: number, ich: StartIch, jetzt: Date 
   if (ohneErgebnis.length) bloecke.push(block(VERTRIEB_BLOCK.ohne_ergebnis, "ohne_ergebnis", "info", ohneErgebnis.map((k) => leadZeile(k, agentId)), cockpit));
 
   const ruhe = ([
+    inPruefung ? { ...zeileLeer("r-pruefung"), marke: String(inPruefung), markeTon: "gut" as StartTon, titel: inPruefung === 1 ? "Ein Lead ist in der Prüfung" : "Leads sind in der Prüfung", text: "E-Mail und WhatsApp führen sie. Möchte jemand Hilfe, steht er oben unter „Warten auf dich“." } : null,
     spaeter ? { ...zeileLeer("r-spaeter"), marke: String(spaeter), titel: spaeter === 1 ? "Ein Lead mit Wiedervorlage an einem späteren Tag" : "Leads mit Wiedervorlage an einem späteren Tag", text: "Kommen an ihrem Tag von selbst wieder nach oben." } : null,
     ruhen ? { ...zeileLeer("r-ruhen"), marke: String(ruhen), titel: "Nie erreicht – ruhen", text: "Sieben und mehr Versuche. Nicht weiter anrufen." } : null,
     nicht ? { ...zeileLeer("r-nicht"), marke: String(nicht), titel: "Möchten keinen Anruf", text: "Wünschen es schriftlich, haben abgesagt – oder Justin ruft selbst an." } : null,
@@ -652,7 +694,7 @@ export async function startVertrieb(agentId: number, ich: StartIch, jetzt: Date 
       [neu.length, "neuer Lead", "neue Leads"],
       [geplatzt.length, "geplatzter Termin", "geplatzte Termine"],
       [nachfassen.length, "Lead zum Nachfassen", "Leads zum Nachfassen"],
-    ], "Alles angerufen. Stark."),
+    ], inPruefung ? `Niemand wartet auf einen Anruf. ${inPruefung === 1 ? "Ein Lead ist" : `${inPruefung} Leads sind`} gerade in der Prüfung.` : "Alles angerufen. Stark."),
     bloecke, luecken,
   };
 }
@@ -791,10 +833,17 @@ export async function startGespraeche(agentId: number, ich: StartIch, jetzt: Dat
     const justin = angebote.filter((a) => a.korb === "bei_justin");
     const nach = angeboteNachfassen(angebote);
     const abgelaufen = angebote.filter((a) => a.korb === "abgelaufen").length;
+    const vonSelbst = angebote.filter((a) => a.korb === "nachfassen" && a.ruhig).length;
     nachfassenZahl = nach.length; zahlungZahl = zahlung.length;
     bloecke.push(block(GESPRAECHE_BLOCK.zahlung, "zahlung", "jetzt", zahlung.map((a) => angebotZeile(a, heute, karteJe)), { text: "Alle Aufträge im Raum Global", ziel: "/agent/global" }));
     bloecke.push(block(GESPRAECHE_BLOCK.justin, "justin", "info", justin.map((a) => angebotZeile(a, heute, karteJe))));
-    const b = block(GESPRAECHE_BLOCK.nachfassen, "nachfassen", "normal", nach.map((a) => angebotZeile(a, heute, karteJe)), { text: `Alle ${nach.length} offenen Angebote ansehen`, ziel: "/agent/global-angebote" }, 12);
+    // E-692: Was von selbst läuft, steht nicht in der Liste, aber mit seiner Zahl dabei.
+    const nachBlock = vonSelbst ? {
+      ...GESPRAECHE_BLOCK.nachfassen, leer: "Kein Angebot braucht gerade deinen Anruf.",
+      hinweis: `Anrufen, dann das Ergebnis eintragen. ${vonSelbst === 1 ? "Eine Prüfung läuft" : `${vonSelbst} Prüfungen laufen`} per E-Mail und WhatsApp von selbst.`,
+    } : GESPRAECHE_BLOCK.nachfassen;
+    const b = block(nachBlock, "nachfassen", "normal", nach.map((a) => angebotZeile(a, heute, karteJe)), { text: `Alle ${nach.length + vonSelbst} offenen Angebote ansehen`, ziel: "/agent/global-angebote" }, 12);
+    if (vonSelbst && !abgelaufen && !b.mehr) b.mehr = { text: `Alle ${nach.length + vonSelbst} offenen Angebote ansehen`, ziel: "/agent/global-angebote" };
     if (abgelaufen && !b.mehr) b.mehr = { text: `Dazu ${abgelaufen === 1 ? "ein abgelaufenes Angebot" : `${abgelaufen} abgelaufene Angebote`} – unter „Offene Angebote“`, ziel: "/agent/global-angebote" };
     bloecke.push(b);
   }
@@ -808,8 +857,10 @@ export async function startGespraeche(agentId: number, ich: StartIch, jetzt: Dat
     const n = (b: LeadBlock) => karten.filter((k) => k.urteil.block === b).length;
     const wartet = n("wartet") + n("rueckruf");
     const zeilen = ([
-      wartet ? { ...zeileLeer("l-wartet"), marke: String(wartet), markeTon: "rot" as StartTon, titel: wartet === 1 ? "Lead wartet auf einen Anruf" : "Leads warten auf einen Anruf", text: "Haben geschrieben oder einen Rückruf vereinbart." } : null,
-      n("neu") ? { ...zeileLeer("l-neu"), marke: String(n("neu")), markeTon: "warn" as StartTon, titel: n("neu") === 1 ? "Neuer Lead, noch nie angerufen" : "Neue Leads, noch nie angerufen", text: "Jeder neue Lead soll am selben Tag einen Anruf bekommen." } : null,
+      wartet ? { ...zeileLeer("l-wartet"), marke: String(wartet), markeTon: "rot" as StartTon, titel: wartet === 1 ? "Lead wartet auf einen Anruf" : "Leads warten auf einen Anruf", text: "Haben geschrieben oder möchten einen Rückruf." } : null,
+      n("neu") ? { ...zeileLeer("l-neu"), marke: String(n("neu")), markeTon: "warn" as StartTon, titel: n("neu") === 1 ? "Neuer Lead, noch nie angerufen" : "Neue Leads, noch nie angerufen", text: "Bitte noch am selben Tag anrufen." } : null,
+      // E-692 (31.12.2026), vorher → nachher: „Jeder neue Lead soll am selben Tag einen Anruf bekommen.“ → nur noch, wer keine eigene Prüfung hat oder Hilfe braucht.
+      n("pruefung") ? { ...zeileLeer("l-pruefung"), marke: String(n("pruefung")), markeTon: "gut" as StartTon, titel: n("pruefung") === 1 ? "Lead ist in der Prüfung" : "Leads sind in der Prüfung", text: "E-Mail und WhatsApp führen sie, kein Anruf nötig." } : null,
     ] as (StartZeile | null)[]).filter((z): z is StartZeile => !!z);
     if (zeilen.length) { const b = block(GESPRAECHE_BLOCK.leads, "leads", "info", zeilen); b.mehr = { text: "Zur Ansicht Vertrieb", ziel: "?ansicht=vertrieb" }; bloecke.push(b); }
   }

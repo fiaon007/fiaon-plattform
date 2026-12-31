@@ -25,6 +25,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import type { AnrufKarte } from "./fiaon-anrufliste";
+import { istRuhig, pruefungLaeuftSatz, type LaufendePruefung, type RufWunsch } from "./fiaon-lead-ohne-anruf";
 export const START_ANSICHTEN = ["vertrieb", "gespraeche", "backoffice"] as const;
 export type StartAnsicht = (typeof START_ANSICHTEN)[number];
 export const START_ANSICHT_NAME: Readonly<Record<StartAnsicht, string>> = {
@@ -265,7 +266,8 @@ export const GESPRAECH_LAEUFT_MIN = 45;
 
 export type LeadBlock =
   | "wartet"          // hat geschrieben, niemand hat geantwortet
-  | "rueckruf"        // vereinbarter Rückruf ist heute oder vorbei
+  | "rueckruf"        // vereinbarter Rückruf ist heute oder vorbei — oder er bittet um einen Anruf (E-692)
+  | "pruefung"        // E-692: seine Prüfung läuft per E-Mail und WhatsApp → kein Anruf nötig
   | "neu"             // nie angerufen
   | "geplatzt"        // Termin fand nicht statt → neu vereinbaren
   | "nachfassen"      // angerufen, nicht erreicht (oder Interesse ohne Termin)
@@ -306,6 +308,15 @@ export interface LeadLage {
    * bleibt in der Anrufliste (Hilfe-Anruf), die Zeile sagt es dazu. Gestartet zählt sie wie jedes Angebot (hatAngebot).
    */
   pruefungsseite?: boolean;
+  /** E-692: Seine eigene Prüfungsseite ist abgelaufen, ohne dass er sie gestartet hat. Kein Angebot, das ablief: Er steht wieder in der Liste. */
+  pruefungVorbei?: boolean;
+  /**
+   * E-692 (31.12.2026): Seine Prüfung läuft, E-Mail und WhatsApp erinnern ihn (pruefungenLesen, server/lib/fiaon-lead-ohne-anruf.ts). `hilfe` =
+   * zu ihm wartet eine Aufgabe, dann bleibt er in der Arbeit. Leer = keine laufende Prüfung (oder der Schalter lead_anruf_neu_an ist an).
+   */
+  pruefung?: Pick<LaufendePruefung, "bis" | "vorbereitung" | "hilfe"> | null;
+  /** E-692: Er hat ausdrücklich um einen Anruf gebeten, und seither hat sich niemand gemeldet. */
+  rufWunsch?: RufWunsch | null;
   hatAuftrag: boolean;
   /** Der gewählte Gesprächsweg (Mara auf WhatsApp): mail = „bitte schriftlich“. */
   wunsch: "telefon" | "mail" | "whatsapp" | null;
@@ -359,7 +370,9 @@ export function leadEinordnen(l: LeadLage, jetzt: Date, heute: string): LeadUrte
   const terminZeit = t ? zeitZahl(t.beginn) : 0;
   const gebuchtVorUns = !!t && t.status === "gebucht" && terminZeit > jetzt.getTime() - GESPRAECH_LAEUFT_MIN * 60_000;
 
-  if (l.hatAngebot) {
+  // E-692: Läuft die Prüfung hinter diesem Angebot noch und wartet niemand auf uns, gehört er in die ruhige Gruppe (weiter unten).
+  const ruhig = istRuhig(l.pruefung);
+  if (l.hatAngebot && !l.rufWunsch && (!ruhig || nachrichtOffen)) {
     return u("angebot", nachrichtOffen ? `Hat ein Angebot – und hat geschrieben (${startZeitWort(l.nachricht!.am, heute)}).` : "Hat ein Angebot.", "Angebot", nachrichtOffen ? "rot" : "blau", nachrichtOffen ? 0 : 1);
   }
   if (nachrichtOffen && !gebuchtVorUns) {
@@ -382,6 +395,13 @@ export function leadEinordnen(l: LeadLage, jetzt: Date, heute: string): LeadUrte
     return u("rueckruf", (tag === heute ? `Rückruf vereinbart: heute ${startUhr(l.rueckrufUm)} Uhr.` : `Rückruf war vereinbart: ${startZeitWort(l.rueckrufUm, heute)} Uhr.`) + wer,
       tag === heute ? startUhr(l.rueckrufUm) : "überfällig", tag === heute ? "warn" : "rot", zeitZahl(l.rueckrufUm));
   }
+  // E-692: „Möchte telefonieren“ ist der Hilfe-Wunsch, für den es die Anrufe noch gibt — er steht oben, auch mit Wiedervorlage.
+  if (l.rufWunsch) {
+    return u("rueckruf", `Möchte angerufen werden (${startZeitWort(l.rufWunsch.am, heute)})${l.rufWunsch.zeit ? ` – am liebsten: ${kurz(l.rufWunsch.zeit, 60)}` : ""}.`, "anrufen", "rot", zeitZahl(l.rufWunsch.am));
+  }
+  // E-692 (31.12.2026), vorher → nachher: jeder neue Lead stand hier zum Anrufen → zuerst die Prüfung, ein Anruf nur bei Hilfe-Wunsch. Endet sie
+  // ohne Abschluss, gelten wieder die Regeln darunter.
+  if (ruhig) return u("pruefung", pruefungLaeuftSatz(l.pruefung!).replace(/\.?$/, "."), l.pruefung!.bis ? startTagKurz(l.pruefung!.bis) : "läuft", "gut", -zeitZahl(l.eingangAm));
   if (t && t.status === "erledigt") return u("ohne_angebot", `Gespräch geführt ${startTagWort(startBerlinTag(t.beginn), heute)} – noch kein Angebot.`, startTagKurz(startBerlinTag(t.beginn)), "blau", -terminZeit);
 
   const spaeter = !!l.wiedervorlage && l.wiedervorlage > heute;
@@ -395,14 +415,14 @@ export function leadEinordnen(l: LeadLage, jetzt: Date, heute: string): LeadUrte
   if (n === 0) {
     const tag = startBerlinTag(l.eingangAm);
     const alter = tag ? startTageZwischen(tag, heute) : 0;
-    return u("neu", `Gemeldet ${startZeitWort(l.eingangAm, heute)} Uhr – noch nie angerufen.${l.pruefungsseite ? " Seine Prüfungsseite liegt bereit (noch nicht gestartet)." : ""}`, alter <= 0 ? "neu" : alter === 1 ? "1 Tag" : `${alter} Tage`, alter >= 1 ? "rot" : "warn", -zeitZahl(l.eingangAm));
+    return u("neu", `Gemeldet ${startZeitWort(l.eingangAm, heute)} Uhr – noch nie angerufen.${l.pruefungsseite ? " Seine Prüfungsseite liegt bereit (noch nicht gestartet)." : l.pruefungVorbei ? " Seine Prüfung ist abgelaufen (nicht gestartet)." : ""}`, alter <= 0 ? "neu" : alter === 1 ? "1 Tag" : `${alter} Tage`, alter >= 1 ? "rot" : "warn", -zeitZahl(l.eingangAm));
   }
   if (l.letzterAnruf?.ergebnis === "erreicht_interesse" && !spaeter) {
     return u("nachfassen", `Interesse am Telefon (${startTagWort(startBerlinTag(l.letzterAnruf.am), heute)}) – jetzt den Termin eintragen.`, "Termin?", "warn", -1e15);
   }
   if (spaeter) return u("spaeter", `Wieder dran ${startTagWort(l.wiedervorlage!, heute)} · ${versuche}${letzter ? ` · ${letzter}` : ""}`, startTagKurz(l.wiedervorlage!), "still", zeitZahl(`${l.wiedervorlage}T12:00:00Z`));
   if (!l.erreicht && n >= LEAD_VERSUCHE_HOECHSTENS) return u("ruhen", `${versuche}, nie erreicht – ruht.`, `${n}×`, "still", n);
-  return u("nachfassen", `${versuche}${letzter ? ` · ${letzter}` : ""}${l.pruefungsseite ? " · Prüfungsseite liegt bereit" : ""}`, `${n}×`, n >= LEAD_VERSUCHE_HOECHSTENS - 1 ? "warn" : "still", n * 1e13 + zeitZahl(l.letzterAnruf?.am));
+  return u("nachfassen", `${versuche}${letzter ? ` · ${letzter}` : ""}${l.pruefungsseite ? " · Prüfungsseite liegt bereit" : l.pruefungVorbei ? " · Prüfung abgelaufen" : ""}`, `${n}×`, n >= LEAD_VERSUCHE_HOECHSTENS - 1 ? "warn" : "still", n * 1e13 + zeitZahl(l.letzterAnruf?.am));
 }
 
 /** Die Blöcke, die die Vertriebs-Ansicht als Arbeit zeigt — in der Reihenfolge des Tages. */
@@ -614,8 +634,10 @@ export const START_TEXT = {
 } as const;
 
 export const VERTRIEB_BLOCK: Readonly<Record<string, { titel: string; hinweis: string; leer: string }>> = {
-  wartet: { titel: "Warten auf dich", hinweis: "Diese Leads haben geschrieben oder einen Rückruf vereinbart. Zuerst anrufen.", leer: "Niemand wartet. Stark." },
-  neu: { titel: "Neue Leads – noch nie angerufen", hinweis: "Die neuesten zuerst. Ziel: ein Erstgespräch eintragen.", leer: "Jeder neue Lead ist angerufen." },
+  wartet: { titel: "Warten auf dich", hinweis: "Diese Leads haben geschrieben oder möchten einen Rückruf. Zuerst anrufen.", leer: "Niemand wartet. Stark." },
+  // E-692 (31.12.2026), vorher → nachher: „Ziel: ein Erstgespräch eintragen.“ / „Jeder neue Lead ist angerufen.“ → Wer hier noch steht, bekommt
+  // keine eigene Prüfung per E-Mail oder braucht Hilfe dabei. Alle anderen führt die Prüfung (Zeile „Prüfung läuft“ unter „Gerade nicht dran“).
+  neu: { titel: "Neue Leads – noch nie angerufen", hinweis: "Die neuesten zuerst. Ziel: ihn durch seine Prüfung führen. Hat er keine, schick sie aus der Karte.", leer: "Kein neuer Lead wartet auf einen Anruf." },
   geplatzt: { titel: "Termin geplatzt – neu vereinbaren", hinweis: "Das Gespräch fand nicht statt. Anrufen und einen neuen Termin eintragen.", leer: "Kein geplatzter Termin offen." },
   nachfassen: { titel: "Nachfassen – noch kein Termin", hinweis: `Nicht erreicht oder Interesse ohne Termin. Höchstens ${LEAD_VERSUCHE_HOECHSTENS} Versuche – jeden in der Karte eintragen.`, leer: "Niemand zum Nachfassen." },
   termine: { titel: "Diese Gespräche stehen", hinweis: "Gebucht – für dich nichts zu tun.", leer: "Gerade steht kein Gespräch im Kalender." },

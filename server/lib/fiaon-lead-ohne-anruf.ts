@@ -176,10 +176,16 @@ export async function pruefungenLesen(opt: { jetzt?: Date; lauf?: Lauf } = {}): 
   }
   return erg;
 }
+/**
+ * Dasselbe für Seiten, die nie warten dürfen (Dialer, Startseite, Raum Firmen): nach vier Sekunden ohne Antwort ein Fehler. Der Aufrufer nennt die
+ * Lücke beim Namen, und jeder Lead steht dann dort, wo er ohne E-692 stünde — sichtbar statt verschwunden.
+ */
+export const pruefungenMitFrist = (opt: { jetzt?: Date; lauf?: Lauf } = {}): Promise<LaufendePruefungen> => mitFrist(pruefungenLesen(opt), WEICHE_FRIST_MS);
+
 /** Die Karten der ruhigen Gruppe (Raum Firmen › „Jetzt dran“). Wirft nie: Eine Störung heißt „niemand ruhig“, dann steht jeder Lead wie bisher da. */
 export async function ruhigeFirmen(lauf: Lauf = sqlPool): Promise<number[]> {
   try {
-    const { jeFirma } = await pruefungenLesen({ lauf });
+    const { jeFirma } = await pruefungenMitFrist({ lauf });
     return Array.from(jeFirma.entries()).filter(([, p]) => istRuhig(p)).map(([id]) => id);
   } catch (e) { console.error("[LEAD-OHNE-ANRUF] laufende Prüfungen nicht lesbar:", kurz(e)); return []; }
 }
@@ -362,7 +368,7 @@ export async function willkommenStattPruefung(l: { anfrageId: number; firmaId: n
       ].join("\n"),
       anlass: "Anfrage zu FIAON Global: keine eigene Prüfungsseite, deshalb der Anruf (E-692).",
     }, lauf);
-    if (neu) await leadCockpitZeile(l.firmaId, "anfrage", `Doch ein Anruf: Der Lead bekommt keine eigene Prüfungsseite${grund ? ` (${grund})` : ""}. Die Aufgabe steht.`, lauf);
+    if (neu) await leadCockpitZeile(l.firmaId, "anruf_noetig", `Doch ein Anruf: Der Lead bekommt keine eigene Prüfungsseite${grund ? ` (${grund})` : ""}. Die Aufgabe steht.`, lauf);
     return neu;
   } catch (e) { console.error(`[LEAD-OHNE-ANRUF] Aufgabe zum Willkommen #${l.anfrageId}:`, kurz(e)); return false; }
 }
@@ -486,7 +492,7 @@ async function netzPruefen(anfrageId: number, jetzt: Date, lauf: Lauf): Promise<
       text: [satz, `Telefon: ${l.telefon || "—"} · E-Mail: ${l.email || "—"}`, "Bitte anrufen, die richtige E-Mail-Adresse erfragen und ihm seine Prüfung schicken. Das Ergebnis hältst du im Firmen-Cockpit fest."].join("\n"),
       anlass: "Sicherheitsnetz: Unsere Nachrichten erreichen diesen Lead nicht (E-692).",
     }, lauf);
-    if (neu) await (await import("./fiaon-global-lead-post")).leadCockpitZeile(l.firmaId, "netz", `Kontaktweg klären: ${satz} Die Aufgabe zum Anrufen steht.`, lauf);
+    if (neu) await (await import("./fiaon-global-lead-post")).leadCockpitZeile(l.firmaId, "anruf_noetig", `Kontaktweg klären: ${satz} Die Aufgabe zum Anrufen steht.`, lauf);
     return neu;
   } catch (e) {
     await lauf`UPDATE fiaon_lead_takt SET netz_am = NULL, netz_grund = NULL WHERE anfrage_id = ${anfrageId}`.catch(() => {});

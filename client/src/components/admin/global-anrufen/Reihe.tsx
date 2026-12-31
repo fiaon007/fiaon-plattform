@@ -2,6 +2,7 @@
 // LEADS ANRUFEN — links: die Reihe (E-611, 21.12.2026)
 // Eine Liste in der Reihenfolge zum Anrufen, je Gruppe eine Überschrift. Die Filter darüber zeigen nur eine Gruppe; „Weitere“
 // öffnet, was nicht angerufen wird (Klienten, Termine, abgelehnt) — nichts verschwindet, es steht nur nicht im Weg.
+// E-692 (31.12.2026): „Prüfung läuft“ steht mit seiner Zahl immer da, nicht unter „Weitere“ — dort sind seither die meisten Leads.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DIALER_GRUPPEN, type DialerGruppe, type DialerKey, type DialerListe } from "@shared/fiaon-global-dialer";
@@ -23,7 +24,8 @@ export function Filterleiste({ gruppen, filter, setzen, dran }: { gruppen: Diale
     </button>
   );
   const voll = gruppen.filter((g) => g.anzahl > 0);
-  const weitere = voll.filter((g) => !g.anrufbar);
+  const inPruefung = voll.filter((g) => g.key === "pruefung");
+  const weitere = voll.filter((g) => !g.anrufbar && g.key !== "pruefung");
   const imWeiteren = weitere.some((g) => g.key === filter);
   const [auf, setAuf] = useState(imWeiteren);
   return (
@@ -31,6 +33,7 @@ export function Filterleiste({ gruppen, filter, setzen, dran }: { gruppen: Diale
       <div className="cga-chips">
         <button type="button" className="cga-chip" aria-pressed={filter === null} onClick={() => setzen(null)}>Alle dran<em>{dran}</em></button>
         {voll.filter((g) => g.anrufbar).map(knopf)}
+        {inPruefung.map(knopf)}
         {weitere.length > 0 && <button type="button" className="cga-chip sacht" aria-expanded={auf || imWeiteren} onClick={() => { if (auf && imWeiteren) setzen(null); setAuf((v) => !v); }}>Weitere<em>{weitere.reduce((s, g) => s + g.anzahl, 0)}</em></button>}
         {(auf || imWeiteren) && weitere.map(knopf)}
       </div>

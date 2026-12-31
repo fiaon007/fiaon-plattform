@@ -141,6 +141,21 @@ export interface LaufendePruefung {
 /** Ruhig = die Prüfung läuft und niemand wartet auf uns. Rein. */
 export const istRuhig = (p: Pick<LaufendePruefung, "hilfe"> | null | undefined): boolean => !!p && !p.hilfe;
 
+/** Er hat ausdrücklich um einen Anruf gebeten. `zeit` = seine Wunschzeit in seinen Worten. */
+export interface RufWunsch { am: string; zeit: string | null }
+/**
+ * Steht seine Bitte um einen Anruf noch offen? `bitte` = die Rückruf-Bitte über seinen Link (mit ihrer Verlaufszeile), `weg` = der zuletzt
+ * gewählte Gesprächsweg auf WhatsApp: Wählt er danach WhatsApp oder E-Mail, gilt „telefonieren“ nicht mehr. `seitherMs` = der letzte Anruf,
+ * die letzte Notiz oder ein gebuchtes Gespräch. Dialer und Startseite lesen dieselbe Regel. Rein.
+ */
+export function rufWunschOffen(e: { bitteAm: string | null; bitte: string | null; wegAm: string | null; weg: string | null }, seitherMs: number): RufWunsch | null {
+  const ms = (x: string | null): number => { const t = x ? new Date(x).getTime() : NaN; return Number.isFinite(t) ? t : 0; };
+  const bitteMs = ms(e.bitteAm), wegMs = /Telefon/i.test(String(e.weg ?? "")) ? ms(e.wegAm) : 0;
+  const am = Math.max(bitteMs, wegMs);
+  if (!am || am <= seitherMs) return null;
+  return { am: new Date(am).toISOString(), zeit: bitteMs >= wegMs ? /\(Wunschzeit: (.+?)\) —/.exec(String(e.bitte ?? ""))?.[1]?.trim() ?? null : null };
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // 3. DAS SICHERHEITSNETZ — kein Lead geht verloren
 // ═══════════════════════════════════════════════════════════════════════════

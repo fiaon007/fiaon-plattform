@@ -30,6 +30,7 @@ import { berlinToday, berlinPlusTage, parseBerlinInput } from "./fiaon-time";
 import { angebotKontakt, karteZuordnen, telefonSchluessel, angebotArt, ANGEBOT_ART_TEXT, KARTE_NUR_NOTIZ } from "@shared/fiaon-global-backoffice";
 import { kapitalCAnfrageWartet } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
 import { SELBST_PRUEFUNG_WER } from "@shared/fiaon-lead-selbst-pruefung";
+import { rufWunschOffen } from "@shared/fiaon-lead-ohne-anruf";
 import { firmaBrauchbar, landAusTelefon, protokollOhneRahmen, PROTOKOLL_WORT } from "@shared/fiaon-global-lead";
 import {
   DIALER_GRUPPEN, DIALER_ERGEBNIS_TEXT, DIALER_MAIL_LIEGT, DIALER_TAG_AB_STD, dialerEinordnen, dialerSortieren, dialerGruppenZaehlen, dialerTerminWaehlen, dialerEinstieg, dialerNachtRest, dialerRueckrufPruefen, dialerRuhetag,
@@ -348,7 +349,7 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
   if (!ids.length && !ohneJetzt.length) return leer;
 
   // ── Welle 2 ──
-  const [log, anfragen, dossiers, termine, wa, auftraege, worte, aufrufe, gelesen, notizen, gespraeche] = await Promise.all([
+  const [log, anfragen, dossiers, termine, wa, auftraege, worte, aufrufe, gelesen, notizen, gespraeche, laufend] = await Promise.all([
     // Anrufe OHNE Zeitfenster und OHNE Protokoll. Das Protokoll (art protokoll, im Altbestand anruf/protokoll) zählt nur als Beleg für ein
     // Gespräch — sonst hieße das letzte Ergebnis „protokoll“, und jedes Gespräch zählte doppelt.
     lauf`
@@ -364,6 +365,10 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
              MAX(created_at) FILTER (WHERE agent_id IS NOT NULL
                                         OR (art = 'global' AND ergebnis IN ('termin_gebucht', 'termin_eingetragen', 'termin_verschoben'))) AS regung_am,
              (ARRAY_AGG(notiz ORDER BY created_at DESC) FILTER (WHERE art = 'global' AND ergebnis = 'gespraechsweg'))[1] AS weg,
+             -- E-692: Wann hat er zuletzt um einen Anruf gebeten (über seinen Link oder bei Mara)?
+             MAX(created_at) FILTER (WHERE art = 'global' AND ergebnis = 'gespraechsweg') AS weg_am,
+             MAX(created_at) FILTER (WHERE art = 'global' AND ergebnis = 'rueckruf') AS ruf_bitte_am,
+             (ARRAY_AGG(notiz ORDER BY created_at DESC) FILTER (WHERE art = 'global' AND ergebnis = 'rueckruf'))[1] AS ruf_bitte,
              MAX(created_at) FILTER (WHERE art = 'global' AND ergebnis = 'selbst') AS selbst_am,
              MAX(created_at) FILTER (WHERE art IN ('anruf', 'notiz', 'protokoll') AND agent_id IS NOT NULL) AS kontakt_am,
              ARRAY_AGG(notiz) FILTER (WHERE ergebnis = 'website_falsch') AS website_falsch
@@ -458,6 +463,9 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
        WHERE d.ergebnis IS NULL AND d.uebernommen_am IS NULL AND c.status = 'beendet' AND d.created_at > NOW() - INTERVAL '14 days'
          AND (d.firma_id = ANY(${ids}::int[]) OR d.angebot_id = ANY(${angebotIds}::int[]))
        ORDER BY c.beginn DESC`.catch(fehlt("die Gespräche ohne Ergebnis")) as Promise<any[]>,
+    // E-692 (31.12.2026): Wessen Prüfung läuft noch per E-Mail und WhatsApp? Die stehen in der ruhigen Gruppe statt in der Reihe. Fällt die Frage
+    // aus, steht jeder wieder in der Reihe, und die Lücke steht beim Namen da.
+    import("./fiaon-lead-ohne-anruf").then((m) => m.pruefungenMitFrist({ jetzt, lauf })).catch((e) => { fehlt("die laufenden Prüfungen")(e); return null; }),
   ]);
 
   // ── Zusammensetzen ──
@@ -536,8 +544,11 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
       wiedervorlage,
       nachrichtOffen: nachrichtAus(f.telefon, a, Math.max(ms(l.regung_am), ms(letzterAnruf?.am), ms(ohneErgebnis?.am))),
       selbstVorgemerkt: selbstMs > 0 && selbstMs > Math.max(ms(l.kontakt_am), ms(l.gefuehrt_am), ms(letzterAnruf?.am), ms(ohneErgebnis?.am)),
+      // E-692: Seine Bitte um einen Anruf steht, bis sich jemand gemeldet hat oder ein Gespräch gebucht ist.
+      rufWunsch: rufWunschOffen({ bitteAm: iso(l.ruf_bitte_am), bitte: l.ruf_bitte ?? null, wegAm: iso(l.weg_am), weg }, Math.max(ms(l.regung_am), ms(l.gefuehrt_am), ms(letzterAnruf?.am), ms(ohneErgebnis?.am))),
       wunschweg: /E-Mail/i.test(weg) ? "mail" : /WhatsApp/i.test(weg) ? "whatsapp" : /Telefon/i.test(weg) ? "telefon" : null,
       eingangAm: iso(a?.eingang_am) ?? iso(f.global_am) ?? iso(f.created_at) ?? jetzt.toISOString(),
+      pruefung: laufend?.jeFirma.get(id) ?? eigene.map((x) => laufend?.jeAngebot.get(x.id)).find(Boolean) ?? null,
     };
     const t0 = String(ds[0]?.temperatur ?? "");
     zeilen.push({
@@ -588,6 +599,7 @@ export async function dialerBestand(opt: { nur?: DialerKey | null; jetzt?: Date 
         rueckrufUm: rueckruf?.zeit ? iso(parseBerlinInput(`${rueckruf.tag}T${rueckruf.zeit}`)) : null, rueckrufTag: rueckruf && !rueckruf.zeit ? rueckruf.tag : null,
         wiedervorlage: letzterAnruf && plusTage ? berlinPlusTage(plusTage, new Date(letzterAnruf.am)) : null,
         nachrichtOffen: nachrichtAus(h.telefon, null, Math.max(ms(letzterAnruf?.am), ms(ohneErgebnis?.am))), selbstVorgemerkt: false, wunschweg: null, eingangAm: l.map((x) => x.erstelltAm).filter(Boolean).sort()[0] ?? jetzt.toISOString(),
+        pruefung: l.map((x) => laufend?.jeAngebot.get(x.id)).find(Boolean) ?? null,
       },
       website: {
         karte: eigeneNotizen.map((n) => String(n.text ?? "")).find((t) => t.startsWith(WEBSITE_JA))?.slice(WEBSITE_JA.length).trim() ?? null,
@@ -797,6 +809,8 @@ export function verlaufEreignis(l: { art?: unknown; ergebnis?: unknown; notiz?: 
     case "erzaehlt": return z(wa ? "whatsapp" : "gespraech", wa ? "Hat Mara auf WhatsApp erzählt" : "Hat am Telefon erzählt", n || null);
     case "gespraechsweg": return z("notiz", "Hat den Gesprächsweg gewählt", n.replace(/^Gesprächsweg gewählt:\s*/, "") || null, null);
     case "rueckruf": return z("eingang", "Bittet um einen Rückruf", null, null);
+    // E-692: Aus „zuerst die Prüfung“ wurde doch ein Anruf — keine eigene Prüfungsseite, oder unsere Nachrichten kommen nicht an.
+    case "anruf_noetig": { const [titel, ...rest] = n.split(": "); return rest.length ? z("notiz", titel, rest.join(": "), null) : z("notiz", "Anruf nötig", n || null, null); }
     case "selbst": return z("notiz", "Du wolltest selbst anrufen", null, null);
     case "whatsapp_ja": return z("notiz", "Ja zu WhatsApp", null);
     default: return null;
@@ -1161,7 +1175,7 @@ async function wiederDranSatz(key: DialerKey, ergebnis: DialerErgebnis): Promise
   const r = b.zeilen[0];
   if (!r) return null;
   const u = dialerEinordnen(r.lage, b.jetzt, b.heute);
-  return u.wiederAm ?? (["abgelehnt", "falsche_nummer", "gesperrt"].includes(u.gruppe) ? `Bleibt unter „${DIALER_GRUPPEN.find((g) => g.key === u.gruppe)!.titel}“` : null);
+  return u.wiederAm ?? (["abgelehnt", "falsche_nummer", "gesperrt", "pruefung"].includes(u.gruppe) ? `Bleibt unter „${DIALER_GRUPPEN.find((g) => g.key === u.gruppe)!.titel}“` : null);
 }
 
 /**

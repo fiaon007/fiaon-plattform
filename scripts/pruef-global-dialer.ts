@@ -96,6 +96,26 @@ gruppe({ anrufe: 2, wunschweg: "mail", jeErreicht: true, jeInteresse: true, letz
 gruppe({ anrufe: 0, wunschweg: "telefon" }, "neu", "Telefon gewählt: normal anrufen");
 gruppe({ anrufe: 3, letzterAnruf: anruf("nicht_erreicht") }, "nicht_erreicht", "dreimal versucht");
 gruppe({ anrufe: 2, jeErreicht: true, letztesKeinInteresseAm: "2026-12-01T10:00:00Z", letzterAnruf: anruf("nicht_erreicht") }, "nicht_erreicht", "früher abgelehnt, Karte wieder geöffnet");
+// E-692 (31.12.2026), vorher → nachher: jeder Lead stand sofort zum Anrufen bereit → zuerst die Prüfung per E-Mail und WhatsApp.
+const PRUEFUNG = { bis: "2027-01-14", vorbereitung: false, hilfe: false }, ENTSTEHT = { bis: null, vorbereitung: true, hilfe: false };
+const WUNSCH = { am: "2026-12-21T08:00:00Z", zeit: "heute nach 17 Uhr" };
+gruppe({ pruefung: PRUEFUNG }, "pruefung", "E-692: neuer Lead, seine Prüfung läuft: kein Anruf nötig");
+gruppe({ pruefung: ENTSTEHT, wiedervorlage: HEUTE }, "pruefung", "E-692: eben gemeldet, seine Seite entsteht gerade");
+gruppe({ pruefung: null }, "neu", "E-692 Gegenprobe: Prüfung zu Ende (oder alter Ablauf eingeschaltet): wieder ganz normal „Neu“");
+gruppe({ pruefung: { ...PRUEFUNG, hilfe: true } }, "neu", "E-692 Gegenprobe: zu ihm wartet eine Aufgabe: bleibt in der Reihe");
+gruppe({ pruefung: PRUEFUNG, anrufe: 3, letzterAnruf: anruf("nicht_erreicht") }, "pruefung", "E-692: früher dreimal versucht, jetzt führt ihn die Prüfung");
+gruppe({ pruefung: PRUEFUNG, angebote: [angebot()] }, "pruefung", "E-692: die laufende Prüfung ist dasselbe wie sein offenes Angebot");
+gruppe({ angebote: [angebot()] }, "angebot", "E-692 Gegenprobe: Angebot ohne laufende Erinnerung: Nachfassen wie bisher");
+gruppe({ pruefung: PRUEFUNG, termin: { beginn: "2026-12-23T09:00:00Z", status: "abgesagt" } }, "pruefung", "E-692: Gespräch abgesagt, die Prüfung läuft weiter");
+gruppe({ pruefung: PRUEFUNG, termin: { beginn: "2026-12-23T09:00:00Z", status: "gebucht" } }, "termin", "E-692: ein gebuchtes Gespräch geht vor");
+gruppe({ pruefung: PRUEFUNG, nachrichtOffen: { am: "2026-12-21T08:00:00Z", kanal: "whatsapp", text: "Hilfe" } }, "rueckruf", "E-692: er hat geschrieben: zuerst");
+gruppe({ pruefung: PRUEFUNG, rueckrufUm: "2026-12-21T09:00:00Z" }, "rueckruf", "E-692: zugesagter Rückruf ist fällig: zuerst");
+gruppe({ pruefung: PRUEFUNG, rueckrufUm: "2026-12-23T09:00:00Z" }, "pruefung", "E-692: Rückruf erst übermorgen zugesagt: bis dahin ruhig");
+gruppe({ pruefung: PRUEFUNG, rufWunsch: WUNSCH }, "rueckruf", "E-692: er bittet um einen Anruf: zuerst");
+gruppe({ rufWunsch: WUNSCH, wiedervorlage: "2026-12-30" }, "rueckruf", "E-692: der Wunsch zählt auch ohne Prüfung und mit späterer Wiedervorlage");
+gruppe({ pruefung: PRUEFUNG, selbstVorgemerkt: true }, "rueckruf", "E-692: „ich rufe selbst an“ bleibt oben");
+gleich([{ gesperrt: true }, { hatAuftrag: true }, { status: "kein_interesse" }, { status: "ungueltig" }, { angebote: [angebot({ status: "eingereicht" })] }].map((x) => urteil({ ...x, pruefung: PRUEFUNG }).gruppe), ["gesperrt", "kunde", "abgelehnt", "falsche_nummer", "eingereicht"], "E-692: Sperre, Klient, Absage, falsche Nummer und Unterschrift gehen vor");
+gruppe({ status: "kein_interesse", letztesKeinInteresseAm: "2026-12-14T12:00:00Z", rufWunsch: WUNSCH }, "rueckruf", "E-692: nach dem Nein bittet er selbst um einen Anruf: das zählt");
 {
   const t = [{ beginn: "2026-12-01T09:00:00Z", status: "gebucht" }, { beginn: "2026-12-10T09:00:00Z", status: "verpasst" }];
   gleich(D.dialerTerminWaehlen(t, JETZT), t[1], "alter Termin auf „gebucht“ verdeckt den jüngeren verpassten nicht");
@@ -177,6 +197,12 @@ stand({ status: "kein_interesse", letztesKeinInteresseAm: "2026-12-14T12:00:00Z"
 stand({ status: "kein_interesse", letztesKeinInteresseAm: "2026-12-18T12:00:00Z", angebote: [angebot({ status: "abgelaufen", gueltigBis: "2026-12-20", erstelltAm: "2026-12-17T10:00:00Z" })] }, "Kein Interesse, gesagt am Fr 18.12., Angebot abgelaufen gestern");
 stand({ status: "ungueltig", anrufe: 1, letzterAnruf: anruf("nummer_falsch") }, "Nummer stimmt nicht, gemerkt gestern von Mia");
 stand({ gesperrt: true }, "Kontakt gesperrt");
+stand({ pruefung: PRUEFUNG }, "Prüfung läuft: E-Mail und WhatsApp bis 14.01.");
+stand({ pruefung: ENTSTEHT }, "Prüfung wird gerade vorbereitet");
+stand({ pruefung: PRUEFUNG, angebote: [angebot({ geoeffnet: { besuche: 2, zuletzt: "2026-12-20T10:00:00Z", lesezeitSek: 90 } })], rueckrufUm: "2026-12-23T09:00:00Z" }, "Prüfung läuft: E-Mail und WhatsApp bis 14.01., Rückruf zugesagt für Mi 23.12. 10:00, 2× geöffnet, zuletzt gestern");
+stand({ pruefung: { ...PRUEFUNG, hilfe: true } }, "Noch nie kontaktiert, seit gestern 18:20 da, Prüfung läuft bis 14.01.");
+stand({ rufWunsch: WUNSCH, pruefung: PRUEFUNG }, "Möchte angerufen werden, gesagt heute 09:00, am liebsten: heute nach 17 Uhr, Prüfung läuft bis 14.01.");
+stand({ rufWunsch: { am: "2026-12-20T17:20:00Z", zeit: null } }, "Möchte angerufen werden, gesagt gestern 18:20");
 stand({ schriftlichAbgesagt: true }, "Hat schriftlich abgesagt");
 stand({ letzterAnruf: { ergebnis: "protokoll", am: "2026-12-20T10:00:00Z", von: null }, hatProtokoll: true, anrufe: 0 }, "Telefonat mitgeschrieben, Ergebnis noch nicht eingetragen");
 
@@ -214,6 +240,9 @@ dran({ rueckrufUm: "2026-12-24T13:00:00Z", anrufe: 1, letzterAnruf: anruf("errei
 dran({ rueckrufTag: "2026-12-23", wiedervorlage: "2026-12-23" }, [false, "Wieder dran am Mi 23.12."], "Zusage nur mit Tag");
 dran({ selbstVorgemerkt: true, wiedervorlage: "2026-12-30" }, [true, null], "„ich rufe selbst an“: dran");
 dran({ hatAuftrag: true }, [false, null], "Klient: nie in der Reihe");
+dran({ pruefung: PRUEFUNG, wiedervorlage: "2026-12-01" }, [false, null], "E-692: Prüfung läuft: nie in der Reihe, auch nicht mit alter Wiedervorlage");
+dran({ wiedervorlage: "2026-12-01" }, [true, null], "E-692 Gegenprobe: ohne laufende Prüfung bringt dieselbe Wiedervorlage ihn zurück");
+dran({ pruefung: PRUEFUNG, rufWunsch: WUNSCH, wiedervorlage: "2026-12-30", anrufe: 1, letzterAnruf: anruf("nicht_erreicht", "2026-12-21T07:30:00Z") }, [true, null], "E-692: er bittet um einen Anruf: dran, auch mit Wiedervorlage und einem Versuch von heute früh");
 dran({ gesperrt: true, nachrichtOffen: { am: "2026-12-21T08:30:00Z", kanal: "mail", text: null } }, [false, null], "gesperrt: nie in der Reihe, auch nicht mit Nachricht");
 
 // ── D ───────────────────────────────────────────────────────────────────────
@@ -228,6 +257,8 @@ gleich(D.DIALER_GRUPPEN.filter((g) => g.anrufbar).map((g) => g.key), ["rueckruf"
 gleich(folge([zeile("k1", { anrufe: 1, letzterAnruf: anruf("nicht_erreicht") }), zeile("k2", { gesperrt: true }), zeile("k3", { angebote: [angebot()] }), zeile("k4"), zeile("k5", { angebote: [angebot({ status: "abgelaufen", gueltigBis: "2026-12-14" })] }), zeile("k6", { selbstVorgemerkt: true }), zeile("k7", { gespraechGefuehrt: true }), zeile("k8", { termin: { beginn: "2026-12-14T09:00:00Z", status: "verpasst" } })]),
   ["k6", "k4", "k3", "k5", "k8", "k7", "k1", "k2"], "alle Gruppen in der richtigen Folge");
 gleich(folge([zeile("k1", { eingangAm: "2026-12-18T08:00:00Z" }), zeile("k2", { eingangAm: "2026-12-21T08:00:00Z" }), zeile("k3", { eingangAm: "2026-12-20T08:00:00Z" })]), ["k2", "k3", "k1"], "neu: neueste zuerst");
+gleich(folge([zeile("k1", { pruefung: PRUEFUNG, eingangAm: "2026-12-18T08:00:00Z" }), zeile("k2", { pruefung: PRUEFUNG, eingangAm: "2026-12-21T08:00:00Z" }), zeile("k3", { anrufe: 1, letzterAnruf: anruf("nicht_erreicht") }), zeile("k4", { angebote: [angebot({ status: "eingereicht" })] })]), ["k3", "k2", "k1", "k4"], "E-692: „Prüfung läuft“ steht nach allen Gruppen zum Anrufen, neueste zuerst");
+gleich(folge([zeile("k1", { selbstVorgemerkt: true, eingangAm: "2026-12-20T08:00:00Z" }), zeile("k2", { rufWunsch: WUNSCH }), zeile("k3", { rueckrufUm: "2026-12-21T08:30:00Z" })]), ["k3", "k2", "k1"], "E-692: die Bitte um einen Anruf steht nach der fälligen Zusage, vor älterem");
 gleich(folge([
   zeile("k1", { angebote: [angebot({ gueltigBis: "2026-12-23" })] }),
   zeile("k2", { angebote: [angebot({ gueltigBis: "2027-01-08", geoeffnet: { besuche: 1, zuletzt: "2026-12-18T09:30:00Z", lesezeitSek: null } })] }),
@@ -263,6 +294,9 @@ console.log("\n── D2 Summenprobe über alle Lagen");
   ];
   let alle: Partial<DialerLage>[] = [{}];
   for (const w of wahl) alle = alle.flatMap((a) => w.map((x) => ({ ...a, ...x })));
+  // E-692: jede Lage dazu noch einmal mit laufender Prüfung, wartender Aufgabe oder der Bitte um einen Anruf (reihum, damit es schnell bleibt).
+  const dazu: Partial<DialerLage>[] = [{ pruefung: PRUEFUNG }, { pruefung: ENTSTEHT }, { pruefung: { ...PRUEFUNG, hilfe: true } }, { rufWunsch: WUNSCH }, { rufWunsch: { am: "2026-12-18T08:00:00Z", zeit: null }, pruefung: PRUEFUNG }];
+  alle = alle.concat(alle.map((a, i) => ({ ...a, ...dazu[i % dazu.length] })));
   const bekannt = new Set(D.DIALER_GRUPPEN.map((g) => g.key));
   const anrufbar = new Set(D.DIALER_GRUPPEN.filter((g) => g.anrufbar).map((g) => g.key));
   const kaputt = /undefined|null|NaN|Invalid|\[object|, ,|  |^,|,$|[^\d]\.$|\s$|–$/;
@@ -283,8 +317,8 @@ console.log("\n── D2 Summenprobe über alle Lagen");
   ok(alle.length > 50_000, `${alle.length} Lagen durchgerechnet`);
   for (const [k, text] of [["gruppe", "jede Lage hat eine bekannte Gruppe"], ["satz", "jeder Stand-Satz ist heil (kein undefined, kein loses Komma, kein Schlusspunkt)"], ["lang", "kein Stand-Satz über 170 Zeichen"], ["dran", "nie dran in Gruppen zum Nachsehen; sonst genau eins von beiden: dran oder „Wieder dran …“"], ["rang", "jeder Rang ist eine sichere Zahl"], ["einstieg", "jeder Einstieg ist EIN heiler Satz und verrät nie, dass wir das Öffnen sehen"]] as const) ok(!f[k].length, text, f[k].slice(0, 3));
   const g = D.dialerGruppenZaehlen(zaehler);
-  gleich([g.length, g.reduce((n, x) => n + x.anzahl, 0)], [14, alle.length], "Summe der 14 Gruppen = Zahl der Lagen");
-  ok(g.every((x) => x.anzahl > 0), "jede der 14 Gruppen kommt vor", g.filter((x) => !x.anzahl).map((x) => x.key));
+  gleich([g.length, g.reduce((n, x) => n + x.anzahl, 0)], [15, alle.length], "Summe der 15 Gruppen = Zahl der Lagen"); // E-692: vorher 14, dazu kam „Prüfung läuft“
+  ok(g.every((x) => x.anzahl > 0), "jede der 15 Gruppen kommt vor", g.filter((x) => !x.anzahl).map((x) => x.key));
   ok(g.every((x) => x.dran <= x.anzahl && (x.anrufbar || x.dran === 0)), "„dran“ zählt nur in den Gruppen zum Anrufen");
 }
 
@@ -297,6 +331,8 @@ const einstieg = (x: Partial<DialerLage>, soll: string, mehr: { name?: string | 
 };
 einstieg({}, "Guten Tag Mia Muster, Sie haben sich gestern bei uns gemeldet und als Vorhaben „Geschäft in den USA aufbauen“ angegeben.", { antworten: FRAGEN });
 einstieg({}, "Guten Tag, Sie haben sich am 20.12. bei uns gemeldet und als Kapitalrahmen „50.000 $ – 100.000 $“ angegeben.", { name: null, heute: undefined, antworten: [{ frage: "Was planen Sie mit Ihrer US-Gesellschaft?", antwort: "Beides" }, FRAGEN[2]] });
+einstieg({ rufWunsch: WUNSCH, pruefung: PRUEFUNG }, "Guten Tag Mia Muster, Sie haben heute um einen Anruf gebeten, und ich helfe Ihnen jetzt gern direkt weiter.");
+einstieg({ pruefung: PRUEFUNG }, "Kein Anruf nötig: E-Mail und WhatsApp führen ihn durch die Prüfung. Rufst du trotzdem an, frag ihn, wo er Hilfe braucht.");
 einstieg({}, "Guten Tag Mia Muster, Sie haben sich gestern bei uns gemeldet.", { name: "Mia Muster (Firma noch offen)", antworten: [{ frage: "Was planen Sie?", antwort: "Noch offen – das klären wir im Gespräch" }] });
 einstieg({}, "Guten Tag, Sie haben sich gestern bei uns gemeldet.", { name: "+49 000 0000000" });
 einstieg({ angebote: [angebot({ geoeffnet: { besuche: 3, zuletzt: "2026-12-20T10:00:00Z", lesezeitSek: 300 } })] }, "Guten Tag Mia Muster, Ihr Angebot liegt seit dem 15.12. bei Ihnen und gilt noch bis zum 24.12.");

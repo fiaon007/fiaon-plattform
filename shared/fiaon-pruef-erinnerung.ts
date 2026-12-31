@@ -7,7 +7,7 @@
 //
 // DER PLAN (höchstens eine Mail am Tag, zu der Uhrzeit seiner Anfrage, auch am Wochenende):
 //   · begonnen und liegen gelassen → eine Stunde später: „Weiter, wo Sie aufgehört haben“
-//   · Tag 1 bis 5 → je ein Gedanke, nie zweimal derselbe Text
+//   · Tag 1 bis 12 → je ein Gedanke, nie zweimal derselbe Text (E-683: vorher nur bis Tag 5, bei 14 Tagen Reservierung war danach eine Woche Stille)
 //   · die letzten zwei Tage der Reservierung → „endet morgen“, „endet heute“ (die Seite schließt wirklich)
 //   · drei Tage nach dem Ende → einmal sieben Tage länger geöffnet, am letzten Tag die letzte Nachricht
 // Jeder Knopf öffnet genau den Schritt, an dem der Kunde steht. Rein: Texte und Regeln, kein Netz, keine Datenbank
@@ -15,6 +15,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { selbstGruss, type SelbstMail } from "./fiaon-lead-selbst-pruefung";
 import { istAbbruch, type PruefSchritt } from "./fiaon-pruef-stand";
+import { FESTE_SAETZE } from "./fiaon-global-saetze";
 
 export const ERINNERUNG_SCHALTER = "pruef_erinnerung_an";
 /** Nur Prüf-Mails NACH diesem Zeitpunkt bekommen Erinnerungen — der Bestand bleibt, wie er ist. */
@@ -23,8 +24,11 @@ export const ERINNERUNG_EVENT = "global_pruef_erinnerung";
 export const ERINNERUNG_VORGABE = { stundeVon: 8, stundeBis: 20, begonnenNachMin: 60, wiederNachTagen: 3, wiederHoechstens: 10, wiederTage: 7, proLauf: 25, proTag: 150 } as const;
 const V = ERINNERUNG_VORGABE;
 
-export type ErinnerungArt = "begonnen" | "tag1" | "tag2" | "tag3" | "tag4" | "tag5" | "endet_morgen" | "endet_heute" | "wieder_offen" | "letzte";
-export const ERINNERUNG_ARTEN: readonly ErinnerungArt[] = ["begonnen", "tag1", "tag2", "tag3", "tag4", "tag5", "endet_morgen", "endet_heute", "wieder_offen", "letzte"];
+/** Je Tag ein Gedanke. Zwölf Tage plus „endet morgen“ und „endet heute“ = die ganze Reservierung von 14 Tagen. */
+export const TAG_ARTEN = ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7", "tag8", "tag9", "tag10", "tag11", "tag12"] as const;
+export type TagArt = (typeof TAG_ARTEN)[number];
+export type ErinnerungArt = "begonnen" | TagArt | "endet_morgen" | "endet_heute" | "wieder_offen" | "letzte";
+export const ERINNERUNG_ARTEN: readonly ErinnerungArt[] = ["begonnen", ...TAG_ARTEN, "endet_morgen", "endet_heute", "wieder_offen", "letzte"];
 /** Der Schritt, an dem der Kunde steht (dieselbe Regel wie client/src/pages/business-pruefung-phasen.tsx, „stelle“). */
 export type ErinnerungSchritt = PruefSchritt;
 export function erinnerungSchritt(e: { person: boolean; handy: boolean; vorhaben: boolean; zahlen: boolean }): ErinnerungSchritt {
@@ -72,7 +76,7 @@ export function erinnerungWahl(s: ErinnerungStand): ErinnerungWahl {
   if (s.verlaengert) return rest === 0 && !schon("letzte") ? { art: "letzte" } : { warten: "die verlängerte Reservierung läuft" };
   if (rest === 0) return schon("endet_heute") ? { warten: "heute schon erinnert" } : { art: "endet_heute" };
   if (rest === 1) return schon("endet_morgen") ? { warten: "morgen endet die Reservierung" } : { art: "endet_morgen" };
-  const naechste = (["tag1", "tag2", "tag3", "tag4", "tag5"] as const).find((a) => !schon(a));
+  const naechste = TAG_ARTEN.find((a) => !schon(a));
   return naechste ? { art: naechste } : { warten: "alle Tage geschrieben, bis zum Ende der Reservierung" };
 }
 
@@ -83,7 +87,7 @@ export interface ErinnerungEingabe {
   bisText: string;
   terminLink: string | null; vorgang: string; ansprechperson: string | null;
 }
-const OFFEN: Record<ErinnerungSchritt, { text: string; rest: string }> = {
+export const ERINNERUNG_OFFEN: Record<ErinnerungSchritt, { text: string; rest: string }> = {
   start: { text: "Ihre Angaben", rest: "etwa vier Minuten" },
   handy: { text: "Handynummer bestätigen", rest: "etwa drei Minuten" },
   vorhaben: { text: "Ihr Vorhaben in zwei Fragen", rest: "etwa drei Minuten" },
@@ -99,7 +103,7 @@ const OFFEN: Record<ErinnerungSchritt, { text: string; rest: string }> = {
 };
 
 export function erinnerungMail(art: ErinnerungArt, e: ErinnerungEingabe): SelbstMail {
-  const begonnen = e.schritt !== "start", offen = OFFEN[e.schritt];
+  const begonnen = e.schritt !== "start", offen = ERINNERUNG_OFFEN[e.schritt];
   const person = e.ansprechperson ? `${e.ansprechperson} ruft` : "wir rufen";
   const T: Record<ErinnerungArt, { betreff: string; titel: string; absaetze: string[] }> = {
     begonnen: {
@@ -125,6 +129,34 @@ export function erinnerungMail(art: ErinnerungArt, e: ErinnerungEingabe): Selbst
     tag5: {
       betreff: "Das übernehmen wir für Sie", titel: "Ein Ansprechpartner für alles.",
       absaetze: ["Sie führen Ihr Unternehmen, wir übernehmen die Arbeit dahinter: Ihre US-Gesellschaft, die Anträge für Konto und Karten und jeden Finanzierungsantrag, vollständig vorbereitet.", "Dabei haben Sie einen festen Ansprechpartner, auf Deutsch. Los geht es mit Ihrer Prüfung."],
+    },
+    tag6: {
+      betreff: "Was kostet der Start Ihrer Prüfung?", titel: "Zum Start zahlen Sie nichts.",
+      absaetze: ["Ihr Honorar sehen Sie als festen Betrag auf Ihrer Prüfungsseite, bevor Sie unterschreiben.", "Eine Rechnung bekommen Sie erst, wenn wir Ihren Auftrag angenommen haben."],
+    },
+    tag7: {
+      betreff: "Ihre Adresse und Telefonnummer in den USA", titel: "Von Anfang an erreichbar.",
+      absaetze: ["Ihre Gesellschaft bekommt eine US-Telefonnummer und eine eigene Adresse mit Postservice. Ihre Post wird dort angenommen und für Sie gescannt.", "Für die Gründung müssen Sie nicht in die USA reisen, Sie unterschreiben von zu Hause aus."],
+    },
+    tag8: {
+      betreff: "Ihre Prüfung ist weiter für Sie reserviert", titel: begonnen ? "Ihre Angaben warten auf Sie." : "Ihr Platz ist weiter für Sie frei.",
+      absaetze: [`Ihre Prüfung ist noch bis ${e.bisText} für Sie reserviert.`, begonnen ? `Alles bisher Eingetragene ist gespeichert, es fehlen noch ${offen.rest}.` : `Ihr Name und Ihr Wunsch sind schon eingetragen, der Rest dauert ${offen.rest}.`],
+    },
+    tag9: {
+      betreff: "Konto und Karte für Ihre US-Gesellschaft", titel: "Jeder Antrag fertig vorbereitet.",
+      absaetze: ["Steht Ihre Gesellschaft, eröffnen Sie gemeinsam mit uns das US-Konto und beantragen die US-Kreditkarte.", "Wir bereiten jeden Antrag vollständig vor, Sie prüfen und unterschreiben."],
+    },
+    tag10: {
+      betreff: "Klare Regeln für Ihr Geld", titel: "Kommt sie nicht, zahlen wir zurück.",
+      absaetze: [`${FESTE_SAETZE.S7.de}`, "Sie lesen Ihren Vertrag in Ruhe, bevor Sie unterschreiben."],
+    },
+    tag11: {
+      betreff: "Was möchten Sie noch wissen?", titel: "Manchmal fehlt nur eine Antwort.",
+      absaetze: ["Schreiben Sie uns auf diese Mail, was Sie vor dem Start noch wissen möchten. Sie bekommen eine persönliche Antwort.", "Ihre Prüfung bleibt solange für Sie geöffnet."],
+    },
+    tag12: {
+      betreff: "So erfahren Sie Ihr Ergebnis", titel: "Sie hören es persönlich von uns.",
+      absaetze: ["Nach Ihrem Klick prüft unsere Compliance Ihr Vorhaben gemeinsam mit unserer Geschäftsführung.", `Nehmen wir Ihren Auftrag an, ${e.ansprechperson ? `ruft ${e.ansprechperson} Sie persönlich an` : "rufen wir Sie persönlich an"}, und wir beginnen sofort mit Ihrer Gründung.`],
     },
     endet_morgen: {
       betreff: "Ihre Reservierung endet morgen", titel: "Noch bis morgen für Sie reserviert.",

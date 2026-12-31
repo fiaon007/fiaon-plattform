@@ -3387,7 +3387,13 @@ export async function maraAntwortet(nummer: string): Promise<Ergebnis> {
     // Autoantworten blieben schon oben still; ein reines „Ok, danke“ bekommt weder Satz noch Aufgabe — außer es ist
     // die Zusage auf die Frage eines Menschen (schweigen: „weitergeben“), die erfährt Justin.
     // Laufzeitprüfung ohne eigenen Zustand (kein mara_aus_grund): Wird er „gemischt“, gilt wieder alles wie oben.
-    if (personId && await globalKundeWa(Number(personId))) {
+    // E-683 (31.12.2026): Wer NUR eine offene Prüfung hat, ist noch ein Lead — ihm antwortet Mara (weiter unten, Mara Business). Vorher machte
+    // schon die Prüfungsseite aus ihm einen Global-Kunden, und Mara schwieg genau dann, wenn er eine Frage zu seiner Prüfung hatte.
+    const nurPruefung = !!personId && await (async () => {
+      const PW = await import("./fiaon-pruef-whatsapp");
+      return (await PW.nurOffenePruefung(Number(personId))) && !!(await (await import("./fiaon-mara-business")).businessKontakt(nummer, Number(personId)));
+    })().catch((e) => { console.warn("[MARA-WA] nur offene Prüfung?", String((e as Error)?.message ?? e).slice(0, 160)); return false; });
+    if (personId && !nurPruefung && await globalKundeWa(Number(personId))) {
       const autoIdsG = new Set(urteil.autoIds);
       const echteG = offeneRein.filter((v) => !autoIdsG.has(Number(v.id))).slice().reverse();
       const seinTextG = echteG
@@ -3454,6 +3460,8 @@ export async function maraAntwortet(nummer: string): Promise<Ergebnis> {
 
     // STOPP: genau eine kurze Bestätigung, ohne Pitch — und nur, solange sie frisch ist.
     if (istStopp(neuesteRein.text, neuesteRein.knopf)) {
+      // E-683: Wer hier STOPP schreibt, bekommt auch keine Erinnerungen an die Prüfung mehr per E-Mail.
+      await (await import("./fiaon-pruef-whatsapp")).pruefPlanBeenden({ nummer }, "STOPP auf WhatsApp");
       if (Date.now() - new Date(neuesteRein.am).getTime() > 60 * 60_000) return { gesendet: false, grund: "STOPP — zu alt für eine Bestätigung." };
       await vorbereiten(nummer, STOPP_ANTWORT, Number(neuesteRein.id), String(neuesteRein.text ?? ""), { kunde: String(neuesteRein.text || neuesteRein.knopf || ""), handlung: "WhatsApp-Stopp bestätigt — keine Vorlagen mehr" });
       return { gesendet: false, grund: "STOPP bestätigt (liegt bereit)." };

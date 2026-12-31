@@ -228,7 +228,7 @@ const LF = {
    * (vorher folgte „Danach prüft …“ direkt auf „… fordern Sie an“). Nie „freigegeben“ bei einem Selbst-Angebot.
    */
   angebotBereit: "Ihre Prüfung liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie.",
-  pruefung: "Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen innerhalb von sieben Tagen per E-Mail. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.",
+  pruefung: "Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen meist schon innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.",
   /** Abschnitt 3 „Die Sonderwege“ */
   miami: "Senden Sie uns Ihre Anfrage; Justin Schwarzott stimmt den Termin mit Ihnen ab.",
   bestand: "Wir gründen nicht neu.",

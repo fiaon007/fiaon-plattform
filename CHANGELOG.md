@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-683: Die Prüfung läuft jetzt auch über WhatsApp
+- **Ausfall:** WhatsApp führte jeden Lead zum Erstgespräch statt in die Prüfung. Wer eine offene Prüfungsseite hatte, bekam auf Fragen gar keine Antwort von Mara. Eine einzige WhatsApp beendete außerdem alle Erinnerungen, auch die per E-Mail, und nach dem fünften Tag war eine Woche Stille.
+- **Ursache:** Mit der Prüfungsseite galt der Lead als Global-Kunde, und bei Kunden schweigt Mara (E-272). Der Erinnerungsplan kannte nur E-Mail und fünf Texte, die Reservierung dauert aber vierzehn Tage.
+- **Neu, tägliche Nachricht:** Wer WhatsApp erlaubt hat, bekommt höchstens eine Nachricht am Tag, zu einer anderen Tageszeit als die E-Mail. Zwei Stunden nach dem Unterbrechen kommt „genau hier weiter“. Nie zweimal hintereinander derselbe Text. An Tagen, an denen er mit uns schreibt, ist Ruhe.
+- **Neu, Kurzlink:** `fiaon.com/p/<Kennung>` öffnet die Prüfung an der Stelle, an der er steht. Ein unbekannter oder alter Link führt zur allgemeinen Prüfung.
+- **Neu, Mara:** Sie kennt den Stand seiner Prüfung, beantwortet zuerst seine Frage und hilft ihm dann weiter. Ein Telefonat gibt es auf Wunsch. Sie kennt den ganzen Ablauf bis Telefonnummer, Gesellschaft, Konto, Karte und Finanzierung. Sagt jemand ab oder schreibt STOPP, enden alle Erinnerungen, auch die E-Mails.
+- **Neu, Begrüßung:** Neue Leads bekommen als erste Nachricht den Knopf „Prüfung starten“.
+- **E-Mails:** Sieben neue Texte füllen die zweite Woche.
+- **Sicher:** Gesendet wird nur mit Ja zu WhatsApp, nie nach STOPP, zwischen 9 und 20 Uhr, höchstens 200 am Tag. Vier ungelesene Nachrichten hintereinander, und WhatsApp ruht für ihn. Neue Vorlagen gehen erst nach Metas Freigabe hinaus. Schalter `pruef_whatsapp_an` („0“ hält an). Unterschriebene Aufträge bleiben bei der Geschäftsführung.
+- **Abnahme:** `scripts/pruef-e683-pruefung-whatsapp.ts` (mit Datenbank über Lauf, Kurzlink, Pause, Stopp), zehn Kundenfragen mit echter KI an erfundenen Fällen, Mara Business 969, E-667, tsc 183, vite build.
+- **Wo:** `shared/fiaon-pruef-whatsapp.ts`, `shared/fiaon-mara-pruefung.ts`, `server/lib/fiaon-pruef-whatsapp.ts`, `shared/fiaon-pruef-erinnerung.ts`, `shared/fiaon-lead-texte.ts`, `server/lib/fiaon-mara-business.ts`, `server/lib/fiaon-whatsapp-mara.ts`, `server/routes.ts`.
+
 ## 31.12.2026 — E-682: Ein Titel ist kein Nachname
 - **Ausfall:** Schrieb jemand im Formular „Max Mustermann Dipl.-Ing“, stand auf seiner Prüfungsseite und im Vertrag der ganze Name als Vorname und der Titel als Nachname.
 - **Ursache:** Beim Anlegen der Seite aus der Anfrage galt immer das letzte Wort als Nachname (`selbstNameTeilen`). Titel vor dem Namen kannten nur einzelne Stellen, Titel hinter dem Namen keine.

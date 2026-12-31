@@ -41,7 +41,8 @@ function leben(opt: { gueltig: number; schrittAb?: { tag: number; uhr: string; s
   ok(n.gesendet[1].art === "begonnen" && n.gesendet[1].uhr === "08:00" && n.gesendet[1].tag === plus(n.start, 2), `nachts angefangen → morgens um acht: ${JSON.stringify(n.gesendet[1])}`);
   const s = leben({ gueltig: 14, stunde: 23 });
   ok(s.gesendet[0].uhr === "19:00", `Anfrage um 23 Uhr → um 19 Uhr: ${s.gesendet[0].uhr}`);
-  ok(s.gesendet.map((g) => g.art).slice(0, 7).join() === "tag1,tag2,tag3,tag4,tag5,endet_morgen,endet_heute" && s.gesendet[5].tag === plus(s.start, 13), "längere Reservierung: nach Tag 5 Ruhe, erst am Ende wieder");
+  // E-683 (31.12.2026): vorher nach Tag 5 eine Woche Ruhe, jetzt jeden Tag ein eigener Gedanke.
+  ok(s.gesendet.map((g) => g.art).slice(0, 14).join() === [...E.TAG_ARTEN, "endet_morgen", "endet_heute"].join() && s.gesendet[12].tag === plus(s.start, 13), "längere Reservierung: vierzehn Tage, jeden Tag eine andere");
   const kurz = leben({ gueltig: 3 });
   ok(kurz.gesendet.slice(0, 3).map((g) => g.art).join() === "tag1,endet_morgen,endet_heute", "kurze Reservierung: die letzten zwei Tage gehen vor");
 }

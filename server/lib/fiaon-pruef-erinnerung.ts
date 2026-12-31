@@ -49,6 +49,8 @@ export function erinnerungSchema(): Promise<void> {
         stand         TEXT,
         updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`;
+    // E-683: derselbe Plan auf WhatsApp (server/lib/fiaon-pruef-whatsapp.ts).
+    await sqlPool`ALTER TABLE fiaon_pruef_erinnerung ADD COLUMN IF NOT EXISTS wa_gesendet JSONB NOT NULL DEFAULT '[]'::jsonb, ADD COLUMN IF NOT EXISTS wa_laeuft TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS wa_stand TEXT`;
     await sqlPool`CREATE INDEX IF NOT EXISTS fiaon_pruef_erinnerung_offen ON fiaon_pruef_erinnerung (start_am) WHERE stopp_am IS NULL`;
   })().catch((e) => { schema = null; throw e; });
   return schema;
@@ -142,7 +144,8 @@ export type Zeile = {
   angebot_id: number; angebot_ref: string; anfrage_id: number | null; firma_id: number | null; postfach: string; absender_name: string | null; absender_agent: number | null;
   an: string; start_am: Date; stunde: number; gesendet: { art: string; tag: string; am?: string }[]; laeuft: Date | null; laeuft_art: string | null; fehler: number; verlaengert_am: Date | null; stopp_am?: Date | null; stopp_grund?: string | null;
 };
-async function hindernis(z: Zeile, status: string, jetzt: Date, lauf: Lauf): Promise<{ stopp: string } | { pause: string } | null> {
+/** `nurMail`: Die Pause gilt nur dem Weg E-Mail, auf WhatsApp spricht nichts dagegen (E-683). */
+export async function hindernis(z: Zeile, status: string, jetzt: Date, lauf: Lauf): Promise<{ stopp: string } | { pause: string; nurMail?: boolean } | null> {
   if (status === "eingereicht" || status === "angenommen") return { stopp: "Prüfung gestartet" };
   if (status !== "offen" && status !== "abgelaufen") return { stopp: `Prüfungsseite ${status}` };
   const heute = berlinTagStunde(jetzt).tag;
@@ -167,11 +170,12 @@ async function hindernis(z: Zeile, status: string, jetzt: Date, lauf: Lauf): Pro
   if (f.anruf === "erreicht_kein_interesse") return { stopp: "Anruf: kein Interesse" };
   if (f.termin) return { pause: "ein Termin steht an" };
   if (f.heute_gesprochen) return { pause: "heute schon gesprochen" };
-  if (f.mail_heute) return { pause: "heute ging schon eine andere Mail hinaus" };
+  
   if (z.firma_id && await (await import("./fiaon-global-dialer")).dialerGespraechOffen(z.firma_id, lauf)) return { pause: "Ergebnis eines Gesprächs fehlt noch" };
+  if (f.mail_heute) return { pause: "heute ging schon eine andere Mail hinaus", nurMail: true };
   const { darfAnEmpfaenger } = await import("./fiaon-mail-frequenz");
   const tuer = await darfAnEmpfaenger(z.an, ERINNERUNG_EVENT);
-  if (!tuer.ok) return /werbesperre|unzustellbar|kontakt-sperre/i.test(String(tuer.grund)) ? { stopp: String(tuer.grund) } : { pause: `Tür: ${tuer.grund}` };
+  if (!tuer.ok) return /werbesperre|unzustellbar|kontakt-sperre/i.test(String(tuer.grund)) ? { stopp: String(tuer.grund) } : { pause: `Tür: ${tuer.grund}`, nurMail: true };
   return null;
 }
 /** Hat er seit der Prüf-Mail (oder seit `ab`) geschrieben? Fragt beide Postfächer direkt — eine Störung heißt warten, nie senden. */
@@ -220,7 +224,7 @@ export async function selbstWiederOeffnen(token: string): Promise<{ status: numb
 }
 
 // ── 3. Eine Mail ────────────────────────────────────────────────────────────
-async function schrittVon(a: any): Promise<ErinnerungSchritt> {
+export async function schrittVon(a: any): Promise<ErinnerungSchritt> {
   // E-672: Mit den neuen Texten nennt auch die tägliche Mail den genauen Schritt; ohne bleibt sie Wort für Wort die freigegebene.
   const ST = await import("./fiaon-pruef-stand");
   if (await ST.abbruchAn()) return (await ST.standDerSeite(a)).schritt;

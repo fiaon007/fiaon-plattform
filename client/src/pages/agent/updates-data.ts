@@ -84,6 +84,24 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-683 (31.12.2026): die Prüfung läuft über E-Mail und WhatsApp.
+    id: "2026-12-31-e683-pruefung-whatsapp",
+    date: "2026-12-31",
+    category: "Neu",
+    title: "Global: Mara führt Leads jetzt auch auf WhatsApp durch die Prüfung",
+    important: true,
+    summary:
+      "Leads bekommen jeden Tag höchstens eine E-Mail und eine WhatsApp zu ihrer offenen Prüfung. Der Knopf öffnet genau die Stelle, an der sie aufgehört haben.",
+    changes: [
+      "Mara antwortet auf Fragen zur Prüfung sofort und hilft an der richtigen Stelle weiter. Ein Telefonat gibt es, wenn der Lead danach fragt.",
+      "Schreibt ein Lead mit uns, ist an diesem Tag Ruhe. Sagt er ab oder schreibt STOPP, enden alle Erinnerungen, auch die E-Mails.",
+      "Hat er unterschrieben, liegt der Auftrag bei der Geschäftsführung. Nach der Annahme beginnt dein Teil mit dem Glückwunsch-Anruf.",
+    ],
+    howto: [
+      "Du musst nichts einschalten. Den ganzen Chat siehst du wie gewohnt in der Karte des Leads.",
+    ],
+  },
+  {
     // E-680 (31.12.2026): der Glückwunsch-Anruf nach der Annahme.
     id: "2026-12-31-e680-glueckwunsch-anruf",
     date: "2026-12-31",

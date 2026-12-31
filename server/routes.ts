@@ -575,6 +575,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const { radarKurzlinkZiel } = await import('@shared/fiaon-radar');
     res.redirect(302, radarKurzlinkZiel(req.params.kennung));
   });
+  // 💬 E-683 (31.12.2026): der Kurzlink aus den WhatsApp-Nachrichten — öffnet seine Prüfung genau an der Stelle, an der er steht.
+  app.get('/p/:kennung', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.redirect(302, await (await import('./lib/fiaon-pruef-whatsapp')).pruefKurzlinkZiel(req.params.kennung));
+  });
   // 📞 Telefonkartei (21.09.2026, E-201): Justins eigene Anrufseite — alle Kunden als Kartei,
   //    Kontakt fürs iPhone, vier Fälle (Rechnung, nicht erreicht, Rückruf, Storno). Nur Stufe Inhaber.
   const fiaonTelefonkarteiRoutes = await import('./routes/fiaon-telefonkartei');
@@ -693,6 +700,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     tageslauf('lead_nachfass', async () => await (await import('./lib/fiaon-global-lead-post')).leadNachfassLauf(), 10 * 60 * 1000, { beimStartNach: 330_000 });
     // E-667 (30.12.2026): die tägliche Erinnerung an offene Prüfungen (Schalter pruef_erinnerung_an, Vorgabe aus).
     tageslauf('pruef_erinnerung', async () => { const r = await (await import('./lib/fiaon-pruef-erinnerung')).erinnerungLauf(); return !!(r.versandt || r.aufgenommen || r.gestoppt || r.fehler); }, 10 * 60 * 1000, { beimStartNach: 390_000, nurMitErgebnis: true });
+    // E-683 (31.12.2026): dieselbe Erinnerung auf WhatsApp, höchstens eine am Tag (Schalter pruef_whatsapp_an, Vorgabe an).
+    tageslauf('pruef_whatsapp', async () => { const r = await (await import('./lib/fiaon-pruef-whatsapp')).pruefWaLauf(); return (r.versandt || r.fehler) ? r : false; }, 10 * 60 * 1000, { beimStartNach: 450_000, nurMitErgebnis: true });
     // E-672 (30.12.2026): Prüfung unterbrochen — Aufgabe ans Team und die Mail zu genau diesem Schritt (Mail nur mit dem Schalter pruef_abbruch_an, Vorgabe aus).
     tageslauf('pruef_abbruch', async () => { const r = await (await import('./lib/fiaon-pruef-stand')).abbruchLauf(); return (r.versandt || r.gemeldet || r.fehler || r.geschlossen) ? r : false; }, 2 * 60 * 1000, { beimStartNach: 150_000, nurMitErgebnis: true });
     tageslauf('pruef_stand_aufraeumen', async () => !!(await (await import('./lib/fiaon-pruef-stand')).standAufraeumen()), 6 * 60 * 60 * 1000, { beimStartNach: 900_000, nurMitErgebnis: true });

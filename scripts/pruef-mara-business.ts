@@ -279,7 +279,7 @@ ok(/vorlageWeltSperre\(/.test(wa), "waSenden: Welten-Sperre vor jeder Vorlage");
 const iStopp = mara.indexOf('handlung: "WhatsApp-Stopp bestätigt');
 const iHaken = mara.indexOf("mb.maraBusinessAntwortet(");
 const iJa = mara.indexOf("SEINE ANTWORT AUF DIE FRAGE NACH DEM JA ZUM ANRUF");
-const iE272 = mara.indexOf("if (personId && await globalKundeWa(Number(personId)))");
+const iE272 = mara.indexOf("if (personId && !nurPruefung && await globalKundeWa(Number(personId)))");
 ok(iE272 > 0 && iE272 < iStopp && iStopp < iHaken && iHaken < iJa, "Haken: nach Global-Kunde (E-272) und STOPP, vor allem Privaten (ARAS-Ja)");
 ok(/tageslauf\('wa_global_takt'/.test(routen) && /wa_global_takt:\s*\{/.test(lies("server/lib/fiaon-crons.ts")), "Takt registriert und im Verzeichnis der Läufe");
 ok(/"mara-business": "menschen"/.test(lies("shared/fiaon-ki-kasse.ts")), "KI-Kasse: Topf „Antworten an Menschen“");
@@ -588,7 +588,7 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
       "Ihr Erstgespräch führt Erika Beispiel aus dem Büro von Justin Schwarzott.",
       "Im Erstgespräch zeigt Ihnen Erika Beispiel aus dem Büro von Justin Schwarzott in dreißig Minuten den Weg zu Ihrer US-Gesellschaft.",
       "Ich gebe das an Justin Schwarzott weiter, Erika Beispiel hat am Donnerstag um 10 Uhr frei.",
-      "Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.",
+      "Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen meist schon innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen.",
       "Senden Sie uns Ihre Anfrage; Justin Schwarzott stimmt den Termin mit Ihnen ab.",
     ]) ok(!w0(t, { gp: GP }).some((f) => /führt nicht Justin/.test(f)), `Runde 4 — ohne Fehlalarm: „${t.slice(0, 90)}…“`);
     // (d) Der E-Mail-Weg mit Gesprächsperson (Rest von K2-11): voller Name; ohne gp byte-gleich; die Wand lässt beide durch.
@@ -703,7 +703,7 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
     && /const gpFall = terminGp\(termin, gp\);/.test(antw) && /gespraechsperson: gpFall, land/.test(antw) && /businessWand\(text, \{ ersteAntwort, gp: gpFall, land, englisch: k\.englisch \}\)/.test(antw)
     && !/gespraechsperson: gp, land/.test(antw) && !/businessWand\(text, \{ ersteAntwort, gp, land \}\)/.test(antw)
     && antw.indexOf("const termin = await kommendesGespraech(k, sqlPool).catch(() => null);\n  const zeiten") < antw.indexOf("const gpFall = terminGp(termin, gp);")
-    && antw.indexOf("const gpFall = terminGp(termin, gp);") < antw.indexOf("const auftrag = businessAuftrag({")
+    && antw.indexOf("const gpFall = terminGp(termin, gp);") < antw.indexOf("const auftrag = pruefung ? pruefAuftrag({")
     && /wegSetzen\(nummer, knopf\.weg, "knopf", sqlPool, gp\)/.test(antw) && /wegSetzen\(nummer, obj\.weg, "chat", sqlPool, gp\)/.test(antw), "Antwort: gp an alle festen Sätze und den Weg; Auftrag und Wand mit der Person des Falls (terminGp, T2-4)");
   // E-556 Runde 3 (K2-11): die Übergabe-Sätze mit der Person des Falls — kein getippter Satz mit „Herr Schwarzott“ mehr im Server.
   ok(/satzAntwortHier\(k\.englisch, terminGp\(termin, gp\)\)/.test(antw) && /satzUebergabe\(k\.englisch, gpFall\)/.test(antw) && /text = satzUebergabe\(k\.englisch, gp\);/.test(antw)

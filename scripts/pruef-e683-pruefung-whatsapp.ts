@@ -189,6 +189,22 @@ if (/@127\.0\.0\.1[:/]/.test(process.env.DATABASE_URL ?? "") && !/:1\/|:9\//.tes
     await db`UPDATE fiaon_global_angebote SET person_id = ${p.id} WHERE id = ${a.id}`; ok(await S.nurOffenePruefung(p.id), "nur offene Prüfung → Mara antwortet");
     await db`UPDATE fiaon_global_angebote SET person_id = ${p.id} WHERE id = ${d.id}`; ok(!(await S.nurOffenePruefung(p.id)), "unterschrieben → bleibt bei Justin");
     await db`UPDATE fiaon_global_angebote SET person_id = NULL WHERE id = ${d.id}`; await db`UPDATE fiaon_global_angebote SET person_id = ${p.id} WHERE id = ${f.id}`; ok(!(await S.nurOffenePruefung(p.id)), "von Justin selbst geführt → bleibt bei Justin");
+    // E-696 (31.12.2026): Der Versand kennt dieselbe Ausnahme. Vorher verwarf er Maras fertige Antwort bei jedem Lead mit Akte. Gesendet wird
+    // hier nichts (kein WhatsApp-Zugang im Prüfstand): „versucht“ heißt, die Antwort kam bis zur Sende-Tür und bleibt für den nächsten Versuch liegen.
+    await db`UPDATE fiaon_global_angebote SET person_id = NULL WHERE id = ${f.id}`;
+    const W = await import("../server/lib/fiaon-whatsapp-mara");
+    const bereit = async (handlung: string) => {
+      const [m] = (await db`INSERT INTO fiaon_whatsapp (nummer, richtung, text, status, person_id, typ, created_at, empfangen_am) VALUES (${a.nummer}, 'rein', 'Ja, gern', 'empfangen', ${p.id}, 'button', NOW(), NOW()) RETURNING id`) as any[];
+      await db`INSERT INTO fiaon_whatsapp_gespraech (nummer, person_id, antwort_text, antwort_faellig_am, antwort_auf_id, antwort_handlung, antwort_versuche) VALUES (${a.nummer}, ${p.id}, 'Sehr gern. Der erste Schritt ist Ihre Prüfung.', NOW() - INTERVAL '5 seconds', ${m.id}, ${handlung}, 0)
+        ON CONFLICT (nummer) DO UPDATE SET person_id = ${p.id}, antwort_text = EXCLUDED.antwort_text, antwort_faellig_am = EXCLUDED.antwort_faellig_am, antwort_auf_id = EXCLUDED.antwort_auf_id, antwort_handlung = EXCLUDED.antwort_handlung, antwort_versuche = 0, mara_an = TRUE`;
+      const e = await W.versandLauf(); const [g] = (await db`SELECT antwort_text, antwort_versuche FROM fiaon_whatsapp_gespraech WHERE nummer = ${a.nummer}`) as any[];
+      return { verworfen: e.verworfen, liegt: !!g?.antwort_text && g?.antwort_handlung !== null, versuche: Number(g?.antwort_versuche ?? 0) };
+    };
+    const ok1 = await bereit("Mara Business: Termin gewünscht"); ok(ok1.verworfen === 0 && ok1.liegt && ok1.versuche === 1, `Versand: Lead mit Akte und offener Prüfung bekommt Maras Antwort (${JSON.stringify(ok1)})`);
+    const ok2 = await bereit("Rückruf aufgenommen"); ok(ok2.verworfen === 1 && !ok2.liegt, `Versand: ein Satz der Privat-Mara geht weiter nicht an ihn (${JSON.stringify(ok2)})`);
+    await db`UPDATE fiaon_global_angebote SET person_id = ${p.id} WHERE id = ${d.id}`;
+    const ok3 = await bereit("Mara Business: Termin gewünscht"); ok(ok3.verworfen === 1 && !ok3.liegt, `Versand: hat er unterschrieben, bleibt es bei Justin (${JSON.stringify(ok3)})`);
+    await db`UPDATE fiaon_global_angebote SET person_id = NULL WHERE id = ${d.id}`; await db`DELETE FROM fiaon_whatsapp WHERE nummer = ${a.nummer} AND typ = 'button'`; await db`DELETE FROM fiaon_whatsapp_gespraech WHERE nummer = ${a.nummer}`;
   } else console.log("(keine freie Person in der Kopie: „nur offene Prüfung“ nicht geprüft)");
   // Antwort im Chat stoppt den Plan nicht, Absage und STOPP schon.
   await MB.wegSetzen(a.nummer, "whatsapp", "chat"); ok(!((await db`SELECT antwort_am FROM fiaon_lead_weg WHERE anfrage_id = ${a.anfrageId}`) as any[])[0].antwort_am && !(await zeile(a)).stopp_am, "schreibt er auf WhatsApp, laufen die Erinnerungen weiter");

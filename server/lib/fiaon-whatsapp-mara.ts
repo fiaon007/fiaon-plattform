@@ -2743,6 +2743,23 @@ export async function globalKundeWa(personId: number | null | undefined): Promis
   return z?.ja === true;
 }
 
+/**
+ * E-683, E-696 (31.12.2026): Hat dieser Mensch NUR eine offene Prüfung, ist er noch ein Lead, und Mara Business antwortet ihm. Eine Regel für
+ * beide Stellen: maraAntwortet (denken) und versandLauf (senden). Vorher kannte nur das Denken die Ausnahme, der Versand warf die fertige
+ * Antwort jedes Mal wieder weg. Lässt es sich nicht prüfen, gilt wie bisher die strenge Regel (kein Lead, keine Antwort von Mara).
+ */
+async function nurPruefungWa(nummer: string, personId: unknown): Promise<boolean> {
+  const id = Number(personId);
+  if (!Number.isInteger(id) || id <= 0) return false;
+  try {
+    const PW = await import("./fiaon-pruef-whatsapp");
+    return (await PW.nurOffenePruefung(id)) && !!(await (await import("./fiaon-mara-business")).businessKontakt(nummer, id));
+  } catch (e) {
+    console.warn("[MARA-WA] nur offene Prüfung?", String((e as Error)?.message ?? e).slice(0, 160));
+    return false;
+  }
+}
+
 /** E-272: Was ohne Text ankommt, in der Aufgabe für Justin — kurz und deutsch (MEDIEN spricht zum Modell). */
 const MEDIEN_KURZ: Record<string, string> = {
   audio: "(Sprachnachricht)", voice: "(Sprachnachricht)", image: "(Bild)", video: "(Video)", document: "(Dokument)",
@@ -3395,10 +3412,7 @@ export async function maraAntwortet(nummer: string): Promise<Ergebnis> {
     // Laufzeitprüfung ohne eigenen Zustand (kein mara_aus_grund): Wird er „gemischt“, gilt wieder alles wie oben.
     // E-683 (31.12.2026): Wer NUR eine offene Prüfung hat, ist noch ein Lead — ihm antwortet Mara (weiter unten, Mara Business). Vorher machte
     // schon die Prüfungsseite aus ihm einen Global-Kunden, und Mara schwieg genau dann, wenn er eine Frage zu seiner Prüfung hatte.
-    const nurPruefung = !!personId && await (async () => {
-      const PW = await import("./fiaon-pruef-whatsapp");
-      return (await PW.nurOffenePruefung(Number(personId))) && !!(await (await import("./fiaon-mara-business")).businessKontakt(nummer, Number(personId)));
-    })().catch((e) => { console.warn("[MARA-WA] nur offene Prüfung?", String((e as Error)?.message ?? e).slice(0, 160)); return false; });
+    const nurPruefung = await nurPruefungWa(nummer, personId);
     if (personId && !nurPruefung && await globalKundeWa(Number(personId))) {
       const autoIdsG = new Set(urteil.autoIds);
       const echteG = offeneRein.filter((v) => !autoIdsG.has(Number(v.id))).slice().reverse();
@@ -6616,6 +6630,9 @@ export async function versandLauf(): Promise<{ gesendet: number; verworfen: numb
         console.warn(`[MARA-WA] ${nummer.slice(-4)}: Global-Prüfung gescheitert — die Antwort wartet:`, String(e).slice(0, 160));
         continue;
       }
+      // E-696 (31.12.2026): Ein Lead mit nur einer offenen Prüfung bekommt seine Antwort. Das gilt nur für Sätze von Mara Business; was die
+      // Privat-Mara vor der Prüfungsseite gedacht hat, wird weiter verworfen.
+      if (globalKunde && /^Mara Business:/.test(String(g.antwort_handlung ?? "")) && await nurPruefungWa(nummer, w?.person_id)) globalKunde = false;
       if (globalKunde) { await leeren(); verworfen++; void maraAntwortet(nummer).catch(() => {}); continue; }
       const namen = await agentNamen();
       const erg = await waSenden(nummer, { text: String(g.antwort_text) }, { personId: w?.person_id ?? null, leadId: w?.lead_id ?? null, von: namen.voll });

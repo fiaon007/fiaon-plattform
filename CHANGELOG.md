@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-697: Kopfbild für die Neujahrsmails 2027
+- **Neu:** Ein Kopfbild „2027 über dem Atlantik“ für persönliche Neujahrsmails. Es liegt auf unserer Seite, damit es in jedem Postfach ankommt (Regel aus E-541).
+- **Wo:** `client/public/mail/neujahr-2027.jpg`. Kein Eingriff in Seiten oder Abläufe.
+
+## 31.12.2026 — E-696: Mara antwortet auf WhatsApp auch Leads, die schon eine Akte und eine offene Prüfung haben
+- **Ausfall:** Ein Lead mit offener Prüfung tippte auf WhatsApp auf „Ja, gern“ und bekam keine Antwort.
+- **Ursache:** Seit E-683 darf Mara Leads mit offener Prüfung antworten. Diese Ausnahme kannte nur die Stelle, an der sie nachdenkt. Der Versand kannte sie nicht, hielt den Lead für einen Global-Kunden und warf die fertige Antwort weg. Eine Minute später schrieb Mara sie neu, und das Spiel begann von vorn. Betroffen waren nur Leads, zu denen es schon eine Personen-Akte gibt.
+- **Fix:** Eine gemeinsame Regel für beide Stellen (`nurPruefungWa`). Der Versand lässt nur Sätze von Mara Business durch. Was die Privat-Mara vor der Prüfungsseite gedacht hat, wird weiter verworfen. Hat der Lead unterschrieben, bleibt es wie bisher bei Justin.
+- **Folge:** Offene Nachrichten holt der Nachhol-Takt nach dem Neustart von selbst nach.
+- **Wo:** `server/lib/fiaon-whatsapp-mara.ts` (`nurPruefungWa`, `maraAntwortet`, `versandLauf`).
+- **Abnahme:** `scripts/pruef-e683-pruefung-whatsapp.ts` (586 grün mit Datenbank, drei neue Fälle für den Versand; mit dem alten Verhalten rot).
+
 ## 31.12.2026 — E-695: Wer sofort auf „Prüfung starten“ tippt, bekommt seine Prüf-Mail und seine Erinnerungen
 - **Ausfall:** Ein Lead tippte gleich nach dem Formular auf „Prüfung starten“ und füllte fast alles aus. Danach bekam er keine E-Mail mit seinem Link, keine tägliche Erinnerung und auch keinen Anruf.
 - **Ursache:** Der Knopf legt die Prüfungsseite sofort an, die erste E-Mail geht zwanzig Minuten später. Die Schutzwand E-301 (keine automatische E-Mail an Bestandskunden) sah die neue Seite und hielt den Lead für einen Kunden. Ohne diese E-Mail beginnt der Erinnerungsplan nicht. Das Sicherheitsnetz (E-692) sah „er kennt seine Seite“ und legte deshalb keine Aufgabe an.

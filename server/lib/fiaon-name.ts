@@ -20,6 +20,9 @@
 //   · TITEL („Dr.", „Prof.", „Dipl.-Ing.") gehören zum Vornamensteil. Sonst
 //     hieße jemand mit Nachnamen „Dr." — bei einteiligen Eingaben wie „Dr.
 //     Müller" wäre sonst „Müller" der Vorname.
+//     Steht der Titel HINTER dem Namen („Max Mustermann Dipl.-Ing.“), rückt er
+//     vor den Vornamen; Grade wie „MBA“ fallen weg. Erkannt wird er an einer
+//     Stelle für alle Wege: shared/fiaon-namen-titel.ts.
 //   · NAMENSZUSÄTZE („von", „van der", „de", „bin") gehören zum NACHNAMEN.
 //     „Anna van der Berg" hat den Nachnamen „van der Berg", nicht „Berg".
 //
@@ -27,6 +30,8 @@
 // ursprüngliche Vollname wird beim Backfill als Alias gesichert
 // (`fiaon_person_aliases`, Art `name_original`), damit nichts verloren geht.
 // ═══════════════════════════════════════════════════════════════════════════
+
+import { titelTrennen } from "@shared/fiaon-namen-titel";
 
 /** Titel und Grade — sie bleiben beim Vornamen. */
 const TITEL = new Set([
@@ -58,7 +63,7 @@ export interface NameTeile {
  *   weiß es besser als diese Funktion.
  */
 export function nameTeilen(voll: unknown, nachnameVorhanden?: unknown): NameTeile {
-  const roh = String(voll ?? "").replace(/\s+/g, " ").trim();
+  let roh = String(voll ?? "").replace(/\s+/g, " ").trim();
   const nachAlt = String(nachnameVorhanden ?? "").trim();
 
   if (nachAlt) return { vorname: roh || null, nachname: nachAlt, getrennt: false };
@@ -69,6 +74,9 @@ export function nameTeilen(voll: unknown, nachnameVorhanden?: unknown): NameTeil
   if (roh.includes("@") || /^[+\d][\d\s/()-]{5,}$/.test(roh)) {
     return { vorname: roh, nachname: null, getrennt: false };
   }
+
+  const t = titelTrennen(roh);
+  if (t.hinten.length && t.kern) roh = [...t.vorn, ...t.hinten.filter((x) => /^(?:prof|dr|dipl|m?mag|ing)/i.test(x)), t.kern].join(" ");
 
   // „Conrad, Axel" — die umgekehrte Schreibweise kommt aus Importen.
   if (roh.includes(",")) {

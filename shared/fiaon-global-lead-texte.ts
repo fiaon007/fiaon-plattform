@@ -38,6 +38,7 @@ import {
   KUNDEN_SATZ, berlinZeit, privatOderBeschwerde, privatUrteil, type LeadAntwort,
 } from "./fiaon-global-lead";
 import { nameFuerAnrede } from "./fiaon-anrede";
+import { titelTrennen } from "./fiaon-namen-titel";
 // E-556 Runde 2 (08.12.2026): die festen Sätze für die Länder-Fassungen (POSITIONIERUNG-AT, KONTO-CH) — per Import, nie getippt.
 // fiaon-global-saetze.ts bindet nur zwei Blätter ein (Firmendaten, Preisquelle): kein Kreis.
 import { WEITERE_SAETZE, type SatzLand } from "./fiaon-global-saetze";
@@ -407,9 +408,14 @@ export function willKapital(antworten: readonly LeadAntwort[]): boolean {
 }
 
 // ── Anrede, Tag, Uhr (Berlin, nur formatToParts) ────────────────────────────
-/** Ein voller Name aus dem Formular → Vor- und Nachname (letztes Wort = Nachname). Rein. */
+/**
+ * Ein voller Name aus dem Formular → Vor- und Nachname (letztes Wort = Nachname). Titel VOR dem Namen bleiben beim Vornamen (die Anrede-Regel
+ * kennt sie); Titel HINTER dem Namen fallen weg, „Dr.“ und „Prof.“ rücken nach vorn: „Max Mustermann Dr.“ → „Dr. Max“ + „Mustermann“. Rein.
+ */
 export function nameTeilen(voll: unknown): { vorname: string | null; nachname: string | null } {
-  const teile = String(voll ?? "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const t = titelTrennen(voll);
+  const name = t.hinten.length && t.kern ? [...t.vorn, ...t.hinten.filter((x) => /^(?:prof|dr)/i.test(x)), t.kern].join(" ") : String(voll ?? "");
+  const teile = name.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
   if (!teile.length) return { vorname: null, nachname: null };
   if (teile.length === 1) return { vorname: teile[0], nachname: null };
   return { vorname: teile.slice(0, -1).join(" "), nachname: teile[teile.length - 1] };

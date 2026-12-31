@@ -22,6 +22,7 @@ import {
 } from "@shared/fiaon-pruef-phasen";
 import { ANGEBOT_AUFRUF_HINWEIS } from "@shared/fiaon-global-angebot";
 import { PRUEF_LEITUNG_HINWEIS, PRUEF_SPEICHER_HINWEIS, PRUEF_TEAM_HINWEIS, PRUEF_TEAM_UNTERSCHRIFT, PRUEF_WILLKOMMEN, pruefStelle, type PruefEntwurf } from "@shared/fiaon-pruef-stand";
+import { NAME_TEXTE, namensVorschlag, titelStufe, vertragsNamePruefen } from "@shared/fiaon-namen-titel";
 import { hotlineFuer } from "@shared/fiaon-firma";
 import UnterschriftFeld, { type UnterschriftStand } from "@/components/angebot-firma/UnterschriftFeld";
 import VertragsLeser from "@/components/angebot-firma/VertragsLeser";
@@ -266,7 +267,12 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
   const [falle, setFalle] = useState("");
 
   const AG = sicht.angaben;
-  const [werte, setWerte] = useState<Werte>(() => ({ vorname: "", nachname: "", geburtsdatum: "", geburtsort: "", staatsangehoerigkeit: "", strasse: "", plz: "", ort: "", land: "DE", ...(AG?.werte ?? {}), ...(E.person ? (({ geboren: g, ...p }) => ({ ...p, geburtsdatum: deZuIso(g) || AG?.werte.geburtsdatum || "" }))(E.person) : {}) }) as Werte);
+  const [werte, setWerte] = useState<Werte>(() => namensVorschlag({ vorname: "", nachname: "", geburtsdatum: "", geburtsort: "", staatsangehoerigkeit: "", strasse: "", plz: "", ort: "", land: "DE", ...(AG?.werte ?? {}), ...(E.person ? (({ geboren: g, ...p }) => ({ ...p, geburtsdatum: deZuIso(g) || AG?.werte.geburtsdatum || "" }))(E.person) : {}) } as Werte, AG?.werte ?? { vorname: "", nachname: "" }));
+  // E-682: Sieht der Nachname wie ein Titel aus, bestätigt der Kunde ihn wie im Reisepass. Geschaut wird beim Verlassen des Feldes, nicht bei jeder Taste.
+  const [nameOk, setNameOk] = useState(!!AG?.nameBestaetigt);
+  const [nachGeprueft, setNachGeprueft] = useState(werte.nachname);
+  const nameFraglich = (nachname: string) => !!AG?.nameFrage || titelStufe(nachname) === "unsicher";
+  const nameTippen = (teil: Partial<Werte>) => { setWerte((w) => ({ ...w, ...teil })); setNameOk(false); };
   const [geboren, setGeboren] = useState(() => E.person?.geboren ?? isoZuDe(AG?.werte.geburtsdatum ?? ""));
   const [art, setArt] = useState<"neu" | "bestand" | null>(BS && !selbstBestand ? "bestand" : E.art ?? (BS ? "bestand" : alt?.llc?.wunsch ? "neu" : null));
   const [llc, setLlc] = useState<BegleitLlcWahl>(() => E.llc ?? (BS ? null : alt?.llc ?? sicht.llcVorschlag) ?? { wunsch: "", alternative1: "", alternative2: "" });
@@ -368,9 +374,13 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     const f: Record<string, string> = {};
     if (werte.vorname.trim().length < 2) f.vorname = "Bitte tragen Sie Ihren Vornamen ein.";
     if (werte.nachname.trim().length < 2) f.nachname = "Bitte tragen Sie Ihren Nachnamen ein.";
+    const nurTitel = vertragsNamePruefen(werte).nurTitel;
+    if (nurTitel && !f[nurTitel]) f[nurTitel] = NAME_TEXTE.nurTitel[nurTitel];
+    setNachGeprueft(werte.nachname);
     const iso = deZuIso(geboren); const heute = new Date();
     if (!iso || Number.isNaN(Date.parse(iso)) || isoZuDe(iso) !== isoZuDe(new Date(`${iso}T12:00:00Z`).toISOString().slice(0, 10))) f.geburtsdatum = "Bitte im Format TT.MM.JJJJ.";
     else if (iso > `${heute.getFullYear() - 18}-${String(heute.getMonth() + 1).padStart(2, "0")}-${String(heute.getDate()).padStart(2, "0")}`) f.geburtsdatum = "Die Prüfung ist ab 18 Jahren möglich.";
+    if (!f.vorname && !f.nachname && nameFraglich(werte.nachname) && !nameOk) f.nameok = NAME_TEXTE.fehlt;
     setFeldFehler(f);
     if (Object.keys(f).length) { document.getElementById(`ph-${Object.keys(f)[0]}`)?.focus(); return; }
     setWerte((w) => ({ ...w, geburtsdatum: iso }));
@@ -386,10 +396,12 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
     setFeldFehler(f); setFehler("");
     if (Object.keys(f).length) { document.getElementById(`ph-${Object.keys(f)[0]}`)?.focus(); return; }
     if (nurSchau) { setFehler(T.vorschau); return; }
+    // Der Haken wird nicht zwischengespeichert: Wer hier neu einsteigt, bestätigt seinen Namen einen Schritt vorher.
+    if (nameFraglich(werte.nachname) && !nameOk) { setNachGeprueft(werte.nachname); setFeldFehler({ nameok: NAME_TEXTE.fehlt }); setSchritt("person"); return; }
     setSendet(true);
     const schau = [`${werte.vorname} ${werte.nachname} · ${isoZuDe(werte.geburtsdatum) || werte.geburtsdatum}`, `${werte.strasse.trim()}, ${werte.plz.trim()} ${werte.ort.trim()}`, sicht.phasen?.mail ?? "", LAND_NAME[werte.land as keyof typeof LAND_NAME] ?? ""];
     seitenWechsel("vor", () => setLauf({ art: "person", ergebnis: null, werte: schau }));
-    const a = await schicken("kapital-angaben", { ...werte });
+    const a = await schicken("kapital-angaben", { ...werte, nameWiePass: nameOk });
     if (!a.ok) {
       setSendet(false); scheitern(a.j);
       if (["vorname", "nachname", "geburtsdatum"].includes(String(a.j?.feld))) setSchritt("person");
@@ -591,10 +603,14 @@ export default function BusinessPruefungPhasen({ sicht: vomServer, token, onAnge
             <form onSubmit={personWeiter} noValidate>
               <h1 className="ph-titel klein">{T.person.titel}</h1><p className="ph-text">{T.person.text}</p>
               <div className="ph-felder">
-                <Feld id="ph-vorname" titel={T.person.vorname} fehler={feldFehler.vorname}><input id="ph-vorname" value={werte.vorname} autoComplete="given-name" maxLength={80} aria-invalid={!!feldFehler.vorname || undefined} onChange={(e) => setWerte({ ...werte, vorname: e.target.value })} /></Feld>
-                <Feld id="ph-nachname" titel={T.person.nachname} fehler={feldFehler.nachname}><input id="ph-nachname" value={werte.nachname} autoComplete="family-name" maxLength={80} aria-invalid={!!feldFehler.nachname || undefined} onChange={(e) => setWerte({ ...werte, nachname: e.target.value })} /></Feld>
+                <Feld id="ph-vorname" titel={T.person.vorname} fehler={feldFehler.vorname}><input id="ph-vorname" value={werte.vorname} autoComplete="given-name" maxLength={80} aria-invalid={!!feldFehler.vorname || undefined} onChange={(e) => nameTippen({ vorname: e.target.value })} /></Feld>
+                <Feld id="ph-nachname" titel={T.person.nachname} fehler={feldFehler.nachname}><input id="ph-nachname" value={werte.nachname} autoComplete="family-name" maxLength={80} aria-invalid={!!feldFehler.nachname || undefined} onChange={(e) => nameTippen({ nachname: e.target.value })} onBlur={() => setNachGeprueft(werte.nachname)} /></Feld>
                 <Feld id="ph-geburtsdatum" titel={T.person.geburtsdatum} fehler={feldFehler.geburtsdatum} breit><input id="ph-geburtsdatum" value={geboren} inputMode="numeric" autoComplete="bday" placeholder="TT.MM.JJJJ" maxLength={10} aria-invalid={!!feldFehler.geburtsdatum || undefined} onChange={(e) => setGeboren(datumTippen(e.target.value, geboren))} /></Feld>
               </div>
+              {nameFraglich(nachGeprueft) && <>
+                <label className={`ph-zusatz${nameOk ? " an" : ""}${feldFehler.nameok && !nameOk ? " fehlt" : ""}`} data-fiaon="pruef-name-wie-pass"><input id="ph-nameok" type="checkbox" checked={nameOk} aria-invalid={(!!feldFehler.nameok && !nameOk) || undefined} aria-describedby={feldFehler.nameok && !nameOk ? "ph-nameok-f" : undefined} onChange={(e) => setNameOk(e.target.checked)} /><span className="ph-kasten" aria-hidden="true"><Haken /></span><span>{NAME_TEXTE.frage} {NAME_TEXTE.grund}</span></label>
+                {feldFehler.nameok && !nameOk && <p className="ph-feld-fehler" id="ph-nameok-f" role="alert">{feldFehler.nameok}</p>}
+              </>}
               {fehler && <p className="ph-fehler" role="alert">{fehler}</p>}
               <div className="ph-fuss-knoepfe"><button type="submit" className="ph-knopf">{T.weiter}</button></div>
             </form>

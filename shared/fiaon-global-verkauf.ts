@@ -48,6 +48,7 @@ import {
 import type { KapitalTeamEintrag } from "./fiaon-global-angebot-kapital";
 import { VERKAUF_PREISE, VERKAUF_RAHMEN, verkaufEur, verkaufUsd, type VerkaufSprache } from "./fiaon-global-verkauf-preise";
 import { FIAON_FIRMA } from "./fiaon-firma";
+import { NAME_TEXTE, vertragsNamePruefen } from "./fiaon-namen-titel";
 // Die festen Sätze des Sprachleitfadens (E-510): eine Quelle für jede öffentliche Seite — hier nur geholt, nie getippt.
 import { SAETZE_BETRAEGE, SCHRITTE_KOPF, GELD_ZURUECK, satz, weitererSatz, beleg, handlung, hauptHandlung, sechsSchritte, satzLand } from "./fiaon-global-saetze";
 
@@ -186,6 +187,8 @@ export function verkaufEingabeLesen(roh: any): { ok: true; eingabe: VerkaufEinga
   const vorname = sauber(roh?.vorname, 80); const nachname = sauber(roh?.nachname, 80);
   if (!NAME.test(vorname)) return nein("vorname", "Bitte tragen Sie Ihren Vornamen ein.", "Please enter your first name.");
   if (!NAME.test(nachname)) return nein("nachname", "Bitte tragen Sie Ihren Nachnamen ein.", "Please enter your surname.");
+  const nurTitel = vertragsNamePruefen({ vorname, nachname }).nurTitel;
+  if (nurTitel) return nein(nurTitel, NAME_TEXTE.nurTitel[nurTitel], `This is only a title. Please enter your ${nurTitel === "vorname" ? "first name" : "surname"} exactly as in your passport.`);
   const email = sauber(roh?.email, 160).toLowerCase();
   if (!MAIL.test(email)) return nein("email", "Bitte tragen Sie Ihre E-Mail-Adresse ein.", "Please enter your email address.");
   const telefon = sauber(roh?.telefon, 40);

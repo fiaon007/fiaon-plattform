@@ -450,6 +450,8 @@
 .gkc-eingabe input::placeholder { color:#8a93a3; }
 .gkc-eingabe.fehlt input, .gkc-eingabe.fehlt select { border-color:#b42318; box-shadow:0 0 0 4px rgba(180,35,24,.08); }
 .gkc-eingabe-fehler { font-size:12.5px; line-height:1.5; color:#b42318; }
+.gkc .gkc-name-ok { margin-top:18px; } /* E-682: Der Kunde bestätigt seinen Namen wie im Reisepass */
+.gkc .gkc-name-ok .gkc-eingabe-fehler { display:block; margin-top:8px; }
 .gkc-adresse-liste { position:absolute; z-index:30; left:0; right:0; top:calc(100% + 4px); margin:0; padding:6px; list-style:none; border-radius:14px; background:#fff;
   border:1px solid rgba(40,141,250,.22); box-shadow:0 22px 50px -24px rgba(12,26,46,.35); max-height:320px; overflow:auto; }
 .gkc-adresse-liste li { display:grid; gap:2px; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:14.5px; color:var(--tinte); }

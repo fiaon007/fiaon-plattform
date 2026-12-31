@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-682: Ein Titel ist kein Nachname
+- **Ausfall:** Schrieb jemand im Formular „Max Mustermann Dipl.-Ing“, stand auf seiner Prüfungsseite und im Vertrag der ganze Name als Vorname und der Titel als Nachname.
+- **Ursache:** Beim Anlegen der Seite aus der Anfrage galt immer das letzte Wort als Nachname (`selbstNameTeilen`). Titel vor dem Namen kannten nur einzelne Stellen, Titel hinter dem Namen keine.
+- **Fix:** Eine gemeinsame Erkennung für alle Wege (`shared/fiaon-namen-titel.ts`): Dipl.-Ing., Dr., Prof., Mag., Ing., MBA, MSc und viele mehr, am Anfang oder Ende, auch mehrere und auch ohne Punkt. Sie gilt beim Anlegen der Prüfungsseite, im Kundenkern, in Mails, Terminen, Radar und Vorführung. Büro und Honorarrechner nehmen einen Titel nicht mehr als Vor- oder Nachnamen an.
+- **Prüfungsseite:** Sieht der Nachname wie ein Titel aus, sind die Felder richtig vorbelegt, und der Kunde bestätigt „Mein Vor- und Nachname stehen genau so in meinem Reisepass“. Vorher geht es nicht weiter, auch die Unterschrift bleibt zu. Kürzel, die echte Nachnamen sind (Ing, Mag, Mba), sperren nicht, sie werden nur bestätigt. Alle anderen Kunden sehen nichts Neues.
+- **Sicher:** Unterschriebene Verträge, ihre Prüfsummen und ihre Zeilen in der Büro-Liste sind mit altem und neuem Code gleich. Die Bestätigung steht nur in den Kundendaten, nie im Vertragstext.
+- **Abnahme:** `scripts/pruef-e682-name-titel.ts` (211, mit Datenbank über die echten Wege), Prüfstände der Prüfungsseite (E-599, E-662, E-665, E-669, E-672, E-677), Radar, Lead-Mails, Termine, Verkaufsmotor und Wortwand grün; Prüfvorbehalt und Fassung C mit demselben Ergebnis wie vorher; beide Kundenseiten durchgeklickt; tsc 183, vite build.
+- **Wo:** `shared/fiaon-namen-titel.ts`, `shared/fiaon-lead-selbst-pruefung.ts`, `shared/fiaon-global-angebot-kapital-c.ts`, `client/src/pages/business-pruefung-phasen.tsx`, `client/src/pages/business-angebot-kapital-c.tsx`.
+
 ## 31.12.2026 — E-681: Die Einschätzung vor der Annahme liest auch WhatsApp
 - **Ausfall:** Die KI-Einschätzung in der Mail „Zur Prüfung“ nannte ein Vorhaben „unklar“, obwohl der Kunde es per WhatsApp erklärt und ein Programm als PDF geschickt hatte.
 - **Ursache:** Sie kannte nur das Lead-Formular und die Notizen der Cockpit-Karte. Chat, Bildunterschriften, PDFs und die Angaben aus der Prüfung selbst fehlten.

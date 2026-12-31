@@ -13,6 +13,7 @@ import type { BereitWeg } from "@/pages/business-bereit";
 import SofortFormular, { type FormularLead } from "@/components/vorfuehrung/SofortFormular";
 import { seitenWechsel } from "@/lib/seiten-wechsel";
 import { mobilNummer } from "@shared/fiaon-pruef-phasen";
+import { selbstNameTeilen } from "@shared/fiaon-lead-selbst-pruefung";
 import "@/styles/business-pruefung-phasen.css";
 import "@/styles/business-vorfuehrung.css";
 
@@ -49,7 +50,9 @@ export default function BusinessVorfuehrungPage() {
 
   const formularFertig = (antworten: number[], l: FormularLead) => {
     const teile = l.name.trim().split(/\s+/), nummer = mobilNummer(l.telefon, "DE");
-    const lead = { vorname: teile.length > 1 ? teile.slice(0, -1).join(" ") : teile[0], nachname: teile.length > 1 ? teile[teile.length - 1] : "", email: l.email.trim(), telefon: nummer ?? l.telefon.trim(), land: nummer?.startsWith("+43") ? "AT" : nummer?.startsWith("+41") ? "CH" : "DE" };
+    // E-682: derselbe Weg wie beim echten Lead — Titel am Anfang oder Ende gehören nicht in den Nachnamen.
+    const name = selbstNameTeilen(l.name) ?? { vorname: teile.length > 1 ? teile.slice(0, -1).join(" ") : teile[0], nachname: teile.length > 1 ? teile[teile.length - 1] : "" };
+    const lead = { ...name, email: l.email.trim(), telefon: nummer ?? l.telefon.trim(), land: nummer?.startsWith("+43") ? "AT" : nummer?.startsWith("+41") ? "CH" : "DE" };
     stand.current = { lead, usd: USD[antworten[1] ?? 1] ?? 250_000, daten: {} };
     setSicht(null); setFertig(null); setAnnahme(null); setAngenommen(false); setStation("danke");
   };

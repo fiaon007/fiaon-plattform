@@ -11,6 +11,7 @@
 // NIE gespeichert: der Code aus der SMS, die Unterschrift, das Kästchen „sofort beginnen“.
 // ═══════════════════════════════════════════════════════════════════════════
 import { selbstGruss, type SelbstMail } from "./fiaon-lead-selbst-pruefung";
+import { vertragsNamePruefen } from "./fiaon-namen-titel";
 import { PRUEF_BRANCHEN, PRUEF_EINKOMMEN, PRUEF_UMSATZ, PRUEF_ZWECKE, US_STAATEN, pruefStaat } from "./fiaon-pruef-phasen";
 
 export type PruefSchritt = "start" | "person" | "anschrift" | "handy" | "vorhaben" | "zahlen" | "gesellschaft" | "name" | "leistungen" | "kapital" | "unterschrift";
@@ -101,7 +102,7 @@ export interface PruefLage {
   /** Was zur Gesellschaft schon am Vertrag steht — zum Vergleich mit einer neuen, noch nicht geprüften Wahl. */
   vertrag?: { art: "neu" | "bestand"; staat: string | null };
 }
-const personVoll = (p: PruefEntwurf["person"]): boolean => !!p && p.vorname.trim().length >= 2 && p.nachname.trim().length >= 2 && /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(p.geboren);
+const personVoll = (p: PruefEntwurf["person"]): boolean => !!p && p.vorname.trim().length >= 2 && p.nachname.trim().length >= 2 && !vertragsNamePruefen(p).nurTitel && /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(p.geboren);
 /** Der erste Schritt, der noch fehlt — weiter vorn darf niemand einsteigen, sonst fehlt am Ende etwas. */
 export function pruefGrenze(l: PruefLage, e: PruefEntwurf): PruefSchritt {
   if (l.art === "seite") return !l.person ? "person" : !l.gesellschaft && !(e.llc?.wunsch ?? "").trim() ? "name" : "unterschrift";

@@ -33,6 +33,7 @@ import { PRUEF_LEITUNG_HINWEIS, PRUEF_SPEICHER_HINWEIS, PRUEF_TEAM_HINWEIS, PRUE
 import { usePruefStand } from "@/lib/pruef-stand";
 import { llcVollname, llcNameFehler, BEGLEIT_LLC_TEXTE, type BegleitLlcWahl } from "@shared/fiaon-global-angebot-begleit";
 import { globalWiderrufsbelehrung } from "@shared/fiaon-global-widerruf";
+import { NAME_TEXTE, namensVorschlag, titelStufe } from "@shared/fiaon-namen-titel";
 import { kapitalCAnfrageAuswahl, KAPITAL_C_ANFRAGE_KNOPF } from "@shared/fiaon-global-angebot-kapital-c-anfrage";
 import {
   kapitalCPlan, kapitalCLaufzeiten, kapitalCEurCent, kapitalCUsd, kapitalCProzent, kapitalCLaufzeitZeile, kapitalCLetzteRateAnders,
@@ -702,7 +703,12 @@ function Angaben({ a, gesperrt, onNeu, start, onTippen }: {
 }) {
   const T = a.texte;
   const [bearbeiten, setBearbeiten] = useState(() => !!start && !a.fehlen && !gesperrt);
-  const [w, setW] = useState<AngabenWerte>(() => ({ ...a.werte, ...(start ?? {}) }));
+  const [w, setW] = useState<AngabenWerte>(() => namensVorschlag({ ...a.werte, ...(start ?? {}) }, a.werte));
+  // E-682: Sieht der Nachname wie ein Titel aus, bestätigt der Kunde ihn wie im Reisepass (geschaut wird beim Verlassen des Feldes).
+  const [nameOk, setNameOk] = useState(!!a.nameBestaetigt);
+  const [nameFehlt, setNameFehlt] = useState(false);
+  const [nachGeprueft, setNachGeprueft] = useState(w.nachname);
+  const nameFraglich = (nachname: string) => !!a.nameFrage || titelStufe(nachname) === "unsicher";
   const [feld, setFeld] = useState<{ feld: AngabenFeld; text: string } | null>(null);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState("");
@@ -711,14 +717,16 @@ function Angaben({ a, gesperrt, onNeu, start, onTippen }: {
   const offen = a.fehlen || bearbeiten;
   // Kommt eine neue Sicht (gespeichert oder neu geladen), stehen ihre Werte im Formular — außer der Kunde tippt gerade.
   const letzte = useRef(a.werte);
-  useEffect(() => { if (letzte.current !== a.werte && !bearbeiten) setW({ ...a.werte }); letzte.current = a.werte; }, [a.werte, bearbeiten]);
+  useEffect(() => { if (letzte.current !== a.werte && !bearbeiten) setW(namensVorschlag({ ...a.werte }, a.werte)); letzte.current = a.werte; }, [a.werte, bearbeiten]);
   useEffect(() => { onTippen?.(w); }, [w]); // eslint-disable-line react-hooks/exhaustive-deps
-  const setze = (teil: Partial<AngabenWerte>) => { setW((x) => ({ ...x, ...teil })); setFeld(null); setDanke(false); };
+  const setze = (teil: Partial<AngabenWerte>) => { setW((x) => ({ ...x, ...teil })); setFeld(null); setDanke(false); if ("vorname" in teil || "nachname" in teil) setNameOk(false); };
   const speichern = async () => {
     if (sendet || gesperrt) return;
-    setSendet(true); setFehler(""); setFeld(null);
+    setNachGeprueft(w.nachname);
+    if (nameFraglich(w.nachname) && !nameOk) { setNameFehlt(true); window.setTimeout(() => document.getElementById("gkc-ang-nameok")?.focus(), 30); return; }
+    setNameFehlt(false); setSendet(true); setFehler(""); setFeld(null);
     try {
-      const r = await fetch(a.speichern, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...w, falle }) });
+      const r = await fetch(a.speichern, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...w, nameWiePass: nameOk, falle }) });
       const j = await r.json().catch(() => null);
       if (r.ok && j?.ok) { setBearbeiten(false); setDanke(true); onNeu(j as KapitalCKundenSicht); return; }
       if (j?.feld) {
@@ -737,7 +745,7 @@ function Angaben({ a, gesperrt, onNeu, start, onTippen }: {
         <label className="gkc-eingabe-label" htmlFor={`gkc-ang-${k}`}>{T.felder[k]}{opt.frei && <small> · {T.freiwillig}</small>}</label>
         <input id={`gkc-ang-${k}`} type={opt.typ ?? "text"} value={w[k]} placeholder={opt.platz} autoComplete={opt.auto} list={opt.liste} inputMode={opt.modus}
           maxLength={k === "plz" ? 5 : 120} aria-invalid={!!f || undefined} aria-describedby={f ? `gkc-ang-${k}-f` : undefined}
-          onChange={(e) => setze({ [k]: e.target.value } as Partial<AngabenWerte>)} />
+          onChange={(e) => setze({ [k]: e.target.value } as Partial<AngabenWerte>)} onBlur={k === "nachname" ? () => setNachGeprueft(w.nachname) : undefined} />
         {f && <span className="gkc-eingabe-fehler" id={`gkc-ang-${k}-f`}>{f}</span>}
       </div>
     );
@@ -766,6 +774,16 @@ function Angaben({ a, gesperrt, onNeu, start, onTippen }: {
             {eingabe("plz", { auto: "postal-code", modus: "numeric" })}
             {eingabe("ort", { auto: "address-level2" })}
           </div>
+          {nameFraglich(nachGeprueft) && (
+            <div className={`gaf-annahme-feld gaf-haken gkc-haken gkc-name-ok${nameFehlt && !nameOk ? " fehlt" : ""}`} role="group" data-fiaon="kapital-c-name-wie-pass">
+              <label className={`gaf-haken-zeile${nameOk ? " an" : ""}`}>
+                <input id="gkc-ang-nameok" type="checkbox" checked={nameOk} aria-invalid={(nameFehlt && !nameOk) || undefined} aria-describedby="gkc-ang-nameok-unter" onChange={(e) => setNameOk(e.target.checked)} />
+                <span className="gaf-haken-kasten" aria-hidden="true"><Zeichen art="haken" groesse={14} /></span>
+                <span>{NAME_TEXTE.frage}<small className="gkc-haken-unter" id="gkc-ang-nameok-unter">{NAME_TEXTE.grund}</small></span>
+              </label>
+              {nameFehlt && !nameOk && <span className="gkc-eingabe-fehler" role="alert">{NAME_TEXTE.fehlt}</span>}
+            </div>
+          )}
           <input className="gaf-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} name="firma_webseite" />
           <p className="gkc-angaben-schutz">{T.datenschutz} <a href="/datenschutz" target="_blank" rel="noreferrer">{T.datenschutzLink}</a></p>
           {fehler && <div className="gaf-fehler" role="alert"><p>{fehler}</p></div>}

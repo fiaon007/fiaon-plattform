@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-689: Jede Annahme kommt als gestaltete E-Mail zu Justin
+- **Ausfall:** Nahm FIAON oder ein Kunde einen Global-Auftrag an, bekam Justin nur eine schlichte Textmail. Betrag, Anruf, Frist und der Stand der Kundenmail standen verstreut oder gar nicht darin.
+- **Ursache:** Jede Vertragsart schrieb ihren eigenen Text. Beim Kapital-Angebot mit Prüfvorbehalt gab es dafür sogar einen zweiten Weg neben `annahmeMelden`.
+- **Fix:** Eine Stelle baut und verschickt die Mail für alle Wege: Kapital-Angebot (Klick im Chefbüro oder Annahme durch den Kunden), Individual- und Firmenangebot, Kooperations-, Begleit- und Folgevertrag. Der Selbstkauf auf der Website nutzt dieselbe Gestaltung mit seinem bisherigen Betreff.
+- **Inhalt auf einen Blick:** wer der neue Kunde ist, was jetzt und was später fällig ist, ob die Mail an den Kunden raus ist, wer ihn bis wann anruft, die zwei nächsten Schritte (Zahlung, dann Reisepass), dazu Rechnung, Vertrag und Client-ID. Ein Hauptknopf öffnet den Auftrag im Chefbüro, daneben „Anrufen“ und „WhatsApp“. Ging die Kundenmail nicht raus, steht das oben mit dem nächsten Handgriff.
+- **Sicher:** Genau eine Mail je Annahme, nur an js@fiaon.com, die alte Textmail ist ersetzt. Fehler beim Versand halten die Annahme nie auf und stehen im Mail-Protokoll. Alle anderen Mails aus dem Gerüst bleiben unverändert.
+- **Abnahme:** `scripts/pruef-e689-annahme-mail-justin.ts` (101 grün, ohne Netz), `scripts/pruef-e689-annahme-mail-db.ts` (38 grün, echter Klick und alle Vertragsarten mit erfundenen Kunden), Mail in Rechner- und Handybreite angesehen, tsc 183.
+- **Wo:** `server/lib/fiaon-annahme-mail-justin.ts`, `server/lib/fiaon-global-angebot-aufrufe.ts`, die Vertragsarten in `server/lib/fiaon-global-angebot*.ts`, `server/lib/fiaon-global-auftrag.ts`, `server/mail/geruest.ts`.
+
 ## 31.12.2026 — E-683: Die Prüfung läuft jetzt auch über WhatsApp
 - **Ausfall:** WhatsApp führte jeden Lead zum Erstgespräch statt in die Prüfung. Wer eine offene Prüfungsseite hatte, bekam auf Fragen gar keine Antwort von Mara. Eine einzige WhatsApp beendete außerdem alle Erinnerungen, auch die per E-Mail, und nach dem fünften Tag war eine Woche Stille.
 - **Ursache:** Mit der Prüfungsseite galt der Lead als Global-Kunde, und bei Kunden schweigt Mara (E-272). Der Erinnerungsplan kannte nur E-Mail und fünf Texte, die Reservierung dauert aber vierzehn Tage.

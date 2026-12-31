@@ -838,7 +838,9 @@ abschnitt("F", "F Quelltext-Wachen — Client, Chefbüro, Routen, Rundgang, Firm
   const annehmenQ = kapC.slice(kapC.indexOf("export async function kapitalCAuftragAnnehmen"), kapC.indexOf("export async function kapitalCAuftragAblehnen"));
   ok(/\}, 60_000\)\.unref\?\.\(\)/.test(annehmenQ) && !/\}, 20_000\)/.test(annehmenQ) && P.chef.annehmenHinweis("x").includes("eine Minute später") && P.chef.angenommen("x").includes("in einer Minute"),
     "F14 Einladung zum persönlichen Zugang eine Minute nach „Auftrag annehmen“ — so wie Formular und Meldung es sagen");
-  ok(/A\.annahmeLeseweg\(ref\)/.test(kapC) && anzahl(kapC, /\.\.\.lese\]|\.\.\.\(await kapitalCLeseweg\(d\.ref\)\)/) >= 2, "F14 Mails „Zur Prüfung“ und „Angenommen (durch …)“ enden mit „SO HAT ER GELESEN“ (Plan 4.7, wie annahmeMelden)");
+  // E-689: Die Mail „Angenommen“ ist jetzt die gestaltete Annahme-Mail (fiaon-annahme-mail-justin.ts) und liest den Leseweg selbst.
+  ok(/A\.annahmeLeseweg\(ref\)/.test(kapC) && anzahl(kapC, /\.\.\.lese\]/) >= 1 && /A\.annahmeLeseweg\(ref\)/.test(q("server/lib/fiaon-annahme-mail-justin.ts")) && /A\.annahmeMelden\(\{/.test(kapC),
+    "F14 Mail „Zur Prüfung“ endet mit „SO HAT ER GELESEN“ (Plan 4.7), die Annahme-Mail (E-689) zeigt „So wurde gelesen“");
   ok(/if \(kapitalCPflichtFehlen\(d\)\.length\) return fehler\(409, texte\.gesperrt, \{ code: "PFLICHTFELDER" \}\);\n\s*\/\/[^\n]*\n\s*if \(kapitalCPruefVorbehaltVerloren\(z, d\.parameter\)\) \{ void kapitalCPruefVerlorenMelden\(z\); return fehler\(409, texte\.gesperrt, \{ code: "PFLICHTFELDER" \}\); \}/.test(kapC),
     "F14 Kritik #1: Der Klick des Kunden sperrt bei verlorenem Prüfvorbehalt, bevor irgendetwas gespeichert wird (Aufgabe an Justin)");
   ok(anzahl(kapC, /KAPITAL_C_PRUEFUNG\.intern\.markeAn/) >= 2 && /KAPITAL_C_PRUEFUNG\.intern\.markeAus/.test(kapC) && /const fehlt = kapitalCPruefVorbehaltVerloren\(z, par\)/.test(kapC) && /const verloren = kapitalCPruefVorbehaltVerloren\(z, par\)/.test(kapC),

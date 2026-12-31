@@ -51,6 +51,7 @@ import { verlaufFuerChef } from "@shared/fiaon-global-backoffice";
 import { berlinToday } from "./fiaon-time";
 import { geburtsdatumFuerSpeicher } from "../../shared/fiaon-geburtsdatum";
 import { absoluteUrl } from "../fiaon-base-url";
+import { annahmeGespraech } from "./fiaon-annahme-mail-justin";
 import {
   ANGEBOT_FASSUNG, ANGEBOT_FASSUNGEN, ANGEBOT_VORGABEN, ANGEBOT_GUELTIG_TAGE, ANGEBOT_ANNAHME, ANGEBOT_KNOPF, ANGEBOT_FEST, BUERGIN_VORGABE, BUERGIN_FELDER,
   angebotPflichtFehlen, angebotParameterFehler, angebotGesamtCents, angebotEur, angebotSeite, angebotBestellUebersicht,
@@ -1207,13 +1208,16 @@ export async function angebotNacharbeit(id: number): Promise<void> {
     anBetreiber: true, schluessel: `global:${ref1}:angebot-justin`, bereich: "konten", quelle: "global", autorName: "FIAON Global",
     link: "/chef/s/global-auftraege?reiter=angebote", anlageText: `Individualangebot ${d.ref} angenommen.`,
   }).catch((e) => console.error(`[FIAON-ANGEBOT] ${d.ref}: Aufgabe an Justin:`, e));
-  // Justin 08.10.2026: dazu SOFORT eine Mail an ihn — die Aufgabe auf dem Board allein mailt nicht.
-  await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name, art: "Individualangebot", betrag: angebotEur(d.parameter.teil1Cents), zeilen: [teilText, sgZeile] }))
-    .then((s) => console.log(`[FIAON-ANGEBOT] ${d.ref}: Annahme — ${s}`))
-    .catch((e) => console.error(`[FIAON-ANGEBOT] ${d.ref}: Annahme-Mail an Justin:`, e));
   // ── Die Bestätigungsmail — höchstens einmal, nachholbar ──
   await bestaetigungSenden(id).catch((e) => console.error(`[FIAON-ANGEBOT] ${d.ref}: Bestätigungsmail:`, e));
+  // Justin 08.10.2026: dazu SOFORT eine Mail an ihn — die Aufgabe auf dem Board allein mailt nicht. E-689: nach der Kundenmail, damit sie sagt, ob die raus ist.
+  await import("./fiaon-global-angebot-aufrufe")
+    .then((A) => A.annahmeMelden({ ref: d.ref, name, art: "Individualangebot", jetzt: { betrag: angebotEur(d.parameter.teil1Cents), wofuer: "für Teil 1, die Gründung" },
+      spaeter: d.parameter.teil2Cents > 0 ? [{ betrag: angebotEur(d.parameter.teil2Cents), wann: "sobald der Meilenstein erreicht ist" }] : [],
+      daten: [{ label: "Ziel", wert: angebotUsd(d.parameter.kapitalZielUsd) }, { label: "Karten", wert: angebotKarten(d.parameter.kartenZiel) }],
+      mensch: annahmeGespraech(sg), mailInhalt: "Vertrag und Rechnung als PDF, dazu der Knopf zum Bezahlen" }))
+    .then((s) => console.log(`[FIAON-ANGEBOT] ${d.ref}: Annahme — ${s}`))
+    .catch((e) => console.error(`[FIAON-ANGEBOT] ${d.ref}: Annahme-Mail an Justin:`, e));
   await globalVerlauf(ref1, `FIAON Global: Individualangebot ${d.ref} angenommen (${ANGEBOT_KNOPF}). Vertrag mit Prüfsumme in der Akte; Rechnung Teil 1 ${b?.invoice_number ?? ""} über ${angebotEur(d.parameter.teil1Cents)}, sofort fällig.`);
 }
 

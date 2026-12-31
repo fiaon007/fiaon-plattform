@@ -81,6 +81,7 @@ import { readChef } from "../routes/fiaon-chef-zugang";
 import { hasAdminCode } from "../routes/fiaon-admin-zugang";
 import { angebotTokenPruefen, ensureAngebotTabellen } from "./fiaon-global-angebot";
 import { angebotKundeName, angebotTag, type AngebotKunde } from "@shared/fiaon-global-angebot";
+import type { AnnahmeMeldung } from "./fiaon-annahme-mail-justin";
 
 // ── Feste Größen ────────────────────────────────────────────────────────────
 /** Pause, nach der ein Aufruf des Kunden als neuer Besuch gilt — und Mindestabstand zweier Meldungen. */
@@ -714,21 +715,16 @@ async function meldungNachfuehren(angebotId: number, melden: boolean, aufrufId: 
 const meldungKnoepfe = () => [{ text: "Alle Aufrufe ansehen", url: absoluteUrl(AUFRUF_CHEF_PFAD) }];
 
 /**
- * Justin 08.10.2026 („Hildbrand hat angenommen — warum hab ich keine Mail bekommen?"): Jede ANNAHME meldet sich sofort per
- * Mail an js@fiaon.com — zusätzlich zur Aufgabe auf dem Board, die allein keine Mail auslöst. Derselbe Weg wie die
- * Aufruf-Meldung (eigeneMailSenden). Wirft nie; Rückgabe ist der Satz fürs Protokoll.
+ * Justin 08.10.2026 („… hat angenommen — warum hab ich keine Mail bekommen?"): Jede ANNAHME meldet sich sofort per Mail an
+ * js@fiaon.com — zusätzlich zur Aufgabe auf dem Board, die allein keine Mail auslöst.
+ * E-689 (31.12.2026, „viel schöner geschrieben also Designt!“): die EINE Stelle für alle Vertragsarten, auch für die Annahme im
+ * Chefbüro. Die Mail baut und schickt fiaon-annahme-mail-justin.ts — immer als eigene Mail mit eigenem Betreff, nicht mehr als
+ * Textzeile im Faden der Live-Karte. Wirft nie; Rückgabe ist der Satz fürs Protokoll.
  */
-export async function annahmeMelden(m: { ref: string; name: string; art: "Individualangebot" | "Firmenangebot" | "Begleitvertrag" | "Kooperationsvertrag" | "Kapital-Angebot" | "Folgevertrag"; betrag: string; zeilen: string[] }): Promise<string> {
+export async function annahmeMelden(m: AnnahmeMeldung): Promise<string> {
   try {
-    const { eigeneMailSenden } = await import("./fiaon-brevo");
-    const text = [`${m.name} hat das ${m.art} ${m.ref} soeben angenommen. Erwartet: ${m.betrag}.`, ...m.zeilen.map((z) => String(z ?? "").trim()).filter(Boolean), ...(await annahmeLeseweg(m.ref))].join("\n\n");
-    // E-603: Hat das Angebot schon einen Faden (Live-Karte), kommt die Annahme hinein — mit „ANGENOMMEN“ vorn, damit die Vorschau es zeigt.
-    if (await angebotKarteAn() && await angebotHatFaden(m.ref)) {
-      const f = await angebotFadenSenden(m.ref, { betreffNeu: `Angenommen: ${m.name} — ${m.art} ${m.ref}`, text: `ANGENOMMEN — ${text}`, knoepfe: meldungKnoepfe(), art: "angenommen" });
-      return f.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet (im Faden des Angebots)` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(f.grund || "unbekannt").slice(0, 160)})`;
-    }
-    const v = await eigeneMailSenden({ an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: `Angenommen: ${m.name} — ${m.art} ${m.ref}`, text, knoepfe: meldungKnoepfe() });
-    return v.ok ? `Mail an ${AUFRUF_MELDUNG_AN} gesendet` : `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${String(v.grund || "unbekannt").slice(0, 160)})`;
+    const { annahmeMailSenden } = await import("./fiaon-annahme-mail-justin");
+    return await annahmeMailSenden({ ...m, an: AUFRUF_MELDUNG_AN });
   } catch (e) {
     return `Mail an ${AUFRUF_MELDUNG_AN} nicht gesendet (${(e instanceof Error ? e.message : String(e)).slice(0, 160)})`;
   }

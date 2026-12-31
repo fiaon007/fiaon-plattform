@@ -531,7 +531,14 @@ export async function folgeNacharbeit(id: number): Promise<void> {
      WHERE id = ${id} AND bestaetigung_mail_am IS NULL RETURNING id`) as any[];
   if (!marke) return;
   await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name, art: "Folgevertrag", betrag: "keine Zahlung (die Gründung trägt FIAON)", zeilen }))
+    .then((A) => A.annahmeMelden({
+      ref: d.ref, name, art: "Folgevertrag", jetzt: null,
+      daten: [
+        { label: "Neue Gesellschaft", wert: namen[0] }, { label: "Bundesstaat", wert: d.parameter.bundesstaat }, { label: "Kosten", wert: "trägt FIAON" },
+        { label: "Beginn", wert: ab ? folgeTag(ab) : "sofort" }, { label: "Bisherige Gesellschaft", wert: `${b.gesellschaft} bleibt bestehen` },
+      ],
+      mailInhalt: "der Vertrag als PDF", mailFehler: best.ok ? null : best.grund ?? "unbekannt",
+    }))
     .then((s) => console.log(`[FIAON-FOLGE] ${d.ref}: Unterschrift — ${s}`))
     .catch((e) => console.error(`[FIAON-FOLGE] ${d.ref}: Mail an Justin:`, e));
 }

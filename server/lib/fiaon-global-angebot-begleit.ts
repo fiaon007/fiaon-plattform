@@ -368,7 +368,15 @@ export async function begleitNacharbeit(id: number): Promise<void> {
      WHERE id = ${id} AND bestaetigung_mail_am IS NULL RETURNING id`) as any[];
   if (!marke) return;
   await import("./fiaon-global-angebot-aufrufe")
-    .then((A) => A.annahmeMelden({ ref: d.ref, name, art: "Begleitvertrag", betrag: "heute nichts (Gründung zum Selbstkostenpreis nach Einreichung, Erfolgshonorar bei Einräumung)", zeilen }))
+    .then((A) => A.annahmeMelden({
+      ref: d.ref, name, art: "Begleitvertrag", jetzt: null,
+      spaeter: [
+        { betrag: `${begleitEur(par.gruendungVonCents)} bis ${begleitEur(par.gruendungBisCents)}`, wann: "sobald die Gründung eingereicht ist" },
+        { betrag: begleitProzent(par.honorarProzent), wann: "sobald eine Finanzierung eingeräumt ist" },
+      ],
+      daten: [{ label: "Wunschkapital", wert: begleitUsd(par.kapitalUsd) }, { label: "Neue Gesellschaft", wert: namen[0] }, { label: "Bundesstaat", wert: par.bundesstaat }],
+      ohneMail: "Hier geht keine automatische E-Mail an den Kunden. Bitte schicke den Vertrag heute selbst.",
+    }))
     .then((s) => console.log(`[FIAON-BEGLEIT] ${d.ref}: Annahme — ${s}`))
     .catch((e) => console.error(`[FIAON-BEGLEIT] ${d.ref}: Annahme-Mail an Justin:`, e));
 }

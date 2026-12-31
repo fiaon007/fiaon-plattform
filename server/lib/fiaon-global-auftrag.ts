@@ -1107,17 +1107,25 @@ async function nacharbeit(ref: string, ein: GlobalEingabe, paymentRef: string, a
       const ap = ein.ansprechpartner;
       const privat = ein.auftraggeber === "privat";
       const wer = [ap.anrede, ap.vorname, ap.nachname].filter(Boolean).join(" ") || ein.firma.name;
-      const text = [
-        `${wer}${privat ? " (Privatperson)" : ` (${ein.firma.name})`} hat soeben selbst ${kat?.label ?? ein.paket} für ${eur(sollCents)} einmalig bestellt und den Auftrag unterschrieben — ohne Gespräch, direkt über die Website.`,
-        `Kontakt: ${[ap.email, ap.telefon].filter(Boolean).join(" · ") || "—"}`,
-        `Zahlung: noch offen — Verwendungszweck ${paymentRef}${b?.invoice_number ? `, Rechnung ${b.invoice_number}` : ""}. Die Aufgabe „neuer Auftrag“ liegt bei der zuständigen Person.`,
-        ein.jahresbetreuung ? "Jahresbetreuung ab dem zweiten Jahr ist mitgebucht." : null,
-        betragWarnung,
-        "Am besten heute kurz anrufen: Danke sagen, Fragen zur Überweisung klären, den Start erklären.",
-      ].filter(Boolean).join("\n\n");
+      // E-689: dieselbe Gestaltung wie bei jeder Annahme (Zahlen, Schritte, Knöpfe) — Marke, Empfänger und Betreff wie bisher.
+      const M = await import("./fiaon-annahme-mail-justin");
+      const paket = kat?.label ?? ein.paket; const jetzt = new Date();
+      const m = M.annahmeMailBauen({
+        ref, name: privat ? wer : `${wer} (${ein.firma.name})`, art: "Selbstkauf", betreff: `Neuer Kunde (Selbstkauf): ${wer} — ${paket}, ${eur(sollCents)}`,
+        knopf: { text: "Auftrag im Office öffnen", url: absoluteUrl(globalOfficeAuftragPfad(ref)) },
+        jetzt: { betrag: eur(sollCents), wofuer: `für ${paket}, ohne Gespräch direkt über die Website` },
+        daten: [
+          { label: "Paket", wert: paket }, { label: "Jahresbetreuung", wert: ein.jahresbetreuung ? "ab dem zweiten Jahr mitgebucht" : null },
+          { label: "Kontakt", wert: [ap.email, ap.telefon].filter(Boolean).join(" · ") }, { label: "Bitte prüfen", wert: betragWarnung },
+        ],
+        mensch: { name: wer, titel: "Am besten heute kurz anrufen", text: "Danke sagen, Fragen zur Überweisung klären, den Start erklären. Die Aufgabe „neuer Auftrag“ liegt bei der zuständigen Person." },
+        mailInhalt: "Vertrag und Rechnung als PDF", mailFehler: mail.ok ? null : String(mail.grund ?? "unbekannt"),
+      }, {
+        ...M.ANNAHME_LAGE_LEER, angenommenAm: jetzt, auftragRef: ref, mailAm: mail.ok ? jetzt : null, rechnung: b?.invoice_number ? String(b.invoice_number) : null, zweck: paymentRef || null,
+        clientId: b?.person_id != null ? Number(b.person_id) : null, email: ap.email || null, ...(await M.annahmeNummern(String(ap.telefon ?? ""), ein.firma.land)),
+      }, jetzt);
       const v = await eigeneMailSenden({
-        an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: `Neuer Kunde (Selbstkauf): ${wer} — ${kat?.label ?? ein.paket}, ${eur(sollCents)}`,
-        text, knoepfe: [{ text: "Auftrag im Office öffnen", url: absoluteUrl(globalOfficeAuftragPfad(ref)) }],
+        an: AUFRUF_MELDUNG_AN, name: "Justin", betreff: m.betreff, text: m.text, html: m.html, knoepfe: m.knoepfe, absenderName: "FIAON Global",
       }).catch((e) => ({ ok: false, grund: String(e) }) as { ok: boolean; grund?: string });
       if (!v.ok) {
         console.error(`[FIAON-GLOBAL] ${ref}: Selbstkauf-Meldung an Justin nicht versandt: ${String((v as any).grund ?? "")}`);

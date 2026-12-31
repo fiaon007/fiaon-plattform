@@ -16,6 +16,7 @@ import {
 import { anschriftPruefen, hoechstens, mailErreichbar, parameterMitGesellschaft, rueckrufAuswahl } from "./fiaon-pruef-phasen";
 import * as K from "@shared/fiaon-global-angebot-kapital-c";
 import * as P from "@shared/fiaon-pruef-phasen";
+import { kapitalAnnahmeMail } from "@shared/fiaon-kapital-annahme-mail";
 import { nummerE164, nummerGleich, telefonMaske, telefonText } from "@shared/fiaon-angaben-aendern";
 
 const REF = "FIAON-IA-MUSTER";
@@ -217,9 +218,12 @@ async function annahme(s: Stand, ja: (r?: Roh) => Antwort): Promise<Antwort> {
     .map((x) => (x.label === PB.faelligLabelAlt ? { ...x, label: PB.faelligLabel } : x));
   const { freitextRendern } = await import("../mail/motor"); const { GLOBAL_ROLLEN } = await import("@shared/fiaon-global");
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const r = freitextRendern({ betreff: PB.betreff(d.ref), absender: "welcome", text: absaetze.join("\n\n"), baustein: {
-    betreff: PB.betreff(d.ref), preheader: PB.preheader, titel: PB.titel, persoenlich: true, bereich: "business", kopfSatz: "FIAON Global", rechtsSatz: GLOBAL_ROLLEN.de.fiaon,
-    absaetze: absaetze.map(esc), daten: daten.map((x) => ({ label: esc(x.label), wert: esc(x.wert) })), knopf: { text: T.knopf, url: "https://fiaon.com/" }, fussnote: esc(T.fussnote) } });
+  // E-677: dieselbe Glückwunsch-Mail wie im echten Versand (kapitalAnnahmeMail).
+  const G = kapitalAnnahmeMail(d, { absaetze, llc, fastTrack: ft, reisepassFehlt: true, eingegangen: tag, zweck: "MUSTER" });
+  const r = freitextRendern({ betreff: G.betreff, absender: "welcome", text: absaetze.join("\n\n"), baustein: {
+    betreff: G.betreff, preheader: G.preheader, titel: G.titel, persoenlich: true, bereich: "business", kopfSatz: "FIAON Global", rechtsSatz: GLOBAL_ROLLEN.de.fiaon,
+    absaetze: G.absaetze, daten: [G.ziel, ...daten].map((x) => ({ label: esc(x.label), wert: esc(x.wert) })), knopf: { text: G.knopf, url: "https://fiaon.com/" }, knopfNach: G.knopfNach, knopfZeile: G.knopfZeile, punkte: G.punkte,
+    ...(G.anhang ? { anhang: G.anhang } : {}), fussnote: esc(T.fussnote) } });
   return ja({ annahme: {
     name: `${d.kunde.vorname} ${d.kunde.nachname}`, angaben: P.pruefDatenZeilen(s.daten, telefonText), gesellschaft: llc, kapital: K.kapitalCUsd(par.rahmenWahl?.gewaehltUsd ?? s.usd), jahre: w.laufzeitJahre,
     heute, honorar: K.kapitalCEur(par.erfolgCents), jahr: K.kapitalCEur(par.jahresCents), betreff: r.betreff, html: r.html,

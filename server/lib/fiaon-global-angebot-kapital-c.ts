@@ -42,6 +42,7 @@
 //     und „Mein Auftrag“).
 // ═══════════════════════════════════════════════════════════════════════════
 import { ohneWiderruf, ohneWiderrufTausch } from "../../shared/fiaon-kapital-ohne-widerruf";
+import { kapitalAnnahmeMail } from "../../shared/fiaon-kapital-annahme-mail";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { kapitalRuhenLage } from "@shared/fiaon-global-angebot-kapital-ruhen";
 import { garantieAufgehobenAus, GARANTIE_AUFGEHOBEN_TEXTE } from "@shared/fiaon-global-angebot-folge";
@@ -1236,12 +1237,16 @@ export async function kapitalCVertragsbestaetigung(id: number, ausgeloestVon = "
     // E-487: tempoFassung des angenommenen Vertrags — leer (vor E-487 angenommen) → die Bestätigung bleibt wortgleich wie damals.
     // Nachbesserung (Gutachten): EINE reine Funktion baut die Absätze (Prüfstand 12d mit einer nach E-487 angenommenen Zeile).
     // E-540: mit Prüfvorbehalt Absatz 1 = unsere Annahme des Auftrags vom … (Rückfall: der Anhang ist der unterschriebene Auftrag).
-    const absaetze = kapitalCBestaetigungAbsaetze(d, { wahl: w, angenommen, llc, reisepassFehlt: par.datenVomKunden ? !(await kapitalCReisepassDa(ref1)) : false, ...(pr ? { pruefEingegangen: kapitalCBerlinDatum(pr.eingereichtAm), ...(pr.rueckfall ? { pruefRueckfall: true } : {}) } : {}) });
+    const passFehlt = par.datenVomKunden ? !(await kapitalCReisepassDa(ref1)) : false;
+    const absaetze = kapitalCBestaetigungAbsaetze(d, { wahl: w, angenommen, llc, reisepassFehlt: passFehlt, ...(pr ? { pruefEingegangen: kapitalCBerlinDatum(pr.eingereichtAm), ...(pr.rueckfall ? { pruefRueckfall: true } : {}) } : {}) });
     // E-432 (28.10.2026): Zahlungsziel null Tage → „Zahlbar: sofort“; sonst der Tag aus der Bestellung (bei sieben Tagen wie bisher).
     const datenRoh = T.daten({ ref: d.ref, llc, laufzeit, heute: kapitalCEur(kapitalCHeuteCents(par, ft)), zweck, sofort: par.zahlungszielTage <= 0, faellig: b?.payment_due_date ? kapitalTag(berlinToday(new Date(b.payment_due_date))) : null });
     const PB = KAPITAL_C_PRUEFUNG.bestaetigung;
     const daten = pr ? datenRoh.map((x) => (x.label === PB.faelligLabelAlt ? { ...x, label: PB.faelligLabel } : x)) : datenRoh;
-    const betreff = pr ? PB.betreff(d.ref) : T.betreff(d.ref);
+    // E-677 (Justin 31.12.2026): mit Prüfvorbehalt kommt die Annahme als Glückwunsch — Ziel der Finanzierung, Rechnung als erster Schritt,
+    // vier kurze Schritte; ein vereinbartes Widerrufsrecht steht wortgleich unter der Mail. Ohne Prüfvorbehalt bleibt jede Zeile wie bisher.
+    const G = pr ? kapitalAnnahmeMail(d, { absaetze, llc, fastTrack: ft, reisepassFehlt: passFehlt, eingegangen: kapitalCBerlinDatum(pr.eingereichtAm), zweck }) : null;
+    const betreff = G ? G.betreff : T.betreff(d.ref);
     // Runde 2: Brevo verwirft Mails an gesperrte Adressen still (auch Abmelder, auch Service-Mails). Die Vertragsbestätigung ist
     // Pflicht (§ 312f BGB) und vom Kunden eben ausgelöst — die Sperre wird vorher aufgehoben (204 = war gesperrt, 404 = war frei).
     if (process.env.BREVO_API_KEY) {
@@ -1258,10 +1263,13 @@ export async function kapitalCVertragsbestaetigung(id: number, ausgeloestVon = "
       text: [...absaetze, daten.map((x) => `${x.label}: ${x.wert}`).join("\n"), T.fussnote].join("\n\n"),
       anhaenge: [{ name: `FIAON_Global_Vertrag_${d.ref}.pdf`, inhalt: vertrag }, { name: rechnung.dateiname, inhalt: rechnung.pdf }],
       baustein: {
-        betreff, preheader: ohneWiderruf(par) ? ohneWiderrufTausch(pr ? PB.preheader : T.preheader) : pr ? PB.preheader : T.preheader, titel: pr ? PB.titel : T.titel, persoenlich: true,
+        betreff, preheader: G ? G.preheader : T.preheader, titel: G ? G.titel : T.titel, persoenlich: true,
         bereich: "business", kopfSatz: "FIAON Global", rechtsSatz: GLOBAL_ROLLEN.de.fiaon,
-        absaetze: absaetze.map(escape), daten: daten.map((x) => ({ label: escape(x.label), wert: escape(x.wert) })),
-        ...(zahlungsseite ? { knopf: { text: T.knopf, url: zahlungsseite } } : {}),
+        absaetze: G ? G.absaetze : absaetze.map(escape), daten: [...(G ? [G.ziel] : []), ...daten].map((x) => ({ label: escape(x.label), wert: escape(x.wert) })),
+        ...(zahlungsseite ? { knopf: { text: G ? G.knopf : T.knopf, url: zahlungsseite } } : {}),
+        // Ohne Zahlungsseite (kein Verwendungszweck) keine hohe Schrittliste — das Gerüst setzt sie nur zusammen mit dem Knopf.
+        ...(G && zahlungsseite ? { knopfNach: G.knopfNach, knopfZeile: G.knopfZeile, punkte: G.punkte } : {}),
+        ...(G?.anhang ? { anhang: G.anhang } : {}),
         knopf2: { text: T.knopf2, url: meinAuftrag },
         fussnote: escape(T.fussnote),
       },

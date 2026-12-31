@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-677: Die Annahme-Mail gratuliert und führt zur Rechnung
+- **Ausfall:** Nehmen wir einen geprüften Auftrag an, bekam der Kunde eine trockene Auftragsbestätigung. Das Ziel der Finanzierung stand nicht darin, und was er als Nächstes tut, musste er sich aus dem Text heraussuchen.
+- **Ursache:** Die Mail übernahm den Text der alten Vertragsbestätigung und tauschte nur den ersten Absatz.
+- **Neu:** „Herzlichen Glückwunsch zu Ihrer Vertragsannahme“, das Ziel in US-Dollar und Euro, die Rechnung als erster Schritt mit Bezahlknopf und Verwendungszweck, dann vier kurze Schritte bis zur Finanzierung. Wann das Erfolgshonorar kommt, steht offen da und passt zu jeder der vereinbarten Arten. Ein Telefontermin ist für den Start nicht nötig.
+- **Sicher:** Der Satz, mit dem wir den Auftrag annehmen, der Vertrag und die Rechnung im Anhang und ein vereinbartes Widerrufsrecht bleiben in der Mail. Die Finanzierung heißt „Ziel“, nie „genehmigt“. Vertragstexte, Prüfsummen und Aufträge ohne vorherige Prüfung sind unverändert.
+- **Abnahme:** `scripts/pruef-e677-annahme-mail.ts` (23), E-662 (27), Wortwand (0 Treffer); die Prüfstände zu Prüfvorbehalt und Fassung C mit demselben Ergebnis wie vorher, tsc 183, vite build.
+- **Wo:** `shared/fiaon-kapital-annahme-mail.ts`, `server/lib/fiaon-global-angebot-kapital-c.ts`, `server/lib/fiaon-pruef-vorfuehrung.ts`.
+
 ## 30.12.2026 — E-676: Drei Korrekturen an der Prüfungsseite
 - **Ausfall:** Bei Delaware stand als Minus „Kein Büro von uns vor Ort“. Die zwei Felder für die Ausweichnamen standen schief, das linke 24 Pixel tiefer. In der Übersicht vor der Unterschrift hieß das Vorhaben „Handel und Onlineshop, Wachstum und Ausbau“ und nannte nur den ersten gewählten Zweck.
 - **Ursache:** Der Abstand für den Wunschnamen galt auch für den ersten Ausweichnamen im Raster. Die Vorhaben-Zeile hängte Branche und ersten Zweck nur aneinander.

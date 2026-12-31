@@ -702,7 +702,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     tageslauf('pruef_erinnerung', async () => { const r = await (await import('./lib/fiaon-pruef-erinnerung')).erinnerungLauf(); return !!(r.versandt || r.aufgenommen || r.gestoppt || r.fehler); }, 10 * 60 * 1000, { beimStartNach: 390_000, nurMitErgebnis: true });
     // E-683 (31.12.2026): dieselbe Erinnerung auf WhatsApp, höchstens eine am Tag (Schalter pruef_whatsapp_an, Vorgabe an).
     tageslauf('pruef_whatsapp', async () => { const r = await (await import('./lib/fiaon-pruef-whatsapp')).pruefWaLauf(); return (r.versandt || r.fehler) ? r : false; }, 10 * 60 * 1000, { beimStartNach: 450_000, nurMitErgebnis: true });
-    // E-672 (30.12.2026): Prüfung unterbrochen — Aufgabe ans Team und die Mail zu genau diesem Schritt (Mail nur mit dem Schalter pruef_abbruch_an, Vorgabe aus).
+    // E-672 (30.12.2026): Prüfung unterbrochen — die Mail zu genau diesem Schritt (Schalter pruef_abbruch_an, Vorgabe aus). Eine Aufgabe ans Team
+    // gibt es seit E-692 (31.12.2026) nur noch mit dem Schalter lead_anruf_neu_an (Vorgabe aus).
     tageslauf('pruef_abbruch', async () => { const r = await (await import('./lib/fiaon-pruef-stand')).abbruchLauf(); return (r.versandt || r.gemeldet || r.fehler || r.geschlossen) ? r : false; }, 2 * 60 * 1000, { beimStartNach: 150_000, nurMitErgebnis: true });
     tageslauf('pruef_stand_aufraeumen', async () => !!(await (await import('./lib/fiaon-pruef-stand')).standAufraeumen()), 6 * 60 * 60 * 1000, { beimStartNach: 900_000, nurMitErgebnis: true });
   });

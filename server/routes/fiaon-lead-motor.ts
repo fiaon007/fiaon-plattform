@@ -842,7 +842,8 @@ router.get("/chef/lead-motor/takt", wache, async (_req: ChefRequest, res: Respon
 router.post("/chef/lead-motor/takt/schalter", wache, async (req: ChefRequest, res: Response) => {
   try {
     const welcher = String(req.body?.schalter ?? "");
-    if (welcher !== "takt" && welcher !== "uebersicht" && welcher !== "meldung") return res.status(400).json({ ok: false, error: "Unbekannter Schalter." });
+    // E-692 (31.12.2026): „anruf“ = Anruf-Aufgabe bei neuen Leads (lead_anruf_neu_an) — AUS ist die Vorgabe: zuerst die Prüfung, Anruf nur bei Hilfe-Wunsch.
+    if (welcher !== "takt" && welcher !== "uebersicht" && welcher !== "meldung" && welcher !== "anruf") return res.status(400).json({ ok: false, error: "Unbekannter Schalter." });
     const an = req.body?.an === true;
     const { taktSchalten } = await import("../lib/fiaon-lead-takt");
     const e = await taktSchalten(welcher, an);

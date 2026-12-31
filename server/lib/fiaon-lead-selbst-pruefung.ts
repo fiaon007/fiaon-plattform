@@ -24,6 +24,7 @@ import {
   type SelbstEignung, type SelbstFirmenFund, type SelbstMail,
 } from "@shared/fiaon-lead-selbst-pruefung";
 import type { LeadMailText } from "@shared/fiaon-global-lead-texte";
+import type { LeadAntwort } from "@shared/fiaon-global-lead";
 import type { LeadLage } from "./fiaon-global-lead-post";
 
 type Lauf = typeof sqlPool;
@@ -84,6 +85,21 @@ async function heuteAngelegt(lauf: Lauf): Promise<number> {
   return Number(r?.n ?? 0);
 }
 
+/**
+ * Was spricht gegen eine NEUE Seite: der Schalter GLOBAL_VERKAUF, die fehlende Bürgin, die Tagesgrenze — null = nichts. Eine Regel für das
+ * Anlegen (selbstSeiteSichern) und für die Weiche am Eingang (selbstSeiteMoeglich, E-692).
+ */
+async function neueSeiteHindernis(startUsd: number, lauf: Lauf, opt: { ohneTagesgrenze?: boolean } = {}): Promise<string | null> {
+  const { verkaufEinstellung, verkaufSperrGrund } = await import("./fiaon-global-verkauf");
+  const est = verkaufEinstellung();
+  const sperre = verkaufSperrGrund(est, false, startUsd);
+  if (sperre) return `Einstellung GLOBAL_VERKAUF: ${sperre}`;
+  if (!est.buergin) return "Einstellung GLOBAL_VERKAUF: Bürgin fehlt";
+  // E-669: Die Tagesgrenze schützt vor einer Formular-Flut. Eine von der Leitung ausgewählte Liste (Nachholen) zählt nicht dazu.
+  if (!opt.ohneTagesgrenze && (await heuteAngelegt(lauf)) >= V.tagesGrenze) return `Tagesgrenze ${V.tagesGrenze} erreicht`;
+  return null;
+}
+
 async function grundMerken(anfrageId: number, grund: string, lauf: Lauf): Promise<void> {
   await lauf`UPDATE fiaon_lead_weg SET selbst_grund = ${grund.slice(0, 300)}, updated_at = NOW() WHERE anfrage_id = ${anfrageId}`.catch(() => {});
 }
@@ -111,7 +127,7 @@ export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEign
   await leadCodeSichern(lage.anfrageId, { firmaId: lage.firmaId, lauf }).catch(() => null);
   // Was zu dieser Adresse schon besteht (Honorarrechner und Office lesen dieselbe Funktion): dann keine zweite Seite. Ausnahme: die
   // eigene, noch offene Seite aus diesem Weg (z. B. vom Danke-Knopf angelegt, bevor die Mail ging) — die wird verknüpft und genutzt.
-  const { verkaufAdresseLage, verkaufEinstellung, verkaufSperrGrund } = await import("./fiaon-global-verkauf");
+  const { verkaufAdresseLage, verkaufEinstellung } = await import("./fiaon-global-verkauf");
   const vorhanden = await verkaufAdresseLage(lage.email).catch(() => undefined);
   if (vorhanden === undefined) return nein("Bestand zur Adresse gerade nicht lesbar");
   if (vorhanden?.art === "offen") {
@@ -125,11 +141,8 @@ export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEign
   }
   if (vorhanden) return nein(`Zur Adresse besteht schon etwas (${vorhanden.art} ${vorhanden.ref})`);
   const est = verkaufEinstellung();
-  const sperre = verkaufSperrGrund(est, false, eig.startUsd);
-  if (sperre) return nein(`Einstellung GLOBAL_VERKAUF: ${sperre}`);
-  if (!est.buergin) return nein("Einstellung GLOBAL_VERKAUF: Bürgin fehlt");
-  // E-669: Die Tagesgrenze schützt vor einer Formular-Flut. Eine von der Leitung ausgewählte Liste (Nachholen) zählt nicht dazu.
-  if (!opt.ohneTagesgrenze && (await heuteAngelegt(lauf)) >= V.tagesGrenze) return nein(`Tagesgrenze ${V.tagesGrenze} erreicht`);
+  const dagegen = await neueSeiteHindernis(eig.startUsd, lauf, opt);
+  if (dagegen || !est.buergin) return nein(dagegen ?? "Einstellung GLOBAL_VERKAUF: Bürgin fehlt");
   // Die Person der Karte (wie der Office-Knopf) — damit Akte, Sperren und Office dieselbe Person sehen.
   let personId: number | null = null;
   if (lage.firmaId) {
@@ -169,6 +182,57 @@ export async function selbstSeiteSichern(lage: LeadLage, eig: Extract<SelbstEign
   }
   const token = angebotTokenErzeugen(erg.ref, gueltigBis);
   return { ok: true, seite: { id: erg.id, ref: erg.ref, link: absoluteUrl(selbstSeitenPfad(token)), gueltigBis, neu: true } };
+}
+
+/**
+ * E-692 (31.12.2026): Bekommt dieser neue Meta-Lead gleich seine eigene Prüfungsseite? Die Weiche am Eingang
+ * (server/lib/fiaon-lead-ohne-anruf.ts) fragt das, bevor aus der Anfrage eine Anruf-Aufgabe wird. Nur Lesen, und dieselben Regeln, nach
+ * denen willkommenSenden und selbstSeiteSichern Minuten später entscheiden — „nein“ heißt: Er bekommt die Willkommens-Mail (sie kündigt
+ * unseren Anruf an) oder gar keine Mail, also gibt es die Aufgabe wie bisher. Entscheidet sich danach doch noch etwas anders (Tagesgrenze
+ * gerade erreicht, Störung), legt willkommenSenden die Aufgabe nach. Wirft bei einer Störung: Dann gilt der Ablauf mit Aufgabe.
+ */
+export async function selbstSeiteMoeglich(e: {
+  name: string; email: string; telefon: string; land: string | null; sprache: "de" | "en"; antworten: readonly LeadAntwort[];
+  /** fiaon_meta_leads.weg — ein alter Lead aus „Rückstand nachholen“ bekommt keine automatische Mail. */
+  metaWeg?: string | null; metaErstellt?: Date | string | null; jetzt?: Date;
+}, lauf: Lauf = sqlPool): Promise<{ ja: true } | { ja: false; grund: string }> {
+  const nein = (grund: string) => ({ ja: false as const, grund });
+  const jetzt = e.jetzt ?? new Date();
+  if (!(await selbstPruefungAn(lauf))) return nein("„Leads starten ihre Prüfung selbst“ ist aus");
+  const { leadPostEinstellungen } = await import("./fiaon-global-lead-post");
+  const post = await leadPostEinstellungen(lauf);
+  if (!post.willkommenAn || !post.ab) return nein("Die Lead-Mails sind aus");
+  if (e.metaWeg === "meta_rueckstand") return nein("alter Lead aus dem Meta-Rückstand");
+  const { LEAD_POST_VORGABE, LEAD_POST_EVENT } = await import("@shared/fiaon-global-lead-texte");
+  const echt = e.metaErstellt ? new Date(e.metaErstellt).getTime() : NaN;
+  if (Number.isFinite(echt) && jetzt.getTime() - echt > LEAD_POST_VORGABE.hoechstensTage * 86_400_000) return nein(`bei Meta älter als ${LEAD_POST_VORGABE.hoechstensTage} Tage`);
+  const email = String(e.email ?? "").trim().toLowerCase();
+  const { landRohWieLeadLage } = await import("@shared/fiaon-global-vertrieb");
+  const eig = selbstPruefungEignung({
+    kanal: "meta", sprache: e.sprache, land: landRohWieLeadLage({ land: e.land, telefon: e.telefon, email }), name: e.name, email, antworten: e.antworten, istTest: false,
+  });
+  if (!eig.ja) return eig;
+  const { istWegwerf, mailDomainAus } = await import("@shared/fiaon-global-lead");
+  if (istWegwerf(mailDomainAus(email))) return nein("Wegwerf-Adresse");
+  // Ging in den letzten Tagen schon eine Mail an diese Adresse, schickt willkommenSenden keine zweite — auch keine Prüf-Mail.
+  const [ml] = (await lauf`
+    SELECT 1 AS ja FROM fiaon_mail_log
+     WHERE LOWER(TRIM(COALESCE(empfaenger, ''))) = ${email} AND status = 'versandt' AND COALESCE(art, 'echt') = 'echt'
+       AND created_at > NOW() - ${LEAD_POST_VORGABE.ruheTage}::int * INTERVAL '1 day' LIMIT 1`) as any[];
+  if (ml) return nein(`in ${LEAD_POST_VORGABE.ruheTage} Tagen schon eine Mail an diese Adresse`);
+  const { darfAnEmpfaenger } = await import("./fiaon-mail-frequenz");
+  const tuer = await darfAnEmpfaenger(email, LEAD_POST_EVENT.willkommen);
+  if (!tuer.ok) return nein(`Tür: ${tuer.grund ?? "abgelehnt"}`);
+  // Was zu dieser Adresse schon besteht. Frei ist sie nur ganz ohne Vorgang oder mit der eigenen, noch offenen Seite aus diesem Weg.
+  const { verkaufAdresseLage } = await import("./fiaon-global-verkauf");
+  const da = await verkaufAdresseLage(email);
+  if (da?.art === "offen") {
+    const [z] = (await lauf`SELECT erstellt_von FROM fiaon_global_angebote WHERE id = ${Number(da.zeile.id)}`) as any[];
+    if (String(z?.erstellt_von ?? "") === SELBST_PRUEFUNG_WER) return { ja: true };
+  }
+  if (da) return nein(`Zur Adresse besteht schon etwas (${da.art} ${da.ref})`);
+  const dagegen = await neueSeiteHindernis(eig.startUsd, lauf);
+  return dagegen ? nein(dagegen) : { ja: true };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

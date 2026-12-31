@@ -37,6 +37,13 @@ export const LEAD_TAKT_SCHLUESSEL = {
   uebersichtTag: "lead_uebersicht_tag",
   /** Der Meta-Webhook schweigt — bekannter Zustand seit … (einmal gemeldet, nicht täglich). Leer = Webhook liefert. */
   webhookStill: "meta_webhook_still_seit",
+  /**
+   * E-692 (31.12.2026, Justin: „alle auf zuerst Prüfung DANN Call oder Meeting (nur wenn der Klient WIRKLICH Hilfe benötigt)“):
+   * die Anruf-Aufgabe bei neuen Leads. Vorgabe AUS = neuer Ablauf (erst die Prüfung, E-Mail und WhatsApp; ein Anruf nur bei Hilfe-Wunsch).
+   * AN = der Ablauf bis 31.12.2026: jeder neue Lead ist sofort eine dringende Anruf-Aufgabe, mit Meldung und Erinnerungen.
+   * Die Regeln dazu: shared/fiaon-lead-ohne-anruf.ts.
+   */
+  anrufNeuAn: "lead_anruf_neu_an",
 } as const;
 
 export const LEAD_TAKT_VORGABE = {
@@ -63,6 +70,8 @@ export const LEAD_TAKT_VORGABE = {
   buchungenJeStunde: 6,
   /** Die Wächter prüfen höchstens alle so viele Minuten (der Lauf selbst geht alle fünf). */
   waechterMin: 15,
+  /** E-692: Hat ein neuer Lead nach so vielen Stunden weder Prüfung noch Mail, WhatsApp oder Termin, wird doch eine Anruf-Aufgabe daraus. */
+  netzStunden: 3,
 } as const;
 
 const AN = /^(1|an|true|ja|on)$/i;

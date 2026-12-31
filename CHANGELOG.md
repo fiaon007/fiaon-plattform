@@ -5,6 +5,21 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-692: Leads nur noch über E-Mail und WhatsApp, zuerst die Prüfung, ein Anruf nur bei Hilfe-Wunsch
+- **Ausfall:** Jeder neue Lead bekam seine Prüfung per E-Mail und WhatsApp und stand trotzdem sofort als dringende Aufgabe „bittet um einen Anruf“ da, mit einer Meldung nach 15, 60 und 120 Minuten und einem Rückruf an die Vertretung.
+- **Ursache:** Der Eingang einer Anfrage kannte nur den Weg „anrufen“. Dass die Prüfung seit E-599 und E-683 allein läuft, wusste er nicht.
+- **Entscheidung Justin (31.12.):** Alle zuerst in die Prüfung, ein Anruf oder Gespräch nur, wenn der Klient wirklich Hilfe braucht.
+- **Fix, Leitsatz:** Verspricht eine Nachricht dem Lead einen Anruf, gibt es dazu eine Aufgabe. Verspricht sie keinen, gibt es keine.
+- **Fix, Eingang:** Ein Lead, der in die Prüfung geht, bekommt keine Anruf-Aufgabe, keine Meldung „bitte anrufen“, keine Erinnerungen und keinen Rückruf an die Vertretung. Seine Karte entsteht wie bisher, im Verlauf steht „Seine Prüfung läuft per E-Mail und WhatsApp. Kein Anruf nötig.“ Kann er nicht in die Prüfung (Englisch, anderes Land, Tagesgrenze, Störung), bleibt die Aufgabe mit dem Grund. Anfragen über die Website, Wunschzeiten und Empfehlungen von Partnern behalten sie auch, dort ist ein Anruf versprochen.
+- **Fix, Hilfe-Wunsch:** Bittet der Lead um einen Anruf oder antwortet er, entsteht die Aufgabe sofort, und die Erinnerungen zählen ab diesem Moment.
+- **Fix, Sicherheitsnetz:** Hat ein neuer Lead nach drei Stunden weder Prüfung noch E-Mail, WhatsApp oder Termin, oder kam seine E-Mail zurück und er hat kein WhatsApp, entsteht einmal die Aufgabe „Kontaktweg klären, bitte anrufen“ mit dem Grund (Mo bis Fr, 9 bis 18 Uhr).
+- **Fix, Absage und Unterbrechen:** Sagt ein Lead sein Gespräch ab, während die Prüfung läuft, steht nur ein Vermerk im Verlauf. Unterbricht er seine Prüfung (E-672), geht keine Aufgabe mehr ans Team, die Mail zum Schritt und die WhatsApp „genau hier weiter“ bleiben.
+- **Fix, Übersicht 18:30 und Wächter:** Sie sagen, wie viele neue Leads ihre Prüfung haben. Ein Lead ohne Prüfung und ohne Aufgabe fällt dort auf.
+- **Schalter:** Chefbüro › Lead-Motor › Lead-Takt, „Anruf-Aufgabe bei jedem neuen Lead“ (`lead_anruf_neu_an`, Vorgabe aus). An heißt: alles wie bis 31.12.2026.
+- **Sicher:** Im Zweifel mit Aufgabe: Lässt sich der Weg in die Prüfung nicht lesen oder dauert es zu lange, bleibt es beim alten Ablauf. Das Lead-Dossier an Justin, Antworten von Leads, gebuchte Gespräche und Beschwerden sind unverändert.
+- **Abnahme:** `scripts/pruef-lead-takt.ts` (436 grün), `scripts/pruef-e672-weitermachen.ts` (534 grün, neuer und alter Ablauf), `scripts/pruef-lead-weg.ts`, `scripts/pruef-e599-selbst-pruefung.ts`, `scripts/pruef-e683-pruefung-whatsapp.ts`, tsc 183.
+- **Wo:** `shared/fiaon-lead-ohne-anruf.ts` (Regeln), `server/lib/fiaon-lead-ohne-anruf.ts` (Motor), `server/lib/fiaon-global-termin.ts`, `server/lib/fiaon-lead-takt.ts`, `server/lib/fiaon-lead-takt-regeln.ts`, `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-pruef-stand.ts`, `client/src/components/admin/ChefLeadMotor.tsx`, Migration `149_lead_ohne_anruf.sql`.
+
 ## 31.12.2026 — E-690: Konto-Hilfe, jedes Feld im Antrag für US-Konto und Kreditkarte mit einem Klick erklärt
 - **Ausfall:** Blieb ein Kunde im englischen Antrag für das US-Konto oder die Kreditkarte an einem Feld hängen, musste das Team die Erklärung jedes Mal selbst suchen, übersetzen und tippen. Die häufigste Verwechslung waren die zwei Adressen: Firma und Person.
 - **Ursache:** Die Plattform schickte nur die E-Mail mit Link und Firmendaten (E-606). Was in den einzelnen Feldern gemeint ist, stand nirgends.

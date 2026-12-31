@@ -792,12 +792,14 @@ async function willkommenFehler(anfrageId: number, grund: string, lauf: Lauf, ar
       // E-476 Scheibe 5: EIN Alarm für alle Lead-Mails (statt einer Zeile je Anfrage) — der Lead-Wächter (fiaon-lead-takt.ts)
       // schreibt ihn fort und schaltet ihn aus, wenn 24 Stunden lang keine Lead-Mail mehr scheitert.
       const { alarmMelden } = await import("./fiaon-system-alarme");
+      // E-692 (31.12.2026): Nicht jeder Lead hat eine Anruf-Aufgabe — der Alarm sagt, was hier gilt.
+      const aufgabe = await import("./fiaon-lead-ohne-anruf").then((m) => m.aufgabenSatz(anfrageId, lauf)).catch(() => "");
       await alarmMelden("lead-takt:lead-mail", {
         quelle: "lead-takt", stufe: "rot", link: "/chef/s/lead-motor", anhaengen: true,
         titel: "Lead-Wächter: eine Lead-Mail gescheitert oder nicht zugestellt",
         text: wand
-          ? `Anfrage #${anfrageId}: Justins Willkommen hielt an der Wand an (Versuch ${versuche} von 3${versuche < 3 ? ", nächster in 30 Minuten" : ""}) — ${grund.slice(0, 200)}. Daniels Anruf-Auftrag steht trotzdem.`
-          : `Anfrage #${anfrageId}: Justins Willkommen ging nach drei Versuchen nicht hinaus (${grund.slice(0, 200)}) — Daniels Anruf-Auftrag steht trotzdem.`,
+          ? `Anfrage #${anfrageId}: Justins Willkommen hielt an der Wand an (Versuch ${versuche} von 3${versuche < 3 ? ", nächster in 30 Minuten" : ""}) — ${grund.slice(0, 200)}. ${aufgabe}`
+          : `Anfrage #${anfrageId}: Justins Willkommen ging nach drei Versuchen nicht hinaus (${grund.slice(0, 200)}). ${aufgabe}`,
       }, lauf).catch(() => ({ neu: false }));
     }
   }
@@ -888,7 +890,7 @@ export async function willkommenSenden(anfrageId: number, opt: { jetzt?: Date; l
         SELECT COUNT(*)::int AS n FROM fiaon_anfragen
          WHERE art = 'global' AND ip = ${lage.ip}
            AND created_at > ${lage.eingangAm}::timestamptz - INTERVAL '24 hours' AND created_at <= ${lage.eingangAm}::timestamptz + INTERVAL '24 hours'`.catch(() => [{ n: 0 }])) as any[];
-      if (Number(fl?.n) > V.flutJeAnschluss) return { ergebnis: await willkommenAuslassen(anfrageId, `Verdacht Flut: ${fl.n} Anfragen vom selben Anschluss in 24 Stunden — Daniel ruft trotzdem an`, lauf), grund: "flut" };
+      if (Number(fl?.n) > V.flutJeAnschluss) return { ergebnis: await willkommenAuslassen(anfrageId, `Verdacht Flut: ${fl.n} Anfragen vom selben Anschluss in 24 Stunden`, lauf), grund: "flut" };
     }
     const stopp = leadStoppGrund(lage.stopp);
     if (stopp) {
@@ -945,6 +947,14 @@ export async function willkommenSenden(anfrageId: number, opt: { jetzt?: Date; l
          AND COALESCE(willkommen_status, '') NOT IN ('gesendet', 'ausgelassen')
       RETURNING anfrage_id`) as any[];
     if (!frei) return { ergebnis: "wartet", grund: "ein anderer Lauf sendet gerade" };
+    // E-692 (31.12.2026): Es geht doch die Willkommens-Mail hinaus, nicht die Prüf-Mail (Tagesgrenze, Störung, Angaben passen nicht). Dann gibt
+    // es die Anruf-Aufgabe wie bisher — und sie steht, bevor die Mail geht, denn die Mail kann einen Anruf ankündigen. Gibt es sie schon, bleibt alles.
+    if (!selbstRef) {
+      await import("./fiaon-lead-ohne-anruf").then((o) => o.willkommenStattPruefung({
+        anfrageId, firmaId: lage.firmaId, firma: lage.firmaRoh, name: lage.name, telefon: lage.telefon, email: lage.email,
+        versprichtAnruf: !!lage.wunschzeit || !pruefWegLink(lage, link),
+      }, selbst.art === "willkommen" ? selbst.grund : null, lauf)).catch((e) => console.error(`[LEAD-POST] Anruf-Aufgabe zu #${anfrageId}:`, String((e as Error)?.message ?? e).slice(0, 160)));
+    }
     let gesendet: { id: string; threadId: string };
     try {
       gesendet = await gmail().senden(LEAD_POSTFACH, { vonName: absender.name, an: lage.email, betreff: m.betreff, text, html });
@@ -1691,10 +1701,15 @@ async function nachrichtVerarbeiten(
     const lage = await leadLageLesen(anfrageId, lauf);
     if (lage) {
       await stoppSetzen(lage, "unzustellbar", lauf);
-      await cockpitZeile(lage.firmaId, "ruecklaeufer", "Justins Lead-Mail kam unzustellbar zurück — die Adresse stimmt nicht. Bitte im Anruf die richtige Adresse erfragen.", lauf);
+      // E-692 (31.12.2026): Steht eine Anruf-Aufgabe, erfragt die Person die Adresse dort; sonst legt das Sicherheitsnetz (Lauf lead_takt) sie an.
+      const mitAufgabe = !!(await offenerAnrufAuftrag(anfrageId, lauf));
+      await cockpitZeile(lage.firmaId, "ruecklaeufer", mitAufgabe
+        ? "Justins Lead-Mail kam unzustellbar zurück — die Adresse stimmt nicht. Bitte im Anruf die richtige Adresse erfragen."
+        : "Justins Lead-Mail kam unzustellbar zurück — die Adresse stimmt nicht. Erreichen wir ihn auch über WhatsApp nicht, entsteht von selbst eine Aufgabe zum Anrufen.", lauf);
       await justinMelden(lage, "RÜCKLÄUFER: deine Mail an den Lead kam unzustellbar zurück", [
         `Die Mail an ${lage.email} kam unzustellbar zurück. Es geht keine weitere Lead-Mail an diese Adresse.`,
-        `${lage.zustaendig ? `${lage.zustaendig.name} ruft` : "Das Team ruft"} wie geplant an und fragt die richtige Adresse ab.`,
+        mitAufgabe ? `${lage.zustaendig ? `${lage.zustaendig.name} ruft` : "Das Team ruft"} wie geplant an und fragt die richtige Adresse ab.`
+          : "Erreichen wir ihn auch über WhatsApp nicht, bekommt die zuständige Person von selbst eine Aufgabe zum Anrufen.",
       ], lauf);
     }
     return "ruecklaeufer";
@@ -1750,6 +1765,10 @@ export async function leadRueckrufWunsch(anfrageId: number, ein: { wunschzeit: s
       anlageText: "Rückruf-Bitte eines Business-Leads über seinen persönlichen Link.",
       meldung: await import("./fiaon-lead-takt").then((m) => m.leadAuftragMeldung(lauf)).catch(() => null),
     });
+    // E-692: Begann er ohne Anruf-Aufgabe (zuerst die Prüfung), zählen die Erinnerungen ab jetzt — oder ab seiner Wunschzeit.
+    const zeit = wz ? wunschzeitErkennen(wz, new Date()) : null;
+    const [std, min] = zeit ? zeit.zeit.split(":").map(Number) : [0, 0];
+    await import("./fiaon-lead-ohne-anruf").then((m) => m.anrufUhrStarten(anfrageId, "auftrag", { ab: zeit ? berlinZeitpunkt(zeit.tag, std * 60 + min) : null, lauf })).catch(() => false);
     await cockpitZeile(firmaId, "rueckruf", `Bittet über seinen Link um einen Rückruf${wz ? ` (Wunschzeit: ${linksEntschaerfen(wz).slice(0, 80)})` : ""} — keine weitere Lead-Mail von Justin.`, lauf);
     return { ok: true, zustaendigName: erg?.agentName ?? z?.name ?? null };
   } catch (e) {
@@ -1985,7 +2004,7 @@ export async function leadPostLauf(jetzt: Date = new Date(), lauf: Lauf = sqlPoo
       await alarmMelden("lead-takt:flut", {
         quelle: "lead-takt", stufe: "rot", link: "/chef/s/lead-motor", endetNachStunden: 24,
         titel: "Lead-Wächter: ungewöhnlich viele neue Leads — Willkommens-Mails angehalten",
-        text: `Heute gingen schon ${einst.willkommenMaxTag} Willkommens-Mails aus js@ hinaus (Tagesdeckel). Weitere warten bis morgen. Bitte im Lead-Motor prüfen, ob die Anfragen echt sind (Formular-Flut?) — Daniels Anruf-Aufträge stehen trotzdem.`,
+        text: `Heute gingen schon ${einst.willkommenMaxTag} Willkommens-Mails aus js@ hinaus (Tagesdeckel). Weitere warten bis morgen. Bitte im Lead-Motor prüfen, ob die Anfragen echt sind (Formular-Flut?). Wen in drei Stunden keine Nachricht von uns erreicht, für den entsteht von selbst eine Aufgabe zum Anrufen (Mo–Fr 9–18 Uhr).`,
       }, lauf).catch(() => ({ neu: false }));
     }
   }

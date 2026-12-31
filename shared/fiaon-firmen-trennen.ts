@@ -43,6 +43,7 @@ import {
   firmaOffenPlatzhalter, telefon9, telefonTrivial, telefon9Echt, type LeadTemperatur,
 } from "./fiaon-global-lead";
 import { isoPlus } from "./fiaon-global-lead-texte";
+import { istRuhigeZeile } from "./fiaon-lead-ohne-anruf";
 
 /** Der Lauf (tageslauf in server/routes.ts, Katalog in server/lib/fiaon-crons.ts) und sein Schalter in fiaon_settings. */
 export const FIRMEN_TRENNEN_LAUF = "firmen_trennen";
@@ -562,6 +563,8 @@ export function standAusZeile(z: { art: string; ergebnis: string | null; notiz: 
     return null;
   }
   if (z.art !== "global") return null;
+  // E-692 (31.12.2026): „zuerst die Prüfung“ und „Prüfung läuft weiter“ setzen keine Wiedervorlage — niemand muss anrufen.
+  if ((e === "anfrage" || e === "termin_abgesagt") && istRuhigeZeile(z.notiz)) return { status: "in_arbeit", wiedervorlage: null };
   switch (e) {
     case "abgesagt": return { status: "kein_interesse", wiedervorlage: null };
     case "gespraech_nicht_zustande":

@@ -75,6 +75,8 @@ import { angabenSatz, privatWeiche, terminGespraechSatz } from "@shared/fiaon-gl
 import type { SatzLand } from "@shared/fiaon-global-saetze";
 import { produktkategorie } from "@shared/fiaon-produktkategorie";
 import type { EingangsHinweis } from "./fiaon-lead-dossier";
+// E-692 (31.12.2026): zuerst die Prüfung — der Satz im Verlauf, wenn aus der Anfrage keine Anruf-Aufgabe wird.
+import { OHNE_ANRUF_VERLAUF } from "@shared/fiaon-lead-ohne-anruf";
 // E-476 Scheibe 3 (05.11.2026): „Gespräche führt“, der Lead-Deckel und der Gesamtdeckel, der persönliche Link.
 import {
   LEAD_DECKEL_HERKUENFTE, LEAD_GESPRAECH_HERKUENFTE, zaehltAufLeadDeckel, zaehltAufGesamtDeckel, tagesRest,
@@ -832,7 +834,7 @@ export function privatWegAuftragText(ein: {
 }
 
 /** Die Meldung zum Anruf-Auftrag eines Eingangs: T1 an → „eigene“ (T1 kommt gleich), T1 aus → die Auftrag-Mail an die Firmenadresse. Wirft nie. */
-async function leadMeldungFuerEingang(): Promise<"eigene" | { an: string; fuerAgentId: number } | null> {
+export async function leadMeldungFuerEingang(): Promise<"eigene" | { an: string; fuerAgentId: number } | null> {
   try {
     const takt = await import("./fiaon-lead-takt");
     const e = await takt.taktEinstellungen();
@@ -942,6 +944,18 @@ export async function globalAnfrageAnnehmen(ein: {
     ? ` Hat schon ein Gespräch gebucht: ${berlinDatumText(schonTermin.beginn)} um ${berlinUhrzeit(schonTermin.beginn)} Uhr${schonTermin.agentName ? ` mit ${schonTermin.agentName}` : ""} — kein Anruf nötig.`
     : "";
 
+  // ── E-692 (31.12.2026): DIE WEICHE „ERST DIE PRÜFUNG“ ─────────────────────────────────────────────────────────────
+  // Justin: „die Leads werden nur noch über E-Mail und WhatsApp bespielt“, „alle auf zuerst Prüfung DANN Call“. VORHER war jede neue
+  // Anfrage sofort eine dringende Anruf-Aufgabe mit Lead-Meldung und Erinnerungen. NACHHER: Bekommt der Lead seine Prüfung per E-Mail
+  // oder WhatsApp, entsteht nichts davon — nur die Firmen-Karte mit einem klaren Satz. Verspricht ihm etwas einen Anruf (Formular der
+  // Website, Wunschzeit, Empfehlung, Willkommens-Mail), bleibt die Aufgabe. Nur Lesen, höchstens vier Sekunden; jede Störung = wie bisher.
+  const eingang = privatWeg || schonTermin ? null : await import("./fiaon-lead-ohne-anruf").then((m) => m.eingangsWegLesen({
+    kanal: istMeta ? "meta" : ein.herkunft?.quelle === "whatsapp" ? "whatsapp" : "website",
+    empfehlung: ein.empfehlung === true, wunschzeit: ein.wunschzeit, name: k.name, email: k.email, telefon: k.telefon, land: k.land, sprache: k.sprache === "en" ? "en" : "de",
+    antworten: ein.lead?.antworten ?? [], metaWeg: ein.lead?.weg ?? null, metaErstellt: ein.lead?.metaErstellt ?? null,
+  })).catch(() => null);
+  const pruefWeg = eingang?.weg === "pruefung" ? eingang : null;
+
   // E-476 Scheibe 4: Auf dem Privat-Weg entsteht KEIN Firmen-Lead (sonst stünde die Beschwerde in Daniels Liste).
   let firmaId: number | null = null;
   if (!privatWeg) try {
@@ -950,8 +964,11 @@ export async function globalAnfrageAnnehmen(ein: {
       firma: k.firma, ansprechpartner: k.name, telefon: k.telefon, email: k.email, land: k.land,
       paketwunsch: k.paketText, personId: kunde?.person_id ? Number(kunde.person_id) : schonTermin?.personId ?? null,
       zustaendigAgentId: person?.id ?? null,
-      status: schonTermin ? "termin" : "wiedervorlage", ereignis: "anfrage",
-      verlauf: `${schonTermin ? "Anfrage" : "Bittet um einen Anruf"} (Anfrage #${anfrageId} über ${wo}). `
+      status: schonTermin ? "termin" : pruefWeg ? "in_arbeit" : "wiedervorlage", ereignis: "anfrage",
+      // E-692: Er bekommt zuerst die Prüfung — die Karte rückt nicht in „Jetzt dran“ und bekommt keine Wiedervorlage.
+      ruhig: !!pruefWeg,
+      verlauf: `${schonTermin || pruefWeg ? "Anfrage" : "Bittet um einen Anruf"} (Anfrage #${anfrageId} über ${wo}). `
+        + (pruefWeg ? `${OHNE_ANRUF_VERLAUF[pruefWeg.art]} ` : "")
         + `Paketwunsch: ${k.paketText ?? "noch offen"}.${ein.wunschzeit ? ` Wunschzeit: ${ein.wunschzeit}.` : ""}`
         + `${k.sprache === "en" ? " Sprache: Englisch." : ""}${ein.text ? ` Nachricht: ${ein.text.slice(0, 600)}` : ""}${schonText}`
         + `${weiche.weg === "bestandskunde" && bestandText ? ` ${bestandText} — mit Interesse an FIAON Global.` : ""}`,
@@ -972,8 +989,10 @@ export async function globalAnfrageAnnehmen(ein: {
 
   // Kein Betreiber-Vermerk mit zwei Tagen Frist: ein Auftrag, fällig HEUTE. E-476 Scheibe 3: keiner, wenn er schon ein
   // Gespräch gebucht hat — dann ruft niemand „bitte anrufen“ hinterher.
+  // E-692: auch keiner, wenn er zuerst seine Prüfung bekommt. Nur mit Firmen-Karte — fehlt sie (Störung), sähe ihn sonst niemand.
+  const ohneAnruf = pruefWeg && firmaId ? pruefWeg : null;
   const { auftragFuerKunden } = await import("../routes/fiaon-betreiber-todo");
-  const erg = schonTermin ? { agentId: null, agentName: null, anBetreiber: false } : privatWeg ? await auftragFuerKunden({
+  const erg = schonTermin || ohneAnruf ? { agentId: null, agentName: null, anBetreiber: false } : privatWeg ? await auftragFuerKunden({
     // Privat-Weg: die Beschwerde an die Leitung, die Privat-Frage an den Betreuer der Person — nie an Daniel.
     personId: weiche.weg === "privat" && haupt?.person_id ? Number(haupt.person_id) : null,
     ref: haupt?.ref ?? kunde?.ref ?? null,
@@ -1017,7 +1036,7 @@ export async function globalAnfrageAnnehmen(ein: {
               ${`Anfrage zu FIAON Global über ${ein.herkunft ? wo : "die Website"} eingegangen (${k.firma}).${erg.agentName ? ` Auftrag bei ${erg.agentName}.` : ""}`})
     `.catch(() => {});
   }
-  console.log(`[GLOBAL-TERMIN] Anfrage #${anfrageId}: ${k.firma} (${k.email}) → ${schonTermin ? `hat schon Termin ${schonTermin.terminId} — kein Anruf-Auftrag` : erg.agentName ?? "Betreiber"}${privatWeg ? ` · Privat-Weg (${weiche.weg})` : weiche.weg === "bestandskunde" ? " · Bestandskunde Privat" : ""}`);
+  console.log(`[GLOBAL-TERMIN] Anfrage #${anfrageId}: ${k.firma} (${k.email}) → ${schonTermin ? `hat schon Termin ${schonTermin.terminId} — kein Anruf-Auftrag` : ohneAnruf ? `zuerst die Prüfung (${ohneAnruf.grund}) — keine Anruf-Aufgabe` : `${erg.agentName ?? "Betreiber"}${eingang ? ` (${eingang.grund})` : ""}`}${privatWeg ? ` · Privat-Weg (${weiche.weg})` : weiche.weg === "bestandskunde" ? " · Bestandskunde Privat" : ""}`);
   // E-476 (05.11.2026): das Lead-Dossier an Justin — angestoßen, NIE abgewartet: Der Eingang ist hier fertig und darf an
   // der Dossier-Mail nie scheitern. Nur im Betrieb (CRONS_AN) — ein lokaler Prüflauf verschickt nichts.
   void import("./fiaon-lead-dossier")
@@ -1030,7 +1049,11 @@ export async function globalAnfrageAnnehmen(ein: {
   // nur im Betrieb. Kein Privat-Weg, kein schon gebuchtes Gespräch (dann gibt es keinen Anruf-Auftrag). Der Lauf lead_takt holt nach.
   // E-490 Nachbesserung (Gutachten): mit dem echten Eingang bei Meta — ein Lead, der dort älter als 3 Tage ist, bekommt keine T1
   // (der Anstoß läuft, bevor fiaon_meta_leads die Anfrage kennt; darum geht die Zeit mit).
-  if (!privatWeg && !schonTermin) {
+  // E-692: Geht er zuerst in die Prüfung, gibt es keine Lead-Meldung — nur die Takt-Zeile „kein Anruf nötig“ (angestoßen, nie abgewartet).
+  if (ohneAnruf) {
+    void import("./fiaon-lead-ohne-anruf").then((m) => m.ohneAnrufVermerken(anfrageId, firmaId, ohneAnruf.art))
+      .catch((e) => console.error(`[GLOBAL-TERMIN] Vermerk „kein Anruf nötig“ zu Anfrage #${anfrageId}:`, e));
+  } else if (!privatWeg && !schonTermin) {
     void import("./fiaon-lead-takt")
       .then((m) => m.leadTaktAnstossen(anfrageId, { echterEingang: ein.lead?.metaErstellt ?? null }))
       .catch((e) => console.error(`[GLOBAL-TERMIN] Lead-Meldung zu Anfrage #${anfrageId} nicht angestoßen:`, e));
@@ -1203,12 +1226,17 @@ export async function globalTerminAbgesagt(ein: {
     .then((m) => m.startgespraechAbgesagt({ terminId: ein.terminId, beginn: ein.beginn, wer: ein.wer }))
     .catch((e) => console.error(`[GLOBAL-TERMIN] Absage des Startgesprächs (Termin ${ein.terminId}) nicht am Angebot vermerkt:`, e));
   const { globalLeadFortschreiben } = await import("../routes/fiaon-firmen");
+  // E-692 (31.12.2026): Läuft seine Prüfung weiter, führen ihn E-Mail und WhatsApp — die Absage ist dann kein Grund zum Anrufen: keine
+  // Wiedervorlage, keine Aufgabe „neu vereinbaren“ (leadStandSetzen), nur der Vermerk. Sonst wie bisher.
+  const weiter = await import("./fiaon-lead-ohne-anruf").then((m) => m.pruefungNachAbsage({ terminId: ein.terminId, personId: ein.personId })).catch(() => null);
   await globalLeadFortschreiben({
     personId: ein.personId,
-    status: "wiedervorlage",
-    wiedervorlage: "heute",
+    status: weiter ? "in_arbeit" : "wiedervorlage",
+    wiedervorlage: weiter ? null : "heute",
     ereignis: "termin_abgesagt",
-    verlauf: ein.wer === "kunde"
+    verlauf: weiter
+      ? `Erstgespräch (${wann}) ${ein.wer === "kunde" ? "vom Unternehmen" : "von uns"} abgesagt. ${weiter.satz}`
+      : ein.wer === "kunde"
       ? `Erstgespräch (${wann}) vom Unternehmen abgesagt. Eine neue Zeit wählt es auf fiaon.com/business — oder du rufst an.`
       : `Erstgespräch (${wann}) von uns abgesagt. Das Unternehmen hat eine Mail mit dem Weg zu einer neuen Zeit bekommen.`,
   });

@@ -178,6 +178,11 @@ async function melden(opts: {
   const fadenKopf = lead ? `TERMIN STEHT: ${wann} (über fiaon.com/justin)\n\n`
     : leadAbsage ? `TERMIN ${verschoben ? "VERSCHOBEN" : "ABGESAGT"}: ${wann}${opts.quelle === "gruender" ? " (über fiaon.com/justin)" : ""}\n\n` : "";
 
+  // E-692 (31.12.2026): Läuft die Prüfung des Leads weiter, führen ihn E-Mail und WhatsApp — dann heißt es hier nicht mehr „ruf ihn an“.
+  const weiter = opts.art === "absage" && !verschoben && opts.quelle === "global"
+    ? await import("./fiaon-lead-ohne-anruf").then((m) => m.pruefungNachAbsage({ terminId: opts.terminId, personId: b.personId }, opts.lauf)).catch(() => null)
+    : null;
+
   const text = fadenKopf + (verschoben
     ? `Hallo ${b.agentVorname},\n\n`
       + `Mara hat den Termin mit ${b.kunde} auf Wunsch des Kunden verschoben.\n\n`
@@ -202,8 +207,9 @@ async function melden(opts: {
       + `Art: ${quelle}\n`
       + (b.kundeTelefon ? `Telefon: ${b.kundeTelefon}\n` : "")
       + `\nZur Akte: ${akte}\n\n`
-      + `Die Zeit ist bei dir wieder frei. Der Kunde hat einen Link bekommen, `
-      + `um neu zu buchen — wenn er sich nicht meldet, ruf ihn an.`);
+      + (weiter ? `Die Zeit ist bei dir wieder frei. ${weiter.satz}`
+        : `Die Zeit ist bei dir wieder frei. Der Kunde hat einen Link bekommen, `
+          + `um neu zu buchen — wenn er sich nicht meldet, ruf ihn an.`));
 
   // Der Verlaufseintrag steht IMMER, auch wenn die Mail scheitert. Sonst
   // verschwindet die Absage doppelt: erst aus der Ansicht, dann aus der Akte.
@@ -256,7 +262,8 @@ async function melden(opts: {
           },
           fuer: {
             rolle: "gespraech", vorname: b.agentVorname,
-            satz: opts.art === "buchung" ? fuerDichSatz(karte, "gespraech", b.agentVorname, jetzt) : "Die Zeit ist bei dir wieder frei — meldet er sich nicht, ruf ihn an.",
+            satz: opts.art === "buchung" ? fuerDichSatz(karte, "gespraech", b.agentVorname, jetzt) : weiter ? `Die Zeit ist bei dir wieder frei. ${weiter.satz}`
+              : "Die Zeit ist bei dir wieder frei — meldet er sich nicht, ruf ihn an.",
           },
           // Der alte Faden (vor E-602) gehörte Justins Postfach — nur dorthin wird er übernommen.
           altFaden: faden?.stamm && b.agentMail.trim().toLowerCase() === justinAn ? altFadenAus(faden.stamm, faden.faden.kopfzeilen) : null,

@@ -463,6 +463,9 @@ export async function wegSetzen(nummer: string, weg: Gespraechsweg, quelle: stri
         INSERT INTO fiaon_firmen_log (firma_id, agent_id, agent_name, art, ergebnis, notiz)
         VALUES (${firmaId}, NULL, 'Mara (WhatsApp)', 'global', 'gespraechsweg', ${`Gesprächsweg gewählt: ${wegText(weg, gpZeile)}`})`.catch(() => {});
     }
+    // E-692 (31.12.2026): Er möchte telefonieren — jetzt will er wirklich Hilfe. Begann er ohne Anruf-Aufgabe (zuerst die Prüfung), bekommt die
+    // zuständige Person sie jetzt; bucht Mara danach ein Gespräch, schließt die Buchung sie. Steht schon ein Gespräch, braucht es keine.
+    if (weg === "telefon") await import("./fiaon-lead-ohne-anruf").then((m) => m.telefonWunsch(anfrageId, firmaId, lauf)).catch(() => false);
     if (weg === "mail" || weg === "whatsapp") {
       const { leadStandSetzen } = await import("./fiaon-lead-takt");
       await leadStandSetzen({

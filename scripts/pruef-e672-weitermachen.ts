@@ -79,7 +79,10 @@ const { verkaufAngebotParameter } = await import("../shared/fiaon-global-verkauf
 const est = { an: true, buergin: null, kursUsdJeEur: 1.0711, kursDatum: "2026-12-29", team: [] } as any, bis = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), wer = "Prüfstand E-672";
 const buergin = { name: "Prüf Bürgin LLC", bundesstaat: "Florida", anschrift: "1 Test St, Miami, FL 33101", registernummer: "PRUEF672", vertreter: "Pia Prüfer", funktion: "Manager" } as any;
 // Alte und neue Seiten nebeneinander: Der Schalter gilt hier nur für einzeln umgestellte Seiten.
-const { PRUEF_PHASEN_AB, PRUEF_PHASEN_SCHALTER } = await import("../shared/fiaon-pruef-phasen"), SCHALTER_VORHER = (await q`SELECT key, value FROM fiaon_settings WHERE key IN (${PRUEF_PHASEN_SCHALTER}, ${PRUEF_PHASEN_AB})`) as any[];
+// E-692 (31.12.2026): Die Aufgabe ans Team („Jetzt anrufen“) gibt es nur noch mit dem Schalter lead_anruf_neu_an — hier gehört er zum Aufbau.
+const { LEAD_TAKT_SCHLUESSEL } = await import("../shared/fiaon-lead-takt"), ANRUF_NEU = LEAD_TAKT_SCHLUESSEL.anrufNeuAn;
+const { PRUEF_PHASEN_AB, PRUEF_PHASEN_SCHALTER } = await import("../shared/fiaon-pruef-phasen"), SCHALTER_VORHER = (await q`SELECT key, value FROM fiaon_settings WHERE key IN (${PRUEF_PHASEN_SCHALTER}, ${PRUEF_PHASEN_AB}, ${ANRUF_NEU})`) as any[];
+const anrufNeu = async (an: boolean | null) => { an === null ? await q`DELETE FROM fiaon_settings WHERE key = ${ANRUF_NEU}` : await q`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${ANRUF_NEU}, ${an ? "1" : "0"}, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`; };
 await q`INSERT INTO fiaon_settings (key, value, updated_at) VALUES (${PRUEF_PHASEN_AB}, '999999999', NOW()) ON CONFLICT (key) DO UPDATE SET value = '999999999'`;
 await PH.pruefPhasenSchalten(true); // E-685: in einer frischen Prüfdatenbank fehlt der Schalter ganz — ohne ihn gilt der geführte Weg für keine Seite
 let lfd = 0; const K = Date.now().toString(36).slice(-5);
@@ -146,6 +149,13 @@ const mittag = new Date(); const setz = async (x: { id: number }, min: number) =
 await S1({ tab: "tab-3", nr: 3, ende: true }); ok(!!(await stand(a.id)).verlassen_am, "„Seite verlassen“ kommt an");
 const jetztTag = new Date(`${mittag.toISOString().slice(0, 10)}T11:00:00Z`), lauf = async (x: { id: number }, min: number) => { await q`UPDATE fiaon_pruef_stand SET zuletzt_am = ${new Date(jetztTag.getTime() - min * 60_000)}, verlassen_am = ${new Date(jetztTag.getTime() - min * 60_000)} WHERE angebot_id = ${x.id}`; return ST.abbruchLauf(jetztTag); };
 const aufgabe = async (x: { ref: string }) => (await q`SELECT * FROM fiaon_betreiber_todos WHERE schluessel = ${ST.meldungSchluessel(x.ref)} ORDER BY id DESC`) as any[], von = (x: { email: string }) => post.filter((m) => m.an === x.email);
+// E-692 (31.12.2026): neuer Ablauf (Schalter fehlt oder steht auf AUS) → keine Aufgabe und keine Mail ans Team, der Stand bleibt sichtbar.
+for (const wert of [null, false] as const) {
+  await anrufNeu(wert); const r = await lauf(a, 5), f = (await ST.fortschrittFuer([a.id])).get(a.id);
+  ok(!(await aufgabe(a)).length && r.gemeldet === 0 && !post.length, `neuer Ablauf (Schalter ${wert === null ? "fehlt" : "aus"}): Prüfung unterbrochen, keine Aufgabe ans Team`);
+  ok(f?.schritt === "unterschrift" && !(await stand(a.id)).gemeldet_am, "… „So weit ist der Kunde“ zeigt den Schritt trotzdem, nichts gilt als gemeldet");
+}
+await anrufNeu(true); // ab hier der alte Ablauf mit Aufgabe
 await lauf(a, 2); ok(!(await aufgabe(a)).length, "nach zwei Minuten noch keine Aufgabe");
 await lauf(a, 5); { const t = await aufgabe(a); ok(t.length === 1 && /Nur noch die Unterschrift fehlt: Mara Kunde/.test(t[0].titel) && t[0].text.includes("?weiter=1") && t[0].text.includes("Unterschreiben muss der Kunde selbst"), `nach fünf Minuten: Aufgabe „${t[0]?.titel}“`); }
 await lauf(a, 9); ok((await aufgabe(a)).length === 1 && !post.length, "derselbe Besuch: keine zweite Aufgabe; Schalter aus: keine Mail");
@@ -163,16 +173,22 @@ await ST.abbruchLauf(jetztTag); ok(von(d).length === 1 && von(d)[0].betreff === 
 // Vor E-672 bis zur Unterschrift gekommen: Team und Mail nennen den echten Schritt
 const h = await seite("Vorher", true); await q`INSERT INTO fiaon_global_angebot_lesen (angebot_id, besuch, beginn, zuletzt, sekunden, abschnitte, intern, roboter) VALUES (${h.id}, ${`e672h-${K}`}, ${new Date(jetztTag.getTime() - 40 * 60_000)}, ${new Date(jetztTag.getTime() - 25 * 60_000)}, 400, ${q.json({ "phase-start": { t: "Start", o: 0, s: 10 }, "phase-unterschrift": { t: "Unterschrift", o: 9, s: 19 } } as any)}, FALSE, FALSE)`;
 ok((await ST.fortschrittFuer([h.id])).get(h.id)?.schritt === "unterschrift", "Besuch von vor dem Umbau: Office zeigt trotzdem „Unterschrift“");
+// E-692: neuer Ablauf mit eingeschalteter Mail → dieselbe eine Mail zum Schritt, aber keine Aufgabe ans Team; eine alte Aufgabe schließt sich weiter von selbst.
+await anrufNeu(false);
+const n6 = await seite("Neuerablauf", true); await ST.standSpeichern(n6.token, { tab: "n", nr: 1, art: "phasen", schritt: "person", entwurf: { person: { ...person, geboren: "" } } }, kunde); await lauf(n6, 9);
+ok(von(n6).length === 1 && von(n6)[0].betreff === "Ihre Angaben zur Person fehlen noch" && !(await aufgabe(n6)).length, `neuer Ablauf: die Mail zum Schritt geht hinaus, keine Aufgabe („${von(n6)[0]?.betreff}“)`);
+await anrufNeu(true);
 // Alte Seite
 const s2 = await seite("Altseite", false); ok((await sicht(s2)).stand?.lage.art === "seite" && !(await sicht(s2)).phasen, "ältere Seite: eigener Weg");
 await ST.standSpeichern(s2.token, { tab: "s", nr: 1, art: "seite", schritt: "person", entwurf: { person: { ...person, geboren: "1988-03-14" } } }, kunde); { const s = (await sicht(s2)).stand; ok(s.stelle === "person" && s.entwurf.person.geboren === "14.03.1988", "ältere Seite: Angaben halb getippt gespeichert"); }
 await KS.kapitalCAngabenSpeichern(s2.token, { vorname: "Mara", nachname: "Altseite", geburtsdatum: "1988-03-14", geburtsort: "", staatsangehoerigkeit: "", strasse: "Musterweg 5", plz: "80331", ort: "München", land: "DE" }, kontext); await ST.standAngabenFertig(s2.token);
 ok((await sicht(s2)).stand.stelle === "name", "danach fehlt der Name"); await ST.standSpeichern(s2.token, { tab: "s", nr: 2, art: "seite", schritt: "unterschrift", entwurf: { llc } }, kunde); ok((await sicht(s2)).stand.stelle === "unterschrift", "mit Name fehlt nur die Unterschrift");
 await lauf(s2, 9); ok(von(s2).length === 1 && von(s2)[0].betreff === "Ihre Unterschrift fehlt noch", "ältere Seite: dieselbe Mail zur Unterschrift");
-// Gestartet: Entwurf weg, Aufgabe zu
+// Gestartet: Entwurf weg, Aufgabe zu — auch im neuen Ablauf (E-692), sonst bliebe eine Aufgabe von vorher stehen
+await anrufNeu(false);
 await q`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen' WHERE id = ${a.id}`; await ST.abbruchLauf(jetztTag);
 ok((await aufgabe(a))[0].status === "erledigt" && JSON.stringify((await stand(a.id)).entwurf) === "{}", "beendet: Aufgabe schließt sich, Entwurf ist gelöscht");
 ok(!(await S1({ tab: "tab-9", nr: 1, schritt: "person" })).ok, "danach wird nichts mehr gespeichert");
-await ST.abbruchSchalten(false); for (const x of [b, c, d, h, s2]) await q`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen' WHERE id = ${x.id}`; await ST.abbruchLauf(jetztTag);
-for (const k of [PRUEF_PHASEN_SCHALTER, PRUEF_PHASEN_AB]) { const alt = SCHALTER_VORHER.find((x) => x.key === k); alt ? await q`UPDATE fiaon_settings SET value = ${alt.value} WHERE key = ${k}` : await q`DELETE FROM fiaon_settings WHERE key = ${k}`; }
+await ST.abbruchSchalten(false); for (const x of [b, c, d, h, s2, n6]) await q`UPDATE fiaon_global_angebote SET status = 'zurueckgezogen' WHERE id = ${x.id}`; await ST.abbruchLauf(jetztTag);
+for (const k of [PRUEF_PHASEN_SCHALTER, PRUEF_PHASEN_AB, ANRUF_NEU]) { const alt = SCHALTER_VORHER.find((x) => x.key === k); alt ? await q`UPDATE fiaon_settings SET value = ${alt.value} WHERE key = ${k}` : await q`DELETE FROM fiaon_settings WHERE key = ${k}`; }
 console.log(`E-672: ${gut} gut, ${schlecht} offen`); process.exit(schlecht ? 1 : 0);

@@ -27,6 +27,8 @@ import {
 import { istWerktag, isoPlus } from "@shared/fiaon-global-lead-texte";
 import { LEAD_TAKT_VORGABE as V, ANFRAGE_STAND_WORT } from "@shared/fiaon-lead-takt";
 import { versandLand } from "@shared/fiaon-whatsapp-erlaubnis";
+// E-692 (31.12.2026): zuerst die Prüfung — der Stand der Prüfung in der Übersicht.
+import { neueLeadsSatz, PRUEF_STAND_WORT, type LeadPruefStand } from "@shared/fiaon-lead-ohne-anruf";
 
 /** Deutsche Feiertage (der Absender sitzt hier — dieselbe Regel wie beim Nachfass). */
 export const feiertagDE = (iso: string): boolean => istFeiertag("DE", iso);
@@ -377,7 +379,11 @@ export interface UebersichtLead {
   eskaliert: "e15" | "e60" | "e120" | null;
   /** Nachbesserung (Gutachten Betreiber, Mangel 2): Justin ruft selbst an — für das Team nichts zu tun. */
   selbst?: boolean;
+  /** E-692 (31.12.2026): Wie steht es um seine Prüfung, und gibt es eine Aufgabe zu ihm? Ohne Angabe = der Ablauf bis 31.12.2026 (jeder Lead ist ein Anruf). */
+  pruefung?: LeadPruefStand; aufgabeOffen?: boolean; aufgabeJe?: boolean;
 }
+/** Der Satz zu einem Lead, um den sich niemand kümmert (keine Prüfung, keine Aufgabe). */
+export const OHNE_WEG_OFFEN = "Kontaktweg klären (weder Prüfung noch Aufgabe)";
 export interface UebersichtDaten {
   tag: string; jetzt: Date;
   neu: UebersichtLead[]; offen: UebersichtLead[]; privatWeg: number;
@@ -393,19 +399,24 @@ export interface UebersichtDaten {
 
 const MAIL_WORT: Readonly<Record<string, string>> = { gesendet: "Mail von Justin ✓", ausgelassen: "keine Mail von Justin", fehler: "Mail von Justin gescheitert", unklar: "Mail von Justin wird abgeglichen", laeuft: "Mail von Justin geht raus", wartet: "Mail von Justin wartet" };
 
-/** Was an diesem Lead noch offen ist — ein Satz, oder null (nichts zu tun). Rein. */
-export function leadOffen(l: Pick<UebersichtLead, "stand" | "termin" | "anrufe"> & { selbst?: boolean }, jetzt: Date): string | null {
+/**
+ * Was an diesem Lead noch offen ist — ein Satz, oder null (nichts zu tun). Rein.
+ * E-692 (31.12.2026): Zuerst die Prüfung. Solange sie läuft (oder schon gestartet ist) und keine Aufgabe offen ist, wartet der Lead auf
+ * keinen Anruf. Hat er weder Prüfung noch Aufgabe, muss das auffallen.
+ */
+export function leadOffen(l: Pick<UebersichtLead, "stand" | "termin" | "anrufe" | "pruefung" | "aufgabeOffen" | "aufgabeJe"> & { selbst?: boolean }, jetzt: Date): string | null {
   if (["kein_interesse", "ungueltig", "antrag", "kunde", "privat"].includes(l.stand)) return null;
   // Justin ruft selbst an (Knopf im Dossier) — für das Team nichts zu tun, bis ein Ergebnis oder Termin dasteht.
   if (l.selbst && !l.termin && !l.anrufe.letzter) return null;
+  if (l.termin?.status === "gebucht") return l.termin.beginn.getTime() > jetzt.getTime() - 2 * 3_600_000 ? null : "Ergebnis des Gesprächs eintragen";
+  if (l.termin?.status === "erledigt") return null;
+  if (l.pruefung && l.pruefung !== "keine" && !l.aufgabeOffen) return null;
   if (l.termin) {
-    if (l.termin.status === "gebucht") return l.termin.beginn.getTime() > jetzt.getTime() - 2 * 3_600_000 ? null : "Ergebnis des Gesprächs eintragen";
-    if (l.termin.status === "erledigt") return null;
     if (l.termin.status === "verpasst") return "erneut anrufen (Gespräch kam nicht zustande)";
     if (l.termin.status === "abgesagt") return "neu vereinbaren (Gespräch abgesagt)";
   }
   const letzter = l.anrufe.letzter?.ergebnis ?? null;
-  if (!letzter) return "anrufen";
+  if (!letzter) return l.pruefung === "keine" && !l.aufgabeJe ? OHNE_WEG_OFFEN : "anrufen";
   if (letzter === "nicht_erreicht" || letzter === "mailbox") return "erneut anrufen";
   if (letzter === "erreicht_interesse") return "Termin bei Justin eintragen";
   return null;
@@ -415,7 +426,10 @@ function leadZeilen(l: UebersichtLead, jetzt: Date, mitAntworten: boolean): stri
   const kopf = [linksEntschaerfen(l.anzeige), l.temperatur && l.temperatur !== "offen" ? TEMPERATUR_WORT[l.temperatur] : null, mitAntworten ? l.antwortenKurz : null].filter(Boolean).join(" · ");
   const stand: string[] = [];
   stand.push(l.mail.status ? `${MAIL_WORT[l.mail.status] ?? `Mail: ${l.mail.status}`}${l.mail.status === "gesendet" && l.mail.am ? ` ${uhr(l.mail.am)}` : ""}` : "noch keine Mail von Justin");
-  stand.push(l.anrufe.n
+  // E-692: Der Stand der Prüfung; „kein Anruf“ steht nur noch bei Leads, bei denen jemand anrufen soll.
+  const mitPruefung = !!l.pruefung && l.pruefung !== "keine";
+  if (mitPruefung) stand.push(PRUEF_STAND_WORT[l.pruefung!]);
+  if (l.anrufe.n || !mitPruefung || l.aufgabeOffen) stand.push(l.anrufe.n
     ? `${l.anrufe.n === 1 ? "1 Anruf" : `${l.anrufe.n} Anrufe`}${l.anrufe.letzter ? `, zuletzt ${tagUhr(l.anrufe.letzter.am).slice(3)} ${ANRUF_ERGEBNIS_TEXT[l.anrufe.letzter.ergebnis] ?? l.anrufe.letzter.ergebnis}${l.anrufe.letzter.wer ? ` (${linksEntschaerfen(l.anrufe.letzter.wer.split(" ")[0])})` : ""}` : ""}`
     : "kein Anruf");
   if (l.termin) stand.push(`Termin ${tagUhr(l.termin.beginn)}${l.termin.bei ? ` bei ${linksEntschaerfen(l.termin.bei.split(" ")[0])}` : ""}${l.termin.status !== "gebucht" ? ` (${l.termin.status})` : ""}`);
@@ -440,6 +454,13 @@ export function uebersichtMail(d: UebersichtDaten, fuer: { art: "justin" } | { a
   t.push(`Hallo ${fuer.art === "justin" ? "Justin" : linksEntschaerfen(fuer.vorname)},`, "");
   const gefuehrt = d.gespraeche.heute.filter((g) => g.status === "erledigt").length;
   t.push(`heute: ${plural(n, "neuer Lead", "neue Leads")} · ${d.anrufe.leads} angerufen (${plural(d.anrufe.eintraege, "Anruf", "Anrufe")}) · ${plural(d.termineGebucht, "Termin gebucht", "Termine gebucht")}${d.gespraeche.heute.length ? ` · ${plural(d.gespraeche.heute.length, "Gespräch", "Gespräche")} bei Justin${gefuehrt ? ` (${gefuehrt} geführt)` : ""}` : ""}.`);
+  // E-692 (31.12.2026): „3 neue Leads, alle haben ihre Prüfung.“ — nur, wenn der Stand der Prüfung dabei ist (neuer Ablauf).
+  if (n && d.neu.every((l) => l.pruefung)) t.push(neueLeadsSatz(d.neu.map((l) => ({
+    pruefung: l.pruefung!, aufgabeOffen: !!l.aufgabeOffen, aufgabeJe: !!l.aufgabeJe, termin: !!l.termin,
+    erledigt: l.anrufe.n > 0 || ["kein_interesse", "ungueltig", "antrag", "kunde", "privat"].includes(l.stand),
+  }))));
+  const ohneWeg = [...d.neu, ...d.offen].filter((l) => leadOffen(l, d.jetzt) === OHNE_WEG_OFFEN);
+  if (ohneWeg.length) t.push(`Bitte ansehen: ${plural(ohneWeg.length, "Lead hat", "Leads haben")} weder Prüfung noch Aufgabe (${ohneWeg.slice(0, 5).map((l) => linksEntschaerfen(l.anzeige)).join(", ")}).`);
   const wartend = [...d.neu, ...d.offen].filter((l) => leadOffen(l, d.jetzt) === "anrufen").length;
   if (wartend) t.push(`Offen: ${plural(wartend, "Lead wartet", "Leads warten")} noch auf den ersten Anruf.`);
   if (d.privatWeg) t.push(`Dazu ${plural(d.privatWeg, "Privat-Anliegen", "Privat-Anliegen")} über das Global-Formular (Privat-Weg: Leitung bzw. Betreuung).`);
@@ -633,7 +654,8 @@ function wStandText(z: KetteWZeile): string {
   return `${z.status}${grund ? ` (${grund})` : ""}`;
 }
 
-const W_HINWEIS = "Daniels Anruf-Aufträge stehen trotzdem. Den Grund je Anfrage zeigt der Lead-Motor (Karte „Lead-Mails“).";
+// E-692 (31.12.2026): vorher „Daniels Anruf-Aufträge stehen trotzdem.“ — ein Lead, der zuerst seine Prüfung bekommt, hat keinen mehr.
+const W_HINWEIS = "Wen in drei Stunden keine Nachricht von uns erreicht, für den entsteht von selbst eine Aufgabe zum Anrufen (Mo–Fr 9–18 Uhr). Den Grund je Anfrage zeigt der Lead-Motor (Karte „Lead-Mails“).";
 
 /**
  * W-Lücke: welche Anfragen haben nach Ruhe + 20 Minuten noch kein Willkommen „gesendet“ oder „ausgelassen“? Die neuesten zuerst

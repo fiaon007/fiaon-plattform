@@ -5,8 +5,10 @@
 // bestandenen Phase den nächsten. Bewusst NICHT am Angebot: Vertrag, Prüfsumme und updated_at (Sperre der Annahme) bleiben unberührt.
 // Nie gespeichert: SMS-Code, Unterschrift, „sofort beginnen“. Gelöscht wird der Entwurf, sobald die Prüfung gestartet ist, sonst nach 90 Tagen.
 // EINE STELLE rechnet den Wiedereinstieg (standDerSeite → pruefStelle): Kundenseite, Mail, Office und Chefbüro zeigen denselben Schritt.
-// DER LAUF (alle zwei Minuten): Wer die Seite verlässt, wird dem Team gemeldet (Aufgabe, ohne Schalter) und bekommt die Mail zu genau seinem
-// Schritt (Schalter pruef_abbruch_an, Vorgabe AUS). Prüfungen in pruef_abbruch_nicht bekommen nie von selbst eine Mail.
+// DER LAUF (alle zwei Minuten): Wer die Seite verlässt, bekommt die Mail zu genau seinem
+// Schritt (Schalter pruef_abbruch_an, Vorgabe AUS). E-692 (31.12.2026), vorher → nachher: dazu eine dringende Aufgabe ans Team („Jetzt anrufen“)
+// → keine Aufgabe und keine Mail ans Team mehr; E-Mail und WhatsApp führen den Kunden zurück. Nur mit dem Schalter lead_anruf_neu_an (Chefbüro ›
+// Lead-Motor, Vorgabe AUS) entsteht die Aufgabe wie vorher. Prüfungen in pruef_abbruch_nicht bekommen nie von selbst eine Mail.
 // ═══════════════════════════════════════════════════════════════════════════
 import { sqlPool } from "./db-pool";
 import { absoluteUrl } from "../fiaon-base-url";
@@ -389,6 +391,8 @@ export async function abbruchLauf(jetzt: Date = new Date()): Promise<{ mail: boo
     const E = await import("./fiaon-pruef-erinnerung"); await E.erinnerungSchema();
     for (const h of (await sqlPool`SELECT angebot_id, laeuft, laeuft_art FROM fiaon_pruef_erinnerung WHERE laeuft < NOW() - INTERVAL '30 minutes'`) as any[]) await E.buchen(h, String(h.laeuft_art ?? "unklar"), new Date(h.laeuft), sqlPool);
   }
+  // E-692: Die Aufgabe ans Team gibt es nur noch im alten Ablauf. Nicht lesbar = der neue Ablauf, also keine.
+  const mitAufgabe = await import("./fiaon-lead-ohne-anruf").then((m) => m.anrufNeuAn()).catch(() => false);
   const ids = ((await sqlPool`
     SELECT g.id FROM fiaon_global_angebote g
      WHERE g.status = 'offen' AND g.fassung LIKE 'IA-KAPITAL-%-C' AND g.gueltig_bis >= ${berlinTagStunde(jetzt).tag}::date
@@ -403,7 +407,7 @@ export async function abbruchLauf(jetzt: Date = new Date()): Promise<{ mail: boo
       const st = await standDerSeite(z), lage = { jetzt, schritt: st.schritt, zuletzt: st.zuletzt, verlassen: st.verlassen };
       const [w] = (await sqlPool`SELECT firma_id FROM fiaon_lead_weg WHERE selbst_angebot_id = ${id} LIMIT 1`.catch(() => [])) as any[];
       const karte = await karteZu(z, w?.firma_id ? Number(w.firma_id) : null), darf = an && !nicht.includes(id);
-      if (istMeldung(lage)) {
+      if (mitAufgabe && istMeldung(lage)) {
         const gesperrt = !(await (await import("./fiaon-mail-frequenz")).darfAnEmpfaenger(String(kapitalCDatenAus(z).kunde.email ?? ""), "global_pruef_erinnerung").then((t) => t.ok || !/kontakt-?sperre/i.test(String(t.grund)), () => true));
         if (!gesperrt && await melden(z, st, (await standZeilen([id])).get(id) ?? null, karte, jetzt, darf)) erg.gemeldet++;
       }

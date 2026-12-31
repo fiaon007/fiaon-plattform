@@ -60,6 +60,8 @@ import type { EigeneMail } from "./fiaon-brevo";
 // E-602 (18.12.2026): Daniels Meldungen und Justins 60-Minuten-Zeile als Visitenkarte im Faden des Leads.
 import { karteBauen, textZuAnlass, fuerDichSatz, type KartenArt, type KartenRolle } from "./fiaon-lead-karte";
 import { leadKarteSenden, leadMailKarteAn, altFadenAus } from "./fiaon-lead-faden";
+// E-692 (31.12.2026): Leads nur noch über E-Mail und WhatsApp — ein Anruf erst, wenn der Lead Hilfe möchte.
+import { OHNE_ANRUF_GRUND, pruefungLaeuftSatz } from "@shared/fiaon-lead-ohne-anruf";
 
 type Lauf = typeof sqlPool;
 
@@ -102,6 +104,13 @@ export function leadTaktSchema(lauf: Lauf = sqlPool): Promise<void> {
         )`;
       // Nachbesserung (Gutachten Sicherheit, Mangel 6): schriftlich abgesagt — die Erinnerungsleiter schweigt.
       await lauf`ALTER TABLE fiaon_lead_takt ADD COLUMN IF NOT EXISTS abgesagt_am TIMESTAMPTZ`;
+      // E-692 (31.12.2026, Migration 149): der Weg ohne Anruf. ohne_anruf_am = der Lead geht zuerst in die Prüfung (keine Aufgabe),
+      // anruf_ab = daraus wurde später doch ein Anruf (Hilfe-Wunsch, Sicherheitsnetz) und die Leiter zählt ab hier,
+      // netz_am/netz_grund = das Sicherheitsnetz hat einmal gegriffen.
+      await lauf`ALTER TABLE fiaon_lead_takt ADD COLUMN IF NOT EXISTS ohne_anruf_am TIMESTAMPTZ`;
+      await lauf`ALTER TABLE fiaon_lead_takt ADD COLUMN IF NOT EXISTS anruf_ab TIMESTAMPTZ`;
+      await lauf`ALTER TABLE fiaon_lead_takt ADD COLUMN IF NOT EXISTS netz_am TIMESTAMPTZ`;
+      await lauf`ALTER TABLE fiaon_lead_takt ADD COLUMN IF NOT EXISTS netz_grund TEXT`;
       await lauf`CREATE INDEX IF NOT EXISTS fiaon_lead_takt_firma_idx ON fiaon_lead_takt (firma_id) WHERE firma_id IS NOT NULL`;
       await lauf`CREATE INDEX IF NOT EXISTS fiaon_lead_takt_eingang_idx ON fiaon_lead_takt (eingang_am)`;
     })().catch((e) => { schemaBereit = null; throw e; });
@@ -130,6 +139,8 @@ export interface TaktEinstellungen {
   /** Die Lead-Meldung T1 (Vorgabe AN) — getrennt von den Erinnerungen (Gutachten Technik Mangel 2, Betreiber Mangel 9). */
   meldungT1An: boolean;
   uebersichtAn: boolean; ab: string | null; meldungAnRoh: string | null; uebersichtTag: string | null; webhookStill: string | null;
+  /** E-692: Anruf-Aufgabe bei neuen Leads (Vorgabe AUS = erst die Prüfung, ohne Anruf). */
+  anrufNeuAn: boolean;
 }
 
 export async function taktEinstellungen(lauf: Lauf = sqlPool): Promise<TaktEinstellungen> {
@@ -140,6 +151,7 @@ export async function taktEinstellungen(lauf: Lauf = sqlPool): Promise<TaktEinst
     taktAn: schalterLesen(w.get(S.taktAn), true), meldungT1An: schalterLesen(w.get(S.meldungT1An), true), uebersichtAn: schalterLesen(w.get(S.uebersichtAn), true),
     ab: ab && Number.isFinite(Date.parse(ab)) ? ab : null, meldungAnRoh: w.get(S.meldungAn) ?? null,
     uebersichtTag: w.get(S.uebersichtTag) ?? null, webhookStill: w.get(S.webhookStill) || null,
+    anrufNeuAn: schalterLesen(w.get(S.anrufNeuAn), false),
   };
 }
 
@@ -152,9 +164,11 @@ async function einstellungSetzen(key: string, wert: string, lauf: Lauf): Promise
 /**
  * Ein Schalter im Lead-Motor. Nachbesserung (Gutachten Betreiber, Mangel 9 b): Lead-Meldung oder Erinnerungen EIN setzen den
  * Zählbeginn IMMER auf jetzt — Leads aus der Aus-Zeit bekommen keine nachgeholte Meldung und keine Erinnerung auf einmal.
+ * E-692 (31.12.2026): dazu „anruf“ — die Anruf-Aufgabe bei neuen Leads. Sie gilt für Leads AB dem Umlegen (die Weiche steht im Eingang);
+ * der Zählbeginn bleibt, weil sich für die Leads davor nichts ändert.
  */
-export async function taktSchalten(welcher: "meldung" | "takt" | "uebersicht", an: boolean, lauf: Lauf = sqlPool): Promise<TaktEinstellungen> {
-  await einstellungSetzen(welcher === "meldung" ? S.meldungT1An : welcher === "takt" ? S.taktAn : S.uebersichtAn, an ? "1" : "0", lauf);
+export async function taktSchalten(welcher: "meldung" | "takt" | "uebersicht" | "anruf", an: boolean, lauf: Lauf = sqlPool): Promise<TaktEinstellungen> {
+  await einstellungSetzen(welcher === "meldung" ? S.meldungT1An : welcher === "takt" ? S.taktAn : welcher === "anruf" ? S.anrufNeuAn : S.uebersichtAn, an ? "1" : "0", lauf);
   if ((welcher === "takt" || welcher === "meldung") && an) await einstellungSetzen(S.ab, new Date().toISOString(), lauf);
   return taktEinstellungen(lauf);
 }
@@ -277,6 +291,8 @@ export interface TaktLage {
   takt: any | null;
   w: { status: string | null; am: Date | null; grund: string | null; versuche: number } | null;
   anrufeN: number; ersterAnruf: Date | null; letzterAnruf: { ergebnis: string; am: Date; wer: string | null } | null;
+  /** E-692: Anrufe, seit die Erinnerungen zählen (takt.anruf_ab, z. B. sein Rückruf-Wunsch am dritten Tag) — sonst alle. */
+  anrufeSeitUhr: number;
   termin: { id: number; beginn: Date; status: string; bei: string | null } | null;
   terminGebucht: boolean; gefuehrt: boolean;
   firmaStatus: string | null; firmaQuelle: string | null;
@@ -338,8 +354,9 @@ export async function taktLageLesen(anfrageId: number, lauf: Lauf = sqlPool): Pr
   const rr = auftraege.find((x) => x.schluessel === `global-rueckruf:${anfrageId}`);
   const [takt] = (await lauf`SELECT * FROM fiaon_lead_takt WHERE anfrage_id = ${anfrageId}`.catch(() => [])) as any[];
   const [w] = (await lauf`SELECT willkommen_status, willkommen_am, willkommen_grund, willkommen_versuche, abgemeldet_am FROM fiaon_lead_weg WHERE anfrage_id = ${anfrageId}`.catch(() => [])) as any[];
+  const uhrAb = d(takt?.anruf_ab);
   const [an] = firma ? ((await lauf`
-    SELECT COUNT(*)::int AS n, MIN(created_at) AS erster,
+    SELECT COUNT(*)::int AS n, COUNT(*) FILTER (WHERE created_at > ${uhrAb ?? new Date(0)}::timestamptz)::int AS seit_uhr, MIN(created_at) AS erster,
            (ARRAY_AGG(ergebnis ORDER BY created_at DESC))[1] AS ergebnis, MAX(created_at) AS am,
            (ARRAY_AGG(agent_name ORDER BY created_at DESC))[1] AS wer
       FROM fiaon_firmen_log WHERE firma_id = ${firma.id} AND art = 'anruf' AND created_at > ${eingangAm}::timestamptz - INTERVAL '5 minutes'`.catch(() => [])) as any[]) : [];
@@ -380,6 +397,7 @@ export async function taktLageLesen(anfrageId: number, lauf: Lauf = sqlPool): Pr
     takt: takt ?? null,
     w: w ? { status: w.willkommen_status ?? null, am: d(w.willkommen_am), grund: w.willkommen_grund ?? null, versuche: Number(w.willkommen_versuche) || 0 } : null,
     anrufeN: Number(an?.n) || (pr ? 1 : 0), ersterAnruf: d(an?.erster) ?? d(pr?.am),
+    anrufeSeitUhr: Number(an?.seit_uhr) || (pr && (!uhrAb || new Date(pr.am) > uhrAb) ? 1 : 0),
     letzterAnruf: an?.am ? { ergebnis: String(an.ergebnis ?? ""), am: new Date(an.am), wer: an.wer ? String(an.wer) : null }
       : pr ? { ergebnis: "protokoll", am: new Date(pr.am), wer: pr.wer ? String(pr.wer) : null } : null,
     termin: tm ? { id: Number(tm.id), beginn: new Date(tm.beginn), status: String(tm.status), bei: tm.bei ? String(tm.bei) : null } : null,
@@ -401,7 +419,7 @@ export function hatReagiert(l: TaktLage): boolean {
 }
 /** Ist ein Anruf eingetragen (für den Zusage-Wächter)? Oder ein Termin, ein geschlossener Auftrag, ein Abschluss. */
 export function hatAngerufen(l: TaktLage): boolean {
-  return l.anrufeN > 0 || l.terminGebucht || l.gefuehrt || l.auftrag?.status === "erledigt" || !l.auftrag || !!l.selbst || l.abgesagt
+  return l.anrufeSeitUhr > 0 || l.terminGebucht || l.gefuehrt || l.auftrag?.status === "erledigt" || !l.auftrag || !!l.selbst || l.abgesagt
     || (!!l.firmaStatus && (STAND_ABSCHLUSS as readonly string[]).includes(l.firmaStatus)) || ["termin", "privat", ...STAND_ABSCHLUSS].includes(l.status);
 }
 
@@ -492,7 +510,8 @@ export async function t1Senden(anfrageId: number, opt: {
       INSERT INTO fiaon_lead_takt (anfrage_id, firma_id, eingang_am) VALUES (${anfrageId}, ${l.firmaId}, ${l.eingangAm})
       ON CONFLICT (anfrage_id) DO UPDATE SET firma_id = COALESCE(fiaon_lead_takt.firma_id, EXCLUDED.firma_id)`;
     const [z] = (await lauf`SELECT t1_status, t1_versuche FROM fiaon_lead_takt WHERE anfrage_id = ${anfrageId}`) as any[];
-    if (z?.t1_status === "gesendet" || z?.t1_status === "nicht_noetig") return { ergebnis: "uebersprungen", grund: `schon ${z.t1_status}` };
+    // E-692: „auftrag“ = Die Person hat die Meldung schon als Auftrag-Mail bekommen (Rückruf-Wunsch, Sicherheitsnetz).
+    if (["gesendet", "nicht_noetig", "auftrag"].includes(String(z?.t1_status ?? ""))) return { ergebnis: "uebersprungen", grund: `schon ${z.t1_status}` };
     if (Number(z?.t1_versuche) >= V.t1Versuche) return { ergebnis: "fehler", grund: "drei Versuche" };
     if (l.istTest) { await t1Merken(anfrageId, "nicht_noetig", "Test-Anfrage", lauf); return { ergebnis: "nicht_noetig", grund: "Test-Anfrage" }; }
     // E-580 (17.12.2026): „Nicht mehr kontaktieren“ — keine „Neuer Lead, bitte anrufen“-Meldung und damit auch keine Erinnerungsleiter.
@@ -512,7 +531,15 @@ export async function t1Senden(anfrageId: number, opt: {
       return { ergebnis: "nicht_noetig", grund };
     }
     if (l.status === "privat") { await t1Merken(anfrageId, "nicht_noetig", "Privat-Weg (kein Business-Lead)", lauf); return { ergebnis: "nicht_noetig", grund: "Privat-Weg" }; }
-    if (!l.auftrag) { await t1Merken(anfrageId, "nicht_noetig", "kein Anruf-Auftrag (er hatte schon gebucht)", lauf); return { ergebnis: "nicht_noetig", grund: "kein Anruf-Auftrag" }; }
+    if (!l.auftrag) {
+      // E-692: Ohne Aufgabe ist er entweder schon gebucht — oder er bekommt zuerst seine Prüfung (dann steht das an der Zeile, damit eine
+      // spätere Aufgabe ihre eigene Uhr bekommt; so holt der Lauf auch einen Vermerk nach, der im Eingang verloren ging).
+      const gebucht = l.terminGebucht || l.gefuehrt;
+      const grund = gebucht ? "kein Anruf-Auftrag (er hatte schon gebucht)" : OHNE_ANRUF_GRUND;
+      await t1Merken(anfrageId, "nicht_noetig", grund, lauf);
+      if (!gebucht) await lauf`UPDATE fiaon_lead_takt SET ohne_anruf_am = COALESCE(ohne_anruf_am, NOW()) WHERE anfrage_id = ${anfrageId} AND anruf_ab IS NULL`.catch(() => {});
+      return { ergebnis: "nicht_noetig", grund: gebucht ? "kein Anruf-Auftrag" : grund };
+    }
     if (l.auftrag.status === "erledigt") { await t1Merken(anfrageId, "nicht_noetig", "der Anruf-Auftrag ist schon zu (gebucht oder Justin ruft selbst an)", lauf); return { ergebnis: "nicht_noetig", grund: "Auftrag schon zu" }; }
 
     // ── Zweiter Eingang desselben Leads (Gutachten Betreiber, Mangel 6): gleiche Mail oder Nummer, T1 in den letzten 24 Stunden ──
@@ -561,7 +588,7 @@ export async function t1Senden(anfrageId: number, opt: {
     }, jetzt);
     const [frei] = (await lauf`
       UPDATE fiaon_lead_takt SET t1_laeuft = NOW(), t1_versuche = t1_versuche + 1, t1_status = 'laeuft', updated_at = NOW()
-       WHERE anfrage_id = ${anfrageId} AND COALESCE(t1_status, '') NOT IN ('gesendet', 'nicht_noetig') AND t1_versuche < ${V.t1Versuche}
+       WHERE anfrage_id = ${anfrageId} AND COALESCE(t1_status, '') NOT IN ('gesendet', 'nicht_noetig', 'auftrag') AND t1_versuche < ${V.t1Versuche}
          AND (t1_laeuft IS NULL OR t1_laeuft < NOW() - INTERVAL '10 minutes')
       RETURNING anfrage_id`) as any[];
     if (!frei) return { ergebnis: "uebersprungen", grund: "ein anderer Lauf sendet gerade" };
@@ -681,7 +708,7 @@ async function zustaendigAbwesend(agentId: number | null, jetzt: Date): Promise<
  * E-580 (17.12.2026): Steht für diesen Lead „Nicht mehr kontaktieren“ (Person, Karte, Mail, Telefon)? Der Grund als Wort, sonst null.
  * Bei einer Störung: „Sperre nicht lesbar“ (der Takt meldet dann lieber nichts, als jemanden anrufen zu lassen, der gesperrt ist).
  */
-async function kontaktGesperrt(l: Pick<TaktLage, "personId" | "firmaId" | "email" | "telefon">, lauf: Lauf): Promise<string | null> {
+export async function kontaktGesperrt(l: Pick<TaktLage, "personId" | "firmaId" | "email" | "telefon">, lauf: Lauf): Promise<string | null> {
   try {
     const { kontaktSperreFinden } = await import("./fiaon-kontakt-sperre");
     const s = await kontaktSperreFinden({ personId: l.personId, firmaId: l.firmaId, email: l.email, telefon: l.telefon }, lauf);
@@ -691,7 +718,7 @@ async function kontaktGesperrt(l: Pick<TaktLage, "personId" | "firmaId" | "email
     return SPERRE_NICHT_LESBAR;
   }
 }
-const SPERRE_NICHT_LESBAR = "Sperre nicht lesbar";
+export const SPERRE_NICHT_LESBAR = "Sperre nicht lesbar";
 
 export async function eskalationenPruefen(jetzt: Date = new Date(), lauf: Lauf = sqlPool): Promise<number> {
   if (!versandErlaubt()) return 0;
@@ -701,11 +728,12 @@ export async function eskalationenPruefen(jetzt: Date = new Date(), lauf: Lauf =
   const ab = einst.ab ?? new Date(0).toISOString();
   const kandidaten = (await lauf`
     SELECT tk.anfrage_id FROM fiaon_lead_takt tk JOIN fiaon_anfragen a ON a.id = tk.anfrage_id
-     WHERE tk.eingang_am > ${jetzt}::timestamptz - ${V.hoechstensTage}::int * INTERVAL '1 day' AND tk.eingang_am >= ${ab}::timestamptz
+     -- E-692: Hat ein Lead ohne Anruf begonnen, zählt die Uhr ab seinem Hilfe-Wunsch (anruf_ab), nicht ab dem Eingang.
+     WHERE COALESCE(tk.anruf_ab, tk.eingang_am) > ${jetzt}::timestamptz - ${V.hoechstensTage}::int * INTERVAL '1 day' AND COALESCE(tk.anruf_ab, tk.eingang_am) >= ${ab}::timestamptz
        AND COALESCE(tk.t1_status, '') <> 'nicht_noetig' AND tk.abgesagt_am IS NULL
        AND NOT COALESCE(a.ist_test, FALSE) AND COALESCE(a.status, '') <> 'privat'
        AND (tk.e15_am IS NULL OR tk.e60_am IS NULL OR tk.e120_am IS NULL)
-     ORDER BY tk.eingang_am DESC LIMIT 40`.catch(() => [])) as any[];
+     ORDER BY COALESCE(tk.anruf_ab, tk.eingang_am) DESC LIMIT 40`.catch(() => [])) as any[];
   type Fall = { l: TaktLage; stufen: Set<EskStufe>; daniel: "e15" | "e120" | null; justin: boolean; minuten: number; vertretung: string | null; ziel: MeldeZiel };
   const faelle: Fall[] = [];
   let ohneVertretung = false;
@@ -718,8 +746,9 @@ export async function eskalationenPruefen(jetzt: Date = new Date(), lauf: Lauf =
       // „Wann erreichen wir Sie am besten?“ mit Tag und Uhrzeit: die Uhr läuft erst ab dann (Gutachten Betreiber, Mangel 3).
       const w = l.wunschzeit ? wunschzeitErkennen(l.wunschzeit, l.eingangAm) : null;
       const wunschAb = w ? berlinZeitpunkt(w.tag, Number(w.zeit.slice(0, 2)) * 60 + Number(w.zeit.slice(3, 5))) : null;
+      const uhrAb = d(l.takt.anruf_ab) ?? l.eingangAm;
       const plan = eskalationPlanen({
-        eingang: wunschAb && wunschAb > l.eingangAm ? wunschAb : l.eingangAm, jetzt, reagiert: hatReagiert(l), angerufen: hatAngerufen(l),
+        eingang: wunschAb && wunschAb > uhrAb ? wunschAb : uhrAb, jetzt, reagiert: hatReagiert(l), angerufen: hatAngerufen(l),
         gesendet: { e15: !!l.takt.e15_am, e60: !!l.takt.e60_am, e120: !!l.takt.e120_am },
       });
       if (!plan.markieren.length) continue;
@@ -989,7 +1018,13 @@ export async function leadStandSetzen(ein: {
       }
     } else if (folge === "wieder_oeffnen") {
       const grund = ein.ereignis === "termin_abgesagt" ? "Das Gespräch bei Justin wurde abgesagt — bitte anrufen und neu vereinbaren" : "Justin hat ihn zum Gespräch nicht erreicht — bitte heute anrufen und neu eintragen";
-      if (l.auftrag && l.auftrag.status === "erledigt") {
+      // E-692 (31.12.2026): Abgesagt, aber seine Prüfung läuft weiter → keine Aufgabe „neu vereinbaren“, nur der Vermerk (an der Karte und an
+      // einer noch offenen Aufgabe). Hat Justin ihn zum Gespräch nicht erreicht, bleibt es beim Anruf: Das Gespräch wollte der Lead.
+      const weiter = ein.ereignis === "termin_abgesagt" ? await import("./fiaon-lead-ohne-anruf").then((m) => m.pruefungNachAbsage({ anfrageId, email: l.email, telefon: l.telefon, personId: l.personId }, lauf)).catch(() => null) : null;
+      if (weiter) {
+        for (const a of offene) await auftragBeitrag(a.id, { autorArt: "system", autorName: "System", art: "kommentar", text: `Gespräch abgesagt. ${weiter.satz}` }, lauf).catch(() => false);
+        auftrag = offene.length ? "offen" : null;
+      } else if (l.auftrag && l.auftrag.status === "erledigt") {
         if (await auftragWiederOeffnen(l.auftrag.id, grund, { neu: true }, lauf).catch(() => false)) {
           await lauf`UPDATE fiaon_betreiber_todos SET faellig_am = (NOW() AT TIME ZONE 'Europe/Berlin')::date WHERE id = ${l.auftrag.id}`.catch(() => {});
           auftrag = "wieder_offen";
@@ -1054,7 +1089,10 @@ export async function leadStandAnsicht(firmaId: number, lauf: Lauf = sqlPool, je
     : w?.status === "fehler" ? { key: "mail", text: "Mail von Justin gescheitert", ton: "rot" }
     : post && !post.willkommenAn ? { key: "mail", text: "keine Mail von Justin (Lead-Mails aus) — du bist der erste Kontakt", ton: "still" }
     : { key: "mail", text: "Mail von Justin folgt", ton: "warte" });
-  schritte.push(l.anrufeN === 0 ? { key: "anruf", text: "noch kein Anruf", ton: "warte" }
+  // E-692 (31.12.2026): Zuerst die Prüfung — ohne offene Aufgabe zu diesem Lead ist „noch kein Anruf“ richtig so. „kein Anruf nötig“ gilt, solange
+  // seine Prüfung läuft oder gerade entsteht (dieselbe Quelle wie Dialer und Startseite).
+  const ruhig = l.terminGebucht || l.anrufeN > 0 ? null : await import("./fiaon-lead-ohne-anruf").then((m) => m.ruhigePruefungDerFirma(firmaId, lauf, jetzt)).catch(() => null);
+  schritte.push(l.anrufeN === 0 ? { key: "anruf", text: ruhig ? "kein Anruf nötig" : "noch kein Anruf", ton: ruhig ? "still" : "warte" }
     : { key: "anruf", text: `${l.anrufeN === 1 ? "1 Anruf" : `${l.anrufeN} Anrufe`} · zuletzt ${ANRUF_ERGEBNIS_TEXT[l.letzterAnruf!.ergebnis] ?? l.letzterAnruf!.ergebnis}`, ton: /^erreicht_/.test(l.letzterAnruf!.ergebnis) ? "gut" : "still" });
   if (l.termin) {
     const bei = l.termin.bei ? ` bei ${l.termin.bei.split(" ")[0]}` : "";
@@ -1064,13 +1102,15 @@ export async function leadStandAnsicht(firmaId: number, lauf: Lauf = sqlPool, je
       : { key: "termin", text: "Gespräch kam nicht zustande", ton: "rot" });
   } else schritte.push({ key: "termin", text: "kein Termin", ton: "still" });
   // „wartet seit … Min.“ zählt Dienstminuten, solange niemand angerufen hat (ein geöffneter Auftrag ist noch kein Anruf).
-  const wartetMin = !hatAngerufen(l) ? dienstMinuten(l.eingangAm, jetzt) : null;
+  // E-692 (31.12.2026): Wurde aus „nur Prüfung“ später doch ein Anruf, zählt es ab diesem Moment — vorher seit dem Eingang vor Tagen.
+  const wartetMin = !hatAngerufen(l) ? dienstMinuten(d(l.takt?.anruf_ab) ?? l.eingangAm, jetzt) : null;
   let naechster: string;
   if (l.abgesagt) naechster = "Nicht anrufen — schriftlich abgesagt (kein Interesse).";
   else if ((STAND_ABSCHLUSS as readonly string[]).includes(stand)) naechster = `Abgeschlossen: ${ANFRAGE_STAND_WORT[stand]}.`;
   else if (l.terminGebucht) naechster = `${l.termin!.bei ? l.termin!.bei.split(" ")[0] : "Justin"} ruft zum Termin an — für dich nichts zu tun.`;
   else if (l.selbst && l.anrufeN === 0) naechster = "Justin ruft selbst an — für dich nichts zu tun.";
   else if (l.gefuehrt) naechster = "Gespräch geführt — wie es weitergeht, steht in der Wiedervorlage.";
+  else if (ruhig) naechster = `${pruefungLaeuftSatz(ruhig).replace(/\.$/, "")}. Du musst nicht anrufen. Möchte er Hilfe, bekommst du eine Aufgabe.`;
   else if (l.anrufeN === 0) naechster = `Jetzt: anrufen${l.wunschzeit ? ` (Wunschzeit: ${linksEntschaerfen(l.wunschzeit).slice(0, 60)})` : ""}${l.englisch ? " — auf Englisch" : ""}${wartetMin != null && wartetMin > 0 ? ` — wartet seit ${wartetMin} Min. (Dienstzeit)` : ""}.`;
   else if (["nicht_erreicht", "mailbox"].includes(l.letzterAnruf!.ergebnis)) naechster = "Nächster Versuch laut Wiedervorlage — trag jeden Versuch ein.";
   else if (l.letzterAnruf!.ergebnis === "erreicht_interesse") naechster = "Interesse: „Termin bei Justin eintragen“.";
@@ -1091,6 +1131,9 @@ async function uebersichtLeads(von: Date, bis: Date, lauf: Lauf): Promise<{ lead
      WHERE a.art = 'global' AND NOT COALESCE(a.ist_test, FALSE) AND a.created_at >= ${von} AND a.created_at < ${bis}
      ORDER BY a.created_at`.catch(() => [])) as any[];
   const leads: (UebersichtLead & { erster: Date | null; firmaId: number | null })[] = [];
+  // E-692 (31.12.2026): im neuen Ablauf mit dem Stand der Prüfung und der Frage „gibt es eine Aufgabe?“. Schalter AN oder Störung: wie bisher.
+  const ohne = await import("./fiaon-lead-ohne-anruf").catch(() => null);
+  const neuerAblauf = !!ohne && !(await ohne.anrufNeuAn(lauf).catch(() => true));
   let privat = 0;
   for (const z of zeilen) {
     if (z.status === "privat") { privat++; continue; }
@@ -1107,6 +1150,7 @@ async function uebersichtLeads(von: Date, bis: Date, lauf: Lauf): Promise<{ lead
       anrufe: { n: l.anrufeN, letzter: l.letzterAnruf }, termin: l.termin ? { beginn: l.termin.beginn, status: l.termin.status, bei: l.termin.bei } : null,
       stand, eskaliert: l.takt?.e120_am ? "e120" : l.takt?.e60_am ? "e60" : l.takt?.e15_am ? "e15" : null, erster: l.ersterAnruf,
       selbst: !!l.selbst, firmaId: l.firmaId,
+      ...(neuerAblauf ? { pruefung: await ohne!.pruefStandLesen(l, lauf), ...(await ohne!.leadAufgabenStand(l.anfrageId, lauf)) } : {}),
     });
   }
   return { leads, privat };
@@ -1257,6 +1301,7 @@ export interface WaechterErgebnis { geprueft: boolean; aktiv: string[]; neu: num
  *                        Lead-Meldung T1; Brevo „blockiert/zurück“; Rückläufer in js@).
  * E-487 (09.11.2026) dazu der Ergebnis-Wächter „Lead-Kette“ (Block 7): lead-takt:w-luecke, lead-takt:n-luecke und
  * lead-takt:wa-luecke — kommt beim Lead an, was ankommen soll? Rote Fälle zusätzlich als Mail an Justin.
+ * E-692 (31.12.2026) dazu lead-takt:ohne-weg: ein neuer Lead ohne Prüfung und ohne Aufgabe.
  * Höchstens alle 15 Minuten (`immer` = sofort, für Prüfstand und Steuerpult).
  */
 export async function leadWaechterPruefen(opt: { jetzt?: Date; lauf?: Lauf; immer?: boolean } = {}): Promise<WaechterErgebnis> {
@@ -1348,7 +1393,7 @@ export async function leadWaechterPruefen(opt: { jetzt?: Date; lauf?: Lauf; imme
        GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 8`.catch(() => [])) as any[];
     for (const r of ml) zeilen.push(`${r.event}: ${r.n}× ${r.status === "fehlgeschlagen" ? "nicht versandt" : `bei Brevo ${r.zustellung}`} (24 h).`);
     const [rl] = (await lauf`SELECT COUNT(*)::int AS n FROM fiaon_lead_post WHERE art = 'ruecklaeufer' AND am > ${jetzt}::timestamptz - INTERVAL '24 hours'`.catch(() => [])) as any[];
-    if (Number(rl?.n) > 0) zeilen.push(`${rl.n}× kam eine Mail von Justin aus js@ unzustellbar zurück (24 h) — Daniel fragt die richtige Adresse im Anruf ab.`);
+    if (Number(rl?.n) > 0) zeilen.push(`${rl.n}× kam eine Mail von Justin aus js@ unzustellbar zurück (24 h). Erreichen wir den Lead auch über WhatsApp nicht, entsteht von selbst eine Aufgabe zum Anrufen.`);
     await melden("lead-takt:lead-mail", zeilen.length > 0, `Lead-Wächter: ${zeilen.length === 1 ? "eine Lead-Mail" : `${zeilen.length} Lead-Mails`} gescheitert oder nicht zugestellt`,
       zeilen.join("\n"), rot ? "rot" : "gelb", "/chef/s/lead-motor", "keine gescheiterte Lead-Mail mehr (24 h)");
   } catch (e) { console.error("[LEAD-TAKT] Wächter Lead-Mail:", String((e as Error)?.message ?? e).slice(0, 160)); }
@@ -1383,6 +1428,15 @@ export async function leadWaechterPruefen(opt: { jetzt?: Date; lauf?: Lauf; imme
     const v = await import("./fiaon-global-gespraech").then((m) => m.globalVertretung()).catch(() => null);
     if (v && (await alarmVorbei("lead-takt:vertretung", "eine Vertretung ist eingetragen", lauf))) erg.vorbei++;
   } catch { /* nur ein Hinweis */ }
+
+  // 6 b) E-692 (31.12.2026): ein neuer Lead ohne Prüfung UND ohne Aufgabe, den auch das Sicherheitsnetz nicht aufgefangen hat — um ihn
+  //      kümmert sich niemand. Nur in der Dienstzeit geprüft (davor hatte das Netz noch keine Gelegenheit); sonst bleibt der Alarm, wie er ist.
+  if (imDienst(jetzt)) try {
+    const ohneWeg = await (await import("./fiaon-lead-ohne-anruf")).leadsOhneWeg(jetzt, lauf);
+    await melden("lead-takt:ohne-weg", ohneWeg.length > 0, `Lead-Wächter: ${ohneWeg.length === 1 ? "ein neuer Lead" : `${ohneWeg.length} neue Leads`} ohne Prüfung und ohne Aufgabe`,
+      `Um diese Anfragen kümmert sich gerade niemand: ${ohneWeg.map((id) => `#${id}`).join(", ")}. Bitte im Raum „Firmen“ öffnen und die Prüfung schicken oder anrufen.`,
+      "rot", "/chef/s/lead-motor", "jeder neue Lead hat eine Prüfung oder eine Aufgabe");
+  } catch (e) { console.error("[LEAD-TAKT] Wächter ohne Weg:", String((e as Error)?.message ?? e).slice(0, 160)); }
 
   // 7) E-487 (09.11.2026): DER ERGEBNIS-WÄCHTER „LEAD-KETTE“ — kommt beim Lead an, was ankommen soll (Willkommen, Nachfass,
   //    WhatsApp)? Je ein Alarm (w-luecke, n-luecke, wa-luecke), der von selbst ausgeht; rote zusätzlich als Mail an Justin.
@@ -1764,7 +1818,7 @@ export async function leadTaktLauf(jetzt: Date = new Date(), lauf: Lauf = sqlPoo
        WHERE a.art = 'global' AND NOT COALESCE(a.ist_test, FALSE) AND COALESCE(a.status, '') <> 'privat'
          AND a.created_at >= ${ab}::timestamptz AND a.created_at > ${jetzt}::timestamptz - ${V.hoechstensTage}::int * INTERVAL '1 day'
          AND a.created_at < ${jetzt}::timestamptz - INTERVAL '1 minute'
-         AND (tk.anfrage_id IS NULL OR (COALESCE(tk.t1_status, '') NOT IN ('gesendet', 'nicht_noetig') AND tk.t1_versuche < ${V.t1Versuche}
+         AND (tk.anfrage_id IS NULL OR (COALESCE(tk.t1_status, '') NOT IN ('gesendet', 'nicht_noetig', 'auftrag') AND tk.t1_versuche < ${V.t1Versuche}
               AND (tk.t1_laeuft IS NULL OR tk.t1_laeuft < NOW() - INTERVAL '10 minutes')))
        ORDER BY a.id LIMIT 5`.catch(() => [])) as any[];
     for (const k of kandidaten) {
@@ -1775,6 +1829,12 @@ export async function leadTaktLauf(jetzt: Date = new Date(), lauf: Lauf = sqlPoo
   if (versandErlaubt() && einst.taktAn) {
     await zaehlbeginnSichern(lauf);
     gearbeitet += await eskalationenPruefen(jetzt, lauf);
+  }
+  // E-692: DAS SICHERHEITSNETZ — unabhängig von den Schaltern der Meldungen: Wen nach drei Stunden keine Nachricht von uns erreicht hat,
+  // den ruft jemand an. Nur Mo–Fr 9–18 Uhr, je Lead einmal.
+  if (versandErlaubt() && imDienst(jetzt)) {
+    gearbeitet += await import("./fiaon-lead-ohne-anruf").then(async (m) => m.leadNetzLauf(jetzt, lauf, await zaehlbeginnSichern(lauf)))
+      .catch((e) => { console.error("[LEAD-TAKT] Sicherheitsnetz:", String((e as Error)?.message ?? e).slice(0, 200)); return 0; });
   }
   // E-487: den selbst eingetragenen Rückruf erinnern — unabhängig vom Takt-Schalter (die Person hat ihn selbst gewollt).
   if (versandErlaubt()) gearbeitet += await rueckrufErinnern(jetzt, lauf);
@@ -1874,7 +1934,7 @@ export async function leadTaktStand(lauf: Lauf = sqlPool): Promise<any> {
        AND (vorbei_am IS NULL OR vorbei_am > NOW() - INTERVAL '24 hours')
      ORDER BY (vorbei_am IS NULL) DESC, zuletzt_am DESC LIMIT 8`.catch(() => [])) as any[];
   return {
-    einstellungen: { taktAn: einst.taktAn, meldungT1An: einst.meldungT1An, uebersichtAn: einst.uebersichtAn, ab: einst.ab, uebersichtTag: einst.uebersichtTag, webhookStill: einst.webhookStill },
+    einstellungen: { taktAn: einst.taktAn, meldungT1An: einst.meldungT1An, uebersichtAn: einst.uebersichtAn, anrufNeuAn: einst.anrufNeuAn, ab: einst.ab, uebersichtTag: einst.uebersichtTag, webhookStill: einst.webhookStill },
     meldung: ziel ? { an: ziel.an, quelle: ziel.quelle, karte: ziel.karte, fuer: ziel.fuerName } : null,
     zahlen: z ?? {},
     letzte: letzte.map((r) => ({

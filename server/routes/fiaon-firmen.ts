@@ -212,8 +212,15 @@ export async function globalLeadAufnehmen(ein: {
    * auch wenn der Lead beim Buchen eine andere Mail oder einen anderen Firmennamen tippt (sonst entstünde eine zweite Firma).
    */
   firmaId?: number | null;
+  /**
+   * E-692 (31.12.2026): Der Lead bekommt zuerst seine Prüfung per E-Mail oder WhatsApp, niemand muss anrufen. Eine neue Karte steht dann auf
+   * „in Arbeit“ ohne Wiedervorlage; eine bekannte Karte behält Stand und Wiedervorlage (ein zugesagter Rückruf bleibt stehen) — nur ein
+   * früheres „kein Interesse“ oder „Nummer falsch“ geht wieder auf, denn er hat sich eben selbst gemeldet.
+   */
+  ruhig?: boolean;
 }): Promise<{ firmaId: number; neu: boolean }> {
   await ensureFirmen();
+  const ruhig = ein.ruhig === true;
   const firma = ein.firma.trim().slice(0, 200);
   const email = ein.email.trim().toLowerCase();
   const personId = ein.personId ?? null;
@@ -254,8 +261,8 @@ export async function globalLeadAufnehmen(ein: {
         paketwunsch = COALESCE(${ein.paketwunsch || null}, paketwunsch),
         quelle = CASE WHEN COALESCE(quelle, '') = '' THEN 'global' ELSE quelle END,
         global_am = NOW(),
-        status = ${ein.status},
-        wiedervorlage = ${heute}::date,
+        wiedervorlage = CASE WHEN NOT ${ruhig} THEN ${heute}::date WHEN status IN ('kein_interesse', 'ungueltig') THEN NULL ELSE wiedervorlage END,
+        status = CASE WHEN NOT ${ruhig} OR status IS NULL OR status IN ('kein_interesse', 'ungueltig') THEN ${ein.status} ELSE status END,
         zustaendig_agent_id = CASE
           WHEN zustaendig_agent_id IS NULL THEN ${ein.zustaendigAgentId}::int
           WHEN EXISTS (SELECT 1 FROM fiaon_agents a
@@ -273,7 +280,7 @@ export async function globalLeadAufnehmen(ein: {
          zustaendig_agent_id, wiedervorlage, person_id, paketwunsch, global_am)
       VALUES (${firma}, ${ein.ansprechpartner || null}, ${ein.telefon || null}, ${email || null},
               ${ein.land || null}, ${notizZeile}, 'global', ${ein.status},
-              ${ein.zustaendigAgentId}::int, ${heute}::date, ${personId}::int, ${ein.paketwunsch || null}, NOW())
+              ${ein.zustaendigAgentId}::int, ${ruhig ? null : heute}::date, ${personId}::int, ${ein.paketwunsch || null}, NOW())
       RETURNING id
     `) as any[];
     firmaId = Number(neu.id);

@@ -1479,9 +1479,12 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
 // Daniel nach 15 Dienstminuten, eine Zeile an Justin nach 60 (im Faden des Leads) und der Rückruf an die Vertretung, nach 120
 // ohne Anruf der Zusage-Wächter. Um 18:30 die Übersicht. Dazu die Lead-Wächter (Lagezimmer) und die einmalige Ableitung des
 // Altbestands (Vorschau liest, „Anwenden“ nur mit Justins Go). Regeln: server/lib/fiaon-lead-takt.ts.
+// E-692 (31.12.2026): Neue Leads bekommen zuerst ihre Prüfung per E-Mail und WhatsApp. Meldung und Erinnerungen gelten nur noch, wenn
+// es eine Anruf-Aufgabe gibt (der Lead möchte Hilfe, oder unsere Nachrichten erreichen ihn nicht). Der Schalter „Anruf-Aufgabe bei
+// jedem neuen Lead“ holt den Ablauf bis 31.12.2026 zurück (Vorgabe aus).
 // ═══════════════════════════════════════════════════════════════════════════
 interface TaktStand {
-  einstellungen: { taktAn: boolean; meldungT1An?: boolean; uebersichtAn: boolean; ab: string | null; uebersichtTag: string | null; webhookStill: string | null };
+  einstellungen: { taktAn: boolean; meldungT1An?: boolean; uebersichtAn: boolean; anrufNeuAn?: boolean; ab: string | null; uebersichtTag: string | null; webhookStill: string | null };
   meldung: { an: string; quelle: string; karte: string | null; fuer: string | null } | null;
   zahlen: { t1?: number; t1_fehler?: number; e15?: number; e60?: number; e120?: number; vertretung?: number };
   letzte: { anfrageId: number; name: string; eingangAm: string; t1Status: string | null; t1Am: string | null; t1Grund: string | null;
@@ -1490,7 +1493,7 @@ interface TaktStand {
   vorgaben: { erinnerungMin: number; justinMin: number; zusageMin: number; dienst: string };
 }
 interface AbleitungZeile { anfrageId: number; anzeige: string; vorher: string; nachher: string; auftragSchliessen: boolean; firma: { vorher: string; nachher: string; grund: string } | null; warum: string }
-const T1_STATUS: Record<string, string> = { gesendet: "Meldung raus", fehler: "Meldung gescheitert", nicht_noetig: "keine Meldung nötig", laeuft: "sendet" };
+const T1_STATUS: Record<string, string> = { gesendet: "Meldung raus", fehler: "Meldung gescheitert", nicht_noetig: "keine Meldung nötig", laeuft: "sendet", auftrag: "Auftrag-Mail raus" };
 
 function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (betreff: string, html: string, titel: string) => void }) {
   const d = useDaten<TaktStand>("/chef/lead-motor/takt");
@@ -1500,8 +1503,10 @@ function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (b
   const [ableitung, setAbleitung] = useState<{ zeilen: AbleitungZeile[]; geprueft: number } | null>(null);
   const s = d.daten;
 
-  const schalten = async (schalter: "meldung" | "takt" | "uebersicht", an: boolean) => {
-    if (!an && !window.confirm(schalter === "meldung"
+  const schalten = async (schalter: "meldung" | "takt" | "uebersicht" | "anruf", an: boolean) => {
+    // E-692: Beim Anruf-Schalter ist EIN die Ausnahme — deshalb fragt er beim Einschalten.
+    if (schalter === "anruf" && an && !window.confirm("Wieder jeden neuen Lead anrufen lassen?\n\nDann ist jede neue Anfrage sofort eine dringende Aufgabe, mit Meldung und Erinnerungen nach 15, 60 und 120 Minuten — der Ablauf bis 31.12.2026. Die Prüfung per E-Mail und WhatsApp läuft daneben weiter.")) return;
+    if (!an && schalter !== "anruf" && !window.confirm(schalter === "meldung"
       ? "Die Lead-Meldung ausschalten?\n\nDann geht zu jedem neuen Lead wieder die kurze Auftrag-Mail — an dieselbe Firmenadresse, nie an ein privates Postfach."
       : schalter === "takt"
         ? "Die Erinnerungen 15/60/120 ausschalten?\n\nDie Lead-Meldung bleibt. Beim Wiedereinschalten zählen nur neue Leads (keine Erinnerung auf einmal für die Aus-Zeit)."
@@ -1549,7 +1554,7 @@ function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (b
     try { const j = await senden("/chef/lead-motor/takt/altbestand", { ab, go: "JA" }); melden(`Übernommen: ${j.geaendert} von ${j.geprueft} Anfragen.`); setAbleitung(null); d.neu(); }
     catch (err: any) { melden(err.message); } finally { setBusy(null); }
   };
-  const schalter = (welcher: "meldung" | "takt" | "uebersicht", an: boolean, text: string) => (
+  const schalter = (welcher: "meldung" | "takt" | "uebersicht" | "anruf", an: boolean, text: string) => (
     <div className="lm-reihe">
       <button className={`lm-schalter${an ? " an" : ""}`} onClick={() => schalten(welcher, !an)} disabled={!!busy} aria-pressed={an} aria-label={text}>
         <span className="lm-schalter-knopf" aria-hidden="true" />{an ? "An" : "Aus"}
@@ -1566,7 +1571,8 @@ function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (b
         <>
           <div className="lm-karte-kopf">
             <p className="lm-still">
-              Jeder neue Business-Lead geht als kurze Lead-Meldung an <b>{s.meldung?.an ?? "—"}</b>
+              {/* E-692 (31.12.2026): vorher „Jeder neue Business-Lead geht als kurze Lead-Meldung an …“ */}
+              {s.einstellungen.anrufNeuAn ? "Jeder neue Business-Lead geht" : "Neue Leads bekommen zuerst ihre Prüfung per E-Mail und WhatsApp, ohne Anruf-Aufgabe. Braucht ein Lead einen Anruf (er möchte Hilfe, oder unsere Nachrichten erreichen ihn nicht), geht er"} als kurze Lead-Meldung an <b>{s.meldung?.an ?? "—"}</b>
               {s.meldung ? (s.meldung.quelle === "einstellung" ? " (eingetragen)" : ` (Vorgabe${s.meldung.karte ? `: Visitenkarte ${s.meldung.karte}` : ""})`) : ""} — nie an eine
               private Adresse; ändern unter Chefbüro › Einstellungen › Regeln Global. Reagiert niemand, erinnert das System {s.meldung?.fuer?.split(" ")[0] ?? "die zuständige Person"} nach{" "}
               {s.vorgaben.erinnerungMin} Minuten (Dienstzeit Mo–Fr {s.vorgaben.dienst}), schreibt dir nach {s.vorgaben.justinMin} Minuten eine Zeile im Faden des Leads und gibt
@@ -1574,6 +1580,7 @@ function TaktKarte({ melden, zeigen }: { melden: (t: string) => void; zeigen: (b
               {s.einstellungen.ab ? ` Zählbeginn: ${zeit(s.einstellungen.ab)} — ältere Leads bekommen keine Meldung.` : ""}
             </p>
           </div>
+          {schalter("anruf", s.einstellungen.anrufNeuAn === true, "Anruf-Aufgabe bei jedem neuen Lead (Vorgabe aus: zuerst die Prüfung, Anruf nur bei Hilfe-Wunsch)")}
           {schalter("meldung", s.einstellungen.meldungT1An !== false, "Lead-Meldung an Daniel (Vorgabe an)")}
           {schalter("takt", s.einstellungen.taktAn, "Erinnerungen 15/60/120 Minuten (Vorgabe an)")}
           {schalter("uebersicht", s.einstellungen.uebersichtAn, "Übersicht um 18:30 an dich und das Team (werktags)")}

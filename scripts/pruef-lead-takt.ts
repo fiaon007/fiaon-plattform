@@ -378,7 +378,8 @@ abschnitt("A12 E-487 Ergebnis-Wächter „Lead-Kette“ — W, N, WhatsApp (rein
   const wAn = { an: true, ruheMin: 10 };
   const w1 = R.wLueckeUrteil([W()], um("2026-11-09", 10, 31), wAn);
   ok(w1.an === true && w1.stufe === "rot" && w1.faelle.join() === "901" && w1.schluessel === "lead-takt:w-luecke", "W-Lücke: 31 Minuten ohne Willkommen (keine Zeile) → rot");
-  ok(/Anfrage #901/.test(w1.text) && /noch kein Ergebnis/.test(w1.text) && /Daniels Anruf-Aufträge stehen trotzdem/.test(w1.text), "W-Lücke: Text nennt die Anfrage und den Stand");
+  // E-692 (31.12.2026): Der Hinweis nennt das Sicherheitsnetz statt „Daniels Anruf-Aufträge stehen trotzdem“ — wer zuerst seine Prüfung bekommt, hat keinen.
+  ok(/Anfrage #901/.test(w1.text) && /noch kein Ergebnis/.test(w1.text) && /Wen in drei Stunden keine Nachricht von uns erreicht, für den entsteht von selbst eine Aufgabe zum Anrufen/.test(w1.text), "W-Lücke: Text nennt die Anfrage und den Stand");
   ok(R.wLueckeUrteil([W()], um("2026-11-09", 10, 29), wAn).an === false, "29 Minuten (Ruhe 10 + 20): noch nichts");
   ok(R.wLueckeUrteil([W()], um("2026-11-09", 10, 39), { an: true, ruheMin: 20 }).an === false && R.wLueckeUrteil([W()], um("2026-11-09", 10, 40), { an: true, ruheMin: 20 }).an === true, "Ruhe 20 → Grenze 40 Minuten");
   const w0 = R.wLueckeUrteil([W({ status: "fehler", grund: "Wand: Prozentzahl", versuche: 0 })], um("2026-11-09", 11), wAn);
@@ -457,7 +458,7 @@ abschnitt("A12 E-487 Ergebnis-Wächter „Lead-Kette“ — W, N, WhatsApp (rein
   const km = R.ketteMail([{ alarm: w1, faelle: w1.faelle, neu: [] }, { alarm: wa1, faelle: wa1.faelle, neu: [] }], "https://fiaon.com/chef/s/lead-motor");
   ok(/^Lead-Kette rot: Willkommens-Mail hängt · WhatsApp hängt \(#921, #901\)$/.test(km.betreff), `Mail-Betreff (Erinnerung ohne neuen Fall) nennt was und welche Anfragen, die neuesten zuerst (${km.betreff})`);
   ok(/Hallo Justin/.test(km.text) && /höchstens alle 4 Stunden/.test(km.text) && /WILLKOMMENS-MAIL HÄNGT — 1 FALL/.test(km.text) && /WHATSAPP HÄNGT — 1 FALL/.test(km.text)
-    && /Keine neuen Fälle/.test(km.text) && /Anfrage #901 \(Eingang /.test(km.text) && /Daniels Anruf-Aufträge stehen trotzdem/.test(km.text), "Mail: du-Form, Hinweis auf die 4 Stunden, je Alarm ein Abschnitt mit den Fall-Zeilen und dem Hinweis");
+    && /Keine neuen Fälle/.test(km.text) && /Anfrage #901 \(Eingang /.test(km.text) && /Wen in drei Stunden keine Nachricht von uns erreicht, für den entsteht von selbst eine Aufgabe zum Anrufen/.test(km.text), "Mail: du-Form, Hinweis auf die 4 Stunden, je Alarm ein Abschnitt mit den Fall-Zeilen und dem Hinweis");
   ok(km.links.length === 1 && km.knoepfe.length === 1 && km.knoepfe[0].url === "https://fiaon.com/chef/s/lead-motor", "Mail: klickbar nur der Lead-Motor");
   ok(!BANK_SATZ.test(km.text) && !radarBankVorbehalt(km.text) && !/@|\+49\s?1[5-7]/.test(km.text), "Mail: kein Bank-Satz, keine Adresse, keine Nummer");
 

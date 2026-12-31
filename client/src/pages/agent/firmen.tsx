@@ -244,7 +244,10 @@ const karteIstLead = (f: any, l: LeadStand | null): boolean => !!l || karteSelbs
 // Kalender kommt (art „global" in fiaon_firmen_log).
 const GLOBAL_EREIGNIS: Record<string, string> = {
   termin_gebucht: "FIAON Global — Erstgespräch gebucht",
-  anfrage: "FIAON Global — bittet um einen Anruf",
+  // E-692 (31.12.2026): vorher „bittet um einen Anruf“ — ein neuer Lead bekommt jetzt zuerst seine Prüfung; ob er angerufen werden möchte, steht in der Zeile.
+  anfrage: "FIAON Global — neue Anfrage",
+  // E-692: Unsere Nachrichten erreichen ihn nicht — das Sicherheitsnetz hat die Aufgabe zum Anrufen angelegt.
+  netz: "FIAON Global — Kontaktweg klären",
   termin_abgesagt: "FIAON Global — Gespräch abgesagt",
   gespraech_gefuehrt: "FIAON Global — Erstgespräch geführt",
   gespraech_nicht_zustande: "FIAON Global — Gespräch kam nicht zustande",

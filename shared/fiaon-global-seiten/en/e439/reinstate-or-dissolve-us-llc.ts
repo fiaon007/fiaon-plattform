@@ -220,7 +220,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "fiaon", h2: "What FIAON Global handles",
       absaetze: [
-        `${UNTERLAGEN_ZUERST} It sets out the open routes, the state fees and your fee before we file anything.`,
+        `${UNTERLAGEN_ZUERST} We set out the open routes, the state fees and your fee before we file anything.`,
         `With your power of attorney, we file what you instruct. With the state, that is reinstatement, change of registered agent and outstanding annual reports; with the IRS, changes on Form 8822-B. We file a dissolution only on your instruction in text form. Outstanding Forms 5472 rest with a US certified public accountant (CPA) from our partner network, legal questions with partner lawyers. ${STEUERFRAGEN}; your tax return remains with your own tax adviser.`,
       ],
       punkte: [
@@ -250,7 +250,7 @@ export const SEITE: GlobalSeite = {
     { f: "Do I need to have the EIN cancelled when I dissolve the LLC?", a: "The EIN cannot be cancelled: according to the IRS, it remains the company’s permanent tax identification number. On request, the IRS closes the EIN account. The request is a letter to the IRS in Cincinnati with the name, EIN, address and the reason. The IRS closes the account only once all returns have been filed and all taxes paid." },
     { f: "My registered agent has resigned — what now?", a: "You designate a new registered agent before the state’s deadline expires. In Florida, the previous agent’s appointment ends on the thirty-first day after its resignation is filed. Without an agent, Florida may dissolve the company administratively. Delaware cancels the LLC if no successor is designated within thirty days. The new agent accepts the appointment in writing, and the company files the change with the state." },
     { f: "What do I have to report in Germany when I dissolve the LLC?", a: "That depends on how the LLC is classified. Under section 138(2) AO, you report giving up an interest in a foreign partnership. The same applies to the disposal of an interest in a foreign corporation above the statutory thresholds. The notification is made with the tax return, no later than fourteen months after the end of the year. The classification in your case is a matter for a tax adviser." },
-    { f: "Does FIAON Global also take over an LLC that was formed elsewhere?", a: `Yes. ${UNTERLAGEN_ZUERST} It sets out the open routes, the state fees and your fee. After that, we file what you instruct, with your power of attorney; a dissolution only on your instruction in text form. Outstanding filings with the IRS rest with a US certified public accountant (CPA) from our partner network. If the company is to carry on, you may continue with annual administration from the second year; it does not renew automatically.` },
+    { f: "Does FIAON Global also take over an LLC that was formed elsewhere?", a: `Yes. ${UNTERLAGEN_ZUERST} We set out the open routes, the state fees and your fee. After that, we file what you instruct, with your power of attorney; a dissolution only on your instruction in text form. Outstanding filings with the IRS rest with a US certified public accountant (CPA) from our partner network. If the company is to carry on, you may continue with annual administration from the second year; it does not renew automatically.` },
     ...AUFLOESEN_FRAGEN_EN,
   ],
   paket: "global_struktur",

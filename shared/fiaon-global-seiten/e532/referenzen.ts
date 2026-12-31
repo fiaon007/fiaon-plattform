@@ -80,7 +80,7 @@ export const SEITE: GlobalSeite = {
       typ: "karten", id: "pruefen", h2: "So prüfen Sie uns ohne Referenz", spalten: 2,
       karten: [
         { tag: "Register", titel: "Registereintrag prüfen", text: `Companies House · Nr. ${F.companyNo} — öffentlich einsehbar, ohne Anmeldung; der Link steht unten bei den Quellen.` },
-        { tag: "Vertrag", titel: "Vertrag vor der Unterschrift", text: "Ihren vollständigen Vertrag lesen Sie in Ihrem persönlichen Angebot, bevor Sie unterzeichnen.", pfad: "/business/mustervertrag" },
+        { tag: "Vertrag", titel: "Vertrag vor der Unterschrift", text: "Ihren vollständigen Vertrag lesen Sie auf Ihrer Prüfungsseite, bevor Sie unterzeichnen.", pfad: "/business/mustervertrag" },
         { tag: "Zahlung", titel: "Nur per Rechnung", text: `${beleg("zahlung")} Die Bankverbindung steht auf der Seite „Ist FIAON seriös?“.` },
         { tag: "Prüfliste", titel: "Seriöse Anbieter erkennen", text: "Die Fragen, die Sie jedem Anbieter vor dem Auftrag stellen sollten — auch uns.", pfad: "/business/wissen/anbieter-pruefen" },
       ],

@@ -27,7 +27,7 @@ export default function Rahmen() {
         <p>Use of funds</p><b>Page one of your file</b>
         <dl>{POSTEN.map(([n, beleg], k) => <div key={n}><dt>{n}<small>{beleg}</small></dt><dd><Lauf wert={teile[k]} format={dollar} /></dd></div>)}</dl>
         <p className="kr-klein">Each item comes with a piece of evidence. We compile it with you.</p>
-        <a href={w.angebot} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>Request your proposal</a>
+        <a href={w.angebot} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>Start your assessment</a>
       </div>
     </div>
   );

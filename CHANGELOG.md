@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-679: Überall derselbe Weg in die Prüfung
+- **Ausfall:** Auf den Themenseiten und auf der Prüfungsseite sprachen wir von der Prüfung, auf der Startseite, in den Leistungen, im Ratgeber und in der ersten Kundenmail noch vom Angebot. Wer Florida oder Wyoming wählte oder schon eine US-Gesellschaft hat, landete im Gespräch statt in der Prüfung, und die Leistungsseiten kannten nur das Gespräch.
+- **Ursache:** Die geführte Prüfung (E-662) kam hinter den Honorarrechner, Knöpfe, feste Sätze und Weichen davor blieben auf dem alten Stand.
+- **Neu:** Jeder Hauptknopf heißt „Prüfung starten“ (englisch „Start your assessment“) und führt über den Honorarrechner in dieselbe Prüfung: Startseite, Fachseiten, Landingpages, Länderseiten samt Österreich, alle Leistungsseiten (Kopf, erstes Bild, Handy-Knopf, Schluss), Ratgeber, 404. „Gespräch vereinbaren“ steht überall als zweiter Weg daneben. Bundesstaat und bestehende Gesellschaft trägt der Klient in der Prüfung selbst ein.
+- **Mitgezogen:** erste Kundenmail, Maras Wissen, Team-Leitfaden, Rundgang, Academy, Link-Vorschau und zwölf veröffentlichte Ratgeber.
+- **Unverändert:** Persönlich bleibt der Weg ab 1 Mio. US-Dollar, ohne Finanzierung und für andere Länder. Verträge, Preise und Prüfsummen sind unberührt, ebenso `/start` und die Seiten für Privatkunden.
+- **Abnahme:** Prüfstände Verkaufsmotor (572), Pakete (492), Radar (718), Mara (969), Seiten deutsch (13.131) und englisch (5.589), Link-Vorschau (3.283), E-662 (27), Wortwand (0 Treffer); Prüfvorbehalt und Fassung C mit demselben Ergebnis wie vorher; Sichtprüfung Handy und Computer; tsc 183, vite build.
+- **Wo:** `shared/fiaon-global-saetze.ts` (`HANDLUNGEN`), `shared/fiaon-global-verkauf.ts` (`verkaufWeg`, Texte), `client/src/components/felder/`, `client/src/pages/site/business.tsx`, `shared/fiaon-global-seiten/`.
+
 ## 31.12.2026 — E-677: Die Annahme-Mail gratuliert und führt zur Rechnung
 - **Ausfall:** Nehmen wir einen geprüften Auftrag an, bekam der Kunde eine trockene Auftragsbestätigung. Das Ziel der Finanzierung stand nicht darin, und was er als Nächstes tut, musste er sich aus dem Text heraussuchen.
 - **Ursache:** Die Mail übernahm den Text der alten Vertragsbestätigung und tauschte nur den ersten Absatz.

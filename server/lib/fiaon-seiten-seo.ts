@@ -750,9 +750,10 @@ const HELLE_SEITEN = new Set<string>([]);
 type LinkKopf = Omit<SeoSeite, "pfad" | "stand" | "prio" | "art" | "robots" | "bild" | "bildAlt">;
 const LINK_SEITEN: { muster: RegExp; nurBereich?: boolean; neutral?: boolean; seite: LinkKopf }[] = [
   { muster: /^\/business\/angebot\/[^/]+(\/bestehende-gesellschaft)?$/i, seite: {
-    titel: "Ihr persönliches Angebot — FIAON Global",
-    beschreibung: "Ihr persönliches Angebot von FIAON Global — Vertrag und alle Einzelheiten auf einer Seite.",
-    h1: "Ihr persönliches Angebot", lead: "Vertrag und alle Einzelheiten auf einer Seite." } },
+    // E-679: neutral, weil unter dieser Adresse Prüfungsseiten und ältere Verträge liegen (vorher „Ihr persönliches Angebot“).
+    titel: "Ihre persönliche Seite — FIAON Global",
+    beschreibung: "Ihre persönliche Seite bei FIAON Global — Vertrag und alle Einzelheiten auf einen Blick.",
+    h1: "Ihre persönliche Seite", lead: "Vertrag und alle Einzelheiten auf einer Seite." } },
   // E-599 (18.12.2026): „Ihr Prüfungsraum“ — die neue Seite für Leads, die ihre Prüfung selbst starten (nie „Angebot“).
   { muster: /^\/business\/pruefung\/[^/]+$/i, seite: {
     titel: "Ihr Prüfungsraum — FIAON Global",

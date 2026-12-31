@@ -79,7 +79,7 @@ const s: FeldSeite = {
     },
     {
       art: "umfang", h2: "Übernahme und Betreuung.",
-      text: "Ihr Angebot erhalten Sie, nachdem wir den Stand der Gesellschaft kennen. Reicht eine reine Übergabe, steht das ebenfalls darin.",
+      text: "Ihre Gesellschaft tragen Sie in der Prüfung ein. Umfang und Honorar sehen Sie dort, bevor Sie unterzeichnen.",
       stufen: [{ name: "Übernahme", text: "Zustandsbericht, Anträge beim Bundesstaat, Änderungen bei der IRS, vollständige Akte." }, { name: "Jahresbetreuung danach", text: "Staatsgebühr, Registered Agent und die jährliche US-Meldung. Verlängert sich nicht von selbst." }],
       enthalten: ["Zustandsbericht mit Ampel und Reihenfolge", "Wechsel des Registered Agent", "Wiederherstellung oder fehlende Jahresberichte", "Form 8822-B an die IRS", "Digitale Akte und Fristenkalender"],
       nicht: ["Rückständige Gebühren und Steuern des Bundesstaats", "Meldungen des US-Steuerberaters für frühere Jahre, mit eigenem Angebot", "Strafen der Behörden", "Steuererklärung im Wohnsitzland"],

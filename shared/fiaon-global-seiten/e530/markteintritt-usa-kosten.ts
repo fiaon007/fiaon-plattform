@@ -270,7 +270,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "fiaon", h2: "Was FIAON Global dabei übernimmt",
       absaetze: [
         GRUENDUNG.satz,
-        "Im Rechner steht unser Honorar als eigener Posten der Gesellschaft; beim Erfolgshonorar setzt er den Mindestbetrag an, den genauen Betrag nennt Ihr Angebot. Gehälter, Lohnbuchhaltung, Visa und Markenanmeldung sind nicht Teil Ihres Mandats; Fragen zu Lohnsteuer und Arbeitsrecht klären Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz, jeweils mit eigener Zulassung.",
+        "Im Rechner steht unser Honorar als eigener Posten der Gesellschaft; beim Erfolgshonorar setzt er den Mindestbetrag an, den genauen Betrag nennt Ihre Prüfungsseite. Gehälter, Lohnbuchhaltung, Visa und Markenanmeldung sind nicht Teil Ihres Mandats; Fragen zu Lohnsteuer und Arbeitsrecht klären Anwälte und US-Steuerberater (CPA) aus unserem Partnernetz, jeweils mit eigener Zulassung.",
       ],
       punkte: [
         PFLICHTENKALENDER,

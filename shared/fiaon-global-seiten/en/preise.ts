@@ -70,7 +70,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { wert: "1 portal", label: "status, documents and compliance calendar" },
     ],
     blick: [
-      ["Your proposal", "Request your proposal or arrange a call"],
+      ["Your assessment", "Start your assessment or arrange a call"],
       ["Agreement", "Signed online; agreement and invoice by email"],
       ["Work begins", "Once your payment and your passport have been received"],
       ["You", "Choose the name, upload your passport and sign; you submit the applications to the institutions yourself"],
@@ -78,15 +78,15 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       ["Status", "At any time in your portal: current step, documents, compliance calendar"],
       ["Timings", "Depending on the state — you see the status in your portal"],
     ],
-    kurz: `Your engagement begins with your proposal: you request it in the fee calculator or arrange a call first, and you sign online. Once your payment and your passport have been received, six steps follow: formation, documents, accounts, credit cards on request, financing, and refinancing and increase. You choose the state, the name and the funding target; we prepare every application in full.`,
+    kurz: `Your engagement begins with your assessment: you start it in the fee calculator or arrange a call first, and you sign online. Once your payment and your passport have been received, six steps follow: formation, documents, accounts, credit cards on request, financing, and refinancing and increase. You choose the state, the name and the funding target; we prepare every application in full.`,
     bloecke: [
       {
         // Proposal, signature, invoice and passport stand BEFORE the six steps — without step numbers of their own (guide 2.1).
         typ: "text", id: "beginn", h2: "Your engagement begins",
         absaetze: ["Four things are in place before the first step begins:"],
         punkte: [
-          "Your proposal: you request it in the fee calculator or arrange a call first — thirty minutes, free of charge.",
-          "Your signature: you read your complete agreement in your personal proposal, choose the name of your company and sign online. The agreement is in German; your contracting party is FIAON LTD, London.",
+          "Your assessment: you start it in the fee calculator or arrange a call first — thirty minutes, free of charge.",
+          "Your signature: you read your complete agreement on your assessment page, choose the name of your company and sign online. The agreement is in German; your contracting party is FIAON LTD, London.",
           `Your invoice: you receive the agreement and the invoice by email, together with access to your portal. ${weitererSatz("ZAHLUNG", "en")}`,
           "Your passport: you upload it once you have signed. We begin once your payment and your passport have been received.",
         ],

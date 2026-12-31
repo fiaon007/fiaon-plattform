@@ -135,7 +135,7 @@ export const STAATEN_EN: GlobalSeite[] = [
           `Regardless of the state, the IRS requires Form 5472 with Form 1120 every year; failure to file can result in a penalty of ${IRS_EN.strafe5472}.`,
         ],
       },
-      { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${GRUENDUNG} ${IHR_TEIL} In the fee calculator, Delaware is the state provided for; we agree a formation in Florida with you in a call.`, paket: "global_struktur" },
+      { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${GRUENDUNG} ${IHR_TEIL} You choose Florida as the state in your assessment.`, paket: "global_struktur" },
     ],
     fragen: [
       { f: "How much does a Florida LLC cost?", a: `Formation costs ${STAAT_EN.florida.gruendung} in state fees, and the annual report costs ${STAAT_EN.florida.jahr} a year. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },
@@ -294,7 +294,7 @@ export const STAATEN_EN: GlobalSeite[] = [
           `Regardless of the state, the IRS requires Form 5472 with Form 1120 every year; failure to file can result in a penalty of ${IRS_EN.strafe5472}.`,
         ],
       },
-      { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${GRUENDUNG} ${IHR_TEIL} In the fee calculator, Delaware is the state provided for; we agree a formation in Wyoming with you in a call.`, paket: "global_struktur" },
+      { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${GRUENDUNG} ${IHR_TEIL} You choose Wyoming as the state in your assessment.`, paket: "global_struktur" },
     ],
     fragen: [
       { f: "How much does a Wyoming LLC cost?", a: `Formation costs ${STAAT_EN.wyoming.gruendung} in state fees; each year, the annual report costs ${STAAT_EN.wyoming.jahr} in License Tax. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },

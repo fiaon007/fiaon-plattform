@@ -285,8 +285,8 @@ function PaketfinderInnen() {
                   <section className="r-tools-abschnitt">
                     <h3>Wie der Kunde zu seiner Prüfung kommt</h3>
                     <p>Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$: die persönliche Prüfungsseite, noch im ersten Anruf. Du legst sie im Raum Firmen mit „Persönliches Angebot erstellen“ an der Karte an (zuständige Person für FIAON Global oder Leitung), schickst sie mit „Per E-Mail senden“ und machst gleich den Folgetermin fest. Zum Kunden sagst du „Prüfung“, nie „Angebot“.</p>
-                    <p>Zweitweg, nur Deutschland und Schweiz: Der Kunde fordert sein Angebot im Honorarrechner an. Aus Österreich nimmt der Honorarrechner nur eine Anfrage an.</p>
-                    <p>Andere Länder, ab 1 Mio. US-$, eine bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin.</p>
+                    <p>Zweitweg: Der Kunde startet seine Prüfung selbst im Honorarrechner auf fiaon.com. Auch mit einer bestehenden US-LLC, die trägt er in der Prüfung ein.</p>
+                    <p>Andere Länder, ab 1 Mio. US-$ oder ohne Kapital: Das Angebot kommt persönlich von Justin.</p>
                   </section>
                   <p className="r-tools-hinweiszeile"><i className="on-punkt-farbe still" aria-hidden="true" /><span><b>Österreich:</b> seit dem 16.12. wie Deutschland — dieselben Sätze, dieselben Beträge.</span></p>
                   <div className="r-tools-knoepfe">

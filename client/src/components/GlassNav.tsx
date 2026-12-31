@@ -284,7 +284,7 @@ function PrivatNav({ activePage = "startseite" }: GlassNavProps) {
               <div className="nav-global-fuss">
                 <span className="orte"><b>FIAON LTD</b> London<i aria-hidden="true">·</i>Companies House Nr. 17318250</span>
                 <span className="tun">
-                  <a href="/business/start" className="nav-mega-knopf still" tabIndex={mega ? 0 : -1}>Angebot anfordern</a>
+                  <a href="/business/start" className="nav-mega-knopf still" tabIndex={mega ? 0 : -1}>Prüfung starten</a>
                   <a href="/#gespraech" className="nav-mega-knopf" tabIndex={mega ? 0 : -1}>Gespräch vereinbaren</a>
                 </span>
               </div>

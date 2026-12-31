@@ -72,7 +72,7 @@ export const KOSTEN_EN: GlobalSeite[] = [
       ["You", "Choose the name, upload your passport and sign; you submit the applications to the institution and the card issuer yourself"],
       ["Your choice", "The state, the name and the funding target"],
       ["Refund", WENN_ES_AUSBLEIBT],
-      ["Fees in full", "All fees are stated in full in your proposal before you sign"],
+      ["Fees in full", "All fees are stated in full on your assessment page before you sign"],
     ],
     kurz: `State fees for forming a US LLC range from ${STAAT_EN.wyoming.gruendung} (Wyoming) to ${STAAT_EN.florida.gruendung} (Florida); the US tax authority, the IRS, issues the EIN and the ITIN without a fee. ${S12}`,
     bloecke: [
@@ -176,7 +176,7 @@ export const KOSTEN_EN: GlobalSeite[] = [
           `For a missed Form 5472, the US tax authority, the IRS, can impose a penalty of ${IRS_EN.strafe5472}.`,
           `State fees change: with effect from tax year 2026, Delaware has raised the annual LLC tax from $300 to ${STAAT_EN.delaware.jahr}.`,
           // Via the fee calculator we form in Delaware; Florida or Wyoming is agreed in a call (as on the state pages).
-          "We form in Delaware, Florida or Wyoming. In the fee calculator, Delaware is the state provided for; we agree any other state with you in a call. Delaware is familiar to banks and investors.",
+          "We form in Delaware, Florida or Wyoming. You choose the state in your assessment. Delaware is familiar to banks and investors.",
         ],
       },
       { typ: "pakete", id: "mandat", h2: P.karteH2, lead: "The fee calculator shows the schedule of fees for your funding target." },

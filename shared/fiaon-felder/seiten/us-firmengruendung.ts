@@ -15,7 +15,7 @@ const s: FeldSeite = {
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "Ihre US-Gesellschaft entsteht bei einer Behörde, die Sie nie betreten müssen. Wir reichen die Gründung dort für Sie ein, mit vollständigen Unterlagen.", dazu: "Kein Wohnsitz, kein Mindestkapital, kein Notartermin. Dafür Fristen, Formulare und Bürozeiten in einer anderen Zeitzone." },
-    { art: "werkzeug", ton: "tiefe", h2: "Delaware, Florida oder Wyoming.", lead: "Der Bundesstaat bestimmt Gebühren und Fristen. Er prägt auch, wie Banken Ihre Gesellschaft einschätzen. Zwei Angaben genügen, um die Unterschiede zu sehen.", hinweis: "Gebühren der Staaten in US-Dollar, Stand Dezember 2026. Die Wahl treffen Sie: Für Delaware fordern Sie Ihr Angebot direkt hier an, Florida und Wyoming besprechen wir vorher mit Ihnen.", klartext: "Delaware: 110 US-$ Gründungsgebühr, 400 US-$ Jahressteuer (Annual Tax) zum 1. Juni, mit Express in der Regel nach ein bis zwei Werktagen eingetragen, Banken und Investoren vertraut. Florida: 125 US-$ Gründungsgebühr, 138,75 US-$ Jahresbericht (Annual Report) bis 1. Mai, Eintragung derzeit oft nach rund zwei Wochen, naheliegend für Geschäft in Florida. Wyoming: 100 US-$ Gründungsgebühr, mindestens 60 US-$ im Jahr, oft am selben Tag eingetragen, Gesellschafter stehen nicht im öffentlichen Register." },
+    { art: "werkzeug", ton: "tiefe", h2: "Delaware, Florida oder Wyoming.", lead: "Der Bundesstaat bestimmt Gebühren und Fristen. Er prägt auch, wie Banken Ihre Gesellschaft einschätzen. Zwei Angaben genügen, um die Unterschiede zu sehen.", hinweis: "Gebühren der Staaten in US-Dollar, Stand Dezember 2026. Die Wahl treffen Sie: Auf Ihrer Prüfungsseite wählen Sie zwischen allen dreien.", klartext: "Delaware: 110 US-$ Gründungsgebühr, 400 US-$ Jahressteuer (Annual Tax) zum 1. Juni, mit Express in der Regel nach ein bis zwei Werktagen eingetragen, Banken und Investoren vertraut. Florida: 125 US-$ Gründungsgebühr, 138,75 US-$ Jahresbericht (Annual Report) bis 1. Mai, Eintragung derzeit oft nach rund zwei Wochen, naheliegend für Geschäft in Florida. Wyoming: 100 US-$ Gründungsgebühr, mindestens 60 US-$ im Jahr, oft am selben Tag eingetragen, Gesellschafter stehen nicht im öffentlichen Register." },
     {
       art: "exponat", ton: "nacht", form: "stapel", bild: "tisch", auge: "Die Gründungsakte", h2: "Die Unterlagen Ihrer neuen Gesellschaft.",
       lead: "Banken, Zahlungsdienste und Vertragspartner fragen in den USA nach denselben Papieren. Sie stehen in Ihrem Klientenbereich, sobald sie vorliegen.",
@@ -41,7 +41,7 @@ const s: FeldSeite = {
     {
       art: "weg", ton: "nacht", form: "klebend", h2: "Vom Namen bis zur Steuernummer.", lead: "Sie sehen jeden Stand in Ihrem Klientenbereich. Fragen beantwortet eine Person, die Ihr Vorhaben von Anfang an kennt.",
       schritte: [
-        { titel: "Angebot und Vertrag", zeit: "Zu Beginn", text: "Sie fordern Ihr Angebot an, lesen den vollständigen Vertrag und unterzeichnen online. Wir beginnen nach Eingang Ihrer Zahlung.", bild: "mappe" },
+        { titel: "Prüfung und Vertrag", zeit: "Zu Beginn", text: "Sie starten Ihre Prüfung, lesen den vollständigen Vertrag und unterzeichnen online. Wir beginnen nach Eingang Ihrer Zahlung.", bild: "mappe" },
         { titel: "Name und Reisepass", zeit: "Ihre Angaben", text: "Sie nennen drei Wunschnamen und laden Ihren Reisepass hoch. Wir sehen im Register des Staats nach, ob der erste Name frei ist.", bild: "reisepass" },
         { titel: "Anmeldung beim Bundesstaat", zeit: "Beim Staat", text: "Wir reichen die Gründung über unsere Partner in den USA ein, Staatsgebühr enthalten. Delaware bietet einen Express an, Florida nicht.", bild: "schalter" },
         { titel: "Operating Agreement und Adresse", zeit: "Nach der Eintragung", text: "Sie erhalten Gesellschaftsvertrag, Registered Agent, US-Geschäftsadresse und Telefonnummer. Jede Unterlage kommt unterschriftsreif.", bild: "siegel" },
@@ -77,7 +77,7 @@ const s: FeldSeite = {
     },
     {
       art: "umfang", h2: "Gründung und erstes Jahr in einem Mandat.",
-      text: "Ihr persönliches Angebot enthält Leistungen, Honorar und den vollständigen Vertrag, bevor Sie unterzeichnen.",
+      text: "Ihre Prüfungsseite zeigt Leistungen, Honorar und den vollständigen Vertrag, bevor Sie unterzeichnen.",
       stufen: [{ name: "Gründung und erstes Jahr", text: "Staatsgebühr, Registered Agent, Adresse und Telefon sind enthalten." }, { name: "Jahresbetreuung", text: "Ab dem zweiten Jahr auf Wunsch. Sie verlängert sich nicht von selbst." }],
       enthalten: ["Anmeldung beim Bundesstaat mit Staatsgebühr", "Operating Agreement und Gründungsunterlagen", "Anträge für EIN und, nach dem ITIN-Check, ITIN", "Registered Agent, US-Geschäftsadresse und US-Telefonnummer", "Antrag auf ein Geschäftskonto, vollständig vorbereitet", "Erste jährliche US-Meldung durch einen US-Steuerberater (CPA)", "Pflichtenkalender und erste Jahresmeldung beim Staat"],
       nicht: ["Gebühren und Zinsen von Banken und Kartenanbietern", "Steuern in den USA und im Wohnsitzland", "Vorrangige Bearbeitung (Fast-Track), auf Wunsch", "Eine zweite Registrierung in einem weiteren Bundesstaat"],
@@ -103,6 +103,6 @@ const s: FeldSeite = {
     },
   ],
   verwandt: ["firmenkarten-kapital", "us-pflichten", "us-marke"],
-  schluss: { h2: "Den Namen haben Sie vielleicht schon.", text: "Fordern Sie Ihr persönliches Angebot an. Darin stehen Bundesstaat, Leistungen, Honorar und der vollständige Vertrag.", bild: "einfahrt" },
+  schluss: { h2: "Den Namen haben Sie vielleicht schon.", text: "Starten Sie Ihre Prüfung. Dort stehen Bundesstaat, Leistungen, Honorar und der vollständige Vertrag.", bild: "einfahrt" },
 };
 export default s;

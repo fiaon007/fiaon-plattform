@@ -509,7 +509,7 @@ abschnitt("A10 E-556 (08.12.2026): die Gesprächsperson — feste Sätze, Auftra
   const wCh = wissen(ein(null, "CH"));
   ok(!/Konto|Konten|Karte/i.test(wCh) && wCh.includes(weitererSatz("KONTO-CH")) && wCh.includes(festerSatz("S12")) && wCh.includes(festerSatz("S7")), "Auftrag Schweiz: ohne Konto und Karte, mit KONTO-CH, S12 und S7");
   const wDe = wissen(ein(null, "DE"));
-  ok(wDe.includes(festerSatz("S2")) && wDe.includes(festerSatz("S12")) && wDe.includes(`${festerSatz("S7")} ${GZ.de.mittel[0]}`) && wDe.includes("Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an.")
+  ok(wDe.includes(festerSatz("S2")) && wDe.includes(festerSatz("S12")) && wDe.includes(`${festerSatz("S7")} ${GZ.de.mittel[0]}`) && wDe.includes("Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner.")
     && wDe.includes(weitererSatz("UEBERGANG-EINREICHUNG")) && wDe.includes(`Fast-Track auf Wunsch: ${SB.de.fastTrack}`) && wDe.includes(festerSatz("S10")), "Auftrag Deutschland: S2, S12, S7 mit Frist-Zeile, Honorarrechner, Einreichung über Partner, Fast-Track, S10");
   ok(!/Kein Abo, keine Abbuchung/.test(ein(null, "DE")) && ein(null, "DE").includes("Sie zahlen per Rechnung und Überweisung an die FIAON LTD."), "Zahlung: nur der erste Satz (kein „Kein Abo, keine Abbuchung“)");
   ok(!/fiaon\.com\/business\/start|\/start\b/.test(wDe), "Honorarrechner nur „auf fiaon.com“ — die Business-Wand sperrt „/start“ als Privat-Link");
@@ -811,15 +811,15 @@ abschnitt("A11 E-556 Runde 2 (N4a): englische Fassungen der festen Sätze (K10),
   for (const land of ["DE", "CH"] as const) for (const s of ["de", "en"] as const) {
     const f = MB.mbFakten(land, null, s);
     const zeile = f.find((x) => x.includes("Danach prüft unser Compliance-Team")) ?? "";
-    ok(zeile.includes("Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie. Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung"),
-      `K17 ${land} ${s}: „Ihr Angebot liegt für Sie bereit …“ steht direkt vor „Danach prüft …“ (das „Danach“ meint die Unterschrift)`);
+    ok(zeile.includes("Ihre Prüfung liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie. Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung"),
+      `K17 ${land} ${s}: „Ihre Prüfung liegt für Sie bereit …“ steht direkt vor „Danach prüft …“ (das „Danach“ meint die Unterschrift)`);
     ok(!f.some((x) => /^Danach prüft/.test(x)) && !/(?:an|uns)\.\s+Danach prüft/.test(f.join(" ")), `K17 ${land} ${s}: „Danach prüft …“ folgt nie mehr auf „… fordern Sie an“ oder die Delaware-Zeile`);
-    ok(f.some((x) => x.startsWith("Der Weg zum Angebot — nur mit Kapital unter 1 Mio. US-Dollar: Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an.")), `K17 ${land} ${s}: Honorarrechner nur mit Kapital unter 1 Mio. US-Dollar`);
-    ok(f.some((x) => x.endsWith("Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; Ihr Angebot dazu erhalten Sie persönlich.")), `K17 ${land} ${s}: Sonderweg „ohne Kapital“ (Angebot persönlich, nicht aus dem Honorarrechner)`);
+    ok(f.some((x) => x.startsWith("Der Weg zur Prüfung — nur mit Kapital unter 1 Mio. US-Dollar: Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner.")), `K17 ${land} ${s}: Honorarrechner nur mit Kapital unter 1 Mio. US-Dollar`);
+    ok(f.some((x) => x.endsWith("Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; wir melden uns persönlich bei Ihnen.")), `K17 ${land} ${s}: Sonderweg „ohne Kapital“ (persönlich, nicht aus dem Honorarrechner)`);
     // E-556 Runde 3 (T2-11): die Grenze wie der Team-Leitfaden getrennt — vorher „… nur „auf fiaon.com“ — und nur, wenn er mit Kapital
     // unter 1 Mio. US-Dollar gründen will“ (widersprach dem Musterdialog „Was kostet das?“, der jedem aus DE/CH den Honorarrechner nennt).
     ok(MB.mbGrenzen(land, s).some((g) => g.includes("Den Honorarrechner nennst du nur „auf fiaon.com“, nie mit einem Pfad.")
-      && g.includes("Den Weg zum Angebot über den Honorarrechner nennst du nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will; sonst gilt der persönliche Weg")), `K17/T2-11 ${land} ${s}: Grenze zum Honorarrechner mit der Weiche`);
+      && g.includes("Den Weg zur Prüfung über den Honorarrechner nennst du nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will; sonst gilt der persönliche Weg")), `K17/T2-11 ${land} ${s}: Grenze zum Honorarrechner mit der Weiche`);
   }
   for (const land of ["AT", null, "ANDERES"] as const) for (const s of ["de", "en"] as const) for (const gp of PERSONEN) {
     const t = [...MB.mbFakten(land, gp, s), ...MB.mbMuster(land, s).map((x) => x.mara)].join("\n");

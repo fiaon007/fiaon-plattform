@@ -206,7 +206,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "fiaon", h2: "Was FIAON Global übernimmt",
       absaetze: [
-        "FIAON Global arbeitet nach einem Grundsatz: ein Mandat, ein Vertrag, ein fester Ansprechpartner. Ihr Ansprechpartner führt Ihr Mandat vom Angebot bis zum letzten Schritt. Jede Unterlage legen wir Ihnen unterschriftsreif vor. Den Stand zeigt Ihr Portal.",
+        "FIAON Global arbeitet nach einem Grundsatz: ein Mandat, ein Vertrag, ein fester Ansprechpartner. Ihr Ansprechpartner führt Ihr Mandat von der Prüfung bis zum letzten Schritt. Jede Unterlage legen wir Ihnen unterschriftsreif vor. Den Stand zeigt Ihr Portal.",
         `Die EIN Ihrer Gesellschaft beantragen wir mit dem Formular SS-4. ${weitererSatz("UEBERGANG-ITIN")} ${PASS_WEG}`,
         `Zu Konten und Karten: ${satz("S2")} Jede Angabe in einem Antrag bleibt Ihre eigene. Name, Anschrift und Telefonnummer stehen in jedem Formular in derselben Schreibweise. ${beleg("keinZugriff")}`,
         `Zur Finanzierung: ${satz("S9")} ${satz("S7")}`,
@@ -234,8 +234,8 @@ export const SEITE: GlobalSeite = {
       typ: "etappen", id: "auftrag", h2: "Ihr Mandat beginnt",
       lead: "Bevor der erste der sechs Schritte beginnt, liegen vier Dinge vor.",
       etappen: [
-        { titel: "Ihr Angebot", text: "Sie fordern es im Honorarrechner an oder vereinbaren zuerst ein Gespräch: dreißig Minuten, kostenfrei." },
-        { titel: "Ihre Unterschrift", text: `Sie lesen Ihren vollständigen Vertrag in Ihrem persönlichen Angebot, wählen den Namen Ihrer Gesellschaft und unterzeichnen online. Vertragspartner ist die ${F.name}, London.` },
+        { titel: "Ihre Prüfung", text: "Sie starten sie im Honorarrechner oder vereinbaren zuerst ein Gespräch: dreißig Minuten, kostenfrei." },
+        { titel: "Ihre Unterschrift", text: `Sie lesen Ihren vollständigen Vertrag auf Ihrer Prüfungsseite, wählen den Namen Ihrer Gesellschaft und unterzeichnen online. Vertragspartner ist die ${F.name}, London.` },
         { titel: "Ihre Rechnung", text: `Vertrag und Rechnung erhalten Sie per E-Mail, dazu den Zugang zu Ihrem Portal. ${weitererSatz("ZAHLUNG")}` },
         { titel: "Ihr Reisepass", text: "Sie laden ihn nach der Unterschrift hoch. Nach Eingang Ihrer Zahlung und Ihres Reisepasses beginnen wir." },
       ],
@@ -248,8 +248,8 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `der Vertragspartner im Register: ${F.name}, Companies House Nr. ${F.companyNo}, Eintrag vom 3. Juli 2026, Sitz ${F.strasse} in London — öffentlich einsehbar`,
         `die Geschäftsführung: Director ist ${F.director}, im selben Register geführt`,
-        "der Vertrag: Sie lesen ihn vollständig in Ihrem persönlichen Angebot, bevor Sie unterzeichnen — auf Deutsch",
-        "das Honorar: Es steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen",
+        "der Vertrag: Sie lesen ihn vollständig auf Ihrer Prüfungsseite, bevor Sie unterzeichnen — auf Deutsch",
+        "das Honorar: Es steht als Betrag auf Ihrer Prüfungsseite, bevor Sie unterzeichnen",
         `die Zahlung: ${beleg("zahlung")}`,
         "die Zuständigkeiten: Wer was übernimmt, steht auf dieser Seite und in Ihrem Vertrag",
       ],

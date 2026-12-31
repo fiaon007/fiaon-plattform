@@ -68,7 +68,7 @@ export const KOSTEN: GlobalSeite[] = [
       ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; die Anträge bei Institut und Kartenherausgeber stellen Sie selbst"],
       ["Ihre Wahl", "Bundesstaat, Name und Kapitalrahmen"],
       ["Erstattung", WENN_ES_AUSBLEIBT],
-      ["Endpreise", "Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen"],
+      ["Endpreise", "Alle Beträge sind Endpreise und stehen auf Ihrer Prüfungsseite, bevor Sie unterzeichnen"],
     ],
     kurz: `Beim Bundesstaat kostet die Gründung einer US-LLC ${STAAT.wyoming.gruendung} (Wyoming) bis ${STAAT.florida.gruendung} (Florida); EIN und ITIN erteilt die US-Steuerbehörde IRS ohne Gebühr. ${S12}`,
     bloecke: [
@@ -172,7 +172,7 @@ export const KOSTEN: GlobalSeite[] = [
           `Für eine versäumte Form 5472 kann die US-Steuerbehörde IRS eine Strafe von ${IRS.strafe5472} festsetzen.`,
           `Gebühren der Staaten ändern sich: Delaware hat die Jahressteuer der LLC ab dem Steuerjahr 2026 von 300 $ auf ${STAAT.delaware.jahr} angehoben.`,
           // Über den Honorarrechner wird in Delaware gegründet; Florida oder Wyoming werden im Gespräch abgestimmt (wie auf den Staatsseiten).
-          "Wir gründen in Delaware, Florida oder Wyoming. Im Honorarrechner ist Delaware als Bundesstaat vorgesehen; einen anderen Staat stimmen wir im Gespräch mit Ihnen ab. Banken und Investoren ist Delaware vertraut.",
+          "Wir gründen in Delaware, Florida oder Wyoming. Den Staat wählen Sie in Ihrer Prüfung. Banken und Investoren ist Delaware vertraut.",
         ],
       },
       { typ: "pakete", id: "mandat", h2: P.karteH2, lead: "Ihre Honorarübersicht für Ihren Kapitalrahmen zeigt der Honorarrechner." },

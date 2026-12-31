@@ -132,7 +132,7 @@ export const STAATEN: GlobalSeite[] = [
           `Unabhängig vom Staat verlangt die IRS jährlich Form 5472 mit Form 1120; bei Versäumnis drohen ${IRS.strafe5472}.`,
         ],
       },
-      { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${GRUENDUNG} ${IHR_TEIL} Im Honorarrechner ist Delaware als Bundesstaat vorgesehen; eine Gründung in Florida stimmen wir im Gespräch mit Ihnen ab.`, paket: "global_struktur" },
+      { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${GRUENDUNG} ${IHR_TEIL} Florida wählen Sie in Ihrer Prüfung als Bundesstaat.`, paket: "global_struktur" },
     ],
     fragen: [
       { f: "Was kostet eine LLC in Florida?", a: `Die Gründung kostet beim Staat ${STAAT.florida.gruendung}, der jährliche Annual Report ${STAAT.florida.jahr}. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },
@@ -286,7 +286,7 @@ export const STAATEN: GlobalSeite[] = [
           `Unabhängig vom Staat verlangt die IRS jährlich Form 5472 mit Form 1120; bei Versäumnis drohen ${IRS.strafe5472}.`,
         ],
       },
-      { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${GRUENDUNG} ${IHR_TEIL} Im Honorarrechner ist Delaware als Bundesstaat vorgesehen; eine Gründung in Wyoming stimmen wir im Gespräch mit Ihnen ab.`, paket: "global_struktur" },
+      { typ: "paket", id: "mandat", h2: KARTE_H2, lead: `${GRUENDUNG} ${IHR_TEIL} Wyoming wählen Sie in Ihrer Prüfung als Bundesstaat.`, paket: "global_struktur" },
     ],
     fragen: [
       { f: "Was kostet eine LLC in Wyoming?", a: `Die Gründung kostet beim Staat ${STAAT.wyoming.gruendung}, der jährliche Annual Report ${STAAT.wyoming.jahr} License Tax. ${STAAT_ENTHALTEN} ${HONORAR_VORAB}` },

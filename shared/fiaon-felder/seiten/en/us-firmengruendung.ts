@@ -15,7 +15,7 @@ const s: FeldSeite = {
   },
   abschnitte: [
     { art: "satz", ton: "nacht", text: "Your US company comes into being at an authority you never have to visit. We file the formation there for you, with complete documents.", dazu: "No residence, no minimum capital, no notary appointment. Instead: deadlines, forms and office hours in another time zone." },
-    { art: "werkzeug", ton: "tiefe", h2: "Delaware, Florida or Wyoming.", lead: "The state sets the fees and the deadlines. It also shapes how banks assess your company. Two answers are enough to see the differences.", hinweis: "State fees in US dollars, as at December 2026. The choice is yours: for Delaware you request your proposal right here; for Florida and Wyoming we speak with you first.", klartext: "Delaware: US$110 formation fee, US$400 annual tax due on 1 June, with the express service generally registered after one to two working days, familiar to banks and investors. Florida: US$125 formation fee, US$138.75 annual report by 1 May, registration at present often after about two weeks, the natural choice for business in Florida. Wyoming: US$100 formation fee, at least US$60 a year, often registered the same day, members are not listed in the public register." },
+    { art: "werkzeug", ton: "tiefe", h2: "Delaware, Florida or Wyoming.", lead: "The state sets the fees and the deadlines. It also shapes how banks assess your company. Two answers are enough to see the differences.", hinweis: "State fees in US dollars, as at December 2026. The choice is yours: you choose between all three on your assessment page.", klartext: "Delaware: US$110 formation fee, US$400 annual tax due on 1 June, with the express service generally registered after one to two working days, familiar to banks and investors. Florida: US$125 formation fee, US$138.75 annual report by 1 May, registration at present often after about two weeks, the natural choice for business in Florida. Wyoming: US$100 formation fee, at least US$60 a year, often registered the same day, members are not listed in the public register." },
     {
       art: "exponat", ton: "nacht", form: "stapel", bild: "tisch", auge: "The formation file", h2: "The documents of your new company.",
       lead: "Banks, payment services and contracting parties in the US ask for the same papers. They are in your client area as soon as they have been issued.",
@@ -41,7 +41,7 @@ const s: FeldSeite = {
     {
       art: "weg", ton: "nacht", form: "klebend", h2: "From the name to the tax number.", lead: "You see each status in your client area. Questions are answered by one person who has known your project from the start.",
       schritte: [
-        { titel: "Proposal and agreement", zeit: "At the start", text: "You request your proposal, read the full agreement and sign online. We begin once your payment has arrived.", bild: "mappe" },
+        { titel: "Assessment and agreement", zeit: "At the start", text: "You start your assessment, read the full agreement and sign online. We begin once your payment has arrived.", bild: "mappe" },
         { titel: "Name and passport", zeit: "Your details", text: "You give us three preferred names and upload your passport. We check in the state register whether the first name can still be taken.", bild: "reisepass" },
         { titel: "Filing with the state", zeit: "At the state", text: "We file the formation through our partners in the US, state fee included. Delaware has an express service, Florida does not.", bild: "schalter" },
         { titel: "Operating agreement and address", zeit: "After registration", text: "You receive the operating agreement, registered agent, US business address and telephone number. Every document arrives ready for your signature.", bild: "siegel" },
@@ -77,7 +77,7 @@ const s: FeldSeite = {
     },
     {
       art: "umfang", h2: "Formation and first year in one engagement.",
-      text: "Your personal proposal sets out services, fee and the full agreement before you sign.",
+      text: "Your assessment page sets out services, fee and the full agreement before you sign.",
       stufen: [{ name: "Formation and first year", text: "State fee, registered agent, address and telephone are included." }, { name: "Annual administration", text: "From the second year, on request. It does not renew automatically." }],
       enthalten: ["Filing with the state, including the state fee", "Operating agreement and formation documents", "Applications for the EIN and, after the ITIN check, the ITIN", "Registered agent, US business address and US telephone number", "Application for a business account, prepared in full", "First annual US filing by a US accountant (CPA)", "Compliance calendar and first annual report to the state"],
       nicht: ["Fees and interest charged by banks and card providers", "Taxes in the US and in your country of residence", "Priority handling, on request", "A second registration in a further state"],
@@ -103,6 +103,6 @@ const s: FeldSeite = {
     },
   ],
   verwandt: ["firmenkarten-kapital", "us-pflichten", "us-marke"],
-  schluss: { h2: "Perhaps you already have the name.", text: "Request your personal proposal. It sets out the state, the services, the fee and the full agreement.", bild: "einfahrt" },
+  schluss: { h2: "Perhaps you already have the name.", text: "Start your assessment. It sets out the state, the services, the fee and the full agreement.", bild: "einfahrt" },
 };
 export default s;

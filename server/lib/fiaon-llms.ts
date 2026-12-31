@@ -178,7 +178,7 @@ export function llmsTxt(): string {
     ...V.produkt.bereiche.map((b) => `- ${b.titel}: ${b.zeile}`),
     `- ${EIN_PRODUKT.de.geldZurueck}`,
     // 29.10.2026 (E-461): Die Übersicht von FIAON Global ist die Startseite fiaon.com/ (vorher /business, leitet per 301).
-    // E-510: Die Handlung heißt überall „Angebot anfordern“ (vorher „Angebot selbst zusammenstellen“); sie führt zum Honorarrechner.
+    // E-510: Die Handlung heißt überall „Prüfung starten“ (E-679; vorher „Angebot anfordern“); sie führt zum Honorarrechner.
     `- ${V.buehne.knopf}: ${SEO_BASIS}/business/start · Übersicht: ${SEO_BASIS}/ · English: ${SEO_BASIS}/en`,
     "",
     ...gruppe("Leistungen", art("leistung")),

@@ -93,7 +93,7 @@ ok(/const ANWEISUNG_STIL = \{ fontStyle: "italic", opacity: \.82 \} as const;/.t
 ok(/>Honorarrechner-Link kopieren<\/button>/.test(box), "… und mit dem Knopf „Honorarrechner-Link kopieren“");
 const aktionen = seite.split('<div className="fk-aktionen">')[1]?.split("</div>")[0] ?? "";
 ok(/"Info-Mail senden"/.test(aktionen) && /"Angebot gemeinsam öffnen"/.test(aktionen) && />Honorarrechner-Link kopieren<\/button>/.test(aktionen), "Aktionsleiste: „Info-Mail senden“, „Angebot gemeinsam öffnen“, „Honorarrechner-Link kopieren“");
-const TITEL_RECHNER = "Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Angebot anfordern.";
+const TITEL_RECHNER = "Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Prüfung starten.";
 ok((seite.match(new RegExp(`title="${TITEL_RECHNER.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`, "g")) ?? []).length === 2, "Titel am Honorarrechner-Knopf (Leiste und Box) wie im Bauplan");
 const kopieren = seite.split("const honorarrechnerKopieren = async () => {")[1]?.split("\n  };\n")[0] ?? "";
 ok(/const link = honorarrechnerUrl\(lead\?\.englisch \? "en" : "de"\);/.test(kopieren) && /navigator\.clipboard\.writeText\(link\)/.test(kopieren), "kopiert honorarrechnerUrl(lead?.englisch ? \"en\" : \"de\")");
@@ -321,7 +321,7 @@ titel("H  Die Info-Mail, wie die Route sie baut (erfundene Firmen, *.example)");
   }
   // E-556 Runde 2 (Fund K20): nach „macht den Antrag“ (Art „erreicht“, angebot: true) — dieselben Wände, dazu der Weg zum Angebot
   // nur für Deutschland und die Schweiz.
-  const WEG = "Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. Ihr Honorar sehen Sie, bevor Sie sich festlegen:";
+  const WEG = "Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner. Ihr Honorar sehen Sie, bevor Sie sich festlegen:";
   for (const f of faelle) for (const lage of lagen) {
     const land = V.infoMailLand(f.telefon, f.email);
     const { betreff, text } = V.globalInfoMail({ ansprechpartner: "Erika Beispiel", firma: "Beispiel Handel GmbH", agentName: "Max Muster", art: "erreicht", land,
@@ -495,7 +495,7 @@ titel("K  E-556 Runde 3 (Teil A): keine Kaltakquise-Mail nach Österreich, die F
     [true, false, false, false, false, false], "K2-8: mit Kapital ja · ohne Kapital, ohne Antworten (Website), ab 1 Mio. US-$ und mit bestehender US-Gesellschaft nein");
     // Was dann in der Mail steht: mit `angebot` der Weg zum Angebot, ohne der Hinweis „Ihr Honorar sehen Sie vorab …“ — beides mit dem Link.
     const text = (angebot: boolean) => V.globalInfoMail({ firma: "Beispiel Handel GmbH", agentName: "Max Muster", art: "erreicht", land: "DE", lead: { link: "https://fiaon.com/g/AbCdEfGh23", gespraechMit: "Erika Beispiel aus unserem Team", angebot } }).text;
-    ok(text(true).includes("Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an.") && !text(false).includes("Ihr persönliches Angebot fordern Sie")
+    ok(text(true).includes("Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner.") && !text(false).includes("Ihre persönliche Prüfung starten Sie")
       && text(false).includes(`Ihr Honorar sehen Sie vorab im Honorarrechner auf fiaon.com, bevor Sie sich festlegen:\n${V.honorarrechnerUrl("de")}`),
       "K2-8: ohne passende Antworten bleibt „Ihr Honorar sehen Sie vorab im Honorarrechner …“ — den Weg legt die Gesprächsperson fest");
   }

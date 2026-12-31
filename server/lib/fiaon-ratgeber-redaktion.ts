@@ -369,7 +369,7 @@ export function linkZiele(b: Bereich): LinkZiel[] {
       // E-509 (12.11.2026): ein Produkt — die Startseite zeigt das eine Mandat, /business/start ist der Honorarrechner
       // (vorher: „vier Pakete mit Festpreis“ und „Den Auftrag in vier Schritten erteilen“).
       .concat([{ pfad: "/", titel: "FIAON Global — Leistung, Preis und Erstgespräch", text: "Die Startseite von FIAON Global: ein Mandat (US-Gesellschaft mit aktiver Betreuung), „Erst sprechen“ (/#gespraech)." },
-        { pfad: "/business/start", titel: "Angebot zusammenstellen", text: "Der Honorarrechner: Schwerpunkte und Kapitalrahmen wählen, Preis sehen, online unterschreiben." }]);
+        { pfad: "/business/start", titel: "Prüfung starten", text: "Der Honorarrechner: Schwerpunkte und Kapitalrahmen wählen, Honorar sehen, Prüfung starten." }]);
   }
   return PRIVAT_PFADE.map((p) => SEO_SEITEN[p]).filter(Boolean).map((s) => ({ pfad: s.pfad, titel: s.h1, text: s.beschreibung }));
 }

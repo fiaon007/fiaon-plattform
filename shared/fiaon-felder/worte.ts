@@ -5,7 +5,7 @@ import type { FeldSprache } from "./pfade";
 
 const de = {
   leistungen: "Leistungen", schliessen: "Schließen", menue: "Alle Leistungen", marke: "FIAON Global, zur Startseite",
-  handlung: { gespraech: { titel: "Gespräch vereinbaren", zeile: "Dreißig Minuten mit uns. Kostenfrei." }, angebot: { titel: "Angebot anfordern", zeile: "Ihr Honorar, Ihr Vertrag, online\u00a0lesbar." } },
+  handlung: { gespraech: { titel: "Gespräch vereinbaren", zeile: "Dreißig Minuten mit uns. Kostenfrei." }, angebot: { titel: "Prüfung starten", zeile: "US-Gesellschaft und Kapital, online in\u00a0wenigen\u00a0Minuten." } },
   ansehen: "Leistung ansehen", alle: "Alle Leistungen", passt: "Das passt dazu.", quellen: "Quellen dieser Seite, Stand Dezember 2026",
   enthalten: "Enthalten", nichtEnthalten: "Nicht enthalten", filtern: "Aufgaben filtern", aufgabe: ["Aufgabe", "Aufgaben"] as [string, string], sie: "Sie",
   weiter: "Weiter", zurueck: "Zurück", werkzeugFolgt: "Werkzeug folgt.", muster: "Muster", erfunden: "Erfundene Angaben", ampel: { gruen: "unauffällig", gelb: "klären", rot: "kritisch" } as Record<"gruen" | "gelb" | "rot", string>,
@@ -47,7 +47,7 @@ const de = {
 };
 const en: typeof de = {
   leistungen: "Services", schliessen: "Close", menue: "All services", marke: "FIAON Global, to the home page",
-  handlung: { gespraech: { titel: "Arrange a call", zeile: "Thirty minutes with us. Free\u00a0of\u00a0charge." }, angebot: { titel: "Request your proposal", zeile: "Fee and contract, readable\u00a0online." } },
+  handlung: { gespraech: { titel: "Arrange a call", zeile: "Thirty minutes with us. Free\u00a0of\u00a0charge." }, angebot: { titel: "Start your assessment", zeile: "US company and capital, online in\u00a0a\u00a0few\u00a0minutes." } },
   ansehen: "View service", alle: "All services", passt: "Closely related.", quellen: "Sources for this page, as at December 2026",
   enthalten: "Included", nichtEnthalten: "Not included", filtern: "Filter tasks", aufgabe: ["task", "tasks"], sie: "You",
   weiter: "Next", zurueck: "Back", werkzeugFolgt: "Tool to follow.", muster: "Sample", erfunden: "Invented details", ampel: { gruen: "clear", gelb: "to clarify", rot: "critical" },

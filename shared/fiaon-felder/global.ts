@@ -25,7 +25,7 @@ const WORT = {
     enthalten: "Enthalten", nicht: "Nicht enthalten", quelle: "Quelle", werkzeug: "Zum Ausprobieren",
   },
   en: {
-    feld: "Field", ergebnis: "Result", beginn: "First step", gespraech: "Initial call, thirty minutes, free of charge", angebot: "Your personal proposal, readable online",
+    feld: "Field", ergebnis: "Result", beginn: "First step", gespraech: "Initial call, thirty minutes, free of charge", angebot: "Your personal assessment, online",
     enthalten: "Included", nicht: "Not included", quelle: "Source", werkzeug: "To try",
   },
 } as const;

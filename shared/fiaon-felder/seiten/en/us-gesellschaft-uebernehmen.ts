@@ -79,7 +79,7 @@ const s: FeldSeite = {
     },
     {
       art: "umfang", h2: "Takeover and administration.",
-      text: "You receive your proposal once we know where the company stands. If a plain handover is enough, it says so too.",
+      text: "You enter your company in the assessment. Scope and fee are shown there before you sign.",
       stufen: [{ name: "Takeover", text: "Condition report, applications to the state, changes at the IRS, complete file." }, { name: "Annual administration afterwards", text: "State fee, registered agent and the annual US filing. Does not renew automatically." }],
       enthalten: ["Condition report with traffic light and sequence", "Change of registered agent", "Reinstatement or missing annual reports", "Form 8822-B to the IRS", "Digital file and deadline calendar"],
       nicht: ["Fees and taxes in arrears to the state", "The US accountant’s filings for earlier years, with a proposal of their own", "Penalties imposed by the authorities", "Tax return in your country of residence"],

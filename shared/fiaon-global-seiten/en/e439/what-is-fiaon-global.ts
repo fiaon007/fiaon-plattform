@@ -195,7 +195,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "fiaon", h2: "What FIAON Global handles",
       absaetze: [
-        "FIAON Global works on one principle: one engagement, one agreement, one dedicated contact. Your contact leads your engagement from the proposal to the last step. We present every document ready for your signature. Your portal shows the current status.",
+        "FIAON Global works on one principle: one engagement, one agreement, one dedicated contact. Your contact leads your engagement from the assessment to the last step. We present every document ready for your signature. Your portal shows the current status.",
         `We apply for your company’s EIN on Form SS-4. ${weitererSatz("UEBERGANG-ITIN", "en")} ${PASS_WEG}`,
         `On accounts and cards: ${satz("S2", "en")} Every statement in an application remains your own. Name, address and telephone number are spelt the same way on every form. ${beleg("keinZugriff", "en")}`,
         `On financing: ${satz("S9", "en")} ${satz("S7", "en")}`,
@@ -223,8 +223,8 @@ export const SEITE: GlobalSeite = {
       typ: "etappen", id: "auftrag", h2: "Your engagement begins",
       lead: "Four things are in place before the first of the six steps begins.",
       etappen: [
-        { titel: "Your proposal", text: "You request it in the fee calculator or arrange a call first: thirty minutes, free of charge." },
-        { titel: "Your signature", text: `You read your complete agreement in your personal proposal, choose the name of your company and sign online. The agreement is in German; your contracting party is ${F.name}, London.` },
+        { titel: "Your assessment", text: "You start it in the fee calculator or arrange a call first: thirty minutes, free of charge." },
+        { titel: "Your signature", text: `You read your complete agreement on your assessment page, choose the name of your company and sign online. The agreement is in German; your contracting party is ${F.name}, London.` },
         { titel: "Your invoice", text: `You receive the agreement and the invoice by email, together with access to your portal. ${weitererSatz("ZAHLUNG", "en")}` },
         { titel: "Your passport", text: "You upload it once you have signed. We begin once your payment and your passport have been received." },
       ],
@@ -237,8 +237,8 @@ export const SEITE: GlobalSeite = {
       punkte: [
         `the contracting party in the register: ${F.name}, Companies House, company number ${F.companyNo}, incorporated on 3 July 2026, registered office at ${F.strasse} in London — open to public inspection`,
         `the management: the Director is ${F.director}, entered in the same register`,
-        "the agreement: you read it in full in your personal proposal before you sign; it is in German",
-        "the fees: they are stated as amounts in your proposal before you sign",
+        "the agreement: you read it in full on your assessment page before you sign; it is in German",
+        "the fees: they are stated as amounts on your assessment page before you sign",
         `the payment: ${beleg("zahlung", "en")}`,
         "the responsibilities: this page and your agreement state who does what",
       ],

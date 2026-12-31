@@ -117,9 +117,9 @@ for (const pfad of [...GLOBAL_SEITEN.map((s) => s.pfad), ...GLOBAL_SEITEN_EN.map
   };
   // Seiten, die routes.ts über den Fang-alles-Handler ausliefert (GET, bekannte Adresse).
   const links: [string, string | undefined, RegExp][] = [
-    [`/business/angebot/${TOKEN}`, "global", /^Ihr persönliches Angebot — FIAON Global$/],
-    [`/business/angebot/${TOKEN}/`, "global", /^Ihr persönliches Angebot — FIAON Global$/],
-    [`/business/angebot/${TOKEN}/bestehende-gesellschaft`, "global", /^Ihr persönliches Angebot — FIAON Global$/],
+    [`/business/angebot/${TOKEN}`, "global", /^Ihre persönliche Seite — FIAON Global$/],
+    [`/business/angebot/${TOKEN}/`, "global", /^Ihre persönliche Seite — FIAON Global$/],
+    [`/business/angebot/${TOKEN}/bestehende-gesellschaft`, "global", /^Ihre persönliche Seite — FIAON Global$/],
     ["/business/gruendung/16-n0n5np4w-0123456789abcdef0123456789abcdef", "global", /^Gründung Ihrer US-Gesellschaft — FIAON Global$/],
     ["/business/gruendung/16-n0n5np4w-0123456789abcdef0123456789abcdef/m/7-mxmk6ygw-0123456789abcdef0123456789abcdef", "global", /^Gründung Ihrer US-Gesellschaft — FIAON Global$/],
     ["/partner/FIAON-IA-KTEST00.1.0123456789abcdef0123456789abcdef", "fiaon", /^Ihr Partnerbereich — FIAON$/],

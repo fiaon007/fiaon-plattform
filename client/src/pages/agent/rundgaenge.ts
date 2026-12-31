@@ -1702,10 +1702,10 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     // E-578 (17.12.2026), vorher → nachher: der Honorarrechner war der einzige Weg im Raum, „Österreich … persönlich von Justin“ →
     // erst das persönliche Angebot (Schritt davor), der Honorarrechner als Zweitweg; Österreich wie alle Klienten (E-576, 16.12.).
     text: "Zweitweg: „Honorarrechner-Link kopieren“ gibt dir den Link für WhatsApp: Dort wählt der Kunde seinen Rahmen, sieht sein Honorar und "
-      + "fordert sein Angebot selbst an — nur für Kunden aus Deutschland und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
+      + "startet seine Prüfung selbst — für Kunden aus Deutschland, Österreich und der Schweiz mit Kapital. „Angebot gemeinsam öffnen“ zeigt die "
       + "Sätze, mit denen ihr den Kunden am Telefon durch den Honorarrechner führt. Österreich gilt seit dem 16.12. wie alle Klienten: "
-      + "Dort nimm das persönliche Angebot (der Honorarrechner nimmt aus Österreich nur eine Anfrage an). Andere Länder, ab 1 Mio. US-$, "
-      + "bestehende LLC oder ohne Kapital: Das Angebot kommt persönlich von Justin. Unterschreibt der Kunde im Angebot (beim persönlichen "
+      + "Beide Wege stehen offen, auch mit einer bestehenden US-LLC (die trägt der Kunde in der Prüfung ein). Andere Länder, ab 1 Mio. US-$ "
+      + "oder ohne Kapital: Das Angebot kommt persönlich von Justin. Unterschreibt der Kunde im Angebot (beim persönlichen "
       + "Angebot heißt der Knopf „Prüfung starten“), steht er auf „eingereicht“: Das ist noch kein Vertrag und keine Rechnung. Erst Justins "
       + "Auftragsbestätigung macht den Vertrag — der Kunde muss danach nichts mehr tun.",
   },

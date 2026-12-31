@@ -167,7 +167,7 @@ export const SEITE: GlobalSeite = {
         { titel: "Festlegen und umstellen", text: "Nun steht fest, ob Sie übernehmen, auflösen oder neu gründen. Bei der Übernahme folgen der Wechsel des Registered Agent, Form 8822-B, neue Vollmachten und ein Kalender mit allen Fristen." },
       ],
     },
-    { typ: "paket", id: "mandat", h2: "Übernahme oder Neugründung im Mandat", lead: `Eine bestehende US-Gesellschaft übernehmen wir, statt neu zu gründen. ${UNTERLAGEN_ZUERST} Wir gleichen Register, Gründungsurkunde, EIN-Schreiben und Operating Agreement ab, reichen Berichtigungen beim Bundesstaat ein und stellen die Behördenpost um. Ihr Honorar für die Übernahme steht in diesem Angebot. Für eine Neugründung gilt: ${P.karteLead}`, paket: "global_struktur" },
+    { typ: "paket", id: "mandat", h2: "Übernahme oder Neugründung im Mandat", lead: `Eine bestehende US-Gesellschaft übernehmen wir, statt neu zu gründen. ${UNTERLAGEN_ZUERST} Wir gleichen Register, Gründungsurkunde, EIN-Schreiben und Operating Agreement ab, reichen Berichtigungen beim Bundesstaat ein und stellen die Behördenpost um. Ihr Honorar für die Übernahme steht auf Ihrer Prüfungsseite. Für eine Neugründung gilt: ${P.karteLead}`, paket: "global_struktur" },
     {
       typ: "hinweis", id: "wissen", h2: "Was Sie wissen müssen",
       punkte: [

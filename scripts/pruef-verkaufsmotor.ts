@@ -89,8 +89,10 @@ gleich(w(["kapital"], 150_000, "AT"), "abschluss", "Österreich mit Kapital: Sel
 gleich(w(["kapital"], 150_000, "ANDERES"), "vorhaben", "anderes Land: persönlich");
 gleich(w(["karten"], 150_000, "DE"), "ohne_kapital", "ohne Kapital: persönlich");
 gleich(w(["karten", "beratung"], 1_000_000, "AT"), "ohne_kapital", "ohne Kapital geht vor Miami und Land");
-gleich(w(["kapital"], 150_000, "DE", true), "bestand", "bestehende Gesellschaft: Prüfung");
-gleich(w(["karten"], 1_000_000, "AT", true), "bestand", "bestehende Gesellschaft geht vor allem");
+gleich(w(["kapital"], 150_000, "DE", true), "abschluss", "bestehende Gesellschaft mit Kapital: derselbe Weg in die Prüfung (E-679)");
+gleich(w(["kapital"], 1_000_000, "DE", true), "miami", "bestehende Gesellschaft, 1 Mio.: Miami");
+gleich(w(["kapital"], 150_000, "ANDERES", true), "vorhaben", "bestehende Gesellschaft, anderes Land: persönlich");
+gleich(w(["karten"], 1_000_000, "AT", true), "bestand", "bestehende Gesellschaft ohne Kapital: Anfrage");
 
 // ── 4 EINGABE ───────────────────────────────────────────────────────────────
 const basis = { sprache: "de", interessen: ["kapital", "karten"], usd: 150_000, land: "DE", bestand: false, anrede: "Herr", vorname: " Max ", nachname: "Mustermann", email: " Max@Beispiel.Example ", telefon: "+49 170 1234567", nachricht: "  Hallo  \n Welt " };
@@ -514,8 +516,8 @@ const musterDaten = (() => {
   const de = V.VERKAUF_TEXTE.de.vertrag; const en = V.VERKAUF_TEXTE.en.vertrag;
   // E-510 — vorher: „bevor Sie unterschreiben“ und “personal offer”. Nachher (Leitfaden 3.2 und 4.1): ein Wort je Sache —
   // „unterzeichnen“; das eigene Papier heißt englisch “proposal”.
-  ok(/nicht im Wortlaut/.test(de.lead) && /persönlichen Angebot/.test(de.lead) && /bevor Sie unterzeichnen/.test(de.lead), "Überblick: der Lead sagt, dass dies nicht der Wortlaut ist und wo der vollständige Vertrag steht");
-  ok(/not word for word/.test(en.lead) && /personal proposal/.test(en.lead) && /before you sign/.test(en.lead) && /in German/.test(en.lead), "Überblick englisch: dasselbe, dazu die Vertragssprache");
+  ok(/nicht im Wortlaut/.test(de.lead) && /auf Ihrer Prüfungsseite/.test(de.lead) && /bevor Sie unterzeichnen/.test(de.lead), "Überblick: der Lead sagt, dass dies nicht der Wortlaut ist und wo der vollständige Vertrag steht");
+  ok(/not word for word/.test(en.lead) && /assessment page/.test(en.lead) && /before you sign/.test(en.lead) && /in German/.test(en.lead), "Überblick englisch: dasselbe, dazu die Vertragssprache");
   ok(/Wort für Wort/.test(de.vollText) && /lesen Sie ihn ganz/.test(de.vollText) && /word for word/.test(en.vollText) && /in full/.test(en.vollText), "Überblick: der Hinweis auf den vollständigen Vertrag im Angebot (beide Sprachen)");
   // Der Vertrag selbst wird nirgends öffentlich ausgegeben: keine Route, kein Baustein, kein Abruf auf der Seite.
   ok(!("verkaufMustervertragHtml" in S) && !("MUSTER_KONDITIONEN" in S), "Server: kein Baustein mehr, der den Vertrag mit Musterdaten öffentlich baut");
@@ -675,17 +677,17 @@ const musterDaten = (() => {
     gleich(`${T.ablauf.h2a} ${T.ablauf.h2b}`, SZ.SCHRITTE_KOPF[sp].h2, `sechs Schritte (${sp}): Überschrift aus den festen Sätzen`);
     ok(sechs.filter((x) => x.ausbleiben).map((x) => x.nr).join() === "5", `sechs Schritte (${sp}): der Satz „wenn die Finanzierung ausbleibt“ steht bei Schritt 5 und nur dort`);
     // Solange es den Prüfschritt im Selbstabschluss nicht gibt (V1), heißt Schritt 5 nur „Finanzierung“ — ohne „Prüfung“ / “due diligence”.
-    ok(!SZ.SAETZE_VORBEHALTE.V1 && !/Prüfung|Due Diligence/i.test(JSON.stringify([sechs[4].titel, sechs[4].satz, T.ablauf.schritte[4], T.produkt.bereiche[6], T.buehne, T.blick])), `Schritt 5 (${sp}): die Fassung „heute“ — kein „nach positiver Prüfung“`);
+    ok(!SZ.SAETZE_VORBEHALTE.V1 && !/Prüfung|Due Diligence/i.test(JSON.stringify([sechs[4].titel, sechs[4].satz, T.ablauf.schritte[4], T.produkt.bereiche[6], T.buehne, T.blick]).replace(/Prüfung starten|auf Ihrer Prüfungsseite/g, "")), `Schritt 5 (${sp}): die Fassung „heute“ — kein „nach positiver Prüfung“`);
     ok(!SZ.SAETZE_VORBEHALTE.V3 && !SZ.SAETZE_VORBEHALTE.V4, "Vorbehalte V3 und V4 stehen auf „nein“ (Erklär-Satz S16 und Lang-Form der Garantie sind nicht eingebaut)");
     gleich(GLOBAL_BUEHNE_WOERTER[sp].bogenEtappenKurz, [...SZ.kurzwoerter(sp, "DE", 4)], `Kurzwörter der vier Plätze (${sp}): aus den festen Sätzen — ohne das alte Bildwort`);
 
     // 11.2 EIN Name je Handlung: die Haupt-Handlung heißt überall gleich, die zweite auch; kein Betrag in einem Knopf.
     const haupt = SZ.handlung("angebot", sp); const zweite = SZ.handlung("gespraech", sp);
-    gleich([T.buehne.knopf, T.produkt.knopf, T.konfig.weiter, T.konfig.form.absenden, T.konfig.persoenlich.absenden, T.karte.knopf, T.karteLand.CH.knopf, T.leiste.zusammenstellen("2.799 €"), GLOBAL_FUSS_WOERTER[sp].beauftragen],
-      Array(9).fill(haupt), `Haupt-Handlung (${sp}): auf jedem Knopf „${haupt}“ — Bühne, Urkunde, Honorarblatt, Formular (beide Betriebsarten), Karte, Leiste, Fuß`);
-    gleich([T.buehne.knopfGespraech, W.knopfGespraech, GLOBAL_FUSS_WOERTER[sp].gespraech, T.karteLand.AT.knopf], Array(4).fill(zweite), `Zweite Handlung (${sp}): überall „${zweite}“ — auf der Österreich-Karte die einzige`);
+    gleich([T.karteLand.AT.knopf, T.buehne.knopf, T.produkt.knopf, T.konfig.weiter, T.konfig.form.absenden, T.konfig.persoenlich.absenden, T.karte.knopf, T.karteLand.CH.knopf, T.leiste.zusammenstellen("2.799 €"), GLOBAL_FUSS_WOERTER[sp].beauftragen],
+      Array(10).fill(haupt), `Haupt-Handlung (${sp}): auf jedem Knopf „${haupt}“ — Bühne, Urkunde, Honorarblatt, Formular (beide Betriebsarten), Karte, Leiste, Fuß`);
+    gleich([T.buehne.knopfGespraech, W.knopfGespraech, GLOBAL_FUSS_WOERTER[sp].gespraech], Array(3).fill(zweite), `Zweite Handlung (${sp}): überall „${zweite}“`);
     ok(!/\d/.test(T.leiste.zusammenstellen("2.799 €")), `Leiste am Handy (${sp}): kein Betrag im Knopf`);
-    const alt = sp === "de" ? /Angebot zusammenstellen|selbst zusammen|Mein Angebot öffnen|Erst sprechen|Jetzt beauftragen|Weiter zu Ihren Angaben/ : /Build your offer|Put it together|Open my offer|Talk first|Order now|Prepare your proposal|Continue to your details/;
+    const alt = sp === "de" ? /Angebot anfordern|Ihr(?:em|es)? (?:persönliche[ns]? )?Angebot|Angebot zusammenstellen|selbst zusammen|Mein Angebot öffnen|Erst sprechen|Jetzt beauftragen|Weiter zu Ihren Angaben/ : /Request your proposal|personal proposal|Build your offer|Put it together|Open my offer|Talk first|Order now|Prepare your proposal|Continue to your details/;
     const flaeche = [...alle(T), ...alle(W), ...alle(GLOBAL_FUSS_WOERTER[sp])];
     ok(!flaeche.some((x) => alt.test(x)), `Handlungen (${sp}): kein alter Name mehr („${flaeche.find((x) => alt.test(x))?.slice(0, 60) ?? ""}“)`);
 
@@ -739,9 +741,9 @@ const musterDaten = (() => {
     ok(W.fragen[7].a.startsWith(s6) && W.fragen[5].a.includes(SZ.satz("S11", sp)) && W.fragen[8].a.includes(SZ.weitererSatz("MIAMI", sp))
       && W.fragen[6].a.includes(s10[0].replace(/\.$/, "")) && W.fragen[4].a.includes(SZ.beleg("fuerWenNicht", sp).split(/(?<=\.)\s+/)[1]),
       `Fragen (${sp}): S6, S10, S11, der Miami-Satz und „für wen es nicht passt“ stehen wortgleich mit den festen Sätzen`);
-    ok(W.fragen[2].a.startsWith(SZ.satz("S9", sp)) && (sp === "de" ? /Wir bereiten jeden Antrag vollständig vor/ : /We prepare every application in full/).test(W.fragen[2].a) && /persönlichen Angebot|personal proposal/.test(W.fragen[2].a)
+    ok(W.fragen[2].a.startsWith(SZ.satz("S9", sp)) && (sp === "de" ? /Wir bereiten jeden Antrag vollständig vor/ : /We prepare every application in full/).test(W.fragen[2].a) && /auf Ihrer Prüfungsseite|assessment page/.test(W.fragen[2].a)
       && !/^(Nein|No)\b/.test(W.fragen[2].a) && !/entscheidet|rests? with|decides/.test(W.fragen[2].a),
-      `Frage „Wie begleitet FIAON die Finanzierung?“ (${sp}): S9, vollständig vorbereitete Anträge, Verweis auf das Angebot — kein „Nein“, kein „X entscheidet“`);
+      `Frage „Wie begleitet FIAON die Finanzierung?“ (${sp}): S9, vollständig vorbereitete Anträge, Verweis auf die Prüfungsseite — kein „Nein“, kein „X entscheidet“`);
     ok((sp === "de" ? /acht Wochen ab Vertragsschluss/ : /eight weeks of your engagement/).test(W.fragen[3].a) && (sp === "de" ? /Ziffer 4/ : /clause 4/).test(W.fragen[3].a), `Frage „wenn die Finanzierung ausbleibt“ (${sp}): Frist mit Beginn und Ziffer 4`);
     ok(!W.fragen.some((x) => /Werktag|business day|rund zwei Wochen|around two weeks/.test(x.a)), `Fragen (${sp}): keine Dauer auf der Startseite`);
 
@@ -761,8 +763,8 @@ const musterDaten = (() => {
 
     // 11.10 Die Karte „Ein Mandat“ der Unterseiten: eigene Fassung für Österreich und die Schweiz (Leitfaden 5.12).
     const at = alle(T.karteLand.AT).join(" \n "); const ch = alle(T.karteLand.CH).join(" \n ");
-    ok(!/Konto|Konten|Karte|Finanzierung|Kapitalrahmen|Geld-zurück|Unternehmensberat|account|card|financing|funding|money-back|consultan/i.test(at) && !/\d\s?€|€\s?\d/.test(at) && !T.karteLand.AT.mitBetrag && T.karteLand.AT.zumGespraech,
-      `Karte Österreich (${sp}): kein Konto, keine Karte, keine Finanzierung, kein Betrag, nicht „Unternehmensberatung“ — der Knopf führt zum Gespräch`);
+    ok(!/Konto|Konten|Karte|Finanzierung|Kapitalrahmen|Geld-zurück|Unternehmensberat|account|card|financing|funding|money-back|consultan/i.test(at) && !/\d\s?€|€\s?\d/.test(at) && !T.karteLand.AT.mitBetrag && !T.karteLand.AT.zumGespraech,
+      `Karte Österreich (${sp}): kein Konto, keine Karte, keine Finanzierung, kein Betrag, nicht „Unternehmensberatung“ — der Knopf führt in die Prüfung (E-679)`);
     ok(at.includes(SZ.satz("S17", sp)) && T.karteLand.AT.fein === SZ.weitererSatz("HONORAR-AT", sp), `Karte Österreich (${sp}): S17 und der Honorar-Satz ohne Betrag`);
     ok(!/Konto|Konten|Kreditkarte|Karte|account|card/i.test(ch) && T.karteLand.CH.mitBetrag && ch.includes(SZ.satz("S1", sp)), `Karte Schweiz (${sp}): ohne Konto und Karten, mit S1 (auf dem Weg zur Finanzierung)`);
     gleich([V.verkaufKarte(sp, sp === "de" ? "/business/aus-oesterreich" : "/en/business/from-austria") === T.karteLand.AT, V.verkaufKarte(sp, sp === "de" ? "/business/aus-der-schweiz" : "/en/business/from-switzerland") === T.karteLand.CH, V.verkaufKarte(sp, "/business/kosten") === T.karte, V.verkaufKarte(sp) === T.karte], [true, true, true, true], `Karte (${sp}): die Länderseiten bekommen ihre Fassung, alle anderen die allgemeine`);
@@ -815,11 +817,10 @@ const musterDaten = (() => {
   // Große Texte stehen nie ganz unsichtbar (LCP, E-533): vor dem Ladebild zart (30 %), Zeile 2 mit Maske statt clip-path.
   ok(/\.ue-held\[data-kino="0"\] \.ue-w \{ opacity: \.3;/.test(heldStil) && /\.ue-held\[data-kino="0"\] \.ue-unter \{ opacity: \.3;/.test(heldStil) && !/clip-path: inset\(0 100%/.test(heldStil),
     "Hero: Überschrift und Unterzeile stehen vor dem Ladebild zart da (nie ganz unsichtbar, LCP)");
-  // Die Seite wählt nie selbst den Bundesstaat; der Hauptknopf führt ohne Wahl/mit Delaware zum Honorarrechner, mit Florida
-  // oder Wyoming zum Gespräch mit vorbelegtem Thema (der Honorarrechner gründet in Delaware).
+  // Die Seite wählt nie selbst den Bundesstaat; der Hauptknopf führt für jeden Staat zum Honorarrechner und in die Prüfung (E-679).
   ok(/useState<KartenStaat \| null>\(null\)/.test(seite) && /aria-pressed=\{wahl === k\}/.test(heldBuehne) && /onAngebot=\{heldAngebot\}/.test(seite)
-    && /staat === "florida" \|\| staat === "wyoming"/.test(seite) && /setThema\(V\.buehne\.themaStaat\(staatName\)\)/.test(seite) && /zumKonfigurator\("buehne"\)\(\)/.test(seite) && /<GlobalGespraech paket=\{null\} thema=\{thema\}/.test(seite),
-    "Hero: kein Staat vorgewählt; Hauptknopf → Honorarrechner (ohne Wahl/Delaware) bzw. Gespräch mit Thema (Florida/Wyoming)");
+    && !/staat === "florida"/.test(seite) && /setThema\(V\.buehne\.themaStaat\(name\)\)/.test(seite) && /heldAngebot = zumKonfigurator\("buehne"\)/.test(seite) && /<GlobalGespraech paket=\{null\} thema=\{thema\}/.test(seite),
+    "Hero: kein Staat vorgewählt; Hauptknopf → Honorarrechner für jeden Bundesstaat (E-679)");
   // Das Drehbuch „lang“ (Justin: „die Animation kann ruhig ein wenig länger sein“): fertig 8,8 s am Rechner, ≈ 7,9 s am Handy,
   // Knöpfe bei 1,30 s zu mindestens 85 %, Zeile 2 früh; am Ende setzt die Bühne data-hero-fertig.
   {

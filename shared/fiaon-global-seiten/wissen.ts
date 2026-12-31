@@ -448,7 +448,7 @@ export const WISSEN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Ist eine LLC dasselbe wie eine GmbH?", a: "Nicht ganz. Beide beschränken die Haftung. Die LLC braucht weder Notar noch Mindestkapital, und ihre Satzung, das Operating Agreement, ist frei gestaltbar." },
-      { f: "Kann meine GmbH eine US-LLC gründen?", a: "Ja. Die GmbH wird Gesellschafterin der LLC. Zu den Unterlagen gehören dann der Handelsregisterauszug der GmbH und die Reisepässe der Geschäftsführung. Wer sein Angebot über den Honorarrechner anfordert, wird persönlich Gesellschafter. Soll Ihre GmbH, AG oder Holding die Anteile halten, stimmen wir das im Gespräch mit Ihnen ab." },
+      { f: "Kann meine GmbH eine US-LLC gründen?", a: "Ja. Die GmbH wird Gesellschafterin der LLC. Zu den Unterlagen gehören dann der Handelsregisterauszug der GmbH und die Reisepässe der Geschäftsführung. Wer seine Prüfung über den Honorarrechner startet, wird persönlich Gesellschafter. Soll Ihre GmbH, AG oder Holding die Anteile halten, stimmen wir das im Gespräch mit Ihnen ab." },
       { f: "Spart die LLC gegenüber der GmbH Steuern?", a: "In der Regel nicht. Beide sind dort steuerpflichtig, wo sie geführt werden. Für die LLC kommen Meldepflichten in den USA hinzu." },
       ...LLC_GMBH_FRAGEN,
     ],

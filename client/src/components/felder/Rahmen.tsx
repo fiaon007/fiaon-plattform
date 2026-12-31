@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from
 import { fein } from "./feinsatz";
 import { Pfeil, useBild, useVz, useWelt, useWorte } from "./welt";
 
-export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "angebot" }) {
+/** E-679: Kopf und Handy-Knopf sagen auf jeder Leistungsseite „Prüfung starten“ — wie Startseite, Fachseiten und Landingpages. */
+export function Kopf() {
   const w = useWelt(); const t = useWorte(); const vz = useVz(); const b = useBild(); const menue = [...vz.gruppen, ...vz.gruppenWeitere];
   const [offen, setOffen] = useState(false); const [g, setG] = useState(0); const [weg, setWeg] = useState(false); const [glas, setGlas] = useState(false); const [hand, setHand] = useState(false);
   useEffect(() => {
@@ -31,7 +32,7 @@ export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "ang
   // Eine Gruppe wechselt beim Zeigen mit der Maus und beim Auslösen, nicht schon beim Fokus: sonst erreicht die Tastatur nur die letzte Gruppe.
   // Mit der Tastatur ausgelöst, springt der Fokus in die Liste der Gruppe (am PC rechts, am Handy direkt darunter).
   const wahl = (i: number, e: MouseEvent<HTMLButtonElement>) => { setG(i); if (e.detail !== 0) return; const m = e.currentTarget.closest(".fl-menue"); requestAnimationFrame(() => Array.from(m?.querySelectorAll<HTMLAnchorElement>(".rechts li a, .gr.an .innen a") ?? []).find((a) => a.offsetParent)?.focus()); };
-  const ziel = w.extern ? { target: "_blank", rel: "noopener" } : {}; const adresse = handlung === "angebot" ? w.angebot : w.gespraech; const tun = t.handlung[handlung].titel;
+  const ziel = w.extern ? { target: "_blank", rel: "noopener" } : {}; const adresse = w.angebot; const tun = t.handlung.angebot.titel;
   const nr = (i: number) => ({ "--i": i } as CSSProperties);
   return (
     <>
@@ -40,6 +41,7 @@ export function Kopf({ handlung = "gespraech" }: { handlung?: "gespraech" | "ang
       <div className={`fl-leiste ${weg && !offen ? "weg" : ""} ${glas && !offen ? "glas" : ""} ${offen ? "im-menue" : ""}`}>
         <a className="marke" href={w.start} aria-label={t.marke}><img src={`${w.bilder}/fiaon-global-wortmarke-weiss.svg`} alt="FIAON Global" /></a>
         <button type="button" className="wahl" ref={knopf} aria-expanded={offen} aria-controls="fl-menue" onClick={() => setOffen(!offen)}><span>{offen ? t.schliessen : t.leistungen}</span><i aria-hidden="true" /></button>
+        <a className="ruf leise" href={w.gespraech} {...ziel}>{t.handlung.gespraech.titel}</a>
         <a className="ruf" href={adresse} {...ziel}>{tun}</a>
       </div>
       <nav id="fl-menue" className={`fl-menue ${offen ? "offen" : ""}`} aria-label={t.menue} aria-hidden={!offen}>

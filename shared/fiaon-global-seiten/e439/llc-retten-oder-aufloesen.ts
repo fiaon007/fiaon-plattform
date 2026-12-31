@@ -239,7 +239,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "text", id: "fiaon", h2: "Was FIAON Global dabei übernimmt",
       absaetze: [
-        `${UNTERLAGEN_ZUERST} Es nennt die offenen Wege, die Staatsgebühren und Ihr Honorar, bevor wir etwas einreichen.`,
+        `${UNTERLAGEN_ZUERST} Wir nennen Ihnen die offenen Wege, die Staatsgebühren und Ihr Honorar, bevor wir etwas einreichen.`,
         `Mit Ihrer Vollmacht reichen wir ein, was Sie beauftragen. Beim Bundesstaat sind das Wiederherstellung, Wechsel des Registered Agent und offene Jahresberichte, bei der IRS Änderungen mit Form 8822-B. Eine Auflösung reichen wir nur auf Ihre Weisung in Textform ein. Offene Meldungen mit Form 5472 liegen bei einem US-Steuerberater (CPA) aus unserem Partnernetz, Rechtsfragen bei Partner-Anwälten. ${STEUERFRAGEN}; Ihre Steuererklärung bleibt bei Ihrem Steuerberater.`,
       ],
       punkte: [
@@ -269,7 +269,7 @@ export const SEITE: GlobalSeite = {
     { f: "Muss ich die EIN löschen lassen, wenn ich die LLC auflöse?", a: "Die EIN lässt sich nicht löschen: Nach Angabe der IRS bleibt sie die dauerhafte Steuernummer der Gesellschaft. Auf Antrag schließt die IRS das Konto der EIN. Der Antrag ist ein Brief an die IRS in Cincinnati mit Name, EIN, Anschrift und Grund. Die IRS schließt das Konto erst, wenn alle Erklärungen vorliegen und alle Steuern beglichen sind." },
     { f: "Mein Registered Agent hat gekündigt — was nun?", a: "Sie benennen einen neuen Registered Agent, bevor die Frist des Bundesstaats abläuft. In Florida endet das Amt des bisherigen Agent am einunddreißigsten Tag nach Eintragung seines Rücktritts. Ohne Agent kann Florida die Gesellschaft von Amts wegen auflösen. Delaware löscht die LLC, wenn binnen dreißig Tagen kein Nachfolger benannt ist. Der neue Agent nimmt das Amt schriftlich an, und die Gesellschaft meldet den Wechsel beim Bundesstaat." },
     { f: "Was muss ich in Deutschland melden, wenn ich die LLC auflöse?", a: "Das hängt von der Einordnung der LLC ab. Nach § 138 Abs. 2 AO teilen Sie die Aufgabe einer Beteiligung an einer ausländischen Personengesellschaft mit. Dasselbe gilt für die Veräußerung einer Beteiligung an einer ausländischen Körperschaft ab den gesetzlichen Schwellen. Die Mitteilung gehört zur Steuererklärung, spätestens vierzehn Monate nach Ablauf des Jahres. Die Einordnung im Einzelfall klärt ein Steuerberater." },
-    { f: "Übernimmt FIAON Global auch eine LLC, die woanders gegründet wurde?", a: `Ja. ${UNTERLAGEN_ZUERST} Es nennt die offenen Wege, die Staatsgebühren und Ihr Honorar. Danach reichen wir mit Ihrer Vollmacht ein, was Sie beauftragen; eine Auflösung nur auf Ihre Weisung in Textform. Offene Meldungen an die IRS liegen bei einem US-Steuerberater (CPA) aus unserem Partnernetz. Soll die Gesellschaft weiterlaufen, können Sie ab dem zweiten Jahr die Jahresbetreuung beauftragen; sie verlängert sich nicht von selbst.` },
+    { f: "Übernimmt FIAON Global auch eine LLC, die woanders gegründet wurde?", a: `Ja. ${UNTERLAGEN_ZUERST} Wir nennen Ihnen die offenen Wege, die Staatsgebühren und Ihr Honorar. Danach reichen wir mit Ihrer Vollmacht ein, was Sie beauftragen; eine Auflösung nur auf Ihre Weisung in Textform. Offene Meldungen an die IRS liegen bei einem US-Steuerberater (CPA) aus unserem Partnernetz. Soll die Gesellschaft weiterlaufen, können Sie ab dem zweiten Jahr die Jahresbetreuung beauftragen; sie verlängert sich nicht von selbst.` },
     ...AUFLOESEN_FRAGEN,
   ],
   paket: "global_struktur",

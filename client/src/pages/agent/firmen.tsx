@@ -223,9 +223,9 @@ const ANWEISUNG_STIL = { fontStyle: "italic", opacity: .82 } as const;
 // das persönliche Angebot an der Karte. Andere Länder bleiben persönlich bei Justin (der Vertrag kennt nur DE, AT, CH).
 const angebotLandHinweis = (land: SatzLand | null): string | null =>
   // E-597: „Leg das Angebot … an.“ → „Leg die Prüfungsseite … an.“
-  land === "AT" ? "Österreich: wie alle Klienten (E-576) — der Honorarrechner nimmt dort nur eine Anfrage an. Leg die Prüfungsseite mit „Persönliches Angebot erstellen“ an."
+  land === "AT" ? "Österreich: wie alle Klienten (E-576). Leg die Prüfungsseite mit „Persönliches Angebot erstellen“ an."
     : land === "ANDERES" ? "Anfrage, Vorwahl oder Mail-Endung deuten auf ein Land außerhalb von Deutschland, Österreich und der Schweiz: persönlicher Weg — Justin legt das Angebot an."
-      : land === null ? "Land noch unklar — erst fragen: „In welchem Land haben Sie Ihren Wohnsitz?“ Der Honorarrechner gilt nur für Deutschland und die Schweiz."
+      : land === null ? "Land noch unklar — erst fragen: „In welchem Land haben Sie Ihren Wohnsitz?“ Der Honorarrechner gilt für Deutschland, Österreich und die Schweiz."
         : null;
 /**
  * E-556 Runde 2 (Fund T7): das Land für die Hinweise — Lead: zuerst das Land seiner Anfrage, sonst Vorwahl und Mail-Endung der Karte.
@@ -1506,7 +1506,7 @@ function FirmenInnen() {
                     {paAuf ? "Angebot zuklappen" : "Persönliches Angebot erstellen"}
                   </button>
                 )}
-                <button type="button" className={`on-leise-knopf${paEinst?.darf ? " klein" : ""}`} title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Angebot anfordern."
+                <button type="button" className={`on-leise-knopf${paEinst?.darf ? " klein" : ""}`} title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Prüfung starten."
                         onClick={() => void honorarrechnerKopieren()}><Copy size={15} aria-hidden="true" />Honorarrechner-Link kopieren</button>
               </div>
               {aktiv.email && mailHinweis && <p className="fk-pflicht fk-mail-fassung" role="note"><b>Info-Mail:</b> {mailHinweis.text}</p>}
@@ -1554,7 +1554,7 @@ function FirmenInnen() {
                   </header>
                   {angebotHinweis && <p className="fk-angebot-land" role="note">{angebotHinweis}</p>}
                   {GLOBAL_ANGEBOT_OEFFNEN.map((s, i) => <p key={i} style={s.kunde ? undefined : ANWEISUNG_STIL}>{s.text}</p>)}
-                  <button type="button" className="on-leise-knopf klein" title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Angebot anfordern."
+                  <button type="button" className="on-leise-knopf klein" title="Für Kunden aus Deutschland und der Schweiz mit Kapital: Rahmen wählen, Honorar sehen, Prüfung starten."
                           onClick={() => void honorarrechnerKopieren()}><Copy size={14} aria-hidden="true" />Honorarrechner-Link kopieren</button>
                   {rueck("link-kasten")}
                 </div>

@@ -66,7 +66,7 @@ export const GLOBAL_MENUE: GlobalMenuePunkt[] = [
   { gruppe: "preise", pfad: "/business/kosten#laufend", titel: "Jahresbetreuung", text: `Ab dem zweiten Jahr, auf Wunsch: ${verkaufEur(VERKAUF_PREISE.jahresCents, "de")} im Jahr`, reihe: 2, en: { titel: "Annual administration", text: `From the second year, on request: ${verkaufEur(VERKAUF_PREISE.jahresCents, "en")} a year` } },
   { gruppe: "preise", pfad: "/business/kosten", titel: "Kosten im Überblick", text: "Honorar, Staatsgebühren, laufende Kosten", reihe: 3, en: { titel: "Costs at a glance", text: "Fees, state fees, running costs" } },
   { gruppe: "preise", pfad: "/business/ablauf", titel: "Ablauf und Dauer", text: "Sechs Schritte, ein Ansprechpartner", reihe: 4, en: { titel: "Process and timing", text: "Six steps, one dedicated contact" } },
-  { gruppe: "preise", pfad: "/business/start", titel: "Angebot anfordern", text: "Ihre Honorarübersicht vorab", reihe: 5, en: { titel: "Request your proposal", text: "Your schedule of fees in advance" } },
+  { gruppe: "preise", pfad: "/business/start", titel: "Prüfung starten", text: "Ihre Honorarübersicht vorab", reihe: 5, en: { titel: "Start your assessment", text: "Your schedule of fees in advance" } },
   { gruppe: "preise", pfad: "/business/vergleich", titel: "Vergleich", text: "Selbst, Gründungsdienst oder FIAON Global", reihe: 6, en: { titel: "Comparison", text: "Yourself, a formation service or FIAON Global" } },
   { gruppe: "preise", pfad: "/business/fragen", titel: "Fragen und Antworten", text: "Alle Antworten an einem Ort", reihe: 7, en: { titel: "Questions and answers", text: "Every answer in one place" } },
   // 27.10.2026 (E-439): die Konzeptseite — wer FIAON Global ist, in einem Satz und einer Tabelle.

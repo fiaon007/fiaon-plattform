@@ -462,7 +462,7 @@ export const WISSEN_EN: GlobalSeite[] = [
     ],
     fragen: [
       { f: "Is an LLC the same as a GmbH?", a: "Not quite. Both limit liability. The LLC needs neither a notary nor minimum capital, and its constitution, the operating agreement, can be drafted freely." },
-      { f: "Can my GmbH form a US LLC?", a: "Yes. The GmbH becomes the shareholder of the LLC. The documents then include the GmbH’s commercial register extract and the passports of its managing directors. If you request your proposal via the fee calculator, you personally become the shareholder. If your GmbH, AG or holding company is to hold the shares, we agree this with you in a call." },
+      { f: "Can my GmbH form a US LLC?", a: "Yes. The GmbH becomes the shareholder of the LLC. The documents then include the GmbH’s commercial register extract and the passports of its managing directors. If you start your assessment via the fee calculator, you personally become the shareholder. If your GmbH, AG or holding company is to hold the shares, we agree this with you in a call." },
       { f: "Does an LLC pay less tax than a GmbH?", a: "As a rule, no. Both are taxable where they are managed. The LLC also brings reporting duties in the US." },
       ...LLC_GMBH_FRAGEN_EN,
     ],

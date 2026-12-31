@@ -6,7 +6,7 @@ type S = { n: string; zeit: string; wir: string; sie: string; hand: string; am: 
 const ARTEN: { t: string; z: string; s: S[] }[] = [
   { t: "Gesellschaft gründen", z: "etwa eine US-LLC", s: [
     { n: "Gespräch", zeit: "Dreißig Minuten", wir: "Bundesstaat, Zweck und Kapitalrahmen mit Ihnen einordnen", sie: "Vorhaben schildern", hand: "Eine Einschätzung", am: "beide" },
-    { n: "Angebot", zeit: "Danach online", wir: "Honorar und Umfang vollständig aufstellen", sie: "In Ruhe lesen", hand: "Ihr persönliches Angebot", am: "wir" },
+    { n: "Prüfung", zeit: "Online", wir: "Honorar und Umfang vollständig aufstellen", sie: "Angaben eintragen, in Ruhe lesen", hand: "Ihre persönliche Prüfungsseite", am: "wir" },
     { n: "Vertrag", zeit: "Wenn Sie zusagen", wir: "Vertrag und Rechnung senden", sie: "Namen wählen, online unterzeichnen, Reisepass hochladen", hand: "Der unterzeichnete Vertrag", am: "sie" },
     { n: "Arbeit", zeit: "Je nach Bundesstaat", wir: "Anmeldung, Operating Agreement, Adresse und Steuernummer", sie: "Vorgelegte Formulare unterzeichnen", hand: "Die Eintragungsurkunde", am: "wir" },
     { n: "Übergabe", zeit: "Nach der Steuernummer", wir: "Dokumente ordnen, Fristen eintragen", sie: "Mappe durchsehen, Fragen stellen", hand: "Ihre Gesellschaft mit allen Papieren", am: "beide" } ] },

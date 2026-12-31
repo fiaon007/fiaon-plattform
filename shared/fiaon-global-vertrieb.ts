@@ -66,7 +66,7 @@
 //     von ein bis drei Werktagen — persönlich von mir“ (Justin 18.12.). Zum Kunden nie „Angebot“, sondern „Prüfung“,
 //     „Prüfungsseite“, „Ihr Vorhaben“. Erst E-Mail, WhatsApp nur als Zweitweg. Keine Zeit jetzt → Rückruf oder Termin wie bisher.
 //   · BLEIBT: „Was du nie sagst“ (jede Regel), der Satz zur Aufnahme (§ 201 StGB) gleich nach dem Namen, der WhatsApp-Satz beim
-//     Häkchen, der Honorarrechner als Zweitweg (fiaon.com sagt dort noch „Angebot anfordern“). Die festen Sätze aus
+//     Häkchen, der Honorarrechner als Zweitweg (fiaon.com sagt seit E-679 „Prüfung starten“). Die festen Sätze aus
 //     shared/fiaon-global-saetze.ts bleiben Zeichen für Zeichen; nur ihre „Angebot“-Stellen (S12, S5-C, „honorarVorab“,
 //     UNTERLAGEN-ZUERST, Schritt 5) sagt der Leitfaden in der Prüfungs-Fassung (pruefFassung) — wie das Team-Wissen.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -148,9 +148,8 @@ const ERGEBNIS_SATZ = "Ihr Ergebnis erhalten Sie meist schon innerhalb weniger S
  * Mara, Wissen) bleiben unverändert.
  */
 const PRUEF_ERSATZ: readonly (readonly [string, string])[] = [
-  ["steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen.", "steht als Betrag auf Ihrer Prüfungsseite, bevor Sie unterschreiben."],
-  ["steht verbindlich in Ihrem persönlichen Angebot.", "steht verbindlich auf Ihrer Prüfungsseite und in Ihrem Vertrag."],
-  ["Danach erhalten Sie Ihr Angebot.", "Danach melden wir uns persönlich bei Ihnen."],
+  // E-679 (31.12.2026): Die festen Sätze selbst sagen jetzt „Prüfungsseite“ (Website, Mara, Wissen). Hier bleibt nur das gesprochene Wort.
+  ["steht als Betrag auf Ihrer Prüfungsseite, bevor Sie unterzeichnen.", "steht als Betrag auf Ihrer Prüfungsseite, bevor Sie unterschreiben."],
 ];
 /** Ein fester Satz in der Prüfungs-Fassung (siehe PRUEF_ERSATZ). Rein; ohne Treffer kommt der Satz unverändert zurück. */
 export function pruefFassung(t: string): string {
@@ -192,7 +191,7 @@ const SCHRITT_MARKE: Readonly<Record<number, string>> = { 3: " [DE/AT]", 4: " [D
  * fertige Sätze für WhatsApp und Mail“ und beim Honorarrechner „… antwortet Ihnen innerhalb von sieben Tagen per E-Mail“ → noch im
  * selben Anruf die Prüfungsseite: Justins Abschluss-Satz, „Per E-Mail senden“, „Ist die Mail angekommen?“, Folgetermin (nächster
  * Werktag), das Ergebnis „meist innerhalb weniger Stunden, sonst innerhalb von ein bis drei Werktagen — persönlich von mir“; WhatsApp nur
- * als Zweitweg. Der Honorarrechner bleibt Zweitweg mit seinen Sätzen (fiaon.com sagt dort noch „Angebot anfordern“), nur der
+ * als Zweitweg. Der Honorarrechner bleibt Zweitweg mit seinen Sätzen (fiaon.com sagt seit E-679 „Prüfung starten“), nur der
  * Prüfungs-Satz trägt jetzt dieselbe Zeit.
  */
 export const GLOBAL_ANGEBOT_OEFFNEN: LeitfadenSatz[] = [
@@ -209,11 +208,11 @@ export const GLOBAL_ANGEBOT_OEFFNEN: LeitfadenSatz[] = [
   intern("Auf seiner Prüfungsseite wählt der Kunde, unterschreibt und klickt „Prüfung starten“. Justin und die Gesprächsperson bekommen die Mail mit der Einschätzung (deine Notiz aus der Karte + KI); nimmt Justin an, steht der Vertrag — der Kunde muss danach nichts mehr tun. Danach kommt im Office der Auftrag „Ergebnis melden“ (heute an die Gesprächsperson): Den Anruf mit dem Ergebnis machst du selbst — du hast es ihm persönlich versprochen."),
   intern("Erst per E-Mail — das wirkt seriös. WhatsApp nur als Zweitweg: „Zweitweg: Link oder WhatsApp-Text kopieren“, und nur mit seinem WhatsApp-Ja."),
   intern("Siehst du „Persönliches Angebot erstellen“ nicht, sagst du den Abschluss-Satz nicht. Dann buchst du das Gespräch mit „Termin bei Justin eintragen“ (siehe „Keine Zeit jetzt“) — mit allem, was er erzählt hat, in der Notiz."),
-  intern("Zweitweg, nur Deutschland und Schweiz: der Honorarrechner — aus Österreich nimmt er nur eine Anfrage an. Der Knopf auf fiaon.com heißt noch „Angebot anfordern“; du sagst trotzdem „Prüfungsseite“. Die Sätze dafür:"),
+  intern("Zweitweg: der Honorarrechner, für Deutschland, Österreich und die Schweiz, auch mit einer bestehenden US-LLC. Der Knopf auf fiaon.com heißt „Prüfung starten“ und führt in dieselbe Prüfung. Die Sätze dafür:"),
   // E-597 (18.12.2026), vorher → nachher: „Ihr persönliches Angebot fordern Sie … an.“ und „Danach öffnet sich Ihr persönliches Angebot;
   // Ihren Auftrag erteilen Sie online. …“ → die Prüfungsseite (seit E-584 Nachtrag 2 trägt auch jede Seite aus dem Honorarrechner den
-  // Knopf „Prüfung starten“). Die Info-Mail (ANGEBOT_WEG_MAIL, unten) sagt noch „Angebot“ — eigener Schritt.
-  k(`„Ihre persönliche Prüfungsseite fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS")}“`),
+  // Knopf „Prüfung starten“). Die Info-Mail (ANGEBOT_WEG_MAIL, unten) sagt seit E-679 dasselbe.
+  k(`„Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner. ${weitererSatz("SCHLUSS")}“`),
   k("„Danach öffnet sich Ihre persönliche Prüfungsseite; dort wählen Sie, unterschreiben und klicken auf ‚Prüfung starten‘. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.“"),
   // E-556 Runde 2 (T10): der Pfad aus globalStartPfad() (vorher verkaufPfad()) — gleich: fiaon.com/business/start.
   k(`„Haben Sie gerade einen Computer vor sich? Dann öffnen Sie bitte fiaon.com${globalStartPfad(undefined, "de")} — ich bleibe am Telefon.“`),
@@ -226,9 +225,9 @@ export const GLOBAL_ANGEBOT_OEFFNEN: LeitfadenSatz[] = [
   // E-597, vorher → nachher: „Unterschreibt er im Gespräch, fällt Anruf 1 weg … Anruf 1 für den nächsten Tag festmachen.“ → ohne
   // „Anruf 1“ (den gibt es im neuen Ablauf nicht mehr): ein fester Rückruf am nächsten Werktag.
   intern("Unterschreibt er noch im Gespräch: Justin und die Gesprächsperson bekommen die Unterschrift mit Einschätzung (Vorgespräch aus der Karte + KI) automatisch per Mail; nach Justins Entscheidung kommt im Office der Auftrag „Ergebnis melden“. Hat er keinen Computer vor sich oder will er überlegen: den Satz bei „Ich muss es mir noch überlegen“ sagen und einen Rückruf am nächsten Werktag festmachen („Rückruf vereinbart?“)."),
-  intern("Der Honorarrechner gründet nur in Delaware. Will der Kunde Florida oder Wyoming:"),
-  // E-597: „Ihr Angebot aus dem Honorarrechner gilt für Delaware.“ → „Ihre Prüfungsseite aus dem Honorarrechner …“.
-  k("„Ihre Prüfungsseite aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns.“"),
+  intern("Fragt der Kunde nach dem Bundesstaat:"),
+  // E-679 (31.12.2026): Seit der geführten Prüfung (E-662) wählt der Kunde den Staat dort selbst; vorher „gilt für Delaware …“.
+  k("„Den Bundesstaat wählen Sie in Ihrer Prüfung: Delaware, Florida oder Wyoming.“"),
 ];
 
 /**
@@ -330,7 +329,8 @@ export function globalLeitfaden(): LeitfadenBlock[] {
       k(`[DE/AT/CH, ab 1 Mio. US-$] „${weitererSatz("MIAMI")} Senden Sie uns Ihre Anfrage; ${GRUENDER} stimmt den Termin mit Ihnen ab.“`),
       // E-597: „… Danach erhalten Sie Ihr Angebot.“ → „… Danach melden wir uns persönlich bei Ihnen.“ (pruefFassung); „ohne Kapital“: vorher
       // „… Ihr Angebot dazu erhalten Sie persönlich.“ → wie im Team-Wissen „… wir melden uns persönlich bei Ihnen.“
-      k(`[bestehende US-LLC] „Wir gründen nicht neu. ${pruefFassung(weitererSatz("UNTERLAGEN-ZUERST"))}“`),
+      k("[DE/AT/CH, bestehende US-LLC, mit Kapital] „Wir gründen nicht neu. Ihre Gesellschaft tragen Sie in der Prüfung ein.“"),
+      k(`[bestehende US-LLC, ohne Kapital] „Wir gründen nicht neu. ${pruefFassung(weitererSatz("UNTERLAGEN-ZUERST"))}“`),
       k("[DE/AT/CH, ohne Kapital] „Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; wir melden uns persönlich bei Ihnen.“"),
       k(`[anderes Land] „${ANDERES_LAND_SATZ} Senden Sie uns Ihre Anfrage; wir melden uns bei Ihnen.“`),
       // E-576 (17.12.2026), vorher → nachher: „Unterschrift heißt „eingereicht“ …“ → „Beim Honorarrechner heißt die Unterschrift
@@ -353,9 +353,9 @@ export function globalLeitfaden(): LeitfadenBlock[] {
       // E-576 (17.12.2026), vorher → nachher: zwei Fassungen ([DE/CH] „… den Weg … und was er kostet“, [AT] „… wie wir Ihre
       // US-Gesellschaft gründen“) → EINE für Deutschland, Österreich und die Schweiz.
       k(`[DE/AT/CH] „Im Erstgespräch zeigt Ihnen ${GP} aus dem Büro von ${GRUENDER} in dreißig Minuten den Weg zu Ihrer US-Gesellschaft und was er kostet. ${ZWEI_ZEITEN}“`),
-      // Der Honorar-Hinweis nach dem Termin bleibt [DE/CH]: Er schickt in den Honorarrechner, und der nimmt aus Österreich nur eine Anfrage an.
-      intern("Nach dem Termin, damit er gut vorbereitet kommt (nur Deutschland und Schweiz — der Honorarrechner nimmt aus Österreich nur eine Anfrage an):"),
-      k(`[DE/CH] „${HONORAR_VORAB}“`),
+      // E-679 (31.12.2026): Der Honorar-Hinweis nach dem Termin gilt auch für Österreich — der Honorarrechner öffnet dort seit E-662 die Prüfung.
+      intern("Nach dem Termin, damit er gut vorbereitet kommt:"),
+      k(`[DE/AT/CH] „${HONORAR_VORAB}“`),
       intern("Beim Termin über „Termin bei Justin eintragen“ machst du ihn so fest:"),
       k("„An welche E-Mail-Adresse darf ich Ihnen die Bestätigung schicken?“"),
       k("„Wir rufen Sie zur vereinbarten Zeit von der Nummer [Nummer] an. Speichern Sie die gern unter ‚FIAON Global‘, dann erkennen Sie uns.“"),
@@ -398,7 +398,7 @@ export function globalLeitfaden(): LeitfadenBlock[] {
       intern(`NIE zusagen oder andeuten: eine Karte, ein Konto, einen Rahmen oder Dollarbetrag, einen Zinssatz, eine Frist, eine Steuerersparnis, ein Darlehen. Keine Banknamen, keine Kartennamen, keine Limits, keine Zinsen oder Prozente als Zahl. Besser: „${S2_KURZ}“`),
       intern(`Steuer und Recht beantwortest du NICHT — auch nicht „nur kurz“. Zu Steuern nur: „${satz("S10")}“ Jede weitere Frage zu Steuer, Recht, Visum oder Aufenthalt notierst du und gibst sie an Justin.`),
       // E-597 (18.12.2026, Justin im Meeting): „Es ist kein Angebot, sondern die Prüfung seines Vorhabens — ein Angebot hört sich nach
-      // Verkauf an.“ Die festen Sätze (S12, S5-C, honorarVorab, UNTERLAGEN-ZUERST) sagen noch „Angebot“, bis Justin ihre Prüfungs-Fassung freigibt.
+      // Verkauf an.“ Die festen Sätze (S12, S5-C, honorarVorab, UNTERLAGEN-ZUERST) sagen seit E-679 selbst „Prüfungsseite“.
       intern(`„Angebot“, „Ihr persönliches Angebot“ → „Ihre Prüfung“, „Ihre persönliche Prüfungsseite“, „Ihr Vorhaben“. Es ist kein Angebot, sondern die Prüfung seines Vorhabens. Nur der Office-Knopf heißt noch „Persönliches Angebot erstellen“, und der Honorarrechner auf fiaon.com sagt noch „${handlung("angebot")}“.`),
       intern("„Das klären wir im nächsten Gespräch“ → jetzt eine Lösung. Nur Steuer, Recht, Visum und Aufenthalt gibst du an Justin."),
       intern("„bis zu …“ → den genauen Betrag von seiner Prüfungsseite."),
@@ -648,7 +648,7 @@ const liste = (kopf: string, punkte: readonly string[]): string => `${kopf}\n${p
  * Der Weg zum Angebot (Deutschland, Schweiz) — bis E-597 derselbe Wortlaut wie in GLOBAL_ANGEBOT_OEFFNEN und im Team-Leitfaden, mit
  * Doppelpunkt vor dem Link. In der Kaltakquise-Fassung und (Runde 2, Fund K20) beim Lead nach „macht den Antrag“.
  */
-const ANGEBOT_WEG_MAIL = `Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS").replace(/\.$/, ":")}`;
+const ANGEBOT_WEG_MAIL = `Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner. ${weitererSatz("SCHLUSS").replace(/\.$/, ":")}`;
 
 export function globalInfoMail(opts: {
   ansprechpartner?: string | null; firma: string; agentName: string;
@@ -790,11 +790,11 @@ Was FIAON tut, in sechs Schritten ([DE/AT] = Wohnsitz Deutschland oder Österrei
 ${schritte}
 Honorar — NUR Hintergrundwissen, nie Teil von Einstieg oder Einwand-Tipp (das Honorar erklärt der Mitarbeiter erst im Gespräch, wenn er den Weg zeigt): ${satz("S12")} ${FAST_TRACK_SATZ}
 DIE WEICHE — welcher Weg zum Angebot passt:
-- angebot: Wohnsitz Deutschland, Österreich oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — die Prüfungsseite („Persönliches Angebot erstellen“ im Raum Firmen), noch im selben Anruf per E-Mail; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner auf fiaon.com.
+- angebot: Wohnsitz Deutschland, Österreich oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — die Prüfungsseite („Persönliches Angebot erstellen“ im Raum Firmen), noch im selben Anruf per E-Mail, auch wenn er schon eine US-LLC hat; Zweitweg: der Honorarrechner auf fiaon.com.
 - persoenlich: Wohnsitz in einem anderen Land — persönliches Angebot von ${GRUENDER}.
 - miami: will ab 1 Mio. US-$ — persönlich mit ${GRUENDER} in Miami.
 - ohne_kapital: will die Gesellschaft ohne Kapital — das Angebot kommt persönlich.
-- bestand: hat schon eine US-LLC — erst die Unterlagen prüfen, den Preis legt ${GRUENDER} fest.
+- bestand: hat schon eine US-LLC und will kein Kapital — erst die Unterlagen prüfen, den Preis legt ${GRUENDER} fest.
 LÄNDER (das Land steht in der Nachricht unter „${VB_LAND_ZEILE}“ — bei einem Lead zuerst aus seiner Anfrage):
 - Österreich (Vorwahl +43, Mail auf .at): wie Deutschland — dieselben Sätze, dasselbe Angebot. Nur keine Kaltakquise (siehe unten).
 - Schweiz (Vorwahl +41, Mail auf .ch): Konto und Karte nie zusagen, nur „${weitererSatz("KONTO-CH")}“
@@ -826,7 +826,7 @@ export function globalCopilotZeile(): string {
   return `FÜR UNTERNEHMEN gibt es FIAON Global — seit dem 13.11.2026 genau EIN Produkt: „${weitererSatz("PRODUKTNAME")}“. `
     + "Global-Aufträge laufen nicht wie die Abos der Privatkunden: keine Monatsraten, keine Lastschrift, keine Mahnstufen. "
     + `Honorar (Deutschland, Österreich und Schweiz), nur so: „${satz("S12")}“ `
-    + `Ein Kunde aus Deutschland, Österreich oder der Schweiz mit Kapital unter 1 Mio. US-$ bekommt sein persönliches Angebot über „Persönliches Angebot erstellen“ im Raum Firmen; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner (fiaon.com${globalStartPfad(undefined, "de")}). Sonst legt ${GRUENDER} das Angebot persönlich an. `
+    + `Ein Kunde aus Deutschland, Österreich oder der Schweiz mit Kapital unter 1 Mio. US-$ bekommt sein persönliches Angebot über „Persönliches Angebot erstellen“ im Raum Firmen; Zweitweg: der Honorarrechner (fiaon.com${globalStartPfad(undefined, "de")}). Sonst legt ${GRUENDER} das Angebot persönlich an. `
     + `Zu Konto, Karte und Finanzierung nur: „${S2_KURZ}“ — „die Entscheidung trifft die Bank“, „Das Institut entscheidet“ sagst du bei FIAON Global nie. `
     + `Österreich: wie Deutschland — nur keine Kaltakquise (kein kalter Anruf, keine kalte Mail). Schweiz: Konto und Karte nur „${weitererSatz("KONTO-CH")}“ `
     // E-556 Runde 4 (Gegenprüfung 3, Fund 10): vorher sagte die Zeile nichts zu „Land unbekannt“ und „anderes Land“ — der Copilot nahm

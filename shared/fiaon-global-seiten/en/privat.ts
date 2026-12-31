@@ -83,7 +83,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
       typ: "etappen", id: "ablauf", h2: "How to instruct us as a private individual",
       etappen: [
         { titel: handlung("angebot", "en"), text: "In the fee calculator you enter your details and see your schedule of fees in advance." },
-        { titel: "Enter your details", text: "On your proposal page you enter your date of birth and address and choose the name of your company. No register extract or company details are needed." },
+        { titel: "Enter your details", text: "On your assessment page you enter your date of birth and address and choose the name of your company. No register extract or company details are needed." },
         { titel: "Withdrawal instructions and start", text: "You read the agreement with the withdrawal instructions. By signing, you expressly request that we begin before the withdrawal period expires." },
         { titel: "Agreement, invoice, passport", text: "You receive the agreement and invoice in your name by email, together with the withdrawal instructions and the model withdrawal form. You then upload your passport." },
       ],
@@ -123,7 +123,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
   ],
   fragen: [
     { f: "Can I form a US company as a private individual?", a: "Yes. You need neither a company of your own nor a residence in the US. You personally become the shareholder of the US company; the agreement and invoice are issued in your name." },
-    { f: "Do I need a company to engage FIAON Global?", a: "No. You engage us as a person: on your proposal page you enter your name, date of birth and address. No register extract or company details are needed." },
+    { f: "Do I need a company to engage FIAON Global?", a: "No. You engage us as a person: on your assessment page you enter your name, date of birth and address. No register extract or company details are needed." },
     { f: "Do I have a right of withdrawal as a private individual?", a: "Yes — the statutory fourteen-day right of withdrawal from the conclusion of the agreement. By signing, you request that we begin before the withdrawal period expires; in that case, if you withdraw, you pay a reasonable amount for what has already been provided." },
     { f: "What does the engagement cost for private individuals?", a: P.preisSatzKurz },
     { f: "Which funding target can I choose?", a: P.rahmenSatz },
@@ -132,7 +132,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
     { f: "What does the company cost from the second year onwards?", a: `With annual administration, ${P.jahres} a year, on request. It includes the state fee, the registered agent, a US business address, a US telephone number and the annual US filing (Form 5472). Annual administration does not renew automatically. The tax adviser in your country of residence is not included.` },
     { f: "Can I transfer the US company to my business later?", a: "In principle, yes. A transfer has tax consequences in both countries; please check this with your tax adviser beforehand." },
     { f: "Do I have to travel to the United States?", a: `Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you. ${weitererSatz("MIAMI", "en")}` },
-    { f: "Which documents do I need as a private individual?", a: "Your passport — you upload it after signing. You choose the name of your company on your proposal page. If an authority or an institution requires further documents, we tell you which." },
+    { f: "Which documents do I need as a private individual?", a: "Your passport — you upload it after signing. You choose the name of your company on your assessment page. If an authority or an institution requires further documents, we tell you which." },
   ],
   paket: "global_struktur",
   auftraggeber: "privat",

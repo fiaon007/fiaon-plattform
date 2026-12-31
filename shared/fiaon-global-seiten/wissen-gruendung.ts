@@ -770,7 +770,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       {
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
-          "Ihr Mandat sieht die Gründung einer LLC vor. Wer sein Angebot über den Honorarrechner anfordert, wird persönlich Gesellschafter. Soll Ihre GmbH die Anteile halten, stimmen wir das im Gespräch mit Ihnen ab. Kommt für Ihr Vorhaben eine Corporation in Betracht, klären wir auch das vorab mit Ihnen.",
+          "Ihr Mandat sieht die Gründung einer LLC vor. Wer seine Prüfung über den Honorarrechner startet, wird persönlich Gesellschafter. Soll Ihre GmbH die Anteile halten, stimmen wir das im Gespräch mit Ihnen ab. Kommt für Ihr Vorhaben eine Corporation in Betracht, klären wir auch das vorab mit Ihnen.",
           `${weitererSatz("UEBERGANG-EINREICHUNG")} ${UNTERLAGEN.satz}`,
         ],
         punkte: [

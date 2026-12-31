@@ -67,7 +67,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { wert: "1 Portal", label: "Stand, Unterlagen und Pflichtenkalender" },
     ],
     blick: [
-      ["Ihr Angebot", "Angebot anfordern oder Gespräch vereinbaren"],
+      ["Ihre Prüfung", "Prüfung starten oder Gespräch vereinbaren"],
       ["Vertrag", "Online unterzeichnet; Vertrag und Rechnung per E-Mail"],
       ["Beginn der Arbeit", "Nach Eingang Ihrer Zahlung und Ihres Reisepasses"],
       ["Sie selbst", "Namen wählen, Reisepass hochladen, unterzeichnen; die Anträge bei den Instituten stellen Sie selbst"],
@@ -75,15 +75,15 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       ["Stand", "Jederzeit in Ihrem Portal: aktueller Schritt, Unterlagen, Pflichtenkalender"],
       ["Dauer", "Je nach Bundesstaat — den Stand sehen Sie in Ihrem Portal"],
     ],
-    kurz: `Ihr Mandat beginnt mit Ihrem Angebot: Sie fordern es im Honorarrechner an oder vereinbaren zuerst ein Gespräch, und Sie unterzeichnen online. Nach Eingang Ihrer Zahlung und Ihres Reisepasses folgen sechs Schritte: Gründung, Unterlagen, Konten, Kreditkarten auf Wunsch, Finanzierung sowie Umschuldung und Aufstockung. Sie wählen Bundesstaat, Namen und Kapitalrahmen; wir bereiten jeden Antrag vollständig vor.`,
+    kurz: `Ihr Mandat beginnt mit Ihrer Prüfung: Sie starten sie im Honorarrechner oder vereinbaren zuerst ein Gespräch, und Sie unterzeichnen online. Nach Eingang Ihrer Zahlung und Ihres Reisepasses folgen sechs Schritte: Gründung, Unterlagen, Konten, Kreditkarten auf Wunsch, Finanzierung sowie Umschuldung und Aufstockung. Sie wählen Bundesstaat, Namen und Kapitalrahmen; wir bereiten jeden Antrag vollständig vor.`,
     bloecke: [
       {
         // Angebot, Unterschrift, Rechnung und Reisepass stehen VOR den sechs Schritten — ohne eigene Schritt-Nummern (Leitfaden 2.1).
         typ: "text", id: "beginn", h2: "Ihr Mandat beginnt",
         absaetze: ["Bevor der erste Schritt beginnt, liegen vier Dinge vor:"],
         punkte: [
-          "Ihr Angebot: Sie fordern es im Honorarrechner an oder vereinbaren zuerst ein Gespräch — dreißig Minuten, kostenfrei.",
-          "Ihre Unterschrift: Sie lesen Ihren vollständigen Vertrag in Ihrem persönlichen Angebot, wählen den Namen Ihrer Gesellschaft und unterzeichnen online. Vertragspartner ist die FIAON LTD, London.",
+          "Ihre Prüfung: Sie starten sie im Honorarrechner oder vereinbaren zuerst ein Gespräch — dreißig Minuten, kostenfrei.",
+          "Ihre Unterschrift: Sie lesen Ihren vollständigen Vertrag auf Ihrer Prüfungsseite, wählen den Namen Ihrer Gesellschaft und unterzeichnen online. Vertragspartner ist die FIAON LTD, London.",
           `Ihre Rechnung: Vertrag und Rechnung erhalten Sie per E-Mail, dazu den Zugang zu Ihrem Portal. ${weitererSatz("ZAHLUNG")}`,
           "Ihr Reisepass: Sie laden ihn nach der Unterschrift hoch. Nach Eingang Ihrer Zahlung und Ihres Reisepasses beginnen wir.",
         ],

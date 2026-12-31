@@ -6,7 +6,7 @@ type S = { n: string; zeit: string; wir: string; sie: string; hand: string; am: 
 const ARTEN: { t: string; z: string; s: S[] }[] = [
   { t: "Form a company", z: "such as a US LLC", s: [
     { n: "Call", zeit: "Thirty minutes", wir: "Work through state, purpose and funding target with you", sie: "Describe your project", hand: "An assessment", am: "beide" },
-    { n: "Proposal", zeit: "Afterwards, online", wir: "Set out fee and scope in full", sie: "Read it at your leisure", hand: "Your personal proposal", am: "wir" },
+    { n: "Assessment", zeit: "Online", wir: "Set out fee and scope in full", sie: "Enter your details, read at your leisure", hand: "Your personal assessment page", am: "wir" },
     { n: "Contract", zeit: "When you say yes", wir: "Send contract and invoice", sie: "Choose the name, sign online, upload your passport", hand: "The signed contract", am: "sie" },
     { n: "Work", zeit: "Depending on the state", wir: "Filing, operating agreement, address and tax number", sie: "Sign the forms presented to you", hand: "The certificate of formation", am: "wir" },
     { n: "Handover", zeit: "After the tax number", wir: "Sort the documents, enter the deadlines", sie: "Look through the file, ask questions", hand: "Your company with all its papers", am: "beide" } ] },

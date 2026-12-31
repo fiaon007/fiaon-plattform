@@ -131,12 +131,10 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
     ? { titel: eintrag.seo.titel, beschreibung: eintrag.seo.beschreibung, auge: basis.privat.auge, titelAuge: undefined, zeile1: eintrag.h1, zeile2: eintrag.h1b ?? "", lead: eintrag.lead }
     : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: V.buehne.auge, titelAuge: V.buehne.h1a, zeile1: V.buehne.h1b, zeile2: V.buehne.h1c, lead: V.buehne.lead };
 
-  // Der Bundesstaat, den der Klient auf der Karte gewählt hat (die Seite wählt nie selbst — null bis zur Wahl). Der
-  // Honorarrechner gründet immer in Delaware: Bei Florida oder Wyoming führt „Angebot anfordern“ darum zum Gespräch, das
-  // Thema steht schon da (D6). Nachtrag 1 (03.12.2026): Das Thema setzt schon die Wahl selbst — so stimmt es für jeden Weg zum Gespräch
+  // Der Bundesstaat, den der Klient auf der Karte gewählt hat (die Seite wählt nie selbst — null bis zur Wahl). Er steht als
+  // Thema im Gespräch schon da (D6); „Prüfung starten“ führt für jeden Staat in dieselbe Prüfung (E-679). Nachtrag 1 (03.12.2026): Das Thema setzt schon die Wahl selbst — so stimmt es für jeden Weg zum Gespräch
   // (bis dahin kam der Staat über „Gespräch vereinbaren“ gar nicht an, und nach einer neuen Wahl stand noch der alte da).
   const [staat, setStaat] = useState<KartenStaat | null>(null);
-  const [staatName, setStaatName] = useState("");
   const [thema, setThema] = useState<string | null>(null);
   const [alleFragen, setAlleFragen] = useState(false);
   // Klebeleiste am Handy: aus, solange Bühne, Honorarrechner, Kalender oder Schlussband im Bild stehen.
@@ -178,17 +176,9 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
     werbeEreignis("global_beauftragen_klick", { seite: seitePfad, ort });
     document.getElementById("konfigurator")?.scrollIntoView({ behavior: glatt() });
   };
-  // Der Hauptknopf des Heros: ohne Wahl oder mit Delaware zum Honorarrechner (wie bisher), mit Florida oder Wyoming zum
-  // Gespräch mit vorbelegtem Thema — das Ereignis „Angebot anfordern“ meldet er in beiden Fällen (ort: buehne).
-  const heldAngebot = () => {
-    if (staat === "florida" || staat === "wyoming") {
-      werbeEreignis("global_beauftragen_klick", { seite: seitePfad, ort: "buehne" });
-      setThema(V.buehne.themaStaat(staatName));
-      zumGespraech();
-      return;
-    }
-    zumKonfigurator("buehne")();
-  };
+  // Der Hauptknopf des Heros führt für jeden Bundesstaat in denselben Weg: Honorarrechner, dann die geführte Prüfung. Dort wählt der
+  // Klient Delaware, Florida oder Wyoming selbst (E-679; vorher ging es mit Florida und Wyoming zum Gespräch).
+  const heldAngebot = zumKonfigurator("buehne");
 
   // Die Fragen stehen im Wörterbuch (i18n/global.ts) — dieselbe Liste, aus der das FAQ-Markup für Suchmaschinen entsteht.
   // Sichtbar sind die ersten fünf: die vier Fragen der 30-Sekunden-Probe und „Für wen passt das Mandat nicht?“.
@@ -226,7 +216,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
     <Dunkel seite="business" titel={kopf.titel} beschreibung={kopf.beschreibung}>
       <div className="fg fg-neu">
         {/* ── 1 Der Hero „Die Überfahrt“ (E-542): kein Betrag, keine Presse-Zeile — der Klient wählt den Bundesstaat ── */}
-        <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setStaatName(name); setThema(V.buehne.themaStaat(name)); }}
+        <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setThema(V.buehne.themaStaat(name)); }}
           onAngebot={heldAngebot} onGespraech={zumGespraech} weiterZiel="produkt" t={{
             auge: kopf.auge, augeOrt: privat ? undefined : V.buehne.augeOrt, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
             unter: saetzeVon(kopf.lead).map((x) => sauber(x)),

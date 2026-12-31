@@ -498,42 +498,42 @@ export function verkaufKundenMailTexte(e: Pick<VerkaufEingabe, "anrede" | "vorna
     : e.anrede === "Herr" ? `Sehr geehrter Herr ${e.nachname}` : e.anrede === "Frau" ? `Sehr geehrte Frau ${e.nachname}` : `Guten Tag ${e.vorname} ${e.nachname}`;
   if (en) {
     return {
-      betreff: `Your offer from FIAON Global (${ref})`,
-      preheader: "Your US company, actively managed — open your offer and sign online.",
-      titel: erneut ? "Your offer is waiting for you" : "Your offer is ready",
+      betreff: `Your assessment with FIAON Global (${ref})`,
+      preheader: "Your US company, actively managed: open your assessment and sign online.",
+      titel: erneut ? "Your assessment is waiting for you" : "Your assessment is ready",
       absaetze: [
         `${gruss},`,
-        erneut ? "you asked for your offer again. Here is the link to it." : "thank you for putting your offer together. It is ready for you.",
-        "On your offer page you adjust your capital range, choose the term and the name of your company, and sign online. Your agreement is in German, the language of the contract; your contact will take you through it in English.",
+        erneut ? "you asked for the link to your assessment again. Here it is." : "thank you for your details. Your personal assessment is ready for you.",
+        "On your assessment page you enter your details and we check them with you step by step. You adjust your capital range, choose the term and the name of your company, and sign online. Your agreement is in German, the language of the contract; your contact will take you through it in English.",
         ...(pruef ? ["By signing, you instruct us; we review your instruction personally. Your agreement is concluded when we confirm your instruction. You pay nothing before then."] : []),
       ],
       daten: [
         { label: "Capital range", wert: verkaufUsd(e.usd, "en") },
         { label: pruef ? "On our confirmation" : "With your order", wert: verkaufEur(p.gruendungCents, "en") },
-        { label: "On registration", wert: verkaufEur(p.erfolgCents, "en") },
+        { label: "On provision of security for your financing", wert: verkaufEur(p.erfolgCents, "en") },
         { label: "Valid until", wert: tagDe(gueltigBis) },
       ],
-      knopf: "Open my offer",
+      knopf: "Open my assessment",
       fussnote: "This link is personal. Please do not forward it.",
     };
   }
   return {
-    betreff: `Ihr Angebot von FIAON Global (${ref})`,
-    preheader: "Ihre US-Gesellschaft mit aktiver Betreuung — Angebot öffnen und online unterschreiben.",
-    titel: erneut ? "Ihr Angebot wartet auf Sie" : "Ihr Angebot ist fertig",
+    betreff: `Ihre Prüfung bei FIAON Global (${ref})`,
+    preheader: "Ihre US-Gesellschaft mit aktiver Betreuung: Prüfung öffnen und online unterschreiben.",
+    titel: erneut ? "Ihre Prüfung wartet auf Sie" : "Ihre Prüfung liegt bereit",
     absaetze: [
       `${gruss},`,
-      erneut ? "Sie haben Ihr Angebot noch einmal angefordert. Hier ist der Link dorthin." : "vielen Dank, dass Sie Ihr Angebot zusammengestellt haben. Es liegt für Sie bereit.",
-      "Auf Ihrer Angebotsseite stellen Sie Ihren Kapitalrahmen nach, wählen Laufzeit und Namen Ihrer Gesellschaft und unterschreiben online.",
+      erneut ? "Sie haben den Link zu Ihrer Prüfung noch einmal angefordert. Hier ist er." : "vielen Dank für Ihre Angaben. Ihre persönliche Prüfung liegt für Sie bereit.",
+      "Sie machen Ihre Angaben, wir prüfen Schritt für Schritt mit. Sie stellen Ihren Kapitalrahmen nach, wählen Laufzeit und Namen Ihrer Gesellschaft und unterschreiben online.",
       ...(pruef ? ["Mit Ihrer Unterschrift erteilen Sie uns Ihren Auftrag; wir prüfen ihn persönlich. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts."] : []),
     ],
     daten: [
       { label: "Kapitalrahmen", wert: kapitalCUsd(e.usd) },
       { label: pruef ? KAPITAL_C_PRUEFUNG.seite.mitNeu : "Mit Ihrem Auftrag", wert: kapitalCEur(p.gruendungCents) },
-      { label: "Mit der Eintragung", wert: kapitalCEur(p.erfolgCents) },
+      { label: "Mit der Absicherung Ihrer Finanzierung", wert: kapitalCEur(p.erfolgCents) },
       { label: "Gültig bis", wert: tagDe(gueltigBis) },
     ],
-    knopf: "Mein Angebot öffnen",
+    knopf: "Meine Prüfung öffnen",
     fussnote: "Dieser Link ist persönlich. Bitte leiten Sie ihn nicht weiter.",
   };
 }
@@ -586,7 +586,7 @@ export function verkaufAuftragVorhandenTexte(sprache: VerkaufEingabe["sprache"],
         pr
           ? `thank you for your enquiry. Your order of ${tag(kapitalCBerlinTag(pr.eingereichtAm))} is already with us — we are reviewing it personally. If we accept it by ${tag(pr.bindungBis)}, you will receive our order confirmation by email; otherwise you are free, and you will incur no costs.`
           : "thank you for your enquiry. Your order is already with us — we are reviewing it personally and will reply to you by email.",
-        "A new offer is therefore not needed. If you would like to change anything, simply reply to this email.",
+        "A new assessment is therefore not needed. If you would like to change anything, simply reply to this email.",
       ],
       knopf: "View your order",
       fussnote: "This link is personal. Please do not forward it.",
@@ -602,7 +602,7 @@ export function verkaufAuftragVorhandenTexte(sprache: VerkaufEingabe["sprache"],
       pr
         ? `vielen Dank für Ihre Anfrage. Ihr Auftrag vom ${tagDe(kapitalCBerlinTag(pr.eingereichtAm))} liegt uns bereits vor — wir prüfen ihn persönlich. Nehmen wir ihn bis zum ${kapitalCTagLang(pr.bindungBis)} an, erhalten Sie unsere Auftragsbestätigung per E-Mail; sonst sind Sie frei, und es entstehen Ihnen keine Kosten.`
         : "vielen Dank für Ihre Anfrage. Ihr Auftrag liegt uns bereits vor — wir prüfen ihn persönlich und antworten Ihnen per E-Mail.",
-      "Ein neues Angebot ist deshalb nicht nötig. Möchten Sie etwas ändern, antworten Sie einfach auf diese E-Mail.",
+      "Eine neue Prüfung ist deshalb nicht nötig. Möchten Sie etwas ändern, antworten Sie einfach auf diese E-Mail.",
     ],
     knopf: "Ihren Auftrag ansehen",
     fussnote: "Dieser Link ist persönlich. Bitte leiten Sie ihn nicht weiter.",

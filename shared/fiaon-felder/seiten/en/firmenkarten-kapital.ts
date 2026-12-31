@@ -71,7 +71,7 @@ const s: FeldSeite = {
     },
     {
       art: "umfang", h2: "What the support covers.",
-      text: "Scope and fee are set out in your personal proposal before you sign. On request we also prepare credit card applications.",
+      text: "Scope and fee are set out on your assessment page before you sign. On request we also prepare credit card applications.",
       enthalten: ["Financing applications prepared in full", "Credit card applications prepared on request", "Answers to the institution’s queries", "Support in person in Miami for a range of US$1 million"],
       nicht: ["Costs and interest of the loan", "Card providers’ fees", "Taxes"],
     },
@@ -97,6 +97,6 @@ const s: FeldSeite = {
     },
   ],
   verwandt: ["us-firmengruendung", "zahlungsverkehr", "investorenunterlagen"],
-  schluss: { h2: "Which range suits your project?", text: "Choose it yourself in the proposal, or talk it through with us beforehand.", bild: "stadt" },
+  schluss: { h2: "Which range suits your project?", text: "Choose it yourself in your assessment, or talk it through with us beforehand.", bild: "stadt" },
 };
 export default s;

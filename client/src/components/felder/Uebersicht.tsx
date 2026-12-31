@@ -54,7 +54,7 @@ export default function Uebersicht({ fuss }: { fuss?: ReactNode }) {
         <header className="fl-held f-weit ub-held" data-ton="nacht"><Szene bild="atlantik" film="atlantik" alt={t.alt} lageHandy="30% 50%" eilig klasse="held-bild" />
           <div className="fl-held-text"><p className="fl-krume"><i aria-hidden="true" /><a href={w.start}>FIAON Global</a><span>{t.marke}</span></p>
             <h1 style={{ "--lang": lang } as CSSProperties}><Worte text={t.h1a} /><span className="h1b"><Worte text={t.h1b} ab={t.h1a.split(" ").length} /></span></h1><p className="fl-lead">{t.lead}</p></div>
-          <div className="fl-zwei"><a className="hell" href={w.gespraech} {...ziel}><span className="t"><b>{tw.handlung.gespraech.titel}</b><span>{tw.handlung.gespraech.zeile}</span></span><i aria-hidden="true"><Pfeil /></i></a>
+          <div className="fl-zwei"><a className="hell" href={w.angebot} {...ziel}><span className="t"><b>{tw.handlung.angebot.titel}</b><span>{tw.handlung.angebot.zeile}</span></span><i aria-hidden="true"><Pfeil /></i></a>
             <a className="dunkel" href="#wegweiser" onClick={hin("wegweiser")}><span className="t"><em>{tw.inhalt}</em><b>{t.womit.titel}</b><span>{t.womit.zeile}</span></span><i aria-hidden="true"><Pfeil runter /></i></a></div>
         </header>
         <Haupt /><Wegweiser /><Felder />

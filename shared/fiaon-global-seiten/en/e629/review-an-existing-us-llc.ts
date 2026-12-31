@@ -162,7 +162,7 @@ export const SEITE: GlobalSeite = {
         { titel: "Settle the route and switch", text: "It is now clear whether you take over, dissolve or form anew. A takeover is followed by the change of registered agent, Form 8822-B, new authorisations and a calendar of all deadlines." },
       ],
     },
-    { typ: "paket", id: "mandat", h2: "Takeover or formation in one engagement", lead: `We take over an existing US company instead of forming a new one. ${UNTERLAGEN_ZUERST} We compare the register, formation document, EIN letter and operating agreement, file corrections with the state and redirect official correspondence. Your fee for the takeover is set out in this proposal. For a new formation: ${P.karteLead}`, paket: "global_struktur" },
+    { typ: "paket", id: "mandat", h2: "Takeover or formation in one engagement", lead: `We take over an existing US company instead of forming a new one. ${UNTERLAGEN_ZUERST} We compare the register, formation document, EIN letter and operating agreement, file corrections with the state and redirect official correspondence. Your fee for the takeover is set out on your assessment page. For a new formation: ${P.karteLead}`, paket: "global_struktur" },
     {
       typ: "hinweis", id: "wissen", h2: "What you need to know",
       punkte: [

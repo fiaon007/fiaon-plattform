@@ -147,7 +147,7 @@ export default function RatgeberArtikel() {
               {business ? (
                 <div className="rg-einschub">
                   <div><small>So übernimmt FIAON Global</small><b>Gesellschaft, Konto, Karten und Kapital – aus einer Hand.</b><p>Unser Team gründet Ihre US-Gesellschaft, beantragt EIN und ITIN, bereitet Konto und erste Firmenkarte vor und begleitet Sie bis zur Finanzierung – in einem Auftrag. Über Konto, Karte und Rahmen entscheidet allein das jeweilige Institut.</p></div>
-                  <Knopf href={globalStartPfad(undefined, "de")}>Angebot zusammenstellen</Knopf>
+                  <Knopf href={globalStartPfad(undefined, "de")}>Prüfung starten</Knopf>
                 </div>
               ) : (
                 <div className="rg-einschub">
@@ -190,7 +190,7 @@ export default function RatgeberArtikel() {
       </Licht>
 
       {business
-        ? <Zwischenruf text="Sie planen eine US-Gesellschaft, ein US-Konto oder den Weg zu Firmenkarten und Kapital? Stellen Sie Ihr Angebot selbst zusammen – Ihr Preis steht sofort da." knopf="Angebot zusammenstellen" href={globalStartPfad(undefined, "de")} still={{ knopf: "Alle Beiträge", href: "/business/wissen" }} />
+        ? <Zwischenruf text="Sie planen eine US-Gesellschaft, ein US-Konto oder den Weg zu Firmenkarten und Kapital? Starten Sie Ihre Prüfung online – Ihr Honorar sehen Sie sofort." knopf="Prüfung starten" href={globalStartPfad(undefined, "de")} still={{ knopf: "Alle Beiträge", href: "/business/wissen" }} />
         : <Zwischenruf text="Sie möchten wissen, welche Ihrer Einträge angreifbar sind? Laden Sie Ihre kostenlose Datenkopie hoch – FIAON erklärt die Einträge und bereitet die Schreiben vor." knopf={einstieg ? EINSTIEG_TEXT[einstieg].knopf : "Konto eröffnen"} href={antragLink} still={{ knopf: "Alle Ratgeber", href: "/ratgeber" }} />}
     </Dunkel>
   );

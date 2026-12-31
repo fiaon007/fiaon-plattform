@@ -221,19 +221,19 @@ const LF = {
   /** Abschnitt 2 Erstanruf [DE/CH] */
   honorarVorab: "Ihr Honorar sehen Sie vorab im Honorarrechner auf fiaon.com, bevor Sie sich festlegen.",
   /** Abschnitt 3 „Angebot im Gespräch öffnen“ [DE/CH] */
-  angebot: "Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. Ihr Honorar sehen Sie, bevor Sie sich festlegen.",
-  delaware: "Ihr Angebot aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns.",
+  angebot: "Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner. Ihr Honorar sehen Sie, bevor Sie sich festlegen.",
+  delaware: "Den Bundesstaat wählen Sie in Ihrer Prüfung: Delaware, Florida oder Wyoming.",
   /**
    * Abschnitt 4 „Anruf 1“ (Selbst-Angebot) — E-556 Runde 2 (K17): steht vor `pruefung`, damit „Danach“ die Unterschrift meint
    * (vorher folgte „Danach prüft …“ direkt auf „… fordern Sie an“). Nie „freigegeben“ bei einem Selbst-Angebot.
    */
-  angebotBereit: "Ihr Angebot liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie.",
+  angebotBereit: "Ihre Prüfung liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterzeichnen Sie.",
   pruefung: "Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung und antwortet Ihnen innerhalb von sieben Tagen per E-Mail. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.",
   /** Abschnitt 3 „Die Sonderwege“ */
   miami: "Senden Sie uns Ihre Anfrage; Justin Schwarzott stimmt den Termin mit Ihnen ab.",
   bestand: "Wir gründen nicht neu.",
   /** E-556 Runde 2 (K17): der Sonderweg „ohne Kapital“ [DE/CH] — sein Angebot kommt persönlich, nicht aus dem Honorarrechner. */
-  ohneKapital: "Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; Ihr Angebot dazu erhalten Sie persönlich.",
+  ohneKapital: "Sie wünschen die Gesellschaft mit aktiver Betreuung, ohne Finanzierung. Senden Sie uns Ihre Anfrage; wir melden uns persönlich bei Ihnen.",
   anderesLand: "Für Ihren Wohnsitz besprechen wir Ihr Vorhaben persönlich.",
   /** Abschnitt 5 „Ist das seriös?“ — ohne den Leitsatz davor (der ist ein fester Satz, je Sprache: siehe serioes() unten). */
   serioesBelege: `Ihr Vertragspartner ist die ${FIAON_FIRMA.name}, London, eingetragen im Companies House, Nr. ${FIAON_FIRMA.companyNo}. Sie zahlen erst nach unserer Auftragsbestätigung, per Rechnung und Überweisung an die ${FIAON_FIRMA.name}. Ihre Gesellschaft gehört allein Ihnen.`,
@@ -309,7 +309,7 @@ export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache =
     // E-556 Runde 5 (Gegenprüfung 4, Kundensicht-Fund 6): für englische Leads steht im Wissen „priority handling“ statt „Fast-Track“ —
     // vorher dreimal „Fast-Track“, das die Englisch-Regel der Wand anhält, sobald Mara es übernimmt.
     `Wie lange die Eintragung dauert: ${(s === "en" ? LF.dauer.map((z) => z.replace("Mit Fast-Track", "Mit priority handling")) : LF.dauer).join(" ")}`,
-    ...(s12 ? [`${s === "en" ? "Priority handling" : "Fast-Track"} auf Wunsch: ${SAETZE_BETRAEGE[s].fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.`] : []),
+    ...(s12 ? [`${s === "en" ? "Priority handling" : "Fast-Track"} auf Wunsch: ${SAETZE_BETRAEGE[s].fastTrack} für Vorrang in allen Schritten. Sie wählen ihn auf Ihrer Prüfungsseite.`] : []),
     ...(s === "en" ? ["Auf Englisch heißt der Vorrang immer „priority handling“."] : []),
     ...(deCh ? [LF.rolleDeCh, `${FESTE_SAETZE.S1[s]} ${FESTE_SAETZE.S9[s]} ${FESTE_SAETZE["S5-C"][s]}`] : []),
     ...(r === "DE" ? [`Konto und Karte: ${FESTE_SAETZE.S2[s]} ${beleg("keinZugriff", s)}`] : []),
@@ -320,8 +320,8 @@ export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache =
     `Das Erstgespräch mit ${erstgespraechMit(gp)} dauert rund dreißig Minuten, am Telefon, ${s === "en" ? "" : "auf Deutsch, "}kostenfrei.`,
     ...(deCh
       ? [
-        `Der Weg zum Angebot — nur mit Kapital unter 1 Mio. US-Dollar: ${LF.angebot} ${LF.delaware}`,
-        `Hat er sein Angebot angefordert (es öffnet sich sofort, der Link kommt zusätzlich per E-Mail): ${LF.angebotBereit} ${LF.pruefung}`,
+        `Der Weg zur Prüfung — nur mit Kapital unter 1 Mio. US-Dollar: ${LF.angebot} ${LF.delaware}`,
+        `Hat er seine Prüfung gestartet (sie öffnet sich sofort, der Link kommt zusätzlich per E-Mail): ${LF.angebotBereit} ${LF.pruefung}`,
         `${WEITERE_SAETZE.MIAMI[s]} ${LF.miami}`,
         `Will er die Gesellschaft ohne Kapital: ${LF.ohneKapital}`,
       ]
@@ -329,7 +329,7 @@ export function mbFakten(land?: MbLand | null, gp?: MbGp, sprache: SatzSprache =
       // Frage): …“. Seit die Wand für ein anderes Land die Wörter „Konto“ und „Karte“ anhält (wie für die Schweiz), nennt die Zeile
       // sie nicht mehr — sonst lüde das Wissen Mara zu einem Wort ein, das die Wand dann stoppt. Die Grenze unten nennt die Themen.
       : [r === "ANDERES" ? `Kapital, Finanzierung und alles Weitere zu seinem Vorhaben (nur auf seine Frage): ${LF.anderesLand}` : FESTE_SAETZE.S17[s]]),
-    `Hat er schon eine US-Gesellschaft: ${LF.bestand} ${WEITERE_SAETZE["UNTERLAGEN-ZUERST"][s]}`,
+    `Hat er schon eine US-Gesellschaft: ${LF.bestand}${deCh ? " Ihre Gesellschaft tragen Sie in der Prüfung ein. Ohne Kapital:" : ""} ${WEITERE_SAETZE["UNTERLAGEN-ZUERST"][s]}`,
     `Ist das seriös? ${serioes(s)}`,
     beleg("fuerWenNicht", s),
   ];
@@ -362,14 +362,14 @@ export function mbGrenzen(land?: MbLand | null, sprache: SatzSprache = "de"): re
         ? `ER WOHNT AUSSERHALB VON DEUTSCHLAND, ÖSTERREICH UND DER SCHWEIZ: Kapital, Finanzierung, Konto und Karte besprechen wir persönlich — dazu nichts zusagen und keine Einzelheiten nennen. Fragt er danach, nur: „${LF.anderesLand}“`
         : "Er wohnt in Deutschland: Konto und Karte nur mit dem festen Satz, nie zusagen.";
   const honorarrechner = r === "DE" || r === "CH"
-    ? "Den Honorarrechner nennst du nur „auf fiaon.com“, nie mit einem Pfad. Dass er sein Honorar vorab im Honorarrechner auf fiaon.com sieht, darfst du jedem aus Deutschland und der Schweiz sagen. Den Weg zum Angebot über den Honorarrechner nennst du nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will; sonst gilt der persönliche Weg aus „Was du weißt“ (ohne Kapital, ab 1 Mio. US-Dollar oder mit einer bestehenden US-Gesellschaft)."
+    ? "Den Honorarrechner nennst du nur „auf fiaon.com“, nie mit einem Pfad. Dass er sein Honorar vorab im Honorarrechner auf fiaon.com sieht, darfst du jedem aus Deutschland und der Schweiz sagen. Den Weg zur Prüfung über den Honorarrechner nennst du nur, wenn er mit Kapital unter 1 Mio. US-Dollar gründen will; sonst gilt der persönliche Weg aus „Was du weißt“ (ohne Kapital oder ab 1 Mio. US-Dollar)."
     : "Den Honorarrechner nennst du nicht.";
   const fastTrack = s === "en" ? "nie „Express“ und nie „Fast-Track“ (say „priority handling“)" : "nie „Express“ (sag „Fast-Track“)";
   return [
     landZeile,
     "Nennt er im Gespräch ein anderes Wohnsitzland, gilt ab dann dessen Regel — im Zweifel die strengere (Österreich).",
     `Zu ${themenFuer(r)} nur die Sätze aus „Was du weißt“ — wörtlich, nie gekürzt, nie umgeformt. Passt keiner: sag, dass das Erstgespräch es genau klärt.`,
-    "Keine Zahl zu Zinsen, Rahmen, Kreditbetrag oder Laufzeit; keine Bank- oder Kartennamen, keine Limits; nie „Sie bekommen“ zu Konto, Karte oder Kapital. Den Euro-Betrag des Erfolgshonorars nennst du nie — er steht in seinem Angebot.",
+    "Keine Zahl zu Zinsen, Rahmen, Kreditbetrag oder Laufzeit; keine Bank- oder Kartennamen, keine Limits; nie „Sie bekommen“ zu Konto, Karte oder Kapital. Den Euro-Betrag des Erfolgshonorars nennst du nie — er steht auf seiner Prüfungsseite.",
     `Es gibt EIN Produkt: nie „Paket“, „Festpreis“ oder „Einmalpreis“ (sag: „${endpreisSatz(s)}“), nie „bis zu“, ${fastTrack}, nie „kostenlos“ (sag „kostenfrei“), nie „unverbindlich“ oder „keine Zusage“.`,
     r === "DE" || r === "CH" ? "Nie „garantiert“ oder „Garantie“ — Geld zurück nur mit dem festen Satz samt Frist-Zeile." : "Nie „garantiert“ oder „Garantie“, kein Wort zu Geld zurück.",
     "Nie „die Bank entscheidet“, „das Institut entscheidet“ oder „wir sind keine Bank“ (Justin, E-468).",

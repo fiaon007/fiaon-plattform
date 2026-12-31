@@ -98,7 +98,7 @@ const de: GlobalSeite = {
     ["Ihre Unterlagen", "Server in Frankfurt am Main, verschlüsselt, nach DSGVO"],
     ["Kontakt", `${hotlinesText("de")} · ${F.email}`],
   ],
-  kurz: `${weitererSatz("LEITSATZ")} FIAON Global ist die Unternehmensberatung der ${F.name}, eingetragen im Companies House (England und Wales) unter Nr. ${F.companyNo}. Ihren vollständigen Vertrag lesen Sie in Ihrem persönlichen Angebot, bevor Sie unterzeichnen. ${weitererSatz("ZAHLUNG")}`,
+  kurz: `${weitererSatz("LEITSATZ")} FIAON Global ist die Unternehmensberatung der ${F.name}, eingetragen im Companies House (England und Wales) unter Nr. ${F.companyNo}. Ihren vollständigen Vertrag lesen Sie auf Ihrer Prüfungsseite, bevor Sie unterzeichnen. ${weitererSatz("ZAHLUNG")}`,
   bloecke: [
     {
       typ: "karten", id: "wer", h2: "Wer hinter FIAON Global steht", spalten: 2,
@@ -135,7 +135,7 @@ const de: GlobalSeite = {
       lead: "Honorar, Leistungen und Vertrag kennen Sie, bevor Sie unterzeichnen. Der Vertrag ist auf Deutsch verfasst und folgt deutschem Recht. Seinen Aufbau zeigt die Seite „Vertrag im Überblick“; dort steht auch, was für Verbraucher gilt.",
       karten: [
         { tag: "Honorar", titel: "Honorar vorab", text: `${HONORAR.de} ${HONORAR_VORAB.de}`, pfad: "/business/kosten" },
-        { tag: "Vertrag", titel: "Ihr Vertrag im Überblick", text: "Was der Vertrag regelt. Den vollständigen Vertrag lesen Sie in Ihrem persönlichen Angebot, bevor Sie unterzeichnen.", pfad: "/business/mustervertrag" },
+        { tag: "Vertrag", titel: "Ihr Vertrag im Überblick", text: "Was der Vertrag regelt. Den vollständigen Vertrag lesen Sie auf Ihrer Prüfungsseite, bevor Sie unterzeichnen.", pfad: "/business/mustervertrag" },
         { tag: "Erstattung", titel: GZ.de.titel, text: GZ.de.text },
         { tag: "Jahr zwei", titel: "Jahresbetreuung nur auf Wunsch", text: `${JAHRESBETREUUNG.de} Berechnet wird sie jährlich im Voraus.` },
       ],
@@ -189,8 +189,8 @@ const de: GlobalSeite = {
     },
   ],
   fragen: [
-    { f: "Ist FIAON Global seriös?", a: `Prüfen Sie es an Fakten statt an Versprechen. FIAON Global ist die Unternehmensberatung der ${F.name}, eingetragen im Companies House (England und Wales) unter Nr. ${F.companyNo}. Der Sitz der Gesellschaft ist ${F.strasse}, ${F.ortZeile}. Ihr Honorar und Ihren vollständigen Vertrag lesen Sie in Ihrem persönlichen Angebot, bevor Sie unterzeichnen. ${beleg("zahlung")}` },
-    { f: "Ist FIAON ein unseriöses Angebot oder Betrug?", a: `Nein — und Sie können es selbst prüfen. Die ${F.name} ist im Companies House (England und Wales) unter Nr. ${F.companyNo} eingetragen. Ihr Honorar und Ihren vollständigen Vertrag lesen Sie in Ihrem persönlichen Angebot, bevor Sie unterzeichnen. ${beleg("zahlung")} Erfahrungsberichte und Warnungen unter ähnlich klingenden Namen betreffen andere Unternehmen.` },
+    { f: "Ist FIAON Global seriös?", a: `Prüfen Sie es an Fakten statt an Versprechen. FIAON Global ist die Unternehmensberatung der ${F.name}, eingetragen im Companies House (England und Wales) unter Nr. ${F.companyNo}. Der Sitz der Gesellschaft ist ${F.strasse}, ${F.ortZeile}. Ihr Honorar und Ihren vollständigen Vertrag lesen Sie auf Ihrer Prüfungsseite, bevor Sie unterzeichnen. ${beleg("zahlung")}` },
+    { f: "Ist FIAON ein unseriöses Angebot oder Betrug?", a: `Nein — und Sie können es selbst prüfen. Die ${F.name} ist im Companies House (England und Wales) unter Nr. ${F.companyNo} eingetragen. Ihr Honorar und Ihren vollständigen Vertrag lesen Sie auf Ihrer Prüfungsseite, bevor Sie unterzeichnen. ${beleg("zahlung")} Erfahrungsberichte und Warnungen unter ähnlich klingenden Namen betreffen andere Unternehmen.` },
     { f: "Welche Erfahrungen machen Klienten mit FIAON Global?", a: `Ein Mandat mit festem Ansprechpartner und klaren Schritten: Vertrag vor der Unterschrift, Rechnung an die ${F.name}, im Portal „Mein Auftrag“ jeder Stand und jedes Dokument. Mehr dazu auf der Seite „Erfahrungen“. Klienten nennen wir nur mit ihrer schriftlichen Zustimmung.` },
     { f: "Wer steht hinter FIAON Global?", a: `Die ${F.name} mit Sitz in ${F.strasse}, ${F.ortZeile}, eingetragen im Companies House unter Nr. ${F.companyNo}. Geschäftsführer ist der Gründer ${F.director}. Den Eintrag können Sie ohne Anmeldung einsehen; alle Pflichtangaben stehen im Impressum. Ihr Vertragspartner ist in jedem Fall die ${F.name}. ${ROLLEN.de}` },
     { f: "Wohin zahle ich, und woran erkenne ich eine echte Rechnung?", a: `Sie zahlen nur per Überweisung an ${BANK.empfaenger}; die Bankverbindung steht auf dieser Seite und auf jeder Rechnung, zusammen mit Ihrem Verwendungszweck. Für Zahlungen aus den Vereinigten Arabischen Emiraten nennen wir Ihnen auf Wunsch ein zweites Konto der ${BANK_AED.empfaenger} in ${BANK_AED.waehrung} (IBAN ${BANK_AED.ibanDisplay}). Andere Konten gibt es nicht. FIAON verlangt nie eine Zahlung per Gutschein, Kryptowährung, Bargeldtransfer oder auf ein privates Konto. Erhalten Sie eine solche Aufforderung im Namen von FIAON, zahlen Sie bitte nicht. Melden Sie sich bei ${F.email} oder telefonisch unter ${F.hotline}.` },
@@ -229,7 +229,7 @@ const en: GlobalSeite = {
     ["Your documents", "Servers in Frankfurt am Main, encrypted, under the GDPR"],
     ["Contact", `${hotlinesText("en")} · ${F.email}`],
   ],
-  kurz: `${weitererSatz("LEITSATZ", "en")} FIAON Global is the business consultancy of ${F.name}, registered in England and Wales under company number ${F.companyNo}. You read your complete agreement in your personal proposal before you sign. ${weitererSatz("ZAHLUNG", "en")}`,
+  kurz: `${weitererSatz("LEITSATZ", "en")} FIAON Global is the business consultancy of ${F.name}, registered in England and Wales under company number ${F.companyNo}. You read your complete agreement on your assessment page before you sign. ${weitererSatz("ZAHLUNG", "en")}`,
   bloecke: [
     {
       typ: "karten", id: "wer", h2: "Who is behind FIAON Global", spalten: 2,
@@ -265,7 +265,7 @@ const en: GlobalSeite = {
       lead: "You know the fees, the services and the agreement before you sign. The agreement is in German and is governed by German law. Its structure is shown on the page “Agreement at a glance”, which also sets out what applies to consumers.",
       karten: [
         { tag: "Fees", titel: "Fees in advance", text: `${HONORAR.en} ${HONORAR_VORAB.en}`, pfad: "/en/business/costs" },
-        { tag: "Agreement", titel: "Your agreement at a glance", text: "What the agreement covers. You read your complete agreement in your personal proposal before you sign.", pfad: "/en/business/mustervertrag" },
+        { tag: "Agreement", titel: "Your agreement at a glance", text: "What the agreement covers. You read your complete agreement on your assessment page before you sign.", pfad: "/en/business/mustervertrag" },
         { tag: "Refund", titel: GZ.en.titel, text: GZ.en.text },
         { tag: "Year two", titel: "Annual administration on request", text: `${JAHRESBETREUUNG.en} It is invoiced annually in advance.` },
       ],
@@ -319,8 +319,8 @@ const en: GlobalSeite = {
     },
   ],
   fragen: [
-    { f: "Is FIAON Global legit?", a: `Check it against facts rather than promises. FIAON Global is the business consultancy of ${F.name}, registered in England and Wales under company number ${F.companyNo}. Its registered office is ${F.strasse}, ${F.ortZeile}. You read your fees and your complete agreement in your personal proposal before you sign. ${beleg("zahlung", "en")}` },
-    { f: "Is FIAON a scam?", a: `No — and you can check that yourself. ${F.name} is registered with Companies House (England and Wales) under company number ${F.companyNo}. You read your fee and your full contract in your personal proposal before you sign. ${beleg("zahlung", "en")} Reviews and warnings under similar-sounding names concern other companies.` },
+    { f: "Is FIAON Global legit?", a: `Check it against facts rather than promises. FIAON Global is the business consultancy of ${F.name}, registered in England and Wales under company number ${F.companyNo}. Its registered office is ${F.strasse}, ${F.ortZeile}. You read your fees and your complete agreement on your assessment page before you sign. ${beleg("zahlung", "en")}` },
+    { f: "Is FIAON a scam?", a: `No — and you can check that yourself. ${F.name} is registered with Companies House (England and Wales) under company number ${F.companyNo}. You read your fee and your full contract on your assessment page before you sign. ${beleg("zahlung", "en")} Reviews and warnings under similar-sounding names concern other companies.` },
     { f: "What do clients experience with FIAON Global?", a: `An engagement with one dedicated contact and clear steps: the contract before you sign, an invoice from ${F.name}, and in the portal “My engagement” the current status and every document. More on the page “Client experience”. We name clients only with their written consent.` },
     { f: "Who is behind FIAON Global?", a: `${F.name}, with its registered office at ${F.strasse}, ${F.ortZeile}, registered in England and Wales under company number ${F.companyNo}. The Director is the founder, ${F.director}. You can view the entry without an account; all statutory details are in the legal notice. Your contracting party is always ${F.name}. ${ROLLEN.en}` },
     { f: "Where do I pay, and how do I recognise a genuine invoice?", a: `You pay by bank transfer only, to ${BANK.empfaenger}; the account details are on this page and on every invoice, together with your payment reference. For payments from the United Arab Emirates, we give you a second account of ${BANK_AED.empfaenger} in ${BANK_AED.waehrung} on request (IBAN ${BANK_AED.ibanDisplay}). There are no other accounts. FIAON never asks for payment by voucher, cryptocurrency, cash transfer or into a private account. If such a request reaches you in FIAON’s name, please do not pay. Contact ${F.email} or call ${F.hotline}.` },

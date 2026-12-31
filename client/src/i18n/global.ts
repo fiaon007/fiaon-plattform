@@ -111,8 +111,8 @@ const de = {
   fragen: [
     { f: "Was übernimmt FIAON Global — und was tue ich selbst?", a: "Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein, beantragen die Steuernummern und bereiten Ihre Anträge für Konten, Karten und Finanzierung vollständig vor. Sie wählen Bundesstaat und Namen, laden Ihren Reisepass hoch, unterzeichnen die Unterlagen und stellen die Anträge bei den Instituten selbst." },
     // Die Beträge kommen aus der Preisquelle (kein Betrag wird getippt) — deshalb keine reine Zeichenkette.
-    { f: "Was kostet das Mandat — und wann zahle ich was?", a: `Mit Vertragsschluss zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Absicherung Ihrer Finanzierung wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen. Alle Beträge sind Endpreise und stehen in Ihrem Angebot, bevor Sie unterzeichnen.` },
-    { f: "Wie begleitet FIAON die Finanzierung?", a: "Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats. Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung; Kredite vergeben und vermitteln wir nicht. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot." },
+    { f: "Was kostet das Mandat — und wann zahle ich was?", a: `Mit Vertragsschluss zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Absicherung Ihrer Finanzierung wird das Erfolgshonorar fällig; es richtet sich nach Ihrem Kapitalrahmen und beträgt mindestens ${B.de.erfolgMin}. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen. Alle Beträge sind Endpreise und stehen auf Ihrer Prüfungsseite, bevor Sie unterzeichnen.` },
+    { f: "Wie begleitet FIAON die Finanzierung?", a: "Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats. Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung; Kredite vergeben und vermitteln wir nicht. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich auf Ihrer Prüfungsseite und in Ihrem Vertrag." },
     { f: "Wann erhalte ich mein Geld zurück?", a: "Kommt die Auszahlung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir Ihnen alles, was Sie an uns gezahlt haben — binnen vierzehn Tagen nach Fristende. Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Ihre Gesellschaft bleibt Ihnen. Die Bedingungen stehen in Ziffer 4 Ihres Vertrags; für Konten und Karten gilt das nicht." },
     { f: "Für wen ist das Mandat gedacht?", a: "Für Unternehmer und Gründer mit tatsächlicher Geschäftstätigkeit, die eine Gesellschaft mit laufenden Pflichten führen wollen. Ob es zu Ihrem Vorhaben passt, klären wir im Erstgespräch." },
     { f: "Kosten Kreditkarten zusätzlich?", a: "Bei FIAON nicht. Auf Wunsch bereiten wir Ihre Kreditkartenanträge vor — privat und für Ihre Gesellschaft, ohne zusätzliches Honorar von FIAON. Gebühren und Zinsen legt jeder Herausgeber selbst fest; Sie tragen sie. Firmenkreditkarten setzen in der Regel die persönliche Haftung des Inhabers voraus." },
@@ -127,7 +127,7 @@ const de = {
   schlussA: schlussTeile("de", "bevor")[0],
   schlussB: schlussTeile("de", "bevor")[1],
   // Nur auf den Unterseiten (global-seite.tsx); die Startseite zeigt im Schlussband keinen Absatz.
-  schlussText: "Fordern Sie Ihr Angebot an oder vereinbaren Sie ein Gespräch. Erstgespräch: dreißig Minuten, kostenfrei.",
+  schlussText: "Starten Sie Ihre Prüfung oder vereinbaren Sie ein Gespräch. Erstgespräch: dreißig Minuten, kostenfrei.",
   // Die Österreich-Seite kennt nur das Gespräch (Leitfaden 5.12).
   schlussTextAT: "Vereinbaren Sie ein Gespräch. Erstgespräch: dreißig Minuten, kostenfrei.",
 
@@ -220,8 +220,8 @@ const en: typeof de = {
   fragen: [
     { f: "What does FIAON Global do — and what do I do myself?", a: "We form your US company, assemble every document, apply for its tax identification numbers and prepare your applications for accounts, cards and financing in full. You choose the state and the name, upload your passport, sign the documents and submit the applications to the institutions yourself." },
     // The amounts come from the fee source (no amount is typed) — which is why this answer is not a plain string.
-    { f: "What does the engagement cost — and when is each fee due?", a: `On engagement you pay ${B.en.honorarAuftrag} for formation and administration in the first year. The success fee falls due on provision of security for your financing; it is set by your funding target and is at least ${B.en.erfolgMin}. From the second year you may continue with annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full in your proposal before you sign.` },
-    { f: "How does FIAON support the financing?", a: "You choose your own funding target. We prepare every application in full and support your company on its way to financing; we neither lend nor broker loans. What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement." },
+    { f: "What does the engagement cost — and when is each fee due?", a: `On engagement you pay ${B.en.honorarAuftrag} for formation and administration in the first year. The success fee falls due on provision of security for your financing; it is set by your funding target and is at least ${B.en.erfolgMin}. From the second year you may continue with annual administration for ${B.en.jahresbetreuung} a year. All fees are stated in full on your assessment page before you sign.` },
+    { f: "How does FIAON support the financing?", a: "You choose your own funding target. We prepare every application in full and support your company on its way to financing; we neither lend nor broker loans. What FIAON contributes to your financing is set out on your assessment page and in your agreement." },
     { f: "When is my money refunded?", a: "If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us — within fourteen days of the end of that period. Waiting times at authorities and for your documents are not counted. Your company remains yours. The conditions are set out in clause 4 of your agreement; the refund does not extend to accounts and cards." },
     { f: "Who is the engagement designed for?", a: "Business owners and founders with genuine business activity who want to run a company with ongoing obligations. In the initial call, we establish whether it fits your plans." },
     { f: "Do credit cards cost extra?", a: "Not with FIAON. On request we prepare your personal and business credit card applications, at no additional fee from FIAON. Each card issuer sets its own charges and interest, which you bear. Business credit cards generally require a personal guarantee from the owner." },
@@ -234,7 +234,7 @@ const en: typeof de = {
 
   schlussA: schlussTeile("en", "before")[0],
   schlussB: schlussTeile("en", "before")[1],
-  schlussText: "Request your proposal or arrange a call. Initial call: thirty minutes, free of charge.",
+  schlussText: "Start your assessment or arrange a call. Initial call: thirty minutes, free of charge.",
   schlussTextAT: "Arrange a call. Initial call: thirty minutes, free of charge.",
 
   leisteGespraech: "Initial call",
@@ -675,7 +675,7 @@ const startDe: GlobalStartWoerter = {
     { titel: GLOBAL_KAPITAL_FREI.de.kurz, text: GLOBAL_KAPITAL_FREI.de.satz },
   ],
   bogenKnopf: "Gespräch vereinbaren",
-  jbKnopf: "Angebot anfordern",
+  jbKnopf: "Prüfung starten",
   jbSo: "So läuft die Jahresbetreuung",
   // GLOBAL_JAHRESBETREUUNG spricht noch von „Paket“ (dieselben Sätze stehen in Auftrag und Rechnung — dort bleiben sie);
   // auf der Startseite gelten diese zwei Sätze nach dem einen Mandat.
@@ -746,7 +746,7 @@ const startEn: GlobalStartWoerter = {
     { titel: GLOBAL_KAPITAL_FREI.en.kurz, text: GLOBAL_KAPITAL_FREI.en.satz },
   ],
   bogenKnopf: "Arrange a call",
-  jbKnopf: "Request your proposal",
+  jbKnopf: "Start your assessment",
   jbSo: "How annual administration works",
   jbZeit: ["Year 1: included in your engagement", "From year 2: annual administration"],
   jbLead: `The first year is included in your engagement. From the second year, on request, we keep your company running for ${SAETZE_BETRAEGE.en.jahresbetreuung} a year — all fees included, with no deadline for you to keep track of.`,

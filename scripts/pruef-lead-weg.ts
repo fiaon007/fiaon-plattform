@@ -184,7 +184,7 @@ abschnitt("A6 D2 „Termin steht“ und D3 „Anruf-Karte“ (rein)");
   // …/business/start?paket=global_kapital“ (vier Pakete, seit E-509 nicht mehr im Verkauf) → der passende Weg nach derselben Weiche
   // wie Info-Mail und Team-Leitfaden (mit Kapital unter 1 Mio. US-$ → Honorarrechner, sonst persönlich).
   const { honorarrechnerUrl: hrUrl } = await import("../shared/fiaon-global-vertrieb");
-  ok(/FÜR DEIN GESPRÄCH/.test(d3.text) && /Frage 3:/.test(d3.text) && /– Passender Weg: Angebot im Honorarrechner \(nur Deutschland und Schweiz\)/.test(d3.text) && !/Paket-Idee|paket=|Global Kapital/.test(d3.text),
+  ok(/FÜR DEIN GESPRÄCH/.test(d3.text) && /Frage 3:/.test(d3.text) && /– Passender Weg: Prüfung über den Honorarrechner \(Deutschland, Österreich, Schweiz\)/.test(d3.text) && !/Paket-Idee|paket=|Global Kapital/.test(d3.text),
     "D3: Einstieg, drei Fragen, der passende Weg — keine „Paket-Idee“ mehr (Runde 5)");
   ok(d3.text.includes(`Link zum Schicken: ${hrUrl("de")}`), "D3: der Link zum Honorarrechner zum Schicken (Runde 5)");
   ok(/Ergebnis eintragen: Chefbüro › Global-Kunden › Gespräche/.test(d3.text) && d3.knoepfe.some((k) => /Ergebnis eintragen/.test(k.text)), "D3: „Ergebnis eintragen“");

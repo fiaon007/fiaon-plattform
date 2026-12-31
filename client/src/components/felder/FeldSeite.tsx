@@ -41,11 +41,12 @@ function Verwandt({ slugs, schon }: { slugs: string[]; schon: Set<string> }) {
     </section>
   );
 }
-export function Schluss({ h2, text, bild, handlung = "gespraech" }: { h2: string; text: string; bild: string; handlung?: "gespraech" | "angebot" }) {
+/** E-679: Der Schluss jeder Leistungsseite nennt beide Wege, die Prüfung zuerst — dieselbe Reihenfolge wie auf Startseite und Fachseiten. */
+export function Schluss({ h2, text, bild }: { h2: string; text: string; bild: string }) {
   const w = useWelt(); const t = useWorte(); const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>();
   return (
     <section className="fl-schluss" data-ton="nacht"><div className="band-bild"><Szene bild={bild} /></div>
-      <div className="worte gleit" ref={da}><p className="fl-auge">{t.auge.schluss}</p><h2 className={h2.length > 30 ? "lang" : undefined}><Saetze text={h2} /></h2><p>{text}</p><a className="fl-knopf" href={handlung === "angebot" ? w.angebot : w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>{t.handlung[handlung].titel}<i aria-hidden="true"><Pfeil /></i></a><small>{t.handlung[handlung].zeile}</small></div>
+      <div className="worte gleit" ref={da}><p className="fl-auge">{t.auge.schluss}</p><h2 className={h2.length > 30 ? "lang" : undefined}><Saetze text={h2} /></h2><p>{text}</p><div className="fl-taten"><a className="fl-knopf" href={w.angebot} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>{t.handlung.angebot.titel}<i aria-hidden="true"><Pfeil /></i></a><a className="fl-knopf zweit" href={w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>{t.handlung.gespraech.titel}</a></div><small>{t.handlung.angebot.zeile}</small></div>
       <div className="fl-team gleit" ref={da2}>{TEAM.map(([k, n], i) => <figure key={k} style={{ "--i": i } as CSSProperties}><img src={mitPortraitStand(`${w.bilder}/${k}.jpg`)} alt={t.portraet(n, k === "justin")} loading="lazy" /><figcaption><b>{n}</b>{t.team[k].split(" · ").map((z) => <span key={z}>{z}</span>)}{k === "justin" && <span>{t.portraetKi}</span>}</figcaption></figure>)}</div>
     </section>
   );
@@ -54,12 +55,12 @@ export default function FeldSeite({ s: daten, fuss }: { s: Daten; fuss?: ReactNo
   const s = useMemo(() => feinsatz(daten), [daten]);
   const vz = useVz(); const f = vz.feld(s.slug); const w = useWelt(); const t = useWorte(); const licht = useZeigerlicht<HTMLDivElement>(); const ziele = sprungziele(s.abschnitte);
   return (
-    <div className="fl" lang={w.sprache} ref={licht}><Kopf handlung={s.handlung} />
+    <div className="fl" lang={w.sprache} ref={licht}><Kopf />
       <main id="inhalt"><Held s={s} krume={{ gruppe: vz.gruppe(f.gruppe).name, name: f.name }} />
         <Inhalt abschnitte={s.abschnitte} ziele={ziele} />
         {s.abschnitte.map((a, i) => <AbschnittAnsicht key={i} a={a} slug={s.slug} id={ziele[i]} />)}
         <Verwandt slugs={s.verwandt} schon={bilderDer(s)} />
-        <Schluss {...s.schluss} handlung={s.handlung} />
+        <Schluss {...s.schluss} />
         {s.quellen && <section className="fl-quellen"><p>{t.quellen}</p><ul>{s.quellen.map((q) => { const z = q.titel.indexOf("; "); return <li key={q.url}><a href={q.url} target="_blank" rel="noopener">{fein(z < 0 ? q.titel : q.titel.slice(0, z))}</a>{z >= 0 && ` (${fein(q.titel.slice(z + 2))})`}</li>; })}</ul></section>}
       </main>{fuss ?? <Fuss />}
     </div>

@@ -43,8 +43,8 @@ export const SEITE: GlobalSeite = {
   ],
   blick: [
     ["Erstgespräch", "Dreißig Minuten, kostenfrei"],
-    ["Angebot", "Persönlich, mit Ihrem Honorar als Betrag"],
-    ["Unterschrift", "Online, in Ihrem persönlichen Angebot"],
+    ["Prüfung", "Persönlich, mit Ihrem Honorar als Betrag"],
+    ["Unterschrift", "Online, auf Ihrer Prüfungsseite"],
     ["Zahlung", `Per Rechnung und Überweisung an die ${F.name} — kein Abo, keine Abbuchung`],
     ["Portal", "„Mein Auftrag“: Ihre Gesellschaft, Ihr Tresor, Für Sie zu tun, Verlauf"],
     ["Neuigkeiten", "Im Portal beim Öffnen und per E-Mail"],
@@ -57,8 +57,8 @@ export const SEITE: GlobalSeite = {
       lead: "Sechs Stationen, ein Ansprechpartner. Was Sie selbst tun, steht dabei.",
       etappen: [
         { titel: "Erstgespräch", text: `Dreißig Minuten am Telefon, kostenfrei. Sie schildern Ihr Vorhaben; gemeinsam klären wir, ob das Mandat dazu passt.` },
-        { titel: "Persönliches Angebot", text: `${beleg("honorarVorab")} Im Angebot lesen Sie Ihren vollständigen Vertrag — auf Deutsch, nach deutschem Recht.` },
-        { titel: "Unterschrift und Rechnung", text: `Sie unterzeichnen online in Ihrem Angebot. ${beleg("zahlung")}` },
+        { titel: "Persönliche Prüfung", text: `${beleg("honorarVorab")} Dort lesen Sie Ihren vollständigen Vertrag — auf Deutsch, nach deutschem Recht.` },
+        { titel: "Unterschrift und Rechnung", text: `Sie unterzeichnen online auf Ihrer Prüfungsseite. ${beleg("zahlung")}` },
         { titel: "Abgleich vor Beginn", text: beleg("pruefungVorBeginn") },
         { titel: "Gründung und Steuernummern", text: `${weitererSatz("UEBERGANG-EINREICHUNG")} Im Portal sehen Sie, welcher Schritt gerade läuft. ${satz("S3")}` },
         { titel: "Betreuung im ersten Jahr", text: `Die aktive Betreuung im ersten Jahr ist Teil Ihres Mandats. ${weitererSatz("UEBERGANG-ASSISTENZ")}` },
@@ -84,7 +84,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "karten", id: "sicherheit", h2: "Was Klienten absichert", spalten: 2,
       karten: [
-        { tag: "Vertrag", titel: "Vertrag vor der Unterschrift", text: "Ihren vollständigen Vertrag lesen Sie in Ihrem persönlichen Angebot, bevor Sie unterzeichnen.", pfad: "/business/mustervertrag" },
+        { tag: "Vertrag", titel: "Vertrag vor der Unterschrift", text: "Ihren vollständigen Vertrag lesen Sie auf Ihrer Prüfungsseite, bevor Sie unterzeichnen.", pfad: "/business/mustervertrag" },
         { tag: "Zahlung", titel: "Nur per Rechnung", text: `${beleg("zahlung")} Kein Abo, keine Abbuchung.` },
         { tag: "Eigentum", titel: "Ihre Gesellschaft gehört Ihnen", text: beleg("eigentum") },
         { tag: "Erstattung", titel: GELD_ZURUECK.de.auge, text: satz("S7") },

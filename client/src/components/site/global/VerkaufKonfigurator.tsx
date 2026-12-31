@@ -421,7 +421,7 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
                 </div>
                 <label className="breit vk-haken">
                   <input type="checkbox" checked={form.bestand} onChange={(ev) => setForm((f) => ({ ...f, bestand: ev.target.checked }))} />
-                  <span><b>{W(K.form.bestand)}</b><small>{K.form.bestandSub}</small></span>
+                  <span><b>{W(K.form.bestand)}</b>{interessen.includes("kapital") && <small>{K.form.bestandSub}</small>}</span>
                 </label>
                 <div className="vk-feld breit">
                   <label htmlFor={`${id}-nachricht`}>{K.form.nachricht}</label>

@@ -134,13 +134,13 @@ export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
   },
   "S5-B": {
     wofuer: "Finanzierung — die Fassung, die heute gilt (solange V1 offen ist)",
-    de: "Wir bereiten jeden Antrag für die Finanzierung im gewählten Kapitalrahmen vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. Vor Beginn unserer Arbeit stellen wir Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot.",
-    en: "We prepare every application for financing within the funding target you have chosen and support your company on its way to financing. Before work begins, we verify your identity and screen your details against the applicable sanctions lists. What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement.",
+    de: "Wir bereiten jeden Antrag für die Finanzierung im gewählten Kapitalrahmen vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. Vor Beginn unserer Arbeit stellen wir Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab. Was FIAON für Ihre Finanzierung einbringt, steht verbindlich auf Ihrer Prüfungsseite und in Ihrem Vertrag.",
+    en: "We prepare every application for financing within the funding target you have chosen and support your company on its way to financing. Before work begins, we verify your identity and screen your details against the applicable sanctions lists. What FIAON contributes to your financing is set out on your assessment page and in your agreement.",
   },
   "S5-C": {
     wofuer: "Zeile im Honorarblatt des Honorarrechners",
-    de: "Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot.",
-    en: "What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement.",
+    de: "Was FIAON für Ihre Finanzierung einbringt, steht verbindlich auf Ihrer Prüfungsseite und in Ihrem Vertrag.",
+    en: "What FIAON contributes to your financing is set out on your assessment page and in your agreement.",
   },
   S6: {
     wofuer: "Umschuldung und Aufstockung — ein Vorgehen, kein Ergebnis",
@@ -179,8 +179,8 @@ export const FESTE_SAETZE: Readonly<Record<SatzNr, FesterSatz>> = {
   },
   S12: {
     wofuer: "Honorar in drei Zeilen — immer zusammen: mit Vertragsschluss · mit der Absicherung Ihrer Finanzierung · ab dem zweiten Jahr",
-    de: `Mit Vertragsschluss zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Absicherung Ihrer Finanzierung wird das Erfolgshonorar fällig. Es richtet sich nach Ihrem Kapitalrahmen, beträgt mindestens ${B.de.erfolgMin} und steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen; sie verlängert sich nicht von selbst. Alle Beträge sind Endpreise.`,
-    en: `On engagement you pay ${B.en.honorarAuftrag} for formation and administration in the first year. The success fee falls due on provision of security for your financing. It is set by your funding target, is at least ${B.en.erfolgMin} and is stated as an amount in your proposal before you sign. From the second year you may continue with annual administration for ${B.en.jahresbetreuung} a year; it does not renew automatically. All fees are stated in full; nothing is added.`,
+    de: `Mit Vertragsschluss zahlen Sie ${B.de.honorarAuftrag} für die Gründung und die aktive Betreuung im ersten Jahr. Mit der Absicherung Ihrer Finanzierung wird das Erfolgshonorar fällig. Es richtet sich nach Ihrem Kapitalrahmen, beträgt mindestens ${B.de.erfolgMin} und steht als Betrag auf Ihrer Prüfungsseite, bevor Sie unterzeichnen. Ab dem zweiten Jahr können Sie die Jahresbetreuung für ${B.de.jahresbetreuung} im Jahr beauftragen; sie verlängert sich nicht von selbst. Alle Beträge sind Endpreise.`,
+    en: `On engagement you pay ${B.en.honorarAuftrag} for formation and administration in the first year. The success fee falls due on provision of security for your financing. It is set by your funding target, is at least ${B.en.erfolgMin} and is stated as an amount on your assessment page before you sign. From the second year you may continue with annual administration for ${B.en.jahresbetreuung} a year; it does not renew automatically. All fees are stated in full; nothing is added.`,
   },
   S13: {
     wofuer: "Verbundene Gesellschaft — eine Pflicht-Angabe, nur dort, wo die Schwarzott Group genannt wird (Partnerseite)",
@@ -213,8 +213,8 @@ export const SAETZE_NICHT_FREIGEGEBEN = {
   "S5-A": {
     vorbehalt: "V1",
     wofuer: "Prüfung und Finanzierung — Zielfassung",
-    de: "Fällt unsere Prüfung (Due Diligence) positiv aus, begleiten wir Ihre Gesellschaft bis zur Finanzierung im gewählten Kapitalrahmen. Was FIAON dafür einbringt, steht verbindlich in Ihrem persönlichen Angebot.",
-    en: "Subject to satisfactory due diligence, we support your company through to financing within the funding target you have chosen. What FIAON contributes to that end is set out in your personal proposal and forms part of your agreement.",
+    de: "Fällt unsere Prüfung (Due Diligence) positiv aus, begleiten wir Ihre Gesellschaft bis zur Finanzierung im gewählten Kapitalrahmen. Was FIAON dafür einbringt, steht verbindlich auf Ihrer Prüfungsseite und in Ihrem Vertrag.",
+    en: "Subject to satisfactory due diligence, we support your company through to financing within the funding target you have chosen. What FIAON contributes to that end is set out on your assessment page and in your agreement.",
   },
   /** Schritt 5 in der Zielfassung (Leitfaden 2.2 und 2.3) — Titel, Satz, Bedingung. */
   "SCHRITT-5": {
@@ -223,12 +223,12 @@ export const SAETZE_NICHT_FREIGEGEBEN = {
     de: {
       titel: "Prüfung und Finanzierung",
       satz: "Fällt unsere Prüfung (Due Diligence) positiv aus, begleiten wir Ihre Gesellschaft bis zur Finanzierung im gewählten Kapitalrahmen.",
-      bedingung: "Was FIAON dafür einbringt, steht verbindlich in Ihrem persönlichen Angebot. Den Darlehensvertrag schließt Ihre Gesellschaft im eigenen Namen.",
+      bedingung: "Was FIAON dafür einbringt, steht verbindlich auf Ihrer Prüfungsseite und in Ihrem Vertrag. Den Darlehensvertrag schließt Ihre Gesellschaft im eigenen Namen.",
     },
     en: {
       titel: "Due diligence and financing",
       satz: "Subject to satisfactory due diligence, we support your company through to financing within the funding target you have chosen.",
-      bedingung: "What FIAON contributes to that end is set out in your personal proposal and forms part of your agreement. Your company enters into the loan agreement in its own name.",
+      bedingung: "What FIAON contributes to that end is set out on your assessment page and in your agreement. Your company enters into the loan agreement in its own name.",
     },
   },
   /** Platz 3 der Kurzfassung in vier Schritten (Leitfaden 2.5) — Zielfassung. */
@@ -255,8 +255,8 @@ export const SAETZE_NICHT_FREIGEGEBEN = {
   S16: {
     vorbehalt: "V3",
     wofuer: "Erfolgshonorar erklärt",
-    de: "Das Erfolgshonorar wird mit der Absicherung Ihrer Finanzierung fällig — nicht mit der Gründung. Es richtet sich nach dem Kapitalrahmen, den Sie selbst wählen, und steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen. Es wächst nicht mit der Zahl der Anträge. Kommt es nicht zur Absicherung, entfällt es. Unter welchen Bedingungen Sie es zurückerhalten, regelt Ziffer 4 Ihres Vertrags.",
-    en: "The success fee falls due on provision of security for your financing, not on formation. It is set by the funding target you choose and is stated as an amount in your proposal before you sign. It does not rise with the number of applications. If no security is provided, no success fee is payable. Clause 4 of your agreement sets out the conditions on which it is refunded.",
+    de: "Das Erfolgshonorar wird mit der Absicherung Ihrer Finanzierung fällig — nicht mit der Gründung. Es richtet sich nach dem Kapitalrahmen, den Sie selbst wählen, und steht als Betrag auf Ihrer Prüfungsseite, bevor Sie unterzeichnen. Es wächst nicht mit der Zahl der Anträge. Kommt es nicht zur Absicherung, entfällt es. Unter welchen Bedingungen Sie es zurückerhalten, regelt Ziffer 4 Ihres Vertrags.",
+    en: "The success fee falls due on provision of security for your financing, not on formation. It is set by the funding target you choose and is stated as an amount on your assessment page before you sign. It does not rise with the number of applications. If no security is provided, no success fee is payable. Clause 4 of your agreement sets out the conditions on which it is refunded.",
   },
   /** Die Lang-Form der Geld-zurück-Garantie (Leitfaden 5.7). Erst nach Freigabe durch den Anwalt (V4). */
   "GARANTIE-LANG": {
@@ -318,13 +318,13 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   "HONORAR-LANDINGPAGE": {
     wofuer: "Honorar-Satz der Landingpages (7.6) — nennt beide Teile des Honorars",
-    de: `${B.de.honorarAuftrag} mit Vertragsschluss. Wählen Sie zusätzlich einen Kapitalrahmen, kommt mit der Absicherung Ihrer Finanzierung das Erfolgshonorar hinzu — mindestens ${B.de.erfolgMin}. Ohne Kapitalrahmen erhalten Sie Ihr Angebot persönlich.`,
-    en: `${B.en.honorarAuftrag} on engagement. If you also choose a funding target, the success fee follows on provision of security for your financing — at least ${B.en.erfolgMin}. Without a funding target, you receive your proposal from us in person.`,
+    de: `${B.de.honorarAuftrag} mit Vertragsschluss. Wählen Sie zusätzlich einen Kapitalrahmen, kommt mit der Absicherung Ihrer Finanzierung das Erfolgshonorar hinzu — mindestens ${B.de.erfolgMin}. Ohne Kapitalrahmen besprechen wir Ihr Vorhaben persönlich.`,
+    en: `${B.en.honorarAuftrag} on engagement. If you also choose a funding target, the success fee follows on provision of security for your financing — at least ${B.en.erfolgMin}. Without a funding target, we discuss your plans with you in person.`,
   },
   "HONORAR-AT": {
     wofuer: "Honorar auf der Österreich-Seite (5.12) — ohne Betrag",
-    de: "Ihr Honorar steht in Ihrem persönlichen Angebot, bevor Sie unterzeichnen.",
-    en: "Your fees are set out in your personal proposal before you sign.",
+    de: "Ihr Honorar steht auf Ihrer Prüfungsseite, bevor Sie unterzeichnen.",
+    en: "Your fees are set out on your assessment page before you sign.",
   },
   "HONORAR-SCHLUSS": {
     wofuer: "Letzte Zeile der Honorarübersicht im Honorarrechner (8.4)",
@@ -339,8 +339,8 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
   },
   "UNTERLAGEN-ZUERST": {
     wofuer: "Persönlicher Weg mit Prüfung der Unterlagen, etwa bei einer bestehenden Gesellschaft (2.6)",
-    de: "Wir prüfen zuerst Ihre Unterlagen. Danach erhalten Sie Ihr Angebot.",
-    en: "We review your documents first. You then receive your proposal.",
+    de: "Wir prüfen zuerst Ihre Unterlagen. Danach melden wir uns persönlich bei Ihnen.",
+    en: "We review your documents first. We then contact you in person.",
   },
   "SCHRITT-6-TAKT": {
     wofuer: "Zusatz zu Schritt 6, wenn der Takt gezeigt werden soll (2.7) — genau dieser eine Satz",
@@ -379,9 +379,9 @@ export const WEITERE_SAETZE: Readonly<Record<WeitererSatzNr, FesterSatz>> = {
 // ═══════════════════════════════════════════════════════════════════════════
 export type HandlungNr = "angebot" | "gespraech" | "mandat";
 export const HANDLUNGEN: Readonly<Record<HandlungNr, { wofuer: string; de: string; en: string }>> = {
-  angebot: { wofuer: "Haupt-Handlung: Bühne, Kopf, Karte, Schluss, Handy-Leiste", de: "Angebot anfordern", en: "Request your proposal" },
-  gespraech: { wofuer: "Zweite Handlung; auf der Österreich-Seite und für andere Länder die einzige", de: "Gespräch vereinbaren", en: "Arrange a call" },
-  mandat: { wofuer: "Im persönlichen Angebot, beim Unterzeichnen", de: "Mandat erteilen", en: "Instruct us" },
+  angebot: { wofuer: "Haupt-Handlung: Bühne, Kopf, Karte, Schluss, Handy-Leiste", de: "Prüfung starten", en: "Start your assessment" },
+  gespraech: { wofuer: "Zweite Handlung; für andere Länder die einzige", de: "Gespräch vereinbaren", en: "Arrange a call" },
+  mandat: { wofuer: "Auf der Prüfungsseite, beim Unterzeichnen", de: "Mandat erteilen", en: "Instruct us" },
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -415,12 +415,12 @@ const SCHRITT_5_HEUTE: Record<SatzSprache, Pick<Schritt, "titel" | "satz" | "bed
   de: {
     titel: "Finanzierung",
     satz: "Sie wählen Ihren Kapitalrahmen. Wir bereiten jeden Antrag für die Finanzierung vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.",
-    bedingung: "Vor Beginn unserer Arbeit stellen wir Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab (Ziffer 8 Ihres Vertrags). Was FIAON für Ihre Finanzierung einbringt, steht verbindlich in Ihrem persönlichen Angebot.",
+    bedingung: "Vor Beginn unserer Arbeit stellen wir Ihre Identität fest und gleichen Ihre Angaben mit den Sanktionslisten ab (Ziffer 8 Ihres Vertrags). Was FIAON für Ihre Finanzierung einbringt, steht verbindlich auf Ihrer Prüfungsseite und in Ihrem Vertrag.",
   },
   en: {
     titel: "Financing",
     satz: "You choose your funding target. We prepare every application for financing in full and support your company on its way to financing.",
-    bedingung: "Before work begins, we verify your identity and screen your details against the applicable sanctions lists (clause 8 of your agreement). What FIAON contributes to your financing is set out in your personal proposal and forms part of your agreement.",
+    bedingung: "Before work begins, we verify your identity and screen your details against the applicable sanctions lists (clause 8 of your agreement). What FIAON contributes to your financing is set out on your assessment page and in your agreement.",
   },
 };
 /** Schritt 5: Titel, Satz und Bedingung in der Fassung, die der Schalter V1 vorgibt — heute immer „heute“. */
@@ -699,7 +699,7 @@ export interface LaenderRegel {
 export const LAENDER_REGELN: Readonly<Record<SatzLand, LaenderRegel>> = {
   DE: { weg: "selbstabschluss", hauptHandlung: "angebot", schritte: [1, 2, 3, 4, 5, 6], kontoKarteImBlickfang: true, kontoKarteImFliesstext: "S2", finanzierung: "S5 und S1", unternehmensberatung: true, rollenSatz: "S8", geldZurueck: true, honorar: "S12" },
   CH: { weg: "selbstabschluss", hauptHandlung: "angebot", schritte: [1, 2, 5, 6], kontoKarteImBlickfang: false, kontoKarteImFliesstext: "KONTO-CH", finanzierung: "S5 und S1", unternehmensberatung: true, rollenSatz: "S8", geldZurueck: true, honorar: "S12" },
-  AT: { weg: "persoenlich", hauptHandlung: "gespraech", schritte: [1, 2], kontoKarteImBlickfang: false, kontoKarteImFliesstext: "nichts", finanzierung: "nur S17", unternehmensberatung: false, rollenSatz: "S8-AT", geldZurueck: false, honorar: "HONORAR-AT" },
+  AT: { weg: "persoenlich", hauptHandlung: "angebot", schritte: [1, 2], kontoKarteImBlickfang: false, kontoKarteImFliesstext: "nichts", finanzierung: "nur S17", unternehmensberatung: false, rollenSatz: "S8-AT", geldZurueck: false, honorar: "HONORAR-AT" },
   ANDERES: { weg: "persoenlich", hauptHandlung: "gespraech", schritte: [1, 2, 3, 4, 5, 6], kontoKarteImBlickfang: true, kontoKarteImFliesstext: "S2", finanzierung: "im Gespräch", unternehmensberatung: true, rollenSatz: "S8", geldZurueck: true, honorar: "S12" },
 };
 
@@ -788,8 +788,8 @@ export const BELEGE: Readonly<Record<BelegNr, FesterSatz>> = {
   },
   honorarVorab: {
     wofuer: "Bühne · Honorarrechner · Kostenseite",
-    de: "Ihr Honorar steht als Betrag in Ihrem Angebot, bevor Sie unterzeichnen.",
-    en: "Your fees are stated as amounts in your proposal before you sign.",
+    de: "Ihr Honorar steht als Betrag auf Ihrer Prüfungsseite, bevor Sie unterzeichnen.",
+    en: "Your fees are stated as amounts on your assessment page before you sign.",
   },
   fuerWenNicht: {
     wofuer: "Fragen (weit oben) · Zielgruppen-Seiten",
@@ -908,12 +908,12 @@ export function beleg(nr: BelegNr, sprache: SatzSprache = "de"): string {
   return BELEGE[nr][sprache];
 }
 
-/** Der Name einer Handlung. Beispiel: handlung("angebot", "en") → “Request your proposal” */
+/** Der Name einer Handlung. Beispiel: handlung("angebot", "en") → “Start your assessment” */
 export function handlung(nr: HandlungNr, sprache: SatzSprache = "de"): string {
   return HANDLUNGEN[nr][sprache];
 }
 
-/** Der eine Haupt-Knopf einer Seite für dieses Land. Beispiel: hauptHandlung("de", "AT") → „Gespräch vereinbaren“ */
+/** Der eine Haupt-Knopf einer Seite für dieses Land. Beispiel: hauptHandlung("de", "ANDERES") → „Gespräch vereinbaren“ */
 export function hauptHandlung(sprache: SatzSprache = "de", land: SatzLand = "DE"): string {
   return HANDLUNGEN[LAENDER_REGELN[land].hauptHandlung][sprache];
 }

@@ -84,6 +84,24 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-679 (31.12.2026): überall derselbe Prüfungsweg.
+    id: "2026-12-31-e679-pruefungsweg",
+    date: "2026-12-31",
+    category: "Geändert",
+    title: "Global: Auf der ganzen Website heißt es jetzt „Prüfung starten“",
+    summary:
+      "Jeder Hauptknopf auf fiaon.com für Unternehmen führt in dieselbe Prüfung. Website, Mara und du sagen jetzt dasselbe Wort: Prüfung, nie Angebot.",
+    changes: [
+      "Der Knopf „Angebot anfordern“ heißt überall „Prüfung starten“, auch auf Englisch („Start your assessment“).",
+      "Auch wer aus Österreich kommt, Florida oder Wyoming möchte oder schon eine US-Gesellschaft hat, startet dort selbst. Vorher ging das nur über ein Gespräch.",
+      "Persönlich bleibt der Weg nur ab 1 Mio. US-Dollar, ohne Finanzierung und für andere Länder.",
+      "Die Sätze im Leitfaden und in „Der Weg zum Angebot“ sind angepasst.",
+    ],
+    howto: [
+      "Fragt der Kunde am Telefon, wo er anfängt: „Auf fiaon.com klicken Sie auf ‚Prüfung starten‘.“ Danach öffnet sich seine Prüfungsseite, und du siehst seinen Stand wie gewohnt.",
+    ],
+  },
+  {
     // E-672 (30.12.2026): abgebrochen und genau dort weitermachen.
     id: "2026-12-30-e672-weitermachen",
     date: "2026-12-30",

@@ -185,7 +185,7 @@ export const SEITE: GlobalSeite = {
       typ: "text", id: "fiaon", h2: "What FIAON Global handles",
       absaetze: [
         GRUENDUNG.satz,
-        "The calculator lists our fees with the minimum success fee; your proposal states the exact amount. Salaries, payroll, visas and trade mark filings are not part of your engagement; licensed lawyers and US accountants (CPAs) from our partner network handle payroll tax and employment law.",
+        "The calculator lists our fees with the minimum success fee; your assessment page states the exact amount. Salaries, payroll, visas and trade mark filings are not part of your engagement; licensed lawyers and US accountants (CPAs) from our partner network handle payroll tax and employment law.",
       ],
       punkte: [
         PFLICHTENKALENDER,

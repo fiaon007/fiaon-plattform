@@ -477,7 +477,7 @@ export function karteBauen(ein: KarteEingabe): KartenDaten {
   angabenZeilen.push({ lbl: "Kam über", wert: b.quelle.text, q: [] });
   if (!chips.length && !nachricht && !b.wunschzeit) angabenZeilen.push({ lbl: "Fragen", wert: b.kanal === "website" ? "Website-Formular ohne Auswahlfragen" : "keine Auswahlfragen", q: [] });
   const honorar = leadAngebotImHonorarrechner(b.antworten) ? honorarrechnerUrl(ein.englisch ? "en" : "de") : null;
-  angabenZeilen.push({ lbl: "Passender Weg", wert: honorar ? "Angebot im Honorarrechner (nur Deutschland und Schweiz) — Link nach dem Gespräch schicken" : "persönlich — das Angebot nach dem Gespräch anlegen", q: [] });
+  angabenZeilen.push({ lbl: "Passender Weg", wert: honorar ? "Prüfung über den Honorarrechner (Deutschland, Österreich, Schweiz) — Link nach dem Gespräch schicken" : "persönlich — das Angebot nach dem Gespräch anlegen", q: [] });
 
   // Stand: Anruf, Mail an den Lead, „Ich rufe selbst an“.
   const stand: string[] = [];

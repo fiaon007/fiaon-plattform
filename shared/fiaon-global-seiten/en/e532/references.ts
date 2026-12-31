@@ -76,7 +76,7 @@ export const SEITE: GlobalSeite = {
       typ: "karten", id: "pruefen", h2: "How to check us without a reference", spalten: 2,
       karten: [
         { tag: "Register", titel: "Check the register entry", text: `Companies House · No. ${F.companyNo} — open to the public, no account needed; the link is listed under the sources below.` },
-        { tag: "Contract", titel: "Contract before you sign", text: "You read your full contract in your personal proposal before you sign.", pfad: globalEnPfad("/business/mustervertrag") },
+        { tag: "Contract", titel: "Contract before you sign", text: "You read your full contract on your assessment page before you sign.", pfad: globalEnPfad("/business/mustervertrag") },
         { tag: "Payment", titel: "By invoice only", text: `${beleg("zahlung", "en")} The bank details are on the page “Is FIAON legit?”.` },
         { tag: "Checklist", titel: "Spotting reputable providers", text: "The questions to ask any provider before you instruct them — including us.", pfad: globalEnPfad("/business/wissen/anbieter-pruefen") },
       ],

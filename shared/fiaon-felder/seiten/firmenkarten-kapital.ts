@@ -71,7 +71,7 @@ const s: FeldSeite = {
     },
     {
       art: "umfang", h2: "Was zur Begleitung gehört.",
-      text: "Umfang und Honorar stehen in Ihrem persönlichen Angebot, bevor Sie unterzeichnen. Kreditkartenanträge bereiten wir auf Wunsch mit vor.",
+      text: "Umfang und Honorar stehen auf Ihrer Prüfungsseite, bevor Sie unterzeichnen. Kreditkartenanträge bereiten wir auf Wunsch mit vor.",
       enthalten: ["Vollständig vorbereitete Finanzierungsanträge", "Auf Wunsch vorbereitete Kreditkartenanträge", "Antworten auf Rückfragen des Instituts", "Persönliche Begleitung in Miami bei einem Rahmen von einer Million US-Dollar"],
       nicht: ["Kosten und Zinsen des Darlehens", "Gebühren der Kartenanbieter", "Steuern"],
     },

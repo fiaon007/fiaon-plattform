@@ -10,10 +10,10 @@ function Haupt({ h1, h1b }: { h1: string; h1b?: string }) {
   return <h1 style={{ "--lang": Math.max(9, laenge) } as CSSProperties}><Worte text={h1} />{h1b && <span className="h1b"><Worte text={h1b} ab={h1.split(" ").length} /></span>}</h1>;
 }
 function Felder({ s }: { s: FeldSeite }) {
-  const w = useWelt(); const t = useWorte(); const h = t.handlung[s.handlung ?? "gespraech"];
+  const w = useWelt(); const t = useWorte(); const h = t.handlung.angebot;
   return (
     <div className="fl-zwei">
-      <a className="hell" href={s.handlung === "angebot" ? w.angebot : w.gespraech} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}><span className="t"><b>{h.titel}</b><span>{h.zeile}</span></span><i aria-hidden="true"><Pfeil /></i></a>
+      <a className="hell" href={w.angebot} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}><span className="t"><b>{h.titel}</b><span>{h.zeile}</span></span><i aria-hidden="true"><Pfeil /></i></a>
       <a className="dunkel" href="#werkzeug" onClick={(e) => { e.preventDefault(); springe(document.getElementById("werkzeug")); }}><span className="t"><em>{t.auge.werkzeug}</em><b>{s.held.werkzeug.titel}</b><span>{s.held.werkzeug.zeile}</span></span><i aria-hidden="true"><Pfeil runter /></i></a>
     </div>
   );

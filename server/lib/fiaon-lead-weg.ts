@@ -615,8 +615,8 @@ export function d3Mail(s: LeadGespraechStand, jetzt: Date = new Date()): LeadMel
   // keine bestehende US-Gesellschaft) — der Honorarrechner nur für Deutschland und die Schweiz.
   const honorarLink = leadAngebotImHonorarrechner(b?.antworten ?? []) ? honorarrechnerUrl(s.englisch ? "en" : "de") : null;
   t.push(honorarLink
-    ? `– Passender Weg: Angebot im Honorarrechner (nur Deutschland und Schweiz) — Link zum Schicken: ${honorarLink}`
-    : "– Passender Weg: persönlich — das Angebot legst du nach dem Gespräch an (ohne Kapital, ab 1 Mio. US-$, mit bestehender US-Gesellschaft oder außerhalb von Deutschland und der Schweiz).");
+    ? `– Passender Weg: Prüfung über den Honorarrechner (Deutschland, Österreich, Schweiz) — Link zum Schicken: ${honorarLink}`
+    : "– Passender Weg: persönlich — das Angebot legst du nach dem Gespräch an (ohne Kapital, ab 1 Mio. US-$, mit bestehender US-Gesellschaft oder außerhalb von Deutschland, Österreich und der Schweiz).");
   t.push("");
   t.push("NACH DEM GESPRÄCH");
   t.push(`– Ergebnis eintragen: Chefbüro › Global-Kunden › Gespräche — ${ergebnisUrl}`);

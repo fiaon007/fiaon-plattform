@@ -449,8 +449,9 @@ sammelAus(kundensaetze.length + anweisungen.length);
     const fest = [satz("S12"), beleg("honorarVorab"), satz("S5-C"), weitererSatz("UNTERLAGEN-ZUERST"), sechsSchritte("de", "DE").schritte.find((x) => x.nr === 5)!.bedingung];
     const ohne = [beleg("rolle"), satz("S2"), satz("S7"), satz("S10"), weitererSatz("HONORAR-SCHLUSS"), weitererSatz("KONTO-CH"), weitererSatz("MIAMI"), weitererSatz("SCHLUSS")];
     const vorne = (a: string, b: string): number => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
-    ok("Leitfaden (E-597): pruefFassung trifft S12, honorarVorab, S5-C, UNTERLAGEN-ZUERST und Schritt 5 — danach kein „Angebot“, der Anfang bis zur Ersatzstelle Zeichen für Zeichen",
-      fest.every((f) => /Angebot/.test(f) && pruefFassung(f) !== f && !/Angebot/.test(pruefFassung(f)) && vorne(f, pruefFassung(f)) >= f.lastIndexOf(". ", f.indexOf("Angebot")) )
+    // E-679 (31.12.2026), vorher → nachher: „Angebot“ stand in den festen Sätzen und pruefFassung ersetzte es → die Sätze sagen es selbst nicht mehr.
+    ok("Leitfaden (E-679): S12, honorarVorab, S5-C, UNTERLAGEN-ZUERST und Schritt 5 sagen selbst nie „Angebot“; pruefFassung ändert höchstens „unterzeichnen“ in „unterschreiben“",
+      fest.every((f) => !/Angebot/.test(f) && !/Angebot/.test(pruefFassung(f)) && vorne(f, pruefFassung(f)) >= (pruefFassung(f) === f ? f.length : f.indexOf("unterzeichnen")))
       && ohne.every((f) => pruefFassung(f) === f), fest.map((f) => pruefFassung(f).slice(-70)).join(" | "));
     gleich("Leitfaden (E-597): die Prüfungs-Fassungen wie im Team-Wissen (12_Team/Team-Wissen)",
       [pruefFassung(beleg("honorarVorab")), pruefFassung(satz("S5-C")), pruefFassung(weitererSatz("UNTERLAGEN-ZUERST"))],
@@ -521,8 +522,8 @@ sammelAus(kundensaetze.length + anweisungen.length);
       !marken.some((m) => /^(?:AT|nur DE)(?:,|$)/.test(m)) && marken.includes("DE/AT") && marken.includes("DE/AT/CH"), marken.join(" · "));
     ok("Leitfaden (E-576): die sechs Schritte mit den neuen Marken — 3 und 4 [DE/AT], 5 und 6 [DE/AT/CH], 1 und 2 ohne Marke",
       sechsSchritte("de", "DE").schritte.every((x) => kundenText.includes(`Schritt ${x.nr} · ${x.titel}${x.nr === 3 || x.nr === 4 ? " [DE/AT]" : x.nr >= 5 ? " [DE/AT/CH]" : ""} — „`)));
-    ok("Leitfaden (E-576): [DE/CH] nur noch am Honorarrechner — der nimmt aus Österreich nur eine Anfrage an",
-      kundensaetze.filter((x) => /\[DE\/CH[\],]/.test(x.text)).every((x) => /Honorarrechner/.test(x.text)) && kundensaetze.some((x) => /^\[DE\/CH\] „Ihr Honorar sehen Sie vorab im Honorarrechner/.test(x.text)));
+    ok("Leitfaden (E-576): kein [DE/CH] mehr — der Honorarrechner gilt auch für Österreich (E-679)",
+      !kundensaetze.some((x) => /\[DE\/CH[\],]/.test(x.text)) && kundensaetze.some((x) => /^\[DE\/AT\/CH\] „Ihr Honorar sehen Sie vorab im Honorarrechner/.test(x.text)));
     ok("Leitfaden (E-576): die Österreich-Sätze POSITIONIERUNG-AT (ganz), S17 und HONORAR-AT stehen nicht mehr drin — der Kaltakquise-Einstieg behält den ersten Satz von POSITIONIERUNG-AT",
       !alles.includes(weitererSatz("POSITIONIERUNG-AT")) && !alles.includes(satz("S17")) && !alles.includes(weitererSatz("HONORAR-AT"))
       && kundenText.includes(`„${weitererSatz("POSITIONIERUNG-AT").split(/(?<=\.)\s+/)[0]} Passt es gerade für drei Minuten?“`));
@@ -604,7 +605,7 @@ sammelAus(kundensaetze.length + anweisungen.length);
   const iAbschluss = idx(/^\[DE\/AT\/CH\] „Ich gebe das jetzt durch unsere Compliance\./), iMail = idx(/› „Per E-Mail senden“/), iAngekommen = idx(/^„Ist die Mail angekommen\?/);
   const iFolge = idx(/„Folgetermin eintragen“/), iFolgeSatz = idx(/^„Ich rufe Sie am \[Tag\] um \[Uhrzeit\] Uhr noch einmal an/), iErgebnis = box.findIndex((s) => s.text === `„${pruefErgebnisSatz("ich")}“`);
   const iStart = idx(/^Auf seiner Prüfungsseite wählt der Kunde, unterschreibt und klickt „Prüfung starten“/), iWa = idx(/^Erst per E-Mail — das wirkt seriös\. WhatsApp nur als Zweitweg/);
-  const iZweit = idx(/^Zweitweg, nur Deutschland und Schweiz: der Honorarrechner/);
+  const iZweit = idx(/^Zweitweg: der Honorarrechner, für Deutschland, Österreich und die Schweiz/);
   ok("Angebot gemeinsam öffnen (E-576/E-597): zuerst die Prüfungsseite für Deutschland, Österreich und Schweiz (Knopf „Persönliches Angebot erstellen“, „Per E-Mail senden“), andere Länder persönlich",
     Array.isArray(box) && box.length >= 15 && !box[0].kunde && box[0].text.startsWith("Deutschland, Österreich und Schweiz, mit Kapital, unter 1 Mio. US-$ — noch im selben Anruf: die Prüfungsseite.")
     && box[0].text.includes("„Persönliches Angebot erstellen“") && box[0].text.includes("„Per E-Mail senden“") && box[0].text.includes("nie „Angebot“")
@@ -613,8 +614,8 @@ sammelAus(kundensaetze.length + anweisungen.length);
     iAbschluss > 0 && box[iAbschluss].kunde && iMail === iAbschluss + 1 && !box[iMail].kunde && iAngekommen === iMail + 1 && box[iAngekommen].kunde
     && iFolge === iAngekommen + 1 && iFolgeSatz === iFolge + 1 && box[iFolgeSatz].kunde && iErgebnis === iFolgeSatz + 1 && box[iErgebnis].kunde
     && iStart === iErgebnis + 1 && box[iStart].text.includes("nimmt Justin an, steht der Vertrag") && box[iStart].text.includes("„Ergebnis melden“") && box[iStart].text.includes("persönlich versprochen")
-    && iWa > iStart && iZweit > iWa && box[iZweit].text.includes("aus Österreich nimmt er nur eine Anfrage an")
-    && box[iZweit + 1]?.kunde && box[iZweit + 1].text.startsWith("„Ihre persönliche Prüfungsseite fordern Sie auf fiaon.com im Honorarrechner an."),
+    && iWa > iStart && iZweit > iWa && box[iZweit].text.includes("auch mit einer bestehenden US-LLC")
+    && box[iZweit + 1]?.kunde && box[iZweit + 1].text.startsWith("„Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner."),
     JSON.stringify({ iAbschluss, iMail, iAngekommen, iFolge, iFolgeSatz, iErgebnis, iStart, iWa, iZweit }));
   ok("Angebot gemeinsam öffnen (E-597): Justins Abschluss-Satz — Compliance, Prüfungsseite gleich per E-Mail, schwarz auf weiß, ‚Prüfung starten‘, eine halbe Stunde am Rechner, mit Vorrang",
     box[iAbschluss]?.text === "[DE/AT/CH] „Ich gebe das jetzt durch unsere Compliance. Ich schicke Ihnen gleich per E-Mail Ihre persönliche Prüfungsseite — dort stehen Kapitalrahmen, Laufzeit und alles, was ich Ihnen erzählt habe, schwarz auf weiß. Sie wählen, unterschreiben und klicken auf ‚Prüfung starten‘. Ich bleibe jetzt noch eine halbe Stunde am Rechner und gebe es dann mit Vorrang an unsere Compliance.“"
@@ -637,18 +638,18 @@ sammelAus(kundensaetze.length + anweisungen.length);
     box.some((s) => !s.kunde && /^Siehst du „Persönliches Angebot erstellen“ nicht, sagst du den Abschluss-Satz nicht\./.test(s.text) && s.text.includes("„Termin bei Justin eintragen“")));
   ok("Angebot gemeinsam öffnen: Honorarrechner, Auftrag online, Vertrag mit der Auftragsbestätigung, vorher zahlen Sie nichts",
     // E-597: „Ihr persönliches Angebot …“ → „Ihre persönliche Prüfungsseite …“; „Ihren Auftrag erteilen Sie online“ → „Prüfung starten“.
-    kunde.includes(`Ihre persönliche Prüfungsseite fordern Sie auf fiaon.com im Honorarrechner an. ${weitererSatz("SCHLUSS")}`)
+    kunde.includes(`Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner. ${weitererSatz("SCHLUSS")}`)
     && kunde.includes("Danach öffnet sich Ihre persönliche Prüfungsseite; dort wählen Sie, unterschreiben und klicken auf ‚Prüfung starten‘. Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts."));
   // E-556 Runde 2 (Fund T10): der Pfad kommt aus globalStartPfad() (fiaon-global-wege.ts) — derselbe wie verkaufPfad("de").
   ok("Angebot gemeinsam öffnen: gemeinsam öffnen mit dem Pfad aus globalStartPfad() (= verkaufPfad, ohne den Vertragsmotor)", kunde.includes(`Dann öffnen Sie bitte fiaon.com${globalStartPfad(undefined, "de")} — ich bleibe am Telefon.`)
     && globalStartPfad(undefined, "de") === "/business/start" && verkaufPfad("de") === globalStartPfad(undefined, "de"));
-  ok("Angebot gemeinsam öffnen: so führst du ihn — bis „Angebot anfordern“ (HANDLUNGEN)", box.some((s) => !s.kunde && s.text.includes(`Honorarübersicht › „${handlung("angebot")}“`)));
+  ok("Angebot gemeinsam öffnen: so führst du ihn — bis „Prüfung starten“ (HANDLUNGEN)", box.some((s) => !s.kunde && s.text.includes(`Honorarübersicht › „${handlung("angebot")}“`)));
   // E-597 (18.12.2026), vorher → nachher: „… und antwortet Ihnen innerhalb von sieben Tagen per E-Mail.“ → der Ergebnis-Satz.
   ok("Angebot gemeinsam öffnen (E-597): Selbst-Angebot ohne „freigegeben“; Compliance-Team und Geschäftsführung prüfen, das Ergebnis wie bei der Prüfungsseite",
     kunde.includes("Ihre Prüfungsseite liegt für Sie bereit. Bitte wählen Sie Ihren Rahmen und unterschreiben Sie.")
     && kunde.includes(`Danach prüft unser Compliance-Team Ihren Auftrag gemeinsam mit unserer Geschäftsführung. ${pruefErgebnisSatz("ich")} Mit unserer Auftragsbestätigung kommt Ihr Vertrag zustande. Vorher zahlen Sie nichts.`)
     && !/freigegeben|sieben Tagen/.test(kunde));
-  ok("Angebot gemeinsam öffnen: Honorarrechner nur Delaware (E-597: „Ihre Prüfungsseite aus dem Honorarrechner …“)", kunde.includes("Ihre Prüfungsseite aus dem Honorarrechner gilt für Delaware. Florida oder Wyoming wählen Sie im Gespräch mit uns."));
+  ok("Angebot gemeinsam öffnen: den Bundesstaat wählt der Kunde in der Prüfung (E-679; vorher „gilt für Delaware“)", kunde.includes("Den Bundesstaat wählen Sie in Ihrer Prüfung: Delaware, Florida oder Wyoming."));
   const block6 = leitfaden.find((b) => b.t === "Abschluss: die Prüfung")!.s;
   ok("Angebot gemeinsam öffnen: steht ganz im Leitfaden-Block „Abschluss: die Prüfung“ (E-597, vorher „Angebot und Abschluss“)", box.every((s) => block6.some((x) => x.text === s.text && x.kunde === s.kunde)));
   for (const s of box.filter((x) => x.kunde)) { wandZeilen.unterseite.add(vorgelesen(s.text)); wandZeilen.schweiz.add(vorgelesen(s.text)); }
@@ -685,7 +686,7 @@ gleich("infoMailLand: Vorwahl zuerst (DE, AT, CH, sonst ANDERES), dann .de/.at/.
   const ALTE_SAETZE = [GLOBAL_KAPITAL_FREI.de.satz, GLOBAL_KAPITAL_FREI.de.steuer, GLOBAL_ROLLEN.de.fiaon, GLOBAL_ROLLEN.de.partner, GLOBAL_ROLLEN.de.kosten, GLOBAL_GELD_ZURUECK.de.text, GLOBAL_GELD_ZURUECK.de.bedingungen];
   const KREDIT_SATZ = FESTE_SAETZE.S8.de.split(/(?<=\.)\s+/)[1] ?? "—";
   // E-556 Runde 2 (Fund K20): der Weg zum Angebot — in der Kaltakquise und beim Lead nach „macht den Antrag“ (lead.angebot).
-  const WEG_ANGEBOT = `Ihr persönliches Angebot fordern Sie auf fiaon.com im Honorarrechner an. Ihr Honorar sehen Sie, bevor Sie sich festlegen:\n${honorarrechnerUrl()}`;
+  const WEG_ANGEBOT = `Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner. Ihr Honorar sehen Sie, bevor Sie sich festlegen:\n${honorarrechnerUrl()}`;
   const HONORAR_VORAB = `Ihr Honorar sehen Sie vorab im Honorarrechner auf fiaon.com, bevor Sie sich festlegen:\n${honorarrechnerUrl()}`;
   let n = 0;
   // Runde 2: drei Fassungen je Land und Art — Kaltakquise, Lead, Lead nach „macht den Antrag“ (angebot: true) — 5 × 3 × 3 = 45.
@@ -945,9 +946,9 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
   ok("KI-Vorbereitung: kein Paketschlüssel, kein business_*", !/global_(?:struktur|banking|kapital|vip)|business_(?:starter|pro|ultra|enterprise)/.test(system));
   ok("KI-Vorbereitung: das eine Produkt, die sechs Schritte, S12 als Wissen", system.includes(`„${weitererSatz("PRODUKTNAME")}“`) && system.includes(satz("S12"))
     && sechsSchritte("de", "DE").schritte.every((x) => system.includes(`${x.nr}. ${x.titel}`) && system.includes(x.satz)) && /NUR Hintergrundwissen/.test(system));
-  ok("KI-Vorbereitung (E-576): die Weiche — persönliches Angebot für Deutschland, Österreich und Schweiz (Zweitweg Honorarrechner nur Deutschland und Schweiz), persönlich nur noch für ein anderes Land, Miami, ohne Kapital, bestehende LLC",
+  ok("KI-Vorbereitung (E-576): die Weiche — persönliches Angebot für Deutschland, Österreich und Schweiz (Zweitweg Honorarrechner), persönlich nur noch für ein anderes Land, Miami, ohne Kapital, bestehende LLC",
     // E-597: „… das persönliche Angebot (…), am besten gemeinsam im Erstgespräch“ → „… die Prüfungsseite (…), noch im selben Anruf per E-Mail“.
-    system.includes("- angebot: Wohnsitz Deutschland, Österreich oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — die Prüfungsseite („Persönliches Angebot erstellen“ im Raum Firmen), noch im selben Anruf per E-Mail; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner auf fiaon.com.")
+    system.includes("- angebot: Wohnsitz Deutschland, Österreich oder Schweiz, will Kapital, Kapitalrahmen unter 1 Mio. US-$ — die Prüfungsseite („Persönliches Angebot erstellen“ im Raum Firmen), noch im selben Anruf per E-Mail, auch wenn er schon eine US-LLC hat; Zweitweg: der Honorarrechner auf fiaon.com.")
     && /- persoenlich: Wohnsitz in einem anderen Land — persönliches Angebot von Justin Schwarzott\./.test(system) && !/- honorarrechner:|Wohnsitz Österreich oder ein anderes Land/.test(system)
     && /- miami: will ab 1 Mio\. US-\$/.test(system) && /- ohne_kapital:/.test(system) && /- bestand: hat schon eine US-LLC/.test(system));
   // E-576 (17.12.2026), vorher → nachher: „Österreich: nie Finanzierung, Auszahlung, Konto, Karte, Beträge … Erlaubt sind nur
@@ -1026,8 +1027,8 @@ for (const flaeche of ["unterseite", "schweiz", "oesterreich"] as Flaeche[]) {
   ok("Copilot-Zeile (E-576): das eine Produkt, Honorar S12 für Deutschland, Österreich und Schweiz (kein HONORAR-AT mehr), erster Satz von S2, S10, Einzelfragen an Justin Schwarzott",
     cop.includes(`„${weitererSatz("PRODUKTNAME")}“`) && cop.includes(`Honorar (Deutschland, Österreich und Schweiz), nur so: „${satz("S12")}“ `) && !cop.includes(weitererSatz("HONORAR-AT"))
     && cop.includes(`„${satz("S2").split(/(?<=\.)\s+/)[0]}“`) && !cop.includes(satz("S2")) && cop.includes(`„${satz("S10")}“`) && /Einzelfragen zu Steuer und Recht nimmst du auf und gibst sie an Justin Schwarzott/.test(cop));
-  ok("Copilot-Zeile (E-576): der Weg zum Angebot — das persönliche Angebot für Deutschland, Österreich und Schweiz, Zweitweg Honorarrechner nur Deutschland und Schweiz, sonst Justin Schwarzott",
-    cop.includes(`Ein Kunde aus Deutschland, Österreich oder der Schweiz mit Kapital unter 1 Mio. US-$ bekommt sein persönliches Angebot über „Persönliches Angebot erstellen“ im Raum Firmen; Zweitweg nur für Deutschland und die Schweiz: der Honorarrechner (fiaon.com${globalStartPfad(undefined, "de")}). Sonst legt Justin Schwarzott das Angebot persönlich an. `)
+  ok("Copilot-Zeile (E-576): der Weg zum Angebot — das persönliche Angebot für Deutschland, Österreich und Schweiz, Zweitweg Honorarrechner, sonst Justin Schwarzott",
+    cop.includes(`Ein Kunde aus Deutschland, Österreich oder der Schweiz mit Kapital unter 1 Mio. US-$ bekommt sein persönliches Angebot über „Persönliches Angebot erstellen“ im Raum Firmen; Zweitweg: der Honorarrechner (fiaon.com${globalStartPfad(undefined, "de")}). Sonst legt Justin Schwarzott das Angebot persönlich an. `)
     && !/Ein Kunde aus Deutschland oder der Schweiz/.test(cop));
   ok("Copilot-Zeile: verbotene Wörter nur in „…“ (als Verbot) — außerhalb kein Paket, Festpreis, Partner-Fachleute, Mandat, Institut-Satz, Betrag",
     e556Funde(ohneZitat).length === 0 && !radarBankVorbehalt(ohneZitat) && !/Mandat|€|EINMALIG|Global (?:Struktur|Banking|Kapital|VIP)/i.test(ohneZitat), `${e556Funde(ohneZitat).join(", ")} ${radarBankVorbehalt(ohneZitat) ?? ""}`);

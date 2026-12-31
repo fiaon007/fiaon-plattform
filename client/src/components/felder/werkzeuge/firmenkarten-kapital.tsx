@@ -27,7 +27,7 @@ export default function Rahmen() {
         <p>Verwendung</p><b>Seite eins Ihrer Mappe</b>
         <dl>{POSTEN.map(([n, beleg], k) => <div key={n}><dt>{n}<small>{beleg}</small></dt><dd><Lauf wert={teile[k]} format={dollar} /></dd></div>)}</dl>
         <p className="kr-klein">Zu jedem Posten gehört ein Nachweis. Wir stellen ihn mit Ihnen zusammen.</p>
-        <a href={w.angebot} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>Angebot anfordern</a>
+        <a href={w.angebot} {...(w.extern ? { target: "_blank", rel: "noopener" } : {})}>Prüfung starten</a>
       </div>
     </div>
   );

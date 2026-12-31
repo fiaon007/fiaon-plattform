@@ -783,7 +783,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       {
         typ: "text", id: "fiaon", h2: FIAON_H2,
         absaetze: [
-          "Your engagement provides for the formation of an LLC. If you request your proposal through the fee calculator, you become a shareholder personally. If your GmbH is to hold the shares, we agree this with you in conversation. If a corporation comes into consideration for your plans, we also clarify that with you beforehand.",
+          "Your engagement provides for the formation of an LLC. If you start your assessment through the fee calculator, you become a shareholder personally. If your GmbH is to hold the shares, we agree this with you in conversation. If a corporation comes into consideration for your plans, we also clarify that with you beforehand.",
           `${weitererSatz("UEBERGANG-EINREICHUNG", "en")} ${UNTERLAGEN.satz}`,
         ],
         punkte: [

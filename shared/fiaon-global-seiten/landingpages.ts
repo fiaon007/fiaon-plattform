@@ -86,7 +86,7 @@ export const LANDINGPAGES: GlobalLandingpage[] = [
     ],
     paket: "global_struktur",
     fragen: [
-      { f: "Kann meine GmbH Gesellschafterin der US-Gesellschaft sein?", a: "Ja, nach Abstimmung. Wer sein Angebot über den Honorarrechner anfordert, wird persönlich Gesellschafter. Soll Ihre GmbH die Anteile halten, klären wir das vorab im Gespräch mit Ihnen." },
+      { f: "Kann meine GmbH Gesellschafterin der US-Gesellschaft sein?", a: "Ja, nach Abstimmung. Wer seine Prüfung über den Honorarrechner startet, wird persönlich Gesellschafter. Soll Ihre GmbH die Anteile halten, klären wir das vorab im Gespräch mit Ihnen." },
       ...GRUND_FRAGEN,
     ],
   },

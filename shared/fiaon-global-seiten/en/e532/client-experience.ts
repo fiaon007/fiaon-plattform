@@ -39,7 +39,7 @@ export const SEITE: GlobalSeite = {
   blick: [
     ["Initial call", "Thirty minutes, free of charge"],
     ["Proposal", "Personal, with your fee stated as an amount"],
-    ["Signature", "Online, in your personal proposal"],
+    ["Signature", "Online, on your assessment page"],
     ["Payment", `By invoice and bank transfer to ${F.name} — no subscription, no direct debit`],
     ["Portal", "“My engagement”: your company, your vault, for you to do, history"],
     ["News", "In the portal when you open it, and by email"],
@@ -52,8 +52,8 @@ export const SEITE: GlobalSeite = {
       lead: "Six points on the way, one dedicated contact. What you do yourself is stated alongside.",
       etappen: [
         { titel: "Initial call", text: `Thirty minutes by phone, free of charge. You describe your plans; together we establish whether the engagement fits them.` },
-        { titel: "Personal proposal", text: `${beleg("honorarVorab", "en")} In the proposal you read your full contract — in German, under German law.` },
-        { titel: "Signature and invoice", text: `You sign online in your proposal. ${beleg("zahlung", "en")}` },
+        { titel: "Personal assessment", text: `${beleg("honorarVorab", "en")} There you read your full contract — in German, under German law.` },
+        { titel: "Signature and invoice", text: `You sign online on your assessment page. ${beleg("zahlung", "en")}` },
         { titel: "Checks before we start", text: beleg("pruefungVorBeginn", "en") },
         { titel: "Formation and tax numbers", text: `${weitererSatz("UEBERGANG-EINREICHUNG", "en")} In the portal you see which step is under way. ${satz("S3", "en")}` },
         { titel: "Support in the first year", text: `Active support in the first year is part of your engagement. ${weitererSatz("UEBERGANG-ASSISTENZ", "en")}` },
@@ -79,7 +79,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "karten", id: "sicherheit", h2: "What protects clients", spalten: 2,
       karten: [
-        { tag: "Contract", titel: "Contract before you sign", text: "You read your full contract in your personal proposal before you sign.", pfad: globalEnPfad("/business/mustervertrag") },
+        { tag: "Contract", titel: "Contract before you sign", text: "You read your full contract on your assessment page before you sign.", pfad: globalEnPfad("/business/mustervertrag") },
         { tag: "Payment", titel: "By invoice only", text: `${beleg("zahlung", "en")} No subscription, no direct debit.` },
         { tag: "Ownership", titel: "Your company is yours", text: beleg("eigentum", "en") },
         { tag: "Refund", titel: GELD_ZURUECK.en.auge, text: satz("S7", "en") },

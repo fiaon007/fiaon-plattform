@@ -766,7 +766,7 @@ const MARA_AT_FAKTEN: readonly string[] = [
   `„Was kostet das?“ — „${weitererSatz("HONORAR-AT")}“`,
 ];
 /** Marken ohne Land: eine Bedingung, die für jedes Land gilt — sie bleibt als Vorsatz in Klammern stehen. */
-const LEITFADEN_BEDINGUNGEN: ReadonlySet<string> = new Set(["bestehende US-LLC"]);
+const LEITFADEN_BEDINGUNGEN: ReadonlySet<string> = new Set(["bestehende US-LLC", "bestehende US-LLC, ohne Kapital"]);
 /** Sätze nur fürs Telefonat oder für ein schon offenes Angebot — in Maras Mail nie ein Fakt. */
 // E-556 Runde 3 (Fund T2-15): dazu „noch jemand dabei“ und „Bestätigungsmail“ (Sätze aus dem Erstanruf).
 // E-597 (18.12.2026), vorher → nachher: dazu „am Rechner“, „Ich schicke Ihnen“, „Spam-Ordner“ und „persönlich von mir“ — der Abschluss
@@ -821,7 +821,7 @@ export function radarMaraHonorar(land: RadarLand, en = false): string {
   // WEITERE_SAETZE.ZAHLUNG nur mit dem ersten Satz — „Kein Abo, keine Abbuchung.“ sagt der Team-Leitfaden nicht.
   const zahlung = weitererSatz("ZAHLUNG", s).split(/(?<=\.)\s+/)[0];
   // Fast-Track wie im Team-Leitfaden, Betrag aus SAETZE_BETRAEGE — eine geprüfte englische Fassung gibt es nicht.
-  const fastTrack = en ? "" : ` „Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn in Ihrem Angebot.“`;
+  const fastTrack = en ? "" : ` „Fast-Track auf Wunsch: ${SAETZE_BETRAEGE.de.fastTrack} für Vorrang in allen Schritten. Sie wählen ihn auf Ihrer Prüfungsseite.“`;
   return `„${satz("S12", s)}“${fastTrack} „${zahlung}“`;
 }
 

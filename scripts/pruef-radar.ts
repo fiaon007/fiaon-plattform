@@ -1693,7 +1693,8 @@ abschnitt("Kein Bank-Satz, Justins Verkaufsgeschichte (30.10.2026)");
   const { radarMaraFakten } = await import("../server/lib/fiaon-radar-faden");
   const maraDe = radarMaraFakten("DE").join("\n");
   // E-597 (18.12.2026): S5-C steht im Leitfaden in der Prüfungs-Fassung (pruefFassung: „… auf Ihrer Prüfungsseite und in Ihrem Vertrag.“).
-  ok(!sh8.radarBankVorbehalt(maraDe) && maraDe.includes(festerSatz("S2")) && maraDe.includes(gv.pruefFassung(festerSatz("S5-C"))) && gv.pruefFassung(festerSatz("S5-C")) !== festerSatz("S5-C"),
+  ok(!sh8.radarBankVorbehalt(maraDe) && maraDe.includes(festerSatz("S2")) && maraDe.includes(festerSatz("S5-C")) && /auf Ihrer Prüfungsseite/.test(festerSatz("S5-C")), // E-679: der feste Satz sagt es jetzt selbst
+   
     "Maras Fakten (Deutschland) ohne Bank-Satz, zur Bank mit S2 und S5-C (E-556)");
   ok(!sh8.radarBankVorbehalt(Object.values(sh8.RADAR_KERNSATZ).join(" ")) && /Bankunterschrift/.test(sh8.RADAR_KERNSATZ.was) && /außerhalb der EU/.test(sh8.RADAR_KERNSATZ.was), "Kernsatz: Konto außerhalb der EU, alles bis zur Bankunterschrift, kein Bank-Satz");
   for (const key of ["steuerberater", "kreditvermittler"]) {
@@ -1756,7 +1757,7 @@ abschnitt("E-556 · Maras Fakten nach Land, Honorar-Zeile, Platzhalter-Wand");
   ok(schritte.every((x) => de.includes(x.satz)), "DE: alle sechs Schritte, ohne Länder-Marke");
   // E-597 (18.12.2026): UNTERLAGEN-ZUERST in der Prüfungs-Fassung („… Danach melden wir uns persönlich bei Ihnen.“) — nie „Angebot“.
   const gvE597 = await import("../shared/fiaon-global-vertrieb");
-  ok(/im Honorarrechner an/.test(de) && de.includes(S.weitererSatz("MIAMI")) && de.includes(gvE597.pruefFassung(S.weitererSatz("UNTERLAGEN-ZUERST"))) && !/Angebot/.test(de),
+  ok(/starten Sie auf fiaon\.com im Honorarrechner/.test(de) && de.includes(S.weitererSatz("MIAMI")) && de.includes(gvE597.pruefFassung(S.weitererSatz("UNTERLAGEN-ZUERST"))) && !/Angebot/.test(de),
     "DE: der Weg über den Honorarrechner und die Sonderwege (Miami, bestehende LLC) — E-597: kein „Angebot“ mehr in Maras Fakten aus dem Leitfaden");
   ok(ch.includes(S.weitererSatz("KONTO-CH")) && !ch.includes(S.satz("S2")) && !schritte.filter((x) => x.nr === 3 || x.nr === 4).some((x) => ch.includes(x.satz)) && ch.includes(S.satz("S7")),
     "CH: KONTO-CH statt S2, ohne Schritt 3 und 4 (Konten, Kreditkarten), Geld zurück (S7) gilt");
@@ -1845,7 +1846,7 @@ abschnitt("E-556 Runde 3 · Radar ohne „Team vor Ort“ und „Festpreis“, P
     const alle = (["DE", "CH", "AT"] as const).flatMap((l) => fd.radarMaraFakten(l));
     ok(neu.length >= 4 && !alle.some((t: string) => TELEFON.test(t) || /Compliance/.test(t)),
       `E-597: Maras Fakten ohne die Telefon-Sätze des neuen Abschlusses (${neu.length} solche Sätze im Leitfaden, keiner bei Mara)`);
-    ok(fd.radarMaraFakten("DE").some((t: string) => t.startsWith("„Ihre persönliche Prüfungsseite fordern Sie auf fiaon.com im Honorarrechner an.")),
+    ok(fd.radarMaraFakten("DE").some((t: string) => t.startsWith("„Ihre persönliche Prüfung starten Sie auf fiaon.com im Honorarrechner.")),
       "E-597: der Weg über den Honorarrechner bleibt Maras Fakt — in der Prüfungs-Fassung");
   }
   // E-556 Runde 4 (Gegenprüfung 3, Technik-Fund 7): auch ein Bank-Satz hält den Klick an — vor dem Sende-Vermerk.

@@ -50,7 +50,7 @@ const VERTRIEB: RundgangSchritt[] = [
     titel: "Dein Tag auf einen Blick.",
     text: "Oben steht in einem Satz, was heute für FIAON Global dran ist. Darunter je Aufgabe eine Kachel – die große "
       + "Zahl sagt, wie viele es sind. Tippe eine Kachel an: Links steht die Liste, rechts die Akte mit allen Knöpfen.",
-    tipp: "„Als Nächstes“ (die blaue Kachel) ist immer das Wichtigste. Was erledigt ist, verschwindet von selbst.",
+    tipp: "„Als Nächstes“ (die dunkle Kachel) ist immer das Wichtigste. Was erledigt ist, verschwindet von selbst.",
   },
   GLUECKWUNSCH,
   {

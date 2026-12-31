@@ -220,7 +220,7 @@ textarea.on-eingabe{min-height:92px;resize:vertical}
 .on-koerper .ru-zaehler{color:var(--on-zart)}
 .on-koerper .ru-karte h3{color:var(--on-tinte)}
 .on-koerper .ru-karte p{color:var(--on-text);font-weight:400}
-.on-koerper .ru-tipp{background:rgba(0,0,0,0.04);color:var(--on-text)}
+.on-koerper .ru-tipp{background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.06);color:var(--on-text)!important}
 .on-koerper .ru-tipp b{color:var(--on-blau)}
 .on-koerper .ru-fortschritt i{background:#e5e5ea}
 .on-koerper .ru-still{color:var(--on-leise)}

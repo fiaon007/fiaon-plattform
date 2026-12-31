@@ -58,7 +58,8 @@ div.on-zeile:hover{background:transparent}
 .on-reiter::-webkit-scrollbar{display:none}
 .on-reiter button,.on-reiter a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:rgba(255,255,255,.6);color:var(--on-text);font:400 13.5px/1 var(--on-schrift);white-space:nowrap;cursor:pointer;text-decoration:none;transition:background .25s var(--on-kurve),color .2s}
 .on-reiter button:hover,.on-reiter a:hover{background:#fff}
-.on-reiter [aria-selected="true"],.on-reiter [aria-current="page"],.on-reiter .an{background:var(--on-tinte);color:#fff}
+.on-reiter [aria-selected="true"],.on-reiter [aria-current="page"],.on-reiter .an,
+.on-reiter [aria-selected="true"]:hover,.on-reiter [aria-current="page"]:hover,.on-reiter .an:hover{background:var(--on-tinte);color:#fff}
 .on-reiter em{font-style:normal;font-weight:500;color:var(--on-blau)}
 .on-reiter [aria-selected="true"] em,.on-reiter .an em{color:rgba(255,255,255,.72)}
 .on-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--on-tinte);font:400 13px/1 var(--on-schrift);cursor:pointer;transition:background .2s,border-color .2s,color .2s}

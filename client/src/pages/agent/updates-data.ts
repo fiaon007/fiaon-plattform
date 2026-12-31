@@ -84,6 +84,31 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-692 (31.12.2026): der ganze neue Ablauf in acht Schritten. Die Einzelheiten stehen in den Einträgen darunter.
+    id: "2026-12-31-ablauf-auf-einen-blick",
+    date: "2026-12-31",
+    category: "Geändert",
+    title: "Global: Der neue Ablauf auf einen Blick. So arbeiten wir ab heute",
+    important: true,
+    summary:
+      "Von der Anfrage bis zur Finanzierung in acht Schritten. Jeder hat genau einen Teil, und die Übergabe kommt von selbst als Aufgabe. Die Einzelheiten stehen in den Einträgen darunter.",
+    changes: [
+      "1. Anfrage: Ein Interessent meldet sich und bekommt seine Prüfungsseite per E-Mail. Mit seinem Ja führt ihn Mara auch auf WhatsApp dorthin.",
+      "2. Prüfung: Sie dauert etwa vier Minuten. Hört er mittendrin auf, erinnern ihn E-Mail und WhatsApp und öffnen genau diese Stelle. Einen Anruf gibt es nur, wenn er Hilfe möchte.",
+      "3. Entscheidung: Justin liest den Prüfbericht und nimmt an. Passt es nicht, bekommt der Kunde eine freundliche Absage per E-Mail.",
+      "4. Glückwunsch: Die E-Mail mit Vertrag und Rechnung geht sofort hinaus. Der Vertrieb ruft binnen zwei Stunden an, gratuliert und öffnet danach die WhatsApp-Gruppe.",
+      "5. Start: erst die Zahlung, dann der Reisepass. Alles andere kommt erst, wenn die Gründungskosten da sind. Das gilt bei jedem Kunden.",
+      "6. Gründung: Am Tag der Zahlung bekommt das Back Office die Aufgabe „Gründung bestellen“: US-Telefonnummer, Adresse mit Post-Service, Gesellschaft und EIN.",
+      "7. Konto und Karte: Steht die EIN auf „erledigt“, kommt die Aufgabe „Konto und Karte eröffnen“. Die Konto-Hilfe erklärt dem Kunden jedes Feld.",
+      "8. Finanzierung: Justin bereitet den Antrag vor, stellt ihn und begleitet den Kunden.",
+    ],
+    howto: [
+      "Dashboard öffnen: Dort steht zuerst, was heute auf dich wartet. Alles Weitere findest du unter „Tasks“.",
+      "Sag immer „Prüfung“, nie „Angebot“. Sag „angenommen“, nie „genehmigt“, und nenn nie einen Tag für die Auszahlung.",
+      "Sprich Preise nicht von selbst an. Fragt der Kunde, antwortest du ruhig und kurz.",
+    ],
+  },
+  {
     // E-692 (31.12.2026): Leads nur noch über E-Mail und WhatsApp, zuerst die Prüfung, ein Anruf nur bei Hilfe-Wunsch.
     id: "2026-12-31-e692-zuerst-die-pruefung",
     date: "2026-12-31",

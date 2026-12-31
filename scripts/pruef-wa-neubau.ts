@@ -150,6 +150,16 @@ abschnitt("1d  Oberfläche (wr-format): Bild, Häkchen, Vorschau, Reaktion, unge
   ok("Initialen: Umlaute und fremde Alphabete", F.initialen("Ölçek Şahin") === "ÖŞ" && F.initialen("  émile   zola ") === "ÉZ");
   ok("Initialen: nur Nummer → leer (Silhouette)", F.initialen("+44 770 0900111") === "" && F.initialen(null) === "");
   ok("Farbe bleibt je Nummer gleich, fünf Töne", F.avatarTon("447700900101") === F.avatarTon("447700900101") && [..."0123456789"].every((z) => F.avatarTon(`4477${z}`) >= 0 && F.avatarTon(`4477${z}`) < F.AVATAR_TOENE));
+  // E-691: Links in der Nachricht sind anklickbar (Rot-Probe: vorher gab es textTeile nicht, die Adresse stand nur als Text da).
+  const links = (t: string) => F.textTeile(t).filter((x) => x.url).map((x) => x.url);
+  const ganz = (t: string) => F.textTeile(t).map((x) => x.text).join("") === t;
+  const mitLink = "Guten Morgen,\n\nhier geht es weiter: https://fiaon.com/business/angebot/FIAON-IA-MUSTER1.1800.abc?weiter=1.\n\nBis gleich";
+  ok("Link in der Nachricht, der Punkt gehört zum Satz", links(mitLink).join() === "https://fiaon.com/business/angebot/FIAON-IA-MUSTER1.1800.abc?weiter=1" && ganz(mitLink));
+  ok("Kurzlink, Klammer, Sternchen, zwei Links", links("*https://fiaon.com/p/ab_c-1* (www.muster.de) und fiaon.com/business/start!").join() === "https://fiaon.com/p/ab_c-1,https://www.muster.de/,https://fiaon.com/business/start"
+    && ganz("*https://fiaon.com/p/ab_c-1* (www.muster.de) und fiaon.com/business/start!"));
+  ok("Klammer in der Adresse bleibt", links("https://de.wikipedia.org/wiki/Muster_(Ort)").join() === "https://de.wikipedia.org/wiki/Muster_(Ort)");
+  ok("Kein Link: E-Mail, fremde Schemas, Anmeldedaten, nackter Host", !links("js@fiaon.com/x javascript:alert(1) https://a:b@muster.de https://localhost/x wwwwww.de Preis 3.298 €").length);
+  ok("Der Link nennt, wohin er führt", F.textTeile("https://www.muster.de/a")[0].haus === "muster.de" && F.textTeile(null).length === 0 && ganz("nur Text"));
   ok("Häkchen: gelesen > zugestellt > gesendet, Fehler", F.hakenStufe({ status: "read" }) === "gelesen" && F.hakenStufe({ status: "delivered" }) === "zugestellt"
     && F.hakenStufe({ status: "gesendet" }) === "gesendet" && F.hakenStufe({ status: "fehler", gelesen_am: "x" }) === "fehler"
     && F.hakenStufe({ status: "delivered", gelesen_am: "2026-10-20T10:00:00Z" }) === "gelesen");

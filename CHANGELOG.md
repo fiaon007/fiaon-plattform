@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-691: Links in WhatsApp-Nachrichten lassen sich anklicken, neuer Wortlaut für den Glückwunsch-Anruf
+- **Ausfall:** Im WhatsApp-Raum stand ein Link in einer Nachricht nur als Text da. Wer ihn öffnen wollte, musste ihn von Hand kopieren.
+- **Ursache:** Die Blase gab den Text der Nachricht unverändert aus, Adressen erkannte sie nicht.
+- **Fix, Links:** Adressen mit http, https, www oder fiaon.com sind jetzt unterstrichen und öffnen einen neuen Tab, im Office und im Chefbüro. Ein Punkt oder eine Klammer am Satzende gehört nicht zur Adresse. Bei Nachrichten vom Kunden nennt der Hinweis, auf welche Seite der Link führt. Öffnet jemand aus dem Team eine Prüfungsseite, zählt das weiter nicht als Besuch des Kunden.
+- **Fix, Anruf (Nachtrag zu E-688, Wortlaut der Geschäftsleitung):** Der Leitfaden bittet freundlich um die Überweisung und fragt „Für wann darf ich der Buchhaltung melden, dass die Zahlung eingeht?“. Die nächsten Schritte sind ein Satz: „Während Sie die Zahlung tätigen, leiten wir bereits alles für Sie ein.“ Neu ist auch, wie der Kunde in sein Portal kommt. Die E-Mail bei „Nicht erreicht“ sagt dasselbe.
+- **Abnahme:** `scripts/pruef-wa-neubau.ts` (fünf neue Punkte), `scripts/pruef-e680-annahme-anruf.ts` (44 grün), beide Räume angesehen, vite build, tsc 183.
+- **Wo:** `client/src/components/whatsapp/wr-format.ts` (`textTeile`), `client/src/components/whatsapp/Verlauf.tsx`, `client/src/styles/whatsapp-raum.css`, `shared/fiaon-annahme-anruf.ts`.
+
 ## 31.12.2026 — E-689: Jede Annahme kommt als gestaltete E-Mail zu Justin
 - **Ausfall:** Nahm FIAON oder ein Kunde einen Global-Auftrag an, bekam Justin nur eine schlichte Textmail. Betrag, Anruf, Frist und der Stand der Kundenmail standen verstreut oder gar nicht darin.
 - **Ursache:** Jede Vertragsart schrieb ihren eigenen Text. Beim Kapital-Angebot mit Prüfvorbehalt gab es dafür sogar einen zweiten Weg neben `annahmeMelden`.

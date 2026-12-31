@@ -25,7 +25,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { InterneSchritte } from "./InterneSchritte";
 import { MedienInhalt } from "./Medien";
-import { artAusTyp, hakenStufe, uhr, vorlageNameRoh, vorname, wann, type Eintrag, type Nachricht } from "./wr-format";
+import { artAusTyp, hakenStufe, textTeile, uhr, vorlageNameRoh, vorname, wann, type Eintrag, type Nachricht } from "./wr-format";
 import { ZAntwort, ZHaken, ZLink, ZRunter, ZUhr, ZWarnung } from "./Symbole";
 
 /** Gesendet ✓ · zugestellt ✓✓ · gelesen ✓✓ hell · Fehler ! — als SVG, nicht als Textzeichen. */
@@ -45,13 +45,18 @@ export function Haken({ n }: { n: Nachricht }) {
 const LANG_ZEICHEN = 900;
 const VORLAGE_LANG = 280;
 
-/** Text mit „Mehr anzeigen" — bei WhatsApp genauso für sehr lange Nachrichten. */
-function Text({ text, grenze, platz }: { text: string; grenze: number; platz: boolean }) {
+/**
+ * Text mit „Mehr anzeigen" — bei WhatsApp genauso für sehr lange Nachrichten.
+ * E-691 (31.12.2026): Links sind anklickbar und öffnen einen neuen Tab. Vorher stand die Adresse nur als Text da.
+ */
+function Text({ text, grenze, platz, vomKunden }: { text: string; grenze: number; platz: boolean; vomKunden: boolean }) {
   const [auf, setAuf] = useState(false);
   const lang = text.length > grenze || text.split("\n").length > Math.max(6, Math.round(grenze / 60));
   return (
     <>
-      <p className={`wr-text${lang && !auf ? " gekuerzt" : ""}`}>{text}{platz && <span className="wr-platz" aria-hidden="true" />}</p>
+      <p className={`wr-text${lang && !auf ? " gekuerzt" : ""}`}>{textTeile(text).map((t, i) => t.url
+        ? <a key={i} className="wr-link" href={t.url} target="_blank" rel="noopener noreferrer" title={vomKunden ? `Link vom Kunden, öffnet ${t.haus}` : "Öffnet in einem neuen Tab"}>{t.text}</a>
+        : t.text)}{platz && <span className="wr-platz" aria-hidden="true" />}</p>
       {lang && (
         <button type="button" className="wr-mehr" onClick={() => setAuf(!auf)} aria-expanded={auf}>
           {auf ? "Weniger anzeigen" : "Mehr anzeigen"}
@@ -95,7 +100,7 @@ function Blase({ e, api }: { e: Extract<Eintrag, { art: "nachricht" }>; api: str
           {va?.kopf && !va.bild && <b className="wr-vorlage-kopf">{va.kopf}</b>}
           {medien}
           {text
-            ? <Text text={text} grenze={n.vorlage ? VORLAGE_LANG : LANG_ZEICHEN} platz={!va?.fuss} />
+            ? <Text text={text} grenze={n.vorlage ? VORLAGE_LANG : LANG_ZEICHEN} platz={!va?.fuss} vomKunden={!raus} />
             : !medien && <p className="wr-text wr-leise">Nachricht ohne Text<span className="wr-platz" aria-hidden="true" /></p>}
           {va?.fuss && <small className="wr-vorlage-fuss">{va.fuss}<span className="wr-platz" aria-hidden="true" /></small>}
           <span className="wr-fuss">

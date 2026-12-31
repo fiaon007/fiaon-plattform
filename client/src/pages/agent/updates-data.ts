@@ -84,6 +84,26 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-691 (31.12.2026): Links im WhatsApp-Raum; Wortlaut des Glückwunsch-Anrufs (Nachtrag zu E-688).
+    id: "2026-12-31-e691-links-und-anruf",
+    date: "2026-12-31",
+    category: "Verbessert",
+    title: "Global: Links in WhatsApp anklicken, und so fragst du freundlich nach der Zahlung",
+    important: true,
+    summary:
+      "Links in WhatsApp-Nachrichten öffnen sich jetzt mit einem Klick. Der Leitfaden für den Glückwunsch-Anruf hat neue Sätze für Zahlung, nächste Schritte und Kundenportal.",
+    changes: [
+      "WhatsApp-Raum: Jeder Link in einer Nachricht ist unterstrichen und öffnet einen neuen Tab. Dein Klick zählt nicht als Besuch des Kunden.",
+      "Zahlung: „Wenn Sie so freundlich wären, überweisen Sie bitte zeitnah die Gründungskosten. Für wann darf ich der Buchhaltung melden, dass die Zahlung eingeht?“",
+      "Nächste Schritte: Ein Satz genügt. „Während Sie die Zahlung tätigen, leiten wir bereits Ihre US-Telefonnummer, Ihre US-Adresse und Ihre Gesellschaft ein.“ Mehr nur, wenn der Kunde nachfragt.",
+      "Kundenportal: Der Zugang kommt in einer zweiten E-Mail, „Ihr persönlicher Zugang zu FIAON Global“. Dort legt der Kunde sein Passwort fest und lädt den Reisepass hoch.",
+    ],
+    howto: [
+      "Startseite → „Glückwunsch-Anrufe“ → Namen antippen. Die neuen Sätze stehen im Leitfaden, einfach ablesen.",
+      "Nennt der Kunde einen Tag für die Zahlung, trag ihn beim Ergebnis „Erreicht, überweist“ ein.",
+    ],
+  },
+  {
     // E-683 (31.12.2026): die Prüfung läuft über E-Mail und WhatsApp.
     id: "2026-12-31-e683-pruefung-whatsapp",
     date: "2026-12-31",

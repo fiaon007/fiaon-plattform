@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-688 Sicherheitsnetz: Eine vergessene Nachricht geht nach 15 Minuten von selbst hinaus (Schalter, Vorgabe aus)
+- **Warum:** „Nicht erreicht“ ohne Nachricht heißt: Der Kunde weiß nicht, dass ihm jemand gratulieren wollte. Der Knopf allein reicht nicht, wenn eine alte Seite offen ist.
+- **Was:** Steht heute zuletzt „Nicht erreicht“ in der Zeile und ging dem Kunden diese Nachricht noch nie zu, schickt der Wächter (alle 5 Minuten) sie nach einer Viertelstunde im Namen der zuständigen Person: E-Mail mit Rechnung und WhatsApp, einmal je Kunde, nur in der Rufzeit. „Ohne Nachricht speichern“ gilt als Nein. Wer erreicht wurde oder bezahlt hat, bekommt nichts. Schalter `annahme_verpasst_auto` („1“ = an), Vorgabe AUS.
+- **Dazu:** Im Arbeitsablauf des Chefbüros heißt der erste Block jetzt „Nach der Zahlung vom Kunden holen“, der Reisepass steht oben. Regel für jeden Kunden: erst die Zahlung, dann der Reisepass, dann der Rest.
+- **Abnahme:** `scripts/pruef-e688-nicht-erreicht-db.ts` (44 grün, 14 neue Punkte), `pruef-e680-annahme-anruf`, `pruef-e670-anrufliste`, `pruef-global-arbeitsablauf`, vite build, tsc 183.
+- **Wo:** `server/lib/fiaon-annahme-verpasst.ts` (`verpasstNachholen`), `server/lib/fiaon-annahme-anruf.ts` (Wächter), `shared/fiaon-annahme-anruf.ts`, `server/lib/fiaon-anrufliste.ts`, `client/src/pages/agent/anrufliste.tsx`, `shared/fiaon-global-arbeitsablauf.ts`, `client/src/components/admin/ChefGlobalArbeitsablauf.tsx`.
+
 ## 31.12.2026 — Nachtrag zu E-688: „Nicht erreicht“ ohne Nachricht sagt jetzt, dass der Kunde noch nichts bekommen hat
 - **Ausfall:** Alle neuen Kunden wurden zweimal nicht erreicht, und keiner bekam die Nachricht mit Glückwunsch und Rechnung.
 - **Ursache:** Der Knopf „Speichern, E-Mail und WhatsApp senden“ steht nur auf Seiten, die nach dem Einbau neu geladen wurden, und daneben liegt „Nur speichern“. Wer ohne Nachricht speicherte, las nur „Versuch es in 30 Minuten noch einmal“.

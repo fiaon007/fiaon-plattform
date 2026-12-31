@@ -16,7 +16,7 @@ import {
   ANRUFLISTE_VORNE, ANRUF_TEXT, RECHNUNG_MAIL_SCHALTER, anruflisteSchluesselLesen, anrufErgebnisLesen, anrufIstDran, anrufOrdnen, anrufSatz, anrufTag,
   anrufTextLesen, anrufWahlen, rechnungNochmalMail, type AnrufKarte, type AnrufSorte,
 } from "../../shared/fiaon-anrufliste";
-import { ANNAHME_ACHTUNG } from "../../shared/fiaon-annahme-anruf";
+import { ANNAHME_ACHTUNG, VERPASST_OHNE } from "../../shared/fiaon-annahme-anruf";
 import { zeileLeer, type StartBlock, type StartZeile } from "../../shared/fiaon-global-start";
 
 type Wer = { id: number; name: string };
@@ -233,7 +233,9 @@ export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unkno
   const nachricht = async () => (await import("./fiaon-annahme-verpasst").then((m) => m.verpasstSenden({ id: t.id, ref: t.ref! }, agent, ein.waSelbst === true))
     .catch((x) => { console.error("[ANRUFLISTE] Nicht erreicht:", String(x).slice(0, 300)); return { satz: "Die Nachricht ging NICHT hinaus. Öffne den Kunden noch einmal und versuch es erneut." }; })).satz;
   // Ohne Nachricht gespeichert? Dann sagt die Antwort, dass der Kunde noch nichts bekommen hat (und wie es geht).
-  const fehlt = async () => (t.sorte === "annahme" && e === "nicht_erreicht" && !mitNachricht ? await import("./fiaon-annahme-verpasst").then((m) => m.verpasstFehltSatz(t.ref!)).catch(() => "") : "");
+  // „Ohne Nachricht speichern“ (false statt nichts) ist eine bewusste Entscheidung: kein Hinweis, und auch das Sicherheitsnetz schickt nichts.
+  const bewusstOhne = t.sorte === "annahme" && e === "nicht_erreicht" && ein.nachricht === false;
+  const fehlt = async () => (t.sorte === "annahme" && e === "nicht_erreicht" && !mitNachricht && !bewusstOhne ? await import("./fiaon-annahme-verpasst").then((m) => m.verpasstFehltSatz(t.ref!)).catch(() => "") : "");
   if (doppelt) return { ok: true, meldung: mitNachricht ? `Der Anruf war schon gespeichert. ${await nachricht()}` : ["Schon gespeichert. Es ist nichts doppelt.", await fehlt()].filter(Boolean).join(" ") };
 
   // ── a) An die Quelle: Auftrag oder Prüfungsseite (mit Karte) — damit alle anderen den Stand sehen.
@@ -277,6 +279,7 @@ export async function anruflisteKontakt(todoId: unknown, ein: { ergebnis?: unkno
 
   // ── c) Die Aufgabe selbst: fertig, oder auf den nächsten Tag.
   await eintragen(t, `Anruf: ${satz}`, agent);
+  if (bewusstOhne) await eintragen(t, VERPASST_OHNE, agent);
   const fertig = e === "nein" || (e === "frage" && t.sorte === "pruefung");
   if (fertig) {
     const { auftragErledigen } = await import("./fiaon-auftraege");

@@ -1113,7 +1113,7 @@ tageslauf("gruendung-auftrag", async () => {
 tageslauf("annahme-anruf", async () => {
   const { annahmeWaechter } = await import("../lib/fiaon-annahme-anruf");
   const e = await annahmeWaechter();
-  return e.angelegt + e.erinnert + e.gemeldet + e.geschlossen + e.uebergeben > 0;
+  return e.angelegt + e.erinnert + e.gemeldet + e.geschlossen + e.uebergeben + e.nachgeholt > 0;
 }, 5 * 60_000, { beimStartNach: 3 * 60_000, nurMitErgebnis: true });
 
 export default router;

@@ -122,7 +122,7 @@ export default function ChefGlobalArbeitsablauf({ m, tun, setReiter, stationOeff
       <section className="cgr-block breit cgr-ab-block">
         <header className="cgr-ab-block-kopf">
           <span className="cgr-ab-block-nr">0</span>
-          <div><b>Vorher vom Kunden holen</b><small>mit der Willkommens- bzw. Zahlungsmail, ein Mal · {vorabDa} von {ABLAUF_VORAB.length} da</small></div>
+          <div><b>Nach der Zahlung vom Kunden holen</b><small>erst die Zahlung, dann der Reisepass, dann der Rest · {vorabDa} von {ABLAUF_VORAB.length} da</small></div>
         </header>
         <ul className="cgr-ab-vorab">
           {ABLAUF_VORAB.map((v) => {
@@ -247,7 +247,7 @@ function anleitungOeffnen(staat: string) {
   const link = (l: AblaufLink) => "url" in l ? `<li>${esc(l.titel)}: ${esc(ablaufEinsetzen(l.url, null, { url: true }).text)}</li>`
     : "pfad" in l ? `<li>${esc(l.titel)}: Chefbüro ${esc(l.pfad)}</li>` : `<li>${esc(l.titel)}: Reiter im Mandat</li>`;
   const teile: string[] = [];
-  teile.push(`<h2>0 · Vorher vom Kunden holen</h2><ol>${ABLAUF_VORAB.map((v) => `<li><b>${esc(v.titel)}</b> — ${esc(v.text)}</li>`).join("")}</ol>`);
+  teile.push(`<h2>0 · Nach der Zahlung vom Kunden holen</h2><ol>${ABLAUF_VORAB.map((v) => `<li><b>${esc(v.titel)}</b> — ${esc(v.text)}</li>`).join("")}</ol>`);
   for (const b of ablaufBloecke(S.name)) {
     teile.push(`<h2>${b.nr} · ${esc(b.titel)} <small>${esc(b.wann)}</small></h2>${b.text ? `<p>${esc(b.text)}</p>` : ""}`);
     for (const s of b.schritte) {

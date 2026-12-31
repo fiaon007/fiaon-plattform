@@ -154,7 +154,7 @@ export function AnrufAkte({ k, heute, nurLesen, fertig, gesendet }: {
     if (mitNachricht && waSelbst) window.open(v!.wa!.link, "_blank", "noopener");
     setLaeuft(mitNachricht ? "nachricht" : "speichern"); setFehler(null);
     try {
-      const r = await api(`/agent/global/anrufliste/${k.todoId}/kontakt`, { method: "POST", body: JSON.stringify({ ergebnis: wahl, notiz, ...(jetzt.tag ? { tag, zeit } : {}), ...(mitNachricht ? { nachricht: true, waSelbst } : {}) }) });
+      const r = await api(`/agent/global/anrufliste/${k.todoId}/kontakt`, { method: "POST", body: JSON.stringify({ ergebnis: wahl, notiz, ...(jetzt.tag ? { tag, zeit } : {}), ...(mitNachricht ? { nachricht: true, waSelbst } : mailOffen || waOffen ? { nachricht: false } : {}) }) });
       // Erreicht, aber die Gruppe fehlt noch: bei diesem Kunden bleiben (der nächste Schritt steht gleich darunter), nicht zur nächsten Zeile springen.
       if (r.ok) { setLaeuft(null); setWahl(null); setNotiz(""); await (a && (wahl === "zusage" || wahl === "frage") && !a.gruppe.erledigt ? gesendet : fertig)(String(r.json?.meldung || "Gespeichert.")); return; }
       setFehler({ text: String(r.json?.error || "Das ließ sich nicht speichern."), feld: typeof r.json?.feld === "string" ? r.json.feld : null });

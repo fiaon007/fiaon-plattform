@@ -3,6 +3,7 @@
 //
 //   verpasstAngebote()  was der Knopf für jede offene Glückwunsch-Zeile tun würde (nur lesen): Adresse, Weg für WhatsApp, Texte, „heute schon“
 //   verpasstSenden()    schickt beides und trägt es in Aufgabe, Akte und Mail-Protokoll ein — höchstens einmal am Tag je Weg
+//   verpasstNachholen() das Sicherheitsnetz: vergessen? Dann geht sie nach 15 Minuten von selbst hinaus (Schalter annahme_verpasst_auto, Vorgabe AUS)
 //
 // WHATSAPP: Hat der Kunde in den letzten 24 Stunden geschrieben, geht der Text frei hinaus; sonst als Vorlage (fiaon_gl_annahme_verpasst). Solange
 // Meta die Vorlage nicht freigegeben hat, öffnet die Seite WhatsApp mit dem fertigen Text („selbst“) — die Person drückt dort auf Senden.
@@ -14,7 +15,7 @@ import { absoluteUrl } from "../fiaon-base-url";
 import { anruflisteSchluessel } from "../../shared/fiaon-anrufliste";
 import { nummerFuerWhatsApp, waKanonisch } from "../../shared/fiaon-whatsapp-erlaubnis";
 import {
-  VERPASST_MAIL_VORNE, VERPASST_VORLAGE, VERPASST_WA_VORNE, verpasstMail, verpasstWhatsApp, verpasstWunsch, type AnnahmeEin, type VerpasstAngebot,
+  VERPASST_AUTO_MINUTEN, VERPASST_AUTO_SCHALTER, VERPASST_MAIL_VORNE, VERPASST_OHNE, VERPASST_VORLAGE, VERPASST_WA_VORNE, annahmeRufzeit, verpasstMail, verpasstWhatsApp, verpasstWunsch, type AnnahmeEin, type VerpasstAngebot,
 } from "../../shared/fiaon-annahme-anruf";
 
 type Wer = { id: number; name: string };
@@ -108,7 +109,40 @@ export async function verpasstFehltSatz(ref: string, jetzt = new Date()): Promis
   if (!q || !(await rechnungen([ref])).get(ref)) return "";
   const h = (await heuteSchon([ref], jetzt)).get(ref)!;
   if (h.mail || h.wa || !(mailGueltig(q.kunde.email) || verpasstNummer(q.kunde))) return "";
-  return "Der Kunde hat noch KEINE Nachricht bekommen. Drück noch einmal auf „Nicht erreicht“ und dann auf den großen Knopf „Speichern, E-Mail und WhatsApp senden“. Siehst du den Knopf nicht, lade die Seite einmal neu (F5).";
+  if (await verpasstAutoAn()) return `Deine Nachricht mit der Rechnung geht in ${VERPASST_AUTO_MINUTEN} Minuten von selbst hinaus. Schneller geht es mit dem Knopf „Speichern, E-Mail und WhatsApp senden“.`;
+  return "Der Kunde hat noch KEINE Nachricht von dir bekommen. Drück noch einmal auf „Nicht erreicht“ und dann auf den großen Knopf „Speichern, E-Mail und WhatsApp senden“. Siehst du den Knopf nicht, lade die Seite einmal neu (F5).";
+}
+
+export const verpasstAutoAn = async (): Promise<boolean> =>
+  ["1", "an", "true", "ja"].includes(String(((await sqlPool`SELECT value FROM fiaon_settings WHERE key = ${VERPASST_AUTO_SCHALTER} LIMIT 1`.catch(() => [])) as any[])[0]?.value ?? "").trim().toLowerCase());
+/**
+ * Justin, 31.12.2026: „… dass er, wenn er den Klienten nicht erreicht, AUTOMATISCH eine E-Mail und WhatsApp senden kann.“ Steht heute zuletzt „Nicht
+ * erreicht“ in der Zeile und ging dem Kunden diese Nachricht noch nie zu, schickt die Plattform sie nach einer Viertelstunde im Namen der zuständigen
+ * Person. Genau einmal je Kunde (jede weitere nur mit einem Klick), nur in der Rufzeit. „Ohne Nachricht speichern“ gilt als Nein; wer erreicht wurde,
+ * schon bezahlt hat oder nicht mehr kontaktiert werden will, bekommt nichts (das prüft verpasstSenden).
+ */
+export async function verpasstNachholen(jetzt = new Date()): Promise<number> {
+  if (!annahmeRufzeit(jetzt) || !(await verpasstAutoAn())) return 0;
+  const zeilen = (await sqlPool`
+    SELECT t.id, SPLIT_PART(t.schluessel, ':', 4) AS ref, a.id AS agent_id, a.name
+      FROM fiaon_betreiber_todos t JOIN fiaon_agents a ON a.id = t.zustaendig_agent_id
+      JOIN LATERAL (SELECT b.id, b.text, b.created_at FROM fiaon_betreiber_todo_beitraege b WHERE b.todo_id = t.id AND b.text LIKE 'Anruf: %' ORDER BY b.id DESC LIMIT 1) l ON TRUE
+     WHERE t.schluessel LIKE ${`${anruflisteSchluessel("annahme", "")}%`} AND t.status <> 'erledigt'
+       AND l.text LIKE 'Anruf: Nicht erreicht%' AND l.created_at <= ${new Date(jetzt.getTime() - VERPASST_AUTO_MINUTEN * 60_000)}
+       AND (l.created_at AT TIME ZONE 'Europe/Berlin')::date = ${berlinToday(jetzt)}::date
+       AND NOT EXISTS (SELECT 1 FROM fiaon_betreiber_todo_beitraege b WHERE b.todo_id = t.id
+                        AND ((b.id > l.id AND b.text = ${VERPASST_OHNE}) OR b.text LIKE ${`${VERPASST_MAIL_VORNE}%`} OR b.text LIKE ${`${VERPASST_WA_VORNE}%`}))
+     ORDER BY l.created_at LIMIT 20`) as any[];
+  let n = 0;
+  for (const z of zeilen) {
+    const r = await verpasstSenden({ id: Number(z.id), ref: String(z.ref) }, { id: Number(z.agent_id), name: String(z.name) }, false, jetzt).catch((e) => { console.error(`[ANNAHME-VERPASST] ${z.ref}: Nachholen:`, String(e).slice(0, 200)); return null; });
+    if (!r?.mailRaus && !r?.waRaus) continue;
+    n += 1;
+    const { auftragBeitrag } = await import("./fiaon-auftraege");
+    await auftragBeitrag(Number(z.id), { autorArt: "system", autorName: "FIAON Global", art: "status", text: `Von selbst geschickt, ${VERPASST_AUTO_MINUTEN} Minuten nach „Nicht erreicht“: ${[r.mailRaus ? "E-Mail" : "", r.waRaus ? "WhatsApp" : ""].filter(Boolean).join(" und ")}.` }, sqlPool, { doppeltErlaubt: true }).catch(() => {});
+  }
+  if (n) console.log(`[ANNAHME-VERPASST] ${n} Nachricht(en) von selbst nachgeholt.`);
+  return n;
 }
 
 export interface VerpasstErgebnis { satz: string; mailRaus: boolean; waRaus: boolean }

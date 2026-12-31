@@ -88,21 +88,21 @@ export function annahmeGruppenText(e: Pick<AnnahmeEin, "kunde" | "angebotRef" | 
 export interface AnnahmeSchritt { titel: string; sagen: string[]; tun: string | null }
 export function annahmeLeitfaden(e: AnnahmeEin): AnnahmeSchritt[] {
   const gruendung = e.bestand
-    ? `Als Erstes bringen wir Ihre Gesellschaft ${e.llc} in Ordnung. Sie bekommen Ihre US-Telefonnummer, Ihre US-Adresse mit Post-Service, Ihre Post als Scan und eine eigene Assistenz.`
-    : `Als Erstes bekommen Sie Ihre US-Telefonnummer. Dann gründen wir Ihre Gesellschaft ${e.llc} in ${e.staat}, mit US-Adresse, Post-Service, Ihrer Post als Scan und einer eigenen Assistenz.`;
+    ? `Während Sie die Zahlung tätigen, leiten wir bereits alles für Sie ein: Ihre US-Telefonnummer, Ihre US-Adresse mit Post-Service und die Übernahme Ihrer Gesellschaft ${e.llc}.`
+    : `Während Sie die Zahlung tätigen, leiten wir bereits alles für Sie ein: Ihre US-Telefonnummer, Ihre US-Adresse mit Post-Service und die Gründung Ihrer Gesellschaft ${e.llc} in ${e.staat}.`;
   return [
     { titel: "Gratulieren", tun: "Freu dich richtig mit. Lass den Kunden kurz ausreden, bevor du weitermachst.",
       sagen: [`Guten Tag ${e.kunde}, hier ist ${e.anrufer} von FIAON Global. Ich habe großartige Nachrichten für Sie: Herzlichen Glückwunsch, Ihre Finanzierungsanfrage über ${e.ziel} ist angenommen!`, `Ich freue mich sehr mit Ihnen. ${e.bestand ? `Wir kümmern uns jetzt um Ihre ${e.llc}` : `Wir gründen jetzt Ihre ${e.llc}`} und begleiten Ihre Finanzierung. Ich gehe die ersten Schritte gleich mit Ihnen durch.`] },
-    { titel: "E-Mail und Rechnung", tun: "Bleib am Telefon, bis der Kunde die E-Mail offen hat. Nicht da? Lass ihn im Spam-Ordner nachsehen und die Adresse vorlesen.",
-      sagen: [`Sie haben gerade eine E-Mail von uns bekommen, mit Ihrem Vertrag und der Rechnung über ${e.rechnung}. Haben Sie sie vor sich?`, "Bitte begleichen Sie die Rechnung gleich heute, am besten jetzt direkt. Der blaue Knopf in der E-Mail führt Sie hin. Sobald Ihre Zahlung da ist, legen wir los."] },
-    { titel: "So geht es weiter", tun: null,
+    { titel: "E-Mail und Rechnung", tun: "Bleib am Telefon, bis der Kunde die E-Mail offen hat. Nicht da? Lass ihn im Spam-Ordner nachsehen und die Adresse vorlesen. Bitte freundlich um die Zahlung, ohne zu drängen, und merk dir den Tag.",
+      sagen: [`Sie haben gerade eine E-Mail von uns bekommen, mit Ihrem Vertrag und der Rechnung über ${e.rechnung}. Haben Sie sie vor sich?`, "Wenn Sie so freundlich wären, überweisen Sie bitte zeitnah die Gründungskosten. Der blaue Knopf in der E-Mail führt Sie direkt hin.", "Für wann darf ich der Buchhaltung melden, dass die Zahlung eingeht?"] },
+    { titel: "So geht es weiter", tun: "Der erste Satz genügt. Den Rest erzählst du gern, wenn der Kunde nachfragt.",
       sagen: [gruendung, "Direkt danach kommen Ihr US-Bankkonto und Ihre US-Kreditkarte. Sie startet mit einem Limit bis zu 15.000 US-Dollar; den genauen Rahmen legt der Kartenanbieter fest.", `Und dann geht es an Ihre Finanzierung über ${e.ziel}. Wir bereiten alles vor, stellen den Antrag und begleiten Sie bis zur Auszahlung. Dafür haben Sie unsere Geld-zurück-Garantie, sie steht in Ziffer 4 Ihres Vertrags.`] },
-    { titel: "Portal und Reisepass", tun: "Mehr brauchen wir am Anfang nicht: erst die Zahlung, dann den Reisepass. Alles andere kommt erst, wenn die Rechnung bezahlt ist.",
-      sagen: ["Sie bekommen auch die Einladung zu Ihrem Portal. Öffnen Sie es bitte kurz mit mir. Dort laden Sie Ihren Reisepass hoch, die Seite mit dem Foto. Dann geht es am schnellsten."] },
+    { titel: "Portal und Reisepass", tun: "Mehr brauchen wir am Anfang nicht: erst die Zahlung, dann den Reisepass. Alles andere kommt erst, wenn die Rechnung bezahlt ist. Hat der Kunde sein Portal schon eingerichtet, lässt du den ersten Satz weg. Später meldet er sich auf fiaon.com/business/login an, dort gibt es auch „Passwort vergessen“.",
+      sagen: ["Für Ihr Portal haben Sie eine zweite E-Mail bekommen: „Ihr persönlicher Zugang zu FIAON Global“. Klicken Sie dort auf „Zugang einrichten“, legen Sie Ihr Passwort fest und geben Sie den Code ein, der per E-Mail kommt.", "Dort laden Sie Ihren Reisepass hoch, die Seite mit dem Foto."] },
     { titel: "WhatsApp-Gruppe ankündigen", tun: "Sagt der Kunde Nein, ist das in Ordnung. Drück dann im letzten Schritt auf „Kunde möchte keine Gruppe“.",
       sagen: ["Ich erstelle direkt im Anschluss eine WhatsApp-Gruppe für uns alle. Dort stellen Sie jederzeit kurze Fragen, und wir lösen sie sofort. Alles Schriftliche bekommen Sie zusätzlich per E-Mail. Ist das für Sie in Ordnung?"] },
     { titel: "Verabschieden", tun: "Merk dir den Tag der Überweisung. Den trägst du gleich unter „Ergebnis eintragen“ ein.",
-      sagen: ["Schaffen Sie die Überweisung heute noch? Wunderbar. Noch einmal herzlichen Glückwunsch, ich freue mich auf unseren gemeinsamen Weg!"] },
+      sagen: ["Vielen Dank, dann gebe ich der Buchhaltung den Tag weiter. Noch einmal herzlichen Glückwunsch, ich freue mich auf unseren gemeinsamen Weg!"] },
   ];
 }
 export interface AnnahmeFrage { frage: string; antwort: string }
@@ -110,7 +110,8 @@ export function annahmeFragen(e: Pick<AnnahmeEin, "honorarSatz">): AnnahmeFrage[
   return [
     { frage: "Wann kommt das Geld?", antwort: "Zuerst kommen Ihre Gesellschaft und Ihr Konto, dann stellen wir den Antrag. Sie sehen jeden Schritt in Ihrem Portal. Sobald ein Tag wirklich feststeht, sage ich ihn Ihnen sofort." },
     { frage: "Muss ich das Erfolgshonorar jetzt schon zahlen?", antwort: e.honorarSatz },
-    { frage: "Kann ich später überweisen?", antwort: "Nennen Sie mir bitte den genauen Tag, dann trage ich ihn ein. Wir beginnen an dem Tag, an dem Ihre Zahlung da ist." },
+    { frage: "Kann ich später überweisen?", antwort: "Nennen Sie mir bitte den Tag, dann gebe ich ihn der Buchhaltung weiter. In der Zwischenzeit bereiten wir schon alles für Sie vor." },
+    { frage: "Wie komme ich in mein Portal?", antwort: "Über die E-Mail „Ihr persönlicher Zugang zu FIAON Global“. Der Link darin gilt sieben Tage. Danach melden Sie sich auf fiaon.com/business/login mit E-Mail, Passwort und Code an." },
   ];
 }
 export const ANNAHME_ACHTUNG = "Am Anfang brauchen wir von jedem Kunden nur zwei Dinge: erst die Zahlung, dann den Reisepass. Frag nach nichts anderem, der Rest kommt nach der Zahlung. Dein Satz heißt: „Ihre Finanzierungsanfrage ist angenommen.“ Sag nicht „genehmigt“ oder „bewilligt“, und nenn keinen Tag für die Auszahlung.";
@@ -190,12 +191,12 @@ export function verpasstMail(e: Pick<AnnahmeEin, "kunde" | "llc" | "bestand">, a
     absaetze: [
       `Guten Tag ${e.kunde},`,
       "ich habe gerade versucht, Sie anzurufen. Ich wollte Ihnen persönlich gratulieren: Ihre Finanzierungsanfrage ist angenommen.",
-      "Damit wir gleich beginnen können, begleichen Sie bitte Ihre Rechnung. Über den Knopf kommen Sie direkt zu allen Zahlungsdaten. Die Rechnung liegt auch als PDF im Anhang.",
+      "Wenn Sie so freundlich wären, überweisen Sie bitte zeitnah die Gründungskosten. Über den Knopf kommen Sie direkt zu allen Zahlungsdaten. Die Rechnung liegt auch als PDF im Anhang.",
     ],
     knopf: "Zur Rechnung",
     danach: [
-      e.bestand ? `Sobald Ihre Zahlung da ist, kümmern wir uns um Ihre ${e.llc} und begleiten Ihre Finanzierung.` : `Sobald Ihre Zahlung da ist, bekommen Sie Ihre US-Telefonnummer, und wir gründen Ihre ${e.llc}.`,
-      "Wann passt Ihnen ein kurzer Anruf? Antworten Sie einfach mit einer Uhrzeit, dann rufe ich Sie an.",
+      `Während Sie die Zahlung tätigen, bereiten wir schon alles für Sie vor: Ihre US-Telefonnummer, Ihre US-Adresse mit Post-Service und Ihre ${e.llc}.`,
+      "Für wann darf ich der Buchhaltung melden, dass die Zahlung eingeht? Und wann passt Ihnen ein kurzer Anruf? Eine kurze Antwort auf diese E-Mail genügt.",
       `Ich wünsche Ihnen ${wunsch} und freue mich auf Ihre Rückmeldung.`,
     ],
     gruss: `Herzliche Grüße\n${anrufer}\nFIAON Global`,

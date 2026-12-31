@@ -64,12 +64,13 @@ import { waKanonisch, formularNummer, waJaNummer, nummerKey9, GLOBAL_WA_TELEFON_
 import { WA_CODE_UNZUSTELLBAR, WA_CODE_MARKETING_GRENZE, WA_MARKETING_PAUSE_TAGE, WA_CODE_WERBUNG_ABBESTELLT } from "./fiaon-wa-unzustellbar";
 import { vorlageNutzbar } from "@shared/fiaon-lead-texte";
 import {
-  MB_DIENST, MB_VON, MB_SCHEMA, businessAuftrag, businessWand, knopfAktion, kennungAusText, istGlobalEinstieg, vorstellungVoran,
+  MB_DIENST, MB_VON, MB_SCHEMA, businessAuftrag, businessWand, knopfAktion, kennungAusText, istGlobalEinstieg, istGeschaeftsfrage, vorstellungVoran,
   satzWegMail, satzWegWhatsapp, satzTelefon, satzSpaeter, satzPasst, satzGebucht, satzErinnerung, satzUebergabe, satzAntwortHier, istGespraechsweg,
   wegText, mbGp, mbLandAusNummer, maraLand, mbVorlagePerson, waGlobalLink, type Gespraechsweg, type MbGp, type MbLand,
 } from "@shared/fiaon-mara-business";
 import { PRUEF_ALLGEMEIN, PRUEF_MB_SCHEMA, pruefAuftrag, pruefLinkEinsetzen, pruefMaraWand, satzErstPruefung, satzPruefRueckfall } from "@shared/fiaon-mara-pruefung";
 import { globalStartPfad } from "@shared/fiaon-global-wege";
+import { absoluteUrl } from "../fiaon-base-url";
 import { PRUEF_WA_VORLAGEN, PRUEF_WA_WILLKOMMEN, PRUEF_WA_WILLKOMMEN_ALLGEMEIN } from "@shared/fiaon-pruef-whatsapp";
 import { gespraechspersonFuerText, leadLand } from "@shared/fiaon-global-lead-texte";
 // E-556 Runde 5: das Land einer Anfrage mit derselben Regel wie W/N, Info-Mail und Cockpit (Österreich gewinnt immer).

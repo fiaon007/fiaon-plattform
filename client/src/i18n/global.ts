@@ -324,7 +324,7 @@ const gespraechDe = {
   // E-683: erst die Prüfung, ein Gespräch, wenn er Hilfe braucht.
   zuerstTitel: "Zuerst Ihre Prüfung",
   zuerstText: "Sie beantworten wenige kurze Fragen, auch am Handy. Danach meldet sich Ihr Ansprechpartner persönlich mit dem Ergebnis bei Ihnen.",
-  zuerstBereit: (begonnen: boolean) => (begonnen
+  zuerstBereit: (begonnen: boolean): string => (begonnen
     ? "Ihre Prüfung ist begonnen und gespeichert. Der Knopf öffnet genau die Stelle, an der Sie aufgehört haben."
     : "Ihre Prüfung ist schon für Sie vorbereitet. Danach meldet sich Ihr Ansprechpartner persönlich mit dem Ergebnis bei Ihnen."),
   zuerstKnopf: handlung("angebot", "de"),
@@ -384,7 +384,7 @@ const gespraechEn: typeof gespraechDe = {
   waHinweis: GLOBAL_WA_HINWEIS.en,
   zuerstTitel: "Your assessment first",
   zuerstText: "You answer a few short questions, on your phone if you like. Your contact then gets in touch with you personally about the result.",
-  zuerstBereit: (begonnen: boolean) => (begonnen
+  zuerstBereit: (begonnen: boolean): string => (begonnen
     ? "Your assessment has been started and saved. The button opens exactly the point where you left off."
     : "Your assessment is already prepared for you. Your contact then gets in touch with you personally about the result."),
   zuerstKnopf: handlung("angebot", "en"),

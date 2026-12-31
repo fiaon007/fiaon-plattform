@@ -39,9 +39,9 @@ const de = {
   boxTitelFirma: "Rechnung überweisen – ganz einfach",
   // FIAON Global spricht keine Empfehlungen aus (Register E-188) — der Firmenauftrag nennt den Weg beim Namen.
   schnellFirma: "Der schnelle Weg (fehlerfrei)",
-  schritt1: ["Tippen Sie unten auf ", "„QR-Code speichern\"", " – der Code wird in Ihrer Foto-Galerie gespeichert."],
+  schritt1: ["Tippen Sie unten auf ", "„QR-Code speichern“", " – der Code wird in Ihrer Foto-Galerie gespeichert."],
   schritt2: "Öffnen Sie Ihre Banking-App und starten Sie eine neue Überweisung.",
-  schritt3: ["Wählen Sie dort ", "„Rechnung fotografieren\"", " oder ", "„QR-Code aus Galerie\"", " und laden Sie den gespeicherten Code hoch. Alle Daten – auch Ihr persönlicher Code – werden automatisch ausgefüllt."],
+  schritt3: ["Wählen Sie dort ", "„Rechnung fotografieren“", " oder ", "„QR-Code aus Galerie“", " und laden Sie den gespeicherten Code hoch. Alle Daten – auch Ihr persönlicher Code – werden automatisch ausgefüllt."],
   schritt3Breit: " Oder scannen Sie den Code unten einfach mit Ihrer Banking-App am Handy.",
   alternativ: "Alternativ (von Hand)",
   alternativText: ["Sie können die Daten auch einzeln unten kopieren und selbst eintragen. Wichtig: Tragen Sie dabei den Code", " als Verwendungszweck ein."],

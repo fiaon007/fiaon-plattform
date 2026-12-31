@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-687: Zahlungsseite von FIAON Global am Handy aufgeräumt
+- **Ausfall:** Am Handy stand die IBAN mit zwei einzelnen Ziffern in der zweiten Zeile, bei „Ihre Rechnung“ fehlte der Hinweis zum Öffnen, und oben wie unten warb „Prüfung starten“ um Kunden, die schon unterschrieben haben.
+- **Ursache:** Die IBAN brach an jeder Stelle um, der Hinweis war unter 480 Pixeln ausgeblendet, und Kopf und Fuß kannten die Zahlungsseite nicht als Teil des Auftrags.
+- **Fix:** Die IBAN bricht zwischen den Vierergruppen in zwei gleich lange Zeilen. „PDF öffnen“ steht am Handy unter der Rechnung. Kopf, Menü und Fuß zeigen auf der Zahlungsseite kein „Prüfung starten“ mehr. Dazu richtige Anführungszeichen in der Anleitung.
+- **Unverändert:** Bankdaten, Beträge, Verwendungszweck, QR-Code und alle Texte zum Bezahlen.
+- **Abnahme:** Rechner und Handy (360, 375 und 390 Pixel) angesehen, vite build, tsc 183.
+- **Wo:** `client/src/pages/zahlung.tsx`, `client/src/components/zahlung/AuftragBlock.tsx`, `client/src/components/site/GlobalNav.tsx`, `client/src/components/site/GlobalFuss.tsx`, `client/src/i18n/zahlung.ts`.
+
 ## 31.12.2026 — E-682: Ein Titel ist kein Nachname
 - **Ausfall:** Schrieb jemand im Formular „Max Mustermann Dipl.-Ing“, stand auf seiner Prüfungsseite und im Vertrag der ganze Name als Vorname und der Titel als Nachname.
 - **Ursache:** Beim Anlegen der Seite aus der Anfrage galt immer das letzte Wort als Nachname (`selbstNameTeilen`). Titel vor dem Namen kannten nur einzelne Stellen, Titel hinter dem Namen keine.

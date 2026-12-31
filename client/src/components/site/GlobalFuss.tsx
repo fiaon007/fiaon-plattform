@@ -70,7 +70,8 @@ export default function GlobalFuss({ text, mehr = [] }: { text?: string; mehr?: 
             <p>{text ?? w.satz}</p>
             <div className="gf-tun">
               <a href={en ? "/en#gespraech" : "/#gespraech"} className="gf-knopf">{w.gespraech}</a>
-              <a href={globalStartPfad(undefined, en ? "en" : "de")} className="gf-knopf hell">{w.beauftragen}</a>
+              {/* E-687: Auf der Zahlungsseite kein „Prüfung starten“ — die Prüfung ist dort schon bestanden. */}
+              {!/^\/zahlung\//.test(pfad) && <a href={globalStartPfad(undefined, en ? "en" : "de")} className="gf-knopf hell">{w.beauftragen}</a>}
             </div>
             <p className="gf-kontakt">
               {/* E-585 (18.12.2026): alle Hotlines statt der toten +41-Nummer — eine Quelle (FIAON_HOTLINES). */}

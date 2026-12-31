@@ -196,7 +196,8 @@ export default function GlobalNav() {
   const insPanel = (g: MenueGruppe) => window.requestAnimationFrame(() => document.querySelector<HTMLElement>(`#gk-panel-${g} a[href]`)?.focus());
 
   // Auf dem Honorarrechner und im Auftrag selbst braucht es keinen zweiten Weg dorthin.
-  const imAuftrag = /^\/(en\/)?business\/(start|auftrag)(\/|$)/.test(pfad);
+  // E-687 (31.12.2026): ebenso auf der Zahlungsseite — wer schon unterschrieben hat, soll hier nur noch bezahlen.
+  const imAuftrag = /^\/(en\/)?business\/(start|auftrag)(\/|$)/.test(pfad) || /^\/zahlung\//.test(pfad);
   // 19.09.2026 (E-196): Auf der Startseite für Privatpersonen führt auch der Kopf in den Weg als Privatperson.
   const privatSeite = pfad === "/business/privatpersonen" || pfad === "/en/business/private-individuals";
   const startHref = globalStartPfad(undefined, sp, privatSeite ? "privat" : undefined);

@@ -486,13 +486,14 @@ export async function kontoMailStatus(ref: string): Promise<Record<KontoAnbieter
   return aus;
 }
 
-interface KontoLage {
+export interface KontoLage {
   ref: string; sprache: string; status: string; email: string; anrede: string; firma: string;
   gesellschaft: Record<string, any>; plus: Record<string, any>; personNamen: string[];
   herkunftFirma: string | null; taetigkeitDe: string | null; taetigkeitDeHinweis: string | null; doks: DokKopf[];
 }
 
-async function lageLesen(ref: string): Promise<KontoLage | null> {
+/** E-690: auch die Konto-Hilfe (fiaon-konto-hilfe.ts) liest hier, damit beide dieselben Werte zeigen. */
+export async function kontoLageLesen(ref: string): Promise<KontoLage | null> {
   const { lageLesen: bereichLage } = await import("./fiaon-global-bereich");
   const l = await bereichLage(ref);
   if (!l) return null;
@@ -533,7 +534,7 @@ async function lageLesen(ref: string): Promise<KontoLage | null> {
  * `neu` = noch einmal erzeugen („neu erzeugen“ im Dialog). Ist der gespeicherte Satz ungültig (< 80 …), wird neu erzeugt.
  */
 export async function taetigkeitEnErzeugen(ref: string, opt: { neu?: boolean; agent: Agent; deps?: TaetigkeitDeps }): Promise<Erg<{ text: string; quelle: "ki" | "vorlage"; erzeugtAm: string; neu: boolean; grund: string | null }>> {
-  const l = await lageLesen(ref);
+  const l = await kontoLageLesen(ref);
   if (!l) return nein(404, "Diesen Auftrag gibt es nicht.");
   return taetigkeitAusLage(l, opt);
 }
@@ -597,7 +598,7 @@ function anhaengeFuer(anbieter: KontoAnbieter, l: KontoLage): KontoAnhang[] {
 
 /** GET …/konto-mail/:anbieter — die fertige Mail als Vorschau, mit allem, was fehlt. Erzeugt die englische Beschreibung, wenn nötig. */
 export async function kontoMailVorschau(ref: string, anbieter: KontoAnbieter, agent: Agent, opt: { neu?: boolean; nurLesen?: boolean } = {}): Promise<Erg<{ vorschau: KontoVorschau }>> {
-  const l = await lageLesen(ref);
+  const l = await kontoLageLesen(ref);
   if (!l) return nein(404, "Diesen Auftrag gibt es nicht.");
   const t = await taetigkeitAusLage(l, { neu: opt.neu && !opt.nurLesen, agent, nurLesen: opt.nurLesen });
   if (!t.ok) return t;
@@ -644,7 +645,7 @@ function berlinTagText(d = new Date()): string {
  */
 export async function kontoMailSenden(ref: string, anbieter: KontoAnbieter, agent: Agent): Promise<Erg<{ meldung: string; stand: Record<KontoAnbieter, KontoStatus> }>> {
   const P = KONTO_PARTNER[anbieter];
-  const l = await lageLesen(ref);
+  const l = await kontoLageLesen(ref);
   if (!l) return nein(404, "Diesen Auftrag gibt es nicht.");
   // Die Beschreibung: gespeichert und gültig — sonst sofort neu (KI oder Vorlage). Nie ein Mensch, nie eine Sperre durch Tippen.
   const t = await taetigkeitAusLage(l, { agent });

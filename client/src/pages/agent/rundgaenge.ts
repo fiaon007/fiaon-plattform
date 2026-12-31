@@ -2303,6 +2303,15 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
     tipp: "Mercury bleibt grau („wartet auf Freigabe durch Mercury“), bis Mercurys Compliance unsere Texte bestätigt hat — dann schaltet "
       + "der Inhaber den Knopf mit „Freigabe einschalten“ für alle Akten frei. Eine Airwallex-Mail nennt Mercury nie und umgekehrt.",
   },
+  // E-690 (31.12.2026): dieselbe Konto-Hilfe wie im Office.
+  {
+    ziel: '[data-fiaon="konto-hilfe"]',
+    titel: "Konto-Hilfe: jedes Feld im Antrag erklärt, ein Klick hilft dem Kunden.",
+    text: "Die Schritte sind wie im Formular sortiert. Je Feld stehen der englische Name, der Wert aus der Akte mit „Kopieren“ und der Knopf „Hilfe schicken“. "
+      + "Der Kunde bekommt genau die Erklärung zu diesem Feld, per WhatsApp bei offenem 24-Stunden-Fenster, sonst per E-Mail von welcome@. "
+      + "Jede Hilfe steht intern im Verlauf.",
+    tipp: "Der Bereich ist dran, sobald die Firma gegründet und die EIN da ist. Vorher zeigt er nur diesen einen Satz.",
+  },
   {
     ziel: "[data-cgn='zeitlinie']",
     titel: "Der Fahrplan: unsere Stationen, intern gesteuert.",
@@ -2627,6 +2636,17 @@ export const RUNDGANG_GLOBAL_AKTE: RundgangSchritt[] = [
       + "oder „Operating Agreement“) oder ein Wert wie die Registernummer an der Station. Mercury bleibt grau, bis Mercury unsere Texte "
       + "freigegeben hat. Reisepass und Ausweis hängen nie an — die lädt der Klient selbst hoch. "
       + "Die Zahl „Konten“ oben zeigt, wie viele der zwei Mails schon gesendet sind.",
+  },
+  // E-690 (31.12.2026): Hilfe zu jedem Feld im Antrag, ein Klick.
+  {
+    ziel: '[data-fiaon="konto-hilfe"], [data-reiter="fahrplan"]',
+    titel: "Konto-Hilfe: Der Kunde hängt an einem Feld? Ein Klick, und er bekommt die Erklärung.",
+    text: "Direkt unter den beiden Karten steht die „Konto-Hilfe“. Die Schritte sind wie im Formular sortiert, oben wählst du „Konto“ oder „Kreditkarte“. "
+      + "Bei jedem Feld siehst du, was gemeint ist, und den Wert aus der Akte mit „Kopieren“. „Hilfe schicken“ sendet dem Kunden genau die Erklärung zu "
+      + "diesem Feld: per WhatsApp, wenn er in den letzten 24 Stunden geschrieben hat, sonst per E-Mail von welcome@. "
+      + "Ganz unten steht „Was tun, wenn …“ für Rückfragen der Bank und die Ausweisprüfung.",
+    tipp: "Schnell am Telefon: Tippe ein Wort aus dem Formular in „Feld suchen“, zum Beispiel address. Unter „Mehr“ kannst du den Text lesen, kopieren oder "
+      + "selbst in WhatsApp öffnen. Passwort, Code, Ausweis und EIN trägt immer nur der Kunde ein. Der Bereich ist dran, sobald die EIN da ist.",
   },
   {
     // Ohne `ziel`: Karten und Rahmen stehen nur in den Stationen „Erste Firmenkarte“, „Weitere Karten“, „Kreditrahmen“.

@@ -221,7 +221,7 @@ export function kontoAuftragText(e: { gesellschaft: string; kunde: string }): { 
       `Die Gründung ist fertig und die US-Steuernummer (EIN) ist da. Jetzt eröffnest du mit ${e.kunde} zusammen das US-Konto und die Kreditkarte.`,
       "", "So geht es:",
       "1. Öffne die Akte und schick die Konto-Mail für Airwallex (Geschäftskonto).",
-      "2. Ruf den Kunden an und geh den Antrag gemeinsam durch. Er tippt, du begleitest.",
+      "2. Ruf den Kunden an und geh den Antrag gemeinsam durch. Er tippt, du begleitest. Hängt er an einem Feld, klick in der Akte unter „Konto-Hilfe“ auf „Hilfe schicken“.",
       "3. Schick danach die Karten-Mail für Mercury (Kreditkarte).",
       "4. Trag im Fahrplan bei „US-Geschäftskonto“ ein, wie weit ihr seid. Steht dort „erledigt“, geht diese Aufgabe von selbst zu.",
       "", "Kurze Fragen klärt ihr in der WhatsApp-Gruppe des Kunden. Alles Schriftliche geht zusätzlich per E-Mail.",

@@ -382,6 +382,21 @@ router.post("/chef/global/mandate/:ref/konto-taetigkeit", requireChef("leitung")
     antwort(res, await K.taetigkeitEnErzeugen(ref(req), { neu: true, agent: await wer(req) }));
   } catch (e) { fehler(res, "konto-taetigkeit", e); }
 });
+// E-690 (31.12.2026): die Konto-Hilfe. Jedes Feld im Antrag erklärt, ein Klick schickt dem Kunden die passende Hilfe (wie im Office).
+router.get("/chef/global/mandate/:ref/konto-hilfe", requireChef("leitung"), async (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "private, no-store");
+    antwort(res, await (await import("../lib/fiaon-konto-hilfe")).kontoHilfeLesen(ref(req), await wer(req)));
+  } catch (e) { fehler(res, "konto-hilfe", e); }
+});
+router.post("/chef/global/mandate/:ref/konto-hilfe/:anbieter/:feld", requireChef("leitung"), async (req, res) => {
+  try {
+    const { kontoAnbieter } = await import("../../shared/fiaon-konto-partner");
+    const a = kontoAnbieter(req.params.anbieter);
+    if (!a) return res.status(404).json({ ok: false, error: "Diesen Anbieter gibt es hier nicht." });
+    antwort(res, await (await import("../lib/fiaon-konto-hilfe")).kontoHilfeSenden(ref(req), a, req.params.feld, await wer(req), req.body?.selbst === true));
+  } catch (e) { fehler(res, "konto-hilfe senden", e); }
+});
 // Die Mercury-Mail freigeben, sobald Mercurys Compliance unsere Texte bestätigt hat — nur der Inhaber.
 router.post("/chef/global/konto-mail/mercury-frei", requireChef("inhaber"), async (req, res) => {
   try {

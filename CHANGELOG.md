@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — E-690: Konto-Hilfe, jedes Feld im Antrag für US-Konto und Kreditkarte mit einem Klick erklärt
+- **Ausfall:** Blieb ein Kunde im englischen Antrag für das US-Konto oder die Kreditkarte an einem Feld hängen, musste das Team die Erklärung jedes Mal selbst suchen, übersetzen und tippen. Die häufigste Verwechslung waren die zwei Adressen: Firma und Person.
+- **Ursache:** Die Plattform schickte nur die E-Mail mit Link und Firmendaten (E-606). Was in den einzelnen Feldern gemeint ist, stand nirgends.
+- **Fix, eine Quelle:** `shared/fiaon-konto-felder.ts` beschreibt beide Anträge Feld für Feld (Airwallex 37, Mercury 45): englischer Name, was gemeint ist, was hineingehört, woher der Wert kommt, häufiger Fehler und der fertige Text an den Kunden. Dazu acht Fälle „Was tun, wenn …“. Grundlage sind die öffentlichen Hilfeseiten der Anbieter; was dort nicht steht, trägt den Vermerk „so war es am 31.12. im Formular“.
+- **Fix, Bereich:** In der Akte unter „Konten & Karten“ steht die „Konto-Hilfe“: Schritte, Suche nach dem englischen Wort, der Wert aus der Akte mit „Kopieren“ und je Feld ein Knopf „Hilfe schicken“. Ist das 24-Stunden-Fenster offen, geht die Hilfe per WhatsApp, sonst per E-Mail von welcome@. Unter „Mehr“ lässt sich der Text kopieren oder selbst in WhatsApp öffnen. Jeder Versand steht im Verlauf. Derselbe Bereich steht im Chefbüro am Mandat.
+- **Sicher:** Passwort, Code, Ausweis, Geburtsdatum, Steuer- und Kontonummern fragt der Bereich nie ab und zeigt sie nie, dort steht „Trägt der Kunde selbst ein“. Der Versand geht erst, wenn die EIN da ist; am Anfang gibt es weiter nur Zahlung und Reisepass. Kontakt-Sperre, beendete Aufträge und der doppelte Klick werden vor dem Senden geprüft. Rechte wie bei den Konto-Knöpfen, unverändert.
+- **Abnahme:** `scripts/pruef-e690-konto-hilfe.ts` (Texte, Wortwand, verbotene Felder), `scripts/pruef-e690-konto-hilfe-db.ts` (Versand mit Attrappe, erfundener Kunde), `scripts/pruef-e606-konto-mail.ts`, Rechner und Handy angesehen, vite build, tsc 183.
+- **Wo:** `shared/fiaon-konto-felder.ts`, `server/lib/fiaon-konto-hilfe.ts`, `server/routes/fiaon-global-bereich.ts`, `server/routes/fiaon-chef-global.ts`, `client/src/components/global/KontoHilfe.tsx`, `client/src/styles/konto-hilfe.css`, eingebaut in `client/src/pages/agent/global-akte.tsx` und `client/src/components/admin/ChefGlobalKunden.tsx`.
+
 ## 31.12.2026 — E-683: Die Prüfung läuft jetzt auch über WhatsApp
 - **Ausfall:** WhatsApp führte jeden Lead zum Erstgespräch statt in die Prüfung. Wer eine offene Prüfungsseite hatte, bekam auf Fragen gar keine Antwort von Mara. Eine einzige WhatsApp beendete außerdem alle Erinnerungen, auch die per E-Mail, und nach dem fünften Tag war eine Woche Stille.
 - **Ursache:** Mit der Prüfungsseite galt der Lead als Global-Kunde, und bei Kunden schweigt Mara (E-272). Der Erinnerungsplan kannte nur E-Mail und fünf Texte, die Reservierung dauert aber vierzehn Tage.

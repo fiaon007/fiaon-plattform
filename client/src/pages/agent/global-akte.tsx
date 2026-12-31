@@ -61,6 +61,7 @@ import { MeldungsWeiche, useAkteMeldung, AkteDialog, RueckfrageAnbieter, useRuec
 import type { KontoStatus } from "@shared/fiaon-konto-partner";
 // E-606 (19.12.2026): „Konto eröffnen · Airwallex“ / „Kreditkarte beantragen · Mercury“ — eigenständiges Bauteil (Reiter „Gründung & Fahrplan“).
 import KontoKnoepfe from "@/components/global/KontoKnoepfe";
+import KontoHilfe from "@/components/global/KontoHilfe";
 import "@/styles/office-rundgang.css";
 import "@/styles/office-raum-global-akte.css";
 
@@ -86,7 +87,7 @@ const hauptVon = (r: Reiter): Haupt => HAUPT.find((h) => h.bereiche.includes(r))
 function bereichVomZiel(ziel: string): Reiter | null {
   const m = ziel.match(/data-reiter="([a-z]+)"/)?.[1] ?? null;
   if (istReiter(m)) return m;
-  if (/konto-knoepfe|akte-konten|gl-ab-konten/.test(ziel)) return "fahrplan";
+  if (/konto-knoepfe|konto-hilfe|akte-konten|gl-ab-konten/.test(ziel)) return "fahrplan";
   if (/gl-etappen|gl-ab-(etappe|schritt|stichtag|angebot)|gl-karte-abschluss|gl-nicht/.test(ziel)) return "stand";
   return null;
 }
@@ -540,6 +541,8 @@ function AkteRaum({ neuerRahmen }: { neuerRahmen: boolean }) {
               <div className="r-global-akte-block gl-ab-konten" data-fiaon="akte-konten">
                 <h3>Konten &amp; Karten</h3>
                 {!akte.eingeschraenkt && <KontoKnoepfe key={kontenRunde} basis={`/api/fiaon${basis}`} ton="office" onGesendet={() => { void laden(true); void kontenLaden(); setWerteRunde((n) => n + 1); }} />}
+                {/* E-690: jedes Feld im Antrag erklärt, ein Klick schickt dem Kunden die Hilfe. */}
+                <KontoHilfe basis={`/api/fiaon${basis}`} onGeschickt={() => void laden(true)} />
               </div>
             )}
             {unterReiter("gruendung", "Bereiche in Gründung & Fahrplan")}

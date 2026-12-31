@@ -84,6 +84,29 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-690 (31.12.2026): Konto-Hilfe, jedes Feld im Antrag mit einem Klick erklärt.
+    id: "2026-12-31-e690-konto-hilfe",
+    date: "2026-12-31",
+    category: "Neu",
+    title: "Global: Konto-Hilfe. Hängt ein Kunde an einem Feld, schickst du ihm mit einem Klick die Erklärung",
+    important: true,
+    summary:
+      "In der Akte steht unter „Konten & Karten“ jetzt jedes Feld aus den Anträgen für US-Konto und Kreditkarte: was gemeint ist, was hineingehört und der Wert aus der Akte zum Kopieren.",
+    changes: [
+      "„Hilfe schicken“ sendet dem Kunden genau die Erklärung zu diesem Feld. Hat er in den letzten 24 Stunden auf WhatsApp geschrieben, geht sie per WhatsApp, sonst per E-Mail von welcome@.",
+      "„Feld suchen“ findet das Feld nach dem englischen Wort, das der Kunde gerade liest, zum Beispiel address.",
+      "Die häufigste Falle ist erklärt: Bei der Firma steht die US-Adresse, bei der Person die private Wohnadresse.",
+      "Ganz unten steht „Was tun, wenn …“: Kunde kommt nicht weiter, Rückfrage der Bank, Ausweisprüfung klappt nicht.",
+      "Passwort, Code, Ausweis, Geburtsdatum und EIN trägt immer nur der Kunde ein. Frag bitte nie danach.",
+      "Der Bereich ist dran, sobald die Firma gegründet und die EIN da ist. Am Anfang gibt es weiter nur Zahlung und Reisepass.",
+    ],
+    howto: [
+      "Global › Kunde öffnen › „Gründung & Fahrplan“ › „Konten & Karten“ › „Konto-Hilfe“. Oben „Konto“ oder „Kreditkarte“ wählen.",
+      "Feld suchen oder Schritt antippen → „Hilfe schicken“. Unter dem Knopf steht dann, wann und wie die Hilfe hinausging.",
+      "Unter „Mehr“ steht der ganze Text. Du kannst ihn kopieren, zum Beispiel für die WhatsApp-Gruppe, oder selbst in WhatsApp öffnen.",
+    ],
+  },
+  {
     // E-683 (31.12.2026): die Prüfung läuft über E-Mail und WhatsApp.
     id: "2026-12-31-e683-pruefung-whatsapp",
     date: "2026-12-31",

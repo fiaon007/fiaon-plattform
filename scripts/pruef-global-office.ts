@@ -303,7 +303,8 @@ titel("7. „Was ich dem Kunden NICHT zusage“ — aus dem Leitfaden, nichts er
 // ── 8. Rundgänge ────────────────────────────────────────────────────────────
 titel("8. Die Rundgänge zeigen nur auf Stellen, die es gibt");
 {
-  const quellen = ["client/src/pages/agent/global.tsx", "client/src/pages/agent/global-akte.tsx"].map((p) => fs.readFileSync(path.join(WURZEL, p), "utf8")).join("\n");
+  // E-690 (31.12.2026): Die Konto-Hilfe ist ein eigenes Bauteil in der Akte (auch im Chefbüro) und trägt ihr Kennzeichen selbst.
+  const quellen = ["client/src/pages/agent/global.tsx", "client/src/pages/agent/global-akte.tsx", "client/src/components/global/KontoHilfe.tsx"].map((p) => fs.readFileSync(path.join(WURZEL, p), "utf8")).join("\n");
   for (const schluessel of ["global", "globalAkte"]) {
     const r = RUNDGAENGE[schluessel];
     ok(`Rundgang „${schluessel}“ ist eingetragen und hat Schritte`, !!r && r.schritte.length >= 4);

@@ -652,7 +652,7 @@ export const VERLAUF_ART: Record<string, string> = {
   auftrag: "Auftrag", zahlung: "Zahlung", start: "Start", etappe: "Etappe", schritt: "Nächster Schritt", "naechster-schritt": "Nächster Schritt",
   stichtag: "Stichtag", gesellschaft: "Gesellschaft", frist: "Frist", dokument: "Dokument", notiz: "Notiz", nachricht: "Nachricht des Kunden",
   zugang: "Zugang", mail: "E-Mail", abschluss: "Abschluss", abschliessen: "Abschluss", storno: "Storno",
-  jahresbetreuung: "Jahresbetreuung",
+  jahresbetreuung: "Jahresbetreuung", konto_hilfe: "Konto-Hilfe",
 };
 
 export const telLink = (telefon: string): string => `tel:${String(telefon || "").replace(/[^0-9+]/g, "")}`;

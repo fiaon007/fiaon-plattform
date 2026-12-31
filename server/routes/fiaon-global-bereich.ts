@@ -1074,6 +1074,30 @@ router.post("/agent/global/auftraege/:ref/konto-taetigkeit", requireAgent, aktio
   return (await import("../lib/fiaon-global-konto-mail")).taetigkeitEnErzeugen(ref, { neu: true, agent });
 }));
 
+// ── E-690 (31.12.2026): KONTO-HILFE: jedes Feld im Antrag erklärt, ein Klick schickt dem Kunden die passende Hilfe ──────────────
+// Dieselben Rechte wie die Konto-Mail darüber (Aktion „konto-mail“): zuständige Person und Leitung.
+router.get("/agent/global/auftraege/:ref/konto-hilfe", requireAgent, async (req: AgentRequest, res: Response) => {
+  try {
+    const z = await office(req, res, false, "konto-mail");
+    if (!z) return;
+    if (z.beschraenkt) return res.status(403).json({ ok: false, error: "Konto und Karte macht die zuständige Person oder die Leitung." });
+    const erg = await (await import("../lib/fiaon-konto-hilfe")).kontoHilfeLesen(z.ref, z.agent);
+    res.setHeader("Cache-Control", "private, no-store");
+    if (!erg.ok) return res.status(erg.status).json({ ok: false, error: erg.error });
+    res.json(erg);
+  } catch (err) {
+    console.error("[GLOBAL-BEREICH] office konto-hilfe:", err);
+    res.status(500).json({ ok: false, error: "Serverfehler" });
+  }
+});
+router.post("/agent/global/auftraege/:ref/konto-hilfe/:anbieter/:feld", requireAgent, aktion("konto-mail", async (ref, b, agent, req, z) => {
+  if (z.beschraenkt) return { ok: false as const, status: 403, error: "Konto und Karte macht die zuständige Person oder die Leitung." };
+  const { kontoAnbieter } = await import("../../shared/fiaon-konto-partner");
+  const a = kontoAnbieter(req.params.anbieter);
+  if (!a) return { ok: false as const, status: 404, error: "Diesen Anbieter gibt es hier nicht." };
+  return (await import("../lib/fiaon-konto-hilfe")).kontoHilfeSenden(ref, a, req.params.feld, agent, b?.selbst === true);
+}));
+
 // ── E-520 (17.11.2026): DER WÄCHTER „GRÜNDUNG BESTELLEN“ (nur im Betrieb, CRONS_AN) ─────────────────────────────
 // Alle 10 Minuten: bezahlte Gründung ohne Station „Gründung eingereicht“ → EIN Auftrag bei der Person, die bestellt;
 // Station erledigt → Auftrag zu; am nächsten Werktag 10 Uhr noch offen → Ampel + Mail an die Leitung.

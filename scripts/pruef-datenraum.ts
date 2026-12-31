@@ -446,7 +446,7 @@ async function teilA(): Promise<void> {
     const re = new RegExp(roh);
     ok("OHNE_MESSUNG trifft /datenraum/zugang und /datenraum/raum (kein Clarity, kein Pixel, kein Hinweis)", !!roh && re.test("/datenraum/zugang") && re.test("/datenraum/raum") && re.test("/business/angebot/x") && !re.test("/datenraum") && !re.test("/datenraumx"));
     const routes = fs.readFileSync(path.join(process.cwd(), "server/routes.ts"), "utf8");
-    ok("Kopfzeilen noindex, no-referrer, no-store für beide Seiten", /'\/datenraum\/zugang', '\/datenraum\/zugang\/\*', '\/datenraum\/raum', '\/datenraum\/raum\/\*'\][\s\S]{0,200}noindex[\s\S]{0,120}no-referrer[\s\S]{0,120}no-store/.test(routes));
+    ok("Kopfzeilen noindex, no-referrer, no-store für beide Seiten", /'\/datenraum\/zugang', '\/datenraum\/zugang\/\*', '\/datenraum\/raum', '\/datenraum\/raum\/\*'[^\]]*\][\s\S]{0,200}noindex[\s\S]{0,120}no-referrer[\s\S]{0,120}no-store/.test(routes));
     const robots = fs.readFileSync(path.join(process.cwd(), "client/public/robots.txt"), "utf8");
     ok("robots.txt sperrt beide Seiten", /Disallow: \/datenraum\/zugang/.test(robots) && /Disallow: \/datenraum\/raum/.test(robots));
     const seo = fs.readFileSync(path.join(process.cwd(), "shared/fiaon-seo-seiten.ts"), "utf8");

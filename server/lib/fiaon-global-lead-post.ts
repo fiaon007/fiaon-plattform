@@ -301,7 +301,8 @@ export async function leadMailPruefen(m: LeadMailText, opt: { maraNummer?: strin
   }
   const text = `${m.betreff}\n${pruefKlar}\n${m.fussSatz}`;
   const funde: string[] = platzhalterWache(klar).map((w) => `Platzhalter-Wache: ${w}`);
-  // Die Zusage „ruft Sie an“/„meldet sich“ deckt der Auftrag an die zuständige Person (er entsteht mit der Anfrage).
+  // Die Zusage „ruft Sie an“/„meldet sich“ deckt der Auftrag an die zuständige Person (er entsteht mit der Anfrage; E-692: ging der Lead zuerst in
+  // die Prüfung und kommt nun doch diese Mail, entsteht er unmittelbar vor dem Versand — willkommenStattPruefung).
   for (const f of wandPruefen(text, ["aufgabe_an_betreuer", "notiz_an_betreuer"])) if (f.art !== "floskel") funde.push(`Wortwand: „${f.treffer}“`);
   for (const g of globalWortPruefen(text)) if (g.quelle === "global") funde.push(`Global-Regel: „${g.treffer}“`);
   const bank = radarBankVorbehalt(text);
@@ -1466,7 +1467,7 @@ export interface LeadAntwortEin {
 }
 
 /** Der Rückruf-Auftrag an die zuständige Person — EINER je Anfrage; weitere Mails hängen sich als Beitrag an. */
-async function rueckrufAuftrag(lage: LeadLage, ein: LeadAntwortEin, lauf: Lauf): Promise<string | null> {
+async function rueckrufAuftrag(lage: LeadLage, ein: LeadAntwortEin, zurPruefung: boolean, lauf: Lauf): Promise<string | null> {
   const wunsch = wunschzeitErkennen(ein.kern, ein.datum);
   let frei: boolean | null = null;
   if (wunsch) {
@@ -1487,8 +1488,9 @@ async function rueckrufAuftrag(lage: LeadLage, ein: LeadAntwortEin, lauf: Lauf):
       text: [
         `Der Lead hat ${wo} geschrieben: „${linksEntschaerfen(ein.betreff || "(ohne Betreff)")}“.`,
         `Auszug: „${linksEntschaerfen(ein.kern.replace(/\s+/g, " ").slice(0, 400))}“`,
-        wunschText
-          ? (frei ? `Er nennt ${wunschText} — die Zeit ist bei Justin frei: bitte im Cockpit „Termin bei Justin eintragen“ (mit seiner Notiz).`
+        // E-692 (31.12.2026): Ist seine Prüfung noch offen, hilft der Anruf genau dabei — vorher hieß es immer „Termin bei Justin eintragen“.
+        zurPruefung ? `${wunschText ? `Er nennt ${wunschText}: bitte dann` : "Bitte heute"} anrufen und ihm durch seine Prüfung helfen.`
+          : wunschText ? (frei ? `Er nennt ${wunschText} — die Zeit ist bei Justin frei: bitte im Cockpit „Termin bei Justin eintragen“ (mit seiner Notiz).`
             : `Er nennt ${wunschText} — bei Justin ist diese Zeit nicht frei: bitte zu seiner Zeit anrufen und eine passende vereinbaren.`)
           : "Bitte anrufen und, wenn er möchte, im Cockpit „Termin bei Justin eintragen“.",
         `Telefon: ${lage.telefon || "—"} · E-Mail: ${lage.email}`,
@@ -1507,6 +1509,15 @@ async function rueckrufAuftrag(lage: LeadLage, ein: LeadAntwortEin, lauf: Lauf):
     console.error(`[LEAD-POST] Rückruf-Auftrag zu #${lage.anfrageId}:`, String((e as Error)?.message ?? e).slice(0, 160));
   }
   return wunschText ? `${wunschText}${frei === true ? " (bei Justin frei)" : frei === false ? " (bei Justin belegt)" : ""}` : null;
+}
+
+/** E-692: Ist das offene Angebot dieses Leads seine Prüfung (noch nicht unterschrieben)? Im alten Ablauf und bei einer Störung: nein. Wirft nie. */
+async function offenePruefungImNeuenAblauf(lage: LeadLage, lauf: Lauf): Promise<boolean> {
+  try {
+    const m = await import("./fiaon-lead-ohne-anruf");
+    if (await m.anrufNeuAn(lauf)) return false;
+    return (await m.pruefungZuLead({ anfrageId: lage.anfrageId, email: lage.email, telefon: lage.telefon }, { lauf }))?.status === "offen";
+  } catch (e) { console.error(`[LEAD-POST] Prüfung zu #${lage.anfrageId}:`, String((e as Error)?.message ?? e).slice(0, 160)); return false; }
 }
 
 /**
@@ -1538,14 +1549,21 @@ export async function leadAntwortBehandeln(lage: LeadLage, ein: LeadAntwortEin, 
   await lauf`UPDATE fiaon_lead_weg SET antwort_am = COALESCE(antwort_am, ${ein.datum}), updated_at = NOW() WHERE anfrage_id = ${lage.anfrageId}`.catch(() => {});
   await stoppSetzen(lage, "antwort", lauf);
   const offen = await offenerAnrufAuftrag(lage.anfrageId, lauf);
+  // E-692 (31.12.2026), vorher → nachher: Schrieb ein Lead zu seiner offenen Prüfung und kam die Seite aus dem Office, hieß es „hat ein offenes
+  // Angebot“, und niemand bekam eine Aufgabe → jede Antwort zur offenen Prüfung ist eine Aufgabe. Die Erinnerungen sagen genau das zu
+  // („Antworten Sie mit ‚Hilfe‘ und Ihrer besten Uhrzeit. Dann rufen wir Sie an“). Ein anderes Angebot führt weiter Justin.
+  const zurPruefung = await offenePruefungImNeuenAblauf(lage, lauf);
   const grund = rueckrufGrund({
-    termin: lage.stopp.termin, kunde: lage.stopp.kunde, angebot: lage.stopp.angebot, keineAnrufe: ein.art.keineAnrufe,
+    termin: lage.stopp.termin, kunde: lage.stopp.kunde, angebot: lage.stopp.angebot && !zurPruefung, keineAnrufe: ein.art.keineAnrufe,
     hand: ein.quelle === "js@" && (await handImFaden(lage.anfrageId, lauf)),
     ohneFaden: ein.quelle === "js@" && !lage.weg?.gmailFaden, offen: !!offen,
   });
   let wunsch: string | null = null;
-  if (!grund) wunsch = await rueckrufAuftrag(lage, ein, lauf);
-  else if (grund === "offen" && offen) {
+  if (!grund) {
+    wunsch = await rueckrufAuftrag(lage, ein, zurPruefung, lauf);
+    // E-692: Begann der Lead ohne Aufgabe, hat seine Karte noch keinen Tag — jetzt rückt sie nach vorn.
+    await import("./fiaon-lead-ohne-anruf").then((m) => m.karteNachVorn(lage.firmaId, { nurOhneTag: true, lauf })).catch(() => {});
+  } else if (grund === "offen" && offen) {
     // Der offene Anruf-Auftrag bekommt die Antwort als Beitrag — mit seiner Wunschzeit (dann ist er zu dieser Zeit fällig).
     const w = wunschzeitErkennen(ein.kern, ein.datum);
     if (w) wunsch = `${tagText(berlinZeitpunkt(w.tag, 12 * 60), "de")} ${w.zeit} Uhr`;
@@ -1569,7 +1587,7 @@ export async function leadAntwortBehandeln(lage: LeadLage, ein: LeadAntwortEin, 
         : grund === "hand" || grund === "ohne_faden" ? "Du schreibst mit ihm selbst — deshalb kein Anruf-Auftrag an das Team."
           : grund === "kunde" || grund === "angebot" ? "Er ist schon Kunde bzw. hat ein offenes Angebot — kein Anruf-Auftrag an das Team."
             : grund === "offen" ? `${wer} hat schon einen offenen Anruf-Auftrag — die Antwort hängt dort dran. Keine Aufgabe für dich.`
-              : `${wer} hat einen Auftrag: anrufen${wunsch ? ` (Wunschzeit ${wunsch})` : ""} und den Termin bei dir eintragen — keine Aufgabe für dich.`;
+              : `${wer} hat einen Auftrag: anrufen${wunsch ? ` (Wunschzeit ${wunsch})` : ""} und ${zurPruefung ? "ihm durch seine Prüfung helfen" : "den Termin bei dir eintragen"} — keine Aufgabe für dich.`;
     await justinMelden(lage, `ANTWORT DES LEADS (${ein.quelle}): „${betreff}“`, [
       `${linksEntschaerfen(lage.name || "Der Lead")} hat geschrieben — die Mail liegt ${ein.quelle === "js@" ? `in deinem Postfach js@ im Faden „${betreff.slice(0, 80)}“` : `ungelesen im Ordner „FIAON/Global-Lead“ von ${ein.quelle} (Mara antwortet Business-Leads nicht)`}.`,
       `Das Nachfassen ist gestoppt. ${was}`,
@@ -1768,7 +1786,10 @@ export async function leadRueckrufWunsch(anfrageId: number, ein: { wunschzeit: s
     // E-692: Begann er ohne Anruf-Aufgabe (zuerst die Prüfung), zählen die Erinnerungen ab jetzt — oder ab seiner Wunschzeit.
     const zeit = wz ? wunschzeitErkennen(wz, new Date()) : null;
     const [std, min] = zeit ? zeit.zeit.split(":").map(Number) : [0, 0];
-    await import("./fiaon-lead-ohne-anruf").then((m) => m.anrufUhrStarten(anfrageId, "auftrag", { ab: zeit ? berlinZeitpunkt(zeit.tag, std * 60 + min) : null, lauf })).catch(() => false);
+    await import("./fiaon-lead-ohne-anruf").then(async (m) => {
+      await m.anrufUhrStarten(anfrageId, "auftrag", { ab: zeit ? berlinZeitpunkt(zeit.tag, std * 60 + min) : null, lauf });
+      await m.karteNachVorn(firmaId, { lauf });
+    }).catch(() => false);
     await cockpitZeile(firmaId, "rueckruf", `Bittet über seinen Link um einen Rückruf${wz ? ` (Wunschzeit: ${linksEntschaerfen(wz).slice(0, 80)})` : ""} — keine weitere Lead-Mail von Justin.`, lauf);
     return { ok: true, zustaendigName: erg?.agentName ?? z?.name ?? null };
   } catch (e) {

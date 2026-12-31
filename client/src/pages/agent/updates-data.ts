@@ -84,6 +84,30 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-692 (31.12.2026): Leads nur noch über E-Mail und WhatsApp, zuerst die Prüfung, ein Anruf nur bei Hilfe-Wunsch.
+    id: "2026-12-31-e692-zuerst-die-pruefung",
+    date: "2026-12-31",
+    category: "Geändert",
+    title: "Global: Neue Leads machen zuerst ihre Prüfung. Du rufst an, wenn jemand Hilfe möchte",
+    important: true,
+    summary:
+      "Neue Leads bekommen ihre Prüfung per E-Mail und WhatsApp. Eine Anruf-Aufgabe gibt es nur noch, wenn ein Lead wirklich Hilfe braucht. Dein wichtigster Anruf ist der nach der Annahme: gratulieren und durch Zahlung und Reisepass führen.",
+    changes: [
+      "Neue Leads musst du nicht mehr sofort anrufen. E-Mail und WhatsApp führen sie 28 Tage lang durch ihre Prüfung.",
+      "Möchte ein Lead Hilfe oder schreibt er uns, bekommst du sofort eine Aufgabe. Er steht dann ganz oben unter „Warten auf dich“.",
+      "Läuft eine Prüfung, steht der Lead nicht mehr in „Jetzt dran“. Unter „Meine“ und „Alle“ findest du ihn mit der Marke „Prüfung läuft“. Anrufen darfst du trotzdem jederzeit.",
+      "Endet die Prüfung ohne Abschluss, kommt der Lead von selbst zurück in deine Liste.",
+      "Sagt ein Lead sein Gespräch ab und seine Prüfung läuft noch, steht das nur im Verlauf. Du musst nichts neu vereinbaren.",
+      "Verlässt jemand seine Prüfung mittendrin, bekommst du keine Aufgabe mehr (die gab es seit dem 30.12.). E-Mail und WhatsApp erinnern ihn an genau diese Stelle.",
+      "Erreicht einen neuen Lead drei Stunden lang nichts von uns, bekommst du die Aufgabe „Kontaktweg klären, bitte anrufen“ mit dem Grund.",
+    ],
+    howto: [
+      "Startseite → zuerst „Glückwunsch-Anrufe“, dann „Warten auf dich“ → Namen antippen → „Karte öffnen“ → anrufen → Ergebnis eintragen.",
+      "Firmen → „Meine“ oder „Alle“: Hier stehen auch die Leads, deren Prüfung gerade läuft.",
+      "Ruft ein Lead dich an, öffne seine Karte und geht seine Prüfung gemeinsam durch.",
+    ],
+  },
+  {
     // E-690 (31.12.2026): Konto-Hilfe, jedes Feld im Antrag mit einem Klick erklärt.
     id: "2026-12-31-e690-konto-hilfe",
     date: "2026-12-31",

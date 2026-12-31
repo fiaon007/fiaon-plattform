@@ -102,7 +102,7 @@ export const CHEFBUERO: ChefbueroRaum[] = [
   ] },
 
   // ── FIAON Global ──────────────────────────────────────────────────────────
-  { key: "leads", bereich: "global", label: "Leads", satz: "Neue Anfragen der Reihe nach anrufen — und sehen, woher sie kommen.", tabs: [
+  { key: "leads", bereich: "global", label: "Leads", satz: "Wer einen Anruf möchte, der Reihe nach. Und woher die Leads kommen.", tabs: [
     { label: "Leads anrufen", slug: "global-anrufen", mindest: I, kreis: "global" },
     { label: "Eingang & Lead-Mails", slug: "lead-motor", mindest: I, kreis: "gemischt" },
   ] },

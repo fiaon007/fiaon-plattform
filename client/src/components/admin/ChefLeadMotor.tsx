@@ -1374,7 +1374,7 @@ function LeadMailsKarte({ melden, zeigen }: { melden: (t: string) => void; zeige
           {s.justinFuehrt === false && (s.gespraechsperson ? (
             <p className="lm-hinweis">Die Erstgespräche führt gerade {s.gespraechsperson} (Chefbüro › Einstellungen › Regeln Global, „Gespräche führt“). Die Lead-Mails gehen weiter von Justin aus js@ und nennen {s.gespraechsperson} als Gesprächsperson; der Terminlink bucht in diesem Kalender.</p>
           ) : (
-            <p className="lm-hinweis">Die Gespräche führt gerade nicht Justin (Chefbüro › Einstellungen › Regeln Global, „Gespräche führt“), und die Person hat keinen Namen, der in eine Mail taugt (nur Buchstaben, keine Ziffern oder Klammern) — im Konto berichtigen oder jemand anderen wählen. Solange wartet die Willkommens-Mail; die Anruf-Aufträge stehen trotzdem.</p>
+            <p className="lm-hinweis">Die Gespräche führt gerade nicht Justin (Chefbüro › Einstellungen › Regeln Global, „Gespräche führt“), und die Person hat keinen Namen, der in eine Mail taugt (nur Buchstaben, keine Ziffern oder Klammern) — im Konto berichtigen oder jemand anderen wählen. Solange wartet die Willkommens-Mail. Wen in drei Stunden keine Nachricht von uns erreicht, für den entsteht von selbst eine Aufgabe zum Anrufen.</p>
           ))}
           {schalter("willkommen", s.einstellungen.willkommenAn, "Willkommen sofort (auch nachts, aus js@)")}
           {schalter("nachfass", s.einstellungen.nachfassAn, "Nachfass 1–3 (N1 frühestens am Werktag nach dem angekündigten Anruf, Mo–Fr 9–18 Uhr)")}

@@ -59,7 +59,8 @@ export const RUNDGANG_GLOBAL_ANGEBOTE_NEU: RundgangSchritt[] = [
     text: "Bei einer Prüfung siehst du, bei welchem Schritt der Kunde ist, was danach kommt und wann er zuletzt da war. "
       + "„Prüfung fertigstellen“ öffnet genau diese Stelle, mit allem, was er schon eingetragen hat. So füllt ihr sie am Telefon gemeinsam aus.",
     tipp: "Unterschreiben kann nur der Kunde selbst: „Link kopieren“ und ihm schicken, er landet direkt an der offenen Stelle. "
-      + "Verlässt er die Seite mittendrin, bekommst du wenige Minuten später eine Aufgabe.",
+      // E-692 (31.12.2026), vorher → nachher: „bekommst du wenige Minuten später eine Aufgabe“ → E-Mail und WhatsApp erinnern ihn von selbst.
+      + "Verlässt er die Seite mittendrin, erinnern ihn E-Mail und WhatsApp von selbst an genau diese Stelle.",
   },
   {
     ziel: '[data-fiaon="ga-knoepfe"], .bo-tafel',

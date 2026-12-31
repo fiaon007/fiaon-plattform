@@ -636,7 +636,7 @@ export const START_TEXT = {
 export const VERTRIEB_BLOCK: Readonly<Record<string, { titel: string; hinweis: string; leer: string }>> = {
   wartet: { titel: "Warten auf dich", hinweis: "Diese Leads haben geschrieben oder möchten einen Rückruf. Zuerst anrufen.", leer: "Niemand wartet. Stark." },
   // E-692 (31.12.2026), vorher → nachher: „Ziel: ein Erstgespräch eintragen.“ / „Jeder neue Lead ist angerufen.“ → Wer hier noch steht, bekommt
-  // keine eigene Prüfung per E-Mail oder braucht Hilfe dabei. Alle anderen führt die Prüfung (Zeile „Prüfung läuft“ unter „Gerade nicht dran“).
+  // keine eigene Prüfung per E-Mail oder braucht Hilfe dabei. Alle anderen führt die Prüfung (Zeile „Leads sind in der Prüfung“ unter „Gerade nicht dran“).
   neu: { titel: "Neue Leads – noch nie angerufen", hinweis: "Die neuesten zuerst. Ziel: ihn durch seine Prüfung führen. Hat er keine, schick sie aus der Karte.", leer: "Kein neuer Lead wartet auf einen Anruf." },
   geplatzt: { titel: "Termin geplatzt – neu vereinbaren", hinweis: "Das Gespräch fand nicht statt. Anrufen und einen neuen Termin eintragen.", leer: "Kein geplatzter Termin offen." },
   nachfassen: { titel: "Nachfassen – noch kein Termin", hinweis: `Nicht erreicht oder Interesse ohne Termin. Höchstens ${LEAD_VERSUCHE_HOECHSTENS} Versuche – jeden in der Karte eintragen.`, leer: "Niemand zum Nachfassen." },

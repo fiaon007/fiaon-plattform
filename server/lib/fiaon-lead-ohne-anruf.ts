@@ -323,6 +323,19 @@ export async function anrufUhrStarten(anfrageId: number, meldung: "t1" | "auftra
 }
 
 /**
+ * Seine Karte rückt in „Jetzt dran“ nach vorn (Wiedervorlage heute), wie früher bei jeder neuen Anfrage. Ein zugesagter Rückruf mit Uhrzeit, ein
+ * gebuchtes Gespräch und „kein Interesse“ bleiben, wie sie sind; mit `nurOhneTag` auch ein Tag, den jemand aus dem Team gesetzt hat. Wirft nie.
+ */
+export async function karteNachVorn(firmaId: number | null, opt: { nurOhneTag?: boolean; lauf?: Lauf } = {}): Promise<void> {
+  if (!firmaId) return;
+  const lauf = opt.lauf ?? sqlPool, heute = berlinTagStunde(new Date()).tag;
+  await lauf`
+    UPDATE fiaon_firmen_leads SET status = 'wiedervorlage', wiedervorlage = ${heute}::date, updated_at = NOW()
+     WHERE id = ${firmaId} AND status IN ('neu', 'in_arbeit', 'wiedervorlage') AND rueckruf_um IS NULL
+       AND (wiedervorlage IS NULL OR (NOT ${!!opt.nurOhneTag} AND wiedervorlage > ${heute}::date))`.catch((e) => console.error(`[LEAD-OHNE-ANRUF] Karte ${firmaId} nach vorn:`, kurz(e)));
+}
+
+/**
  * Die Anruf-Aufgabe zu einer Anfrage, die ohne begonnen hat — derselbe Schlüssel wie am Eingang (global-anfrage:<id>), also nie doppelt.
  * Gibt es sie schon (auch erledigt), bleibt alles, wie es ist; mit `wiederOeffnen` geht eine erledigte wieder auf (er bittet neu um einen
  * Anruf). true = angelegt oder wieder offen. Wirft bei einer Störung.
@@ -343,6 +356,7 @@ export async function anrufAufgabeSichern(e: { anfrageId: number; firmaId: numbe
   if (!erg?.id) throw new Error("Aufgabe nicht angelegt");
   if (erg.agentId) await lauf`UPDATE fiaon_anfragen SET zustaendig_agent_id = COALESCE(zustaendig_agent_id, ${erg.agentId}) WHERE id = ${e.anfrageId}`.catch(() => {});
   await anrufUhrStarten(e.anfrageId, e.meldung, { ab: e.ab ?? null, lauf });
+  await karteNachVorn(e.firmaId, { lauf });
   return true;
 }
 

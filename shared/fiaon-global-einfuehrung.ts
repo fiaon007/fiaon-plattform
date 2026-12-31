@@ -102,20 +102,26 @@ export function globalEinfuehrung(l: EinfuehrungLage): EinfuehrungSchritt[] {
   const s: EinfuehrungSchritt[] = [];
 
   // ── 1 · Willkommen ──────────────────────────────────────────────────────────
-  const aufgabe = a === "vertrieb"
-    ? `Deine Aufgabe: ${fachwort("lead", "Leads", "Unternehmen, die sich bei uns gemeldet haben")} anrufen und `
-      + `${fachwort("erstgespraech", "Erstgespräche", "das erste ausführliche Gespräch mit einem Unternehmen")} eintragen.`
+  // E-692 (31.12.2026), vorher → nachher: „Leads anrufen und Erstgespräche eintragen“ → Leads führt zuerst ihre Prüfung per E-Mail und WhatsApp;
+  // der Vertrieb gratuliert neuen Kunden, führt sie durch Zahlung und Reisepass und hilft, wenn jemand bei der Prüfung Hilfe möchte.
+  const aufgabe: string[] = a === "vertrieb"
+    ? [
+      "Deine Aufgabe: Du gratulierst neuen Kunden und führst sie durch Zahlung und Reisepass. Und du hilfst "
+        + `${fachwort("lead", "Leads", "Unternehmen, die sich bei uns gemeldet haben")}, die bei ihrer Prüfung Hilfe möchten.`,
+      `Ein ${fachwort("erstgespraech", "Erstgespräch", "das erste ausführliche Gespräch mit einem Unternehmen")} trägst du nur ein, `
+        + "wenn jemand es wirklich braucht.",
+    ]
     : a === "gespraeche"
-      ? `Deine Aufgabe: Du führst die ${fachwort("erstgespraech", "Erstgespräche", "das erste ausführliche Gespräch mit einem Unternehmen")} `
-        + "und rufst bei offenen Angeboten nach."
-      : `Deine Aufgabe: Du bestellst die ${fachwort("gruendung", "Gründungen", "du lässt die neue Firma von unserem Partner in den USA anmelden")}. `
-        + `Und du pflegst für jeden Kunden die ${fachwort("akte", "Akte", "alles zu einem Kunden an einem Ort")}.`;
+      ? [`Deine Aufgabe: Du führst die ${fachwort("erstgespraech", "Erstgespräche", "das erste ausführliche Gespräch mit einem Unternehmen")} `
+        + "und rufst bei offenen Angeboten nach."]
+      : [`Deine Aufgabe: Du bestellst die ${fachwort("gruendung", "Gründungen", "du lässt die neue Firma von unserem Partner in den USA anmelden")}. `
+        + `Und du pflegst für jeden Kunden die ${fachwort("akte", "Akte", "alles zu einem Kunden an einem Ort")}.`];
   s.push({
     key: "willkommen", lage: "mitte", bild: "willkommen", titel: "Willkommen im FIAON Office",
     absaetze: [
       "Schön, dass du da bist. Du arbeitest für FIAON Global: Wir gründen für Unternehmen eine eigene Firma in den USA, "
         + "holen jede Unterlage ein und bereiten die Anträge vor.",
-      aufgabe,
+      ...aufgabe,
       "Dieser Rundgang zeigt dir nur die Räume, die du brauchst. Weiter geht es mit dem Knopf oder den Pfeiltasten.",
     ],
   });
@@ -147,8 +153,9 @@ export function globalEinfuehrung(l: EinfuehrungLage): EinfuehrungSchritt[] {
   // ── 4 · Das Dashboard — eine Liste für heute, je Ansicht, mit dem Schalter ─────────────────────────────────────
   const liste: string[] = a === "vertrieb"
     ? [
-      `Hier beginnt dein Tag: eine Liste für heute. Zuerst „${VERTRIEB_BLOCK.wartet.titel}“: Leads, die geschrieben oder einen `
-        + `Rückruf vereinbart haben. Dann neue Leads, geplatzte Termine und zum Schluss das ${fachwort("nachfassen", "Nachfassen", "noch einmal anrufen")}.`,
+      // E-692 (31.12.2026), vorher → nachher: „die geschrieben oder einen Rückruf vereinbart haben“ → wer Hilfe möchte, steht jetzt auch dort.
+      `Hier beginnt dein Tag: eine Liste für heute. Zuerst „${VERTRIEB_BLOCK.wartet.titel}“: Leads, die geschrieben haben oder einen `
+        + `Rückruf möchten. Dann neue Leads, geplatzte Termine und zum Schluss das ${fachwort("nachfassen", "Nachfassen", "noch einmal anrufen")}.`,
       "Jede Zeile hat einen Knopf. „Karte öffnen“ bringt dich zum Lead im Raum Firmen. Was erledigt ist, verschwindet von selbst.",
     ]
     : a === "gespraeche"

@@ -1461,17 +1461,21 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     // (E-509/E-510) und das Ziel je Lead aus dem Team-Leitfaden (15 Minuten, Erstgespräch fest eintragen, Früh-/Abendblock).
     // E-597 (18.12.2026, Team-Meeting), vorher → nachher: „binnen 15 Minuten anrufen und das Erstgespräch fest eintragen“ → das ganze
     // Gespräch selbst führen und die Prüfungsseite noch im Anruf per E-Mail schicken (Leitfaden-Klappe, shared/fiaon-global-vertrieb.ts).
+    // E-692 (31.12.2026), vorher → nachher: „Dein Ziel bei jedem neuen Lead: binnen 15 Minuten anrufen“ → neue Leads bekommen zuerst ihre Prüfung
+    // per E-Mail und WhatsApp. Angerufen wird, wer Hilfe möchte; dann gibt es eine Aufgabe.
     text: `Hier verkaufst du FIAON Global — seit dem 13.11.2026 ein Produkt: „${GL_PRODUKT}“. FIAON gründet die `
-      + "US-Gesellschaft, holt jede Unterlage ein und bereitet die Anträge vor. Dein Ziel bei jedem neuen Lead: binnen "
-      + "15 Minuten anrufen und das ganze Gespräch selbst führen — zuhören, den Weg zeigen und noch im Anruf die Prüfungsseite per E-Mail schicken. "
+      + "US-Gesellschaft, holt jede Unterlage ein und bereitet die Anträge vor. Ein neuer Lead bekommt zuerst seine Prüfung, per E-Mail "
+      + "und mit seinem Ja auch auf WhatsApp. Du rufst ihn an, wenn er Hilfe möchte: Dann bekommst du eine Aufgabe, und er steht oben in der "
+      + "Liste. Ruf binnen 15 Minuten an, führ das ganze Gespräch selbst und geh mit ihm seine Prüfung durch. Hat er noch keine, schickst du "
+      + "sie ihm noch im Anruf per E-Mail. "
       + "Dazu kommt die Kaltakquise: Der Ring oben zählt deine Anrufe aufs Tagesziel von 50. "
       // E-556 Runde 3 (09.12.2026, Fund K2-1): Vorher ohne Länder-Grenze → nachher wie die Leitfaden-Klappe: Österreich nie kalt.
       + "Österreich: keine Kaltakquise — eine Firma aus Österreich rufst du nur an, wenn sie sich selbst gemeldet hat. "
       // E-556 Runde 4 (09.12.2026, Gegenprüfung 3, Fund 4): Der Hinweis steht jetzt auch AUF der Karte (KALTAKQUISE_AT_KARTE).
       + "Den Hinweis siehst du dann auch auf der Karte, über der Nummer. "
       + "Alles, was du dafür brauchst, liegt in diesem einen Raum.",
-    tipp: "Leads von abends, nachts und vom Wochenende rufst du im Frühblock an (08:30–10:30): zuerst zugesagte Rückrufe, dann alle "
-      + "neuen Leads seit gestern 17 Uhr (montags die vom Wochenende zuerst), dann fällige Versuche. Im Abendblock (17:00–18:30) "
+    tipp: "Im Frühblock (08:30–10:30) rufst du zuerst zugesagte Rückrufe an, dann alle, die seit gestern 17 Uhr um einen Anruf gebeten "
+      + "haben (montags die vom Wochenende zuerst), dann fällige Versuche. Im Abendblock (17:00–18:30) "
       + "kommen Versuch 2 vom Tag und alle „nicht erreicht“ vom Morgen.",
   },
   {
@@ -1489,7 +1493,11 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     ziel: ".fk-liste",
     titel: "Die Liste sagt dir, wer dran ist.",
     text: "„Jetzt dran\u201c zeigt zuerst fällige Wiedervorlagen (Menschen, denen du einen Anruf "
-      + "versprochen hast), dann Neues. Ein Klick öffnet am Rechner rechts die Anruf-Karte, am Handy eine eigene Seite "
+      + "versprochen hast), dann Neues. "
+      // E-692 (31.12.2026), neu: Wessen Prüfung läuft, der steht nicht in „Jetzt dran“.
+      + "Führen E-Mail und WhatsApp einen Lead gerade durch seine Prüfung, steht er hier nicht: Du findest ihn unter „Meine“ und „Alle“ mit "
+      + "der Marke „Prüfung läuft“. Endet sie ohne Abschluss, kommt er von selbst zurück. "
+      + "Ein Klick öffnet am Rechner rechts die Anruf-Karte, am Handy eine eigene Seite "
       + "mit „Zur Liste\u201c. Nachschub holst du dir über „Firmen einfügen\u201c (Knopf oben rechts) — eine Excel-Kopie reicht, Doppelte sortiert das System aus. "
       // 17.09.2026 (E-188) mitgezogen: der Eingang von fiaon.com/business.
       // E-556 (08.12.2026): Vorher „mit Paketwunsch auf der Karte“ und „steht zusätzlich in deinem Kalender“ → nachher seine
@@ -1598,11 +1606,14 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
   {
     titel: "Ein Lead, ein Stand — oben auf der Karte.",
     // E-556 (08.12.2026): Vorher „der Termin bei Justin“ → nachher das Erstgespräch (die Leiste nennt, bei wem: leadStandAnsicht).
+    // E-692 (31.12.2026), vorher → nachher: „Jeder neue Lead kommt als kurze Lead-Meldung“ → nur, wer deinen Anruf braucht; und während der
+    // Prüfung sagt die Leiste „kein Anruf nötig“, eine Absage ist dann nur ein Vermerk.
     text: "Bei einem Business-Lead steht oben auf der Anruf-Karte die Stand-Leiste: Anfrage (wann, woher), Mail von Justin, deine "
-      + "Anrufe, das Erstgespräch (Tag, Uhrzeit und bei wem) — und darunter, was jetzt dran ist („Jetzt: anrufen — wartet seit 20 Min.“). Anfrage, Auftrag "
+      + "Anrufe, das Erstgespräch (Tag, Uhrzeit und bei wem) — und darunter, was jetzt dran ist („Jetzt: anrufen — wartet seit 20 Min.“). Läuft "
+      + "seine Prüfung, steht dort, dass du nicht anrufen musst. Anfrage, Auftrag "
       + "und Kalender ziehen mit: Trägst du ein Ergebnis ein oder bucht der Lead, schließt sich dein Auftrag von selbst; sagt er ab, "
-      + "geht er wieder auf.",
-    tipp: "Jeder neue Lead kommt als kurze Lead-Meldung an deine Firmenadresse, nie mehr an eine private. Reagiert nach 15 Minuten "
+      + "geht er wieder auf. Läuft dann noch seine Prüfung, steht die Absage nur im Verlauf.",
+    tipp: "Braucht ein Lead deinen Anruf, kommt eine kurze Lead-Meldung an deine Firmenadresse, nie an eine private. Reagiert nach 15 Minuten "
       + "(Dienstzeit) niemand, kommt eine Erinnerung; nach 60 Minuten erfährt es Justin, und die Vertretung bekommt den Rückruf.",
   },
   // E-476 Scheibe 3 (05.11.2026, Entscheidung 1A): das Erstgespräch mit einem Business-Lead führt Justin.
@@ -1633,13 +1644,17 @@ export const RUNDGANG_FIRMEN: RundgangSchritt[] = [
     titel: "Was der Lead schon von Justin bekommen hat.",
     // E-556 (08.12.2026) mitgezogen: Seit 67bc04b3 (08.12.) gehen W und N1–N3 auch, wenn nicht Justin die Erstgespräche führt —
     // aus js@ in Justins Stimme, mit dem Namen der Gesprächsperson (ohne brauchbaren Namen wartet die Willkommens-Mail).
-    text: "Sobald Justin die Lead-Mails im Lead-Motor einschaltet, bekommt jeder neue Business-Lead zehn Minuten nach dem Formular "
-      + "eine Mail von Justin aus js@ — mit seinem Vorhaben in einem Satz und seinem persönlichen Terminlink; darin steht auch, dass "
-      + "du anrufst. Führt nicht Justin die Erstgespräche, nennt die Mail die Gesprächsperson — sie kommt trotzdem von Justin, in "
-      + "seiner Stimme. Sind sie aus, zeigt die Stand-Leiste „keine Mail von Justin“ — dann bist du sein erster Kontakt. Bucht er nicht "
-      + "und antwortet nicht, folgen höchstens drei kurze Nachfass-Mails von Justin (die erste erst nach deinem angekündigten Anruf). "
-      + "Im Verlauf siehst du jede davon. Sie hören von selbst auf, sobald er bucht, antwortet, „keine Mails\u201c schreibt — oder "
-      + "sobald du ein Anruf-Ergebnis „erreicht\u201c oder „Nummer falsch\u201c einträgst. Antwortet er Justin, bekommst du EINEN "
+    // E-692 (31.12.2026), vorher → nachher: „jeder neue Business-Lead bekommt … seinen Terminlink; darin steht auch, dass du anrufst“ → die
+    // meisten bekommen zuerst ihre Prüfung, ohne Anruf-Zusage; Terminlink, Anruf-Zusage und Nachfass-Mails nur noch auf Englisch oder von woanders.
+    text: "Schreibt er Deutsch und kommt er aus Deutschland, Österreich oder der Schweiz, bekommt er kurz nach dem Formular seine Prüfung per "
+      + "E-Mail, von Justin aus js@. Danach erinnert ihn 28 Tage lang jeden Tag eine E-Mail, mit seinem Ja auch WhatsApp. Das hört von selbst "
+      + "auf, sobald er unterschreibt, antwortet oder absagt. Du musst dafür nichts tun. Schreibt er Englisch oder kommt er aus einem anderen "
+      + "Land, bekommt er eine Mail von Justin mit seinem persönlichen Terminlink. Darin steht, dass du anrufst, und du bekommst eine Aufgabe. "
+      + "Führt nicht Justin die Erstgespräche, nennt die Mail die Gesprächsperson; sie kommt trotzdem von Justin, in seiner Stimme. Bucht er "
+      + "nicht und antwortet nicht, folgen höchstens drei kurze Nachfass-Mails (die erste erst nach deinem angekündigten Anruf). "
+      + "Sie hören auf, sobald er bucht, antwortet, „keine Mails\u201c schreibt — oder sobald du ein Anruf-Ergebnis „erreicht\u201c oder "
+      + "„Nummer falsch\u201c einträgst. Im Verlauf siehst du jede Mail. Zeigt die Stand-Leiste „keine Mail von Justin“, bist du sein erster "
+      + "Kontakt. Antwortet er, bekommst du EINEN "
       + "Auftrag „hat geschrieben\u201c (fällig zu seiner Wunschzeit, wenn er eine nennt). Schreibt er „kein Interesse\u201c, schließt "
       + "sich dein Auftrag — dann bitte nicht mehr anrufen.",
     tipp: "„Nicht erreicht\u201c einzutragen ist wichtig: Justins nächste Nachfass-Mail sagt dann genau das („mein Kollege hat "
@@ -2268,7 +2283,8 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
     tipp: "Wer die Gespräche führt und wie viele es am Tag sein dürfen (Lead-Gespräche und gesamt), steht unter Chefbüro › Einstellungen › Regeln Global. "
       // E-476 Scheibe 5 (05.11.2026, Entscheidung 3A) mitgezogen: die Adresse für Daniels Lead-Meldungen und die Übersicht.
       // E-556 (08.12.2026): Vorher mit dem Vornamen des Erstkontakts → nachher ohne Mitarbeiter-Namen (öffentliches Repo, Bauplan Regel 4).
-      + "Dort steht auch „Lead-Meldungen an“: Die Meldungen zu jedem Lead (und die Erinnerung, wenn ein Lead wartet) gehen an diese "
+      // E-692 (31.12.2026), vorher → nachher: „zu jedem Lead“ → zu jedem Lead, der einen Anruf braucht.
+      + "Dort steht auch „Lead-Meldungen an“: Die Meldungen zu jedem Lead, der einen Anruf braucht (und die Erinnerung, wenn er wartet), gehen an diese "
       + "Firmenadresse — nie an eine private. Um 18:30 bekommst du die Übersicht des Tages.",
   },
   {
@@ -3566,7 +3582,10 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
     ziel: ".lm-leadmails",
     titel: "Dem Business-Lead schreibt Justin.",
     text: "Jeder neue Business-Lead bekommt zehn Minuten nach dem Formular eine Mail von Justin aus js@ — mit Justins echter "
-      + "Unterschrift, seinen eigenen Antworten (ohne Betrag) und seinem persönlichen Terminlink, auch nachts. Wer nicht bucht und "
+      + "Unterschrift, seinen eigenen Antworten (ohne Betrag) und seinem persönlichen Terminlink, auch nachts. "
+      // E-692 (31.12.2026), neu: seit E-599/E-683 steht für die meisten statt des Terminlinks die Prüfung in der Mail.
+      + "Schreibt er Deutsch und kommt er aus Deutschland, Österreich oder der Schweiz, steht statt des Terminlinks gleich seine Prüfung darin "
+      + "(Schalter „Prüfung selbst starten“), und danach erinnern ihn E-Mail und WhatsApp 28 Tage lang. Für alle anderen gilt: Wer nicht bucht und "
       + "nicht antwortet, bekommt höchstens drei kurze Nachfass-Mails im selben Faden (N1 erst nach dem angekündigten Anruf, Mo–Fr 9–18 Uhr). "
       + "Schluss ist bei Termin, Antwort, „keine Mails\u201c, einem Anruf-Ergebnis im Cockpit oder wenn er Kunde wird. Antworten "
       + "landen bei Justin; das Cockpit bekommt eine Zeile, die zuständige Person EINEN Rückruf-Auftrag (keinen bei Termin oder wenn "
@@ -3616,12 +3635,16 @@ export const RUNDGANG_LEAD_MOTOR: RundgangSchritt[] = [
   {
     ziel: ".lm-takt",
     titel: "Der Takt des Erstkontakts: kein Lead wartet mehr unbemerkt.",
-    text: "Jeder neue Business-Lead geht als kurze Lead-Meldung an die Adresse „Lead-Meldungen an“ (Chefbüro › Einstellungen › Regeln Global, heute "
+    // E-692 (31.12.2026), vorher → nachher: „Jeder neue Business-Lead geht als kurze Lead-Meldung …“ → zuerst die Prüfung, die Lead-Meldung
+    // nur, wenn er einen Anruf braucht; dazu der Schalter für den alten Ablauf und was die Übersicht 18:30 jetzt sagt.
+    text: "Neue Business-Leads bekommen zuerst ihre Prüfung per E-Mail und WhatsApp, ohne Anruf-Aufgabe. Braucht ein Lead einen Anruf (er möchte "
+      + "Hilfe, oder unsere Nachrichten erreichen ihn nicht), geht er als kurze Lead-Meldung an die Adresse „Lead-Meldungen an“ (Chefbüro › Einstellungen › Regeln Global, heute "
       + "die Firmenadresse des Erstkontakts) — nie an eine private; ein zweiter Eingang desselben Leads bekommt keine zweite. Reagiert niemand "
       + "(Auftrag nicht geöffnet, kein Anruf), erinnert das System diese Adresse nach 15 Minuten in der Dienstzeit (Mo–Fr 9–18 Uhr; mehrere "
       + "Leads in EINER Mail), schreibt dir nach 60 Minuten eine Zeile und gibt der Vertretung den Rückruf; nach 120 Minuten ohne "
-      + "Anruf meldet sich der Zusage-Wächter. Lead-Meldung und Erinnerungen haben je einen Schalter. Um 18:30 kommt die Übersicht "
-      + "des Tages. Die Lead-Wächter stehen im Lagezimmer: Kalender leer bei laufender Werbung, Lead ohne Dossier, Lead-Mail "
+      + "Anruf meldet sich der Zusage-Wächter. Lead-Meldung und Erinnerungen haben je einen Schalter; „Anruf-Aufgabe bei jedem neuen Lead“ "
+      + "(Vorgabe aus) holt den Ablauf von früher zurück. Um 18:30 kommt die Übersicht "
+      + "des Tages: Sie sagt, wie viele neue Leads ihre Prüfung haben, und nennt jeden, der weder Prüfung noch Aufgabe hat. Die Lead-Wächter stehen im Lagezimmer: Kalender leer bei laufender Werbung, Lead ohne Dossier, Lead-Mail "
       + "gescheitert, Meta-Lead ohne Anfrage, ungewöhnlich viele Buchungen oder Leads, keine Vertretung; „Meta-Webhook still“ kommt nur einmal. "
       // E-487 (09.11.2026) mitgezogen: der Ergebnis-Wächter „Lead-Kette“.
       + "Seit dem 09.11. prüft die Lead-Kette, ob beim Lead wirklich etwas ankommt: Willkommens-Mail (nach 30 Minuten), fälliger Nachfass "
@@ -4353,10 +4376,14 @@ export const RUNDGANG_GLOBAL_ANRUFEN: RundgangSchritt[] = [
   {
     ziel: "[data-cga='filter']",
     titel: "Die Reihenfolge zum Anrufen.",
-    text: "Oben stehen versprochene Rückrufe, dann neue Leads (die neuesten zuerst), dann Angebote, die draußen sind, dann abgelaufene. "
+    // E-692 (31.12.2026), vorher → nachher: „Oben stehen versprochene Rückrufe, dann neue Leads“ → dazu, wer um einen Anruf bittet; und die ruhige
+    // Gruppe „Prüfung läuft“ (steht mit ihrer Zahl immer da, nicht unter „Weitere“).
+    text: "Oben stehen versprochene Rückrufe und alle, die um einen Anruf bitten, dann neue Leads (die neuesten zuerst), dann Angebote, die draußen "
+      + "sind, dann abgelaufene. "
       + "Danach geplatzte Termine, Interesse ohne Angebot und alle, die noch niemand erreicht hat. Ein Tipp zeigt nur eine Gruppe. "
       + "Ist die Uhrzeit eines Rückrufs da, geht er vor.",
-    tipp: "Unter „Weitere“ liegen Klienten, gebuchte Termine und Absagen. Die ruft die Reihe nicht an, aber du findest jeden wieder.",
+    tipp: "„Prüfung läuft“ zeigt alle, die E-Mail und WhatsApp gerade durch ihre Prüfung führen. Da musst du nicht anrufen. Unter „Weitere“ liegen "
+      + "Klienten, gebuchte Termine und Absagen. Die ruft die Reihe nicht an, aber du findest jeden wieder.",
   },
   {
     ziel: "[data-cga='lead-kopf']",

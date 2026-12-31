@@ -275,5 +275,38 @@ abschnitt("Regel 8: Übersicht um 18:30 und Wächter");
   await anrufNeu(true); gleich(await O.leadsOhneWeg(um(18, 31)), [], "Schalter AN: dieser Wächter schweigt (dann hat jeder Lead seine Aufgabe)"); await anrufNeu(null);
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+abschnitt("Regel 1 und 3: Was wir zusagen, wird eine Aufgabe — und der Lead rückt nach vorn");
+const HEUTE = berlinZeit(new Date()).iso;
+/** Er bittet über seinen Link um einen Rückruf. */
+const rueckrufBitte = (n: number, id: number, wunschzeit: string | null = null) => LP.leadRueckrufWunsch(id, { wunschzeit, text: null, firma: `Prüfwerk ${K} ${n} GmbH`, name: `Lea ${nach(n)}`, telefon: nummer(n), email: mail(n) });
+{ const id = await eingang(60); await pruefMail(id); gleich((await karte(60)).wv, null, "solange die Prüfung läuft, hat die Karte keinen Tag");
+  await rueckrufBitte(60, id); const k = await karte(60); gleich([k.status, k.wv], ["wiedervorlage", HEUTE], "bittet er um einen Rückruf, steht seine Karte auf heute"); }
+{ const id = await eingang(61); await pruefMail(id); const k0 = await karte(61), zeit = um(16);
+  await q`UPDATE fiaon_firmen_leads SET status = 'wiedervorlage', wiedervorlage = ${TAG}::date, rueckruf_um = ${zeit}, rueckruf_agent_id = ${VERTRIEB} WHERE id = ${k0.id}`;
+  await rueckrufBitte(61, id); const k = await karte(61); ok(k.wv === TAG && new Date(k.rueckruf_um).getTime() === zeit.getTime(), "Gegenprobe: ein schon zugesagter Rückruf mit Uhrzeit bleibt, wie er ist"); }
+
+const { leadAntwortArt } = await import("../shared/fiaon-global-lead-texte");
+const meldungen: any[] = []; LP.leadPostMeldungSetzen(async (m: any) => { meldungen.push(m); return { ok: true, messageId: null }; });
+/** Er antwortet auf eine unserer Mails (an Maras Postfach) — derselbe Weg wie im Betrieb. */
+const antwortet = async (id: number, kern: string) => { const lage = await LP.leadLageLesen(id); await LP.leadAntwortBehandeln(lage!, { quelle: "welcome@fiaon.com", gmailId: null, threadId: null, betreff: "AW: Ihre Prüfung", kern, datum: new Date(), art: leadAntwortArt({ kern, betreff: "AW: Ihre Prüfung" }) }); return lage!; };
+/** Dieselbe Seite, aber aus dem Office geschickt: ohne die Marke der Selbst-Prüfung und ohne Anfrage-Nummer am Plan. */
+const ausDemOffice = async (id: number) => { const p = await O.pruefungZuLead({ anfrageId: id }); await q`UPDATE fiaon_global_angebote SET erstellt_von = 'Pruef Vertrieb' WHERE id = ${p!.angebotId}`; await q`UPDATE fiaon_pruef_erinnerung SET anfrage_id = NULL WHERE angebot_id = ${p!.angebotId}`; await q`UPDATE fiaon_lead_weg SET selbst_angebot_id = NULL, selbst_angebot_ref = NULL WHERE anfrage_id = ${id}`; return p!; };
+const HILFE = "Hilfe, bitte rufen Sie mich morgen um 16 Uhr an.";
+{ const id = await eingang(62); await pruefMail(id); await ausDemOffice(id); const lage = await antwortet(id, HILFE), a = await aufgabe(id, "antwort"), k = await karte(62);
+  ok(lage.stopp.angebot && /durch seine Prüfung helfen/.test(a?.text ?? "") && !/Termin bei Justin eintragen/.test(a?.text ?? ""), `Antwort „Hilfe“ zu einer Prüfung aus dem Office → Aufgabe (vorher: keine). „${String(a?.text ?? "").split("\n").find((z) => /Prüfung helfen/.test(z)) ?? ""}“`);
+  gleich([k.status, k.wv], ["wiedervorlage", HEUTE], "… und seine Karte steht auf heute"); ok(meldungen.some((m) => /ihm durch seine Prüfung helfen/.test(String(m.text))), "… und die Mail an Justin sagt dasselbe"); }
+{ const id = await eingang(63); await pruefMail(id); await antwortet(id, HILFE); ok(/durch seine Prüfung helfen/.test((await aufgabe(id, "antwort"))?.text ?? ""), "Antwort zu seiner eigenen (automatischen) Prüfung → Aufgabe wie bisher, mit dem passenden Satz"); }
+{ await anrufNeu(true); const id = await eingang(64); await pruefMail(id); await ausDemOffice(id); await antwortet(id, HILFE); gleich(await aufgabe(id, "antwort"), null, "Gegenprobe: Schalter AN → wie bis 31.12.2026 (offenes Angebot, keine Aufgabe)"); await anrufNeu(null); }
+{ const id = await eingang(65); await pruefMail(id); const p = await ausDemOffice(id); await q`UPDATE fiaon_global_angebote SET status = 'eingereicht' WHERE id = ${p.angebotId}`; await antwortet(id, HILFE); gleich(await aufgabe(id, "antwort"), null, "Gegenprobe: Hat er schon „Prüfung starten“ geklickt, führt Justin ihn weiter (keine Aufgabe)"); }
+{ const id = await eingang(66); await pruefMail(id); await ausDemOffice(id); await antwortet(id, "Bitte nicht anrufen, ich habe nur eine Frage zum Ablauf."); gleich(await aufgabe(id, "antwort"), null, "Gegenprobe: „bitte nicht anrufen“ gilt weiter"); }
+LP.leadPostMeldungSetzen(null);
+
+abschnitt("Das Lead-Dossier an Justin: nur der Satz zum Anruf stimmt jetzt");
+const dossier = async (id: number) => (await D.leadDossierBasis({ anlass: "anfrage", anlassId: id }, { netz: false, schreiben: false })).anruf;
+{ const id = await eingang(67); const d = await dossier(id); ok(!d.offen && /^Kein Anruf nötig\. Der Lead bekommt zuerst seine Prüfung/.test(d.text), `geht er zuerst in die Prüfung: „${d.text}“`);
+  await pruefMail(id); await rueckrufBitte(67, id); const e = await dossier(id); ok(e.offen && !/Kein Anruf nötig/.test(e.text), `bittet er um einen Rückruf, steht dort wieder der Auftrag („${e.text}“)`); }
+{ await anrufNeu(true); const id = await eingang(68), d = await dossier(id); ok(d.offen && /Pruef Vertrieb/.test(d.text) && !/Kein Anruf nötig/.test(d.text), `Gegenprobe: Schalter AN → wie bisher („${d.text}“)`); await anrufNeu(null); }
+
 await new Promise<void>((r) => server.close(() => r()));
 console.log(`\nE-692 (mit Datenbank): ${gut} gut, ${rot} rot`); process.exit(rot ? 1 : 0);

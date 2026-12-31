@@ -1037,6 +1037,12 @@ export async function globalAnfrageAnnehmen(ein: {
     `.catch(() => {});
   }
   console.log(`[GLOBAL-TERMIN] Anfrage #${anfrageId}: ${k.firma} (${k.email}) → ${schonTermin ? `hat schon Termin ${schonTermin.terminId} — kein Anruf-Auftrag` : ohneAnruf ? `zuerst die Prüfung (${ohneAnruf.grund}) — keine Anruf-Aufgabe` : `${erg.agentName ?? "Betreiber"}${eingang ? ` (${eingang.grund})` : ""}`}${privatWeg ? ` · Privat-Weg (${weiche.weg})` : weiche.weg === "bestandskunde" ? " · Bestandskunde Privat" : ""}`);
+  // E-692: Geht er zuerst in die Prüfung, gibt es keine Lead-Meldung — nur die Takt-Zeile „kein Anruf nötig“ (angestoßen, nie abgewartet). Vor dem
+  // Dossier, denn das liest sie: Sonst stünde dort ein Auftrag, den es nicht gibt.
+  if (ohneAnruf) {
+    void import("./fiaon-lead-ohne-anruf").then((m) => m.ohneAnrufVermerken(anfrageId, firmaId, ohneAnruf.art))
+      .catch((e) => console.error(`[GLOBAL-TERMIN] Vermerk „kein Anruf nötig“ zu Anfrage #${anfrageId}:`, e));
+  }
   // E-476 (05.11.2026): das Lead-Dossier an Justin — angestoßen, NIE abgewartet: Der Eingang ist hier fertig und darf an
   // der Dossier-Mail nie scheitern. Nur im Betrieb (CRONS_AN) — ein lokaler Prüflauf verschickt nichts.
   void import("./fiaon-lead-dossier")
@@ -1049,11 +1055,7 @@ export async function globalAnfrageAnnehmen(ein: {
   // nur im Betrieb. Kein Privat-Weg, kein schon gebuchtes Gespräch (dann gibt es keinen Anruf-Auftrag). Der Lauf lead_takt holt nach.
   // E-490 Nachbesserung (Gutachten): mit dem echten Eingang bei Meta — ein Lead, der dort älter als 3 Tage ist, bekommt keine T1
   // (der Anstoß läuft, bevor fiaon_meta_leads die Anfrage kennt; darum geht die Zeit mit).
-  // E-692: Geht er zuerst in die Prüfung, gibt es keine Lead-Meldung — nur die Takt-Zeile „kein Anruf nötig“ (angestoßen, nie abgewartet).
-  if (ohneAnruf) {
-    void import("./fiaon-lead-ohne-anruf").then((m) => m.ohneAnrufVermerken(anfrageId, firmaId, ohneAnruf.art))
-      .catch((e) => console.error(`[GLOBAL-TERMIN] Vermerk „kein Anruf nötig“ zu Anfrage #${anfrageId}:`, e));
-  } else if (!privatWeg && !schonTermin) {
+  if (!ohneAnruf && !privatWeg && !schonTermin) {
     void import("./fiaon-lead-takt")
       .then((m) => m.leadTaktAnstossen(anfrageId, { echterEingang: ein.lead?.metaErstellt ?? null }))
       .catch((e) => console.error(`[GLOBAL-TERMIN] Lead-Meldung zu Anfrage #${anfrageId} nicht angestoßen:`, e));

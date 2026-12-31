@@ -56,32 +56,37 @@ const VERTRIEB: RundgangSchritt[] = [
   {
     ziel: '[data-block="wartet"]',
     titel: "Zuerst: Wer auf dich wartet.",
-    text: "Hier stehen Leads, die uns geschrieben haben – auf WhatsApp oder per E-Mail – und noch keine Antwort haben. "
-      + "Und Rückrufe, die du vereinbart hast. „Karte öffnen“ bringt dich zur Karte im Raum Firmen: Dort rufst du an "
+    // E-692 (31.12.2026), vorher → nachher: nur Nachrichten und vereinbarte Rückrufe → dazu jeder, der um einen Anruf bittet.
+    text: "Hier stehen Leads, die uns geschrieben haben – auf WhatsApp oder per E-Mail – und noch keine Antwort haben, und alle, die um "
+      + "einen Anruf bitten. Dazu Rückrufe, die du vereinbart hast. „Karte öffnen“ bringt dich zur Karte im Raum Firmen: Dort rufst du an "
       + "und trägst das Ergebnis ein.",
     tipp: "Ein Lead, der geschrieben hat, ist der wärmste, den du hast. Ruf ihn vor allen anderen an.",
   },
   {
     ziel: '[data-block="neu"]',
     titel: "Neue Leads – noch nie angerufen.",
-    text: "Wer sich gemeldet hat und noch keinen Anruf bekommen hat. Die Marke links zählt die Tage seit der Anfrage. "
-      + "Dein Ziel ist ein Erstgespräch: In der Karte trägst du den Termin ein. Er landet im Kalender der Person, die "
-      + "die Gespräche führt, und der Lead bekommt die Bestätigung von selbst.",
+    // E-692 (31.12.2026), vorher → nachher: „Wer sich gemeldet hat und noch keinen Anruf bekommen hat … Dein Ziel ist ein Erstgespräch“ → fast
+    // alle führt zuerst die Prüfung; hier steht nur, wer dich braucht.
+    text: "Fast jeder neue Lead bekommt zuerst seine Prüfung per E-Mail und WhatsApp und steht deshalb nicht hier. Hier stehen nur die, "
+      + "die dich brauchen. Die Marke links zählt die Tage seit der Anfrage. Dein Ziel: ihn durch seine Prüfung führen. Hat er noch "
+      + "keine, schickst du sie ihm aus der Karte. Möchte er lieber einen festen Termin, trägst du ihn dort ein.",
     tipp: "Unter dem Namen steht, was er im Formular gewählt hat – damit weißt du vor dem Anruf, worum es geht.",
   },
   {
     ziel: '[data-block="nachfassen"]',
     titel: "Geplatzt und nachfassen.",
     text: "„Termin geplatzt“ heißt: Das Gespräch fand nicht statt – bitte neu vereinbaren. Unter „Nachfassen“ stehen Leads "
-      + "ohne Termin: Die Marke links zählt deine Versuche, „Termin?“ heißt Interesse am Telefon. Nach sieben Versuchen "
-      + "ohne Erreichen ruht ein Lead und steht nicht mehr hier.",
+      + "ohne Termin: Die Marke links zählt deine Versuche, „Termin?“ heißt Interesse am Telefon. Läuft seine Prüfung, steht er "
+      + "nicht hier. Nach sieben Versuchen ohne Erreichen ruht ein Lead und steht auch nicht mehr hier.",
     tipp: "Trag jeden Versuch in der Karte ein. Sonst zählt er nicht, und der Lead steht morgen wieder als „nie angerufen“ da.",
   },
   {
     ziel: '[data-block="termine"]',
     titel: "Was schon gebucht ist.",
-    text: "Diese Gespräche stehen im Kalender – für dich ist nichts zu tun. Darunter siehst du, was gerade nicht dran "
-      + "ist, und was aus deinen Leads geworden ist: offene Angebote, Unterschriften, Zahlungen.",
+    // E-692 (31.12.2026), neu: die Zeile „Leads sind in der Prüfung“ unter „Gerade nicht dran“.
+    text: "Diese Gespräche stehen im Kalender – für dich ist nichts zu tun. Unter „Gerade nicht dran“ siehst du, wie viele Leads in der "
+      + "Prüfung sind: Die führen E-Mail und WhatsApp. Endet eine Prüfung ohne Abschluss, kommt der Lead von selbst zurück in deine Liste. "
+      + "Ganz unten steht, was aus deinen Leads geworden ist: offene Angebote, Unterschriften, Zahlungen.",
   },
   AUFGABEN,
   SCHALTER,
@@ -120,7 +125,10 @@ const GESPRAECHE: RundgangSchritt[] = [
     ziel: '[data-block="nachfassen"]',
     titel: "Offene Angebote nachfassen.",
     text: "Anrufen, dann „Ergebnis eintragen“: erreicht, nicht erreicht, Rückruf mit Tag und Uhrzeit oder sonstiges. "
-      + "Ein fälliger Rückruf steht oben. Das Ergebnis bleibt intern – der Kunde sieht es nie.",
+      + "Ein fälliger Rückruf steht oben. "
+      // E-692 (31.12.2026), neu: Prüfungen, an die der Plan von selbst erinnert, stehen nicht mehr einzeln in der Liste.
+      + "Prüfungen, an die E-Mail und WhatsApp von selbst erinnern, stehen nicht einzeln hier, nur ihre Zahl. "
+      + "Das Ergebnis bleibt intern – der Kunde sieht es nie.",
   },
   AUFGABEN,
   ANSICHTEN,

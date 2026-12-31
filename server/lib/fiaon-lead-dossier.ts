@@ -858,9 +858,13 @@ async function anrufLesen(e: Eingang, firmaId: number | null, lauf: Lauf, jetzt:
     SELECT CASE WHEN art = 'protokoll' THEN 'protokoll' ELSE ergebnis END AS ergebnis, agent_name, created_at FROM fiaon_firmen_log
      WHERE firma_id = ${firmaId} AND art IN ('anruf', 'protokoll') ORDER BY (art = 'anruf') DESC, created_at DESC LIMIT 1`.catch(() => [])) as any[]) : [];
   const faellig = a?.faellig_am ? String(a.faellig_am instanceof Date ? a.faellig_am.toISOString() : a.faellig_am).slice(0, 10) : null;
+  // E-692 (31.12.2026), vorher → nachher: Ohne Aufgabe stand hier trotzdem „Auftrag an … (dringend)“ samt Knopf „Ich rufe selbst an“ → geht der
+  // Lead zuerst in seine Prüfung, sagt das Dossier genau das. Sonst bleibt es, wie es ist.
+  const [zuerstPruefung] = !a && !anruf && e.anfrageId ? ((await lauf`
+    SELECT 1 AS ja FROM fiaon_lead_takt WHERE anfrage_id = ${e.anfrageId} AND ohne_anruf_am IS NOT NULL AND anruf_ab IS NULL`.catch(() => [])) as any[]) : [];
   return {
     ...anrufTextBauen({
-      eingangAm: e.echterEingang ?? e.eingangAm, jetzt, name: name ?? null,
+      eingangAm: e.echterEingang ?? e.eingangAm, jetzt, name: name ?? null, ohneAnruf: !!zuerstPruefung,
       auftrag: a ? { status: String(a.status ?? ""), faellig, ergebnis: a.ergebnis ? String(a.ergebnis) : null } : null,
       anruf: anruf ? { wer: anruf.agent_name ? String(anruf.agent_name) : null, am: new Date(anruf.created_at).toISOString(), ergebnis: String(anruf.ergebnis ?? "") } : null,
     }),
@@ -877,6 +881,8 @@ export function anrufTextBauen(ein: {
   eingangAm: string | Date; jetzt: Date; name: string | null;
   auftrag: { status: string; faellig: string | null; ergebnis: string | null } | null;
   anruf: { wer: string | null; am: string; ergebnis: string } | null;
+  /** E-692: Der Lead bekommt zuerst seine Prüfung, es gibt keinen Auftrag. */
+  ohneAnruf?: boolean;
 }): { wer: string | null; text: string; offen: boolean } {
   if (ein.anruf) {
     return {
@@ -887,6 +893,7 @@ export function anrufTextBauen(ein: {
   if (ein.auftrag?.status === "erledigt") {
     return { wer: ein.name, offen: false, text: `Der Auftrag an ${ein.name ?? "das Team"} ist erledigt${ein.auftrag.ergebnis ? `: ${linksEntschaerfen(ein.auftrag.ergebnis.slice(0, 160))}` : ""}.` };
   }
+  if (ein.ohneAnruf && !ein.auftrag) return { wer: ein.name, offen: false, text: "Kein Anruf nötig. Der Lead bekommt zuerst seine Prüfung, per E-Mail und WhatsApp." };
   if (!ein.name) return { wer: null, offen: false, text: "Niemand ist für FIAON Global eingetragen — der Auftrag liegt auf dem Betreiber-Brett." };
   const heute = berlinZeit(ein.jetzt).iso;
   const faellig = ein.auftrag?.faellig ?? null;

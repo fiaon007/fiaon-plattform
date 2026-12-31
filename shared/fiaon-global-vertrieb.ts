@@ -250,6 +250,8 @@ export function globalLeitfaden(): LeitfadenBlock[] {
     // Bank und Kapital spricht die Gesprächsperson im Erstgespräch.“ → Du führst das ganze Gespräch selbst (Meeting 18.12.).
     { t: "Vor jedem Anruf", s: [
       intern("Dein Ziel: Du führst das ganze Gespräch selbst — zuhören, eine Lösung zeigen und noch im selben Anruf die Prüfungsseite per E-Mail schicken und den Folgetermin festmachen. Du gibst ihn nicht ins Team weiter, und du sagst nie „Das klären wir im nächsten Gespräch“."),
+      // E-692 (31.12.2026), neu: wen du anrufst — vorher jeden neuen Lead, jetzt führt zuerst die Prüfung.
+      intern("Seit dem 31.12. gilt: zuerst die Prüfung. Fast jeder neue Lead bekommt sie per E-Mail und WhatsApp. Du rufst an, wenn er Hilfe möchte, wenn ein Rückruf zugesagt ist oder wenn Justin angenommen hat. Hat er seine Prüfung schon, geht ihr sie gemeinsam durch: „Prüfung fertigstellen“ öffnet genau die offene Stelle."),
       intern("Es ist kein Verkaufsgespräch, sondern ein Gespräch über sein Vorhaben — für ihn oft existenziell. Werde sein Ansprechpartner: so wie ein guter Anwalt bei Rechtsfragen zum besten Freund wird."),
       intern("Karte lesen (30 Sekunden): was schon war, wann und wo er sich gemeldet hat, was er im Formular angekreuzt hat (Start, Kapitalrahmen). Den Kapitalrahmen nur lesen, nie vorlesen."),
       // E-576 (17.12.2026), vorher → nachher: „Vorwahl +43 (Österreich) oder +41 (Schweiz)? Dann gelten die Länderregeln …“ →

@@ -586,7 +586,8 @@ titel("L  E-556 Runde 5 (Gegenprüfung 4): Office-Texte ohne „Justin liest/fü
   const ST = await import("../shared/fiaon-global-start");
   gleich([ST.leadAchtung({ land: "DE", telefon: "+49 151 1", email: "office@firma.at" }), ST.leadAchtung({ land: "AT", telefon: "+43 660 1", email: "x@firma.at" }), ST.leadAchtung({ land: null, telefon: "+49 151 1", email: "x@firma.de" })],
     [null, null, null], "Runde 5 / E-576: Startansicht — kein Österreich-Hinweis mehr (weder Land noch Vorwahl noch Mail-Endung .at)");
-  ok(/achtung: leadAchtung\(\{ land: k\.land, telefon: k\.telefon, email: k\.email, englisch: k\.englisch \}\)/.test(lies("server/lib/fiaon-global-start.ts"))
+  // E-692 (31.12.2026): In der Lead-Zeile steht neben dem Hinweis auch „Kontaktweg klären“ (Liste statt einzelner Wert) — dieselben vier Angaben.
+  ok(/achtung: \[?leadAchtung\(\{ land: k\.land, telefon: k\.telefon, email: k\.email, englisch: k\.englisch \}\)/.test(lies("server/lib/fiaon-global-start.ts"))
     && /leadAchtung\(\{ land: k\?\.land \?\? null, telefon, email: k\?\.email \?\? null, englisch: k\?\.englisch \}\)/.test(lies("server/lib/fiaon-global-start.ts")),
     "Runde 5: Startansicht — beide Aufrufer geben die Mail-Adresse der Karte mit");
   ok(!/from ["'][^"']*fiaon-global-vertrieb["']/.test(lies("shared/fiaon-global-start.ts")), "Runde 5: shared/fiaon-global-start.ts lädt den großen Vertriebs-Baustein nicht (die Leiste jeder Office-Seite lädt die Datei)");

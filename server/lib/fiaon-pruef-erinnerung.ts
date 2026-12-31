@@ -220,6 +220,13 @@ export async function pruefungWiederOeffnen(id: number, tage: number, wer: strin
   return bis;
 }
 
+/**
+ * E-692 (31.12.2026), vorher → nachher: Der Verlauf forderte bei jeder Erinnerung zum Anruf auf („jetzt anrufen lohnt sich“) → im neuen Ablauf
+ * führen E-Mail und WhatsApp, der Verlauf sagt nur, was ist. Mit dem Schalter „Anruf-Aufgabe bei jedem neuen Lead“ wie bisher. Wirft nie.
+ */
+const anrufSatz = async (alt: string, neu: string, lauf: Lauf = sqlPool): Promise<string> =>
+  (await import("./fiaon-lead-ohne-anruf").then((m) => m.anrufNeuAn(lauf)).catch(() => false)) ? alt : neu;
+
 // ── 2b. Der Kunde öffnet seine abgelaufene Prüfung selbst (einmal) ───────────
 const WIEDER_WER = "Kunde (wieder geöffnet)";
 /** Geht nur, wenn der Schalter an ist, die Seite einfach abgelaufen ist (nicht abgelehnt oder zurückgezogen) und noch nie verlängert wurde. */
@@ -241,7 +248,7 @@ export async function selbstWiederOeffnen(token: string): Promise<{ status: numb
   await sqlPool`UPDATE fiaon_pruef_erinnerung SET verlaengert_am = NOW(), updated_at = NOW() WHERE angebot_id = ${Number((z as any).id)}`.catch(() => {});
   const [karte] = (await sqlPool`SELECT firma_id FROM fiaon_firmen_log WHERE art = 'global' AND notiz LIKE ${`%${t.ref}%`} AND firma_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`.catch(() => [])) as any[];
   const { leadCockpitZeile } = await import("./fiaon-global-lead-post");
-  await leadCockpitZeile(karte?.firma_id ? Number(karte.firma_id) : null, "angebot", `Der Kunde hat seine abgelaufene Prüfung ${t.ref} eben selbst wieder geöffnet, reserviert bis ${bis}. Jetzt anrufen.`, sqlPool);
+  await leadCockpitZeile(karte?.firma_id ? Number(karte.firma_id) : null, "angebot", `Der Kunde hat seine abgelaufene Prüfung ${t.ref} eben selbst wieder geöffnet, reserviert bis ${bis}. ${await anrufSatz("Jetzt anrufen.", "Er ist gerade auf seiner Seite.")}`, sqlPool);
   return { status: 200, body: { ok: true, pfad: A.angebotKundenPfad(A.angebotTokenErzeugen(t.ref, bis)), bis } };
 }
 
@@ -284,10 +291,11 @@ export async function erinnerungPruefen(z: Zeile, jetzt: Date, opt: { lauf?: Lau
     if (!neu) { await loslassen(z.angebot_id, false, lauf); return stopp("Seite ließ sich nicht wieder öffnen"); }
     bis = neu; await lauf`UPDATE fiaon_pruef_erinnerung SET verlaengert_am = NOW() WHERE angebot_id = ${z.angebot_id}`;
   }
+  const angefangen = schritt === "start" ? "" : ` ${await anrufSatz("Er hat schon angefangen, jetzt anrufen lohnt sich.", "Er hat schon angefangen.", lauf)}`;
   const r = await pruefMailSenden(z, a, {
     art: wahl.art, schritt, bis, jetzt, lauf, absender, von: "Prüf-Erinnerung", satz: "Sie bekommen diese Erinnerung, weil Sie Ihre Prüfung bei FIAON Global angefragt haben.",
     mail: (e) => erinnerungMail(wahl.art, { ...e, schritt }),
-    zeile: (betreff) => `Erinnerung an die offene Prüfung ${z.angebot_ref}: „${betreff}“ (E-667).${schritt === "start" ? "" : " Er hat schon angefangen, jetzt anrufen lohnt sich."}`,
+    zeile: (betreff) => `Erinnerung an die offene Prüfung ${z.angebot_ref}: „${betreff}“ (E-667).${angefangen}`,
   });
   return { ...r, art: wahl.art };
 }

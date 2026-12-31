@@ -833,7 +833,8 @@ function zeile(r: any) {
     herkunft: herkunft.vonMara ? `von Mara${herkunft.kanal ? ` · ${herkunft.kanal}` : ""}` : (herkunft.kanal || "Verwaltung"),
     // E-397: Rot nur bei echter Frist (Katalog: frist) oder wenn Justin selbst „P1“ setzt — vorher waren 66 % „dringend“.
     prioritaet: Number(r.prioritaet || 2), dringend: auftragDringend({ art, quelle: r.quelle, prioritaet: Number(r.prioritaet || 2) }),
-    faelligAm: r.faellig_am ? String(r.faellig_am).slice(0, 10) : null,
+    // Die Datenbank liefert ein Datum als Date: String(Date) wäre „Fri Jan 08“ → „bis Invalid Date“, und jedes Speichern löschte die Frist (31.12.2026).
+    faelligAm: r.faellig_am ? (r.faellig_am instanceof Date ? berlinToday(r.faellig_am) : String(r.faellig_am).slice(0, 10)) : null,
     // E-397: Schnell-Gründe statt Pflichtsatz — ein Knopf füllt den Ergebnis-Satz.
     schnellGruende: schnellGruende(art),
     link: r.link ?? null, quelle: r.quelle, erledigtAm: r.erledigt_am ?? null, createdAt: r.created_at,

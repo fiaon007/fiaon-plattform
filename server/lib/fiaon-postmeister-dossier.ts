@@ -748,7 +748,7 @@ export async function akteLesen(personId: number | null, ref: string | null): Pr
     }),
     raten: raten.map((r) => ({
       nr: Number(r.rate_nr), betrag: eur(r.betrag_cents), status: String(r.status),
-      faellig: r.faellig_am ? `${String(r.faellig_am).slice(0, 10)} (${relativ(r.faellig_am)})` : null,
+      faellig: r.faellig_am ? `${tagBerlin(r.faellig_am)} (${relativ(r.faellig_am)})` : null,
       bezahlt: r.bezahlt_am ? relativ(r.bezahlt_am) : null,
       mahnstufe: r.mahnstufe != null ? Number(r.mahnstufe) : null,
       referenz: r.zahlungsreferenz ?? null,

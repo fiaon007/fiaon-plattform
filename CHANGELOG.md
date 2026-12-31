@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 31.12.2026 — Aufgabenliste im Chefbüro: Fristen sind wieder lesbar und bleiben beim Speichern erhalten
+- **Ausfall:** In der Liste stand bei jeder Frist „bis Invalid Date“, „Überfällig“ zeigte immer 0. Wer nur die Wichtigkeit oder den Bereich einer Aufgabe änderte, löschte dabei ihre Frist.
+- **Ursache:** Die Datenbank liefert die Frist als Datum, der Code schnitt aber den englischen Text davon ab („Fri Jan 08“). Beim Speichern kam dieser Text zurück und galt als „keine Frist“.
+- **Fix:** Die Frist kommt als Tag im Format JJJJ-MM-TT. Derselbe Fehler steckte im Vermerk zu Härtefällen und in der Akte, die Mara liest; beides ist mit behoben.
+- **Abnahme:** `scripts/pruef-aufgaben-frist.ts` mit örtlicher Datenbank durch den echten Weg (Liste lesen, Wichtigkeit ändern, Frist bleibt), vite build, tsc 183.
+- **Wo:** `server/routes/fiaon-betreiber-todo.ts`, `server/lib/fiaon-inkasso.ts`, `server/lib/fiaon-postmeister-dossier.ts`.
+
 ## 31.12.2026 — Nachtrag zu E-683: Mara hilft auf WhatsApp bei jedem Schritt der Prüfung
 - **Warum:** Wer in der Prüfung hängt, soll die Hilfe gleich im Chat bekommen, nicht erst nach einem Telefonat. In der Probe mit der echten KI (46 erfundene Fragen) fehlte bei „Welche Unterlagen?“ die Zahlung vor dem Reisepass, „Bekomme ich das sicher?“ begann zu negativ, und auf „Kann ich widerrufen?“ kam ein „Ja“.
 - **Was:** Mara kennt jetzt jeden Schritt der Seite (Code per SMS, Zahlen, Bundesstaat, Name, Karte, Kapital, Unterschrift) und die häufigsten Fragen. Widerruf, Rücktritt, Löschung von Daten, Warnungen und Referenzen gibt sie immer an einen Menschen weiter. Auf „Danke“ antwortet sie kurz und ohne Link, auf „keine Nachrichten mehr“ mit einem ruhigen Abschied. In englischen Chats heißt es „Mr/Ms“ statt „Herr/Frau“.

@@ -287,7 +287,7 @@ export async function ratenErgebnisAnwenden(
         VALUES ('aufgabe', ${rate.ref},
                 ${`Härtefall aus dem Forderungsmanagement — Rate ${rate.rate_nr} `
                   + `(${(Number(rate.betrag_cents) / 100).toFixed(2).replace(".", ",")} €, `
-                  + `Verwendungszweck ${rate.zahlungsreferenz}, fällig ${String(rate.faellig_am).slice(0, 10)}, `
+                  + `Verwendungszweck ${rate.zahlungsreferenz}, fällig ${new Date(rate.faellig_am as any).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })}, `
                   + `Mahnstufe ${rate.mahnstufe}).\n\n${n}\n\n`
                   + `Nachlass, Stundung und Storno entscheidet nur der Vorgesetzte — `
                   + `im Inkasso-Bereich gibt es diese Wege nicht.`},

@@ -96,14 +96,15 @@ export interface AblaufVorab { key: string; titel: string; text: string; /** Gil
 
 export interface AblaufBlock { nr: number; titel: string; wann: string; text?: string; schritte: AblaufSchritt[] }
 
-// ── 0 · VORHER VOM KUNDEN ────────────────────────────────────────────────────
+// ── 0 · NACH DER ZAHLUNG VOM KUNDEN ──────────────────────────────────────────
+// Justin, 31.12.2026, für jeden Kunden: Am Anfang fehlt nur die Zahlung, dann der Reisepass; alles andere erst, wenn die Gründungskosten da sind.
 export const ABLAUF_VORAB: AblaufVorab[] = [
+  { key: "v_pass", titel: "Reisepass als PDF", dokumentArt: "reisepass",
+    text: "Prüfen wir vor jeder Gründung (Reiter „Gründung bestellen“, Schritt 0 „Reisepass prüfen“). Später braucht ihn auch die ITIN (die persönliche US-Steuernummer)." },
   { key: "v_taetigkeit", titel: "Tätigkeit in einem Satz", dokumentArt: "taetigkeitsbeschreibung",
     text: "Was macht die Firma? Ein Satz reicht, z. B. „Business consulting services“. Den brauchst du für die EIN (die Steuernummer der Firma)." },
   { key: "v_einverstanden", titel: "„Einverstanden“ zur Unterschrift",
     text: "Der Kunde schreibt schriftlich „Einverstanden“: Wir dürfen den EIN-Antrag (Formular SS-4) in seinem Auftrag unterschreiben. Ohne dieses Wort unterschreibst du nichts." },
-  { key: "v_pass", titel: "Reisepass als PDF", dokumentArt: "reisepass",
-    text: "Prüfen wir vor jeder Gründung (Reiter „Gründung bestellen“, Schritt 0 „Reisepass prüfen“). Später braucht ihn auch die ITIN (die persönliche US-Steuernummer)." },
 ];
 
 /**

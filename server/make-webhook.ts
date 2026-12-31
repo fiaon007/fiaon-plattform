@@ -346,9 +346,12 @@ export async function sendMakeWebhookMitGrund(
   // für Global-Kunden durch — für eine Firmenkundin gilt mehr: Terminerinnerung und -absage, Zahlungspost und jede Vorlage
   // gehen nur von Hand (opts.manuell) an sie. Erkannt an der Adresse (fiaon-global-firma-post.ts). Bei einer Störung
   // lässt sie durch wie die Wände oben.
+  // E-693 (31.12.2026): Post ans eigene Team überspringt die Frage, und wer nur eine offene Prüfungsseite hat, bekommt die Bestätigung
+  // und die Erinnerung zu dem Gespräch, das er selbst gebucht hat (Gründe: fiaon-global-firma-post.ts).
   if (!payload.test && !opts.manuell) {
     const firmaKundin = await import("./lib/fiaon-global-firma-post")
-      .then((m) => m.firmaKundinAdresse(String(payload.email || "")))
+      .then(async (m) => !m.istTeamPost(eventType) && await m.firmaKundinAdresse(String(payload.email || ""))
+        && !(m.GESPRAECH_POST.has(eventType) && await m.nurPruefungsLead(String(payload.email || ""))))
       .catch((e) => {
         console.error(`[MAKE-WEBHOOK] '${eventType}': Firmenkundin nicht prüfbar — lasse durch:`, e instanceof Error ? e.message : e);
         return false;

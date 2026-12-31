@@ -109,6 +109,19 @@ export const AGENT_UPDATES: AgentUpdate[] = [
     ],
   },
   {
+    // E-693 (31.12.2026): Aufgaben-Mails und Terminbestätigungen kommen wieder an.
+    id: "2026-12-31-e693-aufgaben-mails",
+    date: "2026-12-31",
+    category: "Behoben",
+    title: "Aufgaben-Mails kommen wieder bei allen im Team an",
+    summary:
+      "Bei einer Person im Team kamen seit dem 17.12. keine E-Mails zu neuen Aufgaben und Rückrufen an. Das ist behoben.",
+    changes: [
+      "Jede neue Aufgabe und jeder fällige Rückruf meldet sich wieder per E-Mail.",
+      "Bucht ein Interessent mit eigener Prüfungsseite ein Gespräch, bekommt er wieder die Bestätigung und die Erinnerung.",
+    ],
+  },
+  {
     // E-690 (31.12.2026): Konto-Hilfe, jedes Feld im Antrag mit einem Klick erklärt.
     id: "2026-12-31-e690-konto-hilfe",
     date: "2026-12-31",
@@ -183,6 +196,7 @@ export const AGENT_UPDATES: AgentUpdate[] = [
       "Geht ein neuer Kunde nicht ans Telefon, bekommt er deinen Glückwunsch und den Link zur Rechnung sofort schriftlich. Und am Anfang gibt es bei jedem Kunden nur zwei offene Punkte: erst die Zahlung, dann der Reisepass.",
     changes: [
       "Wähle beim Ergebnis „Nicht erreicht“. Darunter siehst du den Text und den Knopf „Speichern, E-Mail und WhatsApp senden“. Höchstens einmal am Tag je Kunde.",
+      "Speicherst du ohne Nachricht, sagt dir die Plattform, dass der Kunde noch nichts bekommen hat. Fehlt dir der Knopf, lade die Seite einmal neu (F5).",
       "Kann die Plattform die WhatsApp nicht selbst schicken, öffnet sich WhatsApp mit dem fertigen Text. Dann drückst du dort nur noch auf Senden.",
       "Schreibt der Kunde auf WhatsApp zurück, steht seine Antwort oben in der Zeile.",
       "Offen sind am Anfang nur Zahlung und Reisepass. Alle anderen Unterlagen kommen erst, wenn die Rechnung bezahlt ist. Bitte frag vorher nach nichts anderem.",

@@ -28,6 +28,40 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Abnahme:** `scripts/pruef-lead-takt.ts` (436 grün), `scripts/pruef-e672-weitermachen.ts` (534 grün, neuer und alter Ablauf), `scripts/pruef-lead-weg.ts`, `scripts/pruef-e599-selbst-pruefung.ts`, `scripts/pruef-e683-pruefung-whatsapp.ts`, die Regeln und Sätze in `scripts/pruef-e692-lead-ohne-anruf.ts` (72 grün, jede Regel mit Gegenprobe), der ganze Weg mit Datenbank in `scripts/pruef-e692-lead-ohne-anruf-db.ts` (115 grün), `scripts/pruef-global-dialer.ts`, `scripts/pruef-e561-startansicht.ts`, tsc 183.
 - **Wo:** `shared/fiaon-lead-ohne-anruf.ts` (Regeln), `server/lib/fiaon-lead-ohne-anruf.ts` (Motor), `server/lib/fiaon-lead-anruf-aufraeumen.ts` (alte Aufgaben), `server/routes/fiaon-lead-motor.ts`, `shared/fiaon-global-dialer.ts`, `server/lib/fiaon-global-dialer.ts`, `shared/fiaon-global-start.ts`, `server/lib/fiaon-global-start.ts`, `server/routes/fiaon-firmen.ts`, `client/src/pages/agent/firmen.tsx`, `client/src/components/admin/global-anrufen/`, `server/lib/fiaon-global-termin.ts`, `server/lib/fiaon-lead-takt.ts`, `server/lib/fiaon-lead-takt-regeln.ts`, `server/lib/fiaon-global-lead-post.ts`, `server/lib/fiaon-pruef-stand.ts`, `server/lib/fiaon-pruef-erinnerung.ts`, `server/lib/fiaon-lead-dossier.ts`, `shared/fiaon-global-vertrieb.ts`, `shared/fiaon-global-einfuehrung.ts`, `client/src/pages/agent/rundgaenge.ts`, `client/src/pages/agent/rundgang-global-start.ts`, `client/src/pages/agent/rundgang-global-angebote.ts`, `client/src/pages/agent/updates-data.ts`, `client/src/components/admin/ChefLeadMotor.tsx`, Migration `149_lead_ohne_anruf.sql`.
 
+## 31.12.2026 — Aufgabenliste im Chefbüro: Fristen sind wieder lesbar und bleiben beim Speichern erhalten
+- **Ausfall:** In der Liste stand bei jeder Frist „bis Invalid Date“, „Überfällig“ zeigte immer 0. Wer nur die Wichtigkeit oder den Bereich einer Aufgabe änderte, löschte dabei ihre Frist.
+- **Ursache:** Die Datenbank liefert die Frist als Datum, der Code schnitt aber den englischen Text davon ab („Fri Jan 08“). Beim Speichern kam dieser Text zurück und galt als „keine Frist“.
+- **Fix:** Die Frist kommt als Tag im Format JJJJ-MM-TT. Derselbe Fehler steckte im Vermerk zu Härtefällen und in der Akte, die Mara liest; beides ist mit behoben.
+- **Abnahme:** `scripts/pruef-aufgaben-frist.ts` mit örtlicher Datenbank durch den echten Weg (Liste lesen, Wichtigkeit ändern, Frist bleibt), vite build, tsc 183.
+- **Wo:** `server/routes/fiaon-betreiber-todo.ts`, `server/lib/fiaon-inkasso.ts`, `server/lib/fiaon-postmeister-dossier.ts`.
+
+## 31.12.2026 — Nachtrag zu E-683: Mara hilft auf WhatsApp bei jedem Schritt der Prüfung
+- **Warum:** Wer in der Prüfung hängt, soll die Hilfe gleich im Chat bekommen, nicht erst nach einem Telefonat. In der Probe mit der echten KI (46 erfundene Fragen) fehlte bei „Welche Unterlagen?“ die Zahlung vor dem Reisepass, „Bekomme ich das sicher?“ begann zu negativ, und auf „Kann ich widerrufen?“ kam ein „Ja“.
+- **Was:** Mara kennt jetzt jeden Schritt der Seite (Code per SMS, Zahlen, Bundesstaat, Name, Karte, Kapital, Unterschrift) und die häufigsten Fragen. Widerruf, Rücktritt, Löschung von Daten, Warnungen und Referenzen gibt sie immer an einen Menschen weiter. Auf „Danke“ antwortet sie kurz und ohne Link, auf „keine Nachrichten mehr“ mit einem ruhigen Abschied. In englischen Chats heißt es „Mr/Ms“ statt „Herr/Frau“.
+- **Abnahme:** `scripts/pruef-e683-pruefung-whatsapp.ts` (mit neuen Punkten zu jedem Schritt), Probe mit der echten KI ohne Versand: 46 Antworten, keine von der Wand gehalten, vite build, tsc 183.
+- **Wo:** `shared/fiaon-mara-pruefung.ts` (`PRUEF_SCHRITTE`, `PRUEF_FRAGEN`).
+
+## 31.12.2026 — E-688 Sicherheitsnetz: Eine vergessene Nachricht geht nach 15 Minuten von selbst hinaus (Schalter, Vorgabe aus)
+- **Warum:** „Nicht erreicht“ ohne Nachricht heißt: Der Kunde weiß nicht, dass ihm jemand gratulieren wollte. Der Knopf allein reicht nicht, wenn eine alte Seite offen ist.
+- **Was:** Steht heute zuletzt „Nicht erreicht“ in der Zeile und ging dem Kunden diese Nachricht noch nie zu, schickt der Wächter (alle 5 Minuten) sie nach einer Viertelstunde im Namen der zuständigen Person: E-Mail mit Rechnung und WhatsApp, einmal je Kunde, nur in der Rufzeit. „Ohne Nachricht speichern“ gilt als Nein. Wer erreicht wurde oder bezahlt hat, bekommt nichts. Schalter `annahme_verpasst_auto` („1“ = an), Vorgabe AUS.
+- **Dazu:** Im Arbeitsablauf des Chefbüros heißt der erste Block jetzt „Nach der Zahlung vom Kunden holen“, der Reisepass steht oben. Regel für jeden Kunden: erst die Zahlung, dann der Reisepass, dann der Rest.
+- **Abnahme:** `scripts/pruef-e688-nicht-erreicht-db.ts` (44 grün, 14 neue Punkte), `pruef-e680-annahme-anruf`, `pruef-e670-anrufliste`, `pruef-global-arbeitsablauf`, vite build, tsc 183.
+- **Wo:** `server/lib/fiaon-annahme-verpasst.ts` (`verpasstNachholen`), `server/lib/fiaon-annahme-anruf.ts` (Wächter), `shared/fiaon-annahme-anruf.ts`, `server/lib/fiaon-anrufliste.ts`, `client/src/pages/agent/anrufliste.tsx`, `shared/fiaon-global-arbeitsablauf.ts`, `client/src/components/admin/ChefGlobalArbeitsablauf.tsx`.
+
+## 31.12.2026 — Nachtrag zu E-688: „Nicht erreicht“ ohne Nachricht sagt jetzt, dass der Kunde noch nichts bekommen hat
+- **Ausfall:** Alle neuen Kunden wurden zweimal nicht erreicht, und keiner bekam die Nachricht mit Glückwunsch und Rechnung.
+- **Ursache:** Der Knopf „Speichern, E-Mail und WhatsApp senden“ steht nur auf Seiten, die nach dem Einbau neu geladen wurden, und daneben liegt „Nur speichern“. Wer ohne Nachricht speicherte, las nur „Versuch es in 30 Minuten noch einmal“.
+- **Fix:** Ging heute noch nichts hinaus, sagt die Rückmeldung es deutlich und nennt den Knopf und das Neuladen (F5). Sie kommt vom Server, also auch auf einer Seite, die seit Stunden offen ist. Der leise Knopf heißt jetzt „Ohne Nachricht speichern“. Längere Rückmeldungen im Office bleiben so lange stehen, wie man zum Lesen braucht.
+- **Abnahme:** `scripts/pruef-e688-nicht-erreicht-db.ts` (30 grün, vier neue Punkte), `pruef-e680-annahme-anruf` 44, `pruef-e670-anrufliste` 37, vite build, tsc 183.
+- **Wo:** `server/lib/fiaon-annahme-verpasst.ts` (`verpasstFehltSatz`), `server/lib/fiaon-anrufliste.ts`, `client/src/pages/agent/anrufliste.tsx`, `client/src/pages/agent/OfficeNeuRahmen.tsx`.
+
+## 31.12.2026 — E-693: Aufgaben-Mails kommen beim Team wieder an, Terminbestätigungen auch bei Leads mit Prüfungsseite
+- **Ausfall:** Eine Person im Team bekam seit dem 17.12. keine E-Mail zu neuen Aufgaben und Rückrufen mehr. Außerdem bekam ein Lead mit eigener Prüfungsseite keine Bestätigung und keine Erinnerung, wenn er selbst ein Gespräch gebucht hatte.
+- **Ursache:** Die Wand E-301 („keine automatische Mail an die Kundin eines Firmenangebots“) erkennt die Kundin an der Adresse. Die Team-Adresse stand auf einer Test-Prüfungsseite und galt damit als Kundin. Und seit jeder Lead eine Prüfungsseite hat, galt auch jeder Lead als Kundin.
+- **Fix:** Post, die nur ans Team geht (`istTeamPost`), überspringt die Frage. Bestätigung, Erinnerung und Absage eines Gesprächs gehen an Leads, die nur eine offene oder abgelaufene Prüfungsseite haben (`nurPruefungsLead`). Eingereicht, angenommen, Firmenangebot oder Akte: weiter nur von Hand. Kundenpost an eine Team-Adresse bleibt gesperrt.
+- **Abnahme:** `scripts/pruef-e693-team-post.ts` (36 grün, mit Gegenproben), vite build, tsc 183.
+- **Wo:** `server/lib/fiaon-global-firma-post.ts`, `server/make-webhook.ts`.
+
 ## 31.12.2026 — E-690: Konto-Hilfe, jedes Feld im Antrag für US-Konto und Kreditkarte mit einem Klick erklärt
 - **Ausfall:** Blieb ein Kunde im englischen Antrag für das US-Konto oder die Kreditkarte an einem Feld hängen, musste das Team die Erklärung jedes Mal selbst suchen, übersetzen und tippen. Die häufigste Verwechslung waren die zwei Adressen: Firma und Person.
 - **Ursache:** Die Plattform schickte nur die E-Mail mit Link und Firmendaten (E-606). Was in den einzelnen Feldern gemeint ist, stand nirgends.

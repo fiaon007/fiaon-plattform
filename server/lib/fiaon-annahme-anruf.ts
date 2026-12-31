@@ -181,10 +181,10 @@ export async function annahmeGruppe(t: { id: number; ref: string }, keine: boole
 }
 
 // ── 4. Der Wächter ───────────────────────────────────────────────────────────
-export interface AnnahmeWaechterErgebnis { angelegt: number; erinnert: number; gemeldet: number; geschlossen: number; uebergeben: number }
+export interface AnnahmeWaechterErgebnis { angelegt: number; erinnert: number; gemeldet: number; geschlossen: number; uebergeben: number; nachgeholt: number }
 let laeuft = false;
 export async function annahmeWaechter(jetzt = new Date()): Promise<AnnahmeWaechterErgebnis> {
-  const erg: AnnahmeWaechterErgebnis = { angelegt: 0, erinnert: 0, gemeldet: 0, geschlossen: 0, uebergeben: 0 };
+  const erg: AnnahmeWaechterErgebnis = { angelegt: 0, erinnert: 0, gemeldet: 0, geschlossen: 0, uebergeben: 0, nachgeholt: 0 };
   if (laeuft) return erg;
   laeuft = true;
   try {
@@ -235,6 +235,7 @@ export async function annahmeWaechter(jetzt = new Date()): Promise<AnnahmeWaecht
       }
     }
     erg.uebergeben = await kontoUebergaben(jetzt);
+    erg.nachgeholt = await import("./fiaon-annahme-verpasst").then((m) => m.verpasstNachholen(jetzt)).catch((e) => { console.error("[ANNAHME-ANRUF] Nachricht nachholen:", String(e).slice(0, 200)); return 0; });
     return erg;
   } finally { laeuft = false; }
 }

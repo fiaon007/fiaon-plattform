@@ -95,6 +95,20 @@ const ALLG = M.PRUEF_ALLGEMEIN;
 ok(/noch keine eigene Prüfungsseite/.test(auftrag({ pruefung: ALLG })) && /beginnt mit der Prüfung|mit der Prüfung beginnt/.test(auftrag({ pruefung: ALLG })) && !/undefined|reserviert bis\s*\./.test(auftrag({ pruefung: ALLG })), "ohne eigene Seite: der Auftrag führt an den Anfang der Prüfung");
 ok(/Möchte er sprechen, frag zuerst, bei welcher Frage er Hilfe braucht/.test(auftrag()), "Gespräch nur, wenn er wirklich Hilfe braucht");
 ok(/Nenne Honorare nur, wenn er danach fragt/.test(auftrag()), "Preise nie von sich aus");
+// ── 4c. Hilfe bei jedem Schritt und feste Antworten auf die häufigsten Fragen (Probe mit der echten KI, 31.12.2026) ──
+{
+  const P = await import("../shared/fiaon-pruef-phasen"), a = auftrag(), ein = auftrag({ pruefung: { ...LAGE, stand: "eingereicht" } });
+  for (const w of ["Person", "Handynummer", "Vorhaben", "Zahlen", "Bundesstaat", "Name der Gesellschaft", "Konto und Karte", "Kapital", "Unterschrift"]) ok(new RegExp(`· ${w}:`).test(a), `Hilfe zum Schritt „${w}“`);
+  ok(/HILFE BEI JEDEM SCHRITT/.test(a) && !/HILFE BEI JEDEM SCHRITT/.test(ein) && /HÄUFIGE FRAGEN/.test(ein), "Schritt-Hilfe nur, solange die Prüfung offen ist");
+  ok(P.PRUEF_STAATEN.every((x) => a.includes(`${x.name} passt für ${x.fuer}`)) && P.PRUEF_UMSATZ.some((x) => x.text === "Noch kein Umsatz"), "Bundesstaaten und „Noch kein Umsatz“ wie auf der Seite");
+  for (const [knopf, w] of [[P.PRUEF_TEXTE.handy.ohne, "Weiter ohne Code"], [P.PRUEF_TEXTE.unterschrift.lesen, "Vertrag lesen"]] as const) ok(knopf.includes(w) && a.includes(w), `Knopf „${w}“ heißt auf der Seite genauso`);
+  ok(/Nenn den Reisepass nie ohne die Zahlung davor/.test(a), "Unterlagen: erst die Zahlung, dann der Reisepass");
+  ok(/Fang nie mit dem an, was du nicht versprechen kannst/.test(a) && /Sag nie, dass die Annahme etwas kostet/.test(a), "Kapital und Kosten: ruhiger Anfang");
+  ok(/Widerrufen, zurücktreten, kündigen/.test(a) && /kein Ja und kein Nein/.test(a) && /dass wir sie löschen/.test(a) && /Warnung, ein Artikel/.test(a), "Widerruf, Daten, Warnungen: immer an einen Menschen");
+  ok(/Nenn keine Zahlen und keine Beispiele, behaupte nichts/.test(a), "Referenzen: nichts behaupten");
+  ok(M.anredeEnglisch("Herr Muster") === "Mr Muster" && M.anredeEnglisch("Frau Dr. Muster") === "Dr Muster" && M.anredeEnglisch("Frau Muster") === "Ms Muster" && M.anredeEnglisch(null) === null && /Anrede: Mr Muster/.test(auftrag({ englisch: true })), "englischer Chat: Mr/Ms statt Herr/Frau");
+  for (const t of ["Verstanden, wir schreiben Ihnen nicht mehr. Alles Gute für Sie.", "Tippen Sie auf den blauen Knopf unter den Fragen. Ist er blass, fehlt noch eine Angabe.", "Für die Prüfung brauchen Sie keine Unterlagen. Nach der Annahme kommt zuerst die Zahlung, danach laden Sie Ihren Reisepass im Kundenbereich hoch.", "Wenn Sie auch Kunden in den USA gewinnen möchten, passt Florida am besten. Unser Team sitzt in Miami."]) ok(!wand(t).length, `Wand lässt die neue Antwort durch: ${wand(t).join(" · ")} ← ${t.slice(0, 50)}`);
+}
 ok(/erst die Zahlung, danach den Reisepass/.test(auftrag()) && /Alles Weitere fragen wir erst danach ab/.test(auftrag()), "nach der Annahme: erst Zahlung, dann Reisepass, sonst nichts");
 for (const e of [false, true]) { ok(M.satzErstPruefung(LAGE, e).includes(LAGE.link) && !wand(M.satzErstPruefung({ ...LAGE, link: M.PRUEF_LINK_MARKE }, e)).length, `alter Termin-Knopf → erst die Prüfung (${e ? "en" : "de"})`); ok(!/ bis \.|undefined/.test(M.satzPruefRueckfall(ALLG, e)) && M.satzPruefRueckfall(ALLG, e).includes(ALLG.link), `Rückfallsatz ohne eigene Seite (${e ? "en" : "de"})`); }
 const MBS = await import("../shared/fiaon-mara-business");

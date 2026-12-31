@@ -177,6 +177,11 @@ export const ANNAHME_GRUPPE_KEINE = "Gruppe: Kunde möchte keine WhatsApp-Gruppe
 export const VERPASST_MAIL_VORNE = "Mail: Glückwunsch und Rechnung gesendet";
 export const VERPASST_WA_VORNE = "WhatsApp: Glückwunsch und Rechnung";
 export const VERPASST_VORLAGE = "fiaon_gl_annahme_verpasst";
+/** Wer „Ohne Nachricht speichern“ drückt, will keine Nachricht: Dann schickt auch die Plattform keine. */
+export const VERPASST_OHNE = "Nachricht: bewusst keine geschickt.";
+/** Das Sicherheitsnetz: „1“ = eine vergessene Nachricht geht nach einer Viertelstunde von selbst hinaus, einmal je Kunde. Vorgabe AUS. */
+export const VERPASST_AUTO_SCHALTER = "annahme_verpasst_auto";
+export const VERPASST_AUTO_MINUTEN = 15;
 /** „einen guten Rutsch ins neue Jahr“ (27.–31.12.), „ein gutes neues Jahr“ (1.–10.1.), Freitag „ein schönes Wochenende“, sonst „einen schönen Tag“. */
 export function verpasstWunsch(jetzt: Date): string {
   const b = berlin(jetzt); const mt = b.iso.slice(5);

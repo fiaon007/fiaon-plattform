@@ -31,6 +31,9 @@ const MeldungCtx = createContext<(text: string, art?: MeldungArt) => void>(() =>
 /** Eine Meldung, die immer im Bild steht — egal, wohin gescrollt ist (neuer Rahmen und — seit E-567 — auch die alte Ansicht). */
 export const useMeldung = () => useContext(MeldungCtx);
 
+/** Ein Satz bleibt 4,2 Sekunden stehen, ein Fehler 7. Längere Meldungen so lange, wie man zum Lesen braucht (höchstens 14). */
+const lesezeit = (text: string, art: MeldungArt): number => Math.min(14_000, Math.max(art === "fehler" ? 7000 : 4200, text.length * 55));
+
 /** E-567: Meldungen auch in der ALTEN Ansicht. Umgebaute Räume melden über useMeldung(); ohne Anbieter blieb dort jede
  *  Meldung unsichtbar (die Bau-Prüfer haben es gefunden — viele Privat-Mitarbeiter arbeiten in der alten Ansicht). */
 export function MeldungAnbieter({ children }: { children: ReactNode }) {
@@ -43,7 +46,7 @@ export function MeldungAnbieter({ children }: { children: ReactNode }) {
   const melden = useCallback((text: string, art: MeldungArt = "gut") => {
     const id = naechste.current++;
     setMeldungen((l) => [...(art === "gut" ? l.filter((m) => m.art !== "fehler") : l).slice(-2), { id, text, art, geht: false }]);
-    window.setTimeout(() => schliessen(id), art === "fehler" ? 7000 : 4200);
+    window.setTimeout(() => schliessen(id), lesezeit(text, art));
   }, [schliessen]);
   return <MeldungCtx.Provider value={melden}>{children}<Meldungen liste={meldungen} schliessen={schliessen} /></MeldungCtx.Provider>;
 }
@@ -158,7 +161,7 @@ export function NeuRahmen(p: NeuRahmenProps) {
   const melden = useCallback((text: string, art: MeldungArt = "gut") => {
     const id = naechste.current++;
     setMeldungen((l) => [...(art === "gut" ? l.filter((m) => m.art !== "fehler") : l).slice(-2), { id, text, art, geht: false }]);
-    window.setTimeout(() => schliessen(id), art === "fehler" ? 7000 : 4200);
+    window.setTimeout(() => schliessen(id), lesezeit(text, art));
   }, [schliessen]);
 
   // Rundgang-Knopf und andere Teile werden außerhalb des Rahmens gezeichnet (Portal) — die Klasse am body gibt ihnen den Stil.

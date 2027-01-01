@@ -13,6 +13,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Richtiggestellt:** `/antrag` führt seit dem 05.10.2026 neue Besucher auf den neuen Antrag (`/antrag-neu`, Anteil 100 Prozent). Der Eintrag zu Teil 2 nannte ihn „noch nicht geschaltet“.
 - **Wo:** Listen und Namen `shared/fiaon-seo-seiten.ts` (`WEGE_ZUSATZ`, `weiterNamen`), Anzeige `client/src/components/site/privat/Weiterlesen.tsx`, Stil `client/src/styles/privat-seiten.css`, Antrag `client/src/pages/antrag-neu/antrag-neu.css`.
 
+## 01.01.2027 — E-700 (Nachtrag): Ein Thema weniger im Plan der Beitrags-Automatik
+- **Ausfall:** Der Prüfstand `pruef-redaktion-lenkung` stand auf main auf 1 rot. Auf der Website war nichts falsch.
+- **Ursache:** Im Themenplan stand noch ein Beitrag zum „Certificate of Good Standing“. Genau das beantwortet seit heute die feste Seite `/business/wissen/handelsregister-usa`. Geschrieben hätte die Automatik ihn nicht, denn Themen mit fester Seite überspringt sie.
+- **Fix:** Das Thema ist aus dem Plan gestrichen, 16 Themen bleiben. Dazu die Adresse der englischen E-Rechnungs-Seite in diesem Änderungsbuch berichtigt.
+- **Abnahme:** `pruef-redaktion-lenkung` 73 geprüft, 0 rot.
+- **Wo:** `server/lib/fiaon-redaktion-lenkung.ts`.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 3b): Ein echtes Gesicht, weniger Etiketten, ruhige Beiträge (Vorschau)
 - **Warum:** In der Mitte des Sterns saß ein Platzhalter-Männchen, die Kachel „Ihr Ansprechpartner“ zeigte im Wechsel kleine runde Köpfe, über elf Überschriften stand ein kleines Etikett, das die Überschrift nur wiederholte. Genau solche Wiederholungen lesen Besucher als Baukasten.
 - **Was:** Die Kachel zeigt den Ansprechpartner jetzt groß, als ruhiges Schwarz-Weiß-Porträt aus einem echten Foto (nur zugeschnitten und getönt, nichts am Gesicht verändert). Dasselbe Gesicht sitzt in der Mitte des Sterns. Die Vertrags-Kachel beginnt mit einer klaren ersten Zeile. Elf Etiketten sind weg, geblieben sind die, die etwas Eigenes sagen („Ab 1 Mio. US-Dollar“, „Ab dem zweiten Jahr“, „FIAON auf Instagram“).
@@ -33,6 +40,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Fix:** Die Lichter rechnet jetzt ein Helfer neben der Seite (Web Worker). Kann ein Browser das nicht, rechnet die Seite wie bisher selbst. Küstenpunkte, die man nicht unterscheiden kann, fallen weg, und das Zeichnen gibt dem Browser öfter Luft.
 - **Wo:** `client/src/components/site/global/bogen/` (neu: `lichter-helfer.ts`, `lichter-laden.ts`, `lichter-packen.ts`), `etappen.ts`.
 - **Abnahme:** Ganze Seite am echten Grafikchip mit vierfach gebremstem Prozessor durchgescrollt: kein Hänger, jedes Bild 17 Tausendstelsekunden. Die Erde sieht aus wie vorher.
+
 ## 01.01.2027 — E-699 (Nachtrag): Die Website öffnet sich wieder auf älteren iPhones
 - **Ausfall:** Auf iPhones mit iOS vor 16.4 (zum Beispiel iPhone 6s, 7 und SE der ersten Reihe) blieben `/start`, `/antrag` und `/login` seit dem 13.11.2026 leer. Alle anderen Seiten zeigten nur den nackten Vorab-Text ohne Gestaltung und ohne Knöpfe mit Funktion.
 - **Ursache:** Ein einziges Suchmuster mit „Rückblick“ (`(?<=…)`) in der Haupt-Datei. Safari kennt es erst seit iOS 16.4 und bricht beim Laden ab. Zwölf weitere Stellen hätten einzelne Seiten getroffen (Startseite, Unterseiten von FIAON Global, Ratgeber, Mandatsbereich).
@@ -104,7 +112,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Ausfall:** Auf den Seiten zu den Bundesstaaten 2027 stand, Pennsylvania löse eine LLC sechs Monate nach der Frist auf.
 - **Ursache:** Der Hinweis der Behörde war verkürzt gelesen. Das Gesetz (15 Pa.C.S. §§ 381 bis 383) sagt: Nach sechs Monaten darf das Verfahren beginnen, nach dem Brief der Behörde bleiben 60 Tage, eine Wiedereintragung ist möglich.
 - **Fix:** Vier Sätze je Sprache berichtigt, das Gesetz steht jetzt bei den Quellen. Wo: `/business/wissen/us-bundesstaaten-2027`, `/en/business/knowledge/us-state-changes-2027`.
-- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing`.
+- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing-us-company`.
 - **Titel:** Sechs Privat-Ratgeber hatten Titel über 60 Zeichen, die Google abschneidet. Sie sind jetzt kürzer, das Suchwort steht vorn.
 
 ## 01.01.2027 — E-700 (Teil A): Suche bei Google, die schnellen Hebel

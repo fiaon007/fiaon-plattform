@@ -5,6 +5,11 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-700 (Ratgeber, Nachtrag): Pennsylvania löst Firmen nicht von selbst auf
+- **Ausfall:** Auf den Seiten zu den Bundesstaaten 2027 stand, Pennsylvania löse eine LLC sechs Monate nach der Frist auf.
+- **Ursache:** Der Hinweis der Behörde war verkürzt gelesen. Das Gesetz (15 Pa.C.S. §§ 381 bis 383) sagt: Nach sechs Monaten darf das Verfahren beginnen, nach dem Brief der Behörde bleiben 60 Tage, eine Wiedereintragung ist möglich.
+- **Fix:** Vier Sätze je Sprache berichtigt, das Gesetz steht jetzt bei den Quellen. Wo: `/business/wissen/us-bundesstaaten-2027`, `/en/business/knowledge/us-state-changes-2027`.
+
 ## 01.01.2027 — E-700 (Ratgeber, Teil 3): 30 Privat-Ratgeber gestärkt, Fristen richtiggestellt, vier Doppel zusammengelegt
 - **Ausfall 1 (falsche Angaben):** Viele Beiträge und Seiten schrieben, die 18-Monats-Frist der SCHUFA gelte „seit 2024“ und nur für neue Einträge, und die Sechs-Monats-Frist nach der Restschuldbefreiung komme vom Bundesgerichtshof. Richtig ist: seit dem 1. Januar 2025, auch für ältere Einträge, und der Europäische Gerichtshof hat am 7. Dezember 2023 entschieden. Auch „offene Forderungen haben keine Frist“ stimmte nicht (drei Jahre ab der Meldung, jede neue Meldung startet neu).
 - **Ausfall 2 (Rechner):** Der Fristen-Checker auf `/eintrag-verjaehrung` rechnete die 18 Monate ab der Meldung statt ab der Zahlung und nannte damit ein zu frühes Datum. Er fragt jetzt nach dem Datum der Zahlung.

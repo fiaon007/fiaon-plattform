@@ -60,7 +60,7 @@ export const SEITE: GlobalSeite = {
   kennung: "FG · 60",
   auge: "Wissen · Steuernummern USA",
   h1: "Die US-Steuernummer.",
-  h1b: "EIN, ITIN oder SSN — welche Sie brauchen.",
+  h1b: "EIN, ITIN oder SSN: welche Sie brauchen.",
   lead: "Die US-Steuernummer heißt bei der US-Steuerbehörde IRS Taxpayer Identification Number, kurz TIN. Auch wer von der amerikanischen Steuernummer oder US-Steuer-ID spricht, meint sie. Für Gründer gibt es sie in drei Formen: die EIN für die Gesellschaft, die ITIN für Personen ohne Anspruch auf eine Sozialversicherungsnummer und die SSN selbst. Welche passt, hängt davon ab, wer die Nummer trägt und wofür. Der Prüfer auf dieser Seite führt zur passenden Nummer und gleicht eine EIN-Vorwahl mit der amtlichen Liste ab.",
   ziffern: [
     { wert: "5 Arten", label: "von Steuernummern kennt die IRS: SSN, EIN, ITIN, ATIN und PTIN" },

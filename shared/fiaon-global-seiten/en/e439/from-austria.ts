@@ -136,7 +136,7 @@ export const SEITE: GlobalSeite = {
       ],
     },
     {
-      typ: "text", id: "geschaeftsleitung", h2: "The place of management — where tax liability arises",
+      typ: "text", id: "geschaeftsleitung", h2: "The place of management: where tax liability arises",
       absaetze: [
         "Under section 27(2) of the Austrian Federal Fiscal Code (BAO), the place of management is the place where the centre of the overall business management is located — where the important decisions are made. Corporate bodies with their management or registered office in Austria are subject to unlimited tax liability, on all their Austrian and foreign income (section 1(2) of the Austrian Corporate Income Tax Act, KStG). Foreign legal entities that are comparable to an Austrian legal person under private law also count as corporate bodies. Corporate income tax is 23 per cent (section 22(1) KStG); in the version that applies from 1 January 2028, the rate rises to 24 per cent for the part of income above €1 million.",
         "The double taxation treaty between Austria and the US, signed on 31 May 1996 and in force since 1 February 1998, assigns a company that counts as resident in both states to the state under whose law it was formed (Article 4(3)). That does not leave Austria out: under the treaty, the term permanent establishment includes in particular a place of management (Article 5(2)), and Austria may tax profits attributable to a permanent establishment in Austria (Article 7(1)). If the LLC is transparent for tax purposes in the US, the treaty determines its residence as it would for a partnership — by reference to its members (memorandum of understanding on Article 4).",

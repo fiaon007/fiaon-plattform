@@ -58,6 +58,16 @@
 // schwebt EIN gläserner Gegenstand. Ersetzt ist nur der überall gleiche Schmuck (Ring und zwei Scheiben); die Lichter, die Überschrift Wort für
 // Wort und der Winkel bleiben. Karteikarte und Kennziffern stehen nicht mehr im ersten Bild, sondern als Glasplatte „Auf einen Blick“ direkt nach
 // „Kurz beantwortet“ (BlickPlatte.tsx) — kein Wort fällt weg, und kein Betrag steht mehr vor dem ersten Satz.
+//
+// ── E-699 (01.01.2027): RUHIGER UND HOCHWERTIGER ───────────────────────────────
+// Justin: „jede Seite perfekt … nichts mehr nach KI“. Gemessen: 24 bis 36 Schriftgrößen, 15 bis 26 Schatten und 9 bis 17 Radien je Seite,
+// Karten in Karten in Karten, jede Kapitelnummer dreimal (klein, als Geisterziffer und im Verzeichnis). Jetzt:
+//   · Ein Maßblatt für alle Unterseiten (styles/unterseiten-haus.css, trägt id="blatt"), dieselben Werte wie die Startseite.
+//   · Kapitel stehen offen auf dem Grund, ohne Nummern; eine Fläche trägt nur, was ein Gegenstand ist. Der Weg, Tabellen, Karten, Für und
+//     Wider und das Mandat nutzen die ganze Breite (istBreit), der Lesetext behält seine gute Zeilenlänge.
+//   · Das Verzeichnis ist reine Schrift mit einer gleitenden Marke; die zwei Knöpfe stehen dort nicht ein viertes Mal.
+//   · Der Schluss ist der eine große Moment: derselbe Flug wie im Kopf, bei Nacht (components/site/global-seite/Nachtflug.tsx).
+//   · Bewegt werden Überschriften und Flächen mit dem Bildlauf, nie der Lesetext — beim schnellen Scrollen bleibt nichts leer.
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dunkel, Auf, Fragen } from "@/components/site/DunkleBuehne";
@@ -65,7 +75,7 @@ import GlobalSchlagzeilen from "@/components/site/GlobalSchlagzeilen";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { ankerAnsteuern } from "@/components/site/global/anker";
 // E-533 (25.11.2026): Kino-Glas — Kino-Einstieg der Bühne, Überschrift Wort für Wort, Licht unter dem Zeiger, Tiefe beim Scrollen.
-import { KinoBuehne, KinoWorte, kinoWortZahl, useGlasZeiger, useKinoEinstieg } from "@/components/site/global/KinoGlas";
+import { KinoWorte, kinoWortZahl, useKinoEinstieg } from "@/components/site/global/KinoGlas";
 // E-542 Bau-3: der Auftakt der Seite (Karte hinter dem Kopf, Gegenstand rechts) und die Platte „Auf einen Blick“.
 import { Auftakt, AuftaktPlatz } from "@/components/site/global/auftakt/Auftakt";
 import { useAuftakt } from "@/components/site/global/auftakt/useAuftakt";
@@ -78,10 +88,12 @@ import StaatenKarte from "@/components/site/global-seite/StaatenKarte";
 import EinbettenKarte from "@/components/site/global-seite/EinbettenKarte";
 import { staatAusPfad } from "@shared/fiaon-global-seiten/us-staaten/liste";
 import GlobalVertrauen from "@/components/site/global/GlobalVertrauen";
+import Nachtflug from "@/components/site/global-seite/Nachtflug";
+import { nachtPlan } from "@/components/site/global-seite/nachtflug/ziele";
 import SeitenWeg from "@/components/site/global-seite/SeitenWeg";
 import GespraechKarte from "@/components/site/global-seite/GespraechKarte";
 import TeamLeiste from "@/components/site/global-seite/TeamLeiste";
-import { OrteKarte, RollenDreieck } from "@/components/site/global-seite/SeitenBausteine";
+import { OrteKarte } from "@/components/site/global-seite/SeitenBausteine";
 import NotFound from "@/pages/not-found";
 import { GLOBAL_WOERTER } from "@/i18n/global";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
@@ -106,6 +118,7 @@ import { VerkaufKarte } from "@/components/site/global/VerkaufProdukt";
 // Geschützte Umbrüche (E-542 Nachtrag 1): Ein Betrag bleibt bei seiner Einheit („2.799 €“, „100 $“, „1 Mio. US-Dollar“), „US-LLC“ ab Tablet-Breite zusammen.
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import { ohneBindestrichBruch } from "@/components/site/global/Wortbruch";
+import { feinstrichIn } from "@/lib/feinstrich";
 import VerkaufKonfigurator from "@/components/site/global/VerkaufKonfigurator";
 import { verkaufPfad } from "@shared/fiaon-global-verkauf";
 import "@/styles/global-tokens.css";
@@ -115,11 +128,10 @@ import "@/styles/global-grafik.css";
 import "@/styles/global-apple.css";
 import { Pfeil } from "@/components/site/global-seite/Pfeil";
 import "@/styles/global-kino.css";
+import "@/styles/unterseiten-haus.css";
 
 // E-629: Die zwölf Rechner laden erst auf einer Seite, die einen zeigt.
 const Werkzeug = lazy(() => import("@/components/site/global-seite/Werkzeug"));
-
-const ROEMISCH = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
 
 // E-530 (25.11.2026): Der Pfeil steht in einer eigenen kleinen Datei — die Anzeigen-Landingpage holt ihn von dort, ohne diesen
 // Chunk (Register + Werkzeuge) zu laden. Hier bleibt er für die Seite selbst und als Weitergabe für ältere Importe.
@@ -325,15 +337,17 @@ export interface SeitenZusatz {
 
 /** Wörter der Vorlage, die keine festen Sätze sind (deutsch und englisch — die Wortwand liest sie hier). */
 const VORLAGE_WORT = {
-  de: { lesezeit: (min: number) => `Lesezeit: ${min} ${min === 1 ? "Minute" : "Minuten"}`, nachOben: "Nach oben", honorar: "Honorar", weiter: "Weiter zum Inhalt" },
-  en: { lesezeit: (min: number) => `Reading time: ${min} ${min === 1 ? "minute" : "minutes"}`, nachOben: "Back to top", honorar: "Fees", weiter: "Continue to the content" },
+  de: { lesezeit: (min: number) => `Lesezeit: ${min} ${min === 1 ? "Minute" : "Minuten"}` },
+  en: { lesezeit: (min: number) => `Reading time: ${min} ${min === 1 ? "minute" : "minutes"}` },
 } as const;
 
-function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redaktionLand?: string; zusatz?: SeitenZusatz; redaktion?: { verwandt: RedaktionsEintrag[] } }) {
+function Seite({ s: roh, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redaktionLand?: string; zusatz?: SeitenZusatz; redaktion?: { verwandt: RedaktionsEintrag[] } }) {
+  // E-699: Die Quellen in shared/ tragen den langen Strich, die Website setzt den kurzen (lib/feinstrich.ts).
+  const s = useMemo(() => feinstrichIn(roh), [roh]);
   const sp = globalSprache(s);
-  const t = GLOBAL_WOERTER[sp];
-  const u = GLOBAL_SEITE_WOERTER[sp];
-  const w = GLOBAL_SEITE_WORTE[sp];
+  const t = feinstrichIn(GLOBAL_WOERTER[sp]);
+  const u = feinstrichIn(GLOBAL_SEITE_WOERTER[sp]);
+  const w = feinstrichIn(GLOBAL_SEITE_WORTE[sp]);
   const v = VORLAGE_WORT[sp];
   // Das Land der Seite: „AT“ und „CH“ für die beiden Länderseiten, sonst „DE“ (Leitfaden 5.12).
   const land = satzLand(s.pfad);
@@ -388,26 +402,21 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
       ...(verwandt ? [{ id: "redaktion-verwandt", titel: rw.verwandt }] : []),
     ];
   }, [s, mitAktuell, aktuell.length, firmenbonitaet.length, themaBlock, verwandt, rw]);
-  const nummer = useMemo(() => {
-    const m = new Map<string, string>();
-    let n = 0;
-    for (const e of inhalt) if (e.id !== "kurz") m.set(e.id, ROEMISCH[n++] ?? String(n));
-    return m;
-  }, [inhalt]);
   const aktiv = useScrollspy(inhalt.map((e) => e.id));
   const fortschritt = useRef<HTMLSpanElement>(null);
   const kopf = useRef<HTMLElement>(null);
   const text = useRef<HTMLElement>(null);
   const verzeichnis = useRef<HTMLOListElement>(null);
-  const wurzel = useRef<HTMLDivElement>(null);
+  const ende = useRef<HTMLDivElement>(null);
   useEinmalSichtbar(kopf, 0.1);
-  // E-533: Die Bühne baut sich nach dem Ladebildschirm auf; Glas folgt dem Zeiger (nur Maus und Trackpad).
+  // E-533: Die Bühne baut sich nach dem Ladebildschirm auf.
   useKinoEinstieg(kopf);
   // E-542 Bau-3: Der Auftakt beginnt im selben Augenblick wie der Kino-Einstieg — darum erst nach ihm rufen.
   const auftaktSteuer = useAuftakt(kopf);
   // null = die Seite läuft sonst über die Startseite (/business/privatpersonen) — dann bleibt der Kopf wie vor E-542.
   const auftakt = useMemo(() => auftaktPlan(s, redaktionLand), [s, redaktionLand]);
-  useGlasZeiger(wurzel);
+  // E-699: Der Schluss zeigt denselben Flug wie der Kopf, bei Nacht.
+  const nacht = useMemo(() => nachtPlan(s.pfad, sp, auftakt?.szene ?? null), [s.pfad, sp, auftakt]);
   // Die neue Kopfzeile der Unterseiten (drei Fassungen zur Wahl, Justin 25.11.).
   const [leiste, setLeiste] = useState(false);
   // 06.10.2026 (E-293): Der Kalender lädt erst auf Wunsch — oder sofort, wenn jemand mit #gespraech ankommt.
@@ -425,9 +434,11 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
       const max = Math.max(1, h.scrollHeight - window.innerHeight);
       fortschritt.current?.style.setProperty("--fd-p", String(Math.min(1, window.scrollY / max)));
       // Die Handlungsleiste am Handy weicht, solange das Erstgespräch im Bild steht — sie läge sonst über Kalender und Formular.
+      // E-699: Auch im Schluss und im Fuß weicht sie, dort stehen dieselben zwei Wege schon im Bild.
       const g = document.getElementById("gespraech")?.getBoundingClientRect();
       const imGespraech = !!g && g.top < window.innerHeight * 0.75 && g.bottom > window.innerHeight * 0.35;
-      setLeiste(window.scrollY > 560 && !imGespraech);
+      const imSchluss = (ende.current?.getBoundingClientRect().top ?? Infinity) < window.innerHeight * 0.6;
+      setLeiste(window.scrollY > 560 && !imGespraech && !imSchluss);
     };
     const hash = () => { if (window.location.hash === "#gespraech") setGespraechOffen(true); };
     neu();
@@ -472,23 +483,31 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
   // Steht der Honorarrechner auf der Seite, ist ER die eine dunkle Fläche — das Schlussband bleibt dann hell.
   const mitRechner = s.bloecke.some((b) => b.typ === "finder");
   /** Die zwei Knöpfe einer Stelle: die Haupt-Handlung voll, das Gespräch hell — in Österreich nur das Gespräch. */
-  const knoepfe = (pfeil = true) => (nurGespraech
-    ? <a className="fg-knopf" href="#gespraech" onClick={zumGespraech}>{gespraechWort}{pfeil && <Pfeil />}</a>
+  const knoepfe = () => (nurGespraech
+    ? <a className="fg-knopf" href="#gespraech" onClick={zumGespraech}>{gespraechWort}<Pfeil /></a>
     : (
       <>
-        <a className="fg-knopf" href={beauftragen} onClick={klickBeauftragen}>{angebotWort}{pfeil && <Pfeil />}</a>
+        <a className="fg-knopf" href={beauftragen} onClick={klickBeauftragen}>{angebotWort}<Pfeil /></a>
         <a className="fg-knopf hell" href="#gespraech" onClick={zumGespraech}>{gespraechWort}</a>
       </>
     ));
 
+  const schluss = (
+    <>
+      <h2 className="fg-h2">{s.schluss?.a ?? t.schlussA}<em>{s.schluss?.b ?? t.schlussB}</em></h2>
+      {/* Österreich: Der allgemeine Schluss-Satz nennt das Angebot — dort steht nur der eine Satz S17 (Leitfaden 5.12). */}
+      <p className="fg-lead">{s.schluss?.text ?? (land === "AT" ? satz("S17", sp, "AT") : t.schlussText)}</p>
+      <div className="fg-knoepfe">{knoepfe()}</div>
+    </>
+  );
+
   return (
     <Dunkel seite="business" titel={s.seo.titel} beschreibung={s.seo.beschreibung} sprache={sp}>
-      <div ref={wurzel} className="fg fd kino" data-land={land}>
+      <div id="blatt" className="fg fd kino" data-land={land}>
         <div className="fd-fortschritt" aria-hidden="true"><i ref={fortschritt as any} /></div>
 
         {/* ── Kopf ───────────────────────────────────────────────────────── */}
         <header ref={kopf} className={auftakt ? "fd-kopf neu at" : "fd-kopf neu"}>
-          <KinoBuehne ring={!auftakt} scheiben={!auftakt} />
           {auftakt && <Auftakt szene={auftakt.szene} sp={sp} kopf={kopf} steuer={auftaktSteuer} />}
           <div className="fg-rahmen fd-kopf-raster">
             <Auf>
@@ -500,7 +519,6 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
                   ))}
                 </ol>
               </nav>
-              <span className="fg-auge">{s.auge}</span>
               {/* E-533: Wort für Wort (KinoWorte) — der Satz bleibt Zeichen für Zeichen derselbe. Ein Wort ist ein Inline-Block:
                   Bindestrich-Wörter bleiben dadurch ganz zusammen, wie vorher mit ohneBindestrichBruch. */}
               <h1 className="fg-h1 fd-h1"><span className="kn-zeile"><KinoWorte text={s.h1} /></span>{s.h1b && <><br /><em className="kn-zeile"><KinoWorte text={s.h1b} start={kinoWortZahl(s.h1)} /></em></>}</h1>
@@ -513,10 +531,6 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
             {/* A6: Am Handy steht „Stand …“ unter dem Gegenstand (der rückt so ins erste Bild); je Breite ist genau eine der beiden Zeilen zu sehen. */}
             {auftakt && <p className="fd-kopf-stand at-stand-unten">{standZeile}</p>}
           </div>
-          {/* E-533: der leise Winkel nach unten wie auf der Startseite (atmet, blendet beim Scrollen aus; nur ab Tablet). */}
-          <a className="kn-weiter" href="#kurz" aria-label={v.weiter} onClick={(e) => { e.preventDefault(); document.getElementById("kurz")?.scrollIntoView({ behavior: glatt(), block: "start" }); }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg>
-          </a>
         </header>
 
         {/* 06.10.2026 (E-293): Die Nachrichtenlage stand bis heute auf /business direkt nach dem Hero — noch bevor das
@@ -524,27 +538,21 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
             (shared/fiaon-global-schlagzeilen.ts) und derselben Prüfung (pruef-global-seiten.ts §9). */}
         {s.art === "hub" && (
           <GlobalSchlagzeilen sprache={sp} auge={t.presseAuge} h2={t.presseH2} stand={t.presseStand} zurQuelle={t.presseZurQuelle}
-            hinweis={t.presseHinweis} laufband={t.presseLaufband} pause={t.pressePause} weiter={t.presseWeiter} />
+            hinweis={t.presseHinweis} weitere={t.presseLaufband} />
         )}
 
         {/* ── Körper ─────────────────────────────────────────────────────── */}
         <div className="fd-koerper neu">
           <nav className="fd-inhalt" aria-label={u.inhaltLabel}>
-            <p>
-              {/* E-533: Der Lesering füllt sich mit dem Bildlauf (animation-timeline: scroll(), nur wo der Browser es kann). */}
-              <svg className="kn-lesering" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle className="spur" cx="18" cy="18" r="15" /><circle className="lauf" cx="18" cy="18" r="15" pathLength="100" /></svg>
-              <span className="kn-inhalt-titel">{u.inhalt}{minuten > 0 && <span className="fd-inhalt-zeit">{v.lesezeit(minuten)}</span>}</span>
-            </p>
+            <p>{u.inhalt}{minuten > 0 && minuten <= LESEZEIT_HOECHSTENS && <span className="fd-inhalt-zeit">{v.lesezeit(minuten)}</span>}</p>
             <ol ref={verzeichnis}>
               {inhalt.map((e) => (
                 <li key={e.id}><a href={`#${e.id}`} aria-current={aktiv === e.id ? "true" : undefined}
                   onClick={(ev) => { ev.preventDefault(); document.getElementById(e.id)?.scrollIntoView({ behavior: glatt() }); history.replaceState(null, "", `#${e.id}`); }}>
-                  <i>{e.id === "kurz" ? "—" : nummer.get(e.id)}</i>{e.titel}
+                  {e.titel}
                 </a></li>
               ))}
             </ol>
-            <a className="fd-inhalt-oben" href="#inhalt" onClick={(ev) => { ev.preventDefault(); window.scrollTo({ top: 0, behavior: glatt() }); }}>{v.nachOben}</a>
-            <div className="fd-inhalt-fuss">{knoepfe(false)}</div>
           </nav>
 
           <article ref={text} className="fd-text neu">
@@ -557,30 +565,29 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
             <BlickPlatte sp={sp} zeilen={s.blick} ziffern={s.ziffern} kennung={s.kennung} stand={stand} />
 
             <details className="fd-inhalt-mobil">
-              <summary>{u.inhaltLabel}{minuten > 0 && <span className="fd-inhalt-zeit">{v.lesezeit(minuten)}</span>}</summary>
+              <summary>{u.inhaltLabel}{minuten > 0 && minuten <= LESEZEIT_HOECHSTENS && <span className="fd-inhalt-zeit">{v.lesezeit(minuten)}</span>}</summary>
               <ol>
-                {inhalt.map((e) => <li key={e.id}><a href={`#${e.id}`}><i>{e.id === "kurz" ? "—" : nummer.get(e.id)}</i>{e.titel}</a></li>)}
+                {inhalt.map((e) => <li key={e.id}><a href={`#${e.id}`}>{e.titel}</a></li>)}
               </ol>
             </details>
 
-            {mitAktuell && aktuell.length > 0 && <RedaktionAktuell beitraege={aktuell} nr={nummer.get("aktuell")} sp={sp} />}
+            {mitAktuell && aktuell.length > 0 && <RedaktionAktuell beitraege={aktuell} sp={sp} />}
             {mitAktuell && firmenbonitaet.length > 0 && (
-              <RedaktionAktuell beitraege={firmenbonitaet} nr={nummer.get("redaktion-firmenbonitaet")} sp={sp} id="redaktion-firmenbonitaet" titel={rw.firmenbonitaet} lead={rw.firmenbonitaetLead} />
+              <RedaktionAktuell beitraege={firmenbonitaet} sp={sp} id="redaktion-firmenbonitaet" titel={rw.firmenbonitaet} lead={rw.firmenbonitaetLead} />
             )}
 
-            {s.bloecke.map((b, i) => <Baustein key={b.id} b={b} nr={nummer.get(b.id)} seite={s} sp={sp} land={land} begriffe={begriffe} onGespraech={oeffneGespraech}
+            {s.bloecke.map((b, i) => <Baustein key={b.id} b={b} seite={s} sp={sp} land={land} begriffe={begriffe} onGespraech={oeffneGespraech}
               randUnten={b.typ === "hinweis" && !randDaneben(s.bloecke[i + 1])} />)}
 
             {s.fragen.length > 0 && (
               <Abschnitt id="fragen">
-                <span className="fd-nr">{nummer.get("fragen")}.</span>
                 <h2 className="fd-h2 fg-h2">{w.fragen}</h2>
                 <div className="fd-fragen"><Fragen items={s.fragen.map((x) => ({ f: x.f, a: W(x.a) }))} ebene={3} /></div>
               </Abschnitt>
             )}
 
-            {themaBlock && <RedaktionListe id="redaktion-thema" nr={nummer.get("redaktion-thema")} h2={themaBlock.art === "thema" ? rw.aktuellThema : rw.aktuellRedaktion} beitraege={themaBlock.beitraege} sp={sp} />}
-            {verwandt && <RedaktionListe id="redaktion-verwandt" nr={nummer.get("redaktion-verwandt")} h2={rw.verwandt} beitraege={verwandt} sp={sp} />}
+            {themaBlock && <RedaktionListe id="redaktion-thema" h2={themaBlock.art === "thema" ? rw.aktuellThema : rw.aktuellRedaktion} beitraege={themaBlock.beitraege} sp={sp} />}
+            {verwandt && <RedaktionListe id="redaktion-verwandt" h2={rw.verwandt} beitraege={verwandt} sp={sp} />}
             {s.art === "wissen" && <Verantwortlich sp={sp} stand={s.stand} titel={rw.verantwortlich} mitQuellen={!!s.quellen?.length} />}
 
             <footer className="fd-vermerk">
@@ -619,13 +626,14 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
             <h2 className="fg-auge" id="fd-weiter-titel">{u.weiterlesen}</h2>
             <div className="fd-weiter-raster">
               {s.weiter.map((p) => {
-                const z = p === globalSeitePfad(sp) ? null : globalVerweis(p);
-                const titel = z ? `${z.h1.replace(/[.]$/, "")}` : u.uebersichtTitel;
+                const z = p === globalSeitePfad(sp) ? null : feinstrichIn(globalVerweis(p));
+                // Endet die erste Zeile nicht mit einem Satzzeichen, gehört die zweite dazu („Drei Behörden, ein Kalender“) — nie ein halber Satz.
+                const titel = z ? `${z.h1}${z.h1b && !/[.?!:]$/.test(z.h1) ? ` ${z.h1b}` : ""}`.replace(/[.]$/, "") : u.uebersichtTitel;
                 return (
                   <a key={p} href={p}>
                     <span className="tag">{z ? z.auge.split(" · ").pop() : "FIAON Global"}</span>
                     <span className="titel">{titel}</span>
-                    <span className="text">{z ? globalMenuePunkt(z.pfad)?.text ?? weiterText(z.beschreibung) : u.uebersichtText}</span>
+                    <span className="text">{z ? feinstrichIn(globalMenuePunkt(z.pfad)?.text) ?? weiterText(z.beschreibung) : u.uebersichtText}</span>
                     <span className="pfeil"><Pfeil /></span>
                   </a>
                 );
@@ -636,23 +644,13 @@ function Seite({ s, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; redakt
 
         {/* ── Vertrauens-Band: vier Tatsachen mit Verweis, die Presse-Zeile genau einmal (Leitfaden 6.1) ──
             E-530: Nennt die Seite die Presse-Zeile selbst (Personenseite), steht sie hier nicht ein zweites Mal. */}
-        <GlobalVertrauen sprache={sp} land={land} leitsatz ohnePresse={!!zusatz?.presseImText} className={zusatz?.presseImText ? "ohne-presse" : ""} />
+        <GlobalVertrauen sprache={sp} land={land} ohnePresse={!!zusatz?.presseImText} className={zusatz?.presseImText ? "ohne-presse" : ""} />
 
-        {/* ── Schlussband — auf den Unterseiten die EINE dunkle Fläche: ruhiges Navy, Schrift, die Handlungen ── */}
-        <section className={`fg-schluss ruhig${mitRechner ? " hell" : ""}`}>
-          <div className="fg-rahmen">
-            {/* E-533: zwei Lichter in der dunklen Bühne — sie wandern nur mit dem Bildlauf, nie von selbst. */}
-            {!mitRechner && <div className="kn-aurora" aria-hidden="true"><i /><i /></div>}
-            <Auf>
-              <div className="fg-schluss-text">
-                <h2 className="fg-h2">{s.schluss?.a ?? t.schlussA}<em>{s.schluss?.b ?? t.schlussB}</em></h2>
-                {/* Österreich: Der allgemeine Schluss-Satz nennt das Angebot — dort steht nur der eine Satz S17 (Leitfaden 5.12). */}
-                <p className="fg-lead">{s.schluss?.text ?? (land === "AT" ? satz("S17", sp, "AT") : t.schlussText)}</p>
-                <div className="fg-knoepfe">{knoepfe()}</div>
-              </div>
-            </Auf>
-          </div>
-        </section>
+        {/* ── Schluss: derselbe Flug wie im Kopf, bei Nacht. Steht der Honorarrechner auf der Seite, ist ER die dunkle Fläche, und der Schluss bleibt hell. ── */}
+        <div ref={ende} />
+        {mitRechner
+          ? <section className="fg-schluss ruhig hell"><div className="fg-rahmen"><div className="fg-schluss-text">{schluss}</div></div></section>
+          : <Nachtflug plan={nacht}>{schluss}</Nachtflug>}
 
         {/* ── Handlungsleiste am Handy: zwei Wege, in Österreich einer ─────── */}
         <div className={`fd-mobil${leiste ? " da" : ""}${nurGespraech ? " eins" : ""}`} aria-hidden={!leiste} {...(leiste ? {} : { inert: "" })}>
@@ -712,13 +710,13 @@ const AKTUELL_SICHTBAR = 6;
  * ?bereich=business: Menü und Fußzeile bleiben die von FIAON Global (lib/bereich.ts — ein Geschäftskunde verlässt
  * die Business-Welt nie aus Versehen).
  */
-function RedaktionAktuell({ beitraege, nr, sp, id = "aktuell", titel, lead }: { beitraege: RedaktionsBeitrag[]; nr?: string; sp: Sp; id?: string; titel?: string; lead?: string }) {
+function RedaktionAktuell({ beitraege, sp, id = "aktuell", titel, lead }: { beitraege: RedaktionsBeitrag[]; sp: Sp; id?: string; titel?: string; lead?: string }) {
   const [alle, setAlle] = useState(false);
   const sichtbar = alle ? beitraege : beitraege.slice(0, AKTUELL_SICHTBAR);
   const am = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(sp === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" }) : "");
   return (
-    <Abschnitt id={id}>
-      <Kopf nr={nr} h2={titel ?? AKTUELL_TITEL[sp]} lead={lead ?? (sp === "en" ? "New articles for business owners, with sources and dates." : "Neue Beiträge für Unternehmer, mit Quellen und Stand.")} />
+    <Abschnitt id={id} className={sichtbar.length >= 4 ? "breit" : undefined}>
+      <Kopf h2={titel ?? AKTUELL_TITEL[sp]} lead={lead ?? (sp === "en" ? "New articles for business owners, with sources and dates." : "Neue Beiträge für Unternehmer, mit Quellen und Stand.")} />
       <ul className="fd-verzeichnis">
         {sichtbar.map((b) => (
           <li key={b.slug}><a href={businessArtikelPfad(b.slug, sp)}>
@@ -740,10 +738,10 @@ function RedaktionAktuell({ beitraege, nr, sp, id = "aktuell", titel, lead }: { 
  * E-530 Korb A2 (A6 a, b): „Aktuell zum Thema“ und „Verwandte Beiträge“ — drei Beiträge an Haarlinien (wie das Verzeichnis), mit
  * Erscheinungstag und Titel, ohne weiteren Text. Dieselben Links stehen im Vorab-HTML.
  */
-function RedaktionListe({ id, nr, h2, beitraege, sp }: { id: string; nr?: string; h2: string; beitraege: RedaktionsEintrag[]; sp: Sp }) {
+function RedaktionListe({ id, h2, beitraege, sp }: { id: string; h2: string; beitraege: RedaktionsEintrag[]; sp: Sp }) {
   return (
     <Abschnitt id={id}>
-      <Kopf nr={nr} h2={h2} />
+      <Kopf h2={h2} />
       <ul className="fd-verzeichnis">
         {beitraege.map((b) => (
           <li key={b.slug}><a href={businessArtikelPfad(b.slug, b.sprache)}>
@@ -758,16 +756,15 @@ function RedaktionListe({ id, nr, h2, beitraege, sp }: { id: string; nr?: string
 
 /**
  * E-530 Korb A2 (A9): der Kasten „Verantwortlich“ unter jedem Ratgeber und jedem Beitrag der Redaktion — Text aus der
- * Gesamtprüfung (Anhang 5.1.3), der Name verlinkt die Personenseite, das Datum ist der Stand der Seite. Gestaltet wie die
- * Antwortkarte (Linie links, dünne Schrift), nur kleiner gesetzt.
+ * Gesamtprüfung (Anhang 5.1.3), der Name verlinkt die Personenseite, das Datum ist der Stand der Seite.
  */
 function Verantwortlich({ sp, stand, titel, mitQuellen }: { sp: Sp; stand: string; titel: string; mitQuellen: boolean }) {
   // „mit Quelle“ nur, wenn die Seite Quellen hat (die Beiträge zur Firmenbonität haben keine — Nachprüfung 25.11.).
   const t = verantwortlichTeile(sp, stand, mitQuellen);
   return (
-    <aside className="fd-antwort fd-verantwortlich" aria-label={titel} style={{ marginTop: 56 }}>
+    <aside className="fd-antwort fd-verantwortlich" aria-label={titel}>
       <span className="fd-marke">{titel}</span>
-      <p style={{ fontSize: "1rem", lineHeight: 1.6 }}>{t.vor}<a href={t.pfad}>{t.name}</a>{t.nach}</p>
+      <p>{t.vor}<a href={t.pfad}>{t.name}</a>{t.nach}</p>
     </aside>
   );
 }
@@ -785,12 +782,9 @@ function Abschnitt({ id, className = "", children }: { id: string; className?: s
   return <section ref={ref} id={id} className={`fd-abschnitt${className ? ` ${className}` : ""}`}>{children}</section>;
 }
 
-function Kopf({ nr, h2, lead }: { nr?: string; h2: string; lead?: string }) {
+function Kopf({ h2, lead }: { h2: string; lead?: string }) {
   return (
     <>
-      {/* E-533: die große, dünne Kapitelziffer hinter der Überschrift — als ::before aus data-nr, also kein Text im DOM. */}
-      {nr && <span className="kn-nr" data-nr={nr} aria-hidden="true" />}
-      {nr && <span className="fd-nr">{nr}.</span>}
       <h2 className="fd-h2 fg-h2">{ohneBindestrichBruch(h2)}</h2>
       {lead && <p className="fd-block-lead">{W(lead)}</p>}
     </>
@@ -804,16 +798,27 @@ function Kopf({ nr, h2, lead }: { nr?: string; h2: string; lead?: string }) {
  * Abschnitt, eingerückt mit Haarlinie, wie unter 1280 px.
  */
 /** E-629: Tabellen mit fünf Spalten oder mit vier Spalten und ganzen Sätzen stehen über beide Spalten — sonst fehlte rechts die letzte Spalte. */
-const tabelleBreit = (b: Extract<GlobalBlock, { typ: "tabelle" }>) => b.kopf.length >= 5 || (b.kopf.length === 4 && b.zeilen.some((z) => z.slice(1).some((x) => x.length > 34)));
-const randDaneben = (naechster?: GlobalBlock) => !!naechster && naechster.typ !== "pakete" && naechster.typ !== "hinweis" && naechster.typ !== "staaten" && naechster.typ !== "einbetten" && !(naechster.typ === "tabelle" && tabelleBreit(naechster));
+const tabelleBreit = (b: Extract<GlobalBlock, { typ: "tabelle" }>) => b.kopf.length >= 5 || (b.kopf.length >= 3 && b.zeilen.some((z) => z.slice(1).some((x) => x.length > (b.kopf.length === 4 ? 34 : 90))));
+/** E-699: Gegenstände stehen über beide Spalten, Lesetext bleibt schmal. Kleine Tabellen dürfen neben einer Randnotiz stehen. */
+const BREITE: ReadonlySet<GlobalBlock["typ"]> = new Set(["etappen", "karten", "rollen", "fuerwider", "paket", "pakete", "finder", "staaten", "einbetten", "werkzeug"]);
+/** Ab zwölf Fragen stehen zwei Listen nebeneinander — jede klappt für sich, die andere bleibt ruhig stehen. */
+const FRAGEN_ZWEISPALTIG = 12;
+/** Nur kurze Werte in höchstens drei Spalten: Die Tabelle bleibt auch am Telefon eine Tabelle. */
+const tabelleSchmal = (b: Extract<GlobalBlock, { typ: "tabelle" }>) =>
+  b.kopf.length <= 3 && b.kopf.every((k) => k.length <= 22) && b.zeilen.every((z) => z.every((x) => x.length <= 16));
+/** Nachschlage-Seiten liest niemand am Stück — über dreißig Minuten steht keine Lesezeit mehr. */
+const LESEZEIT_HOECHSTENS = 30;
+const istBreit = (b: GlobalBlock) => BREITE.has(b.typ) || (b.typ === "tabelle" && tabelleBreit(b)) || (b.typ === "verzeichnis" && b.eintraege.length >= 4) || (b.typ === "fragen" && b.fragen.length >= FRAGEN_ZWEISPALTIG);
+const randDaneben = (naechster?: GlobalBlock) => !!naechster && naechster.typ !== "hinweis" && !istBreit(naechster);
 
-function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = false }: { b: GlobalBlock; nr?: string; seite: GlobalSeite; sp: Sp; land: SatzLand; begriffe?: Map<string, Textteil[]>; onGespraech: (paket?: GlobalSchluessel) => void; randUnten?: boolean }): ReactNode {
+function Baustein({ b, seite, sp, land, begriffe, onGespraech, randUnten = false }: { b: GlobalBlock; seite: GlobalSeite; sp: Sp; land: SatzLand; begriffe?: Map<string, Textteil[]>; onGespraech: (paket?: GlobalSchluessel) => void; randUnten?: boolean }): ReactNode {
   const u = GLOBAL_SEITE_WOERTER[sp];
+  const breit = istBreit(b) ? "breit" : undefined;
   switch (b.typ) {
     case "text":
       return (
         <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} />
+          <Kopf h2={b.h2} />
           {b.absaetze.map((a, i) => (
             <p key={a.slice(0, 40)} className="fd-p">
               {(begriffe?.get(`${b.id}:${i}`) ?? [a]).map((t, j) => (typeof t === "string" ? <Fragment key={j}>{W(t)}</Fragment> : <a key={j} href={t.pfad} className="fd-begriff">{t.text}</a>))}
@@ -826,16 +831,15 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
     case "etappen":
       // Der Weg: dieselbe Haarlinien-Sprache wie die Wegleiste auf /business — Titel, Dauer und Text sichtbar.
       return (
-        <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <SeitenWeg etappen={b.etappen} />
         </Abschnitt>
       );
     case "rollen":
       return (
-        <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
-          <RollenDreieck sp={sp} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <div className="fd-rollen">
             {([[u.rollen.fiaon, b.fiaon, "fiaon"], [u.rollen.partner, b.partner, ""], [u.rollen.sie, b.sie, ""]] as const).map(([titel, liste, k]) => (
               <div key={titel} className={`fd-rolle ${k}`}><h3>{titel}</h3><ul>{liste.map((x) => <li key={x}>{W(x)}</li>)}</ul></div>
@@ -845,14 +849,14 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
       );
     case "tabelle":
       return (
-        <Abschnitt id={b.id} className={tabelleBreit(b) ? "breit" : undefined}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
-          <div className={`fd-tabelle neu${b.kompakt ? " kompakt" : ""}`} role="group" aria-label={b.h2} tabIndex={0}>
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
+          <div className={`fd-tabelle neu${b.kompakt ? " kompakt" : tabelleSchmal(b) ? " schmal" : ""}`} role="group" aria-label={b.h2} tabIndex={0}>
             <table>
               <thead><tr>{b.kopf.map((k, i) => <th key={i} scope="col" className={b.hervor === i ? "hervor" : undefined}>{k}</th>)}</tr></thead>
               <tbody>
                 {b.zeilen.map((z, zi) => (
-                  <tr key={zi}>{z.map((zelle, i) => (i === 0 && b.kopf[0] === "" ? <th key={i} scope="row" className="zeilenkopf">{W(zelle)}</th> : <td key={i} className={b.hervor === i ? "hervor" : undefined} data-label={i > 0 && b.kopf[i] ? b.kopf[i] : undefined}>{W(zelle)}</td>))}</tr>
+                  <tr key={zi}>{z.map((zelle, i) => (i === 0 && b.kopf[0] === "" ? <th key={i} scope="row" className="zeilenkopf">{W(zelle)}</th> : <td key={i} className={b.hervor === i ? "hervor" : undefined} data-label={i > 0 && b.kopf[i] ? b.kopf[i] : undefined}><span className="wert">{W(zelle)}</span></td>))}</tr>
                 ))}
               </tbody>
             </table>
@@ -863,8 +867,8 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
     case "karten":
       // E-510: Karten stehen an Haarlinien, ohne Symbol-Kachel — die Marke (tag) sagt, was die Karte ist.
       return (
-        <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <div className={`fd-karten neu${b.spalten === 3 ? " drei" : ""}`}>
             {b.karten.map((k) => {
               const innen = (
@@ -889,7 +893,7 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
       // eingerückt mit Haarlinie — immer offen, jeder Punkt sichtbar (Pflichthinweise werden nie geklappt).
       return (
         <Abschnitt id={b.id} className={`fd-rand${randUnten ? " unten" : ""}`}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <Kopf h2={b.h2} lead={b.lead} />
           <ol className="fd-rand-punkte">{b.punkte.map((p) => <li key={p.slice(0, 50)}><span>{W(p)}</span></li>)}</ol>
         </Abschnitt>
       );
@@ -901,8 +905,8 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
     case "paket":
     case "pakete":
       return (
-        <Abschnitt id={b.id} className={b.typ === "pakete" ? "breit" : undefined}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           {land === "AT" ? (
             // Österreich (Leitfaden 5.12): kein Betrag, keine Karte mit Konto, Karten oder Finanzierung — nur der Satz zum
             // Honorar, der eine Satz zum weiteren Vorhaben und der Weg zum Gespräch.
@@ -916,30 +920,33 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
     case "standorte":
       return (
         <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <Kopf h2={b.h2} lead={b.lead} />
           <OrteKarte sp={sp} />
         </Abschnitt>
       );
     // E-509: Der Finder ist der Konfigurator — dieselbe Fläche wie auf der Startseite.
     case "finder":
       return (
-        <Abschnitt id={b.id} className="breit">
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <VerkaufKonfigurator sprache={sp} eigeneSeite />
         </Abschnitt>
       );
     case "verzeichnis":
       return (
-        <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <ul className="fd-verzeichnis">
             {b.eintraege.map((e) => {
               // E-530: eigene Angaben des Eintrags (Titel, Text oder keine Textzeile) — sonst die der Zielseite.
-              const v = verzeichnisEintragSicht(e);
+              const v = feinstrichIn(verzeichnisEintragSicht(e));
               if (!v) return null;
+              // Staaten stehen mit ihren Zahlen in der Kopfzeile: Der immer gleiche zweite Satz und Text entfällt in der Ansicht.
+              const staat = staatAusPfad(e.pfad) ? globalVerweis(e.pfad) : null;
+              const text = staat ? null : v.text;
               return (
                 <li key={e.pfad}><a href={e.pfad}>
-                  <span><span className="tag">{v.tag}</span><span className="titel">{v.titel}</span>{v.text && <span className="text">{v.text}</span>}</span>
+                  <span><span className="tag">{v.tag}</span><span className="titel">{staat ? staat.h1.replace(/[.]$/, "") : v.titel}</span>{text && <span className="text">{text}</span>}</span>
                   <span className="pfeil"><Pfeil groesse={18} /></span>
                 </a></li>
               );
@@ -950,24 +957,24 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
     // E-629: Vorteile und Nachteile — zwei Glasplatten nebeneinander.
     case "fuerwider":
       return (
-        <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <FuerWider plus={b.plus} minus={b.minus} />
         </Abschnitt>
       );
     // E-629: Karte, Filter und Tabelle aller 51 US-Staaten.
     case "staaten":
       return (
-        <Abschnitt id={b.id} className="breit">
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <StaatenKarte sp={sp} />
         </Abschnitt>
       );
     // E-634: Karte und Tabelle der Staaten zum Verwenden mit Quelle.
     case "einbetten":
       return (
-        <Abschnitt id={b.id} className="breit">
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <EinbettenKarte sprache={sp} />
         </Abschnitt>
       );
@@ -975,32 +982,36 @@ function Baustein({ b, nr, seite, sp, land, begriffe, onGespraech, randUnten = f
     case "checkliste":
       return (
         <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+          <Kopf h2={b.h2} lead={b.lead} />
           <ChecklisteKarte welche={b.welche} sprache={sp} />
         </Abschnitt>
       );
     case "fragen":
       return (
-        <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
-          <div className="fd-fragen"><Fragen items={b.fragen.map((x) => ({ f: x.f, a: W(x.a) }))} ebene={3} /></div>
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
+          <div className={`fd-fragen${breit ? " zwei" : ""}`}>
+            {(breit ? [b.fragen.slice(0, Math.ceil(b.fragen.length / 2)), b.fragen.slice(Math.ceil(b.fragen.length / 2))] : [b.fragen]).map((teil, i) => (
+              <Fragen key={i} items={teil.map((x) => ({ f: x.f, a: W(x.a) }))} start={i === 0 ? 0 : null} ebene={3} />
+            ))}
+          </div>
         </Abschnitt>
       );
     case "html":
       // E-439: ein Abschnitt eines Redaktionsartikels (Markdown → HTML, aus der eigenen Datenbank).
       return (
         <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} />
+          <Kopf h2={b.h2} />
           <div className="fd-html" dangerouslySetInnerHTML={{ __html: b.html }} />
         </Abschnitt>
       );
     // E-530 (25.11.2026): ein interaktives Werkzeug — Felder und Rechnung aus shared/fiaon-global-seiten/werkzeuge/<rechner>.ts.
-    // Beim Laden zeigt es das Ergebnis der festen Beispiel-Eingabe (dasselbe steht im Vorab-HTML). Ein heller Kasten in der
-    // Textspalte, nicht breit — die Randnotiz davor darf daneben stehen (randDaneben).
+    // Beim Laden zeigt es das Ergebnis der festen Beispiel-Eingabe (dasselbe steht im Vorab-HTML).
+    // E-699: in ganzer Breite, links die Angaben, rechts die Antwort.
     case "werkzeug":
       return (
-        <Abschnitt id={b.id}>
-          <Kopf nr={nr} h2={b.h2} lead={b.lead} />
+        <Abschnitt id={b.id} className={breit}>
+          <Kopf h2={b.h2} lead={b.lead} />
           <Suspense fallback={<div style={{ minHeight: "26rem" }} />}><Werkzeug b={b} sp={sp} seite={seite.pfad} /></Suspense>
         </Abschnitt>
       );

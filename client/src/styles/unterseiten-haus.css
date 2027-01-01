@@ -1,0 +1,773 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAS MASSBLATT DER UNTERSEITEN (E-699, 01.01.2027)
+
+   Ausgangslage, gemessen am 01.01.2027 an 60 Seitenarten: 24 bis 36 Schriftgrößen, 15 bis 26 Schatten und 9 bis 17 Radien je Seite,
+   Karten in Karten in Karten, jede Kapitelnummer dreimal. Dieses Blatt gibt allen Unterseiten von FIAON Global dieselben Werte wie der
+   Startseite (styles/startseite-haus.css): eine Schrift, acht Größen, drei Schatten, zwei Radien und die Pille.
+
+   Drei Regeln für den Aufbau:
+     1. Ein Kapitel steht offen auf dem Grund. Eine Fläche trägt nur, was ein Gegenstand ist (Tabelle, Karten, Mandat) — und nie zwei ineinander.
+     2. Lesetext erscheint nie nachträglich. Bewegt werden Überschriften und Flächen, gekoppelt an den Bildlauf über den Compositor
+        (animation-timeline). Kann der Browser das nicht, steht alles sofort da. Beim schnellen Scrollen bleibt nichts leer.
+     3. Der Schluss ist der eine große Moment: derselbe Flug wie im Kopf, bei Nacht (components/site/global-seite/Nachtflug.tsx).
+
+   So schreibt man hier: #blatt#blatt :where(…) — jede Regel wiegt gleich viel, die spätere gewinnt. Pseudo-Elemente stehen hinter der
+   Klammer. Zuerst das Telefon, dann die Breite. id="blatt" trägt nur die Vorlage pages/site/global-seite.tsx.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 Werte ──────────────────────────────────────────────────────────────── */
+#blatt#blatt {
+  --h-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --g-schrift: var(--h-schrift); --ap: var(--h-schrift); --sans: var(--h-schrift); --serif: var(--h-schrift); --ue-schrift: var(--h-schrift);
+
+  /* Acht Größen. Telefon: 64 · 37 · 28 · 22 · 18 · 16 · 15 · 13 */
+  --h-zahl: 3rem;
+  --h-1: min(2.3125rem, .225rem + 8.57vw);
+  --h-2: clamp(1.625rem, 1.2rem + 2.2vw, 1.75rem);
+  --h-3: 1.375rem;
+  --h-4: 1.125rem;
+  --h-5: 1rem;
+  --h-6: .9375rem;
+  --h-7: .8125rem;
+  --g-t-zahl: var(--h-zahl); --g-t-h1: var(--h-1); --g-t-h2: var(--h-2); --g-t-h3: var(--h-4); --g-t-lead: var(--h-4);
+  --g-t-text: var(--h-5); --g-t-klein: var(--h-6); --g-t-fein: var(--h-7); --g-t-auge: var(--h-7);
+
+  /* Je kleiner die Schrift, desto kräftiger der Schnitt: Der Strich bleibt überall gleich stark. */
+  --f-zahl: 200 var(--h-zahl)/1 var(--h-schrift);
+  --f-1: 250 var(--h-1)/1.1 var(--h-schrift);
+  --f-2: 300 var(--h-2)/1.18 var(--h-schrift);
+  --f-3: 300 var(--h-3)/1.42 var(--h-schrift);
+  --f-vor: 350 var(--h-4)/1.55 var(--h-schrift);
+  --f-4: 400 var(--h-4)/1.35 var(--h-schrift);
+  --f-5: 400 var(--h-5)/1.65 var(--h-schrift);
+  --f-6: 400 var(--h-6)/1.55 var(--h-schrift);
+  --f-7: 400 var(--h-7)/1.55 var(--h-schrift);
+  --f-marke: 500 var(--h-7)/1.4 var(--h-schrift);
+
+  /* Drei Schatten: Kante · Blatt · dunkle Bühne */
+  --g-schatten-1: 0 0 0 1px rgb(18 40 74 / .09);
+  --g-schatten-2: 0 0 0 1px rgb(18 40 74 / .06), 0 1px 1px rgb(18 40 74 / .04), 0 4px 8px rgb(18 40 74 / .04), 0 12px 24px -4px rgb(18 40 74 / .06), 0 32px 64px -16px rgb(18 40 74 / .14);
+  --g-schatten-3: 0 2px 4px rgb(11 28 54 / .12), 0 32px 64px -24px rgb(11 28 54 / .5);
+  --h-blatt: linear-gradient(180deg, #fff, #fbfcff);
+  --h-kachel: linear-gradient(180deg, rgb(255 255 255 / .9), rgb(255 255 255 / .74));
+  --g-knopf: #1d4ed8; --g-knopf-drueber: #1a45c2;
+  --h-aus: var(--g-kurve-aus, cubic-bezier(.22, 1, .36, 1));
+  --h-luft: clamp(64px, 7.4vw, 108px);
+  --h-spalt: 24px;
+
+  /* Die Bausteine lesen noch die Namen der alten Glas-Schicht (styles/global-kino.css): Hier bekommen sie ruhige Werte. */
+  --kn-glas: var(--h-kachel); --kn-kachel: var(--h-kachel); --kn-kante: transparent; --kn-licht: 0 0 #0000; --kn-blur: none;
+  --kn-schatten: var(--g-schatten-1); --kn-schatten-hoch: var(--g-schatten-2); --kn-kachel-schatten: var(--g-schatten-1); --kn-kachel-hoch: var(--g-schatten-1);
+  --kn-r: var(--g-r-flaeche); --kn-r-kachel: var(--g-r-karte); --kn-aus: var(--h-aus); --kn-feder: var(--h-aus);
+
+  font-family: var(--h-schrift); font-optical-sizing: auto; letter-spacing: 0;
+}
+/* Breite Fenster: 72 · 60 · 40 · 26 · 20 · 17 · 15 · 13 (bei 1440) */
+@media (min-width: 761px) {
+  #blatt#blatt {
+    --h-zahl: clamp(3rem, 5vw, 4.5rem);
+    --h-1: clamp(2.5rem, 4.15vw, 3.875rem);
+    --h-2: clamp(1.875rem, 1.25rem + 1.4vw, 2.5rem);
+    --h-3: clamp(1.375rem, 1.8vw, 1.625rem);
+    --h-4: clamp(1.125rem, 1.4vw, 1.25rem);
+    --h-5: clamp(1rem, 1.2vw, 1.0625rem);
+  }
+}
+
+/* ── 2 Grund: ein Licht von oben rechts, sonst eine ruhige Fläche ─────────── */
+#blatt#blatt::before { background: radial-gradient(64vw 44vw at 100% -6%, rgb(40 141 250 / .15), rgb(40 141 250 / 0) 72%), linear-gradient(180deg, #f4f8ff, #edf3fd); }
+#blatt#blatt :where(a, button, input, select, textarea, p, li, dt, dd, span, b, small, em, h1, h2, h3, h4, summary, label, th, td) { font-family: inherit; }
+
+/* ── 3 Der Kopf ───────────────────────────────────────────────────────────── */
+/* Eine Tinte: Die zweite Zeile ist kein Farbmuster mehr. Die Wörter steigen ruhig, ohne Unschärfe und ohne Lichtschein. */
+#blatt#blatt :where(.fd-h1) { margin: 0; font: var(--f-1); letter-spacing: -.022em; text-wrap: balance; background: none; color: var(--g-tinte); -webkit-text-fill-color: currentColor; }
+#blatt#blatt :where(.fd-h1 em) { --kn-wortfarbe: var(--g-tinte); font: inherit; letter-spacing: inherit; color: var(--g-tinte); -webkit-text-fill-color: currentColor; }
+/* Jede Zeile der Überschrift ist ein eigener Block: So gleicht der Browser beide für sich aus, und kein Wort steht allein. */
+#blatt#blatt :where(.fd-h1 > .kn-zeile) { display: block; text-wrap: balance; }
+#blatt#blatt :where(.fd-h1 > br) { display: none; }
+#blatt#blatt :where(.fd-wort.kurz) { white-space: nowrap; }
+#blatt#blatt :where(.fd-krumen, .fd-krumen li, .fd-krumen a, .fd-krumen span) { font: var(--f-7); letter-spacing: 0; color: var(--g-leise); }
+#blatt#blatt :where(.fd-krumen a):hover { color: var(--g-handlung); }
+#blatt#blatt :where(.fg-auge) { display: block; margin: 0 0 12px; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.fd-kopf .fg-auge) { margin: 0 0 14px; }
+#blatt#blatt :where(.fd-lead) { margin: 22px 0 0; max-width: 33rem; font: var(--f-vor); letter-spacing: -.004em; color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.fd-kopf-knoepfe) { margin-top: 30px; }
+#blatt#blatt :where(.fd-kopf-stand) { font: var(--f-7); letter-spacing: 0; color: var(--g-leise); }
+#blatt#blatt :where(.kn-weiter, .kn-licht) { display: none; }
+#blatt#blatt :where(.fd-kopf[data-kino="0"] .kn-w) { opacity: .3; filter: none; transform: translate3d(0, .4em, 0); }
+#blatt#blatt :where(.fd-kopf[data-kino="1"] .kn-w) { animation: bl-wort .9s var(--h-aus) calc(.16s + var(--w, 0) * 38ms) backwards; }
+@keyframes bl-wort { from { opacity: .3; transform: translate3d(0, .4em, 0); } }
+
+/* ── 4 Knöpfe ─────────────────────────────────────────────────────────────── */
+#blatt#blatt :where(.fg-knopf) {
+  min-height: 48px; padding: 0 24px; border: 0; border-radius: var(--g-r-pille); background: var(--g-handlung); color: #fff; box-shadow: none; overflow: visible;
+  font: 500 var(--h-6)/1.2 var(--h-schrift); letter-spacing: 0; transform: none; transition: background-color var(--g-dauer-1), color var(--g-dauer-1), transform 120ms; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#blatt#blatt :where(.fg-knopf)::after { display: none; }
+#blatt#blatt :where(.fg-knopf.hell) { background: rgb(255 255 255 / .86); color: var(--g-tinte); box-shadow: var(--g-schatten-1); }
+#blatt#blatt :where(.fg-knopf svg) { transition: transform var(--g-dauer-2) var(--h-aus); }
+@media (hover: hover) and (pointer: fine) {
+  #blatt#blatt :where(.fg-knopf):hover { background: var(--g-knopf-drueber); box-shadow: none; transform: none; }
+  #blatt#blatt :where(.fg-knopf.hell):hover { background: #fff; box-shadow: var(--g-schatten-1); }
+  #blatt#blatt :where(.fg-knopf:hover svg) { transform: translate3d(4px, 0, 0); }
+}
+#blatt#blatt :where(.fg-knopf):active { transform: scale(.98); }
+#blatt#blatt :where(.fg-textknopf) { font: 500 var(--h-6)/1.4 var(--h-schrift); letter-spacing: 0; }
+
+/* ── 5 Der Körper: Verzeichnis · Text · Rand ──────────────────────────────── */
+#blatt#blatt :where(.fd-koerper) { padding-block: 0 var(--h-luft); }
+#blatt#blatt :where(.fd-text) { max-width: none; }
+@media (min-width: 1101px) {
+  #blatt#blatt :where(.fd-koerper) { max-width: 1200px; margin-inline: auto; padding-inline: var(--g-rand); box-sizing: content-box; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 64px; }
+}
+@media (max-width: 1279px) {
+  #blatt#blatt :where(.fd-text) { display: block; }
+  #blatt#blatt :where(.fd-text > .fd-abschnitt:not(.breit), .fd-text > .fd-verantwortlich, .fd-text > .fd-vermerk) { max-width: 44rem; }
+}
+@media (min-width: 1280px) {
+  #blatt#blatt :where(.fd-text) { display: grid; grid-template-columns: minmax(0, 632px) minmax(0, 248px); column-gap: 56px; justify-content: space-between; align-content: start; }
+  #blatt#blatt :where(.fd-text > *) { grid-column: 1; min-width: 0; }
+  #blatt#blatt :where(.fd-text > :is(.breit, .bp, .fd-antwort:not(.fd-verantwortlich), .fd-zitat, .fd-vermerk)) { grid-column: 1 / -1; }
+}
+
+/* Das Verzeichnis: reine Schrift an einer feinen Linie. Die Marke gleitet mit. */
+#blatt#blatt :where(.fd-inhalt) {
+  top: 104px; max-height: calc(100vh - 136px); margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#blatt#blatt :where(.fd-inhalt > p) { display: block; margin: 0 0 14px; padding: 0; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-inhalt-zeit) { display: block; margin: 2px 0 0; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.fd-inhalt ol) { position: relative; margin: 0; padding: 0; border: 0; box-shadow: inset 1px 0 0 var(--g-linie); }
+#blatt#blatt :where(.fd-inhalt ol)::before { display: none; }
+#blatt#blatt :where(.fd-inhalt li) { margin: 0; padding: 0; border: 0; }
+#blatt#blatt :where(.fd-inhalt ol a) { display: block; min-height: 0; margin: 0; padding: 6px 0 6px 18px; border: 0; border-radius: 0; background: none; font: 400 .875rem/1.45 var(--h-schrift); letter-spacing: 0; color: var(--g-leise); text-decoration: none; text-wrap: pretty; transition: color var(--g-dauer-2); }
+#blatt#blatt :where(.fd-inhalt ol a):hover { color: var(--g-tinte); background: none; }
+#blatt#blatt :where(.fd-inhalt ol a[aria-current="true"]) { color: var(--g-tinte); font-weight: 400; background: none; }
+#blatt#blatt :where(.fd-inhalt ol)::after { width: 1px; left: 0; margin: 0; border-radius: 0; background: var(--g-handlung); box-shadow: none; }
+
+/* Am Telefon: eine Klappzeile zwischen zwei Linien */
+#blatt#blatt :where(.fd-inhalt-mobil) { margin: 28px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 1px 0 var(--g-linie), inset 0 -1px 0 var(--g-linie); }
+#blatt#blatt :where(.fd-inhalt-mobil > summary) { min-height: 56px; padding: 0; font: 400 var(--h-5)/1.3 var(--h-schrift); letter-spacing: 0; text-transform: none; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-inhalt-mobil .fd-inhalt-zeit) { display: inline; margin: 0 0 0 auto; }
+#blatt#blatt :where(.fd-inhalt-mobil ol) { margin: 0; padding: 0 0 14px; border: 0; }
+#blatt#blatt :where(.fd-inhalt-mobil li, .fd-inhalt-mobil li a) { border: 0; }
+#blatt#blatt :where(.fd-inhalt-mobil li a) { display: flex; align-items: center; min-height: 44px; padding: 6px 0; font: var(--f-6); color: var(--g-text); text-decoration: none; }
+
+/* ── 6 Kurz beantwortet ───────────────────────────────────────────────────── */
+#blatt#blatt :where(.fd-antwort) { position: relative; overflow: visible; margin: 0; padding: clamp(40px, 5vw, 72px) 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.fd-antwort)::before { display: none; }
+#blatt#blatt :where(.fd-marke) { display: block; margin: 0 0 14px; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.fd-marke)::before { display: none; }
+#blatt#blatt :where(.fd-antwort > p) { max-width: 34em; margin: 0; font: var(--f-3); letter-spacing: -.012em; color: var(--g-tinte); text-wrap: pretty; }
+
+/* ── 7 Auf einen Blick: das eine erhobene Blatt der Seite ─────────────────── */
+#blatt#blatt :where(.bp) { margin: clamp(36px, 4.4vw, 64px) 0 0; padding: 24px 20px 20px; border: 0; border-radius: var(--g-r-flaeche); background: var(--h-blatt); box-shadow: var(--g-schatten-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.bp .bp-titel) { font: var(--f-4); letter-spacing: -.01em; text-transform: none; color: var(--g-tinte); }
+#blatt#blatt :where(.bp .bp-kennung) { font: var(--f-7); letter-spacing: 0; color: var(--g-leise); }
+#blatt#blatt :where(.bp-ziffer > b) { font-weight: 200; letter-spacing: -.035em; color: var(--g-tinte); }
+#blatt#blatt :where(.bp-ziffer .bp-etikett) { font: 400 max(13px, .26em)/1 var(--h-schrift); letter-spacing: 0; text-transform: none; }
+#blatt#blatt :where(.bp-ziffer .bp-binde) { font-size: max(13px, .3em); letter-spacing: 0; }
+#blatt#blatt :where(.bp-ziffer > i) { visibility: hidden; box-shadow: none; }
+#blatt#blatt :where(.bp-ziffer > i)::after { display: none; }
+#blatt#blatt :where(.bp-linie) { height: 1px; background: var(--g-linie-stark); box-shadow: none; }
+#blatt#blatt :where(.bp-satz) { padding-top: 16px; font: var(--f-6); color: var(--g-leise); }
+#blatt#blatt :where(.bp-liste > div) { padding: 13px 0 15px; border-top: 1px solid var(--g-linie); }
+#blatt#blatt :where(.bp-liste dt) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.bp-liste dd) { margin: 2px 0 0; font: var(--f-5); line-height: 1.5; letter-spacing: 0; color: var(--g-tinte); }
+#blatt#blatt :where(.bp-fuss) { border-top: 1px solid var(--g-linie); font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.bp-angaben > summary b) { font: var(--f-5); }
+#blatt#blatt :where(.bp-angaben > summary .bp-kennung) { font: var(--f-7); letter-spacing: 0; }
+@media (max-width: 720px) {
+  #blatt#blatt :where(.bp-kopf) { padding-top: 0; }
+  /* Ohne Ziffern sagt die Klappzeile schon, was hier steht — die Überschrift bliebe doppelt. */
+  #blatt#blatt :where(.bp:not(:has(.bp-ziffern)) .bp-kopf) { display: none; }
+  #blatt#blatt :where(.bp-ziffern) { padding-top: 20px; }
+  #blatt#blatt :where(.bp-ziffer) { padding: 14px 0 16px; border-top: 1px solid var(--g-linie); }
+  #blatt#blatt :where(.bp-ziffer > i) { display: none; }
+  #blatt#blatt :where(.bp-satz) { padding-top: 4px; }
+}
+@media (min-width: 721px) {
+  #blatt#blatt :where(.bp) { padding: 40px 48px 28px; }
+  #blatt#blatt :where(.bp-liste) { columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+}
+
+/* ── 8 Kapitel ────────────────────────────────────────────────────────────── */
+#blatt#blatt :where(.fd-text > .fd-abschnitt) {
+  position: relative; margin: 0; padding: var(--h-luft) 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  opacity: 1; transform: none; animation: none; scroll-margin-top: calc(72px - var(--h-luft) + 32px);
+}
+#blatt#blatt :where(.fd-text > .fd-abschnitt)::before { display: none; }
+#blatt#blatt :where(.fd-text > .fd-inhalt-mobil + .fd-abschnitt) { padding-top: clamp(48px, 7.4vw, 108px); }
+#blatt#blatt :where(.fd-h2) { margin: 0; padding: 0; max-width: 22em; font: var(--f-2); letter-spacing: -.02em; text-wrap: balance; hyphens: manual; background: none; color: var(--g-tinte); -webkit-text-fill-color: currentColor; opacity: 1; transform: none; animation: none; }
+#blatt#blatt :where(.fd-block-lead) { margin: 16px 0 0; max-width: 36rem; font: var(--f-vor); letter-spacing: -.004em; color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.fd-p) { margin: 0; max-width: 39rem; font: var(--f-5); letter-spacing: 0; color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.fd-h2 + .fd-p) { margin-top: 22px; }
+#blatt#blatt :where(.fd-p + .fd-p) { margin-top: 1.1em; }
+#blatt#blatt :where(.fd-p a, .fd-begriff) { color: var(--g-tinte); text-decoration: underline; text-decoration-color: rgb(29 78 216 / .4); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color var(--g-dauer-1), text-decoration-color var(--g-dauer-1); }
+#blatt#blatt :where(.fd-p a, .fd-begriff):hover { color: var(--g-handlung); text-decoration-color: currentColor; }
+#blatt#blatt :where(.fd-punkte) { display: block; max-width: 39rem; margin: 22px 0 0; padding: 0; list-style: none; }
+#blatt#blatt :where(.fd-punkte li) { position: relative; margin: 0; padding: 13px 0 13px 26px; border: 0; box-shadow: inset 0 1px 0 var(--g-linie); background: none; font: var(--f-5); line-height: 1.55; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-punkte li)::before { content: ""; position: absolute; left: 0; top: calc(13px + .775em); width: 12px; height: 1px; margin: 0; border: 0; border-radius: 0; background: var(--g-licht); box-shadow: none; transform: none; }
+#blatt#blatt :where(.fd-nach) { margin: 20px 0 0; max-width: 39rem; padding: 0; border: 0; background: none; font: var(--f-5); color: var(--g-text); }
+
+/* Die Randnotiz steht neben ihrem Text: schmal, still, an einer Linie. Nicht klebend: Chrome hielte sie bis ans Ende des Artikels fest. */
+#blatt#blatt :where(.fd-text > .fd-rand) { margin: 40px 0 0; padding: 0 0 0 20px; box-shadow: inset 1px 0 0 var(--g-linie-stark); }
+#blatt#blatt :where(.fd-rand .fd-h2) { font: 500 var(--h-6)/1.45 var(--h-schrift); letter-spacing: 0; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-rand .fd-block-lead) { margin-top: 6px; font: var(--f-6); color: var(--g-text); }
+#blatt#blatt :where(.fd-rand-punkte) { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; }
+#blatt#blatt :where(.fd-rand-punkte li) { display: block; font: var(--f-6); color: var(--g-text); }
+#blatt#blatt :where(.fd-rand-punkte li)::before { display: none; }
+@media (min-width: 1280px) {
+  #blatt#blatt :where(.fd-text > .fd-rand:not(.unten)) { grid-column: 2; grid-row: span 2; align-self: start; margin: calc(var(--h-luft) + 10px) 0 0; padding: 0 0 2px 20px; }
+  #blatt#blatt :where(.fd-text > .fd-rand.unten) { grid-column: 1; }
+}
+
+/* ── 9 Gegenstände: eine Fläche, innen nur Linien ─────────────────────────── */
+/* Tabelle */
+#blatt#blatt :where(.fd-tabelle.neu) { margin: 32px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#blatt#blatt :where(.fd-tabelle.neu :is(th, td)) { border: 0; background: none; box-shadow: none; letter-spacing: 0; text-transform: none; }
+#blatt#blatt :where(.fd-tabelle.neu thead th) { padding: 0 20px 12px 0; font: var(--f-marke); color: var(--g-leise); vertical-align: bottom; box-shadow: inset 0 -1px 0 var(--g-linie-stark); }
+#blatt#blatt :where(.fd-tabelle.neu tbody :is(th, td)) { padding: 16px 20px 16px 0; font: var(--f-6); color: var(--g-text); vertical-align: top; box-shadow: inset 0 -1px 0 var(--g-linie); }
+#blatt#blatt :where(.fd-tabelle.neu tbody :is(th, td):first-child) { color: var(--g-tinte); font-weight: 500; }
+#blatt#blatt :where(.fd-tabelle.neu :is(th, td):last-child) { padding-right: 0; }
+@media (min-width: 561px) {
+  #blatt#blatt :where(.fd-tabelle.neu :is(th, td):first-child) { width: 30%; min-width: 9.5rem; }
+  #blatt#blatt :where(.breit .fd-tabelle.neu :is(th, td):first-child) { width: 20%; }
+  #blatt#blatt :where(.fd-tabelle.neu :is(th, td).hervor + :is(th, td)) { padding-left: 20px; }
+}
+#blatt#blatt :where(.fd-tabelle.neu thead th.hervor) { color: var(--g-tinte); }
+#blatt#blatt :where(.fd-tabelle.neu :is(th, td).hervor) { padding-left: 16px; padding-right: 16px; }
+#blatt#blatt :where(.fd-tabelle.neu tbody td.hervor) { color: var(--g-tinte); background: rgb(40 141 250 / .06); }
+#blatt#blatt :where(.fd-tabelle.neu thead th.hervor) { padding-top: 12px; border-radius: 12px 12px 0 0; background: rgb(40 141 250 / .06); }
+#blatt#blatt :where(.fd-tabelle.neu tbody tr:last-child td.hervor) { border-radius: 0 0 12px 12px; }
+#blatt#blatt :where(.fd-tabelle.neu tbody tr:last-child :is(th, td)) { box-shadow: none; }
+#blatt#blatt :where(.fd-tabelle.neu tbody tr) { animation: none; }
+#blatt#blatt :where(.fd-tabelle.neu tbody tr:hover :is(th, td)) { background: none; }
+#blatt#blatt :where(.fd-tabelle.neu tbody tr:hover td.hervor) { background: rgb(40 141 250 / .09); }
+#blatt#blatt :where(.fd-fuss) { margin: 18px 0 0; padding: 0; }
+#blatt#blatt :where(.fd-fuss li) { padding: 0; border: 0; font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.fd-fuss li + li) { margin-top: 4px; }
+@media (max-width: 560px) {
+  #blatt#blatt :where(.fd-tabelle.neu tbody tr) { margin: 0; padding: 18px 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--g-linie); }
+  #blatt#blatt :where(.fd-tabelle.neu tbody tr:first-child) { padding-top: 0; }
+  #blatt#blatt :where(.fd-tabelle.neu tbody tr:last-child) { box-shadow: none; }
+  #blatt#blatt :where(.fd-tabelle.neu tbody :is(th, td)) { padding: 3px 0; border: 0; box-shadow: none; }
+  #blatt#blatt :where(.fd-tabelle.neu tbody :is(th, td):first-child) { padding: 0 0 6px; font: 500 var(--h-5)/1.4 var(--h-schrift); }
+  /* Name links, Wert rechts: eine Zeile je Angabe statt zwei. Der hervorgehobene Wert ist dunkler, keine Fläche. */
+  #blatt#blatt :where(.fd-tabelle.neu tbody td[data-label]) { display: grid; grid-template-columns: minmax(0, 7.25rem) minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 5px 0; }
+  #blatt#blatt :where(.fd-tabelle.neu tbody td.hervor, .fd-tabelle.neu tbody tr:last-child td.hervor, .fd-tabelle.neu tbody tr:hover td.hervor) { border-radius: 0; background: none; color: var(--g-tinte); font-weight: 500; }
+  #blatt#blatt :where(.fd-tabelle.neu td[data-label])::before { margin: 0; font: var(--f-7); line-height: 1.5; letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+  /* Drei kurze Werte je Zeile: Die Tabelle bleibt eine Tabelle. */
+  #blatt#blatt :where(.fd-tabelle.neu.schmal table) { display: table; width: 100%; min-width: 0; table-layout: auto; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal thead) { display: table-header-group; position: static; width: auto; height: auto; clip: auto; overflow: visible; white-space: normal; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal tbody) { display: table-row-group; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal tr, .fd-tabelle.neu.schmal tbody tr) { display: table-row; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal thead th, .fd-tabelle.neu.schmal thead th.hervor) { width: auto; min-width: 0; padding: 0 14px 10px 0; border-radius: 0; background: none; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal tbody :is(th, td), .fd-tabelle.neu.schmal tbody :is(th, td):first-child, .fd-tabelle.neu.schmal tbody td[data-label]) { display: table-cell; width: auto; min-width: 0; padding: 13px 14px 13px 0; font: var(--f-6); box-shadow: inset 0 -1px 0 var(--g-linie); white-space: nowrap; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal tbody :is(th, td):first-child) { padding: 13px 16px 13px 0 !important; font-weight: 500; box-shadow: inset 0 -1px 0 var(--g-linie) !important; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal tbody tr:last-child :is(th, td):first-child) { box-shadow: none !important; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal tbody td.hervor) { font-weight: 500; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal tbody tr:last-child :is(th, td)) { box-shadow: none; }
+  #blatt#blatt :where(.fd-tabelle.neu.schmal td[data-label])::before { display: none; }
+}
+
+/* Karten, Rollen, Für und Wider: EINE Fläche, geteilt durch Linien */
+#blatt#blatt :where(.fd-karten, .fd-rollen, .fw) {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 32px 0 0; overflow: hidden; border: 0; border-radius: var(--g-r-karte); background: rgb(18 40 74 / .1); box-shadow: var(--g-schatten-1);
+}
+#blatt#blatt :where(.fd-karte, .fd-rolle, .fw-platte) {
+  position: relative; margin: 0; padding: 24px 20px 26px; border: 0; border-radius: 0; background: #fafcff; box-shadow: none; transform: none; animation: none; transition: background-color var(--g-dauer-2);
+}
+#blatt#blatt :where(.fd-karte .tag) { display: block; margin: 0 0 8px; padding: 0; border: 0; background: none; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.fd-karte .tag)::before { display: none; }
+#blatt#blatt :where(.fd-karte h3, .fd-rolle h3, .fw-platte h3) { margin: 0; padding: 0; border: 0; font: var(--f-4); letter-spacing: -.01em; text-transform: none; color: var(--g-tinte); text-wrap: balance; transition: color var(--g-dauer-1); }
+#blatt#blatt :where(.fd-karte p) { margin: 8px 0 0; font: var(--f-6); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(a.fd-karte) { padding-right: 56px; text-decoration: none; }
+#blatt#blatt :where(.fd-karte .pfeil) { right: 20px; top: 24px; color: var(--g-handlung); transition: transform var(--g-dauer-2) var(--h-aus); }
+@media (hover: hover) and (pointer: fine) {
+  #blatt#blatt :where(a.fd-karte):hover { transform: none; background: #fff; box-shadow: none; }
+  #blatt#blatt :where(a.fd-karte:hover h3) { color: var(--g-handlung); }
+  #blatt#blatt :where(a.fd-karte:hover .pfeil) { transform: translate3d(4px, 0, 0); }
+  #blatt#blatt :where(.fd-rolle):hover { transform: none; box-shadow: none; }
+}
+#blatt#blatt :where(.fd-rolle ul, .fw-platte ul) { display: block; columns: auto; margin: 14px 0 0; padding: 0; list-style: none; }
+#blatt#blatt :where(.fd-rolle li) { margin: 0; padding: 9px 0; border: 0; box-shadow: inset 0 1px 0 var(--g-linie); font: var(--f-6); color: var(--g-text); }
+#blatt#blatt :where(.fd-rolle li)::before { display: none; }
+#blatt#blatt :where(.fw-platte li) { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; padding: 12px 0; border: 0; box-shadow: inset 0 1px 0 var(--g-linie); font: var(--f-6); color: var(--g-text); animation: none; }
+#blatt#blatt :where(.fw-platte li svg) { width: 18px; height: 18px; margin: 3px 0 0; stroke-width: 1.6; }
+#blatt#blatt :where(.fw-platte li svg circle) { display: none; }
+#blatt#blatt :where(.fw-platte.plus li svg) { stroke: var(--g-handlung); }
+#blatt#blatt :where(.fw-platte.minus li svg) { stroke: var(--g-leise); }
+@media (min-width: 641px) {
+  #blatt#blatt :where(.fd-karten, .fw) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #blatt#blatt :where(.fd-karten:not(.drei) > :last-child:nth-child(odd)) { grid-column: 1 / -1; }
+  #blatt#blatt :where(.fd-karte, .fd-rolle, .fw-platte) { padding: 26px 28px 28px; }
+  #blatt#blatt :where(a.fd-karte) { padding-right: 60px; }
+  #blatt#blatt :where(.fd-karte .pfeil) { right: 24px; top: 26px; }
+}
+@media (min-width: 900px) {
+  #blatt#blatt :where(.breit > .fd-rollen) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Drei je Reihe; die letzte Reihe füllt immer die ganze Breite (4 = zwei mal zwei, 5 = drei und zwei). */
+  #blatt#blatt :where(.breit > .fd-karten.drei) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #blatt#blatt :where(.breit > .fd-karten.drei > *) { grid-column: span 2; }
+  #blatt#blatt :where(.breit > .fd-karten.drei > :nth-child(3n + 1):nth-last-child(2), .breit > .fd-karten.drei > :nth-child(3n + 2):last-child, .breit > .fd-karten.drei > :nth-child(1):nth-last-child(4)) { grid-column: span 3; }
+  #blatt#blatt :where(.breit > .fd-karten.drei > :nth-child(1):nth-last-child(4) ~ *) { grid-column: span 3; }
+  #blatt#blatt :where(.breit > .fd-karten.drei > :nth-child(3n + 1):last-child:not(:nth-child(4))) { grid-column: 1 / -1; }
+}
+
+/* Der Weg: eine Linie zieht sich mit dem Lesen, jede Ziffer füllt sich, wenn sie erreicht ist (SeitenWeg.tsx). */
+#blatt#blatt :where(.bw) { position: relative; margin: 36px 0 0; }
+#blatt#blatt :where(.bw ol) { position: relative; margin: 0; padding: 0; list-style: none; }
+#blatt#blatt :where(.bw-spur) { position: absolute; left: 15.5px; top: 16px; bottom: 0; width: 1px; background: var(--g-linie); }
+#blatt#blatt :where(.bw-spur i) { position: absolute; inset: 0; display: block; background: var(--g-handlung); transform-origin: center top; }
+#blatt#blatt :where(.bw-station) { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 20px; margin: 0; padding: 0 0 36px; }
+#blatt#blatt :where(.bw-station:last-child) { padding-bottom: 0; }
+/* Die Linie endet an der letzten Station: Darunter deckt der Grund sie zu. */
+#blatt#blatt :where(.bw-station:last-child)::before { content: ""; position: absolute; left: 13px; top: 32px; bottom: 0; width: 6px; background: var(--bw-grund, #f0f5fe); }
+#blatt#blatt :where(.bw-zahl) { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--g-handlung); color: #fff; box-shadow: 0 0 0 1px var(--g-handlung), 0 0 0 7px var(--bw-grund, #f0f5fe); font: 500 var(--h-7)/1 var(--h-schrift); font-variant-numeric: tabular-nums; }
+#blatt#blatt :where(.bw-titel) { padding-top: 3px; }
+#blatt#blatt :where(.bw-titel h3) { margin: 0; font: var(--f-4); letter-spacing: -.01em; color: var(--g-tinte); text-wrap: balance; }
+#blatt#blatt :where(.bw-titel .dauer) { display: block; margin: 3px 0 0; padding: 0; border: 0; background: none; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.bw-station > p) { grid-column: 2; margin: 8px 0 0; max-width: 39rem; font: var(--f-5); color: var(--g-text); text-wrap: pretty; }
+@media (min-width: 1000px) {
+  #blatt#blatt :where(.bw-station) { grid-template-columns: 32px 252px minmax(0, 1fr); column-gap: 24px; padding-bottom: 52px; }
+  #blatt#blatt :where(.bw-station > p) { grid-column: 3; margin: 3px 0 0; }
+}
+
+/* Verzeichnis: Zeilen an Linien, der Pfeil gleitet */
+#blatt#blatt :where(.fd-verzeichnis) { display: block; margin: 28px 0 0; padding: 0; border: 0; list-style: none; }
+#blatt#blatt :where(.fd-verzeichnis > li) { margin: 0; padding: 0; border: 0; box-shadow: inset 0 1px 0 var(--g-linie); animation: none; }
+#blatt#blatt :where(.fd-verzeichnis a) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 20px 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-decoration: none; transform: none; transition: none; }
+#blatt#blatt :where(.fd-verzeichnis .tag) { display: block; margin: 0 0 4px; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.fd-verzeichnis .titel) { display: block; font: var(--f-4); letter-spacing: -.01em; color: var(--g-tinte); text-wrap: pretty; transition: color var(--g-dauer-1); }
+#blatt#blatt :where(.fd-verzeichnis .text) { display: block; margin: 5px 0 0; font: var(--f-6); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.fd-verzeichnis .pfeil) { color: var(--g-handlung); transition: transform var(--g-dauer-2) var(--h-aus); }
+@media (hover: hover) and (pointer: fine) {
+  #blatt#blatt :where(.fd-verzeichnis a):hover { transform: none; box-shadow: none; }
+  #blatt#blatt :where(.fd-verzeichnis a:hover .titel) { color: var(--g-handlung); }
+  #blatt#blatt :where(.fd-verzeichnis a:hover .pfeil) { transform: translate3d(5px, 0, 0); }
+}
+/* Ab vier Einträgen zwei Spalten: halb so lang, die Breite ist genutzt. */
+@media (min-width: 900px) {
+  #blatt#blatt :where(.breit > .fd-verzeichnis) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+  #blatt#blatt :where(.breit > .fd-verzeichnis a) { height: 100%; align-items: start; }
+  #blatt#blatt :where(.breit > .fd-verzeichnis .pfeil) { margin-top: 24px; }
+}
+#blatt#blatt :where(.fd-mehr) { margin-top: 20px; }
+
+/* Fragen */
+#blatt#blatt :where(.fd-fragen) { margin: 24px 0 0; }
+#blatt#blatt :where(.dk-fragen-liste) { display: block; border: 0; }
+@media (min-width: 900px) {
+  #blatt#blatt :where(.fd-fragen.zwei) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; align-items: start; }
+}
+@media (max-width: 899px) { #blatt#blatt :where(.fd-fragen.zwei > * + *) { margin-top: 0 !important; } }
+#blatt#blatt :where(.dk-frage) { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 1px 0 var(--g-linie); animation: none; transition: none; }
+#blatt#blatt :where(.dk-frage.auf) { background: none; box-shadow: inset 0 1px 0 var(--g-linie); }
+#blatt#blatt :where(.dk-frage):hover { background: none; }
+#blatt#blatt :where(.dk-frage button) { padding: 20px 0; font: 400 var(--h-5)/1.45 var(--h-schrift); letter-spacing: 0; color: var(--g-tinte); transition: color var(--g-dauer-1); }
+#blatt#blatt :where(.dk-frage button):hover { color: var(--g-handlung); }
+#blatt#blatt :where(.dk-frage .plus, .dk-frage.auf .plus) { background: none; border: 0; box-shadow: none; color: var(--g-handlung); }
+#blatt#blatt :where(.dk-frage .antwort p) { max-width: 38rem; font: var(--f-5); color: var(--g-text); }
+
+/* Zitat */
+#blatt#blatt :where(.fd-zitat) { margin: var(--h-luft) 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.fd-zitat)::before { display: none; }
+#blatt#blatt :where(.fd-zitat p) { max-width: 26em; margin: 0; font: var(--f-2); line-height: 1.28; letter-spacing: -.02em; color: var(--g-tinte); text-wrap: balance; }
+#blatt#blatt :where(.fd-zitat footer) { margin-top: 18px; font: var(--f-6); color: var(--g-leise); }
+
+/* Das Mandat: Der Preis steht da, drängt sich aber nicht vor. */
+#blatt#blatt :where(.vk-karte) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; margin: 32px 0 0; padding: 26px 20px; border: 0; border-radius: var(--g-r-karte); background: #fafcff; box-shadow: var(--g-schatten-1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.vk-karte)::before, #blatt#blatt :where(.vk-karte)::after { display: none; }
+#blatt#blatt :where(.vk-karte .fg-auge) { display: none; } /* „Ein Mandat“ steht schon als Überschrift darüber */
+#blatt#blatt :where(.vk-karte h3) { margin: 0; max-width: 15em; font: var(--f-3); line-height: 1.26; letter-spacing: -.016em; color: var(--g-tinte); text-wrap: balance; }
+#blatt#blatt :where(.vk-karte-text > p) { margin: 10px 0 0; max-width: 34rem; font: var(--f-5); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.vk-karte ul) { display: block; margin: 20px 0 0; padding: 0; list-style: none; }
+#blatt#blatt :where(.vk-karte li) { position: relative; margin: 0; padding: 11px 0 11px 26px; box-shadow: inset 0 1px 0 var(--g-linie); font: var(--f-6); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.vk-karte li)::before { left: 0; top: calc(11px + .775em); width: 12px; height: 1px; background: var(--g-licht); }
+#blatt#blatt :where(.vk-karte-preis) { display: grid; justify-items: start; gap: 0; margin: 0; padding: 20px 0 0; border: 0; box-shadow: inset 0 1px 0 var(--g-linie-stark); }
+#blatt#blatt :where(.vk-karte-preis > span) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.vk-karte-preis b) { margin: 2px 0 0; font: var(--f-4); letter-spacing: -.01em; color: var(--g-tinte); }
+#blatt#blatt :where(.vk-karte-preis .fg-knopf) { margin: 16px 0 0; }
+#blatt#blatt :where(.vk-karte-preis small, .vk-karte-preis.ohne-betrag small) { margin: 16px 0 0; font: var(--f-7); color: var(--g-leise); text-wrap: pretty; }
+@media (min-width: 641px) { #blatt#blatt :where(.vk-karte) { padding: 32px 36px; } }
+@media (min-width: 900px) {
+  #blatt#blatt :where(.breit .vk-karte) { grid-template-columns: minmax(0, 1fr) 248px; gap: 56px; padding: 40px 48px; }
+  #blatt#blatt :where(.breit .vk-karte-preis) { padding: 4px 0 4px 28px; box-shadow: inset 1px 0 0 var(--g-linie); }
+}
+
+/* Die Staaten: Filter, Kachelkarte, Tafel, Tabelle (StaatenKarte.tsx). Die Farbe trägt hier eine Zahl, darum flach und ohne Glanz. */
+#blatt#blatt :where(.us) { margin: 30px 0 0; }
+#blatt#blatt :where(.us-filter) { gap: 8px; }
+#blatt#blatt :where(.us-filter button) { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--g-r-pille); background: rgb(255 255 255 / .86); box-shadow: var(--g-schatten-1); font: 400 var(--h-6)/1.2 var(--h-schrift); letter-spacing: 0; color: var(--g-tinte); transform: none; transition: background-color var(--g-dauer-1), color var(--g-dauer-1); }
+#blatt#blatt :where(.us-filter button):hover { transform: none; background: #fff; color: var(--g-handlung); }
+#blatt#blatt :where(.us-filter button[aria-pressed="true"]) { background: var(--g-handlung); box-shadow: none; color: #fff; }
+#blatt#blatt :where(.us-filter .us-alle) { padding-inline: 8px; background: none; box-shadow: none; color: var(--g-handlung); }
+#blatt#blatt :where(.us-zahl, .us-leer) { font: var(--f-6); color: var(--g-leise); }
+#blatt#blatt :where(.us-buehne) { gap: 20px; margin-top: 20px; }
+#blatt#blatt :where(.us-karte) { padding: 12px; gap: 4px; border: 0; border-radius: var(--g-r-karte); background: #fafcff; box-shadow: var(--g-schatten-1); }
+#blatt#blatt :where(.us-kachel) { border: 0; border-radius: 7px; box-shadow: none; font: 500 var(--h-7)/1 var(--h-schrift); letter-spacing: 0; color: var(--g-tinte); transition: box-shadow var(--g-dauer-1), opacity var(--g-dauer-2); }
+#blatt#blatt :where(:is(.us-kachel, .us-skala i).s0) { background: #fff; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .16); }
+#blatt#blatt :where(:is(.us-kachel, .us-skala i).s1) { background: #d8e8fd; }
+#blatt#blatt :where(:is(.us-kachel, .us-skala i).s2) { background: #94c1fa; }
+#blatt#blatt :where(:is(.us-kachel, .us-skala i).s3) { background: #1d4ed8; }
+#blatt#blatt :where(.us-kachel.s3) { color: #fff; }
+#blatt#blatt :where(.us-kachel):hover, #blatt#blatt :where(.us-kachel):focus-visible { transform: none; box-shadow: 0 0 0 2px #fafcff, 0 0 0 3.5px var(--g-tinte); outline: 0; z-index: 2; }
+#blatt#blatt :where(.us-kachel[data-an="1"]) { outline: 0; box-shadow: 0 0 0 2px #fafcff, 0 0 0 3.5px var(--g-tinte); z-index: 1; }
+#blatt#blatt :where(.us-kachel[data-aus="1"]) { opacity: .2; filter: none; transform: none; }
+#blatt#blatt :where(.us-skala) { margin: 16px 0 0; font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.us-skala i) { width: 12px; height: 12px; border: 0; border-radius: 3px; }
+#blatt#blatt :where(.us-tafel) { padding: 22px 20px 24px; border: 0; border-radius: var(--g-r-karte); background: #fafcff; box-shadow: var(--g-schatten-1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.us-tafel .tag) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.us-tafel h3) { margin: 2px 0 14px; font: var(--f-3); line-height: 1.2; letter-spacing: -.016em; color: var(--g-tinte); }
+#blatt#blatt :where(.us-tafel dl > div) { padding: 9px 0; border: 0; box-shadow: inset 0 1px 0 var(--g-linie); font: var(--f-6); }
+#blatt#blatt :where(.us-tafel dt) { color: var(--g-leise); }
+#blatt#blatt :where(.us-tafel dd) { color: var(--g-tinte); }
+#blatt#blatt :where(.us-tafel p) { margin: 12px 0 0; font: var(--f-6); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.us-tafel dl + p) { margin-top: 0; padding-top: 14px; box-shadow: inset 0 1px 0 var(--g-linie); }
+#blatt#blatt :where(.us-tafel p b) { font: 500 var(--h-7)/1.5 var(--h-schrift); letter-spacing: 0; color: var(--g-tinte); }
+#blatt#blatt :where(.us-tafel .fg-knopf) { margin-top: 20px; }
+#blatt#blatt :where(.us-tabelle) { margin-top: 32px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#blatt#blatt :where(.us-tabelle :is(th, td)) { padding: 13px 20px 13px 0; border: 0; box-shadow: inset 0 -1px 0 var(--g-linie); font: var(--f-6); letter-spacing: 0; color: var(--g-text); }
+#blatt#blatt :where(.us-tabelle thead th) { padding: 0 20px 10px 0; background: none; box-shadow: inset 0 -1px 0 var(--g-linie-stark); font: var(--f-marke); color: var(--g-leise); }
+#blatt#blatt :where(.us-tabelle thead button) { min-height: 24px; color: inherit; }
+#blatt#blatt :where(.us-tabelle thead button):hover { color: var(--g-tinte); }
+#blatt#blatt :where(.us-tabelle :is(th, td):last-child) { padding-right: 0; }
+#blatt#blatt :where(.us-tabelle tbody th) { background: #f1f6fe; font-weight: 500; }
+#blatt#blatt :where(.us-tabelle tbody th a) { color: var(--g-tinte); text-decoration: none; }
+#blatt#blatt :where(.us-tabelle tbody tr):hover { background: none; }
+#blatt#blatt :where(.us-tabelle tbody tr:hover th a) { color: var(--g-handlung); }
+@media (max-width: 560px) { #blatt#blatt :where(.us-kachel) { border-radius: 5px; font-size: .6875rem; } }
+@media (min-width: 561px) { #blatt#blatt :where(.us-karte) { padding: 28px; gap: 6px; } }
+@media (min-width: 901px) {
+  /* Filter und Karte stehen links, die Tafel läuft daneben durch: kein Loch unter der Karte. */
+  #blatt#blatt :where(.us) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); column-gap: 20px; align-items: start; }
+  #blatt#blatt :where(.us-buehne) { display: contents; }
+  #blatt#blatt :where(.us-filter, .us-leer, .us-karte) { grid-column: 1; }
+  #blatt#blatt :where(.us-karte) { margin-top: 20px; }
+  #blatt#blatt :where(.us-tafel) { position: static; grid-column: 2; grid-row: 1 / span 3; align-self: stretch; padding: 26px 28px 28px; }
+  #blatt#blatt :where(.us-tabelle, .us > .fd-mehr) { grid-column: 1 / -1; justify-self: start; width: 100%; }
+  #blatt#blatt :where(.us > .fd-mehr) { width: auto; }
+  #blatt#blatt :where(.us-tabelle tbody th) { background: none; }
+}
+
+/* Zum Mitnehmen: ein Blatt Papier auf der Fläche (ChecklisteKarte.tsx), Bild und Code (EinbettenKarte.tsx) */
+#blatt#blatt :where(.cl) { margin: 32px 0 0; padding: 28px 20px; gap: 28px; border: 0; border-radius: var(--g-r-karte); background: #fafcff; box-shadow: var(--g-schatten-1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.cl)::before, #blatt#blatt :where(.cl)::after { display: none; }
+#blatt#blatt :where(.cl-blatt > div) { border: 0; border-radius: 4px; background: #fff; box-shadow: var(--g-schatten-2); }
+#blatt#blatt :where(.cl-schatten) { border: 0; border-radius: 4px; background: #fff; box-shadow: var(--g-schatten-1); }
+#blatt#blatt :where(.cl-blatt em) { font: 400 var(--h-5)/1.3 var(--h-schrift); letter-spacing: -.01em; color: var(--g-tinte); }
+#blatt#blatt :where(.cl-blatt li) { border: 0; box-shadow: inset 0 1px 0 var(--g-linie); font: var(--f-7); color: var(--g-text); }
+#blatt#blatt :where(.cl-blatt rect) { stroke: rgb(18 40 74 / .32); }
+#blatt#blatt :where(.cl-text .cl-titel) { margin: 0 0 8px; font: var(--f-3); line-height: 1.26; letter-spacing: -.016em; color: var(--g-tinte); text-wrap: balance; }
+#blatt#blatt :where(.cl-text p:not(.cl-titel), .eb-text p) { margin: 0 0 18px; font: var(--f-5); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.cl-knopf) { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--g-r-pille); background: var(--g-handlung); box-shadow: none; color: #fff; font: 500 var(--h-6)/1.2 var(--h-schrift); letter-spacing: 0; text-decoration: none; transform: none; transition: background-color var(--g-dauer-1), transform 120ms; }
+#blatt#blatt :where(.cl-knopf):hover { background: var(--g-knopf-drueber); box-shadow: none; transform: none; }
+#blatt#blatt :where(.cl-knopf):active { transform: scale(.98); }
+#blatt#blatt :where(.cl-text small, .eb small) { margin-top: 14px; font: var(--f-7); color: var(--g-leise); }
+@media (min-width: 641px) { #blatt#blatt :where(.cl) { padding: 40px; gap: 40px; } }
+#blatt#blatt :where(.eb) { margin: 32px 0 0; gap: 28px 48px; }
+#blatt#blatt :where(.eb-bild) { border: 0; border-radius: var(--g-r-karte); box-shadow: var(--g-schatten-1); transition: box-shadow var(--g-dauer-2); }
+#blatt#blatt :where(.eb-bild):hover { transform: none; box-shadow: var(--g-schatten-2); }
+#blatt#blatt :where(.eb-text li) { padding: 11px 0; border: 0; box-shadow: inset 0 1px 0 var(--g-linie); font: var(--f-6); color: var(--g-tinte); }
+#blatt#blatt :where(.eb-text label span) { margin-bottom: 8px; font: var(--f-marke); color: var(--g-leise); }
+#blatt#blatt :where(.eb-text textarea) { border: 0; border-radius: 10px; background: #fff; box-shadow: var(--g-schatten-1); font-size: var(--h-7); color: var(--g-text); }
+#blatt#blatt :where(.eb-knoepfe a) { font: 500 var(--h-6)/1.3 var(--h-schrift); color: var(--g-handlung); text-decoration: none; }
+#blatt#blatt :where(.eb-knoepfe a):hover { text-decoration: underline; text-underline-offset: 4px; }
+#blatt#blatt :where(.eb .eb-zitat) { margin: 16px 0 6px; font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.eb-zitat b) { font-weight: 500; color: var(--g-tinte); }
+
+/* Rechner und Prüfer (Werkzeug.tsx): links die Angaben, rechts bleibt die Antwort im Bild. Grundform: global-seiten.css (.fd-werkzeug) */
+#blatt#blatt :where(.fd-werkzeug) { --wz-rand: 20px; position: relative; margin: 32px 0 0; border: 0; border-radius: var(--g-r-flaeche); overflow: clip; background: var(--h-blatt); box-shadow: var(--g-schatten-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.fd-werkzeug)::before, #blatt#blatt :where(.fd-werkzeug)::after { display: none; }
+#blatt#blatt :where(.fd-werkzeug-kopf) { display: block; padding: 26px var(--wz-rand) 0; border: 0; }
+#blatt#blatt :where(.fd-werkzeug-kopf .marke) { display: block; margin: 0 0 4px; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.fd-werkzeug-kopf b) { display: block; max-width: 24em; font: var(--f-3); line-height: 1.26; letter-spacing: -.016em; color: var(--g-tinte); text-wrap: balance; }
+#blatt#blatt :where(.fd-werkzeug-teil) { padding: 24px var(--wz-rand) 28px; }
+#blatt#blatt :where(.fd-werkzeug-teil + .fd-werkzeug-teil) { border: 0; }
+#blatt#blatt :where(.fd-werkzeug h3) { margin: 0 0 18px; font: 500 var(--h-6)/1.4 var(--h-schrift); letter-spacing: 0; text-transform: none; color: var(--g-tinte); }
+/* Felder */
+#blatt#blatt :where(.fd-werkzeug-felder) { grid-template-columns: minmax(0, 1fr); gap: 22px 20px; }
+#blatt#blatt :where(.fd-werkzeug-feld > label, .fd-werkzeug-feld > legend) { margin: 0 0 8px; font: 400 var(--h-6)/1.45 var(--h-schrift); letter-spacing: 0; color: var(--g-tinte); text-wrap: pretty; }
+#blatt#blatt :where(.fd-werkzeug-eingabe, .fd-werkzeug-liste) { min-height: 48px; border: 0; border-radius: 10px; background-color: #fff; box-shadow: 0 0 0 1px rgb(18 40 74 / .2); transition: box-shadow var(--g-dauer-1); }
+#blatt#blatt :where(.fd-werkzeug-eingabe input) { height: 48px; padding: 0 14px; border-radius: 10px; font: 400 var(--h-5)/1.2 var(--h-schrift); letter-spacing: 0; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-werkzeug-eingabe .vor, .fd-werkzeug-eingabe .nach) { font: var(--f-6); color: var(--g-leise); }
+#blatt#blatt :where(.fd-werkzeug-liste) { padding: 0 42px 0 14px; font: 400 var(--h-5)/1.2 var(--h-schrift); -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.2l4 4 4-4' fill='none' stroke='%231d4ed8' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px; }
+#blatt#blatt :where(.fd-werkzeug-eingabe:hover, .fd-werkzeug-liste:hover) { box-shadow: 0 0 0 1px rgb(18 40 74 / .42); }
+#blatt#blatt :where(.fd-werkzeug-eingabe:focus-within, .fd-werkzeug-liste:focus-visible) { outline: 0; box-shadow: 0 0 0 2px var(--g-handlung); }
+#blatt#blatt :where(.fd-werkzeug-feld[data-fehler] .fd-werkzeug-eingabe) { box-shadow: 0 0 0 2px #b42318; }
+#blatt#blatt :where(.fd-werkzeug-hilfe, .fd-werkzeug-fehler) { margin: 7px 0 0; font: var(--f-7); text-wrap: pretty; }
+#blatt#blatt :where(.fd-werkzeug-hilfe) { color: var(--g-leise); }
+#blatt#blatt :where(.fd-werkzeug-schalter) { display: flex; flex-wrap: wrap; gap: 3px; width: fit-content; max-width: 100%; padding: 3px; border: 0; border-radius: 12px; background: rgb(18 40 74 / .06); }
+#blatt#blatt :where(.fd-werkzeug-schalter > span) { flex: 1 1 auto; }
+#blatt#blatt :where(.fd-werkzeug-schalter label) { flex: 1; min-height: 44px; padding: 6px 16px; border-radius: 9px; font: 400 var(--h-6)/1.3 var(--h-schrift); text-align: center; color: var(--g-text); transition: color var(--g-dauer-1), background-color var(--g-dauer-1); }
+#blatt#blatt :where(.fd-werkzeug-schalter span:hover label) { color: var(--g-tinte); }
+#blatt#blatt :where(.fd-werkzeug-schalter input:checked + label) { background: #fff; color: var(--g-tinte); font-weight: 500; box-shadow: 0 0 0 1px rgb(18 40 74 / .08), 0 1px 2px rgb(18 40 74 / .1); }
+#blatt#blatt :where(.fd-werkzeug-haken) { display: grid; gap: 0; }
+#blatt#blatt :where(.fd-werkzeug-haken label) { width: 100%; min-height: 48px; gap: 12px; padding: 11px 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 1px 0 var(--g-linie); font: 400 var(--h-6)/1.45 var(--h-schrift); color: var(--g-text); }
+#blatt#blatt :where(.fd-werkzeug-haken label)::before { flex: none; width: 18px; height: 18px; border-radius: 5px; border-color: rgb(18 40 74 / .36); }
+#blatt#blatt :where(.fd-werkzeug-haken input:checked + label) { background: none; color: var(--g-tinte); }
+/* Antwort */
+#blatt#blatt :where(.fd-werkzeug-ergebnis) { background: #eef4fe; }
+#blatt#blatt :where(.wz-antwort > h3) { margin-bottom: 14px; }
+#blatt#blatt :where(.fd-werkzeug-ampel) { gap: 12px; margin: 0 0 20px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font: var(--f-5); line-height: 1.55; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-werkzeug-ampel > span > b) { display: block; margin: 0 0 2px; font: var(--f-marke); color: var(--g-leise); }
+#blatt#blatt :where(.fd-werkzeug-ampel i) { width: 10px; height: 10px; margin: 5px 0 0; background: #1f9d6b; box-shadow: none; }
+#blatt#blatt :where(.fd-werkzeug-ampel.gelb i) { background: #d97706; }
+#blatt#blatt :where(.fd-werkzeug-ampel.rot i) { background: #c2410c; }
+#blatt#blatt :where(.fd-werkzeug-ampel i)::after { display: none; }
+#blatt#blatt :where(.fd-werkzeug-zeilen > div) { grid-template-columns: minmax(0, 1fr); gap: 1px 20px; padding: 11px 0 12px; border: 0; box-shadow: inset 0 1px 0 var(--g-linie); }
+#blatt#blatt :where(.fd-werkzeug-zeilen dt) { font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.fd-werkzeug-zeilen dd) { font: var(--f-6); color: var(--g-tinte); text-wrap: pretty; }
+#blatt#blatt :where(.fd-werkzeug-zeilen dd b) { font-weight: 400; }
+#blatt#blatt :where(.fd-werkzeug-zeilen dd span) { margin-top: 2px; font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.fd-werkzeug-zeilen > div.haupt) { padding: 16px 0 18px; box-shadow: inset 0 1px 0 var(--g-linie-stark); }
+#blatt#blatt :where(.fd-werkzeug-zeilen > div.haupt dd b) { display: block; font: 300 var(--h-3)/1.28 var(--h-schrift); letter-spacing: -.016em; text-wrap: balance; }
+#blatt#blatt :where(.fd-werkzeug-zeilen > div.haupt.zahl dd b) { font: 200 clamp(2.5rem, 3.9vw, 3.5rem)/1.06 var(--h-schrift); letter-spacing: -.035em; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-werkzeug-zeilen > div.haupt dd b small) { font-size: .42em; font-weight: 300; letter-spacing: -.01em; white-space: nowrap; color: var(--g-leise); }
+/* Einzelheiten in ganzer Breite */
+#blatt#blatt :where(.fd-werkzeug .fd-werkzeug-tabelle) { margin: 0; overflow-x: auto; }
+@media (min-width: 561px) {
+  /* Die hervorgehobene Zeile steht auf einer Fläche, ihre Spalten bleiben in der Flucht: Die Tabelle ragt links und rechts 14 px hinaus. */
+  #blatt#blatt :where(.fd-werkzeug .fd-werkzeug-tabelle) { margin: 0 -14px; }
+  #blatt#blatt :where(.fd-werkzeug-tabelle table) { width: 100%; min-width: 0; }
+  #blatt#blatt :where(.fd-werkzeug-tabelle :is(th, td), .fd-werkzeug-tabelle :is(th, td).hervor) { padding-left: 0; padding-right: 20px; }
+  #blatt#blatt :where(.fd-werkzeug-tabelle :is(th, td):first-child) { width: auto; min-width: 8.5rem; padding-left: 14px; }
+  #blatt#blatt :where(.fd-werkzeug-tabelle :is(th, td):last-child) { padding-right: 14px; }
+  #blatt#blatt :where(.fd-werkzeug-tabelle tbody tr td.hervor, .fd-werkzeug-tabelle tbody tr:hover td.hervor) { border-radius: 0; background: #eef4fe; color: var(--g-tinte); }
+}
+@media (max-width: 560px) {
+  #blatt#blatt :where(.fd-werkzeug .fd-werkzeug-tabelle) { overflow: visible; }
+  #blatt#blatt :where(.fd-werkzeug-tabelle tbody tr.hervor) { margin: 0 -10px 4px; padding: 14px 10px 16px; border-radius: 12px; background: #eef4fe; box-shadow: none; }
+  #blatt#blatt :where(.fd-werkzeug-tabelle tbody tr td.hervor, .fd-werkzeug-tabelle tbody tr:last-child td.hervor, .fd-werkzeug-tabelle tbody tr:hover td.hervor) { margin: 0; padding: 3px 0; border-radius: 0; background: none; }
+}
+#blatt#blatt :where(.fd-werkzeug-hinweise) { display: block; margin: 28px 0 0; }
+#blatt#blatt :where(.fd-werkzeug-hinweise li) { break-inside: avoid; margin: 0 0 10px; padding: 0 0 0 18px; font: var(--f-7); color: var(--g-leise); text-wrap: pretty; }
+#blatt#blatt :where(.fd-werkzeug-hinweise li)::before { top: .77em; width: 9px; background: var(--g-linie-stark); }
+#blatt#blatt :where(.fd-werkzeug-termine) { margin: 28px 0 0; }
+#blatt#blatt :where(.wz-einzeln > :first-child) { margin-top: 0; }
+#blatt#blatt :where(.fd-werkzeug-termine ol) { gap: 0; }
+#blatt#blatt :where(.fd-werkzeug-termine li) { align-items: baseline; padding: 13px 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 1px 0 var(--g-linie); font: var(--f-6); color: var(--g-tinte); }
+#blatt#blatt :where(.fd-werkzeug-termine time) { font: 500 var(--h-6)/1.45 var(--h-schrift); color: var(--g-tinte); }
+#blatt#blatt :where(.fd-werkzeug-termine small) { font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.fd-werkzeug-kalender) { gap: 12px 20px; margin-top: 18px; }
+#blatt#blatt :where(.fd-werkzeug-kalender .fg-knopf) { min-height: 48px; padding: 0 22px; font-size: var(--h-6); }
+#blatt#blatt :where(.fd-werkzeug-kalender p) { font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.wz-zitat) { box-shadow: inset 0 1px 0 var(--g-linie); }
+#blatt#blatt :where(.wz-zitat h3) { margin-bottom: 6px; }
+#blatt#blatt :where(.wz-zeile) { margin: 0; max-width: 46rem; font: var(--f-6); color: var(--g-tinte); overflow-wrap: anywhere; }
+#blatt#blatt :where(.wz-wege) { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+#blatt#blatt :where(.wz-wege a) { font: var(--f-7); }
+#blatt#blatt :where(.fd-werkzeug-fuss) { padding: 12px var(--wz-rand) 14px; border: 0; background: none; box-shadow: inset 0 1px 0 var(--g-linie); }
+#blatt#blatt :where(.fd-werkzeug-fuss p) { font: var(--f-7); color: var(--g-leise); }
+@media (min-width: 641px) {
+  #blatt#blatt :where(.fd-werkzeug) { --wz-rand: 36px; }
+  #blatt#blatt :where(.fd-werkzeug-kopf) { padding-top: 32px; }
+  #blatt#blatt :where(.fd-werkzeug-zeilen > div:not(.haupt)) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: baseline; }
+}
+@media (min-width: 900px) {
+  #blatt#blatt :where(.fd-werkzeug) { --wz-rand: 48px; }
+  #blatt#blatt :where(.fd-werkzeug-kopf) { padding-top: 40px; }
+  #blatt#blatt :where(.fd-werkzeug-teil) { padding-block: 28px 40px; }
+  #blatt#blatt :where(.wz-pult) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; margin-top: 28px; box-shadow: inset 0 1px 0 var(--g-linie), inset 0 -1px 0 var(--g-linie); }
+  #blatt#blatt :where(.fd-werkzeug-ergebnis) { padding: 28px var(--wz-rand) 40px 40px; }
+  #blatt#blatt :where(.wz-angaben) { padding-right: 40px; }
+  #blatt#blatt :where(.wz-antwort) { position: sticky; top: 104px; }
+  #blatt#blatt :where(.wz-einzeln) { padding-top: 36px; }
+  #blatt#blatt :where(.fd-werkzeug-hinweise) { columns: 2; column-gap: 48px; }
+}
+
+/* Nachrichtenlage: ein Aufmacher, eine Auswahl, der Rest als Zeilen (GlobalSchlagzeilen.tsx) */
+#blatt#blatt :where(.nl) { padding: clamp(40px, 5vw, 72px) 0 clamp(8px, 3.4vw, 48px); }
+#blatt#blatt :where(.nl-kopf) { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; margin: 0 0 22px; }
+#blatt#blatt :where(.nl-kopf h2) { margin: 0; font: var(--f-3); line-height: 1.26; letter-spacing: -.016em; color: var(--g-tinte); text-wrap: balance; }
+#blatt#blatt :where(.nl-stand, .nl-spitze) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.nl-spitze) { display: block; text-wrap: pretty; }
+#blatt#blatt :where(.nl-spitze .tag) { white-space: nowrap; }
+#blatt#blatt :where(.nl-blatt) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px var(--h-spalt); padding: 24px 0 0; box-shadow: inset 0 1px 0 var(--g-linie-stark); }
+#blatt#blatt :where(.nl-aufmacher) { display: grid; }
+#blatt#blatt :where(.nl-aufmacher > article) { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translate3d(0, 18px, 0); transition: opacity var(--g-dauer-1), transform 0s var(--g-dauer-1), visibility 0s var(--g-dauer-1); }
+#blatt#blatt :where(.nl-aufmacher > article[data-da="1"]) { opacity: 1; visibility: visible; transform: none; transition: opacity var(--g-dauer-3) .14s, transform var(--g-dauer-4) .1s var(--h-aus), visibility 0s .1s; }
+#blatt#blatt :where(.nl-aufmacher h3) { margin: 10px 0 0; max-width: 17em; font: var(--f-2); font-weight: 250; line-height: 1.14; letter-spacing: -.024em; color: var(--g-tinte); text-wrap: balance; }
+#blatt#blatt :where(.nl-aufmacher h3 a) { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 96% / 0 1px no-repeat; transition: background-size var(--g-dauer-3) var(--h-aus); }
+#blatt#blatt :where(.nl-aufmacher h3 a):hover { background-size: 100% 1px; }
+#blatt#blatt :where(.nl-aufmacher p) { margin: 16px 0 0; max-width: 36rem; font: var(--f-5); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.nl-link) { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin: 8px 0 0; font: 500 var(--h-6)/1.3 var(--h-schrift); color: var(--g-handlung); text-decoration: none; }
+#blatt#blatt :where(.nl-link svg) { transition: transform var(--g-dauer-2) var(--h-aus); }
+#blatt#blatt :where(.nl-link:hover svg) { transform: translate3d(3px, -3px, 0); }
+#blatt#blatt :where(.nl-liste, .nl-rest) { margin: 0; padding: 0; list-style: none; }
+#blatt#blatt :where(.nl-liste > li) { position: relative; box-shadow: inset 0 1px 0 var(--g-linie); }
+#blatt#blatt :where(.nl-liste button) { display: block; width: 100%; padding: 15px 0 17px; border: 0; background: none; text-align: left; cursor: pointer; }
+#blatt#blatt :where(.nl-liste b, .nl-rest b) { display: block; margin: 4px 0 0; font: 400 var(--h-5)/1.42 var(--h-schrift); letter-spacing: -.004em; color: var(--g-text); text-wrap: pretty; transition: color var(--g-dauer-1); }
+#blatt#blatt :where(.nl-liste li[data-da="1"] b, .nl-liste button:hover b) { color: var(--g-tinte); }
+#blatt#blatt :where(.nl-uhr) { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--g-handlung); transform-origin: left center; animation: bl-uhr linear both; }
+#blatt#blatt :where(.nl-uhr[data-halt="1"]) { animation-play-state: paused; }
+#blatt#blatt :where(.nl-uhr[data-steht="1"]) { animation: none; }
+@keyframes bl-uhr { from { transform: scaleX(0); } to { transform: none; } }
+/* Am Telefon liegt der Rest als Reihe zum Wischen. */
+#blatt#blatt :where(.nl-rest) { display: grid; grid-auto-flow: column; grid-auto-columns: 68vw; gap: 16px; margin: 28px calc(-1 * var(--g-rand)) 0; padding: 0 var(--g-rand) 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--g-rand); scrollbar-width: none; }
+#blatt#blatt :where(.nl-rest)::-webkit-scrollbar { display: none; }
+#blatt#blatt :where(.nl-rest > li) { padding: 14px 0 0; scroll-snap-align: start; box-shadow: inset 0 1px 0 var(--g-linie); }
+#blatt#blatt :where(.nl-rest a) { display: block; text-decoration: none; }
+#blatt#blatt :where(.nl-rest b) { font-size: var(--h-6); }
+#blatt#blatt :where(.nl-rest a:hover b) { color: var(--g-handlung); }
+#blatt#blatt :where(.nl-rest > .nl-hinweis) { font: var(--f-7); color: var(--g-leise); text-wrap: pretty; }
+@media (min-width: 761px) {
+  #blatt#blatt :where(.nl-rest) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px var(--h-spalt); margin: 48px 0 0; padding: 0; overflow: visible; }
+}
+@media (min-width: 961px) {
+  #blatt#blatt :where(.nl-blatt) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 72px; }
+  #blatt#blatt :where(.nl-liste > li:first-child) { box-shadow: none; }
+  #blatt#blatt :where(.nl-liste > li:first-child button) { padding-top: 0; }
+  #blatt#blatt :where(.nl-liste > li:first-child .nl-uhr) { top: -25px; }
+  #blatt#blatt :where(.nl-rest) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px var(--h-spalt); }
+}
+
+/* Rest des Textes: Artikel der Redaktion, Kasten „Verantwortlich“, Vermerk */
+#blatt#blatt :where(.fd-html) { margin: 22px 0 0; max-width: 39rem; font: var(--f-5); color: var(--g-text); }
+#blatt#blatt :where(.fd-html :is(p, li)) { font: var(--f-5); color: var(--g-text); }
+#blatt#blatt :where(.fd-html h3) { margin: 32px 0 8px; font: var(--f-4); letter-spacing: -.01em; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-verantwortlich) { margin: var(--h-luft) 0 0; padding: 20px 0 0; box-shadow: inset 0 1px 0 var(--g-linie); }
+#blatt#blatt :where(.fd-verantwortlich > .fd-marke) { margin-bottom: 6px; color: var(--g-tinte); }
+#blatt#blatt :where(.fd-verantwortlich > p) { font: var(--f-6); letter-spacing: 0; color: var(--g-text); }
+#blatt#blatt :where(.fd-verantwortlich a) { color: var(--g-tinte); text-decoration: underline; text-decoration-color: rgb(29 78 216 / .4); text-underline-offset: 4px; }
+#blatt#blatt :where(.fd-vermerk) { margin: clamp(40px, 5vw, 64px) 0 0; padding: 18px 0 0; border: 0; box-shadow: inset 0 1px 0 var(--g-linie); font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.fd-vermerk b) { font-weight: 500; color: var(--g-leise); }
+#blatt#blatt :where(.fd-quellen > summary) { font: var(--f-marke); color: var(--g-handlung); }
+#blatt#blatt :where(.fd-quellen li, .fd-quellen a) { font: var(--f-7); }
+
+/* ── 10 Nach dem Text ─────────────────────────────────────────────────────── */
+#blatt#blatt :where(.fg-rahmen) { max-width: calc(1200px + 2 * var(--g-rand)); margin-inline: auto; padding-inline: var(--g-rand); }
+#blatt#blatt :where(.fd-gespraech) { padding: 0 0 var(--h-luft); border: 0; background: none; }
+#blatt#blatt :where(.fd-gespraech .fg-kopf) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; align-items: end; margin: 0; }
+#blatt#blatt :where(.fd-gespraech .fg-kopf > div > .fg-auge) { display: none; }
+#blatt#blatt :where(.fg-h2:not(.fd-h2)) { font: var(--f-2); letter-spacing: -.02em; text-wrap: balance; background: none; color: var(--g-tinte); -webkit-text-fill-color: currentColor; animation: none; }
+#blatt#blatt :where(.fg-h2 em) { font: inherit; letter-spacing: inherit; background: none; color: inherit; -webkit-text-fill-color: currentColor; }
+#blatt#blatt :where(.fg-lead) { margin: 0; max-width: 33rem; font: var(--f-vor); letter-spacing: -.004em; color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.fd-gespraech-karte) { margin-top: clamp(28px, 3.4vw, 48px); padding: 26px 20px; border: 0; border-radius: var(--g-r-flaeche); background: var(--h-blatt); box-shadow: var(--g-schatten-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.fd-gespraech-karte .tl-ruf b) { font: var(--f-3); letter-spacing: -.012em; color: var(--g-tinte); }
+#blatt#blatt :where(.tl) { border-color: var(--g-linie); }
+#blatt#blatt :where(.tl .tl-titel) { font: var(--f-marke); letter-spacing: 0; color: var(--g-leise); }
+#blatt#blatt :where(.tl-foto) { box-shadow: none; }
+#blatt#blatt :where(.tl-name) { font: 500 var(--h-6)/1.35 var(--h-schrift); letter-spacing: 0; }
+#blatt#blatt :where(.tl-rolle, .tl-ki) { font: var(--f-7); line-height: 1.45; color: var(--g-leise); }
+@media (min-width: 761px) { #blatt#blatt :where(.fd-gespraech-karte) { padding: 40px 48px; } }
+@media (min-width: 961px) { #blatt#blatt :where(.fd-gespraech .fg-kopf) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* Weiterlesen: große Zeilen statt Kacheln */
+#blatt#blatt :where(.fd-weiter) { max-width: 1200px; margin-inline: auto; padding: 0 var(--g-rand) var(--h-luft); box-sizing: content-box; }
+#blatt#blatt :where(.fd-weiter > .fg-auge) { margin: 0 0 20px; font: var(--f-3); letter-spacing: -.014em; color: var(--g-tinte); opacity: 1; animation: none; }
+#blatt#blatt :where(.fd-weiter-raster) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--h-spalt); margin: 0; border: 0; }
+#blatt#blatt :where(.fd-weiter-raster > a) { position: relative; display: grid; grid-template-rows: auto auto 1fr; align-content: start; margin: 0; padding: 20px 40px 24px 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 1px 0 var(--g-linie-stark); -webkit-backdrop-filter: none; backdrop-filter: none; text-decoration: none; transform: none; opacity: 1; animation: none; transition: none; }
+#blatt#blatt :where(.fd-weiter-raster > a)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--g-handlung); transform: scaleX(0); transform-origin: left center; transition: transform var(--g-dauer-3) var(--h-aus); }
+#blatt#blatt :where(.fd-weiter-raster .tag) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.fd-weiter-raster .titel) { margin: 6px 0 0; font: var(--f-4); letter-spacing: -.01em; color: var(--g-tinte); text-wrap: balance; transition: color var(--g-dauer-1); }
+#blatt#blatt :where(.fd-weiter-raster .text) { margin: 8px 0 0; font: var(--f-6); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.fd-weiter-raster .pfeil) { right: 0; top: 20px; color: var(--g-handlung); transition: transform var(--g-dauer-2) var(--h-aus); }
+@media (hover: hover) and (pointer: fine) {
+  #blatt#blatt :where(.fd-weiter-raster > a):hover { transform: none; box-shadow: inset 0 1px 0 var(--g-linie-stark); }
+  #blatt#blatt :where(.fd-weiter-raster > a):hover::before { transform: none; }
+  #blatt#blatt :where(.fd-weiter-raster > a:hover .titel) { color: var(--g-handlung); }
+  #blatt#blatt :where(.fd-weiter-raster > a:hover .pfeil) { transform: translate3d(5px, 0, 0); }
+}
+@media (min-width: 641px) { #blatt#blatt :where(.fd-weiter-raster) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; } }
+@media (min-width: 1101px) {
+  #blatt#blatt :where(.fd-weiter-raster) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #blatt#blatt :where(.fd-weiter-raster:has(> :is(:nth-child(3), :nth-child(5), :nth-child(6), :nth-child(9)):last-child)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Vier Tatsachen */
+#blatt#blatt :where(.gvt) { padding: 0 0 var(--h-luft); }
+#blatt#blatt :where(.gvt-innen) { max-width: 1200px; padding-inline: var(--g-rand); box-sizing: content-box; }
+#blatt#blatt :where(.gvt-liste) { gap: 0 var(--h-spalt); border: 0; }
+#blatt#blatt :where(.gvt-liste)::before { background: var(--g-linie-stark); }
+#blatt#blatt :where(.gvt-liste > li) { margin: 0; padding: 18px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transform: none; }
+#blatt#blatt :where(.gvt-liste > li):hover { transform: none; }
+#blatt#blatt :where(.gvt-tatsache) { font: var(--f-6); color: var(--g-tinte); }
+#blatt#blatt :where(.gvt-verweis.klein) { margin-top: 6px; font: var(--f-marke); }
+@media (max-width: 560px) { #blatt#blatt :where(.gvt-liste > li) { padding: 16px 0; box-shadow: inset 0 -1px 0 var(--g-linie); } }
+
+/* ── 11 Der Schluss: derselbe Flug, bei Nacht ─────────────────────────────── */
+#blatt#blatt :where(.bn) { --g-tinte: #f4f7ff; --g-text: #c6d3ea; --g-leise: #a3b6d6; position: relative; margin: 0; padding: 0; overflow: clip; }
+#blatt#blatt :where(.bn-buehne) { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: min(92svh, 720px); border-radius: var(--g-r-flaeche) var(--g-r-flaeche) 0 0; background: linear-gradient(180deg, #071226 0%, #0a1a33 52%, #0b1c36 100%); }
+#blatt#blatt :where(.bn-karte) { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+#blatt#blatt :where(.bn-karte canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* Hinter dem Satz wird es dunkler: Die Lichter bleiben zu ahnen, die Schrift steht ruhig. */
+#blatt#blatt :where(.bn-karte)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 26 51 / 0) 34%, rgb(10 26 51 / .74) 62%, #0b1c36 96%); }
+#blatt#blatt :where(.bn-ort) { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity var(--g-dauer-2); }
+#blatt#blatt :where(.bn-buehne[data-karte] .bn-ort.von) { opacity: 1; }
+#blatt#blatt :where(.bn-ort b) { position: absolute; bottom: 12px; font: 400 var(--h-7)/1.3 var(--h-schrift); letter-spacing: 0; color: #f1f6ff; white-space: nowrap; text-shadow: 0 0 2px #091730, 0 0 5px #091730, 0 0 10px #091730, 0 0 16px #091730; }
+#blatt#blatt :where(.bn-ort.von b) { left: 10px; }
+@media (max-width: 760px) { #blatt#blatt :where(.bn-ort.von b) { left: auto; right: -22px; } }
+#blatt#blatt :where(.bn-ort.nach b) { bottom: auto; top: 1px; left: 18px; font-weight: 500; }
+#blatt#blatt :where(.bn-text) { width: 100%; box-sizing: border-box; padding-block: 0 56px; }
+#blatt#blatt :where(.bn-text h2) { margin: 0; max-width: 16em; font: var(--f-1); font-weight: 250; letter-spacing: -.022em; color: #fff; text-wrap: balance; }
+#blatt#blatt :where(.bn-text h2 em) { display: block; font: inherit; letter-spacing: inherit; color: inherit; }
+#blatt#blatt :where(.bn-text p) { margin: 18px 0 0; max-width: 33rem; font: var(--f-vor); color: var(--g-text); text-wrap: pretty; }
+#blatt#blatt :where(.bn-text .fg-knoepfe) { margin-top: 28px; }
+#blatt#blatt :where(.bn .fg-knopf) { background: #fff; color: #0c1a2e; }
+#blatt#blatt :where(.bn .fg-knopf.hell) { background: none; color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .45); }
+@media (hover: hover) and (pointer: fine) {
+  #blatt#blatt :where(.bn .fg-knopf):hover { background: #e9f0fe; }
+  #blatt#blatt :where(.bn .fg-knopf.hell):hover { background: rgb(255 255 255 / .12); box-shadow: 0 0 0 1px rgb(255 255 255 / .6); }
+}
+@media (min-width: 1001px) {
+  #blatt#blatt :where(.bn-buehne) { min-height: min(94svh, 860px); }
+  #blatt#blatt :where(.bn-text) { padding-block: 0 88px; }
+  /* Der Satz steht über dem Atlantik, zwischen beiden Küsten. */
+  #blatt#blatt :where(.bn-text) { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  #blatt#blatt :where(.bn-text h2) { max-width: 13em; }
+  #blatt#blatt :where(.bn-text .fg-knoepfe) { justify-content: center; }
+}
+
+/* ── 12 Die Leiste am Telefon ─────────────────────────────────────────────── */
+#blatt#blatt :where(.fd-mobil) { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); gap: 6px; padding: 8px; border: 0; border-radius: var(--g-r-pille); background: #fff; box-shadow: var(--g-schatten-2); }
+#blatt#blatt :where(.fd-mobil a) { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 10px; border: 0; border-radius: var(--g-r-pille); box-shadow: none; font: 500 var(--h-6)/1.2 var(--h-schrift); letter-spacing: 0; }
+#blatt#blatt :where(.fd-mobil a.voll) { background: var(--g-handlung); color: #fff; box-shadow: none; }
+#blatt#blatt :where(.fd-mobil a.hell) { background: none; color: var(--g-tinte); border: 0; }
+/* Am Tablet so breit wie eine Hand, nicht wie der Tisch. */
+@media (min-width: 600px) { #blatt#blatt :where(.fd-mobil) { left: 50%; right: auto; width: min(26rem, 100vw - 24px); margin-left: calc(min(26rem, 100vw - 24px) / -2); } }
+
+/* Die Zeile, die den Lesefortschritt zeigt */
+#blatt#blatt :where(.fd-fortschritt i) { background: var(--g-handlung); box-shadow: none; }
+
+/* ── 13 Bewegung, gekoppelt an den Bildlauf ───────────────────────────────── */
+/* Die alte Zeitsteuerung (data-an, .ap-rein) ist auf diesen Seiten aus: Was im Bild ist, ist da. */
+#blatt#blatt :where(.ap-rein, .ap-da, .dk-auf, .bp, .bp-liste > div, .bp-fuss, .bp-satz, .gvt-titel, .gvt-liste > li, .fd-abschnitt .fd-h2, .fw-platte li, .fw-platte li svg path, .us-kachel) { opacity: 1; transform: none; animation: none; transition: none; }
+#blatt#blatt :where(.fd-kopf .dk-auf) { opacity: 1; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Überschriften heben sich aus dem unteren Rand, Flächen kommen ein Stück näher. */
+    #blatt#blatt :where(.fd-text > .fd-abschnitt:not(.fd-rand) > .fd-h2, .fd-zitat p, .fd-gespraech .fg-h2, .fd-weiter > .fg-auge) { animation: bl-hebt linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
+    #blatt#blatt :where(.fd-antwort > p) { animation: bl-hebt linear both; animation-timeline: view(); animation-range: entry 0% cover 16%; }
+    #blatt#blatt :where(.bp, .fd-karten, .fd-rollen, .fw, .vk-karte, .cl, .fd-werkzeug, .fd-gespraech-karte) { animation: bl-naeher linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    /* Die Linie des Wegs steht immer dort, wo gerade gelesen wird: bei 62 % der Bildhöhe. */
+    #blatt#blatt :where(.bw) { view-timeline: --bw block; view-timeline-inset: 61.8% 38%; }
+    #blatt#blatt :where(.bw-spur i) { animation: bl-zieht linear both; animation-timeline: --bw; animation-range: cover 0% cover 100%; }
+    #blatt#blatt :where(.bw-station) { view-timeline: --bws block; view-timeline-inset: 61.8% 38%; }
+    #blatt#blatt :where(.bw-zahl) { animation: bl-erreicht linear both; animation-timeline: --bws; animation-range: cover -2% cover 10%; }
+    /* Die Nacht zieht auf: erst mit Rand, dann über die ganze Breite. */
+    #blatt#blatt :where(.bn) { view-timeline: --bn block; }
+    #blatt#blatt :where(.bn-buehne) { transform-origin: center bottom; animation: bl-nacht linear both; animation-timeline: --bn; animation-range: entry 0% entry 86%; }
+    #blatt#blatt :where(.bn-karte) { transform-origin: 50% 30%; animation: bl-sinkt linear both; animation-timeline: --bn; animation-range: entry 0% entry 100%; }
+    #blatt#blatt :where(.bn-text > *) { animation: bl-hebt linear both; animation-timeline: --bn; animation-range: entry 46% entry 84%; }
+    #blatt#blatt :where(.bn-text > :nth-child(2)) { animation-range: entry 52% entry 90%; }
+    #blatt#blatt :where(.bn-text > :nth-child(3)) { animation-range: entry 58% entry 96%; }
+  }
+}
+@keyframes bl-hebt { from { opacity: .16; transform: translate3d(0, 44px, 0); } to { opacity: 1; transform: none; } }
+@keyframes bl-naeher { from { transform: translate3d(0, 56px, 0) scale(.955); } to { transform: none; } }
+@keyframes bl-zieht { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes bl-erreicht { from { background-color: #fff; color: #5b6576; } to { background-color: #1d4ed8; color: #fff; } }
+@keyframes bl-nacht { from { transform: scale(.88); } to { transform: none; } }
+@keyframes bl-sinkt { from { transform: scale(1.16); } to { transform: none; } }
+
+/* ── 14 Druck, Kontrastmodus ──────────────────────────────────────────────── */
+@media print {
+  #blatt#blatt :where(.bn) { display: none; }
+  #blatt#blatt :where(.fd-karten, .fd-rollen, .fw, .vk-karte, .bp, .cl, .us-karte, .us-tafel, .fd-gespraech-karte) { border: 1px solid #c9d3e3; box-shadow: none; background: #fff; }
+}
+@media (forced-colors: active) {
+  #blatt#blatt :where(.fd-karten, .fd-rollen, .fw, .vk-karte, .bp, .cl, .us-karte, .us-kachel, .us-tafel, .fd-gespraech-karte, .fg-knopf, .fd-mobil, .bw-zahl) { border: 1px solid CanvasText; }
+  #blatt#blatt :where(.fd-karte, .fd-rolle, .fw-platte) { border: 1px solid CanvasText; }
+  #blatt#blatt :where(.bn-karte) { display: none; }
+}

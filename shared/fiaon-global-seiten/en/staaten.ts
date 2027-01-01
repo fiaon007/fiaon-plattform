@@ -198,7 +198,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       },
       staatAbwaegung("DE", "en"),
       {
-        typ: "karten", id: "wann", h2: "When Delaware fits — and when not", spalten: 3,
+        typ: "karten", id: "wann", h2: "When Delaware fits and when it does not", spalten: 3,
         karten: [
           { tag: "Good fit", titel: "A fixed timetable", text: "Delaware offers an express service for registration; the usual timings are set out in the comparison. Delaware is familiar to banks and investors." },
           { tag: "Good fit", titel: "Corporation with investors", text: "US investors, employee equity programmes, a later sale: for these, a corporation in Delaware is generally chosen." },

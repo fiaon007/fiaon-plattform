@@ -41,7 +41,7 @@ export interface BlickPlatteEigenschaften {
 }
 
 /** Etikett-Wörter am Rand einer Ziffer und Bindewörter dazwischen (deutsch und englisch, wie sie in den Kennziffern vorkommen). */
-const VOR = /^(ab|mindestens|rund|at least|about|from)\s+(?=\S*\d)/i;
+const VOR = /^(ab|mindestens|rund|at least|about|from|Nr\.|No\.)\s+(?=\S*\d)/i;
 const NACH = /\s+(im Jahr|a year)$/i;
 const BINDE = /^(\S+)\s(oder|or)\s(\S+)$/;
 interface Teile { vor?: string; kern: string; nach?: string; binde?: readonly [string, string, string] }

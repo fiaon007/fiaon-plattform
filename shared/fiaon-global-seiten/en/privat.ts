@@ -50,7 +50,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
   auge: "Who it is for · Private individuals and founders",
   // 06.10.2026 (E-293): H1 und Lead deckungsgleich mit der sichtbaren Startseite (GLOBAL_WOERTER.en.privat).
   h1: "Your own US company.",
-  h1b: "No company needed — under one engagement.",
+  h1b: "No company needed, under one engagement.",
   lead: "You become the shareholder yourself; the agreement and invoice are in your name. We form your US company, apply for the EIN and, following our ITIN check, your ITIN, and prepare your account applications — on request, your credit card applications too. You submit the applications to the institutions yourself, with our support.",
   ziffern: [
     { wert: P.preis, label: P.preisLabel },
@@ -89,7 +89,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
       ],
     },
     {
-      typ: "tabelle", id: "unterschied", h2: "You personally — what that means",
+      typ: "tabelle", id: "unterschied", h2: "You personally: what that means",
       kopf: ["", "How it is arranged"],
       zeilen: [
         ["Party to the agreement", "You personally"],
@@ -102,7 +102,7 @@ export const PRIVAT_SEITE_EN: GlobalSeite = {
       hervor: 1,
     },
     {
-      typ: "text", id: "steuern", h2: "Tax — the same rules apply to private individuals",
+      typ: "text", id: "steuern", h2: "Tax: the same rules apply to private individuals",
       absaetze: [
         `${satz("S10", "en")} If you hold a US company privately and manage it from your home country, it is generally taxed there. In Germany the shareholding must be reported to the tax office under section 138 of the German Fiscal Code (AO); how the income is categorised depends on the activity and on the classification of the company by comparison with German legal forms (Typenvergleich).`,
         "Tax questions in your country of residence rest with independently licensed partner tax advisers. Your own tax adviser handles the ongoing tax return.",

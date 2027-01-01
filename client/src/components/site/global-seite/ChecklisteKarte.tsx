@@ -6,10 +6,11 @@ import { useRef } from "react";
 import { CHECKLISTEN_KARTEN, type ChecklistenId } from "@shared/fiaon-global-checklisten-karte";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { werbeEreignis } from "@/lib/werbung";
+import { feinstrichIn } from "@/lib/feinstrich";
 import "@/styles/global-staaten.css";
 
 export default function ChecklisteKarte({ welche, sprache }: { welche: ChecklistenId; sprache: "de" | "en" }) {
-  const k = CHECKLISTEN_KARTEN[sprache][welche];
+  const k = feinstrichIn(CHECKLISTEN_KARTEN[sprache][welche]);
   const ref = useRef<HTMLDivElement>(null);
   useEinmalSichtbar(ref);
   return (

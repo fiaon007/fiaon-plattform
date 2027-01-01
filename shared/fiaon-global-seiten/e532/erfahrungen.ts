@@ -53,7 +53,7 @@ export const SEITE: GlobalSeite = {
   kurz: `Klienten von FIAON Global erleben ein Mandat mit festem Ansprechpartner. Sie lesen Ihren vollständigen Vertrag, bevor Sie unterzeichnen, zahlen per Rechnung an die ${F.name} und sehen im Portal „Mein Auftrag“, welcher Schritt gerade läuft. ${weitererSatz("LEITSATZ")}`,
   bloecke: [
     {
-      typ: "etappen", id: "weg", h2: "Der Weg eines Mandats — aus Sicht des Klienten",
+      typ: "etappen", id: "weg", h2: "Der Weg eines Mandats aus Sicht des Klienten",
       lead: "Sechs Stationen, ein Ansprechpartner. Was Sie selbst tun, steht dabei.",
       etappen: [
         { titel: "Erstgespräch", text: `Dreißig Minuten am Telefon, kostenfrei. Sie schildern Ihr Vorhaben; gemeinsam klären wir, ob das Mandat dazu passt.` },

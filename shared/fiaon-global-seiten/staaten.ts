@@ -193,7 +193,7 @@ export const STAATEN: GlobalSeite[] = [
       },
       staatAbwaegung("DE", "de"),
       {
-        typ: "karten", id: "wann", h2: "Wann Delaware passt — und wann nicht", spalten: 3,
+        typ: "karten", id: "wann", h2: "Wann Delaware passt und wann nicht", spalten: 3,
         karten: [
           { tag: "Passt", titel: "Fester Zeitplan", text: "Delaware bietet für die Eintragung einen Express an; die üblichen Zeiten stehen im Vergleich. Banken und Investoren ist Delaware vertraut." },
           { tag: "Passt", titel: "Corporation mit Investoren", text: "US-Investoren, Beteiligungsprogramme für Mitarbeiter, ein späterer Verkauf: Dafür wird in der Regel eine Corporation in Delaware gewählt." },

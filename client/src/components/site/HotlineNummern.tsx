@@ -11,7 +11,7 @@
 import { Fragment } from "react";
 import { FIAON_HOTLINES } from "@shared/fiaon-firma";
 
-const LAND_STIL = { fontSize: "0.74em", letterSpacing: "0.08em", opacity: 0.62, fontWeight: 500, marginRight: "0.4em" } as const;
+const LAND_STIL = { fontSize: "0.87em", opacity: 0.7, fontWeight: 400, marginRight: "0.45em" } as const;
 
 export function HotlineNummern({ en = false, art = "zeile", trenner = "·", linkKlasse, landKlasse }: {
   en?: boolean;

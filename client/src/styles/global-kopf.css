@@ -9,11 +9,11 @@
    „Linie · ein Menü“ — unten im Abschnitt „Am Rechner“.
    ═══════════════════════════════════════════════════════════════════════════ */
 html.kn-kopf { --kn-aus: cubic-bezier(.16, 1, .3, 1); --kn-kopf-glas: rgba(255, 255, 255, .72); --kn-kopf-kante: rgba(255, 255, 255, .92); --kn-kopf-blur: blur(24px) saturate(180%);
-  --kn-kopf-schatten: inset 0 1px 0 rgba(255, 255, 255, .96), 0 16px 40px -26px rgba(18, 40, 74, .5); }
+  }
 /* Gemeinsam: keine Winkel an den Themen; das Thema der Seite trägt einen kleinen Glasblau-Punkt. */
 html.kn-kopf .gk.gk.gk-neu .gk-winkel { display: none; }
 html.kn-kopf .gk.gk.gk-neu .gk-thema { position: relative; }
-html.kn-kopf .gk.gk.gk-neu .gk-thema[data-an]::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #288dfa; box-shadow: 0 0 6px rgba(40, 141, 250, .6); }
+html.kn-kopf .gk.gk.gk-neu .gk-thema[data-an]::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #1d4ed8; }
 
 /* Die Leiste: ultraschlank über die ganze Breite, kleines Schriftbild. */
 html.kn-kopf .gk.gk.gk-neu { top: 0; left: 0; right: 0; }
@@ -25,12 +25,12 @@ html.kn-kopf .gk.gk.gk-neu .gk-leiste, html.kn-kopf.ap-gescrollt .gk.gk.gk-neu .
 }
 html.kn-kopf .gk.gk.gk-neu .gk-marke svg { height: 16px; }
 html.kn-kopf .gk.gk.gk-neu .gk-themen { gap: 6px; }
-html.kn-kopf .gk.gk.gk-neu .gk-thema { min-height: 50px; padding: 0 12px; border-radius: 0; font-size: 12.5px; letter-spacing: .005em; color: #3b4658; background: none; }
+html.kn-kopf .gk.gk.gk-neu .gk-thema { min-height: 50px; padding: 0 12px; border-radius: 0; font-size: 13px; letter-spacing: 0; color: #3b4658; background: none; }
 html.kn-kopf .gk.gk.gk-neu .gk-thema:hover, html.kn-kopf .gk.gk.gk-neu .gk-thema[aria-expanded="true"] { background: none; color: #0c1a2e; }
 html.kn-kopf .gk.gk.gk-neu .gk-thema[data-an]::after { bottom: 9px; }
-html.kn-kopf .gk.gk.gk-neu .gk-leise, html.kn-kopf .gk.gk.gk-neu .gk-text { min-height: 50px; padding: 0 9px; font-size: 12.5px; }
-html.kn-kopf .gk.gk.gk-neu .gk-knopf { min-height: 30px; padding: 0 14px; font-size: 12.5px; }
-html.kn-kopf .gk.gk.gk-neu .gk-sprache { min-height: 44px; font-size: 11px; }
+html.kn-kopf .gk.gk.gk-neu .gk-leise, html.kn-kopf .gk.gk.gk-neu .gk-text { min-height: 50px; padding: 0 9px; font-size: 13px; }
+html.kn-kopf .gk.gk.gk-neu .gk-knopf { min-height: 32px; padding: 0 14px; font-size: 13px; }
+html.kn-kopf .gk.gk.gk-neu .gk-sprache { min-height: 44px; font-size: 13px; letter-spacing: 0; }
 /* Weicht beim Scrollen nach unten aus, kommt beim Zurückscrollen wieder (useKinoKopf setzt kn-kopf-weg). */
 html.kn-kopf.kn-kopf-weg .gk.gk.gk-neu { transform: translate3d(0, -100%, 0); }
 /* Das Menü am Rechner: ein Glasblatt über die ganze Breite, große dünne Einträge, gleitet von oben herein. */
@@ -45,7 +45,7 @@ html.kn-kopf .gk.gk.gk-neu .gk-panel-liste ul { border-top: 0; gap: 0 48px; }
 html.kn-kopf .gk.gk.gk-neu .gk-panel-liste li { border-bottom: 0; }
 html.kn-kopf .gk.gk.gk-neu .gk-panel-liste a { min-height: 0; padding: 9px 0; }
 html.kn-kopf .gk.gk.gk-neu .gk-panel-liste a b { font: 300 21px/1.25 var(--gk-sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); letter-spacing: -.015em; }
-html.kn-kopf .gk.gk.gk-neu .gk-panel-liste a span { font-size: 12.5px; }
+html.kn-kopf .gk.gk.gk-neu .gk-panel-liste a span { font-size: 13px; }
 html.kn-kopf .gk.gk.gk-neu .gk-panel[data-auf] .gk-panel-liste li { animation: kn-kopf-zeile .5s var(--kn-aus) backwards; }
 html.kn-kopf .gk.gk.gk-neu .gk-panel[data-auf] .gk-panel-liste li:nth-child(2) { animation-delay: .04s; }
 html.kn-kopf .gk.gk.gk-neu .gk-panel[data-auf] .gk-panel-liste li:nth-child(3) { animation-delay: .08s; }
@@ -79,7 +79,7 @@ html.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-start b { font: 300 24px/1.15 v
   html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-burger span:nth-child(1) { top: 15px; }
   html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-burger span:nth-child(3) { top: 22px; }
   html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-burger-wort {
-    display: inline; font: 500 13px/1 var(--gk-sans); color: #0c1a2e; letter-spacing: .01em;
+    display: inline; font: 500 14px/1 var(--gk-sans); color: #0c1a2e;
   }
 
   /* Die Linie: nur Marke, Gespräch, Angebot, Menü. Das Menü: ein großes Glasblatt mit allen vier Themen nebeneinander, darunter
@@ -88,32 +88,31 @@ html.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-start b { font: 300 24px/1.15 v
   html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-marke svg { height: 17px; }
   html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-themen, html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-leise, html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-sprache { display: none; }
   html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-tun { margin-left: auto; gap: 4px; }
-  html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-text { min-height: 54px; font-size: 13px; }
-  html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-knopf { min-height: 34px; padding: 0 16px; font-size: 13px; }
+  html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-text { min-height: 54px; font-size: 14px; }
+  html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-knopf { min-height: 36px; padding: 0 18px; font-size: 14px; }
   html.kn-kopf.kn-kopf .gk.gk.gk-neu .gk-burger { margin-left: 6px; }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu {
-    inset: 0; padding: 0; display: block; background: rgba(12, 26, 46, .16);
-    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: kn-kopf-schleier .3s ease;
+    inset: 0; padding: 0; display: block; background: rgba(12, 26, 46, .32); animation: kn-kopf-schleier .3s ease;
   }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-rumpf {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 44px; align-content: start; flex: none; max-height: 100vh; overflow-y: auto;
     padding: 96px max(24px, calc(50% - 600px)) 30px;
-    background: rgba(246, 249, 255, .97); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
-    border-bottom: 1px solid rgba(18, 40, 74, .08); box-shadow: 0 50px 90px -50px rgba(18, 40, 74, .5);
+    background: #f7faff; /* E-699: deckend — im Glas standen die Zeilen der Seite als Schatten hinter dem Menü */
+    border-bottom: 1px solid rgba(18, 40, 74, .12); box-shadow: 0 32px 64px -32px rgba(11, 28, 54, .32);
     animation: kn-kopf-blatt .5s var(--kn-aus);
   }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-start {
     grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 20px; padding: 0 0 22px; border-bottom: 1px solid rgba(18, 40, 74, .08);
   }
-  html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-start b { font: 300 28px/1.1 var(--gk-sans); letter-spacing: -.02em; }
-  html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-start span { font-size: 13px; }
+  html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-start b { font: 250 30px/1.1 var(--gk-sans); letter-spacing: -.022em; }
+  html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-start span { font-size: 15px; }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-gruppe > button {
-    pointer-events: none; padding: 0 0 10px; border: 0; font: 600 10.5px/1.4 var(--gk-sans); letter-spacing: .18em; text-transform: uppercase; color: #12284a;
+    pointer-events: none; padding: 0 0 8px; border: 0; font: 500 13px/1.4 var(--gk-sans); letter-spacing: 0; color: #5b6576;
   }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-gruppe > button .gk-winkel { display: none; }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-gruppe > .gk-mobil-liste { display: block; padding: 0; border: 0; }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-liste a { grid-template-columns: 1fr; padding: 6px 0; }
-  html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-liste a b { font: 300 16.5px/1.3 var(--gk-sans); letter-spacing: -.01em; transition: color .2s ease; }
+  html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-liste a b { font: 350 17px/1.35 var(--gk-sans); letter-spacing: -.006em; transition: color .16s ease; }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-liste a span { display: none; } /* nur Titel — ruhig und kurz; Unterzeilen stehen im Themen-Blatt und am Handy */
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-liste a:hover b { color: #1d4ed8; }
   html.kn-kopf.kn-kopf .gk-mobil.gk-mobil.gk-neu .gk-mobil-zeile { grid-column: 1 / -1; margin-top: 22px; padding: 18px 0 0; border-top: 1px solid rgba(18, 40, 74, .08); }

@@ -13,9 +13,10 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, type ReactNode } from "react";
 import { ohneBindestrichBruch } from "@/components/site/global/Wortbruch";
+import { feinstrich } from "@/lib/feinstrich";
 
 export function sauber(text: string): ReactNode {
-  return text.replace(/ ([—–]) /g, "\u00a0$1 ").replace(/(\d) (€|\$|US-\$|US-Dollar\b|Euro\b|Mio\.|million\b)/g, "$1\u00a0$2").replace(/(\d\u00a0Mio\.) (€|\$|US-\$|US-Dollar\b|Euro\b)/g, "$1\u00a0$2").replace(/§ (\d)/g, "§\u00a0$1").split(/(\([^()]{1,26}\)|\d{1,2}\.? [A-ZÄÖÜ][a-zäöü]+ \d{4})/).map((teil, i) => (
+  return feinstrich(text).replace(/ ([—–]) /g, "\u00a0$1 ").replace(/(\d) (€|\$|%|US-\$|US-Dollar\b|Euro\b|Prozent\b|per cent\b|Mio\.|Mrd\.|Millionen\b|Milliarden\b|million\b|billion\b)/g, "$1\u00a0$2").replace(/(\d\u00a0(?:Mio\.|Mrd\.|Millionen|Milliarden)) (€|\$|US-\$|US-Dollar\b|Euro\b)/g, "$1\u00a0$2").replace(/§ (\d)/g, "§\u00a0$1").replace(/ · /g, "\u00a0· ").split(/(\([^()]{1,26}\)|\d{1,2}\.? [A-ZÄÖÜ][a-zäöü]+ \d{4})/).map((teil, i) => (
     i % 2 ? <span key={i} className="fd-wort">{teil}</span> : <Fragment key={i}>{ohneBindestrichBruch(teil)}</Fragment>
   ));
 }

@@ -48,7 +48,7 @@ export const SEITE: GlobalSeite = {
   kurz: `Clients of FIAON Global experience an engagement with one dedicated contact. You read your full contract before you sign, pay by invoice to ${F.name} and see in the portal “My engagement” which step is under way. ${weitererSatz("LEITSATZ", "en")}`,
   bloecke: [
     {
-      typ: "etappen", id: "weg", h2: "The course of an engagement — from the client's point of view",
+      typ: "etappen", id: "weg", h2: "The course of an engagement from the client's point of view",
       lead: "Six points on the way, one dedicated contact. What you do yourself is stated alongside.",
       etappen: [
         { titel: "Initial call", text: `Thirty minutes by phone, free of charge. You describe your plans; together we establish whether the engagement fits them.` },

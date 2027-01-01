@@ -5,10 +5,11 @@
 import { useRef, useState } from "react";
 import { EINBETTEN_BILD, EINBETTEN_CSV, EINBETTEN_MASS, EINBETTEN_WORTE, einbettenCode, einbettenZitat } from "@shared/fiaon-global-seiten/us-staaten/einbetten";
 import { werbeEreignis } from "@/lib/werbung";
+import { feinstrichIn } from "@/lib/feinstrich";
 import "@/styles/global-staaten.css";
 
 export default function EinbettenKarte({ sprache }: { sprache: "de" | "en" }) {
-  const w = EINBETTEN_WORTE[sprache], code = einbettenCode(sprache);
+  const w = feinstrichIn(EINBETTEN_WORTE[sprache]), code = einbettenCode(sprache);
   const feld = useRef<HTMLTextAreaElement>(null);
   const [stand, setStand] = useState<"" | "kopiert" | "markiert">("");
   const melde = (art: string) => { try { werbeEreignis("daten_verwendet", { art, sprache }); } catch { /* Messung ist nie wichtiger als der Klick */ } };

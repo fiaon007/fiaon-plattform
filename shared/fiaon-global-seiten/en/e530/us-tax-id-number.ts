@@ -50,7 +50,7 @@ export const SEITE: GlobalSeite = {
   kennung: "FG · 60",
   auge: "Knowledge · US tax numbers",
   h1: "The US tax ID number.",
-  h1b: "EIN, ITIN or SSN — which one you need.",
+  h1b: "EIN, ITIN or SSN: which one you need.",
   lead: "The US tax ID number is what the IRS, the US tax authority, calls a Taxpayer Identification Number, or TIN. An American tax number or US taxpayer ID means the same. For founders it comes in three forms: the EIN for the company, the ITIN for individuals who cannot obtain a Social Security number, and the SSN itself. Which one fits depends on who holds the number and what it is for. The checker on this page leads to the right number and compares an EIN prefix with the official list.",
   ziffern: [
     { wert: "5 types", label: "of tax number are used by the IRS: SSN, EIN, ITIN, ATIN and PTIN" },

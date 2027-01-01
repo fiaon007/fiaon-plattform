@@ -6,11 +6,10 @@
 // festen Beispiel-Eingabe (`vorgabe`) — das Ergebnis ist damit genau das, was Suchmaschinen im Vorab-HTML lesen
 // (Regel 1). Die Rechnung bleibt im Browser; nichts wird gesendet.
 //
-// Gestaltung: Grundform in styles/global-seiten.css (.fd-werkzeug), auf den Seiten mit Kino-Glas (E-533) darüber
-// styles/global-werkzeug.css (23.12.2026): ein gläserner Gegenstand in der Kapitelplatte — Name und Hauptzahl in Newsreader,
-// Felder als Glaskacheln, das Ergebnis als eigene Platte mit Lichtkante. Keine zweite dunkle Fläche, Farbe nur im Ring der
-// Einschätzung. Bewegung nur über transform/opacity: Beim Auftritt folgen die Teile der Platte; nach einer Änderung
-// bewegt sich NUR, was sich geändert hat (Einschätzung, Zeile). Bei „weniger Bewegung“ steht alles still.
+// Gestaltung (E-699, 01.01.2027): ein Pult auf einem Blatt, styles/unterseiten-haus.css, Abschnitt „Rechner“. Links stehen die Angaben,
+// rechts bleibt die Antwort im Bild, während man links etwas ändert. Tabelle, Termine und Hinweise folgen darunter in ganzer Breite.
+// Sind die Termine dieselben wie die Zeilen der Tabelle (Fristen-Planer), stehen sie nur einmal da, mit dem Knopf für den Kalender.
+// Nach einer Änderung bewegt sich NUR, was sich geändert hat (Einschätzung, Zeile). Bei „weniger Bewegung“ steht alles still.
 // Bedienung: jedes Feld mit <label for>, Gruppen als fieldset/legend, Tastatur überall. Vorleseprogramme hören nach
 // einer Änderung (mit kurzer Ruhepause, nicht bei jeder Ziffer) eine einzige Zeile: Einschätzung bzw. erste
 // Ergebniszeile — nicht jede Tabellenzelle. Fehler eines Felds sagt role="status" an.
@@ -30,8 +29,8 @@ import {
 } from "@shared/fiaon-global-seiten/werkzeuge";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
 import { werbeEreignis } from "@/lib/werbung";
+import { feinstrich, feinstrichIn } from "@/lib/feinstrich";
 import { ruhigGewuenscht } from "@/components/site/global/bewegung";
-import "@/styles/global-werkzeug.css";
 
 type Sp = "de" | "en";
 type Block = Extract<GlobalBlock, { typ: "werkzeug" }>;
@@ -96,7 +95,7 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
   const [roh, setRoh] = useState<Record<string, string>>({});
   const [fehler, setFehler] = useState<Record<string, boolean>>({});
   // Wirft ein Werkzeug bei einer Eingabe (sollte der Prüfstand verhindern), bleibt die Seite stehen: Es gilt das Beispiel.
-  const ergebnis = useMemo(() => { try { return w.rechne(eingabe, sp); } catch { return w.rechne(start, sp); } }, [w, eingabe, sp, start]);
+  const ergebnis = useMemo(() => { try { return feinstrichIn(w.rechne(eingabe, sp)); } catch { return feinstrichIn(w.rechne(start, sp)); } }, [w, eingabe, sp, start]);
   const gemeldet = useRef(false);
   const ergebnisRef = useRef<HTMLDivElement>(null);
   const erstesBild = useRef(true);
@@ -183,7 +182,7 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
   const feld = (f: WerkzeugFeld) => {
     const id = `${basis}-${f.key}`;
     const hilfeId = f.hilfe ? `${id}-hilfe` : undefined;
-    const hilfe = f.hilfe ? <p id={hilfeId} className="fd-werkzeug-hilfe">{f.hilfe[sp]}</p> : null;
+    const hilfe = f.hilfe ? <p id={hilfeId} className="fd-werkzeug-hilfe">{feinstrich(f.hilfe[sp])}</p> : null;
     switch (f.typ) {
       case "zahl": {
         const wert = Number(eingabe[f.key]);
@@ -290,24 +289,24 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
 
   const r = ergebnis;
   const tabelle = r.tabelle;
+  /** Der Fristen-Planer nennt jeden Termin schon als Zeile der Tabelle: dann keine zweite Liste, nur der Kalender. */
+  const termineInTabelle = !!tabelle && !!r.termine && tabelle.zeilen.length === r.termine.length && r.termine.every((x, i) => tabelle.zeilen[i][0] === datumText(x.datum, sp));
   return (
     <div className="fd-werkzeug" id={WERKZEUG_ANKER[sp]} style={{ scrollMarginTop: 104 }}>
       <div className="fd-werkzeug-kopf">
         <span className="marke">{u.marke}</span>
         <b>{b.name}</b>
-        {/* Schmuck: der Ring der Bühne (E-533) als Linse des Werkzeugs. */}
-        <svg className="fd-werkzeug-linse" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-          <circle cx="60" cy="60" r="58" /><circle cx="60" cy="60" r="43" /><circle className="punkt" cx="60" cy="2" r="2.6" />
-        </svg>
       </div>
 
-      <form className="fd-werkzeug-teil" onSubmit={(e) => e.preventDefault()} aria-labelledby={`${basis}-angaben`}>
+      <div className="wz-pult">
+      <form className="fd-werkzeug-teil wz-angaben" onSubmit={(e) => e.preventDefault()} aria-labelledby={`${basis}-angaben`}>
         <h3 id={`${basis}-angaben`}>{W.angaben}</h3>
         <div className="fd-werkzeug-felder">{w.felder.filter((f) => feldSichtbar(f, eingabe, w.felder)).map(feld)}</div>
       </form>
 
       <p className="fd-werkzeug-unsichtbar" aria-live="polite" aria-atomic="true">{ansage}</p>
       <div ref={ergebnisRef} className="fd-werkzeug-teil fd-werkzeug-ergebnis" role="region" aria-labelledby={`${basis}-ergebnis`}>
+        <div className="wz-antwort">
         <h3 id={`${basis}-ergebnis`}>{W.ergebnis}</h3>
         {r.ampel && (
           <p className={`fd-werkzeug-ampel ${r.ampel.stufe}`} data-w="ampel">
@@ -324,6 +323,12 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
             ))}
           </dl>
         ) : null}
+        </div>
+      </div>
+      </div>
+
+      {(tabelle || r.hinweise?.length || r.termine?.length) ? (
+      <div className="fd-werkzeug-teil wz-einzeln">
         {tabelle && (
           <div className="fd-tabelle neu fd-werkzeug-tabelle" role="group" aria-label={b.name} tabIndex={0}>
             <table>
@@ -341,34 +346,37 @@ function WerkzeugFlaeche({ w, b, sp, seite }: { w: WerkzeugModul; b: Block; sp: 
             </table>
           </div>
         )}
-        {r.hinweise?.length ? <ul className="fd-werkzeug-hinweise">{r.hinweise.map((h) => <li key={h}>{h}</li>)}</ul> : null}
         {r.termine?.length ? (
           <div className="fd-werkzeug-termine">
-            <h3>{W.termine}</h3>
-            <ol>
-              {r.termine.map((t) => (
-                <li key={`${t.datum}|${t.titel}`}><time dateTime={t.datum}>{datumText(t.datum, sp)}</time><span>{t.titel}<small>{t.text}</small></span></li>
-              ))}
-            </ol>
+            {!termineInTabelle && <h3>{W.termine}</h3>}
+            {!termineInTabelle && (
+              <ol>
+                {r.termine.map((t) => (
+                  <li key={`${t.datum}|${t.titel}`}><time dateTime={t.datum}>{datumText(t.datum, sp)}</time><span>{t.titel}<small>{t.text}</small></span></li>
+                ))}
+              </ol>
+            )}
             <div className="fd-werkzeug-kalender">
               <button type="button" className="fg-knopf hell" onClick={ladeKalender}>{u.kalender}</button>
               <p>{u.kalenderHinweis}</p>
             </div>
           </div>
         ) : null}
+        {r.hinweise?.length ? <ul className="fd-werkzeug-hinweise">{r.hinweise.map((h) => <li key={h}>{h}</li>)}</ul> : null}
       </div>
+      ) : null}
 
       {zitat && (
-        <div className="fd-werkzeug-teil" role="group" aria-labelledby={`${basis}-zitat`}>
+        <div className="fd-werkzeug-teil wz-zitat" role="group" aria-labelledby={`${basis}-zitat`}>
           <h3 id={`${basis}-zitat`}>{zitat.titel}</h3>
-          <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "var(--tinte)", overflowWrap: "anywhere" }}>
+          <p className="wz-zeile">
             <span ref={zitatRef}>{zitat.zitat}</span>.
           </p>
           <p className="fd-werkzeug-hilfe">{zitat.grundlage} {zitat.hinweis}</p>
           <div className="fd-werkzeug-kalender">
             <button type="button" className="fg-knopf hell" onClick={kopieren}>{kopiert === "kopiert" ? ZW.kopiert : ZW.kopieren}</button>
             {/* Die Wege sehen aus wie Links (Tailwind-Grundstil nimmt Farbe und Unterstrich): Marineblau, feine Linie. */}
-            <p style={{ display: "flex", flexWrap: "wrap", columnGap: 18, rowGap: 8, fontSize: 13.5 }}>
+            <p className="wz-wege">
               {wege.map((x) => (
                 <a key={x.pfad} href={x.pfad} style={{ color: "var(--navy)", textDecoration: "underline", textUnderlineOffset: 3, textDecorationColor: "rgba(18,40,74,.32)" }}>{x.text}</a>
               ))}

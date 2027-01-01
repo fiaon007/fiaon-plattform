@@ -791,7 +791,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
           `${TEIL.bedingung}: ${UNTERLAGEN.bedingung}`,
         ],
       },
-      { typ: "paket", id: "mandat", h2: "One engagement — for businesses too", lead: P.karteLead, paket: "global_kapital" },
+      { typ: "paket", id: "mandat", h2: "One engagement, for businesses too", lead: P.karteLead, paket: "global_kapital" },
       {
         typ: "hinweis", id: "wissen", h2: "What you need to know",
         punkte: [

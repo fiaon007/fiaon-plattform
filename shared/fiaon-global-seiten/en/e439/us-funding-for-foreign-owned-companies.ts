@@ -95,7 +95,7 @@ export const SEITE: GlobalSeite = {
   kennung: "FG · 43",
   auge: "Knowledge · Financing",
   h1: "US funding for foreign-owned companies.",
-  h1b: "What it is — and what is reputable.",
+  h1b: "What it is and what is reputable.",
   lead: `In the German-speaking market, “US funding” stands for financing through a US company of your own. This article explains the three levels on which US funding for foreign-owned companies rests, their sequence and the features of a reputable offer. ${satz("S1", "en")}`,
   ziffern: [
     { wert: "3 levels", label: "personal US credit, the company’s credit, collateral" },

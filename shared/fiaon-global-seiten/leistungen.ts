@@ -95,7 +95,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
     kurz: "Eine US-Gesellschaft (LLC) lässt sich aus dem Ausland gründen — ohne Wohnsitz in den USA und ohne Mindestkapital. FIAON Global meldet sie beim Bundesstaat an, holt jede Unterlage ein und beantragt EIN und ITIN, in einem Mandat. Den Bundesstaat wählen Sie. Steuerpflichtig bleibt die Gesellschaft in der Regel dort, wo sie tatsächlich geführt wird.",
     bloecke: [
       {
-        typ: "text", id: "was-es-ist", h2: "Was eine US-Gesellschaft ist — und was nicht",
+        typ: "text", id: "was-es-ist", h2: "Was eine US-Gesellschaft ist und was nicht",
         absaetze: [
           "Die Limited Liability Company (LLC) kommt der deutschen GmbH am nächsten: Die Gesellschaft haftet mit ihrem Vermögen, Sie als Gesellschafter grundsätzlich nicht mit Ihrem privaten. Anders als eine GmbH braucht sie kein Mindestkapital und keinen Notartermin; die Satzung heißt Operating Agreement und regelt, wer entscheidet und wem der Gewinn zusteht.",
           "Die Corporation ähnelt eher einer Aktiengesellschaft. Sie passt, wenn Investoren einsteigen sollen, wenn Anteile an Mitarbeiter gehen oder wenn ein Institut oder ein Geschäftspartner ausdrücklich eine Corporation erwartet.",
@@ -103,7 +103,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
         ],
       },
       {
-        typ: "tabelle", id: "llc-corporation", h2: "LLC oder Corporation — die Unterschiede",
+        typ: "tabelle", id: "llc-corporation", h2: "LLC oder Corporation: die Unterschiede",
         lead: "Ihr Mandat sieht die LLC vor. Zur Einordnung die Grundzüge beider Rechtsformen:",
         kopf: ["", "LLC", "Corporation"],
         zeilen: [
@@ -238,14 +238,14 @@ export const LEISTUNGEN: GlobalSeite[] = [
         ],
       },
       {
-        typ: "text", id: "ein", h2: "Die EIN — die Nummer Ihrer Gesellschaft",
+        typ: "text", id: "ein", h2: "Die EIN: die Nummer Ihrer Gesellschaft",
         absaetze: [
           "Jede US-Gesellschaft braucht eine EIN: für das Geschäftskonto, für Rechnungen an US-Kunden, für die jährliche Meldung an die IRS und für jeden Vertrag, bei dem ein US-Partner eine Steuernummer verlangt.",
           "Das Online-Verfahren der IRS setzt eine US-Steuernummer der verantwortlichen Person voraus. Gesellschafter ohne eine solche Nummer beantragen die EIN schriftlich mit Formular SS-4. Wir füllen es aus, legen es Ihnen unterschriftsreif vor und reichen es ein. Die Bestätigung der IRS finden Sie danach in Ihrem Portal.",
         ],
       },
       {
-        typ: "text", id: "itin", h2: "Die ITIN — Ihre persönliche US-Steuernummer",
+        typ: "text", id: "itin", h2: "Die ITIN: Ihre persönliche US-Steuernummer",
         absaetze: [
           "Die ITIN ist für Menschen gedacht, die in den USA steuerlich erfasst werden müssen, aber keine Sozialversicherungsnummer erhalten können. Sie ist keine Arbeitserlaubnis und kein Aufenthaltstitel, sondern allein eine Steuernummer.",
           `Für Firmenkreditkarten zählt sie, weil Herausgeber bei der persönlichen Haftung des Inhabers die Person beurteilen — und dafür in der Regel eine US-Steuernummer verlangen. Die IRS vergibt die ITIN nur mit einem steuerlichen Grund: In der Regel wird sie zusammen mit einer US-Steuererklärung beantragt oder über eine der Ausnahmen, die die IRS zulässt. ${weitererSatz("UEBERGANG-ITIN")} Ohne tragfähigen Grund stellen wir keinen Antrag. ${schritt(2).werMachtWas.wennEsAusbleibt}`,
@@ -440,7 +440,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
         nach: `Die Bedingungen stehen in Ziffer 4 Ihres Vertrags. Für Konto und Karten gilt das nicht. ${satz("S1")}`,
       },
       {
-        typ: "text", id: "karten", h2: "Firmenkreditkarten — auf Wunsch",
+        typ: "text", id: "karten", h2: "Firmenkreditkarten auf Wunsch",
         absaetze: [
           satz("S4"),
           `${satz("S11")} Wer haftet, steht mit seinem Vermögen für die Abrechnung ein. Gebühren und Zinsen legt der Herausgeber selbst fest, und Sie tragen sie.`,
@@ -521,7 +521,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
         fuss: ["IRS-Frist für Gesellschaften, deren Geschäftsjahr dem Kalenderjahr entspricht. Staatsfristen für LLCs; Beträge und Einzelheiten auf den Seiten der Bundesstaaten und unter „Kosten“.", "In den USA gegründete Gesellschaften sind seit dem 14. August 2026 von der Meldung wirtschaftlich Berechtigter (BOI) an FinCEN befreit."],
       },
       {
-        typ: "text", id: "form-5472", h2: "Form 5472 — die jährliche Pflichtmeldung",
+        typ: "text", id: "form-5472", h2: "Form 5472: die jährliche Pflichtmeldung",
         absaetze: [
           "Gehört eine US-Gesellschaft einem ausländischen Gesellschafter, meldet sie der IRS jedes Jahr ihre Geschäfte mit ihm: Einlagen, Entnahmen, Darlehen, bezahlte Leistungen. Dafür gibt es Form 5472, eingereicht zusammen mit einer Form 1120, die bei einer solchen Gesellschaft nur als Deckblatt dient.",
           "Die Meldung ist auch dann Pflicht, wenn die Gesellschaft keinen Umsatz gemacht hat — schon die Einlage bei der Gründung ist eine meldepflichtige Transaktion. Eingereicht wird sie nicht elektronisch, sondern per Fax oder Post. Für eine fehlende oder wesentlich unvollständige Meldung kann die IRS eine Strafe von 25.000 US-Dollar je Formular und Jahr festsetzen; bleibt die Meldung nach einer Aufforderung aus, kommen weitere Beträge hinzu.",

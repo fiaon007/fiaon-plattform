@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-699 (Teil 1): Die Unterseiten von FIAON Global nach einem gemeinsamen Maß
+- **Warum:** Kunden sagen, die Website sehe nach KI aus (Justin, 01.01.: „wirklich jede Seite durchoptimieren“). Gemessen auf den Unterseiten: 24 bis 36 Schriftgrößen, 15 bis 26 Schatten, 9 bis 17 Rundungen und 30 bis 67 kleine Großbuchstaben-Zeilen je Seite. So etwas entsteht, wenn Stück für Stück ohne ein festes Maß gebaut wird.
+- **Neu:** EIN Maßblatt für rund 310 Adressen (Deutsch und Englisch), dasselbe Maß wie auf der feinen Startseite: acht Schriftgrößen, drei Schatten, drei Rundungen, ein Blau für Knöpfe, ein Raster. Aufbau und Inhalte sind geblieben.
+- **Kopfleiste und Fuß** haben auf allen Global-Seiten dasselbe ruhige Maß, der Fuß hat eine Stil-Schicht statt drei.
+- **Schluss jeder Seite:** der Flug von Europa zum Zielort der Seite über eine echte Nachtkarte mit Stadtlichtern, am PC und am Telefon, mit „weniger Bewegung“ als stehendes Bild.
+- **Nachrichtenlage (Wissen):** vier Aufmacher wechseln ruhig, jede Meldung steht nur noch einmal da.
+- **Staaten-Karte, Rechner und Prüfer:** flache Farben, Filter links, Antwort bleibt neben den Angaben stehen; Einzelheiten und Quelle darunter.
+- **Am Telefon:** Tabellen zeigen Name und Wert in einer Zeile, kurze Zahlentabellen bleiben Tabellen; lange Fragenlisten stehen am PC zweispaltig; die Seite „Fragen“ ist dadurch am PC nur halb so lang.
+- **Schrift und Satz:** „US-LLC“ und „60 %“ werden nie mehr getrennt, der lange Strich „—“ wird auf der Website zum kürzeren Gedankenstrich. Kein Inhalt, keine Zahl und keine Bedingung ist geändert; 33 Überschriften stehen jetzt ohne Strich. Verträge und Mails bleiben unberührt.
+- **Wo:** `client/src/styles/unterseiten-haus.css` (Maßblatt), `client/src/lib/feinstrich.ts` (Strich-Regel), `client/src/pages/site/global-seite.tsx`, `components/site/global-seite/` (`Nachtflug.tsx`, `Werkzeug.tsx`, `BlickPlatte.tsx`), `components/site/GlobalSchlagzeilen.tsx`, `styles/global-rahmen.css`, `styles/global-kopf.css`.
+- **Abnahme:** 16 Seitenarten am PC, Telefon, Tablet und auf 1920 px angesehen, keine Konsolenfehler; `pruef-global-seiten` (13.473), `pruef-auftakt` (5.529), `pruef-wortwand-de` (34.235), `pruef-verkaufsmotor` (572), `pruef-e530-a2-werkzeuge` (906) grün, alle übrigen wie vorher.
+
 ## 01.01.2027 — E-698 (Nachtrag): Aufgefrischte Ratgeber zeigen ihren Stand, P-Konto überall 1.590 Euro
 - **Ausfall 1:** Der heute neu geschriebene Verjährungs-Beitrag zeigte oben nur „27. Oktober 2026“, den Tag seiner ersten Fassung.
 - **Fix 1:** Wurde ein Beitrag später geändert, steht neben dem ersten Datum jetzt „Aktualisiert am …“. Es ist derselbe Tag, den auch die Suchmaschinen lesen.

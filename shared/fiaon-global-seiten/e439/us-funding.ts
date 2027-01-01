@@ -105,7 +105,7 @@ export const SEITE: GlobalSeite = {
   kennung: "FG · 43",
   auge: "Wissen · Finanzierung",
   h1: "US Funding.",
-  h1b: "Was es ist — und was seriös ist.",
+  h1b: "Was es ist und was seriös ist.",
   lead: `„US Funding“ steht im deutschsprachigen Markt für die Finanzierung über eine eigene US-Gesellschaft. Dieser Artikel erklärt die drei Ebenen, auf denen sie beruht, ihre Reihenfolge und die Merkmale eines seriösen Angebots. ${satz("S1")}`,
   ziffern: [
     { wert: "3 Ebenen", label: "persönliche US-Bonität, Bonität der Firma, Sicherheiten" },

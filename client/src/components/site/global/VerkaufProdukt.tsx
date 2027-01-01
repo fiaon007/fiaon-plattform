@@ -35,6 +35,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, 
 import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, verkaufKarte, verkaufPfad, type VerkaufSprache } from "@shared/fiaon-global-verkauf";
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
+import { feinstrichIn } from "@/lib/feinstrich";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 
@@ -216,7 +217,7 @@ export function VerkaufRolle({ sprache, children }: { sprache: VerkaufSprache; c
  * die Fassung ohne Betrag, deren Knopf zum Erstgespräch führt (Leitfaden 5.12).
  */
 export function VerkaufKarte({ sprache, ort = "karte" }: { sprache: VerkaufSprache; ort?: string }) {
-  const T = verkaufKarte(sprache, ort);
+  const T = feinstrichIn(verkaufKarte(sprache, ort));
   const ziel = T.zumGespraech ? (sprache === "en" ? "/en#gespraech" : "/#gespraech") : verkaufPfad(sprache);
   return (
     <div className="vk-karte" data-ort={ort}>

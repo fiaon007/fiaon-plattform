@@ -203,7 +203,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         ],
       },
       {
-        typ: "karten", id: "passt", h2: "Suitable — and not suitable", spalten: 2,
+        typ: "karten", id: "passt", h2: "Who it suits and who it does not", spalten: 2,
         karten: [
           { tag: "Good fit", titel: "Brands with genuine US business", text: "You already sell to US customers or are starting there with a warehouse, a marketplace or your own shop. You wish to handle payments in the US through a company of your own." },
           { tag: "Not a fit", titel: "Anyone forming a company purely for tax reasons", text: `If the company is managed from Germany, Austria or Switzerland, it is generally taxable there. ${satz("S10", "en")}` },
@@ -390,7 +390,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     kurz: "Entrepreneurs from Germany can form a US LLC or corporation without being resident in the US. If the company is managed from Germany, its place of management is in Germany (section 10 of the German Fiscal Code, AO) and it is generally taxable there. The shareholding must be reported to the tax office under section 138 AO. The tax office decides how to treat an LLC by comparing it with German legal forms (Typenvergleich).",
     bloecke: [
       {
-        typ: "text", id: "geschaeftsleitung", h2: "Place of management — the decisive point",
+        typ: "text", id: "geschaeftsleitung", h2: "Place of management: the decisive point",
         absaetze: [
           "Under section 10 of the German Fiscal Code (AO), the place of management is the centre of the company’s top-level management — where the important decisions are made. A corporation (Kapitalgesellschaft) whose place of management is in Germany is subject to unlimited corporate income tax liability there (section 1 of the German Corporate Income Tax Act, KStG). This applies even if its registered office is in the US.",
           "For most entrepreneurs this means: if you run your US company from your desk in Germany, it is taxed in Germany. In the US, the annual filing obligations apply in addition.",

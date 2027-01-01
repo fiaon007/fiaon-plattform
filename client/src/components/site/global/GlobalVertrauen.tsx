@@ -20,6 +20,7 @@
 // Stil: styles/global-vertrauen.css (Präfix gvt-), Maße aus styles/global-tokens.css.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useRef } from "react";
+import { feinstrichIn } from "@/lib/feinstrich";
 import { vertrauensBand, weitererSatz, type SatzLand, type SatzSprache } from "@shared/fiaon-global-saetze";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import "@/styles/global-tokens.css";
@@ -53,7 +54,7 @@ export default function GlobalVertrauen({ sprache, land = "DE", leitsatz = false
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -8% 0px");
   const w = WORT[sprache];
-  const zeilen = vertrauensBand(sprache, land).filter((z) => !(ohnePresse && z.art === "presse"));
+  const zeilen = feinstrichIn(vertrauensBand(sprache, land)).filter((z) => !(ohnePresse && z.art === "presse"));
   const titel = leitsatz ? weitererSatz("LEITSATZ", sprache) : null;
 
   return (

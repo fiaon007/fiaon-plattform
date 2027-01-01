@@ -99,7 +99,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
     kurz: "A US company (LLC) can be formed from abroad — without residence in the United States and without minimum capital. FIAON Global files it with the state, assembles every document and applies for the EIN and ITIN, under one engagement. You choose the state. As a rule, the company remains taxable where it is actually managed.",
     bloecke: [
       {
-        typ: "text", id: "was-es-ist", h2: "What a US company is — and is not",
+        typ: "text", id: "was-es-ist", h2: "What a US company is and is not",
         absaetze: [
           "The limited liability company (LLC) comes closest to the German GmbH: the company is liable for its debts with its own assets; you as a shareholder (member) are generally not personally liable. Unlike a GmbH, it needs no minimum capital and no appointment with a notary; its articles are called the operating agreement and set out who decides and who is entitled to the profit.",
           "The corporation is closer to a German Aktiengesellschaft (stock corporation). It suits businesses that want to bring in investors or give shares to employees, or where an institution or business partner expressly expects a corporation.",
@@ -107,7 +107,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         ],
       },
       {
-        typ: "tabelle", id: "llc-corporation", h2: "LLC or corporation — the differences",
+        typ: "tabelle", id: "llc-corporation", h2: "LLC or corporation: the differences",
         lead: "Your engagement provides for an LLC. For context, the essentials of both legal forms:",
         kopf: ["", "LLC", "Corporation"],
         zeilen: [
@@ -245,14 +245,14 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         ],
       },
       {
-        typ: "text", id: "ein", h2: "The EIN — the number of your company",
+        typ: "text", id: "ein", h2: "The EIN: the number of your company",
         absaetze: [
           "Every US company needs an EIN: for the business account, for invoices to US customers, for the annual filing with the IRS and for every contract in which a US partner asks for a tax number.",
           "The IRS online procedure requires a US tax number for the responsible party. Shareholders without such a number apply for the EIN in writing on Form SS-4. We complete it, present it to you for signature and file it. You then find the IRS confirmation in your portal.",
         ],
       },
       {
-        typ: "text", id: "itin", h2: "The ITIN — your personal US tax number",
+        typ: "text", id: "itin", h2: "The ITIN: your personal US tax number",
         absaetze: [
           "The ITIN is intended for people who have to be recorded for tax purposes in the US but cannot be issued a Social Security number. It is not a work permit and not a residence permit, but solely a tax number.",
           `It matters for business credit cards because card issuers assess the person where the owner gives a personal guarantee — and generally ask for a US tax number to do so. The IRS issues the ITIN only where there is a tax reason: as a rule it is applied for together with a US tax return, or under one of the exceptions the IRS allows. ${weitererSatz("UEBERGANG-ITIN", "en")} Without a sound reason we do not file an application. ${schritt(2).werMachtWas.wennEsAusbleibt}`,
@@ -453,7 +453,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         nach: `The conditions are set out in clause 4 of your agreement. This does not apply to accounts and cards. ${satz("S1", "en")}`,
       },
       {
-        typ: "text", id: "karten", h2: "Business credit cards — on request",
+        typ: "text", id: "karten", h2: "Business credit cards on request",
         absaetze: [
           satz("S4", "en"),
           `${satz("S11", "en")} The person giving the personal guarantee is personally liable for the statement balance. The card issuer sets its own charges and interest, which you bear.`,
@@ -537,7 +537,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
         fuss: ["IRS deadline for companies whose tax year is the calendar year. State deadlines for LLCs; amounts and details on the state pages and under “Costs”.", "Companies formed in the US have been exempt from reporting beneficial ownership information (BOI) to FinCEN since 14 August 2026."],
       },
       {
-        typ: "text", id: "form-5472", h2: "Form 5472 — the mandatory annual filing",
+        typ: "text", id: "form-5472", h2: "Form 5472: the mandatory annual filing",
         absaetze: [
           "If a US company is owned by a foreign shareholder (member), it reports its transactions with that shareholder to the IRS every year: contributions, withdrawals, loans, services paid for. This is done on Form 5472, filed together with a Form 1120 which, for such a company, serves only as a cover sheet.",
           `The filing is mandatory even if the company has had no revenue — the contribution at formation is already a reportable transaction. It is not filed electronically but by fax or post. For a missing or substantially incomplete filing, the IRS can impose a penalty of ${IRS_EN.strafe5472}; if the filing is still not made after a notice, further amounts are added.`,

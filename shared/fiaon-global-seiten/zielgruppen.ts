@@ -198,7 +198,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         ],
       },
       {
-        typ: "karten", id: "passt", h2: "Passt — und passt nicht", spalten: 2,
+        typ: "karten", id: "passt", h2: "Für wen es passt und für wen nicht", spalten: 2,
         karten: [
           { tag: "Passt", titel: "Marken mit echtem US-Geschäft", text: "Sie verkaufen bereits an US-Kunden oder starten dort mit Lager, Marktplatz oder eigenem Shop. Zahlungen in den USA wollen Sie über eine eigene Gesellschaft abwickeln." },
           { tag: "Passt nicht", titel: "Wer nur aus Steuergründen gründen will", text: `Wird die Gesellschaft aus Deutschland, Österreich oder der Schweiz geführt, ist sie dort in der Regel steuerpflichtig. ${satz("S10", "de")}` },
@@ -376,7 +376,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     kurz: "Unternehmer aus Deutschland können eine US-LLC oder Corporation ohne Wohnsitz in den USA gründen. Wird die Gesellschaft von Deutschland aus geleitet, liegt der Ort ihrer Geschäftsleitung in Deutschland (§ 10 AO) und sie ist hier in der Regel steuerpflichtig. Die Beteiligung ist dem Finanzamt nach § 138 AO zu melden. Wie das Finanzamt eine LLC einordnet, entscheidet ein Typenvergleich.",
     bloecke: [
       {
-        typ: "text", id: "geschaeftsleitung", h2: "Ort der Geschäftsleitung — der entscheidende Punkt",
+        typ: "text", id: "geschaeftsleitung", h2: "Ort der Geschäftsleitung: der entscheidende Punkt",
         absaetze: [
           "Nach § 10 AO ist die Geschäftsleitung der Mittelpunkt der geschäftlichen Oberleitung — dort, wo die wichtigen Entscheidungen getroffen werden. Eine Kapitalgesellschaft mit Geschäftsleitung in Deutschland ist hier unbeschränkt körperschaftsteuerpflichtig (§ 1 KStG), auch wenn ihr Sitz in den USA liegt.",
           "Für die meisten Unternehmer bedeutet das: Wer seine US-Gesellschaft vom Schreibtisch in Deutschland aus führt, versteuert sie in Deutschland. In den USA kommen die jährlichen Meldepflichten hinzu.",

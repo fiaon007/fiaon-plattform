@@ -28,6 +28,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { useSprache } from "@/i18n/sprache";
+import { feinstrich } from "@/lib/feinstrich";
 import { GLOBAL_FUSS_WOERTER } from "@/i18n/global";
 import { globalMenue, type MenueGruppe } from "@shared/fiaon-global-menue";
 import { globalStartPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
@@ -367,7 +368,7 @@ export default function GlobalNav() {
         <div ref={menue} id="gk-mobil" className={`gk-mobil${oeffentlich ? " gk-neu" : ""}`} role="dialog" aria-modal="true" aria-label={w.menue}
              onClick={(e) => { if (e.target === e.currentTarget) setMobil(false); }}>
           <div className="gk-mobil-rumpf">
-            <a href={globalSeitePfad(sp)} className="gk-mobil-start" onClick={() => setMobil(false)}><b>{w.uebersicht}</b><span>{weitererSatz("PRODUKTNAME", sp)}</span></a>
+            <a href={globalSeitePfad(sp)} className="gk-mobil-start" onClick={() => setMobil(false)}><b>{w.uebersicht}</b><span>{feinstrich(weitererSatz("PRODUKTNAME", sp))}</span></a>
             {gruppen.map((g) => (
               <div key={g.gruppe} className="gk-mobil-gruppe" data-auf={mobilGruppe === g.gruppe ? "1" : undefined}>
                 <button type="button" aria-expanded={mobilGruppe === g.gruppe} onClick={() => setMobilGruppe(mobilGruppe === g.gruppe ? null : g.gruppe)}>

@@ -15,6 +15,7 @@
 }
 .gk *, .gf *, .gk-mobil * { box-sizing:border-box; }
 .gk :focus-visible, .gf :focus-visible { outline:2px solid var(--gk-blau); outline-offset:3px; border-radius:6px; }
+.gf :focus-visible { outline-color:#fff; }
 
 /* ── Das Dokument scrollt (19.09.2026) ──────────────────────────────────────
    index.css lässt #root scrollen (html, body, #root: height 100 %, overflow auto) — dann bleibt
@@ -127,54 +128,67 @@ html.fg-dokument #root { overflow-x:clip; }
   .gk-knopf:hover { transform:none; }
 }
 
-/* ── Fuß ────────────────────────────────────────────────────────────────── */
-.gf { position:relative; z-index:1; background:var(--gk-navy-2); color:rgba(255,255,255,.74); padding:76px 0 30px; }
+/* ── Fuß ──────────────────────────────────────────────────────────────────
+   E-699 (01.01.2027): ein Blatt statt drei übereinander. Dieselben Größen wie Startseite und Unterseiten (15 px Text, 13 px Kleines),
+   kein Lichtfleck, keine gesperrten Großbuchstaben, Spalten im Raster der Seite. Der Grund beginnt in der Farbe, in der die
+   Schlussbilder enden. Die Leistungsseiten (styles/felder.css) legen ihre eigene Fassung darüber. */
+.gf { position:relative; z-index:1; background:linear-gradient(180deg,#0b1c36,#091730); color:#c6d3ea; padding:clamp(56px,6.4vw,88px) 0 28px; }
 .gf a { color:inherit; }
-.gf-rahmen { max-width:1248px; margin:0 auto; padding:0 24px; }
-.gf-oben { display:grid; grid-template-columns:minmax(260px,360px) minmax(0,1fr); gap:64px; }
-.gf-marke p { margin:18px 0 0; font:400 14.5px/1.7 var(--gk-sans); color:rgba(255,255,255,.74); max-width:34ch; }
-.gf-tun { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
-.gf-knopf { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 18px; border-radius:8px; background:#fff; color:var(--gk-navy) !important;
-  border:1px solid #fff; font:400 14px/1 var(--gk-sans); text-decoration:none; transition:background .2s, color .2s; }
-.gf-knopf:hover { background:#e9eef7; }
-.gf-knopf.hell { background:transparent; color:#fff !important; border-color:rgba(255,255,255,.34); }
-.gf-knopf.hell:hover { background:rgba(255,255,255,.08); }
-.gf-kontakt { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:20px !important; font-size:13.5px !important; }
-/* Die Punkte zwischen Telefon, E-Mail und „Mein Auftrag" blieben beim Umbruch allein am Zeilenende stehen — der Abstand trennt. */
+.gf-rahmen { max-width:calc(1200px + 2 * clamp(16px,3vw,32px)); margin:0 auto; padding:0 clamp(16px,3vw,32px); }
+.gf-oben { display:grid; grid-template-columns:minmax(0,1fr); gap:48px 24px; }
+.gf-marke p { margin:16px 0 0; max-width:34ch; font:400 15px/1.6 var(--gk-sans); text-wrap:pretty; }
+.gf-tun { display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; }
+.gf-knopf { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; border:1px solid #fff; border-radius:999px; background:#fff; color:#0c1a2e !important;
+  font:500 15px/1.2 var(--gk-sans); text-decoration:none; white-space:nowrap; transition:background .16s, border-color .16s, transform .16s cubic-bezier(.22,1,.36,1); }
+.gf-knopf:hover { background:#e6edf8; border-color:#e6edf8; }
+.gf-knopf:active { transform:scale(.98); }
+.gf-knopf.hell { background:none; color:#fff !important; border-color:rgba(255,255,255,.34); }
+.gf-knopf.hell:hover { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.6); }
+/* Nummern und Wege untereinander in zwei Spalten: jede Zeile ist eine volle Tippfläche. */
+.gf-marke .gf-kontakt { display:grid; grid-template-columns:repeat(2,max-content); gap:0 28px; max-width:none; margin-top:24px; }
 .gf-kontakt > span[aria-hidden] { display:none; }
-.gf-sozial { margin-top:18px !important; color:rgba(255,255,255,.86); }
-.gf-kontakt a { color:#fff; text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(255,255,255,.3); }
-/* auto-fit: deutsch vier Spalten, englisch fünf (FIAON Global + die vier deutschen Themen „in German") — ohne Umbruch in eine zweite Reihe. */
-.gf-themen { display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:28px 24px; }
-.gf-titel { margin:0 0 14px; font:600 10.5px/1 var(--gk-sans); letter-spacing:.18em; text-transform:uppercase; color:#9fb4d8; }
-.gf-spalte ul { list-style:none; margin:0; padding:0; }
-.gf-spalte li a { display:inline-block; padding:5px 0; font:400 13.5px/1.45 var(--gk-sans); color:rgba(255,255,255,.78); text-decoration:none; }
-.gf-spalte li a:hover { color:#fff; }
-.gf-orte { list-style:none; margin:52px 0 0; padding:24px 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px;
-  border-top:1px solid rgba(255,255,255,.12); border-bottom:1px solid rgba(255,255,255,.12); }
-.gf-orte li { display:grid; gap:4px; }
-.gf-stadt { font:600 10.5px/1 var(--gk-sans); letter-spacing:.18em; text-transform:uppercase; color:#9fb4d8; }
-.gf-orte b { font:500 14px/1.35 var(--gk-sans); color:#fff; }
-.gf-orte span:last-child { font:400 12.5px/1.45 var(--gk-sans); color:rgba(255,255,255,.6); }
-.gf-unten { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:18px 32px; padding-top:22px; font:400 12px/1.6 var(--gk-sans); color:rgba(255,255,255,.56); }
-.gf-firma p { margin:0; }
-.gf-verbunden { margin-top:6px !important; max-width:92ch; }
-.gf-recht { display:flex; flex-wrap:wrap; gap:6px 18px; }
-.gf-recht a, .gf-recht button { font:400 12.5px/1.6 var(--gk-sans); color:rgba(255,255,255,.72); text-decoration:none; background:none; border:0; padding:0; cursor:pointer; }
-.gf-recht a:hover, .gf-recht button:hover { color:#fff; }
+.gf-kontakt a { display:inline-flex; align-items:center; min-height:36px; color:#f4f7ff; text-decoration:none; transition:color .16s; }
+.gf-kontakt a[href*="privat"] { grid-column:1 / -1; }
+.gf-kontakt a:hover { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+.gf-sozial { margin:12px 0 0 -12px !important; gap:0 !important; color:#c6d3ea; }
+.gf-sozial a { width:44px !important; height:44px !important; border:0 !important; opacity:1 !important; transition:color .16s !important; }
+.gf-sozial a:hover { transform:none !important; color:#fff; }
 
-/* Unter 1180 px stehen Marke und Themen untereinander — sonst bricht die vierte (englisch: fünfte) Themenspalte allein um. */
-@media (max-width:1180px) {
-  .gf-oben { grid-template-columns:1fr; gap:44px; }
+.gf-themen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px 24px; }
+.gf-titel { margin:0 0 8px; font:500 13px/1.4 var(--gk-sans); color:#a3b6d6; }
+.gf-spalte ul { list-style:none; margin:0; padding:0; }
+.gf-spalte li a { display:flex; align-items:center; min-height:36px; padding:6px 0; font:400 15px/1.4 var(--gk-sans); color:#dfe8f7; text-decoration:none; text-wrap:balance; transition:color .16s; }
+.gf-spalte li a:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+
+/* Die drei Orte (Angebot, Auftrag, Konto): Karte und Uhren in components/site/global/GlobalOrte.tsx. */
+.gf-orte { list-style:none; margin:48px 0 0; padding:24px 0; display:grid; gap:18px; border-top:1px solid rgba(255,255,255,.14); border-bottom:1px solid rgba(255,255,255,.14); }
+.gf-orte li { display:grid; gap:4px; }
+.gf-stadt { font:500 13px/1.4 var(--gk-sans); color:#a3b6d6; }
+.gf-orte b { font:500 15px/1.4 var(--gk-sans); color:#fff; }
+.gf-orte span:last-child { font:400 13px/1.5 var(--gk-sans); color:#a3b6d6; }
+
+.gf-unten { display:grid; gap:20px 24px; margin-top:clamp(44px,5vw,72px); padding-top:24px; border-top:1px solid rgba(255,255,255,.14); font:400 13px/1.6 var(--gk-sans); color:#a3b6d6; }
+.gf-firma p { margin:0; max-width:96ch; text-wrap:pretty; }
+.gf-verbunden { margin-top:8px !important; }
+.gf-recht { display:flex; flex-wrap:wrap; gap:0 20px; }
+.gf-recht a, .gf-recht button { display:inline-flex; align-items:center; min-height:32px; padding:0; border:0; background:none; font:400 13px/1.4 var(--gk-sans); color:#c6d3ea; text-decoration:none; text-align:left; cursor:pointer; transition:color .16s; }
+.gf-recht a:hover, .gf-recht button:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+
+@media (min-width:761px) {
+  .gf-themen { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .gf-orte { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
-@media (max-width:980px) {
-  .gf-themen { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 20px; }
-  .gf-orte { grid-template-columns:1fr; }
+/* Ab hier stehen Marke und Themen nebeneinander, im selben Raster wie die Seite (4 und 8 von 12). */
+@media (min-width:1181px) { .gf-oben { grid-template-columns:minmax(0,4fr) minmax(0,8fr); } }
+@media (max-width:760px) {
+  /* Am Telefon ist jede Zeile des Fußes eine volle Tippfläche. */
+  .gf-spalte li a, .gf-kontakt a, .gf-recht a, .gf-recht button { min-height:44px; }
+  .gf-recht { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .gf-marke .gf-kontakt { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 24px; }
 }
-@media (max-width:420px) {
-  .gf { padding-top:60px; }
-  .gf-tun .gf-knopf { flex:1 1 100%; }
-}
+@media (max-width:420px) { .gf-tun .gf-knopf { flex:1 1 100%; } }
+@media (prefers-reduced-motion:reduce) { .gf-knopf:active { transform:none; } }
+@media (forced-colors:active) { .gf { border-top:1px solid CanvasText; } }
 
 /* ── Die Einwilligungskarte auf Business-Seiten (19.09.2026) ─────────────────
    Links unten lag sie auf dem Desktop beim ersten Besuch über dem ersten Knopf der Seite

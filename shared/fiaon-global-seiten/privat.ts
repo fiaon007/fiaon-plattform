@@ -88,7 +88,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
       ],
     },
     {
-      typ: "tabelle", id: "unterschied", h2: "Sie persönlich — was das heißt",
+      typ: "tabelle", id: "unterschied", h2: "Sie persönlich: was das heißt",
       kopf: ["", "So ist es geregelt"],
       zeilen: [
         ["Vertragspartei", "Sie persönlich"],
@@ -101,7 +101,7 @@ export const PRIVAT_SEITE: GlobalSeite = {
       hervor: 1,
     },
     {
-      typ: "text", id: "steuern", h2: "Steuern — auch privat gilt dasselbe",
+      typ: "text", id: "steuern", h2: "Steuern: Auch privat gilt dasselbe",
       absaetze: [
         `${satz("S10", "de")} Wer eine US-Gesellschaft privat hält und von zu Hause aus führt, versteuert sie in der Regel zu Hause. In Deutschland ist die Beteiligung dem Finanzamt nach § 138 AO zu melden; wie die Einkünfte eingeordnet werden, hängt von der Tätigkeit und vom Typenvergleich der Gesellschaft ab.`,
         "Steuerfragen in Ihrem Wohnsitzland liegen bei Partner-Steuerberatern mit eigener Zulassung. Die laufende Steuererklärung übernimmt Ihr eigener Steuerberater.",

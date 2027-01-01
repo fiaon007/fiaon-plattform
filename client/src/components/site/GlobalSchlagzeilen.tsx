@@ -1,99 +1,93 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// NACHRICHTENLAGE — SCHLAGZEILEN IM ZEITUNGSSTIL (19.09.2026, E-196)
+// NACHRICHTENLAGE (19.09.2026, E-196; neu gesetzt E-699, 01.01.2027)
 //
-// Justin: „Richtig geil und aufregend gestaltet wie von der New York Times oder
-// Forbes — sehr elegant, aber bewegend und aufregend." Die Anmutung einer
-// Titelseite: Doppellinie, Serifen-Schlagzeile, Spitzmarke mit Quelle und
-// Datum. Bewegung an zwei Stellen: Der Aufmacher wechselt alle sieben Sekunden
-// (mit Fortschrittslinie, hält bei Maus oder Fokus an), unten läuft das Band.
-// Bei „weniger Bewegung" steht alles still und bleibt vollständig lesbar.
+// Echte Meldungen amtlicher Stellen mit Datum und Quelle (shared/fiaon-global-schlagzeilen.ts). Links steht der Aufmacher, rechts die
+// Auswahl dazu: Alle sieben Sekunden rückt die nächste Meldung vor, die Linie über dem Eintrag zeigt die Zeit. Bei Maus, Fokus oder
+// Berührung hält sie an, bei „weniger Bewegung“ steht sie still. Darunter stehen die übrigen Meldungen, jede genau einmal.
 //
-// Nur echte Meldungen mit Quelle (shared/fiaon-global-schlagzeilen.ts). Ist die
-// Liste leer, erscheint die Sektion nicht.
+// E-699: Doppellinie, gesperrte Großbuchstaben, blinkender Punkt und die Querzeile sind weg; die Querzeile wiederholte alle Schlagzeilen
+// noch einmal. Aussehen: styles/unterseiten-haus.css, Abschnitt „Nachrichtenlage“.
+//
+// Nur echte Meldungen mit Quelle. Ist die Liste leer, erscheint die Sektion nicht.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
-import { globalSchlagzeilen, schlagzeileDatum, GLOBAL_SCHLAGZEILEN } from "@shared/fiaon-global-schlagzeilen";
+import { globalSchlagzeilen, schlagzeileDatum, GLOBAL_SCHLAGZEILEN, type GlobalSchlagzeile } from "@shared/fiaon-global-schlagzeilen";
 
 const WECHSEL_MS = 7000;
+/** So viele Meldungen wechseln sich oben ab; der Rest steht darunter. */
+const OBEN = 4;
 
 function Pfeil() {
-  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>;
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>;
 }
 
-export default function GlobalSchlagzeilen({ sprache, auge, h2, stand, zurQuelle, hinweis, laufband, pause, weiter }: {
-  sprache: "de" | "en"; auge: string; h2: string; stand: (datum: string) => string; zurQuelle: string;
-  hinweis: string; laufband: string; pause: string; weiter: string;
+export default function GlobalSchlagzeilen({ sprache, auge, h2, stand, zurQuelle, hinweis, weitere }: {
+  sprache: "de" | "en"; auge: string; h2: string; stand: (datum: string) => string; zurQuelle: string; hinweis: string; weitere: string;
 }) {
   const meldungen = globalSchlagzeilen();
   const [aktiv, setAktiv] = useState(0);
   const [halt, setHalt] = useState(false);
-  const [bandHalt, setBandHalt] = useState(false);
+  const [imBild, setImBild] = useState(false);
+  const blatt = useRef<HTMLDivElement>(null);
   const ruhig = useRef(typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-  const aufmacher = meldungen.slice(0, Math.min(4, meldungen.length));
+  const oben = meldungen.slice(0, OBEN);
+  const rest = meldungen.slice(OBEN);
+  const wechselt = !ruhig.current && oben.length > 1;
 
+  // Die Uhr läuft nur, solange man die Meldungen sieht.
   useEffect(() => {
-    if (ruhig.current || halt || aufmacher.length < 2) return;
-    const w = window.setTimeout(() => setAktiv((a) => (a + 1) % aufmacher.length), WECHSEL_MS);
+    const el = blatt.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setImBild(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!wechselt || halt || !imBild) return;
+    const w = window.setTimeout(() => setAktiv((a) => (a + 1) % oben.length), WECHSEL_MS);
     return () => window.clearTimeout(w);
-  }, [aktiv, halt, aufmacher.length]);
+  }, [aktiv, halt, imBild, wechselt, oben.length]);
 
   if (!meldungen.length) return null;
-  const m = aufmacher[aktiv] ?? aufmacher[0];
-  const titel = (x: typeof m) => (sprache === "en" ? x.en : x.de);
-  const kurz = (x: typeof m) => (sprache === "en" ? x.kurzEn : x.kurzDe);
-  const quelle = (x: typeof m) => (sprache === "en" ? x.quelleEn ?? x.quelle : x.quelle);
+  const en = sprache === "en";
+  const titel = (x: GlobalSchlagzeile) => (en ? x.en : x.de);
+  const spitze = (x: GlobalSchlagzeile) => <span className="nl-spitze">{en ? x.quelleEn ?? x.quelle : x.quelle}, <span className="tag">{schlagzeileDatum(x.datum, sprache)}</span></span>;
 
   return (
-    <section className="fg-presse" aria-labelledby="fg-presse-h2">
+    <section className="nl" aria-labelledby="nl-h2">
       <div className="fg-rahmen">
-        <header className="fg-presse-kopf">
-          <span className="fg-presse-marke"><i className="puls" aria-hidden="true" />{auge}</span>
-          <h2 id="fg-presse-h2" className="fg-presse-h2">{h2}</h2>
-          <span className="fg-presse-stand">{stand(schlagzeileDatum(GLOBAL_SCHLAGZEILEN.stand, sprache))}</span>
+        <header className="nl-kopf">
+          <div><span className="fg-auge">{auge}</span><h2 id="nl-h2">{h2}</h2></div>
+          <span className="nl-stand">{stand(schlagzeileDatum(GLOBAL_SCHLAGZEILEN.stand, sprache))}</span>
         </header>
 
-        <div className="fg-presse-blatt" onMouseEnter={() => setHalt(true)} onMouseLeave={() => setHalt(false)}
-             onFocusCapture={() => setHalt(true)} onBlurCapture={() => setHalt(false)}>
-          <article className="fg-presse-aufmacher" key={`${m.datum}-${aktiv}`} aria-live="polite">
-            <span className="spitzmarke">{quelle(m)} · <span className="tag">{schlagzeileDatum(m.datum, sprache)}</span></span>
-            <h3><a href={m.url} target="_blank" rel="noopener noreferrer">{titel(m)}</a></h3>
-            <p>{kurz(m)}</p>
-            <a className="fg-presse-link" href={m.url} target="_blank" rel="noopener noreferrer">{zurQuelle}<Pfeil /></a>
-            {!ruhig.current && aufmacher.length > 1 && (
-              <span className={`fg-presse-uhr${halt ? " steht" : ""}`} style={{ animationDuration: `${WECHSEL_MS}ms` }} aria-hidden="true" />
-            )}
-          </article>
-          <ol className="fg-presse-liste">
-            {aufmacher.map((x, i) => (
-              <li key={x.de} className={i === aktiv ? "aktiv" : undefined}>
-                <button type="button" onClick={() => setAktiv(i)} aria-current={i === aktiv ? "true" : undefined}>
-                  <span className="spitzmarke">{quelle(x)} · <span className="tag">{schlagzeileDatum(x.datum, sprache)}</span></span>
-                  <b>{titel(x)}</b>
-                </button>
+        <div ref={blatt} className="nl-blatt" onMouseEnter={() => setHalt(true)} onMouseLeave={() => setHalt(false)}
+             onFocusCapture={() => setHalt(true)} onBlurCapture={() => setHalt(false)} onTouchStart={() => setHalt(true)}>
+          {/* Die Aufmacher liegen übereinander: Die Höhe bleibt beim Wechsel gleich, darunter springt nichts. */}
+          <div className="nl-aufmacher" aria-live={wechselt && !halt ? "off" : "polite"}>
+            {oben.map((x, i) => (
+              <article key={x.de} data-da={i === aktiv ? "1" : undefined} aria-hidden={i === aktiv ? undefined : true}>
+                {spitze(x)}
+                <h3><a href={x.url} target="_blank" rel="noopener noreferrer">{titel(x)}</a></h3>
+                <p>{en ? x.kurzEn : x.kurzDe}</p>
+                <a className="nl-link" href={x.url} target="_blank" rel="noopener noreferrer">{zurQuelle}<Pfeil /></a>
+              </article>
+            ))}
+          </div>
+          <ol className="nl-liste">
+            {oben.map((x, i) => (
+              <li key={x.de} data-da={i === aktiv ? "1" : undefined}>
+                {i === aktiv && <i className="nl-uhr" data-halt={halt || !imBild ? "1" : undefined} data-steht={wechselt ? undefined : "1"} style={{ animationDuration: `${WECHSEL_MS}ms` }} aria-hidden="true" />}
+                <button type="button" onClick={() => setAktiv(i)} aria-current={i === aktiv ? "true" : undefined}>{spitze(x)}<b>{titel(x)}</b></button>
               </li>
             ))}
           </ol>
         </div>
-        <p className="fg-presse-hinweis">{hinweis}</p>
-      </div>
 
-      <div className={`fg-presse-band${bandHalt ? " steht" : ""}`} role="region" aria-label={laufband}>
-        <div className="fg-presse-band-spur">
-          {[0, 1].map((kopie) => (
-            <ul key={kopie} aria-hidden={kopie === 1 ? "true" : undefined}>
-              {meldungen.map((x) => (
-                <li key={`${kopie}-${x.de}`}>
-                  <a href={x.url} target="_blank" rel="noopener noreferrer" tabIndex={kopie === 1 ? -1 : undefined}>
-                    <span className="quelle">{quelle(x)}</span>{titel(x)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-        <button type="button" className="fg-presse-band-knopf" onClick={() => setBandHalt(!bandHalt)} aria-pressed={bandHalt}>
-          {bandHalt ? weiter : pause}
-        </button>
+        <ul className="nl-rest" aria-label={weitere}>
+          {rest.map((x) => <li key={x.de}><a href={x.url} target="_blank" rel="noopener noreferrer">{spitze(x)}<b>{titel(x)}</b></a></li>)}
+          <li className="nl-hinweis">{hinweis}</li>
+        </ul>
       </div>
     </section>
   );

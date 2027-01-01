@@ -137,7 +137,7 @@ export const SEITE: GlobalSeite = {
       ],
     },
     {
-      typ: "text", id: "geschaeftsleitung", h2: "Der Ort der Geschäftsleitung — wo die Steuerpflicht entsteht",
+      typ: "text", id: "geschaeftsleitung", h2: "Der Ort der Geschäftsleitung: wo die Steuerpflicht entsteht",
       absaetze: [
         "Als Ort der Geschäftsleitung gilt nach § 27 Abs. 2 BAO der Ort, an dem sich der Mittelpunkt der geschäftlichen Oberleitung befindet — dort, wo die wichtigen Entscheidungen fallen. Körperschaften, die im Inland ihre Geschäftsleitung oder ihren Sitz haben, sind unbeschränkt steuerpflichtig, und zwar mit allen in- und ausländischen Einkünften (§ 1 Abs. 2 KStG). Als Körperschaft gelten dabei auch ausländische Rechtsgebilde, die einer inländischen juristischen Person des privaten Rechts vergleichbar sind. Die Körperschaftsteuer beträgt 23 % (§ 22 Abs. 1 KStG); in der Fassung, die ab 1. Januar 2028 gilt, steigt der Satz für Einkommensteile über 1 Million Euro auf 24 %.",
         "Das Doppelbesteuerungsabkommen zwischen Österreich und den USA, unterzeichnet am 31. Mai 1996 und in Kraft seit 1. Februar 1998, ordnet eine Gesellschaft, die in beiden Staaten als ansässig gilt, dem Staat zu, nach dessen Recht sie gegründet wurde (Art. 4 Abs. 3). Für Österreich heißt das nicht, dass es außen vor bleibt: Als Betriebsstätte gilt nach dem Abkommen insbesondere ein Ort der Leitung (Art. 5 Abs. 2), und Gewinne, die einer Betriebsstätte in Österreich zuzurechnen sind, darf Österreich besteuern (Art. 7 Abs. 1). Ist die LLC in den USA steuerlich transparent, bestimmt das Abkommen die Ansässigkeit wie bei einer Personengesellschaft — nach ihren Gesellschaftern (Verständigungsprotokoll zu Art. 4).",

@@ -35,6 +35,7 @@ import type { SozialesProfil } from "@shared/fiaon-sozial";
 import { useSprache, useWoerter } from "@/i18n/sprache";
 import { SOZIAL_WOERTER, type SozialWoerter } from "@/i18n/sozial";
 import { beobachteSichtbar, ruhigGewuenscht, useEinmalSichtbar, useNeigung } from "@/components/site/global/bewegung";
+import { useHaus } from "@/components/site/global/hausansicht";
 import { anzeigeText, bildMasse, sozialDatum, useSozialFeed } from "./sozial-daten";
 import { SozialAnsicht, type SozialAussehen } from "./SozialAnsicht";
 import { KanalZeichen, KarussellZeichen, HakenZeichen, KettenZeichen, NachAussenZeichen, PfeilZeichen, Profilbild, RasterZeichen, ReelZeichen, Statusleiste, UnterleisteZeichen } from "./SozialZeichen";
@@ -93,7 +94,7 @@ function Kachel({ p, w, onOeffnen, i, halt }: { p: SozialFeedPost; w: SozialWoer
  * Seite unter einem ruhenden Zeiger durchläuft); mit dem Finger nur, wenn das Handy ganz im Bild steht (data-greifbar).
  * Am Ende des Feeds scrollt die Seite weiter (kein overscroll-behavior: contain).
  */
-function useFeedFahrt(angehalten: boolean) {
+function useFeedFahrt(angehalten: boolean, selbst: boolean) {
   const rolle = useRef<HTMLDivElement>(null);
   const spur = useRef<HTMLDivElement>(null);
   const uhr = useRef(0);
@@ -116,14 +117,14 @@ function useFeedFahrt(angehalten: boolean) {
     r.scrollTop = y;
   }, []);
   const weiterfahren = useCallback(() => {
-    const r = rolle.current; if (!r || fest.current || zeigerDrin.current || r.contains(document.activeElement) || ruhigGewuenscht()) return;
+    const r = rolle.current; if (!selbst || !r || fest.current || zeigerDrin.current || r.contains(document.activeElement) || ruhigGewuenscht()) return;
     const { weg, dauer } = masse();
     const y = Math.min(weg, r.scrollTop);
     // Dieselbe Stelle in der Fahrt: 3 % Ruhe am Anfang und am Ende (szFahren).
     r.style.setProperty("--sz-ab", `${-(0.03 + 0.94 * (weg ? y / weg : 0)) * dauer}s`);
     r.scrollTop = 0;
     delete r.dataset.frei;
-  }, [masse]);
+  }, [masse, selbst]);
   const ruhen = useCallback(() => {
     window.clearTimeout(uhr.current);
     uhr.current = window.setTimeout(weiterfahren, RUHE_MS);
@@ -179,9 +180,11 @@ function Handy({ posts, profile, w, aussehen, onOeffnen }: { posts: SozialFeedPo
     try { if (a) localStorage.removeItem(BEWEGUNG_SCHLUESSEL); else localStorage.setItem(BEWEGUNG_SCHLUESSEL, "aus"); } catch { /* ohne Speicher */ }
     return !a;
   });
-  const { rolle, spur, griffe } = useFeedFahrt(angehalten);
+  // Feine Startseite (E-698): Der Feed fährt nicht von selbst, er zieht beim Scrollen der Seite mit (startseite-szenen.css, 14).
+  const haus = useHaus();
+  const { rolle, spur, griffe } = useFeedFahrt(angehalten, !haus);
   // Der Knopf hält auch das selbst blätternde Karussell an (Reihe liest denselben Schlüssel) — darum schon ab zwei Beiträgen.
-  const knopfZeigen = posts.length >= 2 && !ruhigGewuenscht();
+  const knopfZeigen = posts.length >= 2 && !haus && !ruhigGewuenscht();
   const [halt, setHalt] = useState(0);
   const tasten = (e: KeyboardEvent<HTMLDivElement>) => {
     const schritt = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 } as Record<string, number>)[e.key];
@@ -290,6 +293,7 @@ function Karte({ p, w, onOeffnen, i }: { p: SozialFeedPost; w: SozialWoerter; on
 }
 
 function Reihe({ posts, w, onOeffnen }: { posts: SozialFeedPost[]; w: SozialWoerter; onOeffnen: (p: SozialFeedPost) => void }) {
+  const haus = useHaus();
   const spur = useRef<HTMLUListElement>(null);
   const balken = useRef<HTMLElement>(null);
   const [rand, setRand] = useState({ anfang: true, ende: posts.length < 2 });
@@ -322,7 +326,7 @@ function Reihe({ posts, w, onOeffnen }: { posts: SozialFeedPost[]; w: SozialWoer
   // Fokus darauf liegen, 9 s Ruhe nach jedem Wischen/Klicken — und aus, wenn „Bewegung anhalten“ gedrückt ist (WCAG 2.2.2).
   useEffect(() => {
     const s = spur.current;
-    if (!s || posts.length < 2 || ruhigGewuenscht()) return;
+    if (!s || haus || posts.length < 2 || ruhigGewuenscht()) return;
     let darauf = false, zuletzt = 0;
     const an = () => { darauf = true; };
     const ab = () => { darauf = false; };
@@ -347,7 +351,7 @@ function Reihe({ posts, w, onOeffnen }: { posts: SozialFeedPost[]; w: SozialWoer
       s.removeEventListener("touchstart", beruehrt);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [posts.length]);
+  }, [posts.length, haus]);
   return (
     <div className="sz-reihe-ort" data-fest={rand.anfang && rand.ende ? "1" : undefined} data-weiter={rand.anfang ? undefined : "1"}>
       <div className="sz-reihe-kopf">

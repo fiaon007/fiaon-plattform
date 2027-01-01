@@ -14,6 +14,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { beobachteSichtbar, useEinmalSichtbar, useRuhig } from "@/components/site/global/bewegung";
+import { useGeste } from "@/components/site/global/geste";
+import { useHaus } from "@/components/site/global/hausansicht";
 import { KI_PORTRAIT_HINWEIS, portraitMitKi } from "@shared/fiaon-portraits";
 import { GLOBAL_TEAM, GLOBAL_TEAM_TAKT_MS, teamFoto, teamFotoMittel, type GlobalTeamPerson } from "@shared/fiaon-global-team";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
@@ -177,7 +179,11 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
 
 export default function AufEinenBlick({ t, en, onGespraech }: { t: AufEinenBlickTexte; en: boolean; onGespraech: () => void }) {
   // Eine Quelle für Team-Kachel und Fußnote ² (auch wenn „weniger Bewegung“ später umgeschaltet wird).
-  const ruhig = useRuhig();
+  // Feine Fassung (E-698): kein Gesichterwechsel von selbst; in der Kachel steht der Ansprechpartner mit seinem echten Foto.
+  const haus = useHaus();
+  const ruhig = useRuhig() || haus;
+  const spanne = useRef<HTMLElement>(null);
+  useGeste(spanne, 1, 0.2);
   // Die Kacheln gleiten beim Hineinscrollen hoch (E-442, 28.10.: „erst wenn man scrollt, die Kacheln“).
   const blick = useRef<HTMLElement>(null);
   useEinmalSichtbar(blick, 0, "0px 0px -18% 0px");
@@ -190,7 +196,7 @@ export default function AufEinenBlick({ t, en, onGespraech }: { t: AufEinenBlick
           <span className="hg-w-auge">{t.kapitalTitel}</span>
           <div className="hg-w-unten">
             <b>{t.kapitalWert}</b>
-            <i className="hg-w-spanne" aria-hidden="true" />
+            <i ref={spanne} className="hg-w-spanne" aria-hidden="true" />
             <small>{W(t.kapitalSatz)}</small>
             <span className="hg-w-chip">{t.kapitalFrei}<sup>{t.fussnoteNr}</sup></span>
           </div>

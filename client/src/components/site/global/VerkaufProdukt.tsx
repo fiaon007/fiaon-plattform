@@ -36,7 +36,8 @@ import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, verkaufKarte, verkaufPfad, t
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import { feinstrichIn } from "@/lib/feinstrich";
-import { useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
+import { useGeste } from "@/components/site/global/geste";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 
@@ -99,7 +100,10 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
   const liste = useRef<HTMLOListElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -20% 0px");
   useKinderEinmalSichtbar(liste);
-  const [offen, setOffen] = useState<number | null>(0);
+  const haus = useHaus();
+  const [offen, setOffen] = useState<readonly number[]>([0]);
+  /** Normale Ansicht: immer nur ein Bereich offen. Feine Fassung: Was man öffnet, bleibt offen, bis man es schließt (nichts springt). */
+  const umschalten = (i: number) => setOffen((alt) => (alt.includes(i) ? alt.filter((k) => k !== i) : haus ? [...alt, i] : [i]));
   return (
     <section className={`fg-sek vk-produkt${bild ? " vk-akt ue-schrift" : ""}`} id="produkt" ref={ref} tabIndex={-1} aria-labelledby="vk-produkt-titel" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">
@@ -112,10 +116,10 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
         <div className="vk-produkt-raster">
           <ol className="vk-verzeichnis" ref={liste}>
             {T.bereiche.map((b, i) => {
-              const auf = offen === i;
+              const auf = offen.includes(i);
               return (
                 <li key={b.nr} className={auf ? "auf" : ""}>
-                  <button type="button" aria-expanded={auf} aria-controls={`vk-bereich-${i}`} onClick={() => setOffen(auf ? null : i)}>
+                  <button type="button" aria-expanded={auf} aria-controls={`vk-bereich-${i}`} onClick={() => umschalten(i)}>
                     <span className="vk-roemisch" aria-hidden="true">{b.nr}</span>
                     <span className="vk-bereich-text"><b>{b.titel}</b><span>{W(b.zeile)}</span></span>
                     <span className="vk-plus" aria-hidden="true"><i /></span>
@@ -159,12 +163,14 @@ export function VerkaufGarantie({ sprache, children }: { sprache: VerkaufSprache
   const T = useHaussatz(VERKAUF_TEXTE[sprache].garantie);
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -22% 0px");
+  const siegel = useRef<SVGSVGElement>(null);
+  useGeste(siegel, 1, 0.2);
   return (
     <section className="fg-sek vk-garantie" id="geld-zurueck" ref={ref} aria-labelledby="vk-garantie-titel" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">
         <div className="vk-garantie-band">
           <div className="vk-garantie-kopf">
-            <svg className="vk-siegel" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false">
+            <svg ref={siegel} className="vk-siegel" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false">
               <circle cx="28" cy="28" r="26.5" pathLength={1} className="kreis" />
               <path d="M18.5 28.8l6.6 6.6L38 22" pathLength={1} className="haken" />
             </svg>

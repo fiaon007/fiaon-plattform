@@ -53,6 +53,8 @@ export interface UrkundenBild {
   /** Lage des Glanzzugs in Prozent: −40 = links draußen, 330 … 360 = rechts draußen. */
   glanz?: number;
   glanzHinten?: number;
+  /** Wie weit das Blatt aus dem Licht gekippt ist: 0 = steht vor uns, 1 = Kante. Nur die feine Startseite schattiert danach (E-698). */
+  schatten?: number;
 }
 
 const stand = new WeakMap<HTMLElement, Required<Pick<UrkundenBild, "y" | "kippX" | "kippY" | "drehung" | "massstab" | "perspektive">>>();
@@ -100,6 +102,7 @@ export function setzeUrkunde(t: UrkundenTeile, b: UrkundenBild): void {
   }
   if (b.glanz !== undefined && t.glanz) t.glanz.style.setProperty("--ue-glanz", `${b.glanz.toFixed(1)}%`);
   if (b.glanzHinten !== undefined && t.glanzHinten) t.glanzHinten.style.setProperty("--ue-glanz", `${b.glanzHinten.toFixed(1)}%`);
+  if (b.schatten !== undefined) for (const g of [t.glanz, t.glanzHinten]) g?.style.setProperty("--ue-schatten", b.schatten.toFixed(3));
 }
 
 /**

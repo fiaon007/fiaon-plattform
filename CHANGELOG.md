@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 2b): Eine Bewegung je Szene, echte Tiefe beim Scrollen (Vorschau)
+- **Warum:** Vier Prüfer, die die Seite nicht kannten, nannten die Bewegung „Baukasten“: Jeder Abschnitt blendete sich selbst ein, siebzehn Dinge liefen ohne Ende, dieselbe Bewegung kam bis zu dreimal.
+- **Neu, nur in der Vorschau `?ansicht=fein`:** Jeder Text steht, sobald er im Bild ist. Jede große Szene hat genau eine Bewegung, die etwas erzählt, und danach steht sie still. Ohne Ende läuft nur noch der getippte Satz der Leistungstafel (mit Anhalten).
+- **Erstes Bild:** Der Flug ist dichter erzählt (7,6 statt 8,8 Sekunden, keine leere Sekunde mehr). Die Urkunde hat einen gestochenen Rand, Licht je nach Winkel und einen Schatten auf der Karte. Beim Weiterscrollen hebt sich das Blatt von der Karte ab.
+- **Das Mandat:** Dieselbe Urkunde wird beim Scrollen kurz gehalten und wendet sich einmal. Danach steht das Honorar still. **Sechs Schritte:** Die Akte wächst Blatt für Blatt zu einem Stapel. **Miami:** Anflug auf die Stadt bei Nacht, gerechnet aus echten Küstenlinien, dazu eine Bordkarte mit Abriss. **Ein Ansprechpartner:** Acht verknotete Fäden werden einmal durch eine Hand gezogen. **Von Europa nach Miami:** die Erde bei Nacht, ein Licht fliegt heim. **Schluss:** Die Lampe geht einmal an.
+- **Kleine Antworten:** Nur was man anklicken kann, antwortet auf den Zeiger. Umschalter haben eine gleitende Pille, Aufklappen ist überall gleich schnell, und was man öffnet, bleibt offen.
+- **Für Kunden ändert sich nichts:** Ohne den Zusatz sieht jeder die Startseite wie bisher. Sie wird erst nach Justins Ja umgestellt.
+- **Wo:** `styles/startseite-szenen.css` (alle Bewegungen), `components/site/global/bogen/`, `miami/`, `stern/`, `ueberfahrt/MandatWende.tsx`, `ueberfahrt/UrkundenRand.tsx`, `geste.ts`, `vorwaerts.ts`, dazu Verzweigungen in den Abschnitten der Startseite. Prüfstand: `scripts/pruef-verkaufsmotor.ts` prüft jetzt auch das neue Drehbuch.
+- **Abnahme:** Normale Ansicht am PC und am Telefon, Deutsch und Englisch, jedes Textstück gegen die Live-Seite verglichen: gleich. `tsc` 183 (Grundlinie), `pruef-verkaufsmotor` 572, `pruef-ueberfahrt-kern` 150, `pruef-startbuehne-nacht` 653, `pruef-e640` 10 grün.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 2a): Der Flug im ersten Bild läuft wieder flüssig
 - **Ausfall:** Der Flug von Frankfurt nach Delaware ruckelte, sobald die Kamera nah über der Karte stand. Auf langsameren Rechnern fiel er ganz aus, dann stand sofort das Endbild da.
 - **Ursache:** Das feine gestrichelte Gradnetz wurde auch dort berechnet, wo es niemand sieht: Im Nahbild laufen die Linien Zehntausende Bildpunkte über den Rand hinaus, und der Browser rechnet jeden einzelnen Strich aus. Das kostete rund 30 Tausendstelsekunden je Bild. Ab 40 greift die eingebaute Notbremse und überspringt den Flug.

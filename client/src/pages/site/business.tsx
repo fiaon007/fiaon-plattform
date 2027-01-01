@@ -51,7 +51,9 @@ import type { KartenStaat } from "@/components/site/global/karte/daten";
 import GlobalPresse from "@/components/site/global/GlobalPresse";
 import GlobalMiami from "@/components/site/global/GlobalMiami";
 import SternZentrale from "@/components/site/global/SternZentrale";
+import SternFaeden from "@/components/site/global/stern/SternFaeden";
 import GlobalBogen from "@/components/site/global/GlobalBogen";
+import ErdeBogen from "@/components/site/global/bogen/ErdeBogen";
 import GlobalSchlussBild from "@/components/site/global/GlobalSchlussBild";
 // E-530 Korb A Teil 2 (25.11.2026, A7a): „Nach Thema“ — zwölf Fachseiten mit eigenem Ankertext, nur auf / und /en.
 import GlobalThemen from "@/components/site/global/GlobalThemen";
@@ -63,7 +65,7 @@ import { VerkaufProdukt, VerkaufGarantie, VerkaufRolle } from "@/components/site
 import VerkaufKonfigurator, { VerkaufKonfigLead } from "@/components/site/global/VerkaufKonfigurator";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 // E-698 (01.01.2027): die feine Fassung als Vorschau (?ansicht=fein) und ihre Satzregel.
-import { HausAnsicht, feineAnsichtGewuenscht } from "@/components/site/global/hausansicht";
+import { HausAnsicht, feineAnsichtGewuenscht, useHaus } from "@/components/site/global/hausansicht";
 import { haussatz } from "@/components/site/global/haussatz";
 import { ankerAnsteuern } from "@/components/site/global/anker";
 import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
@@ -83,21 +85,28 @@ import "@/styles/global-grafik.css";
 import "@/styles/global-apple.css";
 import "@/styles/global-verkauf.css";
 import "@/styles/global-startseite.css";
-// Zuletzt: das Maßblatt der feinen Fassung. Es wirkt nur unter id="haus" (E-698).
+// Zuletzt: Maßblatt und Szenen der feinen Fassung. Beide wirken nur unter id="haus" (E-698).
 import "@/styles/startseite-haus.css";
+import "@/styles/startseite-szenen.css";
 
 // Der zweite Akt (die Urkunde, die sich zum Mandat wendet) bringt den Überfahrt-Kern mit — darum ein eigener Bündel-Teil
 // (D11). Er lädt sofort im Hintergrund; bis dahin hält ein Platzhalter in derselben Größe den Raum (kein Verrutschen).
 const ladeWende = () => schmuckLaden("UrkundenWende", () => import("@/components/site/global/ueberfahrt/UrkundenWende"));
-const UrkundenWende = lazy(() => ladeWende().then((m) => ({ default: m.UrkundenWende })));
+const WendeKlassisch = lazy(() => ladeWende().then((m) => ({ default: m.UrkundenWende })));
+/** Feine Fassung (E-698): wendet sich erst, wenn sie ganz im Bild steht; das Honorar steht sofort scharf da. */
+const WendeFein = lazy(() => schmuckLaden("MandatWende", () => import("@/components/site/global/ueberfahrt/MandatWende")).then((m) => ({ default: m.MandatWende })));
+function UrkundenWende(p: { staat: KartenStaat; sprache: "de" | "en"; m: MandatTexte }) {
+  return useHaus() ? <WendeFein {...p} /> : <WendeKlassisch {...p} />;
+}
 function WendePlatzhalter() {
-  return <div className="ue-akt-karte" aria-hidden="true"><div className="ue-akt-buehne" /><div className="ue-wende" style={{ height: 52 }} /></div>;
+  const karte = <div className="ue-akt-karte" aria-hidden="true"><div className="ue-akt-buehne" /><div className="ue-wende" style={{ height: 52 }} /></div>;
+  return useHaus() ? <div className="hs-halt">{karte}</div> : karte;
 }
 /** Die Sätze eines Textes (getrennt an „Punkt Leerzeichen“) — die Unterzeile des Heros steht am Rechner Satz für Satz. */
 const saetzeVon = (text: string): string[] => text.split(/(?<=[.!?])\s+/);
 
 function Winkel({ offen }: { offen: boolean }) {
-  return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: offen ? "rotate(180deg)" : undefined, transition: "transform .25s" }}><path d="m6 9 6 6 6-6" /></svg>;
+  return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: offen ? "rotate(180deg)" : undefined, transition: "transform var(--hs-winkel, .25s)" }}><path d="m6 9 6 6 6-6" /></svg>;
 }
 const Pfeil = () => (
   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -170,14 +179,16 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
       const schluss = rahmen(".fg-schluss");
       const eigener = Array.from(document.querySelectorAll(".vk-honorar .vk-knopf, .vk-honorar .fg-knopf, .fg-miami .fg-knopf, .fg-jb.band .fg-knopf, .fg-bogen-sek .fg-knopf"))
         .some((k) => { const r = k.getBoundingClientRect(); return r.height > 0 && r.top < h - 8 && r.bottom > 64; });
-      setLeiste(!(!buehne || buehne.bottom >= 80 || imBild(rahmen("#konfigurator")) || imBild(rahmen("#gespraech")) || eigener || (!!schluss && schluss.top < h)));
+      // Feine Fassung: Solange die Urkunde mit dem Honorar mindestens halb im Bild steht, verdeckt die Leiste sie nicht.
+      const akt = haus ? rahmen(".ue-akt-buehne") : null, mandatImBild = !!akt && Math.min(h, akt.bottom) - Math.max(0, akt.top) > akt.height / 2;
+      setLeiste(!(!buehne || buehne.bottom >= 80 || mandatImBild || imBild(rahmen("#konfigurator")) || imBild(rahmen("#gespraech")) || eigener || (!!schluss && schluss.top < h)));
     };
     const planen = () => { if (!bild) bild = requestAnimationFrame(messen); };
     messen();
     window.addEventListener("scroll", planen, { passive: true });
     window.addEventListener("resize", planen);
     return () => { window.removeEventListener("scroll", planen); window.removeEventListener("resize", planen); if (bild) cancelAnimationFrame(bild); };
-  }, []);
+  }, [haus]);
 
   // Die zugeklappten Fragen sind für Tab und Screenreader aus (inert), solange sie zu sind (per Ref: React 18/19 lesen inert verschieden).
   useEffect(() => { fragenRestRef.current?.toggleAttribute("inert", !alleFragen); }, [alleFragen]);
@@ -303,8 +314,11 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
             <div className="fg-kopf mitte">
               <div><span className="fg-auge">{st.vsAuge}</span><h2 className="fg-h2">{st.vsH2}</h2></div>
             </div>
-            <SternZentrale knoten={st.sternKnoten} ohne={st.ohne} schalter={st.sternSchalter} mitte={st.sternMitte} sie={st.sternSie} legende={st.sternLegende}
+            {haus
+              ? <SternFaeden knoten={st.sternKnoten} ohne={st.ohne} schalter={st.sternSchalter} mitte={st.sternMitte} sie={st.sternSie} legende={st.sternLegende}
               label={st.sternLabel} inklusive={GLOBAL_INKLUSIVE[s]} begriffe={[]} />
+              : <SternZentrale knoten={st.sternKnoten} ohne={st.ohne} schalter={st.sternSchalter} mitte={st.sternMitte} sie={st.sternSie} legende={st.sternLegende}
+              label={st.sternLabel} inklusive={GLOBAL_INKLUSIVE[s]} begriffe={[]} />}
             <div className="fg-stern-unter">
               <p className="fg-stern-partner">{sauber(V.partnerSatz)}</p>
               <p className="fg-ehrlich-zeile"><b>{st.ehrlichTitel}:</b> {st.ehrlichText}{" "}
@@ -340,7 +354,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
                 <button type="button" className="fg-knopf" onClick={zumGespraech}>{st.bogenKnopf}<Pfeil /></button>
               </div>
             </div>
-            <div className="fg-bogen-bild"><GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} /></div>
+            <div className="fg-bogen-bild">{haus ? <ErdeBogen w={buehne} etappen={buehne.bogenEtappenKurz} /> : <GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} />}</div>
           </div>
         </Sek>
 

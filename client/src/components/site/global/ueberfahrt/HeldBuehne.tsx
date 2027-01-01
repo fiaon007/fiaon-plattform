@@ -18,7 +18,7 @@
 // wandert, die Urkunde wechselt Staat, Titel und Feld. Die Seite wählt nie selbst: Bis zur Wahl zeigt die Urkunde Delaware als
 // Beispiel (dort landet der erste Flug), gedrückt ist kein Staat. Einmal nach dem Auftakt pulsen die Punkte, die man wählen kann.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, type MutableRefObject, type RefObject } from "react";
+import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from "react";
 import {
   useUeberfahrtKarte, ueberfahrtLage, ueberfahrtSperrzonen, atlantikPunkt, entlang, bogenPunkte, amWeg, merc, klemme, lerp, einflugAnteil,
   ladeKartendaten, nebelBauen, NEBEL_RAND, ORTE, KARTEN_STAATEN, UEBERFAHRT_ZUFLUESSE, UEBERFAHRT_WEGE, UEBERFAHRT_ZIELE, UEBERFAHRT_TREFF, UEBERFAHRT_BOGENHOEHE,
@@ -27,11 +27,14 @@ import {
 import { baueZeitleiste, neueUhr, type Uhr, type Zeitleiste } from "./zeitleiste";
 import { setzeUrkunde, urkundeTeile, type UrkundenTeile } from "./urkunde-steuerung";
 import { Urkunde } from "./Urkunde";
-import { HELD, HELD_START, WAHL_ENDE, WAHL_START, heldDrehbuch, heldTempo, wahlDrehbuch, type HeldZahl, type HeldZustand, type WahlZahl } from "./drehbuch";
+import {
+  HELD, HELD_START, WAHL_ENDE, WAHL_START, heldDrehbuch, heldTempo, wahlDrehbuch, type HeldZahl, type HeldZustand, type WahlZahl, HELD_FEIN, heldDrehbuchFein, heldTempoFein, WAHL_FEIN, WAHL_FEIN_ENDE, wahlDrehbuchFein,
+} from "./drehbuch";
 import { mitKurven } from "./drehbuch-kurven";
 import { leitLinie, namenVersaetze, ruheKamera, schildAmRand, schildInDerTotale, schildRechteck, schildSperren, wyomingAbstand, type SchildOrt } from "./held-schild";
 import type { HeldSteuer } from "./held-steuer";
 import { ruhigGewuenscht, beobachteSichtbar } from "../bewegung";
+import { useHaus } from "../hausansicht";
 import { KARTEN_WOERTER, UEBERFAHRT_STAATEN, urkundeWoerter } from "@shared/fiaon-global-ueberfahrt";
 
 // Die Kartendaten gleich mit diesem Bündel-Teil anfordern (eigener Teil, ein Jahr im Browser-Speicher).
@@ -81,7 +84,7 @@ export interface HeldBuehneProps {
 }
 
 export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, onWahl, onAnsage, wahlName, gewaehlt, onOhneKarte }: HeldBuehneProps) {
-  const leinwand = useRef<HTMLCanvasElement>(null), urkunde = useRef<HTMLDivElement>(null), uOrt = useRef<HTMLDivElement>(null);
+  const leinwand = useRef<HTMLCanvasElement>(null), urkunde = useRef<HTMLDivElement>(null), uOrt = useRef<HTMLDivElement>(null), boden = useRef<HTMLElement>(null);
   const verlauf = useRef<SVGLinearGradientElement>(null), lot = useRef<SVGLineElement>(null), leit = useRef<SVGLineElement>(null);
   const pfade = useRef<SVGPathElement[]>([]), orte = useRef<Record<string, HTMLDivElement>>({}), funken = useRef<HTMLDivElement[]>([]);
   const licht = useRef<HTMLDivElement>(null), ring = useRef<HTMLDivElement>(null), abflug = useRef<HTMLDivElement>(null), abflugText = useRef<HTMLSpanElement>(null);
@@ -90,10 +93,20 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
   // Eine Wahl (neue Eigenschaft) startet den Auftakt nie neu — der Motor liest sie über eine Ref.
   const wahlRef = useRef<KartenStaat | null>(wahl);
   wahlRef.current = wahl;
-  const motor = useRef<{ schriftDa: boolean; sichtbar: boolean; mobil: boolean; tHaupt: number; uhr: Uhr | null; zeige: (teil?: "alles" | "urkunde") => void; fliege: (ziel: KartenStaat) => void; neigung: { x: number; y: number } }>(
-    { schriftDa: false, sichtbar: true, mobil: false, tHaupt: 0, uhr: null, zeige: () => {}, fliege: () => {}, neigung: { x: 0, y: 0 } });
+  const motor = useRef<{ schriftDa: boolean; sichtbar: boolean; mobil: boolean; tHaupt: number; uhr: Uhr | null; zeige: (teil?: "alles" | "urkunde") => void; fliege: (ziel: KartenStaat) => void; neigung: { x: number; y: number }; danach: (() => void) | null }>(
+    { schriftDa: false, sichtbar: true, mobil: false, tHaupt: 0, uhr: null, zeige: () => {}, fliege: () => {}, neigung: { x: 0, y: 0 }, danach: null });
 
-  const W = urkundeWoerter(wahl ?? "delaware", sprache);
+  /** Feine Fassung (E-698): gestochener Rand, Licht nach dem Winkel; die Überschrift bleibt ohne Lichtzug, der machte sie blass. */
+  const haus = useHaus();
+  const H = haus ? HELD_FEIN : HELD;
+  // Die Worte der Urkunde wechseln, wenn das Licht beim neuen Staat ankommt, nicht schon beim Klick.
+  const [uStaat, setUStaat] = useState<KartenStaat | null>(wahl);
+  useEffect(() => {
+    if (!haus || ruhigGewuenscht()) { setUStaat(wahl); return; }
+    const id = window.setTimeout(() => setUStaat(wahl), WAHL_FEIN.WORTE * 1000);
+    return () => window.clearTimeout(id);
+  }, [wahl, haus]);
+  const W = urkundeWoerter((haus ? uStaat : wahl) ?? "delaware", sprache);
   const KW = KARTEN_WOERTER[sprache];
   const randvermerk = `${KW.orte.frankfurt} · ${KW.orte.muenchen} · ${KW.orte.zuerich}`;
 
@@ -138,11 +151,12 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
     const mobil = karte.buehne.mobil;
     m.mobil = mobil;
     const zeichen = urkundeWoerter("delaware", sprache).name.length;
-    const ZL: Zeitleiste<HeldZahl> = baueZeitleiste(HELD_START, mitKurven(heldDrehbuch(mobil, zeichen)), HELD.ENDE);
+    const ZL: Zeitleiste<HeldZahl> = baueZeitleiste(HELD_START, mitKurven((haus ? heldDrehbuchFein : heldDrehbuch)(mobil, zeichen)), H.ENDE);
     const S = { ...HELD_START } as HeldZustand;
     let WL: Zeitleiste<WahlZahl> | null = null;
     const R = { ...WAHL_START } as Record<WahlZahl, number>;
-    let tWahl = WAHL_ENDE, wahlUhr: Uhr | null = null, geflogen = false;
+    const WENDE = haus ? WAHL_FEIN_ENDE : WAHL_ENDE, neuesDrehbuch = haus ? wahlDrehbuchFein : wahlDrehbuch;
+    let tWahl: number = WENDE, wahlUhr: Uhr | null = null, geflogen = false;
     const BOGEN: number[] = [], PR = [0, 0, 1];
     // Alles, was erst im Endbild steht (Schild am Rand, ausweichende Namen), wird je Lage und Staat einmal gerechnet.
     let schildStaat: KartenStaat = wahlRef.current ?? "delaware";
@@ -185,9 +199,16 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
       if (ort && ort.style.visibility !== da) ort.style.visibility = da;
       setzeUrkunde(teile, {
         deckkraft: S.uOp, y: S.uY, kippX: S.uRx + m.neigung.x, kippY: m.neigung.y, massstab: S.uSc, perspektive: 1100,
-        zeichen: m.tHaupt >= HELD.FERTIG ? null : S.tipp, caret: S.caret,
+        zeichen: m.tHaupt >= H.FERTIG ? null : S.tipp, caret: S.caret,
         siegelDeckkraft: S.sgO, siegelMassstab: S.sgS, siegelDrehung: S.sgR, welle: S.welle >= 1, glanz: S.glanz,
+        schatten: haus ? Math.min(1, Math.abs(S.uRx) / 48) : undefined,
       });
+      // Das Blatt steht auf der Karte: Je aufrechter, desto schmaler und dunkler wird sein Schatten am Boden.
+      if (boden.current) {
+        const g = 1 - Math.min(1, Math.abs(S.uRx) / 48);
+        boden.current.style.opacity = s3(S.uOp * (0.35 + 0.65 * g));
+        boden.current.style.transform = `scale(${s3(1.12 - 0.12 * g)}, ${s3(1.6 - 0.6 * g)})`;
+      }
     };
 
     const zeige = (teil: "alles" | "urkunde" = "alles") => {
@@ -296,25 +317,31 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
         const leitAnteil = S.leitAuf * (geflogen ? R.leit : 1);
         if (leitAnteil > 0.001) {
           const [bx, by, ex, ey] = leitLinie(l, zx, zy);
-          le.setAttribute("x1", bx.toFixed(1)); le.setAttribute("y1", by.toFixed(1));
-          le.setAttribute("x2", lerp(bx, ex, leitAnteil).toFixed(1)); le.setAttribute("y2", lerp(by, ey, leitAnteil).toFixed(1));
+          // Feine Fassung: Die Linie wächst aus dem Punkt zum Blatt hinauf (das feste Ende bleibt liegen, sonst kriechen die Striche).
+          const [ax, ay, zielX, zielY] = haus ? [ex, ey, bx, by] : [bx, by, ex, ey];
+          le.setAttribute("x1", ax.toFixed(1)); le.setAttribute("y1", ay.toFixed(1));
+          le.setAttribute("x2", lerp(ax, zielX, leitAnteil).toFixed(1)); le.setAttribute("y2", lerp(ay, zielY, leitAnteil).toFixed(1));
           le.setAttribute("opacity", "1");
         } else le.setAttribute("opacity", "0");
       }
       zeigeUrkunde();
       // Zeile 2: der Lichtzug bei der Landung (die Zeile selbst steht seit 0,55 s — Variante B)
       const z2el = zeile2.current;
-      if (z2el) { const pos = S.zLicht > 0 && S.zLicht < 1 ? `${(120 - 140 * S.zLicht).toFixed(1)}% 0, 0 0` : ""; if (z2el.style.backgroundPosition !== pos) z2el.style.backgroundPosition = pos; }
+      if (z2el && !haus) { const pos = S.zLicht > 0 && S.zLicht < 1 ? `${(120 - 140 * S.zLicht).toFixed(1)}% 0, 0 0` : ""; if (z2el.style.backgroundPosition !== pos) z2el.style.backgroundPosition = pos; }
       // Ruhe und „fertig“
-      const fertig = m.tHaupt >= HELD.FERTIG;
+      const fertig = m.tHaupt >= H.FERTIG;
       h.classList.toggle("ruht", fertig);
-      if (fertig && !st.fertig) { st.fertig = true; h.setAttribute("data-hero-fertig", ""); }
+      if (fertig && !st.fertig) {
+        st.fertig = true; h.setAttribute("data-hero-fertig", "");
+        const danach = m.danach;
+        if (danach) { m.danach = null; uhr.tempo = 1; danach(); }
+      }
     };
 
     // Die Uhr des Auftakts — mit Leistungs-Notbremse (Tempo setzt starteUhr: Handy, Kurzfassung)
     let bilder = 0, summe = 0, letzt = 0, anfang = 0, gemessen = false;
     const uhr: Uhr = neueUhr({
-      ende: HELD.ENDE,
+      ende: H.ENDE,
       beiBild: (tz) => {
         m.tHaupt = tz;
         zeige("alles");
@@ -329,7 +356,7 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
     });
     m.uhr = uhr;
     m.zeige = zeige;
-    const springeZumEnde = () => { if (!uhr.fertig) uhr.springeZumEnde(); else { m.tHaupt = HELD.ENDE; zeige("alles"); } };
+    const springeZumEnde = () => { if (!uhr.fertig) uhr.springeZumEnde(); else { m.tHaupt = H.ENDE; zeige("alles"); } };
     // Der Einwilligungs-Hinweis (erster Besuch) liegt hochkant über der ganzen Bühne. Quer liegt er flach darunter
     // (global-ueberfahrt.css) — da läuft der Auftakt einfach weiter.
     const hinweisLiegtDrueber = () => karte.buehne.mobil && document.querySelector(".ew-karte") !== null;
@@ -343,8 +370,8 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
       if (!gewartet && (performance.now() - st.startZeit) / 1000 > HELD.KARTE_SPAETESTENS) { h.setAttribute("data-karte-spaet", ""); springeZumEnde(); return; }
       const kurz = schonGesehen();
       gesehen = true;
-      uhr.tempo = heldTempo(mobil, kurz);
-      uhr.los(kurz ? HELD.KURZ_AB : 0);
+      uhr.tempo = (haus ? heldTempoFein : heldTempo)(mobil, kurz);
+      uhr.los(kurz ? H.KURZ_AB : 0);
     };
     st.springeZumEnde = springeZumEnde;
     st.starteUhr = starteUhr;
@@ -366,14 +393,14 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
       geflogen = true;
       if (ruhigGewuenscht()) {
         schildStaat = ziel;
-        WL = baueZeitleiste(WAHL_START, mitKurven(wahlDrehbuch(1, zi, von)), WAHL_ENDE);
-        tWahl = WAHL_ENDE; zeige("alles");
+        WL = baueZeitleiste(WAHL_START, mitKurven(neuesDrehbuch(1, zi, von)), WENDE);
+        tWahl = WENDE; zeige("alles");
         return;
       }
       const p0 = einflugAnteil(karte.buehne, karte.kamera, UEBERFAHRT_WEGE[ziel], HOCH, 40);
-      WL = baueZeitleiste(WAHL_START, mitKurven(wahlDrehbuch(p0, zi, von)), WAHL_ENDE);
+      WL = baueZeitleiste(WAHL_START, mitKurven(neuesDrehbuch(p0, zi, von)), WENDE);
       tWahl = 0;
-      wahlUhr = neueUhr({ ende: WAHL_ENDE, beiBild: (tz) => { tWahl = tz; zeige("alles"); } });
+      wahlUhr = neueUhr({ ende: WENDE, beiBild: (tz) => { tWahl = tz; zeige("alles"); } });
       wahlUhr.los(0);
     };
 
@@ -412,12 +439,14 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
     });
 
     // Neigen zum Zeiger (nur Maus/Trackpad, erst nach „fertig“, nie bei „weniger Bewegung“) — gedämpft, etwa wie power3.out 1,1 s
-    let ziel = { x: 0, y: 0 }, neigBild = 0;
-    const neigSchritt = () => {
-      neigBild = 0;
+    let ziel = { x: 0, y: 0 }, neigBild = 0, neigZuletzt = 0;
+    const neigSchritt = (jetzt: number) => {
+      // Feine Fassung: an der Uhr gemessen, damit sie auf 60- und 120-Hertz-Bildschirmen gleich schwer wirkt.
+      const zug = haus ? 1 - Math.exp(-Math.min(50, neigZuletzt ? jetzt - neigZuletzt : 16) / 130) : 0.12;
+      neigBild = 0; neigZuletzt = jetzt;
       const n = m.neigung;
-      n.x += (ziel.x - n.x) * 0.12; n.y += (ziel.y - n.y) * 0.12;
-      if (Math.abs(ziel.x - n.x) < 0.01 && Math.abs(ziel.y - n.y) < 0.01) { n.x = ziel.x; n.y = ziel.y; } else neigBild = requestAnimationFrame(neigSchritt);
+      n.x += (ziel.x - n.x) * zug; n.y += (ziel.y - n.y) * zug;
+      if (Math.abs(ziel.x - n.x) < 0.01 && Math.abs(ziel.y - n.y) < 0.01) { n.x = ziel.x; n.y = ziel.y; neigZuletzt = 0; } else neigBild = requestAnimationFrame(neigSchritt);
       zeige("urkunde");
     };
     const fein = typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -428,16 +457,18 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
     const zeiger = (e: PointerEvent) => {
       if (!st.fertig || ruhigGewuenscht()) return;
       const r = h.getBoundingClientRect();
-      ziel = { x: -((e.clientY - r.top) / r.height - 0.5) * 5, y: ((e.clientX - r.left) / r.width - 0.5) * 8 };
+      ziel = { x: -((e.clientY - r.top) / r.height - 0.5) * (haus ? 3 : 5), y: ((e.clientX - r.left) / r.width - 0.5) * (haus ? 5 : 8) };
       if (!neigBild) neigBild = requestAnimationFrame(neigSchritt);
       window.clearTimeout(ruheUhr);
       ruheUhr = window.setTimeout(zeigerWeg, 900);
     };
     if (fein) { h.addEventListener("pointermove", zeiger); h.addEventListener("pointerleave", zeigerWeg); }
 
+    // Zweiter Besuch: Das erste Bild ist schon die Totale, sonst blitzt Europa kurz auf.
+    if (haus && !st.fertig && schonGesehen()) m.tHaupt = H.KURZ_AB;
     zeige("alles");
     return () => {
-      aus = true;
+      aus = true; m.danach = null;
       uhr.abbrechen(); wahlUhr?.abbrechen();
       m.uhr = null; m.zeige = () => {}; m.fliege = () => {}; m.tHaupt = 0; m.schriftDa = false;
       st.starteUhr = () => {}; st.springeZumEnde = () => {}; st.fertig = false;
@@ -451,7 +482,11 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
 
   /** Der Klient wählt einen Bundesstaat (Klick oder Enter). Vor „fertig“ springt der Auftakt erst ans Ende. */
   const waehle = (k: KartenStaat) => {
-    if (!steuer.current.fertig) steuer.current.springeZumEnde();
+    if (!steuer.current.fertig) {
+      // Feine Fassung: kein Sprung. Der Rest des Flugs läuft in einer halben Sekunde zu Ende, dann fliegt das Licht zum gewählten Staat.
+      if (eilen()) { motor.current.danach = () => waehle(k); return; }
+      steuer.current.springeZumEnde();
+    }
     const s = UEBERFAHRT_STAATEN[k];
     onAnsage(gewaehlt(s.name, s.titel[sprache]));
     if (wahlRef.current === k) return;
@@ -459,8 +494,15 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
     onWahl(k, s.name);
     motor.current.fliege(k);
   };
+  /** Der laufende Auftakt kommt in einer halben Sekunde ans Ziel. false: Es läuft keiner, oder das ist die normale Ansicht. */
+  const eilen = () => {
+    const uhr = motor.current.uhr;
+    if (!haus || !uhr?.laeuft) return false;
+    uhr.tempo = Math.max(uhr.tempo, (HELD_FEIN.FERTIG - uhr.zeit) / 0.5);
+    return true;
+  };
   /** Fokus mit der Tastatur auf einem Staat vor „fertig“: sofort das Endbild (die Staaten sind von Anfang an erreichbar). */
-  const fokusInWahl = () => { if (!steuer.current.fertig) steuer.current.springeZumEnde(); };
+  const fokusInWahl = () => { if (!steuer.current.fertig && !eilen()) steuer.current.springeZumEnde(); };
 
   return (
     <div className="ue-buehne">
@@ -488,8 +530,9 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
       </div>
       <div className="ue-licht" ref={licht} aria-hidden="true" />
       <div className="ue-u-ort" ref={uOrt} aria-hidden="true">
+        {haus && <i className="hs-boden" ref={boden} />}
         <div className="ue-u-buehne">
-          <Urkunde ref={urkunde} groesse="klein" knapp="hochkant" tippen {...W} />
+          <Urkunde ref={urkunde} groesse="klein" knapp="hochkant" tippen gestochen={haus} {...W} />
         </div>
       </div>
       <div className="ue-wahl" role="group" aria-label={wahlName} onFocus={fokusInWahl}>

@@ -52,6 +52,8 @@ const AUSNAHMEN = [
   // E-510: Abschnitte der Unterseiten, „Weiterlesen“ und das Vertrauens-Band erscheinen als Ganzes (eigenes data-an).
   ".fd-abschnitt", ".fd-weiter", ".gvt",
   "[role=dialog]", "dialog",
+  // Die feine Startseite (E-698): Dort steht Text sofort da, Tiefe kommt vom Bildlauf (startseite-szenen.css).
+  "#haus",
 ].join(", ");
 
 /** Höchstens so viele Stufen: Was zugleich ins Bild kommt, wartet nie länger als 0,72 s. */

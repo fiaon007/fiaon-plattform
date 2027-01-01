@@ -17,6 +17,7 @@ import { useRef } from "react";
 import { presseZeile, type SatzSprache } from "@shared/fiaon-global-saetze";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { useHaussatz } from "@/components/site/global/hausansicht";
+import { useGeste } from "@/components/site/global/geste";
 import "@/styles/global-tokens.css";
 import "@/styles/global-presse.css";
 
@@ -43,6 +44,8 @@ function Pfeil() {
 
 /** Das Glas-Zeitungsblatt: Kopfzeile, Schlagzeile, drei Spalten aus Linien, eine leuchtende Zeile. */
 function Blatt() {
+  const blatt = useRef<HTMLDivElement>(null);
+  useGeste(blatt, 0.6);
   // Feste Längen je Zeile (in %), damit das Blatt wie gesetzt aussieht und bei jedem Laden gleich bleibt.
   const spalten = [
     [92, 100, 96, 88, 100, 74, 0, 98, 94, 100, 82, 100, 91, 0, 97, 100, 86, 64],
@@ -50,7 +53,7 @@ function Blatt() {
     [96, 100, 89, 100, 94, 100, 0, 91, 100, -1, 88, 100, 70, 0, 100, 92, 96, 58],
   ];
   return (
-    <div className="gpr-blatt" aria-hidden="true">
+    <div ref={blatt} className="gpr-blatt" aria-hidden="true">
       <div className="gpr-blatt-kopf"><i className="gpr-blatt-name" /><span className="gpr-blatt-datum">02.11.2026</span></div>
       <div className="gpr-blatt-linie" />
       <div className="gpr-blatt-titel"><i style={{ width: "94%" }} /><i style={{ width: "71%" }} /></div>

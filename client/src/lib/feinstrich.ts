@@ -5,6 +5,7 @@
 // Verträge, Angebote und Mails lesen dieselben Quellen und bleiben, wie sie sind; gesetzt wird nur, was die Website zeigt.
 // Kein Wort, keine Zahl und keine Bedingung ändert sich.
 const NB = "\u00a0";
+const WJ = "\u2060";
 
 /** Sätze, die auf fast jeder Seite stehen und ohne Strich besser klingen (dieselben Paare wie auf der Startseite, haussatz.ts). */
 const PAARE: readonly (readonly [string, string])[] = [
@@ -25,7 +26,8 @@ export function feinstrich(text: string): string {
     s = s.replace(/[ \u00a0]—(?=[ \u00a0])/g, `${NB}–`).replace(/—/g, "–");
   }
   // „700 €“ steht in einer Zeile, und auch ein schon kurzer Strich beginnt keine. Kurze Werte (Auswahlfelder, Beträge) bleiben, wie sie sind.
-  return s.length > 30 ? s.replace(/(\d) (?=[€$%]|Mio\.|Mrd\.)/g, `$1${NB}`).replace(/ –(?= )/g, `${NB}–`) : s;
+  // „E-Mail“ und „FIAON-Kunde“ trennen sich nicht am Bindestrich (dahinter steht ein unsichtbares Zeichen, das den Umbruch verbietet).
+  return s.length > 30 ? s.replace(/(\d) (?=[€$%]|Mio\.|Mrd\.)/g, `$1${NB}`).replace(/ –(?= )/g, `${NB}–`).replace(/\b(E-(?=Mail)|FIAON-(?=Kunde))/g, `$1${WJ}`) : s;
 }
 
 /** Nur Listen und einfache Objekte; ein React-Element, ein Datum oder eine Map bleibt, was es ist. */

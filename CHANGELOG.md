@@ -12,6 +12,27 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Abnahme:** `pruef-redaktion-lenkung` 73 geprüft, 0 rot.
 - **Wo:** `server/lib/fiaon-redaktion-lenkung.ts`.
 
+## 01.01.2027 — E-698 (Startseite, Teil 3b): Ein echtes Gesicht, weniger Etiketten, ruhige Beiträge (Vorschau)
+- **Warum:** In der Mitte des Sterns saß ein Platzhalter-Männchen, die Kachel „Ihr Ansprechpartner“ zeigte im Wechsel kleine runde Köpfe, über elf Überschriften stand ein kleines Etikett, das die Überschrift nur wiederholte. Genau solche Wiederholungen lesen Besucher als Baukasten.
+- **Was:** Die Kachel zeigt den Ansprechpartner jetzt groß, als ruhiges Schwarz-Weiß-Porträt aus einem echten Foto (nur zugeschnitten und getönt, nichts am Gesicht verändert). Dasselbe Gesicht sitzt in der Mitte des Sterns. Die Vertrags-Kachel beginnt mit einer klaren ersten Zeile. Elf Etiketten sind weg, geblieben sind die, die etwas Eigenes sagen („Ab 1 Mio. US-Dollar“, „Ab dem zweiten Jahr“, „FIAON auf Instagram“).
+- **Instagram:** Auf der Startseite stehen die Beiträge zu Gründung, Fristen und Geschäft in den USA, wie es der Satz darüber sagt. Die Eilmeldungen des Tages mit ihren orangen Banderolen bleiben auf Instagram. Sind zu wenige ruhige Beiträge da, zeigt die Seite wieder alle.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `Auge.tsx` (neu), `AufEinenBlick.tsx`, `stern/SternFaeden.tsx`, `SozialFenster.tsx`, `VerkaufProdukt.tsx`, `GlobalSchritte.tsx`, `GlobalPresse.tsx`, `felder/Banner.tsx`, `pages/site/business.tsx`, `lib/global-bilder.ts`, `styles/startseite-szenen.css`, drei Bilder unter `client/public/global/`.
+- **Abnahme:** Sieben Breiten von 360 bis 1440, Deutsch und Englisch, echtes Safari-Fenster, „weniger Bewegung“ und Druck angesehen. Schrift über dem Porträt an der schlechtesten Stelle 4,8 zu 1 (nötig 4,5 zu 1). `tsc` 183 (Grundlinie).
+
+## 01.01.2027 — E-698 (Startseite, Teil 3a): Schlussbild und Zeitung selbst gerechnet, kein KI-Bild mehr (Vorschau)
+- **Warum:** Kunden sagten, die Seite sehe nach KI aus, und am Schlussbild stand es sogar wörtlich: „mit KI erstellt“. Neben „Zitiert in Die Presse“ lag ein Blatt aus grauen Balken, ein Platzhalter.
+- **Was:** Das Schlussbild ist neu: ein Eichentisch bei Nacht, eine Lampe, darunter Ihre Urkunde mit Siegel, hinter dem Fenster die Stadt. Der Mac hat das Licht dafür Strahl für Strahl nachgerechnet, mit der echten Urkunde der Seite. Weil nichts davon aus einer KI kommt, fällt dort auch der Hinweis weg. Kommt das Bild in Sicht, geht einmal die Lampe an; beim Scrollen wandert die Stadt hinter dem Fenster. Auf Deutsch steht „IHRE FIRMA LLC“ auf dem Blatt, auf Englisch „YOUR COMPANY LLC“.
+- **Presse:** Statt der Balken eine Nahaufnahme einer Zeitungsseite, scharf ist nur das Wort „FIAON“, und einmal fährt ein Textmarker darüber. Der Blindtext ist Goethe, es steht kein Zeitungsname darauf, und es ist kein Foto des echten Artikels.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `Schlussraum.tsx` (neu), `GlobalSchlussBild.tsx`, `GlobalPresse.tsx`, `lib/global-bilder.ts`, `styles/startseite-szenen.css`, Bilder unter `client/public/global/`. Die normale Ansicht ist auf den Bildpunkt gleich geblieben.
+- **Abnahme:** Sechs Breiten von 390 bis 1920, Deutsch und Englisch, echtes Safari-Fenster, „weniger Bewegung“ und Druck angesehen. Kontrast der Überschrift über den Stadtlichtern an der schlechtesten Stelle 4,4 zu 1 (nötig 3 zu 1). `tsc` 183 (Grundlinie).
+
+## 01.01.2027 — E-698 (Startseite, Teil 2e): Auch wer ohne Pause durchscrollt, spürt vor der Erde keinen Hänger mehr (Vorschau)
+- **Ausfall:** Wer die feine Fassung in einem Zug bis zum Bild der Erde scrollte, sah kurz davor ein Stocken: rund 80 Tausendstelsekunden am PC, 300 und mehr auf einem langsamen Telefon. Bisher wurde das vorher in einer Lesepause erledigt; ohne Lesepause fiel es mitten ins Scrollen.
+- **Ursache:** Wo auf der Erde nachts Licht ist, rechnete der Browser am Stück auf der Seite selbst, und das Füllen der Küsten auch.
+- **Fix:** Die Lichter rechnet jetzt ein Helfer neben der Seite (Web Worker). Kann ein Browser das nicht, rechnet die Seite wie bisher selbst. Küstenpunkte, die man nicht unterscheiden kann, fallen weg, und das Zeichnen gibt dem Browser öfter Luft.
+- **Wo:** `client/src/components/site/global/bogen/` (neu: `lichter-helfer.ts`, `lichter-laden.ts`, `lichter-packen.ts`), `etappen.ts`.
+- **Abnahme:** Ganze Seite am echten Grafikchip mit vierfach gebremstem Prozessor durchgescrollt: kein Hänger, jedes Bild 17 Tausendstelsekunden. Die Erde sieht aus wie vorher.
+
 ## 01.01.2027 — E-699 (Nachtrag): Die Website öffnet sich wieder auf älteren iPhones
 - **Ausfall:** Auf iPhones mit iOS vor 16.4 (zum Beispiel iPhone 6s, 7 und SE der ersten Reihe) blieben `/start`, `/antrag` und `/login` seit dem 13.11.2026 leer. Alle anderen Seiten zeigten nur den nackten Vorab-Text ohne Gestaltung und ohne Knöpfe mit Funktion.
 - **Ursache:** Ein einziges Suchmuster mit „Rückblick“ (`(?<=…)`) in der Haupt-Datei. Safari kennt es erst seit iOS 16.4 und bricht beim Laden ab. Zwölf weitere Stellen hätten einzelne Seiten getroffen (Startseite, Unterseiten von FIAON Global, Ratgeber, Mandatsbereich).

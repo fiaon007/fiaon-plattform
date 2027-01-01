@@ -117,7 +117,7 @@ export default function Banner() {
     <section className={`lb ue-schrift ${da ? "an" : ""}`} id="felder" ref={ref} aria-labelledby="lb-h" lang={w.sprache}>
       <div className="lb-rahmen">
         <div className="lb-kopf">
-          <p className="lb-auge">{t.auge}</p>
+          {!haus && <p className="lb-auge">{t.auge}</p>}
           <h2 className="lb-h2" id="lb-h"><span>{t.h2a}</span><em>{t.h2b}</em></h2>
           <TippZeile vor={t.wir} saetze={verben} laeuft={(haus ? bereit : an) && !aus} fest={fest} onWechsel={setI} />
         </div>

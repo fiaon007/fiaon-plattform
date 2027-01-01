@@ -17,6 +17,7 @@ import { beobachteSichtbar, useEinmalSichtbar, useRuhig } from "@/components/sit
 import { useGeste } from "@/components/site/global/geste";
 import { useHaus } from "@/components/site/global/hausansicht";
 import { KI_PORTRAIT_HINWEIS, portraitMitKi } from "@shared/fiaon-portraits";
+import { GLOBAL_BILDER } from "@/lib/global-bilder";
 import { GLOBAL_TEAM, GLOBAL_TEAM_TAKT_MS, teamFoto, teamFotoMittel, type GlobalTeamPerson } from "@shared/fiaon-global-team";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import GlobalBlick, { type GlobalBlickPunkt } from "@/components/site/global/GlobalBlick";
@@ -68,6 +69,7 @@ const SYMBOLBILD_HINWEIS = { de: "Symbolbild, mit KI erstellt", en: "Illustrativ
 type TeamTexte = { titel: string; titelRuhig: string; nr: number; knopf: string; anhalten: string; fortsetzen: string };
 function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean; x: TeamTexte; onGespraech: () => void }) {
   const sp = en ? "en" : "de";
+  const haus = useHaus();
   const [i, setI] = useState(0);
   const [vorher, setVorher] = useState(-1);
   // bereit = aufgetaucht und im Bild; gehalten = Maus über der Kachel oder Tastatur-Fokus darin (nicht auf dem Foto-Knopf).
@@ -119,6 +121,18 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
     </button>
   );
+  // Feine Fassung (E-698 Teil 3): ein Mensch, groß und echt. Sein Foto füllt die Kachel, der Name steht auf dem weißen Hemd.
+  if (haus) {
+    const p = GLOBAL_TEAM[0], b = GLOBAL_BILDER.ansprechpartner;
+    return (
+      <div className="hg-widget hg-w-person hsp" style={{ ["--i" as string]: 1 }}>
+        <img className="hsp-bild" src={`${b.pfad}-${b.breiten[1]}.webp?v=${b.version}`} srcSet={b.breiten.map((x) => `${b.pfad}-${x}.webp?v=${b.version} ${x}w`).join(", ")} sizes="(max-width: 920px) 92vw, 400px"
+          alt="" width={b.masse[0]} height={b.masse[1]} loading="lazy" decoding="async" />
+        <span className="hg-w-auge">{x.titelRuhig}</span>
+        <div className="hg-w-zeile"><div className="hg-w-wer"><b>{p.name}</b><small>{p.rolle[sp]}</small></div>{knopfEl}</div>
+      </div>
+    );
+  }
   if (ruhig) {
     const p = GLOBAL_TEAM[0];
     return (

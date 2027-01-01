@@ -12,11 +12,14 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Begriff, mitBegriffen } from "@/components/site/global/Begriff";
-import { Person, Symbol, Zeichen } from "@/components/site/global/SternZentrale";
+import { Symbol, Zeichen } from "@/components/site/global/SternZentrale";
 import { ruhigGewuenscht } from "@/components/site/global/bewegung";
 import type { GlobalSternKnoten } from "@/i18n/global";
+import { GLOBAL_BILDER } from "@/lib/global-bilder";
 import { DAUER, baueFaden, fadenBei, griff, klemme, spannung, type Faden, type Punkt } from "./faeden";
 
+/** In der Nabe sitzt der Mensch aus der Kachel „Ihr Ansprechpartner“, kein Strichmännchen: ein Gesicht, durch das alle acht Fäden laufen. */
+const GESICHT = `${GLOBAL_BILDER.ansprechpartner.rund}?v=${GLOBAL_BILDER.ansprechpartner.version}`;
 /** Platz → Stelle (links Gründung und Dokumente, rechts Steuern und Geld). */
 const PLATZ = [0, 1, 3, 2, 4, 5, 6, 7];
 /** So schief liegt die Karte ohne Ordnung: nach rechts, nach unten (px), gedreht (Grad). */
@@ -167,7 +170,7 @@ export default function SternFaeden(p: {
           {PLATZ.map((i, n) => <circle key={i} r="3" ref={(e) => { if (e) punkte.current[n] = e; }} />)}
         </svg>
         <div className="hsf-sie" ref={sie}><i aria-hidden="true" />{p.sie}</div>
-        <div className="hsf-nabe" ref={nabe} aria-hidden="true"><Person /></div>
+        <div className="hsf-nabe" ref={nabe} aria-hidden="true"><img src={GESICHT} alt="" width={256} height={256} loading="lazy" decoding="async" /></div>
         <b className="hsf-name" ref={name}>{p.mitte}</b>
         <ul className="hsf-liste" onFocusCapture={() => { if (!mit) waehle(true); }}>
           {PLATZ.map((i, n) => {

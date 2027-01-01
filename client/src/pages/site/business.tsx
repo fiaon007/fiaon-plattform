@@ -76,6 +76,7 @@ import LeistungsBanner from "@/components/felder/Banner";
 import { FeldWelt, feldWelt } from "@/components/felder/welt";
 import { schmuckLaden } from "@/components/site/global/schmuck-laden";
 import { sauber } from "@/components/site/global/VerkaufSatz";
+import Auge from "@/components/site/global/Auge";
 import { BUSINESS_START } from "@shared/fiaon-business-grenze";
 import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur } from "@shared/fiaon-global-verkauf";
 import { SAETZE_BETRAEGE, vertrauensBand } from "@shared/fiaon-global-saetze";
@@ -269,7 +270,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         <Sek className="fg-sek vk-konfig-sek" titelId="vk-konfig-titel">
           <div className="fg-rahmen">
             <div className="fg-kopf">
-              <div><span className="fg-auge">{V.konfig.auge}</span><h2 className="fg-h2" id="vk-konfig-titel">{V.konfig.h2a} <em>{V.konfig.h2b}</em></h2></div>
+              <div><Auge>{V.konfig.auge}</Auge><h2 className="fg-h2" id="vk-konfig-titel">{V.konfig.h2a} <em>{V.konfig.h2b}</em></h2></div>
               <VerkaufKonfigLead sprache={s} />
             </div>
             <VerkaufKonfigurator sprache={s} />
@@ -295,7 +296,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         <Sek id="leistungen" className="fg-sek fg-stern-sek">
           <div className="fg-rahmen">
             <div className="fg-kopf mitte">
-              <div><span className="fg-auge">{st.vsAuge}</span><h2 className="fg-h2">{st.vsH2}</h2></div>
+              <div><Auge>{st.vsAuge}</Auge><h2 className="fg-h2">{st.vsH2}</h2></div>
             </div>
             {haus
               ? <SternFaeden knoten={st.sternKnoten} ohne={st.ohne} schalter={st.sternSchalter} mitte={st.sternMitte} sie={st.sternSie} legende={st.sternLegende}
@@ -325,7 +326,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         <Sek id="bogen" className="fg-sek stein fg-bogen-sek">
           <div className="fg-rahmen fg-bogen-raster">
             <div className="fg-bogen-text">
-              <span className="fg-auge">{st.bogenAuge}</span>
+              <Auge>{st.bogenAuge}</Auge>
               <h2 className="fg-h2">{st.bogenH2a} <em>{st.bogenH2b}</em></h2>
               <p className="fg-lead">{sauber(st.bogenLead)}</p>
               <dl className="fg-bogen-punkte">
@@ -349,7 +350,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         <Sek id="gespraech" className="fg-sek fg-gespraech-sek" titelId="fg-gespraech-titel">
           <div className="fg-rahmen">
             <div className="fg-kopf">
-              <div><span className="fg-auge">{t.gespraechAuge}</span><h2 className="fg-h2" id="fg-gespraech-titel">{t.gespraechH2}</h2></div>
+              <div><Auge>{t.gespraechAuge}</Auge><h2 className="fg-h2" id="fg-gespraech-titel">{t.gespraechH2}</h2></div>
             </div>
             <GlobalGespraech paket={null} thema={thema} punkte={false} />
           </div>
@@ -359,7 +360,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         <Sek id="fragen" className="fg-sek stein" titelId="fg-fragen-titel">
           <div className="fg-rahmen fg-fragen">
             <div className="fg-fragen-kopf">
-              <span className="fg-auge">{t.fragenAuge}</span>
+              <Auge>{t.fragenAuge}</Auge>
               <h2 className="fg-h2" id="fg-fragen-titel">{t.fragenH2}</h2>
               <a className="fg-fragen-alle" href={s === "en" ? "/en/business/faq" : "/business/fragen"}>{haus ? <span>{sauber(t.fragenAlle)}</span> : t.fragenAlle}<Pfeil /></a>
             </div>
@@ -381,7 +382,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
 
         {/* ── 15 Schlussband mit Bild (Szene mit KI erstellt — der Nachweis steht am Bild) ── */}
         <section className="fg-schluss mit-bild" aria-labelledby="fg-schluss-titel">
-          <GlobalSchlussBild nachweis={t.szeneKi} />
+          <GlobalSchlussBild nachweis={t.szeneKi} sprache={s} />
           <div className="fg-rahmen">
             <div className="fg-schluss-text">
               <h2 className="fg-h2" id="fg-schluss-titel">{t.schlussA}<em>{t.schlussB}</em></h2>

@@ -11,9 +11,9 @@ import { flushSync } from "react-dom";
 import type { GLOBAL_BUEHNE_WOERTER } from "@/i18n/global";
 import { nachLadebild, ruhigGewuenscht } from "@/components/site/global/bewegung";
 import { ladeKartendaten, type KartenDaten } from "@/components/site/global/karte/daten";
-import { inEtappen, inLesepause } from "@/components/site/global/etappen";
-import { lichterRechnen } from "@/components/site/global-seite/nachtflug/lichter";
+import { inEtappen } from "@/components/site/global/etappen";
 import { erdbild, type ErdLage, type Erdbild } from "./erde";
+import { ladeLichter } from "./lichter-laden";
 
 const QUER: ErdLage = { lon: -45, lat: 25, weit: 2.45, miami: [0.17, 0.77], sie: [0.77, 0.3] };
 const SCHMAL: ErdLage = { lon: -45, lat: 25, weit: 2.45, miami: [0.16, 0.755], sie: [0.77, 0.425] };
@@ -33,14 +33,14 @@ export default function ErdeBogen({ w, etappen }: { w: (typeof GLOBAL_BUEHNE_WOE
     const el = ref.current, c = boden.current, l = luft.current;
     if (!el || !c || !l) return;
     const ruhig = ruhigGewuenscht() || typeof IntersectionObserver === "undefined";
-    let tot = false, daten: KartenDaten | null = null, bild: Erdbild | null = null, raf = 0, abbrechen = () => {}, t0 = -1, fertig = ruhig, breite = 0;
+    let tot = false, daten: KartenDaten | null = null, licht: Float32Array | null = null, bild: Erdbild | null = null, raf = 0, abbrechen = () => {}, t0 = -1, fertig = ruhig, breite = 0;
     const stand = () => bild?.luft(fertig ? 1 : 0, -1);
     const bauen = (sofort: boolean) => {
       const b = el.offsetWidth, h = el.offsetHeight;
-      if (!daten || !b || !h) return;
+      if (!daten || !licht || !b || !h) return;
       breite = b;
       abbrechen();
-      abbrechen = inEtappen(erdbild(c, l, b, h, b < SCHMAL_BIS ? SCHMAL : QUER, daten), (neu) => {
+      abbrechen = inEtappen(erdbild(c, l, b, h, b < SCHMAL_BIS ? SCHMAL : QUER, daten, licht), (neu) => {
         bild = neu;
         if (bild) { el.dataset.da = ""; setLage({ sie: bild.sie, miami: bild.miami }); stand(); }
       }, sofort);
@@ -56,12 +56,14 @@ export default function ErdeBogen({ w, etappen }: { w: (typeof GLOBAL_BUEHNE_WOE
     };
     if (ruhig) setDaheim(true);
 
-    const laden = (sofort: boolean) => ladeKartendaten().then((d) => { if (!tot) { daten = d; bauen(sofort); } }).catch(() => { /* ohne Karte bleibt der dunkle Grund mit den Worten */ });
-    let los = () => {}, vorab = () => {}, nah: IntersectionObserver | null = null, da: IntersectionObserver | null = null;
+    const holen = () => ladeKartendaten().then((d) => ladeLichter(d).then((l) => [d, l] as const));
+    const laden = (sofort: boolean) => holen().then(([d, l]) => { if (!tot) { daten = d; licht = l; bauen(sofort); } }).catch(() => { /* ohne Karte bleibt der dunkle Grund mit den Worten */ });
+    let los = () => {}, fern: IntersectionObserver | null = null, nah: IntersectionObserver | null = null, da: IntersectionObserver | null = null;
     if (ruhig) void laden(true);
     else {
-      // Wo auf der Erde nachts Licht ist, rechnet der Browser vorher in einer Lesepause (rund 45 ms am Stück, danach gemerkt).
-      vorab = inLesepause(() => void ladeKartendaten().then((d) => { if (!tot) lichterRechnen(d); }).catch(() => {}), document.querySelector(".ue-held"));
+      // Drei Bildschirme vorher rechnet der Helfer neben der Seite, wo nachts Licht ist; einen Bildschirm vorher wird gezeichnet.
+      fern = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { fern?.disconnect(); holen().catch(() => {}); } }, { rootMargin: "300% 0px" });
+      fern.observe(el);
       nah = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { nah?.disconnect(); void laden(false); } }, { rootMargin: "100% 0px" });
       nah.observe(el);
       da = new IntersectionObserver((alle) => {
@@ -75,7 +77,7 @@ export default function ErdeBogen({ w, etappen }: { w: (typeof GLOBAL_BUEHNE_WOE
     ro?.observe(el);
     const druck = () => flushSync(zeigeEnde);
     window.addEventListener("beforeprint", druck);
-    return () => { tot = true; nah?.disconnect(); da?.disconnect(); ro?.disconnect(); los(); vorab(); abbrechen(); cancelAnimationFrame(raf); window.removeEventListener("beforeprint", druck); };
+    return () => { tot = true; fern?.disconnect(); nah?.disconnect(); da?.disconnect(); ro?.disconnect(); los(); abbrechen(); cancelAnimationFrame(raf); window.removeEventListener("beforeprint", druck); };
   }, []);
 
   return (

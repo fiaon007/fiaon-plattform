@@ -9,7 +9,6 @@
 // Quelle); die Texte je Person kommen aus client/src/i18n/team.ts in der
 // Sprache der Adresse (useWoerter).
 import { useState } from "react";
-import { Auf, Glas } from "./DunkleBuehne";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { TEAM_WOERTER } from "@/i18n/team";
 import { portraitUrl, portraitAlt, portraitMitKi, KI_PORTRAIT_HINWEIS } from "@shared/fiaon-portraits";
@@ -63,72 +62,65 @@ export const INVESTOR = {
   text: "Hat in FIAON investiert und damit den Aufbau ermöglicht – Partner seit dem ersten Tag.",
 };
 
-function Portrait({ kuerzel, name, gross = false }: { kuerzel: string; name: string; gross?: boolean }) {
+/** Hochformat 4:5, ohne Ring und Schein (E-699). Fehlt das Foto, stehen die Anfangsbuchstaben im selben Rahmen. */
+function Portrait({ kuerzel, name }: { kuerzel: string; name: string }) {
   const [fehlt, setFehlt] = useState(false);
   const initialen = name.split(" ").map((t) => t[0]).join("").slice(0, 2);
-  const groesse = gross ? 168 : 104;
   const sprache = useSprache() === "en" ? "en" : "de";
   const ki = portraitMitKi(kuerzel);
   return (
-    <>
-    <div className="tm-portrait" style={{ width: groesse, height: groesse, borderRadius: "50%", overflow: "hidden", flex: "0 0 auto", position: "relative",
-                  background: "linear-gradient(135deg,rgba(37,99,235,.35),rgba(15,23,42,.6))", border: "1px solid rgba(255,255,255,.14)",
-                  boxShadow: "0 20px 50px rgba(2,6,23,.45), inset 0 1px 0 rgba(255,255,255,.12)" }}>
-      {!fehlt ? (
-        <img src={portraitUrl(kuerzel)} alt={portraitAlt(kuerzel, name, sprache)} title={ki ? KI_PORTRAIT_HINWEIS[sprache] : undefined} width={groesse} height={groesse} loading="lazy" decoding="async"
-             style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 18%", display: "block" }} onError={() => setFehlt(true)} />
-      ) : (
-        <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#bfdbfe", fontSize: gross ? 44 : 28, fontWeight: 300, letterSpacing: ".04em" }}>{initialen}</span>
-      )}
-    </div>
-    {ki && !fehlt && <span style={{ marginTop: 8, fontSize: 11, letterSpacing: ".02em", color: "#7c8798" }}>{KI_PORTRAIT_HINWEIS[sprache]}</span>}
-    </>
+    <figure className="tm-portrait">
+      <div className="rahmen">
+        {!fehlt
+          ? <img src={portraitUrl(kuerzel)} alt={portraitAlt(kuerzel, name, sprache)} title={ki ? KI_PORTRAIT_HINWEIS[sprache] : undefined} width={800} height={800} loading="lazy" decoding="async" onError={() => setFehlt(true)} />
+          : <span aria-hidden="true">{initialen}</span>}
+      </div>
+      {ki && !fehlt && <figcaption>{KI_PORTRAIT_HINWEIS[sprache]}</figcaption>}
+    </figure>
   );
 }
 
-/** kompakt: drei Karten nebeneinander (Investoren-Seite). Sonst: ausführlich mit Text, Kontakt und Investor. */
+/** kompakt: drei Personen nebeneinander (Investoren, Was ist FIAON). Sonst: je Person eine Zeile mit Text, Kontakt und darunter der Investor. */
 export function Team({ kompakt = false }: { kompakt?: boolean }) {
   const t = useWoerter(TEAM_WOERTER);
   return (
     <>
-      <div className="dk-raster" style={{ marginTop: 48 }}>
-        {PERSONEN.map((p, i) => (
-          <Auf key={p.kuerzel} verzoegerung={i * 90}>
-            <Glas ruhig style={{ height: "100%", display: "flex", flexDirection: "column", alignItems: kompakt ? "flex-start" : "center", textAlign: kompakt ? "left" : "center" }}>
-              <Portrait kuerzel={p.kuerzel} name={p.name} gross={!kompakt} />
-              <span className="tag" style={{ marginTop: 18 }}>{t.personen[p.kuerzel]?.rolle ?? p.rolle}</span>
+      <div className={`team-leute${kompakt ? " kompakt" : ""}`}>
+        {PERSONEN.map((p) => (
+          <article key={p.kuerzel} className="tm-person">
+            <Portrait kuerzel={p.kuerzel} name={p.name} />
+            <div className="tm-kopf">
               <h3 className="dk-h3">{p.name}</h3>
-              <p className="dk-text" style={{ marginTop: 10 }}>{kompakt ? (t.personen[p.kuerzel]?.kurz ?? p.kurz) : (t.personen[p.kuerzel]?.lang ?? p.lang)}</p>
+              <p className="tm-rolle">{t.personen[p.kuerzel]?.rolle ?? p.rolle}</p>
+            </div>
+            <div className="tm-rest">
+              <p className="dk-text">{kompakt ? (t.personen[p.kuerzel]?.kurz ?? p.kurz) : (t.personen[p.kuerzel]?.lang ?? p.lang)}</p>
               {!kompakt && (
-                <p style={{ marginTop: "auto", paddingTop: 18, fontSize: 14, display: "grid", gap: 4 }}>
-                  <a href={`mailto:${p.email}`} style={{ color: "#93c5fd", textDecoration: "none" }}>{p.email}</a>
-                  {p.telefon && <a href={`tel:${p.telefon.replace(/\s/g, "")}`} style={{ color: "#9ca3af", textDecoration: "none" }}>{p.telefon}</a>}
+                <p className="tm-weg">
+                  <a href={`mailto:${p.email}`}>{p.email}</a>
+                  {p.telefon && <a href={`tel:${p.telefon.replace(/\s/g, "")}`}>{p.telefon}</a>}
                 </p>
               )}
-            </Glas>
-          </Auf>
+            </div>
+          </article>
         ))}
-      </div>
-      {!kompakt && (
-        <Auf verzoegerung={200}>
-          <div className="dk-glas ruhig team-investor" style={{ marginTop: 24 }}>
-            <div>
-              <span className="tag">{t.investorTag}</span>
+        {!kompakt && (
+          <article className="tm-person ohne">
+            <div className="tm-kopf">
               <h3 className="dk-h3">{INVESTOR.name}</h3>
-              <p className="dk-text" style={{ marginTop: 8 }}>{t.investorText}</p>
+              <p className="tm-rolle">{t.investorTag}</p>
             </div>
-            <div className="dk-leise adresse" style={{ lineHeight: 1.7 }}>
-              {INVESTOR.adresse.map((z) => <div key={z}>{z}</div>)}
-              {INVESTOR.email && <a href={`mailto:${INVESTOR.email}`} style={{ color: "#93c5fd", textDecoration: "none", wordBreak: "break-all" }}>{INVESTOR.email}</a>}
+            <div className="tm-rest">
+              <p className="dk-text">{t.investorText}</p>
+              <p className="tm-weg">
+                <span>{INVESTOR.adresse.join(", ")}</span>
+                {INVESTOR.email && <a href={`mailto:${INVESTOR.email}`}>{INVESTOR.email}</a>}
+              </p>
             </div>
-          </div>
-        </Auf>
-      )}
-      {kompakt && (
-        <Auf verzoegerung={280}>
-          <p className="dk-leise" style={{ marginTop: 20 }}>{t.investorKompaktA}<span style={{ color: "#e5e7eb" }}>{INVESTOR.name}</span>{t.investorKompaktB}</p>
-        </Auf>
-      )}
+          </article>
+        )}
+      </div>
+      {kompakt && <p className="dk-leise" style={{ marginTop: 24 }}>{t.investorKompaktA}<span className="tm-name">{INVESTOR.name}</span>{t.investorKompaktB}</p>}
     </>
   );
 }
@@ -144,31 +136,31 @@ export function Mitarbeiter() {
   const sprache = useSprache();
   return (
     <div className="team-ma">
-      {MITARBEITER.map((m, i) => (
-        <Auf key={m.kuerzel} verzoegerung={i * 70}>
-          <Glas ruhig className="team-ma-karte">
-            <div className="team-ma-bild"><Portrait kuerzel={m.kuerzel} name={m.name} gross /></div>
-            <div className="team-ma-text">
-              <span className="tag">{t.mitarbeiter[m.kuerzel]?.rolle ?? m.rolle}</span>
-              <h3 className="dk-h3">{m.name}</h3>
-              <p className="team-ma-titel">{t.mitarbeiter[m.kuerzel]?.titel ?? m.titel}</p>
-              <p className="dk-text">{t.mitarbeiter[m.kuerzel]?.text ?? m.text}</p>
-            </div>
-          </Glas>
-        </Auf>
-      ))}
-      <Auf verzoegerung={MITARBEITER.length * 70}>
-        <a href={inSprache("/karriere", sprache)} className="dk-glas team-ma-karte team-ma-du">
-          <div className="team-ma-bild"><span className="team-ma-platz" aria-hidden="true">{t.duPlatz}</span></div>
-          <div className="team-ma-text">
-            <span className="tag">{t.duTag}</span>
-            <h3 className="dk-h3">{t.duTitel}</h3>
-            <p className="team-ma-titel">{t.duUntertitel}</p>
-            <p className="dk-text">{t.duText}</p>
-            <span className="dk-knopf" style={{ marginTop: 18 }}>{t.duKnopf}</span>
+      {MITARBEITER.map((m) => (
+        <article key={m.kuerzel} className="tm-person">
+          <Portrait kuerzel={m.kuerzel} name={m.name} />
+          <div className="tm-kopf">
+            <h3 className="dk-h3">{m.name}</h3>
+            <p className="tm-rolle">{t.mitarbeiter[m.kuerzel]?.rolle ?? m.rolle}</p>
           </div>
-        </a>
-      </Auf>
+          <div className="tm-rest">
+            <p className="tm-satz">{t.mitarbeiter[m.kuerzel]?.titel ?? m.titel}</p>
+            <p className="dk-text">{t.mitarbeiter[m.kuerzel]?.text ?? m.text}</p>
+          </div>
+        </article>
+      ))}
+      <a href={inSprache("/karriere", sprache)} className="tm-person du">
+        <div className="tm-portrait"><div className="rahmen"><span aria-hidden="true">{t.duPlatz}</span></div></div>
+        <div className="tm-kopf">
+          <h3 className="dk-h3">{t.duTitel}</h3>
+          <p className="tm-rolle">{t.duTag}</p>
+        </div>
+        <div className="tm-rest">
+          <p className="tm-satz">{t.duUntertitel}</p>
+          <p className="dk-text">{t.duText}</p>
+          <span className="hw-mehr">{t.duKnopf}</span>
+        </div>
+      </a>
     </div>
   );
 }

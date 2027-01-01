@@ -31,6 +31,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { lichtPfad } from "@/components/site/privat/LichtBild";
+import { ruhig } from "@/components/site/privat/rollen";
 import { EINSTIEG_KNOPF_ZUSATZ, EINSTIEG_TEXT, antragLinkAusRatgeber, einstiegAusThema } from "@shared/fiaon-antrag-einstieg";
 
 /** Nach dieser Lesezeit erscheint der Aufruf — sichtbare Zeit, nicht Uhrzeit. */
@@ -139,21 +141,18 @@ export default function LeseAufruf({ kategorie, slug }: { kategorie?: string; sl
          onClick={(e) => { if (e.target === e.currentTarget) schliessen(); }}>
       <div className="la-fenster" role="dialog" aria-modal="true"
            aria-labelledby="la-titel" aria-describedby="la-text" ref={kasten}>
-        {/* Der Schein hinter dem Glas — er macht die Tiefe, nicht der Rahmen. */}
-        <span className="la-schein" aria-hidden="true" />
-        <span className="la-kante" aria-hidden="true" />
-
         <button type="button" className="la-zu" onClick={schliessen} aria-label="Schließen">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+               strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
 
+        <div className="la-inhalt">
         <p className="la-augenbraue">Sie lesen gerade über Ihre Rechte</p>
         <h2 id="la-titel">Sollen wir das <span className="la-verlauf">für Sie übernehmen?</span></h2>
         <p id="la-text" className="la-text">
-          Alles in diesem Ratgeber können Sie selbst tun — die Werkzeuge dafür
+          Alles in diesem Ratgeber können Sie selbst tun – die Werkzeuge dafür
           sind kostenlos. Wenn Sie es lieber abgeben: FIAON zeigt Ihnen Ihre
           Bonität aus Sicht einer Bank, prüft jeden Eintrag Ihrer Datenkopie gegen
           die gesetzlichen Voraussetzungen und führt den Schriftwechsel mit Fristen.
@@ -162,7 +161,7 @@ export default function LeseAufruf({ kategorie, slug }: { kategorie?: string; sl
 
         <ul className="la-punkte">
           <li>Auskünfte aus allen drei Ländern, aus einer Hand</li>
-          <li>Jeder Eintrag einzeln geprüft — auch auf Verfristung</li>
+          <li>Jeder Eintrag einzeln geprüft – auch auf Verfristung</li>
           <li>Feste Paketpreise, keine Erfolgsbeteiligung</li>
         </ul>
 
@@ -170,7 +169,7 @@ export default function LeseAufruf({ kategorie, slug }: { kategorie?: string; sl
           <a className="la-knopf haupt" href={antragLinkAusRatgeber(kategorie, slug)}>
             {einstieg ? EINSTIEG_TEXT[einstieg].knopf : "Konto eröffnen"}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                 strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </a>
@@ -185,6 +184,13 @@ export default function LeseAufruf({ kategorie, slug }: { kategorie?: string; sl
           Kein Abschluss auf dieser Seite, keine Zahlungsdaten. FIAON ist keine
           Rechtsberatung und verspricht keine Löschung berechtigter Einträge.
         </p>
+        </div>
+
+        {/* Die Tür geht einmal auf und bleibt offen (gerechnetes Licht: components/site/privat/LichtBild.tsx). */}
+        <div className="la-bild" aria-hidden="true">
+          <img src={lichtPfad(ruhig() ? "tuer-h" : "tuer-0-h")} alt="" width={1080} height={1350} />
+          {!ruhig() && <video src={lichtPfad("tuer-h", "mp4")} autoPlay muted playsInline tabIndex={-1} />}
+        </div>
       </div>
     </div>,
     document.body,

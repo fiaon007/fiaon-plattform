@@ -150,7 +150,7 @@ export default function BonitaetsauskunftBeantragen() {
             gleich); Unternehmen: die Firmen-Auskunft — wer in Österreich wohnt,
             liest dort KSV1870 und CRIF, nicht „SCHUFA". */}
         <Block schmal mitte titel={t.leistungTitel} lead={t.leistungLead}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
             <div className="sx-umschalter" role="group" aria-label={t.leistungTitel}>
               {LAENDER.map((l) => <button key={l} type="button" className={land === l ? "an" : ""} aria-pressed={land === l} onClick={() => setLand(l)}>{t.laender[l]}</button>)}
             </div>
@@ -160,13 +160,13 @@ export default function BonitaetsauskunftBeantragen() {
           </div>
           <Auf>
             <div className="sx-preis" style={{ maxWidth: 560 }}>
-              <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: "#fff" }}>{preisDerArt}</p>
+              <p className="dk-text">{preisDerArt}</p>
               <ul className="zeilen">
                 {leistung.map((z) => <li key={z}><Haken />{z}</li>)}
               </ul>
               {/* E-365: die ehrliche Abgrenzung unter der privaten Leistung. */}
-              {art === "privat" && <p style={{ margin: "14px 0 0", fontSize: 13, color: "rgba(226, 236, 250, .8)" }}>{t.keineAuskunft}</p>}
-              <div className="dk-knoepfe" style={{ justifyContent: "center", marginTop: 22 }}>
+              {art === "privat" && <p className="dk-leise">{t.keineAuskunft}</p>}
+              <div className="dk-knoepfe">
                 {/* Art und Land gehen mit: /bonitaet-antrag liest ?art= und ?land= vor. */}
                 <Knopf href={`${BESTELLEN}?art=${art}&land=${land}`}>{t.antragStarten}</Knopf>
               </div>
@@ -202,15 +202,15 @@ export default function BonitaetsauskunftBeantragen() {
           <Auf>
             <div className="sx-preis">
               <div className="betrag">{einzeln}<small>{t.preisEinmalig}</small></div>
-              <p style={{ margin: "6px 0 0", fontSize: 14, color: "rgba(226, 236, 250, .85)" }}>{t.preisMitPaket(mitPaket)}</p>
+              <p className="dk-leise">{t.preisMitPaket(mitPaket)}</p>
               {/* E-365: für neue Paketkunden ist die Bonitätsauswertung im Paket enthalten. */}
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: "rgba(226, 236, 250, .8)" }}>{t.preisNeuKunden}</p>
-              <p style={{ margin: "4px 0 0", fontSize: 13, color: "rgba(196, 216, 246, .7)" }}>{t.preisFirma(euro(P.firma.einzeln), euro(P.firma.mitAbo))}</p>
-              <p style={{ margin: "4px 0 0", fontSize: 12, color: "rgba(196, 216, 246, .6)" }}>{t.preisSteuer}</p>
+              <p className="dk-leise">{t.preisNeuKunden}</p>
+              <p className="dk-leise">{t.preisFirma(euro(P.firma.einzeln), euro(P.firma.mitAbo))}</p>
+              <p className="dk-leise">{t.preisSteuer}</p>
               <ul className="zeilen">
                 {t.preisZeilen.map((z) => <li key={z}><Haken />{z}</li>)}
               </ul>
-              <div className="dk-knoepfe" style={{ justifyContent: "center", marginTop: 22 }}>
+              <div className="dk-knoepfe">
                 <Knopf href={BESTELLEN}>{t.antragStarten}</Knopf>
                 <Knopf href={BESTELLEN_FIRMA} still>{t.fuerFirmen}</Knopf>
               </div>

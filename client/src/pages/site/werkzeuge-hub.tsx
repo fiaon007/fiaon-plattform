@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import { Dunkel, Block, Licht, Knopf, Zwischenruf, Fragen, Auf } from "@/components/site/DunkleBuehne";
 import SeoDaten from "@/components/site/SeoDaten";
 import { SEO_WERKZEUGE, SEO_WERKZEUGE_EN } from "@shared/fiaon-seo-seiten";
+import { feinstrichIn } from "@/lib/feinstrich";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { WZ_HUB_WOERTER } from "@/i18n/wz-hub";
 import "@/styles/ratgeber.css";
@@ -31,7 +32,7 @@ export default function WerkzeugeHub() {
   const en = sprache === "en";
   const zu = (p: string) => inSprache(p, sprache);
   const pfad = en ? "/en/tools" : "/werkzeuge";
-  const werkzeuge = (en ? SEO_WERKZEUGE_EN : SEO_WERKZEUGE).map((w) => ({ ...w, gruppe: GRUPPE[w.pfad] ?? "eintrag", ziel: zu(w.pfad) }));
+  const werkzeuge = feinstrichIn(en ? SEO_WERKZEUGE_EN : SEO_WERKZEUGE).map((w) => ({ ...w, gruppe: GRUPPE[w.pfad] ?? "eintrag", ziel: zu(w.pfad) }));
 
   useEffect(() => {
     const el = document.createElement("script");

@@ -27,6 +27,9 @@ export const KONTO_WAHL: Record<"de" | "en", KontoWahlWorte> = {
 
 export function KontoWahl({ offen, zu, worte, en = false }: { offen: boolean; zu: () => void; worte?: KontoWahlWorte; en?: boolean }) {
   const blatt = useRef<HTMLDivElement>(null);
+  // Die Seite gibt „zu“ bei jedem Zeichnen neu herein; das Fenster soll deshalb nicht neu anfangen (der Fokus spränge zurück).
+  const schliessen = useRef(zu);
+  schliessen.current = zu;
   useEffect(() => {
     if (!offen) return;
     const vorher = document.activeElement as HTMLElement | null;
@@ -34,7 +37,7 @@ export function KontoWahl({ offen, zu, worte, en = false }: { offen: boolean; zu
     html.style.overflow = "hidden";
     blatt.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
     const taste = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { zu(); return; }
+      if (e.key === "Escape") { schliessen.current(); return; }
       if (e.key !== "Tab") return;
       const l = Array.from(blatt.current?.querySelectorAll<HTMLElement>("a, button") ?? []);
       const i = l.indexOf(document.activeElement as HTMLElement);
@@ -43,7 +46,7 @@ export function KontoWahl({ offen, zu, worte, en = false }: { offen: boolean; zu
     };
     document.addEventListener("keydown", taste);
     return () => { html.style.overflow = alt; document.removeEventListener("keydown", taste); vorher?.focus({ preventScroll: true }); };
-  }, [offen, zu]);
+  }, [offen]);
   if (!offen) return null;
   const w = worte ?? KONTO_WAHL[en ? "en" : "de"];
   const weg = (href: string, [titel, text]: [string, string]) => (

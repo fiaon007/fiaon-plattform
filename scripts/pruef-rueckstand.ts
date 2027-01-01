@@ -1985,16 +1985,17 @@ async function main(): Promise<void> {
   // ═══════════════════════════════════════════════════════════════════════
   gruppe("5d. Mitarbeiter-Zugang auf der Website");
   // ═══════════════════════════════════════════════════════════════════════
-  const fQ = datei("client/src/components/PremiumFooter.tsx");
+  // E-699 (01.01.2027): Der Fuß der Privat-Seiten steht in einer eigenen Datei, PremiumFooter.tsx ist nur noch die Weiche dorthin.
+  const fQ = datei("client/src/components/site/privat/PrivatFuss.tsx");
+  ok("PremiumFooter.tsx führt zu diesem Fuß", /<PrivatFuss/.test(datei("client/src/components/PremiumFooter.tsx")));
   ok("Der Link steht in der Fußzeile", /Mitarbeiter-Zugang/.test(fQ));
   ok("… und zeigt auf /agent", /href="\/agent"/.test(fQ));
-  ok("… dezent, in Grau", /text-gray-500 hover:text-gray-300/.test(fQ));
-  ok("… mit eigenem Schloss-Zeichen, keine Bibliothek",
-    /<rect x="4\.5" y="8\.5" width="11" height="8" rx="2" \/>/.test(fQ));
+  ok("… dezent, in der letzten Zeile neben dem Rechtlichen", /gf-recht[\s\S]{0,260}href="\/agent"/.test(fQ));
   ok("Er nennt NICHT „Agent“ oder „Vertrieb“",
     !/Agent-Login|Vertrieb-Login/.test(fQ));
+  ok("Er steht nie im Menü", !/href="\/agent"/.test(datei("client/src/components/site/privat/PrivatKopf.tsx")));
   ok("Der Grund für die Fußzeile steht dabei",
-    /fragt sich, ob er hier richtig ist/.test(fQ));
+    /Der Mitarbeiter-Zugang bleibt unten und leise, nie im Menü/.test(fQ));
 
   // ═══════════════════════════════════════════════════════════════════════
   gruppe("6. Verhalten gegen echte Daten");

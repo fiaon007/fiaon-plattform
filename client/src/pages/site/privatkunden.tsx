@@ -155,7 +155,7 @@ export default function Privatkunden() {
             <table>
               <thead><tr>{t.vergleichKopf.map((k, i) => <th key={i} className={i === 3 ? "fiaon" : undefined}>{k}</th>)}</tr></thead>
               <tbody>
-                {t.vergleich.map((z) => <tr key={z[0]}><td>{z[0]}</td><td>{z[1]}</td><td>{z[2]}</td><td className="fiaon">{z[3]}</td></tr>)}
+                {t.vergleich.map((z) => <tr key={z[0]}><td>{z[0]}</td><td data-wer={t.vergleichKopf[1]}>{z[1]}</td><td data-wer={t.vergleichKopf[2]}>{z[2]}</td><td className="fiaon" data-wer={t.vergleichKopf[3]}>{z[3]}</td></tr>)}
               </tbody>
             </table>
           </div>

@@ -5,103 +5,113 @@
    es in dasselbe Nachtblau aus, in dem es aufgenommen ist. Am Telefon steht der Gegenstand unter dem Text, im eigenen Hochformat.
    Maß und Farben: privat-haus.css. Jede Regel wiegt gleich viel, die spätere gewinnt.
    ═══════════════════════════════════════════════════════════════════════════ */
-#privat#privat :where(.licht-bild) { position: absolute; z-index: 0; inset: auto 0 0; aspect-ratio: 4 / 5; overflow: clip; pointer-events: none;
+#privatwelt#privatwelt :where(.licht-bild) { position: absolute; z-index: 0; inset: auto 0 0; aspect-ratio: 4 / 5; overflow: clip; pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .3) 14%, rgb(0 0 0 / .78) 28%, #000 40%, #000 80%, rgb(0 0 0 / .4) 92%, rgb(0 0 0 / 0) 100%);
   mask-image: linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .3) 14%, rgb(0 0 0 / .78) 28%, #000 40%, #000 80%, rgb(0 0 0 / .4) 92%, rgb(0 0 0 / 0) 100%); }
-#privat#privat :where(.licht-bild > picture, .licht-bild > video) { position: absolute; left: 0; top: -3%; display: block; width: 100%; height: 106%; max-width: none; }
-#privat#privat :where(.licht-bild img, .licht-bild video) { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; opacity: 1; filter: none; transform: none; animation: none; }
-#privat#privat :where(.licht-bild > video) { height: 106%; }
+#privatwelt#privatwelt :where(.licht-bild > picture, .licht-bild > video) { position: absolute; left: 0; top: -3%; display: block; width: 100%; height: 106%; max-width: none; }
+#privatwelt#privatwelt :where(.licht-bild img, .licht-bild video) { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; opacity: 1; filter: none; transform: none; animation: none; }
+#privatwelt#privatwelt :where(.licht-bild > video) { height: 106%; }
 
 /* Text oben, Bild darunter: bis 960 px */
-#privat#privat :where(.dk-hero:has(> .licht-bild)) { padding-bottom: 88vw; background: none; }
-#privat#privat :where(.dk-hero:has(> .licht-bild) .dk-rahmen) { position: relative; z-index: 1; }
-#privat#privat :where(.dk-szenenbild.licht) { position: relative; z-index: 1; display: block; min-height: 0; padding: calc(var(--h-luft) * .75) 0 92vw; overflow: clip; }
-#privat#privat :where(.dk-szenenbild.licht .dk-rahmen) { position: relative; z-index: 1; width: 100%; }
-#privat#privat :where(.dk-szenenbild.licht .inhalt) { padding: 0; }
-#privat#privat :where(.dk-szenenbild.licht .dk-h2) { font: var(--f-1); letter-spacing: -.022em; }
-#privat#privat :where(.dk-szenenbild.licht .dk-h2 .dk-verlauf) { color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild)) { padding-bottom: 88vw; background: none; }
+#privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen) { position: relative; z-index: 1; }
+#privatwelt#privatwelt :where(.dk-szenenbild.licht) { position: relative; z-index: 1; display: block; min-height: 0; padding: calc(var(--h-luft) * .75) 0 92vw; overflow: clip; }
+#privatwelt#privatwelt :where(.dk-szenenbild.licht .dk-rahmen) { position: relative; z-index: 1; width: 100%; }
+#privatwelt#privatwelt :where(.dk-szenenbild.licht .inhalt) { padding: 0; }
+#privatwelt#privatwelt :where(.dk-szenenbild.licht .dk-h2) { font: var(--f-1); letter-spacing: -.022em; }
+#privatwelt#privatwelt :where(.dk-szenenbild.licht .dk-h2 .dk-verlauf) { color: var(--p-akzent); }
 @media (min-width: 761px) and (max-width: 960px) {
-  #privat#privat :where(.licht-bild) { aspect-ratio: 16 / 10; }
-  #privat#privat :where(.dk-hero:has(> .licht-bild), .dk-szenenbild.licht) { padding-bottom: 46vw; }
+  #privatwelt#privatwelt :where(.licht-bild) { aspect-ratio: 16 / 10; }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild), .dk-szenenbild.licht) { padding-bottom: 46vw; }
 }
 @media (min-width: 961px) {
-  #privat#privat :where(.licht-bild) { inset: 0 0 0 auto; width: 78%; aspect-ratio: auto; -webkit-mask-composite: source-in; mask-composite: intersect;
+  #privatwelt#privatwelt :where(.licht-bild) { inset: 0 0 0 auto; width: 78%; aspect-ratio: auto; -webkit-mask-composite: source-in; mask-composite: intersect;
     -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
     mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
-  #privat#privat :where(.licht-bild img, .licht-bild video) { object-position: 72% 50%; }
-  #privat#privat :where(.dk-hero:has(> .licht-bild)) { display: grid; align-items: center; min-height: clamp(620px, 50vw, 860px); padding: 148px 0 112px; }
-  #privat#privat :where(.dk-hero:has(> .licht-bild) .dk-rahmen:not(.dk-zweispaltig) > *) { max-width: 40rem; }
-  #privat#privat :where(.dk-hero:has(> .licht-bild) .dk-rahmen) { width: 100%; }
-  #privat#privat :where(.dk-szenenbild.licht) { display: grid; align-items: center; min-height: clamp(580px, 50vw, 820px); padding: var(--h-luft) 0; }
-  #privat#privat :where(.dk-szenenbild.licht .inhalt) { max-width: 36rem; }
-  #privat#privat :where(.dk-szenenbild.licht .licht-bild) {
+  #privatwelt#privatwelt :where(.licht-bild img, .licht-bild video) { object-position: 72% 50%; }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild)) { display: grid; align-items: center; min-height: clamp(620px, 50vw, 860px); padding: 148px 0 112px; }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen:not(.dk-zweispaltig) > *) { max-width: 40rem; }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen) { width: 100%; }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-h1) { max-width: 34rem; }
+  #privatwelt#privatwelt :where(.dk-hero > .licht-bild[data-motiv="karte"] :is(img, video)) { object-position: 40% 50%; }
+  #privatwelt#privatwelt :where(.dk-szenenbild.licht) { display: grid; align-items: center; min-height: clamp(580px, 50vw, 820px); padding: var(--h-luft) 0; }
+  #privatwelt#privatwelt :where(.dk-szenenbild.licht .inhalt) { max-width: 36rem; }
+  #privatwelt#privatwelt :where(.dk-szenenbild.licht .licht-bild) {
     -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .62) 15%, #000 28%, #000 72%, rgb(0 0 0 / .62) 85%, rgb(0 0 0 / 0) 100%);
     mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .62) 15%, #000 28%, #000 72%, rgb(0 0 0 / .62) 85%, rgb(0 0 0 / 0) 100%); }
 }
 
+/* Papier, Lineal, Ordner sind hell und breit: Sie stehen weiter rechts und treten links früher zurück, der Text bleibt frei. */
+@media (min-width: 961px) {
+  #privatwelt#privatwelt :where(.dk-hero > .licht-bild:is([data-motiv^="auskunft"], [data-motiv="lineal"], [data-motiv="archiv"], [data-motiv="ordner"], [data-motiv="faecher"], [data-motiv="plan"], [data-motiv="antrag"], [data-motiv="auszug"], [data-motiv="brief"], [data-motiv="gelb"])) {
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
+  #privatwelt#privatwelt :where(.dk-hero > .licht-bild[data-motiv^="auskunft"] :is(img, video)) { object-position: 0% 50%; }
+}
+
 /* ── Ein Bild im Rahmen neben dem Text ────────────────────────────────────── */
-#privat#privat :where(.licht-feld) { position: relative; margin: 0; aspect-ratio: 1; border-radius: 16px; overflow: clip; background: #0b1c3a; }
-#privat#privat :where(.licht-feld img) { position: absolute; left: 0; top: -6%; display: block; width: 100%; height: 112%; max-width: none; object-fit: cover; object-position: 50% 76%; }
-#privat#privat :where(.licht-feld)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
-@media (min-width: 961px) { #privat#privat :where(.licht-feld) { aspect-ratio: 5 / 6; } #privat#privat :where(.licht-feld img) { object-position: 50% 60%; } }
+#privatwelt#privatwelt :where(.licht-feld) { position: relative; margin: 0; aspect-ratio: 1; border-radius: 16px; overflow: clip; background: #0b1c3a; }
+#privatwelt#privatwelt :where(.licht-feld img) { position: absolute; left: 0; top: -6%; display: block; width: 100%; height: 112%; max-width: none; object-fit: cover; object-position: 50% 76%; }
+#privatwelt#privatwelt :where(.licht-feld)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+@media (min-width: 961px) { #privatwelt#privatwelt :where(.licht-feld) { aspect-ratio: 5 / 6; } #privatwelt#privatwelt :where(.licht-feld img) { object-position: 50% 60%; } }
 
 /* ── Der Schluss: die Tür geht auf ────────────────────────────────────────── */
-#privat#privat :where(.dk-abschluss) { position: relative; z-index: 1; display: block; min-height: 0; padding: var(--h-luft) 0 108vw; overflow: clip; background: var(--p-nacht); }
-#privat#privat :where(.dk-abschluss .dk-rahmen) { position: relative; z-index: 1; width: 100%; }
-#privat#privat :where(.dk-abschluss-text) { max-width: 33rem; }
-#privat#privat :where(.dk-abschluss .dk-h2) { margin: 0; font: var(--f-1); letter-spacing: -.022em; }
-#privat#privat :where(.dk-abschluss .dk-h2 .dk-verlauf) { color: var(--p-akzent); }
-#privat#privat :where(.dk-abschluss .dk-lead) { margin-top: 20px; }
-@media (min-width: 761px) and (max-width: 960px) { #privat#privat :where(.dk-abschluss) { padding-bottom: 52vw; } }
+#privatwelt#privatwelt :where(.dk-abschluss) { position: relative; z-index: 1; display: block; min-height: 0; padding: var(--h-luft) 0 108vw; overflow: clip; background: var(--p-nacht); }
+#privatwelt#privatwelt :where(.dk-abschluss .dk-rahmen) { position: relative; z-index: 1; width: 100%; }
+#privatwelt#privatwelt :where(.dk-abschluss-text) { max-width: 33rem; }
+#privatwelt#privatwelt :where(.dk-abschluss .dk-h2) { margin: 0; font: var(--f-1); letter-spacing: -.022em; }
+#privatwelt#privatwelt :where(.dk-abschluss .dk-h2 .dk-verlauf) { color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.dk-abschluss .dk-lead) { margin-top: 20px; }
+@media (min-width: 761px) and (max-width: 960px) { #privatwelt#privatwelt :where(.dk-abschluss) { padding-bottom: 52vw; } }
 @media (min-width: 961px) {
-  #privat#privat :where(.dk-abschluss) { display: grid; align-items: center; min-height: clamp(640px, 56.25vw, 940px); padding: var(--h-luft) 0; }
-  #privat#privat :where(.licht-bild.tuer) { inset: 0; width: 100%;
+  #privatwelt#privatwelt :where(.dk-abschluss) { display: grid; align-items: center; min-height: clamp(640px, 56.25vw, 940px); padding: var(--h-luft) 0; }
+  #privatwelt#privatwelt :where(.licht-bild.tuer) { inset: 0; width: 100%;
     -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .5) 20%, #000 40%), linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .62) 14%, #000 30%, #000 78%, rgb(0 0 0 / .5) 92%, rgb(0 0 0 / 0) 100%);
     mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .5) 20%, #000 40%), linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .62) 14%, #000 30%, #000 78%, rgb(0 0 0 / .5) 92%, rgb(0 0 0 / 0) 100%); }
-  #privat#privat :where(.licht-bild.tuer img, .licht-bild.tuer video) { object-position: 62% 60%; }
+  #privatwelt#privatwelt :where(.licht-bild.tuer img, .licht-bild.tuer video) { object-position: 62% 60%; }
 }
 
 /* ── Der Anfang der Seite „Privat“: ein Film in drei Kapiteln ─────────────── */
-#privat#privat :where(.lh) { --lh-dauer: 6s; }
-#privat#privat :where(.lh-bild) { transition: opacity .9s var(--h-weg); }
-#privat#privat :where(.lh .licht-bild > .tuer-film) { opacity: 0; transition: opacity .9s var(--h-weg); }
-#privat#privat :where(.lh[data-akt="2"] .licht-bild > .tuer-film) { opacity: 1; }
-#privat#privat :where(.lh .licht-bild > .akte-film) { transition: opacity .9s var(--h-weg); }
-#privat#privat :where(.lh[data-akt="2"] .licht-bild > .akte-film) { opacity: 0; }
-#privat#privat :where(.lh-land) { display: flex; gap: 20px; margin: 0 0 22px; }
-#privat#privat :where(.lh-land button) { position: relative; min-height: 44px; padding: 0; border: 0; background: none; font: var(--f-6); color: var(--p-leise); cursor: pointer; transition: color .16s; }
-#privat#privat :where(.lh-land button)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .32s var(--h-aus); }
-#privat#privat :where(.lh-land button[aria-pressed="true"]) { color: var(--p-tinte); }
-#privat#privat :where(.lh-land button[aria-pressed="true"])::after { transform: none; }
-#privat#privat :where(.lh-worte) { display: grid; }
-#privat#privat :where(.lh-wort) { grid-area: 1 / 1; opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity .28s linear, transform 0s .28s; pointer-events: none; }
-#privat#privat :where(.lh-wort[data-an]) { opacity: 1; transform: none; transition: opacity .56s .2s var(--h-aus), transform .9s .2s var(--h-aus); pointer-events: auto; }
-#privat#privat :where(.lh-h) { margin: 0; font: var(--f-1); letter-spacing: -.022em; color: var(--p-tinte); text-wrap: balance; }
-#privat#privat :where(.lh-h .dk-verlauf) { color: var(--p-akzent); }
-#privat#privat :where(.lh-ueber) { margin: 0 0 12px; font: var(--f-marke); color: var(--p-leise); }
-#privat#privat :where(.lh-satz) { margin: 20px 0 0; max-width: 33rem; font: var(--f-vor); letter-spacing: -.004em; color: var(--p-text); text-wrap: pretty; }
-#privat#privat :where(.lh-kapitel) { display: flex; gap: 12px; margin-top: 36px; }
-#privat#privat :where(.lh-kapitel button) { position: relative; flex: 0 1 112px; min-height: 44px; padding: 14px 0 0; border: 0; background: none; text-align: left; font: var(--f-7); color: var(--p-leise); cursor: pointer; transition: color .16s; }
-#privat#privat :where(.lh-kapitel button)::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: var(--p-linie-fest); }
-#privat#privat :where(.lh-kapitel button > i) { position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; }
-#privat#privat :where(.lh-kapitel button[aria-selected="true"]) { color: var(--p-tinte); }
-#privat#privat :where(.lh-kapitel button[aria-selected="true"] > i) { transform: none; }
-#privat#privat :where(.lh-kapitel button[data-laeuft] > i) { animation: lh-fuellt var(--lh-dauer) linear both; }
-@media (hover: hover) and (pointer: fine) { #privat#privat :where(.lh-land button, .lh-kapitel button):hover { color: var(--p-tinte); } }
-@media (min-width: 961px) { #privat#privat :where(.dk-hero.lh) { min-height: clamp(660px, 100vh, 940px); padding: 120px 0 88px; } }
+#privatwelt#privatwelt :where(.lh) { --lh-dauer: 6s; }
+#privatwelt#privatwelt :where(.lh-bild) { transition: opacity .9s var(--h-weg); }
+#privatwelt#privatwelt :where(.lh .licht-bild > .tuer-film) { opacity: 0; transition: opacity .9s var(--h-weg); }
+#privatwelt#privatwelt :where(.lh[data-akt="2"] .licht-bild > .tuer-film) { opacity: 1; }
+#privatwelt#privatwelt :where(.lh .licht-bild > .akte-film) { transition: opacity .9s var(--h-weg); }
+#privatwelt#privatwelt :where(.lh[data-akt="2"] .licht-bild > .akte-film) { opacity: 0; }
+#privatwelt#privatwelt :where(.lh-land) { display: flex; gap: 20px; margin: 0 0 22px; }
+#privatwelt#privatwelt :where(.lh-land button) { position: relative; min-height: 44px; padding: 0; border: 0; background: none; font: var(--f-6); color: var(--p-leise); cursor: pointer; transition: color .16s; }
+#privatwelt#privatwelt :where(.lh-land button)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .32s var(--h-aus); }
+#privatwelt#privatwelt :where(.lh-land button[aria-pressed="true"]) { color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.lh-land button[aria-pressed="true"])::after { transform: none; }
+#privatwelt#privatwelt :where(.lh-worte) { display: grid; }
+#privatwelt#privatwelt :where(.lh-wort) { grid-area: 1 / 1; opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity .28s linear, transform 0s .28s; pointer-events: none; }
+#privatwelt#privatwelt :where(.lh-wort[data-an]) { opacity: 1; transform: none; transition: opacity .56s .2s var(--h-aus), transform .9s .2s var(--h-aus); pointer-events: auto; }
+#privatwelt#privatwelt :where(.lh-h) { margin: 0; font: var(--f-1); letter-spacing: -.022em; color: var(--p-tinte); text-wrap: balance; }
+#privatwelt#privatwelt :where(.lh-h .dk-verlauf) { color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.lh-ueber) { margin: 0 0 12px; font: var(--f-marke); color: var(--p-leise); }
+#privatwelt#privatwelt :where(.lh-satz) { margin: 20px 0 0; max-width: 33rem; font: var(--f-vor); letter-spacing: -.004em; color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.lh-kapitel) { display: flex; gap: 12px; margin-top: 36px; }
+#privatwelt#privatwelt :where(.lh-kapitel button) { position: relative; flex: 0 1 112px; min-height: 44px; padding: 14px 0 0; border: 0; background: none; text-align: left; font: var(--f-7); color: var(--p-leise); cursor: pointer; transition: color .16s; }
+#privatwelt#privatwelt :where(.lh-kapitel button)::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: var(--p-linie-fest); }
+#privatwelt#privatwelt :where(.lh-kapitel button > i) { position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: left; }
+#privatwelt#privatwelt :where(.lh-kapitel button[aria-selected="true"]) { color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.lh-kapitel button[aria-selected="true"] > i) { transform: none; }
+#privatwelt#privatwelt :where(.lh-kapitel button[data-laeuft] > i) { animation: lh-fuellt var(--lh-dauer) linear both; }
+@media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.lh-land button, .lh-kapitel button):hover { color: var(--p-tinte); } }
+@media (min-width: 961px) { #privatwelt#privatwelt :where(.dk-hero.lh) { min-height: clamp(660px, 100vh, 940px); padding: 120px 0 88px; } }
 @keyframes lh-fuellt { from { transform: scaleX(0); } }
 
 /* ── Bewegung ─────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
   /* Die Kamera kommt einmal zur Ruhe. Kein Endlos-Lauf. */
-  #privat#privat :where(.dk-hero > .licht-bild:not(.mit-film) img) { animation: licht-ruht 5s var(--h-aus) both; }
+  #privatwelt#privatwelt :where(.dk-hero > .licht-bild:not(.mit-film) img) { animation: licht-ruht 5s var(--h-aus) both; }
   @supports (animation-timeline: view()) {
-    #privat#privat :where(.licht-bild > picture, .licht-bild > video) { animation: licht-zieht linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
-    #privat#privat :where(.licht-feld img) { animation: licht-wandert linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    #privatwelt#privatwelt :where(.licht-bild > picture, .licht-bild > video) { animation: licht-zieht linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    #privatwelt#privatwelt :where(.licht-feld img) { animation: licht-wandert linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
 }
-@media (prefers-reduced-motion: reduce) { #privat#privat :where(.lh-wort, .lh-wort[data-an], .lh .licht-bild > *, .lh-land button)::after, #privat#privat :where(.lh-wort, .lh-wort[data-an], .lh .licht-bild > *) { transition: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #privatwelt#privatwelt :where(.lh-wort, .lh-wort[data-an], .lh .licht-bild > *, .lh-land button)::after, #privatwelt#privatwelt :where(.lh-wort, .lh-wort[data-an], .lh .licht-bild > *) { transition: none; transform: none; } }
 @keyframes licht-ruht { from { transform: scale(1.05); } }
 @keyframes licht-zieht { from { transform: translate3d(0, -2.6%, 0); } to { transform: translate3d(0, 2.6%, 0); } }
 @keyframes licht-wandert { from { transform: translate3d(0, -5%, 0); } to { transform: translate3d(0, 5%, 0); } }
-@media print { #privat#privat :where(.licht-bild, .licht-feld) { display: none; } }
+@media print { #privatwelt#privatwelt :where(.licht-bild, .licht-feld) { display: none; } }

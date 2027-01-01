@@ -41,9 +41,8 @@ export default function BonitaetsauskunftHandlungsplan() {
       <Abschnitt marke="Grundlage" titel={t.schreibenTitel} text={t.schreibenText}>
         <Auf>
           <div className="bx-schreiben">
-            {t.schreiben.map((s, i) => (
+            {t.schreiben.map((s) => (
               <article key={s.titel}>
-                <span className="n zahl">{String(i + 1).padStart(2, "0")}</span>
                 <h3>{s.titel}</h3>
                 <p>{s.wann}</p>
                 <em>{s.grund}</em>

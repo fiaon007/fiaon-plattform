@@ -1,68 +1,68 @@
 /* ═══ DIE PLATTFORM, DER PAKETFINDER (E-699, 01.01.2027) ═══
    Absätze unter Haarlinien, eine Fläche nur für das, was man bedient. Vorher: Glaskarten mit Leuchtkreisen, Verlaufsflächen,
    Großbuchstaben-Zeilen. Maß und Farben: privat-haus.css */
-#privat#privat :where(.pk-schichten, .pk-raeume) { display: grid; gap: 32px 24px; margin-top: var(--h-nach); }
-#privat#privat :where(.pk-schicht, .pk-raum) { position: relative; padding: 20px 0 0; }
-#privat#privat :where(.pk-schicht, .pk-raum)::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--p-linie-fest); transform-origin: left; }
-#privat#privat :where(.pk-nr) { display: block; margin-bottom: 14px; font: 300 var(--h-3)/1.2 var(--h-schrift); letter-spacing: 0; color: var(--p-akzent); }
-#privat#privat :where(.pk-schicht h3) { margin: 0 0 8px; font: var(--f-3); letter-spacing: -.008em; color: var(--p-tinte); }
-#privat#privat :where(.pk-schicht p) { margin: 0; max-width: 34em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
-#privat#privat :where(.pk-schicht small) { display: block; margin-top: 14px; font: var(--f-7); color: var(--p-leise); }
-#privat#privat :where(.pk-raum b) { display: block; margin-bottom: 4px; font: var(--f-4); letter-spacing: -.004em; color: var(--p-tinte); }
-#privat#privat :where(.pk-raum p) { margin: 0; max-width: 30em; font: var(--f-6); color: var(--p-text); text-wrap: pretty; }
-@media (min-width: 701px) { #privat#privat :where(.pk-raeume) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 961px) { #privat#privat :where(.pk-schichten) { grid-template-columns: repeat(3, minmax(0, 1fr)); } #privat#privat :where(.pk-raeume) { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 44px; } }
+#privatwelt#privatwelt :where(.pk-schichten, .pk-raeume) { display: grid; gap: 32px 24px; margin-top: var(--h-nach); }
+#privatwelt#privatwelt :where(.pk-schicht, .pk-raum) { position: relative; padding: 20px 0 0; }
+#privatwelt#privatwelt :where(.pk-schicht, .pk-raum)::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--p-linie-fest); transform-origin: left; }
+#privatwelt#privatwelt :where(.pk-nr) { display: block; margin-bottom: 14px; font: 300 var(--h-3)/1.2 var(--h-schrift); letter-spacing: 0; color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.pk-schicht h3) { margin: 0 0 8px; font: var(--f-3); letter-spacing: -.008em; color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.pk-schicht p) { margin: 0; max-width: 34em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.pk-schicht small) { display: block; margin-top: 14px; font: var(--f-7); color: var(--p-leise); }
+#privatwelt#privatwelt :where(.pk-raum b) { display: block; margin-bottom: 4px; font: var(--f-4); letter-spacing: -.004em; color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.pk-raum p) { margin: 0; max-width: 30em; font: var(--f-6); color: var(--p-text); text-wrap: pretty; }
+@media (min-width: 701px) { #privatwelt#privatwelt :where(.pk-raeume) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 961px) { #privatwelt#privatwelt :where(.pk-schichten) { grid-template-columns: repeat(3, minmax(0, 1fr)); } #privatwelt#privatwelt :where(.pk-raeume) { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 44px; } }
 
 /* Der Weg: links die Stationen, rechts die gewählte */
-#privat#privat :where(.pk-weg) { display: grid; gap: 24px; margin-top: var(--h-nach); align-items: start; }
-#privat#privat :where(.pk-weg-leiste) { display: flex; gap: 4px; margin-inline: calc(-1 * var(--g-rand)); padding-inline: var(--g-rand); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-#privat#privat :where(.pk-weg-punkt) { position: relative; flex: none; width: 168px; padding: 16px 16px 16px 0; border: 0; border-radius: 0; background: none; text-align: left; cursor: pointer; color: var(--p-leise); }
-#privat#privat :where(.pk-weg-punkt)::before, #privat#privat :where(.pk-weg-punkt)::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--p-linie-fest); }
-#privat#privat :where(.pk-weg-punkt)::after { height: 2px; background: var(--p-akzent); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--h-aus); }
-#privat#privat :where(.pk-weg-punkt.an)::after { transform: none; }
-#privat#privat :where(.pk-weg-punkt span) { display: block; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
-#privat#privat :where(.pk-weg-punkt b) { display: block; margin-top: 2px; font: 400 var(--h-6)/1.4 var(--h-schrift); color: var(--p-text); transition: color .16s; }
-#privat#privat :where(.pk-weg-punkt.an b) { color: var(--p-tinte); font-weight: 500; }
-@media (hover: hover) and (pointer: fine) { #privat#privat :where(.pk-weg-punkt:hover b) { color: var(--p-tinte); } }
-#privat#privat :where(.pk-weg-karte) { padding: clamp(24px, 3.2vw, 44px); border-radius: 16px; background: var(--p-flaeche); box-shadow: var(--p-schatten-2); box-sizing: border-box; animation: pk-da .56s var(--h-aus) both; }
-#privat#privat :where(.pk-weg-karte small) { font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
-#privat#privat :where(.pk-weg-karte h3) { margin: 10px 0 12px; font: var(--f-2); letter-spacing: -.018em; color: var(--p-tinte); text-wrap: balance; }
-#privat#privat :where(.pk-weg-karte p) { margin: 0; max-width: 38em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
-#privat#privat :where(.pk-weg-knoepfe) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+#privatwelt#privatwelt :where(.pk-weg) { display: grid; gap: 24px; margin-top: var(--h-nach); align-items: start; }
+#privatwelt#privatwelt :where(.pk-weg-leiste) { display: flex; gap: 4px; margin-inline: calc(-1 * var(--g-rand)); padding-inline: var(--g-rand); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+#privatwelt#privatwelt :where(.pk-weg-punkt) { position: relative; flex: none; width: 168px; padding: 16px 16px 16px 0; border: 0; border-radius: 0; background: none; text-align: left; cursor: pointer; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.pk-weg-punkt)::before, #privatwelt#privatwelt :where(.pk-weg-punkt)::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--p-linie-fest); }
+#privatwelt#privatwelt :where(.pk-weg-punkt)::after { height: 2px; background: var(--p-akzent); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--h-aus); }
+#privatwelt#privatwelt :where(.pk-weg-punkt.an)::after { transform: none; }
+#privatwelt#privatwelt :where(.pk-weg-punkt span) { display: block; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.pk-weg-punkt b) { display: block; margin-top: 2px; font: 400 var(--h-6)/1.4 var(--h-schrift); color: var(--p-text); transition: color .16s; }
+#privatwelt#privatwelt :where(.pk-weg-punkt.an b) { color: var(--p-tinte); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.pk-weg-punkt:hover b) { color: var(--p-tinte); } }
+#privatwelt#privatwelt :where(.pk-weg-karte) { padding: clamp(24px, 3.2vw, 44px); border-radius: 16px; background: var(--p-flaeche); box-shadow: var(--p-schatten-2); box-sizing: border-box; animation: pk-da .56s var(--h-aus) both; }
+#privatwelt#privatwelt :where(.pk-weg-karte small) { font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.pk-weg-karte h3) { margin: 10px 0 12px; font: var(--f-2); letter-spacing: -.018em; color: var(--p-tinte); text-wrap: balance; }
+#privatwelt#privatwelt :where(.pk-weg-karte p) { margin: 0; max-width: 38em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.pk-weg-knoepfe) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 @media (min-width: 961px) {
-  #privat#privat :where(.pk-weg) { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
-  #privat#privat :where(.pk-weg-leiste) { grid-column: 1 / span 4; display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; }
-  #privat#privat :where(.pk-weg-punkt) { width: auto; }
-  #privat#privat :where(.pk-weg-karte) { grid-column: 5 / -1; position: sticky; top: 104px; }
+  #privatwelt#privatwelt :where(.pk-weg) { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+  #privatwelt#privatwelt :where(.pk-weg-leiste) { grid-column: 1 / span 4; display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; }
+  #privatwelt#privatwelt :where(.pk-weg-punkt) { width: auto; }
+  #privatwelt#privatwelt :where(.pk-weg-karte) { grid-column: 5 / -1; position: sticky; top: 104px; }
 }
 @keyframes pk-da { from { opacity: .2; transform: translate3d(0, 10px, 0); } }
 
 /* Der Paketfinder: eine Fläche, drei Fragen, eine Antwort */
-#privat#privat :where(.pk-finder) { margin-top: var(--h-nach); border-radius: 16px; background: #fff; box-shadow: var(--p-schatten-2); overflow: clip; }
-#privat#privat :where(.pk-frage) { padding: clamp(20px, 2.6vw, 30px) clamp(20px, 3vw, 36px); border-top: 1px solid var(--p-linie); }
-#privat#privat :where(.pk-frage:first-child) { border-top: 0; }
-#privat#privat :where(.pk-frage-nr) { margin: 0; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
-#privat#privat :where(.pk-frage h3) { margin: 2px 0 16px; font: var(--f-4); letter-spacing: -.004em; color: var(--p-tinte); }
-#privat#privat :where(.pk-optionen) { display: grid; gap: 8px; }
-#privat#privat :where(.pk-option) { position: relative; min-height: 52px; padding: 14px 44px 14px 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--p-linie-fest); text-align: left; font: 400 var(--h-6)/1.45 var(--h-schrift); color: var(--p-tinte); cursor: pointer; transition: box-shadow .16s, background-color .16s; }
-#privat#privat :where(.pk-option)::after { content: ""; position: absolute; right: 16px; top: 17px; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .34); transition: box-shadow .16s; }
-#privat#privat :where(.pk-option.an) { background: #f3f7ff; box-shadow: inset 0 0 0 2px #1d4ed8; }
-#privat#privat :where(.pk-option.an)::after { box-shadow: inset 0 0 0 6px #1d4ed8; }
-@media (hover: hover) and (pointer: fine) { #privat#privat :where(.pk-option:not(.an)):hover { background: #fafcff; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .5); } }
-@media (min-width: 561px) { #privat#privat :where(.pk-optionen) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-#privat#privat :where(.pk-ergebnis) { padding: clamp(24px, 3vw, 36px); border-top: 1px solid var(--p-linie); background: #f3f7ff; color: var(--p-text); }
-#privat#privat :where(.pk-ergebnis > *) { animation: pk-da .56s var(--h-aus) both; }
-#privat#privat :where(.pk-ergebnis small) { display: block; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
-#privat#privat :where(.pk-ergebnis h3) { margin: 4px 0 2px; font: var(--f-3); letter-spacing: -.008em; color: var(--p-tinte); }
-#privat#privat :where(.pk-ergebnis p, .pk-ergebnis .pk-preis) { margin: 10px 0 0; max-width: 40em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
-#privat#privat :where(.pk-ergebnis .pk-preis) { margin-top: 0; font: var(--f-6); font-variant-numeric: tabular-nums; }
-#privat#privat :where(.pk-preis span) { margin-left: 0; font: inherit; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.pk-finder) { margin-top: var(--h-nach); border-radius: 16px; background: #fff; box-shadow: var(--p-schatten-2); overflow: clip; }
+#privatwelt#privatwelt :where(.pk-frage) { padding: clamp(20px, 2.6vw, 30px) clamp(20px, 3vw, 36px); border-top: 1px solid var(--p-linie); }
+#privatwelt#privatwelt :where(.pk-frage:first-child) { border-top: 0; }
+#privatwelt#privatwelt :where(.pk-frage-nr) { margin: 0; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.pk-frage h3) { margin: 2px 0 16px; font: var(--f-4); letter-spacing: -.004em; color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.pk-optionen) { display: grid; gap: 8px; }
+#privatwelt#privatwelt :where(.pk-option) { position: relative; min-height: 52px; padding: 14px 44px 14px 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--p-linie-fest); text-align: left; font: 400 var(--h-6)/1.45 var(--h-schrift); color: var(--p-tinte); cursor: pointer; transition: box-shadow .16s, background-color .16s; }
+#privatwelt#privatwelt :where(.pk-option)::after { content: ""; position: absolute; right: 16px; top: 17px; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .34); transition: box-shadow .16s; }
+#privatwelt#privatwelt :where(.pk-option.an) { background: #f3f7ff; box-shadow: inset 0 0 0 2px #1d4ed8; }
+#privatwelt#privatwelt :where(.pk-option.an)::after { box-shadow: inset 0 0 0 6px #1d4ed8; }
+@media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.pk-option:not(.an)):hover { background: #fafcff; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .5); } }
+@media (min-width: 561px) { #privatwelt#privatwelt :where(.pk-optionen) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#privatwelt#privatwelt :where(.pk-ergebnis) { padding: clamp(24px, 3vw, 36px); border-top: 1px solid var(--p-linie); background: #f3f7ff; color: var(--p-text); }
+#privatwelt#privatwelt :where(.pk-ergebnis > *) { animation: pk-da .56s var(--h-aus) both; }
+#privatwelt#privatwelt :where(.pk-ergebnis small) { display: block; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.pk-ergebnis h3) { margin: 4px 0 2px; font: var(--f-3); letter-spacing: -.008em; color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.pk-ergebnis p, .pk-ergebnis .pk-preis) { margin: 10px 0 0; max-width: 40em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.pk-ergebnis .pk-preis) { margin-top: 0; font: var(--f-6); font-variant-numeric: tabular-nums; }
+#privatwelt#privatwelt :where(.pk-preis span) { margin-left: 0; font: inherit; color: var(--p-leise); }
 
 /* Die Agenda des Startgesprächs: echte Reihenfolge */
-#privat#privat :where(.pk-agenda) { display: grid; margin-top: var(--h-nach); margin-bottom: 0; padding: 0; list-style: none; }
-#privat#privat :where(.pk-agenda li) { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; padding: 20px 0; border-top: 1px solid var(--p-linie-fest); }
-#privat#privat :where(.pk-agenda li span) { font: 300 var(--h-3)/1.2 var(--h-schrift); color: var(--p-akzent); }
-#privat#privat :where(.pk-agenda li b) { display: block; margin-bottom: 4px; font: var(--f-4); letter-spacing: -.004em; color: var(--p-tinte); }
-#privat#privat :where(.pk-agenda li p) { margin: 0; max-width: 40em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
-@media (prefers-reduced-motion: reduce) { #privat#privat :where(.pk-weg-karte, .pk-ergebnis > *) { animation: none; } }
-@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { #privat#privat :where(.pk-schicht, .pk-raum)::before { animation: pr-zieht linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; } } }
+#privatwelt#privatwelt :where(.pk-agenda) { display: grid; margin-top: var(--h-nach); margin-bottom: 0; padding: 0; list-style: none; }
+#privatwelt#privatwelt :where(.pk-agenda li) { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; padding: 20px 0; border-top: 1px solid var(--p-linie-fest); }
+#privatwelt#privatwelt :where(.pk-agenda li span) { font: 300 var(--h-3)/1.2 var(--h-schrift); color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.pk-agenda li b) { display: block; margin-bottom: 4px; font: var(--f-4); letter-spacing: -.004em; color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.pk-agenda li p) { margin: 0; max-width: 40em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) { #privatwelt#privatwelt :where(.pk-weg-karte, .pk-ergebnis > *) { animation: none; } }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { #privatwelt#privatwelt :where(.pk-schicht, .pk-raum)::before { animation: pr-zieht linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; } } }

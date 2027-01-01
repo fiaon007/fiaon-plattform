@@ -13,10 +13,8 @@ import Tuer from "@/components/site/privat/Tuer";
 import LichtBild, { type Motiv } from "@/components/site/privat/LichtBild";
 import { useDokument } from "@/components/site/privat/rollen";
 import { seoSeite } from "@shared/fiaon-seo-seiten";
-// E-533 (25.11.2026): dunkles Kino-Glas — nur für Seiten, die „kino“ setzen (/kontakt, /termin, /partnernetzwerk).
-import { kinoEinstiegAn, useGlasZeiger } from "@/components/site/global/KinoGlas";
 import "@/styles/dunkel.css";
-// E-699 (01.01.2027): das Maßblatt der Privat-Welt. Es hängt allein an der Kennung „privat“ der Hülle (Dunkel).
+// E-699 (01.01.2027): das Maßblatt der Privat-Welt. Es hängt allein an der Kennung „privatwelt“ der Hülle (Dunkel).
 import "@/styles/global-tokens.css";
 import "@/styles/global-ueberfahrt-schrift.css";
 import "@/styles/privat-haus.css";
@@ -26,7 +24,7 @@ import "@/styles/privat-licht.css";
 type Seite = "startseite" | "investoren" | "karriere" | "presse" | "partner" | "datenraum" | "team" | "demo" | "ratgeber" | "login" | "privatkunden" | "kontakt" | "business" | "plattform-konzept" | "was-ist-fiaon";
 
 /** `haus` gibt der Hülle die Kennung, an der allein das Maßblatt der Startseite hängt (styles/startseite-haus.css, E-698). */
-export function Dunkel({ seite, titel, beschreibung, sprache, kino = false, haus = false, children }: { seite: Seite; titel: string; beschreibung: string; sprache?: "de" | "en"; kino?: boolean; haus?: boolean; children: ReactNode }) {
+export function Dunkel({ seite, titel, beschreibung, sprache, haus = false, children }: { seite: Seite; titel: string; beschreibung: string; sprache?: "de" | "en"; haus?: boolean; children: ReactNode }) {
   useEffect(() => {
     // 02.09.2026 (E-079): Steht die Seite in der gemeinsamen SEO-Tabelle,
     // gilt DEREN Titel und Beschreibung — dieselben, die der Server ins HTML
@@ -84,17 +82,8 @@ export function Dunkel({ seite, titel, beschreibung, sprache, kino = false, haus
     m.setAttribute("content", "#f4f8ff");
     return () => { m.setAttribute("content", alt); };
   }, [oeffentlich]);
-  // E-533: „kino“ schaltet das dunkle Kino-Glas an (styles/dunkel-kino.css, von der Seite geladen): Kino-Einstieg der ersten
-  // Bühne nach dem Ladebildschirm, Licht unter dem Zeiger auf den Glaskarten. Ohne „kino“ bleibt alles, wie es war (auch /start).
-  const kinoRef = useRef<HTMLDivElement>(null);
-  useGlasZeiger(kinoRef);
-  useLayoutEffect(() => {
-    if (!kino) return;
-    const buehne = kinoRef.current?.querySelector<HTMLElement>(".dk-hero, .pn-hero");
-    return buehne ? kinoEinstiegAn(buehne) : undefined;
-  }, [kino]);
   return (
-    <div id={haus ? "haus" : business ? undefined : "privat"} ref={kino ? kinoRef : undefined} className={`dk${business ? " dk-business" : ""}${oeffentlich ? " dk-global" : ""}${kino ? " dk-kino" : ""}`}>
+    <div id={haus ? "haus" : business ? undefined : "privatwelt"} className={`dk${business ? " dk-business" : ""}${oeffentlich ? " dk-global" : ""}`}>
       <GlassNav activePage={seite} grund={business ? undefined : "dunkel"} />
       {/* id und tabIndex nur in der Business-Welt: das Ziel des Sprunglinks „Zum Inhalt“ im Kopf (GlobalNav). */}
       <main className="relative z-[1]" {...(business ? { id: "inhalt", tabIndex: -1 } : {})}>{children}</main>
@@ -127,8 +116,8 @@ function Pfeil() {
   return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>;
 }
 
-/** Der Anfang der Seite: Etikett, Überschrift, Vorspann, Knöpfe. `bild` nennt das Motiv, das rechts im Licht steht (privat/LichtBild.tsx, E-699). */
-export function Hero({ pille, titel, lead, knoepfe, szene, bild }: { pille: string; titel: ReactNode; lead: ReactNode; knoepfe?: ReactNode; szene?: ReactNode; bild?: Motiv }) {
+/** Der Anfang der Seite: Etikett, Überschrift, Vorspann, Knöpfe, darunter bei Bedarf eine stille Zeile (`unten`). `bild` nennt das Motiv, das rechts im Licht steht (privat/LichtBild.tsx, E-699). */
+export function Hero({ pille, titel, lead, knoepfe, unten, szene, bild }: { pille: string; titel: ReactNode; lead: ReactNode; knoepfe?: ReactNode; unten?: ReactNode; szene?: ReactNode; bild?: Motiv }) {
   const hinter = bild ? <LichtBild motiv={bild} /> : null;
   if (szene) {
     return (
@@ -155,6 +144,7 @@ export function Hero({ pille, titel, lead, knoepfe, szene, bild }: { pille: stri
           <h1 className="dk-h1">{titel}</h1>
           <p className="dk-lead">{lead}</p>
           {knoepfe && <div className="dk-knoepfe">{knoepfe}</div>}
+          {unten}
         </Auf>
       </div>
     </section>

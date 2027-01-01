@@ -19,10 +19,13 @@ const PAARE: readonly (readonly [string, string])[] = [
 
 /** Ein Text, wie ihn die Website setzt. */
 export function feinstrich(text: string): string {
-  if (!text.includes("—")) return text;
   let s = text;
-  for (const [alt, neu] of PAARE) if (s.includes(alt)) s = s.split(alt).join(neu);
-  return s.replace(/[ \u00a0]—(?=[ \u00a0])/g, `${NB}–`).replace(/—/g, "–");
+  if (s.includes("—")) {
+    for (const [alt, neu] of PAARE) if (s.includes(alt)) s = s.split(alt).join(neu);
+    s = s.replace(/[ \u00a0]—(?=[ \u00a0])/g, `${NB}–`).replace(/—/g, "–");
+  }
+  // „700 €“ steht in einer Zeile. Kurze Werte (Auswahlfelder, Beträge) bleiben, wie sie sind.
+  return s.length > 30 ? s.replace(/(\d) (?=[€$%]|Mio\.|Mrd\.)/g, `$1${NB}`) : s;
 }
 
 /** Nur Listen und einfache Objekte; ein React-Element, ein Datum oder eine Map bleibt, was es ist. */

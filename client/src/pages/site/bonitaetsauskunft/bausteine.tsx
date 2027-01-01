@@ -12,15 +12,14 @@
 // Der Kaufweg ist überall EIN Klick: jeder Knopf führt auf /bonitaet-antrag
 // (E-240, der eine Bestellweg), mit ?art= und ?land=, wo die Seite sie kennt.
 //
-// ── DIE EINE NAVY-GLAS-FLÄCHE (justin-design-geschmack) ───────────────────
-// Auf den Unterseiten ist es die Bestellkarte in der Seitenleiste, auf der
-// Übersicht die Preistafel im Kopf. Alles andere ist matt: Haarlinien,
-// Weißraum, dünne Schrift. Der Grund hinter dem Glas ist statisch.
+// ── OPTIK (E-699, 01.01.2027) ─────────────────────────────────────────────
+// Der Kopf zeigt den Bericht im gerechneten Licht (privat/LichtBild.tsx), der
+// Mittelteil steht offen unter Haarlinien, am Ende geht die Tür auf. Vorher:
+// Papierfächer aus Kästchen und eine Milchglas-Tafel.
 //
 // ── SCROLLEN ──────────────────────────────────────────────────────────────
-// Auf den Privatseiten scrollt #root, nicht das Fenster (index.css) — deshalb
-// arbeitet die Kaufleiste mit IntersectionObserver statt window.scrollY, und
-// sie sitzt per Portal an <body> (main trägt z-index 1, der Fuß läge sonst darüber).
+// Die Kaufleiste arbeitet mit IntersectionObserver statt mit dem Bildlauf und
+// sitzt per Portal an <body> (main trägt z-index 1, der Fuß läge sonst darüber).
 //
 // ── MESSUNG ───────────────────────────────────────────────────────────────
 // Die Übersicht meldet Meta ein ViewContent mit content_category „auskunft"
@@ -32,6 +31,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { createPortal } from "react-dom";
 import { Dunkel, Licht, Knopf, Auf } from "@/components/site/DunkleBuehne";
 import LichtBild, { type Motiv } from "@/components/site/privat/LichtBild";
+import Tuer from "@/components/site/privat/Tuer";
 import SeoDaten from "@/components/site/SeoDaten";
 import { metaEreignis, einwilligungLesen, EINWILLIGUNG_EREIGNIS } from "@/lib/werbung";
 import { META_PRODUKT } from "@shared/fiaon-meta-ereignisse";
@@ -45,6 +45,7 @@ import {
 } from "@/i18n/bonitaetsauskunft-familie";
 import type { BxFrage } from "@/i18n/bonitaetsauskunft-fragen";
 import "@/styles/bonitaetsauskunft.css";
+import { feinstrich } from "@/lib/feinstrich";
 
 // Dunkel kennt „bonitaetsauskunft" nicht in seiner Seitenliste (DunkleBuehne.tsx gehört
 // nicht zu E-241). Der Wert geht unverändert als activePage an GlassNav — das ihn seit
@@ -76,9 +77,9 @@ function Krumen({ seite, krume }: { seite: BxSeite | null; krume?: string }) {
   );
 }
 
-/** Die Unternavigation — unten im Kopf, auf jeder Seite der Familie gleich. */
+/** Die Unternavigation: eine Zeile unter dem Kopf, auf jeder Seite der Familie gleich. */
 export function Familie({ aktiv }: { aktiv: BxSeite | null }) {
-  const spur = useRef<HTMLDivElement>(null);
+  const spur = useRef<HTMLElement>(null);
   // Am Handy läuft die Leiste seitlich — der aktive Punkt rückt in die Mitte,
   // ohne die Seite senkrecht zu bewegen (kein scrollIntoView).
   useEffect(() => {
@@ -87,48 +88,45 @@ export function Familie({ aktiv }: { aktiv: BxSeite | null }) {
     if (s && a && s.scrollWidth > s.clientWidth) s.scrollLeft = Math.max(0, a.offsetLeft - (s.clientWidth - a.offsetWidth) / 2);
   }, [aktiv]);
   return (
-    <nav className="bx-familie" aria-label={BX.familieAria}>
-      <div className="bx-rahmen">
-        <div className="bx-familie-spur" ref={spur}>
-          {BX_FAMILIE.map((e) => (
-            <a key={e.seite} href={BX_PFAD[e.seite]} aria-current={aktiv === e.seite ? "page" : undefined}>{e.kurz}</a>
-          ))}
-        </div>
-      </div>
-    </nav>
+    <div className="bx-rahmen">
+      <nav className="dk-leiste" aria-label={BX.familieAria} ref={spur}>
+        {BX_FAMILIE.map((e) => (
+          <a key={e.seite} href={BX_PFAD[e.seite]} aria-current={aktiv === e.seite ? "page" : undefined}>{e.kurz}</a>
+        ))}
+      </nav>
+    </div>
   );
 }
 
-export function BxHero({ seite, bild, krume, krumen, pille, h1a, h1b, lead, preis, knoepfe, fakten, instrument, familie = true }: {
+export function BxHero({ seite, bild, krume, krumen, pille, h1a, h1b, lead, preis, knoepfe, fakten, familie = true }: {
   /** null = eine Seite außerhalb der Familie (z. B. /bonitaetsauskunft-beantragen). */
   seite: BxSeite | null; bild: Motiv; krume?: string;
   /** Eigene Brotkrumen statt „FIAON / Bonitätsauskunft / …" (englische Seite). */
   krumen?: ReactNode;
   pille: string; h1a: string; h1b: string; lead: string;
-  preis?: ReactNode; knoepfe: ReactNode; fakten?: string[]; instrument?: ReactNode;
+  preis?: ReactNode; knoepfe: ReactNode; fakten?: string[];
   /** false = ohne Unternavigation (die Familie gibt es nur auf Deutsch). */
   familie?: boolean;
 }) {
   return (
-    <section className={`bx-hero${instrument ? " mit-instrument" : ""}`}>
-      <LichtBild motiv={bild} />
-      <div className="bx-rahmen bx-hero-raster">
-        <div className="bx-hero-text bx-rein">
-          {krumen ?? <Krumen seite={seite} krume={krume} />}
-          <span className="dk-pille">{pille}</span>
-          {/* Der Text der H1 ist „h1a h1b" — genau so steht er in shared/fiaon-seo-seiten.ts. */}
-          <h1 className="bx-h1">{h1a} <span className="zwei">{h1b}</span></h1>
-          <p className="bx-lead">{lead}</p>
-          {preis}
-          <div className="bx-knoepfe">{knoepfe}</div>
-          {fakten && (
-            <ul className="bx-fakten">{fakten.map((f) => <li key={f}><Haken />{f}</li>)}</ul>
-          )}
+    <>
+      <section className="dk-hero bx-hero">
+        <LichtBild motiv={bild} />
+        <div className="dk-rahmen">
+          <div>
+            {krumen ?? <Krumen seite={seite} krume={krume} />}
+            <span className="dk-pille">{pille}</span>
+            {/* Der Text der H1 ist „h1a h1b" — genau so steht er in shared/fiaon-seo-seiten.ts. */}
+            <h1 className="dk-h1">{h1a} <span className="dk-verlauf">{h1b}</span></h1>
+            <p className="dk-lead">{lead}</p>
+            {preis}
+            <div className="bx-knoepfe">{knoepfe}</div>
+            {fakten && <ul className="dk-merkmale">{fakten.map((f) => <li key={f}>{f}</li>)}</ul>}
+          </div>
         </div>
-        {instrument && <div className="bx-hero-instrument bx-rein spaet">{instrument}</div>}
-      </div>
+      </section>
       {familie && <Familie aktiv={seite} />}
-    </section>
+    </>
   );
 }
 
@@ -144,7 +142,6 @@ export function KundenpreisLink({ art, land, eigen, className, stil }: {
   if (!text) return null;
   return <a className={className} style={stil} href={kundenpreisPfad(art, land)}>{text}</a>;
 }
-const LINK_IM_KOPF: CSSProperties = { color: "inherit", textDecoration: "underline", textDecorationColor: "rgba(147,197,253,.45)", textUnderlineOffset: 3 };
 
 /** Die Preiszeile im Kopf: beide Preise nebeneinander, nie als Streichpreis (PAngV § 11). */
 export function PreisZeile({ art = "privat", eigen }: { art?: AuskunftArt; eigen?: BxEigeneWorte }) {
@@ -157,7 +154,7 @@ export function PreisZeile({ art = "privat", eigen }: { art?: AuskunftArt; eigen
       <p className="steuer">{e.steuer ?? BX_PREIS.steuer}</p>
       {/* E-243: der Kundenpreis-Link direkt unter dem Preis. */}
       {(!eigen || eigen.kundenpreis) && (
-        <p className="zweit" style={{ marginTop: 10 }}><KundenpreisLink art={art} eigen={eigen} stil={LINK_IM_KOPF} /></p>
+        <p className="zweit"><KundenpreisLink art={art} eigen={eigen} /></p>
       )}
     </div>
   );
@@ -204,12 +201,12 @@ export function useLandWahl() {
   return { land, setLand, linkLand: gewaehlt ? land : undefined };
 }
 
-/** Eine Wahl aus zwei oder drei — hell (Mittelteil) oder dunkel (Tafel im Kopf). */
-export function Schalter<W extends string>({ werte, wert, setze, namen, aria, dunkel = false }: {
-  werte: readonly W[]; wert: W; setze: (w: W) => void; namen: Record<W, string>; aria: string; dunkel?: boolean;
+/** Eine Wahl aus zwei oder drei. */
+export function Schalter<W extends string>({ werte, wert, setze, namen, aria }: {
+  werte: readonly W[]; wert: W; setze: (w: W) => void; namen: Record<W, string>; aria: string;
 }) {
   return (
-    <div className={`bx-schalter${dunkel ? " dunkel" : ""}`} role="group" aria-label={aria}>
+    <div className="bx-schalter" role="group" aria-label={aria}>
       {werte.map((w) => (
         <button key={w} type="button" aria-pressed={w === wert} onClick={() => setze(w)}>{namen[w]}</button>
       ))}
@@ -226,9 +223,9 @@ export function LeistungListe({ art, land }: { art: AuskunftArt; land: AuskunftL
   return (
     <>
       <ol className="bx-leistung">
-        {auskunftLeistung(art, land).map((z) => <li key={z}><span>{z}</span></li>)}
+        {auskunftLeistung(art, land).map((z) => <li key={z}><span>{feinstrich(z)}</span></li>)}
       </ol>
-      {art === "privat" && <p className="bx-text" style={{ marginTop: 14, fontSize: 14 }}>{AUSWERTUNG_KEINE_AUSKUNFT_SATZ}</p>}
+      {art === "privat" && <p className="bx-text">{feinstrich(AUSWERTUNG_KEINE_AUSKUNFT_SATZ)}</p>}
     </>
   );
 }
@@ -319,7 +316,7 @@ export function Band({ satz, art = "privat", land }: { satz: string; art?: Ausku
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// SEITENLEISTE: DIE BESTELLKARTE (die Navy-Glas-Fläche der Unterseiten)
+// SEITENLEISTE: DIE BESTELLKARTE
 // ═══════════════════════════════════════════════════════════════════════════
 export function Bestellkarte({ art, land, aktiv }: { art: AuskunftArt; land: AuskunftLand | null; aktiv: BxSeite }) {
   const p = bxPreis(art);
@@ -402,23 +399,23 @@ export function BxSchluss({ art = "privat", land, eigen }: { art?: AuskunftArt; 
   const e = eigen ?? {};
   const zweiter = e.knopf2 ?? { text: BX.knopfFragen, href: BX_PFAD.fragen };
   return (
-    <section className="bx-schluss">
-      <div className="bx-schluss-licht" aria-hidden="true" />
-      <div className="bx-rahmen">
-        <Auf>
+    <section className="dk-abschluss bx-schluss">
+      <Tuer />
+      <div className="dk-rahmen">
+        <div className="dk-abschluss-text">
           <span className="dk-pille">{e.pille ?? BX.schlussPille}</span>
-          <h2>{e.titel ?? BX.schlussTitel}</h2>
-          <p className="satz">{e.satz ?? (art === "firma" ? BX.schlussSatzFirma : BX.schlussSatz)}</p>
+          <h2 className="dk-h2">{e.titel ?? BX.schlussTitel}</h2>
+          <p className="dk-lead">{e.satz ?? (art === "firma" ? BX.schlussSatzFirma : BX.schlussSatz)}</p>
           <p className="preis"><b className="zahl">{e.einzeln ?? p.einzeln}</b><span>{e.einmal ?? BX.preisEinmal}</span><i aria-hidden="true">·</i><span>{e.mitPaket ?? BX.preisMitPaket(p.paket)}</span></p>
           <p className="steuer">{e.steuer ?? BX_PREIS.steuer}</p>
-          <div className="bx-knoepfe mitte">
+          <div className="dk-knoepfe">
             <Knopf href={bestellPfad(art, land)}>{e.knopf ?? (art === "firma" ? BX.knopfBestellenFirma : BX.knopfBestellen)}</Knopf>
             <Knopf href={zweiter.href} still>{zweiter.text}</Knopf>
           </div>
           {/* E-243: der Weg zum Kundenpreis unter den Knöpfen (nicht auf Seiten mit eigenen Worten ohne Satz). */}
-          <KundenpreisLink art={art} land={land} eigen={eigen} className="bx-karte-leise" stil={{ marginTop: 16 }} />
+          <KundenpreisLink art={art} land={land} eigen={eigen} className="bx-karte-leise" />
           <p className="fuss">{e.fuss ?? (art === "firma" ? BX.schlussFussFirma : BX.schlussFuss)}</p>
-        </Auf>
+        </div>
       </div>
     </section>
   );
@@ -548,7 +545,7 @@ export function BxRahmen({ seite, krume, art = "privat", land, arten, fragen, he
   /** Die sichtbaren Fragen der Seite → FAQPage. */
   fragen?: BxFrage[];
   hero: ReactNode;
-  /** false = ohne Seitenleiste (Übersicht: die Tafel steht im Kopf). */
+  /** false = ohne Seitenleiste (Übersicht: die Bestellkarte steht bei „Was Sie bekommen“). */
   leiste?: boolean;
   children: ReactNode;
 }) {

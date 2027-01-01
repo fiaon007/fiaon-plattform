@@ -121,8 +121,9 @@ html.pri-dokument { scroll-padding-top: 84px; }
 .pri-fuss .gf-marke p { margin-top: 10px; }
 .pri-fuss .gf-marke .pri-fuss-abzeichen { margin-top: 12px; font-size: 13px; color: #a3b6d6; }
 .pri-fuss-wissen { margin-top: clamp(40px, 4.4vw, 60px); padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .14); }
+.pri-fuss-wissen .gf-titel { margin-bottom: 10px; }
 .pri-fuss-wissen ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
-.pri-fuss-wissen a { display: flex; align-items: center; min-height: 44px; font: 400 15px/1.35 var(--pri-schrift); color: #dfe8f7; text-decoration: none; text-wrap: balance; }
+.pri-fuss-wissen a { display: flex; align-items: center; min-height: 44px; padding: 5px 0; box-sizing: border-box; font: 400 15px/1.35 var(--pri-schrift); color: #dfe8f7; text-decoration: none; text-wrap: balance; }
 .pri-fuss-wissen a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .pri-fuss-demo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; margin: 32px 0 0; padding-top: 22px; border-top: 1px solid rgb(255 255 255 / .14); font: 400 15px/1.6 var(--pri-schrift); color: #c6d3ea; }
 .pri-fuss-demo span { max-width: 74ch; text-wrap: pretty; }
@@ -157,6 +158,14 @@ html:has(.ew-karte) .pri-fuss { padding-bottom: calc(var(--ew-h, 240px) + 40px +
 .pri-karriere .spaeter { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font: 500 .9375rem/1.2 inherit; font-family: inherit; color: #3b4658; cursor: pointer; }
 .pri-karriere .zu { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: #5b6576; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .pri-karriere .spaeter:hover, .pri-karriere .zu:hover { background: rgb(18 40 74 / .05); color: #0c1a2e; } }
-@media (max-width: 640px) { .pri-karriere { left: 12px; right: 12px; bottom: 12px; width: auto; padding: 16px 18px 12px; } .pri-karriere .text { display: none; } .pri-karriere .tun { margin-top: 10px; } }
+/* Am Telefon eine einzige Zeile: Sie nimmt der Seite nur 52 px und lässt sich mit einem Tipp schließen. */
+@media (max-width: 640px) {
+  .pri-karriere { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px; width: auto; min-height: 52px; padding: 0 4px 0 18px; border-radius: 999px; }
+  .pri-karriere .marke { flex: 1; font-size: .9375rem; color: #0c1a2e; }
+  .pri-karriere :is(.titel, .text, .spaeter) { display: none; }
+  .pri-karriere .tun { margin: 0; }
+  .pri-karriere .pri-knopf { min-height: 44px; padding: 0 12px; background: none; color: #1d4ed8; }
+  .pri-karriere .zu { position: static; order: 3; width: 44px; height: 44px; }
+}
 @keyframes pri-kommt { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
 @media (prefers-reduced-motion: reduce) { .pri-karriere { animation: none; } }

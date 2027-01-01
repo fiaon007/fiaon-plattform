@@ -14,8 +14,6 @@ import { SUPPORT } from "@shared/fiaon-wissen";
 import { useWoerter, useSprache } from "@/i18n/sprache";
 import { KONTAKT_WOERTER } from "@/i18n/kontakt";
 import "@/styles/kontakt.css";
-// E-533 (25.11.2026): dunkles Kino-Glas (nur Optik und Bewegung — Inhalte und Menü unverändert).
-import "@/styles/dunkel-kino.css";
 import LichtBild from "@/components/site/privat/LichtBild";
 
 export default function Kontakt() {
@@ -39,7 +37,7 @@ export default function Kontakt() {
   };
 
   return (
-    <Dunkel seite="kontakt" titel={t.metaTitel} beschreibung={t.metaBeschreibung} kino>
+    <Dunkel seite="kontakt" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <section className="dk-hero kt-hero">
         <LichtBild motiv="telefon" />
         <div className="dk-rahmen">

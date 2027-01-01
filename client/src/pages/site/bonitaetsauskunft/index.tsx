@@ -4,15 +4,15 @@
 // Die Tür zur Bonitätsauskunft: Menüpunkt, Anzeigen-Ziel, Weiterleitung von
 // /bonitaet und /bonitaet-service. Aufbau nach Justins Auftrag:
 //   Kopf mit klarem Angebot (beide Preise, Hauptknopf → /bonitaet-antrag,
-//   zweiter Knopf „So läuft es ab") und der Preistafel vor der Mappe —
+//   zweiter Knopf „So läuft es ab") und dem Bericht im Licht (E-699) —
 //   was Sie bekommen (je Land und Art) — für wen — der Ablauf in vier Schritten
 //   — ein Plan als Beispiel mit erfundenen Daten — die ehrliche Antwort
 //   auf „kostenlos?" — Fragen — Abschluss.
 //
 // E-365 (14.10.2026): Privat verkauft die Seite die FIAON-Bonitätsauswertung (aus
-// Ausweis und Kontoauszügen) — die Tafel nennt die Unterlagen, keine Auskunfteien.
+// Ausweis und Kontoauszügen) — der Kopf nennt die Unterlagen, keine Auskunfteien.
 //
-// Land und Art: Die Tafel im Kopf und „Was Sie bekommen" teilen EINE Wahl —
+// Land und Art: die Wahl steht bei „Was Sie bekommen" —
 // der Knopf trägt ?land= mit auf die Bestellseite (bei Unternehmen zählt das Land
 // auch für die Auskunfteien der persönlichen Datenkopie).
 //
@@ -33,45 +33,6 @@ import {
 const LAENDER = ["DE", "AT", "CH"] as const;
 const ARTEN = ["privat", "firma"] as const;
 
-/** Die Mappe: drei Blätter (Aufbau des Berichts) und davor die Preistafel — die Navy-Glas-Fläche der Seite. */
-function Mappe({ land, setLand, linkLand }: { land: AuskunftLand; setLand: (l: AuskunftLand) => void; linkLand?: AuskunftLand }) {
-  const h = BX_HUB;
-  return (
-    <div className="bx-mappe" role="group" aria-label={h.mappeAria}>
-      <div className="bx-blaetter" aria-hidden="true">
-        {h.mappeBlaetter.map((b, i) => (
-          <div key={b.tag} className={`bx-blatt b${i + 1}`}>
-            <span className="tag">{b.tag}</span>
-            <b>{b.titel}</b>
-            {i < 2 ? (
-              <div className="zeilen">{[92, 74, 86, 58, 80, 66, 88, 52].map((w, k) => <i key={k} style={{ width: `${w}%` }} />)}</div>
-            ) : (
-              <ul className="plan">{h.mappePlan.map((p) => <li key={p.t}><i className={p.ton} />{p.t}</li>)}</ul>
-            )}
-          </div>
-        ))}
-        <span className="bx-mappe-unter">{h.mappeUnter}</span>
-      </div>
-
-      <div className="bx-tafel">
-        <span className="tag">{h.tafelTag}</span>
-        <div className="betrag"><b className="zahl">{BX_PREIS.privat}</b><span>{BX.karteEinmal}</span></div>
-        <p className="paket">{BX.kartePaket(BX_PREIS.privatPaket)}</p>
-        {/* Gegenlesen E-241: Ab 1024 px trägt die Tafel den Preis des Kopfs allein (die Preiszeile
-            links entfällt dort, bx-hero.mit-instrument) — die Steuerzeile gehört dann hierher (PAngV). */}
-        <p className="steuer">{BX_PREIS.steuer}</p>
-        <Schalter werte={LAENDER} wert={land} setze={setLand} namen={LAND_NAME} aria={h.tafelLandAria} dunkel />
-        {/* E-365: Woraus die Auswertung entsteht — keine Auskunftei. */}
-        <p className="unter">{BX.karteAus}</p>
-        <div className="bx-chips">{BX.karteUnterlagen.map((u) => <span key={u}>{u}</span>)}</div>
-        <a className="bx-karte-knopf" href={bestellPfad("privat", linkLand)}>{BX.knopfBestellen}<Pfeil /></a>
-        {/* E-243: Kunden mit laufendem Paket direkt zum Kundenpreis-Link (die Preiszeile links entfällt ab 1024 px). */}
-        <KundenpreisLink art="privat" land={linkLand} className="bx-karte-leise" />
-      </div>
-    </div>
-  );
-}
-
 export default function BonitaetsauskunftUebersicht() {
   useAuskunftAnsicht("hub");
   const h = BX_HUB;
@@ -90,8 +51,7 @@ export default function BonitaetsauskunftUebersicht() {
             <Knopf href={bestellPfad()}>{BX.knopfBestellen}</Knopf>
             <Knopf href={BX_PFAD.ablauf} still>{BX.knopfAblauf}</Knopf>
           </>}
-          fakten={h.fakten}
-          instrument={<Mappe land={land} setLand={setLand} linkLand={linkLand} />}
+          fakten={[...h.fakten, `${BX.karteAus}: ${BX.karteUnterlagen.join(", ")}`]}
         />
       )}
     >
@@ -113,8 +73,8 @@ export default function BonitaetsauskunftUebersicht() {
               <p className="steuer">{BX_PREIS.steuer}</p>
               <Knopf href={bestellPfad(art, linkLand)}>{art === "firma" ? BX.knopfBestellenFirma : BX.knopfBestellen}</Knopf>
               {/* E-243: der Weg zum Kundenpreis unter dem Kaufknopf. */}
-              <p style={{ marginTop: 14, textAlign: "center" }}>
-                <KundenpreisLink art={art} land={linkLand} stil={{ color: "var(--bx-tinte)", textDecoration: "underline", textDecorationColor: "rgba(37,99,235,.35)", textUnderlineOffset: 3 }} />
+              <p>
+                <KundenpreisLink art={art} land={linkLand} className="bx-karte-leise" />
               </p>
             </div>
           </div>

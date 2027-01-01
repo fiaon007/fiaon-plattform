@@ -29,6 +29,7 @@ import { AUSKUNFT_PREISE_CENTS, auskunftSchluessel } from "@shared/fiaon-auskunf
 import { VERKAUF_PREISE, verkaufEur } from "@shared/fiaon-global-verkauf-preise";
 import { globalGespraechPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
 import { AGENDA } from "@shared/fiaon-onboarding-agenda";
+import { feinstrichIn } from "@/lib/feinstrich";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { PLATTFORM_KONZEPT_WOERTER } from "@/i18n/plattform-konzept";
 import "@/styles/plattform-konzept.css";
@@ -37,7 +38,7 @@ type Antwort = Record<string, string>;
 const AUSKUNFT_EINZELN = auskunftSchluessel("privat", false);
 const AUSKUNFT_GRUND = {
   de: (mitPaket: string) => `Nur die Bonitätsauswertung: Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen, mit Ampel, FIAON-Finanzwert und Plan für zwölf Monate. Einmalig, kein Abo; mit laufendem Paket ${mitPaket}, für neue Paketkunden im Paket enthalten.`,
-  en: (mitPaket: string) => `Just the credit assessment: your creditworthiness as a bank sees it — from your own bank statements, with a traffic light, your FIAON financial score and a twelve-month plan. One-off, no subscription; ${mitPaket} with a running plan, included for new plan customers.`,
+  en: (mitPaket: string) => `Just the credit assessment: your creditworthiness as a bank sees it – from your own bank statements, with a traffic light, your FIAON financial score and a twelve-month plan. One-off, no subscription; ${mitPaket} with a running plan, included for new plan customers.`,
 };
 // 17.09.2026 (E-188): Die Business-Abos sind eingestellt. Ein Unternehmen
 // bekommt sofort seine Antwort — FIAON Global (Einmalpreis) — und wird nicht
@@ -61,7 +62,7 @@ export default function PlattformKonzept() {
   const euro = (c: number) => en
     ? "€" + (c / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })
     : (c / 100).toLocaleString("de-DE", { minimumFractionDigits: 2 }) + " €";
-  const agenda = AGENDA.map((s, i) => t.agenda?.[i] ?? { titel: s.titel, zweck: s.zweck });
+  const agenda = feinstrichIn(AGENDA.map((s, i) => t.agenda?.[i] ?? { titel: s.titel, zweck: s.zweck }));
 
   const [schritt, setSchritt] = useState(0);
   const [a, setA] = useState<Antwort>({});

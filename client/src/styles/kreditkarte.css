@@ -1,28 +1,28 @@
 /* ═══ KREDITKARTE: DER WEG IN MONATEN (E-699, 01.01.2027) ═══
    Links die Monate unter einer Haarlinie, rechts der gewählte. Maß und Farben: privat-haus.css */
-#privat#privat :where(.kk-zeit) { display: grid; gap: 24px; margin-top: var(--h-nach); align-items: start; }
-#privat#privat :where(.kk-punkte) { display: flex; gap: 4px; margin-inline: calc(-1 * var(--g-rand)); padding-inline: var(--g-rand); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-#privat#privat :where(.kk-punkt) { position: relative; flex: none; width: 152px; padding: 16px 16px 16px 0; border: 0; background: none; text-align: left; cursor: pointer; }
-#privat#privat :where(.kk-punkt)::before, #privat#privat :where(.kk-punkt)::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--p-linie-fest); }
-#privat#privat :where(.kk-punkt)::after { height: 2px; background: var(--p-akzent); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--h-aus); }
-#privat#privat :where(.kk-punkt.an)::after { transform: none; }
-#privat#privat :where(.kk-punkt span) { display: block; font: var(--f-7); color: var(--p-leise); }
-#privat#privat :where(.kk-punkt b) { display: block; margin-top: 2px; font: 400 var(--h-6)/1.4 var(--h-schrift); color: var(--p-text); transition: color .16s; }
-#privat#privat :where(.kk-punkt.an b) { font-weight: 500; color: var(--p-tinte); }
-#privat#privat :where(.kk-karte) { padding: clamp(24px, 3.2vw, 44px); border-radius: 16px; background: var(--p-flaeche); box-shadow: var(--p-schatten-2); box-sizing: border-box; animation: kk-da .56s var(--h-aus) both; }
-#privat#privat :where(.kk-karte small) { font: var(--f-marke); color: var(--p-leise); }
-#privat#privat :where(.kk-karte h3) { margin: 10px 0 12px; font: var(--f-2); letter-spacing: -.018em; color: var(--p-tinte); text-wrap: balance; }
-#privat#privat :where(.kk-karte p) { margin: 0; max-width: 38em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
-#privat#privat :where(.kk-rahmen) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-top: 24px; padding: 16px 0; border-block: 1px solid var(--p-linie); }
-#privat#privat :where(.kk-rahmen span) { font: var(--f-6); color: var(--p-leise); }
-#privat#privat :where(.kk-rahmen b) { font: var(--f-4); color: var(--p-tinte); font-variant-numeric: tabular-nums; }
-#privat#privat :where(.kk-knoepfe) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-@media (hover: hover) and (pointer: fine) { #privat#privat :where(.kk-punkt:hover b) { color: var(--p-tinte); } }
+#privatwelt#privatwelt :where(.kk-zeit) { display: grid; gap: 24px; margin-top: var(--h-nach); align-items: start; }
+#privatwelt#privatwelt :where(.kk-punkte) { display: flex; gap: 4px; margin-inline: calc(-1 * var(--g-rand)); padding-inline: var(--g-rand); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+#privatwelt#privatwelt :where(.kk-punkt) { position: relative; flex: none; width: 152px; padding: 16px 16px 16px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+#privatwelt#privatwelt :where(.kk-punkt)::before, #privatwelt#privatwelt :where(.kk-punkt)::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--p-linie-fest); }
+#privatwelt#privatwelt :where(.kk-punkt)::after { height: 2px; background: var(--p-akzent); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--h-aus); }
+#privatwelt#privatwelt :where(.kk-punkt.an)::after { transform: none; }
+#privatwelt#privatwelt :where(.kk-punkt span) { display: block; font: var(--f-7); color: var(--p-leise); }
+#privatwelt#privatwelt :where(.kk-punkt b) { display: block; margin-top: 2px; font: 400 var(--h-6)/1.4 var(--h-schrift); color: var(--p-text); transition: color .16s; }
+#privatwelt#privatwelt :where(.kk-punkt.an b) { font-weight: 500; color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.kk-karte) { padding: clamp(24px, 3.2vw, 44px); border-radius: 16px; background: var(--p-flaeche); box-shadow: var(--p-schatten-2); box-sizing: border-box; animation: kk-da .56s var(--h-aus) both; }
+#privatwelt#privatwelt :where(.kk-karte small) { font: var(--f-marke); color: var(--p-leise); }
+#privatwelt#privatwelt :where(.kk-karte h3) { margin: 10px 0 12px; font: var(--f-2); letter-spacing: -.018em; color: var(--p-tinte); text-wrap: balance; }
+#privatwelt#privatwelt :where(.kk-karte p) { margin: 0; max-width: 38em; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.kk-rahmen) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-top: 24px; padding: 16px 0; border-block: 1px solid var(--p-linie); }
+#privatwelt#privatwelt :where(.kk-rahmen span) { font: var(--f-6); color: var(--p-leise); }
+#privatwelt#privatwelt :where(.kk-rahmen b) { font: var(--f-4); color: var(--p-tinte); font-variant-numeric: tabular-nums; }
+#privatwelt#privatwelt :where(.kk-knoepfe) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+@media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.kk-punkt:hover b) { color: var(--p-tinte); } }
 @media (min-width: 961px) {
-  #privat#privat :where(.kk-zeit) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  #privat#privat :where(.kk-punkte) { grid-column: 1 / span 3; display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; }
-  #privat#privat :where(.kk-punkt) { width: auto; }
-  #privat#privat :where(.kk-karte) { grid-column: 4 / -1; position: sticky; top: 104px; }
+  #privatwelt#privatwelt :where(.kk-zeit) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  #privatwelt#privatwelt :where(.kk-punkte) { grid-column: 1 / span 3; display: grid; gap: 0; margin: 0; padding: 0; overflow: visible; }
+  #privatwelt#privatwelt :where(.kk-punkt) { width: auto; }
+  #privatwelt#privatwelt :where(.kk-karte) { grid-column: 4 / -1; position: sticky; top: 104px; }
 }
-@media (prefers-reduced-motion: reduce) { #privat#privat :where(.kk-karte) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #privatwelt#privatwelt :where(.kk-karte) { animation: none; } }
 @keyframes kk-da { from { opacity: .2; transform: translate3d(0, 10px, 0); } }

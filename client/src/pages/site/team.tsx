@@ -44,7 +44,7 @@ export default function TeamSeite() {
               <span className="tag">{(t.personen[p.kuerzel]?.rolle ?? p.rolle).split(" · ")[0]}</span>
               <h3 className="dk-h3">{p.name}</h3>
               <p style={{ marginTop: 10, display: "grid", gap: 4, fontSize: 14.5 }}>
-                <a href={`mailto:${p.email}`} style={{ color: "#93c5fd", textDecoration: "none" }}>{p.email}</a>
+                <a href={`mailto:${p.email}`} style={{ color: "var(--p-akzent, #1d4ed8)", textDecoration: "none" }}>{p.email}</a>
                 {p.telefon && <a href={`tel:${p.telefon.replace(/\s/g, "")}`} style={{ color: "#9ca3af", textDecoration: "none" }}>{p.telefon}</a>}
               </p>
             </div>
@@ -52,7 +52,7 @@ export default function TeamSeite() {
           <div className="dk-glas ruhig">
             <span className="tag">{t.investor}</span>
             <h3 className="dk-h3">{INVESTOR.name}</h3>
-            <p className="dk-leise" style={{ marginTop: 10, lineHeight: 1.6 }}>{INVESTOR.adresse.join(" · ")}<br /><a href={`mailto:${INVESTOR.email}`} style={{ color: "#93c5fd", textDecoration: "none" }}>{INVESTOR.email}</a></p>
+            <p className="dk-leise" style={{ marginTop: 10, lineHeight: 1.6 }}>{INVESTOR.adresse.join(" · ")}<br /><a href={`mailto:${INVESTOR.email}`} style={{ color: "var(--p-akzent, #1d4ed8)", textDecoration: "none" }}>{INVESTOR.email}</a></p>
           </div>
         </div>
         <p className="dk-leise" style={{ marginTop: 20 }}>{t.fussZeile}</p>

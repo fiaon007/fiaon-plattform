@@ -283,8 +283,8 @@
    Textspalte (360 px) ins Fenster. Vorher war das Bild Höhe × Verhältnis breit und ragte auf Tablet-Breiten
    28–80 px in den Text. Die Textspalte trägt nichts zur Zeilenhöhe bei (contain:size): Die Zeile ist so hoch wie
    das Bild, der Text scrollt darin — keine schwarzen Balken über und unter dem Bild. */
-.sz-ansicht-kasten{--sz-hoch:min(780px,calc(100svh - 48px));--sz-textb:360px;position:relative;display:grid;grid-template-columns:auto var(--sz-textb);max-width:100%;max-height:calc(100svh - 48px);border-radius:22px;overflow:hidden;
-  background:#0d1626;color:#e5e7eb;box-shadow:0 40px 120px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);animation:szAuf .38s cubic-bezier(.16,1,.3,1) both}
+.sz-ansicht-kasten{--sz-hoch:min(780px,calc(100svh - 48px));--sz-textb:360px;position:relative;display:grid;grid-template-columns:auto var(--sz-textb);max-width:100%;max-height:calc(100svh - 48px);border-radius:16px;overflow:hidden;
+  background:#0e1f3c;color:#c6d3ea;box-shadow:0 2px 4px rgba(3,9,22,.3),0 32px 64px -24px rgba(3,9,22,.7);animation:szAuf .38s cubic-bezier(.16,1,.3,1) both}
 .sz-ansicht.weg .sz-ansicht-kasten{animation:szAb .18s ease both}
 @keyframes szAuf{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes szAb{to{opacity:0;transform:scale(.98)}}
@@ -320,18 +320,19 @@
 .sz-ansicht-kopf .sz-avatar{width:36px !important;height:36px !important}
 .sz-ansicht-kopf div{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .sz-ansicht-kopf b{font-weight:600;font-size:14px;color:#fff}
-.sz-ansicht-kopf small{font-size:12px;color:#9ca3af}
+.sz-ansicht-kopf small{font-size:13px;color:#a3b6d6}
 .sz-ansicht-zu{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;transition:background .2s}
 .sz-ansicht-zu:hover{background:rgba(255,255,255,.08)}
 .sz-ansicht-zu:focus-visible,.sz-link-knopf:focus-visible,.sz-folie-knopf:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
 .sz-ansicht-titel{margin:0;font-size:19px;font-weight:400;line-height:1.3;letter-spacing:-.01em;color:#fff;text-wrap:balance}
-.sz-ansicht-caption{margin:0;font-size:14px;line-height:1.65;font-weight:300;white-space:pre-line;color:#cbd5e1}
+.sz-ansicht-caption{margin:0;font-size:15px;line-height:1.6;font-weight:400;white-space:pre-line;color:#cbd5e1}
 .sz-ansicht-tags{margin:0;font-size:13px;line-height:1.6;color:#93c5fd;word-break:break-word}
-.sz-ansicht-hinweis,.sz-ansicht-zaehler{margin:0;font-size:12.5px;color:#9ca3af}
+.sz-ansicht-hinweis,.sz-ansicht-zaehler{margin:0;font-size:13px;color:#a3b6d6}
 .sz-ansicht-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px}
-.sz-link-knopf{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-size:13.5px;text-decoration:none;transition:transform .2s}
-.sz-link-knopf:hover{transform:translateY(-1px)}
-.sz-link-knopf.still{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e5e7eb}
+.sz-link-knopf{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#fff;color:#0c1a2e;font-size:15px;font-weight:500;text-decoration:none;transition:background .16s,transform .12s}
+.sz-link-knopf:active{transform:scale(.98)}
+.sz-hell-ansicht .sz-link-knopf{background:#1d4ed8;color:#fff}
+.sz-link-knopf.still{background:none;border:1px solid rgba(255,255,255,.34);color:#f4f7ff}
 .sz-kanzlei-ansicht .sz-ansicht-kopf,.sz-hell-ansicht .sz-ansicht-kopf{border-bottom-color:#e3e7ee}
 .sz-kanzlei-ansicht .sz-ansicht-kopf b,.sz-hell-ansicht .sz-ansicht-kopf b,.sz-kanzlei-ansicht .sz-ansicht-titel,.sz-hell-ansicht .sz-ansicht-titel{color:#0c1a2e}
 .sz-kanzlei-ansicht .sz-ansicht-titel{font-family:'Newsreader','Iowan Old Style',Georgia,serif;font-size:23px}
@@ -340,7 +341,7 @@
 .sz-kanzlei-ansicht .sz-ansicht-kopf small,.sz-hell-ansicht .sz-ansicht-kopf small,.sz-kanzlei-ansicht .sz-ansicht-hinweis,.sz-hell-ansicht .sz-ansicht-hinweis,.sz-kanzlei-ansicht .sz-ansicht-zaehler,.sz-hell-ansicht .sz-ansicht-zaehler{color:#5d6678}
 .sz-kanzlei-ansicht .sz-ansicht-zu,.sz-hell-ansicht .sz-ansicht-zu{border-color:#cdd5e0}
 .sz-kanzlei-ansicht .sz-ansicht-zu:hover,.sz-hell-ansicht .sz-ansicht-zu:hover{background:#f5f7fa}
-.sz-kanzlei-ansicht .sz-link-knopf{border-radius:8px;background:#12284a}
+.sz-kanzlei-ansicht .sz-link-knopf{border-radius:8px;background:#12284a;color:#fff}
 .sz-kanzlei-ansicht .sz-link-knopf.still,.sz-hell-ansicht .sz-link-knopf.still{background:#fff;border:1px solid #cdd5e0;color:#12284a}
 @media(max-width:760px){
   .sz-ansicht{padding:0;align-items:stretch}
@@ -384,3 +385,65 @@
   .sz[data-an] .sz-schirm-inhalt{clip-path:none}
   .sz-neigung{transform:none}
 }
+
+/* ═══ IN DER PRIVAT-WELT (E-699, 01.01.2027) ═══
+   Das Handy und die Reihe der Beiträge bleiben (Justin: „iPhone und innen der Feed, dass ein wenig Leben reinkommt“). Weg sind Schein,
+   Glaskästen, Verläufe und Großbuchstaben: Die Beiträge stehen offen, das Handy ist ein Gerät mit Rand. Maß und Farben: privat-haus.css */
+#privatwelt#privatwelt :where(.sz-dunkel) { --sz-text: var(--p-text); --sz-weiss: var(--p-tinte); --sz-leise: var(--p-leise); --sz-linie: var(--p-linie); --sz-linie-2: var(--p-linie-fest); --sz-flaeche: transparent; --sz-flaeche-2: transparent; --sz-akzent: var(--p-akzent); --sz-hell: var(--p-akzent); }
+#privatwelt#privatwelt :where(.sz-dunkel.sz-voll) { padding: calc(var(--h-luft) / 2) 0; }
+#privatwelt#privatwelt :where(.sz-kopf .dk-h2, .sz-band .dk-h2) { margin: 0; font: var(--f-2); }
+#privatwelt#privatwelt :where(.sz-kopf .dk-lead, .sz-band .dk-lead) { max-width: 34rem; margin: 16px 0 0; }
+
+/* Die beiden Profile: zwei Verweise, kein Kasten */
+#privatwelt#privatwelt :where(.sz-profile:not(.gross)) { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 22px 0 0; }
+#privatwelt#privatwelt :where(.sz-profile:not(.gross) .sz-profil) { display: inline-flex; align-items: center; gap: 12px; width: auto; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; transform: none; transition: none; }
+#privatwelt#privatwelt :where(.sz-profil-glyphe) { width: 22px; height: 22px; border-radius: 0; background: none; color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.sz-profil-text) { line-height: 1.35; }
+#privatwelt#privatwelt :where(.sz-profil-text small) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.sz-profil-text b) { margin: 0; font: var(--f-6); color: var(--p-tinte); transition: color .16s; }
+#privatwelt#privatwelt :where(.sz-profile.gross) { gap: 0 24px; grid-template-columns: repeat(2, minmax(0, 240px)); }
+#privatwelt#privatwelt :where(.sz-profile.gross li, .sz[data-an="0"] .sz-profile.gross li) { opacity: 1; transform: none; transition: none; }
+#privatwelt#privatwelt :where(.sz-profile.gross .sz-profil) { padding: 20px 0; border: 0; border-top: 1px solid var(--p-linie-fest); border-radius: 0; background: none; transform: none; }
+#privatwelt#privatwelt :where(.sz-profile.gross .sz-profil)::after { display: none; }
+#privatwelt#privatwelt :where(.sz-profile.gross .sz-profil-text b) { margin: 0; font: var(--f-4); }
+#privatwelt#privatwelt :where(.sz-profil-kanal) { box-shadow: 0 0 0 3px var(--p-nacht); }
+#privatwelt#privatwelt :where(.sz-profil-aktion) { margin-top: 6px; font: var(--f-6); color: var(--p-akzent); }
+@media (max-width: 560px) { #privatwelt#privatwelt :where(.sz-profile.gross) { grid-template-columns: minmax(0, 1fr); } }
+@media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.sz-profil:hover .sz-profil-text b) { color: var(--p-akzent); } }
+
+/* Das Handy: ein Gerät, das steht */
+#privatwelt#privatwelt :where(.sz-schein) { display: none; }
+#privatwelt#privatwelt :where(.sz-neigung) { --ruhe-y: 0deg; --ruhe-x: 0deg; transform: perspective(1800px) rotateY(calc(var(--nx) * 3.5deg)) rotateX(calc(var(--ny) * -2.5deg)); }
+#privatwelt#privatwelt :where(.sz-handy) { background: #0b111c; box-shadow: 0 0 0 calc(var(--e) * 1) #46526a, inset 0 0 0 calc(var(--e) * 1.5) #1d2635, inset 0 0 0 calc(var(--e) * 6) #04070d, 0 44px 70px -30px rgb(3 9 22 / .9); transition: transform .9s var(--h-aus); }
+#privatwelt#privatwelt :where(.sz[data-an="0"] .sz-handy) { opacity: 1; transform: translate3d(0, 40px, 0); }
+#privatwelt#privatwelt :where(.sz[data-an="0"] .sz-schirm-inhalt) { clip-path: none; }
+#privatwelt#privatwelt :where(.sz-taste, .sz-taste.d) { background: #3a4558; }
+#privatwelt#privatwelt :where(.sz-glanz) { display: none; }
+#privatwelt#privatwelt :where(.sz-handy-fuss) { gap: 6px; }
+#privatwelt#privatwelt :where(.sz-ki-satz) { max-width: 22rem; margin: 0; font: var(--f-7); color: var(--p-leise); text-wrap: balance; }
+#privatwelt#privatwelt :where(.sz-bewegung) { min-height: 44px; padding: 0 12px; border: 0; background: none; font: var(--f-7); color: var(--p-leise); }
+#privatwelt#privatwelt :where(.sz-bewegung-zeichen) { width: 14px; height: 14px; background: none; color: var(--p-akzent); }
+
+/* Die Beiträge: Bild, darunter der Text */
+#privatwelt#privatwelt :where(.sz-reihe-kopf) { margin-bottom: 14px; }
+#privatwelt#privatwelt :where(.sz-reihe-titel) { font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.sz-reihe-knoepfe button) { width: 44px; height: 44px; border: 0; background: none; box-shadow: inset 0 0 0 1px var(--p-linie-fest); color: var(--p-tinte); transform: none; transition: background-color .16s, opacity .16s; }
+#privatwelt#privatwelt :where(.sz-reihe) { gap: 24px; padding-block: 0 24px; }
+#privatwelt#privatwelt :where(.sz-karte, .sz[data-an="0"] .sz-karte) { opacity: 1; transform: none; transition: none; }
+#privatwelt#privatwelt :where(.sz-karte-flaeche) { gap: 14px; padding: 0; border: 0; border-radius: 0; background: none; transform: none; }
+#privatwelt#privatwelt :where(.sz-karte-kopf) { gap: 10px; padding: 0; font: var(--f-6); line-height: 1.3; }
+#privatwelt#privatwelt :where(.sz-karte-wer) { gap: 1px; }
+#privatwelt#privatwelt :where(.sz-karte-wer small, .sz-karte-kopf time) { font: var(--f-7); line-height: 1.3; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.sz-karte-bild) { border-radius: 16px; background: #0e1f3c; }
+#privatwelt#privatwelt :where(.sz-karte-text) { min-height: calc(1.55em * 3); padding: 0; font: var(--f-6); color: var(--p-text); }
+#privatwelt#privatwelt :where(.sz-karte-mehr) { gap: 8px; padding: 0; font: var(--f-6); color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.sz-fortschritt) { height: 1px; margin: 0; border-radius: 0; background: var(--p-linie); }
+#privatwelt#privatwelt :where(.sz-fortschritt i) { border-radius: 0; background: var(--p-akzent); }
+@media (hover: hover) and (pointer: fine) {
+  #privatwelt#privatwelt :where(.sz-karte-flaeche):hover { transform: none; }
+  #privatwelt#privatwelt :where(.sz-karte-flaeche:hover .sz-karte-bild img) { transform: scale(1.025); }
+  #privatwelt#privatwelt :where(.sz-reihe-knoepfe button:not(:disabled)):hover { background: var(--p-still-an); transform: none; }
+  #privatwelt#privatwelt :where(.sz-bewegung):hover { color: var(--p-tinte); }
+}
+@media (min-width: 961px) { #privatwelt#privatwelt :where(.sz-reihe) { --aus: max(var(--g-rand), calc((100vw - 1200px) / 2)); margin-right: calc(-1 * var(--aus)); padding-right: var(--aus); scroll-padding-right: var(--aus); } }
+@media (max-width: 720px) { #privatwelt#privatwelt :where(.sz-reihe) { margin: 0 calc(-1 * var(--g-rand)); padding: 0 var(--g-rand) 22px; scroll-padding: 0 var(--g-rand); } }

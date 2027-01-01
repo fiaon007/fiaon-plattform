@@ -47,6 +47,8 @@ import {
   type AuskunftArt, type AuskunftLand,
 } from "@shared/fiaon-auskunft";
 import { AUSKUNFT_KEIN_WIDERRUF, AUSKUNFT_PREIS_STEUER, auskunftLeistungszeit } from "@shared/fiaon-auskunft-widerruf";
+import type { Motiv } from "@/components/site/privat/LichtBild";
+import { feinstrichIn } from "@/lib/feinstrich";
 
 export type BxSeite = "hub" | "schufa" | "oesterreich" | "schweiz" | "unternehmen" | "ablauf" | "handlungsplan" | "fragen";
 
@@ -62,7 +64,7 @@ export const BX_PFAD: Record<BxSeite, string> = {
 };
 
 /** Die Unternavigation — dieselbe Reihenfolge in Kopfleiste, Seitenleiste und „Weiter". */
-export const BX_FAMILIE: { seite: BxSeite; kurz: string; satz: string }[] = [
+export const BX_FAMILIE: { seite: BxSeite; kurz: string; satz: string }[] = feinstrichIn([
   { seite: "hub", kurz: "Übersicht", satz: "Leistung, Preis, Beispiel" },
   // Ohne „SCHUFA" — die Zeile steht auch auf den Seiten für Österreich und die Schweiz.
   { seite: "schufa", kurz: "Deutschland", satz: "Was Banken in Deutschland prüfen" },
@@ -72,7 +74,7 @@ export const BX_FAMILIE: { seite: BxSeite; kurz: string; satz: string }[] = [
   { seite: "ablauf", kurz: "Ablauf", satz: "Was nach der Bestellung passiert" },
   { seite: "handlungsplan", kurz: "Ihr Plan", satz: "Potenzial und zwölf Monate" },
   { seite: "fragen", kurz: "Fragen", satz: "Preis, Dauer, Score, Widerruf" },
-];
+]);
 
 /** Der eine Bestellweg (E-240): /bonitaet-antrag liest ?art= und ?land= vor. */
 export function bestellPfad(art: AuskunftArt = "privat", land?: AuskunftLand): string {
@@ -115,17 +117,17 @@ export const LAND_NAME: Record<AuskunftLand, string> = { DE: "Deutschland", AT: 
  * Kartenlink der Partnerbank, E-363) — öffentlich gesagt, ohne Zusage über die Karte.
  * Kunden mit laufendem Paket liest AUSWERTUNG_INKLUSIVE_SATZ (shared/fiaon-auskunft.ts).
  */
-export const BX_INKLUSIVE_NEU =
-  "Für neue Paketkunden ist die Bonitätsauswertung im Paket enthalten — sie ist der Schritt vor dem Link unserer Partnerbank für Ihren Kartenantrag.";
+export const BX_INKLUSIVE_NEU = feinstrichIn(
+  "Für neue Paketkunden ist die Bonitätsauswertung im Paket enthalten — sie ist der Schritt vor dem Link unserer Partnerbank für Ihren Kartenantrag.");
 
 /** Die ehrliche Abgrenzung und der Satz zu den Unterlagen — wörtlich aus der einen Quelle. */
-export const BX_KEINE_AUSKUNFT = AUSWERTUNG_KEINE_AUSKUNFT_SATZ;
-export const BX_UNTERLAGEN = AUSWERTUNG_UNTERLAGEN_SATZ;
+export const BX_KEINE_AUSKUNFT = feinstrichIn(AUSWERTUNG_KEINE_AUSKUNFT_SATZ);
+export const BX_UNTERLAGEN = feinstrichIn(AUSWERTUNG_UNTERLAGEN_SATZ);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GEMEINSAME BAUSTEINE
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX = {
+export const BX = feinstrichIn({
   familieAria: "Bonitätsauswertung: alle Seiten",
   familieBestellen: "Bestellen",
   weiterTitel: "Weiter in der Bonitätsauswertung",
@@ -194,12 +196,12 @@ export const BX = {
   kundenpreisLink: "Schon FIAON-Kunde? Kundenpreis-Link anfordern",
   weiterlesen: "Weiterlesen",
   stand: "Stand Oktober 2026 — keine Rechtsberatung im Einzelfall.",
-};
+});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE ÜBERSICHT /bonitaetsauskunft
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_HUB = {
+export const BX_HUB = feinstrichIn({
   pille: "Bonitätsauswertung · DE · AT · CH",
   h1a: "Ihre Bonität aus Sicht einer Bank —",
   h1b: "die FIAON-Bonitätsauswertung.",
@@ -276,14 +278,14 @@ export const BX_HUB = {
 
   // Zwischenruf
   bandSatz: "Bestellen dauert wenige Minuten. Danach laden Sie Ausweis und Kontoauszüge hoch.",
-};
+});
 
 /**
  * Die vier Schritte — Übersicht, Ablauf-Seite und Bestellseite sprechen gleich.
  * Titel und Texte aus AUSWERTUNG_SCHRITTE (shared/fiaon-auskunft.ts); hier nur „wann" und der
  * Satz zur Zahlung im ersten Schritt.
  */
-export const BX_SCHRITTE: { kurz: string; titel: string; wann: string; text: string }[] = [
+export const BX_SCHRITTE: { kurz: string; titel: string; wann: string; text: string }[] = feinstrichIn([
   { wann: "wenige Minuten", zusatz: " Ihre Zahlungsseite öffnet sich gleich nach der Bestellung." },
   { wann: "nach der Bestellung", zusatz: "" },
   { wann: "sobald alles vorliegt", zusatz: "" },
@@ -293,14 +295,14 @@ export const BX_SCHRITTE: { kurz: string; titel: string; wann: string; text: str
   titel: AUSWERTUNG_SCHRITTE[i].titel,
   wann: s.wann,
   text: `${AUSWERTUNG_SCHRITTE[i].text}${s.zusatz}`,
-}));
+})));
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DAS BEISPIEL EINES PLANS — ERFUNDEN, SO GEKENNZEICHNET
 // Keine Person, keine Zahl hier ist echt. Die Bereiche folgen dem Bericht
 // (Haushaltsrechnung, Ampel, Potenzial, Plan — fiaon-finanzauswertung-pdf.ts).
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_BEISPIEL = {
+export const BX_BEISPIEL = feinstrichIn({
   kopf: "FIAON · Bonitätsauswertung",
   fuer: "Beispielperson · Deutschland",
   stempel: "Beispiel mit erfundenen Daten",
@@ -320,7 +322,7 @@ export const BX_BEISPIEL = {
   ],
   fuss: "Beispielperson und alle Zahlen sind erfunden. Die Bonitätsauswertung ist keine Auskunft einer Auskunftei und kein Score — über Konto, Karte und Rahmen entscheidet die Bank.",
   aria: "Beispiel eines Plans mit erfundenen Daten: vier Bereiche mit Ampel und nächstem Schritt",
-};
+});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE LÄNDERSEITEN
@@ -331,7 +333,7 @@ export const BX_BEISPIEL = {
 export interface BxLandTexte {
   seite: BxSeite;
   land: AuskunftLand;
-  bild: string;
+  bild: Motiv;
   krume: string;
   pille: string;
   h1a: string;
@@ -351,7 +353,7 @@ export interface BxLandTexte {
   weiter: { href: string; t: string }[];
 }
 
-export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = {
+export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = feinstrichIn({
   DE: {
     seite: "schufa", land: "DE", bild: "auskunft-klar", krume: "Deutschland",
     pille: "Bonitätsauswertung · Deutschland",
@@ -430,12 +432,12 @@ export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = {
       { href: "/auskunfteien", t: "Die Auskunfteien im Vergleich" },
     ],
   },
-};
+});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // UNTERNEHMEN — die Firmen-Auskunft ist unverändert (E-365 betrifft nur privat)
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_FIRMA = {
+export const BX_FIRMA = feinstrichIn({
   bild: "ordner", krume: "Unternehmen",
   pille: "Bonitätsauskunft · Unternehmen",
   h1a: "Bonitätsauskunft für Unternehmen —",
@@ -463,12 +465,12 @@ export const BX_FIRMA = {
     { href: "/ratgeber/unternehmensbonitaet-oesterreich-schweiz", t: "Unternehmensbonität in Österreich und der Schweiz" },
     { href: "/ratgeber/firmenkreditkarte-abgelehnt-was-banken-pruefen", t: "Firmenkreditkarte abgelehnt: was geprüft wurde" },
   ],
-};
+});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ABLAUF — vier Schritte, dieselben wie BX_SCHRITTE (der Zeitstrahl liest „wann" dort)
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_ABLAUF = {
+export const BX_ABLAUF = feinstrichIn({
   bild: "kalender", krume: "Ablauf",
   pille: "Bonitätsauswertung · Ablauf",
   h1a: "Was nach der Bestellung passiert —",
@@ -499,7 +501,7 @@ export const BX_ABLAUF = {
     { href: "/selbstauskunft-checkliste", t: "Selbstauskunft richtig lesen" },
     { href: "/widerrufsbelehrung", t: "Widerrufsbelehrung" },
   ],
-};
+});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // IHR PLAN (Pfad /bonitaetsauskunft/handlungsplan bleibt — Suchwort und Verweise)
@@ -507,7 +509,7 @@ export const BX_ABLAUF = {
 // Reihenfolge, zwölf Monate. Keine Schreiben, keine Löschung — der Plan zeigt,
 // was in der Hand des Menschen liegt.
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_PLAN = {
+export const BX_PLAN = feinstrichIn({
   bild: "plan", krume: "Ihr Plan",
   pille: "Bonitätsauswertung · Ihr Plan",
   h1a: "Ihr Plan in der Bonitätsauswertung —",
@@ -539,12 +541,12 @@ export const BX_PLAN = {
     { href: "/ratenzahlung-und-bonitaet", t: "Ratenzahlung und Bonität" },
     { href: "/schufa-score-verstehen", t: "Was der SCHUFA-Score bedeutet" },
   ],
-};
+});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // FRAGEN
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_FRAGEN_SEITE = {
+export const BX_FRAGEN_SEITE = feinstrichIn({
   bild: "kartei", krume: "Fragen",
   pille: "Bonitätsauswertung · Fragen",
   h1a: "Fragen zur Bonitätsauswertung —",
@@ -562,14 +564,14 @@ export const BX_FRAGEN_SEITE = {
     { href: "/schufa-score-verstehen", t: "Was der SCHUFA-Score bedeutet" },
     { href: "/sicherheit", t: "Datenschutz und Sicherheit bei FIAON" },
   ],
-};
+});
 
 /** Weiterlesen auf der Übersicht. */
-export const BX_HUB_WEITER: { href: string; t: string }[] = [
+export const BX_HUB_WEITER: { href: string; t: string }[] = feinstrichIn([
   { href: "/ratgeber/schufa-auskunft-kostenlos-datenkopie", t: "SCHUFA-Auskunft kostenlos: die Datenkopie" },
   { href: "/selbstauskunft-checkliste", t: "Selbstauskunft richtig lesen" },
   { href: "/auskunfteien", t: "SCHUFA, KSV und CRIF im Überblick" },
   { href: "/partnerbank-dkb", t: "Konto und Karte mit unserer Partnerbank" },
   { href: "/bonitaetsauskunft-beantragen", t: "Bonitätsauskunft oder Bonitätsauswertung?" },
   { href: "/preise", t: "Alle FIAON-Pakete" },
-];
+]);

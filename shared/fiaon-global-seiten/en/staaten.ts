@@ -76,13 +76,14 @@ export const STAATEN_EN: GlobalSeite[] = [
       titel: "Form a Florida LLC: costs, pros and cons — FIAON Global",
       beschreibung: `Florida LLC: ${STAAT_EN.florida.gruendung} state formation fee, ${STAAT_EN.florida.jahr} annual report due by 1 May, registered agent with a Florida address. With sources and dates.`,
     },
-    stand: "2026-12-23",
+    stand: "2027-01-01", // E-700: headline and introduction (sister of the German page); vorher 2026-12-23
     erschienen: S,
     kennung: "FG · 19",
     auge: "Knowledge · US state",
-    h1: "Florida LLC.",
-    h1b: "For business and appointments in the state.",
-    lead: "Florida suits companies that operate there: with customers, projects or appointments in the state. The fees are set by statute, and the annual report has a fixed deadline in spring. Since autumn 2026, registration in Florida has often taken around two weeks, and the state offers no express service.",
+    // E-700 (01.01.2027): sister of the German page (search terms „firma gründen in florida“, „florida llc gründen“): headline and first sentence answer how a company is formed in Florida.
+    h1: "Form a Florida LLC.",
+    h1b: "Company formation in Florida, in six steps.",
+    lead: "You form a company in Florida as an LLC, without US residence: you file the Articles of Organization with the state and appoint a registered agent with a Florida address. Florida suits companies that operate there: with customers, projects or appointments in the state. Since autumn 2026, registration in Florida has often taken around two weeks, and the state offers no express service.",
     ziffern: [
       { wert: STAAT_EN.florida.gruendung, label: "State formation fee for an LLC" },
       { wert: STAAT_EN.florida.jahr, label: "Annual report, 1 January to 1 May" },
@@ -146,7 +147,7 @@ export const STAATEN_EN: GlobalSeite[] = [
       ...FLORIDA_FRAGEN_EN,
     ],
     paket: "global_struktur",
-    weiter: ["/business/miami", "/business/delaware", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/en/business/us-states", "/en/business/knowledge/check-an-llc-name"].map(globalEnPfad),
+    weiter: ["/business/us-firmengruendung", "/business/miami", "/business/delaware", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/en/business/us-states", "/en/business/knowledge/check-an-llc-name"].map(globalEnPfad),
     quellen: QUELLEN_STAATEN_EN.florida,
   },
 

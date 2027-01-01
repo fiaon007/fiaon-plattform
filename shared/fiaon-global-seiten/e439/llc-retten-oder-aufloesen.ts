@@ -120,13 +120,15 @@ export const SEITE: GlobalSeite = {
     titel: "US-LLC auflösen: Kosten, Ablauf, Fristen — FIAON Global",
     beschreibung: "US-LLC auflösen oder wiederherstellen: was in Florida, Wyoming und Delaware gilt, welche Frist das Gesetz nennt und was die IRS zu Form 5472 verlangt.",
   },
-  stand: "2026-12-23",
+  stand: "2027-01-01", // E-700: Einleitung beantwortet „US-LLC auflösen“ in vier Sätzen (wie die englische Schwester); vorher 2026-12-23
   erschienen: S,
   kennung: "FG · 50",
   auge: "Wissen · Bestehende LLC",
   h1: "US-LLC auflösen oder wiederherstellen.",
   h1b: "Erst prüfen, dann handeln.",
-  lead: "Diese Seite erklärt, wie Inhaber aus Deutschland, Österreich und der Schweiz eine US-LLC auflösen oder wiederherstellen. Anlass ist meist ein fehlender Jahresbericht, eine fehlende Form 5472 oder der Rücktritt des Registered Agent. Sie lesen, was in Florida, Wyoming und Delaware gilt, welche Frist das Gesetz nennt und welche Wege offenstehen.",
+  // E-700 (01.01.2027): Der erste Absatz gibt die Antwort selbst (vorher: was die Seite erklärt). Keine neue Tatsache — jeder Satz steht
+  // weiter unten mit Quelle (Kurz, sechs Schritte, Fragen). Die englische Schwester trägt denselben Absatz („close a US LLC as a non-resident“).
+  lead: "Eine US-LLC lösen Sie vom Ausland aus auf: Sie reichen die Auflösung beim Bundesstaat der Gründung ein, geben bei der US-Steuerbehörde IRS die Schlusserklärung ab und lassen das Konto der EIN per Brief schließen. Eine Reise in die USA ist dafür nicht nötig. Offene Jahresberichte und fehlende Form 5472 holen Sie vorher nach, denn sie bleiben auch nach der Löschung offen. Wird die LLC noch gebraucht, ist die Wiederherstellung der andere Weg: in Florida jederzeit, in Wyoming nur in den ersten zwei Jahren.",
   ziffern: [
     { wert: "25.000 $", label: "kann die IRS je fehlender Form 5472 und Jahr festsetzen" },
     { wert: "2 Jahre", label: "Frist für die Wiederherstellung in Wyoming" },

@@ -20,6 +20,8 @@ import { FAKTEN_STAND_EN, IRS_EN, MARKT_EN, QUELLEN_IRS_EN, QUELLEN_STAATEN_EN, 
 import type { GlobalSeite } from "../typen";
 // E-465 (29.10.2026): registration times and express per state from the single source.
 import { BUNDESSTAATEN, STAATEN_STAND_TEXT } from "../../fiaon-global-bundesstaaten";
+// E-700 (01.01.2027): link block with the fixed anchor text to the main page “Set up a company in the USA” (as on /en/business/comparison).
+import { verweis } from "../e530-a2";
 
 /** The amounts from the price source — never typed. */
 const B = SAETZE_BETRAEGE.en;
@@ -179,6 +181,7 @@ export const KOSTEN_EN: GlobalSeite[] = [
           "We form in Delaware, Florida or Wyoming. You choose the state in your assessment. Delaware is familiar to banks and investors.",
         ],
       },
+      verweis("leistung", "en", "leistung"),
       { typ: "pakete", id: "mandat", h2: P.karteH2, lead: "The fee calculator shows the schedule of fees for your funding target." },
     ],
     fragen: [

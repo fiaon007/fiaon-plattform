@@ -195,6 +195,8 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       {
         typ: "text", id: "unterschied", h2: "The real difference",
         absaetze: [
+          // E-700: the wording “set up a company in the USA” becomes the link to the main page (shared/fiaon-global-begriffe.ts).
+          "Anyone who wants to set up a company in the USA first chooses one of these three routes. The difference does not show on the day of registration, but afterwards.",
           "Formation with the state is a single form. What makes a US company expensive is what comes afterwards: a missed Form 5472, an account application with inconsistent documents, card applications without an orderly sequence. Or a tax liability in your country of residence that nobody clarified beforehand.",
           weitererSatz("ROLLEN", "en"),
         ],

@@ -44,7 +44,11 @@ function alsBlock(a: Abschnitt, i: number, sp: FeldSprache): GlobalBlock | null 
     case "vergleich": return { typ: "tabelle", id, h2: a.h2, lead: a.lead, kopf: a.kopf, zeilen: a.zeilen, hervor: a.betont, fuss: a.fuss ? [a.fuss] : undefined };
     case "beispiel": return { typ: "text", id, h2: a.h2, absaetze: [a.lead, ...(a.text ?? [])], punkte: a.zahlen.map((z) => `${z.wert}: ${z.label}`), nach: a.vermerk };
     case "fakten": return { typ: "karten", id, h2: a.h2, karten: a.punkte.map((p) => ({ titel: p.wert, text: `${p.label} (${w.quelle}: ${p.quelle})` })) };
-    case "text": return { typ: "text", id, h2: a.h2, absaetze: a.absaetze, punkte: a.seite?.punkte };
+    // E-700: Trägt der Abschnitt eine Link-Zeile (`mehr`), steht er im Register als Verzeichnis: Überschrift, der ganze Text (mit den
+    // Punkten der Randspalte), darunter der eine Link mit seinem Wortlaut. So liest die Suchmaschine denselben Link wie der Besucher.
+    case "text": return a.mehr
+      ? { typ: "verzeichnis", id, h2: a.h2, lead: [...a.absaetze, ...(a.seite ? [`${a.seite.titel}: ${a.seite.punkte.join("; ")}.`] : [])].join(" "), eintraege: [{ pfad: a.mehr.ziel, titel: a.mehr.text, text: null }] }
+      : { typ: "text", id, h2: a.h2, absaetze: a.absaetze, punkte: a.seite?.punkte };
     case "umfang": return { typ: "fuerwider", id, h2: a.h2, lead: [a.text, ...(a.stufen ?? []).map((s) => `${s.name}: ${s.text}`)].join(" "), plus: { titel: w.enthalten, punkte: a.enthalten }, minus: { titel: w.nicht, punkte: a.nicht } };
     case "grenzen": return { typ: "hinweis", id, h2: a.h2, punkte: a.punkte.map((p) => `${/[.?!:]$/.test(p.titel) ? p.titel : `${p.titel}.`} ${p.text}`) };
     case "fragen": return null; // stehen als `fragen` der Seite (FAQ-Daten und sichtbare Fragen aus EINER Liste)
@@ -60,7 +64,7 @@ export function feldAlsGlobalSeite(s: FeldSeite, sp: FeldSprache, nr: number): G
   const lead = ohneTrenner(s.held.lead);
   return {
     pfad: feldPfad(s.slug, sp), ...(sp === "en" ? { sprache: "en" as const, schwester: feldPfad(s.slug, "de") } : {}),
-    art: "feld", seo: s.seo, stand: FELD_STAND, erschienen: FELD_ERSCHIENEN, kennung: `LS · ${String(nr).padStart(2, "0")}`,
+    art: "feld", seo: s.seo, stand: s.geaendert && s.geaendert > FELD_STAND ? s.geaendert : FELD_STAND, erschienen: FELD_ERSCHIENEN, kennung: `LS · ${String(nr).padStart(2, "0")}`,
     auge: g.name, h1: ohneTrenner(s.held.h1), ...(s.held.h1b ? { h1b: ohneTrenner(s.held.h1b) } : {}), lead,
     blick: [[w.feld, g.name], [w.ergebnis, f.zeile], [w.beginn, s.handlung === "angebot" ? w.angebot : w.gespraech]],
     kurz: lead.length >= 120 ? lead : `${lead} ${f.zeile}`,

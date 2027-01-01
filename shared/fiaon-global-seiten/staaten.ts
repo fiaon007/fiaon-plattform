@@ -71,15 +71,16 @@ export const STAATEN: GlobalSeite[] = [
     pfad: "/business/florida",
     art: "staat",
     seo: {
-      titel: "Florida LLC gründen: Kosten und Schritte — FIAON Global",
-      beschreibung: `Florida LLC: ${STAAT.florida.gruendung} Gründungsgebühr, ${STAAT.florida.jahr} Annual Report bis 1. Mai, Registered Agent mit Anschrift in Florida. Mit Quellen und Stand.`,
+      // E-700 (01.01.2027): Suchwörter „firma gründen in florida“, „florida llc gründen“, „firmengründung florida“ — Titel, Hauptzeile, erster Satz.
+      titel: "Firma in Florida gründen: die Florida LLC — FIAON Global",
+      beschreibung: `Firmengründung in Florida: LLC mit ${STAAT.florida.gruendung} Gründungsgebühr, ${STAAT.florida.jahr} Annual Report bis 1. Mai, Registered Agent in Florida. Mit Quellen und Stand.`,
     },
-    stand: "2026-12-23",
+    stand: "2027-01-01", // E-700: Titel, Hauptzeile und Einleitung auf „Firma in Florida gründen“; vorher 2026-12-23
     kennung: "FG · 19",
     auge: "Wissen · Bundesstaat",
-    h1: "Florida LLC.",
-    h1b: "Für Geschäft und Termine vor Ort.",
-    lead: "Florida passt für Unternehmen, die dort tätig sind: mit Kunden, Projekten oder Terminen im Staat. Die Gebühren stehen im Gesetz, und der Annual Report hat eine feste Frist im Frühjahr. Für die Eintragung braucht Florida seit Herbst 2026 oft rund zwei Wochen; einen Express bietet der Staat nicht an.",
+    h1: "Florida LLC gründen.",
+    h1b: "Firmengründung in Florida, in sechs Schritten.",
+    lead: "Eine Firma in Florida gründen Sie als LLC, ohne Wohnsitz in den USA: Sie reichen die Articles of Organization beim Bundesstaat ein und benennen einen Registered Agent mit Anschrift in Florida. Florida passt für Unternehmen, die dort tätig sind: mit Kunden, Projekten oder Terminen im Staat. Für die Eintragung braucht Florida seit Herbst 2026 oft rund zwei Wochen; einen Express bietet der Staat nicht an.",
     ziffern: [
       { wert: STAAT.florida.gruendung, label: "Gründungsgebühr des Staats für eine LLC" },
       { wert: STAAT.florida.jahr, label: "Annual Report, 1. Januar bis 1. Mai" },
@@ -143,7 +144,7 @@ export const STAATEN: GlobalSeite[] = [
       ...FLORIDA_FRAGEN,
     ],
     paket: "global_struktur",
-    weiter: ["/business/miami", "/business/delaware", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/business/bundesstaaten", "/business/wissen/llc-name-pruefen"],
+    weiter: ["/business/us-firmengruendung", "/business/miami", "/business/delaware", "/business/wyoming", "/business/wissen/bundesstaat-waehlen", "/business/bundesstaaten", "/business/wissen/llc-name-pruefen"],
     quellen: QUELLEN_STAATEN.florida,
   },
 

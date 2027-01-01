@@ -6,6 +6,10 @@
 // einer LLC, die bei einem anderen Dienst gegründet wurde und still geworden ist.
 // Hauptsuchwort „dissolve US LLC non-resident“ (Titel, H1, Kurz, erster Absatz, erste
 // Frage; H2 „Dissolve a US LLC: the six steps“). Recherche: .arbeit/recherche/kw_en.md (5.3).
+// E-700 (01.01.2027): Gesucht wird häufiger „close us llc non resident“ und „how to close us llc
+// from abroad“ (Search Console, Dezember 2026). Hauptzeile und erster Absatz beginnen deshalb mit
+// „close“; „dissolve“ bleibt in Titel, Unterzeile, Kurz und den Fragen. Keine neue Tatsache: jeder
+// Satz des ersten Absatzes steht weiter unten mit Quelle (Kurz, sechs Schritte, Fragen).
 // Britisches Englisch, dieselben Bausteine in derselben Reihenfolge, dieselben ids
 // und dieselbe Zahl an Absätzen, Punkten, Zeilen, Spalten, Etappen, Karten, Fragen,
 // Blick-Zeilen und Ziffern; Quellen mit denselben Adressen in derselben Reihenfolge
@@ -101,13 +105,13 @@ export const SEITE: GlobalSeite = {
     titel: "Close or dissolve a US LLC as a non-resident — FIAON Global",
     beschreibung: "Dissolve or reinstate a US LLC as a non-resident: what applies in Florida, Wyoming and Delaware, the statutory deadlines and the IRS rules on Form 5472.",
   },
-  stand: "2026-12-23",
+  stand: "2027-01-01", // E-700: headline and introduction answer “close a US LLC as a non-resident”; vorher 2026-12-23
   erschienen: S,
   kennung: "FG · 50",
   auge: "Knowledge · Existing LLC",
-  h1: "Dissolve or reinstate a non-resident US LLC.",
-  h1b: "Review first, then act.",
-  lead: "This page explains how owners from Germany, Austria and Switzerland dissolve or reinstate a US LLC as non-residents. The usual cause is a missing annual report, a missing Form 5472 or the resignation of the registered agent. It sets out what applies in Florida, Wyoming and Delaware, which deadline the statute sets and which routes are open.",
+  h1: "Close a US LLC as a non-resident.",
+  h1b: "Dissolve it or reinstate it, from abroad.",
+  lead: "To close a US LLC as a non-resident, you dissolve it with the state in which it was formed, file a final return with the IRS and ask the IRS by letter to close the EIN account. All of this can be done from abroad; a trip to the United States is not necessary. Outstanding annual reports and missing Forms 5472 are caught up first, because they remain open after cancellation. If the LLC is still needed, reinstatement is the alternative: in Florida at any time, in Wyoming only in the first two years.",
   ziffern: [
     { wert: STRAFE_5472, label: "penalty the IRS may assess for each missing Form 5472, per year" },
     { wert: "2 years", label: "period for reinstatement in Wyoming" },

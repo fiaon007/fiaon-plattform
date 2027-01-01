@@ -435,7 +435,7 @@ export const WISSEN: GlobalSeite[] = [
       {
         typ: "text", id: "struktur", h2: "Die übliche Struktur: GmbH und LLC",
         absaetze: [
-          "Wer in Deutschland ein Unternehmen führt und in den USA Geschäft aufbaut, gründet in der Regel eine LLC unter der GmbH. Die GmbH ist Gesellschafterin. Die LLC schließt Verträge in den USA, führt das US-Konto und baut dort eine Zahlungshistorie auf.",
+          "Wer in Deutschland ein Unternehmen führt und eine Firma in den USA gründen will, gründet in der Regel eine LLC unter der GmbH. Die GmbH ist Gesellschafterin. Die LLC schließt Verträge in den USA, führt das US-Konto und baut dort eine Zahlungshistorie auf.",
           "So bleiben Haftung und Zahlen des US-Geschäfts getrennt. Steuerlich kommt es darauf an, wo die LLC geführt wird und wie das Finanzamt sie einordnet. Diese Fragen gehören vor der Gründung zu einem Steuerberater. Gehört eine Florida-LLC einer GmbH, gibt die GmbH in Florida zudem eine eigene Steuererklärung ab.",
         ],
       },

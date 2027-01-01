@@ -28,6 +28,7 @@ import PremiumFooter from "@/components/PremiumFooter";
 import AGBPage from "@/pages/agb";
 import { AGB_FASSUNG, type AGB_FRUEHERE_FASSUNGEN } from "@shared/fiaon-vertrag-paket";
 import { FassungenListe } from "./ArchivKopf";
+import RechtsInhalt from "@/components/site/privat/RechtsInhalt";
 
 // Der Typ verlangt für JEDE Fassung aus AGB_FRUEHERE_FASSUNGEN eine Seite — wer dort eine
 // einträgt und die Datei vergisst, bekommt einen Typfehler statt eines toten Links.
@@ -46,22 +47,23 @@ function FassungUnbekannt({ fassung }: { fassung: string }) {
     window.scrollTo(0, 0);
   }, []);
   return (
-    <div className="min-h-screen bg-white text-gray-900 antialiased" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+    <div className="rt">
       <GlassNav />
-      <div className="relative z-10 max-w-4xl mx-auto px-6 py-24">
-        <div className="fiaon-glass-panel rounded-2xl p-8" data-agb-archiv="unbekannt">
-          <h1 className="text-2xl font-semibold text-gray-900 mb-4">Diese Fassung der AGB gibt es nicht</h1>
-          <p className="text-gray-700 leading-relaxed mb-4">
+      <main className="rt-rahmen">
+        <RechtsInhalt />
+        <div className="rt-text allein" data-agb-archiv="unbekannt">
+          <h1>Diese Fassung der AGB gibt es nicht</h1>
+          <p>
             Unter fiaon.com/agb/{fassung.slice(0, 40)} steht keine Fassung unserer Allgemeinen Geschäftsbedingungen. Vielleicht ist die Adresse unvollständig oder vertippt.
           </p>
-          <p className="text-gray-700 leading-relaxed mb-4">
-            <Link href="/agb" className="text-blue-600 hover:text-blue-700 underline font-semibold">Zur aktuellen Fassung: fiaon.com/agb</Link>
+          <p>
+            <Link href="/agb">Zur aktuellen Fassung: fiaon.com/agb</Link>
           </p>
-          <p className="text-sm text-gray-600 leading-relaxed">
+          <p>
             Frühere Fassungen: <FassungenListe />
           </p>
         </div>
-      </div>
+      </main>
       <PremiumFooter />
     </div>
   );

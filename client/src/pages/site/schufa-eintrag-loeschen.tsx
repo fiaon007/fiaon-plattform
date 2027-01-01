@@ -16,6 +16,7 @@ import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { SCHUFA_EINTRAG_LOESCHEN_WOERTER } from "@/i18n/schufa-eintrag-loeschen";
 import "@/styles/ratgeber.css";
 import "@/styles/seo-seiten.css";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 export default function SchufaEintragLoeschen() {
   const t = useWoerter(SCHUFA_EINTRAG_LOESCHEN_WOERTER);
@@ -49,7 +50,7 @@ export default function SchufaEintragLoeschen() {
         krumen={[{ name: t.krume, pfad }]}
       />
       <section className="dk-hero kurz">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/akten.jpg" alt="" decoding="async" {...({ fetchpriority: "high" } as any)} /><div className="schleier" /></div>
+        <LichtBild motiv="antrag" />
         <div className="dk-rahmen">
           <span className="dk-pille">{t.pille}</span>
           <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>

@@ -3,6 +3,10 @@ import { Compass } from "lucide-react";
 import { istBusinessBereich } from "@/lib/bereich";
 import { PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { FiaonWortmarke, MARKE_NAVY } from "@/components/marke/FiaonWortmarke";
+import { Dunkel } from "@/components/site/DunkleBuehne";
+import LichtBild from "@/components/site/privat/LichtBild";
+import "@/styles/login.css";
+import "@/styles/privat-recht.css";
 
 // ═══════════════════════════════════════════════════════════════════
 // Rollenbewusste 404 (Paket N4): Statt Sackgasse zeigt die Seite je
@@ -23,31 +27,23 @@ export default function NotFound() {
   if (business) {
     // 29.10.2026 (E-461): Die Übersicht von FIAON Global ist die Startseite fiaon.com/ (und /en).
     const start = en ? "/en" : "/";
-    const NAVY = "#12284a";
     // E-509 (12.11.2026): ein Produkt statt vier Pakete — der erste Weg führt zum Konfigurator (vorher „Pakete und Preise“).
     const wege = en
       ? [{ href: "/en/business/start", label: "Start your assessment" }, { href: `${start}#gespraech`, label: "Arrange a first call" }, { href: "/en/business/faq", label: "Questions and answers" }]
       : [{ href: "/business/start", label: "Prüfung starten" }, { href: `${start}#gespraech`, label: "Erstgespräch vereinbaren" }, { href: "/business/fragen", label: "Fragen und Antworten" }];
     return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 text-center">
-          <p className="text-xl leading-none mb-5" style={{ color: MARKE_NAVY }}><FiaonWortmarke variante="global" /></p>
-          <span className="inline-flex w-12 h-12 rounded-full border border-slate-200 items-center justify-center text-slate-400 mb-4">
-            <Compass size={20} strokeWidth={1.7} />
-          </span>
-          <h1 className="text-[16px] font-bold text-slate-900 mb-1.5">{en ? "This page does not exist" : "Diese Seite existiert nicht"}</h1>
-          <p className="text-[13px] text-slate-500 leading-relaxed mb-6">
-            {en ? "The address " : "Die Adresse "}<span className="font-mono text-slate-600 break-all">{location}</span>
-            {en ? " leads nowhere — perhaps a typo or an outdated link." : " führt ins Leere — vielleicht ein Tippfehler oder ein veralteter Link."}
-          </p>
-          <a href={start} className="inline-block w-full px-5 py-3 rounded-xl text-white text-[13px] font-semibold mb-3" style={{ background: NAVY }}>
-            {en ? "Go to FIAON Global" : "Zu FIAON Global"}
-          </a>
-          <div className="flex items-center justify-center gap-3 flex-wrap">
-            {wege.map((w) => <a key={w.href} href={w.href} className="text-[12px] font-semibold text-slate-500 hover:text-slate-800">{w.label}</a>)}
+      <Dunkel seite="business" titel={en ? "Page not found — FIAON Global" : "Seite nicht gefunden — FIAON Global"} beschreibung={en ? "This page does not exist." : "Diese Seite existiert nicht."} sprache={en ? "en" : "de"}>
+        <div className="rt">
+          <div className="rt-rahmen">
+            <div className="rt-kopf">
+              <h1>{en ? "This page does not exist" : "Diese Seite existiert nicht"}</h1>
+              <p className="rt-zusatz">{en ? "The address " : "Die Adresse "}<b className="rt-fett">{location}</b>{en ? " leads nowhere – perhaps a typo or an outdated link." : " führt ins Leere – vielleicht ein Tippfehler oder ein veralteter Link."}</p>
+              <a href={start} className="rt-knopf">{en ? "Go to FIAON Global" : "Zu FIAON Global"}</a>
+              <p className="rt-wege">{wege.map((w) => <a key={w.href} href={w.href}>{w.label}</a>)}</p>
+            </div>
           </div>
         </div>
-      </div>
+      </Dunkel>
     );
   }
 
@@ -62,6 +58,31 @@ export default function NotFound() {
     : isAgent
       ? [{ href: "/agent/kalender", label: "Kalender" }, { href: "/agent/profil", label: "Profil" }, { href: "/", label: "Startseite" }]
       : [{ href: "/login", label: "Kunden-Login" }, { href: "/was-ist-fiaon", label: "Was ist FIAON?" }];
+
+  // E-699 (01.01.2027): Öffentlich steht die 404 in der Welt der Privat-Seiten — mit Kopf und Fuß, also mit allen Wegen. Vorher ein kleiner Kasten ohne Menü.
+  if (!isAdmin && !isAgent) {
+    return (
+      <Dunkel seite="kontakt" titel={en ? "Page not found" : "Seite nicht gefunden"} beschreibung={en ? "This page does not exist." : "Diese Seite existiert nicht."}>
+        <section className="dk-hero lg-hero">
+          <LichtBild motiv="tuer" />
+          <div className="dk-rahmen">
+            <div>
+              <span className="dk-pille">404</span>
+              <h1 className="dk-h1">{en ? "This page does not exist" : "Diese Seite existiert nicht"}</h1>
+              <p className="lg-fehlt">{en ? "The address " : "Die Adresse "}<b>{location}</b>{en ? " leads nowhere – perhaps a typo or an outdated link." : " führt ins Leere – vielleicht ein Tippfehler oder ein veralteter Link."}</p>
+              <div className="dk-knoepfe"><a href={en ? PRIVAT_START.en : PRIVAT_START.de} className="dk-knopf">{en ? "Go to the home page" : "Zur Startseite"}</a></div>
+              <p className="lg-wege">
+                {(en
+                  ? [{ href: "/login", label: "Customer login" }, { href: "/en/what-is-fiaon", label: "What is FIAON?" }]
+                  : [{ href: "/login", label: "Kunden-Login" }, { href: "/was-ist-fiaon", label: "Was ist FIAON?" }, { href: "/kontakt", label: "Kontakt" }]
+                ).map((s) => <Link key={s.href} href={s.href}>{s.label}</Link>)}
+              </p>
+            </div>
+          </div>
+        </section>
+      </Dunkel>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 px-4">

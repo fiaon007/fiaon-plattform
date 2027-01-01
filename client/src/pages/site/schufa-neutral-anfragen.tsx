@@ -16,6 +16,7 @@ import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { SCHUFA_NEUTRAL_WOERTER } from "@/i18n/schufa-neutral-anfragen";
 import "@/styles/ratgeber.css";
 import "@/styles/seo-seiten.css";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 const LISTE: React.CSSProperties = { margin: 0, padding: "0 0 0 18px", display: "grid", gap: 8, fontSize: 14, lineHeight: 1.6, color: "#334155" };
 
@@ -49,7 +50,7 @@ export default function SchufaNeutralAnfragen() {
       />
 
       <section className="dk-hero kurz">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/akten.jpg" alt="" decoding="async" {...({ fetchpriority: "high" } as any)} /><div className="schleier" /></div>
+        <LichtBild motiv="auskunft" />
         <div className="dk-rahmen">
           <span className="dk-pille">{t.pille}</span>
           <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>

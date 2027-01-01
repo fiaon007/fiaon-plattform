@@ -5,16 +5,13 @@
    anzufassen, legt diese Schicht unter `.antrag-dk` die Nachtblau-Bühne der
    Website darüber: gleiche Glasflächen, gleiche dünne Schrift, gleiche Knöpfe.
    Die Logik bleibt unberührt — nur das Licht ändert sich.
+   E-699 (01.01.2027): Hier steht nur noch das Umfärben der hellen Hilfsklassen. Maß, Schrift, Felder und Knöpfe: antrag-haus.css.
    ═══════════════════════════════════════════════════════════════════════════ */
-.antrag-dk{background:#0a1628 !important;color:#e5e7eb;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
-.antrag-dk .dk-grund{position:fixed;inset:0;z-index:0;background:linear-gradient(135deg,#0a1628 0%,#121a33 50%,#0b0f24 100%)}
+.antrag-dk{color:#c6d3ea;-webkit-font-smoothing:antialiased}
 
 /* ── Schrift: dünner, ruhiger ─────────────────────────────────────────────── */
 .antrag-dk .font-black,.antrag-dk .font-bold{font-weight:500}
 .antrag-dk .font-semibold{font-weight:500}
-.antrag-dk :where(h1,h2){font-weight:400;letter-spacing:-.02em}
-.antrag-dk :where(h3,h4){font-weight:500;letter-spacing:-.01em}
-.antrag-dk .fiaon-gradient-text-animated{font-weight:inherit}
 
 /* ── Flächen ───────────────────────────────────────────────────────────────── */
 .antrag-dk .bg-white,.antrag-dk .bg-white\/95,.antrag-dk .bg-white\/90,.antrag-dk .bg-white\/80,.antrag-dk .bg-white\/60,.antrag-dk .bg-white\/50,.antrag-dk .bg-white\/30{background-color:rgba(15,23,42,.62)}
@@ -24,13 +21,7 @@
 .antrag-dk .bg-gray-300,.antrag-dk .bg-gray-400{background-color:rgba(255,255,255,.18)}
 .antrag-dk .bg-red-50\/80{background-color:rgba(220,38,38,.14)}
 .antrag-dk .hover\:bg-white\/60:hover,.antrag-dk .hover\:bg-white\/80:hover{background-color:rgba(255,255,255,.08)}
-.antrag-dk .backdrop-blur-xl,.antrag-dk .backdrop-blur{backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)}
 
-.antrag-dk .fiaon-glass-panel{background:rgba(15,23,42,.55) !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 24px 60px rgba(2,6,23,.45),inset 0 1px 0 rgba(255,255,255,.08) !important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.antrag-dk .fiaon-glass-card-selected{background:rgba(37,99,235,.18) !important;border:1px solid rgba(96,165,250,.5) !important;box-shadow:0 20px 50px rgba(37,99,235,.22),inset 0 1px 0 rgba(255,255,255,.1) !important}
-.antrag-dk .fiaon-input-glass{background:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.12) !important;color:#fff !important;box-shadow:none !important}
-.antrag-dk .fiaon-input-glass:focus{border-color:#60a5fa !important;box-shadow:0 0 0 4px rgba(37,99,235,.22) !important}
-.antrag-dk [class*="shadow-["],.antrag-dk .shadow-sm,.antrag-dk .shadow-lg,.antrag-dk .shadow-xl,.antrag-dk .shadow-2xl{box-shadow:0 24px 60px rgba(2,6,23,.45)}
 
 /* ── Schriftfarben ─────────────────────────────────────────────────────────── */
 .antrag-dk .text-gray-900,.antrag-dk .text-slate-900,.antrag-dk .text-gray-800,.antrag-dk .text-slate-800{color:#f3f4f6}
@@ -58,57 +49,17 @@
 .antrag-dk input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 1000px #111a33 inset}
 
 /* ── Prüfung (Glasbühne) ───────────────────────────────────────────────────── */
-.antrag-dk .antrag-glas{background:rgba(15,23,42,.6) !important;border:1px solid rgba(255,255,255,.1) !important;color:#e5e7eb}
-.antrag-dk .antrag-panel{box-shadow:0 30px 80px rgba(2,6,23,.5),inset 0 1px 0 rgba(255,255,255,.08) !important;border:1px solid rgba(255,255,255,.1) !important}
-.antrag-dk .antrag-pruef-titel{color:#fff;font-weight:400}
-.antrag-dk .antrag-pruef-text{color:#9ca3af}
-.antrag-dk .antrag-teilschritte li{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:#e5e7eb}
-.antrag-dk .antrag-pruef-fuss{color:#6b7280}
-.antrag-dk .antrag-buehne-schatten{background:radial-gradient(ellipse,rgba(37,99,235,.4),transparent 70%)}
 
 /* ── Knöpfe ───────────────────────────────────────────────────────────────── */
-.antrag-dk .fiaon-btn-gradient{font-weight:400;letter-spacing:.01em;box-shadow:0 10px 28px rgba(37,99,235,.28),inset 0 1px 0 rgba(255,255,255,.2)}
 .antrag-dk .fiaon-btn-outline-animated{color:#e5e7eb;border-color:rgba(255,255,255,.18)}
 
 /* ── Scrollbalken & Kleinigkeiten ──────────────────────────────────────────── */
 .antrag-dk ::-webkit-scrollbar{width:8px}
 .antrag-dk ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
-.antrag-dk .shadow-inner{box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
 
 /* ── Die Kopfzeile bleibt, wie sie überall ist (helles Glas, dunkle Schrift) ── */
-.antrag-dk nav .text-gray-500,.antrag-dk nav .text-slate-500{color:#6b7280}
-.antrag-dk nav .text-gray-600{color:#4b5563}
-.antrag-dk nav .text-gray-900,.antrag-dk nav .text-gray-700,.antrag-dk nav .hover\:text-gray-900:hover{color:#111827}
-.antrag-dk nav .fiaon-glass-panel{background:rgba(255,255,255,.88) !important;border:1px solid rgba(255,255,255,.8) !important;box-shadow:0 20px 50px rgba(15,23,42,.18) !important}
-.antrag-dk nav .fiaon-btn-outline-animated{color:#1d4ed8;border-color:rgba(37,99,235,.5)}
-.antrag-dk nav .bg-white\/90{background-color:rgba(255,255,255,.92)}
-.antrag-dk nav .bg-white{background-color:#fff}
-.antrag-dk nav .border-gray-200{border-color:#e5e7eb}
-.antrag-dk nav .text-gray-400{color:#9ca3af}
 
 /* ── 23.08.2026: Knöpfe kleiner, Paket-Chip lesbar, Upgrade dezent, Adresse ── */
-.antrag-dk .antrag-weiter{box-shadow:0 8px 22px rgba(37,99,235,.28),inset 0 1px 0 rgba(255,255,255,.2)}
-.antrag-dk .antrag-zurueck{color:#9ca3af;border:1px solid rgba(255,255,255,.12);background:transparent}
-.antrag-dk .antrag-zurueck:hover{background:rgba(255,255,255,.06);color:#e5e7eb}
-.antrag-dk .antrag-paketchip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:999px;font-size:12px;font-weight:400;letter-spacing:.01em;color:#e5e7eb;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:background .25s,border-color .25s;max-width:100%}
-.antrag-dk .antrag-paketchip:hover{background:rgba(255,255,255,.1);border-color:rgba(147,197,253,.45)}
-.antrag-dk .antrag-paketchip svg{color:#93c5fd;flex:0 0 auto}
-.antrag-dk .antrag-paketchip .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.antrag-dk .antrag-paketchip .aendern{color:#93c5fd}
-.antrag-dk .antrag-paketchip .up{white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(37,99,235,.22);border:1px solid rgba(96,165,250,.4);color:#bfdbfe;font-size:11px;animation:chipAtem 4s ease-in-out infinite}
-@keyframes chipAtem{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}50%{box-shadow:0 0 0 5px rgba(37,99,235,.14)}}
-.antrag-dk .antrag-upgrade{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:6px 0 22px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(255,255,255,.03));border:1px solid rgba(96,165,250,.22);transition:border-color .3s,box-shadow .3s}
-.antrag-dk .antrag-upgrade.am-limit{border-color:rgba(96,165,250,.5);box-shadow:0 16px 40px rgba(37,99,235,.18)}
-.antrag-dk .antrag-upgrade .t{margin:0;font-size:14px;color:#f3f4f6;font-weight:400}
-.antrag-dk .antrag-upgrade .s{margin:4px 0 0;font-size:12.5px;color:#9ca3af;line-height:1.5}
-.antrag-dk .antrag-upgrade .rechts{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
-.antrag-dk .antrag-upgrade .preis{font-size:17px;color:#bfdbfe;font-weight:400;letter-spacing:-.01em}
-.antrag-dk .antrag-upgrade .preis small{font-size:11px;color:#8b95a7;margin-left:4px}
-.antrag-dk .antrag-upgrade .dk-knopf{padding:8px 14px;font-size:12.5px;min-height:0}
-.antrag-dk .antrag-upgrade-zeile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin-top:4px;padding:10px 12px;border-radius:12px;background:rgba(37,99,235,.1);border:1px solid rgba(96,165,250,.22);text-align:left;cursor:pointer;transition:background .25s,border-color .25s}
-.antrag-dk .antrag-upgrade-zeile:hover{background:rgba(37,99,235,.18);border-color:rgba(96,165,250,.45)}
-.antrag-dk .antrag-upgrade-zeile span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd}
-.antrag-dk .antrag-upgrade-zeile b{font-size:12.5px;font-weight:400;color:#e5e7eb}
 .antrag-dk .antrag-geburt{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
 .antrag-dk select{min-height:48px}
 .antrag-dk .antrag-adresse{margin-bottom:20px}
@@ -123,19 +74,11 @@
 .antrag-dk .antrag-adresse-liste li.quelle{cursor:default;font-size:10.5px;color:#6b7280;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);margin-top:4px;border-radius:0}
 .antrag-dk .antrag-adresse-link{background:none;border:0;padding:0;color:#93c5fd;font:inherit;font-size:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
 @media (max-width:640px){
-  .antrag-dk .antrag-upgrade{flex-direction:column;align-items:stretch}
-  .antrag-dk .antrag-upgrade .rechts{flex-direction:row;align-items:center;justify-content:space-between}
-  .antrag-dk .antrag-paketchip .name{max-width:120px}
   .antrag-dk .antrag-knopfzeile .antrag-weiter{flex:1}
   .antrag-dk input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),.antrag-dk select{font-size:16px}
 }
 
 /* ── 23.08.2026 (Justin): Prüfschritt heller lesbar, Aktivierungs-Hinweis lesbar ── */
-.antrag-dk .antrag-teilschritte .text b{color:#f3f4f6}
-.antrag-dk .antrag-teilschritte .text small{color:#aab4c5}
-.antrag-dk .antrag-teilschritte li{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-.antrag-dk .antrag-teilschritte li[data-zustand="wartet"]{opacity:.6}
-.antrag-dk .antrag-pruef-text{color:#cbd5e1}
 .antrag-dk .antrag-hinweisbox{background:rgba(255,255,255,.06) !important;border-color:rgba(255,255,255,.12) !important}
 .antrag-dk .antrag-hinweisbox .bg-white{background:rgba(255,255,255,.1)}
 .antrag-dk .antrag-hinweisbox .text-slate-700{color:#f3f4f6}

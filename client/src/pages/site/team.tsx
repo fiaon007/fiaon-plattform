@@ -2,7 +2,6 @@
 // 02.09.2026: zweisprachig — /team (Deutsch) und /en/team (Englisch); Texte in client/src/i18n/team.ts.
 import { Dunkel, Hero, Block, Karten, Schritte, Zwischenruf, Abschluss, Knopf } from "@/components/site/DunkleBuehne";
 import { Team, Mitarbeiter, PERSONEN, INVESTOR } from "@/components/site/Team";
-import SchichtenSzene from "@/components/home3d/SchichtenSzene";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { TEAM_WOERTER } from "@/i18n/team";
 
@@ -17,8 +16,7 @@ export default function TeamSeite() {
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf href="#kontakt">{t.kontakt}</Knopf><Knopf href={zu("/karriere")} still>{t.teilWerden}</Knopf></>}
-        szene={<SchichtenSzene namen={t.szeneNamen} className="absolute inset-0" />}
-        bild="/kino/presse.jpg"
+        bild="halle"
       />
 
       <Block pille={t.teamPille} titel={<>{t.teamH2a}<span className="dk-verlauf">{t.teamH2b}</span></>} lead={t.teamLead} mitte>
@@ -46,7 +44,7 @@ export default function TeamSeite() {
               <span className="tag">{(t.personen[p.kuerzel]?.rolle ?? p.rolle).split(" · ")[0]}</span>
               <h3 className="dk-h3">{p.name}</h3>
               <p style={{ marginTop: 10, display: "grid", gap: 4, fontSize: 14.5 }}>
-                <a href={`mailto:${p.email}`} style={{ color: "#93c5fd", textDecoration: "none" }}>{p.email}</a>
+                <a href={`mailto:${p.email}`} style={{ color: "var(--p-akzent, #1d4ed8)", textDecoration: "none" }}>{p.email}</a>
                 {p.telefon && <a href={`tel:${p.telefon.replace(/\s/g, "")}`} style={{ color: "#9ca3af", textDecoration: "none" }}>{p.telefon}</a>}
               </p>
             </div>
@@ -54,7 +52,7 @@ export default function TeamSeite() {
           <div className="dk-glas ruhig">
             <span className="tag">{t.investor}</span>
             <h3 className="dk-h3">{INVESTOR.name}</h3>
-            <p className="dk-leise" style={{ marginTop: 10, lineHeight: 1.6 }}>{INVESTOR.adresse.join(" · ")}<br /><a href={`mailto:${INVESTOR.email}`} style={{ color: "#93c5fd", textDecoration: "none" }}>{INVESTOR.email}</a></p>
+            <p className="dk-leise" style={{ marginTop: 10, lineHeight: 1.6 }}>{INVESTOR.adresse.join(" · ")}<br /><a href={`mailto:${INVESTOR.email}`} style={{ color: "var(--p-akzent, #1d4ed8)", textDecoration: "none" }}>{INVESTOR.email}</a></p>
           </div>
         </div>
         <p className="dk-leise" style={{ marginTop: 20 }}>{t.fussZeile}</p>

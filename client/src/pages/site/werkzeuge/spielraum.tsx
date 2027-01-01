@@ -12,6 +12,7 @@ import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { WZ_SPIELRAUM_WOERTER } from "@/i18n/wz-spielraum";
 import "@/styles/ratgeber.css";
 import { betragEingabe } from "@/lib/zahl-eingabe";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 /** Zahl aus Eingabe — deutsch wie englisch, EINE Quelle (client/src/lib/zahl-eingabe.ts). */
 const z = (s: string) => { const n = betragEingabe(s); return Number.isFinite(n) ? n : 0; };
@@ -41,7 +42,7 @@ export default function Spielraum() {
     <Dunkel seite="ratgeber" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <SeoDaten pfad={pfad} titel={t.metaTitel} beschreibung={t.metaBeschreibung} />
       <section className="dk-hero kurz">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/akten.jpg" alt="" decoding="async" /><div className="schleier" /></div>
+        <LichtBild motiv="rechner" />
         <div className="dk-rahmen">
           <span className="dk-pille">{t.pille}</span>
           <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>

@@ -96,15 +96,17 @@ export function begriffeVerlinken(text: string, stand: BegriffStand): Textteil[]
     if (stand.anzahl >= BEGRIFFE_JE_SEITE) break;
     if (stand.vergeben.has(pfad) || pfad === stand.eigenePfad || !stand.gibtEs(pfad)) continue;
     // Ganzes Wort, kein Bindestrich-Anschluss („EIN-Antrag“ zählt, „VEREIN“ nicht); englische Begriffe ohne Rücksicht auf den ersten Großbuchstaben.
-    const muster = new RegExp(`(?<![\\p{L}\\p{N}-])${stand.sprache === "en" && /^[a-z]/.test(wort) ? `[${wort[0]}${wort[0].toUpperCase()}]${esc(wort.slice(1))}` : esc(wort)}(?![\\p{L}\\p{N}])`, "gu");
+    const muster = new RegExp(`(^|[^\\p{L}\\p{N}-])(${stand.sprache === "en" && /^[a-z]/.test(wort) ? `[${wort[0]}${wort[0].toUpperCase()}]${esc(wort.slice(1))}` : esc(wort)})(?![\\p{L}\\p{N}])`, "gu");
     // Der erste Treffer, dessen Satz nicht unter „ausser“ fällt (Satz = vom letzten Punkt davor bis zum nächsten danach).
-    const treffer = (t: string): RegExpExecArray | null => {
+    // Das Zeichen vor dem Wort wird mitgelesen und abgezogen, denn Safari vor 16.4 kennt keinen Rückblick (fiaon-saetze-teilen.ts).
+    const treffer = (t: string): { ab: number; wort: string } | null => {
       muster.lastIndex = 0;
       for (let m = muster.exec(t); m; m = muster.exec(t)) {
-        if (!ausser) return m;
-        const von = t.lastIndexOf(". ", m.index) + 1;
-        const bis = t.indexOf(". ", m.index + m[0].length);
-        if (!ausser.test(t.slice(von, bis < 0 ? t.length : bis))) return m;
+        const fund = { ab: m.index + m[1].length, wort: m[2] };
+        if (!ausser) return fund;
+        const von = t.lastIndexOf(". ", fund.ab) + 1;
+        const bis = t.indexOf(". ", fund.ab + fund.wort.length);
+        if (!ausser.test(t.slice(von, bis < 0 ? t.length : bis))) return fund;
       }
       return null;
     };
@@ -115,9 +117,9 @@ export function begriffeVerlinken(text: string, stand: BegriffStand): Textteil[]
       const m = treffer(t);
       if (!m) { neu.push(t); continue; }
       gefunden = true;
-      if (m.index > 0) neu.push(t.slice(0, m.index));
-      neu.push({ text: m[0], pfad });
-      if (m.index + m[0].length < t.length) neu.push(t.slice(m.index + m[0].length));
+      if (m.ab > 0) neu.push(t.slice(0, m.ab));
+      neu.push({ text: m.wort, pfad });
+      if (m.ab + m.wort.length < t.length) neu.push(t.slice(m.ab + m.wort.length));
     }
     if (gefunden) { stand.vergeben.add(pfad); stand.anzahl++; teile = neu; }
   }

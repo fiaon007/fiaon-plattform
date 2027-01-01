@@ -36,6 +36,7 @@
 // der zurückgeholten Abschnitte in i18n/global.ts (GLOBAL_START_WOERTER). Jeder Betrag aus SAETZE_BETRAEGE.
 // Bis E-542 stand hier die Glas-Bühne (HeroGlas, E-442) mit dem Honorar als Blickfang im ersten Bild.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachSatzzeichen } from "@shared/fiaon-saetze-teilen";
 import { Suspense, lazy, memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { Dunkel, Fragen } from "@/components/site/DunkleBuehne";
 import GlobalGespraech from "@/components/site/GlobalGespraech";
@@ -104,7 +105,7 @@ function WendePlatzhalter() {
   return useHaus() ? <div className="hs-halt">{karte}</div> : karte;
 }
 /** Die Sätze eines Textes (getrennt an „Punkt Leerzeichen“) — die Unterzeile des Heros steht am Rechner Satz für Satz. */
-const saetzeVon = (text: string): string[] => text.split(/(?<=[.!?])\s+/);
+const saetzeVon = nachSatzzeichen;
 
 function Winkel({ offen }: { offen: boolean }) {
   return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: offen ? "rotate(180deg)" : undefined, transition: "transform var(--hs-winkel, .25s)" }}><path d="m6 9 6 6 6-6" /></svg>;

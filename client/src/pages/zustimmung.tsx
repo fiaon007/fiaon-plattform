@@ -2,6 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useRoute } from "wouter";
 import GlassNav from "@/components/GlassNav";
 import PremiumFooter from "@/components/PremiumFooter";
+import { useDokument } from "@/components/site/privat/rollen";
+import { feinstrich } from "@/lib/feinstrich";
+// E-699 (01.01.2027): dasselbe ruhige Blatt wie AGB, Widerruf und „Vertrag bestätigen“.
+import "@/styles/global-tokens.css";
+import "@/styles/global-ueberfahrt-schrift.css";
+import "@/styles/privat-recht.css";
 import { Bestelluebersicht } from "@/components/antrag/Bestelluebersicht";
 import { KNOPF_ZAHLUNGSPFLICHTIG, paketKeyAusName, istUebersichtPaket, bestellUebersicht, euro, HAKEN_VERTRAG_TITEL, HAKEN_VERTRAG_TEXT } from "@/components/antrag/bestelluebersicht-daten";
 
@@ -66,6 +72,7 @@ const TITEL: Record<string, string> = {
 export default function ZustimmungPage() {
   const [, params] = useRoute("/zustimmung/:token");
   const token = params?.token || "";
+  useDokument(true);
 
   const [lage, setLage] = useState<Lage | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -94,6 +101,8 @@ export default function ZustimmungPage() {
   }, [token]);
 
   useEffect(() => { void laden(); }, [laden]);
+  // E-699: Der Dank steht oben, der Knopf unten — ohne den Sprung sah der Kunde am Telefon nach dem Klick nur den Fuß.
+  useEffect(() => { if (fertig) window.scrollTo(0, 0); }, [fertig]);
 
   // ── E-244 (26.09.2026): HOLT DIESE SEITE DEN VERTRAG EIN, IST DER KLICK ZAHLUNGSPFLICHTIG ──
   // § 312j Abs. 3 BGB: Der Knopf heißt dann „Zahlungspflichtig annehmen", und darüber steht die
@@ -143,23 +152,24 @@ export default function ZustimmungPage() {
   };
 
   const rahmen = (inhalt: React.ReactNode) => (
-    <div className="min-h-screen bg-white">
+    <div className="rt">
       <GlassNav />
-      <main className="max-w-[640px] mx-auto px-5 pt-28 pb-20">{inhalt}</main>
+      <main className="rt-rahmen">{inhalt}</main>
       <PremiumFooter />
     </div>
   );
+  const vorgang = lage?.paket ? <p className="rt-zusatz klein">Vorgang {lage.ref} · {lage.paket}</p> : null;
 
   if (laedt) {
-    return rahmen(<p className="text-[15px] text-slate-500">Einen Moment …</p>);
+    return rahmen(<p className="rt-zusatz" role="status">Einen Moment …</p>);
   }
 
   if (fehler && !lage) {
     return rahmen(
-      <>
-        <h1 className="text-[26px] font-bold text-slate-900 mb-3">Das hat nicht geklappt</h1>
-        <p className="text-[15px] leading-relaxed text-slate-600">{fehler}</p>
-      </>,
+      <div className="rt-kopf">
+        <h1>Das hat nicht geklappt</h1>
+        <p className="rt-zusatz">{feinstrich(fehler)}</p>
+      </div>,
     );
   }
 
@@ -171,128 +181,98 @@ export default function ZustimmungPage() {
   if (fertig && vertragGeschlossen) {
     const u = bestellUebersicht(vertragGeschlossen);
     return rahmen(
-      <>
-        <h1 className="text-[26px] font-bold text-slate-900 mb-3">Danke — Ihr Vertrag ist geschlossen</h1>
-        <p className="text-[15px] leading-relaxed text-slate-600">
+      <div className="rt-kopf" role="status">
+        <h1>Danke – Ihr Vertrag ist geschlossen</h1>
+        <p className="rt-zusatz">
           Ihre Annahme ist gespeichert. Die erste Monatsrate{u ? ` (${euro(u.rateCents)})` : ""} ist mit
           dem Vertragsschluss fällig. Die Zahlungsdaten erhalten Sie per E-Mail von uns; liegen sie
           Ihnen schon vor, gelten diese.
         </p>
-        {lage?.paket && (
-          <p className="mt-4 text-[13.5px] text-slate-500">
-            Vorgang {lage.ref} · {lage.paket}
-          </p>
-        )}
-        <p className="mt-4 text-[13px]">
-          <a href="/agb" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline underline-offset-2">AGB</a>
-          {" · "}
-          <a href="/widerrufsbelehrung" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline underline-offset-2">Widerrufsbelehrung</a>
+        {vorgang}
+        <p className="rt-wege">
+          <a href="/agb" target="_blank" rel="noopener noreferrer">AGB</a>
+          <a href="/widerrufsbelehrung" target="_blank" rel="noopener noreferrer">Widerrufsbelehrung</a>
         </p>
-      </>,
+      </div>,
     );
   }
 
   if (fertig) {
     return rahmen(
-      <>
-        <h1 className="text-[26px] font-bold text-slate-900 mb-3">{vertragBleibtOffen ? "Danke — gespeichert" : "Danke — alles bestätigt"}</h1>
+      <div className="rt-kopf" role="status">
+        <h1>{vertragBleibtOffen ? "Danke – gespeichert" : "Danke – alles bestätigt"}</h1>
         {vertragBleibtOffen ? (
-          <p className="text-[15px] leading-relaxed text-slate-600">
+          <p className="rt-zusatz rt-text">
             Ihre Bestätigung ist gespeichert. Für die Annahme Ihres Vertrages wenden Sie sich bitte an
             Ihren Ansprechpartner oder an{" "}
-            <a href="mailto:support@fiaon.com" className="text-blue-700 underline underline-offset-2">support@fiaon.com</a>.
+            <a href="mailto:support@fiaon.com">support@fiaon.com</a>.
           </p>
         ) : (
-          <p className="text-[15px] leading-relaxed text-slate-600">
+          <p className="rt-zusatz">
             Ihre Bestätigung ist gespeichert. Sie müssen nichts weiter tun; Ihr
             Ansprechpartner meldet sich, wenn noch etwas offen ist.
           </p>
         )}
-        {lage?.paket && (
-          <p className="mt-4 text-[13.5px] text-slate-500">
-            Vorgang {lage.ref} · {lage.paket}
-          </p>
-        )}
-      </>,
+        {vorgang}
+      </div>,
     );
   }
 
   return rahmen(
     <>
-      <h1 className="text-[26px] font-bold text-slate-900 mb-2">
-        {lage?.name ? `Guten Tag ${lage.name},` : "Guten Tag,"}
-      </h1>
-      <p className="text-[15px] leading-relaxed text-slate-600 mb-6">
-        für Ihren Vertrag fehlt noch Ihre Bestätigung. Das dauert zwei Klicks —
-        und niemand außer Ihnen darf sie geben.
-      </p>
-
-      {lage?.paket && (
-        <p className="text-[13.5px] text-slate-500 mb-6">
-          Vorgang {lage.ref} · {lage.paket}
+      <div className="rt-kopf">
+        <h1>{lage?.name ? `Guten Tag ${lage.name},` : "Guten Tag,"}</h1>
+        <p className="rt-zusatz">
+          für Ihren Vertrag fehlt noch Ihre Bestätigung. Das dauert zwei Klicks –
+          und niemand außer Ihnen darf sie geben.
         </p>
-      )}
+        {vorgang}
+      </div>
 
-      <div className="space-y-3">
+      <section className="rt-formular">
         {formSpalten.map((s) => (
-          <label key={s}
-                 className="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:border-slate-300 transition-colors"
-                 style={{ minHeight: 44 }}>
-            <input type="checkbox" checked={!!gesetzt[s]}
-                   onChange={(e) => setGesetzt((v) => ({ ...v, [s]: e.target.checked }))}
-                   className="mt-1 w-5 h-5 shrink-0 accent-[#2563eb]" />
+          <label key={s} className="rt-haken gross">
+            <input type="checkbox" checked={!!gesetzt[s]} onChange={(e) => setGesetzt((v) => ({ ...v, [s]: e.target.checked }))} />
             <span>
-              <span className="block text-[14.5px] font-semibold text-slate-900">
-                {TITEL[s] ?? s}
-              </span>
-              <span className="block text-[13.5px] leading-relaxed text-slate-600 mt-0.5">
-                {ERLAEUTERUNG[s] ?? "Ich stimme zu."}
-              </span>
+              <b>{TITEL[s] ?? s}</b>
+              {ERLAEUTERUNG[s] ?? "Ich stimme zu."}
             </span>
           </label>
         ))}
-      </div>
 
-      {holtVertrag && vertragsPaket && <Bestelluebersicht packKey={vertragsPaket} className="mt-6" />}
+        {holtVertrag && vertragsPaket && <Bestelluebersicht packKey={vertragsPaket} />}
 
-      {/* E-244: Vertrag offen, aber hier nicht annehmbar (kein erkanntes Paket / Server ohne Fassung). */}
-      {vertragOffen && !vertragMoeglich && (
-        <p data-vertrag-spaeter className="mt-6 p-4 rounded-2xl border border-slate-200 bg-slate-50 text-[13.5px] leading-relaxed text-slate-600">
-          Die Annahme Ihres Vertrages ist über diesen Link gerade nicht möglich, weil Paket und Preis
-          hier noch nicht feststehen. Bitte wenden Sie sich an Ihren Ansprechpartner oder an{" "}
-          <a href="mailto:support@fiaon.com" className="text-blue-700 underline underline-offset-2">support@fiaon.com</a>.
+        {/* E-244: Vertrag offen, aber hier nicht annehmbar (kein erkanntes Paket / Server ohne Fassung). */}
+        {vertragOffen && !vertragMoeglich && (
+          <p data-vertrag-spaeter className="rt-vermerk rt-text">
+            Die Annahme Ihres Vertrages ist über diesen Link gerade nicht möglich, weil Paket und Preis
+            hier noch nicht feststehen. Bitte wenden Sie sich an Ihren Ansprechpartner oder an{" "}
+            <a href="mailto:support@fiaon.com">support@fiaon.com</a>.
+          </p>
+        )}
+
+        {/* Der Grund steht als TEXT am Knopf, nicht in einem Tooltip: Auf dem
+            Telefon sieht einen Tooltip niemand. */}
+        {fehler && <p role="alert" className="rt-fehler">{feinstrich(fehler)}</p>}
+
+        {formSpalten.length > 0 && (
+          <div>
+            <button type="button" disabled={!alleGesetzt || sendet} onClick={() => void bestaetigen()} className="rt-knopf breit">
+              {sendet ? "Wird gespeichert …" : holtVertrag ? KNOPF_ZAHLUNGSPFLICHTIG : "Verbindlich bestätigen"}
+            </button>
+            {!alleGesetzt && (
+              <p className="klein">
+                {holtVertrag ? "Bitte allen Punkten zustimmen – sonst kommt der Vertrag nicht zustande." : "Bitte allen Punkten zustimmen."}
+              </p>
+            )}
+          </div>
+        )}
+
+        <p className="klein">
+          Wir halten Zeitpunkt und Gerät fest, mit dem Sie bestätigt haben. Das ist
+          der Nachweis, dass die Erklärung von Ihnen kommt – und nicht von uns.
         </p>
-      )}
-
-      {/* Der Grund steht als TEXT am Knopf, nicht in einem Tooltip: Auf dem
-          Telefon sieht einen Tooltip niemand. */}
-      {fehler && (
-        <p role="alert" className="mt-4 text-[13.5px] font-semibold text-red-600">{fehler}</p>
-      )}
-
-      {formSpalten.length > 0 && <>
-      <button type="button" disabled={!alleGesetzt || sendet}
-              onClick={() => void bestaetigen()}
-              className="mt-6 w-full px-5 py-3.5 rounded-2xl text-[15px] font-bold text-white transition-colors"
-              style={{
-                minHeight: 48,
-                background: !alleGesetzt || sendet ? "#cbd5e1" : "#2563eb",
-                cursor: !alleGesetzt || sendet ? "not-allowed" : "pointer",
-              }}>
-        {sendet ? "Wird gespeichert …" : holtVertrag ? KNOPF_ZAHLUNGSPFLICHTIG : "Verbindlich bestätigen"}
-      </button>
-
-      {!alleGesetzt && (
-        <p className="mt-2.5 text-[13px] text-slate-500">
-          {holtVertrag ? "Bitte allen Punkten zustimmen — sonst kommt der Vertrag nicht zustande." : "Bitte allen Punkten zustimmen."}
-        </p>
-      )}
-      </>}
-
-      <p className="mt-6 text-[12.5px] leading-relaxed text-slate-400">
-        Wir halten Zeitpunkt und Gerät fest, mit dem Sie bestätigt haben. Das ist
-        der Nachweis, dass die Erklärung von Ihnen kommt — und nicht von uns.
-      </p>
+      </section>
     </>,
   );
 }

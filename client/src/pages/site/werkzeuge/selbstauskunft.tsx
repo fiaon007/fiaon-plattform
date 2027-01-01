@@ -88,7 +88,7 @@ ${f.name || "[Name]"}`, [f, a, heute, ch]);
   return (
     <Dunkel seite="ratgeber" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <SeoDaten pfad={pfad} titel={t.metaTitel} beschreibung={t.metaBeschreibung} />
-      <Hero bild="/kino/akten.jpg" pille={t.pille} titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
+      <Hero bild="auskunft-klar" pille={t.pille} titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
             lead={t.lead}
             knoepfe={<><Knopf href="#generator">{t.briefErstellen}</Knopf><Knopf href={zu("/bonitaetsauskunft-beantragen")} still>{t.soFunktioniert}</Knopf></>} />
       <Licht>

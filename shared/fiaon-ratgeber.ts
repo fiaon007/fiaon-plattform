@@ -28,6 +28,7 @@
 // TAGESARTIKEL_BEREICHE (Business). Die Privat-Artikel bleiben online: Seiten,
 // Sitemap und Links lesen weiter BEREICHE — diese Liste bleibt, wie sie ist.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachSatzUndZeile } from "./fiaon-saetze-teilen";
 import { portraitUrl } from "./fiaon-portraits";
 import { worthygiene } from "./fiaon-onboarding-agenda";
 import { wandPruefen } from "./fiaon-wortverbote";
@@ -269,7 +270,7 @@ const BESTE = /\b(der|die|das|den|dem)\s+beste[nm]?\b/i;
 function werbewort(text: string): string | null {
   const m = text.match(WERBEWORTE);
   if (m) return m[0];
-  for (const satz of text.split(/(?<=[.!?])\s+|\n+/)) {
+  for (const satz of nachSatzUndZeile(text)) {
     if (!/FIAON/.test(satz)) continue;
     const b = satz.match(BESTE);
     if (b) return b[0];

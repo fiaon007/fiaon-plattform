@@ -25,6 +25,7 @@ import {
 } from "@shared/fiaon-auskunft";
 import { auskunftLeistungszeit } from "@shared/fiaon-auskunft-widerruf";
 import { BX_INKLUSIVE_NEU } from "@/i18n/bonitaetsauskunft-familie";
+import { feinstrichIn } from "@/lib/feinstrich";
 
 const de = {
   metaTitel: "Bonitätsauskunft beantragen oder Bonitätsauswertung?",
@@ -212,4 +213,4 @@ const en: typeof de = {
   familieSatz: "",
   familieLinks: [],
 };
-export const BONITAETSAUSKUNFT_WOERTER = { de, en };
+export const BONITAETSAUSKUNFT_WOERTER = feinstrichIn({ de, en });

@@ -8,11 +8,16 @@
 //   · abschluss    — unterschreiben + „Zahlungspflichtig annehmen“ (wortgleich /antrag-neu)
 //   · bestaetigung — bestehender Vertrag + „Zahlungspflichtig bestellen“ (EuGH C-400/22, Entwurf LEXR)
 // Server: server/lib/fiaon-vertrag-bestaetigen.ts.
+// E-699 (01.01.2027): helles Blatt wie die Rechtsseiten (styles/privat-recht.css, Abschnitt „Vertrag annehmen“); Wortlaut und Ablauf unverändert.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "wouter";
 import GlassNav from "@/components/GlassNav";
 import PremiumFooter from "@/components/PremiumFooter";
+import { useDokument } from "@/components/site/privat/rollen";
+import "@/styles/global-tokens.css";
+import "@/styles/global-ueberfahrt-schrift.css";
+import "@/styles/privat-recht.css";
 
 interface Stand {
   ok: boolean; grund?: "unbekannt" | "fertig" | "beendet" | "kein_paket"; error?: string;
@@ -48,16 +53,16 @@ function Unterschrift({ name, onPng }: { name: string; onPng: (png: { daten: str
   };
   return (
     <div>
-      <div className="rounded-xl border border-slate-300 bg-white" style={{ height: 150, touchAction: "none" }}>
+      <div className="rt-unterschrift">
         <canvas ref={cv} style={{ width: "100%", height: "100%", display: "block" }} aria-label="Unterschriftsfeld" role="img"
           onPointerDown={(e) => { const v = vorbereiten(); if (!v) return; zieht.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); const p = pos(e); v.g.beginPath(); v.g.moveTo(p.x, p.y); }}
           onPointerMove={(e) => { if (!zieht.current) return; const g = cv.current!.getContext("2d")!; const p = pos(e); g.lineTo(p.x, p.y); g.stroke(); punkte.current++; }}
           onPointerUp={() => { zieht.current = false; if (punkte.current > 8) onPng({ daten: cv.current!.toDataURL("image/png"), getippt: false }); }}
           onPointerCancel={() => { zieht.current = false; }} />
       </div>
-      <div className="mt-2 flex flex-wrap gap-4 text-[13px]">
-        <button type="button" className="text-blue-700 underline underline-offset-2" onClick={tippen}>Mit meinem Namen unterschreiben</button>
-        <button type="button" className="text-slate-600 underline underline-offset-2" onClick={leeren}>Neu unterschreiben</button>
+      <div className="rt-wege">
+        <button type="button" className="rt-leise" onClick={tippen}>Mit meinem Namen unterschreiben</button>
+        <button type="button" className="rt-leise" onClick={leeren}>Neu unterschreiben</button>
       </div>
     </div>
   );
@@ -65,6 +70,7 @@ function Unterschrift({ name, onPng }: { name: string; onPng: (png: { daten: str
 
 export default function VertragBestaetigenPage() {
   const { token = "" } = useParams<{ token: string }>();
+  useDokument(true);
   const [stand, setStand] = useState<Stand | null>(null);
   const [limit, setLimit] = useState<number>(0);
   const [agb, setAgb] = useState(false);
@@ -79,7 +85,7 @@ export default function VertragBestaetigenPage() {
   useEffect(() => { if (fertig) window.scrollTo(0, 0); }, [fertig]);
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = "Ihr Vertrag — FIAON";
+    document.title = "Ihr Vertrag – FIAON";
     fetch(`/api/fiaon/vertrag-bestaetigen/${encodeURIComponent(token)}/stand`).then((r) => r.json()).then((s: Stand) => {
       setStand(s);
       if (s.limitVorschlag) setLimit(s.limitVorschlag);
@@ -115,19 +121,19 @@ export default function VertragBestaetigenPage() {
   }
 
   const rahmen = (inhalt: React.ReactNode) => (
-    <div className="min-h-screen bg-white text-gray-900 antialiased" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+    <div className="rt">
       <GlassNav />
-      <main className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 py-20 sm:py-24">{inhalt}</main>
+      <main className="rt-rahmen vertrag">{inhalt}</main>
       <PremiumFooter />
     </div>
   );
 
-  if (!stand) return rahmen(<p className="text-slate-500">Ihr Vertrag wird geladen …</p>);
+  if (!stand) return rahmen(<p className="rt-zusatz">Ihr Vertrag wird geladen …</p>);
   if (fertig || stand.grund === "fertig") {
     return rahmen(
-      <section className="fiaon-glass-panel rounded-2xl p-6 sm:p-8" data-vertrag="fertig">
-        <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 mb-3">Vielen Dank — Ihr Vertrag ist gespeichert</h1>
-        <p className="text-slate-700 leading-relaxed">
+      <section className="rt-kopf" data-vertrag="fertig">
+        <h1>Vielen Dank – Ihr Vertrag ist gespeichert</h1>
+        <p className="rt-zusatz">
           {fertig ? `Gespeichert am ${tag(fertig)}.` : `Schon erledigt am ${tag(stand.angenommenAm)}.`} Ihren Vertrag mit Leistungsbeschreibung und
           Widerrufsbelehrung bekommen Sie per E-Mail als PDF. Sie finden ihn außerdem in Ihrem Kundenbereich.
         </p>
@@ -136,9 +142,9 @@ export default function VertragBestaetigenPage() {
   }
   if (!stand.ok) {
     return rahmen(
-      <section className="fiaon-glass-panel rounded-2xl p-6 sm:p-8" data-vertrag="fehler">
-        <h1 className="text-2xl font-semibold text-slate-900 mb-3">{stand.grund === "beendet" ? "Dieser Vertrag ist beendet" : "Dieser Link passt nicht"}</h1>
-        <p className="text-slate-700 leading-relaxed">{stand.grund === "beendet" ? "Es gibt nichts mehr zu bestätigen." : (stand.error || "Bitte schreiben Sie uns an support@fiaon.com — wir schicken Ihnen einen neuen Link.")}</p>
+      <section className="rt-kopf" data-vertrag="fehler">
+        <h1>{stand.grund === "beendet" ? "Dieser Vertrag ist beendet" : "Dieser Link passt nicht"}</h1>
+        <p className="rt-zusatz">{stand.grund === "beendet" ? "Es gibt nichts mehr zu bestätigen." : (stand.error || "Bitte schreiben Sie uns an support@fiaon.com – wir schicken Ihnen einen neuen Link.")}</p>
       </section>,
     );
   }
@@ -147,59 +153,58 @@ export default function VertragBestaetigenPage() {
   const best = stand.modus === "bestaetigung";
   return rahmen(
     <>
-      <div className="mb-6">
-        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">{best ? "Ihr Vertrag – bitte bestätigen" : "Ihr Vertrag"}</h1>
-        <p className="text-slate-600 leading-relaxed">
+      <div className="rt-kopf">
+        <h1>{best ? "Ihr Vertrag – bitte bestätigen" : "Ihr Vertrag"}</h1>
+        <p className="rt-zusatz">
           {best
             ? `Guten Tag ${stand.name}, Sie haben am ${tag(stand.bestelltAm)} das Paket ${p.name} bestellt. Hier ist Ihr Vertrag vollständig. An Paket, Rate und Laufzeit ändert sich nichts.`
             : `Guten Tag ${stand.name}, für Sie ist das Paket ${p.name} angelegt. Bitte lesen Sie Ihren Vertrag und nehmen Sie ihn mit Ihrer Unterschrift an.`}
         </p>
       </div>
-      <section className="fiaon-glass-panel rounded-2xl p-6 sm:p-8" data-vertrag="formular">
+      <section className="rt-formular" data-vertrag="formular">
         {/* Die Übersicht direkt über dem Knopf (§ 312j Abs. 2 BGB) */}
-        <h2 className="text-[13px] font-semibold text-slate-500 uppercase tracking-wider mb-3">Ihre Bestellung</h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14.5px] mb-4">
-          <dt className="text-slate-500">Paket</dt><dd className="font-semibold">{p.name}</dd>
-          <dt className="text-slate-500">Monatlicher Betrag</dt><dd className="font-semibold">{eur(p.rateCents)}</dd>
-          <dt className="text-slate-500">Laufzeit</dt><dd>12 Monate, zusammen {eur(p.gesamtCents)}; danach monatlich kündbar</dd>
-          <dt className="text-slate-500">Zahlung</dt><dd>Überweisung, monatlich im Voraus</dd>
+        <h2>Ihre Bestellung</h2>
+        <dl className="rt-posten">
+          <div><dt>Paket</dt><dd>{p.name}</dd></div>
+          <div><dt>Monatlicher Betrag</dt><dd>{eur(p.rateCents)}</dd></div>
+          <div><dt>Laufzeit</dt><dd>12 Monate, zusammen {eur(p.gesamtCents)}; danach monatlich kündbar</dd></div>
+          <div><dt>Zahlung</dt><dd>Überweisung, monatlich im Voraus</dd></div>
         </dl>
-        <label htmlFor="vb-limit" className="block text-[12px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Ihr Ziel-Limit (Ihre Angabe)</label>
-        <select id="vb-limit" value={limit} onChange={(e) => setLimit(Number(e.target.value))}
-          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] mb-4">
+        <label htmlFor="vb-limit" className="rt-etikett">Ihr Ziel-Limit (Ihre Angabe)</label>
+        <select id="vb-limit" value={limit} onChange={(e) => setLimit(Number(e.target.value))} className="rt-auswahl">
           {p.limits.map((l) => <option key={l} value={l}>{eur(l * 100)}</option>)}
         </select>
-        <p className="text-[13px] text-slate-600 mb-4">
-          <button type="button" className="text-blue-700 underline underline-offset-2" onClick={() => setVertragOffen(!vertragOffen)}>{vertragOffen ? "Vertrag ausblenden" : "Vollständigen Vertrag lesen"}</button>
-          {" · "}<a href={`/agb/${stand.fassungen!.agb}`} target="_blank" rel="noopener" className="text-blue-700 underline underline-offset-2">AGB</a>
-          {" · "}<a href="/widerrufsbelehrung" target="_blank" rel="noopener" className="text-blue-700 underline underline-offset-2">Widerrufsbelehrung</a>
+        <p className="rt-wege">
+          <button type="button" className="rt-leise" aria-expanded={vertragOffen} onClick={() => setVertragOffen(!vertragOffen)}>{vertragOffen ? "Vertrag ausblenden" : "Vollständigen Vertrag lesen"}</button>
+          <a href={`/agb/${stand.fassungen!.agb}`} target="_blank" rel="noopener">AGB</a>
+          <a href="/widerrufsbelehrung" target="_blank" rel="noopener">Widerrufsbelehrung</a>
         </p>
         {vertragOffen ? (
-          <div className="mb-5 max-h-[420px] overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-[13px] leading-relaxed text-slate-800" data-vertrag="text">
+          <div className="rt-vertragstext" data-vertrag="text" tabIndex={0}>
             {vertrag ? <div dangerouslySetInnerHTML={{ __html: vertrag }} /> : "Der Vertrag wird geladen …"}
           </div>
         ) : null}
-        <label className="flex gap-3 items-start mb-3 text-[14px] text-slate-700 cursor-pointer">
-          <input type="checkbox" className="mt-1 h-4 w-4" checked={agb} onChange={(e) => setAgb(e.target.checked)} />
+        <label className="rt-haken">
+          <input type="checkbox" checked={agb} onChange={(e) => setAgb(e.target.checked)} />
           <span>{stand.haken!.agb}</span>
         </label>
-        <label className="flex gap-3 items-start mb-5 text-[13px] text-slate-600 cursor-pointer">
-          <input type="checkbox" className="mt-1 h-4 w-4" checked={sofort} onChange={(e) => setSofort(e.target.checked)} />
+        <label className="rt-haken">
+          <input type="checkbox" checked={sofort} onChange={(e) => setSofort(e.target.checked)} />
           <span>{stand.haken!.sofort} <i>(freiwillig)</i></span>
         </label>
         {!best ? (
-          <div className="mb-5">
-            <div className="text-[12px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Ihre Unterschrift</div>
+          <div>
+            <div className="rt-etikett">Ihre Unterschrift</div>
             <Unterschrift name={stand.name ?? ""} onPng={setPng} />
           </div>
         ) : null}
-        {fehler ? <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-[13.5px] font-medium text-red-700">{fehler}</p> : null}
+        {fehler ? <p role="alert" className="rt-fehler">{fehler}</p> : null}
         <button type="button" disabled={laeuft} onClick={() => void annehmen()}
-          className="fiaon-btn-gradient w-full rounded-full px-6 py-3.5 text-[15px] font-semibold text-white disabled:opacity-60" style={{ minHeight: 48 }}>
+          className="rt-knopf breit">
           {laeuft ? "Wird gespeichert …" : stand.knopf}
         </button>
-        <p className="mt-3 text-[12.5px] text-slate-500 leading-relaxed">
-          {eur(p.rateCents)} im Monat für 12 Monate (zusammen {eur(p.gesamtCents)}). Bereits gezahlte Beträge zählen mit. Als Verbraucher können Sie den Vertrag binnen vierzehn Tagen widerrufen; Einzelheiten stehen in der Widerrufsbelehrung. Vertrag, Bestätigung und Widerrufsbelehrung kommen sofort per E-Mail.
+        <p className="klein">
+          {eur(p.rateCents)} im Monat für 12 Monate (zusammen {eur(p.gesamtCents)}). Bereits gezahlte Beträge zählen mit. Als Verbraucher können Sie den Vertrag binnen vierzehn Tagen widerrufen; Einzelheiten stehen in der Widerrufsbelehrung. Vertrag, Bestätigung und Widerrufsbelehrung kommen sofort per <span className="nummer">E-Mail</span>.
         </p>
       </section>
     </>,

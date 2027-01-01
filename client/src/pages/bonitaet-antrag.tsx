@@ -46,8 +46,12 @@
 // /bonitaetsauskunft — oben der Rückweg dorthin und der Weg in vier Schritten
 // (Schritt 1 „Bestellen" ist hier), unten Verweise auf Fragen, Ablauf und
 // Handlungsplan. NUR Optik: Prüfung, Bestellung, Zustimmungen und Preislogik
-// sind unverändert. Die Bausteine der Familie (bausteine.tsx) werden hier
-// bewusst NICHT geladen — sie ziehen die dunkle Bühne samt three.js mit.
+// sind unverändert. E-699 (01.01.2027): dieselbe Hülle wie die Familie (Dunkel,
+// Licht): dunkler Kopf mit dem Kontoauszug im Licht, darunter das Formular offen
+// unter Haarlinien und rechts der Bestellzettel. Vorher: Verlaufs-Schrift, zwei
+// Nebel, sieben Kästen, eine Navy-Tafel. Wortlaut, Felder und Ablauf unverändert.
+// Was beim Bestellen als Zustimmung mitreist, steht Zeichen für Zeichen aus T da;
+// alles andere zeigt W (derselbe Text mit kurzem Gedankenstrich).
 //
 // ── E-365 (14.10.2026): PRIVAT DIE BONITÄTSAUSWERTUNG ─────────────────────
 // Privat bestellt der Mensch die FIAON-Bonitätsauswertung (aus Ausweis und
@@ -75,14 +79,15 @@
 // sondern der Weg, ihn nachzuweisen.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import GlassNav from "@/components/GlassNav";
-import PremiumFooter from "@/components/PremiumFooter";
+import { Dunkel, Licht } from "@/components/site/DunkleBuehne";
+import LichtBild from "@/components/site/privat/LichtBild";
 import { EmailVorschlaege } from "@/components/EmailVorschlaege";
 import { GeburtsdatumFeld } from "@/components/GeburtsdatumFeld";
 import { geburtsdatumAnzeige, geburtsdatumLesen, geburtTeileAusText, geburtTextAusTeile } from "@shared/fiaon-geburtsdatum";
 import { landErkennen } from "@/lib/land-erkennen";
 import { appViewport } from "@/lib/app-viewport";
 import { messungsDaten } from "@/lib/werbung";
+import { feinstrich, feinstrichIn } from "@/lib/feinstrich";
 import { seoSeite } from "@shared/fiaon-seo-seiten";
 // 25.09.2026 (E-240): die Belehrung der Auskunft statt der von FIAON Global — Anbieter wie im
 // Impressum; Seite und Zahlungsdaten-Mail lesen dieselbe Quelle.
@@ -94,11 +99,17 @@ import {
 import {
   T, BESTELL_FASSUNG, BESTELL_KNOPF, PREIS_STEUER, LANDNAMEN, VORWAHLEN, RECHTSFORMEN, REGISTER_BEISPIEL, PAKET_MIT_AUSKUNFT_PFAD,
 } from "@/i18n/bonitaet-antrag";
-import "@/styles/bonitaet-antrag.css";
 import { BX, BX_PFAD, BX_SCHRITTE } from "@/i18n/bonitaetsauskunft-familie";
 import "@/styles/bonitaetsauskunft.css";
+import "@/styles/bonitaet-antrag.css";
 
 const LAENDER: AuskunftLand[] = ["DE", "AT", "CH"];
+/** Derselbe Wortlaut, wie die Website ihn setzt. Zustimmungen, Belehrung und Rechtshinweise bleiben bei T. */
+const W = feinstrichIn(T);
+// Dunkel kennt „bonitaetsauskunft" nicht in seiner Seitenliste; der Wert geht unverändert an die Kopfleiste (wie in bausteine.tsx).
+const SEITE_IM_MENUE = "bonitaetsauskunft" as unknown as "ratgeber";
+/** Überschriften enden ohne Punkt. */
+const ohnePunkt = (s: string) => s.trim().replace(/\.$/, "");
 const PLZ_STELLEN: Record<AuskunftLand, number> = { DE: 5, AT: 4, CH: 4 };
 
 type Haken = "beginn" | "auftrag" | "unternehmer";
@@ -223,7 +234,7 @@ function Feld({ id, label, pflicht, fehler, hinweis, voll, children }: {
     <div className={`ba-feld${voll ? " voll" : ""}${fehler ? " fehlt" : ""}`} id={`ba-f-${id}`}>
       <label htmlFor={`ba-e-${id}`}>{label}{pflicht && <span className="pflicht" aria-hidden="true">*</span>}</label>
       {children}
-      {fehler ? <p className="ba-fehler" role="alert">{fehler}</p> : hinweis ? <p className="ba-hinweis">{hinweis}</p> : null}
+      {fehler ? <p className="ba-fehler" role="alert">{feinstrich(fehler)}</p> : hinweis ? <p className="ba-hinweis">{hinweis}</p> : null}
     </div>
   );
 }
@@ -237,7 +248,7 @@ function KarteKopf({ nr, titel, text }: { nr: number; titel: string; text?: stri
   );
 }
 
-/** Die EINE Navy-Stelle der Seite: Preis, Unterlagen (privat) bzw. Auskunfteien (Unternehmen), Leistung. */
+/** Der Bestellzettel: Preis, Unterlagen (privat) bzw. Auskunfteien (Unternehmen), Leistung. */
 function Bestellkarte({ art, land, preisCents, mitAbo, angemeldet, paketOffen, kundenZweig, onKunde }: {
   art: AuskunftArt; land: AuskunftLand; preisCents: number; mitAbo: boolean; angemeldet: boolean; paketOffen: boolean;
   /** 26.09.2026 (E-243): Der Kunden-Zweig ist offen — die Karte zeigt den Kundenpreis, bestellt wird über den Link. */
@@ -247,42 +258,42 @@ function Bestellkarte({ art, land, preisCents, mitAbo, angemeldet, paketOffen, k
   // Im Kunden-Zweig steht der Kundenpreis groß — er gilt aber erst über den Link (der Server prüft die Person).
   const betrag = kundenZweig && !angemeldet ? auskunftPreisCents(art, true) : preisCents;
   return (
-    <aside className="ba-bestell ba-rein v1" aria-label="Ihre Bestellung">
-      <div className="tag">{art === "firma" ? T.karteTagFirma : T.karteTag}</div>
-      <p className="fuer">{art === "firma" ? T.artFirma : T.artPrivat} · {LANDNAMEN[land]}</p>
-      <div className="betrag"><b>{euroText(betrag)}</b><span>{T.karteEinmal}</span></div>
+    <aside className="bx-karte ba-zettel" aria-label="Ihre Bestellung">
+      <span className="tag">{art === "firma" ? W.karteTagFirma : W.karteTag}</span>
+      <p className="fuer">{art === "firma" ? W.artFirma : W.artPrivat} · {LANDNAMEN[land]}</p>
+      <div className="betrag"><b className="zahl">{euroNb(betrag)}</b><span>{W.karteEinmal}</span></div>
       <p className="steuer">{PREIS_STEUER}</p>
       {mitAbo ? (
-        <div className="kundenpreis">{T.karteKundenpreis}</div>
+        <p className="kundenpreis">{W.karteKundenpreis}</p>
       ) : !angemeldet && kundenZweig ? (
-        <div className="kundenpreis">{T.karteKundenZweig}</div>
+        <p className="kundenpreis">{W.karteKundenZweig}</p>
       ) : !angemeldet ? (
-        <div className="kundenpreis">
-          {T.kartePaket(euroText(AUSKUNFT_PREISE_CENTS.privat.mitAbo), euroText(AUSKUNFT_PREISE_CENTS.firma.mitAbo))}
+        <p className="kundenpreis">
+          {W.kartePaket(euroNb(AUSKUNFT_PREISE_CENTS.privat.mitAbo), euroNb(AUSKUNFT_PREISE_CENTS.firma.mitAbo))}
           {/* E-243: öffnet den Kunden-Zweig oben (ohne Skript: dieselbe Seite mit ?kunde=1). */}
-          <br /><a href={`/bonitaet-antrag?kunde=1${art === "firma" ? "&art=firma" : ""}`} onClick={(e) => { e.preventDefault(); onKunde(); }}>{T.kartePaketLink}</a>
-        </div>
+          <br /><a href={`/bonitaet-antrag?kunde=1${art === "firma" ? "&art=firma" : ""}`} onClick={(e) => { e.preventDefault(); onKunde(); }}>{W.kartePaketLink}</a>
+        </p>
       ) : (
-        <div className="kundenpreis">
-          {T.karteKundeOhnePaket(euroText(AUSKUNFT_PREISE_CENTS[art].mitAbo))}
-          {paketOffen && <><br />{T.karteKundePaketOffen}</>}
-        </div>
+        <p className="kundenpreis">
+          {W.karteKundeOhnePaket(euroNb(AUSKUNFT_PREISE_CENTS[art].mitAbo))}
+          {paketOffen && <><br />{W.karteKundePaketOffen}</>}
+        </p>
       )}
       {art === "firma" ? (<>
-        <h3>{T.karteFirmaBei}</h3>
-        <div className="ba-chips"><span>Creditreform</span><span>CRIF</span></div>
-        <h3>{T.kartePersoenlichBei}</h3>
-        <div className="ba-chips">{bei.map((a) => <span key={a.key}>{a.kurz}</span>)}</div>
+        <h3>{W.karteFirmaBei}</h3>
+        <p className="ba-reihe"><span>Creditreform</span><span>CRIF</span></p>
+        <h3>{W.kartePersoenlichBei}</h3>
+        <p className="ba-reihe">{bei.map((a) => <span key={a.key}>{a.kurz}</span>)}</p>
       </>) : (<>
         {/* E-365: privat fragt FIAON bei keiner Auskunftei an — die Karte nennt die Unterlagen. */}
-        <h3>{T.karteAus}</h3>
-        <div className="ba-chips">{T.karteUnterlagen.map((u) => <span key={u}>{u}</span>)}</div>
+        <h3>{W.karteAus}</h3>
+        <p className="ba-reihe">{W.karteUnterlagen.map((u) => <span key={u}>{u}</span>)}</p>
       </>)}
-      <h3>{T.karteLeistung}</h3>
-      <ul className="ba-liste">
-        {auskunftLeistung(art, land).map((s) => <li key={s}><Haken16 /><span>{s}</span></li>)}
+      <h3>{W.karteLeistung}</h3>
+      <ul>
+        {auskunftLeistung(art, land).map((s) => <li key={s}><Haken16 /><span>{feinstrich(s)}</span></li>)}
       </ul>
-      {art === "privat" && <p className="steuer">{T.keineAuskunft}</p>}
+      {art === "privat" && <p className="steuer grenze">{W.keineAuskunft}</p>}
     </aside>
   );
 }
@@ -319,15 +330,6 @@ export default function BonitaetAntragPage() {
   const kfRef = useRef<HTMLElement>(null);
 
   useEffect(() => appViewport(), []);
-  useEffect(() => {
-    try { window.scrollTo(0, 0); document.getElementById("root")?.scrollTo(0, 0); } catch { /* egal */ }
-    // Titel aus der gemeinsamen SEO-Tabelle — derselbe, den der Server ins HTML schreibt.
-    const e = seoSeite("/bonitaet-antrag");
-    const vorher = document.title;
-    if (e) document.title = e.titel;
-    return () => { document.title = vorher; };
-  }, []);
-
   // ── Wer ist da? Kunde mit Sitzung → Bestellung für ihn; sonst Land vorschlagen ──
   useEffect(() => {
     let weg = false;
@@ -524,40 +526,36 @@ export default function BonitaetAntragPage() {
   // Angemeldete sehen weniger Schritte — die Nummern bleiben lückenlos.
   const nr = { daten: 2, kontakt: 3, pruefen: kunde ? (firma ? 3 : 2) : 4 };
 
+  const kopf = firma ? W.firmaKopf : W;
+  const eintrag = seoSeite("/bonitaet-antrag");
+
   return (
-    <div className="ba">
-      <div className="ba-nebel" aria-hidden="true" />
-      {/* E-241: im Menü ist „Bonitätsauskunft" hervorgehoben, nicht „Startseite". */}
-      <GlassNav activePage="bonitaetsauskunft" />
-
-      <header className="ba-rahmen ba-kopf ba-rein">
-        {/* E-241: Rückweg in die Seitenfamilie und der Weg in vier Schritten — nur Optik. */}
-        <div className="bx-antrag-kopf">
-          <a className="bx-zurueck" href={BX_PFAD.hub}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            {BX.antragZurueck}
-          </a>
-          <ol className="bx-fortschritt" aria-label={BX.antragWegAria}>
-            {BX_SCHRITTE.map((s, i) => (
-              <li key={s.kurz} aria-current={i === 0 ? "step" : undefined}><span className="n" aria-hidden="true">{i + 1}</span><span className="t">{s.kurz}</span></li>
-            ))}
-          </ol>
+    /* E-241: im Menü ist „Bonitätsauskunft" hervorgehoben, nicht „Startseite". */
+    <Dunkel seite={SEITE_IM_MENUE} titel={eintrag?.titel ?? "Bonitätsauswertung bestellen"} beschreibung={eintrag?.beschreibung ?? ""}>
+      <section className="dk-hero bx-hero ba-hero">
+        {/* E-365: privat aus den eigenen Kontoauszügen, für Unternehmen aus den Auskünften. */}
+        <LichtBild motiv={firma ? "auskunft-klar" : "auszug"} key={art} />
+        <div className="dk-rahmen">
+          <nav className="bx-krumen" aria-label="Brotkrumen"><a href={BX_PFAD.hub}>{feinstrich(BX.antragZurueck)}</a><i aria-hidden="true">/</i><span aria-current="page">{BX_SCHRITTE[0].kurz}</span></nav>
+          <h1 className="dk-h1">{ohnePunkt(kopf.h1a)}<span className="dk-verlauf">{ohnePunkt(kopf.h1b)}</span></h1>
+          <p className="dk-lead">{kopf.lead}</p>
+          <ul className="dk-merkmale">{[kopf.pille.split(" · ").pop()!, ...kopf.fakten].map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
-        {/* E-365: der Kopf je Art — privat die Bonitätsauswertung, für Unternehmen die Firmen-Auskunft. */}
-        <span className="ba-pille"><i aria-hidden="true" />{art === "firma" ? T.firmaKopf.pille : T.pille}</span>
-        <h1 className="ba-h1">{art === "firma" ? T.firmaKopf.h1a : T.h1a}<span className="ba-verlauf">{art === "firma" ? T.firmaKopf.h1b : T.h1b}</span></h1>
-        <p className="ba-lead">{art === "firma" ? T.firmaKopf.lead : T.lead}</p>
-        <ul className="ba-fakten">{(art === "firma" ? T.firmaKopf.fakten : T.fakten).map((x) => <li key={x}><Haken16 />{x}</li>)}</ul>
-        {/* E-365: sichtbar, was nach der Bestellung zu tun ist — Ausweis und Kontoauszüge hochladen. */}
-        {art !== "firma" && (
-          <div className="ba-mitteilung" style={{ marginTop: 22, maxWidth: "60ch" }}><b>{T.unterlagenTitel}</b> {T.unterlagen}</div>
-        )}
-      </header>
+      </section>
 
-      <main className="ba-rahmen">
+      <Licht>
+      <div className="bx-rahmen ba">
+        {/* E-241: der Weg in vier Schritten. */}
+        <ol className="bx-fortschritt" aria-label={BX.antragWegAria}>
+          {BX_SCHRITTE.map((s, i) => (
+            <li key={s.kurz} aria-current={i === 0 ? "step" : undefined}><span className="n" aria-hidden="true">{i + 1}</span><span className="t">{s.kurz}</span></li>
+          ))}
+        </ol>
+        {/* E-365: sichtbar, was nach der Bestellung zu tun ist — Ausweis und Kontoauszüge hochladen. */}
+        {privat && <p className="ba-danach"><b>{W.unterlagenTitel}</b> {W.unterlagen}</p>}
         <div className="ba-raster">
           <form
-            className="ba-spalte ba-rein v1" noValidate
+            className="ba-spalte" noValidate
             onSubmit={(e) => { e.preventDefault(); void bestellen(); }}
             // Nur der Knopf bestellt (§ 312j Abs. 3 BGB) — die Eingabetaste in einem Feld nicht.
             onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") e.preventDefault(); }}
@@ -565,31 +563,31 @@ export default function BonitaetAntragPage() {
             {/* ── Angemeldet ── */}
             {kunde && (
               <section className="ba-karte ba-konto" aria-label="Ihr Konto">
-                <h2 style={{ margin: 0 }}>{T.kundeTitel(kunde.name)}</h2>
-                <p className="ba-hinweis" style={{ marginTop: 4 }}>{T.kundeText}</p>
+                <h2>{W.kundeTitel(kunde.name)}</h2>
+                <p className="ba-vor">{W.kundeText}</p>
                 <dl>{kunde.zeilen.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
                 <div className="ba-textknoepfe">
-                  <a className="ba-textknopf" href="/mein-bereich">{T.kundeAendern}</a>
-                  <button type="button" className="ba-textknopf" onClick={() => { setKunde(null); setTrotzdem(false); setMeldung(null); setFehler({}); }}>{T.kundeAndere}</button>
+                  <a className="ba-textknopf" href="/mein-bereich">{W.kundeAendern}</a>
+                  <button type="button" className="ba-textknopf" onClick={() => { setKunde(null); setTrotzdem(false); setMeldung(null); setFehler({}); }}>{W.kundeAndere}</button>
                 </div>
                 {kunde.stufe === "bezahlt" && (
-                  <div className="ba-mitteilung" style={{ marginTop: 16 }}>{T.kundeBezahlt}<br /><a className="ba-knopf still" href="/mein-bereich">{T.kundeZumBereich}</a></div>
+                  <div className="ba-mitteilung">{W.kundeBezahlt}<br /><a className="dk-knopf still" href="/mein-bereich">{W.kundeZumBereich}</a></div>
                 )}
                 {kunde.stufe === "offen" && (
-                  <div className="ba-mitteilung" style={{ marginTop: 16 }}>
-                    {kunde.offen?.gemeldet ? T.kundeOffenGemeldet : T.kundeOffen(kunde.offen?.betragText || "")}<br />
+                  <div className="ba-mitteilung">
+                    {kunde.offen?.gemeldet ? W.kundeOffenGemeldet : W.kundeOffen(kunde.offen?.betragText || "")}<br />
                     {kunde.offen?.zahlungsseite
-                      ? <a className="ba-knopf" href={kunde.offen.zahlungsseite}>{T.kundeZurZahlung}</a>
-                      : <a className="ba-knopf still" href="/mein-bereich">{T.kundeZumBereich}</a>}
+                      ? <a className="dk-knopf" href={kunde.offen.zahlungsseite}>{W.kundeZurZahlung}</a>
+                      : <a className="dk-knopf still" href="/mein-bereich">{W.kundeZumBereich}</a>}
                   </div>
                 )}
                 {kunde.stufe === "gesperrt" && (
-                  <div className="ba-mitteilung" style={{ marginTop: 16 }}>{T.kundeGekuendigt}<br /><a className="ba-knopf still" href="/mein-bereich">{T.kundeZumBereich}</a></div>
+                  <div className="ba-mitteilung">{W.kundeGekuendigt}<br /><a className="dk-knopf still" href="/mein-bereich">{W.kundeZumBereich}</a></div>
                 )}
                 {(kunde.stufe === "dokument" || kunde.stufe === "vorhanden") && !trotzdem && (
-                  <div className="ba-mitteilung" style={{ marginTop: 16 }}>
-                    {kunde.stufe === "dokument" ? T.kundeDokument : T.kundeVorhanden}<br />
-                    <button type="button" className="ba-knopf still" onClick={() => setTrotzdem(true)}>{T.kundeTrotzdem}</button>
+                  <div className="ba-mitteilung">
+                    {kunde.stufe === "dokument" ? W.kundeDokument : W.kundeVorhanden}<br />
+                    <button type="button" className="dk-knopf still" onClick={() => setTrotzdem(true)}>{W.kundeTrotzdem}</button>
                   </div>
                 )}
               </section>
@@ -597,68 +595,67 @@ export default function BonitaetAntragPage() {
 
             {/* ── Die Frage nach dem Paket (26.09.2026, E-243) — nur ohne Kunden-Sitzung ── */}
             {!kunde && (
-              <section className="ba-karte" id="ba-kundenfrage" ref={kfRef} aria-label={T.kf.aria} style={{ scrollMarginTop: 116 }}>
-                <h2 style={{ margin: 0 }}>{T.kf.titel}</h2>
-                <p className="ba-hinweis" style={{ marginTop: 4, marginBottom: 16, fontSize: 14 }}>{T.kf.sub}</p>
-                <div className="ba-wahl" role="radiogroup" aria-label={T.kf.aria}>
+              <section className="ba-karte" id="ba-kundenfrage" ref={kfRef} aria-label={W.kf.aria}>
+                <h2>{W.kf.titel}</h2>
+                <p className="ba-vor">{W.kf.sub}</p>
+                <div className="ba-wahl" role="radiogroup" aria-label={W.kf.aria}>
                   {([
-                    ["ja", T.kf.ja, T.kf.jaZeilen(euroNb(AUSKUNFT_PREISE_CENTS.privat.mitAbo), euroNb(AUSKUNFT_PREISE_CENTS.firma.mitAbo))],
-                    ["nein", T.kf.nein, T.kf.neinZeilen(euroNb(AUSKUNFT_PREISE_CENTS.privat.einzeln), euroNb(AUSKUNFT_PREISE_CENTS.firma.einzeln))],
+                    ["ja", W.kf.ja, W.kf.jaZeilen(euroNb(AUSKUNFT_PREISE_CENTS.privat.mitAbo), euroNb(AUSKUNFT_PREISE_CENTS.firma.mitAbo))],
+                    ["nein", W.kf.nein, W.kf.neinZeilen(euroNb(AUSKUNFT_PREISE_CENTS.privat.einzeln), euroNb(AUSKUNFT_PREISE_CENTS.firma.einzeln))],
                   ] as const).map(([k, titel, zeilen]) => (
                     <button key={k} type="button" role="radio" aria-checked={kundeFrage === k} className="ba-kachel"
                             onClick={() => { beruehrt.current = true; setKundeFrage(k); setMeldung(null); }}>
                       <span><b>{titel}</b><small>{zeilen[0]}<br />{zeilen[1]}</small></span>
-                      <span className="haken" aria-hidden="true"><Haken12 /></span>
                     </button>
                   ))}
                 </div>
 
                 {kundeFrage === "ja" ? (
-                  <div style={{ marginTop: 20 }}>
-                    {kp.nach409 && <div className="ba-mitteilung" role="status" style={{ marginBottom: 16 }}>{T.kf.nach409}</div>}
+                  <div className="ba-zweig">
+                    {kp.nach409 && <div className="ba-mitteilung oben" role="status">{W.kf.nach409}</div>}
                     <div className="ba-felder">
-                      <Feld id="kp-email" label={T.kf.emailLabel} pflicht fehler={kp.fehler ?? undefined} hinweis={T.kf.emailHinweis} voll>
+                      <Feld id="kp-email" label={W.kf.emailLabel} pflicht fehler={kp.fehler ?? undefined} hinweis={W.kf.emailHinweis} voll>
                         <input id="ba-e-kp-email" className="ba-eingabe" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                               value={kp.email} placeholder={T.emailPlatz[land]}
+                               value={kp.email} placeholder={W.emailPlatz[land]}
                                // Gegenlesen 26.09.2026: Eine neue Adresse nimmt die alte Antwort weg — sonst stünde „haben wir … geschickt" unter einer nie angeforderten Adresse.
                                onChange={(e) => { const v = e.target.value.trim(); setKp((s) => ({ ...s, email: v, fehler: null, ...(s.status === "gesendet" && v !== s.email ? { status: "bereit" as const, text: null } : {}) })); }}
                                // Die Eingabetaste fordert den Link an — sie bestellt nie (§ 312j Abs. 3 BGB: nur der Bestellknopf).
                                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void kundenpreisAnfordern(); } }} />
                       </Feld>
                     </div>
-                    <button type="button" className="ba-knopf breit" disabled={kp.status === "laeuft"} onClick={() => void kundenpreisAnfordern()}>
-                      {kp.status === "laeuft" ? <><span className="dreht" aria-hidden="true" />{T.kf.knopfLaeuft}</> : T.kf.knopf}
+                    <button type="button" className="dk-knopf ba-breit" disabled={kp.status === "laeuft"} onClick={() => void kundenpreisAnfordern()}>
+                      {kp.status === "laeuft" ? <><span className="dreht" aria-hidden="true" />{W.kf.knopfLaeuft}</> : W.kf.knopf}
                     </button>
-                    <p className="ba-unterknopf">{T.kf.unterKnopf}</p>
+                    <p className="ba-unterknopf">{W.kf.unterKnopf}</p>
                     {kp.status === "gesendet" && kp.text && (
-                      <div className="ba-mitteilung" role="status" style={{ marginTop: 16 }}>
-                        {kp.text}<br /><span style={{ display: "inline-block", marginTop: 6 }}>{T.kf.spam}</span>
+                      <div className="ba-mitteilung" role="status">
+                        {feinstrich(kp.text)}<br /><span>{W.kf.spam}</span>
                       </div>
                     )}
                     <div className="ba-textknoepfe">
-                      <a className="ba-textknopf" href="/login">{T.kf.anmelden}</a>
-                      <button type="button" className="ba-textknopf" onClick={() => { setKundeFrage("nein"); setKp((s) => ({ ...s, nach409: false })); }}>{T.kf.doch}</button>
+                      <a className="ba-textknopf" href="/login">{W.kf.anmelden}</a>
+                      <button type="button" className="ba-textknopf" onClick={() => { setKundeFrage("nein"); setKp((s) => ({ ...s, nach409: false })); }}>{W.kf.doch}</button>
                     </div>
                   </div>
                 ) : (
                   // Der ehrliche Vergleich: einzeln oder mit Paket — beide Preise nebeneinander, kein Streichpreis.
-                  <div style={{ marginTop: 18 }}>
-                    <p className="ba-unter" style={{ marginTop: 0 }}>{T.vg.titel}</p>
+                  <div className="ba-zweig">
+                    <p className="ba-unter">{W.vg.titel}</p>
                     <dl className="ba-zf">
                       <div className="preis">
-                        <dt>{art === "firma" ? T.vg.nurTitelFirma : T.vg.nurTitel}</dt>
-                        <dd><b>{euroText(AUSKUNFT_PREISE_CENTS[art].einzeln)}</b><small>{T.vg.nurText}</small></dd>
+                        <dt>{art === "firma" ? W.vg.nurTitelFirma : W.vg.nurTitel}</dt>
+                        <dd><b>{euroNb(AUSKUNFT_PREISE_CENTS[art].einzeln)}</b><small>{W.vg.nurText}</small></dd>
                       </div>
                       <div className="preis">
-                        <dt>{T.vg.paketTitel}</dt>
+                        <dt>{W.vg.paketTitel}</dt>
                         <dd>
                           {/* Gegenlesen 26.09.2026: Firma ohne Paketweg (das Bündel im Antrag liefert privat) — dort der Kunden-Zweig. */}
                           {/* E-365: privat ist die Bonitätsauswertung für neue Paketkunden im Paket enthalten. */}
-                          <b>{art === "firma" ? euroText(AUSKUNFT_PREISE_CENTS.firma.mitAbo) : T.vg.paketEnthalten}</b><small>{art === "firma" ? T.vg.paketTextFirma : T.vg.paketText}</small>
-                          <p className="ba-verweis" style={{ marginTop: 8 }}>
+                          <b>{art === "firma" ? euroNb(AUSKUNFT_PREISE_CENTS.firma.mitAbo) : W.vg.paketEnthalten}</b><small>{art === "firma" ? W.vg.paketTextFirma : W.vg.paketText}</small>
+                          <p className="ba-verweis">
                             {art === "firma"
-                              ? <button type="button" className="ba-textknopf" onClick={() => zumKundenZweig()}>{T.kartePaketLink}</button>
-                              : <a href={PAKET_MIT_AUSKUNFT_PFAD}>{T.vg.paketLink}</a>}
+                              ? <button type="button" className="ba-textknopf" onClick={() => zumKundenZweig()}>{W.kartePaketLink}</button>
+                              : <a href={PAKET_MIT_AUSKUNFT_PFAD}>{W.vg.paketLink}</a>}
                           </p>
                         </dd>
                       </div>
@@ -671,32 +668,24 @@ export default function BonitaetAntragPage() {
 
             {bestellbar && (!!kunde || kundeFrage === "nein") && (<>
               {/* ── 1 · Für wen ── */}
-              <section className="ba-karte" aria-label={T.s1}>
-                <KarteKopf nr={1} titel={T.s1} />
-                <div className="ba-wahl" role="radiogroup" aria-label={T.s1}>
-                  {([["privat", T.artPrivat, T.artPrivatSub], ["firma", T.artFirma, T.artFirmaSub]] as const).map(([k, titel, sub]) => (
+              <section className="ba-karte" aria-label={W.s1}>
+                <KarteKopf nr={1} titel={W.s1} />
+                <div className="ba-wahl" role="radiogroup" aria-label={W.s1}>
+                  {([["privat", W.artPrivat, W.artPrivatSub], ["firma", W.artFirma, W.artFirmaSub]] as const).map(([k, titel, sub]) => (
                     <button key={k} type="button" role="radio" aria-checked={art === k} className="ba-kachel"
                             onClick={() => { beruehrt.current = true; setArt(k); }}>
-                      <span className="zeichen" aria-hidden="true">
-                        {k === "privat"
-                          ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" /></svg>
-                          : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>}
-                      </span>
                       <span><b>{titel}</b><small>{sub}</small></span>
-                      <span className="haken" aria-hidden="true"><Haken12 /></span>
                     </button>
                   ))}
                 </div>
-                <p className="ba-unter">{firma ? T.landTitelFirma : T.landTitel}</p>
-                <div className="ba-wahl drei" role="radiogroup" aria-label={firma ? T.landTitelFirma : T.landTitel}>
+                <p className="ba-unter">{firma ? W.landTitelFirma : W.landTitel}</p>
+                <div className="ba-wahl drei" role="radiogroup" aria-label={firma ? W.landTitelFirma : W.landTitel}>
                   {LAENDER.map((l) => (
                     <button key={l} type="button" role="radio" aria-checked={land === l} className="ba-kachel"
                             disabled={!!kunde && kunde.land !== l}
                             onClick={() => { beruehrt.current = true; setLand(l); if (fehler.plz) setFehler((f) => ({ ...f, plz: "" })); }}>
-                      <span className="kuerzel" aria-hidden="true">{l}</span>
                       {/* E-365: „Anfrage bei …" nur für Unternehmen — privat fragt FIAON nirgends an. */}
-                      <span><b>{LANDNAMEN[l]}</b>{firma && <small>{T.landSub(auskunfteienText(l))}</small>}</span>
-                      <span className="haken" aria-hidden="true"><Haken12 /></span>
+                      <span><b>{LANDNAMEN[l]}</b>{firma && <small>{W.landSub(auskunfteienText(l))}</small>}</span>
                     </button>
                   ))}
                 </div>
@@ -704,50 +693,50 @@ export default function BonitaetAntragPage() {
 
               {/* ── 2 · Angaben (Angemeldete nur für eine Firma) ── */}
               {(!kunde || firma) && (
-                <section className="ba-karte" aria-label={firma ? T.s2Firma : T.s2}>
-                  <KarteKopf nr={nr.daten} titel={firma ? T.s2Firma : T.s2} text={firma ? T.s2SubFirma : T.s2Sub} />
+                <section className="ba-karte" aria-label={firma ? W.s2Firma : W.s2}>
+                  <KarteKopf nr={nr.daten} titel={firma ? W.s2Firma : W.s2} text={firma ? W.s2SubFirma : W.s2Sub} />
                   {firma && (
                     <div className="ba-felder">
-                      <Feld id="firma" label={T.firma} pflicht fehler={fe("firma")} voll>
+                      <Feld id="firma" label={W.firma} pflicht fehler={fe("firma")} voll>
                         <input id="ba-e-firma" className="ba-eingabe" value={d.firma} onChange={(e) => setze("firma", e.target.value)} autoComplete="organization" placeholder="Muster GmbH" />
                       </Feld>
-                      <Feld id="rechtsform" label={T.rechtsform} pflicht fehler={fe("rechtsform")}>
+                      <Feld id="rechtsform" label={W.rechtsform} pflicht fehler={fe("rechtsform")}>
                         <select id="ba-e-rechtsform" className="ba-eingabe" value={d.rechtsform} onChange={(e) => setze("rechtsform", e.target.value)}>
-                          <option value="">{T.rechtsformWaehlen}</option>
+                          <option value="">{W.rechtsformWaehlen}</option>
                           {RECHTSFORMEN[land].map((r) => <option key={r} value={r}>{r}</option>)}
                         </select>
                       </Feld>
-                      <Feld id="register" label={T.register}>
+                      <Feld id="register" label={W.register}>
                         <input id="ba-e-register" className="ba-eingabe" value={d.register} onChange={(e) => setze("register", e.target.value)} placeholder={REGISTER_BEISPIEL[land]} />
                       </Feld>
                     </div>
                   )}
                   {!kunde && (<>
-                    {firma && <p className="ba-unter">{T.ansprechperson}</p>}
+                    {firma && <p className="ba-unter">{W.ansprechperson}</p>}
                     <div className="ba-felder">
-                      <Feld id="vorname" label={T.vorname} pflicht fehler={fe("vorname")}>
+                      <Feld id="vorname" label={W.vorname} pflicht fehler={fe("vorname")}>
                         <input id="ba-e-vorname" className="ba-eingabe" value={d.vorname} onChange={(e) => setze("vorname", e.target.value)} autoComplete="given-name" autoCapitalize="words" />
                       </Feld>
-                      <Feld id="nachname" label={T.nachname} pflicht fehler={fe("nachname")}>
+                      <Feld id="nachname" label={W.nachname} pflicht fehler={fe("nachname")}>
                         <input id="ba-e-nachname" className="ba-eingabe" value={d.nachname} onChange={(e) => setze("nachname", e.target.value)} autoComplete="family-name" autoCapitalize="words" />
                       </Feld>
-                      <Feld id="geburt" label={firma ? T.geburtsdatumFirma : T.geburtsdatum} pflicht={privat} fehler={fe("geburt")} hinweis={firma ? T.geburtsdatumFirmaHinweis : undefined} voll={firma}>
+                      <Feld id="geburt" label={firma ? W.geburtsdatumFirma : W.geburtsdatum} pflicht={privat} fehler={fe("geburt")} hinweis={firma ? W.geburtsdatumFirmaHinweis : undefined} voll={firma}>
                         <GeburtsdatumFeld variante="kunde" kontext="vertrag" klasseEingabe="ba-eingabe" ids={{ tag: "ba-e-geburt" }}
                           teile={geburtTeile(d.geburt)} onTeile={(t) => setze("geburt", geburtTextAusTeile(t))} />
                       </Feld>
                     </div>
-                    <p className="ba-unter">{firma ? T.anschriftFirma : T.anschrift}</p>
+                    <p className="ba-unter">{firma ? W.anschriftFirma : W.anschrift}</p>
                     <div className="ba-felder">
-                      <Feld id="strasse" label={T.strasse} pflicht fehler={fe("strasse")} voll>
+                      <Feld id="strasse" label={W.strasse} pflicht fehler={fe("strasse")} voll>
                         <input id="ba-e-strasse" className="ba-eingabe" value={d.strasse} onChange={(e) => setze("strasse", e.target.value)} autoComplete="street-address" placeholder="Musterstraße 12" />
                       </Feld>
                     </div>
-                    <div className="ba-felder plz" style={{ marginTop: 16 }}>
-                      <Feld id="plz" label={T.plz} pflicht fehler={fe("plz")}>
+                    <div className="ba-felder plz">
+                      <Feld id="plz" label={W.plz} pflicht fehler={fe("plz")}>
                         <input id="ba-e-plz" className="ba-eingabe" value={d.plz} inputMode="numeric" autoComplete="postal-code" maxLength={PLZ_STELLEN[land]}
                                placeholder={land === "DE" ? "12345" : "1234"} onChange={(e) => setze("plz", e.target.value.replace(/\D/g, ""))} />
                       </Feld>
-                      <Feld id="ort" label={T.ort} pflicht fehler={fe("ort")}>
+                      <Feld id="ort" label={W.ort} pflicht fehler={fe("ort")}>
                         <input id="ba-e-ort" className="ba-eingabe" value={d.ort} onChange={(e) => setze("ort", e.target.value)} autoComplete="address-level2" />
                       </Feld>
                     </div>
@@ -757,19 +746,19 @@ export default function BonitaetAntragPage() {
 
               {/* ── 3 · Kontakt ── */}
               {!kunde && (
-                <section className="ba-karte" aria-label={T.s3}>
-                  <KarteKopf nr={nr.kontakt} titel={T.s3} text={firma ? T.s3SubFirma : T.s3Sub} />
+                <section className="ba-karte" aria-label={W.s3}>
+                  <KarteKopf nr={nr.kontakt} titel={W.s3} text={firma ? W.s3SubFirma : W.s3Sub} />
                   <div className="ba-felder">
-                    <Feld id="email" label={T.email} pflicht fehler={fe("email")} voll>
+                    <Feld id="email" label={W.email} pflicht fehler={fe("email")} voll>
                       <input id="ba-e-email" className="ba-eingabe" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                             value={d.email} onChange={(e) => setze("email", e.target.value.trim())} placeholder={T.emailPlatz[land]} />
+                             value={d.email} onChange={(e) => setze("email", e.target.value.trim())} placeholder={W.emailPlatz[land]} />
                       <EmailVorschlaege wert={d.email} land={land} onWahl={(v) => setze("email", v)} />
                     </Feld>
-                    <Feld id="telefon" label={T.telefon} pflicht fehler={fe("telefon")} hinweis={T.telefonHinweis} voll>
+                    <Feld id="telefon" label={W.telefon} pflicht fehler={fe("telefon")} hinweis={W.telefonHinweis} voll>
                       <div className="ba-vorwahl">
                         <span aria-hidden="true">{VORWAHLEN[land]}</span>
                         <input id="ba-e-telefon" className="ba-eingabe" type="tel" inputMode="tel" autoComplete="tel-national"
-                               value={d.telefon} onChange={(e) => setze("telefon", e.target.value)} placeholder={T.telefonPlatz[land]} />
+                               value={d.telefon} onChange={(e) => setze("telefon", e.target.value)} placeholder={W.telefonPlatz[land]} />
                       </div>
                     </Feld>
                   </div>
@@ -777,14 +766,14 @@ export default function BonitaetAntragPage() {
               )}
 
               {/* ── Prüfen und bestellen (§ 312j Abs. 2 BGB: alles Wesentliche direkt über dem Knopf) ── */}
-              <section className="ba-karte" aria-label={T.s4}>
-                <KarteKopf nr={nr.pruefen} titel={T.s4} text={T.s4Sub} />
+              <section className="ba-karte" aria-label={W.s4}>
+                <KarteKopf nr={nr.pruefen} titel={W.s4} text={W.s4Sub} />
                 <dl className="ba-zf">
-                  <div><dt>{T.zfLeistung}</dt><dd>{T.leistungName(art, land, bei)}</dd></div>
-                  <div className="preis"><dt>{T.zfPreis}</dt><dd><b>{euroText(preisCents)}</b><small>{PREIS_STEUER}{mitAbo ? ` · ${T.karteKundenpreis}` : ""}</small></dd></div>
-                  <div><dt>{T.zfLaufzeit}</dt><dd>{T.laufzeit}</dd></div>
-                  <div><dt>{T.zfZahlung}</dt><dd>{T.zahlung}</dd></div>
-                  <div><dt>{T.zfZeit}</dt><dd>{T.leistungszeit(art)}</dd></div>
+                  <div><dt>{W.zfLeistung}</dt><dd>{W.leistungName(art, land, bei)}</dd></div>
+                  <div className="preis"><dt>{W.zfPreis}</dt><dd><b>{euroNb(preisCents)}</b><small>{PREIS_STEUER}{mitAbo ? ` · ${W.karteKundenpreis}` : ""}</small></dd></div>
+                  <div><dt>{W.zfLaufzeit}</dt><dd>{W.laufzeit}</dd></div>
+                  <div><dt>{W.zfZahlung}</dt><dd>{W.zahlung}</dd></div>
+                  <div><dt>{W.zfZeit}</dt><dd>{W.leistungszeit(art)}</dd></div>
                 </dl>
 
                 <div className="ba-recht">
@@ -805,7 +794,7 @@ export default function BonitaetAntragPage() {
                         <h4>{T.erloeschenTitel}</h4>
                         <p>{T.erloeschen}</p>
                         <div className="ba-formular">
-                          <h4 style={{ marginTop: 0 }}>{widerruf.formular.titel}</h4>
+                          <h4>{widerruf.formular.titel}</h4>
                           <p>{widerruf.formular.hinweis}</p>
                           <p>{widerruf.formular.an}</p>
                           {widerruf.formular.zeilen.map((z) => <p key={z}>— {z}</p>)}
@@ -829,26 +818,26 @@ export default function BonitaetAntragPage() {
                     <Pflichthaken an={!!haken.unternehmer} fehlt={!!fehler.haken_unternehmer} onWechsel={(an) => hakenSetzen("unternehmer", an)}>{T.hakenUnternehmer}</Pflichthaken>
                   )}
                   <Pflichthaken an={!!haken.auftrag} fehlt={!!fehler.haken_auftrag} onWechsel={(an) => hakenSetzen("auftrag", an)}>{auftragText}</Pflichthaken>
-                  {(fehler.haken_beginn || fehler.haken_auftrag || fehler.haken_unternehmer) && <p className="ba-fehler" role="alert">{T.f.haken}</p>}
+                  {(fehler.haken_beginn || fehler.haken_auftrag || fehler.haken_unternehmer) && <p className="ba-fehler" role="alert">{W.f.haken}</p>}
                 </div>
                 <p className="ba-uwg">{T.uwg}</p>
 
                 {meldung && (
-                  <div ref={meldungRef} className={`ba-mitteilung${meldung.ton === "rot" ? " rot" : ""}`} style={{ marginTop: 16 }} role="status">
-                    {meldung.text}
-                    {meldung.link && <><br /><a className="ba-knopf still" href={meldung.link.href}>{meldung.link.text}</a></>}
+                  <div ref={meldungRef} className={`ba-mitteilung${meldung.ton === "rot" ? " rot" : ""}`} role="status">
+                    {feinstrich(meldung.text)}
+                    {meldung.link && <><br /><a className="dk-knopf still" href={meldung.link.href}>{meldung.link.text}</a></>}
                   </div>
                 )}
-                {Object.values(fehler).some(Boolean) && !meldung && <p className="ba-fehler" style={{ marginTop: 14 }}>{T.f.oben}</p>}
+                {Object.values(fehler).some(Boolean) && !meldung && <p className="ba-fehler">{W.f.oben}</p>}
 
                 <div className="ba-endzeile">
-                  <span>{T.endzeile(art, land)}<small>{PREIS_STEUER}</small></span>
-                  <b>{euroText(preisCents)}</b>
+                  <span>{W.endzeile(art, land)}<small>{PREIS_STEUER}</small></span>
+                  <b>{euroNb(preisCents)}</b>
                 </div>
-                <button type="submit" className="ba-knopf breit" disabled={senden !== "bereit"}>
-                  {senden === "bereit" ? BESTELL_KNOPF : <><span className="dreht" aria-hidden="true" />{T.knopfLaeuft}</>}
+                <button type="submit" className="dk-knopf ba-breit" disabled={senden !== "bereit"}>
+                  {senden === "bereit" ? BESTELL_KNOPF : <><span className="dreht" aria-hidden="true" />{W.knopfLaeuft}</>}
                 </button>
-                <p className="ba-unterknopf">{T.unterKnopf}</p>
+                <p className="ba-unterknopf">{W.unterKnopf}</p>
               </section>
             </>)}
           </form>
@@ -860,21 +849,21 @@ export default function BonitaetAntragPage() {
         </div>
 
         <section className="ba-block" aria-labelledby="ba-ablauf">
-          <h2 id="ba-ablauf">{T.ablaufTitel}</h2>
-          <ol className="ba-schritte">{(art === "firma" ? T.ablaufFirma : T.ablauf).map((s) => <li key={s.t}><b>{s.t}</b><p>{s.x}</p></li>)}</ol>
+          <h2 id="ba-ablauf">{W.ablaufTitel}</h2>
+          <ol className="ba-schritte">{(firma ? W.ablaufFirma : W.ablauf).map((s, i) => <li key={s.t}><span className="n" aria-hidden="true">{i + 1}</span><b>{s.t}</b><p>{s.x}</p></li>)}</ol>
         </section>
 
         <section className="ba-block ba-fragen" aria-labelledby="ba-fragen">
-          <h2 id="ba-fragen">{T.fragenTitel}</h2>
-          {(art === "firma" ? T.fragenFirma : T.fragen).map((q) => <details key={q.f}><summary>{q.f}</summary><p>{q.a}</p></details>)}
-          <p className="bx-antrag-mehr">
-            {BX.antragMehr.map((l, i) => <span key={l.href}>{i > 0 ? " · " : ""}<a href={l.href}>{l.t}</a></span>)}
-          </p>
+          <h2 id="ba-fragen">{W.fragenTitel}</h2>
+          <div>
+            {(firma ? W.fragenFirma : W.fragen).map((q) => <details key={q.f}><summary>{q.f}</summary><p>{q.a}</p></details>)}
+            <p className="bx-antrag-mehr">
+              {BX.antragMehr.map((l) => <a key={l.href} href={l.href}>{l.t}</a>)}
+            </p>
+          </div>
         </section>
-        <div className="ba-fuss-luft" />
-      </main>
-
-      <PremiumFooter />
-    </div>
+      </div>
+      </Licht>
+    </Dunkel>
   );
 }

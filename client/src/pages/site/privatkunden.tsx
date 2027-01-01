@@ -17,12 +17,11 @@ import { useEffect, useRef, useState } from "react";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { PRIVATKUNDEN_WOERTER } from "@/i18n/privatkunden";
 import { Dunkel, Hero, Block, Karten, Kennzahlen, Schritte, Glas, Fragen, Zwischenruf, Abschluss, Knopf, Auf, Licht, Szenenbild } from "@/components/site/DunkleBuehne";
-import KartenSzene from "@/components/home3d/KartenSzene";
 import { paket as paketVon } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, euroText } from "@shared/fiaon-auskunft";
 import { betrag, landLesen, type Land } from "@/lib/fiaon-land";
 import "@/styles/privatkunden.css";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import { PaketKarte } from "@/components/site/privat/PaketKarte";
 import { SozialFenster } from "@/components/site/sozial/SozialFenster";
 
 // Die Pakete: Schlüssel, Ziel-Rahmen, Farbe — Name, Untertitel und Merkmale
@@ -30,37 +29,18 @@ import { SozialFenster } from "@/components/site/sozial/SozialFenster";
 // Wortlaut von /start (client/src/lib/paket-merkmale.ts), ohne die Zeile „Ziel: …“.
 // 05.10.2026 (E-284, Justin: „am Handy schön, clean, zentriert — das Limit im Mittelpunkt,
 // und die Kreditkarten viel besser, die sehen so billig aus"): je Stufe ein eigenes Metall —
-// Stahlblau, Königsblau, Mitternacht, Schwarzmetall —, die Stufe steht auf der Karte.
-const PAKETE = [
-  { key: "start", lim: 500, stufe: "STARTER", bg: "linear-gradient(135deg,#79a8ea 0%,#4579c6 46%,#2b5596 100%)" },
-  { key: "pro", lim: 5000, rec: true, stufe: "PRO", bg: "linear-gradient(135deg,#4486ff 0%,#1d4ed8 48%,#122c80 100%)" },
-  { key: "ultra", lim: 15000, stufe: "ULTRA", bg: "linear-gradient(135deg,#2c4f8c 0%,#172c57 50%,#0a1530 100%)" },
-  { key: "highend", lim: 25000, stufe: "HIGH END", bg: "linear-gradient(135deg,#454c5a 0%,#1a1f2a 52%,#040609 100%)" },
+// Stahlblau, Königsblau, Mitternacht, Schwarzmetall —, die Stufe steht auf der Karte
+// (components/site/privat/PaketKarte.tsx, dieselbe Karte wie im Antrag).
+const PAKETE: { key: string; lim: number; rec?: boolean }[] = [
+  { key: "start", lim: 500 },
+  { key: "pro", lim: 5000, rec: true },
+  { key: "ultra", lim: 15000 },
+  { key: "highend", lim: 25000 },
 ];
 
-/** Kontaktlos-Zeichen (vier Bögen) — gezeichnet, kein Markenlogo. */
-function Kontaktlos() {
-  return (
-    <svg className="pk-karte-funk" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-      <path d="M8.5 9.2a4.2 4.2 0 0 1 0 5.6" /><path d="M11.6 7.1a7.4 7.4 0 0 1 0 9.8" /><path d="M14.7 5a10.6 10.6 0 0 1 0 14" /><path d="M17.8 3a13.8 13.8 0 0 1 0 18" />
-    </svg>
-  );
-}
-
-function Readiness({ label }: { label: string }) {
-  const [p, setP] = useState(0);
-  useEffect(() => { const t = setTimeout(() => setP(72), 400); return () => clearTimeout(t); }, []);
-  const r = 78, u = 2 * Math.PI * r;
-  return (
-    <div className="pk-ready">
-      <svg viewBox="0 0 180 180" width="180" height="180" aria-hidden="true">
-        <defs><linearGradient id="pkRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#60a5fa" /><stop offset="1" stopColor="#2563eb" /></linearGradient></defs>
-        <circle cx="90" cy="90" r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="10" />
-        <circle cx="90" cy="90" r={r} fill="none" stroke="url(#pkRing)" strokeWidth="10" strokeLinecap="round" strokeDasharray={u} strokeDashoffset={u * (1 - p / 100)} transform="rotate(-90 90 90)" style={{ transition: "stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)" }} />
-      </svg>
-      <div className="pk-ready-mitte"><b className="zahl">{p}%</b><small>{label}</small></div>
-    </div>
-  );
+/** Wie nah die Karte ist: eine Zahl und ein Strich, der beim Rollen wächst. Vorher ein Leuchtring, der nach 0,4 Sekunden von selbst lief. */
+function Nah({ label, beispiel }: { label: string; beispiel: string }) {
+  return <div className="pk-nah"><small>{label}</small><b>72 %</b><span className="strich" aria-hidden="true"><i /></span><p>{beispiel}</p></div>;
 }
 
 export default function Privatkunden() {
@@ -106,12 +86,11 @@ export default function Privatkunden() {
   return (
     <Dunkel seite="privatkunden" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <Hero
-        bild="/kino/karte.jpg"
+        bild="karte"
         pille={t.pille}
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf href="#pakete">{t.paketWaehlen}</Knopf><Knopf href={zu("/werkzeuge/eintrag-pruefen")} still>{t.eintragPruefen}</Knopf></>}
-        szene={<KartenSzene anzahl={1} className="absolute inset-0" />}
       />
 
       <Block eng>
@@ -131,13 +110,7 @@ export default function Privatkunden() {
                 <Auf key={p.key} verzoegerung={i * 90}>
                   <button type="button" className="pk-paket" data-top={p.rec ? "1" : undefined} onClick={() => start(p.key)} aria-label={t.waehlenUndStarten(w.name)}>
                     {p.rec && <span className="band">{t.beliebt}</span>}
-                    <div className={`pk-karte pk-karte-${p.key}`} style={{ background: p.bg }} aria-hidden="true">
-                      <span className="pk-karte-wort"><FiaonWortmarke /></span>
-                      <Kontaktlos />
-                      <span className="pk-karte-chip" />
-                      <span className="pk-karte-inhaber">{t.karteName}</span>
-                      <span className="pk-karte-stufe">{p.stufe}</span>
-                    </div>
+                    <PaketKarte art={p.key} inhaber={t.karteName} />
                     <div className="pk-rahmen">
                       <small>{t.zielRahmen}</small>
                       <b className="dk-verlauf zahl">{rahmen(p.lim)}</b>
@@ -168,14 +141,14 @@ export default function Privatkunden() {
             <table>
               <thead><tr>{t.vergleichKopf.map((k, i) => <th key={i} className={i === 3 ? "fiaon" : undefined}>{k}</th>)}</tr></thead>
               <tbody>
-                {t.vergleich.map((z) => <tr key={z[0]}><td>{z[0]}</td><td>{z[1]}</td><td>{z[2]}</td><td className="fiaon">{z[3]}</td></tr>)}
+                {t.vergleich.map((z) => <tr key={z[0]}><td>{z[0]}</td><td data-wer={t.vergleichKopf[1]}>{z[1]}</td><td data-wer={t.vergleichKopf[2]}>{z[2]}</td><td className="fiaon" data-wer={t.vergleichKopf[3]}>{z[3]}</td></tr>)}
               </tbody>
             </table>
           </div>
         </Block>
       </Licht>
 
-      <Szenenbild tief src="/kino/karte.jpg" titel={<>{t.szeneA}<span className="dk-verlauf">{t.szeneB}</span></>} text={t.szeneText} />
+      <Szenenbild motiv="schluessel" titel={<>{t.szeneA}<span className="dk-verlauf">{t.szeneB}</span></>} text={t.szeneText} />
 
       <Block id="karte" pille={t.kartePille} titel={<>{t.karteH2a}<span className="dk-verlauf">{t.karteH2b}</span></>} lead={t.karteLead}>
         <div className="dk-zweispaltig" style={{ marginTop: 48, alignItems: "center" }}>
@@ -184,7 +157,7 @@ export default function Privatkunden() {
               {t.karte.map((k, i) => <Auf key={k.titel} verzoegerung={i * 80}><Glas tag={k.tag} titel={k.titel}>{k.text}</Glas></Auf>)}
             </div>
           </div>
-          <Auf verzoegerung={150}><div className="pk-ready-buehne"><Readiness label={t.readiness} /><p>{t.readinessBeispiel}</p></div></Auf>
+          <Nah label={t.readiness} beispiel={t.readinessBeispiel} />
         </div>
       </Block>
 

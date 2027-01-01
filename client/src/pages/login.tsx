@@ -11,8 +11,8 @@
 import { useEffect, useState } from "react";
 import { EmailVorschlaege } from "@/components/EmailVorschlaege";
 import { Dunkel, Licht, Block, Knopf, Auf, Glas } from "@/components/site/DunkleBuehne";
-import KartenSzene from "@/components/home3d/KartenSzene";
 import "@/styles/login.css";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 type LoginProblem = { code?: string; error: string; hint?: string; action?: string; actionHref?: string; retryable?: boolean };
 
@@ -52,12 +52,12 @@ export default function LoginPage() {
   return (
     <Dunkel seite="login" titel="Anmelden" beschreibung="Melden Sie sich in Ihrem FIAON-Bereich an: Fahrplan, Auskunft, Schreiben und Fristen, Abo – alles an einem Ort.">
       <section className="dk-hero lg-hero">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/hero.jpg" alt="" decoding="async" {...({ fetchpriority: "high" } as any)} /><div className="schleier" /></div>
-        <div className="dk-rahmen lg-raster">
+        <LichtBild motiv="schluessel" />
+        <div className="dk-rahmen">
           <Auf>
             <form className="lg-karte" onSubmit={absenden} noValidate>
               <span className="dk-pille">Mein Bereich</span>
-              <h1 className="lg-titel">Willkommen <span className="dk-verlauf">zurück.</span></h1>
+              <h1 className="lg-titel">Willkommen <span className="dk-verlauf">zurück</span></h1>
               <p className="lg-lead">Ihre Akte, Ihre Fristen, Ihr nächster Schritt – alles an einem Ort.</p>
 
               {schonDrin && (
@@ -98,22 +98,20 @@ export default function LoginPage() {
               <p className="lg-unten">Noch kein Konto? <a href="/antrag">Antrag stellen</a></p>
             </form>
           </Auf>
-          <Auf verzoegerung={150}>
-            <div className="lg-rechts">
-              <div className="dk-szene gross lg-szene"><KartenSzene anzahl={1} className="absolute inset-0" /></div>
-              <ul className="lg-punkte">
-                <li><b>Ihr Fahrplan</b><span>Welche Etappe jetzt dran ist – und was FIAON gerade für Sie tut.</span></li>
-                <li><b>Ihre Auskunft</b><span>Jeder Eintrag erklärt, mit Einschätzung und nächstem Schritt.</span></li>
-                <li><b>Schreiben &amp; Fristen</b><span>Was versendet wurde, was läuft, was Sie freigeben können.</span></li>
-                <li><b>Ihre Ansprechpartnerin</b><span>Mit Namen. Nachrichten und Termine an einem Ort.</span></li>
-              </ul>
-            </div>
-          </Auf>
         </div>
       </section>
 
+      <Block eng>
+        <ul className="lg-punkte">
+          <li><b>Ihr Fahrplan</b><span>Welche Etappe jetzt dran ist – und was FIAON gerade für Sie tut.</span></li>
+          <li><b>Ihre Auskunft</b><span>Jeder Eintrag erklärt, mit Einschätzung und nächstem Schritt.</span></li>
+          <li><b>Schreiben &amp; Fristen</b><span>Was versendet wurde, was läuft, was Sie freigeben können.</span></li>
+          <li><b>Ihre Ansprechpartnerin</b><span>Mit Namen. Nachrichten und Termine an einem Ort.</span></li>
+        </ul>
+      </Block>
+
       <Licht>
-        <Block pille="Wenn es hakt" titel={<>Drei Wege <span className="dk-verlauf">hinein.</span></>} mitte
+        <Block pille="Wenn es hakt" titel={<>Drei Wege <span className="dk-verlauf">hinein</span></>} mitte
                lead="Die meisten Anmeldeprobleme haben einen von drei Gründen. Für jeden gibt es einen kurzen Weg.">
           <div className="dk-raster" style={{ textAlign: "left", marginTop: 36 }}>
             <Auf><Glas tag="Passwort vergessen" titel="Neu setzen in einer Minute">Sie bekommen einen Link an Ihre E-Mail-Adresse. Der Link ist 60 Minuten gültig; danach fordern Sie einfach einen neuen an. Oder Sie melden sich ganz ohne Passwort an – mit einem Anmelde-Link per E-Mail.<div className="dk-knoepfe" style={{ marginTop: 16 }}><Knopf href="/passwort-vergessen" still>Passwort zurücksetzen</Knopf><Knopf href="/app/login" still>Ohne Passwort anmelden</Knopf></div></Glas></Auf>

@@ -143,6 +143,13 @@ jobs:
           PRUEF_BASIS_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
         run: npx tsx scripts/pruef-vor-merge.ts --nur=protokoll
 
+      # ── 5 ───────────────────────────────────────────────────
+      # E-699 (01.01.2027): Ein Muster mit Rückblick in der Haupt-Datei ließ die
+      # Website auf iPhones vor iOS 16.4 sieben Wochen leer.
+      - name: "5 · Website öffnet sich auch auf älteren iPhones"
+        if: ${{ !cancelled() && steps.werkzeuge.outcome == 'success' }}
+        run: npx tsx scripts/pruef-alte-iphones.ts
+
       # ── DIE ROT-PROBEN ────────────────────────────────────────────────
       # Nur von Hand (`workflow_dispatch`): Sie bauen Schäden absichtlich ein.
       # In jedem Lauf mitzulaufen würde die Dauer verdoppeln, ohne dass sich

@@ -25,7 +25,7 @@ export function Bestelluebersicht({ packKey, zusatz = null, className = "" }: {
             <dt className="text-[11.5px] text-slate-500">{z.titel}</dt>
             <dd className={`min-w-0 break-words leading-relaxed ${z.stark ? "text-[14px] font-semibold text-slate-900" : "text-[12.5px] text-slate-700"}`}
               style={{ fontVariantNumeric: "tabular-nums" }}>
-              {z.wert}
+              {z.wert.replace(/(\d) × (?=\d)/g, "$1\u00a0×\u00a0")}
             </dd>
           </div>
         ))}

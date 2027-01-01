@@ -38,6 +38,7 @@
 // Bewegung“ steht alles sofort als Liste da. Alle sechs Schritte stehen immer im Dokument (Suchmaschine, Screenreader).
 // Stil: styles/global-verkauf.css (Klassen .vk-sechs…) und styles/global-schritte-buehne.css, Maße aus global-tokens.css.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "@shared/fiaon-saetze-teilen";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { SCHRITTE_KOPF, sechsSchritte, type SatzLand, type SatzSprache } from "@shared/fiaon-global-saetze";
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
@@ -55,7 +56,7 @@ const klemme = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /** Die Überschrift aus zwei kurzen Teilen („Sechs Schritte. Jeder mit seiner Bedingung.“) in ihre zwei Hälften. */
 function zweiTeile(h2: string): [string, string] {
-  const t = h2.split(/(?<=\.)\s+/);
+  const t = nachPunkt(h2);
   return [t[0] ?? h2, t.slice(1).join(" ")];
 }
 

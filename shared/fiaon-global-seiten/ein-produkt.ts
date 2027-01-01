@@ -25,11 +25,12 @@
 // ÖSTERREICH UND SCHWEIZ (Leitfaden 5.12): Für die beiden Länderseiten gibt es eigene Listen (enthaltenAT, enthaltenCH) —
 // Österreich ohne Konto, Karte und Finanzierung, die Schweiz ohne Konto und Karten.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "../fiaon-saetze-teilen";
 import { VERKAUF_PREISE, VERKAUF_RAHMEN, verkaufEur } from "../fiaon-global-verkauf-preise";
 import { SAETZE_BETRAEGE, satz, weitererSatz } from "../fiaon-global-saetze";
 
 /** Die Sätze eines Textes (getrennt an „Punkt Leerzeichen“) — um einen Teil eines festen Satzes zu zeigen, ohne ihn neu zu tippen. */
-const saetzeVon = (text: string): string[] => text.split(/(?<=\.)\s+/);
+const saetzeVon = nachPunkt;
 
 const de = {
   name: "US-Gesellschaft mit aktiver Betreuung",

@@ -43,7 +43,7 @@ export default function Hilfe() {
       <SeoDaten pfad={pfad} titel={t.seoTitel} beschreibung={t.seoBeschreibung} fragen={alle.slice(0, 12)} krumen={[{ name: t.krume, pfad }]} />
 
       <Hero
-        bild="/kino/cockpit.jpg"
+        bild="tassen"
         pille={t.pille}
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}

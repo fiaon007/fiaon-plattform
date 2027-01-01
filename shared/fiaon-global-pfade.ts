@@ -111,6 +111,9 @@ export const GLOBAL_EN_PFADE: Record<string, string> = {
   "/business/wissen/us-llc-jahresunterlagen": "/en/business/knowledge/us-llc-year-end-records",
   "/business/wissen/e-rechnung-us-firma": "/en/business/knowledge/german-e-invoicing-us-company",
   "/business/wissen/us-bundesstaaten-2027": "/en/business/knowledge/us-state-changes-2027",
+  // 01.01.2027 (E-700): Firmensuche je Staat (FG · 79) und Eröffnung vor Ort (FG · 80).
+  "/business/wissen/handelsregister-usa": "/en/business/knowledge/us-company-registers",
+  "/business/wissen/geschaeft-in-den-usa-eroeffnen": "/en/business/knowledge/open-a-business-in-the-us",
   "/business/aus-oesterreich": "/en/business/from-austria",
   "/business/was-ist-fiaon-global": "/en/business/what-is-fiaon-global",
   // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 57 bis FG · 66; FG · 54–56 sind die Vertrauens-Seiten aus E-532).

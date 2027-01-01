@@ -84,6 +84,23 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-700 (01.01.2027): Fristen in Werkzeug und Academy berichtigt (Beleg: Verhaltensregeln der Auskunfteien vom 25.05.2024, SCHUFA).
+    id: "2027-01-01-e700-loeschfristen",
+    date: "2027-01-01",
+    category: "Behoben",
+    title: "Privatkunden: Zwei Löschfristen in Werkzeug und Academy sind berichtigt",
+    summary:
+      "Das Werkzeug für Löschfristen und die Academy nennen jetzt die richtige Frist für offene Forderungen und das richtige Datum der 100-Tage-Regel. Auch Kreditanfragen sind auf dem Stand des neuen SCHUFA-Scores.",
+    changes: [
+      "Offene Forderung: drei Jahre ab der Meldung. Jede neue Meldung des Gläubigers startet die Frist neu. Vorher stand dort „keine Löschfrist“.",
+      "100-Tage-Regel: Sie gilt seit dem 1. Januar 2025, auch für ältere Einträge. Gerechnet werden 18 Monate ab der Zahlung.",
+      "Kreditanfragen zählen im SCHUFA-Score seit März 2026 nicht mehr. Anfragen für Girokonten und Kreditkarten zählen mit.",
+    ],
+    howto: [
+      "Öffne wie gewohnt das Werkzeug für Löschfristen und wähle die Art des Eintrags. Den Satz für den Kunden kannst du direkt übernehmen.",
+    ],
+  },
+  {
     // E-692 (31.12.2026): der ganze neue Ablauf in acht Schritten. Die Einzelheiten stehen in den Einträgen darunter.
     id: "2026-12-31-ablauf-auf-einen-blick",
     date: "2026-12-31",

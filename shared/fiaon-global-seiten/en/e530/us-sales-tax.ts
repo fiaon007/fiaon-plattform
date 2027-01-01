@@ -200,6 +200,6 @@ export const SEITE: GlobalSeite = {
     { f: "When do I have to register after exceeding the sales tax threshold?", a: "Each state sets its own start date. Washington requires collection from the first day of the month that starts at least thirty days after the threshold is met, North Carolina after at least sixty days, Colorado after at least ninety. Michigan requires it from 1 January of the following year, and New York requires registration within thirty days." },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/amazon-stripe-paypal-us-llc", "/en/business/e-commerce", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/us-llc-tax"],
+  weiter: ["/en/business/knowledge/amazon-stripe-paypal-us-llc", "/en/business/e-commerce", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/open-a-business-in-the-us"],
   quellen: ST_QUELLEN_LISTE,
 };

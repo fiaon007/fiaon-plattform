@@ -202,7 +202,7 @@ export const SEITE: GlobalSeite = {
     { f: "Übernimmt FIAON Global eine LLC, die ein anderer gegründet hat?", a: `Ja. ${UNTERLAGEN_ZUERST} Wir gleichen Register, Gründungsurkunde, EIN-Schreiben und Operating Agreement ab. Mit Ihrer Vollmacht reichen wir Berichtigungen ein und stellen Registered Agent und Behördenpost um. Offene Steuermeldungen liegen bei einem US-Steuerberater (CPA) aus unserem Partnernetz.` },
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/ein-beantragen", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/nachteile-us-llc", "/business/wissen/anbieter-pruefen"],
+  weiter: ["/business/wissen/ein-beantragen", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/nachteile-us-llc", "/business/wissen/anbieter-pruefen", "/business/wissen/handelsregister-usa"],
   quellen: [
     Q.i5472,
     Q.ein,

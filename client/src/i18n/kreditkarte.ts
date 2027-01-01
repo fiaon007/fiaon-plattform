@@ -37,7 +37,7 @@ const de = {
   sehenLead: "Kartenpartner lesen Ihre Auskunft in einer Minute. Das sind die Stellen, an denen sie hängen bleiben – und was FIAON daran tut.",
   sehen: [
     ["Negativmerkmale", "Offene Forderungen sperren fast immer; erledigte bremsen. FIAON prüft jede auf ihre Voraussetzungen (§ 37a BDSG) und ihre Frist – viele sind angreifbar, manche längst zu löschen."],
-    ["Anfragen", "Drei Kreditanfragen in vier Wochen lesen sich wie Not. FIAON stellt keine Anfrage ohne Freigabe und rät zu Konditionsanfragen, die neutral sind."],
+    ["Anfragen", "Ab drei Anfragen für Karten oder Konten in zwölf Monaten gibt es im SCHUFA-Score die wenigsten Punkte. FIAON stellt keine Anfrage ohne Freigabe und rät zu einem Antrag statt vieler."],
     ["Konto", "Rücklastschriften und Dauer-Dispo sind sichtbar, wenn der Kontoauszug verlangt wird. Drei saubere Monate sind die Währung."],
     ["Adresse und Identität", "Falsche Schreibweisen, alte Adressen, Verwechslungen – erstaunlich häufig. Berichtigung nach Art. 16 DSGVO, von FIAON vorbereitet."],
     ["Spielraum", "Einkommen minus Fixkosten. Faustregel vieler Herausgeber: Rahmen bis zum Acht- bis Zehnfachen des Spielraums. Rechnen Sie es aus – Spielraum-Rechner."],
@@ -104,7 +104,7 @@ const en: typeof de = {
   sehenLead: "Card partners read your report in a minute. These are the places where they stop — and what FIAON does about them.",
   sehen: [
     ["Negative entries", "Open claims block almost always; settled ones slow things down. FIAON checks each one for its legal requirements (Section 37a BDSG) and its deadline — many can be challenged, some should long have been deleted."],
-    ["Enquiries", "Three credit enquiries in four weeks read like distress. FIAON makes no enquiry without approval and advises rate enquiries, which are neutral."],
+    ["Enquiries", "From three enquiries for cards or accounts in twelve months, the SCHUFA score awards the fewest points. FIAON makes no enquiry without approval and advises one application instead of many."],
     ["Account", "Returned direct debits and a permanent overdraft are visible when a bank statement is requested. Three clean months are the currency."],
     ["Address and identity", "Misspellings, old addresses, mix-ups — surprisingly common. Correction under Art. 16 GDPR, prepared by FIAON."],
     ["Headroom", "Income minus fixed costs. Rule of thumb of many issuers: a limit of up to eight to ten times the headroom. Work it out — headroom calculator."],

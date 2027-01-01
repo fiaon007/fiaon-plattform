@@ -6,6 +6,9 @@
 // Weiterleitung. Fix: eine kleine Liste ganzer Neufassungen. Der Server schreibt jede beim Start EINMAL in denselben Datensatz (er erkennt ihn
 // an der alten Adresse; danach gibt es sie nicht mehr, die Zeile tut nichts). Die alte Adresse leitet per 301 auf die neue (server/routes.ts).
 // Rückweg: Spalte `vorfassung` hält die Fassung davor samt alter Adresse, die noch ältere liegt darin unter `davor`.
+// E-700 (01.01.2027): Echte Doppel. Ausfall: Zwei Beiträge beantworteten dieselbe Frage und nahmen sich bei Google den Platz weg. Fix: Der schwächere geht
+// beim Start EINMAL ins Archiv (nichts wird gelöscht, `vorfassung` merkt sich Status und Ziel), seine Adresse leitet per 301 auf den stärkeren.
+// Wer einen Beitrag im Chefbüro wieder veröffentlicht, behält recht: Der Server archiviert ihn kein zweites Mal. Die Weiterleitung endet mit der Zeile hier.
 // Prüfstand: scripts/pruef-ratgeber-neufassungen.ts
 import { lesezeitVon, pruefstand } from "@shared/fiaon-ratgeber";
 import { VERJAEHRUNG_2027 } from "./ratgeber-e698/verjaehrung-2027";
@@ -19,8 +22,19 @@ export interface RatgeberNeufassung {
 
 export const RATGEBER_NEUFASSUNGEN: readonly RatgeberNeufassung[] = [VERJAEHRUNG_2027];
 
+/** Der Beitrag unter `alterSlug` geht ins Archiv, seine Leser landen auf `ziel`. */
+export interface RatgeberZusammenlegung { alterSlug: string; ziel: string }
+export const RATGEBER_ZUSAMMENLEGUNGEN: readonly RatgeberZusammenlegung[] = [
+  { alterSlug: "schufa-score-verstehen", ziel: "neuer-schufa-score-2026-was-sich-aendert" }, // erklärte noch den alten Prozentwert
+  { alterSlug: "schufa-datenkopie-wie-oft", ziel: "schufa-auskunft-kostenlos-datenkopie" },
+  { alterSlug: "inkasso-kosten-pruefen", ziel: "inkasso-in-zahlen-gebuehren-grenzen" },
+  { alterSlug: "kreditkarte-mit-sicherheitsleistung", ziel: "kreditkarte-kaution-prepaid-debit-kostenvergleich" },
+];
+
 /** Alte Adresse → neue Adresse (nur Schrägstrich-freie Slugs). */
-export const RATGEBER_UMZUG: Readonly<Record<string, string>> = Object.fromEntries(RATGEBER_NEUFASSUNGEN.map((n) => [n.alterSlug, n.slug]));
+export const RATGEBER_UMZUG: Readonly<Record<string, string>> = Object.fromEntries([
+  ...RATGEBER_NEUFASSUNGEN.map((n) => [n.alterSlug, n.slug]), ...RATGEBER_ZUSAMMENLEGUNGEN.map((z) => [z.alterSlug, z.ziel]),
+]);
 
 /** Wohin ist ein Beitrag umgezogen? Erst wenn die neue Fassung wirklich steht — sonst liefe die Weiterleitung in den Sekunden nach dem Start ins Leere. */
 export async function ratgeberUmzugsziel(sql: any, slug: string): Promise<string | null> {
@@ -49,5 +63,24 @@ export async function ratgeberNeufassen(sql: any, liste: readonly RatgeberNeufas
     if (ok) fertig.push(ok);
   }
   if (fertig.length) console.log(`[RATGEBER] ${fertig.length} Beitrag neu geschrieben und umgezogen: ${fertig.map((f) => f.slug).join(", ")}`);
+  return fertig;
+}
+
+/** Beim Start, nach den Neufassungen. Archiviert ein Doppel nur, wenn das Ziel veröffentlicht ist, und jedes nur einmal. Gibt die alten Adressen zurück (Suchmaschinen sollen die Weiterleitung sehen). */
+export async function ratgeberZusammenlegen(sql: any, liste: readonly RatgeberZusammenlegung[] = RATGEBER_ZUSAMMENLEGUNGEN): Promise<{ slug: string; sprache: string; bereich: string }[]> {
+  if (!liste.length) return [];
+  await sql`ALTER TABLE fiaon_ratgeber ADD COLUMN IF NOT EXISTS vorfassung JSONB`;
+  const fertig: { slug: string; sprache: string; bereich: string }[] = [];
+  for (const z of liste) {
+    const [ok] = (await sql`
+      UPDATE fiaon_ratgeber SET
+             vorfassung = jsonb_build_object('slug', slug, 'titel', titel, 'inhalt', inhalt, 'faq', faq, 'status', status, 'zusammengelegtMit', ${z.ziel}::text, 'davor', vorfassung),
+             status = 'archiv', updated_at = NOW()
+       WHERE slug = ${z.alterSlug} AND status = 'veroeffentlicht' AND (vorfassung->>'zusammengelegtMit') IS DISTINCT FROM ${z.ziel}
+         AND EXISTS (SELECT 1 FROM fiaon_ratgeber x WHERE x.slug = ${z.ziel} AND x.status = 'veroeffentlicht')
+       RETURNING slug, sprache, bereich`) as any[];
+    if (ok) fertig.push(ok);
+  }
+  if (fertig.length) console.log(`[RATGEBER] ${fertig.length} doppelte Beiträge zusammengelegt: ${fertig.map((f) => f.slug).join(", ")}`);
   return fertig;
 }

@@ -1,6 +1,6 @@
 // 02.09.2026: zweisprachig — /schweiz und /en/switzerland; Texte im Wörterbuch
 // client/src/i18n/laender.ts (Block „schweiz"), Bühne: Zürich bei Nacht.
-import { Dunkel, Hero, Block, Licht, Knopf, Auf, Glas, Kennzahlen, Schritte, Zeilen, Fragen, Zwischenruf, Abschluss, Szenenbild } from "@/components/site/DunkleBuehne";
+import { Dunkel, Hero, Block, Licht, Knopf, Auf, Glas, Kennzahlen, Schritte, Zeilen, Fragen, Zwischenruf, Abschluss } from "@/components/site/DunkleBuehne";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { LAENDER_WOERTER } from "@/i18n/laender";
 
@@ -13,7 +13,7 @@ export default function Schweiz() {
       <Hero pille={t.pille} titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
             lead={t.lead}
             knoepfe={<><Knopf href="/antrag">{t.beschaffen}</Knopf><Knopf href={zu("/werkzeuge/selbstauskunft")} still>{t.brief}</Knopf></>}
-            szene={<Szenenbild src="/kino/zuerich.jpg" tief />} />
+            bild="laender" />
 
       <section className="dk-block" style={{ paddingTop: 10 }}>
         <div className="dk-rahmen"><Kennzahlen items={t.zahlen} /></div>
@@ -32,7 +32,6 @@ export default function Schweiz() {
         <Block pille={t.wegPille} titel={<>{t.wegH2a}<span className="dk-verlauf">{t.wegH2b}</span></>}>
           <Schritte items={t.weg} />
         </Block>
-      </Licht>
 
       <Block pille={t.werkzeugePille} titel={<>{t.werkzeugeH2a}<span className="dk-verlauf">{t.werkzeugeH2b}</span></>} mitte>
         <div className="hw-raster">
@@ -40,7 +39,6 @@ export default function Schweiz() {
         </div>
       </Block>
 
-      <Licht>
         <Block schmal pille={t.fragenPille}>
           <Fragen items={t.fragen} />
         </Block>

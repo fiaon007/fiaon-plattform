@@ -1,127 +1,135 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// FlugHero — der cinematische Eintritt, als Film (23.08.2026, Justin:
-// „es ruckelt beim Scrollen, der Text ist kaum zu lesen — lass das Video
-// laufen und animiere den Text so, dass alle Elemente nacheinander kommen").
+// DER ANFANG DER SEITE „PRIVAT“: EIN FILM IN DREI KAPITELN (E-699, 01.01.2027)
 //
-// Kein Scroll-Spulen mehr. Der Anflug auf die Weltkugel läuft als Video in
-// Schleife (Rechner 16:9, Handy 9:16 nativ hochkant), darüber wechseln drei
-// Textmomente von selbst: jeder steht sechs Sekunden, kommt aus der Tiefe und
-// geht nach oben. Hinter dem Text liegt ein weicher Lichtkegel (dunkler,
-// leicht verwischter Grund), damit die Schrift auf jedem Bild lesbar bleibt.
-// Die Knöpfe stehen von Anfang an — niemand muss auf den dritten Satz warten.
-// Land (DE/AT/CH) erkannt und umschaltbar; der Antrag liest dieselbe Vorwahl.
+// Die drei Sätze gab es schon (23.08.2026, Justin: „lass das Video laufen und animiere den Text so, dass alle Elemente nacheinander
+// kommen“). Neu ist, dass der Film sie zeigt, statt auf eine Weltkugel zuzufliegen:
+//   1 „Wissen, was über Sie gespeichert ist.“   Die Datenkopie liegt auf dem Tisch, die Schwärzungen verschwinden.
+//   2 „Und es ändern.“                          Ein Eintrag wird durchgestrichen.
+//   3 „Dann die Tür.“                           Eine Tür geht auf, das Licht fällt herein.
+// Gerechnetes Licht, kein Foto und keine Bild-KI (privat/LichtBild.tsx).
+//
+// BLEIBT: die Worte, die Landwahl (erkannt und umschaltbar, der Antrag liest dieselbe Vorwahl), die Knöpfe stehen von Anfang an, jedes
+// Kapitel steht sechs Sekunden. NEU: Nach zwei Runden ruht der Film auf dem ersten Kapitel, und wer ein Kapitel antippt, behält es.
+// Alle drei Sätze stehen immer im Dokument; für Bildschirmleser wechselt nichts. Stil: styles/privat-licht.css
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { landErkennen, LANDNAME } from "@/lib/land-erkennen";
+import { lichtPfad } from "@/components/site/privat/LichtBild";
+import { ruhig } from "@/components/site/privat/rollen";
 
 const LAENDER = ["DE", "AT", "CH"] as const;
 const AUSKUNFTEI: Record<string, string> = { DE: "SCHUFA", AT: "KSV", CH: "CRIF" };
-const DAUER = 6000;
-const ANZAHL = 3;
+const DAUER = 6000, RUNDEN = 2;
+/** Bis hier sind die Schwärzungen weg, danach kommt der Strich (Anteil des Films „auskunft“). */
+const LESBAR = 0.64;
+const TELEFON = "(max-width: 760px)";
 
 export function FlugHero({ knoepfe }: { knoepfe: ReactNode }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const kasten = useRef<HTMLElement>(null), akte = useRef<HTMLVideoElement>(null), tuer = useRef<HTMLVideoElement>(null);
   const [land, setLand] = useState<string>("DE");
-  const [bereit, setBereit] = useState(false);
-  const [moment, setMoment] = useState(0);
-  const [vorher, setVorher] = useState<number | null>(null);
-  const ruhe = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  // Die Höhe kommt aus dem echten Fenster — 100svh lief im Handy-Browser aus dem Ruder
-  // (gemessen: 2.194 px statt 844) und schob den Text „viel zu weit nach unten".
-  // Am Handy wird nur bei Breitenänderung (Drehen) neu gemessen, nicht beim Ein- und
-  // Ausfahren der Adressleiste — sonst springt die Bühne beim Scrollen.
-  const [hoehe, setHoehe] = useState(() => (typeof window !== "undefined" ? window.innerHeight : 800));
-  useEffect(() => {
-    let breite = window.innerWidth;
-    const fn = () => { if (window.innerWidth < 768 && window.innerWidth === breite) return; breite = window.innerWidth; setHoehe(window.innerHeight); };
-    window.addEventListener("resize", fn); window.addEventListener("orientationchange", fn);
-    return () => { window.removeEventListener("resize", fn); window.removeEventListener("orientationchange", fn); };
-  }, []);
-  // Hochkant-Fassung am Handy — und zwar nach dem tatsächlichen Fenster, auch wenn es sich dreht.
-  const [handy, setHandy] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const fn = () => setHandy(mq.matches);
-    mq.addEventListener("change", fn); return () => mq.removeEventListener("change", fn);
-  }, []);
+  const [akt, setAkt] = useState(0);
+  const [laeuft, setLaeuft] = useState(false);      // die Kapitel wechseln von selbst
+  const [film, setFilm] = useState(false);          // die Filme gehen hier
+  const [hoch] = useState(() => typeof window !== "undefined" && window.matchMedia(TELEFON).matches);
+  const gezaehlt = useRef(0), sichtbar = useRef(true);
 
   useEffect(() => { landErkennen().then((l) => { if (l && (LAENDER as readonly string[]).includes(l)) setLand(l); }).catch(() => {}); }, []);
   const landWaehlen = (l: string) => { setLand(l); try { sessionStorage.setItem("fiaon_land", l); } catch { /* egal */ } };
 
-  const MOMENTE = [
-    { ueber: `Bonität in ${LANDNAME[land]} · Auskunft: ${AUSKUNFTEI[land]}`, h: <>Wissen, was <span className="dk-verlauf">über Sie</span> gespeichert ist.</>, satz: "Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen, in Menschensprache erklärt." },
-    { ueber: "Schicht 2 · Aktion", h: <>Und es <span className="dk-verlauf">ändern.</span></>, satz: "Löschanträge, Widersprüche, Ratenvereinbarungen – vorbereitet, Sie geben frei, wir übermitteln." },
-    { ueber: "Schicht 3 · Zugang", h: <>Dann die <span className="dk-verlauf">Tür.</span></>, satz: "Girokonto, Karte, Finanzierung – vorbereitet von FIAON, entschieden von der Bank. Antrag in rund fünf Minuten." },
+  const KAPITEL = [
+    { name: "Einsicht", ueber: `Bonität in ${LANDNAME[land]} · Auskunft: ${AUSKUNFTEI[land]}`, h: <>Wissen, was <span className="dk-verlauf">über Sie</span> gespeichert ist.</>, satz: "Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen, in Menschensprache erklärt." },
+    { name: "Aktion", ueber: "Schicht 2 · Aktion", h: <>Und es <span className="dk-verlauf">ändern.</span></>, satz: "Löschanträge, Widersprüche, Ratenvereinbarungen – vorbereitet, Sie geben frei, wir übermitteln." },
+    { name: "Zugang", ueber: "Schicht 3 · Zugang", h: <>Dann die <span className="dk-verlauf">Tür.</span></>, satz: "Girokonto, Karte, Finanzierung – vorbereitet von FIAON, entschieden von der Bank. Antrag in rund fünf Minuten." },
   ];
 
-  // Video: stumm, in Schleife, nur sichtbar laufen lassen
+  // Die Filme: nach dem ersten Bild der Seite, nicht bei „weniger Bewegung“ und nicht beim Datensparen.
   useEffect(() => {
-    const v = videoRef.current; if (!v) return;
-    v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-    const spielen = () => { if (!ruhe && v.paused) v.play().catch(() => {}); };
-    v.addEventListener("loadeddata", spielen);
-    // iOS im Stromsparmodus spielt erst nach einer Berührung — die erste genügt.
-    const beruehrt = () => { spielen(); window.removeEventListener("touchstart", beruehrt); };
-    window.addEventListener("touchstart", beruehrt, { passive: true });
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) spielen(); else v.pause(); }, { threshold: 0.05 });
-    io.observe(v);
-    const sicht = () => { if (document.hidden) v.pause(); else spielen(); };
-    document.addEventListener("visibilitychange", sicht);
-    spielen();
-    return () => { io.disconnect(); document.removeEventListener("visibilitychange", sicht); v.removeEventListener("loadeddata", spielen); window.removeEventListener("touchstart", beruehrt); };
-  }, [ruhe, handy]);
+    const sparen = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (ruhig() || sparen) return;
+    const t = window.setTimeout(() => { setFilm(true); setLaeuft(true); }, 350);
+    return () => window.clearTimeout(t);
+  }, []);
 
-  // Textmomente: alle sechs Sekunden weiter (nicht bei reduzierter Bewegung, nicht im Hintergrund)
+  // Jedes Kapitel spielt sein Stück Film und bleibt auf dem letzten Bild stehen.
   useEffect(() => {
-    if (ruhe) return;
+    const a = akte.current, b = tuer.current;
+    if (!film || !a || !b) return;
+    const v = akt === 2 ? b : a, von = akt === 1 ? LESBAR : 0, bis = akt === 0 ? LESBAR : 1;
+    (akt === 2 ? a : b).pause();
+    let bild = 0, lebt = true;
+    const los = () => {
+      if (!lebt) return;
+      const d = v.duration || 0;
+      if (Math.abs(v.currentTime - von * d) > 0.12) v.currentTime = von * d;
+      if (sichtbar.current) v.play().catch(() => {});
+      const schau = () => { if (!lebt) return; if (d && v.currentTime >= bis * d - 0.02) { v.pause(); return; } bild = requestAnimationFrame(schau); };
+      bild = requestAnimationFrame(schau);
+    };
+    if (v.readyState >= 2) los(); else v.addEventListener("loadeddata", los, { once: true });
+    // iOS im Stromsparmodus spielt erst nach einer Berührung: Die erste genügt.
+    const beruehrt = () => { if (v.paused && v.currentTime < bis * (v.duration || 0) - 0.1) v.play().catch(() => {}); };
+    window.addEventListener("touchstart", beruehrt, { passive: true, once: true });
+    return () => { lebt = false; cancelAnimationFrame(bild); v.removeEventListener("loadeddata", los); window.removeEventListener("touchstart", beruehrt); };
+  }, [akt, film]);
+
+  // Alle sechs Sekunden weiter, solange der Anfang zu sehen ist. Nach zwei Runden Ruhe auf Kapitel 1.
+  useEffect(() => {
+    const el = kasten.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => { sichtbar.current = e.isIntersecting; }, { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!laeuft) return;
     const t = window.setInterval(() => {
-      if (document.hidden) return;
-      setMoment((m) => { setVorher(m); return (m + 1) % ANZAHL; });
+      if (document.hidden || !sichtbar.current) return;
+      gezaehlt.current += 1;
+      if (gezaehlt.current >= RUNDEN * 3) setLaeuft(false);
+      setAkt((m) => (m + 1) % 3);
     }, DAUER);
     return () => window.clearInterval(t);
-  }, [ruhe]);
-  useEffect(() => { if (vorher == null) return; const t = window.setTimeout(() => setVorher(null), 700); return () => window.clearTimeout(t); }, [vorher]);
+  }, [laeuft]);
+  const springen = (i: number) => { setLaeuft(false); setAkt(i); };
 
-  const springen = (i: number) => { if (i === moment) return; setVorher(moment); setMoment(i); };
-  const aktuell = MOMENTE[moment];
-
+  const x = hoch ? "-h" : "";
+  const stand = akt === 2 ? "tuer" : akt === 1 ? "auskunft-strich" : film ? "auskunft" : "auskunft-klar";
   return (
-    <section className="flug flug-film" style={{ height: Math.max(560, hoehe) }}>
-      <img className="flug-poster" src={handy ? "/kino/flug-start-m.jpg" : "/kino/flug-start.jpg"} alt="" aria-hidden="true" style={{ opacity: bereit ? 0 : 1 }} decoding="async" {...({ fetchpriority: "high" } as any)} />
-      <video ref={videoRef} className="flug-video" src={handy ? "/kino/flug-m.mp4" : "/kino/flug.mp4"} muted loop playsInline autoPlay preload="auto"
-             onPlaying={() => setBereit(true)} onCanPlay={() => setBereit(true)} style={{ opacity: bereit ? 1 : 0 }} aria-hidden="true" />
-      <div className="flug-schleier" />
-      <div className="flug-lichtkegel" aria-hidden="true" />
-
-      {/* Land — oben, immer sichtbar */}
-      <div className="flug-land" role="group" aria-label="Land wählen">
-        {LAENDER.map((l) => (
-          <button key={l} type="button" data-an={land === l ? "1" : undefined} onClick={() => landWaehlen(l)}>{LANDNAME[l]}</button>
-        ))}
+    <section ref={kasten} className="dk-hero lh" data-akt={akt} style={{ "--lh-dauer": `${DAUER}ms` } as CSSProperties}>
+      <div className="licht-bild" aria-hidden="true">
+        {film
+          ? <>
+              <picture><img src={lichtPfad(`auskunft-0${x}`)} alt="" decoding="async" /></picture>
+              <video ref={akte} className="akte-film" src={lichtPfad(`auskunft${x}`, "mp4")} poster={lichtPfad(`auskunft-0${x}`)} muted playsInline preload="auto" tabIndex={-1} />
+              <video ref={tuer} className="tuer-film" src={lichtPfad(`tuer${x}`, "mp4")} poster={lichtPfad(`tuer-0${x}`)} muted playsInline preload="auto" tabIndex={-1} />
+            </>
+          : <picture>
+              <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" srcSet={lichtPfad("auskunft-0-h")} />
+              <source media="(prefers-reduced-motion: no-preference)" srcSet={lichtPfad("auskunft-0")} />
+              <source media={TELEFON} srcSet={lichtPfad(`${stand}-h`)} />
+              <img src={lichtPfad(stand)} alt="" width={2240} height={1260} decoding="async" {...({ fetchpriority: "high" } as Record<string, string>)} />
+            </picture>}
       </div>
 
-      <div className="flug-mitte">
-        <div className="flug-momente" aria-live="polite">
-          {vorher != null && (
-            <div className="flug-text raus" aria-hidden="true">
-              <p className="flug-ueber">{MOMENTE[vorher].ueber}</p>
-              <h2 className="flug-h1">{MOMENTE[vorher].h}</h2>
-              <p className="flug-satz">{MOMENTE[vorher].satz}</p>
+      <div className="dk-rahmen">
+        <div className="lh-land" role="group" aria-label="Land wählen">
+          {LAENDER.map((l) => <button key={l} type="button" aria-pressed={land === l} onClick={() => landWaehlen(l)}>{LANDNAME[l]}</button>)}
+        </div>
+        <div className="lh-worte">
+          {KAPITEL.map((k, i) => (
+            <div key={k.name} className="lh-wort" data-an={i === akt ? "" : undefined}>
+              <p className="lh-ueber">{k.ueber}</p>
+              {i === 0 ? <h1 className="lh-h">{k.h}</h1> : <p className="lh-h">{k.h}</p>}
+              <p className="lh-satz">{k.satz}</p>
             </div>
-          )}
-          <div className="flug-text rein" key={moment}>
-            <p className="flug-ueber">{aktuell.ueber}</p>
-            {moment === 0 ? <h1 className="flug-h1">{aktuell.h}</h1> : <h2 className="flug-h1">{aktuell.h}</h2>}
-            <p className="flug-satz">{aktuell.satz}</p>
-          </div>
+          ))}
         </div>
-        <div className="dk-knoepfe flug-knoepfe">{knoepfe}</div>
-        <div className="flug-punkte" role="tablist" aria-label="Textmomente">
-          {MOMENTE.map((_, i) => <button key={i} type="button" role="tab" aria-selected={i === moment} data-an={i === moment ? "1" : undefined} onClick={() => springen(i)} aria-label={`Moment ${i + 1}`}><i style={{ animationDuration: `${DAUER}ms` }} /></button>)}
+        <div className="dk-knoepfe">{knoepfe}</div>
+        <div className="lh-kapitel" role="tablist" aria-label="Kapitel">
+          {KAPITEL.map((k, i) => (
+            <button key={k.name} type="button" role="tab" aria-selected={i === akt} data-laeuft={laeuft && i === akt ? "" : undefined} onClick={() => springen(i)}><i aria-hidden="true" />{k.name}</button>
+          ))}
         </div>
       </div>
-
-      <div className="kino-scroll" aria-hidden="true"><span /></div>
     </section>
   );
 }

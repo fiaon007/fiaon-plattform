@@ -16,6 +16,7 @@ import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { GIROKONTO_WOERTER } from "@/i18n/girokonto";
 import "@/styles/ratgeber.css";
 import "@/styles/seo-seiten.css";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 export default function GirokontoTrotzNegativerBonitaet() {
   const t = useWoerter(GIROKONTO_WOERTER);
@@ -51,7 +52,7 @@ export default function GirokontoTrotzNegativerBonitaet() {
 
       {/* Hero mit dem Kartenbild — die Karte ist ZIEL, nie Zusage. */}
       <section className="dk-hero kurz">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="https://fiaon.com/mail/fiaon-karte-banner.jpg" alt="" decoding="async" {...({ fetchpriority: "high" } as any)} /><div className="schleier" /></div>
+        <LichtBild motiv="schluessel" />
         <div className="dk-rahmen">
           <span className="dk-pille">{t.pille}</span>
           <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>

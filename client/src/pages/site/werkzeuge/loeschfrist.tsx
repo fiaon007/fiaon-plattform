@@ -12,6 +12,7 @@ import SeoDaten from "@/components/site/SeoDaten";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { WZ_LOESCHFRIST_WOERTER, type LfArt } from "@/i18n/wz-loeschfrist";
 import "@/styles/ratgeber.css";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 const tage = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 86400000);
 const plusMonate = (d: Date, m: number) => { const x = new Date(d); x.setMonth(x.getMonth() + m); return x; };
@@ -62,7 +63,7 @@ export default function Loeschfrist() {
     <Dunkel seite="ratgeber" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <SeoDaten pfad={pfad} titel={t.metaTitel} beschreibung={t.metaBeschreibung} />
       <section className="dk-hero kurz">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/hero.jpg" alt="" decoding="async" /><div className="schleier" /></div>
+        <LichtBild motiv="kalender" />
         <div className="dk-rahmen">
           <span className="dk-pille">{t.pille}</span>
           <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>

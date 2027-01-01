@@ -19,6 +19,8 @@ import { SozialBeitrag } from "@/components/site/sozial/SozialBeitrag";
 import { globalStartPfad, globalGespraechPfad } from "@shared/fiaon-global-wege";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { EINSTIEG_KNOPF_ZUSATZ, EINSTIEG_TEXT, antragLinkAusRatgeber, einstiegAusThema } from "@shared/fiaon-antrag-einstieg";
+import LichtBild from "@/components/site/privat/LichtBild";
+import { motivZuBeitrag } from "@/components/site/privat/motive";
 
 interface Weiterer { slug: string; titel: string; teaser: string; kategorie: string; land: string; lesezeit: number; veroeffentlichtAm: string | null }
 const LANDKURZ: Record<string, string> = { DE: "Deutschland", AT: "Österreich", CH: "Schweiz", DACH: "DACH" };
@@ -117,7 +119,7 @@ export default function RatgeberArtikel() {
       {!business && <LeseAufruf kategorie={a.kategorie} slug={a.slug} />}
       <div className="rg-fortschritt" aria-hidden="true"><i style={{ width: `${fortschritt * 100}%` }} /></div>
       <section className="dk-hero rg-artikel-hero">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/akten.jpg" alt="" decoding="async" /><div className="schleier" /></div>
+        <LichtBild motiv={motivZuBeitrag(a.slug, a.kategorie)} />
         <div className="dk-rahmen">
           <a href={business ? "/business/wissen" : `/ratgeber?kategorie=${a.kategorie}`} className="dk-pille" style={{ textDecoration: "none" }}>{KATEGORIEN[a.kategorie]?.label || "Ratgeber"} · {LANDKURZ[a.land] || a.land}</a>
           <h1 className="dk-h1">{a.titel}</h1>

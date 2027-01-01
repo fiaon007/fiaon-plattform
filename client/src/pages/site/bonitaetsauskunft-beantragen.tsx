@@ -121,7 +121,7 @@ export default function BonitaetsauskunftBeantragen() {
 
       <div className="bx">
       <BxHero
-        seite={null} bild="/kino/akten.jpg" krume={t.krume} familie={!en}
+        seite={null} bild="auskunft-klar" krume={t.krume} familie={!en}
         krumen={en ? <nav className="bx-krumen" aria-label="Breadcrumbs"><a href={PRIVAT_START.en}>FIAON</a><i aria-hidden="true">/</i><span aria-current="page">{t.krume}</span></nav> : undefined}
         pille={t.pille} h1a={t.h1a.trim()} h1b={t.h1b} lead={t.lead(einzeln, mitPaket)}
         preis={<PreisZeile eigen={worte} />}

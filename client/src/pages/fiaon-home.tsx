@@ -13,10 +13,9 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useState } from "react";
 import { Dunkel, Block, Karten, Kennzahlen, Schritte, Glas, Fragen, Zwischenruf, Abschluss, Knopf, Auf, Licht } from "@/components/site/DunkleBuehne";
+import { LichtFeld } from "@/components/site/privat/LichtBild";
 import { FlugHero } from "@/components/site/FlugHero";
 import { SozialFenster } from "@/components/site/sozial/SozialFenster";
-import ArasCore from "@/components/home3d/ArasCore";
-import SchichtenSzene from "@/components/home3d/SchichtenSzene";
 import { paket as paketVon } from "@shared/fiaon-pakete";
 // E-365 (14.10.2026): Das Produkt hinter 149/74 € ist die FIAON-Bonitätsauswertung (aus Ausweis und
 // Kontoauszügen) — FIAON fordert bei keiner Auskunftei an. Preise aus der einen Quelle; 74 € ist der
@@ -171,7 +170,7 @@ export default function FiaonHome() {
       <Block id="aras" pille="So funktioniert es" titel={<>Drei Schichten. <span className="dk-verlauf">Ein Weg.</span></>}
              lead="Score-Apps zeigen Ihnen eine Zahl. FIAON geht drei Schritte weiter: Wir zeigen, was dahintersteht, wir ändern es mit Ihnen – und wir öffnen danach die Tür. Im Kern arbeitet die FIAON-Analyse, gebaut für Bonität im DACH-Raum.">
         <div className="dk-zweispaltig" style={{ marginTop: 56 }}>
-          <Auf><div className="dk-szene gross"><ArasCore className="absolute inset-0" /></div></Auf>
+          <Auf><LichtFeld motiv="plan" /></Auf>
           <div style={{ display: "grid", gap: 18 }}>
             <Auf><Glas tag="Schicht 1" titel="Einsicht – zuerst Klarheit.">FIAON liest Ihre Kontoauszüge und zeigt Ihre Bonität aus Sicht einer Bank: Einnahmen, Fixkosten, Ampel und Ihren monatlichen Spielraum. Ihre kostenlose Datenkopie von SCHUFA, KSV oder CRIF fordern Sie selbst an – laden Sie sie hoch, erklären wir jeden Eintrag.</Glas></Auf>
             <Auf verzoegerung={100}><Glas tag="Schicht 2" titel="Aktion – dann Bewegung.">Löschanträge, Berichtigungen, Widersprüche, Ratenvereinbarungen: vorbereitet, anwaltlich geprüft, mit einem Klick versendet. FIAON erinnert Sie an jede Frist und verfolgt jede Antwort.</Glas></Auf>
@@ -196,7 +195,7 @@ export default function FiaonHome() {
               { tag: "04", titel: "Ein Mensch am Telefon", text: "Jeder Kunde beginnt mit einem Startgespräch. Danach kennen Sie Ihren Ansprechpartner mit Namen – und er kennt Ihre Akte." },
             ].map((k, i) => <Auf key={k.tag} verzoegerung={i * 80}><Glas tag={k.tag} titel={k.titel}>{k.text}</Glas></Auf>)}
           </div>
-          <Auf verzoegerung={150}><div className="dk-szene gross"><SchichtenSzene namen={["Anwaltlich geprüft", "Überweisung", "EU-Server"]} className="absolute inset-0" /></div></Auf>
+          <Auf verzoegerung={150}><LichtFeld motiv="faecher" /></Auf>
         </div>
       </Block>
 

@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Dunkel, Hero, Block, Karten, Kennzahlen, Glas, Zitat, Fragen, Zwischenruf, Abschluss, Knopf, Auf, Licht } from "@/components/site/DunkleBuehne";
 import SeoDaten from "@/components/site/SeoDaten";
-import NeuralSphere from "@/components/home3d/NeuralSphere";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { KARRIERE_WOERTER, KARRIERE_OPTION_EN, type Bereich } from "@/i18n/karriere";
 
@@ -53,8 +52,7 @@ export default function Karriere() {
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf onClick={() => zurBewerbung()}>{t.bewerbungStarten}</Knopf><Knopf href="#bereiche" still>{t.bereicheEntdecken}</Knopf></>}
-        szene={<NeuralSphere variant="hero" className="absolute inset-0" />}
-        bild="/kino/karriere.jpg"
+        bild="treppe"
       />
 
       <Block eng>

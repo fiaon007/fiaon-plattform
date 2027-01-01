@@ -13,7 +13,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useMemo, useState } from "react";
 import { Dunkel, Hero, Block, Karten, Schritte, Glas, Zwischenruf, Knopf, Auf } from "@/components/site/DunkleBuehne";
-import KartenSzene from "@/components/home3d/KartenSzene";
 import { AGENDA, darfAbschliessen, fortschritt, type AgendaStand } from "@shared/fiaon-onboarding-agenda";
 
 const KUNDE = {
@@ -131,12 +130,11 @@ export default function Demo() {
   return (
     <Dunkel seite="demo" titel="Demo-Konto" beschreibung="Der FIAON-Kundenbereich im besten Fall – mit Platzhalterdaten – und die Sicht des Mitarbeiters im Startgespräch. Kein Login, keine echten Daten.">
       <Hero
-        bild="/kino/datenraum.jpg"
+        bild="auskunft-klar"
         pille="Demo-Konto · Platzhalterdaten"
         titel={<>Das perfekte Konto, <span className="dk-verlauf">einmal durchgespielt.</span></>}
         lead="So sieht FIAON aus, wenn alles läuft: ein Kunde nach vier Monaten, Auskunft ausgewertet, zwei Einträge angegangen, Kreditkarte in Sicht. Und daneben der Mitarbeiter, der ihn dorthin geführt hat. Alle Namen und Zahlen sind erfunden."
         knoepfe={<><Knopf href="/demo/kundenbereich">Präsentation starten</Knopf><Knopf href="#onboarding" still>Mitarbeitersicht ansehen</Knopf></>}
-        szene={<KartenSzene anzahl={1} className="absolute inset-0" />}
       />
 
       <Block pille="Zwei Sichten" titel={<>Ein Kunde. <span className="dk-verlauf">Zwei Bildschirme.</span></>}

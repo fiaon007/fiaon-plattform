@@ -8,7 +8,7 @@
 // 02.09.2026: zweisprachig — /kreditkarte (Deutsch) und /en/credit-card
 // (Englisch); Texte im Wörterbuch client/src/i18n/kreditkarte.ts.
 import { useState } from "react";
-import { Dunkel, Block, Licht, Knopf, Auf, Glas, Kennzahlen, Zeilen, Fragen, Zwischenruf, Abschluss } from "@/components/site/DunkleBuehne";
+import { Dunkel, Hero, Block, Licht, Knopf, Auf, Glas, Kennzahlen, Zeilen, Fragen, Zwischenruf, Abschluss } from "@/components/site/DunkleBuehne";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { KREDITKARTE_WOERTER } from "@/i18n/kreditkarte";
 import "@/styles/kreditkarte.css";
@@ -22,18 +22,8 @@ export default function Kreditkarte() {
   const ETAPPEN = t.etappen;
   return (
     <Dunkel seite="privatkunden" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
-      <section className="dk-film-hero">
-        <video autoPlay muted loop playsInline poster="/kino/karte.jpg" aria-hidden="true"><source src="/kino/karte.mp4" type="video/mp4" /></video>
-        <div className="schleier" />
-        <div className="dk-rahmen">
-          <Auf>
-            <span className="dk-pille">{t.pille}</span>
-            <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>
-            <p className="dk-lead">{t.lead}</p>
-            <div className="dk-knoepfe"><Knopf href={zu("/werkzeuge/karten-check")}>{t.kartenCheck}</Knopf><Knopf href="#weg" still>{t.wieWaechst}</Knopf></div>
-          </Auf>
-        </div>
-      </section>
+      <Hero bild="karte" pille={t.pille} titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>} lead={t.lead}
+            knoepfe={<><Knopf href={zu("/werkzeuge/karten-check")}>{t.kartenCheck}</Knopf><Knopf href="#weg" still>{t.wieWaechst}</Knopf></>} />
 
       <section className="dk-block" style={{ paddingTop: 10 }}>
         <div className="dk-rahmen"><Kennzahlen items={t.zahlen} /></div>
@@ -70,7 +60,6 @@ export default function Kreditkarte() {
             {t.weiterLinks.map((w) => <a key={w.href} href={zu(w.href)}><b>{w.t}</b><span>{w.s}</span></a>)}
           </div>
         </Block>
-      </Licht>
 
       <Block pille={t.ehrlichPille} titel={<>{t.ehrlichH2a}<span className="dk-verlauf">{t.ehrlichH2b}</span></>} mitte>
         <div className="dk-raster" style={{ textAlign: "left", marginTop: 28 }}>
@@ -78,7 +67,6 @@ export default function Kreditkarte() {
         </div>
       </Block>
 
-      <Licht>
         <Block schmal pille={t.fragenPille}>
           <Fragen items={t.fragen} />
         </Block>

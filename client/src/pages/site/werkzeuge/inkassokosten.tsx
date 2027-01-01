@@ -13,6 +13,7 @@ import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { WZ_INKASSOKOSTEN_WOERTER } from "@/i18n/wz-inkassokosten";
 import "@/styles/ratgeber.css";
 import { betragEingabe } from "@/lib/zahl-eingabe";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 // RVG Anlage 2 (Gebührentabelle, seit 1.1.2021): Gegenstandswert bis … → 1,0-Gebühr
 const TABELLE: [number, number][] = [[500, 49], [1000, 88], [1500, 127], [2000, 166], [3000, 222], [4000, 278], [5000, 334], [6000, 390], [7000, 446], [8000, 502], [9000, 558], [10000, 614], [13000, 666], [16000, 718], [19000, 770], [22000, 822], [25000, 874], [30000, 955], [35000, 1036], [40000, 1117], [45000, 1198], [50000, 1279]];
@@ -59,7 +60,7 @@ export default function Inkassokosten() {
     <Dunkel seite="ratgeber" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <SeoDaten pfad={pfad} titel={t.metaTitel} beschreibung={t.metaBeschreibung} />
       <section className="dk-hero kurz">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/hero.jpg" alt="" decoding="async" /><div className="schleier" /></div>
+        <LichtBild motiv="rechner" />
         <div className="dk-rahmen">
           <span className="dk-pille">{t.pille}</span>
           <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>

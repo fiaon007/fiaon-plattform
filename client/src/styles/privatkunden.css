@@ -1,16 +1,19 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   PRIVATKUNDEN — Pakete als Karten, Vergleich, Readiness (23.08.2026)
+   PRIVATKUNDEN (E-699, 01.01.2027)
+   Die vier Pakete stehen auf EINER Fläche, getrennt durch Haarlinien; am Telefon eine Reihe zum Wischen. Limit in der Mitte, Karten aus
+   Metall (Justin, 05.10.2026, E-284), der Preis leise. Vorher: vier schwebende Karten, „Beliebt“ als Verlaufsmarke, ein Leuchtring.
+   Maß und Farben: privat-haus.css
    ═══════════════════════════════════════════════════════════════════════════ */
-/* ── Pakete (05.10.2026, E-284): zentriert, das Limit im Mittelpunkt, Karten aus Metall ── */
-.pk-pakete{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px;text-align:center}
-.pk-pakete>.dk-auf{display:flex}
-.pk-paket{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:0;padding:22px 20px 22px;border-radius:26px;background:#fff;border:1px solid rgba(15,23,42,.07);box-shadow:0 2px 4px rgba(15,23,42,.03),0 22px 54px rgba(37,99,235,.1);text-align:center;font:inherit;color:inherit;cursor:pointer;transition:transform .35s,box-shadow .35s,border-color .35s}
-.pk-paket:hover{transform:translateY(-6px);box-shadow:0 4px 8px rgba(15,23,42,.04),0 34px 70px rgba(37,99,235,.2);border-color:rgba(37,99,235,.35)}
-.pk-paket[data-top="1"]{border-color:rgba(37,99,235,.42);box-shadow:0 0 0 1px rgba(37,99,235,.12),0 26px 64px rgba(37,99,235,.2)}
-.pk-paket .band{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font:500 11px/1 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 8px 20px rgba(37,99,235,.35);z-index:2}
+#privat#privat :where(.pk-pakete) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--h-nach); border-radius: 16px; background: #fff; box-shadow: var(--p-schatten-2); text-align: center; }
+#privat#privat :where(.pk-pakete > .dk-auf) { display: flex; border-left: 1px solid var(--p-linie); }
+#privat#privat :where(.pk-pakete > .dk-auf:first-child) { border-left: 0; }
+#privat#privat :where(.pk-paket) { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; padding: 44px 22px 24px; border: 0; background: none; text-align: center; font: inherit; color: inherit; cursor: pointer; }
+#privat#privat :where(.pk-paket .band) { position: absolute; left: 0; right: 0; top: 16px; font: var(--f-marke); color: var(--p-akzent); }
+#privat#privat :where(.pk-paket .dk-knopf) { width: 100%; box-sizing: border-box; }
+@media (hover: hover) and (pointer: fine) { #privat#privat :where(.pk-paket:hover .dk-knopf) { background: var(--p-knopf-an); } #privat#privat :where(.pk-paket:hover .dk-knopf.still) { background: var(--p-still-an); } }
 /* Die Karte: Metall je Stufe (Hintergrund kommt aus PAKETE), Glanz, feine Struktur, Chip, Kontaktlos */
 .pk-karte{position:relative;width:100%;aspect-ratio:1.586/1;border-radius:16px;color:#fff;overflow:hidden;isolation:isolate;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.3),0 26px 46px -18px rgba(11,18,32,.55),0 12px 24px -12px rgba(29,78,216,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(11,18,32,.3),0 18px 32px -16px rgba(11,18,32,.5);
   transform:perspective(900px) rotateX(6deg);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .pk-karte::before{content:"";position:absolute;inset:0;z-index:-1;background:
   radial-gradient(120% 85% at 0% 0%,rgba(255,255,255,.28),transparent 52%),
@@ -25,8 +28,8 @@
 .pk-karte-chip{position:absolute;left:7.5%;top:38%;width:16%;aspect-ratio:1.32/1;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(120,86,20,.45),0 1px 2px rgba(0,0,0,.3);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Cpath d='M0 10h13M0 20h13M27 10h13M27 20h13M13 0v30M27 0v30M13 15h14' stroke='%23876218' stroke-width='1' fill='none' opacity='.55'/%3E%3C/svg%3E") center/100% 100% no-repeat,
   linear-gradient(135deg,#f8e7a4 0%,#d9b04c 32%,#f3dc8c 52%,#b98a2a 78%,#e9cd7a 100%)}
-.pk-karte-inhaber{position:absolute;left:7.5%;bottom:12%;font:500 10.5px/1 'Inter',sans-serif;letter-spacing:.22em;text-transform:uppercase;opacity:.86}
-.pk-karte-stufe{position:absolute;right:7%;bottom:12%;font:600 10.5px/1 'Inter',sans-serif;letter-spacing:.26em;opacity:.95}
+.pk-karte-inhaber{position:absolute;left:7.5%;bottom:12%;font:500 10.5px/1 var(--h-schrift);letter-spacing:.22em;text-transform:uppercase;opacity:.86}
+.pk-karte-stufe{position:absolute;right:7%;bottom:12%;font:600 10.5px/1 var(--h-schrift);letter-spacing:.26em;opacity:.95}
 /* Schwarzmetall und Mitternacht: Silber statt Weiß */
 .pk-karte-highend .pk-karte-wort,.pk-karte-ultra .pk-karte-wort{color:#dfe5ee}
 .pk-karte-highend .pk-karte-stufe,.pk-karte-ultra .pk-karte-stufe{background:linear-gradient(180deg,#ffffff 0%,#c9d2df 55%,#8e99a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
@@ -34,46 +37,51 @@
   radial-gradient(120% 85% at 0% 0%,rgba(255,255,255,.2),transparent 50%),
   radial-gradient(85% 65% at 100% 100%,rgba(0,0,0,.5),transparent 62%),
   repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
-/* Das Limit als Mittelpunkt */
-.pk-rahmen{display:flex;flex-direction:column;align-items:center;gap:6px;margin:22px 0 14px}
-.pk-rahmen small{font:400 10.5px/1 'Inter',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#64748b}
-.pk-rahmen b{font:300 38px/1.05 'Inter',sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pk-paket .name{margin:0;font:400 16px/1.3 'Inter',sans-serif;color:#0f172a;letter-spacing:-.01em}
-.pk-paket .name .sub{color:#64748b;font-size:13.5px}
-.pk-paket .betrag{margin:6px 0 16px;font:400 15px/1.2 'Inter',sans-serif;color:#1d4ed8;letter-spacing:-.01em}
-.pk-paket .betrag small{font-size:12px;color:#64748b;margin-left:4px}
-.pk-paket .dk-liste{margin:0 0 20px;flex:1;width:100%;padding-top:14px;border-top:1px solid rgba(15,23,42,.07);text-align:left}
-.pk-paket .dk-liste li{color:#475569;font-size:13.5px}
-.pk-paket .dk-knopf{justify-content:center;width:100%}
-.pk-punkte{display:none}
-.pk-vergleich{overflow-x:auto;margin-top:34px;border-radius:20px;border:1px solid rgba(15,23,42,.08);background:#fff;box-shadow:0 2px 4px rgba(15,23,42,.03),0 18px 44px rgba(37,99,235,.08);text-align:left}
-.pk-vergleich table{width:100%;border-collapse:collapse;font-size:14px}
-.pk-vergleich th{padding:16px 18px;text-align:left;font-weight:500;color:#64748b;border-bottom:1px solid rgba(15,23,42,.08);background:#f8fafc}
-.pk-vergleich th.fiaon,.pk-vergleich td.fiaon{background:rgba(37,99,235,.06);color:#1d4ed8;font-weight:500}
-.pk-vergleich th.fiaon{color:#1d4ed8;font-size:15px}
-.pk-vergleich td{padding:14px 18px;border-bottom:1px solid rgba(15,23,42,.06);color:#334155;vertical-align:top}
-.pk-vergleich td:first-child{color:#0f172a;font-weight:500}
-.pk-vergleich tr:last-child td{border-bottom:0}
-.pk-ready-buehne{display:grid;justify-items:center;gap:18px;padding:34px 28px;border-radius:26px;background:linear-gradient(160deg,rgba(37,99,235,.16),rgba(255,255,255,.03));border:1px solid rgba(96,165,250,.25);box-shadow:0 30px 80px rgba(4,10,24,.45)}
-.pk-ready-buehne p{margin:0;font-size:13.5px;line-height:1.6;color:#cbd5e1;text-align:center;max-width:38ch}
-.pk-ready{position:relative;width:180px;height:180px;display:grid;place-items:center}
-.pk-ready svg{position:absolute;inset:0;filter:drop-shadow(0 10px 24px rgba(37,99,235,.45))}
-.pk-ready-mitte{text-align:center;position:relative}
-.pk-ready-mitte b{display:block;font:300 38px/1 'Inter',sans-serif;color:#fff;letter-spacing:-.03em}
-.pk-ready-mitte small{display:block;font:500 10px/1 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#93c5fd;margin-top:8px}
-@media(max-width:1100px){.pk-pakete{grid-template-columns:1fr 1fr;gap:22px}}
-/* Am Handy: eine wischbare Reihe, eine Karte groß in der Mitte, die Nachbarn lugen hervor */
-@media(max-width:640px){
-  .pk-pakete{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-    margin:34px calc(50% - 50vw) 0;padding:18px 11vw 14px}
-  .pk-pakete::-webkit-scrollbar{display:none}
-  .pk-pakete>.dk-auf{flex:0 0 78vw;max-width:360px;scroll-snap-align:center}
-  .pk-paket{padding:20px 18px 20px}
-  .pk-paket:hover{transform:none}
-  .pk-rahmen b{font-size:42px}
-  .pk-punkte{display:flex;justify-content:center;gap:8px;margin-top:6px}
-  .pk-punkte button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(37,99,235,.22);transition:width .3s,background .3s}
-  .pk-punkte button.an{width:22px;background:#2563eb}
-  .pk-vergleich table{font-size:13px}.pk-vergleich th,.pk-vergleich td{padding:11px 12px}
+/* Das Limit in der Mitte */
+#privat#privat :where(.pk-rahmen) { display: grid; gap: 2px; margin: 26px 0 16px; }
+#privat#privat :where(.pk-rahmen small) { font: var(--f-7); color: var(--p-leise); }
+#privat#privat :where(.pk-rahmen b) { font: 300 clamp(1.5rem, 2.1vw, 1.875rem)/1.15 var(--h-schrift); letter-spacing: -.025em; white-space: nowrap; color: var(--p-tinte); font-variant-numeric: tabular-nums; }
+#privat#privat :where(.pk-paket .name) { margin: 0; font: var(--f-5); font-weight: 500; color: var(--p-tinte); }
+#privat#privat :where(.pk-paket .name .sub) { font-weight: 400; color: var(--p-leise); }
+#privat#privat :where(.pk-paket .betrag) { margin: 2px 0 20px; font: var(--f-6); color: var(--p-text); font-variant-numeric: tabular-nums; }
+#privat#privat :where(.pk-paket .betrag small) { margin-left: 4px; font: inherit; color: var(--p-leise); }
+#privat#privat :where(.pk-paket .dk-liste) { flex: 1; align-content: start; width: 100%; margin: 0 0 24px; padding-top: 20px; border-top: 1px solid var(--p-linie); text-align: left; }
+#privat#privat :where(.pk-punkte) { display: none; }
+
+/* Der Vergleich: eine Tabelle mit Haarlinien */
+#privat#privat :where(.pk-vergleich) { margin-top: var(--h-nach); overflow-x: auto; scrollbar-width: none; }
+#privat#privat :where(.pk-vergleich table) { width: 100%; min-width: 560px; border-collapse: collapse; font: var(--f-6); }
+#privat#privat :where(.pk-vergleich th, .pk-vergleich td) { padding: 16px 20px 16px 0; text-align: left; vertical-align: top; background: none; color: var(--p-text); font-weight: 400; }
+#privat#privat :where(.pk-vergleich th) { padding-top: 0; border-bottom: 1px solid var(--p-linie-fest); color: var(--p-leise); }
+#privat#privat :where(.pk-vergleich td) { border-bottom: 1px solid var(--p-linie); }
+#privat#privat :where(.pk-vergleich td:first-child, .pk-vergleich td.fiaon, .pk-vergleich th.fiaon) { color: var(--p-tinte); }
+#privat#privat :where(.pk-vergleich th.fiaon, .pk-vergleich td.fiaon) { font-weight: 500; }
+
+/* So nah ist Ihre Karte: eine Zahl, ein Strich */
+#privat#privat :where(.pk-nah) { padding-top: 20px; border-top: 1px solid var(--p-linie-fest); }
+#privat#privat :where(.pk-nah small) { display: block; font: var(--f-marke); color: var(--p-leise); }
+#privat#privat :where(.pk-nah b) { display: block; margin: 10px 0 18px; font: var(--f-zahl); font-size: clamp(4rem, 9vw, 7.5rem); letter-spacing: -.045em; color: var(--p-tinte); }
+#privat#privat :where(.pk-nah .strich) { position: relative; display: block; height: 1px; background: var(--p-linie-fest); }
+#privat#privat :where(.pk-nah .strich i) { position: absolute; left: 0; top: -1px; width: 72%; height: 3px; border-radius: 2px; background: var(--p-akzent); transform-origin: left; }
+#privat#privat :where(.pk-nah p) { margin: 18px 0 0; max-width: 32em; font: var(--f-6); color: var(--p-text); text-wrap: pretty; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { #privat#privat :where(.pk-nah .strich i) { animation: pr-zieht linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; } } }
+
+@media (min-width: 641px) and (max-width: 1060px) {
+  #privat#privat :where(.pk-pakete) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #privat#privat :where(.pk-pakete > .dk-auf:nth-child(3)) { border-left: 0; }
+  #privat#privat :where(.pk-pakete > .dk-auf:nth-child(n + 3)) { border-top: 1px solid var(--p-linie); }
+  #privat#privat :where(.pk-karte) { max-width: 260px; }
 }
-@media(prefers-reduced-motion:reduce){.pk-karte,.pk-karte::after,.pk-paket{transition:none}.pk-pakete{scroll-behavior:auto}}
+/* Telefon: eine Reihe zum Wischen, ein Paket groß in der Mitte, die Nachbarn lugen hervor */
+@media (max-width: 640px) {
+  #privat#privat :where(.pk-pakete) { display: flex; gap: 12px; margin-inline: calc(-1 * var(--g-rand)); padding: 4px 11vw 40px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 0; background: none; box-shadow: none; }
+  #privat#privat :where(.pk-pakete)::-webkit-scrollbar { display: none; }
+  #privat#privat :where(.pk-pakete > .dk-auf) { flex: 0 0 78vw; max-width: 360px; border: 0; scroll-snap-align: center; }
+  #privat#privat :where(.pk-paket) { border-radius: 16px; background: #fff; box-shadow: var(--p-schatten-2); }
+  #privat#privat :where(.pk-rahmen b) { font-size: 2.125rem; }
+  #privat#privat :where(.pk-punkte) { display: flex; justify-content: center; margin-top: -24px; }
+  #privat#privat :where(.pk-punkte button) { position: relative; width: 28px; height: 44px; padding: 0; border: 0; background: none; }
+  #privat#privat :where(.pk-punkte button)::after { content: ""; position: absolute; left: 4px; right: 4px; top: 21px; height: 2px; border-radius: 1px; background: rgb(18 40 74 / .22); transition: background-color .28s; }
+  #privat#privat :where(.pk-punkte button.an)::after { background: #1d4ed8; }
+}
+@media (prefers-reduced-motion: reduce) { .pk-karte, .pk-karte::after { transition: none; } #privat#privat :where(.pk-pakete) { scroll-behavior: auto; } }

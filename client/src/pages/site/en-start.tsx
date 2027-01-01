@@ -8,7 +8,7 @@
 // Britisches Englisch. Kopf und Korpus: shared/fiaon-seo-seiten.ts ("/privat" → en).
 // 29.10.2026 (E-461): Adresse /en/private — /en ist seither die englische Startseite von FIAON Global.
 // ═══════════════════════════════════════════════════════════════════════════
-import { Dunkel, Hero, Block, Licht, Knopf, Karten, Kennzahlen, Schritte, Fragen, Glas, Abschluss, Szenenbild } from "@/components/site/DunkleBuehne";
+import { Dunkel, Hero, Block, Licht, Knopf, Karten, Kennzahlen, Schritte, Fragen, Glas, Abschluss } from "@/components/site/DunkleBuehne";
 import { PAKETE } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS } from "@shared/fiaon-auskunft";
 import "@/styles/seo-seiten.css";
@@ -22,7 +22,7 @@ export default function EnStart() {
       <Hero pille="FIAON · English" titel={<>Your credit file, <span className="dk-verlauf">explained — and acted on.</span></>}
             lead="FIAON is for people in Germany, Austria and Switzerland whose credit file stands between them and a bank account, a card or a flat. You request your free data copy and upload it; we explain it in plain language, send the letters and prepare the account. The bank decides — we make sure your file is ready."
             knoepfe={<><Knopf href="/en/pricing">Pricing & plans</Knopf><Knopf href="/kontakt" still>Talk to us</Knopf></>}
-            szene={<Szenenbild src="/kino/akten.jpg" tief />} />
+            bild="auskunft" />
 
       <section className="dk-block" style={{ paddingTop: 10 }}>
         <div className="dk-rahmen"><Kennzahlen items={[{ wert: "3", label: "countries: Germany, Austria, Switzerland" }, { wert: "9", label: "criteria a credit check looks at — all in your credit assessment" }, { wert: "12", label: "monthly instalments, then you decide" }, { wert: "1", label: "named person who stays with you" }]} /></div>
@@ -46,7 +46,6 @@ export default function EnStart() {
             { titel: "Credit assessment, entries, letters", text: "You upload your ID and bank statements for your credit assessment, and your free data copy. You see every entry explained — and the letters that make sense, ready for your approval." },
           ]} />
         </Block>
-      </Licht>
 
       <Block pille="What it costs" titel={<>Plans from {preis(privat[0].preisCents)} <span className="dk-verlauf">a month.</span></>} lead={`Twelve monthly instalments, then cancellable monthly. The FIAON credit assessment on its own: €${AUSKUNFT_PREISE_CENTS.privat.einzeln / 100} one-off, €${AUSKUNFT_PREISE_CENTS.privat.mitAbo / 100} with a running plan. No commission on limits, no fee per letter.`}>
         <div className="sx-vertiefen">
@@ -55,7 +54,6 @@ export default function EnStart() {
         <div className="dk-knoepfe" style={{ marginTop: 24 }}><Knopf href="/en/pricing">Compare every service</Knopf></div>
       </Block>
 
-      <Licht>
         <Block schmal pille="Honest limits">
           <Glas tag="What FIAON does not do" titel="No advice, no guarantees, no decisions on your behalf">
             <p>FIAON does not give legal advice in individual cases and does not guarantee deletions. Entries that are correct, current and lawfully reported stay — what we can do is make sure that nothing incorrect, outdated or unlawfully reported remains. Whether you get a card, and with what limit, is decided by the bank alone.</p>

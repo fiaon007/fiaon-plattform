@@ -353,7 +353,7 @@ export interface BxLandTexte {
 
 export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = {
   DE: {
-    seite: "schufa", land: "DE", bild: "/kino/datenraum.jpg", krume: "Deutschland",
+    seite: "schufa", land: "DE", bild: "auskunft-klar", krume: "Deutschland",
     pille: "Bonitätsauswertung · Deutschland",
     h1a: "Bonitätsauswertung für Deutschland —",
     h1b: "Ihre SCHUFA-Datenkopie bleibt kostenlos.",
@@ -381,7 +381,7 @@ export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = {
     ],
   },
   AT: {
-    seite: "oesterreich", land: "AT", bild: "/kino/wien.jpg", krume: "Österreich",
+    seite: "oesterreich", land: "AT", bild: "laender", krume: "Österreich",
     pille: "Bonitätsauswertung · Österreich",
     h1a: "Bonitätsauswertung für Österreich —",
     h1b: "Ihre KSV-Datenkopie bleibt kostenlos.",
@@ -404,7 +404,7 @@ export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = {
     ],
   },
   CH: {
-    seite: "schweiz", land: "CH", bild: "/kino/zuerich.jpg", krume: "Schweiz",
+    seite: "schweiz", land: "CH", bild: "laender", krume: "Schweiz",
     pille: "Bonitätsauswertung · Schweiz",
     h1a: "Bonitätsauswertung für die Schweiz —",
     h1b: "Ihre Auskunft nach Art. 25 DSG bleibt kostenlos.",
@@ -436,7 +436,7 @@ export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = {
 // UNTERNEHMEN — die Firmen-Auskunft ist unverändert (E-365 betrifft nur privat)
 // ═══════════════════════════════════════════════════════════════════════════
 export const BX_FIRMA = {
-  bild: "/kino/business.jpg", krume: "Unternehmen",
+  bild: "ordner", krume: "Unternehmen",
   pille: "Bonitätsauskunft · Unternehmen",
   h1a: "Bonitätsauskunft für Unternehmen —",
   h1b: "was Wirtschaftsauskunfteien über Ihre Firma speichern.",
@@ -469,7 +469,7 @@ export const BX_FIRMA = {
 // ABLAUF — vier Schritte, dieselben wie BX_SCHRITTE (der Zeitstrahl liest „wann" dort)
 // ═══════════════════════════════════════════════════════════════════════════
 export const BX_ABLAUF = {
-  bild: "/kino/cockpit.jpg", krume: "Ablauf",
+  bild: "kalender", krume: "Ablauf",
   pille: "Bonitätsauswertung · Ablauf",
   h1a: "Was nach der Bestellung passiert —",
   h1b: "Schritt für Schritt.",
@@ -508,7 +508,7 @@ export const BX_ABLAUF = {
 // was in der Hand des Menschen liegt.
 // ═══════════════════════════════════════════════════════════════════════════
 export const BX_PLAN = {
-  bild: "/kino/akten.jpg", krume: "Ihr Plan",
+  bild: "plan", krume: "Ihr Plan",
   pille: "Bonitätsauswertung · Ihr Plan",
   h1a: "Ihr Plan in der Bonitätsauswertung —",
   h1b: "Potenzial und zwölf Monate.",
@@ -545,7 +545,7 @@ export const BX_PLAN = {
 // FRAGEN
 // ═══════════════════════════════════════════════════════════════════════════
 export const BX_FRAGEN_SEITE = {
-  bild: "/kino/tuer.jpg", krume: "Fragen",
+  bild: "kartei", krume: "Fragen",
   pille: "Bonitätsauswertung · Fragen",
   h1a: "Fragen zur Bonitätsauswertung —",
   h1b: "ehrlich beantwortet.",

@@ -1,45 +1,38 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   LOGIN — Glas auf der dunklen Bühne (23.08.2026)
-   ═══════════════════════════════════════════════════════════════════════════ */
-.lg-hero{min-height:auto;padding-bottom:40px}
-.lg-raster{display:grid;grid-template-columns:minmax(340px,460px) 1fr;gap:56px;align-items:center}
-.lg-karte{display:grid;gap:14px;padding:30px 30px 26px;border-radius:26px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(2,6,23,.5),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)}
-.lg-karte .dk-pille{justify-self:start}
-.lg-titel{font:300 clamp(30px,3.4vw,42px)/1.1 'Inter',sans-serif;letter-spacing:-.03em;color:#fff;margin:4px 0 0}
-.lg-lead{margin:0 0 6px;font:300 15px/1.6 'Inter',sans-serif;color:#cbd5e1}
-.lg-drin{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(37,99,235,.18);border:1px solid rgba(96,165,250,.4);text-decoration:none;color:#e5e7eb;font-size:13px}
-.lg-drin b{color:#bfdbfe;font-weight:500;white-space:nowrap}
-.lg-feld{display:grid;gap:7px}
-.lg-feld>span{display:flex;justify-content:space-between;font:500 10.5px/1 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9ca3af}
-.lg-klein{font:400 11px/1 'Inter',sans-serif;letter-spacing:0;text-transform:none;color:#93c5fd;text-decoration:none}
-.lg-feld input,.lg-pw input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:400 16px/1.3 'Inter',sans-serif;outline:none;transition:border-color .25s,box-shadow .25s}
-.lg-feld input::placeholder{color:#64748b}
-.lg-feld input:focus,.lg-pw input:focus{border-color:#60a5fa;box-shadow:0 0 0 4px rgba(37,99,235,.22)}
-.lg-vorschlaege:empty{display:none}
-.lg-pw{position:relative}
-.lg-pw input{padding-right:92px}
-.lg-pw button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#93c5fd;font:400 12px/1 'Inter',sans-serif;cursor:pointer}
-.lg-bleiben{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer}
-.lg-bleiben input{margin-top:3px;accent-color:#2563eb;width:16px;height:16px}
-.lg-bleiben b{display:block;font-weight:400;font-size:13.5px;color:#e5e7eb}
-.lg-bleiben small{display:block;font-size:11.5px;color:#8b95a7;margin-top:2px}
-.lg-problem{padding:12px 14px;border-radius:12px;background:rgba(220,38,38,.12);border:1px solid rgba(248,113,113,.35);font-size:13px;color:#fecaca;display:grid;gap:4px}
-.lg-problem b{font-weight:500;color:#fff}
-.lg-problem p{margin:0;color:#fca5a5;line-height:1.5}
-.lg-problem a{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.lg-knopf{justify-content:center;width:100%;padding:14px 20px;font-size:15px}
-.lg-unten{margin:2px 0 0;text-align:center;font-size:13px;color:#8b95a7}
-.lg-unten a{color:#93c5fd;text-decoration:none}
-.lg-rechts{display:grid;gap:22px}
-.lg-szene{min-height:320px}
-.lg-punkte{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.lg-punkte li{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-.lg-punkte b{display:block;font-weight:400;font-size:14.5px;color:#fff;margin-bottom:4px}
-.lg-punkte span{font-size:12.5px;line-height:1.5;color:#9ca3af}
-.lg-sicher{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px;text-align:left}
-.lg-sicher-karte{padding:18px 20px;border-radius:16px;background:#fff;border:1px solid rgba(15,23,42,.07);box-shadow:0 2px 4px rgba(15,23,42,.03),0 14px 36px rgba(37,99,235,.08)}
-.lg-sicher-karte b{display:block;font-weight:500;font-size:15px;color:#0f172a;margin-bottom:6px}
-.lg-sicher-karte span{font-size:13px;line-height:1.55;color:#475569}
-.lg-link{color:#93c5fd;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:960px){.lg-raster{grid-template-columns:1fr;gap:28px}.lg-rechts{order:-1}.lg-szene{min-height:220px}.lg-sicher{grid-template-columns:1fr}}
-@media(max-width:560px){.lg-karte{padding:22px 18px}.lg-punkte{grid-template-columns:1fr}}
+/* ═══ ANMELDEN (E-699, 01.01.2027) ═══
+   Das Formular steht offen auf der Nacht, daneben der Schlüssel. Kein Glasfenster, keine Großbuchstaben. Maß und Farben: privat-haus.css */
+#privat#privat :where(.lg-karte) { display: grid; gap: 16px; max-width: 26rem; margin: 0; padding: 0; }
+#privat#privat :where(.lg-titel) { margin: -8px 0 0; font: var(--f-1); letter-spacing: -.022em; color: var(--p-tinte); }
+#privat#privat :where(.lg-titel .dk-verlauf) { color: var(--p-akzent); }
+#privat#privat :where(.lg-lead) { margin: 0 0 10px; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
+#privat#privat :where(.lg-drin) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 14px 0; border-block: 1px solid var(--p-linie-fest); font: var(--f-6); color: var(--p-text); text-decoration: none; }
+#privat#privat :where(.lg-drin b) { color: var(--p-tinte); }
+#privat#privat :where(.lg-feld) { display: grid; gap: 7px; }
+#privat#privat :where(.lg-feld > span) { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font: var(--f-6); color: var(--p-text); }
+#privat#privat :where(.lg-klein) { padding: 4px 0; font: var(--f-7); color: var(--p-akzent); text-decoration: none; }
+#privat#privat :where(.lg-feld input) { box-sizing: border-box; width: 100%; min-height: 54px; padding: 14px 16px; border: 0; border-radius: 10px; background: rgb(12 28 56 / .86); box-shadow: inset 0 0 0 1px var(--p-linie-fest); font: 400 1rem/1.5 var(--h-schrift); color: var(--p-tinte); outline: 0; transition: box-shadow .16s; }
+#privat#privat :where(.lg-feld input)::placeholder { color: #8399bd; }
+#privat#privat :where(.lg-feld input:focus) { box-shadow: inset 0 0 0 2px var(--p-akzent); }
+#privat#privat :where(.lg-vorschlaege:empty) { display: none; }
+#privat#privat :where(.lg-pw) { position: relative; }
+#privat#privat :where(.lg-pw input) { padding-right: 104px; }
+#privat#privat :where(.lg-pw button) { position: absolute; right: 4px; top: 5px; min-height: 44px; padding: 0 12px; border: 0; background: none; font: var(--f-7); color: var(--p-akzent); cursor: pointer; }
+#privat#privat :where(.lg-bleiben) { display: flex; gap: 12px; align-items: flex-start; padding: 4px 0; cursor: pointer; }
+#privat#privat :where(.lg-bleiben input) { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: #1d4ed8; }
+#privat#privat :where(.lg-bleiben b) { display: block; font: var(--f-6); color: var(--p-tinte); }
+#privat#privat :where(.lg-bleiben small) { display: block; font: var(--f-7); color: var(--p-leise); }
+#privat#privat :where(.lg-problem) { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: #fdecea; font: var(--f-6); color: #7a1a13; }
+#privat#privat :where(.lg-problem b) { color: #7a1a13; }
+#privat#privat :where(.lg-problem p) { margin: 0; }
+#privat#privat :where(.lg-problem a) { color: #7a1a13; text-decoration: underline; text-underline-offset: 3px; }
+#privat#privat :where(.lg-knopf) { width: 100%; margin-top: 4px; }
+#privat#privat :where(.lg-unten) { margin: 0; font: var(--f-6); color: var(--p-text); }
+#privat#privat :where(.lg-unten + .lg-unten) { margin-top: -10px; }
+#privat#privat :where(.lg-unten a, .lg-link) { color: var(--p-akzent); text-decoration: none; }
+#privat#privat :where(.dk-licht .lg-link) { text-decoration: underline; text-underline-offset: 3px; }
+#privat#privat :where(.lg-punkte) { display: grid; gap: 28px 24px; margin: 0; padding: 0; list-style: none; }
+#privat#privat :where(.lg-punkte li, .lg-sicher-karte) { padding-top: 18px; border-top: 1px solid var(--p-linie-fest); }
+#privat#privat :where(.lg-punkte b, .lg-sicher-karte b) { display: block; margin-bottom: 4px; font: var(--f-4); letter-spacing: -.004em; color: var(--p-tinte); }
+#privat#privat :where(.lg-punkte span, .lg-sicher-karte span) { display: block; max-width: 28em; font: var(--f-6); color: var(--p-text); text-wrap: pretty; }
+#privat#privat :where(.lg-sicher) { display: grid; gap: 28px 24px; margin-top: var(--h-nach); text-align: left; }
+@media (min-width: 701px) { #privat#privat :where(.lg-punkte) { grid-template-columns: repeat(2, minmax(0, 1fr)); } #privat#privat :where(.lg-sicher) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 961px) { #privat#privat :where(.lg-punkte) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

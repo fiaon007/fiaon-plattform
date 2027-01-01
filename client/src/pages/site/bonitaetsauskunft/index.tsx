@@ -84,7 +84,7 @@ export default function BonitaetsauskunftUebersicht() {
       seite="hub" leiste={false} arten={["privat", "firma"]}
       hero={(
         <BxHero
-          seite="hub" bild="/kino/akten.jpg" pille={h.pille} h1a={h.h1a} h1b={h.h1b} lead={h.lead}
+          seite="hub" bild="auskunft" pille={h.pille} h1a={h.h1a} h1b={h.h1b} lead={h.lead}
           preis={<PreisZeile />}
           knoepfe={<>
             <Knopf href={bestellPfad()}>{BX.knopfBestellen}</Knopf>

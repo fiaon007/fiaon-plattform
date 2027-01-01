@@ -25,7 +25,7 @@
 import { PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Dunkel, Hero, Block, Karten, Schritte, Zeilen, Glas, Zitat, Fragen, Zwischenruf, Abschluss, Anfrage, Knopf, Auf } from "@/components/site/DunkleBuehne";
-import ArasCore from "@/components/home3d/ArasCore";
+import { LichtFeld } from "@/components/site/privat/LichtBild";
 import { Team } from "@/components/site/Team";
 import { PAKETE } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS } from "@shared/fiaon-auskunft";
@@ -248,7 +248,7 @@ export default function Investoren() {
       `}</style>
 
       <Hero
-        bild="/kino/investoren.jpg"
+        bild="halle"
         pille={de ? "Für Investoren" : "For Investors"}
         titel={de
           ? <>Der größte unbesetzte Platz im Finanzleben von <V>100 Millionen Menschen.</V></>
@@ -294,7 +294,7 @@ export default function Investoren() {
                ? "Einsicht können viele. Zugang vermitteln viele. Die Aktion – anwaltlich geprüfte Schreiben, versendet und verfolgt – macht FIAON zum Betriebssystem statt zur App."
                : "Many can show insight. Many can broker access. The action layer — legally reviewed letters, sent and tracked — is what makes FIAON an operating system instead of an app."}>
         <div className="dk-zweispaltig" style={{ marginTop: 44 }}>
-          <Auf><div className="dk-szene gross"><ArasCore className="absolute inset-0" /></div></Auf>
+          <Auf><LichtFeld motiv="ordner" /></Auf>
           <div style={{ display: "grid", gap: 16 }}>
             <Auf><Glas tag={de ? "Schicht 1 · Einsicht" : "Layer 1 · Insight"} titel={de ? "Zuerst Klarheit." : "Clarity first."}>{de
               ? "Die FIAON-Bonitätsauswertung aus den eigenen Kontoauszügen – die Sicht einer Bank –, dazu die Datenkopie von SCHUFA, KSV oder CRIF, die der Kunde selbst anfordert und hochlädt: jeder Eintrag erklärt."

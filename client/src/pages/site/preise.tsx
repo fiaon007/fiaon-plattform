@@ -44,7 +44,6 @@ import { useMemo, useState } from "react";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { PREISE_WOERTER } from "@/i18n/preise";
 import { Dunkel, Hero, Block, Licht, Knopf, Auf, Kennzahlen, Fragen, Zwischenruf, Abschluss, Glas } from "@/components/site/DunkleBuehne";
-import KartenSzene from "@/components/home3d/KartenSzene";
 import SeoDaten from "@/components/site/SeoDaten";
 import { PAKETE } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, auskunftSchluessel, euroText } from "@shared/fiaon-auskunft";
@@ -137,12 +136,11 @@ export default function Preise() {
       <SeoDaten pfad={en ? "/en/pricing" : "/preise"} titel={t.seoTitel} beschreibung={t.seoBeschreibung} fragen={t.fragen} krumen={[{ name: t.krume, pfad: en ? "/en/pricing" : "/preise" }]} />
 
       <Hero
-        bild="/kino/karte.jpg"
+        bild="muenzen"
         pille={t.pille}
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf href="#finder">{t.knopfFinder}</Knopf><Knopf href="#privat" still>{t.knopfAlle}</Knopf></>}
-        szene={<KartenSzene anzahl={1} className="absolute inset-0" />}
       />
 
       <Block eng>
@@ -178,7 +176,6 @@ export default function Preise() {
             )}
           </div>
         </Block>
-      </Licht>
 
       <Block id="privat" pille={t.privatPille} titel={<>{t.privatH2a}<span className="dk-verlauf">{t.privatH2b}</span></>} lead={t.privatLead}>
         <div className="pr-tabelle-huelle">
@@ -191,7 +188,6 @@ export default function Preise() {
         <p className="dk-leise" style={{ marginTop: 14 }}>{t.preisHinweis}{t.antragHinweis ? ` ${t.antragHinweis}` : ""}</p>
       </Block>
 
-      <Licht>
         <Block id="fall" schmal titel={<>{t.fallH2a}<span className="dk-verlauf">{t.fallH2b}</span></>} lead={t.fallLead}>
           <div className="pr-werkzeug">
             <div className="pr-felder">
@@ -245,7 +241,6 @@ export default function Preise() {
             {t.weiter.map((w) => <a key={w.href} href={zu(w.href)}><b>{w.t}</b><span>{w.s}</span></a>)}
           </div>
         </Block>
-      </Licht>
 
       <Block id="business" pille={t.businessPille} titel={<>{t.businessH2a}<span className="dk-verlauf">{t.businessH2b}</span></>} lead={t.businessLead}>
         {/* E-509 (12.11.2026): FIAON Global ist EIN Produkt — eine Karte statt vier Paketkarten (Sätze und Preis aus shared/fiaon-global-verkauf.ts). */}
@@ -254,7 +249,6 @@ export default function Preise() {
         <div className="dk-knoepfe" style={{ marginTop: 24 }}><Knopf href={globalSeitePfad(sprache)}>{t.zurBusiness}</Knopf><Knopf href={globalGespraechPfad(sprache)} still>{t.globalGespraech}</Knopf></div>
       </Block>
 
-      <Licht>
         <Block schmal>
           <Glas ruhig tag={t.ehrlichTag} titel={t.ehrlichTitel}>
             <p className="dk-text" style={{ fontSize: 15, lineHeight: 1.7 }}>{t.ehrlichA}<a href={zu("/werkzeuge/widerspruch")} style={{ color: "#1d4ed8" }}>{t.ehrlichLink1}</a>{t.ehrlichB}<a href={zu("/werkzeuge/selbstauskunft")} style={{ color: "#1d4ed8" }}>{t.ehrlichLink2}</a>{t.ehrlichC}</p>

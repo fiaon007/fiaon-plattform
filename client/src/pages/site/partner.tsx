@@ -3,7 +3,6 @@
 import { PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { Dunkel, Hero, Block, Karten, Kennzahlen, Schritte, Glas, Fragen, Zwischenruf, Abschluss, Anfrage, Knopf, Auf } from "@/components/site/DunkleBuehne";
 import SeoDaten from "@/components/site/SeoDaten";
-import KartenSzene from "@/components/home3d/KartenSzene";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { PARTNER_WOERTER } from "@/i18n/partner";
 
@@ -17,12 +16,11 @@ export default function Partner() {
     <Dunkel seite="partner" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <SeoDaten pfad={pfad} titel={t.metaTitel} beschreibung={t.metaBeschreibung} fragen={t.fragen} krumen={[{ name: t.krume, pfad }]} />
       <Hero
-        bild="/kino/partner.jpg"
+        bild="tassen"
         pille={t.pille}
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf href="#anfrage">{t.partnerWerden}</Knopf><Knopf href="#fuer-wen" still>{t.fuerWen}</Knopf></>}
-        szene={<KartenSzene anzahl={2} className="absolute inset-0" />}
       />
 
       <Block eng>

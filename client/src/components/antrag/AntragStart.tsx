@@ -9,9 +9,8 @@
 // (Paket setzen, Limit, Tracking, nächster Schritt) bleibt unverändert.
 // ═══════════════════════════════════════════════════════════════════════════
 import { Block, Karten, Schritte, Glas, Fragen, Zwischenruf, Knopf, Auf, Licht } from "@/components/site/DunkleBuehne";
-import KartenSzene from "@/components/home3d/KartenSzene";
-import SchichtenSzene from "@/components/home3d/SchichtenSzene";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import LichtBild, { LichtFeld } from "@/components/site/privat/LichtBild";
 
 export interface StartPaket { key: string; name: string; sub: string; fee: number; lim: number; rec?: boolean; bg: string; feats: readonly string[] | string[] }
 
@@ -23,8 +22,8 @@ export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; o
     <div className="antrag-start">
       {/* 1 · Eintritt */}
       <section className="dk-hero as-hero">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/hero.jpg" alt="" decoding="async" {...({ fetchpriority: "high" } as any)} /><div className="schleier" /></div>
-        <div className="dk-rahmen dk-zweispaltig">
+        <LichtBild motiv="karte" />
+        <div className="dk-rahmen">
           <Auf>
             <span className="dk-pille">Ihr Antrag beginnt hier</span>
             <h1 className="dk-h1">Wählen Sie Ihr Paket. <span className="dk-verlauf">Der Rest dauert zwei Minuten.</span></h1>
@@ -32,7 +31,6 @@ export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; o
             <div className="dk-knoepfe"><Knopf onClick={zuPaketen}>Pakete ansehen</Knopf><Knopf href="#ablauf" still>So geht es weiter</Knopf></div>
             <p className="dk-leise" style={{ marginTop: 22 }}>Zahlung per Überweisung · zwölf Raten, danach Ihre Entscheidung · anwaltlich geprüfte Schreiben · Server in der EU</p>
           </Auf>
-          <Auf verzoegerung={150}><div className="dk-szene gross"><KartenSzene anzahl={1} className="absolute inset-0" /></div></Auf>
         </div>
       </section>
 
@@ -100,7 +98,7 @@ export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; o
               { tag: "04", titel: "Ein Mensch am Telefon", text: "Jeder Kunde beginnt mit einem Startgespräch. Danach kennen Sie Ihren Ansprechpartner mit Namen." },
             ].map((k, i) => <Auf key={k.tag} verzoegerung={i * 80}><Glas tag={k.tag} titel={k.titel}>{k.text}</Glas></Auf>)}
           </div>
-          <Auf verzoegerung={150}><div className="dk-szene gross"><SchichtenSzene namen={["Anwaltlich geprüft", "Überweisung", "EU-Server"]} className="absolute inset-0" /></div></Auf>
+          <Auf verzoegerung={150}><LichtFeld motiv="faecher" /></Auf>
         </div>
       </Block>
 

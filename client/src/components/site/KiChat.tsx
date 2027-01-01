@@ -50,7 +50,7 @@ export default function KiChat({ kompakt = false }: { kompakt?: boolean }) {
   return (
     <div className={`kc${kompakt ? " kompakt" : ""}`}>
       <div className="kc-kopf">
-        <span className="kc-kugel" aria-hidden="true"><img src="/kino/kugel.jpg" alt="" decoding="async" /></span>
+        <span className="kc-zeichen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5h16v10.5h-8.5L7 20v-4H4z" /><path d="M8 9.2h8M8 12.4h5" /></svg></span>
         <div><b>{en ? "FIAON assistant" : "FIAON-Assistent"}</b><small>{en ? "knows plans, process, rights – answers straight away" : "kennt Pakete, Ablauf, Rechte – antwortet sofort"}</small></div>
         <span className="kc-punkt" aria-hidden="true" />
       </div>

@@ -21,6 +21,7 @@ import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { WZ_SCHULDENPLAN_WOERTER } from "@/i18n/wz-schuldenplan";
 import "@/styles/ratgeber.css";
 import { zahlEingabe } from "@/lib/zahl-eingabe";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 /** Zahl aus Eingabe — deutsch wie englisch, EINE Quelle (client/src/lib/zahl-eingabe.ts). */
 const zahl = (s: string) => { const n = zahlEingabe(s); return Number.isFinite(n) ? n : 0; };
@@ -75,7 +76,7 @@ export default function Schuldenplan() {
     <Dunkel seite="ratgeber" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <SeoDaten pfad={pfad} titel={t.seoTitel} beschreibung={t.seoBeschreibung} fragen={t.fragen} werkzeug={{ name: t.werkzeugName }} krumen={[{ name: t.krumeWerkzeuge, pfad: zu("/werkzeuge") }, { name: t.krume, pfad }]} />
       <section className="dk-hero kurz">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/hero.jpg" alt="" decoding="async" /><div className="schleier" /></div>
+        <LichtBild motiv="auszug" />
         <div className="dk-rahmen">
           <span className="dk-pille">{t.pille}</span>
           <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>

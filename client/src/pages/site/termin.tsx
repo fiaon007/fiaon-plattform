@@ -58,7 +58,7 @@ export default function Termin() {
       <SeoDaten pfad={pfad} titel={t.seoTitel} beschreibung={t.seoBeschreibung} fragen={t.fragen} krumen={[{ name: t.krume, pfad }]} />
 
       <Hero
-        bild="/kino/presse.jpg"
+        bild="tassen"
         pille={t.pille}
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}

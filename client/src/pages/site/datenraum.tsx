@@ -2,18 +2,16 @@
 // E-489 (09.11.2026): dezent „Zugang mit Einladungscode“ → /datenraum/zugang (Vereinbarung unterzeichnen, dann die Unterlagen).
 import { PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { Dunkel, Hero, Block, Karten, Kennzahlen, Schritte, Glas, Fragen, Zwischenruf, Abschluss, Anfrage, Knopf, Auf } from "@/components/site/DunkleBuehne";
-import SchichtenSzene from "@/components/home3d/SchichtenSzene";
 
 export default function Datenraum() {
   return (
     <Dunkel seite="datenraum" titel="Datenraum · Due Diligence" beschreibung="FIAON wird geführt, als würde morgen verkauft: Entscheidungsregister, Logbuch, Kennzahlen, Verträge und Technik-Dokumentation – auf Anfrage unter NDA.">
       <Hero
-        bild="/kino/datenraum.jpg"
+        bild="ordner"
         pille="Due Diligence"
         titel={<>Geführt, als würde <span className="dk-verlauf">morgen verkauft.</span></>}
         lead="Seit dem ersten Tag hält FIAON jede Entscheidung, jede Änderung und jede Zahl fest – nicht für den Verkauf, sondern weil ein Unternehmen, das jederzeit geprüft werden kann, besser geführt wird. Der Datenraum ist die Folge davon."
         knoepfe={<><Knopf href="#anfrage">Zugang anfragen</Knopf><Knopf href="#kapitel" still>Die sechs Kapitel</Knopf><Knopf href="/datenraum/zugang" still>Zugang mit Einladungscode</Knopf></>}
-        szene={<SchichtenSzene namen={["Entscheidungen", "Logbuch", "Kennzahlen"]} className="absolute inset-0" />}
       />
 
       <Block pille="Prinzipien" titel={<>Drei Regeln, die <span className="dk-verlauf">jeden Tag gelten.</span></>}>

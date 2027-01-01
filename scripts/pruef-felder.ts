@@ -2,7 +2,7 @@
 // Aufruf: node_modules/.bin/tsx scripts/pruef-felder.ts [slug …]   Rückgabe 1 bei Fehlern.
 import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { execFileSync } from "node:child_process"; import ts from "typescript";
 import { FELDER as LEISTUNGEN, GRUPPEN, GRUPPEN_WEITERE, WEITERE } from "../shared/fiaon-felder/register"; import type { FeldSeite } from "../shared/fiaon-felder/typen"; import { WORTE } from "../shared/fiaon-felder/worte"; import { globalWortPruefen } from "../shared/fiaon-global-wortregeln";
-const W = path.resolve(import.meta.dirname, ".."); const B = path.join(W, "felder-vorschau/public/b"); const nur = process.argv.slice(2);
+const W = path.resolve(import.meta.dirname, ".."); const B = [path.join(W, "felder-vorschau/public/b"), path.join(W, "client/public/felder")].find((o) => fs.existsSync(o))!; const nur = process.argv.slice(2);
 const fehler: string[] = [], hinweis: string[] = []; const F = (s: string, t: string) => fehler.push(`${s}: ${t}`);
 const texte: { ort: string; t: string }[] = [];
 const TECHNISCH = new Set(["art", "ton", "form", "bild", "film", "lage", "lageHandy", "slug", "url", "ziel", "t", "handlung", "verwandt", "quelle", "stufenArt"]);

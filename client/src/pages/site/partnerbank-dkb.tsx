@@ -244,7 +244,7 @@ export default function PartnerbankDkb() {
         </div>
       </Block>
 
-      <Szenenbild tief src="/kino/partner.jpg" titel={t.szeneTitel} text={t.szeneText} />
+      <Szenenbild motiv="karte" titel={t.szeneTitel} text={t.szeneText} />
 
       <Block pille={t.partnerPille} titel={<>{t.partnerH2a}<span className="dk-verlauf">{t.partnerH2b}</span></>} lead={t.partnerLead}>
         <div className="pb-raster vier">

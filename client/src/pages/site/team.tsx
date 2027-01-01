@@ -2,7 +2,6 @@
 // 02.09.2026: zweisprachig — /team (Deutsch) und /en/team (Englisch); Texte in client/src/i18n/team.ts.
 import { Dunkel, Hero, Block, Karten, Schritte, Zwischenruf, Abschluss, Knopf } from "@/components/site/DunkleBuehne";
 import { Team, Mitarbeiter, PERSONEN, INVESTOR } from "@/components/site/Team";
-import SchichtenSzene from "@/components/home3d/SchichtenSzene";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { TEAM_WOERTER } from "@/i18n/team";
 
@@ -17,8 +16,7 @@ export default function TeamSeite() {
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf href="#kontakt">{t.kontakt}</Knopf><Knopf href={zu("/karriere")} still>{t.teilWerden}</Knopf></>}
-        szene={<SchichtenSzene namen={t.szeneNamen} className="absolute inset-0" />}
-        bild="/kino/presse.jpg"
+        bild="halle"
       />
 
       <Block pille={t.teamPille} titel={<>{t.teamH2a}<span className="dk-verlauf">{t.teamH2b}</span></>} lead={t.teamLead} mitte>

@@ -17,7 +17,6 @@ import { useEffect, useRef, useState } from "react";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { PRIVATKUNDEN_WOERTER } from "@/i18n/privatkunden";
 import { Dunkel, Hero, Block, Karten, Kennzahlen, Schritte, Glas, Fragen, Zwischenruf, Abschluss, Knopf, Auf, Licht, Szenenbild } from "@/components/site/DunkleBuehne";
-import KartenSzene from "@/components/home3d/KartenSzene";
 import { paket as paketVon } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, euroText } from "@shared/fiaon-auskunft";
 import { betrag, landLesen, type Land } from "@/lib/fiaon-land";
@@ -47,20 +46,9 @@ function Kontaktlos() {
   );
 }
 
-function Readiness({ label }: { label: string }) {
-  const [p, setP] = useState(0);
-  useEffect(() => { const t = setTimeout(() => setP(72), 400); return () => clearTimeout(t); }, []);
-  const r = 78, u = 2 * Math.PI * r;
-  return (
-    <div className="pk-ready">
-      <svg viewBox="0 0 180 180" width="180" height="180" aria-hidden="true">
-        <defs><linearGradient id="pkRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#60a5fa" /><stop offset="1" stopColor="#2563eb" /></linearGradient></defs>
-        <circle cx="90" cy="90" r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="10" />
-        <circle cx="90" cy="90" r={r} fill="none" stroke="url(#pkRing)" strokeWidth="10" strokeLinecap="round" strokeDasharray={u} strokeDashoffset={u * (1 - p / 100)} transform="rotate(-90 90 90)" style={{ transition: "stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)" }} />
-      </svg>
-      <div className="pk-ready-mitte"><b className="zahl">{p}%</b><small>{label}</small></div>
-    </div>
-  );
+/** Wie nah die Karte ist: eine Zahl und ein Strich, der beim Rollen wächst. Vorher ein Leuchtring, der nach 0,4 Sekunden von selbst lief. */
+function Nah({ label, beispiel }: { label: string; beispiel: string }) {
+  return <div className="pk-nah"><small>{label}</small><b>72 %</b><span className="strich" aria-hidden="true"><i /></span><p>{beispiel}</p></div>;
 }
 
 export default function Privatkunden() {
@@ -106,12 +94,11 @@ export default function Privatkunden() {
   return (
     <Dunkel seite="privatkunden" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <Hero
-        bild="/kino/karte.jpg"
+        bild="karte"
         pille={t.pille}
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf href="#pakete">{t.paketWaehlen}</Knopf><Knopf href={zu("/werkzeuge/eintrag-pruefen")} still>{t.eintragPruefen}</Knopf></>}
-        szene={<KartenSzene anzahl={1} className="absolute inset-0" />}
       />
 
       <Block eng>
@@ -175,7 +162,7 @@ export default function Privatkunden() {
         </Block>
       </Licht>
 
-      <Szenenbild tief src="/kino/karte.jpg" titel={<>{t.szeneA}<span className="dk-verlauf">{t.szeneB}</span></>} text={t.szeneText} />
+      <Szenenbild motiv="schluessel" titel={<>{t.szeneA}<span className="dk-verlauf">{t.szeneB}</span></>} text={t.szeneText} />
 
       <Block id="karte" pille={t.kartePille} titel={<>{t.karteH2a}<span className="dk-verlauf">{t.karteH2b}</span></>} lead={t.karteLead}>
         <div className="dk-zweispaltig" style={{ marginTop: 48, alignItems: "center" }}>
@@ -184,7 +171,7 @@ export default function Privatkunden() {
               {t.karte.map((k, i) => <Auf key={k.titel} verzoegerung={i * 80}><Glas tag={k.tag} titel={k.titel}>{k.text}</Glas></Auf>)}
             </div>
           </div>
-          <Auf verzoegerung={150}><div className="pk-ready-buehne"><Readiness label={t.readiness} /><p>{t.readinessBeispiel}</p></div></Auf>
+          <Nah label={t.readiness} beispiel={t.readinessBeispiel} />
         </div>
       </Block>
 

@@ -28,7 +28,7 @@ export default function Ratgeber() {
   return (
     <Dunkel seite="ratgeber" titel="Ratgeber" beschreibung="Bonität verstehen: SCHUFA-Einträge löschen, Auskunft kostenlos anfordern, Kreditkarte trotz Eintrag, KSV und CRIF – geprüft, ehrlich, ohne Versprechen.">
       <Hero
-        bild="/kino/akten.jpg"
+        bild="kartei"
         pille="Ratgeber · Bonität verstehen"
         titel={<>Wissen, das <span className="dk-verlauf">Einträge bewegt.</span></>}
         lead="Welche Einträge angreifbar sind, wie die kostenlose Auskunft funktioniert, was trotz Eintrag realistisch ist – für Deutschland, Österreich und die Schweiz. Jeder Text wird gegen Gesetz, Verhaltensregeln der Auskunfteien und die Praxis aus FIAON-Akten geprüft."

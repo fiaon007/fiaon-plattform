@@ -8,7 +8,7 @@
 // 02.09.2026: zweisprachig — /sicherheit (Deutsch) und /en/security (Englisch);
 // Texte im Wörterbuch client/src/i18n/sicherheit.ts.
 import { useState } from "react";
-import { Dunkel, Hero, Block, Licht, Knopf, Auf, Glas, Kennzahlen, Schritte, Zeilen, Fragen, Zwischenruf, Abschluss, Szenenbild } from "@/components/site/DunkleBuehne";
+import { Dunkel, Hero, Block, Licht, Knopf, Auf, Glas, Kennzahlen, Schritte, Zeilen, Fragen, Zwischenruf, Abschluss } from "@/components/site/DunkleBuehne";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { SICHERHEIT_WOERTER } from "@/i18n/sicherheit";
 import "@/styles/ratgeber.css";
@@ -24,7 +24,7 @@ export default function Sicherheit() {
       <Hero pille={t.pille} titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
             lead={t.lead}
             knoepfe={<><Knopf href="#check">{t.check}</Knopf><Knopf href="#prinzipien" still>{t.prinzipien}</Knopf></>}
-            szene={<Szenenbild src="/kino/datenraum.jpg" tief />} />
+            bild="faecher" />
 
       <section className="dk-block" style={{ paddingTop: 10 }}>
         <div className="dk-rahmen"><Kennzahlen items={t.zahlen} /></div>
@@ -61,9 +61,7 @@ export default function Sicherheit() {
             {t.weiter.map((w) => <a key={w.href} href={zu(w.href)}><b>{w.t}</b><span>{w.s}</span></a>)}
           </div>
         </Block>
-      </Licht>
 
-      <Licht>
         <Block schmal pille={t.fragenPille}>
           <Fragen items={t.fragen} />
         </Block>

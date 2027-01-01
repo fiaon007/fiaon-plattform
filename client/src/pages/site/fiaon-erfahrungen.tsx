@@ -34,7 +34,6 @@
 // client/src/i18n/fiaon-erfahrungen.ts, die Zahlen bleiben HIER.
 import { useMemo, useState } from "react";
 import { Dunkel, Hero, Block, Licht, Knopf, Fragen, Karten, Kennzahlen, Auf, Glas, Szenenbild, Zitat, Zwischenruf } from "@/components/site/DunkleBuehne";
-import SchichtenSzene from "@/components/home3d/SchichtenSzene";
 import SeoDaten from "@/components/site/SeoDaten";
 import KartenAufruf from "@/components/site/KartenAufruf";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
@@ -67,12 +66,11 @@ export default function FiaonErfahrungen() {
       <SeoDaten pfad={pfad} titel={t.seoTitel} beschreibung={t.seoBeschreibung} fragen={t.fragen} krumen={[{ name: t.krume, pfad }]} />
 
       <Hero
-        bild="/kino/akten.jpg"
+        bild="kartei"
         pille={t.pille}
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf href="#check">{t.check}</Knopf><Knopf href="#ablauf" still>{t.soFunktioniert}</Knopf></>}
-        szene={<SchichtenSzene namen={t.szeneNamen} className="absolute inset-0" />}
       />
 
       <Block eng>
@@ -95,7 +93,7 @@ export default function FiaonErfahrungen() {
         </Block>
       </Licht>
 
-      <Szenenbild tief src="/kino/tuer.jpg" titel={<>{t.szeneA}<span className="dk-verlauf">{t.szeneB}</span></>} text={t.szeneText} />
+      <Szenenbild motiv="auskunft-strich" titel={<>{t.szeneA}<span className="dk-verlauf">{t.szeneB}</span></>} text={t.szeneText} />
 
       <Licht>
         <Block id="check" schmal titel={<>{t.checkH2a}<span className="dk-verlauf">{t.checkH2b}</span></>} lead={t.checkLead}>
@@ -130,13 +128,11 @@ export default function FiaonErfahrungen() {
             <Glas tag={t.verlaufB.tag} titel={t.verlaufB.titel}><p className="dk-text" style={{ fontSize: 14.5, lineHeight: 1.7 }}>{t.verlaufB.text}</p></Glas>
           </div>
         </Block>
-      </Licht>
 
       <Block schmal>
         <Zitat text={t.zitat} wer={t.zitatWer} en={en} />
       </Block>
 
-      <Licht>
         <Block schmal titel={<>{t.menschenH2a}<span className="dk-verlauf">{t.menschenH2b}</span></>} lead={t.menschenLead}>
           <div className="sx-vertiefen">
             {t.links.map((l) => <a key={l.href} href={zu(l.href)}><b>{l.t}</b><span>{l.s}</span></a>)}

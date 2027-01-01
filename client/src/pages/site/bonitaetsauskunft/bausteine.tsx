@@ -31,6 +31,7 @@ import { PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Dunkel, Licht, Knopf, Auf } from "@/components/site/DunkleBuehne";
+import LichtBild, { type Motiv } from "@/components/site/privat/LichtBild";
 import SeoDaten from "@/components/site/SeoDaten";
 import { metaEreignis, einwilligungLesen, EINWILLIGUNG_EREIGNIS } from "@/lib/werbung";
 import { META_PRODUKT } from "@shared/fiaon-meta-ereignisse";
@@ -100,7 +101,7 @@ export function Familie({ aktiv }: { aktiv: BxSeite | null }) {
 
 export function BxHero({ seite, bild, krume, krumen, pille, h1a, h1b, lead, preis, knoepfe, fakten, instrument, familie = true }: {
   /** null = eine Seite außerhalb der Familie (z. B. /bonitaetsauskunft-beantragen). */
-  seite: BxSeite | null; bild: string; krume?: string;
+  seite: BxSeite | null; bild: Motiv; krume?: string;
   /** Eigene Brotkrumen statt „FIAON / Bonitätsauskunft / …" (englische Seite). */
   krumen?: ReactNode;
   pille: string; h1a: string; h1b: string; lead: string;
@@ -110,10 +111,7 @@ export function BxHero({ seite, bild, krume, krumen, pille, h1a, h1b, lead, prei
 }) {
   return (
     <section className={`bx-hero${instrument ? " mit-instrument" : ""}`}>
-      <div className="dk-hero-bild" aria-hidden="true">
-        <img src={bild} alt="" decoding="async" {...({ fetchpriority: "high" } as any)} />
-        <div className="schleier" />
-      </div>
+      <LichtBild motiv={bild} />
       <div className="bx-rahmen bx-hero-raster">
         <div className="bx-hero-text bx-rein">
           {krumen ?? <Krumen seite={seite} krume={krume} />}

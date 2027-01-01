@@ -1,46 +1,66 @@
-/* ═══ Preise & Pakete (23.08.2026) ═══ */
-.pr-tabelle-huelle{margin-top:36px;overflow-x:auto;border-radius:22px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);scrollbar-width:thin}
-.pr-tabelle{width:100%;min-width:820px;border-collapse:separate;border-spacing:0;font-size:14px}
-.pr-tabelle th{padding:22px 14px 16px;text-align:center;vertical-align:bottom;font:400 15px/1.2 'Inter',sans-serif;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
-.pr-tabelle th:first-child{text-align:left;width:34%}
-.pr-tabelle th small{display:block;font:500 10px/1 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd;margin-bottom:8px}
-.pr-tabelle th b{display:block;margin-top:6px;font:300 22px/1 'Inter',sans-serif;letter-spacing:-.02em}
-.pr-tabelle td{padding:13px 14px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06);color:#cbd5e1;font-weight:300}
-.pr-tabelle td:first-child{text-align:left;color:#e5e7eb}
-.pr-tabelle tbody tr:last-child td{border-bottom:0}
-.pr-tabelle .hervor{background:rgba(37,99,235,.12)}
-.pr-tabelle th.hervor{border-top:2px solid #3b82f6;border-radius:12px 12px 0 0}
-.pr-ja{color:#34d399;font-weight:500}
-.pr-nein{color:#475569}
-.pr-text{font-size:12.5px;color:#93c5fd}
-.pr-tabelle tfoot td{padding:16px 10px 20px;border-top:1px solid rgba(255,255,255,.1);border-bottom:0}
-.pr-knopf{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font:500 13px/1 'Inter',sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(37,99,235,.3)}
-.pr-knopf.still{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);box-shadow:none;color:#e5e7eb}
-/* Werkzeug */
-.pr-werkzeug{max-width:860px;margin:36px auto 0;text-align:left;display:grid;gap:18px}
-.pr-felder{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:24px 28px;border-radius:22px;background:#fff;border:1px solid rgba(15,23,42,.07);box-shadow:0 2px 4px rgba(15,23,42,.03)}
-.pr-felder label{display:grid;gap:10px}
-.pr-felder label span{font:500 11px/1.3 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#64748b}
-.pr-felder label span b{color:#2563eb;font-weight:500}
-.pr-felder input[type=range]{width:100%;accent-color:#2563eb}
-.pr-vergleich{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.pr-spalte{padding:24px 26px;border-radius:22px;background:#fff;border:1px solid rgba(15,23,42,.07)}
-.pr-spalte.hervor{background:linear-gradient(135deg,#0b1733,#132a5c);color:#fff;box-shadow:0 30px 70px rgba(11,23,51,.25)}
-.pr-spalte small{font:500 11px/1 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#64748b}
-.pr-spalte.hervor small{color:#93c5fd}
-.pr-spalte ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
-.pr-spalte li{display:flex;justify-content:space-between;gap:14px;font:300 14px/1.4 'Inter',sans-serif;color:#334155}
-.pr-spalte.hervor li{color:#dbeafe}
-.pr-spalte li b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;color:#0f172a}
-.pr-spalte.hervor li b{color:#fff}
-.pr-spalte li.summe{padding-top:10px;border-top:1px solid rgba(15,23,42,.1);font-weight:500;color:#0f172a}
-.pr-spalte.hervor li.summe{border-color:rgba(255,255,255,.16);color:#fff}
-/* Business-Kacheln */
-.pr-business{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
-.pr-bkarte{display:grid;gap:6px;padding:24px 22px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);text-decoration:none;color:inherit;transition:transform .3s,border-color .3s}
-.pr-bkarte:hover{transform:translateY(-3px);border-color:rgba(147,197,253,.4)}
-.pr-bkarte small{font:500 10.5px/1 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd}
-.pr-bkarte b{font:300 26px/1.1 'Inter',sans-serif;color:#fff;letter-spacing:-.02em}
-.pr-bkarte span{font-size:12px;color:#9ca3af}
-@media(max-width:960px){.pr-business{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:720px){.pr-felder,.pr-vergleich{grid-template-columns:1fr}.pr-business{grid-template-columns:1fr}.pr-spalte{padding:20px}}
+/* ═══ PREISE (E-699, 01.01.2027) ═══
+   Eine Tabelle mit Haarlinien, in der der Preis leise steht, und ein Rechner auf einer Fläche. Vorher: dunkle Karte mit blauer Spalte
+   „Meistgewählt“, grüne Haken, Verlaufsknöpfe, Großbuchstaben. Maß und Farben: privat-haus.css */
+#privat#privat :where(.pr-tabelle-huelle) { margin-top: var(--h-nach); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+#privat#privat :where(.pr-tabelle) { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font: var(--f-6); }
+#privat#privat :where(.pr-tabelle th) { padding: 0 20px 20px 0; border-bottom: 1px solid var(--p-linie-fest); text-align: left; vertical-align: bottom; font: var(--f-4); color: var(--p-tinte); }
+#privat#privat :where(.pr-tabelle th:first-child) { width: 36%; font: var(--f-marke); color: var(--p-leise); }
+#privat#privat :where(.pr-tabelle th small) { display: block; margin: 0 0 3px; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privat#privat :where(.pr-tabelle th b) { display: block; margin-top: 2px; font: 400 var(--h-6)/1.5 var(--h-schrift); letter-spacing: 0; color: var(--p-text); font-variant-numeric: tabular-nums; }
+#privat#privat :where(.pr-tabelle td) { padding: 15px 20px 15px 0; border-bottom: 1px solid var(--p-linie); text-align: left; vertical-align: top; color: var(--p-text); transition: background-color .16s; }
+#privat#privat :where(.pr-tabelle td:first-child) { color: var(--p-tinte); text-wrap: pretty; }
+#privat#privat :where(.pr-ja, .pr-nein) { position: relative; display: block; width: 16px; height: 22px; overflow: hidden; color: transparent; }
+#privat#privat :where(.pr-ja)::before { content: ""; position: absolute; left: 1px; top: 6px; width: 11px; height: 6px; border: solid var(--p-akzent); border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+#privat#privat :where(.pr-nein)::before { content: ""; position: absolute; left: 1px; top: 10px; width: 9px; height: 1px; background: var(--p-linie-fest); }
+#privat#privat :where(.pr-text) { font: var(--f-7); line-height: 22px; color: var(--p-text); }
+#privat#privat :where(.pr-tabelle tfoot td) { padding: 24px 12px 4px 0; border: 0; }
+#privat#privat :where(.pr-knopf) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--p-knopf); color: var(--p-knopf-text); font: 500 var(--h-6)/1 var(--h-schrift); text-decoration: none; white-space: nowrap; transition: background-color .16s, transform .12s; }
+#privat#privat :where(.pr-knopf.still) { background: none; color: var(--p-tinte); box-shadow: inset 0 0 0 1px var(--p-linie-fest); }
+#privat#privat :where(.pr-knopf):active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  #privat#privat :where(.pr-tabelle tbody tr:hover td) { background: rgb(29 78 216 / .03); }
+  #privat#privat :where(.pr-knopf):hover { background: var(--p-knopf-an); }
+  #privat#privat :where(.pr-knopf.still):hover { background: var(--p-still-an); }
+}
+@media (max-width: 760px) {
+  /* Der Name der Leistung bleibt stehen, die Pakete wandern darunter weg. */
+  #privat#privat :where(.pr-tabelle-huelle) { margin-inline: calc(-1 * var(--g-rand)); padding-inline: var(--g-rand); scroll-padding-left: 168px; }
+  #privat#privat :where(.pr-tabelle) { min-width: 720px; }
+  #privat#privat :where(.pr-tabelle th, .pr-tabelle td) { padding-right: 14px; }
+  #privat#privat :where(.pr-tabelle :is(th, td):first-child) { position: sticky; left: calc(-1 * var(--g-rand)); z-index: 1; width: 168px; min-width: 168px; padding-left: var(--g-rand); background: linear-gradient(90deg, #fafcff 92%, rgb(250 252 255 / 0)); font-size: var(--h-7); line-height: 1.45; }
+  #privat#privat :where(.pr-tabelle tfoot td:first-child) { display: none; }
+  #privat#privat :where(.pr-tabelle tfoot td) { padding-right: 10px; }
+  #privat#privat :where(.pr-tabelle tfoot tr)::before { content: ""; display: table-cell; }
+}
+
+/* Was kostet mein Fall? */
+#privat#privat :where(.pr-werkzeug) { display: grid; gap: 28px; margin-top: var(--h-nach); padding: clamp(22px, 3vw, 36px); border-radius: 16px; background: #fff; box-shadow: var(--p-schatten-2); box-sizing: border-box; }
+#privat#privat :where(.pr-felder) { display: grid; gap: 24px 28px; }
+#privat#privat :where(.pr-felder label) { display: grid; align-content: space-between; gap: 12px; }
+#privat#privat :where(.pr-felder label span) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font: var(--f-6); letter-spacing: 0; text-transform: none; color: var(--p-text); }
+#privat#privat :where(.pr-felder label span b) { font-weight: 500; color: var(--p-tinte); font-variant-numeric: tabular-nums; }
+#privat#privat :where(.pr-felder input[type="range"]) { width: 100%; height: 28px; margin: 0; }
+#privat#privat :where(.pr-werkzeug .wz-optionen) { margin-top: 0 !important; }
+#privat#privat :where(.pr-vergleich) { display: grid; gap: 28px; margin-top: 0 !important; }
+#privat#privat :where(.pr-spalte) { padding: 22px 0 0; border-top: 1px solid var(--p-linie-fest); }
+#privat#privat :where(.pr-spalte small) { font: var(--f-4); letter-spacing: -.004em; text-transform: none; color: var(--p-leise); }
+#privat#privat :where(.pr-spalte.hervor small) { color: var(--p-tinte); }
+#privat#privat :where(.pr-spalte ul) { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+#privat#privat :where(.pr-spalte li) { display: flex; justify-content: space-between; gap: 16px; font: var(--f-6); color: var(--p-text); }
+#privat#privat :where(.pr-spalte li b) { font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--p-tinte); }
+#privat#privat :where(.pr-spalte li.summe) { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--p-linie); font: var(--f-4); color: var(--p-tinte); }
+@media (min-width: 701px) {
+  #privat#privat :where(.pr-felder) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #privat#privat :where(.pr-vergleich) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; }
+}
+@media (max-width: 700px) { #privat#privat :where(.pr-werkzeug .wz-optionen) { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* FIAON Global: ein Produkt, eine Zeile */
+#privat#privat :where(.pr-business) { margin-top: var(--h-nach); }
+#privat#privat :where(.pr-bkarte) { position: relative; display: grid; gap: 4px; max-width: 620px; padding: clamp(22px, 2.6vw, 30px); padding-right: 64px; border-radius: 16px; background: var(--p-flaeche); box-shadow: inset 0 0 0 1px var(--p-linie); color: inherit; text-decoration: none; transition: box-shadow .28s var(--h-aus); }
+#privat#privat :where(.dk-licht .pr-bkarte) { box-shadow: var(--p-schatten-2); }
+#privat#privat :where(.pr-bkarte)::after { content: ""; position: absolute; right: 30px; top: 34px; width: 9px; height: 9px; border: solid var(--p-akzent); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: translate .28s var(--h-aus); }
+#privat#privat :where(.pr-bkarte small) { font: var(--f-4); letter-spacing: -.004em; text-transform: none; color: var(--p-tinte); }
+#privat#privat :where(.pr-bkarte b) { font: var(--f-5); letter-spacing: 0; color: var(--p-text); font-variant-numeric: tabular-nums; }
+#privat#privat :where(.pr-bkarte span) { font: var(--f-6); color: var(--p-leise); }
+@media (hover: hover) and (pointer: fine) { #privat#privat :where(.pr-bkarte):hover::after { translate: 4px 0; } }

@@ -22,7 +22,7 @@
 // 74 € mit laufendem Paket, für neue Paketkunden im Paket enthalten.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useMemo, useState } from "react";
-import { Dunkel, Hero, Block, Licht, Knopf, Auf, Glas, Karten, Kennzahlen, Zeilen, Fragen, Zwischenruf, Abschluss, Szenenbild } from "@/components/site/DunkleBuehne";
+import { Dunkel, Hero, Block, Licht, Knopf, Auf, Glas, Karten, Kennzahlen, Zeilen, Fragen, Zwischenruf, Abschluss } from "@/components/site/DunkleBuehne";
 import SeoDaten from "@/components/site/SeoDaten";
 import { PAKETE } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, auskunftSchluessel } from "@shared/fiaon-auskunft";
@@ -75,7 +75,7 @@ export default function PlattformKonzept() {
       <Hero pille={t.heroPille} titel={<>{t.heroA}<span className="dk-verlauf">{t.heroB}</span></>}
             lead={t.heroLead}
             knoepfe={<><Knopf href="#weg">{t.wegAnsehen}</Knopf><Knopf href="#paketfinder" still>{t.paketfinder}</Knopf></>}
-            szene={<Szenenbild src="/kino/hirn.jpg" tief />} />
+            bild="archiv" />
 
       <Block id="schichten" pille={t.schichtenPille} titel={<>{t.schichtenA}<span className="dk-verlauf">{t.schichtenB}</span></>} lead={t.schichtenLead}>
         <div className="pk-schichten">
@@ -131,14 +131,12 @@ export default function PlattformKonzept() {
             )}
           </div>
         </Block>
-      </Licht>
 
       <Block id="bereich" pille={t.bereichPille} titel={<>{t.bereichA}<span className="dk-verlauf">{t.bereichB}</span></>} lead={t.bereichLead}>
         <div className="pk-raeume">{t.bereich.map(([titel, x], i) => <Auf key={titel} verzoegerung={(i % 4) * 60}><div className="pk-raum"><b>{titel}</b><p>{x}</p></div></Auf>)}</div>
         <div className="dk-knoepfe" style={{ marginTop: 28 }}><Knopf href="/demo/kundenbereich">{t.demoAnsehen}</Knopf></div>
       </Block>
 
-      <Licht>
         <Block id="startgespraech" pille={t.gespraechPille} titel={<>{t.gespraechA}<span className="dk-verlauf">{t.gespraechB}</span></>} lead={t.gespraechLead}>
           <ol className="pk-agenda">{agenda.map((s, i) => <li key={s.titel}><span>{i + 1}</span><div><b>{s.titel}</b><p>{s.zweck}</p></div></li>)}</ol>
         </Block>
@@ -146,14 +144,12 @@ export default function PlattformKonzept() {
         <Block pille={t.dachPille} titel={<>{t.dachA}<span className="dk-verlauf">{t.dachB}</span></>} lead={t.dachLead}>
           <Zeilen items={t.dach} />
         </Block>
-      </Licht>
 
       <Block id="technik" pille={t.technikPille} titel={<>{t.technikA}<span className="dk-verlauf">{t.technikB}</span></>} lead={t.technikLead}>
         <Kennzahlen items={t.kennzahlen} />
         <Karten items={t.technik} />
       </Block>
 
-      <Licht>
         <Block pille={t.nichtPille} titel={<>{t.nichtA}<span className="dk-verlauf">{t.nichtB}</span></>} mitte>
           <div className="dk-raster" style={{ textAlign: "left", marginTop: 28 }}>
             {t.nicht.map((n, i) => (

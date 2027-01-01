@@ -78,9 +78,11 @@ export function feldAlsGlobalSeite(s: FeldSeite, sp: FeldSprache, nr: number): G
 /** E-700 (01.01.2027): Einleitung der Übersicht neu — der erste Satz sagt, was FIAON Global ist (deutsch und englisch, worte.ts). */
 const UEBERSICHT_GEAENDERT = "2027-01-01";
 /** Kopf, Suchmaschinen-Zeilen und Fragen der Übersicht — auch der Browser zeigt die Fragen aus dieser Liste (Uebersicht.tsx). */
+// E-700 (02.01.2027): Der Titel nennt die Seite beim Namen („Leistungen“ / „Services“). Vorher stand hier das Hauptwort
+// „Internationale Unternehmensberatung“; das trägt jetzt die Startseite, zwei Seiten mit demselben Titelwort nehmen sich die Plätze weg.
 export const UEBERSICHT_TEXTE = {
   de: {
-    seo: { titel: "Internationale Unternehmensberatung — FIAON Global", beschreibung: "FIAON ist eine internationale Unternehmensberatung mit Sitz in London: US-Gesellschaft, Finanzierung, Markteintritt, Strategie und Nachfolge." },
+    seo: { titel: "Leistungen: US-Gesellschaft bis Nachfolge — FIAON Global", beschreibung: "FIAON ist eine internationale Unternehmensberatung mit Sitz in London: US-Gesellschaft, Finanzierung, Markteintritt, Strategie und Nachfolge." },
     kurz: "FIAON ist eine internationale Unternehmensberatung mit Sitz in London. Sie gründet und betreut US-Gesellschaften, bereitet Finanzierungen vor und begleitet Unternehmen bei Markteintritt, Strategie, Prüfung von Geschäftspartnern und Nachfolge: dreiundzwanzig Leistungen in sieben Feldern, mit einem Ansprechpartner.",
     felderH2: "Sieben Felder, dreiundzwanzig Leistungen.", weitereH2: "FIAON und Ihre Branche.", fragenH2: "Kurz gefragt.",
     blick: [["Sitz", "London"], ["Leistungen", "Dreiundzwanzig in sieben Feldern"], ["Erster Schritt", "Erstgespräch, dreißig Minuten, kostenfrei"]] as [string, string][],
@@ -93,7 +95,7 @@ export const UEBERSICHT_TEXTE = {
     ],
   },
   en: {
-    seo: { titel: "International business consultancy — FIAON Global", beschreibung: "FIAON is an international business consultancy based in London: US companies, financing, market entry, strategy and succession. Twenty-three services." },
+    seo: { titel: "Services: from US companies to succession — FIAON Global", beschreibung: "FIAON is an international business consultancy based in London: US companies, financing, market entry, strategy and succession. Twenty-three services." },
     kurz: "FIAON is an international business consultancy based in London. It forms and administers US companies, prepares financing and supports companies with market entry, strategy, business partner checks and succession: twenty-three services in seven fields, with one point of contact.",
     felderH2: "Seven fields, twenty-three services.", weitereH2: "FIAON and your sector.", fragenH2: "In brief.",
     blick: [["Registered in", "London"], ["Services", "Twenty-three in seven fields"], ["First step", "Initial call, thirty minutes, free of charge"]] as [string, string][],

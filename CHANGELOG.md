@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-700: Die Leistungsübersicht heißt im Suchtreffer „Leistungen“
+- **Warum:** Die Startseite bekommt das Hauptwort „Internationale Unternehmensberatung“ in ihre Trefferzeile. Die Leistungsübersicht trug fast denselben Titel. Zwei Seiten mit demselben Titelwort nehmen sich bei Google gegenseitig die Plätze weg.
+- **Was:** Titel der Übersicht neu: „Leistungen: US-Gesellschaft bis Nachfolge — FIAON Global“, englisch „Services: from US companies to succession — FIAON Global“. Der erste Absatz mit dem Satz, was FIAON Global ist, bleibt.
+- **Gleich geblieben:** Überschrift, Texte, Fragen, Beschreibung, Vorschaubild und Adresse der Seite.
+- **Wo:** `shared/fiaon-felder/global.ts` (`UEBERSICHT_TEXTE`), zu sehen unter `/business/leistungen` und `/en/business/services`.
+- **Abnahme:** Prüfstände Felder DE/EN, Wortwand, Global-Seiten DE/EN, Vorschaubilder, Link-Vorschau und Browser-Auszug ohne Fehler.
+
 ## 01.01.2027 — E-699 (Teil 3): Der neue Privat-Antrag im gemeinsamen Maß der Website
 - **Warum:** Der Antrag `/antrag-neu` hatte noch eigene Schriften, Verläufe, Milchglas und viele kleine Kästen. Am iPhone stand auf dem ersten Bild kein Namensfeld, weil Kopf und Karte die halbe Höhe brauchten.
 - **Was:** Eine Schrift in acht Größen, ein weißes Blatt mit genau einer Frage, Haarlinien statt Kästen, Blau nur für Anklickbares. Am Telefon reicht das Blatt bis an den Rand, und die Namensfelder stehen im ersten Bild. Überschriften und Einleitungen stehen sofort da, getippt wird nur noch die Prüfliste, die Urkunde und die Annahme. Die 3D-Karte, das Siegel, die PIN und die Unterschrift bleiben.

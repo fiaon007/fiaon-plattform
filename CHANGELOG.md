@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-700 (Nachtrag): Ein Thema weniger im Plan der Beitrags-Automatik
+- **Ausfall:** Der Prüfstand `pruef-redaktion-lenkung` stand auf main auf 1 rot. Auf der Website war nichts falsch.
+- **Ursache:** Im Themenplan stand noch ein Beitrag zum „Certificate of Good Standing“. Genau das beantwortet seit heute die feste Seite `/business/wissen/handelsregister-usa`. Geschrieben hätte die Automatik ihn nicht, denn Themen mit fester Seite überspringt sie.
+- **Fix:** Das Thema ist aus dem Plan gestrichen, 16 Themen bleiben. Dazu die Adresse der englischen E-Rechnungs-Seite in diesem Änderungsbuch berichtigt.
+- **Abnahme:** `pruef-redaktion-lenkung` 73 geprüft, 0 rot.
+- **Wo:** `server/lib/fiaon-redaktion-lenkung.ts`.
+
 ## 01.01.2027 — E-699 (Nachtrag): Die Website öffnet sich wieder auf älteren iPhones
 - **Ausfall:** Auf iPhones mit iOS vor 16.4 (zum Beispiel iPhone 6s, 7 und SE der ersten Reihe) blieben `/start`, `/antrag` und `/login` seit dem 13.11.2026 leer. Alle anderen Seiten zeigten nur den nackten Vorab-Text ohne Gestaltung und ohne Knöpfe mit Funktion.
 - **Ursache:** Ein einziges Suchmuster mit „Rückblick“ (`(?<=…)`) in der Haupt-Datei. Safari kennt es erst seit iOS 16.4 und bricht beim Laden ab. Zwölf weitere Stellen hätten einzelne Seiten getroffen (Startseite, Unterseiten von FIAON Global, Ratgeber, Mandatsbereich).
@@ -76,7 +83,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Ausfall:** Auf den Seiten zu den Bundesstaaten 2027 stand, Pennsylvania löse eine LLC sechs Monate nach der Frist auf.
 - **Ursache:** Der Hinweis der Behörde war verkürzt gelesen. Das Gesetz (15 Pa.C.S. §§ 381 bis 383) sagt: Nach sechs Monaten darf das Verfahren beginnen, nach dem Brief der Behörde bleiben 60 Tage, eine Wiedereintragung ist möglich.
 - **Fix:** Vier Sätze je Sprache berichtigt, das Gesetz steht jetzt bei den Quellen. Wo: `/business/wissen/us-bundesstaaten-2027`, `/en/business/knowledge/us-state-changes-2027`.
-- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing`.
+- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing-us-company`.
 - **Titel:** Sechs Privat-Ratgeber hatten Titel über 60 Zeichen, die Google abschneidet. Sie sind jetzt kürzer, das Suchwort steht vorn.
 
 ## 01.01.2027 — E-700 (Teil A): Suche bei Google, die schnellen Hebel

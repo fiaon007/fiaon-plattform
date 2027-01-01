@@ -102,6 +102,7 @@ export interface PlanThema { slug: string; titel: string; keyword: string }
 /**
  * DER THEMENPLAN für FIAON Global: dauerhaft gesuchte Fragen, zu denen es keine feste Seite gibt (Abgleich 23.12.2026).
  * Entsendung, Operating Agreement, Namensprüfung, bestehende LLC und Sales Tax fehlen hier, weil sie feste Ratgeber sind.
+ * Seit 01.01.2027 (E-700) auch das Certificate of Good Standing: Das beantwortet /business/wissen/handelsregister-usa.
  */
 export const BUSINESS_THEMENPLAN: readonly PlanThema[] = [
   { slug: "importer-of-record", titel: "Importer of Record: Wer bei Lieferungen in die USA als Importeur auftritt", keyword: "importer of record" },
@@ -109,7 +110,6 @@ export const BUSINESS_THEMENPLAN: readonly PlanThema[] = [
   { slug: "form-8832", titel: "Check-the-box: Wann eine LLC mit Form 8832 als Corporation besteuert wird", keyword: "check the box election" },
   { slug: "registered-agent-wechseln", titel: "Registered Agent wechseln: Ablauf, Formular und Kosten je Bundesstaat", keyword: "registered agent wechseln" },
   { slug: "llc-umziehen", titel: "LLC in einen anderen Bundesstaat umziehen: Domestication, Verschmelzung oder Neugründung", keyword: "llc umziehen bundesstaat" },
-  { slug: "good-standing", titel: "Certificate of Good Standing: Wozu es dient und wo man es bestellt", keyword: "certificate of good standing" },
   { slug: "foreign-qualification", titel: "Foreign Qualification: Wann eine LLC in einem zweiten Bundesstaat angemeldet sein muss", keyword: "foreign qualification" },
   { slug: "resale-certificate", titel: "Resale Certificate: Einkaufen für den Wiederverkauf ohne Sales Tax auf der Rechnung", keyword: "resale certificate" },
   { slug: "fictitious-name", titel: "Fictitious Name (DBA): Unter einem Zweitnamen in den USA auftreten", keyword: "fictitious name" },

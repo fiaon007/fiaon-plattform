@@ -12,6 +12,8 @@
 #privatwelt#privatwelt :where(.bx-krumen a) { color: var(--p-leise); text-decoration: none; }
 #privatwelt#privatwelt :where(.bx-krumen i) { font-style: normal; color: var(--p-linie-fest); }
 #privatwelt#privatwelt :where(.bx-krumen [aria-current]) { color: var(--p-text); }
+/* Lange Titel, dazu Preis und Knopf: eine Größe kleiner, damit der Knopf ohne Blättern zu sehen ist. */
+#privatwelt#privatwelt :where(.bx-hero .dk-h1) { font: var(--f-2); letter-spacing: -.018em; max-width: 15em; }
 #privatwelt#privatwelt :where(.bx-hero .dk-h1 .dk-verlauf) { display: block; }
 #privatwelt#privatwelt :where(.bx-preiszeile) { margin-top: 26px; }
 #privatwelt#privatwelt :where(.bx-preiszeile p) { margin: 0; font: var(--f-6); color: var(--p-text); }

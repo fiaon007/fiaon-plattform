@@ -14,6 +14,8 @@
 
 /* Text oben, Bild darunter: bis 960 px */
 #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild)) { padding-bottom: 88vw; background: none; }
+/* Diese beiden reichen im Hochformat weit nach oben (Tasse, Papierstreifen): Sie rücken tiefer, damit nichts unter der Schrift liegt. */
+#privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild:is([data-motiv="telefon"], [data-motiv="rechner"]))) { padding-bottom: 108vw; }
 #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen) { position: relative; z-index: 1; }
 #privatwelt#privatwelt :where(.dk-szenenbild.licht) { position: relative; z-index: 1; display: block; min-height: 0; padding: calc(var(--h-luft) * .75) 0 92vw; overflow: clip; }
 #privatwelt#privatwelt :where(.dk-szenenbild.licht .dk-rahmen) { position: relative; z-index: 1; width: 100%; }
@@ -22,14 +24,14 @@
 #privatwelt#privatwelt :where(.dk-szenenbild.licht .dk-h2 .dk-verlauf) { color: var(--p-akzent); }
 @media (min-width: 761px) and (max-width: 960px) {
   #privatwelt#privatwelt :where(.licht-bild) { aspect-ratio: 16 / 10; }
-  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild), .dk-szenenbild.licht) { padding-bottom: 46vw; }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild), .dk-hero:has(> .licht-bild:is([data-motiv="telefon"], [data-motiv="rechner"])), .dk-szenenbild.licht) { padding-bottom: 46vw; }
 }
 @media (min-width: 961px) {
   #privatwelt#privatwelt :where(.licht-bild) { inset: 0 0 0 auto; width: 78%; aspect-ratio: auto; -webkit-mask-composite: source-in; mask-composite: intersect;
     -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
     mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
   #privatwelt#privatwelt :where(.licht-bild img, .licht-bild video) { object-position: 72% 50%; }
-  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild)) { display: grid; align-items: center; min-height: clamp(620px, 50vw, 860px); padding: 148px 0 112px; }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild), .dk-hero:has(> .licht-bild:is([data-motiv="telefon"], [data-motiv="rechner"]))) { display: grid; align-items: center; min-height: clamp(620px, 50vw, 860px); padding: 148px 0 112px; }
   #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen:not(.dk-zweispaltig) > *) { max-width: 40rem; }
   #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen) { width: 100%; }
   #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-h1) { max-width: 34rem; }

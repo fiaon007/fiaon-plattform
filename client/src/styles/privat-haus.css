@@ -174,8 +174,11 @@ html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
 #privatwelt#privatwelt :where(.dk-zahlen dd) { order: -1; flex: none; margin: 0; }
 #privatwelt#privatwelt :where(.dk-kennzahl) { font: var(--f-zahl); font-size: clamp(2.25rem, 10vw, var(--h-zahl)); letter-spacing: -.035em; white-space: nowrap; }
 #privatwelt#privatwelt :where(.dk-zahlen[data-lang] .dk-kennzahl) { font-size: clamp(1.75rem, 7.4vw, 2.5rem); letter-spacing: -.025em; }
+#privatwelt#privatwelt :where(.dk-zahlen[data-lang="sehr"] .dk-kennzahl) { font-size: 1.625rem; letter-spacing: -.02em; }
+@media (max-width: 760px) { #privatwelt#privatwelt :where(.dk-zahlen[data-lang="sehr"] > div) { display: grid; justify-content: start; gap: 6px; } }
 #privatwelt#privatwelt :where(.dk-kennzahl-label) { margin: 0; font: var(--f-6); color: var(--p-text); text-wrap: balance; }
 #privatwelt#privatwelt :where(.dk-zahlen .dk-kennzahl-label) { max-width: 15em; text-align: right; }
+@media (max-width: 760px) { #privatwelt#privatwelt :where(.dk-zahlen[data-lang="sehr"] .dk-kennzahl-label) { max-width: none; text-align: left; } }
 @media (min-width: 761px) {
   #privatwelt#privatwelt :where(.dk-zahlen) { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 44px 24px; }
   #privatwelt#privatwelt :where(.dk-zahlen > div) { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; padding: 22px 0 0; }
@@ -238,6 +241,8 @@ html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
 #privatwelt#privatwelt :where(.dk-form .zwei) { gap: 18px 16px; }
 #privatwelt#privatwelt :where(.dk-label) { margin: 0 0 7px; font: var(--f-6); color: var(--p-text); }
 #privatwelt#privatwelt :where(.dk-feld) { min-height: 52px; padding: 13px 15px; border: 0; border-radius: 10px; background: var(--p-feld); color: var(--p-tinte); font: 400 1rem/1.4 var(--h-schrift); box-shadow: inset 0 0 0 1px var(--p-linie-fest); transition: box-shadow .16s; }
+#privatwelt#privatwelt :where(.dk-fehler) { margin: 0; font: var(--f-6); color: #ffb4a9; }
+#privatwelt#privatwelt :where(.dk-licht .dk-fehler) { color: #b3261e; }
 #privatwelt#privatwelt :where(.dk-feld:focus) { border: 0; outline: 0; box-shadow: inset 0 0 0 2px var(--p-akzent); }
 
 /* ── 8 Aus Nacht wird Morgen ──────────────────────────────────────────────── */
@@ -259,7 +264,7 @@ html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
     #privatwelt#privatwelt :where(.dk-block .dk-kopf > .dk-h2, .dk-abschluss .dk-h2, .dk-zitat, .dk-zwischenruf-text) { animation: pr-hebt linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
     #privatwelt#privatwelt :where(.dk-raster > .dk-glas, .dk-raster > .dk-auf > .dk-glas, .dk-zweispaltig > [style*="grid"] > .dk-auf > .dk-glas, .dk-zahlen > div)::before { animation: pr-zieht linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
     #privatwelt#privatwelt :where(.dk-schritte > li)::before { animation: pr-zieht linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; }
-    #privatwelt#privatwelt :where(.rz i) { animation: pr-rollt linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
+    #privatwelt#privatwelt :where(.rollzahl:not([data-steht]) .rz i) { animation: pr-rollt linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
     #privatwelt#privatwelt :where(.daemmerung > i) { animation: pr-steigt linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   }
   @media (prefers-reduced-motion: no-preference) and (max-width: 760px) { #privatwelt#privatwelt :where(.dk-schritte > li)::before { animation-name: pr-zieht-runter; } }

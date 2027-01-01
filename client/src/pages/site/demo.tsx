@@ -13,7 +13,13 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useMemo, useState } from "react";
 import { Dunkel, Hero, Block, Karten, Schritte, Glas, Zwischenruf, Knopf, Auf } from "@/components/site/DunkleBuehne";
-import { AGENDA, darfAbschliessen, fortschritt, type AgendaStand } from "@shared/fiaon-onboarding-agenda";
+import { AGENDA as AGENDA_QUELLE, darfAbschliessen, fortschritt, type AgendaStand } from "@shared/fiaon-onboarding-agenda";
+import { feinstrichIn } from "@/lib/feinstrich";
+import "@/styles/demo.css";
+
+const AGENDA = feinstrichIn(AGENDA_QUELLE);
+/** Die Zahl der Schritte kommt aus der Agenda selbst: Hier stand „sechs“, als es längst acht waren. */
+const SCHRITTE = ["null", "ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn"][AGENDA.length] ?? String(AGENDA.length);
 
 const KUNDE = {
   name: "Max Mustermann", telefon: "+49 170 1234567", email: "max.mustermann@beispiel.de",
@@ -142,7 +148,7 @@ export default function Demo() {
         <div style={{ textAlign: "left" }}>
           <Karten items={[
             { tag: "01 · Kundensicht", titel: "Der Bereich, 1:1.", text: "Dieselbe Seite, die zahlende Kunden sehen – Fahrplan, Bonität, Finanzen, Unterlagen, Abo, Hilfe. Mit dem Stand von Max Mustermann nach vier Monaten." },
-            { tag: "02 · Mitarbeitersicht", titel: "Das Startgespräch, geführt.", text: "Sechs Schritte mit kuratierten Stichpunkten, Notizen während des Gesprächs, und am Ende ein Knopf, der das Konto freischaltet. Unten auf dieser Seite zum Ausprobieren." },
+            { tag: "02 · Mitarbeitersicht", titel: "Das Startgespräch, geführt.", text: `${SCHRITTE[0].toUpperCase()}${SCHRITTE.slice(1)} Schritte mit kuratierten Stichpunkten, Notizen während des Gesprächs, und am Ende ein Knopf, der das Konto freischaltet. Unten auf dieser Seite zum Ausprobieren.` },
             { tag: "03 · Platzhalter", titel: "Nichts davon ist echt.", text: "Max Mustermann, seine Einträge, seine Zahlen – alles erfunden. Kein Login, keine Datenbank, kein Schreibzugriff. Ein Schaufenster, kein Konto." },
           ]} />
         </div>
@@ -162,7 +168,7 @@ export default function Demo() {
       </Block>
 
       <Block id="onboarding" pille="Mitarbeitersicht" titel={<>Das Startgespräch, <span className="dk-verlauf">wie FIAON es führt.</span></>}
-             lead="Der Kunde hat bezahlt, sein Konto wartet auf dieses Gespräch. Fünfzehn Minuten, sechs Schritte, danach ist er freigeschaltet. Haken setzen, Notizen schreiben, freischalten – probieren Sie es aus.">
+             lead={`Der Kunde hat bezahlt, sein Konto wartet auf dieses Gespräch. Fünfzehn Minuten, ${SCHRITTE} Schritte, danach ist er freigeschaltet. Haken setzen, Notizen schreiben, freischalten – probieren Sie es aus.`}>
         <Auf><OnboardingDemo /></Auf>
       </Block>
 

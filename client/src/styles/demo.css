@@ -1,0 +1,64 @@
+/* ═══ DEMO-KONTO (E-699, 01.01.2027) ═══
+   Das Startgespräch des Mitarbeiters als ein Fenster: oben Kunde und Fortschritt, links seine Lage, rechts die Agenda. Vorher Glasflächen
+   mit Verlauf und Leuchten, Etiketten in Großbuchstaben, Schrift ab 10,5 px (dunkel.css, demo-*). Maß und Farben kommen aus privat-haus.css. */
+#privatwelt#privatwelt :where(.demo-cockpit, .demo-frei) { margin-top: var(--h-nach); padding: 0; border: 0; border-radius: 16px; background: var(--p-flaeche); box-shadow: inset 0 0 0 1px var(--p-linie); overflow: hidden; }
+#privatwelt#privatwelt :where(.demo-kopf) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 24px; padding: 24px clamp(20px, 2.4vw, 30px); border-bottom: 1px solid var(--p-linie); }
+#privatwelt#privatwelt :where(.demo-ueber) { margin: 0 0 6px; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.demo-name) { margin: 0; font: var(--f-3); letter-spacing: -.008em; color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.demo-kontakt) { margin: 4px 0 0; font: var(--f-6); color: var(--p-text); }
+#privatwelt#privatwelt :where(.demo-fortschritt) { min-width: 0; align-self: end; }
+#privatwelt#privatwelt :where(.demo-fortschritt span) { display: block; margin-bottom: 10px; font: var(--f-6); text-align: left; color: var(--p-text); font-variant-numeric: tabular-nums; }
+#privatwelt#privatwelt :where(.demo-fortschritt .balken) { height: 2px; border-radius: 0; background: var(--p-linie-fest); overflow: visible; }
+#privatwelt#privatwelt :where(.demo-fortschritt .balken i) { display: block; height: 2px; border-radius: 0; background: var(--p-akzent); transition: width .56s var(--h-aus); }
+#privatwelt#privatwelt :where(.demo-raster) { display: grid; grid-template-columns: minmax(0, 1fr); }
+#privatwelt#privatwelt :where(.demo-lage) { padding: 22px clamp(20px, 2.4vw, 30px) 28px; border: 0; border-bottom: 1px solid var(--p-linie); }
+#privatwelt#privatwelt :where(.demo-zeile) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2px 16px; padding: 12px 0; border: 0; border-top: 1px solid var(--p-linie); }
+#privatwelt#privatwelt :where(.demo-zeile span) { font: var(--f-6); letter-spacing: 0; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.demo-zeile b) { font: var(--f-6); color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.demo-kern) { margin-top: 0; padding: 16px 0 0; border: 0; border-top: 1px solid var(--p-linie); border-radius: 0; background: none; }
+#privatwelt#privatwelt :where(.demo-kern p:last-child) { margin: 0; font: var(--f-6); color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.demo-agenda) { margin: 0; padding: 0 clamp(20px, 2.4vw, 30px); list-style: none; }
+#privatwelt#privatwelt :where(.demo-schritt, .demo-schritt.offen) { border: 0; border-radius: 0; background: none; }
+#privatwelt#privatwelt :where(.demo-schritt + .demo-schritt) { border-top: 1px solid var(--p-linie); }
+#privatwelt#privatwelt :where(.demo-schritt-kopf) { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: 100%; min-height: 56px; padding: 12px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+#privatwelt#privatwelt :where(.demo-schritt-kopf .nr, .demo-schritt.fertig .nr) { display: flex; align-items: center; justify-content: flex-start; width: auto; height: auto; border: 0; border-radius: 0; background: none; font: var(--f-6); font-variant-numeric: tabular-nums; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.demo-schritt.fertig .nr, .demo-schritt.offen .nr) { color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.demo-schritt-kopf .titel) { font: var(--f-5); color: var(--p-tinte); text-wrap: balance; }
+#privatwelt#privatwelt :where(.demo-schritt.fertig:not(.offen) .titel) { color: var(--p-text); }
+#privatwelt#privatwelt :where(.demo-schritt-kopf .pflicht) { padding: 0; border: 0; border-radius: 0; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.demo-schritt-kopf):focus-visible { outline: 2px solid var(--p-akzent); outline-offset: 2px; border-radius: 4px; }
+#privatwelt#privatwelt :where(.demo-schritt-koerper) { padding: 0 0 26px; }
+#privatwelt#privatwelt :where(.demo-schritt-koerper .zweck) { margin: 0 0 14px; max-width: 40em; font: var(--f-6); color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.demo-schritt-koerper .punkte) { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+#privatwelt#privatwelt :where(.demo-schritt-koerper .punkte li) { position: relative; padding-left: 18px; font: var(--f-6); color: var(--p-tinte); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.demo-schritt-koerper .punkte li)::before { content: ""; position: absolute; left: 0; top: .72em; width: 8px; height: 1px; border-radius: 0; background: var(--p-akzent); }
+#privatwelt#privatwelt :where(.demo-schritt-koerper textarea) { box-sizing: border-box; width: 100%; min-height: 104px; padding: 13px 15px; border: 0; border-radius: 10px; background: var(--p-feld); box-shadow: inset 0 0 0 1px var(--p-linie-fest); font: 400 1rem/1.5 var(--h-schrift); color: var(--p-tinte); resize: vertical; }
+#privatwelt#privatwelt :where(.demo-schritt-koerper textarea):focus { outline: 0; box-shadow: inset 0 0 0 2px var(--p-akzent); }
+#privatwelt#privatwelt :where(.demo-schritt-koerper textarea)::placeholder { color: var(--p-leise); }
+#privatwelt#privatwelt :where(.demo-schritt-knoepfe) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+#privatwelt#privatwelt :where(.demo-schritt-knoepfe .dk-knopf) { padding: 0 20px; font-size: .9375rem; }
+#privatwelt#privatwelt :where(.demo-fuss) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; align-items: center; padding: 20px clamp(20px, 2.4vw, 30px) 24px; border: 0; border-top: 1px solid var(--p-linie); background: none; }
+#privatwelt#privatwelt :where(.demo-fuss .dk-leise) { min-width: 0; margin: 0; }
+#privatwelt#privatwelt :where(.demo-fuss .dk-knopf) { justify-self: start; }
+#privatwelt#privatwelt :where(.demo-frei) { padding: clamp(26px, 3.4vw, 44px) clamp(20px, 3.4vw, 44px); animation: dm-da .56s var(--h-aus) both; }
+@keyframes dm-da { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+#privatwelt#privatwelt :where(.demo-frei .dk-h3) { margin: 10px 0 0; font: var(--f-2); letter-spacing: -.018em; text-wrap: balance; }
+#privatwelt#privatwelt :where(.demo-frei .dk-text) { max-width: 40em; margin: 14px 0 0; }
+#privatwelt#privatwelt :where(.demo-frei-zeilen) { display: grid; gap: 0; margin-top: 28px; }
+#privatwelt#privatwelt :where(.demo-frei-zeilen > div) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 24px; padding: 14px 0; border: 0; border-top: 1px solid var(--p-linie); border-radius: 0; background: none; }
+#privatwelt#privatwelt :where(.demo-frei-zeilen b) { font: var(--f-6); color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.demo-frei-zeilen span) { font: var(--f-6); color: var(--p-text); }
+#privatwelt#privatwelt :where(.demo-frei .dk-knoepfe) { margin-top: 28px; }
+@media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.demo-schritt-kopf):hover .titel { color: var(--p-akzent); } }
+@media (min-width: 701px) {
+  #privatwelt#privatwelt :where(.demo-kopf) { grid-template-columns: minmax(0, 1fr) 240px; }
+  #privatwelt#privatwelt :where(.demo-fuss) { grid-template-columns: minmax(0, 1fr) auto; }
+  #privatwelt#privatwelt :where(.demo-frei-zeilen > div) { grid-template-columns: 180px minmax(0, 1fr); }
+  #privatwelt#privatwelt :where(.demo-schritt-koerper) { padding-left: 36px; }
+}
+@media (min-width: 961px) {
+  #privatwelt#privatwelt :where(.demo-raster) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  #privatwelt#privatwelt :where(.demo-lage) { border-bottom: 0; border-right: 1px solid var(--p-linie); }
+  #privatwelt#privatwelt :where(.demo-zeile) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { #privatwelt#privatwelt :where(.demo-frei) { animation: none; } #privatwelt#privatwelt :where(.demo-fortschritt .balken i) { transition: none; } }

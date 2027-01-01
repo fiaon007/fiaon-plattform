@@ -289,8 +289,8 @@ export default function Investoren() {
             ? "Dieselbe Oberfläche, die ein zahlender Kunde sieht: Fahrplan, Bonität, Finanzen, Schreiben, Abo – alles auf dem Stand eines Kunden nach vier Monaten. Nur die Daten sind erfunden."
             : "The exact interface a paying customer sees: roadmap, creditworthiness, finances, letters, subscription – at the state of a four-month customer. Only the data is fictional."}</Glas></Auf>
           <Auf verzoegerung={100}><Glas tag={de ? "Mitarbeitersicht" : "Employee view"} titel={de ? "Das Startgespräch, geführt" : "The onboarding call, guided"}>{de
-            ? "Sechs Schritte, kuratierte Stichpunkte, Notizen während des Gesprächs und ein Knopf, der am Ende freischaltet. So wird aus einem Antrag ein betreuter Kunde."
-            : "Six steps, curated talking points, notes during the call and one button that activates the account at the end. This is how an application becomes a cared-for customer."}</Glas></Auf>
+            ? "Acht Schritte, kuratierte Stichpunkte, Notizen während des Gesprächs und ein Knopf, der am Ende freischaltet. So wird aus einem Antrag ein betreuter Kunde."
+            : "Eight steps, curated talking points, notes during the call and one button that activates the account at the end. This is how an application becomes a cared-for customer."}</Glas></Auf>
         </div>
         <div className="dk-knoepfe" style={{ marginTop: 28 }}>
           <Knopf href="/demo">{de ? "Demo-Konto öffnen" : "Open the demo account"}</Knopf>

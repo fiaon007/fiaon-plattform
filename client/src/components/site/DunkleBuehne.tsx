@@ -191,10 +191,13 @@ export function Karten({ items, zwei = false }: { items: { tag?: string; titel: 
 
 /** Die Ziffern rollen einmal ein, wenn die Zahl ins Bild kommt (nur über den Bildlauf gekoppelt, ohne Zeitschalter). Vorgelesen wird der Wert. */
 function Rollzahl({ wert }: { wert: string }) {
+  // Steht die Zahl schon beim Öffnen im Bild, rollt sie nicht: Ohne Blättern stünden dort sonst Nullen.
+  const ort = useRef<HTMLSpanElement>(null);
+  useEffect(() => { const e = ort.current; if (e && window.scrollY < 8 && e.getBoundingClientRect().top < window.innerHeight) e.dataset.steht = ""; }, []);
   return (
     <>
       <span className="nur-vorlesen">{wert}</span>
-      <span aria-hidden="true" className="rollzahl">
+      <span ref={ort} aria-hidden="true" className="rollzahl">
         {Array.from(wert).map((z, i) => (/\d/.test(z)
           ? <span key={i} className="rz" style={{ ["--z" as string]: z }}><i>{"0123456789".split("").map((d) => <b key={d}>{d}</b>)}</i></span>
           : <span key={i}>{z === " " ? "\u00a0" : z}</span>))}
@@ -205,9 +208,10 @@ function Rollzahl({ wert }: { wert: string }) {
 
 export function Kennzahlen({ items }: { items: { wert: string; label: string }[] }) {
   // Steht ein Wort in der Zahl („25 Seiten“), rückt die ganze Reihe eine Größe herunter.
-  const lang = items.some((k) => k.wert.replace(/\s/g, "").length > 7);
+  const laenge = Math.max(0, ...items.map((k) => k.wert.replace(/\s/g, "").length));
+  const lang = laenge > 13 ? "sehr" : laenge > 7 ? "" : undefined;
   return (
-    <dl className="dk-zahlen" data-lang={lang ? "" : undefined}>
+    <dl className="dk-zahlen" data-lang={lang}>
       {items.map((k) => (
         <div key={k.label}>
           <dt className="dk-kennzahl-label">{k.label}</dt>
@@ -333,7 +337,7 @@ export function Anfrage({ art, felder, knopf, hinweis, vorbelegt, en }: {
     return (
       <div className="dk-glas ruhig mitte" style={{ marginTop: 36 }}>
         <h3 className="dk-h3">{meldung}</h3>
-        <p className="dk-leise" style={{ marginTop: 8 }}>Sie erhalten eine Antwort von einem Menschen, nicht von einem Automaten.</p>
+        <p className="dk-leise" style={{ marginTop: 8 }}>{en ? "You will get an answer from a person, not from a machine." : "Sie erhalten eine Antwort von einem Menschen, nicht von einem Automaten."}</p>
       </div>
     );
   }
@@ -356,7 +360,7 @@ export function Anfrage({ art, felder, knopf, hinweis, vorbelegt, en }: {
           </div>
         ))}
       </div>
-      {meldung && stand === "fehler" && <p style={{ color: "#fca5a5", fontSize: 13.5 }}>{meldung}</p>}
+      {meldung && stand === "fehler" && <p className="dk-fehler" role="alert">{meldung}</p>}
       <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
         <button type="submit" className="dk-knopf" disabled={stand === "sendet"}>{stand === "sendet" ? (en ? "Sending …" : "Wird gesendet …") : knopf}</button>
         {hinweis && <span className="dk-leise">{hinweis}</span>}

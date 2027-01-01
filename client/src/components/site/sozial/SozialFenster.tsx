@@ -423,7 +423,14 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
   }, []);
 
   const voll = daten.stand === "voll";
-  const karten = useMemo(() => [...daten.posts].sort(neuesteZuerst).slice(0, KARTEN_MAX), [daten.posts]);
+  // Feine Startseite (E-698 Teil 3): Der Satz darüber verspricht „Gründung, Fristen und Geschäft in den USA“. Die Eilmeldungen des Tages
+  // (Thema „insider“, orange Banderolen) gehören auf Instagram, nicht neben die Urkunde. Bleiben zu wenige übrig, steht der ganze Feed da.
+  const haus = useHaus();
+  const posts = useMemo(() => {
+    const ruhig = haus ? daten.posts.filter((x) => !x.themen.includes("insider")) : daten.posts;
+    return ruhig.length >= 6 ? ruhig : daten.posts;
+  }, [daten.posts, haus]);
+  const karten = useMemo(() => [...posts].sort(neuesteZuerst).slice(0, KARTEN_MAX), [posts]);
   const kanzlei = aussehen === "kanzlei";
   const klasse = `sz sz-${aussehen}${voll ? " sz-voll" : " sz-leer"} ${kanzlei ? `fg-sek${voll ? "" : " eng"}` : `dk-block${voll ? "" : " eng"}`}`;
   const rahmen = kanzlei ? "fg-rahmen" : "dk-rahmen";
@@ -454,7 +461,7 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
                 <ProfilLinks profile={daten.profile} w={w} />
               </div>
             </div>
-            <Handy posts={daten.posts} profile={daten.profile} w={w} aussehen={aussehen} onOeffnen={setOffen} />
+            <Handy posts={posts} profile={daten.profile} w={w} aussehen={aussehen} onOeffnen={setOffen} />
             <Reihe posts={karten} w={w} onOeffnen={setOffen} />
           </div>
         )}

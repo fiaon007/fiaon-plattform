@@ -7,6 +7,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import GlassNav from "@/components/GlassNav";
 import { globalOeffentlich } from "@/components/site/GlobalNav";
+import PassendeRatgeber from "@/components/ratgeber/PassendeRatgeber";
 import PremiumFooter from "@/components/PremiumFooter";
 import Daemmerung from "@/components/site/privat/Daemmerung";
 import Tuer from "@/components/site/privat/Tuer";
@@ -88,6 +89,8 @@ export function Dunkel({ seite, titel, beschreibung, sprache, haus = false, chil
       <GlassNav activePage={seite} grund={business ? undefined : "dunkel"} />
       {/* id und tabIndex nur in der Business-Welt: das Ziel des Sprunglinks „Zum Inhalt“ im Kopf (GlobalNav). */}
       <main className="relative z-[1]" {...(business ? { id: "inhalt", tabIndex: -1 } : {})}>{children}</main>
+      {/* E-700: „Ratgeber zum Thema“ unter jeder Themen- und Werkzeugseite. Zeichnet nur, wo es passende Ratgeber gibt. */}
+      {!business && !haus && <PassendeRatgeber />}
       <PremiumFooter />
     </div>
   );

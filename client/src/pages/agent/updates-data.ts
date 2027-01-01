@@ -84,6 +84,25 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-699 (01.01.2027): neue Gestaltung der Privat-Seiten. Ablauf, Preise und Wortlaute sind gleich geblieben.
+    id: "2027-01-01-e699-privatseiten",
+    date: "2027-01-01",
+    category: "Verbessert",
+    title: "Privatkunden: Website, Antrag und Zahlungsseite sehen neu aus",
+    summary:
+      "Alle Seiten für Privatkunden haben eine neue, ruhigere Gestaltung. Schritte, Preise und Texte sind gleich geblieben. Wichtig, wenn du mit einem Kunden am Telefon durch den Antrag oder die Zahlung gehst.",
+    changes: [
+      "Antrag: Oben zeigen fünf feine Linien, wie weit der Kunde ist. Die Reihenfolge der Schritte ist dieselbe.",
+      "Zahlungsseite: Empfänger, IBAN und Verwendungszweck stehen zusammen auf einem hellen Zettel, mit einem Knopf zum Kopieren je Zeile.",
+      "Termin buchen und absagen, Zustimmung, Kündigung und Passwort: gleiche Funktion, neues Aussehen.",
+      "Rechtsseiten: AGB und Datenschutz haben jetzt ein Inhaltsverzeichnis. Der Wortlaut ist unverändert.",
+      "Die Zahlungsseite für Firmenkunden (FIAON Global) ist unverändert.",
+    ],
+    howto: [
+      "Öffne beim Gespräch dieselbe Seite wie der Kunde, zum Beispiel fiaon.com/antrag, dann seht ihr beide das Gleiche.",
+    ],
+  },
+  {
     // E-700 (01.01.2027): Fristen in Werkzeug und Academy berichtigt (Beleg: Verhaltensregeln der Auskunfteien vom 25.05.2024, SCHUFA).
     id: "2027-01-01-e700-loeschfristen",
     date: "2027-01-01",

@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-699 (Teil 2): Die Privat-Seiten nach einem gemeinsamen Maß, vom ersten Aufruf bis zur Zahlung
+- **Warum:** Justin: „jede Seite perfekt, nichts mehr nach KI“. Rund 200 Privat-Adressen hatten über den Sommer verschiedene Handschriften bekommen: Milchglas, Leuchten, Verläufe in Überschriften, Schrift bis 8 Pixel, und ein Vorhang, der vor Kontakt, Termin und Partnernetz lief.
+- **Eine Gestaltung:** eine Schrift, acht Größen, ein Raster, ruhige Nacht und helle Lesebereiche mit weichem Übergang. Neuer Kopf und neuer Fuß für alle Privat-Seiten, gleiche Maße am Rechner, Tablet und Telefon. Überschriften aus einem Satz stehen ohne Punkt, der lange Gedankenstrich ist kurz. Bewegung läuft nur noch über CSS und ruht bei „weniger Bewegung“.
+- **Eigene Aufnahmen:** Die Bilder und dreizehn kurzen Filme der Privat-Seiten sind am Computer gerechnet (Datenkopie, Kontoauszug, Karten, Tür, Kalender …). Keine Bild-KI, darum auch kein Hinweis darauf. Werkzeug: `10_Nacharbeit/werkzeuge/lichtwerk/` beim Betreiber, Dateien in `client/public/licht/`.
+- **Antrag und private Zahlungsseite:** gleiche Schritte, Felder, Preise, Wortlaute und Messpunkte wie vorher, neu gestaltet. Zahlungsdaten stehen als heller Zettel zum Abschreiben. **Die Zahlungsseite für Firmenaufträge ist unverändert** (Bild für Bild verglichen). Der Knopf zum Überspringen von Schritten erscheint nur noch beim Entwickeln, nicht mehr auf der echten Seite.
+- **Bestellseite der Bonitätsauswertung, Termin, Absage, Zustimmung, Vertragsbestätigung, Kündigung, Passwort, Anmeldung, Fehlerseite:** in derselben Gestaltung. Nach dem Buchen oder Bestätigen steht man am Telefon wieder oben (vorher am Fuß der Seite).
+- **Rechtsseiten:** AGB mit allen früheren Fassungen, Datenschutz, Widerruf, Impressum und Cookies haben ein Inhaltsverzeichnis und laufen in Lesebreite. Der Wortlaut ist Zeichen für Zeichen derselbe.
+- **Ratgeber:** Unter Themen- und Werkzeugseiten steht jetzt „Ratgeber zum Thema“ (E-700), und ein Ratgeber zeigt seinen Text sofort beim Öffnen statt „wird geladen“.
+- **Richtiggestellt:** Auf der Investoren-Seite sind es acht Schritte, nicht sechs.
+- **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.
+- **Wo:** Hülle `client/src/components/site/DunkleBuehne.tsx`, Bausteine `client/src/components/site/privat/`, Maßblätter `client/src/styles/privat-*.css`, `antrag-haus.css`, `termin-haus.css`, `bonitaet-antrag.css`, Regeln für Gedankenstrich und Überschriften `client/src/lib/feinstrich.ts` und `ueberschrift.ts`.
+
 ## 01.01.2027 — E-700 (Ratgeber, Nachtrag): Pennsylvania löst Firmen nicht von selbst auf, E-Rechnung klarer, sechs Titel gekürzt
 - **Ausfall:** Auf den Seiten zu den Bundesstaaten 2027 stand, Pennsylvania löse eine LLC sechs Monate nach der Frist auf.
 - **Ursache:** Der Hinweis der Behörde war verkürzt gelesen. Das Gesetz (15 Pa.C.S. §§ 381 bis 383) sagt: Nach sechs Monaten darf das Verfahren beginnen, nach dem Brief der Behörde bleiben 60 Tage, eine Wiedereintragung ist möglich.

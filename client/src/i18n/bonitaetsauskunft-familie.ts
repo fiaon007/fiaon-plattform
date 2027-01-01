@@ -438,7 +438,7 @@ export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = woerterbuch({
 // UNTERNEHMEN — die Firmen-Auskunft ist unverändert (E-365 betrifft nur privat)
 // ═══════════════════════════════════════════════════════════════════════════
 export const BX_FIRMA = woerterbuch({
-  bild: "ordner", krume: "Unternehmen",
+  bild: "ordner" as const, krume: "Unternehmen",
   pille: "Bonitätsauskunft · Unternehmen",
   h1a: "Bonitätsauskunft für Unternehmen —",
   h1b: "was Wirtschaftsauskunfteien über Ihre Firma speichern.",
@@ -471,7 +471,7 @@ export const BX_FIRMA = woerterbuch({
 // ABLAUF — vier Schritte, dieselben wie BX_SCHRITTE (der Zeitstrahl liest „wann" dort)
 // ═══════════════════════════════════════════════════════════════════════════
 export const BX_ABLAUF = woerterbuch({
-  bild: "kalender", krume: "Ablauf",
+  bild: "kalender" as const, krume: "Ablauf",
   pille: "Bonitätsauswertung · Ablauf",
   h1a: "Was nach der Bestellung passiert —",
   h1b: "Schritt für Schritt.",
@@ -510,7 +510,7 @@ export const BX_ABLAUF = woerterbuch({
 // was in der Hand des Menschen liegt.
 // ═══════════════════════════════════════════════════════════════════════════
 export const BX_PLAN = woerterbuch({
-  bild: "plan", krume: "Ihr Plan",
+  bild: "plan" as const, krume: "Ihr Plan",
   pille: "Bonitätsauswertung · Ihr Plan",
   h1a: "Ihr Plan in der Bonitätsauswertung —",
   h1b: "Potenzial und zwölf Monate.",
@@ -547,7 +547,7 @@ export const BX_PLAN = woerterbuch({
 // FRAGEN
 // ═══════════════════════════════════════════════════════════════════════════
 export const BX_FRAGEN_SEITE = woerterbuch({
-  bild: "kartei", krume: "Fragen",
+  bild: "kartei" as const, krume: "Fragen",
   pille: "Bonitätsauswertung · Fragen",
   h1a: "Fragen zur Bonitätsauswertung —",
   h1b: "ehrlich beantwortet.",

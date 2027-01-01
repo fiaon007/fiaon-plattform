@@ -18,6 +18,7 @@ import { SozialBeitrag } from "@/components/site/sozial/SozialBeitrag";
 // E-379: Business-Artikel (FIAON Global) zeigen den Weg zu FIAON Global statt zum Privatkunden-Paket.
 import { globalStartPfad, globalGespraechPfad } from "@shared/fiaon-global-wege";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
+import { ratgeberVorab } from "@/lib/ratgeber-vorab";
 import { EINSTIEG_KNOPF_ZUSATZ, EINSTIEG_TEXT, antragLinkAusRatgeber, einstiegAusThema } from "@shared/fiaon-antrag-einstieg";
 import LichtBild from "@/components/site/privat/LichtBild";
 import { motivZuBeitrag } from "@/components/site/privat/motive";
@@ -56,21 +57,25 @@ function kopfSetzen(a: Artikel) {
 export default function RatgeberArtikel() {
   const slug = decodeURIComponent(window.location.pathname.replace(/^\/ratgeber\//, "").replace(/\/+$/, ""));
   const vorschau = new URLSearchParams(window.location.search).get("vorschau") === "1";
-  const [a, setA] = useState<Artikel | null>(null);
-  const [weitere, setWeitere] = useState<Weiterer[]>([]);
+  // E-700: Beim ersten Aufruf liegt der Artikel schon im HTML. Der Text steht sofort da, für Leser und für Google.
+  const [vorab] = useState(() => (vorschau ? null : ratgeberVorab(slug)));
+  const [a, setA] = useState<Artikel | null>(vorab?.artikel ?? null);
+  const [weitere, setWeitere] = useState<Weiterer[]>(vorab?.weitere ?? []);
   const [fehler, setFehler] = useState<string | null>(null);
   const [aktiv, setAktiv] = useState<string>("");
   const [fortschritt, setFortschritt] = useState(0);
   const inhaltRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Der mitgelieferte Artikel genügt: kein zweiter Abruf, nur der Kopf der Seite.
+    if (vorab && vorab.artikel.slug === slug && !vorschau) { setA(vorab.artikel); setWeitere(vorab.weitere); kopfSetzen(vorab.artikel); return () => { document.getElementById("rg-ld")?.remove(); }; }
     fetch(`/api/fiaon/ratgeber/${encodeURIComponent(slug)}${vorschau ? "?vorschau=1" : ""}`).then(async (r) => {
       const j = await r.json().catch(() => null);
       if (!r.ok || !j?.ok) { setFehler(j?.error || "Diesen Ratgeber gibt es nicht."); return; }
       // E-439: Business-Artikel wohnen in der Business-Welt (der Server leitet /ratgeber/<slug> dafür per 301 um).
       if (j.artikel?.bereich === "business" && !vorschau) { window.location.replace(businessArtikelPfad(j.artikel.slug, j.artikel.sprache)); return; }
       setA(j.artikel); setWeitere(j.weitere || []); kopfSetzen(j.artikel);
-    }).catch(() => setFehler("Der Ratgeber ist gerade nicht erreichbar."));
+    }).catch(() => { if (!ratgeberVorab(slug)) setFehler("Der Ratgeber ist gerade nicht erreichbar."); });
     return () => { document.getElementById("rg-ld")?.remove(); };
   }, [slug, vorschau]);
 

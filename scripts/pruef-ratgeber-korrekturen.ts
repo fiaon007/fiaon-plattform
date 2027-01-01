@@ -13,6 +13,7 @@ const { RATGEBER_KORREKTUREN: L } = await import("../server/lib/fiaon-ratgeber-k
 const { wandPruefen } = await import("../shared/fiaon-wortverbote");
 const { GLOBAL_SCHAERFER } = await import("../shared/fiaon-global-wortregeln");
 const { altesScoringRecht } = await import("../shared/fiaon-ratgeber");
+const { RATGEBER_UMZUG } = await import("../server/lib/fiaon-ratgeber-neufassungen");
 
 let gruen = 0; const rot: string[] = [];
 const ok = (b: boolean, was: string) => { if (b) gruen++; else rot.push(was); };
@@ -80,14 +81,19 @@ const datei = process.argv[2] ?? "";
 if (datei && existsSync(datei)) {
   const roh = readFileSync(datei, "utf8"); const zeilen: any[] = JSON.parse(roh.slice(roh.indexOf("["), roh.lastIndexOf("]") + 1));
   for (const slug of slugs) {
-    const z = zeilen.find((x) => x.slug === slug); ok(!!z, `${slug}: nicht in der Lesekopie`); if (!z) continue;
+    const z = zeilen.find((x) => x.slug === slug);
+    // Umgezogen (E-698): Die alte Adresse gibt es nicht mehr, dafür muss die neue dastehen.
+    if (!z && RATGEBER_UMZUG[slug]) { ok(zeilen.some((x) => x.slug === RATGEBER_UMZUG[slug]), `${slug}: umgezogen, aber die neue Adresse fehlt`); continue; }
+    ok(!!z, `${slug}: nicht in der Lesekopie`); if (!z) continue;
     const { neu, offen } = korrigiereBeitrag(z); const schonGelaufen = !!z.korrektur_stand;
     for (const k of offen) ok(schonGelaufen && !JSON.stringify(neu[k.feld]).replace(JSON.stringify(k.neu).slice(1, -1), "").includes(JSON.stringify(k.alt).slice(1, -1)), `${slug} (${k.feld}): greift nicht — ${k.alt.slice(0, 70)}`);
     const zwei = korrigiereBeitrag(neu); ok(zwei.treffer === 0, `${slug}: zweiter Lauf ändert noch einmal ${zwei.treffer} Stellen`);
     const text = `${neu.titel}\n${neu.untertitel ?? ""}\n${neu.teaser}\n${neu.inhalt}\n${typeof neu.faq === "string" ? neu.faq : JSON.stringify(neu.faq)}`;
     for (const m of [/Global (?:Struktur|Banking|VIP)\b/, /Global Kapital\b/, /2\.499 €|4\.999 €|6\.999 €|35\.999 €/, /#pakete/, /Konfigurator/, /[Tt]eam in Miami/, /(?:Rahmen|Karte|Finanzierung|Darlehen|Antrag) entscheidet (?:allein |immer |stets )?das (?:jeweilige )?Institut/, /[Mm]it Ihrem Auftrag/, / {2,}\S/])
       ok(!m.test(text.replace(/\n */g, "\n").replace(/\|[^\n]*/g, "")), `${slug}: noch enthalten ${text.match(m)?.[0]}`);
-    ok((neu.inhalt.match(/^## /gm) ?? []).length === (z.inhalt.match(/^## /gm) ?? []).length, `${slug}: Zahl der Abschnitte geändert`);
+    // E-700: Ein neu hinzugekommener Abschnitt „## Quellen“ ist gewollt (amtliche Belege), sonst bleibt die Gliederung stehen.
+    const abschnitte = (t: string) => (t.match(/^## (?!Quellen\s*$)/gm) ?? []).length, quellen = (t: string) => (t.match(/^## Quellen\s*$/gm) ?? []).length;
+    ok(abschnitte(neu.inhalt) === abschnitte(z.inhalt) && quellen(neu.inhalt) <= 1, `${slug}: Zahl der Abschnitte geändert`);
     ok(neu.inhalt.length > z.inhalt.length * 0.75, `${slug}: zu viel gestrichen (${neu.inhalt.length} von ${z.inhalt.length})`);
     ok((neu.titel ?? "").length <= 140 && (neu.meta_titel ?? "").length <= 75 && (neu.meta_beschreibung ?? "").length <= 175, `${slug}: Titel oder Beschreibung zu lang`);
   }

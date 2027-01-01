@@ -1,0 +1,12 @@
+/* E-700: „Ratgeber zum Thema“ — Text unter feinen Linien, zwei Spalten am Rechner, eine am Telefon. Farben kommen von der Seite. */
+/* Eigene Ebene wie <main>: sonst malt der Hintergrund der dunklen Bühne über Titel und Linien. */
+.pr-kasten { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: clamp(40px, 6vw, 72px) 24px; }
+.pr-kasten h2, .pr-kasten b, .pr-kasten span { color: inherit; }
+.pr-kasten h2 { margin: 0 0 20px; font-size: clamp(22px, 2.4vw, 30px); font-weight: 400; line-height: 1.25; letter-spacing: -0.01em; }
+.pr-kasten ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.pr-kasten li { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.pr-kasten a { display: block; padding: 16px 0 18px; color: inherit; text-decoration: none; }
+.pr-kasten b { display: block; font-size: 16px; font-weight: 500; line-height: 1.4; }
+.pr-kasten span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; font-size: 14px; line-height: 1.55; opacity: 0.72; }
+.pr-kasten a:hover b, .pr-kasten a:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .pr-kasten ul { grid-template-columns: minmax(0, 1fr); } }

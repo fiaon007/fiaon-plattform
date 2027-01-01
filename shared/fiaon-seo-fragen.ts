@@ -103,7 +103,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Was passiert, wenn ein Eintrag berechtigt ist?",
-      "a": "Dann sagen wir es. Berechtigte Einträge verschwinden, wenn die Forderung erledigt ist und die Frist abläuft – seit 2024 schon nach 18 Monaten, wenn Sie innerhalb von 100 Tagen nach der Meldung zahlen. FIAON hilft bei Ratenvereinbarung und Erledigungsvermerk."
+      "a": "Dann sagen wir es. Berechtigte Einträge verschwinden, wenn die Forderung erledigt ist und die Frist abläuft – seit dem 1. Januar 2025 schon nach 18 Monaten, wenn Sie innerhalb von 100 Tagen nach der Meldung zahlen. FIAON hilft bei Ratenvereinbarung und Erledigungsvermerk."
     },
     {
       "f": "Was kostet es – und wie lange bin ich gebunden?",
@@ -137,7 +137,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "What happens if an entry is justified?",
-      "a": "Then we say so. Justified entries disappear once the claim is settled and the deadline expires — since 2024 already after 18 months if you pay within 100 days of the report. FIAON helps with instalment agreements and the settled marker."
+      "a": "Then we say so. Justified entries disappear once the claim is settled and the deadline expires — since 1 January 2025 already after 18 months if you pay within 100 days of the report. FIAON helps with instalment agreements and the settled marker."
     },
     {
       "f": "What does it cost — and how long am I tied in?",
@@ -1541,7 +1541,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Was schadet dem Score am meisten?",
-      "a": "In dieser Reihenfolge: harte Negativmerkmale (Vollstreckung, Insolvenz), gemeldete Zahlungsausfälle, viele Kreditanfragen in kurzer Zeit, viele parallele Kredite und Konten, häufige Kontowechsel. Wohnort und Einkommen fließen bei SCHUFA übrigens nicht ein — das Einkommen kennt sie gar nicht."
+      "a": "In dieser Reihenfolge: harte Negativmerkmale (Vollstreckung, Insolvenz), gemeldete Zahlungsausfälle, viele neue Girokonten und Kreditkarten in zwölf Monaten, viele neue Ratenkredite, häufige Kontowechsel. Wohnort und Einkommen fließen bei SCHUFA übrigens nicht ein — das Einkommen kennt sie gar nicht."
     },
     {
       "f": "Hilft es, alte Konten und Karten zu kündigen?",
@@ -1567,7 +1567,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "What damages the score most?",
-      "a": "In this order: hard negative features (enforcement, insolvency), reported payment defaults, many credit enquiries in a short time, many parallel loans and accounts, frequent account changes. Incidentally, place of residence and income do not go into SCHUFA — it does not even know your income."
+      "a": "In this order: hard negative features (enforcement, insolvency), reported payment defaults, many new current accounts and credit cards in twelve months, many new instalment loans, frequent account changes. Incidentally, place of residence and income do not go into SCHUFA — it does not even know your income."
     },
     {
       "f": "Does it help to cancel old accounts and cards?",
@@ -1825,7 +1825,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wann genau greift die 18-Monats-Regel?",
-      "a": "Wenn die gemeldete Forderung innerhalb von 100 Tagen nach der Meldung vollständig bezahlt wird und sonst keine weiteren Negativmerkmale bestehen. Dann verkürzt sich die Speicherfrist von drei Jahren auf 18 Monate. Die Regel gilt seit 2024 und wird taggenau gerechnet."
+      "a": "Wenn die gemeldete Forderung innerhalb von 100 Tagen nach der Meldung vollständig bezahlt wird und sonst keine weiteren Negativmerkmale bestehen. Dann verkürzt sich die Speicherfrist von drei Jahren auf 18 Monate. Gerechnet wird ab dem Tag der Zahlung. Die Regel gilt seit dem 1. Januar 2025, auch für ältere Einträge."
     },
     {
       "f": "Kann ich eine vorzeitige Löschung erreichen?",
@@ -1851,7 +1851,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "When exactly does the 18-month rule apply?",
-      "a": "When the reported claim is paid in full within 100 days of the report and no other negative features exist. Then the storage period shortens from three years to 18 months. The rule has applied since 2024 and is calculated to the day."
+      "a": "When the reported claim is paid in full within 100 days of the report and no other negative features exist. Then the storage period shortens from three years to 18 months. The period runs from the day of payment. The rule has applied since 1 January 2025, also to older entries."
     },
     {
       "f": "Can I achieve an early deletion?",
@@ -2033,7 +2033,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
   "/schufa-neutral-anfragen": [
     {
       "f": "Was genau bedeutet „SCHUFA-neutral“?",
-      "a": "Neutral heißt: Die Anfrage wird als Konditionsanfrage gespeichert — nur für Sie sichtbar, ohne jede Wirkung auf Ihren Score. Banken, die später anfragen, sehen sie nicht. Die Kreditanfrage dagegen ist zehn Tage für andere Institute sichtbar und fließt in die Berechnung ein."
+      "a": "Neutral heißt: Die Anfrage wird als Konditionsanfrage gespeichert — nur für Sie sichtbar, ohne jede Wirkung auf Ihren Score. Banken, die später anfragen, sehen sie nicht. Die Kreditanfrage dagegen sehen andere Institute zehn Tage lang. Im neuen SCHUFA-Score zählt auch sie nicht mehr, in älteren Werten kann sie noch wirken."
     },
     {
       "f": "Bekomme ich mit einer Konditionsanfrage schlechtere Angebote?",
@@ -2049,17 +2049,17 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wie stark drücken mehrere Kreditanfragen den Score?",
-      "a": "Eine exakte Zahl nennt die SCHUFA nicht — die Formel ist Geschäftsgeheimnis. Belegt ist der Mechanismus: Mehrere Kreditanfragen in kurzer Zeit lesen sich als gescheiterte Finanzierungsversuche. Deshalb gilt: vergleichen ausschließlich über Konditionsanfragen, die echte Kreditanfrage erst für den Vertrag, den Sie wirklich abschließen."
+      "a": "Im SCHUFA-Score seit März 2026 gar nicht: Die SCHUFA hat alle zwölf Kriterien veröffentlicht, und Anfragen zu Krediten sind keines davon. Punkte kosten dagegen mehrere Anfragen für Girokonten und Kreditkarten in zwölf Monaten. Ältere Werte dürfen Unternehmen noch bis Ende 2028 nutzen. Vergleichen Sie Kredite deshalb weiter mit Konditionsanfragen."
     },
     {
       "f": "Gilt der Unterschied auch bei Girokonten und Handyverträgen?",
-      "a": "Dort läuft es anders: Konto- und Vertragsanfragen sind eigene Anfragearten mit eigener Behandlung. Der Konditions-Trick ist ein Kredit-Thema. Bei Konten zählt eher, wie viele Sie führen — dazu mehr auf der Score-Seite."
+      "a": "Dort läuft es anders: Konto- und Vertragsanfragen sind eigene Anfragearten mit eigener Behandlung. Anfragen und Abschlüsse bei Girokonten und Kreditkarten bringen im Score höchstens 117 Punkte, die wenigsten ab drei in zwölf Monaten. Mehrere in einem Zeitraum von 28 Tagen gelten als eine. Handyverträge zählen in einem eigenen Kriterium. Mehr dazu auf der Score-Seite."
     }
   ],
   "/en/schufa-neutral-enquiries": [
     {
       "f": "What exactly does “SCHUFA-neutral” mean?",
-      "a": "Neutral means: the enquiry is stored as a conditions enquiry — visible only to you, with no effect whatsoever on your score. Banks that enquire later do not see it. The loan enquiry, by contrast, is visible to other institutions for ten days and flows into the calculation."
+      "a": "Neutral means: the enquiry is stored as a conditions enquiry — visible only to you, with no effect whatsoever on your score. Banks that enquire later do not see it. The loan enquiry, by contrast, is visible to other institutions for ten days. In the new SCHUFA score it no longer counts either, but it can still have an effect in older values."
     },
     {
       "f": "Do I get worse offers with a conditions enquiry?",
@@ -2075,11 +2075,11 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "How much do several loan enquiries push the score down?",
-      "a": "SCHUFA does not name an exact figure — the formula is a trade secret. The mechanism is documented: several loan enquiries in a short time read as failed financing attempts. So: compare exclusively via conditions enquiries, the real loan enquiry only for the contract you actually sign."
+      "a": "In the SCHUFA score since March 2026 not at all: SCHUFA has published all twelve criteria, and enquiries about loans are not one of them. Several enquiries for current accounts and credit cards in twelve months do cost points. Companies may use older values until the end of 2028. So keep comparing loans with conditions enquiries."
     },
     {
       "f": "Does the difference also apply to current accounts and mobile contracts?",
-      "a": "There it works differently: account and contract enquiries are separate types of enquiry with their own treatment. The conditions trick is a loan topic. With accounts what counts more is how many you hold — more on that on the score page."
+      "a": "There it works differently: account and contract enquiries are separate types of enquiry with their own treatment. Enquiries and contracts for current accounts and credit cards bring at most 117 points in the score, the fewest from three in twelve months. Several in a period of 28 days count as one. Mobile contracts count in a criterion of their own. More on that on the score page."
     }
   ],
   "/schufa-eintrag-loeschen": [
@@ -2089,7 +2089,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wie lange bleibt ein erledigter Eintrag gespeichert?",
-      "a": "Grundsätzlich drei Jahre ab Erledigung, taggenau. Seit 2024 gilt die 100-Tage-Regel: Wer innerhalb von 100 Tagen nach der Meldung bezahlt und sonst keine Negativmerkmale hat, ist nach 18 Monaten raus. Die Restschuldbefreiung nach Insolvenz wird schon nach sechs Monaten gelöscht."
+      "a": "Grundsätzlich drei Jahre ab Erledigung, taggenau. Seit dem 1. Januar 2025 gilt die 100-Tage-Regel: Wer innerhalb von 100 Tagen nach der Meldung bezahlt und sonst keine Negativmerkmale hat, ist nach 18 Monaten raus. Die Restschuldbefreiung nach Insolvenz wird schon nach sechs Monaten gelöscht."
     },
     {
       "f": "Was kostet es, einen Eintrag löschen zu lassen?",
@@ -2111,7 +2111,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "How long does a settled entry stay stored?",
-      "a": "In principle three years from settlement, to the day. Since 2024 the 100-day rule applies: anyone who pays within 100 days of the report and has no other negative features is out after 18 months. The discharge of residual debt after insolvency is deleted after only six months."
+      "a": "In principle three years from settlement, to the day. Since 1 January 2025 the 100-day rule applies: anyone who pays within 100 days of the report and has no other negative features is out after 18 months. The discharge of residual debt after insolvency is deleted after only six months."
     },
     {
       "f": "What does it cost to have an entry deleted?",
@@ -2900,7 +2900,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
 export const SEO_GLOSSAR: { wort: string; text: string }[] = [
   {
     "wort": "Anfrage (Kredit / Konditionen)",
-    "text": "Jede Bonitätsprüfung einer Bank hinterlässt eine Anfrage in Ihrer Auskunft. Entscheidend ist die Art: Die Kreditanfrage ist zehn Tage für andere Banken sichtbar und fließt in den Score ein, die Konditionsanfrage bleibt neutral. Beim Vergleichen immer die neutrale Art verlangen."
+    "text": "Jede Bonitätsprüfung einer Bank hinterlässt eine Anfrage in Ihrer Auskunft. Entscheidend ist die Art: Die Kreditanfrage ist zehn Tage für andere Banken sichtbar, die Konditionsanfrage sehen nur Sie. Im SCHUFA-Score seit März 2026 zählen beide nicht mehr, sichtbar ist die Kreditanfrage trotzdem. Beim Vergleichen immer die neutrale Art verlangen."
   },
   {
     "wort": "Auskunftei",
@@ -2960,7 +2960,7 @@ export const SEO_GLOSSAR: { wort: string; text: string }[] = [
   },
   {
     "wort": "Hundert-Tage-Regel",
-    "text": "Seit 2024: Wird eine gemeldete Forderung innerhalb von 100 Tagen vollständig bezahlt und liegen sonst keine Negativmerkmale vor, verkürzt sich die Speicherfrist von drei Jahren auf 18 Monate. Schnelles Ausgleichen ist damit bares Geld für die Bonität."
+    "text": "Seit dem 1. Januar 2025: Wird eine gemeldete Forderung innerhalb von 100 Tagen vollständig bezahlt und liegen sonst keine Negativmerkmale vor, verkürzt sich die Speicherfrist von drei Jahren auf 18 Monate. Schnelles Ausgleichen ist damit bares Geld für die Bonität."
   },
   {
     "wort": "Inkasso",
@@ -2972,7 +2972,7 @@ export const SEO_GLOSSAR: { wort: string; text: string }[] = [
   },
   {
     "wort": "Kreditanfrage",
-    "text": "Die echte Antragsart: zwölf Monate gespeichert, zehn Tage für andere Banken sichtbar, fließt in den Score ein. Gehört an den Vertrag, den Sie wirklich abschließen — nicht an den Vergleich davor."
+    "text": "Die echte Antragsart: zwölf Monate gespeichert, zehn Tage für andere Banken sichtbar. Im SCHUFA-Score seit März 2026 zählt sie nicht mehr. Gehört an den Vertrag, den Sie wirklich abschließen — nicht an den Vergleich davor."
   },
   {
     "wort": "KSV (Kreditschutzverband)",
@@ -3064,7 +3064,7 @@ export const SEO_GLOSSAR: { wort: string; text: string }[] = [
 export const SEO_GLOSSAR_EN: { wort: string; text: string }[] = [
   {
     "wort": "Enquiry (loan / conditions)",
-    "text": "Every credit check by a bank leaves an enquiry in your report. The type is decisive: the loan enquiry is visible to other banks for ten days and flows into the score, the conditions enquiry stays neutral. When comparing, always demand the neutral type."
+    "text": "Every credit check by a bank leaves an enquiry in your report. The type is decisive: the loan enquiry is visible to other banks for ten days, the conditions enquiry only to you. Neither counts in the SCHUFA score introduced in March 2026, but banks still see the loan enquiry. When comparing, always demand the neutral type."
   },
   {
     "wort": "Credit bureau (Auskunftei)",
@@ -3124,7 +3124,7 @@ export const SEO_GLOSSAR_EN: { wort: string; text: string }[] = [
   },
   {
     "wort": "Hundred-day rule",
-    "text": "Since 2024: if a reported claim is paid in full within 100 days and there are no other negative features, the storage period shortens from three years to 18 months. Settling quickly is therefore real money for your credit file."
+    "text": "Since 1 January 2025: if a reported claim is paid in full within 100 days and there are no other negative features, the storage period shortens from three years to 18 months. Settling quickly is therefore real money for your credit file."
   },
   {
     "wort": "Debt collection (Inkasso)",
@@ -3136,7 +3136,7 @@ export const SEO_GLOSSAR_EN: { wort: string; text: string }[] = [
   },
   {
     "wort": "Loan enquiry (Kreditanfrage)",
-    "text": "The real application type: stored for twelve months, visible to other banks for ten days, flows into the score. Belongs with the contract you actually sign — not with the comparison beforehand."
+    "text": "The real application type: stored for twelve months, visible to other banks for ten days. It no longer counts in the SCHUFA score introduced in March 2026. Belongs with the contract you actually sign — not with the comparison beforehand."
   },
   {
     "wort": "KSV (Kreditschutzverband)",

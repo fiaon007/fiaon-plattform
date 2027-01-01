@@ -29,7 +29,7 @@ const de = {
   kriterien: [
     { nr: 1, name: "Zahlungsstörungen", punkte: 264, was: "Ohne Zahlungsstörung die vollen 264 Punkte. Eine erledigte Zahlungsstörung zählt zunächst 100 Punkte, nach einem Jahr 135, ab zwei Jahren 152 – bis zu drei Jahre nach Erledigung." },
     { nr: 2, name: "Anfragen und Abschlüsse für Girokonten und Kreditkarten (12 Monate)", punkte: 117, was: "Viele Konto- und Kartenanfragen in kurzer Zeit kosten Punkte." },
-    { nr: 3, name: "Anfragen außerhalb des Bankenbereichs (12 Monate)", punkte: 99, was: "Mobilfunk, Versandhandel, Energie: Auch diese Anfragen zählen." },
+    { nr: 3, name: "Anfragen außerhalb des Bankenbereichs (12 Monate)", punkte: 99, was: "Zum Beispiel Mobilfunk und Versandhandel. Anfragen von Energieanbietern und Vermietern zählen nicht." },
     { nr: 4, name: "Alter der aktuellen Adresse", punkte: 94, was: "Je länger Sie an derselben Anschrift gemeldet sind, desto mehr Punkte." },
     { nr: 5, name: "Alter der ältesten Kreditkarte", punkte: 81, was: "Eine alte, laufende Kreditkarte ist ein Positivmerkmal – Kündigen kostet Historie." },
     { nr: 6, name: "Alter des ältesten Bankvertrags", punkte: 69, was: "Unter drei Monaten null Punkte, nach einem Jahr zwölf, nach vier Jahren 23, nach zehn Jahren 49, ab 20 Jahren die vollen 69." },
@@ -44,7 +44,7 @@ const de = {
   hebelTitel: "Was den Score bewegt", hebelLead: "Aus zwölf Kriterien werden sechs Hebel – sortiert nach Punkten, nicht nach Gefühl.",
   hebel: [
     { tag: "Hebel 1", titel: "Keine offene Zahlungsstörung", text: "264 von 999 Punkten hängen allein an diesem Kriterium. Eine gemeldete offene Forderung setzt den Score aus – Klasse „ungenügend“. Ist sie erledigt, kommen die Punkte über drei Jahre zurück. Deshalb steht die Prüfung jedes Eintrags ganz vorn: Ein Eintrag, der nie hätte gemeldet werden dürfen, wird gelöscht – und zählt dann gar nicht mehr." },
-    { tag: "Hebel 2", titel: "Anfragen bündeln", text: "Zwei Kriterien mit zusammen 216 Punkten bewerten Anfragen der letzten zwölf Monate – bei Banken und außerhalb. Wer Konten, Karten und Verträge vergleicht, sollte das mit Konditionsanfragen tun und Abschlüsse nicht stapeln." },
+    { tag: "Hebel 2", titel: "Anfragen bündeln", text: "Zwei Kriterien mit zusammen 216 Punkten bewerten Anfragen der letzten zwölf Monate – bei Banken und außerhalb. Mehrere Konto- und Kartenanfragen in einem Zeitraum von 28 Tagen gelten als eine. Wer vergleicht, legt sie also eng zusammen und stapelt keine Abschlüsse über das Jahr." },
     { tag: "Hebel 3", titel: "Alte Verträge behalten", text: "Ältester Bankvertrag (69) und älteste Kreditkarte (81) zählen zusammen 150 Punkte. Wer das älteste Konto kündigt, um Gebühren zu sparen, verschenkt Historie. Zweitkonten schließen – das erste nie." },
     { tag: "Hebel 4", titel: "Adresse stabil halten", text: "94 Punkte für das Alter der aktuellen Anschrift. Umzüge lassen sich nicht vermeiden – aber die Ummeldung bei Vertragspartnern und Auskunfteien sollte sofort erfolgen, damit keine Post ins Leere geht und keine Mahnung unbemerkt bleibt." },
     { tag: "Hebel 5", titel: "Kredite maßvoll", text: "Neue Ratenkredite (66), Restlaufzeit (61), Rahmenkredit (36): Ein bedienter Kredit ist kein Makel – mehrere neue in einem Jahr schon. Ein Kredit statt drei ist oft der bessere Weg." },
@@ -104,7 +104,7 @@ const en: typeof de = {
   kriterien: [
     { nr: 1, name: "Payment defaults", punkte: 264, was: "Without a payment default the full 264 points. A settled default initially counts 100 points, after one year 135, from two years 152 — for up to three years after settlement." },
     { nr: 2, name: "Enquiries and contracts for current accounts and credit cards (12 months)", punkte: 117, was: "Many account and card enquiries in a short time cost points." },
-    { nr: 3, name: "Enquiries outside the banking sector (12 months)", punkte: 99, was: "Mobile, mail order, energy: these enquiries count too." },
+    { nr: 3, name: "Enquiries outside the banking sector (12 months)", punkte: 99, was: "Mobile and mail order, for example. Enquiries from energy suppliers and landlords do not count." },
     { nr: 4, name: "Age of the current address", punkte: 94, was: "The longer you have been registered at the same address, the more points." },
     { nr: 5, name: "Age of the oldest credit card", punkte: 81, was: "An old, running credit card is a positive feature — cancelling costs history." },
     { nr: 6, name: "Age of the oldest bank contract", punkte: 69, was: "Under three months zero points, after one year twelve, after four years 23, after ten years 49, from 20 years the full 69." },
@@ -119,7 +119,7 @@ const en: typeof de = {
   hebelTitel: "What moves the score", hebelLead: "Twelve criteria become six levers — sorted by points, not by feeling.",
   hebel: [
     { tag: "Lever 1", titel: "No open payment default", text: "264 of 999 points hang on this criterion alone. A reported open claim suspends the score — class “insufficient”. Once settled, the points come back over three years. That is why checking every entry comes first: an entry that should never have been reported is deleted — and then does not count at all." },
-    { tag: "Lever 2", titel: "Bundle enquiries", text: "Two criteria with 216 points between them rate enquiries of the last twelve months — at banks and outside. Anyone comparing accounts, cards and contracts should do so with rate enquiries and not stack contracts." },
+    { tag: "Lever 2", titel: "Bundle enquiries", text: "Two criteria with 216 points between them rate enquiries of the last twelve months — at banks and outside. Several account and card enquiries in a period of 28 days count as one. So keep them close together when you compare, and do not stack contracts over the year." },
     { tag: "Lever 3", titel: "Keep old contracts", text: "Oldest bank contract (69) and oldest credit card (81) count 150 points together. Anyone who cancels the oldest account to save fees gives away history. Close second accounts — never the first." },
     { tag: "Lever 4", titel: "Keep your address stable", text: "94 points for the age of the current address. Moves cannot be avoided — but re-registering with contractual partners and credit bureaus should happen immediately so that no post goes astray and no reminder goes unnoticed." },
     { tag: "Lever 5", titel: "Loans in moderation", text: "New instalment loans (66), remaining term (61), credit line (36): a serviced loan is no blemish — several new ones in a year are. One loan instead of three is often the better route." },

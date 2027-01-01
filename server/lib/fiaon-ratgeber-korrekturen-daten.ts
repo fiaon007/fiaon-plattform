@@ -1,5 +1,6 @@
 // ERZEUGT aus den geprüften Funden vom 23.12.2026 (E-629) — „alt → neu“ je veröffentlichtem Beitrag (seit E-632 auch Privat). Anwendung und Regeln: fiaon-ratgeber-korrekturen.ts
 import type { RatgeberKorrektur } from "./fiaon-ratgeber-korrekturen";
+import { RATGEBER_STAERKUNGEN } from "./ratgeber-e700/staerkungen";
 
 export const RATGEBER_KORREKTUREN: readonly RatgeberKorrektur[] = [
   {"slug": "boi-report-fuer-us-llc-was-dach-gruender-2026-wirklich-melden-muessen", "feld": "inhalt", "alt": "Für Gründer, die zuerst eine US-LLC mit EIN, Adresse, Registered Agent sowie vorbereitetem Konto- und Kartenantrag benötigen, passt das Paket **Global Struktur** zum Festpreis von **2.499 €**. Wer nach der ersten Karte weitere Herausgeber in einer geordneten Reihenfolge angehen will, nutzt **Global Banking** zum Festpreis von **4.999 €**. Bei größerem Kapitalbedarf über mehrere Institute einschließlich Kennzahlen-Mappe und Unterlagen für ein späteres Bankdarlehen ist **Global Kapital** zum Festpreis von **6.999 €** vorgesehen. **Global VIP** zum Festpreis von **35.999 €** ergänzt diesen Weg um den persönlichen Auftakt in Miami und Termine bei Behörden und Banken gemeinsam mit dem Team. Alle Pakete stehen unter [FIAON Global Pakete](/business#pakete); das Erstgespräch unter [FIAON Global Erstgespräch](/business#gespraech).", "neu": "FIAON Global arbeitet mit einem Mandat: Ihre US-Gesellschaft mit aktiver Betreuung. Enthalten sind unter anderem die Anmeldung beim Bundesstaat mit Staatsgebühr, Operating Agreement und Gründungsunterlagen, die Anträge für EIN und ITIN (die ITIN nach unserem ITIN-Check) sowie Registered Agent, US-Geschäftsadresse und US-Telefonnummer im ersten Jahr. Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst. Ihr Angebot stellen Sie im [Honorarrechner](/business/start) zusammen; Ihr Honorar sehen Sie, bevor Sie sich festlegen. Das Erstgespräch steht unter [Erst sprechen](/#gespraech)."},
@@ -729,4 +730,12 @@ export const RATGEBER_KORREKTUREN: readonly RatgeberKorrektur[] = [
   // E-700 (01.01.2027): zwei Titel für die Suche auf höchstens 60 Zeichen (mit „ — FIAON Global“ waren es 61).
   {"slug": "warenkreditversicherung-warum-lieferant-nein-sagt", "feld": "meta_titel", "alt": "Warenkreditversicherung: warum das Limit fällt", "neu": "Warenkreditversicherung: warum Limits fallen"},
   {"slug": "business-card-refused-what-banks-check", "feld": "meta_titel", "alt": "Business credit card refused: the four reasons", "neu": "Business credit card refused: four reasons"},
+  ...RATGEBER_STAERKUNGEN,
+  // E-700: sechs Titel über 60 Zeichen gekürzt, Google schnitt sie ab.
+  {"slug": "ksv-auskunft-oesterreich", "feld": "meta_titel", "alt": "KSV-Auskunft: So erhalten Sie Ihre Selbstauskunft in Österreich", "neu": "KSV-Auskunft: Selbstauskunft in Österreich anfordern"},
+  {"slug": "vergleich-mit-inkasso", "feld": "meta_titel", "alt": "Inkasso Vergleich: Teilverzicht, Einmalzahlung, SCHUFA-Eintrag", "neu": "Inkasso-Vergleich: Teilverzicht, Einmalzahlung, SCHUFA"},
+  {"slug": "bonitaetsauskunft-fuer-vermieter", "feld": "meta_titel", "alt": "SCHUFA Bonitätsauskunft Vermieter: Kosten, Inhalt, Alternativen", "neu": "Bonitätsauskunft für den Vermieter: Kosten und Inhalt"},
+  {"slug": "bonitaet-in-oesterreich-grundlagen", "feld": "meta_titel", "alt": "Bonität Österreich: KSV1870, CRIF & Warenkreditevidenz erklärt", "neu": "Bonität Österreich: KSV1870, CRIF, Warenkreditevidenz"},
+  {"slug": "bonitaet-in-der-schweiz-grundlagen", "feld": "meta_titel", "alt": "Bonität Schweiz: CRIF, Intrum, ZEK & Betreibungsauszug erklärt", "neu": "Bonität Schweiz: CRIF, Intrum, ZEK, Betreibungsauszug"},
+  {"slug": "bonitaet-monitoring-warum", "feld": "meta_titel", "alt": "Bonität überwachen: Monatlicher Abgleich schützt vor Einträgen", "neu": "Bonität überwachen: Ein Abgleich im Monat schützt"},
 ];

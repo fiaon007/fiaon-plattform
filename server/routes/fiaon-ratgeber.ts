@@ -23,6 +23,7 @@
 import { schlagworteLesen, REDAKTION_LISTE_GRENZE } from "@shared/fiaon-business-artikel";
 import { Router, type Request, type Response } from "express";
 import { sqlPool } from "../lib/db-pool";
+import { nachbarnVon, ratgeberFuerSeite } from "../lib/fiaon-ratgeber-liste";
 import { ratgeberUmzugsziel } from "../lib/fiaon-ratgeber-neufassungen";
 import { AUTORIN, THEMEN, pruefstand, slugify, lesezeitVon, bereichVonKategorie, type Artikel, type Bereich } from "@shared/fiaon-ratgeber";
 import { kiPausiert, kiLesenMoeglich } from "../lib/fiaon-ki-pause";
@@ -46,6 +47,11 @@ router.use("/ratgeber", (_req: Request, res: Response, next) => { res.setHeader(
 router.get("/ratgeber", async (req: Request, res: Response) => {
   try {
     await ensureRatgeberTabelle();
+    // E-700: ?seite=/schufa-eintrag-loeschen — die Ratgeber, die zu einer Themen- oder Werkzeugseite gehören (client/src/components/ratgeber/PassendeRatgeber.tsx).
+    if (typeof req.query.seite === "string") {
+      res.setHeader("Cache-Control", "public, max-age=300");
+      return res.json({ ok: true, artikel: (await ratgeberFuerSeite(req.query.seite)).map((n) => ({ slug: n.slug, titel: n.titel, teaser: n.teaser, kategorie: n.kategorie, land: n.land, lesezeit: n.lesezeit })) });
+    }
     const kat = String(req.query.kategorie || "").trim();
     // E-379: ?bereich=privat|business — die Privat-Seite zeigt nur Privates, /business/wissen nur Business.
     const bereich = bereichAus(req.query.bereich);
@@ -94,7 +100,9 @@ router.get("/ratgeber/:slug", async (req: Request, res: Response) => {
     if (!r || (r.status !== "veroeffentlicht" && !vorschau)) return res.status(404).json({ ok: false, error: "Diesen Ratgeber gibt es nicht." });
     const a = oeffentlich(zeile(r));
     // E-379: Weiterlesen bleibt im Bereich und in der Sprache — ein Unternehmer liest weiter Unternehmerthemen.
-    const weitere = (await sqlPool`SELECT slug, titel, teaser, kategorie, land, lesezeit, published_at FROM fiaon_ratgeber
+    // E-700: Privat-Beiträge nennen ihre passenden Nachbarn (Link-Netz), nicht immer dieselben drei neuesten der Kategorie.
+    const netz = a.bereich === "privat" && String(r.sprache || "de") === "de" ? (await nachbarnVon(a.slug)).map((n) => ({ ...n, published_at: n.erschienen })) : [];
+    const weitere = netz.length ? netz : (await sqlPool`SELECT slug, titel, teaser, kategorie, land, lesezeit, published_at FROM fiaon_ratgeber
       WHERE status = 'veroeffentlicht' AND slug <> ${a.slug} AND bereich = ${a.bereich} AND sprache = ${String(r.sprache || "de")}
       ORDER BY (kategorie = ${a.kategorie}) DESC, published_at DESC LIMIT 3`) as any[];
     if (!vorschau) res.setHeader("Cache-Control", "public, max-age=120");

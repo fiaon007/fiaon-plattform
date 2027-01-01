@@ -256,7 +256,7 @@ export const SEITE: GlobalSeite = {
     { f: "Does FIAON handle the visa application?", a: "No. The visa application is not part of your engagement. FIAON Global forms the US company and assembles its documents. Questions of immigration law are a matter for an immigration lawyer." },
   ],
   paket: "global_vip",
-  weiter: ["/en/business/e2-visa-business-plan", "/en/business/miami", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/e2-visa-investment-amount", "/en/business/from-austria", "/en/business/knowledge/posting-employees-to-the-us"],
+  weiter: ["/en/business/e2-visa-business-plan", "/en/business/miami", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/e2-visa-investment-amount", "/en/business/from-austria", "/en/business/knowledge/posting-employees-to-the-us", "/en/business/knowledge/open-a-business-in-the-us"],
   quellen: [
     QUELLEN.fam,
     QUELLEN.cfr4151,

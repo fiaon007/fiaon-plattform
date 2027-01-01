@@ -223,6 +223,11 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
   "/business/wissen/e-rechnung-us-firma": { szene: sz("totale", "de", "usa"), ding: bahn("bogen") },
   /** Die ersten vier Staaten aus der Tabelle der Seite als Glasplatten. */
   "/business/wissen/us-bundesstaaten-2027": { szene: sz("atlas", "dach", "usa", "staaten"), ding: ({ s }) => ({ art: "ebenen", titel: tabellenSpalte(s, "gebuehren", 0).slice(0, 4) }) },
+  // ── E-700 (01.01.2027): Firmensuche je Staat und Eröffnung vor Ort ──
+  /** Fünf Schritte vom Namen bis zum Nachweis, zum Abhaken; dahinter die Karte der Staaten, denn jeder führt sein eigenes Register. */
+  "/business/wissen/handelsregister-usa": { szene: sz("atlas", "dach", "usa", "staaten"), ding: bahn("pruefliste") },
+  /** Acht Schritte bis zur Tür, am Beispiel Florida: ein Weg, der dort endet. */
+  "/business/wissen/geschaeft-in-den-usa-eroeffnen": { szene: sz("fahrt", "dach", "florida"), ding: bahn("bogen") },
   // ── Ratgeber mit Werkzeug, Übersicht und Datenseite (E-530, 23.12.2026) — jeder Gegenstand kommt aus dem Inhalt seiner Seite ──
   /** Alle Termine eines Jahres: der Pflichtenring, diesmal in der Totale (auf /business/us-pflichten fährt die Kamera). */
   "/business/wissen/us-llc-fristen": { szene: sz("totale", "dach", "wyoming"), ding: () => ({ art: "ring", staat: "alle" }) },

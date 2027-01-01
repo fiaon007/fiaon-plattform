@@ -119,6 +119,7 @@ import { VerkaufKarte } from "@/components/site/global/VerkaufProdukt";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import { ohneBindestrichBruch } from "@/components/site/global/Wortbruch";
 import { feinstrichIn } from "@/lib/feinstrich";
+import { zellenLink, zellenText } from "@shared/fiaon-zellen-link";
 import VerkaufKonfigurator from "@/components/site/global/VerkaufKonfigurator";
 import { verkaufPfad } from "@shared/fiaon-global-verkauf";
 import "@/styles/global-tokens.css";
@@ -797,15 +798,21 @@ function Kopf({ h2, lead }: { h2: string; lead?: string }) {
  * links eine Lücke (auf /business/ablauf ≈ 225 px vor „Die vier Pakete“). Solche Notizen stehen deshalb unter ihrem
  * Abschnitt, eingerückt mit Haarlinie, wie unter 1280 px.
  */
+/** Eine Tabellenzelle: Text, oder ein Link, wenn die Zelle ganz aus einem besteht (E-700, shared/fiaon-zellen-link.ts). */
+function Zelle({ text }: { text: string }) {
+  const l = zellenLink(text);
+  if (!l) return <>{W(text)}</>;
+  return <a href={l.ziel} className="fd-begriff" {...(l.aussen ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{W(l.text)}</a>;
+}
 /** E-629: Tabellen mit fünf Spalten oder mit vier Spalten und ganzen Sätzen stehen über beide Spalten — sonst fehlte rechts die letzte Spalte. */
-const tabelleBreit = (b: Extract<GlobalBlock, { typ: "tabelle" }>) => b.kopf.length >= 5 || (b.kopf.length >= 3 && b.zeilen.some((z) => z.slice(1).some((x) => x.length > (b.kopf.length === 4 ? 34 : 90))));
+const tabelleBreit = (b: Extract<GlobalBlock, { typ: "tabelle" }>) => b.kopf.length >= 5 || (b.kopf.length >= 3 && b.zeilen.some((z) => z.slice(1).some((x) => zellenText(x).length > (b.kopf.length === 4 ? 34 : 90))));
 /** E-699: Gegenstände stehen über beide Spalten, Lesetext bleibt schmal. Kleine Tabellen dürfen neben einer Randnotiz stehen. */
 const BREITE: ReadonlySet<GlobalBlock["typ"]> = new Set<GlobalBlock["typ"]>(["etappen", "karten", "rollen", "fuerwider", "paket", "pakete", "finder", "staaten", "einbetten", "werkzeug"]);
 /** Ab zwölf Fragen stehen zwei Listen nebeneinander — jede klappt für sich, die andere bleibt ruhig stehen. */
 const FRAGEN_ZWEISPALTIG = 12;
 /** Nur kurze Werte in höchstens drei Spalten: Die Tabelle bleibt auch am Telefon eine Tabelle. */
 const tabelleSchmal = (b: Extract<GlobalBlock, { typ: "tabelle" }>) =>
-  b.kopf.length <= 3 && b.kopf.every((k) => k.length <= 22) && b.zeilen.every((z) => z.every((x) => x.length <= 16));
+  b.kopf.length <= 3 && b.kopf.every((k) => k.length <= 22) && b.zeilen.every((z) => z.every((x) => zellenText(x).length <= 16));
 /** Nachschlage-Seiten liest niemand am Stück — über dreißig Minuten steht keine Lesezeit mehr. */
 const LESEZEIT_HOECHSTENS = 30;
 const istBreit = (b: GlobalBlock) => BREITE.has(b.typ) || (b.typ === "tabelle" && tabelleBreit(b)) || (b.typ === "verzeichnis" && b.eintraege.length >= 4) || (b.typ === "fragen" && b.fragen.length >= FRAGEN_ZWEISPALTIG);
@@ -856,7 +863,7 @@ function Baustein({ b, seite, sp, land, begriffe, onGespraech, randUnten = false
               <thead><tr>{b.kopf.map((k, i) => <th key={i} scope="col" className={b.hervor === i ? "hervor" : undefined}>{k}</th>)}</tr></thead>
               <tbody>
                 {b.zeilen.map((z, zi) => (
-                  <tr key={zi}>{z.map((zelle, i) => (i === 0 && b.kopf[0] === "" ? <th key={i} scope="row" className="zeilenkopf">{W(zelle)}</th> : <td key={i} className={b.hervor === i ? "hervor" : undefined} data-label={i > 0 && b.kopf[i] ? b.kopf[i] : undefined}><span className="wert">{W(zelle)}</span></td>))}</tr>
+                  <tr key={zi}>{z.map((zelle, i) => (i === 0 && b.kopf[0] === "" ? <th key={i} scope="row" className="zeilenkopf">{W(zelle)}</th> : <td key={i} className={b.hervor === i ? "hervor" : undefined} data-label={i > 0 && b.kopf[i] ? b.kopf[i] : undefined}><span className="wert"><Zelle text={zelle} /></span></td>))}</tr>
                 ))}
               </tbody>
             </table>

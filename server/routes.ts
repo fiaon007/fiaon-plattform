@@ -1340,6 +1340,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // E-631: Der Partnerbereich eines Vorsorge-Partners heißt in der Link-Vorschau „Ihr Terminbuch“ (aus dem Vertrag, nicht geraten).
       let html = unbekannt ? nichtGefundenHtml(req.path) : (/^\/partner\/./i.test(req.path) ? await persoenlicheHtml(req.path) : null) ?? seitenHtml(req.path);
       if (!html) return next();
+      // E-700: Themen- und Werkzeugseiten der Privat-Welt nennen ihre Ratgeber — sonst führt kein Weg dorthin, den Google schon kennt.
+      if (!unbekannt) html = await (await import('./lib/fiaon-ratgeber-liste')).mitRatgeberKasten(html, req.path);
       // Entwicklungsbetrieb: durch Vite schicken, sonst fehlt der React-Refresh-
       // Vorspann und die Seite bleibt weiß (Befund 05.09.2026, /app/demo).
       if (process.env.NODE_ENV !== 'production') {

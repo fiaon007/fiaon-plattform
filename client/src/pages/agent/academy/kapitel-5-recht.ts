@@ -54,15 +54,15 @@ export const KAPITEL_5: KapitelInhalt = {
       bloecke: [
         tab(["Eintrag", "Frist", "Ab wann"],
           ["Erledigte Forderung (bezahlt)", "3 Jahre, taggenau", "Erledigungsdatum, das der Gläubiger meldet"],
-          ["Erledigte Forderung, 100-Tage-Regel (seit 2024)", "18 Monate", "Erledigung – wenn innerhalb von 100 Tagen nach der Meldung vollständig beglichen und keine weiteren Negativmerkmale vorliegen"],
-          ["Offene Forderung", "keine Löschfrist", "bleibt bis zur Erledigung – oder bis die Meldung als unzulässig erkannt wird"],
+          ["Erledigte Forderung, 100-Tage-Regel (seit 1. Januar 2025, auch für ältere Einträge)", "18 Monate", "Erledigung – wenn innerhalb von 100 Tagen nach der Meldung vollständig beglichen und keine weiteren Negativmerkmale vorliegen"],
+          ["Offene Forderung", "3 Jahre", "Ersteinmeldung – jede neue Meldung des Gläubigers zum Stand startet die Frist neu"],
           ["Titulierte Forderung", "3 Jahre nach Erledigung", "Erledigung"],
           ["Restschuldbefreiung", "6 Monate", "Erteilung (EuGH 7.12.2023, C-26/22/C-64/22; SCHUFA-Praxis seit März 2023)"],
           ["Kreditanfrage", "12 Monate gespeichert, 10 Tage für Dritte sichtbar", "Anfrage – Konditionsanfragen sind neutral"],
           ["Girokonto, Kreditkarte, Kredit", "Konto/Karte bis zur Auflösung; Kredit 3 Jahre nach Tilgung, taggenau", "–"],
           ["Gekündigtes Konto/Karte (durch die Bank)", "3 Jahre", "Erledigung"],
         ),
-        p("Frühere Fassung (bis 2023): Kleinforderungen bis 2.000 Euro, die innerhalb von sechs Wochen nach der Meldung beglichen wurden, konnten vorzeitig gelöscht werden, sofern keine weiteren Negativmerkmale vorlagen. Die Fassung 2024 hat das durch die 100-Tage-Regel (18 Monate) ersetzt. Für die Praxis zählt immer: Welche Fassung galt bei der Meldung – und was steht in der Datenkopie."),
+        p("Frühere Fassung (bis 2023): Kleinforderungen bis 2.000 Euro, die innerhalb von sechs Wochen nach der Meldung beglichen wurden, konnten vorzeitig gelöscht werden, sofern keine weiteren Negativmerkmale vorlagen. Die Fassung 2024 hat das durch die 100-Tage-Regel (18 Monate) ersetzt. Die SCHUFA wendet sie seit dem 1. Januar 2025 an, auch auf ältere Meldungen. Für die Praxis zählt: Was steht in der Datenkopie, Meldedatum und Zahlungsdatum."),
         ul(
           "Falle 1: Die 100 Tage laufen ab Meldung, nicht ab Mahnung. Das Meldedatum steht nur in der Datenkopie.",
           "Falle 2: Ratenvereinbarung ist keine Begleichung. Fällt die letzte Rate nach Tag 100, gilt die lange Frist.",

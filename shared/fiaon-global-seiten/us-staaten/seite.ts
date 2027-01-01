@@ -207,7 +207,7 @@ export function staatSeite(d: StaatDaten, sp: StaatSprache): GlobalSeite {
     ],
     fragen: d.fragen.map((f) => (en ? { f: f.f_en, a: f.a_en } : { f: f.f_de, a: f.a_de })),
     paket: "global_struktur",
-    weiter: [STAATEN_UEBERSICHT[sp], p("/business/us-firmengruendung", "/en/business/us-company-formation"), p("/business/wissen/bundesstaat-waehlen", "/en/business/knowledge/choosing-a-state"), p("/business/kosten", "/en/business/costs")],
+    weiter: [STAATEN_UEBERSICHT[sp], p("/business/us-firmengruendung", "/en/business/us-company-formation"), p("/business/wissen/bundesstaat-waehlen", "/en/business/knowledge/choosing-a-state"), p("/business/kosten", "/en/business/costs"), p("/business/wissen/handelsregister-usa", "/en/business/knowledge/us-company-registers")],
     quellen: d.quellen.map((q) => ({ titel: en ? q.titel_en : q.titel, url: q.url })),
     prio: 0.6,
   };

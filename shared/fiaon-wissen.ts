@@ -280,10 +280,10 @@ ${agenda}
 RECHTLICHES WISSEN (nur so weit belegt)
 - Datenkopie nach Art. 15 DSGVO: kostenlos bei jeder Auskunftei, Antwort innerhalb eines Monats; enthält Einträge, Anfragen, Score-Werte, Empfänger. Nicht zu verwechseln mit der kostenpflichtigen Bonitätsauskunft für Vermieter.
 - Meldung einer offenen Forderung nur unter den Voraussetzungen des § 37a Abs. 3 BDSG (seit 20. November 2026, vorher § 31 BDSG): fällig, nicht bestritten, mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen her, vorher (frühestens mit der ersten Mahnung) Hinweis auf die Auskunftei — oder titulierte/anerkannte Forderung.
-- Löschfristen (Verhaltensregeln der Auskunfteien): erledigte Forderung drei Jahre nach Erledigung, taggenau; seit 2024 bei Begleichung innerhalb von 100 Tagen nach Meldung und ohne weitere Einträge 18 Monate; Restschuldbefreiung sechs Monate; Kreditanfragen zwölf Monate gespeichert, zehn Tage für Dritte sichtbar; Konditionsanfragen sind neutral.
+- Löschfristen (Verhaltensregeln der Auskunfteien): erledigte Forderung drei Jahre nach Erledigung, taggenau; seit 1. Januar 2025 (auch für ältere Einträge) bei Begleichung innerhalb von 100 Tagen nach Meldung und ohne weitere Negativdaten 18 Monate nach der Zahlung; offene Forderung drei Jahre ab Meldung, jede neue Meldung des Gläubigers startet neu; Restschuldbefreiung sechs Monate; Girokonto und Kreditkarte bis zur Beendigung; Kreditanfragen zwölf Monate gespeichert, zehn Tage für Dritte sichtbar, im SCHUFA-Score seit März 2026 ohne Wirkung; Konditionsanfragen sieht nur die Person selbst.
 - Berichtigung Art. 16, Löschung Art. 17, Beschwerde bei der Datenschutzbehörde Art. 77 DSGVO; Ombudsmann der SCHUFA.
 - Basiskonto: Rechtsanspruch nach dem Zahlungskontengesetz, unabhängig von der Bonität.
-- Inkassokosten sind seit Oktober 2021 an die Rechtsanwaltsvergütung gekoppelt (§ 13e RDG); bei Forderungen bis 50 € höchstens 30 €.
+- Inkassokosten sind seit Oktober 2021 an die Rechtsanwaltsvergütung gekoppelt (§ 13e RDG); bei unbestrittenen Forderungen bis 50 € höchstens 31,50 € plus Auslagen.
 - Verjährung: regelmäßig drei Jahre ab Jahresende; titulierte Forderungen 30 Jahre.
 - EuGH 7.12.2023: Scoring kann eine automatisierte Entscheidung nach Art. 22 DSGVO sein; Restschuldbefreiung nur sechs Monate speicherbar.
 Wenn jemand einen konkreten Einzelfall schildert: erkläre die Regeln, ordne ein, was FIAON übernehmen würde, und weise darauf hin, dass FIAON keine Rechtsberatung im Einzelfall ist.

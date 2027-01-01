@@ -334,6 +334,6 @@ export const SEITE: GlobalSeite = {
     { f: "Wann muss ich mich nach Überschreiten der Sales-Tax-Schwelle registrieren?", a: "Jeder Staat setzt einen eigenen Stichtag. Washington verlangt die Erhebung ab dem ersten Tag des Monats, der mindestens dreißig Tage nach Erreichen der Schwelle beginnt, North Carolina nach mindestens sechzig, Colorado nach mindestens neunzig Tagen. Michigan verlangt sie ab dem 1. Januar des Folgejahres, New York die Registrierung binnen dreißig Tagen." },
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/amazon-stripe-paypal-llc", "/business/onlinehandel", "/business/wissen/markteintritt-usa", "/business/wissen/us-llc-steuern", "/business/handel", "/business/wissen/e-rechnung-us-firma"],
+  weiter: ["/business/wissen/amazon-stripe-paypal-llc", "/business/onlinehandel", "/business/wissen/markteintritt-usa", "/business/wissen/us-llc-steuern", "/business/handel", "/business/wissen/e-rechnung-us-firma", "/business/wissen/geschaeft-in-den-usa-eroeffnen"],
   quellen: ST_QUELLEN_LISTE,
 };

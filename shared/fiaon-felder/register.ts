@@ -33,7 +33,8 @@ export const GRUPPEN: FeldGruppe[] = [
 ];
 
 export const FELDER: FeldEintrag[] = [
-  { slug: "us-firmengruendung", gruppe: "gesellschaften", name: "US-Gesellschaft gründen", kurz: "US-Gesellschaft", zeile: "Ihre eigene LLC in Delaware, Florida oder Wyoming, angemeldet und dokumentiert.", verb: "gründen Ihre US-Gesellschaft", bild: "staatshaus", lage: "80% 40%", zweit: "florida", haupt: true },
+  // E-700 (01.01.2027): Der Name ist der Linktext in Kopfmenü, Fuß, Übersicht und Tafel — er trägt das Hauptsuchwort der Seite (vorher „US-Gesellschaft gründen“).
+  { slug: "us-firmengruendung", gruppe: "gesellschaften", name: "Firma in den USA gründen", kurz: "US-Gesellschaft", zeile: "Ihre eigene LLC in Delaware, Florida oder Wyoming, angemeldet und dokumentiert.", verb: "gründen Ihre US-Gesellschaft", bild: "staatshaus", lage: "80% 40%", zweit: "florida", haupt: true },
   { slug: "firmenkarten-kapital", gruppe: "finanzierung", name: "US-Finanzierung", kurz: "US-Finanzierung", zeile: "Finanzierung und Firmenkreditkarten für Ihre US-Gesellschaft, vollständig vorbereitet.", verb: "begleiten Ihre US-Finanzierung", bild: "stadt", zweit: "terrasse", film: "stadt", haupt: true },
   { slug: "us-gesellschaft-uebernehmen", gruppe: "gesellschaften", name: "Bestehende US-Gesellschaft übernehmen", kurz: "Bestehende US-LLC", zeile: "Ihre vorhandene LLC geprüft, geordnet und ab dann betreut.", verb: "bringen Ihre bestehende LLC in Ordnung", bild: "archiv", zweit: "ruhe", lage: "60% 60%", sperre: "vertrag" },
   { slug: "gesellschaften-international", gruppe: "gesellschaften", name: "Gesellschaften in weiteren Ländern", kurz: "Weitere Länder", zeile: "Großbritannien, Estland, Schweiz und die Emirate, je mit klarem Zweck.", verb: "gründen in vier weiteren Ländern", bild: "london", zweit: "tallinn", sperre: "hmrc" },

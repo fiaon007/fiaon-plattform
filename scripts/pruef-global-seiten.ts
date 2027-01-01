@@ -586,7 +586,7 @@ abschnitt("Englische Unterseiten");
   const { GLOBAL_SEITEN_EN } = await import("../shared/fiaon-global-seiten/alle");
   const { GLOBAL_EN_PFADE, globalSchwester, globalEnPfad } = await import("../shared/fiaon-global-pfade");
   const { globalMenue } = await import("../shared/fiaon-global-menue");
-  const { seitenHtml } = await import("../server/lib/fiaon-seiten-seo");
+  const { seitenHtml, xDefaultSprache } = await import("../server/lib/fiaon-seiten-seo");
   const { GLOBAL_BILD_EN, SEO_BASIS } = await import("../shared/fiaon-seo-seiten");
   const { execFileSync } = await import("child_process");
   const enPfade = new Set(GLOBAL_SEITEN_EN.map((s) => s.pfad));
@@ -614,7 +614,8 @@ abschnitt("Englische Unterseiten");
     ok((t.krumen ?? [])[0]?.pfad === "/en" && (t.krumen ?? []).slice(1).every((k: any) => k.pfad.startsWith("/en/business")), `${w}: Brotkrumen führen aus der englischen Welt`);
     // Vorab-HTML: Sprache, hreflang-Trio, keine deutschen Business-Links, kein „(in German)", englisches Angebot.
     const html = seitenHtml(w) ?? "";
-    ok(html.includes('<html lang="en">') && html.includes(`hreflang="en" href="${SEO_BASIS}${w}"`) && html.includes(`hreflang="de" href="${SEO_BASIS}${e.schwester}"`) && html.includes(`hreflang="x-default" href="${SEO_BASIS}${e.schwester}"`), `${w}: html lang oder hreflang-Trio fehlt`);
+    // E-700 (01.01.2027): x-default zeigt in der Business-Welt auf die ENGLISCHE Adresse (vorher auf die deutsche) — auf beiden Seiten des Paars dieselbe.
+    ok(html.includes('<html lang="en">') && html.includes(`hreflang="en" href="${SEO_BASIS}${w}"`) && html.includes(`hreflang="de" href="${SEO_BASIS}${e.schwester}"`) && html.includes(`hreflang="x-default" href="${SEO_BASIS}${w}"`), `${w}: html lang oder hreflang-Trio fehlt (x-default gehört auf die englische Adresse)`);
     const vorab = html.split(/<div class="vorab[^"]*">/)[1] ?? html.split('<div id="root">')[1] ?? "";
     const deutscheLinks = [...vorab.matchAll(/href="(\/business[^"]*)"/g)].map((m) => m[1]);
     ok(deutscheLinks.length === 0, `${w}: Vorab-HTML verlinkt deutsche Business-Seiten (${deutscheLinks.slice(0, 3).join(", ")})`);
@@ -626,7 +627,19 @@ abschnitt("Englische Unterseiten");
     // Die deutsche Schwester nennt die englische.
     const htmlDe = seitenHtml(e.schwester ?? "") ?? "";
     ok(htmlDe.includes(`hreflang="en" href="${SEO_BASIS}${w}"`), `${e.schwester}: hreflang auf ${w} fehlt`);
+    ok(htmlDe.includes(`hreflang="x-default" href="${SEO_BASIS}${w}"`) && (htmlDe.match(/hreflang="x-default"/g) ?? []).length === 1, `${e.schwester}: x-default zeigt nicht (genau einmal) auf die englische Schwester ${w}`);
   }
+  // E-700: Die Gegenprobe — außerhalb der Business-Welt und auf der Startseite bleibt x-default deutsch. /start trägt kein Sprachpaar.
+  for (const [de, en] of [["/", "/en"], ["/privat", "/en/private"], ["/preise", "/en/pricing"]] as const) {
+    for (const pfad of [de, en]) {
+      const h = seitenHtml(pfad) ?? "";
+      const ziel = `${SEO_BASIS}${de === "/" ? "/" : de}`;
+      ok(h.includes(`hreflang="x-default" href="${ziel}"`) && (h.match(/hreflang="x-default"/g) ?? []).length === 1, `${pfad}: x-default zeigt nicht (genau einmal) auf die deutsche Adresse ${ziel}`);
+    }
+  }
+  ok(xDefaultSprache("/business/wissen/llc-gruenden") === "en" && xDefaultSprache("https://fiaon.com/en/business/knowledge/form-a-us-llc") === "en" && xDefaultSprache("/ist-fiaon-serioes") === "en"
+    && xDefaultSprache("/") === "de" && xDefaultSprache("https://fiaon.com/en") === "de" && xDefaultSprache("/preise") === "de" && xDefaultSprache("/start") === "de", "xDefaultSprache: Business englisch, Startseite und Privat-Welt deutsch");
+  ok(!/hreflang=/.test(seitenHtml("/start") ?? "x"), "/start: trägt ein Sprachpaar (die Seite bleibt, wie sie ist)");
   // Menü: englische Pfade führen auf englische Seiten (oder Anker der englischen Übersicht), Längen passen ins Panel.
   for (const g of globalMenue("en")) for (const m of g.eintraege) {
     const basis = m.pfad.split("#")[0];
@@ -994,7 +1007,7 @@ abschnitt("Personenseite des Gründers (E-530)");
     ok(sitemapEintraege().includes(`<loc>https://fiaon.com${pfad}</loc>`), `${pfad}: fehlt in der Sitemap`);
     const html = seitenHtml(pfad) ?? "";
     ok(html.includes(`<html lang="${sp}">`) && html.includes(`<link rel="canonical" href="https://fiaon.com${pfad}" />`), `${pfad}: Sprache oder canonical fehlt`);
-    ok(html.includes(`hreflang="de" href="https://fiaon.com${GRUENDER_PFAD.de}"`) && html.includes(`hreflang="en" href="https://fiaon.com${GRUENDER_PFAD.en}"`) && html.includes(`hreflang="x-default" href="https://fiaon.com${GRUENDER_PFAD.de}"`), `${pfad}: hreflang-Trio fehlt`);
+    ok(html.includes(`hreflang="de" href="https://fiaon.com${GRUENDER_PFAD.de}"`) && html.includes(`hreflang="en" href="https://fiaon.com${GRUENDER_PFAD.en}"`) && html.includes(`hreflang="x-default" href="https://fiaon.com${GRUENDER_PFAD.en}"`), `${pfad}: hreflang-Trio fehlt (E-700: x-default englisch)`);
     ok(!/noindex/.test(html.match(/<meta name="robots"[^>]*>/)?.[0] ?? "noindex"), `${pfad}: robots fehlt oder sagt noindex`);
     ok(html.includes('<nav aria-label="FIAON Global">') && html.includes('<meta property="og:site_name" content="FIAON Global"'), `${pfad}: Vorab-HTML ohne den Rahmen von FIAON Global`);
     ok(html.includes(`<h1>${g.h1} — ${g.h1b}</h1>`) && html.includes(g.kurz.slice(0, 60)), `${pfad}: H1 oder „Kurz beantwortet“ fehlt im Vorab-HTML`);

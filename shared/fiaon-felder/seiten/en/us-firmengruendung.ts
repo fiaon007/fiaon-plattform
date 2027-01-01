@@ -2,15 +2,18 @@ import type { FeldSeite } from "../../typen";
 
 const s: FeldSeite = {
   slug: "us-firmengruendung",
+  geaendert: "2027-01-01", // E-700: title, headline, introduction and the section for founders from Germany
   seo: {
-    titel: "Form a US company: LLC, state, documents — FIAON Global",
-    beschreibung: "Form a US company without travelling or US residence: choose the state, file the LLC, operating agreement, EIN and address. One engagement, one contact.",
+    // E-700 (01.01.2027): the ONE main page for “set up a company in the USA” (German sister: „Firma in den USA gründen“). The search term leads
+    // the title, the headline and the first sentence; neighbouring pages link here with exactly this wording (e530-a2.ts, ANKER).
+    titel: "Set up a company in the USA: LLC, state, EIN — FIAON Global",
+    beschreibung: "Set up a company in the USA without travelling or US residence: choose the state, file the LLC, operating agreement, EIN and address. One engagement.",
   },
   handlung: "angebot",
   held: {
     form: "weit", bild: "staatshaus", film: "staatshaus", alt: "Historic government building of a US state in red brick at sunrise, the flag flying from its white tower.", lage: "60% 40%", lageHandy: "86% 40%",
-    h1: "Your company", h1b: "in the US.",
-    lead: "You choose the state and the name; we file your LLC, gather every document and apply for the tax numbers. The company belongs to you alone.",
+    h1: "Set up your company", h1b: "in the USA.",
+    lead: "You set up a company in the USA without travelling and without US residence. You choose the state and the name; we file your LLC, gather every document and apply for the tax numbers.",
     werkzeug: { titel: "Choose your state", zeile: "Three states, for and against" },
   },
   abschnitte: [
@@ -61,6 +64,16 @@ const s: FeldSeite = {
         ["Tax", "In Germany", "As a rule where the company is actually managed"],
       ],
       fuss: "The outlines of both forms. Your individual case is settled by tax advisers and lawyers who hold their own licences.",
+    },
+    {
+      // E-700: sister of the German section „Als Deutscher eine Firma in den USA gründen“. Only facts that /en/business/from-germany states with sources; the link leads there.
+      art: "text", ton: "nacht", auge: "From Germany", h2: "Setting up a US company as a German.",
+      absaetze: [
+        "As a German, you form your US company without US residence and without US citizenship. The member is you or your German company; a trip to the United States is not necessary.",
+        "At home, three points are added. If you manage the company from Germany, it is generally liable to tax there. You report your interest to the tax office with your tax return. And the tax office classifies your LLC by a comparison with German legal forms, which depends on the operating agreement.",
+      ],
+      seite: { titel: "To settle in Germany", punkte: ["Place of management (§ 10 AO)", "Notification of your interest (§ 138 AO)", "The comparison of legal forms, before the operating agreement is drafted"] },
+      mehr: { text: "A US company from Germany: tax and filings", ziel: "/en/business/from-germany" },
     },
     {
       art: "rollen", ton: "tiefe", h2: "Four tasks for you. We organise the rest.", partner: "Partner attorney, US accountant",

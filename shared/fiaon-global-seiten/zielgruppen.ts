@@ -74,14 +74,15 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     art: "zielgruppe",
     seo: {
       titel: "Tochtergesellschaft in den USA gründen — FIAON Global",
-      beschreibung: "Tochtergesellschaft in den USA: wann sie passt, LLC oder Corporation, Meldepflichten zu Hause. Gründung und Steuernummern in einem Mandat.",
+      // E-700 (01.01.2027): Suchwörter „gründung einer us-tochtergesellschaft“ und „gesellschaftsgründung usa“ — Beschreibung, erster Absatz, erster Abschnitt.
+      beschreibung: "Gründung einer US-Tochtergesellschaft: wann sie passt, LLC oder Corporation, Meldepflichten zu Hause. Gründung und Steuernummern in einem Mandat.",
     },
-    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
+    stand: "2027-01-01", // E-700: Beschreibung, Einleitung und erster Abschnitt tragen die Suchwörter; vorher 2026-12-24 (E-641: an der Quelle nachgeprüft)
     kennung: "FG · 11",
     auge: "Für wen · Mittelstand",
     h1: "Tochtergesellschaft in den USA.",
     h1b: "Für echtes US-Geschäft.",
-    lead: "Kunden in den USA, ein Lieferant in Texas, ein Projekt in Florida: Für echtes US-Geschäft gründen Unternehmen dort eine eigene Gesellschaft. Wir gründen Ihre US-Tochter, beantragen die Steuernummern und bereiten Ihre Kontoanträge mit Ihnen vor.",
+    lead: "Die Gründung einer US-Tochtergesellschaft passt zu echtem US-Geschäft: Kunden in den USA, ein Lieferant in Texas, ein Projekt in Florida. Wir gründen Ihre US-Tochter, beantragen die Steuernummern und bereiten Ihre Kontoanträge mit Ihnen vor.",
     ziffern: [
       { wert: "Haftung", label: "für das US-Geschäft getrennt vom Stammhaus" },
       { wert: "§ 138 AO", label: "Meldung der Beteiligung an das Finanzamt in Deutschland" },
@@ -99,7 +100,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
     bloecke: [
       {
         typ: "text", id: "wann", h2: "Anlässe für eine US-Tochter",
-        absaetze: ["Eine eigene Gesellschaft in den USA lohnt sich, wenn dort echtes Geschäft entsteht — nicht als Formalität. Typische Anlässe sind:"],
+        absaetze: ["Die Gesellschaftsgründung in den USA lohnt sich, wenn dort echtes Geschäft entsteht — nicht als Formalität. Typische Anlässe sind:"],
         punkte: [
           "US-Kunden verlangen einen Vertragspartner mit Sitz in den USA",
           "Einkauf, Lager oder Fertigung in den USA",
@@ -380,6 +381,8 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
         absaetze: [
           "Nach § 10 AO ist die Geschäftsleitung der Mittelpunkt der geschäftlichen Oberleitung — dort, wo die wichtigen Entscheidungen getroffen werden. Eine Kapitalgesellschaft mit Geschäftsleitung in Deutschland ist hier unbeschränkt körperschaftsteuerpflichtig (§ 1 KStG), auch wenn ihr Sitz in den USA liegt.",
           "Für die meisten Unternehmer bedeutet das: Wer seine US-Gesellschaft vom Schreibtisch in Deutschland aus führt, versteuert sie in Deutschland. In den USA kommen die jährlichen Meldepflichten hinzu.",
+          // E-700: der Wortlaut „Firma in den USA gründen“ wird zum Link auf die Hauptseite (shared/fiaon-global-begriffe.ts).
+          "Wer von Deutschland aus eine Firma in den USA gründen will, plant deshalb beides: die Gründung dort und die Steuerpflicht hier.",
         ],
       },
       {

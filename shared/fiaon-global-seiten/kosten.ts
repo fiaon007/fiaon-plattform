@@ -20,6 +20,8 @@ import { FAKTEN_STAND, IRS, MARKT, QUELLEN_IRS, QUELLEN_STAATEN, STAAT } from ".
 import type { GlobalSeite } from "./typen";
 // E-465 (29.10.2026): Eintragungszeiten und Express je Staat aus der einen Quelle.
 import { BUNDESSTAATEN, STAATEN_STAND_TEXT } from "../fiaon-global-bundesstaaten";
+// E-700 (01.01.2027): Verweis mit festem Ankertext auf die Hauptseite „Firma in den USA gründen“ (wie /business/vergleich).
+import { verweis } from "./e530-a2";
 
 /** Die Beträge aus der Preisquelle — nie getippt. */
 const B = SAETZE_BETRAEGE.de;
@@ -175,6 +177,7 @@ export const KOSTEN: GlobalSeite[] = [
           "Wir gründen in Delaware, Florida oder Wyoming. Den Staat wählen Sie in Ihrer Prüfung. Banken und Investoren ist Delaware vertraut.",
         ],
       },
+      verweis("leistung", "de", "leistung"),
       { typ: "pakete", id: "mandat", h2: P.karteH2, lead: "Ihre Honorarübersicht für Ihren Kapitalrahmen zeigt der Honorarrechner." },
     ],
     fragen: [

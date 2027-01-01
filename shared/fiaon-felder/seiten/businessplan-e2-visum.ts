@@ -2,14 +2,17 @@ import type { FeldSeite } from "../typen";
 
 const s: FeldSeite = {
   slug: "businessplan-e2-visum",
+  geaendert: "2027-01-01", // E-700: Titel, Hauptzeile und Einleitung
   seo: {
-    titel: "Businessplan für das E-2-Visum — FIAON Global",
+    // E-700 (01.01.2027): Gesucht wird „e2 visum businessplan“ und „businessplan e2 visum“, ohne Bindestriche (Search Console, Dezember 2026).
+    // Titel und Hauptzeile tragen diese Schreibweise (wie die Ratgeber zum E2 Visum), der Fließtext bleibt bei „E-2-Visum“.
+    titel: "E2 Visum Businessplan erstellen lassen — FIAON Global",
     beschreibung: "Businessplan für das E-2-Visum: Fünf-Jahres-Zahlen, Investitionsnachweis und Personalplan auf Englisch, abgestimmt mit Ihrem US-Einwanderungsanwalt.",
   },
   held: {
     form: "akte", bild: "flugsteig", film: "flugsteig", alt: "Leerer Flugsteig am Morgen, ein einzelner Koffer vor der Glasfront, draußen steht ein Flugzeug.", lage: "40% 60%",
-    h1: "Der Plan hinter", h1b: "Ihrem Antrag.",
-    lead: "Wer als Unternehmer mit einem E-2-Visum in die USA zieht, muss zeigen, dass sich sein Betrieb trägt. Wir schreiben den Geschäftsplan und rechnen die Zahlen, Ihr US-Einwanderungsanwalt stellt den Antrag.",
+    h1: "Businessplan", h1b: "für Ihr E2 Visum.",
+    lead: "Wer als Unternehmer mit einem E-2-Visum in die USA zieht, muss zeigen, dass sich sein Betrieb trägt. Wir schreiben Ihren Businessplan und rechnen die Zahlen, Ihr US-Einwanderungsanwalt stellt den Antrag.",
     werkzeug: { titel: "Stand Ihrer Unterlagen", zeile: "Was da ist, was fehlt, wer es liefert" },
   },
   abschnitte: [

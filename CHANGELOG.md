@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 1b): Die feine Fassung der Startseite als Vorschau
+- **Warum:** Kunden sagen, die Startseite sehe nach KI aus (Justin, 01.01.). Gemessen: 58 Schriftgrößen, 56 Schatten, 26 Rundungen, 107 kleine Großbuchstaben-Zeilen. So etwas entsteht, wenn Stück für Stück ohne ein gemeinsames Maß gebaut wird.
+- **Neu, nur als Vorschau:** Mit `?ansicht=fein` hinter der Adresse zeigt die Startseite (Deutsch und Englisch) dieselben Abschnitte nach EINEM Maßblatt: acht Schriftgrößen, drei Schatten, drei Rundungen, ein Blau für Knöpfe, ein Raster, keine langen Striche mehr im Text. Die Wahl gilt für das offene Fenster, `?ansicht=alt` schaltet zurück.
+- **Für Kunden ändert sich nichts:** Ohne diesen Zusatz sieht jeder die Startseite wie bisher. Sie wird erst nach Justins Ja umgestellt.
+- **Texte:** Kein Inhalt, keine Zahl und keine Bedingung ist geändert. Aus dem langen Strich wird ein Komma, ein Doppelpunkt, ein Punkt oder ein kurzer Strich, an wenigen Stellen ein „und“. Die Regel wirkt nur auf der Startseite, Verträge und Mails bleiben unberührt.
+- **Wo:** `styles/startseite-haus.css` (Maßblatt), `components/site/global/haussatz.ts` (Satzregel), `components/site/global/hausansicht.ts` (Schalter), dazu je eine Zeile in den Abschnitten der Startseite.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 1a): Sechs kleine Fehler auf der Startseite behoben
 - **Ausfall, Karte „Von Europa nach Miami“:** „Sie, Ihr Wohnsitz“ stand über Afrika, der Satz zum Kapital lief quer durch beide Bögen, „Miami“ stand im Leuchtpunkt.
 - **Ursache:** Die drei Beschriftungen hingen am rechten Rand statt an ihren Orten auf der Karte.

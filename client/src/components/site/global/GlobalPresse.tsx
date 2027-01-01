@@ -16,6 +16,7 @@
 import { useRef } from "react";
 import { presseZeile, type SatzSprache } from "@shared/fiaon-global-saetze";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
+import { useHaussatz } from "@/components/site/global/hausansicht";
 import "@/styles/global-tokens.css";
 import "@/styles/global-presse.css";
 
@@ -72,7 +73,7 @@ function Blatt() {
 export default function GlobalPresse({ sprache }: { sprache: SatzSprache }) {
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -18% 0px");
-  const w = WORT[sprache === "en" ? "en" : "de"];
+  const w = useHaussatz(WORT[sprache === "en" ? "en" : "de"]);
   const zeile = presseZeile(sprache);
   const klammer = zeile.text.indexOf("(");
   return (

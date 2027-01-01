@@ -53,6 +53,7 @@ import { HotlineNummern } from "@/components/site/HotlineNummern";
 import { kampagne, messungsDaten, werbeKonversion } from "@/lib/werbung";
 import { visitenkarte, telefonLink } from "@shared/fiaon-visitenkarte";
 import { portraitAlt, portraitMitKi, portraitUrl, KI_PORTRAIT_HINWEIS } from "@shared/fiaon-portraits";
+import { useHaussatz } from "@/components/site/global/hausansicht";
 
 type FreierTag = { tag: string; zeiten: string[] };
 type Vorlage = { name?: string; firma?: string; email?: string; telefon?: string };
@@ -95,7 +96,7 @@ function pruefeFeld(k: Pflichtfeld, wert: string): Feldfehler | null {
 }
 
 export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZuerst = true }: { paket?: string | null; thema?: string | null; punkte?: boolean; pruefungZuerst?: boolean }) {
-  const t = useWoerter(GLOBAL_GESPRAECH_WOERTER);
+  const t = useHaussatz(useWoerter(GLOBAL_GESPRAECH_WOERTER));
   const sprache = useSprache();
   const [frei, setFrei] = useState<Frei | null>(null);
   const [tag, setTag] = useState<string | null>(null);
@@ -428,7 +429,7 @@ export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZ
             )}
           </form>
         )}
-        {!fertig && <p className="fg-kal-direkt">{t.direkt} <HotlineNummern en={sprache === "en"} /></p>}
+        {!fertig && <p className="fg-kal-direkt"><span className="fg-kal-frage">{t.direkt}</span> <HotlineNummern en={sprache === "en"} /></p>}
       </div>
     </div>
   );

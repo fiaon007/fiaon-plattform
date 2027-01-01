@@ -17,7 +17,8 @@ import "@/styles/dunkel.css";
 
 type Seite = "startseite" | "investoren" | "karriere" | "presse" | "partner" | "datenraum" | "team" | "demo" | "ratgeber" | "login" | "privatkunden" | "kontakt" | "business" | "plattform-konzept" | "was-ist-fiaon";
 
-export function Dunkel({ seite, titel, beschreibung, sprache, kino = false, children }: { seite: Seite; titel: string; beschreibung: string; sprache?: "de" | "en"; kino?: boolean; children: ReactNode }) {
+/** `haus` gibt der Hülle die Kennung, an der allein das Maßblatt der Startseite hängt (styles/startseite-haus.css, E-698). */
+export function Dunkel({ seite, titel, beschreibung, sprache, kino = false, haus = false, children }: { seite: Seite; titel: string; beschreibung: string; sprache?: "de" | "en"; kino?: boolean; haus?: boolean; children: ReactNode }) {
   useEffect(() => {
     // 02.09.2026 (E-079): Steht die Seite in der gemeinsamen SEO-Tabelle,
     // gilt DEREN Titel und Beschreibung — dieselben, die der Server ins HTML
@@ -83,7 +84,7 @@ export function Dunkel({ seite, titel, beschreibung, sprache, kino = false, chil
     return buehne ? kinoEinstiegAn(buehne) : undefined;
   }, [kino]);
   return (
-    <div ref={kino ? kinoRef : undefined} className={`dk${business ? " dk-business" : ""}${oeffentlich ? " dk-global" : ""}${kino ? " dk-kino" : ""}`}>
+    <div id={haus ? "haus" : undefined} ref={kino ? kinoRef : undefined} className={`dk${business ? " dk-business" : ""}${oeffentlich ? " dk-global" : ""}${kino ? " dk-kino" : ""}`}>
       {!business && (
         <div className="dk-grund" aria-hidden="true">
           <span className="dk-nebel a" /><span className="dk-nebel b" /><span className="dk-nebel c" />

@@ -35,6 +35,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, 
 import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, verkaufKarte, verkaufPfad, type VerkaufSprache } from "@shared/fiaon-global-verkauf";
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
+import { useHaussatz } from "@/components/site/global/hausansicht";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 
@@ -91,7 +92,7 @@ export function useKinderEinmalSichtbar(ref: RefObject<HTMLElement | null>, rand
  * `tipp` ist die abgenommene Tipp-Zeile (E-442) unter der Überschrift — auf /business/privatpersonen ohne.
  */
 export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprache: VerkaufSprache; onKonfigurator: () => void; bild?: ReactNode; tipp?: ReactNode }) {
-  const V = VERKAUF_TEXTE[sprache];
+  const V = useHaussatz(VERKAUF_TEXTE[sprache]);
   const T = V.produkt;
   const ref = useRef<HTMLElement>(null);
   const liste = useRef<HTMLOListElement>(null);
@@ -154,7 +155,7 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
 }
 
 export function VerkaufGarantie({ sprache, children }: { sprache: VerkaufSprache; children?: ReactNode }) {
-  const T = VERKAUF_TEXTE[sprache].garantie;
+  const T = useHaussatz(VERKAUF_TEXTE[sprache].garantie);
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -22% 0px");
   return (
@@ -184,7 +185,7 @@ export function VerkaufGarantie({ sprache, children }: { sprache: VerkaufSprache
 
 /** „Was FIAON ist — und was nicht“: die Einordnung vor dem Erstgespräch. `children` steht unter der Liste (etwa „Für wen“). */
 export function VerkaufRolle({ sprache, children }: { sprache: VerkaufSprache; children?: ReactNode }) {
-  const T = VERKAUF_TEXTE[sprache].rolle;
+  const T = useHaussatz(VERKAUF_TEXTE[sprache].rolle);
   const ref = useRef<HTMLElement>(null);
   const liste = useRef<HTMLUListElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -20% 0px");

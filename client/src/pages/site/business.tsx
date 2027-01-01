@@ -62,6 +62,9 @@ import GlobalSchritte from "@/components/site/global/GlobalSchritte";
 import { VerkaufProdukt, VerkaufGarantie, VerkaufRolle } from "@/components/site/global/VerkaufProdukt";
 import VerkaufKonfigurator, { VerkaufKonfigLead } from "@/components/site/global/VerkaufKonfigurator";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
+// E-698 (01.01.2027): die feine Fassung als Vorschau (?ansicht=fein) und ihre Satzregel.
+import { HausAnsicht, feineAnsichtGewuenscht } from "@/components/site/global/hausansicht";
+import { haussatz } from "@/components/site/global/haussatz";
 import { ankerAnsteuern } from "@/components/site/global/anker";
 import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
 // E-635 (23.12.2026): der Banner der Leistungen unter der Bühne (Justin: Banner 1, im Gewand der Startseite).
@@ -80,6 +83,8 @@ import "@/styles/global-grafik.css";
 import "@/styles/global-apple.css";
 import "@/styles/global-verkauf.css";
 import "@/styles/global-startseite.css";
+// Zuletzt: das Maßblatt der feinen Fassung. Es wirkt nur unter id="haus" (E-698).
+import "@/styles/startseite-haus.css";
 
 // Der zweite Akt (die Urkunde, die sich zum Mandat wendet) bringt den Überfahrt-Kern mit — darum ein eigener Bündel-Teil
 // (D11). Er lädt sofort im Hintergrund; bis dahin hält ein Platzhalter in derselben Größe den Raum (kein Verrutschen).
@@ -113,12 +118,15 @@ export default function Business() {
 }
 
 export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "unternehmen" | "privat" }) {
-  const basis = useWoerter(GLOBAL_WOERTER);
+  const [haus] = useState(feineAnsichtGewuenscht);
+  /** Auf der feinen Fassung nach der Satzregel der Startseite gesetzt, sonst der Text, wie er in der Quelle steht. */
+  const setze = <T,>(x: T): T => (haus ? haussatz(x) : x);
+  const basis = setze(useWoerter(GLOBAL_WOERTER));
   const privat = zielgruppe === "privat";
   const t = privat ? { ...basis, ...basis.privat } : basis;
   const sprache = useSprache();
   const s = sprache === "en" ? "en" : "de";
-  const V = VERKAUF_TEXTE[s];
+  const V = setze(VERKAUF_TEXTE[s]);
   // 29.10.2026 (E-461): Die Übersicht ist die Startseite fiaon.com/ (und /en) — vorher /business.
   const seitePfad = privat ? (s === "en" ? "/en/business/private-individuals" : "/business/privatpersonen") : BUSINESS_START[s];
   const preis = verkaufEur(VERKAUF_PREISE.gruendungCents, s);
@@ -192,12 +200,12 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   // Die Spanne des Kapitalrahmens aus der Preisquelle — sie steht nie ohne ihren Satz (S9 und der Miami-Satz).
   const rahmenSpanne = SAETZE_BETRAEGE[s].rahmen;
   // 19.09.2026 (Justin): Das Kapital ist nicht an die USA gebunden — der Hinweis steht am Kapitalrahmen der Bühne (eine Quelle).
-  const frei = GLOBAL_KAPITAL_FREI[s];
+  const frei = setze(GLOBAL_KAPITAL_FREI[s]);
   // Die Sätze der zurückgeholten Abschnitte (17.11.2026) und die Wörter der Karte „Der Bogen“.
-  const st = GLOBAL_START_WOERTER[s];
-  const buehne = GLOBAL_BUEHNE_WOERTER[s];
+  const st = setze(GLOBAL_START_WOERTER[s]);
+  const buehne = setze(GLOBAL_BUEHNE_WOERTER[s]);
   // Die Vertrag-Kachel: die nachprüfbaren Tatsachen des Vertrauens-Bands außer der Presse-Zeile (die hat ihre eigene Bühne).
-  const band = vertrauensBand(s);
+  const band = setze(vertrauensBand(s));
   const vertragZeilen = band.filter((z) => z.art !== "presse").map((z) => (
     z.art === "register" ? { text: z.text, href: z.adresse ?? undefined, extern: true }
       : z.art === "vertrag" ? { text: z.text, href: z.adresse ?? undefined }
@@ -216,7 +224,8 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   };
 
   return (
-    <Dunkel seite="business" titel={kopf.titel} beschreibung={kopf.beschreibung}>
+    <HausAnsicht.Provider value={haus}>
+    <Dunkel seite="business" haus={haus} titel={kopf.titel} beschreibung={kopf.beschreibung}>
       <div className="fg fg-neu">
         {/* ── 1 Der Hero „Die Überfahrt“ (E-542): kein Betrag, keine Presse-Zeile — der Klient wählt den Bundesstaat ── */}
         <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setThema(V.buehne.themaStaat(name)); }}
@@ -305,13 +314,14 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         </Sek>
 
         {/* ── 11 Was FIAON ist — und was nicht; darunter „Für wen“ ── */}
+        {/* Feine Fassung (E-698): „Für wen“ steht einmal in der Leistungstafel; dieselben Verweise wie hier trägt der Fuß. */}
         <VerkaufRolle sprache={s}>
-          <div id="fuer-wen" className="fg-fuer-chips" style={{ scrollMarginTop: 96 }}>
+          {!haus && <div id="fuer-wen" className="fg-fuer-chips" style={{ scrollMarginTop: 96 }}>
             <span>{t.fuerKurz}</span>
             <ul>
               {t.fuerChips.map((c) => <li key={c.text}>{c.pfad ? <a href={c.pfad}>{c.text}</a> : <span>{c.text}</span>}</li>)}
             </ul>
-          </div>
+          </div>}
         </VerkaufRolle>
 
         {/* ── 12 Der Bogen: Europa → Miami → sechs Schritte → Mittel auch zurück nach Europa ── */}
@@ -353,7 +363,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
             <div className="fg-fragen-kopf">
               <span className="fg-auge">{t.fragenAuge}</span>
               <h2 className="fg-h2" id="fg-fragen-titel">{t.fragenH2}</h2>
-              <a className="fg-fragen-alle" href={s === "en" ? "/en/business/faq" : "/business/fragen"}>{t.fragenAlle}<Pfeil /></a>
+              <a className="fg-fragen-alle" href={s === "en" ? "/en/business/faq" : "/business/fragen"}>{haus ? <span>{sauber(t.fragenAlle)}</span> : t.fragenAlle}<Pfeil /></a>
             </div>
             <div className="fg-fragen-liste">
               <Fragen items={fragenZuerst} start={null} />
@@ -392,5 +402,6 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         </div>
       </div>
     </Dunkel>
+    </HausAnsicht.Provider>
   );
 }

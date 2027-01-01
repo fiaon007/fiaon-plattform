@@ -1,0 +1,161 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RECHTSSEITEN (E-699, 01.01.2027): AGB mit Archiv, Datenschutz, Impressum, Widerruf, Cookies
+
+   Ein langer Text, gut gesetzt: weißer Grund, eine Spalte mit ruhiger Zeilenlänge, Haarlinien zwischen den Abschnitten, links das
+   Inhaltsverzeichnis. Vorher lag jeder Paragraf in einem Milchglas-Kasten mit endlos wanderndem Verlauf (13 bis 18 je Seite) und
+   Verlaufs-Überschrift. Der Wortlaut ist Zeichen für Zeichen derselbe. Werte wie in privat-haus.css (heller Abschnitt).
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rt {
+  --r-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --r-tinte: #0c1a2e; --r-text: #3b4658; --r-leise: #5b6576; --r-linie: rgb(18 40 74 / .14); --r-linie-fest: rgb(18 40 74 / .3); --r-akzent: #1d4ed8; --r-flaeche: #f4f8ff;
+  --r-rand: clamp(20px, 5vw, 48px);
+  position: relative; min-height: 100vh; overflow-x: clip; background: linear-gradient(180deg, #eef5ff 0, #fff 520px); color: var(--r-text); font: 400 1rem/1.65 var(--r-schrift); -webkit-font-smoothing: antialiased;
+}
+.rt-rahmen { box-sizing: border-box; max-width: calc(1200px + 2 * var(--r-rand)); margin: 0 auto; padding: 124px var(--r-rand) 96px; }
+.rt-kopf { max-width: 52rem; margin: 0 0 40px; }
+.rt-kopf.zweite { margin: 0 0 8px; padding-top: 72px; }
+.rt h1 { margin: 0; font: 250 min(2.3125rem, .225rem + 8.57vw)/1.1 var(--r-schrift); letter-spacing: -.022em; color: var(--r-tinte); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+.rt-zusatz { margin: 16px 0 0; max-width: 40rem; font: 350 1.0625rem/1.55 var(--r-schrift); color: var(--r-leise); text-wrap: pretty; }
+.rt-zusatz + .rt-zusatz { margin-top: 4px; font-size: .9375rem; font-weight: 400; }
+.rt-sprachen { display: flex; gap: 24px; margin-top: 20px; }
+.rt-sprachen a { padding: 10px 0; font: 400 .9375rem/1.55 var(--r-schrift); }
+.rt-anker { scroll-margin-top: 96px; }
+
+/* ── Der Text ─────────────────────────────────────────────────────────────── */
+.rt-text { min-width: 0; max-width: 44rem; }
+.rt-teil { padding: 30px 0 34px; border-top: 1px solid var(--r-linie); scroll-margin-top: 84px; }
+.rt-text > .rt-teil:first-child { padding-top: 0; border-top: 0; }
+.rt h2 { margin: 0 0 16px; font: 300 1.375rem/1.36 var(--r-schrift); letter-spacing: -.008em; color: var(--r-tinte); text-wrap: balance; scroll-margin-top: 96px; }
+.rt h3 { margin: 0 0 6px; font: 500 1rem/1.5 var(--r-schrift); color: var(--r-tinte); text-wrap: pretty; }
+.rt h4 { margin: 0 0 6px; font: 500 1rem/1.5 var(--r-schrift); color: var(--r-tinte); }
+.rt-text p { margin: 0; text-wrap: pretty; overflow-wrap: break-word; }
+.rt-text p + p, .rt-text p + .rt-kasten, .rt-text .rt-kasten + p, .rt-text .rt-tafel + p, .rt-text p + .rt-tafel, .rt-text .rt-liste + p { margin-top: 16px; }
+.rt-text p + .rt-gruppe, .rt-text .rt-gruppe + p { margin-top: 22px; }
+.rt-text .klein { font-size: .9375rem; line-height: 1.55; color: var(--r-leise); }
+.rt-text strong, .rt-text b, .rt-fett { font-weight: 500; color: var(--r-tinte); }
+.rt-text a:not(.rt-knopf), .rt-archiv a, .rt-sprachen a { color: var(--r-akzent); text-decoration: underline; text-decoration-color: rgb(29 78 216 / .35); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color .16s; overflow-wrap: anywhere; }
+.rt .nummer { white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .rt-text a:not(.rt-knopf):hover, .rt-archiv a:hover, .rt-sprachen a:hover { text-decoration-color: currentColor; } }
+.rt-gruppe { display: grid; gap: 22px; }
+.rt-gruppe.eng { gap: 12px; }
+.rt-zeilen { display: grid; gap: 4px; }
+.rt-text .rt-zeilen p + p { margin-top: 0; }
+.rt-text .rt-zeilen p.klein { margin-top: 10px; }
+.rt-text .rt-name { font: 400 1.125rem/1.4 var(--r-schrift); color: var(--r-tinte); }
+.rt-liste { display: grid; gap: 8px; margin: 12px 0 0; padding: 0 0 0 1.15em; list-style: disc; }
+.rt-liste li::marker { color: var(--r-leise); }
+.rt-punkt { position: relative; padding-left: 26px; }
+.rt-punkt::before { content: ""; position: absolute; left: 2px; top: .52em; width: 11px; height: 5px; border: solid var(--r-akzent); border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+.rt-punkt p + p { margin-top: 2px; }
+/* Was hervorgehoben sein muss (Widerrufsbelehrung, regulatorischer Status), steht auf einer Fläche. Das ist die einzige Fläche im Text. */
+.rt-teil.wichtig { margin: 8px 0 30px; padding: 26px 22px 30px; border: 0; border-radius: 16px; background: var(--r-flaeche); }
+.rt-teil.wichtig + .rt-teil { border-top-color: transparent; padding-top: 4px; }
+.rt-kasten { margin-top: 18px; padding: 18px 0 0; border-top: 1px solid var(--r-linie-fest); }
+.rt-kasten > h3 { margin-bottom: 14px; font: 400 1.125rem/1.38 var(--r-schrift); }
+.rt-kasten > div + div { margin-top: 18px; }
+.rt-formzeilen { display: grid; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--r-linie); }
+.rt-text .rt-formzeilen p + p { margin-top: 0; }
+.rt-klappe { margin-top: 18px; border-block: 1px solid var(--r-linie); }
+.rt-klappe summary { padding: 14px 0; font-weight: 500; color: var(--r-tinte); cursor: pointer; }
+.rt-klappe[open] { padding-bottom: 18px; }
+.rt-knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin: 18px 0 22px; padding: 0 24px; border: 0; border-radius: 999px; background: #1d4ed8; color: #fff; font: 500 .9375rem/1.2 var(--r-schrift); cursor: pointer; transition: background-color .16s, transform .12s; }
+.rt-knopf:active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) { .rt-knopf:hover { background: #1a45c2; } }
+.rt :focus-visible { outline: 2px solid var(--r-akzent); outline-offset: 3px; border-radius: 6px; }
+.rt .rt-knopf:focus-visible { border-radius: 999px; }
+
+.rt-wege { display: flex; flex-wrap: wrap; gap: 2px 28px; margin: 6px 0 0; }
+.rt-wege a { padding: 10px 0; font: 400 .9375rem/1.55 var(--r-schrift); color: var(--r-akzent); text-decoration: none; }
+
+/* Tabellen: am Telefon eine Liste, ab 761 px drei Spalten */
+.rt-tafel { overflow-x: auto; overscroll-behavior-x: contain; }
+.rt-tafel table { width: 100%; border-collapse: collapse; font: 400 .9375rem/1.55 var(--r-schrift); text-align: left; }
+.rt-tafel th { padding: 10px 20px 10px 0; font-weight: 500; color: var(--r-tinte); vertical-align: bottom; }
+.rt-tafel td { padding: 14px 20px 14px 0; border-top: 1px solid var(--r-linie); vertical-align: top; }
+.rt-tafel :is(th, td):last-child { padding-right: 0; }
+@media (max-width: 760px) {
+  .rt-tafel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rt-tafel tr { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--r-linie); }
+  .rt-tafel td { padding: 0; border: 0; }
+  .rt-tafel td:last-child { color: var(--r-leise); }
+}
+
+/* Hinweis im Archiv: für welchen Vertrag diese Fassung gilt */
+.rt-archiv { margin: 0 0 44px; padding: 20px 0; border-block: 1px solid var(--r-linie-fest); font-size: .9375rem; line-height: 1.6; }
+.rt-archiv > p { margin: 0; max-width: 46rem; }
+.rt-archiv > p + p { margin-top: 10px; }
+.rt-archiv .klein { color: var(--r-leise); }
+
+/* ── Vertrag annehmen (/vertrag-bestaetigen) ──────────────────────────────── */
+.rt-formular { display: grid; gap: 20px; min-width: 0; max-width: 40rem; }
+.rt-formular h2 { margin: 0 0 -6px; }
+.rt-posten { margin: 0; border-bottom: 1px solid var(--r-linie-fest); }
+.rt-posten > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2px 20px; padding: 13px 0; border-top: 1px solid var(--r-linie); }
+.rt-posten > div:first-child { border-top-color: var(--r-linie-fest); }
+.rt-posten dt { color: var(--r-leise); }
+.rt-posten dd { margin: 0; color: var(--r-tinte); }
+.rt-etikett { display: block; margin: 0 0 -12px; font: 400 .9375rem/1.55 var(--r-schrift); color: var(--r-text); }
+div > .rt-etikett { margin: 0 0 8px; }
+.rt-auswahl { appearance: none; box-sizing: border-box; width: 100%; min-height: 52px; padding: 13px 44px 13px 15px; border: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--r-linie-fest); font: 400 1rem/1.5 var(--r-schrift); color: var(--r-tinte); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%231d4ed8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 7 4.5 4.5L13.5 7'/%3E%3C/svg%3E") no-repeat right 15px center; }
+.rt-auswahl:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--r-akzent); }
+.rt-leise { min-height: 44px; padding: 0; border: 0; background: none; font: 400 .9375rem/1.55 var(--r-schrift); color: var(--r-akzent); cursor: pointer; }
+.rt-formular .rt-wege { margin: -8px 0 0; }
+.rt-vertragstext { max-height: 440px; padding: 20px; overflow: auto; overscroll-behavior: contain; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--r-linie-fest); background: #fff; font-size: .9375rem; line-height: 1.6; }
+.rt-haken { display: flex; gap: 12px; align-items: flex-start; font: 400 .9375rem/1.55 var(--r-schrift); color: var(--r-text); cursor: pointer; }
+.rt-haken input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: #1d4ed8; }
+.rt-haken i { font-style: normal; color: var(--r-leise); }
+.rt-unterschrift { height: 160px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--r-linie-fest); background: #fff; touch-action: none; }
+.rt-formular div > .rt-wege { margin: 2px 0 0; }
+.rt-fehler { margin: 0; padding: 14px 16px; border-radius: 10px; background: #fdecea; font: 400 .9375rem/1.55 var(--r-schrift); color: #7a1a13; }
+.rt-knopf.breit { width: 100%; margin: 4px 0 0; }
+.rt-knopf:disabled { opacity: .5; cursor: not-allowed; }
+.rt-formular .klein { margin: 0; font-size: .9375rem; line-height: 1.55; color: var(--r-leise); }
+@media (min-width: 1101px) { .rt-rahmen.vertrag > .rt-formular { grid-column: 1 / span 7; } }
+
+/* ── Das Inhaltsverzeichnis ───────────────────────────────────────────────── */
+.rt-inhalt { margin: 0 0 28px; border-block: 1px solid var(--r-linie); }
+.rt-inhalt:empty { display: none; }
+.rt-inhalt button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; font: 400 1rem/1.4 var(--r-schrift); color: var(--r-tinte); cursor: pointer; }
+.rt-inhalt button svg { flex: none; color: var(--r-akzent); transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
+.rt-inhalt.auf button svg { transform: rotate(180deg); }
+.rt-inhalt ol { display: none; margin: 0; padding: 0 0 14px; list-style: none; }
+.rt-inhalt.auf ol { display: block; }
+.rt-inhalt a { position: relative; display: block; padding: 9px 0; font: 400 .9375rem/1.45 var(--r-schrift); color: var(--r-text); text-decoration: none; text-wrap: pretty; transition: color .16s; }
+.rt-inhalt a[aria-current] { color: var(--r-tinte); }
+
+@media (min-width: 761px) {
+  .rt { font-size: 1.0625rem; }
+  .rt-rahmen { padding-top: 156px; padding-bottom: 128px; }
+  .rt-kopf { margin-bottom: 64px; }
+  .rt-kopf.zweite { margin-bottom: 16px; padding-top: 104px; }
+  .rt h1 { font-size: clamp(2.5rem, 4.15vw, 3.875rem); hyphens: manual; }
+  .rt-zusatz { font-size: clamp(1.125rem, 1.4vw, 1.25rem); }
+  .rt h2 { font-size: 1.5rem; }
+  .rt h3, .rt h4 { font-size: 1.0625rem; }
+  .rt-teil { padding: 38px 0 44px; }
+  .rt-text > .rt-teil:first-child { padding-top: 0; }
+  .rt-teil.wichtig { margin: 8px -32px 40px; padding: 34px 32px 38px; }
+}
+@media (min-width: 1101px) {
+  .rt-rahmen { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+  .rt-rahmen > * { grid-column: 1 / -1; }
+  .rt-rahmen > .rt-text { grid-column: 5 / -1; }
+  .rt-rahmen > .rt-text.allein { grid-column: 1 / span 8; }
+  .rt-inhalt { grid-column: 1 / span 3; position: sticky; top: 104px; max-height: calc(100vh - 136px); margin: 0; padding: 4px 0; border: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(18 40 74 / .2) transparent; }
+  .rt-inhalt button { display: none; }
+  .rt-inhalt ol { display: block; padding: 0; border-left: 1px solid var(--r-linie); }
+  .rt-inhalt a { padding: 7px 12px 7px 18px; font-size: .9375rem; color: var(--r-leise); }
+  .rt-inhalt a::before { content: ""; position: absolute; left: -1px; top: 4px; bottom: 4px; width: 2px; background: var(--r-akzent); transform: scaleY(0); transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
+  .rt-inhalt a[aria-current]::before { transform: none; }
+}
+@media (hover: hover) and (pointer: fine) { .rt-inhalt a:hover { color: var(--r-tinte); } }
+@media (prefers-reduced-motion: reduce) { .rt *, .rt *::before { transition: none !important; } }
+/* Wer die Seite druckt oder als PDF speichert, bekommt nur den Text. */
+@media print {
+  .rt { background: #fff; color: #000; font-size: 10.5pt; }
+  .rt .pri-kopf, .rt-inhalt, .rt .pri-sprung, .rt footer, .rt-sprachen { display: none !important; }
+  .rt-rahmen { display: block; max-width: none; padding: 0; }
+  .rt-text { max-width: none; }
+  .rt h1 { font-size: 22pt; } .rt h2 { font-size: 13pt; break-after: avoid; } .rt h3, .rt h4 { font-size: 10.5pt; break-after: avoid; }
+  .rt-teil, .rt-teil.wichtig { margin: 0; padding: 12pt 0; border-top: .5pt solid #999; border-radius: 0; background: none; }
+}

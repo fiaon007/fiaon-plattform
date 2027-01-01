@@ -94,7 +94,7 @@ export default function Kartenkosten() {
               </tbody>
             </table></div>
             <p>{t.halbeWahrheit}</p>
-            <div className="wz-tabelle-huelle"><table className="wz-tabelle">
+            <div className="wz-tabelle-huelle"><table className="wz-tabelle worte">
               <tbody>
                 {t.leistung.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}
               </tbody>

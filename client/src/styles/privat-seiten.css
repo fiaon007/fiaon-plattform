@@ -97,14 +97,15 @@
 #privatwelt#privatwelt :where(.rg-fortschritt i) { background: #288dfa; }
 
 /* ── Werkzeuge: eine Fläche, darin die Fragen ─────────────────────────────── */
-#privatwelt#privatwelt :where(.wz-fragen) { gap: 0; margin-top: var(--h-nach); border-radius: 16px; background: #fff; box-shadow: var(--p-schatten-2); }
+#privatwelt#privatwelt :where(.wz-fragen) { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: var(--h-nach); border-radius: 16px; background: #fff; box-shadow: var(--p-schatten-2); }
 #privatwelt#privatwelt :where(.dk-block > .dk-rahmen > .wz-fragen:first-child, .dk-block > .dk-rahmen > .wz-generator:first-child) { margin-top: 0; }
-#privatwelt#privatwelt :where(.wz-frage) { padding: 26px clamp(20px, 2.8vw, 34px) 28px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#privatwelt#privatwelt :where(.wz-frage) { min-width: 0; padding: 26px clamp(20px, 2.8vw, 34px) 28px; border: 0; border-radius: 0; background: none; box-shadow: none; }
 #privatwelt#privatwelt :where(.wz-frage + .wz-frage) { border-top: 1px solid var(--p-linie); }
 #privatwelt#privatwelt :where(.wz-nr) { margin: 0 0 4px; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
 #privatwelt#privatwelt :where(.wz-frage h3) { font: var(--f-4); letter-spacing: -.004em; color: var(--p-tinte); }
 #privatwelt#privatwelt :where(.wz-hinweis) { margin: 6px 0 0; max-width: 38em; font: var(--f-7); color: var(--p-leise); text-wrap: pretty; }
 #privatwelt#privatwelt :where(.wz-optionen) { gap: 8px; margin-top: 16px; }
+@media (max-width: 760px) { #privatwelt#privatwelt :where(.wz-optionen[style*="(3"], .wz-optionen[style*="(4"], .wz-optionen[style*="(5"], .wz-optionen[style*="(6"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 #privatwelt#privatwelt :where(.wz-option) { position: relative; min-height: 52px; padding: 14px 44px 14px 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--p-linie-fest); transition: box-shadow .16s, background-color .16s; }
 #privatwelt#privatwelt :where(.wz-option)::after { content: ""; position: absolute; right: 16px; top: 17px; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .34); transition: box-shadow .16s; }
 #privatwelt#privatwelt :where(.wz-option.an) { border: 0; background: #f3f7ff; box-shadow: inset 0 0 0 2px #1d4ed8; }
@@ -143,6 +144,9 @@
 #privatwelt#privatwelt :where(.wz-tabelle:has(td:nth-child(3)) td:last-child) { padding-right: 0; }
 /* Drei Spalten am Telefon: Worte brechen um, statt die letzte Spalte aus dem Bild zu schieben. */
 @media (max-width: 700px) { #privatwelt#privatwelt :where(.wz-tabelle:has(td:nth-child(3)) :is(td, td:first-child)) { padding-right: 12px; white-space: normal; hyphens: auto; } #privatwelt#privatwelt :where(.wz-tabelle:has(td:nth-child(3)) :is(td, th):last-child) { padding-right: 0; } }
+@media (max-width: 700px) { #privatwelt#privatwelt :where(.wz-tabelle td:last-child) { white-space: normal; text-wrap: balance; } #privatwelt#privatwelt :where(.wz-tabelle td:first-child) { padding-right: 16px; } }
+/* Rechts stehen Worte statt Zahlen: am Telefon untereinander, linksbündig. */
+@media (max-width: 700px) { #privatwelt#privatwelt :where(.wz-tabelle.worte tr) { display: grid; padding: 12px 0; border-bottom: 1px solid var(--p-linie); } #privatwelt#privatwelt :where(.wz-tabelle.worte tbody, .wz-tabelle.worte) { display: block; } #privatwelt#privatwelt :where(.wz-tabelle.worte tr > td) { display: block; padding: 0; border: 0; text-align: left; } }
 #privatwelt#privatwelt :where(.wz-tabelle tr.summe td) { padding-top: 14px; border-bottom: 0; font-weight: 500; color: var(--p-tinte); }
 #privatwelt#privatwelt :where(.wz-tabelle caption) { padding-bottom: 10px; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
 #privatwelt#privatwelt :where(.wz-tabelle th) { padding: 9px 12px 9px 0; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); border-bottom: 1px solid var(--p-linie-fest); }

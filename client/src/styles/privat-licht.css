@@ -3,7 +3,7 @@
 
    Gerechnetes Licht statt KI-Bild (components/site/privat/LichtBild.tsx). Das Bild steht rechts, der Text links; nach links und unten läuft
    es in dasselbe Nachtblau aus, in dem es aufgenommen ist. Am Telefon steht der Gegenstand unter dem Text, im eigenen Hochformat.
-   Maß und Farben: privat-haus.css. Jede Regel wiegt gleich viel, die spätere gewinnt.
+   Oben tritt das Bild hinter die Kopfzeile zurück, sonst stünde „Menü“ weiß auf Papier. Maß und Farben: privat-haus.css. Jede Regel wiegt gleich viel, die spätere gewinnt.
    ═══════════════════════════════════════════════════════════════════════════ */
 #privatwelt#privatwelt :where(.licht-bild) { position: absolute; z-index: 0; inset: auto 0 0; aspect-ratio: 4 / 5; overflow: clip; pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .3) 14%, rgb(0 0 0 / .78) 28%, #000 40%, #000 80%, rgb(0 0 0 / .4) 92%, rgb(0 0 0 / 0) 100%);
@@ -28,8 +28,8 @@
 }
 @media (min-width: 961px) {
   #privatwelt#privatwelt :where(.licht-bild) { inset: 0 0 0 auto; width: 78%; aspect-ratio: auto; -webkit-mask-composite: source-in; mask-composite: intersect;
-    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .62) 60px, #000 132px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .62) 60px, #000 132px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
   #privatwelt#privatwelt :where(.licht-bild img, .licht-bild video) { object-position: 72% 50%; }
   #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild), .dk-hero:has(> .licht-bild:is([data-motiv="telefon"], [data-motiv="rechner"]))) { display: grid; align-items: center; min-height: clamp(620px, 50vw, 860px); padding: 148px 0 112px; }
   #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen:not(.dk-zweispaltig) > *) { max-width: 40rem; }
@@ -46,8 +46,8 @@
 /* Papier, Lineal, Ordner sind hell und breit: Sie stehen weiter rechts und treten links früher zurück, der Text bleibt frei. */
 @media (min-width: 961px) {
   #privatwelt#privatwelt :where(.dk-hero > .licht-bild:is([data-motiv^="auskunft"], [data-motiv="lineal"], [data-motiv="archiv"], [data-motiv="ordner"], [data-motiv="faecher"], [data-motiv="plan"], [data-motiv="antrag"], [data-motiv="auszug"], [data-motiv="brief"], [data-motiv="gelb"])) {
-    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .62) 60px, #000 132px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .62) 60px, #000 132px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
   #privatwelt#privatwelt :where(.dk-hero > .licht-bild[data-motiv^="auskunft"] :is(img, video)) { object-position: 0% 50%; }
 }
 

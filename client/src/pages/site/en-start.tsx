@@ -19,20 +19,20 @@ export default function EnStart() {
   const privat = PAKETE.filter((p) => p.art === "privat" && p.abo);
   return (
     <Dunkel seite="startseite" titel="FIAON in English" beschreibung="Your credit file, explained and acted on.">
-      <Hero pille="FIAON · English" titel={<>Your credit file, <span className="dk-verlauf">explained — and acted on.</span></>}
-            lead="FIAON is for people in Germany, Austria and Switzerland whose credit file stands between them and a bank account, a card or a flat. You request your free data copy and upload it; we explain it in plain language, send the letters and prepare the account. The bank decides — we make sure your file is ready."
+      <Hero pille="FIAON · English" titel={<>Your credit file, <span className="dk-verlauf">explained – and acted on.</span></>}
+            lead="FIAON is for people in Germany, Austria and Switzerland whose credit file stands between them and a bank account, a card or a flat. You request your free data copy and upload it; we explain it in plain language, send the letters and prepare the account. The bank decides – we make sure your file is ready."
             knoepfe={<><Knopf href="/en/pricing">Pricing & plans</Knopf><Knopf href="/kontakt" still>Talk to us</Knopf></>}
             bild="auskunft" />
 
       <section className="dk-block" style={{ paddingTop: 10 }}>
-        <div className="dk-rahmen"><Kennzahlen items={[{ wert: "3", label: "countries: Germany, Austria, Switzerland" }, { wert: "9", label: "criteria a credit check looks at — all in your credit assessment" }, { wert: "12", label: "monthly instalments, then you decide" }, { wert: "1", label: "named person who stays with you" }]} /></div>
+        <div className="dk-rahmen"><Kennzahlen items={[{ wert: "3", label: "countries: Germany, Austria, Switzerland" }, { wert: "9", label: "criteria a credit check looks at – all in your credit assessment" }, { wert: "12", label: "monthly instalments, then you decide" }, { wert: "1", label: "named person who stays with you" }]} /></div>
       </section>
 
       <Block pille="Three layers" titel={<>Insight, action, <span className="dk-verlauf">access.</span></>} lead="Every FIAON plan follows the same three layers. Nothing is promised that a bank would have to decide.">
         <Karten items={[
           { tag: "1 · Insight", titel: "Your credit file, explained", text: "You request your free data copy from SCHUFA (Germany's main credit bureau), KSV1870 (Austria) or CRIF and Intrum (Switzerland) yourself and upload it. We explain every entry: what it is, why it is there, when it will be deleted. For new plan customers the FIAON credit assessment is included in the plan: your creditworthiness as a bank sees it, from your own bank statements." },
           { tag: "2 · Action", titel: "Letters that are sent and followed up", text: "For entries that can be challenged there are reviewed letters: deletion requests under Art. 17 GDPR, objections, corrections. You approve, FIAON sends, tracks the deadlines and assesses the replies." },
-          { tag: "3 · Access", titel: "An account, then a card", text: "The application for our partner bank's current account (for residents of Germany). A card once your file meets the partner's threshold. Card, account and limit are goals, never promises — the bank decides." },
+          { tag: "3 · Access", titel: "An account, then a card", text: "The application for our partner bank's current account (for residents of Germany). A card once your file meets the partner's threshold. Card, account and limit are goals, never promises – the bank decides." },
         ]} />
       </Block>
 
@@ -40,10 +40,10 @@ export default function EnStart() {
         <Block pille="How it works" titel={<>From application to <span className="dk-verlauf">first letter.</span></>} lead="Your details take about five minutes. The application is currently in German; our team speaks English on the phone." mitte>
           {/* 05.10.2026, E-283: Ablauf des neuen Antrags — vorher „Accept the contract and you are in your customer area straight away“. */}
           <Schritte items={[
-            { titel: "Apply and choose a plan", text: "Your details, checked right in the application — then you choose your plan and accept the contract on screen." },
-            { titel: "Pay the first instalment by bank transfer", text: "Payment details with a QR code in your area. Every later instalment by bank transfer too — bank details and payment reference are in every payment e-mail." },
+            { titel: "Apply and choose a plan", text: "Your details, checked right in the application – then you choose your plan and accept the contract on screen." },
+            { titel: "Pay the first instalment by bank transfer", text: "Payment details with a QR code in your area. Every later instalment by bank transfer too – bank details and payment reference are in every payment e-mail." },
             { titel: "Onboarding call, 15 minutes", text: "A named person goes through your goal and your situation with you and agrees the first steps." },
-            { titel: "Credit assessment, entries, letters", text: "You upload your ID and bank statements for your credit assessment, and your free data copy. You see every entry explained — and the letters that make sense, ready for your approval." },
+            { titel: "Credit assessment, entries, letters", text: "You upload your ID and bank statements for your credit assessment, and your free data copy. You see every entry explained – and the letters that make sense, ready for your approval." },
           ]} />
         </Block>
 
@@ -56,13 +56,13 @@ export default function EnStart() {
 
         <Block schmal pille="Honest limits">
           <Glas tag="What FIAON does not do" titel="No advice, no guarantees, no decisions on your behalf">
-            <p>FIAON does not give legal advice in individual cases and does not guarantee deletions. Entries that are correct, current and lawfully reported stay — what we can do is make sure that nothing incorrect, outdated or unlawfully reported remains. Whether you get a card, and with what limit, is decided by the bank alone.</p>
+            <p>FIAON does not give legal advice in individual cases and does not guarantee deletions. Entries that are correct, current and lawfully reported stay – what we can do is make sure that nothing incorrect, outdated or unlawfully reported remains. Whether you get a card, and with what limit, is decided by the bank alone.</p>
           </Glas>
         </Block>
         <Block schmal pille="Frequently asked questions">
           <Fragen items={[
             { f: "Is FIAON available in English?", a: "The website is being translated page by page; the application and the customer area are currently in German. Our team speaks English on the phone and by e-mail." },
-            { f: "Which credit bureaus does FIAON work with?", a: "SCHUFA in Germany, KSV1870 and CRIF in Austria, CRIF and Intrum in Switzerland — FIAON explains the data copies you upload. The credit assessment is not a report from a credit bureau and not a credit score. You can request your free data copy yourself at any time — upload it and we will include it." },
+            { f: "Which credit bureaus does FIAON work with?", a: "SCHUFA in Germany, KSV1870 and CRIF in Austria, CRIF and Intrum in Switzerland – FIAON explains the data copies you upload. The credit assessment is not a report from a credit bureau and not a credit score. You can request your free data copy yourself at any time – upload it and we will include it." },
             { f: "Can I cancel?", a: "Yes. The plan runs for twelve monthly instalments; you can give notice in text form with one month's notice to the end of those twelve months, and at any time with one month's notice after that. The 14-day right of withdrawal applies in addition." },
             { f: "How long does a settled debt stay on file?", a: "Under the credit bureaus' code of conduct, three years after settlement to the day; if you settle within 100 days of the entry and have no other entries, 18 months. FIAON tracks the exact date for every entry." },
           ]} />

@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-699 (Nachtrag): Die Website öffnet sich wieder auf älteren iPhones
+- **Ausfall:** Auf iPhones mit iOS vor 16.4 (zum Beispiel iPhone 6s, 7 und SE der ersten Reihe) blieben `/start`, `/antrag` und `/login` seit dem 13.11.2026 leer. Alle anderen Seiten zeigten nur den nackten Vorab-Text ohne Gestaltung und ohne Knöpfe mit Funktion.
+- **Ursache:** Ein einziges Suchmuster mit „Rückblick“ (`(?<=…)`) in der Haupt-Datei. Safari kennt es erst seit iOS 16.4 und bricht beim Laden ab. Zwölf weitere Stellen hätten einzelne Seiten getroffen (Startseite, Unterseiten von FIAON Global, Ratgeber, Mandatsbereich).
+- **Fix:** Alle dreizehn Stellen teilen Sätze jetzt ohne Rückblick, über die Helfer in `shared/fiaon-saetze-teilen.ts`. Kein Text, kein Link und keine Wortregel ändert sich.
+- **Damit es nicht wiederkommt:** neuer Prüfstand `scripts/pruef-alte-iphones.ts` (zwei Sekunden). Er baut die Website wie für den Browser und sucht in allem, was Besucher und Kunden laden, nach Befehlen, die ältere iPhones nicht kennen. Er läuft auch bei GitHub mit.
+- **Abnahme:** 93.816 Texte und 215.679 Absätze alt gegen neu verglichen, kein Unterschied. Altes iPhone nachgespielt, vorher leer, nachher vollständig.
+
 ## 01.01.2027 — E-699 (Teil 2): Die Privat-Seiten nach einem gemeinsamen Maß, vom ersten Aufruf bis zur Zahlung
 - **Warum:** Justin: „jede Seite perfekt, nichts mehr nach KI“. Rund 200 Privat-Adressen hatten über den Sommer verschiedene Handschriften bekommen: Milchglas, Leuchten, Verläufe in Überschriften, Schrift bis 8 Pixel, und ein Vorhang, der vor Kontakt, Termin und Partnernetz lief.
 - **Eine Gestaltung:** eine Schrift, acht Größen, ein Raster, ruhige Nacht und helle Lesebereiche mit weichem Übergang. Neuer Kopf und neuer Fuß für alle Privat-Seiten, gleiche Maße am Rechner, Tablet und Telefon. Überschriften aus einem Satz stehen ohne Punkt, der lange Gedankenstrich ist kurz. Bewegung läuft nur noch über CSS und ruht bei „weniger Bewegung“.
@@ -13,7 +20,6 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Bestellseite der Bonitätsauswertung, Termin, Absage, Zustimmung, Vertragsbestätigung, Kündigung, Passwort, Anmeldung, Fehlerseite:** in derselben Gestaltung. Nach dem Buchen oder Bestätigen steht man am Telefon wieder oben (vorher am Fuß der Seite).
 - **Rechtsseiten:** AGB mit allen früheren Fassungen, Datenschutz, Widerruf, Impressum und Cookies haben ein Inhaltsverzeichnis und laufen in Lesebreite. Der Wortlaut ist Zeichen für Zeichen derselbe.
 - **Ratgeber:** Unter Themen- und Werkzeugseiten steht jetzt „Ratgeber zum Thema“ (E-700), und ein Ratgeber zeigt seinen Text sofort beim Öffnen statt „wird geladen“.
-- **Ältere iPhones (vor iOS 16.4):** Die Unterseiten von FIAON Global blieben dort leer. Ursache: ein Suchmuster mit „Rückblick“, das alte Safari-Fassungen schon beim Laden ablehnen. Jetzt ohne Rückblick, an 26.000 Texten verglichen, gleiches Ergebnis. Die drei Stellen der Startseite folgen dort.
 - **Zeilenumbruch:** „US-Gesellschaft“, „E-Mail“ und „DACH-Raum“ trennen sich nicht mehr am Bindestrich.
 - **Richtiggestellt:** Auf der Investoren-Seite sind es acht Schritte, nicht sechs.
 - **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.

@@ -46,6 +46,7 @@
 //   · Die Ansage für Screenreader wartet, bis der Regler ruht (650 ms) — der Regler selbst sagt seinen Wert.
 //   · Die Schwelle „ab 1 Mio. US-Dollar persönlich in Miami“ ist ein ruhiger Zustand des Blatts, keine Sperre.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "@shared/fiaon-saetze-teilen";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import {
   VERKAUF_TEXTE, VERKAUF_RAHMEN, VERKAUF_INTERESSEN, VERKAUF_LAENDER, VERKAUF_PREISE,
@@ -486,7 +487,7 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
                 <dl className="vk-zeilen">{zeileHeute}{zeileJahr2}</dl>
                 <p className="vk-blatt-fein">{W(K.ohneKapitalBlatt)}</p>
                 {/* Ohne Finanzierung gibt es kein Erfolgshonorar — hier steht nur der erste Satz („Alle Beträge sind Endpreise.“). */}
-                <ul className="vk-blatt-liste"><li>{K.blatt.endpreise.split(/(?<=\.)\s+/)[0]}</li></ul>
+                <ul className="vk-blatt-liste"><li>{nachPunkt(K.blatt.endpreise)[0]}</li></ul>
               </div>
               <Boegen />
             </div>

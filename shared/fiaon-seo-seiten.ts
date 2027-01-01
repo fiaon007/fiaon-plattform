@@ -35,6 +35,7 @@
 // Hausregeln: Sie-Form, keine „Beratung", keine „Garantie", kein
 // Versprechen zu Karte oder Rahmen — „die Bank entscheidet".
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "./fiaon-saetze-teilen";
 import { SEO_FRAGEN, SEO_GLOSSAR, SEO_GLOSSAR_EN, type SeoFrage } from "./fiaon-seo-fragen";
 import { WORTE } from "./fiaon-felder/worte";
 import { verzeichnisIn } from "./fiaon-felder/register-en";
@@ -348,7 +349,7 @@ const PFEILER = "2026-09-02";
 // ═════════════════════════════════════════════════════════════════════════
 const B = SAETZE_BETRAEGE;
 /** Die Sätze eines festen Satzes einzeln (getrennt an „Punkt Leerzeichen“) — um einen Teil zu zeigen, ohne ihn neu zu tippen. */
-const saetzeVon = (text: string): string[] => text.split(/(?<=\.)\s+/);
+const saetzeVon = nachPunkt;
 
 interface StartWort {
   titel: string; beschreibung: string; h1: string; lead: string;

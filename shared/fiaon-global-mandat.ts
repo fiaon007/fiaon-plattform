@@ -23,6 +23,7 @@
 // Feste Texte hier sind Hausworte: keine Zusagen von Ergebnissen, keine
 // Institutsnamen (shared/fiaon-global-wortregeln.ts gilt).
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachSatzende } from "./fiaon-saetze-teilen";
 import type { BereichSprache } from "./fiaon-global-bereich";
 
 type Paar = { de: string; en: string };
@@ -182,7 +183,7 @@ export function globalJetztStation(schritte: ReadonlyArray<{ schluessel?: unknow
 /** Der erste Satz eines Hinweises — „30. November“ ist kein Satzende. Zu lang oder leer → "". */
 export function globalErsterSatz(text: unknown, max = 170): string {
   const x = String(text ?? "").replace(/\s+/g, " ").trim();
-  const satz = x.split(/(?<=[^0-9\s][.!?])\s+(?=[A-ZÄÖÜ])/)[0] ?? "";
+  const satz = nachSatzende(x)[0] ?? "";
   return satz.length > 0 && satz.length <= max ? satz : "";
 }
 /**

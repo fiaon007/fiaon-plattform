@@ -42,6 +42,7 @@
 // finanzierende Institut. Die Wortwände (scripts/pruef-global-leitfaden.ts, scripts/pruef-wortwand-de.ts,
 // scripts/pruef-verkaufsmotor.ts) lesen jeden Satz.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "./fiaon-saetze-teilen";
 import {
   kapitalCStaffelHonorarCents, kapitalCRahmenEuroCents, type KapitalCParameter,
 } from "./fiaon-global-angebot-kapital-c";
@@ -368,7 +369,7 @@ export interface VerkaufTexte {
 const FIRMA = FIAON_FIRMA.name;
 const REGISTER_NR = FIAON_FIRMA.companyNo;
 /** Die Sätze eines Textes (getrennt an „Punkt Leerzeichen“) — um einen Teil eines festen Satzes zu zeigen, ohne ihn neu zu tippen. */
-const saetzeVon = (text: string): string[] => text.split(/(?<=\.)\s+/);
+const saetzeVon = nachPunkt;
 /** Eine Überschrift aus zwei kurzen Teilen („Sechs Schritte. Jeder mit seiner Bedingung.“) in ihre zwei Hälften. */
 const zweiTeile = (h2: string): [string, string] => { const t = saetzeVon(h2); return [t[0] ?? h2, t.slice(1).join(" ")]; };
 /** Die sechs Schritte in einer Zeile je Schritt: Satz und Bedingung — nie das eine ohne das andere. */

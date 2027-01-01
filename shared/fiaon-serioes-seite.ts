@@ -27,6 +27,7 @@
 // „Unternehmensberatung“ als Selbstbezeichnung erlaubt (E-439, nicht auf der AT-Seite).
 // Die Bankverbindung steht bewusst im Text (E-445: woran Sie uns erkennen) — immer aus BANK, nie von Hand.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "./fiaon-saetze-teilen";
 import type { GlobalSeite } from "./fiaon-global-seiten/typen";
 import { FIAON_FIRMA as F, hotlinesText, hotlinesSatz } from "./fiaon-firma";
 import { BANK, BANK_AED } from "./fiaon-bank";
@@ -42,7 +43,7 @@ const STAND = SERIOES_STAND;
 const KOPF = SERIOES_KOPF;
 
 /** Die Sätze eines festen Wortlauts (getrennt an „Punkt Leerzeichen“) — um einen Teil zu zeigen, ohne ihn neu zu tippen. */
-const saetzeVon = (text: string): string[] => text.split(/(?<=\.)\s+/);
+const saetzeVon = nachPunkt;
 const B = SAETZE_BETRAEGE;
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“) — immer alle drei Teile, Beträge aus der Preisquelle. */
 const HONORAR = {

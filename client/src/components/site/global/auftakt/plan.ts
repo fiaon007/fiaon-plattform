@@ -21,6 +21,7 @@
 //   Schweiz (CH): kein Konto, keine Karte (E-488).   „mandat“ (alle Honorarzeilen) nur auf /business/kosten.
 //   Die Karte färbt Österreich nur auf der Österreich-Seite (start „at“).
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "@shared/fiaon-saetze-teilen";
 import type { GlobalBlock, GlobalSeite } from "@shared/fiaon-global-seiten/typen";
 import { feldPfade } from "@shared/fiaon-felder/pfade";
 import { STAATEN_MIT_SEITE, staatAusPfad, staatKurzname } from "@shared/fiaon-global-seiten/us-staaten/liste";
@@ -88,7 +89,7 @@ function kartenKopf(s: GlobalSeite, id: string): { h2: string; lead: string } {
   return { h2: b?.h2 ?? "", lead: b?.lead ?? "" };
 }
 /** Der letzte Satz eines Texts, ohne Schlusspunkt — für die gravierte Aufschrift eines Kastens. */
-const letzterSatz = (t: string, punkt = true): string => { const x = t.trim().replace(/\.\s+/g, ".\u0001").split("\u0001").pop() ?? ""; return punkt ? x : x.replace(/\.$/, ""); };
+const letzterSatz = (t: string, punkt = true): string => { const x = nachPunkt(t.trim()).pop() ?? ""; return punkt ? x : x.replace(/\.$/, ""); };
 
 // ═══ Der Plan je Seite (deutscher Pfad) — Reihenfolge wie im Menü ═══════════
 const JE_PFAD: Readonly<Record<string, Eintrag>> = {

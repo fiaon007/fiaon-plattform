@@ -84,6 +84,23 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-699 Nachtrag (01.01.2027): Muster mit Rückblick brach die Haupt-Datei in Safari vor 16.4 ab. Prüfstand: scripts/pruef-alte-iphones.ts.
+    id: "2027-01-01-e699-aeltere-iphones",
+    date: "2027-01-01",
+    category: "Behoben",
+    title: "Website, Antrag und Login öffnen sich wieder auf älteren iPhones",
+    summary:
+      "Auf iPhones mit altem iOS (vor 16.4, zum Beispiel iPhone 7) blieb die Seite seit dem 13. November leer. Das ist behoben. Hat dir jemand gesagt „Bei mir ist die Seite weiß“? Dann bitte noch einmal öffnen lassen.",
+    changes: [
+      "Betroffen waren der Antrag, die Anmeldung und die Startseite aus den Anzeigen, auf anderen Seiten fehlten Gestaltung und Knöpfe.",
+      "Neuere iPhones, Android und Computer waren nie betroffen.",
+    ],
+    howto: [
+      "Sagt ein Kunde, die Seite sei leer: Seite einmal schließen und neu öffnen lassen.",
+      "Bleibt sie leer, frag nach dem Telefon und der iOS-Version (Einstellungen, Allgemein, Info) und gib beides ans Büro weiter.",
+    ],
+  },
+  {
     // E-699 (01.01.2027): neue Gestaltung der Privat-Seiten. Ablauf, Preise und Wortlaute sind gleich geblieben.
     id: "2027-01-01-e699-privatseiten",
     date: "2027-01-01",

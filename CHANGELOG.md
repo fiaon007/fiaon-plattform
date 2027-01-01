@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 2a): Der Flug im ersten Bild läuft wieder flüssig
+- **Ausfall:** Der Flug von Frankfurt nach Delaware ruckelte, sobald die Kamera nah über der Karte stand. Auf langsameren Rechnern fiel er ganz aus, dann stand sofort das Endbild da.
+- **Ursache:** Das feine gestrichelte Gradnetz wurde auch dort berechnet, wo es niemand sieht: Im Nahbild laufen die Linien Zehntausende Bildpunkte über den Rand hinaus, und der Browser rechnet jeden einzelnen Strich aus. Das kostete rund 30 Tausendstelsekunden je Bild. Ab 40 greift die eingebaute Notbremse und überspringt den Flug.
+- **Fix:** Jede Linie wird vor dem Zeichnen auf das Stück im Bild gekürzt. Der Anfang rückt nur um ganze Striche vor, darum sitzt jeder Strich genau da wie vorher.
+- **Wo:** `client/src/components/site/global/karte/zeichnen.ts`. Der Fix gilt für alle Seiten mit dieser Karte.
+- **Abnahme:** Ein Bild braucht jetzt 17 bis 20 statt 30 bis 55 Tausendstelsekunden (echter Grafikchip, normale und feine Ansicht), die Notbremse greift nicht mehr. Bildpunkte vorher gegen nachher verglichen: kein sichtbarer Unterschied. `pruef-ueberfahrt-kern` 150 grün.
+
 ## 01.01.2027 — E-699 (Teil 1): Die Unterseiten von FIAON Global nach einem gemeinsamen Maß
 - **Warum:** Kunden sagen, die Website sehe nach KI aus (Justin, 01.01.: „wirklich jede Seite durchoptimieren“). Gemessen auf den Unterseiten: 24 bis 36 Schriftgrößen, 15 bis 26 Schatten, 9 bis 17 Rundungen und 30 bis 67 kleine Großbuchstaben-Zeilen je Seite. So etwas entsteht, wenn Stück für Stück ohne ein festes Maß gebaut wird.
 - **Neu:** EIN Maßblatt für rund 310 Adressen (Deutsch und Englisch), dasselbe Maß wie auf der feinen Startseite: acht Schriftgrößen, drei Schatten, drei Rundungen, ein Blau für Knöpfe, ein Raster. Aufbau und Inhalte sind geblieben.

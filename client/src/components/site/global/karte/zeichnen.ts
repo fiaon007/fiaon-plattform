@@ -126,6 +126,23 @@ function teilweg(c: CanvasRenderingContext2D, w: Weg, q: number) {
     proj(w.pts[i][0], w.pts[i][1], PR); c.lineTo(PR[0], PR[1]);
   }
 }
+/** Ein Strich und eine Lücke des Gradnetzes (px) — zugleich das Muster für setLineDash. */
+const GITTER_STRICH = 1, GITTER_LUECKE = 1.6, GITTER_TAKT = GITTER_STRICH + GITTER_LUECKE;
+/** Eine Gerade für ein gestricheltes Muster, aber nur das Stück im Bild. Im Nahbild laufen die Gradlinien Zehntausende Pixel über den Rand
+ *  hinaus, und der Browser rechnet jeden Strich davon aus: Das kostete rund 30 ms je Bild, der Flug ruckelte oder fiel ganz aus (Notbremse).
+ *  Der Anfang rückt nur um ganze Takte vor, darum sitzt jeder Strich genau da, wo er ohne Beschnitt säße (E-698, 01.01.2027). */
+function gitterStueck(c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, vw: number, vh: number) {
+  const dx = x1 - x0, dy = y1 - y0, lang = Math.hypot(dx, dy);
+  if (!(lang > 0)) return;
+  let t0 = 0, t1 = 1;
+  for (const [p, q] of [[-dx, x0 + 4], [dx, vw + 4 - x0], [-dy, y0 + 4], [dy, vh + 4 - y0]]) {
+    if (p === 0) { if (q < 0) return; continue; }
+    const r = q / p;
+    if (p < 0) { if (r > t1) return; if (r > t0) t0 = r; } else { if (r < t0) return; if (r < t1) t1 = r; }
+  }
+  const ab = (Math.floor((t0 * lang) / GITTER_TAKT) * GITTER_TAKT) / lang;
+  c.moveTo(x0 + dx * ab, y0 + dy * ab); c.lineTo(x0 + dx * t1, y0 + dy * t1);
+}
 const innen = (x: number, y: number, z: Rechteck) => x > z.x0 && x < z.x1 && y > z.y0 && y < z.y1;
 
 /** Zeichnet das ganze Bild. `dpr` = Pixel je CSS-Pixel der Leinwand. */
@@ -148,10 +165,10 @@ export function zeichneKarte(c: CanvasRenderingContext2D, b: Buehne, k: Kamera, 
   for (const g of GITTER) {
     const q = weich((bild.gitter - g.d) / (1 - g.d));
     if (q <= 0) continue;
-    proj(g.a[0], g.a[1], PR); c.moveTo(PR[0], PR[1]);
-    proj(lerp(g.a[0], g.b[0], q), lerp(g.a[1], g.b[1], q), PR); c.lineTo(PR[0], PR[1]);
+    proj(g.a[0], g.a[1], Q1); proj(lerp(g.a[0], g.b[0], q), lerp(g.a[1], g.b[1], q), Q2);
+    gitterStueck(c, Q1[0], Q1[1], Q2[0], Q2[1], vw, vh);
   }
-  c.setLineDash([1, 1.6]); c.strokeStyle = "rgba(18,40,74,.15)"; c.lineWidth = 0.7; c.stroke(); c.setLineDash([]);
+  c.setLineDash([GITTER_STRICH, GITTER_LUECKE]); c.strokeStyle = "rgba(18,40,74,.15)"; c.lineWidth = 0.7; c.stroke(); c.setLineDash([]);
 
   const la = bild.land;
   if (la > 0) {

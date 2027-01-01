@@ -21,7 +21,7 @@ import { paket as paketVon } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, euroText } from "@shared/fiaon-auskunft";
 import { betrag, landLesen, type Land } from "@/lib/fiaon-land";
 import "@/styles/privatkunden.css";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import { PaketKarte } from "@/components/site/privat/PaketKarte";
 import { SozialFenster } from "@/components/site/sozial/SozialFenster";
 
 // Die Pakete: Schlüssel, Ziel-Rahmen, Farbe — Name, Untertitel und Merkmale
@@ -29,22 +29,14 @@ import { SozialFenster } from "@/components/site/sozial/SozialFenster";
 // Wortlaut von /start (client/src/lib/paket-merkmale.ts), ohne die Zeile „Ziel: …“.
 // 05.10.2026 (E-284, Justin: „am Handy schön, clean, zentriert — das Limit im Mittelpunkt,
 // und die Kreditkarten viel besser, die sehen so billig aus"): je Stufe ein eigenes Metall —
-// Stahlblau, Königsblau, Mitternacht, Schwarzmetall —, die Stufe steht auf der Karte.
-const PAKETE = [
-  { key: "start", lim: 500, stufe: "STARTER", bg: "linear-gradient(135deg,#79a8ea 0%,#4579c6 46%,#2b5596 100%)" },
-  { key: "pro", lim: 5000, rec: true, stufe: "PRO", bg: "linear-gradient(135deg,#4486ff 0%,#1d4ed8 48%,#122c80 100%)" },
-  { key: "ultra", lim: 15000, stufe: "ULTRA", bg: "linear-gradient(135deg,#2c4f8c 0%,#172c57 50%,#0a1530 100%)" },
-  { key: "highend", lim: 25000, stufe: "HIGH END", bg: "linear-gradient(135deg,#454c5a 0%,#1a1f2a 52%,#040609 100%)" },
+// Stahlblau, Königsblau, Mitternacht, Schwarzmetall —, die Stufe steht auf der Karte
+// (components/site/privat/PaketKarte.tsx, dieselbe Karte wie im Antrag).
+const PAKETE: { key: string; lim: number; rec?: boolean }[] = [
+  { key: "start", lim: 500 },
+  { key: "pro", lim: 5000, rec: true },
+  { key: "ultra", lim: 15000 },
+  { key: "highend", lim: 25000 },
 ];
-
-/** Kontaktlos-Zeichen (vier Bögen) — gezeichnet, kein Markenlogo. */
-function Kontaktlos() {
-  return (
-    <svg className="pk-karte-funk" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-      <path d="M8.5 9.2a4.2 4.2 0 0 1 0 5.6" /><path d="M11.6 7.1a7.4 7.4 0 0 1 0 9.8" /><path d="M14.7 5a10.6 10.6 0 0 1 0 14" /><path d="M17.8 3a13.8 13.8 0 0 1 0 18" />
-    </svg>
-  );
-}
 
 /** Wie nah die Karte ist: eine Zahl und ein Strich, der beim Rollen wächst. Vorher ein Leuchtring, der nach 0,4 Sekunden von selbst lief. */
 function Nah({ label, beispiel }: { label: string; beispiel: string }) {
@@ -118,13 +110,7 @@ export default function Privatkunden() {
                 <Auf key={p.key} verzoegerung={i * 90}>
                   <button type="button" className="pk-paket" data-top={p.rec ? "1" : undefined} onClick={() => start(p.key)} aria-label={t.waehlenUndStarten(w.name)}>
                     {p.rec && <span className="band">{t.beliebt}</span>}
-                    <div className={`pk-karte pk-karte-${p.key}`} style={{ background: p.bg }} aria-hidden="true">
-                      <span className="pk-karte-wort"><FiaonWortmarke /></span>
-                      <Kontaktlos />
-                      <span className="pk-karte-chip" />
-                      <span className="pk-karte-inhaber">{t.karteName}</span>
-                      <span className="pk-karte-stufe">{p.stufe}</span>
-                    </div>
+                    <PaketKarte art={p.key} inhaber={t.karteName} />
                     <div className="pk-rahmen">
                       <small>{t.zielRahmen}</small>
                       <b className="dk-verlauf zahl">{rahmen(p.lim)}</b>

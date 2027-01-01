@@ -1,15 +1,19 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, type ReactNode } from "react";
 import { appViewport } from "@/lib/app-viewport";
 import { useRoute } from "wouter";
 import { QRCodeSVG, QRCodeCanvas } from "qrcode.react";
 import GlassNav from "@/components/GlassNav";
 import "@/styles/dunkel.css";
 import "@/styles/antrag-dunkel.css";
+import "@/styles/antrag-haus.css";
 import PremiumFooter from "@/components/PremiumFooter";
+import { Dunkel } from "@/components/site/DunkleBuehne";
+import LichtBild from "@/components/site/privat/LichtBild";
+import { feinstrichIn } from "@/lib/feinstrich";
 import { buildEpcQrPayload } from "@/lib/epc-qr";
 import { BANK } from "@shared/fiaon-bank";
 import { ZAHLUNG_WOERTER, type ZahlungWorte } from "@/i18n/zahlung";
-import { ZAHLUNG_AUSKUNFT, type AuskunftSicht } from "@/i18n/zahlung-auskunft";
+import { ZAHLUNG_AUSKUNFT as ZAHLUNG_AUSKUNFT_QUELLE, type AuskunftSicht } from "@/i18n/zahlung-auskunft";
 // E-318 (09.10.2026): der Auftrag zur Rechnung (Begleitvertrag) — Urkunde, Unterlagen, nächste Schritte, Ansprechpartner.
 import { AuftragKopf, AuftragWeiter, AUFTRAG_CSS } from "@/components/zahlung/AuftragBlock";
 import type { ZahlungAuftragKontext } from "@shared/fiaon-zahlung-auftrag";
@@ -76,7 +80,31 @@ function auskunftSicht(o: Partial<PaymentOrder> | null | undefined): AuskunftSic
 
 // E-188: Das kleine Wörterbuch der Seite (deutsch = Bestand, englisch nur für den Firmenauftrag,
 // der auf /en/business/start unterschrieben wurde) liegt im Hausmuster unter client/src/i18n/zahlung.ts.
-const WORTE = ZAHLUNG_WOERTER;
+const WORTE = feinstrichIn(ZAHLUNG_WOERTER);
+const ZAHLUNG_AUSKUNFT = feinstrichIn(ZAHLUNG_AUSKUNFT_QUELLE);
+
+// ── ZWEI RAHMEN, EIN INHALT (E-699, 01.01.2027) ─────────────────────────────
+// Firmenauftrag: hell im Rahmen von FIAON Global, unverändert. Privat: die Hülle der Privat-Seiten (#privatwelt); die Bankdaten stehen
+// dort auf einem hellen Überweisungszettel. Maß und Farben: styles/antrag-haus.css (zahlung-privat).
+function Rahmen({ firma, englisch = false, bild, children }: { firma: boolean; englisch?: boolean; bild?: boolean; children: ReactNode }) {
+  if (firma) return (
+    <div className="zahlung-business min-h-screen antialiased" lang={englisch ? "en" : undefined}>
+      <GlassNav bereich="business" />
+      {children}
+      <PremiumFooter bereich="business" />
+      <style>{ZAHLUNG_STYLES}</style>
+    </div>
+  );
+  return (
+    <Dunkel seite="privatkunden" titel="Ihre Zahlung — FIAON" beschreibung="Ihre Zahlungsdaten bei FIAON.">
+      <div className={`antrag-dk ant zahlung-privat${bild ? " mit-bild" : ""}`}>
+        {bild && <LichtBild motiv="tuer" />}
+        {children}
+      </div>
+      <style>{ZAHLUNG_STYLES}</style>
+    </Dunkel>
+  );
+}
 type Worte = ZahlungWorte;
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -224,57 +252,33 @@ function TerminAngebot({ paymentReference, art }: { paymentReference: string; ar
   };
 
   // ── EINE FARBFAMILIE, EIN HAUPTKNOPF (02.09.2026, Justin) ──────────────
-  // Vorher stand der schnellste Weg in Smaragdgrün auf dem Navy-Glas — eine
-  // Fremdfarbe, die aus dem Blau-System ausbricht. Justin: „das Grün auf
-  // Dunkelblau gefällt mir nicht". Es gibt genau einen gefüllten Knopf; der
-  // Termin trägt nur eine ruhige Kante.
-  // 19.09.2026 (E-194): Die zweite Kachel „Sofort per Bank-App bezahlen" ist
-  // weg — sie lief über GoCardless, und die Zusammenarbeit ist beendet. Die
-  // Überweisung ist der eine Weg.
-  const knopfGefuellt = "inline-flex items-center justify-center w-full mt-3 rounded-xl text-[13px] font-bold text-white";
-  const stilGefuellt = { minHeight: 44, background: "linear-gradient(180deg,#3b82f6,#1d4ed8)", boxShadow: "0 8px 22px -10px rgba(29,78,216,.8)" };
-
-  const kachelFuehrend = {
-    border: "1px solid rgba(147,197,253,.55)",
-    background: "linear-gradient(160deg, rgba(37,99,235,.16), rgba(29,78,216,.06))",
-    boxShadow: "0 16px 40px -18px rgba(37,99,235,.65)",
-  };
-
+  // Vorher stand der schnellste Weg in Smaragdgrün auf dem Navy-Glas. Justin: „das Grün auf Dunkelblau gefällt mir nicht". Es gibt
+  // genau einen gefüllten Knopf; der Termin trägt nur eine ruhige Kante.
+  // 19.09.2026 (E-194): Die zweite Kachel „Sofort per Bank-App bezahlen" ist weg — sie lief über GoCardless, und die Zusammenarbeit
+  // ist beendet. Die Überweisung ist der eine Weg.
   const ueberweisungKachel = (
-    <button key="ueberweisung" type="button" onClick={zuDenZahlungsdaten}
-            className="sm:col-span-2 text-left p-4 rounded-2xl active:scale-[.99] transition-transform"
-            style={kachelFuehrend}>
-      <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: "#2563eb" }}>
-        Per Überweisung
-      </p>
-      <p className="text-[15px] font-bold text-slate-900 leading-tight">{art === "rate" ? "Rate jetzt überweisen — in einer Minute erledigt" : "Jetzt überweisen — Konto sofort aktiv"}</p>
-      <p className="text-[12.5px] text-slate-600 mt-1.5 leading-relaxed">
+    <button key="ueberweisung" type="button" onClick={zuDenZahlungsdaten} className="zl-weg text-left" data-haupt="">
+      <small>Per Überweisung</small>
+      <b>{art === "rate" ? "Rate jetzt überweisen – in einer Minute erledigt" : "Jetzt überweisen – Konto sofort aktiv"}</b>
+      <span>
         {art === "rate"
-          ? "Sobald die Überweisung eingeht, wird Ihre Rate automatisch verbucht. Tippen Sie hier — die Zahlungsdaten mit Ihrem Verwendungszweck springen Ihnen entgegen."
-          : "Nach Zahlungseingang wird Ihr Konto freigeschaltet. Tippen Sie hier — die Zahlungsdaten mit Ihrem Verwendungszweck springen Ihnen entgegen."}
-      </p>
-      <span className={knopfGefuellt} style={stilGefuellt}>
-        Zu den Zahlungsdaten
+          ? "Sobald die Überweisung eingeht, wird Ihre Rate automatisch verbucht. Tippen Sie hier – die Zahlungsdaten mit Ihrem Verwendungszweck springen Ihnen entgegen."
+          : "Nach Zahlungseingang wird Ihr Konto freigeschaltet. Tippen Sie hier – die Zahlungsdaten mit Ihrem Verwendungszweck springen Ihnen entgegen."}
       </span>
+      <i className="dk-knopf">Zu den Zahlungsdaten</i>
     </button>
   );
 
   return (
-    <div className="mb-6 grid sm:grid-cols-2 gap-3">
+    <div className="zl-wege">
       {ueberweisungKachel}
       {/* „Weg 2" hieß der Termin, solange es einen nummerierten Weg 1 gab. Den
           gibt es seit dem Umbau nicht mehr — die Nummer zeigte auf nichts. */}
-      {token && <div className="p-4 rounded-2xl border border-slate-200 bg-white">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Lieber erst sprechen</p>
-        <p className="text-[14px] font-bold text-slate-900 leading-tight">Wunschtermin buchen</p>
-        <p className="text-[12.5px] text-slate-600 mt-1.5 leading-relaxed">
-          Wählen Sie eine Zeit — Ihr persönlicher Ansprechpartner ruft an.
-        </p>
-        <a href={`/termin/${token}`}
-           className="inline-flex items-center justify-center w-full mt-3 rounded-xl text-[13px] font-bold text-slate-900 border border-slate-300 bg-white hover:bg-slate-50"
-           style={{ minHeight: 44 }}>
-          Termin wählen
-        </a>
+      {token && <div className="zl-weg">
+        <small>Lieber erst sprechen</small>
+        <b>Wunschtermin buchen</b>
+        <span>Wählen Sie eine Zeit – Ihr persönlicher Ansprechpartner ruft an.</span>
+        <a href={`/termin/${token}`} className="dk-knopf still">Termin wählen</a>
       </div>}
     </div>
   );
@@ -296,27 +300,15 @@ function zuDenZahlungsdatenScrollen() {
 function AuskunftKurzfassung({ sicht }: { sicht: AuskunftSicht }) {
   const t = ZAHLUNG_AUSKUNFT;
   return (
-    <div className="zahlung-auskunft-kurz mb-6 p-5 sm:p-6 rounded-2xl text-left"
-         style={{
-           border: "1px solid rgba(147,197,253,.55)",
-           background: "linear-gradient(160deg, rgba(37,99,235,.16), rgba(29,78,216,.06))",
-           boxShadow: "0 16px 40px -18px rgba(37,99,235,.65)",
-         }}>
-      <p className="text-[10px] font-bold uppercase tracking-wider mb-1.5" style={{ color: "#2563eb" }}>{t.kurzfassungTitel}</p>
-      <p className="text-[14px] sm:text-[15px] font-semibold text-slate-900 leading-relaxed">{t.kurzfassung(sicht)}</p>
-      <ol className="mt-4 space-y-3">
+    <div className="zahlung-auskunft-kurz zl-weg" data-haupt="">
+      <small>{t.kurzfassungTitel}</small>
+      <b>{t.kurzfassung(sicht)}</b>
+      <ol className="zl-schritte">
         {t.schritte(sicht).map((x, i) => (
-          <li key={x.titel} className="flex gap-3">
-            <span className="shrink-0 w-6 h-6 rounded-full bg-[#2563eb] text-white text-[12px] font-bold flex items-center justify-center">{i + 1}</span>
-            <span className="text-[13px] sm:text-[13.5px] text-slate-600 leading-relaxed"><b className="text-slate-900">{x.titel}</b> — {x.text}</span>
-          </li>
+          <li key={x.titel}><i aria-hidden="true">{i + 1}</i><span><b>{x.titel}</b> – {x.text}</span></li>
         ))}
       </ol>
-      <button type="button" onClick={zuDenZahlungsdatenScrollen}
-              className="inline-flex items-center justify-center w-full mt-4 rounded-xl text-[13px] font-bold text-white"
-              style={{ minHeight: 44, background: "linear-gradient(180deg,#3b82f6,#1d4ed8)", boxShadow: "0 8px 22px -10px rgba(29,78,216,.8)" }}>
-        {t.zuDenZahlungsdaten}
-      </button>
+      <button type="button" onClick={zuDenZahlungsdatenScrollen} className="dk-knopf">{t.zuDenZahlungsdaten}</button>
     </div>
   );
 }
@@ -333,46 +325,30 @@ function AuskunftDanke({ sicht, geladen, paketSchritt }: { sicht: AuskunftSicht;
   const t = ZAHLUNG_AUSKUNFT.danke;
   const weiter = paketSchritt ? t.weiter(sicht.art, paketSchritt) : null;
   return (
-    <div className="py-10 sm:py-14">
-      <div className="text-center">
-        <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12" /></svg>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight zahlung-shimmer-heading mb-4">{t.titel}</h1>
-        <p className="text-[15px] text-slate-600 leading-relaxed max-w-md mx-auto">{t.lead(sicht.art)}</p>
-      </div>
+    <div className="zl-danke">
+      <h1>{t.titel}</h1>
+      <p className="vor">{t.lead(sicht.art)}</p>
 
       {geladen && (
-        <div className="zahlung-auskunft-danke mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-left" style={{ animation: "zahlungFadeUp .4s ease" }}>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#2563eb] mb-3">{t.wasKommt}</p>
-          <ol className="space-y-3">
+        <div className="zahlung-auskunft-danke zl-teil">
+          <p className="ant-marke">{t.wasKommt}</p>
+          <ol className="zl-schritte">
             {t.schritte(sicht).map((x, i) => (
-              <li key={x.titel} className="flex gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-[#2563eb] text-white text-[12px] font-bold flex items-center justify-center">{i + 1}</span>
-                <span className="text-[13.5px] text-slate-600 leading-relaxed"><b className="text-slate-900">{x.titel}</b> — {x.text}</span>
-              </li>
+              <li key={x.titel}><i aria-hidden="true">{i + 1}</i><span><b>{x.titel}</b> – {x.text}</span></li>
             ))}
           </ol>
         </div>
       )}
 
       {geladen && weiter && (
-        <div className="zahlung-auskunft-weiter mt-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-5 sm:p-6 text-left" style={{ animation: "zahlungFadeUp .5s ease" }}>
-          <p className="text-[14px] font-bold text-slate-900 mb-1.5">{weiter.titel}</p>
-          <p className="text-[13px] text-slate-600 leading-relaxed">{weiter.text}</p>
-          {weiter.ziel && weiter.knopf && (
-            <a href={weiter.ziel}
-               className="inline-flex items-center justify-center mt-4 px-5 rounded-xl text-[13px] font-bold text-slate-900 border border-slate-300 bg-white hover:bg-slate-50"
-               style={{ minHeight: 44 }}>
-              {weiter.knopf}
-            </a>
-          )}
+        <div className="zahlung-auskunft-weiter zl-teil">
+          <h2>{weiter.titel}</h2>
+          <p>{weiter.text}</p>
+          {weiter.ziel && weiter.knopf && <a href={weiter.ziel} className="dk-knopf still">{weiter.knopf}</a>}
         </div>
       )}
 
-      <div className="mt-10">
-        <TrustBadges labels={ZAHLUNG_AUSKUNFT.badges} />
-      </div>
+      <div className="zl-siegel"><TrustBadges labels={ZAHLUNG_AUSKUNFT.badges} /></div>
     </div>
   );
 }
@@ -410,23 +386,31 @@ export function ZahlungDankePage() {
     ?? (auskunftAdresse ? { art: suche.get("typ") === "firma" ? "firma" : "privat", auskunfteien: null, beginnAb: null } : null);
   if (auskunft) {
     return (
-      <div className="antrag-dk dk min-h-screen antialiased">
-        <div className="dk-grund" aria-hidden="true"><span className="dk-nebel a" /><span className="dk-nebel b" /><span className="dk-nebel c" /></div>
-        <GlassNav />
-        <div className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16">
+      <Rahmen firma={false} bild>
+        <div className="dk-rahmen ant-rahmen">
           <AuskunftDanke sicht={auskunft} geladen={dankeGeladen}
                          paketSchritt={dankeOrder?.produkt === "auskunft" && dankeOrder.mitAbo === false ? (dankeOrder.paketSchritt ?? null) : null} />
         </div>
-        <PremiumFooter />
-        <style>{ZAHLUNG_STYLES}</style>
-      </div>
+      </Rahmen>
+    );
+  }
+  if (!firma) {
+    return (
+      <Rahmen firma={false} bild>
+        <div className="dk-rahmen ant-rahmen">
+          <div className="zl-danke">
+            <h1>Danke!</h1>
+            <p className="vor">Wir prüfen Ihren Zahlungseingang. Sobald er da ist – meist innerhalb von 24 Stunden – schalten wir Ihr Konto frei und Sie
+              bekommen eine E-Mail. Sie müssen nichts weiter tun.</p>
+            <div className="zl-siegel"><TrustBadges /></div>
+          </div>
+        </div>
+      </Rahmen>
     );
   }
   // 19.09.2026: Der Firmenauftrag steht hell im Rahmen von FIAON Global (siehe ZahlungPage).
   return (
-    <div className={firma ? "zahlung-business min-h-screen antialiased" : "antrag-dk dk min-h-screen antialiased"} lang={englisch ? "en" : undefined}>
-      {!firma && <div className="dk-grund" aria-hidden="true"><span className="dk-nebel a" /><span className="dk-nebel b" /><span className="dk-nebel c" /></div>}
-      <GlassNav bereich={firma ? "business" : undefined} />
+    <Rahmen firma englisch={englisch}>
       <div className="relative z-10 max-w-xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16">
         <div className="text-center py-16">
           <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
@@ -436,33 +420,19 @@ export function ZahlungDankePage() {
           <p className="text-[15px] text-slate-600 leading-relaxed max-w-md mx-auto">
             {englisch
               ? "We are checking for your payment. As soon as it has been recorded, your order begins: you will receive an email with your contact and the list of documents. There is nothing more you need to do."
-              : firma
-              ? "Wir prüfen Ihren Zahlungseingang. Sobald er gebucht ist, beginnt Ihr Auftrag: Sie erhalten eine E-Mail mit Ihrem Ansprechpartner und der Liste der Unterlagen. Sie müssen nichts weiter tun."
-              : <>Wir prüfen Ihren Zahlungseingang. Sobald er da ist – meist innerhalb von 24 Stunden – schalten wir Ihr
-                Konto frei und Sie bekommen eine E-Mail. Sie müssen nichts weiter tun.</>}
+              : "Wir prüfen Ihren Zahlungseingang. Sobald er gebucht ist, beginnt Ihr Auftrag: Sie erhalten eine E-Mail mit Ihrem Ansprechpartner und der Liste der Unterlagen. Sie müssen nichts weiter tun."}
           </p>
           <div className="mt-10">
             <TrustBadges w={englisch ? WORTE.en : WORTE.de} />
           </div>
         </div>
       </div>
-      <PremiumFooter bereich={firma ? "business" : undefined} />
-      <style>{ZAHLUNG_STYLES}</style>
-    </div>
+    </Rahmen>
   );
 }
 
-// Dezent animierter Gradient-Shimmer für Überschriften (edel, langsam).
-// prefers-reduced-motion → Animation aus, statischer Gradient bleibt.
-//
-// ── DER VERLAUF MUSS ZUR BÜHNE PASSEN (02.09.2026) ─────────────────────────
-// Er begann und endete auf #0f172a. Die Zahlungsseite steht aber auf der
-// dunklen Bühne mit dem Grund rgb(10,22,40) — praktisch dieselbe Farbe. Die
-// Enden der Überschrift waren damit unsichtbar: „Letzter Schritt: Konto
-// aktivieren" las sich als „Letzter Schritt: Konto", das letzte Wort löste
-// sich im Hintergrund auf, und weil der Verlauf wandert, wechselte auch noch,
-// welches Wort gerade verschwand. Betraf alle drei Überschriften der Seite.
-// Jetzt läuft er zwischen hellen Tönen — sichtbar bleibt er in jeder Phase.
+// Die Stile des Firmenauftrags (hell). Die private Seite steht in styles/antrag-haus.css; der wandernde Verlauf in den Überschriften und der
+// grüne Knopf mit Laufrahmen sind seit E-699 (01.01.2027) weg.
 const ZAHLUNG_STYLES = `
   /* Firmenauftrag (FIAON Global): hell, Kanzlei-Ton — die Farben wie client/src/styles/global.css */
   .zahlung-business{background:#f5f7fa;color:#0c1a2e;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
@@ -472,43 +442,13 @@ const ZAHLUNG_STYLES = `
   .zahlung-business .fiaon-btn-gradient{background:#12284a!important;box-shadow:0 10px 24px rgba(18,40,74,.18)!important;border-radius:10px!important}
   .zahlung-business .zahlung-claim-wrap{background:#12284a;animation:none;box-shadow:0 10px 24px rgba(18,40,74,.18);border-radius:12px;padding:0}
   .zahlung-business .zahlung-claim-btn{background:#12284a;animation:none;border-radius:12px}
-  .zahlung-business .zahlung-claim-btn:hover{background:#0b1c36;filter:none}
+  .zahlung-business .zahlung-claim-btn:hover{background:#0b1c36;transform:translateY(-2px)}
   .zahlung-business .text-\\[\\#2563eb\\]{color:#12284a}
   .zahlung-business .bg-\\[\\#2563eb\\]{background:#12284a}
 
   .zahlung-ziel-blitz { box-shadow: 0 0 0 4px rgba(37,99,235,.25), 0 18px 40px -18px rgba(37,99,235,.5) !important; transition: box-shadow .3s; }
 
-  .zahlung-shimmer-heading{
-    background:linear-gradient(110deg,#e2e8f0 0%,#93c5fd 30%,#ffffff 50%,#93c5fd 70%,#e2e8f0 100%);
-    background-size:220% auto;
-    -webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:transparent;
-    animation:zahlungShimmer 7s ease-in-out infinite;
-  }
-  @keyframes zahlungShimmer{0%{background-position:0% center}50%{background-position:100% center}100%{background-position:0% center}}
-  @media (prefers-reduced-motion: reduce){.zahlung-shimmer-heading{animation:none}}
   @keyframes zahlungFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-
-  /* Tracking-Button: animierter Farbverlaufs-Rahmen + glänzender Verlauf im Button */
-  .zahlung-claim-wrap{
-    position:relative;padding:3px;border-radius:9999px;
-    background:linear-gradient(115deg,#059669,#10b981,#3b82f6,#10b981,#059669);
-    background-size:300% 300%;
-    animation:zahlungClaimBorder 5s ease infinite;
-    box-shadow:0 12px 34px -8px rgba(16,185,129,.55);
-  }
-  @keyframes zahlungClaimBorder{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-  .zahlung-claim-btn{
-    background:linear-gradient(115deg,#047857,#059669,#10b981,#059669,#047857);
-    background-size:300% 300%;
-    animation:zahlungClaimBorder 5s ease infinite;
-  }
-  .zahlung-claim-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
-  @media (prefers-reduced-motion: reduce){
-    .zahlung-claim-wrap,.zahlung-claim-btn{animation:none}
-    .zahlung-claim-wrap{background:#059669}
-    .zahlung-claim-btn{background:linear-gradient(115deg,#047857,#10b981)}
-  }
 `;
 
 export default function ZahlungPage() {
@@ -537,7 +477,7 @@ export default function ZahlungPage() {
         if (res.ok && json?.ok) setOrder(json);
         else setError(json?.error || "Bestellung nicht gefunden");
       } catch {
-        setError("Verbindungsfehler — bitte Seite neu laden");
+        setError("Verbindungsfehler – bitte Seite neu laden");
       } finally {
         setLoading(false);
       }
@@ -643,11 +583,8 @@ export default function ZahlungPage() {
   const business = businessAdresse || !!order?.firmenauftrag;
 
   return (
-    <div className={business ? "zahlung-business min-h-screen antialiased" : "antrag-dk dk min-h-screen antialiased"} lang={englisch ? "en" : undefined}>
-      {!business && <div className="dk-grund" aria-hidden="true"><span className="dk-nebel a" /><span className="dk-nebel b" /><span className="dk-nebel c" /></div>}
-      <GlassNav bereich={business ? "business" : undefined} />
-
-      <div className="relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16">
+    <Rahmen firma={business} englisch={englisch}>
+      <div className={business ? "relative z-10 max-w-2xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16" : "dk-rahmen ant-rahmen"}>
         {loading && (
           <div className="flex flex-col items-center py-24">
             <div className="w-12 h-12 rounded-full border-[3px] border-transparent border-t-[#2563eb] animate-spin mb-4" />
@@ -689,7 +626,7 @@ export default function ZahlungPage() {
                 ? w.bezahltFirma(order.firmenName || "", order.packName || "")
                 : auskunft
                   ? ta.bezahlt(auskunft, order.firstName || "")
-                  : <>{order.firstName ? `${order.firstName}, Ihre` : "Ihre"} Zahlung ist bei uns eingegangen — Ihr Konto ist aktiv und Ihre Karte ist unterwegs.</>}
+                  : <>{order.firstName ? `${order.firstName}, Ihre` : "Ihre"} Zahlung ist bei uns eingegangen – Ihr Konto ist aktiv und Ihre Karte ist unterwegs.</>}
             </p>
           </div>
         )}
@@ -712,16 +649,16 @@ export default function ZahlungPage() {
         )}
 
         {!loading && order && order.status !== "paid" && !auskunftNichtOffen && (
-          <div style={{ animation: "zahlungFadeUp .4s ease" }}>
-            {/* 1. Headline mit dezentem Gradient-Shimmer */}
-            <div className="text-center mb-6">
+          <div className="zl" style={{ animation: "zahlungFadeUp .4s ease" }}>
+            {/* 1. Überschrift */}
+            <div className="zl-kopf text-center mb-6">
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight zahlung-shimmer-heading mb-3 leading-tight pb-1">
                 {order.art === "rate" ? `Ihre Monatsrate ${order.rateNr ?? ""} von ${order.ratenVon ?? 12}` : auskunft ? ta.titel(auskunft.art) : order.firmenauftrag ? w.titelFirma : "Letzter Schritt: Konto aktivieren"}
               </h1>
               {/* 2. Statuszeile */}
               <p className="text-[13px] sm:text-[14px] text-slate-500">
                 {order.art === "rate"
-                  ? <>Fällig am <b className="text-slate-900">{dueDateStr}</b> — Ihr Verwendungszweck: <b className="text-slate-900">{order.paymentReference}</b></>
+                  ? <>Fällig am <b className="text-slate-900">{dueDateStr}</b> – Ihr Verwendungszweck: <b className="text-slate-900">{order.paymentReference}</b></>
                   : auskunft
                     ? <>{ta.statusVor}<b className="text-slate-900">{betragText} €</b>{ta.statusNach}{order.dueDate ? <>{ta.statusFaellig}<b className="text-slate-900">{dueDateStr}</b>.</> : null}</>
                   : order.firmenauftrag
@@ -764,6 +701,7 @@ export default function ZahlungPage() {
                 Startgespräch der Privatkundenlinie an. Dort führt die Rechnung, und den Termin macht der
                 Ansprechpartner aus der Auftragsbestätigung. */}
             {/* E-243: Nicht bei der Auskunft — dort steht die Kurzfassung (kein Konto, kein Startgespräch). */}
+            <div className="zl-links">
             {order.auftrag && <><style>{AUFTRAG_CSS}</style><AuftragKopf a={order.auftrag} /></>}
             {!order.firmenauftrag && !auskunft && <TerminAngebot paymentReference={order.paymentReference} art={order.art} />}
             {auskunft && <AuskunftKurzfassung sicht={auskunft} />}
@@ -790,7 +728,7 @@ export default function ZahlungPage() {
             )}
 
             {/* 3. Erklär-Box: So bezahlen Sie – ganz einfach */}
-            <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-5 sm:p-6 mb-5">
+            <div className="zl-anleitung rounded-2xl border border-blue-100 bg-blue-50/60 p-5 sm:p-6 mb-5">
               <p className="text-[16px] sm:text-[17px] font-bold zahlung-shimmer-heading mb-4 inline-block">{order.art === "rate" ? "Rate überweisen – ganz einfach" : auskunft ? ta.boxTitel : order.firmenauftrag ? w.boxTitelFirma : <>Konto aktivieren &amp; Karte versenden – ganz einfach</>}</p>
 
               <p className="text-[12px] font-bold uppercase tracking-wider text-[#2563eb] mb-2.5">{auskunft ? ta.schnell : order.firmenauftrag ? w.schnellFirma : <>Empfohlen (schnell &amp; fehlerfrei)</>}</p>
@@ -819,6 +757,8 @@ export default function ZahlungPage() {
               </p>
             </div>
 
+            </div>
+            <div className="zl-rechts">
             {/* 4. HAUPT-BAUSTEIN: QR-Code (GiroCode) + "QR-Code speichern" */}
             <div id="zahlungsdaten" className="rounded-2xl border border-slate-200 bg-slate-50/60 p-6 sm:p-8 mb-5 text-center" style={{ scrollMarginTop: 96 }}>
               {/* Immer heller Hintergrund hinter dem QR (Scanbarkeit, auch Darkmode) */}
@@ -890,6 +830,8 @@ export default function ZahlungPage() {
               />
             </div>
 
+            </div>
+            <div className="zl-unten">
             {/* 6. IBAN-Herkunft-Hinweis */}
             <div className="rounded-xl bg-blue-50/70 border border-blue-100 p-4 sm:p-5 mb-4">
               <p className="text-[13px] text-slate-600 leading-relaxed">
@@ -906,7 +848,7 @@ export default function ZahlungPage() {
 
             {order.art === "rate" ? (
               <p className="text-center text-[13px] text-slate-500 mt-2 px-2">
-                Sobald Ihre Überweisung mit diesem Verwendungszweck eingeht, wird die Rate automatisch verbucht — Sie müssen nichts weiter tun.
+                Sobald Ihre Überweisung mit diesem Verwendungszweck eingeht, wird die Rate automatisch verbucht – Sie müssen nichts weiter tun.
               </p>
             ) : (<>
             {/* 8. Tracking-Button: Ich habe die Überweisung getätigt (präsent, animierter Rahmen) */}
@@ -933,13 +875,11 @@ export default function ZahlungPage() {
             </p>
             </>)}
             {order.auftrag && <div className="mt-8"><AuftragWeiter a={order.auftrag} /></div>}
+            </div>
           </div>
         )}
       </div>
 
-      <PremiumFooter bereich={business ? "business" : undefined} />
-
-      <style>{ZAHLUNG_STYLES}</style>
-    </div>
+    </Rahmen>
   );
 }

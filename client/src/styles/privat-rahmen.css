@@ -23,7 +23,7 @@ html.pri-dokument { scroll-padding-top: 84px; }
 .pri-kopf::before { content: ""; position: absolute; inset: 0; background: var(--k-grund); border-bottom: 1px solid var(--k-linie); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); opacity: 0; transition: opacity .28s; }
 .pri-kopf[data-fest]::before { opacity: 1; }
 .pri-kopf[data-weg]:not(:focus-within) { transform: translate3d(0, -101%, 0); }
-.pri-leiste { position: relative; display: flex; align-items: center; gap: 4px; max-width: calc(1200px + 2 * clamp(16px, 3vw, 32px)); height: 56px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px); }
+.pri-leiste { position: relative; display: flex; align-items: center; gap: 4px; max-width: calc(1200px + 2 * var(--g-rand, clamp(16px, 3vw, 32px))); height: 56px; margin: 0 auto; padding: 0 var(--g-rand, clamp(16px, 3vw, 32px)); }
 .pri-marke { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; color: var(--k-tinte); }
 .pri-marke svg { display: block; width: auto; height: 17px; }
 .pri-wege { display: none; }
@@ -55,7 +55,7 @@ html.pri-dokument { scroll-padding-top: 84px; }
 
 /* ── Das Menüblatt ────────────────────────────────────────────────────────── */
 .pri-menue { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: rgb(8 18 36 / .42); color: #3b4658; animation: pri-schleier .28s ease both; }
-.pri-menue-blatt { display: flex; flex-direction: column; height: 100%; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; padding: 64px clamp(16px, 3vw, 32px) 0; background: #f8faff; animation: pri-blatt .5s var(--pri-aus) both; }
+.pri-menue-blatt { display: flex; flex-direction: column; height: 100%; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; padding: 64px var(--g-rand, clamp(16px, 3vw, 32px)) 0; background: #f8faff; animation: pri-blatt .5s var(--pri-aus) both; }
 .pri-menue.geht { animation: pri-schleier .2s ease reverse both; }
 .pri-menue.geht .pri-menue-blatt { animation: pri-blatt .2s ease-in reverse both; }
 .pri-menue :where(h2, p, ul) { margin: 0; padding: 0; list-style: none; }
@@ -73,7 +73,7 @@ html.pri-dokument { scroll-padding-top: 84px; }
 .pri-menue section:not(.gross) ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; padding-top: 4px; }
 .pri-menue li a:hover b, .pri-menue li a[aria-current] b { color: #1d4ed8; }
 .pri-menue li { animation: pri-zeile .5s var(--pri-aus) calc(60ms + var(--n, 0) * 14ms) both; }
-.pri-menue-fuss { position: sticky; bottom: 0; display: grid; gap: 12px; margin: auto calc(-1 * clamp(16px, 3vw, 32px)) 0; padding: 14px clamp(16px, 3vw, 32px) max(16px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(18 40 74 / .12); background: #f8faff; }
+.pri-menue-fuss { position: sticky; bottom: 0; display: grid; gap: 12px; margin: auto calc(-1 * var(--g-rand, clamp(16px, 3vw, 32px))) 0; padding: 14px var(--g-rand, clamp(16px, 3vw, 32px)) max(16px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(18 40 74 / .12); background: #f8faff; }
 .pri-menue-fuss p { font: 400 13px/1.5 var(--pri-schrift); color: #5b6576; }
 .pri-menue-fuss div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pri-menue .pri-knopf { min-height: 48px; }
@@ -115,6 +115,8 @@ html.pri-dokument { scroll-padding-top: 84px; }
 
 /* ── Der Fuß ──────────────────────────────────────────────────────────────── */
 .pri-fuss { --gk-sans: var(--pri-schrift); }
+/* Logo, Inhalt und Fuß beginnen auf derselben Linie, auch am Telefon. */
+.pri-fuss .gf-rahmen { max-width: calc(1200px + 2 * var(--g-rand, clamp(16px, 3vw, 32px))); padding-inline: var(--g-rand, clamp(16px, 3vw, 32px)); }
 .pri-fuss h2.gf-titel { letter-spacing: 0; }
 .pri-fuss-marke { display: inline-flex; min-height: 44px; align-items: center; }
 .pri-fuss-marke svg { display: block; width: auto; height: 22px; }

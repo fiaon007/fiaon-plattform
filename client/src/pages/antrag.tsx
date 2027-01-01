@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from "react";
+import { cloneElement, isValidElement, useState, useEffect, useId, useLayoutEffect, useCallback, useMemo, useRef } from "react";
 import { Redirect } from "wouter";
 import { ERREICHBARKEIT_WERTE } from "@shared/fiaon-erreichbarkeit";
 import { EmailVorschlaege } from "@/components/EmailVorschlaege";
@@ -15,13 +15,14 @@ import { appViewport } from "@/lib/app-viewport";
 import { paketNameFuerDaten } from "@shared/fiaon-paketname";
 import { zustandFuerSchritt } from "@shared/fiaon-antrag-schritte";
 import { antragEreignis } from "@/lib/antrag-ereignis";
-import GlassNav from "@/components/GlassNav";
+import { Dunkel } from "@/components/site/DunkleBuehne";
 import "@/styles/dunkel.css";
 import "@/styles/antrag-dunkel.css";
+import "@/styles/antrag-haus.css";
 import { AntragStart } from "@/components/antrag/AntragStart";
 import { AdresseSuche } from "@/components/antrag/AdresseSuche";
 import { EmailBekannt } from "@/components/antrag/EmailBekannt";
-import PremiumFooter from "@/components/PremiumFooter";
+import { PaketKarte } from "@/components/site/privat/PaketKarte";
 import { checkPhone, dachPruefen } from "@/lib/phone";
 import {
   AUSKUNFT_BESCHAFFUNGSAUFTRAG_TEXT, AUSKUNFT_NUTZEN_SATZ_KARTE, auskunftLand, auskunftLeistung, type AuskunftArt,
@@ -32,7 +33,6 @@ import {
   buendelAnzeige, buendelArt, buendelHakenText, buendelPreisZeile, buendelTitel,
   type BuendelAnzeige, type BuendelZusatz,
 } from "@shared/fiaon-auskunft-buendel";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
 
 /**
  * Hart nach oben scrollen — umgeht das globale `html { scroll-behavior: smooth }`
@@ -190,7 +190,7 @@ function CountryDropdown({ value, onChange, error }: { value: string; onChange: 
   return (
     <div className="relative" ref={dropdownRef}>
       <div 
-        className={`w-full px-4 py-3 bg-white border rounded-xl text-left text-slate-900 font-inter cursor-pointer transition-all ${error ? "border-red-500" : "border-slate-200"}`}
+        className={`ant-wahl w-full px-4 py-3 bg-white border rounded-xl text-left text-slate-900 font-inter cursor-pointer transition-all ${error ? "border-red-500" : "border-slate-200"}`}
         onClick={() => setIsOpen(!isOpen)}
       >
         <div className="flex justify-between items-center">
@@ -201,7 +201,7 @@ function CountryDropdown({ value, onChange, error }: { value: string; onChange: 
         </div>
       </div>
       {isOpen && (
-        <ul className="absolute top-full left-0 w-full mt-2 bg-white/90 backdrop-blur-xl border border-slate-100 rounded-xl shadow-[0_20px_40px_-15px_rgba(15,23,42,0.1)] max-h-60 overflow-y-auto overflow-x-hidden z-50">
+        <ul className="ant-liste absolute top-full left-0 w-full mt-2 bg-white/90 backdrop-blur-xl border border-slate-100 rounded-xl shadow-[0_20px_40px_-15px_rgba(15,23,42,0.1)] max-h-60 overflow-y-auto overflow-x-hidden z-50">
           {COUNTRIES.map((country, index) => (
             country === "---" ? (
               <div key={index} className="h-px bg-slate-100 my-1 mx-2" />
@@ -223,11 +223,13 @@ function CountryDropdown({ value, onChange, error }: { value: string; onChange: 
 
 /* === PREMIUM INPUT COMPONENT === */
 function PremiumInput({ label, value, onChange, placeholder, isValid, error, className = "", ...rest }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; isValid?: boolean; error?: string; className?: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "placeholder" | "className">) {
+  const id = useId();
   return (
     <div className={`relative ${className}`}>
-      <label className="block text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-2">{label}</label>
+      <label htmlFor={id} className="block text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-2">{label}</label>
       <div className="relative">
         <input
+          id={id}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -251,6 +253,7 @@ function PremiumInput({ label, value, onChange, placeholder, isValid, error, cla
 function PremiumPhoneInput({ countryCode, phone, onCountryCodeChange, onPhoneChange, error }: { countryCode: string; phone: string; onCountryCodeChange: (v: string) => void; onPhoneChange: (v: string) => void; error?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const id = useId();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -278,8 +281,8 @@ function PremiumPhoneInput({ countryCode, phone, onCountryCodeChange, onPhoneCha
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <label className="block text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-2">Telefon</label>
-      <div className={`flex bg-slate-50/50 border border-slate-200 rounded-xl overflow-hidden transition-all duration-300 ease-in-out focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-300 ${error ? "border-red-500" : ""}`}>
+      <label htmlFor={id} className="block text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-2">Telefon</label>
+      <div className={`ant-tel flex bg-slate-50/50 border border-slate-200 rounded-xl overflow-hidden transition-all duration-300 ease-in-out focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-300 ${error ? "border-red-500" : ""}`}>
         <div className="relative flex items-center px-4 py-3 border-r border-slate-200 bg-slate-50/50 cursor-pointer w-24 shrink-0" onClick={() => setIsOpen(!isOpen)}>
           <span className="text-slate-900 font-medium text-base">{countryCode}</span>
           <svg className="w-4 h-4 text-slate-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -287,6 +290,7 @@ function PremiumPhoneInput({ countryCode, phone, onCountryCodeChange, onPhoneCha
           </svg>
         </div>
         <input
+          id={id}
           type="tel"
           value={phone}
           onChange={(e) => onPhoneChange(e.target.value)}
@@ -301,7 +305,7 @@ function PremiumPhoneInput({ countryCode, phone, onCountryCodeChange, onPhoneCha
         )}
       </div>
       {isOpen && (
-        <ul className="absolute top-full left-0 w-48 mt-2 bg-white/90 backdrop-blur-xl border border-slate-100 rounded-xl shadow-[0_20px_40px_-15px_rgba(15,23,42,0.1)] max-h-60 overflow-y-auto overflow-x-hidden z-50">
+        <ul className="ant-liste absolute top-full left-0 w-48 mt-2 bg-white/90 backdrop-blur-xl border border-slate-100 rounded-xl shadow-[0_20px_40px_-15px_rgba(15,23,42,0.1)] max-h-60 overflow-y-auto overflow-x-hidden z-50">
           {PHONE_CODES.map((item, index) => (
             <li 
               key={index}
@@ -331,7 +335,6 @@ function PremiumButton({ children, onClick, disabled = false, className = "" }: 
     >
       <span className="relative z-10">{children}</span>
       <svg className="relative z-10 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-      <span className="absolute inset-y-0 w-1/3 pointer-events-none" style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent)", animation: "startShimmer 3.2s ease-in-out infinite" }} />
     </button>
   );
 }
@@ -394,7 +397,7 @@ export function getPersistentRef(storageKey: string): string {
 export function clearPersistentRef(storageKey: string): void {
   try { sessionStorage.removeItem(storageKey); } catch {}
 }
-function eur(n: number) { return "€ " + n.toLocaleString("de-DE", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+function eur(n: number) { return "€\u00a0" + n.toLocaleString("de-DE", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
 
 async function track(event: string, data?: any, ref?: string) {
   try { await fetch("/api/fiaon/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event, data, ref, sessionId: sessionStorage.getItem("fiaon_sid") || "", page: location.pathname }) }); } catch {}
@@ -429,70 +432,12 @@ type MessOpt = { schritt?: string; detail?: string | number; ref?: string };
 /** Merker „der Weiter-Link war abgelaufen" über das Neuladen ohne ihn hinweg (E-283, höchstens 60 s alt). */
 const WEITER_ABGELAUFEN = "fiaon_weiter_abgelaufen";
 
-/* === LIVE CREDIT CARD — HYPER-REALISTIC DESIGN === */
-function LiveCard({ bg, name, lim, className = "", compact = false }: { bg: string; name: string; lim: string | null; className?: string; compact?: boolean }) {
-  const displayName = name || "MAX MUSTERMANN";
-  const nameLen = displayName.length;
-  const nameFontSize = useMemo(() => {
-    if (compact) return Math.max(7, Math.min(10, 120 / Math.max(nameLen, 1)));
-    return Math.max(8, Math.min(12, 160 / Math.max(nameLen, 1)));
-  }, [nameLen, compact]);
-
+/** Die Karte neben dem Formular: dieselbe Metallkarte wie auf /privatkunden, mit dem Namen, den der Mensch gerade eintippt. */
+function LiveCard({ art, name, lim }: { art: string; name: string; lim: string | null }) {
   return (
-    <div className={`w-full aspect-[1.586/1] rounded-xl relative overflow-hidden select-none transition-all duration-500 ${className}`} style={{ 
-      background: bg, 
-      boxShadow: compact 
-        ? "0 8px 24px -4px rgba(0,0,0,.2), 0 4px 12px -2px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(0,0,0,.1)" 
-        : "0 16px 48px -8px rgba(0,0,0,.25), 0 8px 24px -4px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.2), inset 0 -1px 0 rgba(0,0,0,.12)",
-      border: "1px solid rgba(255,255,255,.1)"
-    }}>
-      {/* Animated gradient overlay for premium look */}
-      <div className="absolute inset-0 opacity-30 pointer-events-none" style={{
-        background: "linear-gradient(135deg, rgba(255,255,255,0.2), rgba(37,99,235,0.1), rgba(147,197,253,0.15), rgba(37,99,235,0.08), rgba(255,255,255,0.2))",
-        backgroundSize: "300% 300%",
-        animation: "cardGradientAnim 6s ease-in-out infinite"
-      }} />
-      
-      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.25), transparent 60%)", mixBlendMode: "overlay" }} />
-      <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,.6) 40px, rgba(255,255,255,.6) 41px)" }} />
-
-      <div className={`absolute inset-0 flex flex-col justify-between z-10 ${compact ? "p-4" : "p-5"}`}>
-        <div className="flex justify-between items-start">
-          <div className={`rounded ${compact ? "w-9 h-6" : "w-11 h-7"}`} style={{ 
-            background: "linear-gradient(135deg,#d4af37,#f0d875,#c9a227)", 
-            boxShadow: "0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.4)" 
-          }}>
-            <div className="w-full h-full rounded opacity-25" style={{ background: "repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0,0,0,.2) 3px, rgba(0,0,0,.2) 4px)" }} />
-          </div>
-          <FiaonWortmarke className={compact ? "text-xs" : "text-sm"} farbe="rgba(255,255,255,.82)" />
-        </div>
-
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <div className={`${compact ? "text-xl" : "text-2xl"} font-bold tracking-tight`} style={{ 
-              color: "rgba(255,255,255,.95)", 
-              textShadow: "0 2px 8px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.2)",
-              letterSpacing: "0.02em"
-            }}>
-              {/* E-244: im Schritt „Vertrag" ohne Betrag (lim = null) — neben der Übersicht steht kein Limit. */}
-              {lim ? `${lim}€` : ""}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-between items-end">
-          <div className="min-w-0 flex-1">
-            <div className={`font-medium ${compact ? "text-[8px]" : "text-[9px]"} mb-0.5`} style={{ 
-              color: "rgba(255,255,255,.95)", 
-              textShadow: "0 1px 3px rgba(0,0,0,.3)",
-              letterSpacing: "0.05em",
-              fontSize: `${nameFontSize}px`
-            }}>
-              {displayName}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="ant-karte">
+      <PaketKarte art={art} inhaber={name || "MAX MUSTERMANN"} />
+      {lim && <p><small>Ziel-Rahmen</small><b>{lim} €</b></p>}
     </div>
   );
 }
@@ -506,35 +451,26 @@ const SCHRITT_NAMEN = ["Daten", "Finanzen", "Karte", "Vertrag", "Zugang"];
 function Progress({ step }: { step: number; total?: number }) {
   const sichtbar = SICHTBARER_SCHRITT[step] ?? 1;
   return (
-    <div className="mb-10">
-      <div className="flex gap-1.5 mb-3">
-        {SCHRITT_NAMEN.map((name, i) => {
-          const nr = i + 1;
-          return (
-            <div key={name} className="flex-1">
-              <div className="h-1.5 rounded-full relative overflow-hidden" style={{ background: nr <= sichtbar ? "rgba(37,99,235,.25)" : "rgba(255,255,255,.08)" }}>
-                {nr < sichtbar && <div className="absolute inset-0 rounded-full bg-[#2563eb]" />}
-                {nr === sichtbar && <div className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2563eb] to-[#288DFA]" style={{ animation: "shimmer 2s ease-in-out infinite", backgroundSize: "200% 100%" }} />}
-              </div>
-              <span className={`block mt-1.5 text-[10px] font-semibold uppercase tracking-[.12em] ${nr === sichtbar ? "text-[#1d4ed8]" : "text-gray-400"}`}>{name}</span>
-            </div>
-          );
-        })}
-      </div>
-      <div className="flex justify-between text-[11px] font-medium text-gray-400">
-        <span>Schritt {sichtbar} von 5</span>
-        <span>{Math.round((sichtbar / 5) * 100)} % geschafft</span>
-      </div>
+    <div className="ant-stand">
+      <ol>
+        {SCHRITT_NAMEN.map((name, i) => (
+          <li key={name} data-stand={i + 1 < sichtbar ? "fertig" : i + 1 === sichtbar ? "jetzt" : undefined} aria-current={i + 1 === sichtbar ? "step" : undefined}>{name}</li>
+        ))}
+      </ol>
+      <p><span>Schritt {sichtbar} von 5</span><span>{Math.round((sichtbar / 5) * 100)} % geschafft</span></p>
     </div>
   );
 }
 
 /* === FORM HELPERS === */
 function Field({ label, req, error, hint, children }: { label: string; req?: boolean; error?: string; hint?: string; children: React.ReactNode }) {
+  // Beschriftung und Feld gehören zusammen: ein Tipp auf das Wort springt ins Feld, Vorlese-Programme nennen den Namen.
+  const id = useId();
+  const einfach = isValidElement(children) && (children.type === Inp || children.type === Sel);
   return (
     <div className="mb-5">
-      <label className="flex justify-between text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">{label}{req && <span className="text-[#2563eb]">*</span>}</label>
-      {children}
+      <label htmlFor={einfach ? id : undefined} className="flex text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">{label}{req && <span className="text-[#2563eb]" aria-hidden="true">*</span>}</label>
+      {einfach ? cloneElement(children as React.ReactElement<{ id?: string }>, { id }) : children}
       {hint && !error && <p className="mt-1 text-[11px] text-gray-400">{hint}</p>}
       {error && <p className="mt-1.5 text-[11px] font-semibold text-red-500 bg-red-50/80 px-2.5 py-1 rounded-lg">{error}</p>}
     </div>
@@ -1332,29 +1268,24 @@ function AntragSeite() {
 
   // E-244: Im Schritt „Vertrag" (6) zeigt die Karte keinen Betrag — neben „Zahlungspflichtig annehmen" steht
   // kein Limit, das die Übersicht („über Rahmen entscheidet allein die Bank") widerlegen würde.
-  const sideCard = <LiveCard bg={pack?.bg || PACKS[1].bg} name={cardName} lim={step === 6 ? null : (pack?.lim || 5000).toLocaleString("de-DE")} />;
+  // E-244: Im Schritt „Vertrag“ steht neben der Übersicht kein Betrag; während und nach der Prüfung nennt ihn die Seite selbst.
+  const sideCard = <LiveCard art={pack?.key || "pro"} name={cardName} lim={step <= 3 ? (pack?.lim || 5000).toLocaleString("de-DE") : null} />;
+  // Vom ersten Feld bis zum Vertrag liegt die Karte an derselben Stelle (am Rechner rechts), auch während der Prüfung und danach.
+  const mitKarte = (inhalt: React.ReactNode) => <div className="ant-raster"><div className="min-w-0">{inhalt}</div><div className="ant-rechts"><div>{sideCard}</div></div></div>;
 
+  // E-699 (01.01.2027): Alle Schritte stehen in der Hülle der Privat-Seiten (#privatwelt): Kopf, Fuß, Maß und Farben kommen von dort,
+  // styles/antrag-haus.css legt das gemeinsame Maß über die alten Hilfsklassen. Logik, Felder und Wortlaut sind unverändert.
   return (
-    <div className="antrag-dk dk min-h-screen antialiased" style={{ fontFamily: "'Inter',-apple-system,sans-serif" }}>
-      {/* Nachtblau mit Lichtnebel — dieselbe Bühne wie die Website */}
-      <div className="dk-grund" aria-hidden="true"><span className="dk-nebel a" /><span className="dk-nebel b" /><span className="dk-nebel c" /></div>
-
-      <GlassNav activePage="privatkunden" />
-
-      {/* Dev Mode Button (hidden) */}
-      <button
-        onClick={devModeSkipToDashboard}
-        className="fixed bottom-2 right-2 w-6 h-6 text-[8px] text-slate-200 hover:text-slate-400 opacity-10 hover:opacity-30 transition-opacity z-50"
-        title="Dev Mode: Skip to Dashboard"
-      >
-        ⚡
-      </button>
+    <Dunkel seite="privatkunden" titel="Antrag stellen — FIAON" beschreibung="Ihr Antrag bei FIAON: Angaben, Prüfung, Vertrag.">
+    <div className={`antrag-dk${step === 0 ? "" : " ant"}`}>
+      {/* Nur beim Entwickeln: direkt in den Kundenbereich springen. Bis 01.01.2027 lag dieser Knopf fast unsichtbar auch auf der echten Seite. */}
+      {import.meta.env.DEV && <button type="button" onClick={devModeSkipToDashboard} className="fixed bottom-2 right-2 w-6 h-6 text-[8px] opacity-10 hover:opacity-30 z-50" title="Dev Mode: Skip to Dashboard">⚡</button>}
 
       {/* ── Main Content ── */}
       {step === 0 && (
         <AntragStart packs={PACKS} onWahl={(p) => { setPack(p as typeof PACKS[number]); up("wantedLimit", Math.min(d.wantedLimit, p.lim)); track("pack_select", { pack: p.key }, ref); messen("paket", { detail: p.key, schritt: altSchritt(0) }); setTimeout(() => goStep(1), 400); }} />
       )}
-      <div ref={topRef} className={`max-w-6xl mx-auto px-4 sm:px-5 pt-24 sm:pt-28 pb-8 sm:pb-12 relative z-10 overflow-x-hidden w-full ${step === 0 ? "hidden" : ""}`}>
+      <div ref={topRef} className={`dk-rahmen ant-rahmen${step === 0 ? " hidden" : ""}`}>
         {step > 0 && <Progress step={step} total={10} />}
 
         {/* === STEP 0: Paketauswahl === (seit 23.08.2026 in components/antrag/AntragStart.tsx — wird vor dem Container gerendert) */}
@@ -1362,9 +1293,9 @@ function AntragSeite() {
         {/* === STEPS 1-3 & 6: Form Steps === */}
         {[1, 2, 3, 6].includes(step) && (
           <div className="animate-[fadeInUp_.4s_ease] w-full">
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr,320px] gap-6 sm:gap-8 items-start w-full max-w-full">
+            <div className="ant-raster">
               {/* Left: Form */}
-              <div className="fiaon-glass-panel antrag-panel rounded-2xl p-4 sm:p-6 md:p-8 min-w-0 w-full">
+              <div className="antrag-panel min-w-0">
                 {/* Paket-Chip — Trigger für Paket-Wechsler (mobile + desktop) */}
                 {pack && (
                   <div className="flex justify-end mb-3 -mt-1">
@@ -1376,23 +1307,22 @@ function AntragSeite() {
                   </div>
                 )}
                 {step === 1 && <>
-                  <p className="text-[11px] font-semibold text-[#2563eb] uppercase tracking-[.2em] mb-2">Schritt 1 von 5</p>
                   <h2 className="text-xl sm:text-2xl font-semibold tracking-tight fiaon-gradient-text-animated mb-1">Persönliche Daten</h2>
                   <p className="text-[14px] text-gray-400 mb-6">Verschlüsselt übertragen und validiert.</p>
                   {wiederEinstieg === "fertig" && (
                     <div className="mb-5 px-4 py-3 rounded-xl text-[13px] font-semibold" style={{ background: "rgba(37,99,235,.07)", color: "#1d4ed8" }}>
-                      Willkommen zurück — Ihre Angaben sind noch da. Machen Sie einfach weiter.
+                      Willkommen zurück – Ihre Angaben sind noch da. Machen Sie einfach weiter.
                     </div>
                   )}
                   {wiederEinstieg === "abgelaufen" && (
                     <div className="mb-5 px-4 py-3 rounded-xl text-[13px] font-semibold" style={{ background: "rgba(217,119,6,.08)", color: "#b45309" }}>
-                      Der Link aus der E-Mail ist abgelaufen — kein Problem, der Antrag dauert nur wenige Minuten.
+                      Der Link aus der E-Mail ist abgelaufen – kein Problem, der Antrag dauert nur wenige Minuten.
                     </div>
                   )}
                   <div className="space-y-6">
                     {vorbelegt && (
                       <div className="rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-[13px] leading-snug text-[#1d4ed8]">
-                        Ihre Angaben aus Ihrer Anfrage sind schon eingetragen — bitte einmal kurz prüfen.
+                        Ihre Angaben aus Ihrer Anfrage sind schon eingetragen – bitte einmal kurz prüfen.
                       </div>
                     )}
                     {/* ── DIE E-MAIL ZUERST (E-023, 22.08.2026) ──────────────────
@@ -1463,7 +1393,6 @@ function AntragSeite() {
                 </>}
 
                 {step === 2 && <>
-                  <p className="text-[11px] font-semibold text-[#2563eb] uppercase tracking-[.2em] mb-2">Schritt 2 von 5</p>
                   <h2 className="text-xl sm:text-2xl font-semibold tracking-tight fiaon-gradient-text-animated mb-1">Beruf & Finanzen</h2>
                   <p className="text-[14px] text-gray-400 mb-6">Helfen bei der Limit-Berechnung.</p>
                   <Field label="Beschäftigungsstatus" req error={errors.employment}><Sel value={d.employment} onChange={(v: string) => up("employment", v)}><option value="">Wählen</option><option>Angestellt</option><option>Selbstständig</option><option>Freiberuflich</option><option>Beamter/in</option><option>Student/in</option><option>Rentner/in</option></Sel></Field>
@@ -1485,30 +1414,28 @@ function AntragSeite() {
                       <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-gray-400 pointer-events-none">/ Monat</span>
                     </div>
                     <input type="range" min={500} max={15000} step={100} value={d.income || 500} onChange={e => up("income", +e.target.value)} className="fiaon-range w-full cursor-pointer" />
-                    <div className="flex justify-between text-[10px] text-gray-400 font-mono mt-1"><span>€ 500</span><span>€ 15.000</span></div>
+                    <div className="flex justify-between text-[10px] text-gray-400 font-mono mt-1"><span>€&nbsp;500</span><span>€&nbsp;15.000</span></div>
                   </Field>
                   <Field label="Wohnsituation" req error={errors.housing}><Sel value={d.housing} onChange={(v: string) => up("housing", v)}><option value="">Wählen</option><option>Zur Miete</option><option>Eigentum</option><option>Bei Familie</option><option>Sonstiges</option></Sel></Field>
                 </>}
 
                 {step === 3 && <>
-                  <p className="text-[11px] font-semibold text-[#2563eb] uppercase tracking-[.2em] mb-2">Schritt 3 von 5</p>
                   <h2 className="text-xl sm:text-2xl font-semibold tracking-tight fiaon-gradient-text-animated mb-1">Karte konfigurieren</h2>
                   <p className="text-[14px] text-gray-400 mb-6">Wählen Sie Ihr Wunschlimit.</p>
                   <Field label="Wunsch-Kreditlimit" req>
                     <div className="flex items-center gap-3 mb-3">
-                      <span className="text-2xl font-semibold fiaon-gradient-text-animated">{d.wantedLimit > 0 ? eur(d.wantedLimit) : "—"}</span>
+                      <span className="ant-wert">{d.wantedLimit > 0 ? eur(d.wantedLimit) : "–"}</span>
                       <span className="text-[12px] text-gray-400">max. {eur(pack?.lim || 5000)}</span>
                       <button
                         type="button"
                         onClick={() => up("wantedLimit", pack?.lim || 5000)}
                         className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-blue-50 text-[#2563eb] hover:bg-blue-100 active:scale-95 transition-all border border-blue-100"
                       >
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 3h14M5 21h14M12 3v18"/></svg>
                         Max wählen
                       </button>
                     </div>
                     <input type="range" min={500} max={pack?.lim || 5000} step={500} value={d.wantedLimit || 500} onChange={e => up("wantedLimit", +e.target.value)} className="fiaon-range fiaon-range-prominent w-full cursor-pointer" />
-                    <div className="flex justify-between text-[10px] text-gray-400 font-mono mt-1"><span>€ 500</span><span>{eur(pack?.lim || 5000)}</span></div>
+                    <div className="flex justify-between text-[10px] text-gray-400 font-mono mt-1"><span>€&nbsp;500</span><span>{eur(pack?.lim || 5000)}</span></div>
                   </Field>
                   
                   {/* Upgrade — dezent immer sichtbar, am Limit betont (23.08.2026) */}
@@ -1536,7 +1463,6 @@ function AntragSeite() {
                 </>}
 
                 {step === 6 && <>
-                  <p className="text-[11px] font-semibold text-[#2563eb] uppercase tracking-[.2em] mb-2">Schritt 4 von 5</p>
                   <h2 className="text-xl sm:text-2xl font-semibold tracking-tight fiaon-gradient-text-animated mb-1">Vertrag annehmen</h2>
                   <p className="text-[14px] text-gray-400 mb-6">Prüfen Sie Ihre Angaben und die Bestellübersicht. Erst der Knopf unten schließt den Vertrag.</p>
                   {/* E-244: Die Angaben aus den Schritten 1–3 sichtbar und änderbar (§ 312i Abs. 1 Nr. 1 BGB, AGB § 3 Abs. 3). */}
@@ -1590,21 +1516,12 @@ function AntragSeite() {
               </div>
 
               {/* Right: Sidebar */}
-              <div className="hidden lg:block">
-                <div className="sticky top-20 space-y-5">
+              <div className="ant-rechts">
+                <div>
                   {sideCard}
-                  <div className="rounded-2xl fiaon-glass-panel p-6 space-y-4 relative overflow-hidden">
-                    {/* Animated gradient overlay */}
-                    <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
-                      <div className="absolute inset-0 opacity-20" style={{
-                        background: "linear-gradient(135deg, rgba(37,99,235,0.1), rgba(147,197,253,0.15), rgba(37,99,235,0.1))",
-                        backgroundSize: "200% 200%",
-                        animation: "limitGlow 6s ease-in-out infinite"
-                      }} />
-                    </div>
-                    
+                  <div className="ant-seite">
                     <div className="relative z-10">
-                      <p className="text-[11px] font-semibold text-[#2563eb] uppercase tracking-[.2em] mb-3">IHR PAKET</p>
+                      <p className="ant-marke">Ihr Paket</p>
                       <p className="text-[18px] font-semibold text-gray-900 mb-4 tracking-tight">{pack?.name}</p>
                       
                       <div className="space-y-3">
@@ -1643,7 +1560,7 @@ function AntragSeite() {
 
                       {/* Real-time data display */}
                       <div className="pt-4 mt-4 border-t border-white/40 space-y-2">
-                        <p className="text-[10px] font-semibold text-[#2563eb] uppercase tracking-[.15em] mb-3">Ihre Eingaben</p>
+                        <p className="ant-marke">Ihre Eingaben</p>
                         
                         {d.firstName && d.lastName && (
                           <div className="flex justify-between items-center py-1.5">
@@ -1714,14 +1631,14 @@ function AntragSeite() {
               </div>
 
               {/* Mobile card */}
-              <div className="lg:hidden">{sideCard}</div>
+              <div className="ant-karte-mobil">{sideCard}</div>
             </div>
           </div>
         )}
 
         {/* === STEP 4: Verification === */}
-        {step === 4 && (
-          <div className="animate-[fadeInUp_.6s_ease] antrag-pruefung px-2 sm:px-4 py-8 sm:py-14">
+        {step === 4 && mitKarte(
+          <div className="antrag-pruefung">
             {/* ══ DIE PRÜFUNG ALS BÜHNE (22.08.2026) ═════════════════════════
                 Vorher: ein Ring mit Prozentzahl und drei Kacheln. Jetzt eine
                 Glasbühne mit Tiefe, in der die Teilschritte nacheinander
@@ -1738,14 +1655,13 @@ function AntragSeite() {
                 { ab: 100, t: "Freigabe", s: "Ihr Programm steht" },
               ];
               return (
-                <div className="antrag-buehne mx-auto" style={{ maxWidth: 760 }}>
+                <div className="antrag-buehne">
                   <div className="antrag-glas">
                     <div className="antrag-ring" data-fertig={verifyDone ? "ja" : undefined}>
                       <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-                        <defs><linearGradient id="pr-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#288DFA" /><stop offset="1" stopColor="#1D4ED8" /></linearGradient></defs>
-                        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(29,78,216,.10)" strokeWidth="7" />
-                        <circle cx="60" cy="60" r="52" fill="none" stroke="url(#pr-g)" strokeWidth="7" strokeLinecap="round"
-                                strokeDasharray={`${2 * Math.PI * 52}`} strokeDashoffset={`${2 * Math.PI * 52 * (1 - pz / 100)}`}
+                        <circle cx="60" cy="60" r="59" fill="none" />
+                        <circle cx="60" cy="60" r="59" fill="none"
+                                strokeDasharray={`${2 * Math.PI * 59}`} strokeDashoffset={`${2 * Math.PI * 59 * (1 - pz / 100)}`}
                                 transform="rotate(-90 60 60)" style={{ transition: "stroke-dashoffset .35s ease-out" }} />
                       </svg>
                       <div className="antrag-ring-kern">
@@ -1755,7 +1671,7 @@ function AntragSeite() {
                       </div>
                     </div>
                     <h3 className="antrag-pruef-titel">{verifyDone ? "Prüfung abgeschlossen" : "Ihre Angaben werden geprüft"}</h3>
-                    <p className="antrag-pruef-text">{verifyDone ? "Ihre Angaben wurden geprüft. Gleich sehen Sie Ihren Rahmen." : "Identität, Auskunftei, Einkommen, Haushalt — Schritt für Schritt, in dieser Reihenfolge."}</p>
+                    <p className="antrag-pruef-text">{verifyDone ? "Ihre Angaben wurden geprüft. Gleich sehen Sie Ihren Rahmen." : "Identität, Auskunftei, Einkommen, Haushalt – Schritt für Schritt, in dieser Reihenfolge."}</p>
                     <ol className="antrag-teilschritte">
                       {teilschritte.map((x, i) => {
                         const zustand = pz >= x.ab ? "fertig" : pz >= x.ab - 16 ? "laeuft" : "wartet";
@@ -1768,9 +1684,8 @@ function AntragSeite() {
                         );
                       })}
                     </ol>
-                    {!verifyDone && <p className="antrag-pruef-fuss">Bitte haben Sie einen Moment Geduld — das dauert unter einer Minute.</p>}
+                    {!verifyDone && <p className="antrag-pruef-fuss">Bitte haben Sie einen Moment Geduld – das dauert unter einer Minute.</p>}
                   </div>
-                  <div className="antrag-buehne-schatten" aria-hidden="true" />
                 </div>
               );
             })()}
@@ -1779,47 +1694,31 @@ function AntragSeite() {
 
         {/* === STEP 5: Result === */}
         {step === 5 && (
-          <div className="animate-[fadeInUp_.6s_ease] text-center py-16 sm:py-24 px-4">
-            <div className="relative w-24 h-24 mx-auto mb-8">
-              <div className="absolute inset-0 rounded-full bg-[#2563eb] animate-[scaleIn_.6s_ease]" style={{ boxShadow: "0 0 60px rgba(37,99,235,.25)" }} />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" className="animate-[scaleIn_.8s_ease]"><polyline points="6 12 10 16 18 8"/></svg>
-              </div>
-            </div>
-            
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3 fiaon-gradient-text-animated">Herzlichen Glückwunsch</h2>
-            <p className="text-[15px] text-gray-500 mb-2">Ihre Prüfung war erfolgreich</p>
-            <p className="text-[14px] text-gray-400 mb-8">Ihr Ziel-Rahmen im Programm:</p>
-            
-            <div className="relative inline-block mb-10">
-              <div className="absolute inset-0 bg-[#2563eb] blur-3xl opacity-10" />
-              <p className="relative text-5xl sm:text-7xl font-bold tracking-tight fiaon-gradient-text-animated">{eur(approved)}</p>
-            </div>
-
-            <div className="max-w-sm mx-auto mb-10 p-5 rounded-2xl fiaon-glass-panel">
-              <p className="text-sm font-semibold text-gray-800 mb-1">Genehmigt mit {pack?.name}</p>
-              <p className="text-xs text-gray-500">Monatliche Gebühr: {eur(pack?.fee || 0)} · Maximales Limit: {eur(pack?.lim || 0)}</p>
-            </div>
+          <div className="ant-ergebnis">
+            {mitKarte(<>
+              <h2>Herzlichen Glückwunsch</h2>
+              <p className="vor">Ihre Prüfung war erfolgreich</p>
+              <p className="ziel">Ihr Ziel-Rahmen im Programm:</p>
+              <p className="zahl">{eur(approved)}</p>
+              <p className="klar"><b>Genehmigt mit {pack?.name}</b> Monatliche Gebühr: {eur(pack?.fee || 0)} · Maximales Limit: {eur(pack?.lim || 0)}</p>
+            </>)}
 
             {pack && <PaketAufstieg pakete={PACKS} aktuell={pack} onWechsel={(p) => aufstieg(p as typeof PACKS[0])} gewechseltZu={aufstiegZu} />}
 
-            <button onClick={() => goStep(6)} className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full fiaon-btn-gradient text-[14px] font-medium text-white transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_8px_24px_rgba(37,99,235,0.35)] w-full sm:w-auto" style={{ minHeight: 48 }}>
+            <button type="button" onClick={() => goStep(6)} className="dk-knopf">
               {/* E-244: bindet NICHT — erst Schritt 6 mit „Zahlungspflichtig annehmen" schließt den Vertrag. */}
               <span>Weiter zum Vertrag</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </button>
           </div>
         )}
 
         {/* === STEP 7: Processing === */}
-        {step === 7 && (
-          <div className="animate-[fadeInUp_.4s_ease] flex flex-col items-center text-center py-20 sm:py-28">
-            <div className="w-20 h-20 mb-8 relative">
-              <div className="absolute inset-0 rounded-full border-[2px] border-transparent border-t-[#2563eb] animate-spin" />
-              <div className="absolute inset-3 rounded-full border-[2px] border-transparent border-b-blue-300 animate-[spin_1.5s_linear_infinite_reverse]" />
-            </div>
-            <h3 className="text-xl font-semibold tracking-tight mb-2 fiaon-gradient-text-animated">Ihr Vertrag wird erstellt</h3>
-            <p className="text-[14px] text-gray-400">Wir bereiten alles für Sie vor.</p>
+        {step === 7 && mitKarte(
+          <div className="ant-warten" role="status">
+            <i aria-hidden="true" />
+            <h2>Ihr Vertrag wird erstellt</h2>
+            <p>Wir bereiten alles für Sie vor.</p>
           </div>
         )}
 
@@ -1827,87 +1726,37 @@ function AntragSeite() {
             Kein Passwort mehr hier, keine Zahlungsdaten hier: Der Kunde wird eingeloggt,
             sieht seinen Bereich (unscharf), legt dort das Passwort fest und wählt dann
             Zahlung oder Gespräch. Ein Weg, ein Knopf, zentriert. */}
-        {step === 8 && (
-          <div className="animate-[fadeInUp_.4s_ease] max-w-xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-16 text-center">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-5 sm:mb-6 rounded-full relative flex items-center justify-center">
-              <div className="absolute inset-[-2px] rounded-full animate-[spin_4s_linear_infinite]" style={{ background: "conic-gradient(#2563eb,#93c5fd,#2563eb)" }} />
-              <div className="w-[56px] h-[56px] sm:w-[72px] sm:h-[72px] rounded-full bg-white flex items-center justify-center relative z-10">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="1.5" className="sm:w-8 sm:h-8"><polyline points="6 12 10 16 18 8"/></svg>
-              </div>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight fiaon-gradient-text-animated mb-3 leading-tight">Vertrag angenommen</h2>
-            <p className="text-[14px] sm:text-[16px] text-gray-500 leading-relaxed max-w-md mx-auto">Ihr Bereich ist angelegt. Dort legen Sie Ihr Passwort fest und entscheiden, wie es weitergeht: jetzt aktivieren – oder zuerst mit einem Mitarbeiter sprechen.</p>
-            <p className="text-[12px] sm:text-[13px] text-gray-400 mt-2 break-words px-2">{d.firstName} {d.lastName} · {pack?.name?.replace(/\n/g, " ")} · Ref. {ref}</p>
-            <div className="mt-8 flex justify-center">
-              <button type="button" onClick={handleProceedToPayment} disabled={einrichtungLaeuft}
-                className="relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full fiaon-btn-gradient py-3.5 px-8 text-white font-medium text-[15px] shadow-xl shadow-blue-500/30 transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60"
-                style={{ minHeight: 46, minWidth: 300 }}>
-                <span className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent)", animation: "startShimmer 2.8s ease-in-out infinite" }} />
-                <span className="relative z-10">{einrichtungLaeuft ? "Ihr Bereich wird eingerichtet …" : "Weiter in meinen Bereich"}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="relative z-10"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-              </button>
-            </div>
-            {einrichtungFehler && <p className="mt-4 text-[13px] text-red-400">{einrichtungFehler}</p>}
-            <p className="text-center text-[12.5px] text-gray-400 mt-5">{pack ? `${pack.fee.toFixed(2).replace(".", ",")} € monatlich · 12 Monate · ` : ""}Zahlung und Termin wählen Sie im Bereich</p>
-            <div className="flex items-center justify-center gap-4 sm:gap-6 flex-wrap mt-8">
-              {["SSL-verschlüsselt", "SEPA-Überweisung", "Server in der EU"].map((t) => <span key={t} className="text-[11px] text-slate-400">{t}</span>)}
-            </div>
+        {step === 8 && mitKarte(
+          <div className="ant-ergebnis">
+            <h2>Vertrag angenommen</h2>
+            <p className="vor">Ihr Bereich ist angelegt. Dort legen Sie Ihr Passwort fest und entscheiden, wie es weitergeht: jetzt aktivieren – oder zuerst mit einem Mitarbeiter sprechen.</p>
+            <p className="klar">{d.firstName} {d.lastName} · {pack?.name?.replace(/\n/g, " ")} · <span className="whitespace-nowrap">Ref. {ref}</span></p>
+            <button type="button" onClick={handleProceedToPayment} disabled={einrichtungLaeuft} className="dk-knopf">
+              <span>{einrichtungLaeuft ? "Ihr Bereich wird eingerichtet …" : "Weiter in meinen Bereich"}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+            </button>
+            {einrichtungFehler && <p className="fehler" role="alert">{einrichtungFehler}</p>}
+            <p className="klar">{pack ? `${pack.fee.toFixed(2).replace(".", ",")} € monatlich · 12 Monate · ` : ""}Zahlung und Termin wählen Sie im Bereich</p>
+            <p className="klar">SSL-verschlüsselt · SEPA-Überweisung · Server in der EU</p>
             {/* E-244 NACHBESSERUNG: „Vertrag herunterladen" ist raus. Das PDF hinter /api/fiaon/contract/:ref
                 heißt „Kreditkartenvertrag", nennt eine 4-Wochen-Kündigung, Schriftform und „SCHUFA-Prüfung
                 durchgeführt" — es widerspricht der eben gezeigten Übersicht und AGB §§ 2/5/6 (§ 305c Abs. 2 BGB:
                 Unklarheiten gehen zulasten des Verwenders). Bis das PDF neu geschrieben ist: die AGB. */}
-            <a href="/agb" target="_blank" rel="noopener noreferrer" onClick={() => track("agb_nach_abschluss", { ref }, ref)} className="inline-block mt-6 text-[12px] text-slate-400 underline underline-offset-4">AGB ansehen</a>
+            <a href="/agb" target="_blank" rel="noopener noreferrer" onClick={() => track("agb_nach_abschluss", { ref }, ref)} className="agb">AGB ansehen</a>
           </div>
         )}
 
-        {step === 9 && (
-          <div className="animate-[fadeInUp_.4s_ease] max-w-md mx-auto py-12 sm:py-20">
-            <div className="text-center mb-12">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full relative flex items-center justify-center">
-                <div className="absolute inset-[-2px] rounded-full animate-[spin_4s_linear_infinite]" style={{ background: "conic-gradient(#2563eb,#93c5fd,#2563eb)" }} />
-                <div className="w-[72px] h-[72px] rounded-full bg-white flex items-center justify-center relative z-10">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="1.5"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-                </div>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight fiaon-gradient-text-animated mb-3">Passwort wählen</h2>
-              <p className="text-[15px] text-gray-500 mb-2 max-w-md mx-auto">Wählen Sie ein sicheres Passwort für Ihr FIAON Konto.</p>
-              <p className="text-[13px] text-gray-400">{d.firstName} {d.lastName} · {pack?.name} · Ref. {ref}</p>
-            </div>
+        {step === 9 && mitKarte(
+          <div className="ant-ergebnis">
+            <h2>Passwort wählen</h2>
+            <p className="vor">Wählen Sie ein sicheres Passwort für Ihr FIAON Konto.</p>
+            <p className="klar">{d.firstName} {d.lastName} · {pack?.name} · <span className="whitespace-nowrap">Ref. {ref}</span></p>
 
-            <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
-              <div>
-                <label className="flex justify-between text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                  Passwort
-                  <span className="text-[#2563eb]">*</span>
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setPasswordError(null); }}
-                  placeholder="Mindestens 8 Zeichen"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/10 outline-none transition-all text-[15px]"
-                />
-              </div>
+            <div className="ant-passwort">
+              <Field label="Passwort" req><Inp type="password" autoComplete="new-password" value={password} onChange={(v: string) => { setPassword(v); setPasswordError(null); }} placeholder="Mindestens 8 Zeichen" /></Field>
+              <Field label="Passwort bestätigen" req><Inp type="password" autoComplete="new-password" value={passwordConfirm} onChange={(v: string) => { setPasswordConfirm(v); setPasswordError(null); }} placeholder="Passwort wiederholen" /></Field>
 
-              <div>
-                <label className="flex justify-between text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                  Passwort bestätigen
-                  <span className="text-[#2563eb]">*</span>
-                </label>
-                <input
-                  type="password"
-                  value={passwordConfirm}
-                  onChange={(e) => { setPasswordConfirm(e.target.value); setPasswordError(null); }}
-                  placeholder="Passwort wiederholen"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/10 outline-none transition-all text-[15px]"
-                />
-              </div>
-
-              {passwordError && (
-                <div className="bg-red-50 border border-red-100 rounded-xl p-4 text-red-600 text-sm font-medium">
-                  {passwordError}
-                </div>
-              )}
+              {passwordError && <p className="fehler" role="alert">{passwordError}</p>}
 
               <button
                 onClick={async () => {
@@ -1958,123 +1807,52 @@ function AntragSeite() {
                     setPasswordError("Fehler beim Speichern des Passworts");
                   }
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-full fiaon-btn-gradient text-[15px] font-medium text-white transition-all duration-300 hover:shadow-[0_8px_24px_rgba(37,99,235,0.35)] hover:-translate-y-0.5"
-                style={{ minHeight: 46 }}
+                className="dk-knopf"
               >
                 <span>Konto erstellen</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
               </button>
             </div>
           </div>
         )}
-        <p className="text-[11px] text-gray-400 font-mono">Referenz: {ref}</p>
+        <p className="ant-ref">Referenz: {ref}</p>
       </div>
 
       {/* === Paket-Switcher Modal === */}
       {showPackSwitcher && (
-        <div
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4"
-          style={{ background: "rgba(15,23,42,0.55)", backdropFilter: "blur(6px)" }}
-          onClick={() => setShowPackSwitcher(false)}
-        >
-          <div
-            className="bg-white w-full sm:w-auto sm:max-w-3xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto animate-[fadeInUp_.3s_ease]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="sticky top-0 bg-white/95 backdrop-blur-xl border-b border-slate-100 px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between z-10">
+        <div className="ant-wechsel" onClick={() => setShowPackSwitcher(false)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="ant-wechsel-titel" onClick={(e) => e.stopPropagation()}>
+            <div className="kopf">
               <div>
-                <p className="text-[10px] uppercase tracking-[.2em] font-bold text-[#2563eb] mb-1">Paket wechseln</p>
-                <h3 className="text-lg sm:text-2xl font-black tracking-tight text-slate-900">Wählen Sie Ihr neues Paket</h3>
+                <p className="ant-marke">Paket wechseln</p>
+                <h3 id="ant-wechsel-titel">Wählen Sie Ihr neues Paket</h3>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowPackSwitcher(false)}
-                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-all flex-shrink-0"
-                aria-label="Schließen"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                  <line x1="18" y1="6" x2="6" y2="18"/>
-                  <line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
+              <button type="button" onClick={() => setShowPackSwitcher(false)} aria-label="Schließen">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
               </button>
             </div>
-
-            {/* Paket-Liste */}
-            <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              {PACKS.map((p) => {
+            <div className="liste">
+              {PACKS.map((p, i) => {
                 const isCurrent = pack?.key === p.key;
                 const currentIdx = pack ? PACKS.findIndex((x) => x.key === pack.key) : -1;
-                const thisIdx = PACKS.findIndex((x) => x.key === p.key);
-                const isUpgrade = currentIdx >= 0 && thisIdx > currentIdx;
+                const isUpgrade = currentIdx >= 0 && i > currentIdx;
                 return (
-                  <button
-                    key={p.key}
-                    type="button"
-                    onClick={() => !isCurrent && switchPack(p)}
-                    disabled={isCurrent}
-                    className={`relative text-left p-4 sm:p-5 rounded-2xl border-2 transition-all duration-200 ${
-                      isCurrent
-                        ? "border-[#2563eb] bg-blue-50/50 cursor-default"
-                        : "border-slate-200 bg-white hover:border-[#2563eb] hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
-                    }`}
-                  >
-                    {/* Status-Badge */}
-                    {isCurrent && (
-                      <span className="absolute top-3 right-3 text-[9px] font-bold uppercase tracking-wider text-[#2563eb] bg-white border border-blue-200 px-2 py-0.5 rounded-full">
-                        Aktuell
-                      </span>
-                    )}
-                    {!isCurrent && isUpgrade && (
-                      <span className="absolute top-3 right-3 text-[9px] font-bold uppercase tracking-wider text-white bg-gradient-to-r from-blue-600 to-blue-500 px-2 py-0.5 rounded-full shadow">
-                        Upgrade
-                      </span>
-                    )}
-
-                    <div className="mb-3">
-                      <p className="text-[14px] sm:text-[15px] font-bold text-slate-900 leading-tight">
-                        {p.name}
-                        <br />({p.sub})
-                      </p>
-                    </div>
-
-                    <div className="flex items-baseline gap-1 mb-3">
-                      <span className="text-2xl sm:text-3xl font-black text-slate-900">{p.fee.toFixed(2).replace(".", ",")}</span>
-                      <span className="text-[12px] text-slate-500 font-medium">€/Mt.</span>
-                    </div>
-
-                    <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-blue-600/70">Limit bis</span>
-                      <span className="text-[13px] font-black text-[#2563eb]">{p.lim.toLocaleString("de-DE")} €</span>
-                    </div>
-
-                    {!isCurrent && (
-                      <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
-                        <span className="text-[11px] text-slate-500 font-medium">
-                          {isUpgrade ? "Jetzt upgraden" : "Zu diesem Paket wechseln"}
-                        </span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                          <line x1="5" y1="12" x2="19" y2="12"/>
-                          <polyline points="12 5 19 12 12 19"/>
-                        </svg>
-                      </div>
-                    )}
+                  <button key={p.key} type="button" onClick={() => !isCurrent && switchPack(p)} disabled={isCurrent} data-jetzt={isCurrent || undefined}>
+                    <PaketKarte art={p.key} inhaber="Ihr Name" />
+                    <span className="text">
+                      <span className="name">{p.name} <i>({p.sub})</i></span>
+                      <span className="rahmen">Limit bis <b>{p.lim.toLocaleString("de-DE")} €</b></span>
+                      <span className="preis">{p.fee.toFixed(2).replace(".", ",")} €/Mt.</span>
+                      <span className="wahl">{isCurrent ? "Aktuell" : isUpgrade ? "Jetzt upgraden" : "Zu diesem Paket wechseln"}</span>
+                    </span>
                   </button>
                 );
               })}
             </div>
-
-            {/* Footer Info */}
-            <div className="px-5 sm:px-8 py-4 border-t border-slate-100 bg-slate-50/50">
-              <p className="text-[11px] text-slate-500 leading-relaxed">
-                Ihr Wunschlimit wird automatisch an das neue Paket angepasst. Eingaben bleiben erhalten.
-              </p>
-            </div>
+            <p className="fuss">Ihr Wunschlimit wird automatisch an das neue Paket angepasst. Eingaben bleiben erhalten.</p>
           </div>
         </div>
       )}
-
-      <PremiumFooter />
 
       <style>{`
         @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -2111,5 +1889,6 @@ function AntragSeite() {
         @keyframes scaleIn{0%{opacity:0;transform:scale(0.5)}100%{opacity:1;transform:scale(1)}}
       `}</style>
     </div>
+    </Dunkel>
   );
 }

@@ -273,7 +273,7 @@ export const SEITE: GlobalSeite = {
     ...AUFLOESEN_FRAGEN,
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/form-5472", "/business/wissen/registered-agent-adresse", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/nachteile-us-llc", "/business/wissen/bestehende-llc-pruefen"],
+  weiter: ["/business/wissen/form-5472", "/business/wissen/registered-agent-adresse", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/nachteile-us-llc", "/business/wissen/bestehende-llc-pruefen", "/business/wissen/handelsregister-usa"],
   quellen: [
     Q.floridaAufloesung,
     QUELLEN.fl0715,

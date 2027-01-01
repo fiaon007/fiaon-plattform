@@ -145,7 +145,7 @@ export const KAPITEL_4: KapitelInhalt = {
           { text: "„Alle machen das so.“", bewertung: "schlecht", begruendung: "Keine Erklärung, kein Respekt vor der Frage." },
         ] },
         { einwand: "„Ich habe den Eintrag doch längst bezahlt – warum steht er noch da?“", antworten: [
-          { text: "„Das ist meistens rechtens: Erledigte Forderungen bleiben drei Jahre taggenau ab Erledigung gespeichert. Seit 2024 gibt es aber die 100-Tage-Regel – wer in den ersten 100 Tagen nach der Meldung zahlt, ist nach 18 Monaten raus. Wir prüfen in Ihrer Datenkopie, welches Datum gemeldet wurde und ob es stimmt.“", bewertung: "gut", begruendung: "Die Regel korrekt, die Ausnahme genannt, der nächste Schritt konkret." },
+          { text: "„Das ist meistens rechtens: Erledigte Forderungen bleiben drei Jahre taggenau ab Erledigung gespeichert. Seit dem 1. Januar 2025 gibt es aber die 100-Tage-Regel – wer in den ersten 100 Tagen nach der Meldung zahlt, ist nach 18 Monaten raus. Wir prüfen in Ihrer Datenkopie, welches Datum gemeldet wurde und ob es stimmt.“", bewertung: "gut", begruendung: "Die Regel korrekt, die Ausnahme genannt, der nächste Schritt konkret." },
           { text: "„Das ist ein Fehler der SCHUFA, das lassen wir sofort löschen.“", bewertung: "schlecht", begruendung: "Falsch: Bezahlte Einträge bleiben regulär drei Jahre. Ein Versprechen, das scheitert." },
           { text: "„Das müssen wir uns ansehen.“", bewertung: "mittel", begruendung: "Nicht falsch, aber der Kunde lernt nichts. Die Regel gehört in den Satz." },
         ] },

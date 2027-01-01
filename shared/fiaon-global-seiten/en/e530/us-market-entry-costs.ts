@@ -220,7 +220,7 @@ export const SEITE: GlobalSeite = {
     { f: "Can I sell into the United States without forming a company there?", a: "Yes. With export, your company concludes the contracts with US customers itself; no formation or annual state fees arise in the United States. A state can still require you to collect its sales tax once your sales there exceed its threshold. To employ staff in the United States, you need a US company of your own, a branch of your company or a provider that employs them on your behalf (employer of record)." },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/us-market-entry", "/en/business/knowledge/subsidiary-or-branch", "/en/business/us-subsidiary", "/en/business/knowledge/us-llc-annual-costs"],
+  weiter: ["/en/business/knowledge/us-market-entry", "/en/business/knowledge/subsidiary-or-branch", "/en/business/us-subsidiary", "/en/business/knowledge/us-llc-annual-costs", "/en/business/knowledge/open-a-business-in-the-us"],
   quellen: [
     ...WERKZEUG.quellen,
     MKK_QUELLEN.blsService,

@@ -254,7 +254,7 @@ export const SEITE: GlobalSeite = {
     ...AUFLOESEN_FRAGEN_EN,
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-llc-disadvantages", "/en/business/knowledge/review-an-existing-us-llc"],
+  weiter: ["/en/business/knowledge/form-5472", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-llc-disadvantages", "/en/business/knowledge/review-an-existing-us-llc", "/en/business/knowledge/us-company-registers"],
   quellen: [
     Q.floridaAufloesung,
     QUELLEN.fl0715,

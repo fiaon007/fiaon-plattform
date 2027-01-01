@@ -5,6 +5,30 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-700 (Ratgeber, Teil 3): 30 Privat-Ratgeber gestärkt, Fristen richtiggestellt, vier Doppel zusammengelegt
+- **Ausfall 1 (falsche Angaben):** Viele Beiträge und Seiten schrieben, die 18-Monats-Frist der SCHUFA gelte „seit 2024“ und nur für neue Einträge, und die Sechs-Monats-Frist nach der Restschuldbefreiung komme vom Bundesgerichtshof. Richtig ist: seit dem 1. Januar 2025, auch für ältere Einträge, und der Europäische Gerichtshof hat am 7. Dezember 2023 entschieden. Auch „offene Forderungen haben keine Frist“ stimmte nicht (drei Jahre ab der Meldung, jede neue Meldung startet neu).
+- **Ausfall 2 (Rechner):** Der Fristen-Checker auf `/eintrag-verjaehrung` rechnete die 18 Monate ab der Meldung statt ab der Zahlung und nannte damit ein zu frühes Datum. Er fragt jetzt nach dem Datum der Zahlung.
+- **Ausfall 3 (neuer Score):** Mehrere Seiten sagten noch, Kreditanfragen drückten den Score. Seit März 2026 zählen sie nicht mehr; gezählt werden Anfragen für Girokonten, Kreditkarten und außerhalb der Banken. Berichtigt auf Deutsch und Englisch, im Glossar, in den Werkzeugen, im fertigen HTML und im Faktenblatt der Redaktion.
+- **Stärkung:** 30 Beiträge mit dem größten Suchinteresse beginnen mit der Antwort, haben ein eigenes Rechenbeispiel, amtliche Quellen mit Link und mindestens drei passende Links. Weitere Gesetzesstellen auf heutigem Stand (Basiskonto, Dispo-Kündigung, Stromsperre, Mietkaution).
+- **Doppel:** Vier Beiträge beantworteten dieselbe Frage wie ein stärkerer. Sie gehen ins Archiv (nichts gelöscht, `vorfassung` merkt sich den Weg zurück), ihre Adressen leiten per 301 weiter.
+- **Wo:** `server/lib/ratgeber-e700/staerkungen.ts`, `fiaon-ratgeber-korrekturen-daten.ts`, `fiaon-ratgeber-neufassungen.ts`, `shared/fiaon-ratgeber.ts`, `client/src/i18n/`. Prüfstände: `pruef-ratgeber-korrekturen.ts`, `pruef-ratgeber-neufassungen.ts`.
+
+## 01.01.2027 — E-700 (Ratgeber, Teil 2): Zwei neue Wissensseiten, „Handelsregister USA“ und „Geschäft in den USA eröffnen“
+- **Ausfall:** Zu „Handelsregister USA“ und „Geschäft in den USA eröffnen“ zeigte Google uns an, aber keine Seite beantwortete die Frage.
+- **Fix:** Zwei Seiten auf Deutsch und zwei auf Englisch, jede mit eigener Rechnung oder eigenem Ablauf und amtlichen Quellen. Die Registerseite nennt für alle 50 Staaten und Washington, D.C. die Behörde, den Link zur amtlichen Firmensuche und ob dort Inhaber stehen müssen.
+- **Neu im Baukasten:** Eine Tabellenzelle kann einen Link tragen, im Browser und im fertigen HTML für Google (`shared/fiaon-zellen-link.ts`).
+- **Netz:** 20 bestehende Seiten zeigen auf die neuen, dazu jede der 51 Staaten-Seiten auf die Registerseite. Suchbegriffe stehen in `SEITEN_SUCHBEGRIFFE`, damit die Redaktion kein Doppel schreibt.
+- **Wo:** `/business/wissen/handelsregister-usa`, `/business/wissen/geschaeft-in-den-usa-eroeffnen`, `/en/business/knowledge/us-company-registers`, `/en/business/knowledge/open-a-business-in-the-us`. Prüfstand: `scripts/pruef-us-register.ts`.
+
+## 01.01.2027 — E-700 (Ratgeber, Teil 1): Jeder Privat-Ratgeber bekommt echte Nachbarn, die Themenseiten zeigen auf sie
+- **Ausfall:** Google hat von 93 Privat-Ratgebern sechs aufgenommen, 66 kennt es gar nicht. Vier meldet es als Duplikat eines fünften.
+- **Ursache 1:** 75 der 93 Beiträge hatten genau einen internen Link, den von der Übersicht `/ratgeber`. Die Übersicht selbst hat Google nie geholt. Unter jedem Beitrag standen dieselben drei neuesten.
+- **Ursache 2 (Duplikate):** Google holte die vier am 16.11.2026. Damals sperrte `robots.txt` noch `/api/`, deshalb sah es beim Darstellen auf allen Seiten nur „Der Text wird geladen“. Die Sperre ist seit dem 25.11. weg; es fehlt nur ein neuer Abruf.
+- **Fix:** Ein Link-Netz. Jeder Beitrag zeigt sechs inhaltlich passende Nachbarn und wird von mindestens drei anderen verlinkt. 44 Themen- und Werkzeugseiten nennen sechs bis acht passende Ratgeber. Die Übersicht ist nach Themen gegliedert und zeigt alle Beiträge (vorher höchstens 100).
+- **Dazu:** Die Artikeldaten stehen im HTML der Seite, „Aktualisiert am“ steht im Text, die Vorschau nennt Erscheinen und letzte Änderung.
+- **Wo:** `shared/fiaon-ratgeber-netz.ts` (Regeln), `server/lib/fiaon-ratgeber-liste.ts` (Speicher, Kasten), `server/lib/fiaon-ratgeber-seo.ts`, `server/routes/fiaon-ratgeber.ts` (`?seite=`), `server/routes.ts`. Bausteine für die Seiten: `components/ratgeber/PassendeRatgeber.tsx`, `lib/ratgeber-vorab.ts` (eingebaut werden sie mit dem Umbau der Privat-Seiten, E-699).
+- **Abnahme:** `scripts/pruef-ratgeber-netz.ts` (949) grün, dazu alle 93 echten Beiträge gerechnet: jeder mit sechs Nachbarn, mindestens drei Links von Beiträgen und einem von einer Themenseite.
+
 ## 01.01.2027 — E-699 (Teil 1): Die Unterseiten von FIAON Global nach einem gemeinsamen Maß
 - **Warum:** Kunden sagen, die Website sehe nach KI aus (Justin, 01.01.: „wirklich jede Seite durchoptimieren“). Gemessen auf den Unterseiten: 24 bis 36 Schriftgrößen, 15 bis 26 Schatten, 9 bis 17 Rundungen und 30 bis 67 kleine Großbuchstaben-Zeilen je Seite. So etwas entsteht, wenn Stück für Stück ohne ein festes Maß gebaut wird.
 - **Neu:** EIN Maßblatt für rund 310 Adressen (Deutsch und Englisch), dasselbe Maß wie auf der feinen Startseite: acht Schriftgrößen, drei Schatten, drei Rundungen, ein Blau für Knöpfe, ein Raster. Aufbau und Inhalte sind geblieben.
@@ -15,7 +39,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Am Telefon:** Tabellen zeigen Name und Wert in einer Zeile, kurze Zahlentabellen bleiben Tabellen; lange Fragenlisten stehen am PC zweispaltig; die Seite „Fragen“ ist dadurch am PC nur halb so lang.
 - **Schrift und Satz:** „US-LLC“ und „60 %“ werden nie mehr getrennt, der lange Strich „—“ wird auf der Website zum kürzeren Gedankenstrich. Kein Inhalt, keine Zahl und keine Bedingung ist geändert; 33 Überschriften stehen jetzt ohne Strich. Verträge und Mails bleiben unberührt.
 - **Wo:** `client/src/styles/unterseiten-haus.css` (Maßblatt), `client/src/lib/feinstrich.ts` (Strich-Regel), `client/src/pages/site/global-seite.tsx`, `components/site/global-seite/` (`Nachtflug.tsx`, `Werkzeug.tsx`, `BlickPlatte.tsx`), `components/site/GlobalSchlagzeilen.tsx`, `styles/global-rahmen.css`, `styles/global-kopf.css`.
+- **Prüfstand:** `scripts/pruef-felder.ts` findet die Bilder der Leistungsseiten jetzt auch ohne den Vorschau-Ordner, der nicht im Repo liegt.
 - **Abnahme:** 16 Seitenarten am PC, Telefon, Tablet und auf 1920 px angesehen, keine Konsolenfehler; `pruef-global-seiten` (13.473), `pruef-auftakt` (5.529), `pruef-wortwand-de` (34.235), `pruef-verkaufsmotor` (572), `pruef-e530-a2-werkzeuge` (906) grün, alle übrigen wie vorher.
+
+## 01.01.2027 — E-698 (Startseite, Teil 1c): Kleine Texte besser lesbar, Kartenpunkte zurück, ruhiges Springen
+
+- **Ausfall:** In der feinen Vorschau waren vier kleine Zeilen auf farbigem Grund zu blass (Kontrast unter 4,5), die Ländercodes vor den Telefonnummern ebenso, und die Orte Wyoming und Florida hatten ihren Punkt auf der Karte verloren. Wer am Gerät „weniger Bewegung“ gewählt hat, dem glitt die Seite beim Springen trotzdem.
+- **Ursache:** Das Maßblatt nahm den Punkten ihren Rand mit dem Schatten weg und setzte die Ländercodes auf 72 % Deckkraft. Das Gleiten steht in `index.css` für alle Seiten.
+- **Fix:** Die Zeilen stehen eine Stufe dunkler, auf dem Schlussbild eine Stufe heller. Die Punkte sind wieder gezeichnet, der helle Saum ist eine Linie statt eines Schattens. Bei „weniger Bewegung“ springt die Seite direkt ans Ziel. Alles gilt nur in der feinen Fassung (`?ansicht=fein`).
+- **Wo:** `client/src/styles/startseite-haus.css`
+- **Abnahme:** Jeder Text gegen die Bildpunkte dahinter gemessen, 189 Tastatur-Stationen mit sichtbarer Markierung, normale Ansicht unverändert.
 
 ## 01.01.2027 — E-698 (Startseite, Teil 1b): Die feine Fassung der Startseite als Vorschau
 - **Warum:** Kunden sagen, die Startseite sehe nach KI aus (Justin, 01.01.). Gemessen: 58 Schriftgrößen, 56 Schatten, 26 Rundungen, 107 kleine Großbuchstaben-Zeilen. So etwas entsteht, wenn Stück für Stück ohne ein gemeinsames Maß gebaut wird.

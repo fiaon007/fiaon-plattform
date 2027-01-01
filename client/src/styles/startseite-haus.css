@@ -148,7 +148,11 @@
 #haus#haus :where(.fg-ticket-folie) { display: none; }
 /* Kreise zum Ankreuzen und Knöpfe auf Dunkel: eine echte Linie, kein Schattenring */
 #haus#haus :where(.vk-wahl-haken) { box-sizing: border-box; border: 1px solid rgb(255 255 255 / .45); }
-#haus#haus :where(.ue-punkt i) { border-color: #fff; }
+/* Die Orte der Karte: gezeichnet wie bisher, der helle Saum als Linie außen statt als Schatten */
+#haus#haus :where(.ue-punkt i) { width: 9px; height: 9px; border: 1px solid rgb(18 40 74 / .62); outline: 2px solid rgb(255 255 255 / .85); }
+#haus#haus :where(.ue-staat[data-ziel] .ue-punkt i) { border-color: var(--g-licht); }
+#haus#haus :where(.ue-staat[aria-pressed="true"] .ue-punkt i) { border-color: var(--g-licht); outline: 4px solid rgb(40 141 250 / .2); }
+#haus#haus :where(.ue-ort i) { outline: 2px solid rgb(255 255 255 / .9); }
 #haus#haus :where(.sz-profil, .sz-karte-bild, .fg-schluss-nachweis) { border-radius: var(--g-r-feld); }
 #haus#haus :where(.sz-profil-glyphe) { background: none; }
 #haus#haus :where(.sz-fortschritt, .sz-fortschritt i, .sn-sie, .sn-m-sie, .hb-c-etappen li) { border-radius: var(--g-r-pille); }
@@ -383,7 +387,8 @@
 /* Nummern: je eine Zeile am Telefon, nebeneinander in der Breite, nie ein Punkt am Zeilenende */
 #haus#haus :where(.hl-trenner) { display: none; }
 /* das Länderkürzel trägt seine Größe am Element selbst (HotlineNummern.tsx), darum hier mit Nachdruck */
-#haus#haus a[href^="tel:"] > span { font-size: inherit !important; letter-spacing: 0 !important; opacity: .72 !important; }
+#haus#haus :where(.fg-kal-direkt, .gf-kontakt) a[href^="tel:"] > span { font-size: inherit !important; letter-spacing: 0 !important; opacity: 1 !important; color: var(--g-leise); }
+#haus#haus .gf-kontakt a[href^="tel:"] > span { color: rgb(255 255 255 / .74); }
 #haus#haus :where(.fg-kal-direkt) { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: baseline; margin-top: auto; }
 #haus#haus :where(.fg-kal-direkt > .fg-kal-frage) { flex: 1 0 100%; }
 @media (min-width: 961px) {
@@ -416,6 +421,13 @@
   #haus#haus :where(.gf-oben) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--h-spalt); }
   #haus#haus :where(.gf-themen) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--h-spalt); }
 }
+
+/* Kleine Texte, die auf farbigem Grund zu blass waren (Kontrast unter 4,5): eine Stufe dunkler, auf dem Schlussbild eine Stufe heller. */
+#haus#haus :where(.ue-ort.ue-meer span, .fg-jb-so p, .sz-ki-satz) { color: var(--g-text); }
+#haus#haus :where(.fg-schluss-nachweis) { color: #d5e0f2; }
+
+/* Wer am Gerät „weniger Bewegung“ gewählt hat, springt ans Ziel; index.css ließ die Seite trotzdem gleiten. */
+@media (prefers-reduced-motion: reduce) { html:has(#haus) { scroll-behavior: auto; } }
 
 /* Kontrastmodus: Flächen ohne Farbe bekommen eine echte Linie */
 @media (forced-colors: active) {

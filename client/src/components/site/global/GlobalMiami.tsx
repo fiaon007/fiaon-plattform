@@ -10,6 +10,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { GlobalVipBuehne, GlobalVipTicket } from "@/components/site/GlobalVip";
 import { Haken } from "@/components/site/global/GlobalTafel";
+import MiamiBuehne from "@/components/site/global/miami/MiamiBuehne";
+import { useHaus } from "@/components/site/global/hausansicht";
 import { sauber } from "@/components/site/global/VerkaufSatz";
 import type { GlobalStartWoerter } from "@/i18n/global";
 
@@ -21,6 +23,8 @@ function Pfeil() {
 }
 
 export default function GlobalMiami({ w, onGespraech }: { w: GlobalStartWoerter["miami"]; onGespraech: () => void }) {
+  // Feine Fassung (E-698): Miami bei Nacht statt Punktwellen, neue Bordkarte.
+  if (useHaus()) return <section className="fg-sek fg-miami-sek" aria-label={w.titel}><div className="fg-rahmen"><MiamiBuehne w={w} onGespraech={onGespraech} pfeil={<Pfeil />} /></div></section>;
   return (
     <section className="fg-sek fg-miami-sek" aria-label={w.titel}>
       <div className="fg-rahmen">

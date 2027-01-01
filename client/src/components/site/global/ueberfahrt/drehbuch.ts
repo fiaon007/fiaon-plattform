@@ -117,6 +117,50 @@ export function heldDrehbuch(mobil: boolean, zeichen: number): DrehBaustein<Held
   return liste;
 }
 
+// ═══ Der Hero der feinen Startseite (E-698, 01.01.2027) ═════════════════════
+/**
+ * Derselbe Flug, lückenlos geschnitten: Im langen Drehbuch stand von 5,45 bis 6,50 s fast nichts zu sehen (das Licht war gelandet,
+ * die Urkunde noch nicht da). Hier wächst sie aus dem Landering. Funken, Küstenschimmer, Glanzzug, Siegelwelle und der Lichtzug über
+ * der Überschrift entfallen. Mit Tempo 0,9 ist der Hero nach ≈ 7,6 s fertig (Handy ≈ 6,8 s): länger als die 5,8 s, zu denen Justin am
+ * 01.12. „ruhig ein wenig länger“ sagte, kürzer als die 8,8 s danach. Länger oder kürzer heißt: nur TEMPO ändern.
+ */
+export const HELD_FEIN = { ...HELD, FERTIG: 6.8, ENDE: 8.9, KURZ_AB: 2.9, TIPP_S: 0.06, TEMPO: 0.9 } as const;
+/** Tempo der Uhr in der feinen Fassung (Drehbuch-Sekunden je Sekunde): Die Kurzfassung für Wiederkehrer läuft wie bisher. */
+export const heldTempoFein = (mobil: boolean, kurz: boolean): number => heldTempo(mobil, kurz) * (kurz ? 1 : HELD_FEIN.TEMPO);
+
+export function heldDrehbuchFein(mobil: boolean, zeichen: number): DrehBaustein<HeldZahl>[] {
+  const n = Math.max(1, zeichen), getippt = 5.25 + n * HELD_FEIN.TIPP_S, siegel = Math.max(6.12, getippt + 0.03);
+  const liste: DrehBaustein<HeldZahl>[] = [
+    // ── Frankfurt · München · Zürich ──
+    b("gitter", 0, 1.3, 1, "power1.out"), b("land", 0, 0.9, 1, "power1.out"), b("dachLinie", 0, 0.95, 1, "power2.out"), b("dach", 0.3, 0.7, 1, "power1.out"),
+    b("o0", 0.25, 0.5, 1, "power2.out"), b("o1", 0.37, 0.5, 1, "power2.out"), b("o2", 0.49, 0.5, 1, "power2.out"),
+    b("zu", 0.7, 0.65, 1, "power2.inOut"), b("licht", 1.2, 0.35, 1, "power2.out"),
+    // ── Über den Atlantik ──
+    b("k1", 1.35, 1.15, 1, "sine.inOut"), b("neig", 1.35, 1.15, 40, "sine.inOut"),
+    b("o0", 1.5, 0.35, 0, "power1.in"), b("o1", 1.5, 0.35, 0, "power1.in"), b("o2", 1.5, 0.35, 0, "power1.in"),
+    b("p", 1.45, 2.6, 1, "sine.inOut"), b("lot", 1.6, 0.6, 1, "power1.out"),
+    b("notiz", 1.8, 0.5, 1, "power1.out"), b("meer", 2.0, 0.8, 0.8, "power1.out"), b("dach", 2.2, 0.9, 0.55, "power1.inOut"),
+    // ── Delaware: Landung bei 4,05 ──
+    b("k2", 2.9, 1.6, 1, "kamera"), b("neig", 2.9, 1.6, 48, "kamera"), b("notiz", 2.9, 0.3, 0, "power1.in"),
+    b("st0", 3.75, 0.45, 1, "power2.out"), b("licht", 4.0, 0.5, 0, "power1.in"), b("lot", 4.0, 0.5, 0, "power1.in"),
+    b("ring", 4.05, 1.2, 0, "power2.out", 0.85), b("ringS", 4.05, 1.2, 2.4, "power2.out", 0.35),
+    b("st1", 4.05, 0.45, 1, "power2.out"), b("st2", 4.3, 0.45, 1, "power2.out"), b("schraffur", 4.45, 0.7, 1, "power2.out"),
+    // ── Eine Linie wächst aus dem Punkt, daraus richtet sich das Blatt auf ──
+    b("leitAuf", 4.2, 0.5, 1, "power2.inOut"),
+    b("uOp", 4.55, 0.3, 1, "power1.out"), b("uRx", 4.55, 1.2, 0, "power3.out", 48), b("uSc", 4.55, 1.2, 1, "power3.out"), b("uY", 4.55, 1.2, 0, "power3.out"),
+    b("tipp", 5.25, n * HELD_FEIN.TIPP_S, n, "linear"), b("caret", 5.25, 0, 1), b("caret", getippt + 0.2, 0.3, 0, "power1.out"),
+    // ── Das Siegel drückt sich ein, das Blatt gibt nach ──
+    b("sgO", siegel, 0.12, 1, "power1.out"), b("sgS", siegel, 0.26, 1, "power2.inOut", 1.28), b("sgR", siegel, 0.26, 0, "power2.inOut", -10),
+    b("uY", siegel + 0.24, 0.1, 1.6, "power1.inOut", 0), b("uY", siegel + 0.34, 0.16, 0, "power1.inOut"),
+    // ── Ruhe: einmal der Puls der Punkte, die man wählen kann ──
+    b("puls0", 7.6, 0.5, 1.6, "glas"), b("puls0", 8.1, 0.5, 1, "glas.zurueck"),
+    b("puls1", 7.72, 0.5, 1.6, "glas"), b("puls1", 8.22, 0.5, 1, "glas.zurueck"),
+    b("puls2", 7.84, 0.5, 1.6, "glas"), b("puls2", 8.34, 0.5, 1, "glas.zurueck"),
+  ];
+  if (!mobil) liste.push(b("schild", 4.5, 0.6, 1, "power1.out"));
+  return liste;
+}
+
 /**
  * Die Text-Spur (CSS-Animation, startet mit der Karte, sobald das Ladebild geht). Zeiten in Sekunden; der Hero setzt sie als
  * CSS-Variablen (--ue-t-…). Bei 1,30 s steht der zweite Knopf zu 89 % und der erste zu 93 % (Kurve glas) — die Knöpfe sind
@@ -163,6 +207,25 @@ export function wahlDrehbuch(p0: number, ziel: number, von: Record<"sch0" | "sch
   ];
 }
 export const WAHL_ENDE = WAHL.FLUG + WAHL.RING;
+/** Feine Fassung: kürzer. Die Schraffur wandert erst, wenn das Licht gleich landet, und dann wechseln auch die Worte der Urkunde (WORTE). */
+export const WAHL_FEIN = { FLUG: 0.9, LICHT_AUS: 0.35, RING: 0.9, LEIT: 0.4, SCHRAFFUR: 0.5, WORTE: 0.74 } as const;
+export const WAHL_FEIN_ENDE = WAHL_FEIN.FLUG + WAHL_FEIN.RING;
+export function wahlDrehbuchFein(p0: number, ziel: number, von: Record<"sch0" | "sch1" | "sch2", number>): DrehBaustein<WahlZahl>[] {
+  const f = WAHL_FEIN.FLUG, sch = f - 0.1;
+  const w = (zahl: WahlZahl, ab: number, dauer: number, nach: number, kurve?: DrehKurve, vonWert?: number): DrehBaustein<WahlZahl> => ({ zahl, ab, dauer, nach, kurve, von: vonWert });
+  return [
+    w("aktiv", 0, 0, 1, undefined, 0), w("p", 0, f, 1, "power2.inOut", p0),
+    w("licht", 0, 0, 1, undefined, 0), w("leit", 0, 0.16, 0, "power1.in", 1),
+    w("sch0", sch, WAHL_FEIN.SCHRAFFUR, ziel === 0 ? 1 : 0, "power2.out", von.sch0),
+    w("sch1", sch, WAHL_FEIN.SCHRAFFUR, ziel === 1 ? 1 : 0, "power2.out", von.sch1),
+    w("sch2", sch, WAHL_FEIN.SCHRAFFUR, ziel === 2 ? 1 : 0, "power2.out", von.sch2),
+    w("schild", 0, 0.16, 0, "power1.in", 1), w("schild", f + 0.1, 0.5, 1, "power1.out"),
+    w("licht", f, WAHL_FEIN.LICHT_AUS, 0, "power1.in"),
+    w("ring", f, WAHL_FEIN.RING, 0, "power2.out", 0.85), w("ringS", f, WAHL_FEIN.RING, 2.4, "power2.out", 0.35),
+    w("leit", f, WAHL_FEIN.LEIT, 1, "power2.inOut", 0),
+    w("aktiv", f + WAHL_FEIN.RING, 0, 0),
+  ];
+}
 
 // ═══ Der zweite Akt — die Urkunde wendet sich zum Mandat ════════════════════
 /** Zwei Stufen: ab ZEIGEN (12 % im Bild) erscheint die Urkunde und wartet bei WARTE, ab SCHWELLE (55 %) wendet sie sich. Drehung 1,60 s, Ziffern-Staffel 0,08 s (Analyse 3.7). */

@@ -19,6 +19,7 @@ import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSPrope
 import { ruhigGewuenscht } from "../bewegung";
 import { cssLinear, cssLinearMoeglich, power2In, power3Out } from "./kurven";
 import { Siegel } from "./Siegel";
+import { UrkundenRand } from "./UrkundenRand";
 import { guillochePfad } from "./urkunde-zeichnung";
 import "@/styles/global-ueberfahrt-schrift.css";
 import "@/styles/global-ueberfahrt-urkunde.css";
@@ -50,6 +51,8 @@ export interface UrkundeProps {
   rueckseite?: ReactNode;
   /** Guilloche zeigen. Standard: nur bei „gross“. */
   guilloche?: boolean;
+  /** Der gestochene Rand aus verwobenen Linien statt der zwei glatten (E-698, feine Startseite). Standard false. */
+  gestochen?: boolean;
   /** Siegel zeigen. Standard true. */
   siegel?: boolean;
   /** Wechsel von Staat, Titel und Feld weich blenden. Standard true (bei „weniger Bewegung“ immer sofort). */
@@ -138,8 +141,8 @@ export const Urkunde = forwardRef<HTMLDivElement, UrkundeProps>(function Urkunde
       <div className="ue-u-koerper" data-teil="koerper">
         <div ref={vorneRef} className="ue-u-seite ue-u-vorne" aria-hidden={!dekorativ && mitRueckseite && seite === "hinten" ? true : undefined}>
           {groesse === "klein" && <div className="ue-u-glas" />}
-          <div className="ue-u-rahmen" />
-          {(p.guilloche ?? groesse === "gross") && (
+          {p.gestochen ? <UrkundenRand gross={groesse === "gross"} /> : <div className="ue-u-rahmen" />}
+          {(p.guilloche ?? (groesse === "gross" && !p.gestochen)) && (
             <svg className="ue-u-guilloche" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
               <path d={guillochePfad()} />
             </svg>
@@ -171,6 +174,7 @@ export const Urkunde = forwardRef<HTMLDivElement, UrkundeProps>(function Urkunde
         </div>
         {mitRueckseite && (
           <div ref={hintenRef} className="ue-u-seite ue-u-hinten" aria-hidden={!dekorativ && seite !== "hinten" ? true : undefined}>
+            {p.gestochen && <UrkundenRand gross={groesse === "gross"} />}
             {p.rueckseite}
             <div className="ue-u-glanz" data-teil="glanz-hinten" />
           </div>

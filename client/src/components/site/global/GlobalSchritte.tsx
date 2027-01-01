@@ -43,7 +43,7 @@ import { SCHRITTE_KOPF, sechsSchritte, type SatzLand, type SatzSprache } from "@
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { useKinderEinmalSichtbar } from "@/components/site/global/VerkaufProdukt";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
-import { useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 import "@/styles/global-schritte-buehne.css";
@@ -72,6 +72,11 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
   const { schritte, zusatz } = useHaussatz(sechsSchritte(sprache, land));
   const [h2a, h2b] = zweiTeile(kopf.h2);
   const n = schritte.length;
+  /** Feine Fassung (E-698): Die Akte wächst. Jeder Schritt legt ein Blatt auf den Stapel, die früheren bleiben darunter liegen. */
+  const haus = useHaus();
+  // So viele gleich lange Wege hat die Bahn. Feine Fassung: je Blatt 36vh, das letzte nur 24vh (startseite-szenen.css rechnet dasselbe).
+  const teile = haus ? n - 1 / 3 : n;
+  const sprung = useRef(0);
   const ref = useRef<HTMLElement>(null);
   const reihe = useRef<HTMLElement>(null);
   const bahn = useRef<HTMLDivElement>(null);
@@ -112,16 +117,30 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     const b = buehneRef.current, sz = szene.current;
     if (!buehne || !b || !sz) return;
     // Gemessen wird der Kasten der Szene (so hoch wie der längste Schritt) — nicht scrollHeight, das verschobene Teile mitzählt.
-    const inhalt = sz.getBoundingClientRect().bottom - b.getBoundingClientRect().top;
+    const hoehe = () => sz.getBoundingClientRect().bottom - b.getBoundingClientRect().top;
+    const inhalt = hoehe();
+    // Feine Fassung: Die Bühne ist genau so hoch wie ihr Inhalt, sonst stand unter den Blättern leeres Papier. Die Schrift kommt nach, das Fenster
+    // ändert sich: Der Kasten der Szene meldet jede neue Höhe selbst (sie hängt nicht an der Höhe der Bühne, darum läuft nichts im Kreis).
+    let ro: ResizeObserver | null = null;
+    if (haus) {
+      const setzen = () => ref.current?.style.setProperty("--b-hoehe", `min(100svh - 116px, ${Math.ceil(hoehe()) + 2}px)`);
+      setzen();
+      if (typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(setzen); ro.observe(sz); }
+    }
     // Ohne Strecke keine Bühne: Kennt ein alter Browser das Maß der Bahn nicht, bliebe sonst Schritt 1 stehen.
     const strecke = (bahn.current?.offsetHeight ?? 0) - b.offsetHeight;
     if (inhalt > b.clientHeight + 1 || strecke < window.innerHeight) { passtNicht.current = `${window.innerWidth}x${window.innerHeight}`; setBuehne(false); }
-  }, [buehne, sprache, land]);
+    const sek = ref.current;
+    return () => { ro?.disconnect(); sek?.style.removeProperty("--b-hoehe"); };
+  }, [buehne, sprache, land, haus]);
 
   // 3) Der Lauf: Fortschritt und aktueller Schritt aus der Scroll-Lage — ein Lesevorgang je Bild.
   useEffect(() => {
     const sek = ref.current, b = bahn.current, st = buehneRef.current, sz = szene.current, ol = liste.current;
     if (!sek || !b || !st || !sz || !ol || ruhigGewuenscht()) return;
+    // Die zwei Linien bekommen ihren Stand selbst gesagt. Stand er am ganzen Abschnitt, rechnete der Browser bei jedem Bild den Stil aller 200 Elemente
+    // darin neu; auf langsamen Telefonen war das die halbe Zeit eines Bildes (E-698).
+    const reihenLinie = reihe.current?.querySelector("ol"), lauf = sz.querySelector<HTMLElement>(".vk-sechs-lauf");
     let bild = 0;
     const messen = () => {
       bild = 0;
@@ -130,20 +149,21 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
         const r = b.getBoundingClientRect();
         const weg = r.height - st.offsetHeight;
         const p = weg > 0 ? klemme((oben - r.top) / weg, 0, 1) : 0;
-        sek.style.setProperty("--f", String(n > 1 ? klemme((p * n - 0.5) / (n - 1), 0, 1) : 0));
-        setAktiv(r.top < window.innerHeight * 0.72 ? Math.min(n - 1, Math.floor(p * n)) : -1);
+        // Feine Fassung: Die Linie berührt den nächsten Kreis genau in dem Augenblick, in dem sein Blatt kommt (0,11 = halber Kreis).
+        reihenLinie?.style.setProperty("--f", String(n > 1 ? klemme((p * teile - (haus ? 0.11 : 0.5)) / (n - 1), 0, 1) : 0));
+        setAktiv(haus || r.top < window.innerHeight * 0.72 ? Math.min(n - 1, Math.floor(p * teile)) : -1);
         return;
       }
       // Liste: die Leselinie liegt etwas unter der Bildmitte; die blaue Linie reicht von der ersten Nummer bis dorthin.
       const linie = window.innerHeight * 0.58;
       const mitten = Array.from(ol.children, (li) => { const k = li.querySelector(".vk-sechs-punkt")?.getBoundingClientRect(); return k ? k.top + k.height / 2 : 0; });
       const y0 = mitten[0] ?? 0, yN = mitten[mitten.length - 1] ?? 0;
-      sz.style.setProperty("--lauf-oben", `${Math.round(y0 - sz.getBoundingClientRect().top)}px`);
-      sz.style.setProperty("--lauf-lang", `${Math.max(0, Math.round(yN - y0))}px`);
-      sz.style.setProperty("--lauf", String(yN > y0 ? klemme((linie - y0) / (yN - y0), 0, 1) : 0));
+      lauf?.style.setProperty("--lauf-oben", `${Math.round(y0 - sz.getBoundingClientRect().top)}px`);
+      lauf?.style.setProperty("--lauf-lang", `${Math.max(0, Math.round(yN - y0))}px`);
+      lauf?.style.setProperty("--lauf", String(yN > y0 ? klemme((linie - y0) / (yN - y0), 0, 1) : 0));
       let i = -1;
       for (let k = 0; k < mitten.length; k++) if (mitten[k] <= linie) i = k;
-      sek.style.setProperty("--f", String(n > 1 ? Math.max(0, i) / (n - 1) : 0));
+      reihenLinie?.style.setProperty("--f", String(n > 1 ? Math.max(0, i) / (n - 1) : 0));
       setAktiv(i);
     };
     const anstossen = () => { if (!bild) bild = requestAnimationFrame(messen); };
@@ -151,7 +171,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     window.addEventListener("scroll", anstossen, { passive: true });
     window.addEventListener("resize", anstossen);
     return () => { window.removeEventListener("scroll", anstossen); window.removeEventListener("resize", anstossen); if (bild) cancelAnimationFrame(bild); };
-  }, [buehne, n]);
+  }, [buehne, n, haus, teile]);
 
   /** Wohin die Seite scrollen muss, damit Schritt i (0 … n−1) auf der Bühne steht. */
   const buehnenLage = (i: number): number | null => {
@@ -159,7 +179,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     if (!b || !st) return null;
     const oben = parseFloat(getComputedStyle(st).top) || 0;
     const r = b.getBoundingClientRect();
-    return window.scrollY + r.top - oben + ((i + 0.5) / n) * (r.height - st.offsetHeight);
+    return window.scrollY + r.top - oben + ((i + (haus ? 0.4 : 0.5)) / teile) * (r.height - st.offsetHeight);
   };
 
   // 4) Wer mit einem Anker auf einen Schritt kommt (…#ablauf-schritt-3), landet auf der Bühne bei diesem Schritt.
@@ -178,7 +198,14 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     ev.preventDefault();
     const weich = ruhigGewuenscht() ? "auto" : "smooth";
     const top = buehne ? buehnenLage(i) : null;
-    if (top !== null) window.scrollTo({ top, behavior: weich });
+    const sek = ref.current;
+    if (top !== null && haus && sek) {
+      // Feine Fassung: Die Seite fährt nicht durch alle Blätter. Sie springt, und nur die Linie gleitet zum gewählten Kreis.
+      sek.setAttribute("data-sprung", "");
+      window.clearTimeout(sprung.current);
+      sprung.current = window.setTimeout(() => sek.removeAttribute("data-sprung"), 700);
+      window.scrollTo({ top, behavior: "instant" });
+    } else if (top !== null) window.scrollTo({ top, behavior: weich });
     else ziel.scrollIntoView({ behavior: weich, block: "start" });
     ziel.focus({ preventScroll: true });
   };
@@ -201,7 +228,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
             <ol>
               {schritte.map((s, i) => (
                 <li key={s.nr} value={s.nr} data-lage={lage(i)} style={{ ["--i" as string]: String(i) } as CSSProperties}>
-                  <a href={`#${anker(s.nr)}`} onClick={zumSchritt(i, s.nr)}>
+                  <a href={`#${anker(s.nr)}`} onClick={zumSchritt(i, s.nr)} aria-current={haus && buehne && i === aktiv ? "step" : undefined}>
                     <span className="vk-sechs-punkt" aria-hidden="true">{s.nr}</span>
                     <span className="vk-sechs-reihe-titel"><span className="vk-nur-sr">{kopf.spalten.schritt} {s.nr}: </span>{s.titel}</span>
                   </a>
@@ -226,12 +253,21 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
           {schritte.map((s, i) => {
             const auf = offen.includes(s.nr);
             const mehrId = `${id}-mehr-${s.nr}`;
+            // Auf dem Stapel steht der Satz zu Schritt 5 links beim Text: So sind alle sechs Blätter gleich groß.
+            const links = haus && buehne;
+            const folge = s.ausbleiben && (
+              <div className="vk-sechs-folge">
+                <h4>{s.ausbleiben.titel}</h4>
+                <p>{W(s.ausbleiben.text)}</p>
+              </div>
+            );
             return (
-              <li key={s.nr} value={s.nr} id={anker(s.nr)} tabIndex={-1} data-lage={lage(i)}>
+              <li key={s.nr} value={s.nr} id={anker(s.nr)} tabIndex={-1} data-lage={lage(i)} style={haus ? ({ ["--t" as string]: String(klemme(aktiv - i, 0, 4)) } as CSSProperties) : undefined}>
                 <span className="vk-sechs-punkt" aria-hidden="true">{s.nr}</span>
                 <div className="vk-sechs-was">
                   <h3><span className="vk-nur-sr">{kopf.spalten.schritt} {s.nr}: </span>{s.titel}</h3>
                   <p className="vk-sechs-satz">{W(s.satz)}</p>
+                  {links && folge}
                 </div>
                 <div className="vk-sechs-akte">
                   <dl className="vk-sechs-fest">
@@ -250,12 +286,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
                       </dl>
                     </div>
                   </div>
-                  {s.ausbleiben && (
-                    <div className="vk-sechs-folge">
-                      <h4>{s.ausbleiben.titel}</h4>
-                      <p>{W(s.ausbleiben.text)}</p>
-                    </div>
-                  )}
+                  {!links && folge}
                 </div>
               </li>
             );

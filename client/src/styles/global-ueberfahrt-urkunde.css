@@ -74,6 +74,9 @@
 }
 .ue-urkunde[data-wende] .ue-u-seite { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .ue-u-hinten { transform: rotateY(180deg); }
+/* Safari blendet die abgewandte Seite nur aus, wenn sie selbst eine 3D-Lage trägt. Ohne diese Zeile schien die Urkunde auf jedem
+   iPhone spiegelverkehrt durch das Mandat (echtes Safari-Fenster, 01.01.2027, E-698). */
+.ue-urkunde[data-wende] .ue-u-vorne { transform: rotateY(0deg); }
 
 /* ── Inhalt ───────────────────────────────────────────────────────────────── */
 .ue-u-rahmen { position: absolute; inset: .55em; border: 1px solid rgba(40, 141, 250, .2); border-radius: .7em; }

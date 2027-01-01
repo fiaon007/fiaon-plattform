@@ -107,7 +107,7 @@ for (const p of umgezogen) {
   ok(apiFehlt.length === 0, `${rel}: alle Server-Aufrufe noch da (${v.api.size})`, apiFehlt);
   ok(fehlt(v.ziele, n.ziele, l?.ziele).length === 0, `${rel}: alle Link-Ziele noch da (${v.ziele.size})`, fehlt(v.ziele, n.ziele, l?.ziele));
   const ersatz = HANDLER_ERSETZT[rel] ?? {};
-  const handlerFehlt = fehlt(v.handler, n.handler, l?.handler).filter((x) => !(x in ersatz && (ersatz[x] === "" || n.handler.has(ersatz[x]))));
+  const handlerFehlt = fehlt(v.handler, n.handler, l?.handler).filter((x) => !(x in ersatz && (ersatz[x] === "" || n.handler.has(ersatz[x]) || new RegExp(`\\bon[A-Z]\\w*=\\{\\s*${ersatz[x]}\\s*\\}`).test(jetzt))));
   ok(handlerFehlt.length === 0, `${rel}: alle Handler noch verdrahtet (${v.handler.size})`, handlerFehlt);
   ok(n.felder >= v.felder, `${rel}: Eingabefelder ${v.felder} → ${n.felder}`);
   // Räume: gar kein alert()/confirm(). Rahmen-Teile (z. B. shared.tsx mit dem Rückfall außerhalb der Hülle): nur kein NEUES.

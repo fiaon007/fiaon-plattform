@@ -2590,7 +2590,13 @@ for (const s of Object.values(SEO_SEITEN)) {
   s.schwester = en.pfad;
 }
 
-/** Die Schwesterseite in der Zielsprache — oder null, wenn es sie (noch) nicht gibt. */
+/**
+ * Die Schwesterseite in der Zielsprache — oder null, wenn es sie (noch) nicht gibt.
+ * E-700 Teil D (01.01.2027): Das ist die Fassung für den SERVER und die Prüfstände. Der Browser nimmt dieselbe Funktion aus
+ * shared/fiaon-seo-browser/schwester.ts (kleine, erzeugte Paartabelle) — wer sie von hier holt, lädt diese ganze Datei mit.
+ * Nach einer neuen Seite, einem neuen Sprachpaar oder einem geänderten Titel: node_modules/.bin/tsx scripts/seo-browser.ts
+ * (sonst wird scripts/pruef-seo-browser.ts rot).
+ */
 export function schwesterPfad(pfad: string, ziel: "de" | "en"): string | null {
   const s = seoSeite(pfad);
   if (s && (s.sprache ?? "de") === ziel) return s.pfad;

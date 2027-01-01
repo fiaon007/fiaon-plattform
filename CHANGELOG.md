@@ -5,6 +5,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 1a): Sechs kleine Fehler auf der Startseite behoben
+- **Ausfall, Karte „Von Europa nach Miami“:** „Sie, Ihr Wohnsitz“ stand über Afrika, der Satz zum Kapital lief quer durch beide Bögen, „Miami“ stand im Leuchtpunkt.
+- **Ursache:** Die drei Beschriftungen hingen am rechten Rand statt an ihren Orten auf der Karte.
+- **Fix:** „Sie“ steht über Europa, der Satz rechts neben den Bögen, „Miami“ neben dem Ring. Auf Englisch und auf kleinen Telefonen bricht der Text um, statt abgeschnitten zu werden.
+- **Ausfall, Überschriften:** Bei Buchstaben, die unter die Zeile reichen (das „g“ in „Ihr Erstgespräch.“), fehlte unten ein Stück. Bei den großen Ziffern 05 und 06 fehlte rechts ein Stück.
+- **Fix:** Die Farbe reicht jetzt bis unter die Buchstaben. Abstände und Höhen sind dabei auf den Pixel gleich geblieben.
+- **Ausfall, Telefon:** Die feste Leiste unten zeigte „Prüfung starten“ auch dann, wenn derselbe Knopf gerade im Abschnitt zu sehen war. Er stand zweimal übereinander.
+- **Fix:** Die Leiste tritt zurück, solange der Abschnitt seinen eigenen Knopf zeigt.
+- **Ausfall, Kopfleiste:** War sie beim Scrollen weggeschoben, blieb am oberen Rand ein blauer Fleck stehen (der Schatten des Knopfs). **Fix:** Der Schatten geht mit.
+- **Wo:** `GlobalBogen.tsx`, `pages/site/business.tsx` (Regel der Leiste), `styles/global-buehne.css`, `global-schritte-buehne.css`, `global-kopf.css`, `global.css` und die Kopf-Abstände in `global-apple.css`, `global-grafik.css`, `global-themen.css`, `global-ueberfahrt.css`.
+- **Abnahme:** 13 Seiten am PC und am Telefon, jedes sichtbare Textstück live gegen neu verglichen: überall gleich, nur die Beschriftung der Karte sitzt neu.
+
 ## 01.01.2027 — E-698: Die Jahreszahl in der Fußzeile stellt sich von selbst um
 - **Ausfall:** Unten in der Fußzeile der Privatkunden-Seiten, der Ratgeber, von „Über uns“ und der Rechtstexte stand am Neujahrstag noch „© 2026“. Auf den Seiten von FIAON Global stand schon 2027.
 - **Ursache:** In dieser Fußzeile war die Jahreszahl fest eingetippt. Die Fußzeile von FIAON Global rechnet sie aus.

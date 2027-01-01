@@ -137,7 +137,8 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   const [staat, setStaat] = useState<KartenStaat | null>(null);
   const [thema, setThema] = useState<string | null>(null);
   const [alleFragen, setAlleFragen] = useState(false);
-  // Klebeleiste am Handy: aus, solange Bühne, Honorarrechner, Kalender oder Schlussband im Bild stehen.
+  // Klebeleiste am Handy: aus, solange Bühne, Honorarrechner, Kalender oder Schlussband im Bild stehen — und solange ein Abschnitt
+  // seinen eigenen Knopf zeigt (E-698: „Prüfung starten“ stand sonst zweimal übereinander).
   const [leiste, setLeiste] = useState(false);
   const fragenRestRef = useRef<HTMLDivElement>(null);
   const glatt = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
@@ -159,7 +160,9 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
       const imBild = (r: DOMRect | null) => !!r && r.top < h * 0.85 && r.bottom > h * 0.15;
       const buehne = rahmen(".ue-held");
       const schluss = rahmen(".fg-schluss");
-      setLeiste(!(!buehne || buehne.bottom >= 80 || imBild(rahmen("#konfigurator")) || imBild(rahmen("#gespraech")) || (!!schluss && schluss.top < h)));
+      const eigener = Array.from(document.querySelectorAll(".vk-honorar .vk-knopf, .vk-honorar .fg-knopf, .fg-miami .fg-knopf, .fg-jb.band .fg-knopf, .fg-bogen-sek .fg-knopf"))
+        .some((k) => { const r = k.getBoundingClientRect(); return r.height > 0 && r.top < h - 8 && r.bottom > 64; });
+      setLeiste(!(!buehne || buehne.bottom >= 80 || imBild(rahmen("#konfigurator")) || imBild(rahmen("#gespraech")) || eigener || (!!schluss && schluss.top < h)));
     };
     const planen = () => { if (!bild) bild = requestAnimationFrame(messen); };
     messen();

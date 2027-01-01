@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-699 (Teil 3): Der neue Privat-Antrag im gemeinsamen Maß der Website
+- **Warum:** Der Antrag `/antrag-neu` hatte noch eigene Schriften, Verläufe, Milchglas und viele kleine Kästen. Am iPhone stand auf dem ersten Bild kein Namensfeld, weil Kopf und Karte die halbe Höhe brauchten.
+- **Was:** Eine Schrift in acht Größen, ein weißes Blatt mit genau einer Frage, Haarlinien statt Kästen, Blau nur für Anklickbares. Am Telefon reicht das Blatt bis an den Rand, und die Namensfelder stehen im ersten Bild. Überschriften und Einleitungen stehen sofort da, getippt wird nur noch die Prüfliste, die Urkunde und die Annahme. Die 3D-Karte, das Siegel, die PIN und die Unterschrift bleiben.
+- **Behoben:** Die Löschen-Taste der PIN saß links statt mittig · bei „Banking-App öffnen …“ fehlten die Nummern · die IBAN brach am Telefon um · „Ziel-Limit“ verdeckte den Paketnamen auf der Karte · das Siegel verdeckte Text · „AGB“ und „Datenschutz“ in der Bestellübersicht sahen nicht wie Links aus · abgeschnittene Namen an den Nachbarkarten · „Aa“ vergrößert jetzt wirklich jede Schrift · am Rechner läuft die Karte beim Scrollen mit (das war immer gedacht und hat nie funktioniert).
+- **Gleich geblieben:** Alle Texte, Felder, Schritte, Haken, Zustimmungen, Preise, Pflichtangaben und die Messung.
+- **Wo:** `client/src/pages/antrag-neu/` (Stilblatt neu, kleine Umbauten in den Schritten, `karte3d.ts`).
+- **Abnahme:** Am nachgestellten Server von Hand vom Namen bis zum Danke durchgespielt (Telefon 390 × 664 und Rechner), dazu 360, 820 und 1024 px. Kein Fehler, kein Querlauf. `tsc` 183 (Grundlinie).
+
 ## 01.01.2027 — E-700 (Nachtrag): „Weiterlesen“ unter den Privat-Seiten, und der Knopf im neuen Antrag ist wieder lesbar
 - **Warum:** 40 Privat-Seiten waren aus dem Inhalt anderer Seiten kaum verlinkt (weniger als drei Wege). Google findet und gewichtet solche Seiten schlecht.
 - **Was:** Jede Privat-Seite nennt jetzt verwandte Seiten, sichtbar als ruhige Reihe „Weiterlesen“ über dem Fuß, in der Sprache der Seite und mit kurzem Namen. Was die Seite oben schon verlinkt, steht dort nicht noch einmal. Rechtsseiten bleiben ohne Reihe. Dieselben Wege druckt der Server für Suchmaschinen.

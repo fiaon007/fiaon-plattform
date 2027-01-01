@@ -14,6 +14,8 @@ import { AGB_FASSUNG } from "@shared/fiaon-vertrag-paket";
 import { FIAON_FIRMA } from "@shared/fiaon-firma";
 import { BANK } from "@shared/fiaon-bank";
 import { KARTE_LINK_SATZ } from "@shared/fiaon-karten-weg";
+import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import { ueberschrift } from "@/lib/ueberschrift";
 import { BANK_SATZ, FUSS_SATZ, KNOPF_ZAHLUNGSPFLICHTIG, KUENDIGUNG_ZEILE } from "@/components/antrag/bestelluebersicht-daten";
 import { buildEpcQrPayload } from "@/lib/epc-qr";
 import { messungsDaten, metaEreignis, META_EREIGNIS } from "@/lib/werbung";
@@ -58,7 +60,7 @@ export function SchrittPruefung() {
       // Ellipse stünde hochkant).
       const cx0 = rad + 10, cy0 = ry + 10;
       const pfad = `M ${cx0} ${cy0 - ry} A ${rad} ${ry} 0 1 1 ${cx0} ${cy0 + ry} A ${rad} ${ry} 0 1 1 ${cx0} ${cy0 - ry}`;
-      o.innerHTML = `<svg width="${rad * 2 + 20}" height="${ry * 2 + 20}" viewBox="0 0 ${rad * 2 + 20} ${ry * 2 + 20}"><ellipse cx="${cx0}" cy="${cy0}" rx="${rad}" ry="${ry}" fill="none" stroke="rgba(29,78,216,.22)" stroke-width="1.2" stroke-dasharray="2 7"/><path class="an-ring" d="${pfad}" fill="none" stroke="#288DFA" stroke-width="2" stroke-linecap="round" style="transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1),opacity .6s"/></svg>`
+      o.innerHTML = `<svg width="${rad * 2 + 20}" height="${ry * 2 + 20}" viewBox="0 0 ${rad * 2 + 20} ${ry * 2 + 20}"><ellipse cx="${cx0}" cy="${cy0}" rx="${rad}" ry="${ry}" fill="none" stroke="rgba(29,78,216,.22)" stroke-width="1.2" stroke-dasharray="2 7"/><path class="an-ring" d="${pfad}" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" style="transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1),opacity .6s"/></svg>`
         + PUNKT_TITEL.map((t, i) => `<div class="an-orbit-kachel" data-i="${i}"><i></i>${t}</div>`).join("");
       const ringPfad = o.querySelector<SVGPathElement>(".an-ring");
       const umfang = ringPfad?.getTotalLength?.() || Math.PI * (3 * (rad + ry) - Math.sqrt((3 * rad + ry) * (rad + 3 * ry)));
@@ -204,6 +206,7 @@ export function SchrittErgebnis() {
       <div className="an-urkunde">
         <Guilloche />
         <Siegel an={siegel} />
+        <span className="an-urkunde-marke"><FiaonWortmarke /></span>
         <h2>Bestätigung Ihres Antrags</h2>
         {tippen ? <Tippbar text={text} klasse="an-amtlich" tag="p" ms={11} /> : <p className="an-amtlich" aria-hidden="true" style={{ visibility: "hidden" }}>{text}</p>}
       </div>
@@ -310,7 +313,7 @@ export function SchrittLimit() {
       <Titel text="Mit welchem Limit möchten Sie starten?" />
       <Lead>Ihr Start-Limit steht als Ihr Ziel in Ihrem Vertrag. Mit {P.name}.</Lead>
       <div className="an-zahl-gross" ref={zahl}>{euro(S.limit, false)}</div>
-      <p className="an-klein" style={{ margin: "-4px 0 0" }}>{BANK_SATZ}</p>
+      <p className="an-klein">{BANK_SATZ}</p>
       <div className="an-raster an-drei" role="radiogroup" data-feld="limitwahl" aria-label="Start-Limit">
         {P.limits.map((c, i) => (
           <button key={c} type="button" className="an-kachel an-limit-kachel" role="radio" aria-checked={S.limit === c} aria-pressed={S.limit === c}
@@ -334,10 +337,10 @@ export function SchrittLimit() {
       ) : null}
       <div className="an-feld">
         <span className="an-etikett">Wofür nutzen Sie die Karte? <span className="an-klein">· mehrere möglich</span></span>
-        <div className={`an-raster an-drei${f.bei("zweck") ? " an-fehlt" : ""}`} data-feld="zweck">
+        <div className={`an-raster${f.bei("zweck") ? " an-fehlt" : ""}`} data-feld="zweck">
           {(Object.keys(ZWECK_TEXT) as Zweck[]).map((k) => (
             <button key={k} type="button" className="an-kachel" aria-pressed={S.zweck.includes(k)} onClick={() => zweck(k)}>
-              <Ico name={k} /><span className="an-haken-k" /><span>{ZWECK_TEXT[k]}</span>
+              <span>{ZWECK_TEXT[k]}</span><span className="an-haken-k" />
             </button>
           ))}
         </div>
@@ -426,8 +429,8 @@ function Unterschriftsfeld({ onAenderung, getippterName, sperren, handy }: { onA
     const schrift = (t: string) => {
       let fs = Math.round(h * 0.26);
       c.font = `500 ${fs}px "Dancing Script", cursive`;
-      while (c.measureText(t).width > w - 52 && fs > 16) { fs -= 2; c.font = `500 ${fs}px "Dancing Script", cursive`; }
-      c.fillText(t, 26, h - 44);
+      while (c.measureText(t).width > w - 68 && fs > 16) { fs -= 2; c.font = `500 ${fs}px "Dancing Script", cursive`; }
+      c.fillText(t, 42, h - 44);
     };
     if (s.text) schrift(s.text);
     // Im Namens-Modus steht der Name blass vor — so sieht man vorher, was ein Tipp einsetzt (nie im Bild, das gespeichert wird).
@@ -675,8 +678,8 @@ export function SchrittUnterschrift() {
             bleiben sichtbar direkt über dem Knopf; nur Anbieter und Ziel-Limit stehen unter „Weitere Angaben“. */}
         <h3>Ihre Bestellung</h3>
         <Zeile a="Paket" b={P.name} />
-        <div className="an-zeile"><span>Leistung</span><span style={{ textAlign: "left", maxWidth: "68%" }}>{P.zeile} {BANK_SATZ}</span></div>
-        <div className="an-zeile"><span>Monatsentgelt</span><span>{euro(r)} im Monat<small style={{ display: "block", color: "var(--tinte-2)", fontSize: ".8125rem" }}>12 Monate Mindestlaufzeit · zusammen {euro(r * 12)}</small></span></div>
+        <div className="an-zeile"><span>Leistung</span><span>{P.zeile} {BANK_SATZ}</span></div>
+        <div className="an-zeile"><span>Monatsentgelt</span><span>{euro(r)} im Monat<small>12 Monate Mindestlaufzeit · zusammen {euro(r * 12)}</small></span></div>
         <Zeile a="Laufzeit" b="12 Monate, danach monatlich kündbar" />
         <Zeile a="Erste Rate" b={`per Überweisung, bitte bis ${datum(faelligBis)}`} />
         <p className="an-bank">Kündigung: {KUENDIGUNG_ZEILE}</p>
@@ -686,7 +689,7 @@ export function SchrittUnterschrift() {
           <Zeile a="Ziel-Limit" b={`${euro(S.limit, false)} (Ihre Angabe)`} />
         </Akk>
         <p className="an-bank">
-          <a href="/agb" target="_blank" rel="noopener">AGB</a> · <button type="button" className="an-knopf an-text an-link" style={{ fontSize: "inherit", minHeight: 0 }} onClick={() => oeffneSheet(<VertragSheet fokus="widerruf" />)}>Widerrufsbelehrung</button> · <button type="button" className="an-knopf an-text an-link" style={{ fontSize: "inherit", minHeight: 0 }} onClick={() => { ereignis("vertrag_gelesen", { schritt: "unterschrift", detail: "ganz" }); oeffneSheet(<VertragSheet />); }}>Vertrag ansehen</button> · <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a>
+          <a href="/agb" target="_blank" rel="noopener">AGB</a>{"\u00a0"}· <button type="button" className="an-knopf an-text an-link" style={{ fontSize: "inherit", minHeight: 0 }} onClick={() => oeffneSheet(<VertragSheet fokus="widerruf" />)}>Widerrufsbelehrung</button>{"\u00a0"}· <button type="button" className="an-knopf an-text an-link" style={{ fontSize: "inherit", minHeight: 0 }} onClick={() => { ereignis("vertrag_gelesen", { schritt: "unterschrift", detail: "ganz" }); oeffneSheet(<VertragSheet />); }}>Vertrag ansehen</button>{"\u00a0"}· <a href="/datenschutz" target="_blank" rel="noopener">Datenschutz</a>
         </p>
       </div>
       {/* Wortgleich mit antragNeuHakenKombi() — so steht der Satz im Nachweis. */}
@@ -694,7 +697,7 @@ export function SchrittUnterschrift() {
         {ANTRAG_NEU_HAKEN_KOMBI_VOR} <a href="/agb" target="_blank" rel="noopener">AGB (Fassung vom {agb})</a> {ANTRAG_NEU_HAKEN_KOMBI_NACH}
       </Haken>
       <Haken id="an-ag4" an={S.ag4} onClick={() => setze({ ag4: !S.ag4 })}>{ANTRAG_NEU_SOFORT_TEXT}</Haken>
-      <p className="an-klein" style={{ margin: "-4px 0 0 36px" }}>{ANTRAG_NEU_SOFORT_OHNE}</p>
+      <p className="an-klein an-unter-haken">{ANTRAG_NEU_SOFORT_OHNE}</p>
       {/* E-408: das freiwillige Kästchen „FIAON darf mich anrufen, auch ARAS“ — eigene Zeile, nie vorangekreuzt, keine
           Bedingung für die Annahme (annehmen() prüft es nicht). Der Satz kommt aus shared/ und ist der gespeicherte Nachweis. */}
       <Haken id="an-anruf" an={S.anrufJa} onClick={() => setze({ anrufJa: !S.anrufJa })}>{ANTRAG_NEU_ANRUF_TEXT}</Haken>
@@ -709,7 +712,7 @@ export function SchrittUnterschrift() {
         ) : (
           <>
             {/* E-299: die zwei Sorgen vor dem Knopf in einem Satz — beides steht schon im Vertrag (Überweisung, Widerruf). */}
-            <div className="an-fuss-zeile" style={{ fontWeight: 500, color: "var(--tinte-2)" }}>Sie überweisen selbst – abgebucht wird nichts. Gesetzliches Widerrufsrecht: 14 Tage.</div>
+            <div className="an-fuss-zeile an-fest">Sie überweisen selbst – abgebucht wird nichts. Gesetzliches Widerrufsrecht: 14 Tage.</div>
             <button type="button" className="an-knopf an-haupt" ref={knopfRef} onClick={() => void annehmen()}>{KNOPF_ZAHLUNGSPFLICHTIG}</button>
             <div className="an-fuss-zeile">{euro(r)} im Monat für 12 Monate (zusammen {euro(r * 12)}). Erste Rate mit Vertragsschluss fällig, bitte bis {datum(faelligBis)}. Bestätigung, Vertrag und Widerrufsbelehrung kommen sofort per E-Mail.</div>
             <button type="button" className="an-knopf an-text" style={{ alignSelf: "center" }} onClick={() => { ereignis("rueckruf_geoeffnet", { schritt: "unterschrift" }); oeffneSheet(<TerminWahl art="vorher" />); }}>Noch Fragen? Wir rufen Sie an.</button>
@@ -741,7 +744,7 @@ export function RettungSheet() {
   return (
     <>
       <h2 id="an-sheetTitel" tabIndex={-1}>{`Fast geschafft${anredeKurz(S)}. Woran hakt es noch?`}</h2>
-      <p className="an-lead" style={{ margin: "0 0 12px", fontSize: ".875rem" }}>Ihre Angaben sind gespeichert. Wählen Sie, was Ihnen jetzt hilft.</p>
+      <p className="an-lead">Ihre Angaben sind gespeichert. Wählen Sie, was Ihnen jetzt hilft.</p>
       {K ? (
         <button type="button" className="an-pitch" onClick={() => {
           ereignis("rettung_kleiner", { schritt: "unterschrift", detail: K.key });
@@ -754,10 +757,10 @@ export function RettungSheet() {
           <span>Lieber kleiner starten: <b>{K.name}</b> für {euro(rate(K.key))} im Monat</span><Pfeil />
         </button>
       ) : null}
-      <button type="button" className="an-pitch" style={{ marginTop: 8 }} onClick={() => { ereignis("rettung_rueckruf", { schritt: "unterschrift" }); oeffneSheet(<TerminWahl art="vorher" />); }}>
+      <button type="button" className="an-pitch" onClick={() => { ereignis("rettung_rueckruf", { schritt: "unterschrift" }); oeffneSheet(<TerminWahl art="vorher" />); }}>
         <span>Erst kurz sprechen? <b>Wir rufen Sie zurück.</b></span><Pfeil />
       </button>
-      <div className="an-knoepfe" style={{ marginTop: 12 }}>
+      <div className="an-knoepfe">
         <button type="button" className="an-knopf an-haupt" onClick={() => { ereignis("rettung_weiter", { schritt: "unterschrift" }); gehe("unterschrift", { richtung: "vor" }); }}>Weiter zur Unterschrift</button>
         <button type="button" className="an-knopf an-leise" onClick={() => { ereignis("rettung_spaeter", { schritt: "unterschrift" }); schliesseSheet(); }}>Später weitermachen</button>
       </div>
@@ -788,7 +791,7 @@ function Posten({ n, label, anzeige, kopie, mono, unter }: { n: number; label: s
     <div className="an-posten">
       <span className="an-nr">{n}</span>
       <div className="an-wert"><small>{label}</small><span className={mono ? "an-mono" : ""} ref={wert}>{anzeige}</span>{unter ? <em>{unter}</em> : null}</div>
-      <button type="button" className={`an-kopieren${ok ? " an-ok" : ""}`} onClick={() => void kopieren()} style={{ minHeight: 32 }}>{ok ? "Kopiert" : "Kopieren"}</button>
+      <button type="button" className={`an-kopieren${ok ? " an-ok" : ""}`} onClick={() => void kopieren()}>{ok ? "Kopiert" : "Kopieren"}</button>
     </div>
   );
 }
@@ -857,12 +860,12 @@ export function SchrittZahlung() {
       {geraet === "handy" ? (
         <>
           <ol className="an-schritte"><li>Banking-App öffnen</li><li>Neue Überweisung wählen</li><li>Die vier Angaben oben einzeln kopieren und einfügen</li></ol>
-          <button type="button" className="an-knopf an-leise" style={{ marginTop: 8, width: "100%" }} onClick={() => oeffneSheet(<QrSheet daten={qr} />)}>QR-Code zum Speichern zeigen</button>
+          <button type="button" className="an-knopf an-leise" style={{ width: "100%" }} onClick={() => oeffneSheet(<QrSheet daten={qr} />)}>QR-Code zum Speichern zeigen</button>
         </>
       ) : (
         <>
           <div className="an-qr"><QRCodeSVG value={qr} size={180} level="M" includeMargin /></div>
-          <div className="an-klein" style={{ textAlign: "center", marginTop: 6 }}>Mit der Banking-App scannen – alle Angaben sind dann schon ausgefüllt.</div>
+          <div className="an-klein" style={{ textAlign: "center" }}>Mit der Banking-App scannen – alle Angaben sind dann schon ausgefüllt.</div>
         </>
       )}
       {fehler ? <Fehlerkasten text={fehler} /> : null}
@@ -873,8 +876,8 @@ export function SchrittZahlung() {
           : <button type="button" className="an-knopf an-text" style={{ alignSelf: "center" }} onClick={() => oeffneSheet(<TerminWahl art="vorher" />)}>Fragen vor der Überweisung? Wir rufen Sie an.</button>}
       </div>
       <div className="an-chips" style={{ justifyContent: "center" }}>
-        <a className="an-chip" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none", color: "inherit" }} href={api.vertragPdf(S.ref!)} target="_blank" rel="noopener" onClick={() => { ereignis("vertrag_pdf", { schritt: "zahlung" }); api.klick("contract_download", S.ref, sitzung); }}>Vertrag (PDF)</a>
-        <a className="an-chip" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none", color: "inherit" }} href={api.rechnung(S.ref!)} target="_blank" rel="noopener" onClick={() => ereignis("rechnung_pdf", { schritt: "zahlung" })}>Rechnung (PDF)</a>
+        <a className="an-chip" href={api.vertragPdf(S.ref!)} target="_blank" rel="noopener" onClick={() => { ereignis("vertrag_pdf", { schritt: "zahlung" }); api.klick("contract_download", S.ref, sitzung); }}>Vertrag (PDF)</a>
+        <a className="an-chip" href={api.rechnung(S.ref!)} target="_blank" rel="noopener" onClick={() => ereignis("rechnung_pdf", { schritt: "zahlung" })}>Rechnung (PDF)</a>
       </div>
       {S.bezahlt ? <button type="button" className="an-knopf an-text" style={{ alignSelf: "center" }} onClick={() => { toast("Ihre Zahlung ist schon da."); gehe("danke"); }}>Zahlung ist schon da – weiter</button> : null}
     </>
@@ -933,7 +936,7 @@ export function SchrittDanke() {
       </div>
       <div className="an-box">
         <span className="an-marke">Ihr Bereich</span>
-        <h2>Ihr Bereich ist schon eingerichtet.</h2>
+        <h2>{ueberschrift("Ihr Bereich ist schon eingerichtet.")}</h2>
         <p>Öffnen Sie ihn gleich hier. Später melden Sie sich mit Ihrer E-Mail-Adresse an – Sie bekommen einen Anmelde-Link, ein Passwort brauchen Sie dafür nicht. Ihre persönliche PIN ändern Sie dort jederzeit.</p>
         <button type="button" className="an-knopf an-haupt" onClick={() => void bereich()} disabled={oeffnet}>{oeffnet ? <span className="an-laden" aria-hidden="true" /> : null}Bereich öffnen<Pfeil /></button>
         {S.passwort ? <div className="an-erledigt-zeile">Passwort festgelegt</div>
@@ -968,7 +971,7 @@ function VorabBox() {
   return (
     <div className="an-box">
       <span className="an-marke">In {P.name} enthalten: Ihr Startgespräch</span>
-      <h2>Ihr Startgespräch wählen Sie nach Zahlungseingang.</h2>
+      <h2>{ueberschrift("Ihr Startgespräch wählen Sie nach Zahlungseingang.")}</h2>
       <p>Sobald Ihre erste Rate da ist, wählen Sie Ihren Termin in Ihrem Bereich – Ihre feste Ansprechpartnerin geht dann Ihre Lage mit Ihnen durch. Fragen schon vorher? Wählen Sie eine Zeit, wir rufen Sie an.</p>
       <TerminWahl art="vorher" eingebettet />
     </div>
@@ -984,7 +987,7 @@ function StartBox() {
     return (
       <div className="an-box">
         <span className="an-marke">In {P.name} enthalten</span>
-        <h2>Ihr Startgespräch folgt nach der Widerrufsfrist.</h2>
+        <h2>{ueberschrift("Ihr Startgespräch folgt nach der Widerrufsfrist.")}</h2>
         <p>Sie haben keinen sofortigen Beginn verlangt. Deshalb beginnen wir mit den Leistungen ab dem {datum(fristAb)} – den Termin für Ihr Startgespräch wählen Sie dann in Ihrem Bereich.</p>
       </div>
     );
@@ -1040,7 +1043,7 @@ function AuskunftBox() {
   return (
     <div className="an-box" data-fiaon="antrag-neu-bonitaet">
       <span className="an-marke">In {P.name} enthalten</span>
-      <h2>Ihre FIAON-Bonitätsauswertung.</h2>
+      <h2>{ueberschrift("Ihre FIAON-Bonitätsauswertung.")}</h2>
       <p>Ihre Bonität aus Sicht einer Bank – aus Ihren eigenen Kontoauszügen: Haushaltsrechnung, jede Ausgabe im Detail, Ampel, Finanzwert und Ihr Plan. Sie ist der Schritt vor dem Link unserer Partnerbank für Ihren Kartenantrag.</p>
       <p className="an-klein" style={{ margin: 0 }}>Nach Ihrer ersten Zahlung laden Sie Ihren Ausweis und Ihre Kontoauszüge der letzten drei Monate hoch – den Link dazu bekommen Sie per E-Mail, ohne Anmeldung. Haben Sie schon eine Datenkopie einer Auskunftei, laden Sie sie gern dazu.</p>
     </div>

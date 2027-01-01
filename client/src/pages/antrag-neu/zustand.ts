@@ -147,7 +147,7 @@ export function anredeDativ(z: Pick<Zustand, "anrede">): string { return z.anred
 export function anrede(z: Pick<Zustand, "anrede" | "vorname" | "nachname">): string {
   return z.anrede === "Frau" || z.anrede === "Herr" ? `${z.anrede} ${schoen(z.nachname)}` : schoen(`${z.vorname} ${z.nachname}`);
 }
-export function anredeKurz(z: Pick<Zustand, "anrede" | "vorname" | "nachname">): string { const a = anrede(z); return a ? `, ${a}` : ""; }
+export function anredeKurz(z: Pick<Zustand, "anrede" | "vorname" | "nachname">): string { const a = anrede(z).replace(/^(Frau|Herr) /, "$1\u00a0"); return a ? `, ${a}` : ""; }
 export function anschriftText(z: Pick<Zustand, "strasse" | "nr" | "plz" | "ort">): string { return z.strasse ? `${z.strasse} ${z.nr}, ${z.plz} ${z.ort}` : ""; }
 export function telefonText(z: Pick<Zustand, "vorwahl" | "telefon">): string { return z.telefon ? `${z.vorwahl} ${z.telefon}` : ""; }
 export function einkommenText(z: Pick<Zustand, "einkommen">): string { return z.einkommen ? `${Number(z.einkommen).toLocaleString("de-DE")} € netto im Monat` : ""; }

@@ -28,11 +28,14 @@ type Karte = {
   i: number; P: KartenPaket; grp: THREE.Group; mats: THREE.MeshPhysicalMaterial[];
   fc: HTMLCanvasElement; ft: THREE.CanvasTexture; bc: HTMLCanvasElement; bt: THREE.CanvasTexture;
   s: Zustand; v: Zustand; t: Zustand;
+  ohneName?: boolean;
 };
 type Modus = "einzeln" | "deck";
 export type ModusOptionen = { aktiv?: number; rueck?: boolean; wartet?: boolean; gross?: boolean };
 
 const W = 3.2, H = W / 1.586, R = 0.17, D = 0.045;
+/** Die Hausschrift der Karte (global-ueberfahrt-schrift.css), dieselbe wie auf der Seite. */
+const SCHRIFT = '"FIAON Inter", Inter, system-ui, sans-serif';
 const FEDERN: Record<keyof Zustand, [number, number]> = {
   x: [170, 22], y: [170, 22], z: [170, 22], ry: [150, 22], sc: [180, 24], sat: [90, 18], hell: [160, 20],
 };
@@ -60,6 +63,7 @@ export class KartenBuehne {
   private warm: THREE.PointLight;
   private modusArt: Modus = "einzeln";
   private aktiv = 1;
+  private deckTakt: number | null = null;
   private rueck = false;
   private wartet = false;
   private gross = false;
@@ -177,11 +181,11 @@ export class KartenBuehne {
       const body = new THREE.Mesh(koerper, satMat({ color: L.body, metalness: L.metal, roughness: L.rough, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.15 }));
       const fc = document.createElement("canvas"); fc.width = 1024; fc.height = 646;
       const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = aniso;
-      const front = new THREE.Mesh(vorneGeo, satMat({ map: ft, metalness: 0.06, roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.08, envMapIntensity: 0.32, specularIntensity: 0.45 }));
+      const front = new THREE.Mesh(vorneGeo, satMat({ map: ft, metalness: 0.06, roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.36, envMapIntensity: 0.32, specularIntensity: 0.45 }));
       front.position.z = D / 2 + 0.016;
       const bc = document.createElement("canvas"); bc.width = 1024; bc.height = 646;
       const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = aniso;
-      const back = new THREE.Mesh(hintenGeo, satMat({ map: bt, metalness: 0.06, roughness: 0.45, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 0.32, specularIntensity: 0.45 }));
+      const back = new THREE.Mesh(hintenGeo, satMat({ map: bt, metalness: 0.06, roughness: 0.45, clearcoat: 0.8, clearcoatRoughness: 0.36, envMapIntensity: 0.32, specularIntensity: 0.45 }));
       back.rotation.y = Math.PI; back.position.z = -(D / 2 + 0.016);
       grp.add(body, front, back); this.scene.add(grp);
       const sc0 = i === this.aktiv ? 1 : 0;
@@ -216,14 +220,16 @@ export class KartenBuehne {
     c.clearRect(0, 0, w, h); this.grund(c, L, w, h);
     c.fillStyle = L.gravur; c.textBaseline = "alphabetic"; c.textAlign = "left";
     markeAufCanvas(c, 70, 66, 40, L.gravur);
-    c.font = "500 22px Inter, system-ui, sans-serif"; c.globalAlpha = 0.72; spaced(c, k.P.label, w - 70, 100, 7, true); c.globalAlpha = 1;
+    c.font = `500 22px ${SCHRIFT}`; c.globalAlpha = 0.72; spaced(c, k.P.label, w - 70, 100, 7, true); c.globalAlpha = 1;
     this.chip(c, 70, 232, !!L.champagner);
     c.strokeStyle = L.gravur; c.lineWidth = 4; c.globalAlpha = 0.75;
     for (let a = 0; a < 4; a++) { c.beginPath(); c.arc(232, 278, 18 + a * 15, -0.75, 0.75); c.stroke(); }
     c.globalAlpha = 1;
+    // Im Deck trägt nur die vordere Karte den Namen: Am Rand schauten sonst abgeschnittene Buchstaben der Nachbarn hervor.
+    if (k.ohneName) { k.ft.needsUpdate = true; return; }
     const n = this.name();
-    let gr = 50; c.font = `400 ${gr}px Inter, system-ui, sans-serif`; c.globalAlpha = n ? 1 : 0.38; c.fillStyle = L.gravur;
-    while (c.measureText(n || "Ihr Name").width > w - 140 && gr > 30) { gr -= 2; c.font = `400 ${gr}px Inter, system-ui, sans-serif`; }
+    let gr = 50; c.font = `400 ${gr}px ${SCHRIFT}`; c.globalAlpha = n ? 1 : 0.38; c.fillStyle = L.gravur;
+    while (c.measureText(n || "Ihr Name").width > w - 140 && gr > 30) { gr -= 2; c.font = `400 ${gr}px ${SCHRIFT}`; }
     c.fillText(n || "Ihr Name", 70, h - 82); c.globalAlpha = 1; k.ft.needsUpdate = true;
   }
 
@@ -231,7 +237,7 @@ export class KartenBuehne {
     const c = k.bc.getContext("2d")!, w = 1024, h = 646, L = k.P.look;
     c.clearRect(0, 0, w, h); this.grund(c, L, w, h);
     c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(0, 70, w, 96);
-    c.fillStyle = L.gravur; c.globalAlpha = 0.75; c.font = "500 20px Inter, system-ui, sans-serif"; spaced(c, "UNTERSCHRIFT", 70, 236, 5); c.globalAlpha = 1;
+    c.fillStyle = L.gravur; c.globalAlpha = 0.75; c.font = `500 20px ${SCHRIFT}`; spaced(c, "UNTERSCHRIFT", 70, 236, 5); c.globalAlpha = 1;
     c.fillStyle = "rgba(255,255,255,.93)"; rrPfad(c, 70, 252, 700, 150, 18); c.fill();
     const q = this.sig;
     if (q && (q.text || q.striche.length)) {
@@ -256,7 +262,7 @@ export class KartenBuehne {
       }
       c.restore();
     }
-    if (this.stempelText) { c.fillStyle = L.gravur; c.font = "300 26px Inter, system-ui, sans-serif"; c.fillText(this.stempelText, 70, 470); }
+    if (this.stempelText) { c.fillStyle = L.gravur; c.font = `300 26px ${SCHRIFT}`; c.fillText(this.stempelText, 70, 470); }
     c.globalAlpha = 0.6; markeAufCanvas(c, w - 70, h - 98, 30, L.gravur, { rechts: true }); c.globalAlpha = 1;
     k.bt.needsUpdate = true;
   }
@@ -271,7 +277,7 @@ export class KartenBuehne {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     const visH = 2 * Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.position.z, visW = visH * this.camera.aspect;
-    this.groesse = { w, h, visW, visH, sc: Math.min((visW * 0.74) / W, (visH * 0.84) / H) };
+    this.groesse = { w, h, visW, visH, sc: Math.min((visW * 0.78) / W, (visH * 0.86) / H) };
     this.starten();
   }
 
@@ -291,6 +297,18 @@ export class KartenBuehne {
     }
   }
 
+  /** Der Name kommt mit der Karte nach vorn; die anderen geben ihn ab, sobald sie am Rand stehen. */
+  private deckNamen(vorn: number) {
+    const k = this.karten[vorn];
+    if (k?.ohneName) { k.ohneName = false; this.vorne(k); }
+    if (this.deckTakt != null) window.clearTimeout(this.deckTakt);
+    this.deckTakt = window.setTimeout(() => {
+      this.deckTakt = null;
+      if (this.beendet || this.modusArt !== "deck") return;
+      for (const n of this.karten) if (n.i !== vorn && !n.ohneName) { n.ohneName = true; this.vorne(n); }
+    }, 360);
+  }
+
   private starten() {
     if (this.beendet || this.laeuft || !this.sichtbar || !this.imBild) return;
     this.laeuft = true; this.letzte = performance.now();
@@ -305,7 +323,7 @@ export class KartenBuehne {
     }
     if (this.modusArt === "deck") {
       const i = Math.max(0, Math.min(this.karten.length - 1, Math.round(this.ziehen ? this.p : this.pZiel)));
-      if (i !== this.letzterDeckIndex) { this.letzterDeckIndex = i; this.beiDeckIndex(i); }
+      if (i !== this.letzterDeckIndex) { this.letzterDeckIndex = i; this.deckNamen(i); this.beiDeckIndex(i); }
     }
     this.ziele();
     const ruhig = this.ruhig();
@@ -358,6 +376,7 @@ export class KartenBuehne {
     if (this.namenSchmutzig) { this.karten.forEach((k) => this.vorne(k)); this.namenSchmutzig = false; }
     if (this.rueckSchmutzig) { this.karten.forEach((k) => this.hinten(k)); this.rueckSchmutzig = false; }
     const vorher = this.modusArt; this.modusArt = m;
+    if (m !== "deck") for (const k of this.karten) if (k.ohneName) { k.ohneName = false; this.vorne(k); }
     if (o.aktiv != null) this.aktiv = o.aktiv;
     this.rueck = !!o.rueck; this.wartet = !!o.wartet; this.gross = !!o.gross;
     if (m === "deck" && vorher !== "deck") { this.p = this.pZiel = this.aktiv; this.pV = 0; this.letzterDeckIndex = -1; }
@@ -393,6 +412,7 @@ export class KartenBuehne {
   einfaerben() { this.wartet = false; this.karten[this.aktiv].v.hell += 0.5; this.warm.intensity = 6; this.starten(); }
   zerstoeren() {
     this.beendet = true;
+    if (this.deckTakt != null) window.clearTimeout(this.deckTakt);
     this.ro?.disconnect(); this.io?.disconnect();
     this.aufraeumen.forEach((f) => f());
     this.scene.traverse((o) => {

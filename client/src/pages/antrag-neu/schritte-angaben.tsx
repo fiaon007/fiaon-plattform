@@ -59,7 +59,7 @@ export function SchrittName() {
             <button key={a} type="button" role="radio" aria-checked={S.anrede === a} className="an-anrede-wahl" onClick={() => anredeWaehlen(a)}>{a}</button>
           ))}
           <button type="button" role="radio" aria-checked={S.anrede === "keine"} className="an-knopf an-text an-anrede-ohne" onClick={() => anredeWaehlen("keine")}>
-            {S.anrede === "keine" ? <>Ohne Anrede<span aria-hidden="true"> ✓</span></> : "Lieber ohne Anrede"}
+            {S.anrede === "keine" ? <><span className="an-ok-haken" aria-hidden="true" />Ohne Anrede</> : "Lieber ohne Anrede"}
           </button>
         </div>
         {f.bei("anrede") ? <Tipp text={f.bei("anrede")!} /> : null}
@@ -190,8 +190,8 @@ export function SchrittKontakt() {
           onChange={(e) => { setze({ email: e.target.value.replace(/\s/g, "") }); f.weg("email"); }} />
         {f.bei("email") ? <Tipp text={f.bei("email")!} /> : null}
         {vorschlag && !f.bei("email") ? (
-          <div className="an-tipp" style={{ color: "var(--tief)", background: "var(--akzent-hauch)" }}>
-            Meinten Sie <b style={{ fontWeight: 600 }}>{S.email.split("@")[0]}@{vorschlag}</b>?{" "}
+          <div className="an-tipp an-vorschlag-zeile">
+            Meinten Sie <b>{S.email.split("@")[0]}@{vorschlag}</b>?{" "}
             <button type="button" className="an-knopf an-text" style={{ fontSize: "inherit", minHeight: 0 }}
               onClick={() => setze({ email: `${S.email.split("@")[0]}@${vorschlag}` })}>Übernehmen</button>
           </div>
@@ -499,7 +499,7 @@ export function SchrittBeruf() {
         {(Object.keys(BERUF_TEXT) as Beruf[]).map((k) => (
           <button key={k} type="button" className="an-zeile-w" role="radio" aria-checked={S.beruf === k}
             onClick={() => { setze({ beruf: k, seit: S.beruf === k ? S.seit : "" }); f.weg(); }}>
-            <Ico name={k} /><span>{BERUF_TEXT[k]}</span><span className="an-rund" />
+            <span>{BERUF_TEXT[k]}</span><span className="an-rund" />
           </button>
         ))}
       </div>
@@ -535,7 +535,7 @@ export function SchrittBeruf() {
 // ═══════════════════════════════════════════════════════════════════════════
 // 6 · Einkommen und Wohnsituation
 // ═══════════════════════════════════════════════════════════════════════════
-const WOHNEN_KACHELN: [Wohnen, string, string][] = [["miete", "Zur Miete", "miete"], ["eigentum", "Wohneigentum", "eigentum"], ["familie", "Bei Eltern oder Familie", "familie"], ["sonstige", "Sonstige", "sonst"]];
+const WOHNEN_KACHELN: [Wohnen, string][] = [["miete", "Zur Miete"], ["eigentum", "Wohneigentum"], ["familie", "Bei Eltern oder Familie"], ["sonstige", "Sonstige"]];
 export function SchrittEinkommen() {
   const { S, setze, weiter, speichern, weiterText } = useAntrag();
   const f = useFehler("einkommen");
@@ -565,10 +565,10 @@ export function SchrittEinkommen() {
       <div className="an-feld">
         <span className="an-etikett">Ihre Wohnsituation</span>
         <div className={`an-raster${f.bei("wohnen") ? " an-fehlt" : ""}`} data-feld="wohnen" role="radiogroup" aria-label="Wohnsituation">
-          {WOHNEN_KACHELN.map(([k, t, ico]) => (
+          {WOHNEN_KACHELN.map(([k, t]) => (
             <button key={k} type="button" className="an-kachel an-flach" role="radio" aria-checked={S.wohnen === k} aria-pressed={S.wohnen === k}
               onClick={() => { setze({ wohnen: k }); f.weg("wohnen"); }}>
-              <Ico name={ico} /><span>{t}</span>
+              <span>{t}</span><span className="an-rund" />
             </button>
           ))}
         </div>
@@ -606,7 +606,7 @@ export function SchrittEintraege() {
       <Lead>{frage.lead}</Lead>
       <div className={`an-liste${f.bei("eintraege") ? " an-fehlt" : ""}`} role="radiogroup" data-feld="eintraege" aria-label={frage.titel}>
         {(Object.keys(EINTRAG_TEXT) as Eintraege[]).map((k) => (
-          <button key={k} type="button" className="an-zeile-w" style={{ gridTemplateColumns: "1fr 18px" }} role="radio" aria-checked={S.eintraege === k}
+          <button key={k} type="button" className="an-zeile-w" role="radio" aria-checked={S.eintraege === k}
             onClick={() => { setze({ eintraege: k }); setGetippt(true); f.weg(); }}>
             <span>{EINTRAG_TEXT[k]}</span><span className="an-rund" />
           </button>

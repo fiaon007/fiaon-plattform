@@ -591,7 +591,6 @@ export default function AntragNeuSeite() {
               </div>
               <div className={`an-scan${jetzt === "pruefung" ? " an-an" : ""}`} />
               <div className="an-orbit" ref={orbitRef} hidden />
-              {zielPille ? <div className="an-ziel-pille">Ziel-Limit · <b>{euro(S.limit, false)}</b></div> : null}
               <div key={streif} className={`an-licht-streif${streif ? " an-an" : ""}`} />
             </div>
             {jetzt === "paket" ? (
@@ -600,7 +599,7 @@ export default function AntragNeuSeite() {
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5" /></svg>
                 </button>
                 <div>
-                  <div className="an-zaehler">{String(deckIndex + 1).padStart(2, "0")} / {String(ANTRAG_NEU_PAKETE.length).padStart(2, "0")}</div>
+                  <div className="an-zaehler">{deckIndex + 1} von {ANTRAG_NEU_PAKETE.length}</div>
                   <div className="an-striche">{ANTRAG_NEU_PAKETE.map((p, i) => <i key={p.key} className={i === deckIndex ? "an-an" : ""} />)}</div>
                 </div>
                 <button type="button" className="an-pfeil" aria-label="Nächstes Paket" onClick={() => deckGehe(deckIndex + 1)} disabled={deckIndex === ANTRAG_NEU_PAKETE.length - 1}>
@@ -608,11 +607,15 @@ export default function AntragNeuSeite() {
                 </button>
               </div>
             ) : null}
-            {angabenZahl > 0 ? (
-              <button type="button" className={`an-angaben-pille${["pruefung", "zahlung", "danke"].includes(jetzt) ? " an-weg" : ""}`} onClick={() => oeffneSheet(<AngabenSheet />)}>
-                Ihre Angaben <b>{angabenZahl}</b>
-              </button>
-            ) : null}
+            {/* Was gerade gilt, unter der Karte: Ziel-Limit und (am Telefon) der Weg zu den eigenen Angaben. */}
+            <div className="an-stand">
+              {zielPille ? <span className="an-ziel-pille">Ziel-Limit <b>{euro(S.limit, false)}</b></span> : null}
+              {angabenZahl > 0 && !["pruefung", "zahlung", "danke"].includes(jetzt) ? (
+                <button type="button" className="an-angaben-pille" onClick={() => oeffneSheet(<AngabenSheet />)}>
+                  Ihre Angaben <b>{angabenZahl}</b>
+                </button>
+              ) : null}
+            </div>
             <div className="an-wallet" aria-label="Gespeicherte Angaben">
               {wallet.map(([a, b]) => <div className="an-streifen" key={a}><span>{a}</span><em>{b}</em></div>)}
             </div>

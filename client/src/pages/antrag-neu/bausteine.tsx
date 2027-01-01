@@ -2,6 +2,8 @@
 // (Klassen „an-*", Stil in antrag-neu.css). Eigene Linien-Symbole (1.5 px), keine Bibliothek.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { AntragNeuSchritt } from "@shared/fiaon-antrag-neu";
+import { satz } from "@/lib/feinstrich";
+import { gesetzt, ueberschrift } from "@/lib/ueberschrift";
 import type { Zustand } from "./zustand";
 import type { KartenBuehne } from "./karte3d";
 
@@ -122,14 +124,14 @@ export function Tippbar({ text, klasse = "", tag: Tag = "div", animiert = true, 
   );
 }
 
-/** Die Überschrift eines Bildschirms (wird beim Erscheinen geschrieben und erhält den Fokus). */
+/** Die Überschrift eines Bildschirms: steht sofort ganz da (E-699) und erhält den Fokus. */
 export function Titel({ text, fokus = true }: { text: string; fokus?: boolean }) {
-  const r = useRef<HTMLElement>(null);
+  const r = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (fokus) try { r.current?.focus({ preventScroll: true }); } catch { /* egal */ } }, [fokus]);
-  return <Tippbar text={text} klasse="an-titel" tag="h1" tabIndex={-1} titelRef={r} />;
+  return <h1 className="an-titel" tabIndex={-1} ref={r}>{ueberschrift(text)}</h1>;
 }
 
-export const Lead = ({ children }: { children: ReactNode }) => <p className="an-lead">{children}</p>;
+export const Lead = ({ children }: { children: ReactNode }) => <p className="an-lead">{gesetzt(children)}</p>;
 
 export function Knopf({ text, onClick, laedt = false, ohnePfeil = false, art = "haupt", children }: {
   text: ReactNode; onClick: () => void; laedt?: boolean; ohnePfeil?: boolean; art?: "haupt" | "leise"; children?: ReactNode;
@@ -151,13 +153,13 @@ export function Warum({ text }: { text: string }) {
   return (
     <>
       <button type="button" className="an-warum" aria-expanded={offen} onClick={() => setOffen(!offen)}>Warum fragen wir das?</button>
-      {offen ? <p className="an-warum-text">{text}</p> : null}
+      {offen ? <p className="an-warum-text">{satz(text)}</p> : null}
     </>
   );
 }
 
 export function Tipp({ text, id }: { text: string; id?: string }) {
-  return <div className="an-tipp" id={id} role="alert">{text}</div>;
+  return <div className="an-tipp" id={id} role="alert">{satz(text)}</div>;
 }
 
 // ── Fehler an Feldern ────────────────────────────────────────────────────
@@ -266,7 +268,7 @@ export function Guilloche() {
   }
   return (
     <svg className="an-guilloche" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="none" stroke="rgba(40,141,250,.13)" strokeWidth=".7">{pfade.map((d, i) => <path key={i} d={d} />)}</g>
+      <g fill="none" stroke="rgba(29,78,216,.085)" strokeWidth=".7">{pfade.map((d, i) => <path key={i} d={d} />)}</g>
     </svg>
   );
 }
@@ -276,12 +278,12 @@ export function Siegel({ an }: { an: boolean }) {
   return (
     <svg className={`an-siegel${an ? " an-an" : ""}`} viewBox="0 0 70 70" aria-hidden="true">
       <defs><path id="an-kreisPfad" d="M35,35 m-24,0 a24,24 0 1,1 48,0 a24,24 0 1,1 -48,0" /></defs>
-      <circle cx="35" cy="35" r="30" fill="rgba(40,141,250,.06)" stroke="#1D4ED8" strokeWidth="1.4" />
+      <circle cx="35" cy="35" r="30" fill="none" stroke="#1D4ED8" strokeWidth="1.1" />
       <circle cx="35" cy="35" r="17" fill="none" stroke="#1D4ED8" strokeWidth=".8" strokeDasharray="1.5 2" />
-      <text fontFamily="Inter, sans-serif" fontSize="5.6" letterSpacing="1.1" fill="#1D4ED8" fontWeight="600">
+      <text fontFamily="'FIAON Inter', Inter, sans-serif" fontSize="5.6" letterSpacing="1.1" fill="#1D4ED8" fontWeight="500">
         <textPath href="#an-kreisPfad">FIAON · ANTRAG BESTÄTIGT · FIAON · ANTRAG · </textPath>
       </text>
-      <path d="M28.5 35.5l4.5 4.5 9-9.5" fill="none" stroke="#1D4ED8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M28.5 35.5l4.5 4.5 9-9.5" fill="none" stroke="#1D4ED8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

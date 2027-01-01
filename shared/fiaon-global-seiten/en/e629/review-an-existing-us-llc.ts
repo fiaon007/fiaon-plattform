@@ -197,7 +197,7 @@ export const SEITE: GlobalSeite = {
     { f: "Does FIAON Global take over an LLC formed by someone else?", a: `Yes. ${UNTERLAGEN_ZUERST} We compare the register, formation document, EIN letter and operating agreement. With your power of attorney, we file corrections and switch the registered agent and official correspondence. Outstanding tax filings rest with a US certified public accountant (CPA) from our partner network.` },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-llc-disadvantages", "/en/business/knowledge/checking-providers"],
+  weiter: ["/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-llc-disadvantages", "/en/business/knowledge/checking-providers", "/en/business/knowledge/us-company-registers"],
   quellen: [
     Q.i5472,
     Q.ein,

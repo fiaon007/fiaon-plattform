@@ -66,6 +66,9 @@ export const SEITEN_SUCHBEGRIFFE: Readonly<Record<string, readonly string[]>> = 
   "/business/wissen/us-llc-jahresunterlagen": ["us llc jahresabschluss", "llc jahresabschluss", "jahresunterlagen us firma", "us llc unterlagen steuerberater", "buchhaltung us llc", "us llc buchhaltung", "llc belege aufbewahren"],
   "/business/wissen/e-rechnung-us-firma": ["e-rechnung 2027", "e-rechnung", "e-rechnung pflicht", "e-rechnung pflicht 2027", "e-rechnungspflicht 2027", "e-rechnung us llc", "e-rechnung llc", "e-rechnung ausland", "xrechnung us firma"],
   "/business/wissen/us-bundesstaaten-2027": ["us bundesstaaten änderungen 2027", "llc gebühren 2027", "us bundesstaaten steuern 2027", "llc bundesstaat 2027", "california franchise tax 2027", "missouri llc gebühr 2027", "colorado steuer 2027"],
+  // E-700 (01.01.2027)
+  "/business/wissen/handelsregister-usa": ["handelsregister usa", "amerikanisches handelsregister", "us handelsregister", "handelsregisterauszug usa", "firmenregister usa", "firmenauskunft usa", "firma usa suchen", "us firma prüfen", "secretary of state business search", "certificate of good standing", "how to look up an llc"],
+  "/business/wissen/geschaeft-in-den-usa-eroeffnen": ["geschäft in den usa eröffnen", "geschäft usa eröffnen", "business in den usa starten", "business usa eröffnen", "laden in den usa eröffnen", "laden usa eröffnen", "café in den usa eröffnen", "restaurant usa eröffnen", "gewerbe usa anmelden", "gewerbe in den usa anmelden", "business in usa"],
 };
 
 /** Gibt es zu diesem Suchbegriff schon eine feste Seite? Dann schwächen sich beide gegenseitig. null = frei. Rein. */

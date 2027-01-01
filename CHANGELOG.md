@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-700 (Ratgeber, Teil 2): Zwei neue Wissensseiten, „Handelsregister USA“ und „Geschäft in den USA eröffnen“
+- **Ausfall:** Zu „Handelsregister USA“ und „Geschäft in den USA eröffnen“ zeigte Google uns an, aber keine Seite beantwortete die Frage.
+- **Fix:** Zwei Seiten auf Deutsch und zwei auf Englisch, jede mit eigener Rechnung oder eigenem Ablauf und amtlichen Quellen. Die Registerseite nennt für alle 50 Staaten und Washington, D.C. die Behörde, den Link zur amtlichen Firmensuche und ob dort Inhaber stehen müssen.
+- **Neu im Baukasten:** Eine Tabellenzelle kann einen Link tragen, im Browser und im fertigen HTML für Google (`shared/fiaon-zellen-link.ts`).
+- **Netz:** 20 bestehende Seiten zeigen auf die neuen, dazu jede der 51 Staaten-Seiten auf die Registerseite. Suchbegriffe stehen in `SEITEN_SUCHBEGRIFFE`, damit die Redaktion kein Doppel schreibt.
+- **Wo:** `/business/wissen/handelsregister-usa`, `/business/wissen/geschaeft-in-den-usa-eroeffnen`, `/en/business/knowledge/us-company-registers`, `/en/business/knowledge/open-a-business-in-the-us`. Prüfstand: `scripts/pruef-us-register.ts`.
+
 ## 01.01.2027 — E-700 (Ratgeber, Teil 1): Jeder Privat-Ratgeber bekommt echte Nachbarn, die Themenseiten zeigen auf sie
 - **Ausfall:** Google hat von 93 Privat-Ratgebern sechs aufgenommen, 66 kennt es gar nicht. Vier meldet es als Duplikat eines fünften.
 - **Ursache 1:** 75 der 93 Beiträge hatten genau einen internen Link, den von der Übersicht `/ratgeber`. Die Übersicht selbst hat Google nie geholt. Unter jedem Beitrag standen dieselben drei neuesten.

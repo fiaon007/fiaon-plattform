@@ -186,7 +186,7 @@ export const SEITE: GlobalSeite = {
     { f: "Brauche ich für meine LLC ein DBA?", a: "Nur wenn die LLC unter einem anderen als ihrem eingetragenen Namen auftritt. Florida verlangt dann die Eintragung eines Fictitious Name für 50 $. In Delaware wird der Trade Name bei der Division of Revenue für 25 $ eingetragen. In Wyoming ist die Eintragung freiwillig. Wer unter dem vollen Namen der LLC arbeitet, braucht kein DBA." },
   ],
   paket: "global_struktur",
-  weiter: ["/business/delaware", "/business/florida", "/business/wyoming", "/business/wissen/llc-oder-corporation"],
+  weiter: ["/business/delaware", "/business/florida", "/business/wyoming", "/business/wissen/llc-oder-corporation", "/business/wissen/handelsregister-usa"],
   quellen: [
     QUELLEN.deGesetz,
     QUELLEN_STAATEN.delaware[0],

@@ -35,6 +35,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, 
 import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, verkaufKarte, verkaufPfad, type VerkaufSprache } from "@shared/fiaon-global-verkauf";
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
+import Auge from "@/components/site/global/Auge";
 import { feinstrichIn } from "@/lib/feinstrich";
 import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
 import { useGeste } from "@/components/site/global/geste";
@@ -109,7 +110,7 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
       <div className="fg-rahmen">
         <div className={bild ? "vk-akt-kopf" : "fg-kopf"}>
           {/* Im zweiten Akt steht „Ihr Honorar“ über der Überschrift — „Ein Mandat“ trägt schon die Überschrift selbst (E-542 Nachtrag 1). */}
-          <div><span className="fg-auge">{bild ? V.akt.auge : T.auge}</span><h2 className="fg-h2" id="vk-produkt-titel">{T.h2a} <em>{T.h2b}</em></h2>{tipp}</div>
+          <div><Auge>{bild ? V.akt.auge : T.auge}</Auge><h2 className="fg-h2" id="vk-produkt-titel">{T.h2a} <em>{T.h2b}</em></h2>{tipp}</div>
           <p className="fg-lead">{bild ? saetzeVon(T.lead).map((s, i) => <span key={s} className="ue-satz">{i > 0 ? " " : ""}{W(s)}</span>) : W(T.lead)}</p>
         </div>
         {bild}
@@ -174,7 +175,7 @@ export function VerkaufGarantie({ sprache, children }: { sprache: VerkaufSprache
               <circle cx="28" cy="28" r="26.5" pathLength={1} className="kreis" />
               <path d="M18.5 28.8l6.6 6.6L38 22" pathLength={1} className="haken" />
             </svg>
-            <span className="fg-auge">{T.auge}</span>
+            <Auge>{T.auge}</Auge>
             <h2 className="fg-h2" id="vk-garantie-titel">{T.h2}</h2>
             <p className="fg-lead">{W(T.text)}</p>
           </div>
@@ -201,7 +202,7 @@ export function VerkaufRolle({ sprache, children }: { sprache: VerkaufSprache; c
     <section className="fg-sek vk-rolle" id="rolle" ref={ref} aria-labelledby="vk-rolle-titel" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">
         <div className="fg-kopf">
-          <div><span className="fg-auge">{T.auge}</span><h2 className="fg-h2" id="vk-rolle-titel">{T.h2}</h2></div>
+          <div><Auge>{T.auge}</Auge><h2 className="fg-h2" id="vk-rolle-titel">{T.h2}</h2></div>
           <p className="fg-lead">{W(T.lead)}</p>
         </div>
         <ul className="vk-rolle-liste" ref={liste}>

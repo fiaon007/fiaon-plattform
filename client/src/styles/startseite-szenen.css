@@ -215,9 +215,9 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 .hsf-feld[data-zeigt] .hsf-faeden path[data-an] { opacity: 1; stroke-width: 2; }
 .hsf-sie { position: relative; grid-area: 1 / 2; justify-self: center; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: var(--g-r-pille); background: #fff; box-shadow: var(--g-schatten-1); font: var(--f-6); color: var(--g-tinte); white-space: nowrap; }
 .hsf-sie i { width: 7px; height: 7px; border-radius: 50%; background: var(--g-handlung); }
-.hsf-nabe { position: relative; grid-area: 3 / 2 / 7 / 3; place-self: center; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #24477f, #12284a 58%, #0b1c36); box-shadow: var(--g-schatten-3); }
-.hsf-nabe svg { width: 42px; height: 42px; fill: none; stroke: #dbeafe; stroke-width: 1.4; stroke-linecap: round; }
-.hsf-name { position: relative; grid-area: 3 / 2 / 7 / 3; place-self: center; margin-top: 148px; font: var(--f-5); color: var(--g-tinte); white-space: nowrap; }
+.hsf-nabe { position: relative; grid-area: 3 / 2 / 7 / 3; place-self: center; width: 112px; height: 112px; padding: 4px; border: 1.25px solid var(--g-handlung); border-radius: 50%; background: #fff; box-shadow: var(--g-schatten-2); }
+.hsf-nabe img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.hsf-name { position: relative; grid-area: 3 / 2 / 7 / 3; place-self: center; margin-top: 160px; font: var(--f-5); color: var(--g-tinte); white-space: nowrap; }
 .hsf-liste { display: contents; list-style: none; margin: 0; padding: 0; }
 .hsf-karte { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; gap: 14px; align-items: center; padding: 0 18px; border-radius: var(--g-r-karte); background: #fff; box-shadow: var(--g-schatten-1); }
 .hsf-karte:nth-child(-n+4) { grid-column: 1; }
@@ -246,9 +246,8 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   .hsf-feld { --hsf-quer: 0; display: block; max-width: 520px; }
   .hsf-sie, .hsf-nabe, .hsf-name { place-self: auto; justify-self: start; }
   .hsf-sie { width: max-content; height: 36px; padding: 0 16px; }
-  .hsf-nabe { width: 60px; height: 60px; margin: 26px 0 0; }
-  .hsf-nabe svg { width: 26px; height: 26px; }
-  .hsf-name { position: absolute; top: 62px; left: 76px; height: 60px; margin: 0; display: grid; align-items: center; }
+  .hsf-nabe { width: 64px; height: 64px; margin: 26px 0 0; padding: 3px; }
+  .hsf-name { position: absolute; top: 62px; left: 80px; height: 64px; margin: 0; display: grid; align-items: center; }
   .hsf-liste { display: grid; gap: 10px; margin: 24px 0 0; padding: 0 0 0 58px; }
   .hsf-karte, .hsf-karte:nth-child(n) { grid-area: auto; min-height: 76px; padding: 12px 16px; }
   .hsf-legende { justify-self: start; }
@@ -296,10 +295,23 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 #haus#haus :where(.hg-w-spanne[data-geste="0"])::after { clip-path: inset(0 10px 0 0); }
 #haus#haus :where(.hg-w-spanne[data-geste="1"])::before { transition: transform 560ms var(--g-kurve-weg); }
 #haus#haus :where(.hg-w-spanne[data-geste="1"])::after { clip-path: inset(0); transition: clip-path 120ms linear 480ms; }
+/* Ein Mensch statt zwölf kreisender Gesichter: Das Foto füllt die Kachel, nach unten läuft es ins Weiß der Kachel aus. */
+#haus#haus :where(.hsp) { overflow: hidden; isolation: isolate; min-height: 372px; }
+#haus#haus :where(.hsp .hg-w-zeile) { margin-top: auto; }
+.hsp-bild { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hsp::after { content: ""; position: absolute; inset: 50% 0 0; z-index: -1; background: linear-gradient(180deg, rgb(255 255 255 / 0), rgb(255 255 255 / .86) 56%, #fff 84%); }
+/* Steht die Kachel quer (Tablet), bleibt das Gesicht ganz: Das Foto sitzt rechts und läuft nach links ins Weiß aus. */
+@media (min-width: 561px) and (max-width: 920px) {
+  .hsp-bild { inset: 0 0 0 auto; width: 58%; object-position: 50% 24%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%); mask-image: linear-gradient(90deg, transparent, #000 42%); }
+}
+/* Der Vertrag: Wer Ihr Vertragspartner ist, steht groß; Vertrag und Zahlung folgen als zwei Zeilen. */
+#haus#haus :where(.hg-w-vertrag li:first-child) { padding-top: 0; border-top: 0; font: var(--f-4); line-height: 1.45; letter-spacing: -.01em; }
+#haus#haus :where(.hg-w-vertrag a) { text-decoration-color: rgb(18 40 74 / .22); }
 @media (min-width: 921px) {
-  #haus#haus :where(.hg-w-vertrag .hg-w-unten) { display: block; flex: none; margin-top: auto; }
-  #haus#haus :where(.hg-w-vertrag li) { padding: 18px 0; }
-  #haus#haus :where(.hg-w-vertrag li:last-child) { padding-bottom: 2px; }
+  #haus#haus :where(.hg-w-vertrag .hg-w-unten) { display: flex; flex-direction: column; flex: 1; margin-top: 22px; }
+  #haus#haus :where(.hg-w-vertrag li) { align-items: flex-start; padding: 18px 0; }
+  #haus#haus :where(.hg-w-vertrag li:first-child) { flex: 1; padding: 0; }
+  #haus#haus :where(.hg-w-vertrag li:last-child) { padding-bottom: 0; }
 }
 
 /* ── 11 Presse: ein Strich mit dem Textmarker ─────────────────────────────── */

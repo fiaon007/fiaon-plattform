@@ -103,7 +103,7 @@ export default function GlobalPresse({ sprache }: { sprache: SatzSprache }) {
       <div className="fg-rahmen">
         <div className="gpr">
           <div className="gpr-text">
-            <span className="gpr-auge" aria-hidden="true"><span className="gpr-punkt" />{sprache === "en" ? "Press" : "Presse"}</span>
+            {!haus && <span className="gpr-auge" aria-hidden="true"><span className="gpr-punkt" />{sprache === "en" ? "Press" : "Presse"}</span>}
             {/* Die Presse-Zeile genau im festen Wortlaut (PRESSE_ZEILE) und mit ihrem Link — groß gesetzt, das Datum leiser. */}
             <h2 className="gpr-name" id="gpr-titel">
               <a href={zeile.adresse} target="_blank" rel="noopener noreferrer" aria-label={`${zeile.text} — ${w.fenster}`}>

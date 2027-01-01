@@ -43,6 +43,7 @@ import { SCHRITTE_KOPF, sechsSchritte, type SatzLand, type SatzSprache } from "@
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { useKinderEinmalSichtbar } from "@/components/site/global/VerkaufProdukt";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
+import Auge from "@/components/site/global/Auge";
 import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
@@ -215,7 +216,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
       style={{ scrollMarginTop: 72, ["--n" as string]: String(n) } as CSSProperties}>
       <div className="fg-rahmen">
         <div className="fg-kopf">
-          <div><span className="fg-auge">{kopf.auge}</span><h2 className="fg-h2" id={titelId}>{h2a} <em>{h2b}</em></h2></div>
+          <div><Auge>{kopf.auge}</Auge><h2 className="fg-h2" id={titelId}>{h2a} <em>{h2b}</em></h2></div>
           <p className="fg-lead">{W(kopf.lead)}</p>
         </div>
 

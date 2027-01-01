@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 3b): Ein echtes Gesicht, weniger Etiketten, ruhige Beiträge (Vorschau)
+- **Warum:** In der Mitte des Sterns saß ein Platzhalter-Männchen, die Kachel „Ihr Ansprechpartner“ zeigte im Wechsel kleine runde Köpfe, über elf Überschriften stand ein kleines Etikett, das die Überschrift nur wiederholte. Genau solche Wiederholungen lesen Besucher als Baukasten.
+- **Was:** Die Kachel zeigt den Ansprechpartner jetzt groß, als ruhiges Schwarz-Weiß-Porträt aus einem echten Foto (nur zugeschnitten und getönt, nichts am Gesicht verändert). Dasselbe Gesicht sitzt in der Mitte des Sterns. Die Vertrags-Kachel beginnt mit einer klaren ersten Zeile. Elf Etiketten sind weg, geblieben sind die, die etwas Eigenes sagen („Ab 1 Mio. US-Dollar“, „Ab dem zweiten Jahr“, „FIAON auf Instagram“).
+- **Instagram:** Auf der Startseite stehen die Beiträge zu Gründung, Fristen und Geschäft in den USA, wie es der Satz darüber sagt. Die Eilmeldungen des Tages mit ihren orangen Banderolen bleiben auf Instagram. Sind zu wenige ruhige Beiträge da, zeigt die Seite wieder alle.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `Auge.tsx` (neu), `AufEinenBlick.tsx`, `stern/SternFaeden.tsx`, `SozialFenster.tsx`, `VerkaufProdukt.tsx`, `GlobalSchritte.tsx`, `GlobalPresse.tsx`, `felder/Banner.tsx`, `pages/site/business.tsx`, `lib/global-bilder.ts`, `styles/startseite-szenen.css`, drei Bilder unter `client/public/global/`.
+- **Abnahme:** Sieben Breiten von 360 bis 1440, Deutsch und Englisch, echtes Safari-Fenster, „weniger Bewegung“ und Druck angesehen. Schrift über dem Porträt an der schlechtesten Stelle 4,8 zu 1 (nötig 4,5 zu 1). `tsc` 183 (Grundlinie).
+
 ## 01.01.2027 — E-698 (Startseite, Teil 3a): Schlussbild und Zeitung selbst gerechnet, kein KI-Bild mehr (Vorschau)
 - **Warum:** Kunden sagten, die Seite sehe nach KI aus, und am Schlussbild stand es sogar wörtlich: „mit KI erstellt“. Neben „Zitiert in Die Presse“ lag ein Blatt aus grauen Balken, ein Platzhalter.
 - **Was:** Das Schlussbild ist neu: ein Eichentisch bei Nacht, eine Lampe, darunter Ihre Urkunde mit Siegel, hinter dem Fenster die Stadt. Der Mac hat das Licht dafür Strahl für Strahl nachgerechnet, mit der echten Urkunde der Seite. Weil nichts davon aus einer KI kommt, fällt dort auch der Hinweis weg. Kommt das Bild in Sicht, geht einmal die Lampe an; beim Scrollen wandert die Stadt hinter dem Fenster. Auf Deutsch steht „IHRE FIRMA LLC“ auf dem Blatt, auf Englisch „YOUR COMPANY LLC“.

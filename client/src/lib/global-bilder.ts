@@ -52,9 +52,12 @@ export const GLOBAL_BILDER = {
     hoch: { breiten: [800, 1200], masse: [1200, 1200] },
     version: 1,
   },
+  // Das Porträt des Ansprechpartners in der feinen Startseite (E-698 Teil 3): sein echtes Foto (Smartphone), nur zugeschnitten und in ein kühles
+  // Schwarz-Weiß getont. Nichts freigestellt, nichts retuschiert, darum auch kein KI-Hinweis. `kuerzel` muss zur ersten Person in GLOBAL_TEAM passen.
+  ansprechpartner: { kuerzel: "daniel", pfad: "/global/ansprechpartner", breiten: [480, 824], masse: [824, 906], rund: "/global/ansprechpartner-rund.webp", version: 1 },
   // Die Zeitung der Presse-Karte (E-698 Teil 3): ebenfalls berechnet. Blindtext (Goethe, gemeinfrei), kein Zeitungsname, lesbar ist nur das Wort „FIAON“.
   // Der Strich des Textmarkers liegt als eigene Ebene darüber; `ort` = links, oben, Breite, Höhe in % des Bildes.
-  zeitung: { pfad: "/global/zeitung", breiten: [720, 1280], masse: [1280, 1190], strich: { datei: "/global/zeitung-strich.webp", masse: [305, 108], ort: ["41.328%", "50.42%", "23.828%", "9.076%"] }, version: 1 },
+  zeitung: { pfad: "/global/zeitung", breiten: [720, 1280], masse: [1280, 1190], strich: { datei: "/global/zeitung-strich.webp", masse: [303, 108], ort: ["41.406%", "50.42%", "23.672%", "9.076%"] }, version: 1 },
   // Cache-Bruch: an jede URL `?v=${version}` hängen; bei neuer Bildfassung hochzählen.
   version: 1,
 } as const;

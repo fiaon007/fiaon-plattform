@@ -11,6 +11,9 @@
 //        abschluss  Angebot anlegen → signierter Link (die Seite öffnet ihn sofort) + Mail mit dem Link an den Kunden
 //                   + Mail und Aufgabe an Justin
 //        sonst      Anfrage über den bestehenden Weg (globalAnfrageAnnehmen: Cockpit, Lead-Dossier, Aufgabe)
+//        E-700 (01.01.2027): Schickt der Browser die Klick-Kennung einer Anzeige mit (Feld „kampagne“), hängt sie danach am
+//        Angebot (Art „angebot“, Bezug = Angebotsnummer) oder an der Anfrage (Art „anfrage“) — dieselbe Tabelle und dieselbe
+//        Prüfung wie beim gebuchten Gespräch (server/lib/fiaon-werbung.ts). Das läuft nebenher und hält den Start nie auf.
 //
 // ── SCHUTZ ────────────────────────────────────────────────────────────────
 //   · Honigtopf („falle“): Wer das unsichtbare Feld füllt, bekommt ein freundliches Ja und nichts geschieht.
@@ -44,6 +47,7 @@
 import { sqlPool } from "./db-pool";
 import { berlinToday } from "./fiaon-time";
 import { absoluteUrl } from "../fiaon-base-url";
+import { kampagneLesen, kampagneSpeichern, type Kampagne } from "./fiaon-werbung";
 import { angebotGeheimFingerabdruck, angebotTokenErzeugen, angebotKundenPfad, verlaufAngebot, ensureAngebotTabellen } from "./fiaon-global-angebot";
 import { BUERGIN_VORGABE } from "@shared/fiaon-global-angebot";
 import { kapitalTeamAus, type KapitalBuergin } from "@shared/fiaon-global-angebot-kapital";
@@ -172,9 +176,35 @@ export function verkaufSeitenSicht(leitung: boolean = false, e: VerkaufEinstellu
 // ═══════════════════════════════════════════════════════════════════════════
 // STARTEN
 // ═══════════════════════════════════════════════════════════════════════════
-export interface VerkaufKontext { ip: string; userAgent: string; leitung?: boolean }
+/** `kampagne` (E-700): die Klick-Kennung der Anzeige — setzt nur verkaufStarten, geprüft und gekürzt (verkaufKampagneLesen). */
+export interface VerkaufKontext { ip: string; userAgent: string; leitung?: boolean; kampagne?: Kampagne | null }
 export type Antwort = { status: number; body: Record<string, unknown> };
 const fehler = (status: number, error: string, extra: Record<string, unknown> = {}): Antwort => ({ status, body: { ok: false, error, ...extra } });
+
+// ── E-700 (01.01.2027): DIE KLICK-KENNUNG DER ANZEIGE AM HONORARRECHNER ─────────────────────────────────────────────────────
+// Der Rechner schickt sie seit E-191 mit (Feld „kampagne“), gelesen hat sie hier niemand: Jede Prüfung aus einer Anzeige stand
+// ohne Herkunft da. Gespeichert wird nur, was der Browser nach seiner eigenen Regel mitschickt (client/src/lib/werbung.ts,
+// „kampagne()“: mit Einwilligung in Marketing aus dem Speicher des Tabs, sonst nur aus dem Arbeitsspeicher der Seite, auf der
+// der Klick ankam). Hier kommt keine Regel dazu und keine weg.
+/**
+ * Was der Rechner als „kampagne“ mitschickt — geprüft und gekürzt mit derselben Funktion wie beim gebuchten Gespräch
+ * (kampagneLesen: nur die bekannten Felder, Steuer- und Sonderzeichen weg, feste Längen). Nichts dabei oder nicht lesbar → null.
+ * Wirft nie: Ein kaputtes Feld darf den Start der Prüfung nicht abbrechen.
+ */
+export function verkaufKampagneLesen(roh: unknown): Kampagne | null {
+  try { return kampagneLesen(roh); }
+  catch (x) { console.error("[FIAON-VERKAUF] Klick-Kennung nicht lesbar:", String(x).slice(0, 200)); return null; }
+}
+/**
+ * Hängt die Klick-Kennung an das Angebot (Bezug = Angebotsnummer) oder an die Anfrage (Bezug = Nummer der Anfrage, wie beim
+ * Rückruf-Wunsch). Läuft nebenher: nichts wartet darauf, und ein Fehler steht nur im Protokoll. `speichern` tauscht nur der Prüfstand.
+ */
+export function verkaufZuordnungMerken(art: "angebot" | "anfrage", bezug: string | number | null | undefined, kontext: VerkaufKontext, speichern: typeof kampagneSpeichern = kampagneSpeichern): void {
+  if (!kontext.kampagne || bezug == null || bezug === "") return;
+  try {
+    void speichern(art, bezug, kontext.kampagne).catch((x) => console.error(`[FIAON-VERKAUF] Klick-Kennung zu ${art} ${bezug} nicht gespeichert:`, String(x).slice(0, 200)));
+  } catch (x) { console.error(`[FIAON-VERKAUF] Klick-Kennung zu ${art} ${bezug} nicht gespeichert:`, String(x).slice(0, 200)); }
+}
 
 /** Wie viele Angebote hat der Konfigurator heute (Berliner Tag) schon angelegt? */
 async function heuteAngelegt(): Promise<number> {
@@ -246,20 +276,23 @@ export async function verkaufStarten(body: any, kontext: VerkaufKontext, werk: V
   // „aus einem Chefbüro-Browser“ im Verlauf und in der Meldung, damit ein Probelauf als solcher erkennbar bleibt. Im
   // Probebetrieb („nurLeitung“) ist sie die Einzige, für die ein Angebot entsteht (verkaufSperrGrund).
 
+  // E-700: Die Klick-Kennung der Anzeige reist ab hier im Kontext mit — zu jeder Stelle, an der ein Angebot oder eine Anfrage entsteht
+  // (verkaufAngebot, verkaufAnfrage; auch über verkaufVorhanden). Honigtopf, Bremsen und Kontakt-Sperre oben bekommen sie nicht.
+  const mit: VerkaufKontext = { ...kontext, kampagne: verkaufKampagneLesen(body?.kampagne) };
   const est = werk.einstellung();
   const weg = verkaufWeg(e);
   if (weg === "abschluss") {
     // E-553 (Gegenprüfung): zuerst, was zu dieser Adresse schon besteht — dann erst Sperrgründe und Tagesgrenze.
-    const schon = await werk.vorhanden(e, est, kontext);
+    const schon = await werk.vorhanden(e, est, mit);
     if (schon) return schon;
     let grundAus = verkaufSperrGrund(est, kontext.leitung === true, e.usd);
     if (!grundAus && (await werk.heuteAngelegt()) >= est.tagesGrenze) grundAus = `Tagesgrenze ${est.tagesGrenze} erreicht`;
-    if (!grundAus && est.buergin) return werk.angebot(e, est as VerkaufEinstellungServer & { buergin: KapitalBuergin }, kontext);
+    if (!grundAus && est.buergin) return werk.angebot(e, est as VerkaufEinstellungServer & { buergin: KapitalBuergin }, mit);
     // Notschalter, Probebetrieb oder Grenze: die Anfrage kommt an, das Angebot erstellen wir persönlich.
-    const r = await werk.anfrage(e, weg, est, kontext, grundAus ?? "aus");
+    const r = await werk.anfrage(e, weg, est, mit, grundAus ?? "aus");
     return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
   }
-  return werk.anfrage(e, weg, est, kontext, null);
+  return werk.anfrage(e, weg, est, mit, null);
 }
 
 /**
@@ -408,6 +441,8 @@ async function verkaufAngebot(e: VerkaufEingabe, est: VerkaufEinstellungServer &
     const r = await verkaufAnfrage(e, "abschluss", est, kontext, `Anlegen gescheitert: ${erg.error}`);
     return { status: 200, body: { ...r.body, titel: T.persoenlich.titel, danke: T.fehler.aus, aus: true } };
   }
+  // E-700: Kam die Prüfung aus einer Anzeige? Die Kennung hängt am Angebot — es trägt später Unterschrift, Rechnung und Zahlung.
+  verkaufZuordnungMerken("angebot", erg.ref, kontext);
   const zeilen = verkaufMeldungZeilen(e, "abschluss", est.kursUsdJeEur, pruef);
   await verlaufAngebot(erg.id, VERKAUF_WER, `${kontext.leitung ? "Im Konfigurator aus einem Chefbüro-Browser zusammengestellt (Probelauf?)" : "Vom Kunden im Konfigurator zusammengestellt"}: ${zeilen[1]} ${zeilen[2]}`, { ip: kontext.ip, interessen: e.interessen, sprache: e.sprache, nachricht: e.nachricht || undefined });
   void verkaufKundenMail(e, erg.ref, erg.link, gueltigBis, false, pruef).catch((x) => console.error(`[FIAON-VERKAUF] ${erg.ref}: Mail mit Link:`, x));
@@ -473,6 +508,8 @@ async function verkaufAnfrage(e: VerkaufEingabe, weg: VerkaufWeg, est: VerkaufEi
     ip: kontext.ip,
     herkunft: { wo: "fiaon.com (Konfigurator)", quelle: "konfigurator", autor: "FIAON Global" },
   });
+  // E-700: dieselbe Art und derselbe Bezug wie beim Rückruf-Wunsch (server/routes/fiaon-global-termin.ts).
+  verkaufZuordnungMerken("anfrage", erg.anfrageId, kontext);
   void verkaufMelden(e, weg, est, null, grundAus).catch((x) => console.error(`[FIAON-VERKAUF] Anfrage ${erg.anfrageId}: Meldung an Justin:`, x));
   const w = weg === "abschluss" ? "vorhaben" : weg;
   return { status: 200, body: { ok: true, art: "anfrage", weg, danke: T.wege[w].danke, messRef: `global-anfrage-${erg.anfrageId}` } };

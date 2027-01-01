@@ -125,6 +125,8 @@ export default function RatgeberArtikel() {
           <div className="rg-meta">
             <span className="autorin"><img src={AUTORIN.bild} alt="" /><span>{AUTORIN.name}<small>{AUTORIN.rolle}</small></span></span>
             <span>{datum(a.veroeffentlichtAm || a.aktualisiertAm)}</span>
+            {/* E-698: aufgefrischte und neu geschriebene Beiträge zeigen ihren Stand (derselbe Wert wie dateModified in den Suchdaten) */}
+            {a.veroeffentlichtAm && a.aktualisiertAm && datum(a.aktualisiertAm) !== datum(a.veroeffentlichtAm) && <span>Aktualisiert am {datum(a.aktualisiertAm)}</span>}
             <span>{a.lesezeit} Min. Lesezeit</span>
             {vorschau && <span style={{ color: "#fcd34d" }}>Vorschau · {a.status}</span>}
           </div>

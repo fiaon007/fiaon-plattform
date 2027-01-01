@@ -15,7 +15,8 @@
 // Werkzeug rundet das Netto auf die volle 10-Euro-Stufe ab und trifft die
 // Tabelle damit auf wenige Cent.
 // Zum Vergleich hinterlegt: der Satz vom 1.7.2025 (1.555,00 / 585,23 / 326,04).
-// P-Konto: Der Grundfreibetrag entspricht dem Grundbetrag (§ 899 ZPO); die
+// P-Konto: Der Grundfreibetrag ist der Grundbetrag, aufgerundet auf volle zehn Euro
+// (§ 899 Abs. 1 ZPO; 1.587,40 € → 1.590 €, E-698); die
 // Erhöhungen für Unterhalt, Kindergeld und bestimmte Sozialleistungen müssen
 // mit Bescheinigung bei der Bank eingetragen werden (§ 902, § 903 ZPO).
 // ═══════════════════════════════════════════════════════════════════════════
@@ -120,7 +121,7 @@ export default function Pfaendungsrechner() {
                 </tbody>
               </table></div>
               <div className="wz-schritt"><small>{t.standTitel}</small><p>{satz === "2026" ? t.stand2026 : t.stand2025}</p></div>
-              <div className="wz-schritt"><small>{t.pkonto}</small><p>{t.pkontoA(eur(S.grund))}{unterhalt > 0 ? t.pkontoUnterhalt(eur(e.frei - S.grund)) : t.pkontoOhne}</p></div>
+              <div className="wz-schritt"><small>{t.pkonto}</small><p>{t.pkontoA(eur(Math.ceil(S.grund / 10) * 10))}{unterhalt > 0 ? t.pkontoUnterhalt(eur(e.frei - S.grund)) : t.pkontoOhne}</p></div>
               <div className="wz-schritt"><small>{t.jetzt}</small><p>{t.jetztA}<a href={zu("/werkzeuge/verjaehrung")}>{t.jetztLink1}</a>{t.jetztB}<a href={zu("/werkzeuge/schulden-check")}>{t.jetztLink2}</a>{t.jetztC}</p></div>
               <div className="wz-knoepfe"><Knopf href={zu("/werkzeuge/schulden-check")} still>{t.schuldenCheck}</Knopf><Knopf href={zu("/werkzeuge/ratenplan")} still>{t.ratenplan}</Knopf></div>
             </div>

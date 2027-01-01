@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Nachtrag): Aufgefrischte Ratgeber zeigen ihren Stand, P-Konto überall 1.590 Euro
+- **Ausfall 1:** Der heute neu geschriebene Verjährungs-Beitrag zeigte oben nur „27. Oktober 2026“, den Tag seiner ersten Fassung.
+- **Fix 1:** Wurde ein Beitrag später geändert, steht neben dem ersten Datum jetzt „Aktualisiert am …“. Es ist derselbe Tag, den auch die Suchmaschinen lesen.
+- **Ausfall 2:** Der Ratgeber nennt seit heute Mittag für das P-Konto 1.590 Euro. Der Pfändungsrechner und die Ansprüche-Seite im Kundenbereich nannten 1.587,40 Euro.
+- **Ursache 2:** Beide übernahmen den Grundbetrag aus der Pfändungstabelle. Für das P-Konto rundet das Gesetz ihn auf volle zehn Euro auf (§ 899 ZPO).
+- **Fix 2:** Beide runden jetzt auf. Die Werte für die Lohnpfändung bleiben, wie sie sind.
+- **Wo:** `client/src/pages/site/ratgeber-artikel.tsx`, `client/src/pages/site/werkzeuge/pfaendungsrechner.tsx`, `client/src/i18n/wz-pfaendungsrechner.ts`, `shared/fiaon-ansprueche.ts` (`P_KONTO_GRUND_CENTS`).
+
 ## 01.01.2027 — E-698: Vier neue Ratgeber zum Neujahr, und die Ratgeber stehen auf 2027
 - **Auftrag:** Justin wünscht sich „neue Ratgeber passend zum Neujahr“. Dazu alles nachziehen, was seit heute anders gilt.
 - **Neu (deutsch und englisch):** „US-Firma gründen 2027: Fahrplan“ (`/business/wissen/us-firma-fahrplan`), „US-LLC: Unterlagen zum Jahreswechsel“ (`/business/wissen/us-llc-jahresunterlagen`), „E-Rechnung 2027 und US-Firma“ (`/business/wissen/e-rechnung-us-firma`) und „US-Bundesstaaten 2027: Was sich ändert“ (`/business/wissen/us-bundesstaaten-2027`). Jeder Beitrag hat ein Rechenbeispiel, amtliche Quellen, ein eigenes Vorschaubild und ein eigenes Motiv am Seitenanfang.

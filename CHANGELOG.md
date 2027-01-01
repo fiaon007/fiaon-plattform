@@ -15,7 +15,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Am Telefon:** Tabellen zeigen Name und Wert in einer Zeile, kurze Zahlentabellen bleiben Tabellen; lange Fragenlisten stehen am PC zweispaltig; die Seite „Fragen“ ist dadurch am PC nur halb so lang.
 - **Schrift und Satz:** „US-LLC“ und „60 %“ werden nie mehr getrennt, der lange Strich „—“ wird auf der Website zum kürzeren Gedankenstrich. Kein Inhalt, keine Zahl und keine Bedingung ist geändert; 33 Überschriften stehen jetzt ohne Strich. Verträge und Mails bleiben unberührt.
 - **Wo:** `client/src/styles/unterseiten-haus.css` (Maßblatt), `client/src/lib/feinstrich.ts` (Strich-Regel), `client/src/pages/site/global-seite.tsx`, `components/site/global-seite/` (`Nachtflug.tsx`, `Werkzeug.tsx`, `BlickPlatte.tsx`), `components/site/GlobalSchlagzeilen.tsx`, `styles/global-rahmen.css`, `styles/global-kopf.css`.
+- **Prüfstand:** `scripts/pruef-felder.ts` findet die Bilder der Leistungsseiten jetzt auch ohne den Vorschau-Ordner, der nicht im Repo liegt.
 - **Abnahme:** 16 Seitenarten am PC, Telefon, Tablet und auf 1920 px angesehen, keine Konsolenfehler; `pruef-global-seiten` (13.473), `pruef-auftakt` (5.529), `pruef-wortwand-de` (34.235), `pruef-verkaufsmotor` (572), `pruef-e530-a2-werkzeuge` (906) grün, alle übrigen wie vorher.
+
+## 01.01.2027 — E-698 (Startseite, Teil 1c): Kleine Texte besser lesbar, Kartenpunkte zurück, ruhiges Springen
+
+- **Ausfall:** In der feinen Vorschau waren vier kleine Zeilen auf farbigem Grund zu blass (Kontrast unter 4,5), die Ländercodes vor den Telefonnummern ebenso, und die Orte Wyoming und Florida hatten ihren Punkt auf der Karte verloren. Wer am Gerät „weniger Bewegung“ gewählt hat, dem glitt die Seite beim Springen trotzdem.
+- **Ursache:** Das Maßblatt nahm den Punkten ihren Rand mit dem Schatten weg und setzte die Ländercodes auf 72 % Deckkraft. Das Gleiten steht in `index.css` für alle Seiten.
+- **Fix:** Die Zeilen stehen eine Stufe dunkler, auf dem Schlussbild eine Stufe heller. Die Punkte sind wieder gezeichnet, der helle Saum ist eine Linie statt eines Schattens. Bei „weniger Bewegung“ springt die Seite direkt ans Ziel. Alles gilt nur in der feinen Fassung (`?ansicht=fein`).
+- **Wo:** `client/src/styles/startseite-haus.css`
+- **Abnahme:** Jeder Text gegen die Bildpunkte dahinter gemessen, 189 Tastatur-Stationen mit sichtbarer Markierung, normale Ansicht unverändert.
 
 ## 01.01.2027 — E-698 (Startseite, Teil 1b): Die feine Fassung der Startseite als Vorschau
 - **Warum:** Kunden sagen, die Startseite sehe nach KI aus (Justin, 01.01.). Gemessen: 58 Schriftgrößen, 56 Schatten, 26 Rundungen, 107 kleine Großbuchstaben-Zeilen. So etwas entsteht, wenn Stück für Stück ohne ein gemeinsames Maß gebaut wird.

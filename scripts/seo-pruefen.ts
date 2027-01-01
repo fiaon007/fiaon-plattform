@@ -69,6 +69,10 @@ for (const r of new Set(routen)) if (!SEO_SEITEN[r] && r !== "/ratgeber" && r !=
 // Generierte FAQ aktuell?
 try { execSync("npx tsx scripts/seo-fragen-erzeugen.ts --pruefen", { cwd: WURZEL, stdio: "pipe" }); }
 catch { f("shared/fiaon-seo-fragen.ts ist veraltet — npx tsx scripts/seo-fragen-erzeugen.ts"); }
+// E-700 Teil D (01.01.2027): Der Browser liest Sprachpaare, Titel und Beschreibung aus einem erzeugten Auszug dieser Tabelle
+// (shared/fiaon-seo-browser). Passt er nicht mehr, zeigt der Sprachumschalter im Browser etwas anderes als der Server.
+try { execSync("npx tsx scripts/seo-browser.ts --pruefen", { cwd: WURZEL, stdio: "pipe" }); }
+catch { f("shared/fiaon-seo-browser ist veraltet — npx tsx scripts/seo-browser.ts"); }
 
 console.log(`Tabelle: ${Object.keys(SEO_SEITEN).length} Seiten, ${seoIndexierbar().length} indexierbar.`);
 

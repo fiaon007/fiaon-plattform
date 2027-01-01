@@ -18,7 +18,7 @@ const de = {
   fuss: { satz: "Internationale Unternehmensberatung mit Sitz in London. Wir gründen Gesellschaften, bereiten Finanzierungen vor und begleiten Markteintritt, Strategie und Nachfolge.", firma: "FIAON LTD, London", impressum: "Impressum", datenschutz: "Datenschutz", ki: "Szenen mit KI erstellt.", andere: "English", start: "Startseite" },
   uebersicht: {
     marke: "Internationale Unternehmensberatung", h1a: "Dreiundzwanzig Leistungen.", h1b: "Ein Ansprechpartner.",
-    lead: "Für Unternehmer aus Europa, die in die USA wollen, und für alle, die ihr Unternehmen gründen, finanzieren, führen oder übergeben.",
+    lead: "FIAON Global ist die internationale Unternehmensberatung der FIAON LTD, London. Für Unternehmer aus Europa, die in die USA wollen, und für alle, die ihr Unternehmen gründen, finanzieren, führen oder übergeben.",
     alt: "Der Atlantik bei Tagesanbruch, von weit oben gesehen.", womit: { titel: "Womit beginnen?", zeile: "Sechs Anlässe, je drei Leistungen" },
     wegH2: "Was steht bei Ihnen an?", wegLead: "Wählen Sie den Satz, der Ihrer Lage am nächsten kommt. Wir zeigen, womit Sie beginnen könnten.", anlaesseName: "Anlässe",
     anlaesse: [
@@ -60,7 +60,7 @@ const en: typeof de = {
   fuss: { satz: "An international business consultancy based in London. We form companies, prepare financing and support market entry, strategy and succession.", firma: "FIAON LTD, London", impressum: "Legal notice", datenschutz: "Privacy", ki: "Scenes created with AI.", andere: "Deutsch", start: "Home" },
   uebersicht: {
     marke: "International business consultancy", h1a: "Twenty-three services.", h1b: "One point of contact.",
-    lead: "For entrepreneurs from Europe who want to enter the US, and for business owners who want to form, finance, lead or hand over a company.",
+    lead: "FIAON Global is the international business consultancy of FIAON LTD, London. For entrepreneurs from Europe who want to enter the US, and for business owners who want to form, finance, lead or hand over a company.",
     alt: "The Atlantic at daybreak, seen from high above.", womit: { titel: "Where to begin?", zeile: "Six situations, three services each" },
     wegH2: "What is on your agenda?", wegLead: "Choose the sentence closest to your situation. We show where you could begin.", anlaesseName: "Situations",
     anlaesse: [

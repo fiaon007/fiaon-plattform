@@ -13,6 +13,9 @@
 //   7  SCHUTZ       Zeit-Siegel, Bremsen
 //   7b PROBEBETRIEB die Weiche in verkaufStarten selbst (Werkbank statt Datenbank): Besucher → Anfrage, Leitung → Angebot,
 //                   ohne Schlüssel alles wie bisher
+//   7c KLICK-KENNUNG (E-700, 01.01.2027) der Honorarrechner reicht die Kennung der Anzeige weiter (Werkbank statt Datenbank):
+//                   geprüft und gekürzt wie beim gebuchten Gespräch, an Angebot und Anfrage, nie in der Antwort an die Seite;
+//                   das Speichern läuft nebenher — auch ein Fehler dort hält den Start nicht auf
 //   8  TEXTE        deutsch und englisch gleich gebaut; Wortwand (deutsch: Hauswand + E-188, englisch: GLOBAL_SCHAERFER_EN);
 //                   kein Paketname, kein alter Preis; Mails
 //   9  ÜBERBLICK    „Ihr Vertrag im Überblick“ folgt den Ziffern des Vertrags und gibt keinen Wortlaut öffentlich aus; der Kopf
@@ -327,6 +330,121 @@ const S = await import("../server/lib/fiaon-global-verkauf");
   const route = fs.readFileSync(pfad.resolve(import.meta.dirname, "../server/routes/fiaon-global-verkauf.ts"), "utf8");
   ok(/verkaufSeitenSicht\(istLeitung\(req\)\)/.test(route) && /leitung: istLeitung\(req\)/.test(route), "Route: istLeitung(req) geht an verkaufSeitenSicht und an verkaufStarten");
   ok(/Cache-Control", "private, no-store"/.test(route), "Route: die Antworten stehen nie im Zwischenspeicher (sonst sähe ein Besucher die Sicht der Leitung)");
+}
+
+// ── 7c KLICK-KENNUNG DER ANZEIGE AM HONORARRECHNER (E-700, 01.01.2027) — Werkbank statt Datenbank ─────────────────────
+// Befund: Der Rechner schickte „kampagne“ seit E-191 mit, verkaufStarten las das Feld nie. Jetzt reist es geprüft im Kontext
+// mit, und verkaufZuordnungMerken hängt es an Angebot oder Anfrage. Hier ohne Datenbank: Das Speichern selbst ist vertauscht.
+{
+  const W = await import("../server/lib/fiaon-werbung");
+  type Gesehen = { was: "vorhanden" | "angebot" | "anfrage"; kampagne: unknown };
+  const einst = (extra: Record<string, unknown> = {}) => S.verkaufEinstellungAus(JSON.stringify({ an: true, buerginRegister: "L00000000000", ...extra }), "2026-11-12");
+  let lauf = 0;
+  async function starten(kampagne: unknown, o: { est?: ReturnType<typeof einst>; usd?: number; falle?: string; ohneFeld?: boolean } = {}) {
+    const gesehen: Gesehen[] = [];
+    const werk: import("../server/lib/fiaon-global-verkauf").VerkaufWerk = {
+      einstellung: () => o.est ?? einst(),
+      heuteAngelegt: async () => 0,
+      vorhanden: async (_e, _est, k) => { gesehen.push({ was: "vorhanden", kampagne: k.kampagne }); return null; },
+      angebot: async (_e, _est, k) => { gesehen.push({ was: "angebot", kampagne: k.kampagne }); return { status: 200, body: { ok: true, art: "angebot", url: "/business/angebot/muster" } }; },
+      anfrage: async (_e, weg, _est, k) => { gesehen.push({ was: "anfrage", kampagne: k.kampagne }); return { status: 200, body: { ok: true, art: "anfrage", weg, danke: "persönlicher Weg", messRef: "global-anfrage-0" } }; },
+    };
+    lauf++;
+    S.verkaufBremsenLeeren();
+    const koerper: Record<string, unknown> = { ...basis, usd: o.usd ?? 150_000, email: `kennung${lauf}@beispiel.example`, siegel: S.verkaufSiegel(Date.now() - S.SIEGEL_MIN_MS - 1_000), ...(o.falle ? { falle: o.falle } : {}), ...(o.ohneFeld ? {} : { kampagne }) };
+    const antwort = await S.verkaufStarten(koerper, { ip: `198.51.100.${100 + lauf}`, userAgent: "pruefstand" }, werk);
+    return { antwort, gesehen };
+  }
+  // Was der Browser wirklich schickt (client/src/lib/werbung.ts, kampagne()): Kennungen, utm, Ankunftsseite — dazu fbclid und dessen Zeit.
+  const ausBrowser = { gclid: "Cj0KCQiA-pruefstand", utm_source: "google", utm_medium: "cpc", utm_campaign: "us-llc-de", utm_term: "firma usa gründen", landing: "/business/start", fbclid: "IwAR0pruefstand", fbclid_zeit: "1798761600000" };
+  const sauber = { gclid: "Cj0KCQiA-pruefstand", gbraid: null, wbraid: null, utm_source: "google", utm_medium: "cpc", utm_campaign: "us-llc-de", utm_term: "firma usa gründen", utm_content: null, landing: "/business/start" };
+  gleich(W.kampagneLesen(ausBrowser), sauber, "E-700 Prüfregel des Gesprächs (kampagneLesen): nur die bekannten Felder — fbclid und seine Zeit gehören nicht dazu");
+
+  { // Selbstabschluss: Suche und Angebot bekommen die geprüfte Kennung; die Seite bekommt sie nicht zurück.
+    const { antwort, gesehen } = await starten(ausBrowser);
+    gleich(gesehen, [{ was: "vorhanden", kampagne: sauber }, { was: "angebot", kampagne: sauber }], "E-700 Selbstabschluss: die Kennung reist geprüft zu Suche und Angebot");
+    ok(antwort.body.art === "angebot" && !/Cj0KCQiA|utm_|us-llc-de|kampagne/.test(JSON.stringify(antwort)), "E-700 Selbstabschluss: die Antwort an die Seite trägt nichts von der Kennung");
+  }
+  { // persönliche Wege: 1 Mio. (Miami), Probebetrieb und Notschalter — jedes Mal an die Anfrage.
+    const miami = await starten(ausBrowser, { usd: 1_000_000 });
+    gleich(miami.gesehen, [{ was: "anfrage", kampagne: sauber }], "E-700 Miami-Weg: die Kennung reist zur Anfrage");
+    const probe = await starten(ausBrowser, { est: einst({ nurLeitung: true }) });
+    gleich(probe.gesehen.map((g) => [g.was, g.kampagne]), [["vorhanden", sauber], ["anfrage", sauber]], "E-700 Probebetrieb: die Kennung reist zur Anfrage");
+    const aus = await starten(ausBrowser, { est: S.verkaufEinstellungAus(JSON.stringify({ an: false, buerginRegister: "L00000000000" }), "2026-11-12") });
+    gleich(aus.gesehen.map((g) => [g.was, g.kampagne]), [["vorhanden", sauber], ["anfrage", sauber]], "E-700 Notschalter: die Kennung reist zur Anfrage");
+  }
+  { // nichts mitgeschickt oder nichts Brauchbares → null, der Start läuft wie immer.
+    for (const [was, roh] of [["Feld fehlt", undefined], ["null", null], ["Text statt Objekt", "gclid=abc"], ["Zahl", 7], ["leeres Objekt", {}], ["nur die Ankunftsseite", { landing: "/business/start" }], ["nur fbclid (Meta)", { fbclid: "IwAR0pruefstand", fbclid_zeit: "1798761600000" }], ["nur leere Werte", { gclid: "  ", utm_source: "" }], ["unbekannte Felder", { msclkid: "abc", quelle: "x" }]] as const) {
+      const r = await starten(roh, { ohneFeld: roh === undefined });
+      gleich([r.antwort.body.art, r.gesehen.map((g) => g.kampagne)], ["angebot", [null, null]], `E-700 ohne Kennung (${was}): nichts zum Speichern, das Angebot entsteht wie bisher`);
+    }
+  }
+  { // gekürzt und gesäubert wie beim Gespräch: 300 Zeichen je Kennung, 120 je Quelle, keine Steuer- und Sonderzeichen.
+    const r = await starten({ gclid: "g".repeat(900), wbraid: " w<b>\"r'a\u0060i\u0000d ", utm_source: "s".repeat(400), utm_campaign: "c".repeat(400), landing: "/".repeat(900) });
+    const k = r.gesehen[1]?.kampagne as Record<string, string | null> | null;
+    gleich([k?.gclid?.length, k?.wbraid, k?.utm_source?.length, k?.utm_campaign?.length, k?.landing?.length, k?.gbraid], [300, "wbraid", 120, 200, 300, null], "E-700 Kürzung und Säuberung: dieselben Grenzen wie beim gebuchten Gespräch");
+  }
+  // Fängt nur die Zeilen dieses Abschnitts; was andere Bausteine nebenher melden (Datenbank im Prüfstand nicht da), geht unverändert durch.
+  const fang = () => {
+    const still = console.error; const laut: string[] = [];
+    console.error = (...a: unknown[]) => { const z = a.map(String).join(" "); if (z.includes("[FIAON-VERKAUF] Klick-Kennung")) laut.push(z); else still(...a); };
+    return { laut, ende: () => { console.error = still; } };
+  };
+  { // ein Feld, das sich nicht lesen lässt (kein Text draus zu machen): kein Abbruch, keine Kennung — die Prüfung startet.
+    const { laut, ende } = fang();
+    let r: Awaited<ReturnType<typeof starten>> | null = null;
+    try { r = await starten({ gclid: { toString: 1, valueOf: 1 }, utm_source: "google" }); } finally { ende(); }
+    gleich([r?.antwort.status, r?.antwort.body.art, r?.gesehen.map((g) => g.kampagne)], [200, "angebot", [null, null]], "E-700 unlesbares Feld: der Start bricht nicht ab, es wird nichts gespeichert");
+    ok(laut.length === 1 && laut[0].includes("[FIAON-VERKAUF] Klick-Kennung nicht lesbar"), `E-700 unlesbares Feld: genau eine Zeile im Protokoll — ${JSON.stringify(laut)}`);
+  }
+  { // Honigtopf: freundliches Ja, keine Werkbank — also auch keine Kennung.
+    const r = await starten(ausBrowser, { falle: "ich bin ein Roboter" });
+    gleich([r.antwort.body.ok, r.gesehen.length], [true, 0], "E-700 Honigtopf: nichts geschieht, nichts wird gespeichert");
+  }
+  { // verkaufZuordnungMerken: ruft das Speichern mit Art, Bezug und Kennung; wartet nie; ein Fehler steht nur im Protokoll.
+    const rufe: unknown[][] = [];
+    const speichern = (async (...a: unknown[]) => { rufe.push(a); }) as typeof W.kampagneSpeichern;
+    const k = { ip: "198.51.100.1", userAgent: "pruefstand", kampagne: sauber };
+    S.verkaufZuordnungMerken("angebot", "FIAON-IA-PRUEF1", k, speichern);
+    S.verkaufZuordnungMerken("anfrage", 4711, k, speichern);
+    gleich(rufe, [["angebot", "FIAON-IA-PRUEF1", sauber], ["anfrage", 4711, sauber]], "E-700 Merken: Art „angebot“ mit der Angebotsnummer, Art „anfrage“ mit der Nummer der Anfrage, dazu die Kennung");
+    rufe.length = 0;
+    S.verkaufZuordnungMerken("angebot", "FIAON-IA-PRUEF1", { ip: "198.51.100.1", userAgent: "pruefstand" }, speichern);
+    S.verkaufZuordnungMerken("angebot", "FIAON-IA-PRUEF1", { ip: "198.51.100.1", userAgent: "pruefstand", kampagne: null }, speichern);
+    S.verkaufZuordnungMerken("angebot", "", k, speichern);
+    S.verkaufZuordnungMerken("anfrage", null, k, speichern);
+    gleich(rufe, [], "E-700 Merken: ohne Kennung oder ohne Bezug wird nichts gespeichert");
+    // Das Speichern scheitert (Datenbank weg) oder hängt: Der Aufruf kehrt sofort zurück, nichts bleibt unbehandelt, eine Zeile je Fehler.
+    const { laut, ende } = fang();
+    let unbehandelt = 0; const zaehle = () => { unbehandelt++; }; process.on("unhandledRejection", zaehle);
+    let geworfen = false;
+    try {
+      S.verkaufZuordnungMerken("angebot", "FIAON-IA-PRUEF2", k, (async () => { throw new Error("Datenbank nicht erreichbar"); }) as typeof W.kampagneSpeichern);
+      S.verkaufZuordnungMerken("anfrage", 4712, k, (() => { throw new Error("wirft sofort"); }) as unknown as typeof W.kampagneSpeichern);
+      S.verkaufZuordnungMerken("angebot", "FIAON-IA-PRUEF3", k, (() => new Promise<void>(() => { /* hängt für immer */ })) as typeof W.kampagneSpeichern);
+    } catch { geworfen = true; }
+    await new Promise((r) => setTimeout(r, 30));
+    process.off("unhandledRejection", zaehle); ende();
+    ok(!geworfen && unbehandelt === 0, `E-700 Merken: ein Fehler oder ein hängendes Speichern hält nichts auf (geworfen ${geworfen}, unbehandelt ${unbehandelt})`);
+    ok(laut.length === 2 && laut.every((z) => z.includes("[FIAON-VERKAUF] Klick-Kennung zu")) && laut.some((z) => z.includes("angebot FIAON-IA-PRUEF2")) && laut.some((z) => z.includes("anfrage 4712")), `E-700 Merken: jeder Fehler steht mit Art und Bezug im Protokoll — ${JSON.stringify(laut)}`);
+  }
+  S.verkaufBremsenLeeren();
+  // Quelltext: Gemerkt wird genau dort, wo Angebot und Anfrage entstehen — nach dem Anlegen, ohne await; Tabelle und Route bleiben, wie sie sind.
+  const fs = await import("fs"); const pfad = await import("path");
+  const lies = (d: string) => fs.readFileSync(pfad.resolve(import.meta.dirname, "..", d), "utf8");
+  const nurCode = (x: string) => x.split("\n").filter((z) => !/^\s*(\/\/|\*|\/\*)/.test(z)).join("\n");
+  const srv = nurCode(lies("server/lib/fiaon-global-verkauf.ts"));
+  const angebot = srv.slice(srv.indexOf("async function verkaufAngebot("), srv.indexOf("function alsObjekt"));
+  const anfrage = srv.slice(srv.indexOf("async function verkaufAnfrage("), srv.indexOf("const escape = "));
+  ok(angebot.indexOf("if (!erg.ok) {") > 0 && angebot.indexOf('verkaufZuordnungMerken("angebot", erg.ref, kontext);') > angebot.indexOf("if (!erg.ok) {") && (angebot.match(/verkaufZuordnungMerken\(/g) ?? []).length === 1, "E-700 verkaufAngebot: merkt die Kennung am angelegten Angebot (nach der Fehlerweiche, genau einmal)");
+  ok(anfrage.indexOf('verkaufZuordnungMerken("anfrage", erg.anfrageId, kontext);') > anfrage.indexOf("globalAnfrageAnnehmen({") && (anfrage.match(/verkaufZuordnungMerken\(/g) ?? []).length === 1, "E-700 verkaufAnfrage: merkt die Kennung an der angenommenen Anfrage (genau einmal)");
+  ok(!/await\s+verkaufZuordnungMerken|await\s+kampagneSpeichern|await\s+speichern\(/.test(srv), "E-700: auf das Speichern wartet im Verkaufsmotor niemand");
+  const start = srv.slice(srv.indexOf("export async function verkaufStarten"), srv.indexOf("async function verkaufVorhanden"));
+  ok(/const mit: VerkaufKontext = \{ \.\.\.kontext, kampagne: verkaufKampagneLesen\(body\?\.kampagne\) \};/.test(start) && !/werk\.(vorhanden|angebot|anfrage)\([^\n]*\bkontext\b/.test(start), "E-700 verkaufStarten: Suche, Angebot und Anfrage bekommen den Kontext MIT der Kennung");
+  ok(/verkaufStarten\(req\.body \|\| \{\}, /.test(lies("server/routes/fiaon-global-verkauf.ts")), "E-700 Route: der ganze Körper der Anfrage geht an verkaufStarten (das Feld „kampagne“ kommt an)");
+  ok(/kampagne: kampagne\(\)/.test(lies("client/src/components/site/global/VerkaufKonfigurator.tsx")), "E-700 Rechner: schickt weiter, was kampagne() nach der Regel der Einwilligung hergibt — unverändert");
+  const werbung = nurCode(lies("server/lib/fiaon-werbung.ts"));
+  ok(/art: "termin" \| "anfrage" \| "angebot" \| "auftrag"/.test(werbung) && /art VARCHAR\(20\) NOT NULL,\s*\n\s*bezug VARCHAR\(80\) NOT NULL,/.test(werbung) && !/ALTER TABLE/.test(werbung), "E-700 Tabelle: die Art „angebot“ passt ohne Änderung am Schema (VARCHAR(20), keine Liste, kein ALTER)");
 }
 
 // ── 8 TEXTE ─────────────────────────────────────────────────────────────────

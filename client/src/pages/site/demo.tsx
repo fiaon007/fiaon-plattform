@@ -14,7 +14,7 @@
 import { useMemo, useState } from "react";
 import { Dunkel, Hero, Block, Karten, Schritte, Glas, Zwischenruf, Knopf, Auf } from "@/components/site/DunkleBuehne";
 import { AGENDA as AGENDA_QUELLE, darfAbschliessen, fortschritt, type AgendaStand } from "@shared/fiaon-onboarding-agenda";
-import { feinstrichIn } from "@/lib/feinstrich";
+import { feinstrich, feinstrichIn } from "@/lib/feinstrich";
 import "@/styles/demo.css";
 
 const AGENDA = feinstrichIn(AGENDA_QUELLE);
@@ -125,7 +125,7 @@ function OnboardingDemo() {
       </div>
 
       <div className="demo-fuss">
-        <p className="dk-leise">{pruefung.ok ? "Alle Pflichtschritte dokumentiert. Der Knopf schaltet das Konto frei und legt die Notizen im Verlauf ab." : `Noch offen: ${pruefung.fehlt.join(", ")}.`}</p>
+        <p className="dk-leise">{pruefung.ok ? "Alle Pflichtschritte dokumentiert. Der Knopf schaltet das Konto frei und legt die Notizen im Verlauf ab." : feinstrich(`Noch offen: ${pruefung.fehlt.join(", ")}.`)}</p>
         <button type="button" className="dk-knopf" disabled={!pruefung.ok} onClick={() => setFrei(true)}>Konto freischalten</button>
       </div>
     </div>

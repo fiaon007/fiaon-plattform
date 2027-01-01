@@ -208,7 +208,9 @@ html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
 #privatwelt#privatwelt :where(.dk-zeile, .dk-licht .dk-zeile) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 24px; padding: 18px 0; border: 0; border-top: 1px solid var(--p-linie); font: var(--f-5); color: var(--p-text); }
 #privatwelt#privatwelt :where(.dk-zeile span, .dk-licht .dk-zeile span) { padding: 0; font: var(--f-4); letter-spacing: 0; text-transform: none; color: var(--p-tinte); }
 #privatwelt#privatwelt :where(.dk-zeile b, .dk-licht .dk-zeile b) { font-weight: 400; color: var(--p-text); text-align: left; }
-@media (min-width: 761px) { #privatwelt#privatwelt :where(.dk-zeile, .dk-licht .dk-zeile) { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); padding: 20px 0; } }
+@media (min-width: 761px) { #privatwelt#privatwelt :where(.dk-zeile, .dk-licht .dk-zeile) { grid-template-columns: calc(25% - 18px) minmax(0, 1fr); padding: 20px 0; } }
+/* Die zweite Spalte beginnt genau unter der Überschrift (Spalte 4 von 12), die Liste hält Abstand zum Vorspann. */
+#privatwelt#privatwelt :where(.dk-kopf + .dk-zeilen) { margin-top: var(--h-nach); }
 #privatwelt#privatwelt :where(.dk-liste) { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
 #privatwelt#privatwelt :where(.dk-liste li) { position: relative; padding-left: 22px; font: var(--f-6); color: var(--p-text); }
 #privatwelt#privatwelt :where(.dk-liste li)::before { content: ""; position: absolute; left: 1px; top: .5em; width: 10px; height: 5px; border: solid var(--p-akzent); border-width: 0 0 1.5px 1.5px; border-radius: 0; background: none; box-shadow: none; transform: rotate(-45deg); }

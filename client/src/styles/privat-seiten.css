@@ -418,4 +418,4 @@
 #privatwelt#privatwelt :where(.pr-kasten span) { margin-top: 4px; font: var(--f-6); color: var(--p-leise); opacity: 1; }
 #privatwelt#privatwelt :where(.pr-kasten a):is(:hover, :focus-visible) b { color: var(--p-akzent); text-decoration: none; }
 @media (min-width: 761px) { #privatwelt#privatwelt :where(.pr-kasten ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1101px) { #privatwelt#privatwelt :where(.pr-kasten) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: 24px; } #privatwelt#privatwelt :where(.pr-kasten h2) { margin: 18px 0 0; } }
+@media (min-width: 1101px) { #privatwelt#privatwelt :where(.pr-kasten) { display: grid; grid-template-columns: calc(25% - 18px) minmax(0, 1fr); column-gap: 24px; } #privatwelt#privatwelt :where(.pr-kasten h2) { margin: 18px 0 0; } }

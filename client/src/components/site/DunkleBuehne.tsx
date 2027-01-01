@@ -241,7 +241,7 @@ export function Schritte({ items }: { items: { titel: string; text: string }[] }
 }
 
 export function Zeilen({ items }: { items: [string, ReactNode][] }) {
-  return <div>{items.map(([k, v]) => <div key={k} className="dk-zeile"><span>{k}</span><b>{v}</b></div>)}</div>;
+  return <div className="dk-zeilen">{items.map(([k, v]) => <div key={k} className="dk-zeile"><span>{k}</span><b>{v}</b></div>)}</div>;
 }
 
 export function Zitat({ text, wer, en }: { text: string; wer: string; en?: boolean }) {

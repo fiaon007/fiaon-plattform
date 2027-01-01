@@ -23,7 +23,10 @@ const PAARE: readonly (readonly [string, string])[] = [
 // Alle Muster ohne Rückblick „(?<=…)“: iPhones vor iOS 16.4 kennen ihn nicht und zeigen sonst die ganze Seite nicht.
 const KURZWORT = /\b(E-(?=Mail)|(?:US|EU|UK|USA|DACH|P|LLC)-(?=[A-ZÄÖÜ][\wäöüß]{1,15}(?![\wäöüß-]))|FIAON-(?=Kunde))/g;
 const KLEIN = /(^|[\s(„“"])(e-)(?=mail)/g;
-const halten = (s: string): string => s.replace(/(\d) (?=[€$%]|Mio\.|Mrd\.)/g, `$1${NB}`).replace(/ –(?= )/g, `${NB}–`).replace(KURZWORT, `$1${WJ}`).replace(KLEIN, `$1$2${WJ}`);
+// „3 Monate“, „14 Tage“, „Art. 15“ und „§ 37a“ bleiben zusammen.
+const EINHEIT = /(\d) (?=[€$%]|(?:Mio|Mrd)\.|(?:Tag|Woche|Monat|Jahr|Stunde|Minute|Sekunde)(?:e|en|n)?(?![a-zäöüß])|(?:day|week|month|year|hour|minute)s?(?![a-z]))/g;
+const PARAGRAF = /(§|Art\.|Abs\.|Nr\.) (?=\d)/g;
+const halten = (s: string): string => s.replace(EINHEIT, `$1${NB}`).replace(PARAGRAF, `$1${NB}`).replace(/ –(?= )/g, `${NB}–`).replace(KURZWORT, `$1${WJ}`).replace(KLEIN, `$1$2${WJ}`);
 
 /** Ein Text, wie ihn die Website setzt. */
 export function feinstrich(text: string): string {

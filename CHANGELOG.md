@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 2e): Auch wer ohne Pause durchscrollt, spürt vor der Erde keinen Hänger mehr (Vorschau)
+- **Ausfall:** Wer die feine Fassung in einem Zug bis zum Bild der Erde scrollte, sah kurz davor ein Stocken: rund 80 Tausendstelsekunden am PC, 300 und mehr auf einem langsamen Telefon. Bisher wurde das vorher in einer Lesepause erledigt; ohne Lesepause fiel es mitten ins Scrollen.
+- **Ursache:** Wo auf der Erde nachts Licht ist, rechnete der Browser am Stück auf der Seite selbst, und das Füllen der Küsten auch.
+- **Fix:** Die Lichter rechnet jetzt ein Helfer neben der Seite (Web Worker). Kann ein Browser das nicht, rechnet die Seite wie bisher selbst. Küstenpunkte, die man nicht unterscheiden kann, fallen weg, und das Zeichnen gibt dem Browser öfter Luft.
+- **Wo:** `client/src/components/site/global/bogen/` (neu: `lichter-helfer.ts`, `lichter-laden.ts`, `lichter-packen.ts`), `etappen.ts`.
+- **Abnahme:** Ganze Seite am echten Grafikchip mit vierfach gebremstem Prozessor durchgescrollt: kein Hänger, jedes Bild 17 Tausendstelsekunden. Die Erde sieht aus wie vorher.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 2d): In Safari schien die Urkunde spiegelverkehrt durch das Mandat
 - **Ausfall:** Auf dem iPhone und in Safari am Mac stand hinter „2.799 €“ blass und spiegelverkehrt „Certificate of Formation“. In Chrome war nichts zu sehen, deshalb fiel es nicht auf.
 - **Ursache:** Safari blendet die abgewandte Seite eines gedrehten Blatts nur aus, wenn diese Seite selbst eine 3D-Lage trägt. Die Vorderseite der Urkunde hatte keine.

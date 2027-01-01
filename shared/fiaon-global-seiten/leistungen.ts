@@ -369,7 +369,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Hat FIAON Zugriff auf mein Konto?", a: `Nein. Kontoinhaber ist Ihre Gesellschaft. ${beleg("keinZugriff")}` },
     ],
     paket: "global_banking",
-    weiter: ["/business/wissen/us-bankkonto-unterlagen", "/business/firmenkarten-kapital", "/business/ein-itin", "/business/wissen/registered-agent-adresse"],
+    weiter: ["/business/wissen/us-bankkonto-unterlagen", "/business/firmenkarten-kapital", "/business/ein-itin", "/business/wissen/registered-agent-adresse", "/business/wissen/us-adresse-und-telefon"],
     quellen: [Q.cip, Q.cdd, Q.ein],
   },
 
@@ -624,7 +624,7 @@ export const LEISTUNGEN: GlobalSeite[] = [
       { f: "Brauche ich für die Gründung überhaupt eine Reise?", a: "Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor." },
     ],
     paket: "global_vip",
-    weiter: ["/business/firmenkarten-kapital", "/business/partner", "/business/florida", "/business/kosten"],
+    weiter: ["/business/firmenkarten-kapital", "/business/partner", "/business/florida", "/business/kosten", "/business/bau-immobilien"],
     quellen: [quelleA2("esta", "de"), quelleA2("vwp", "de"), quelleA2("famB", "de")],
   },
 ];

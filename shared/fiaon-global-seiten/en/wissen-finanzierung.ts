@@ -274,7 +274,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
       { f: "What happens when I sell a US property?", a: "Under FIRPTA, the buyer generally withholds 15 per cent of the sale price for US tax and pays it to the US tax authority, the IRS. The final tax follows from the US tax return." },
     ],
     paket: "global_kapital",
-    weiter: ["/en/business/knowledge/us-financing-routes", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/choosing-a-state"],
+    weiter: ["/en/business/knowledge/us-financing-routes", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/choosing-a-state", "/en/business/construction-property"],
     quellen: [QF.dscrHandbuch, QF.dscrProgramm, QF.firpta],
   },
 
@@ -376,7 +376,7 @@ export const WISSEN_FINANZIERUNG_EN: GlobalSeite[] = [
       { f: "How does FIAON support the financing?", a: `We prepare the applications in full and support your company on its way to financing. Your company submits the application itself; we neither lend nor broker loans.` },
     ],
     paket: "global_kapital",
-    weiter: ["/en/business/knowledge/us-business-credit", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/us-business-credit-cards"],
+    weiter: ["/en/business/knowledge/us-business-credit", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/us-business-credit-cards", "/en/business/knowledge/sba-loans-non-us-citizens", "/en/business/knowledge/credit-card-stacking"],
     quellen: [Q.duns, Q.paydex, QF.sbaKredite, QF.sbaRegel2026, Q.ftcSeek],
   },
 ];

@@ -216,7 +216,7 @@ export const SEITE: GlobalSeite = {
     { f: "Where does a posted employee pay income tax?", a: "In principle, the US may tax pay for work done in the US. Within the 183-day limit it stays with the home country if no US employer and no US permanent establishment bears the salary. If the US company bears the salary, this exception does not apply. An independently licensed tax adviser handles the individual case." },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/us-subsidiary", "/en/business/us-company-formation", "/en/business/us-compliance", "/en/business/from-germany"],
+  weiter: ["/en/business/us-subsidiary", "/en/business/us-company-formation", "/en/business/us-compliance", "/en/business/from-germany", "/en/business/industry-and-engineering", "/en/business/e2-visa-business-plan"],
   quellen: [
     QUELLEN.l1a,
     QUELLEN.cfr214,

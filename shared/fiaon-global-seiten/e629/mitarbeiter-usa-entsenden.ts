@@ -227,7 +227,7 @@ export const SEITE: GlobalSeite = {
     { f: "Wo zahlt ein entsandter Mitarbeiter Lohnsteuer?", a: "Grundsätzlich dürfen die USA den Lohn für Arbeit in den USA besteuern. Innerhalb der 183-Tage-Grenze bleibt es beim Heimatland, wenn kein US-Arbeitgeber und keine US-Betriebsstätte den Lohn trägt. Trägt die US-Gesellschaft den Lohn, entfällt diese Ausnahme. Den Einzelfall klärt ein Steuerberater mit eigener Zulassung." },
   ],
   paket: "global_struktur",
-  weiter: ["/business/tochtergesellschaft-usa", "/business/us-firmengruendung", "/business/us-pflichten", "/business/aus-deutschland"],
+  weiter: ["/business/tochtergesellschaft-usa", "/business/us-firmengruendung", "/business/us-pflichten", "/business/aus-deutschland", "/business/industrie", "/business/businessplan-e2-visum"],
   quellen: [
     QUELLEN.l1a,
     QUELLEN.cfr214,

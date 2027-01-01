@@ -2,6 +2,7 @@
 // FIAON GLOBAL — KACHELKARTE UND NACHBARN DER 51 US-STAATEN (23.12.2026, E-629)
 // Jede Kachel ist gleich groß: So ist Rhode Island genauso gut zu treffen wie Texas (auch am Handy). Lage: Spalte, Zeile.
 // Nachbarn: Staaten mit gemeinsamer Landgrenze; Alaska und Hawaii haben keine — dort stehen die Staaten der Westküste.
+// E-700 (01.01.2027): dazu STAAT_WEITERE (unten) — Staaten ohne gemeinsame Landgrenze, die eine Seite zusätzlich nennt.
 // ═══════════════════════════════════════════════════════════════════════════
 
 /** [Spalte 0–10, Zeile 0–7] */
@@ -32,4 +33,16 @@ export const STAAT_NACHBARN: Readonly<Record<string, readonly string[]>> = {
   SC: ["GA", "NC"], SD: ["IA", "MN", "MT", "NE", "ND", "WY"], TN: ["AL", "AR", "GA", "KY", "MS", "MO", "NC", "VA"],
   TX: ["AR", "LA", "NM", "OK"], UT: ["AZ", "CO", "ID", "NV", "NM", "WY"], VT: ["MA", "NH", "NY"], VA: ["KY", "MD", "NC", "TN", "WV", "DC"],
   WA: ["ID", "OR"], WV: ["KY", "MD", "OH", "PA", "VA"], WI: ["IL", "IA", "MI", "MN"], WY: ["CO", "ID", "MT", "NE", "SD", "UT"],
+};
+
+/**
+ * E-700 (01.01.2027): Staaten OHNE gemeinsame Landgrenze, die eine Staatsseite zusätzlich nennt — am Ende ihrer Liste, mit einer
+ * Überschrift, die das sagt (seite.ts: „Nachbarstaaten von … und weitere Staaten im Westen / in Neuengland“).
+ * Ausfall: Auf Alaska, Hawaii und Maine führten je nur zwei Seiten (die Übersicht und ein Staat). Ursache: Alaska und Hawaii
+ * haben keinen Nachbarn, Maine nur New Hampshire. Fix: Die Staaten der Westküste nennen Alaska und Hawaii, Massachusetts und
+ * Vermont nennen Maine (alle drei in Neuengland), und Maine nennt die beiden zurück. STAAT_NACHBARN bleibt die reine Grenz-Tabelle.
+ */
+export const STAAT_WEITERE: Readonly<Record<string, { codes: readonly string[]; region: "westen" | "neuengland" }>> = {
+  CA: { codes: ["HI"], region: "westen" }, OR: { codes: ["AK"], region: "westen" }, WA: { codes: ["AK", "HI"], region: "westen" },
+  ME: { codes: ["MA", "VT"], region: "neuengland" }, MA: { codes: ["ME"], region: "neuengland" }, VT: { codes: ["ME"], region: "neuengland" },
 };

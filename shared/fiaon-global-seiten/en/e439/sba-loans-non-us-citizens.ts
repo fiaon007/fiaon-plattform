@@ -237,7 +237,7 @@ export const SEITE: GlobalSeite = {
     { f: "What financing remains for my US LLC without an SBA loan?", a: "In the US, what remains is business credit with a D-U-N-S Number and supplier accounts, business credit cards and a bank loan against collateral. From Europe, equity and loans from your home bank may be added. Collateral may be a deposit, liability assumed by the parent company, or a property." },
   ],
   paket: "global_kapital",
-  weiter: ["/en/business/knowledge/us-financing-routes", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/e2-visa-own-us-company"],
+  weiter: ["/en/business/knowledge/us-financing-routes", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/e2-visa-own-us-company", "/en/business/construction-property"],
   quellen: [
     QUELLEN.procedural,
     QUELLEN.proceduralText,

@@ -432,7 +432,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       ...ITIN_FRAGEN,
     ],
     paket: "global_struktur",
-    weiter: ["/business/ein-itin", "/business/wissen/ein-beantragen", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/llc-steuererklaerung"],
+    weiter: ["/business/ein-itin", "/business/wissen/ein-beantragen", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/llc-steuererklaerung", "/business/privatpersonen"],
     quellen: [Q.itin, Q.w7, Q.caa, Q.itinAusland, Q.itinUebersicht],
   },
 
@@ -545,7 +545,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Was passiert, wenn meine LLC keinen Registered Agent hat?", a: "Sie verliert ihren ordnungsgemäßen Status beim Staat. Bleibt der Mangel bestehen, kann der Staat sie auflösen. Klagen erreichen Sie dann möglicherweise nicht rechtzeitig." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-firmengruendung", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen", "/business/florida", "/business/wissen/bestehende-llc-pruefen"],
+    weiter: ["/business/us-firmengruendung", "/business/wissen/llc-gruenden", "/business/wissen/us-bankkonto-unterlagen", "/business/florida", "/business/wissen/bestehende-llc-pruefen", "/business/wissen/us-adresse-und-telefon"],
     quellen: [QUELLEN_STAATEN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN.wyoming[1], Q.cip, quelleA2("delawareLlcGesetz", "de")],
   },
 
@@ -664,7 +664,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Brauche ich für die US-Steuererklärung eine ITIN?", a: "Wer als Person eine eigene US-Erklärung abgibt, etwa Form 1040-NR, braucht eine ITIN oder SSN. Für Form 5472 genügt die EIN der Gesellschaft; für den Gesellschafter lässt die IRS eine Referenznummer zu." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-pflichten", "/business/wissen/form-5472", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-fristen", "/business/wissen/bestehende-llc-pruefen"],
+    weiter: ["/business/us-pflichten", "/business/wissen/form-5472", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-fristen", "/business/wissen/bestehende-llc-pruefen", "/business/fuer-steuerberater", "/business/agenturen-software"],
     quellen: [Q.i5472, Q.i1120, Q.i1040nr, Q.i1065, Q.i1120f, Q.abzug1446, Q.fbar, Q.dba],
   },
 
@@ -797,7 +797,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Muss ich die US-Tochter dem Finanzamt melden?", a: "Ja. In Deutschland ist die Gründung oder der Erwerb einer Beteiligung an einer ausländischen Gesellschaft nach § 138 AO anzuzeigen, zusammen mit der Steuererklärung." },
     ],
     paket: "global_kapital",
-    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/boi-meldung", "/business/aus-deutschland"],
+    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/boi-meldung", "/business/aus-deutschland", "/business/industrie"],
     quellen: [Q.dba, Q.i1120f, Q.i5472, Q.f8832, Q.boi, Q.ao138, Q.astg1, Q.kstg8b, quelleA2("abkommenIrs", "de"), quelleA2("ao12", "de"), quelleA2("verrechnungIrs", "de")],
   },
 ];

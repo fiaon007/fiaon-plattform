@@ -125,7 +125,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { f: "Where can I see the status of my engagement?", a: "In your portal: current step, next action, documents and compliance calendar. You are given access together with the agreement and the invoice." },
       { f: "What do I have to do myself?", a: `You choose the name, upload your passport and sign the documents we present. ${satz("S2", "en")}` },
     ],
-    weiter: ["/business/kosten", "/business/vergleich", "/business/us-firmengruendung", "/business/privatpersonen"].map(globalEnPfad),
+    weiter: ["/business/kosten", "/business/vergleich", "/business/us-firmengruendung", "/business/privatpersonen", "/business/leistungen"].map(globalEnPfad),
     quellen: [Q.ss4, Q.w7, quelleA2("delawareLlcGesetz", "en")],
   },
 
@@ -211,7 +211,7 @@ export const PREISE_UND_ABLAUF_EN: GlobalSeite[] = [
       { f: "Can I form the company myself and instruct FIAON only for accounts and cards?", a: `Yes. Where you already have a US company, we do not form a new one. ${weitererSatz("UNTERLAGEN-ZUERST", "en")} Account and card applications require documents that are consistent from the outset.` },
       { f: "What should I look for in a formation service?", a: "Three points: the cost from the second year, who files the annual report with Form 5472, and whether the registered agent and the operating agreement are included. Ask for the answers in writing. This comparison describes the usual offering on the market, not individual providers." },
     ],
-    weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"].map(globalEnPfad),
+    weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung", "/business/privatpersonen", "/business/was-ist-fiaon-global"].map(globalEnPfad),
     quellen: [Q.i5472, Q.delawareAgent, quelleA2("ao10", "en")],
   },
 ];

@@ -242,7 +242,7 @@ export const SEITE: GlobalSeite = {
     { f: "Which tax number goes on line 9b of the W-8BEN-E?", a: "The tax number that your country of residence issued to your company for tax purposes (foreign TIN), never a shareholder’s number. According to the IRS, it is sufficient for the treaty rate if line 8 has no EIN. The EU VAT identification number serves VAT purposes; check with your tax adviser which number your tax authority uses as the company’s tax number." },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/amazon-stripe-paypal-us-llc", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-tax-id-number"],
+  weiter: ["/en/business/knowledge/amazon-stripe-paypal-us-llc", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/us-llc-german-resident", "/en/business/knowledge/us-tax-id-number", "/en/business/software-and-agencies", "/en/business/knowledge/german-e-invoicing-us-company"],
   quellen: [
     QUELLEN.w8bene,
     QUELLEN.fw8bene,

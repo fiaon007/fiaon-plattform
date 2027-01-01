@@ -257,6 +257,6 @@ export const SEITE: GlobalSeite = {
     { f: "How do I get the US deadlines into my calendar?", a: "The FIAON Global deadline planner turns your state, entity type and date of formation into the dates for three calendar years. With the calendar file (.ics) you import them into your calendar, for example Outlook, Apple Calendar or Google Calendar, each with a reminder one week before." },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/form-5472", "/en/business/us-compliance", "/en/business/knowledge/reinstate-or-dissolve-us-llc", "/en/business/knowledge/us-llc-year-end-records"],
+  weiter: ["/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/form-5472", "/en/business/us-compliance", "/en/business/knowledge/reinstate-or-dissolve-us-llc", "/en/business/knowledge/us-llc-year-end-records", "/en/business/knowledge/us-state-changes-2027"],
   quellen: QUELLEN,
 };

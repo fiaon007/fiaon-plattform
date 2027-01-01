@@ -379,7 +379,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "Does FIAON have access to my account?", a: `No. The account holder is your company. ${beleg("keinZugriff", "en")}` },
     ],
     paket: "global_banking",
-    weiter: ["/en/business/knowledge/us-bank-account-documents", "/en/business/us-business-credit-cards", "/en/business/ein-itin", "/en/business/knowledge/registered-agent-address"],
+    weiter: ["/en/business/knowledge/us-bank-account-documents", "/en/business/us-business-credit-cards", "/en/business/ein-itin", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-address-and-phone"],
     quellen: [Q.cip, Q.cdd, Q.ein],
   },
 
@@ -643,7 +643,7 @@ export const LEISTUNGEN_EN: GlobalSeite[] = [
       { f: "Do I need to travel at all to form the company?", a: "Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you." },
     ],
     paket: "global_vip",
-    weiter: ["/en/business/us-business-credit-cards", "/en/business/partners", "/en/business/florida", "/en/business/costs"],
+    weiter: ["/en/business/us-business-credit-cards", "/en/business/partners", "/en/business/florida", "/en/business/costs", "/en/business/construction-property"],
     quellen: [quelleA2("esta", "en"), quelleA2("vwp", "en"), quelleA2("famB", "en")],
   },
 ];

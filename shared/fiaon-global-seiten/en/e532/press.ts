@@ -62,7 +62,7 @@ export const SEITE: GlobalSeite = {
       lead: `What ${F.director} talks about, in German or English, by video, by phone or in person.`,
       karten: [
         { tag: "Strategy", titel: "When a US company of your own pays off", text: "And when exporting from home remains the better choice." },
-        { tag: "Location", titel: "The Delaware myth", text: "What an LLC costs each year in the individual states and why the best-known state is rarely the cheapest." },
+        { tag: "Location", titel: "The Delaware myth", text: "What an LLC costs each year in the individual states and why the best-known state rarely has the lowest running costs." },
         { tag: "Obligations", titel: "The deadlines founders miss", text: "Form 5472, franchise tax and sales tax, explained in plain words." },
         { tag: "Tariffs", titel: "What exporters settle now", text: "Delivery terms, customs costs and contracts with US retailers." },
         { tag: "Building", titel: "A young company with its own AI", text: "Which work the software takes on and where people have the final say." },
@@ -146,7 +146,7 @@ export const SEITE: GlobalSeite = {
     { f: `Can I invite ${F.director} to a podcast or an interview?`, a: `Yes. Write to ${F.email} with the subject “Press” and tell us the format, the topic and your preferred date. He speaks German and English.` },
     { f: "Is FIAON a bank?", a: `No. ${satz("S8", "en")}` },
   ],
-  weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/partner"].map(globalEnPfad),
+  weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/partner", "/business/ueber-uns"].map(globalEnPfad),
   quellen: [
     { titel: `Companies House (England and Wales): ${F.name}, No. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],

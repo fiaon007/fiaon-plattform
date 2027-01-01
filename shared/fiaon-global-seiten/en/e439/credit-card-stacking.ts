@@ -246,6 +246,6 @@ export const SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
   ],
   paket: "global_kapital",
-  weiter: ["/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/checking-providers"],
+  weiter: ["/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/checking-providers", "/en/business/knowledge/sba-loans-non-us-citizens"],
   quellen: [Q.ftcSeek, Q.ftcSeekUrteil, Q.ficoFaktoren, QUELLEN.ficoAnfragen, QUELLEN.cfpbAnfrage, Q.regZ3, QUELLEN.regZ3Auslegung, Q.regZ12, QUELLEN.usc1014, QUELLEN.eo14406, QUELLEN.fincenItin, QUELLEN.gewo34c],
 };

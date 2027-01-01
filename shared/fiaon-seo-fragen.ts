@@ -303,7 +303,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Which credit bureaus does FIAON work with?",
-      "a": "SCHUFA in Germany, KSV1870 and CRIF in Austria, CRIF and Intrum in Switzerland — FIAON explains the data copies you upload. The credit assessment is not a report from a credit bureau and not a credit score. You can request your free data copy yourself at any time — upload it and we will include it."
+      "a": "SCHUFA in Germany, KSV1870 and CRIF in Austria, CRIF and Intrum in Switzerland – FIAON explains the data copies you upload. The credit assessment is not a report from a credit bureau and not a credit score. You can request your free data copy yourself at any time – upload it and we will include it."
     },
     {
       "f": "Can I cancel?",

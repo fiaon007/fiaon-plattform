@@ -60,7 +60,7 @@ function OnboardingDemo() {
     return (
       <div className="demo-frei">
         <span className="dk-pille">Freigeschaltet</span>
-        <h3 className="dk-h3">Das Konto von Max Mustermann ist jetzt <span className="dk-verlauf">vollständig aktiv.</span></h3>
+        <h3 className="dk-h3">Das Konto von Max Mustermann ist jetzt <span className="dk-verlauf">vollständig aktiv</span></h3>
         <p className="dk-text">Der Mitarbeiter hat abgeschlossen. Was jetzt beim Kunden passiert: Der Fahrplan zeigt das Startgespräch als erledigt, der nächste Schritt steht, die Bonitätsauswertung aus seinen Kontoauszügen wird entwickelt – und in seinem Bereich steht der Name seiner Ansprechpartnerin.</p>
         <div className="demo-frei-zeilen">
           <div><b>Fahrplan</b><span>Startgespräch erledigt · Unterlagen geprüft · Bonitätsauswertung in Arbeit</span></div>
@@ -138,7 +138,7 @@ export default function Demo() {
       <Hero
         bild="auskunft-klar"
         pille="Demo-Konto · Platzhalterdaten"
-        titel={<>Das perfekte Konto, <span className="dk-verlauf">einmal durchgespielt.</span></>}
+        titel={<>Das perfekte Konto, <span className="dk-verlauf">einmal durchgespielt</span></>}
         lead="So sieht FIAON aus, wenn alles läuft: ein Kunde nach vier Monaten, Auskunft ausgewertet, zwei Einträge angegangen, Kreditkarte in Sicht. Und daneben der Mitarbeiter, der ihn dorthin geführt hat. Alle Namen und Zahlen sind erfunden."
         knoepfe={<><Knopf href="/demo/kundenbereich">Präsentation starten</Knopf><Knopf href="#onboarding" still>Mitarbeitersicht ansehen</Knopf></>}
       />
@@ -154,7 +154,7 @@ export default function Demo() {
         </div>
       </Block>
 
-      <Block id="kunde" pille="Kundensicht" titel={<>Max Mustermann, <span className="dk-verlauf">vier Monate später.</span></>}
+      <Block id="kunde" pille="Kundensicht" titel={<>Max Mustermann, <span className="dk-verlauf">vier Monate später</span></>}
              lead="Der Kunde hat im Antrag FIAON Pro gewählt, das Startgespräch geführt, Unterlagen hochgeladen. Die Auskunft liegt vor, zwei von drei Einträgen sind angegangen. Das zeigt sein Bereich:">
         <div className="dk-raster zwei" style={{ marginTop: 40 }}>
           {[
@@ -167,12 +167,12 @@ export default function Demo() {
         <div className="dk-knoepfe" style={{ marginTop: 32 }}><Knopf href="/demo/kundenbereich">Präsentation starten</Knopf><Knopf href="/demo/produkt" still>Der heutige Bereich, 1:1</Knopf></div>
       </Block>
 
-      <Block id="onboarding" pille="Mitarbeitersicht" titel={<>Das Startgespräch, <span className="dk-verlauf">wie FIAON es führt.</span></>}
+      <Block id="onboarding" pille="Mitarbeitersicht" titel={<>Das Startgespräch, <span className="dk-verlauf">wie FIAON es führt</span></>}
              lead={`Der Kunde hat bezahlt, sein Konto wartet auf dieses Gespräch. Fünfzehn Minuten, ${SCHRITTE} Schritte, danach ist er freigeschaltet. Haken setzen, Notizen schreiben, freischalten – probieren Sie es aus.`}>
         <Auf><OnboardingDemo /></Auf>
       </Block>
 
-      <Block pille="Danach" titel={<>Was nach dem Gespräch <span className="dk-verlauf">passiert.</span></>} mitte>
+      <Block pille="Danach" titel={<>Was nach dem Gespräch <span className="dk-verlauf">passiert</span></>} mitte>
         <div style={{ textAlign: "left" }}>
           <Schritte items={[
             { titel: "Konto freigeschaltet", text: "Der Kunde sieht seinen Fahrplan vollständig, die Notizen liegen in seinem Verlauf, seine Ansprechpartnerin steht mit Namen im Bereich." },

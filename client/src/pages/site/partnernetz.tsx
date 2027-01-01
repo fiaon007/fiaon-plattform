@@ -10,6 +10,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { Abschluss, Anfrage, Block, Dunkel, Fragen, Hero, Knopf, Licht, Schritte } from "@/components/site/DunkleBuehne";
+import { ueberschrift } from "@/lib/ueberschrift";
 import { lichtPfad, type Motiv } from "@/components/site/privat/LichtBild";
 import SeoDaten from "@/components/site/SeoDaten";
 import { useWoerter, useSprache } from "@/i18n/sprache";
@@ -21,7 +22,7 @@ const MOTIV: Record<NetzBereich | "hub", Motiv> = { hub: "halle", vorsorge: "rin
 
 const Merkmale = ({ items }: { items: string[] }) => <ul className="dk-merkmale">{items.map((c) => <li key={c}>{c}</li>)}</ul>;
 const Haken = ({ items }: { items: string[] }) => <ul className="dk-liste">{items.map((x) => <li key={x}>{x}</li>)}</ul>;
-const Zwei = ({ a, b }: { a: string; b: string }) => <>{a}<span className="dk-verlauf">{b}</span></>;
+const Zwei = ({ a, b }: { a: string; b: string }) => <>{ueberschrift(<>{a}<span className="dk-verlauf">{b}</span></>)}</>;
 
 /** Die fünf Bereiche als eine Zeile unter dem Seitenanfang; am Telefon wischbar, der eigene Bereich steht im Bild. */
 function Leiste({ aktiv, en, hubText }: { aktiv: NetzBereich | "hub"; en: boolean; hubText: string }) {
@@ -47,7 +48,7 @@ function ZweiSeiten({ links, rechts }: { links: Spalte; rechts: Spalte }) {
   const spalte = (s: Spalte) => (
     <div className="pn-spalte">
       <span className="dk-pille">{s.auge}</span>
-      <h2 className="dk-h2">{s.titel}</h2>
+      <h2 className="dk-h2">{ueberschrift(s.titel)}</h2>
       {s.lead && <p className="dk-lead">{s.lead}</p>}
       <ul>{s.items.map((k) => <li key={k.titel}><b>{k.titel}</b>{k.text && <span>{k.text}</span>}</li>)}</ul>
     </div>

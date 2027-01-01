@@ -12,6 +12,7 @@ import Daemmerung from "@/components/site/privat/Daemmerung";
 import Tuer from "@/components/site/privat/Tuer";
 import LichtBild, { type Motiv } from "@/components/site/privat/LichtBild";
 import { useDokument } from "@/components/site/privat/rollen";
+import { ueberschrift } from "@/lib/ueberschrift";
 import { seoSeite } from "@shared/fiaon-seo-seiten";
 import "@/styles/dunkel.css";
 // E-699 (01.01.2027): das Maßblatt der Privat-Welt. Es hängt allein an der Kennung „privatwelt“ der Hülle (Dunkel).
@@ -126,7 +127,7 @@ export function Hero({ pille, titel, lead, knoepfe, unten, szene, bild }: { pill
         <div className="dk-rahmen dk-zweispaltig">
           <Auf>
             <span className="dk-pille">{pille}</span>
-            <h1 className="dk-h1">{titel}</h1>
+            <h1 className="dk-h1">{ueberschrift(titel)}</h1>
             <p className="dk-lead">{lead}</p>
             {knoepfe && <div className="dk-knoepfe">{knoepfe}</div>}
           </Auf>
@@ -141,7 +142,7 @@ export function Hero({ pille, titel, lead, knoepfe, unten, szene, bild }: { pill
       <div className="dk-rahmen schmal mitte">
         <Auf>
           <span className="dk-pille">{pille}</span>
-          <h1 className="dk-h1">{titel}</h1>
+          <h1 className="dk-h1">{ueberschrift(titel)}</h1>
           <p className="dk-lead">{lead}</p>
           {knoepfe && <div className="dk-knoepfe">{knoepfe}</div>}
           {unten}
@@ -158,7 +159,7 @@ export function Block({ id, pille, titel, lead, children, mitte = false, eng = f
         {(pille || titel) && (
           <Auf className="dk-kopf">
             {pille && <span className="dk-pille">{pille}</span>}
-            {titel && <h2 className="dk-h2">{titel}</h2>}
+            {titel && <h2 className="dk-h2">{ueberschrift(titel)}</h2>}
             {lead && <p className="dk-lead">{lead}</p>}
           </Auf>
         )}
@@ -173,7 +174,7 @@ export function Glas({ children, tag, titel, ruhig = false, style, className = "
     <div className={`dk-glas${ruhig ? " ruhig" : ""} ${className}`} style={style}>
       {/* „01, 02, 03“ an Punkten ohne Reihenfolge ist nur Schmuck (E-699). Echte Schritte zählt <Schritte>. */}
       {tag && !/^\d{1,2}$/.test(tag) && <span className="tag">{tag}</span>}
-      {titel && <h3 className="dk-h3">{titel}</h3>}
+      {titel && <h3 className="dk-h3">{ueberschrift(titel)}</h3>}
       {typeof children === "string" ? <p className="dk-text">{children}</p> : children}
     </div>
   );
@@ -228,7 +229,7 @@ export function Schritte({ items }: { items: { titel: string; text: string }[] }
       {items.map((s, i) => (
         <li key={s.titel}>
           <span className="n zahl" aria-hidden="true">{i + 1}</span>
-          <h3 className="dk-h3">{s.titel}</h3>
+          <h3 className="dk-h3">{ueberschrift(s.titel)}</h3>
           <p className="dk-text">{s.text}</p>
         </li>
       ))}
@@ -303,7 +304,7 @@ export function Abschluss({ titel, text, knoepfe }: { titel: ReactNode; text: Re
       <Tuer />
       <div className="dk-rahmen">
         <Auf className="dk-abschluss-text">
-          <h2 className="dk-h2">{titel}</h2>
+          <h2 className="dk-h2">{ueberschrift(titel)}</h2>
           <p className="dk-lead">{text}</p>
           <div className="dk-knoepfe">{knoepfe}</div>
         </Auf>
@@ -377,7 +378,7 @@ export function Szenenbild({ motiv, titel, text }: { motiv: Motiv; titel?: React
       {(titel || text) && (
         <div className="dk-rahmen">
           <div className="inhalt">
-            {titel && <h2 className="dk-h2">{titel}</h2>}
+            {titel && <h2 className="dk-h2">{ueberschrift(titel)}</h2>}
             {text && <p className="dk-lead">{text}</p>}
           </div>
         </div>

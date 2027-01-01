@@ -145,9 +145,9 @@ export default function FiaonHome() {
         <div className="dk-zweispaltig" style={{ marginTop: 56 }}>
           <Auf><LichtFeld motiv="plan" /></Auf>
           <div style={{ display: "grid", gap: 18 }}>
-            <Auf><Glas tag="Schicht 1" titel="Einsicht – zuerst Klarheit.">FIAON liest Ihre Kontoauszüge und zeigt Ihre Bonität aus Sicht einer Bank: Einnahmen, Fixkosten, Ampel und Ihren monatlichen Spielraum. Ihre kostenlose Datenkopie von SCHUFA, KSV oder CRIF fordern Sie selbst an – laden Sie sie hoch, erklären wir jeden Eintrag.</Glas></Auf>
-            <Auf verzoegerung={100}><Glas tag="Schicht 2" titel="Aktion – dann Bewegung.">Löschanträge, Berichtigungen, Widersprüche, Ratenvereinbarungen: vorbereitet, anwaltlich geprüft, mit einem Klick versendet. FIAON erinnert Sie an jede Frist und verfolgt jede Antwort.</Glas></Auf>
-            <Auf verzoegerung={200}><Glas tag="Schicht 3" titel="Zugang – dann die Tür.">In Deutschland Girokonto und Kreditkarte unserer Partnerbank – den Antrag stellen Sie selbst, mit Ihrer Bonität im Rücken. Jeder hat ein nächstes Ziel.</Glas></Auf>
+            <Auf><Glas tag="Schicht 1" titel="Einsicht – zuerst Klarheit">FIAON liest Ihre Kontoauszüge und zeigt Ihre Bonität aus Sicht einer Bank: Einnahmen, Fixkosten, Ampel und Ihren monatlichen Spielraum. Ihre kostenlose Datenkopie von SCHUFA, KSV oder CRIF fordern Sie selbst an – laden Sie sie hoch, erklären wir jeden Eintrag.</Glas></Auf>
+            <Auf verzoegerung={100}><Glas tag="Schicht 2" titel="Aktion – dann Bewegung">Löschanträge, Berichtigungen, Widersprüche, Ratenvereinbarungen: vorbereitet, anwaltlich geprüft, mit einem Klick versendet. FIAON erinnert Sie an jede Frist und verfolgt jede Antwort.</Glas></Auf>
+            <Auf verzoegerung={200}><Glas tag="Schicht 3" titel="Zugang – dann die Tür">In Deutschland Girokonto und Kreditkarte unserer Partnerbank – den Antrag stellen Sie selbst, mit Ihrer Bonität im Rücken. Jeder hat ein nächstes Ziel.</Glas></Auf>
             <Auf verzoegerung={300}><p className="dk-leise" style={{ margin: 0 }}>FIAON liefert Analysen und vorbereitete Schreiben, keine Rechts- oder Steuerberatung. Jedes Schreiben geht erst hinaus, wenn Sie es freigeben.</p></Auf>
           </div>
         </div>
@@ -204,7 +204,7 @@ export default function FiaonHome() {
 
       <Pakete tab={tab} setTab={setTab} />
 
-      <Block id="ablauf" pille="Ablauf" titel={<>In drei Schritten zu <span className="dk-verlauf">Ihrer Bonit&auml;t.</span></>} mitte>
+      <Block id="ablauf" pille="Ablauf" titel={<>In drei Schritten zu <span className="dk-verlauf">Ihrer Bonit&auml;t</span></>} mitte>
         <div style={{ textAlign: "left" }}>
           <Schritte items={[
             { titel: "Antrag stellen", text: "Ihre Angaben in rund fünf Minuten, die Prüfung direkt im Antrag, dann Paket und Vertrag. Danach ist Ihr Bereich eingerichtet – am Handy wie am Rechner." },
@@ -231,7 +231,7 @@ export default function FiaonHome() {
         ]} />
       </Block>
 
-      <Block pille="Werkzeuge" titel={<>Kostenlos, sofort, <span className="dk-verlauf">ohne Anmeldung.</span></>} lead="Zwei Rechner, die Ihnen heute schon etwas bringen – keine Anfrage bei einer Auskunftei, keine Spur im Score, nichts wird gespeichert." mitte>
+      <Block pille="Werkzeuge" titel={<>Kostenlos, sofort, <span className="dk-verlauf">ohne Anmeldung</span></>} lead="Zwei Rechner, die Ihnen heute schon etwas bringen – keine Anfrage bei einer Auskunftei, keine Spur im Score, nichts wird gespeichert." mitte>
         <div className="hw-raster">
           <Auf><a href="/werkzeuge/karten-check" className="hw-karte"><span className="hw-tag">Karten-Check</span><h3>Welche Kreditkarte ist für mich realistisch?</h3><p>Fünf Angaben – eine ehrliche Einordnung: Debit, Prepaid oder Rahmen. Und der Schritt, der die nächste Tür öffnet.</p><span className="hw-mehr">Jetzt prüfen</span></a></Auf>
           <Auf verzoegerung={90}><a href="/werkzeuge/spielraum" className="hw-karte"><span className="hw-tag">Spielraum-Rechner</span><h3>Was bleibt im Monat – und was liest eine Bank daraus?</h3><p>Einnahmen und Fixkosten eingeben: Spielraum, Fixkostenquote und der Richtwert für einen Kartenrahmen.</p><span className="hw-mehr">Jetzt rechnen</span></a></Auf>
@@ -240,7 +240,7 @@ export default function FiaonHome() {
       </Block>
 
       <Abschluss
-        titel={<>Ihr Weg beginnt <span className="dk-verlauf">mit einer E-Mail-Adresse.</span></>}
+        titel={<>Ihr Weg beginnt <span className="dk-verlauf">mit einer E-Mail-Adresse</span></>}
         text="Antrag in rund fünf Minuten. Danach Ausweis und Kontoauszüge hochladen – wir entwickeln Ihre Bonitätsauswertung. Ein Mensch, der Sie durch alles Weitere begleitet. Zahlung per Überweisung · EU-Hosting · DSGVO-konform · Anwaltlich geprüft."
         knoepfe={<><Knopf onClick={openModal}>Jetzt starten</Knopf><Knopf href="/was-ist-fiaon" still>Die Plattform kennenlernen</Knopf></>}
       />

@@ -127,7 +127,7 @@ export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; o
         <div className="dk-rahmen schmal mitte">
           <Auf>
             <span className="dk-pille">Bereit</span>
-            <h2 className="dk-h2">Ihr Weg beginnt <span className="dk-verlauf">mit einem Klick.</span></h2>
+            <h2 className="dk-h2">Ihr Weg beginnt <span className="dk-verlauf">mit einem Klick</span></h2>
             <p className="dk-lead">Antrag in zwei Minuten. Ihre Bonität aus Sicht einer Bank. Ein Mensch, der Sie durch alles Weitere begleitet.</p>
             <div className="dk-knoepfe"><Knopf onClick={zuPaketen}>Paket wählen</Knopf></div>
           </Auf>

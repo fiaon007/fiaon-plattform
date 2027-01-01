@@ -19,7 +19,7 @@ export default function EnStart() {
   const privat = PAKETE.filter((p) => p.art === "privat" && p.abo);
   return (
     <Dunkel seite="startseite" titel="FIAON in English" beschreibung="Your credit file, explained and acted on.">
-      <Hero pille="FIAON · English" titel={<>Your credit file, <span className="dk-verlauf">explained – and acted on.</span></>}
+      <Hero pille="FIAON · English" titel={<>Your credit file, <span className="dk-verlauf">explained – and acted on</span></>}
             lead="FIAON is for people in Germany, Austria and Switzerland whose credit file stands between them and a bank account, a card or a flat. You request your free data copy and upload it; we explain it in plain language, send the letters and prepare the account. The bank decides – we make sure your file is ready."
             knoepfe={<><Knopf href="/en/pricing">Pricing & plans</Knopf><Knopf href="/kontakt" still>Talk to us</Knopf></>}
             bild="auskunft" />
@@ -28,7 +28,7 @@ export default function EnStart() {
         <div className="dk-rahmen"><Kennzahlen items={[{ wert: "3", label: "countries: Germany, Austria, Switzerland" }, { wert: "9", label: "criteria a credit check looks at – all in your credit assessment" }, { wert: "12", label: "monthly instalments, then you decide" }, { wert: "1", label: "named person who stays with you" }]} /></div>
       </section>
 
-      <Block pille="Three layers" titel={<>Insight, action, <span className="dk-verlauf">access.</span></>} lead="Every FIAON plan follows the same three layers. Nothing is promised that a bank would have to decide.">
+      <Block pille="Three layers" titel={<>Insight, action, <span className="dk-verlauf">access</span></>} lead="Every FIAON plan follows the same three layers. Nothing is promised that a bank would have to decide.">
         <Karten items={[
           { tag: "1 · Insight", titel: "Your credit file, explained", text: "You request your free data copy from SCHUFA (Germany's main credit bureau), KSV1870 (Austria) or CRIF and Intrum (Switzerland) yourself and upload it. We explain every entry: what it is, why it is there, when it will be deleted. For new plan customers the FIAON credit assessment is included in the plan: your creditworthiness as a bank sees it, from your own bank statements." },
           { tag: "2 · Action", titel: "Letters that are sent and followed up", text: "For entries that can be challenged there are reviewed letters: deletion requests under Art. 17 GDPR, objections, corrections. You approve, FIAON sends, tracks the deadlines and assesses the replies." },
@@ -37,7 +37,7 @@ export default function EnStart() {
       </Block>
 
       <Licht>
-        <Block pille="How it works" titel={<>From application to <span className="dk-verlauf">first letter.</span></>} lead="Your details take about five minutes. The application is currently in German; our team speaks English on the phone." mitte>
+        <Block pille="How it works" titel={<>From application to <span className="dk-verlauf">first letter</span></>} lead="Your details take about five minutes. The application is currently in German; our team speaks English on the phone." mitte>
           {/* 05.10.2026, E-283: Ablauf des neuen Antrags — vorher „Accept the contract and you are in your customer area straight away“. */}
           <Schritte items={[
             { titel: "Apply and choose a plan", text: "Your details, checked right in the application – then you choose your plan and accept the contract on screen." },
@@ -47,7 +47,7 @@ export default function EnStart() {
           ]} />
         </Block>
 
-      <Block pille="What it costs" titel={<>Plans from {preis(privat[0].preisCents)} <span className="dk-verlauf">a month.</span></>} lead={`Twelve monthly instalments, then cancellable monthly. The FIAON credit assessment on its own: €${AUSKUNFT_PREISE_CENTS.privat.einzeln / 100} one-off, €${AUSKUNFT_PREISE_CENTS.privat.mitAbo / 100} with a running plan. No commission on limits, no fee per letter.`}>
+      <Block pille="What it costs" titel={<>Plans from {preis(privat[0].preisCents)} <span className="dk-verlauf">a month</span></>} lead={`Twelve monthly instalments, then cancellable monthly. The FIAON credit assessment on its own: €${AUSKUNFT_PREISE_CENTS.privat.einzeln / 100} one-off, €${AUSKUNFT_PREISE_CENTS.privat.mitAbo / 100} with a running plan. No commission on limits, no fee per letter.`}>
         <div className="sx-vertiefen">
           {privat.map((p) => <a key={p.key} href={`/antrag?pack=${p.key}&src=en`}><b>{p.label.replace(" (Standard)", "")}</b><span>{preis(p.preisCents)} a month · twelve instalments</span></a>)}
         </div>
@@ -69,7 +69,7 @@ export default function EnStart() {
         </Block>
       </Licht>
 
-      <Abschluss titel={<>Your journey starts <span className="dk-verlauf">with an e-mail address.</span></>} text="Application in about five minutes, then a person who guides you through everything else." knoepfe={<><Knopf href="/antrag">Get started</Knopf><Knopf href="/en/pricing" still>Pricing & plans</Knopf></>} />
+      <Abschluss titel={<>Your journey starts <span className="dk-verlauf">with an e-mail address</span></>} text="Application in about five minutes, then a person who guides you through everything else." knoepfe={<><Knopf href="/antrag">Get started</Knopf><Knopf href="/en/pricing" still>Pricing & plans</Knopf></>} />
     </Dunkel>
   );
 }

@@ -13,6 +13,7 @@
 // Alle drei Sätze stehen immer im Dokument; für Bildschirmleser wechselt nichts. Stil: styles/privat-licht.css
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ueberschrift } from "@/lib/ueberschrift";
 import { landErkennen, LANDNAME } from "@/lib/land-erkennen";
 import { lichtPfad } from "@/components/site/privat/LichtBild";
 import { ruhig } from "@/components/site/privat/rollen";
@@ -118,7 +119,7 @@ export function FlugHero({ knoepfe }: { knoepfe: ReactNode }) {
           {KAPITEL.map((k, i) => (
             <div key={k.name} className="lh-wort" data-an={i === akt ? "" : undefined}>
               <p className="lh-ueber">{k.ueber}</p>
-              {i === 0 ? <h1 className="lh-h">{k.h}</h1> : <p className="lh-h">{k.h}</p>}
+              {i === 0 ? <h1 className="lh-h">{ueberschrift(k.h)}</h1> : <p className="lh-h">{ueberschrift(k.h)}</p>}
               <p className="lh-satz">{k.satz}</p>
             </div>
           ))}

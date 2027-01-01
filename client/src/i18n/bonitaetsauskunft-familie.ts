@@ -48,7 +48,7 @@ import {
 } from "@shared/fiaon-auskunft";
 import { AUSKUNFT_KEIN_WIDERRUF, AUSKUNFT_PREIS_STEUER, auskunftLeistungszeit } from "@shared/fiaon-auskunft-widerruf";
 import type { Motiv } from "@/components/site/privat/LichtBild";
-import { feinstrichIn } from "@/lib/feinstrich";
+import { feinstrichIn, woerterbuch } from "@/lib/feinstrich";
 
 export type BxSeite = "hub" | "schufa" | "oesterreich" | "schweiz" | "unternehmen" | "ablauf" | "handlungsplan" | "fragen";
 
@@ -127,7 +127,7 @@ export const BX_UNTERLAGEN = feinstrichIn(AUSWERTUNG_UNTERLAGEN_SATZ);
 // ═══════════════════════════════════════════════════════════════════════════
 // GEMEINSAME BAUSTEINE
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX = feinstrichIn({
+export const BX = woerterbuch({
   familieAria: "Bonitätsauswertung: alle Seiten",
   familieBestellen: "Bestellen",
   weiterTitel: "Weiter in der Bonitätsauswertung",
@@ -201,7 +201,7 @@ export const BX = feinstrichIn({
 // ═══════════════════════════════════════════════════════════════════════════
 // DIE ÜBERSICHT /bonitaetsauskunft
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_HUB = feinstrichIn({
+export const BX_HUB = woerterbuch({
   pille: "Bonitätsauswertung · DE · AT · CH",
   h1a: "Ihre Bonität aus Sicht einer Bank —",
   h1b: "die FIAON-Bonitätsauswertung.",
@@ -302,7 +302,7 @@ export const BX_SCHRITTE: { kurz: string; titel: string; wann: string; text: str
 // Keine Person, keine Zahl hier ist echt. Die Bereiche folgen dem Bericht
 // (Haushaltsrechnung, Ampel, Potenzial, Plan — fiaon-finanzauswertung-pdf.ts).
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_BEISPIEL = feinstrichIn({
+export const BX_BEISPIEL = woerterbuch({
   kopf: "FIAON · Bonitätsauswertung",
   fuer: "Beispielperson · Deutschland",
   stempel: "Beispiel mit erfundenen Daten",
@@ -353,7 +353,7 @@ export interface BxLandTexte {
   weiter: { href: string; t: string }[];
 }
 
-export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = feinstrichIn({
+export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = woerterbuch({
   DE: {
     seite: "schufa", land: "DE", bild: "auskunft-klar", krume: "Deutschland",
     pille: "Bonitätsauswertung · Deutschland",
@@ -437,7 +437,7 @@ export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = feinstrichIn(
 // ═══════════════════════════════════════════════════════════════════════════
 // UNTERNEHMEN — die Firmen-Auskunft ist unverändert (E-365 betrifft nur privat)
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_FIRMA = feinstrichIn({
+export const BX_FIRMA = woerterbuch({
   bild: "ordner", krume: "Unternehmen",
   pille: "Bonitätsauskunft · Unternehmen",
   h1a: "Bonitätsauskunft für Unternehmen —",
@@ -470,7 +470,7 @@ export const BX_FIRMA = feinstrichIn({
 // ═══════════════════════════════════════════════════════════════════════════
 // ABLAUF — vier Schritte, dieselben wie BX_SCHRITTE (der Zeitstrahl liest „wann" dort)
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_ABLAUF = feinstrichIn({
+export const BX_ABLAUF = woerterbuch({
   bild: "kalender", krume: "Ablauf",
   pille: "Bonitätsauswertung · Ablauf",
   h1a: "Was nach der Bestellung passiert —",
@@ -509,7 +509,7 @@ export const BX_ABLAUF = feinstrichIn({
 // Reihenfolge, zwölf Monate. Keine Schreiben, keine Löschung — der Plan zeigt,
 // was in der Hand des Menschen liegt.
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_PLAN = feinstrichIn({
+export const BX_PLAN = woerterbuch({
   bild: "plan", krume: "Ihr Plan",
   pille: "Bonitätsauswertung · Ihr Plan",
   h1a: "Ihr Plan in der Bonitätsauswertung —",
@@ -546,7 +546,7 @@ export const BX_PLAN = feinstrichIn({
 // ═══════════════════════════════════════════════════════════════════════════
 // FRAGEN
 // ═══════════════════════════════════════════════════════════════════════════
-export const BX_FRAGEN_SEITE = feinstrichIn({
+export const BX_FRAGEN_SEITE = woerterbuch({
   bild: "kartei", krume: "Fragen",
   pille: "Bonitätsauswertung · Fragen",
   h1a: "Fragen zur Bonitätsauswertung —",

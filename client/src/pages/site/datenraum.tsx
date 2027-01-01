@@ -9,12 +9,12 @@ export default function Datenraum() {
       <Hero
         bild="ordner"
         pille="Due Diligence"
-        titel={<>Geführt, als würde <span className="dk-verlauf">morgen verkauft.</span></>}
+        titel={<>Geführt, als würde <span className="dk-verlauf">morgen verkauft</span></>}
         lead="Seit dem ersten Tag hält FIAON jede Entscheidung, jede Änderung und jede Zahl fest – nicht für den Verkauf, sondern weil ein Unternehmen, das jederzeit geprüft werden kann, besser geführt wird. Der Datenraum ist die Folge davon."
         knoepfe={<><Knopf href="#anfrage">Zugang anfragen</Knopf><Knopf href="#kapitel" still>Die sechs Kapitel</Knopf><Knopf href="/datenraum/zugang" still>Zugang mit Einladungscode</Knopf></>}
       />
 
-      <Block pille="Prinzipien" titel={<>Drei Regeln, die <span className="dk-verlauf">jeden Tag gelten.</span></>}>
+      <Block pille="Prinzipien" titel={<>Drei Regeln, die <span className="dk-verlauf">jeden Tag gelten</span></>}>
         <Karten items={[
           { tag: "Regel 1", titel: "Jede Entscheidung ist ein Eintrag.", text: "Das Entscheidungsregister hält fest, was beschlossen wurde, warum, welche Alternativen es gab und was es kostet. Nummeriert, datiert, unveränderlich." },
           { tag: "Regel 2", titel: "Jeder Tag hat ein Logbuch.", text: "Was gebaut, geändert, ausgerollt wurde – mit Uhrzeit und Ergebnis. Wer den Datenraum öffnet, kann die Geschichte des Unternehmens Tag für Tag nachlesen." },
@@ -22,7 +22,7 @@ export default function Datenraum() {
         ]} />
       </Block>
 
-      <Block id="kapitel" pille="Inhalt" titel={<>Sechs <span className="dk-verlauf">Kapitel.</span></>}
+      <Block id="kapitel" pille="Inhalt" titel={<>Sechs <span className="dk-verlauf">Kapitel</span></>}
              lead="Der Datenraum ist wie ein Buch aufgebaut. Jedes Kapitel hat einen Index, jede Datei ein Datum.">
         <Karten items={[
           { tag: "01", titel: "Unternehmen", text: "FIAON LTD, London. Gründungsunterlagen, Gesellschafter, Director, Beschlüsse, Sitz und Vertretung." },
@@ -45,7 +45,7 @@ export default function Datenraum() {
 
       <Zwischenruf text="Die Plattform selbst ist der beste Beleg. Der Kundenweg ist öffentlich – vom Antrag bis zum Bereich." knopf="Startseite ansehen" href={PRIVAT_START.de} still={{ knopf: "Für Investoren", href: "/investoren" }} />
 
-      <Block pille="Ablauf" titel={<>Vom ersten Kontakt zum <span className="dk-verlauf">Gespräch.</span></>}>
+      <Block pille="Ablauf" titel={<>Vom ersten Kontakt zum <span className="dk-verlauf">Gespräch</span></>}>
         <Schritte items={[
           { titel: "Anfrage", text: "Sie nennen Name, Unternehmen und Zweck. Wir antworten innerhalb von zwei Werktagen – persönlich, nicht automatisch." },
           { titel: "NDA", text: "Eine kurze, beidseitige Vertraulichkeitsvereinbarung. Danach erhalten Sie den Index aller Kapitel." },
@@ -69,7 +69,7 @@ export default function Datenraum() {
         </Auf>
       </Block>
 
-      <Block id="anfrage" pille="Zugang" titel={<>Zugang <span className="dk-verlauf">anfragen.</span></>}
+      <Block id="anfrage" pille="Zugang" titel={<>Zugang <span className="dk-verlauf">anfragen</span></>}
              lead="Bitte nennen Sie uns den Zweck Ihrer Anfrage. Der Zugang wird nach Unterzeichnung einer Vertraulichkeitsvereinbarung freigeschaltet. Sie haben schon eine Einladung? Dann öffnen Sie den Datenraum mit Ihrem Einladungscode." schmal>
         <Anfrage art="datenraum" knopf="Zugang anfragen" hinweis="Vertraulich. Antwort innerhalb von zwei Werktagen."
                  felder={[

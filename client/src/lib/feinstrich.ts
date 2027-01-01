@@ -45,3 +45,30 @@ export function feinstrichIn<T>(x: T): T {
   gemerkt.set(x as object, neu);
   return neu as T;
 }
+
+/** Ein einzelner Satz steht als Überschrift ohne Punkt. „Drei Schichten. Ein Weg.“ sind zwei und bleiben, wie sie sind. */
+export const einSatzMitPunkt = (s: string): boolean => /[^.]\.$/.test(s.trim()) && !/[.!?]\s+[A-ZÄÖÜ„“"]/.test(s.trim());
+
+/** Namen, unter denen in den Wörterbüchern eine Überschrift steht: h1, h1b, h2b, ablaufH2b, aufrufTitel … */
+const KOPF = /(?:^h[123]b?|H[123]b?|^titel|Titel)$/;
+const koepfeGemerkt = new WeakMap<object, unknown>();
+/**
+ * Ein Wörterbuch der Website: wie feinstrichIn, dazu enden Überschriften aus einem Satz ohne Punkt. Für alles, was eine Seite selbst
+ * als <h1>/<h2> schreibt; die Bausteine der Bühne (Hero, Block, Abschluss …) kürzen selbst, siehe lib/ueberschrift.ts.
+ */
+export function woerterbuch<T>(x: T): T {
+  const koepfe = (y: unknown): unknown => {
+    if (!y || typeof y !== "object" || !schlicht(y)) return y;
+    const da = koepfeGemerkt.get(y as object);
+    if (da) return da;
+    const alt = y as Record<string, unknown>;
+    const neu = Array.isArray(y) ? y.map(koepfe) : Object.fromEntries(Object.entries(alt).map(([k, v]) => {
+      if (typeof v !== "string" || !KOPF.test(k)) return [k, koepfe(v)];
+      const davor = k.endsWith("b") ? alt[`${k.slice(0, -1)}a`] : undefined;
+      return [k, einSatzMitPunkt((typeof davor === "string" ? davor : "") + v) ? v.trimEnd().slice(0, -1) : v];
+    }));
+    koepfeGemerkt.set(y as object, neu);
+    return neu;
+  };
+  return koepfe(feinstrichIn(x)) as T;
+}

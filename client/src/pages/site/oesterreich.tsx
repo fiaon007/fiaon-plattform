@@ -13,7 +13,7 @@ export default function Oesterreich() {
       <Hero pille={t.pille} titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
             lead={t.lead}
             knoepfe={<><Knopf href="/antrag">{t.beschaffen}</Knopf><Knopf href={zu("/werkzeuge/selbstauskunft")} still>{t.brief}</Knopf></>}
-            bild="laender" />
+            bild="oesterreich" />
 
       <section className="dk-block" style={{ paddingTop: 10 }}>
         <div className="dk-rahmen"><Kennzahlen items={t.zahlen} /></div>

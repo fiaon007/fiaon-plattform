@@ -383,7 +383,7 @@ export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = woerterbuch({
     ],
   },
   AT: {
-    seite: "oesterreich", land: "AT", bild: "laender", krume: "Österreich",
+    seite: "oesterreich", land: "AT", bild: "oesterreich", krume: "Österreich",
     pille: "Bonitätsauswertung · Österreich",
     h1a: "Bonitätsauswertung für Österreich —",
     h1b: "Ihre KSV-Datenkopie bleibt kostenlos.",
@@ -406,7 +406,7 @@ export const BX_LAENDER: Record<"DE" | "AT" | "CH", BxLandTexte> = woerterbuch({
     ],
   },
   CH: {
-    seite: "schweiz", land: "CH", bild: "laender", krume: "Schweiz",
+    seite: "schweiz", land: "CH", bild: "schweiz", krume: "Schweiz",
     pille: "Bonitätsauswertung · Schweiz",
     h1a: "Bonitätsauswertung für die Schweiz —",
     h1b: "Ihre Auskunft nach Art. 25 DSG bleibt kostenlos.",

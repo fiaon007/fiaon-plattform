@@ -28,26 +28,28 @@
 }
 @media (min-width: 961px) {
   #privatwelt#privatwelt :where(.licht-bild) { inset: 0 0 0 auto; width: 78%; aspect-ratio: auto; -webkit-mask-composite: source-in; mask-composite: intersect;
-    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .62) 60px, #000 132px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .62) 60px, #000 132px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 10%, rgb(0 0 0 / .08) 20%, rgb(0 0 0 / .3) 33%, rgb(0 0 0 / .8) 43%, #000 52%), linear-gradient(180deg, rgb(0 0 0 / .12) 0, rgb(0 0 0 / .4) 64px, #000 148px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 10%, rgb(0 0 0 / .08) 20%, rgb(0 0 0 / .3) 33%, rgb(0 0 0 / .8) 43%, #000 52%), linear-gradient(180deg, rgb(0 0 0 / .12) 0, rgb(0 0 0 / .4) 64px, #000 148px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
   #privatwelt#privatwelt :where(.licht-bild img, .licht-bild video) { object-position: 72% 50%; }
   #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild), .dk-hero:has(> .licht-bild:is([data-motiv="telefon"], [data-motiv="rechner"], [data-motiv="auszug"]))) { display: grid; align-items: center; min-height: clamp(620px, 50vw, 860px); padding: 148px 0 112px; }
-  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen:not(.dk-zweispaltig) > *) { max-width: 40rem; }
+  /* Die Textspalte endet immer vor der Mitte (48,5 % der Breite), dort ist das Bild noch fast dunkel. Gemessen mit 10_Nacharbeit/werkzeuge/website-messen/kontrast.mjs. */
+  #privatwelt#privatwelt { --licht-spalte: min(36rem, calc(48.5vw - max(var(--g-rand), (100vw - 1200px) / 2))); }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen:not(.dk-zweispaltig) > *) { max-width: var(--licht-spalte); }
   #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-rahmen) { width: 100%; }
-  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-h1) { max-width: 34rem; }
+  #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild) .dk-h1) { max-width: min(34rem, var(--licht-spalte)); }
   #privatwelt#privatwelt :where(.dk-hero > .licht-bild[data-motiv="karte"] :is(img, video)) { object-position: 40% 50%; }
   #privatwelt#privatwelt :where(.dk-szenenbild.licht) { display: grid; align-items: center; min-height: clamp(580px, 50vw, 820px); padding: var(--h-luft) 0; }
-  #privatwelt#privatwelt :where(.dk-szenenbild.licht .inhalt) { max-width: 36rem; }
+  #privatwelt#privatwelt :where(.dk-szenenbild.licht .inhalt) { max-width: var(--licht-spalte); }
   #privatwelt#privatwelt :where(.dk-szenenbild.licht .licht-bild) {
-    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .62) 15%, #000 28%, #000 72%, rgb(0 0 0 / .62) 85%, rgb(0 0 0 / 0) 100%);
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 1%, rgb(0 0 0 / .1) 12%, rgb(0 0 0 / .42) 25%, rgb(0 0 0 / .82) 37%, #000 47%), linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .62) 15%, #000 28%, #000 72%, rgb(0 0 0 / .62) 85%, rgb(0 0 0 / 0) 100%); }
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 10%, rgb(0 0 0 / .08) 20%, rgb(0 0 0 / .3) 33%, rgb(0 0 0 / .8) 43%, #000 52%), linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .62) 15%, #000 28%, #000 72%, rgb(0 0 0 / .62) 85%, rgb(0 0 0 / 0) 100%);
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 10%, rgb(0 0 0 / .08) 20%, rgb(0 0 0 / .3) 33%, rgb(0 0 0 / .8) 43%, #000 52%), linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .62) 15%, #000 28%, #000 72%, rgb(0 0 0 / .62) 85%, rgb(0 0 0 / 0) 100%); }
 }
 
 /* Papier, Lineal, Ordner sind hell und breit: Sie stehen weiter rechts und treten links früher zurück, der Text bleibt frei. */
 @media (min-width: 961px) {
   #privatwelt#privatwelt :where(.dk-hero > .licht-bild:is([data-motiv^="auskunft"], [data-motiv="lineal"], [data-motiv="archiv"], [data-motiv="ordner"], [data-motiv="faecher"], [data-motiv="plan"], [data-motiv="antrag"], [data-motiv="auszug"], [data-motiv="brief"], [data-motiv="gelb"])) {
-    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .62) 60px, #000 132px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, rgb(0 0 0 / .3) 0, rgb(0 0 0 / .62) 60px, #000 132px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
+    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, rgb(0 0 0 / .12) 0, rgb(0 0 0 / .4) 64px, #000 148px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%);
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0) 16%, rgb(0 0 0 / .1) 26%, rgb(0 0 0 / .4) 37%, rgb(0 0 0 / .82) 49%, #000 59%), linear-gradient(180deg, rgb(0 0 0 / .12) 0, rgb(0 0 0 / .4) 64px, #000 148px, #000 70%, rgb(0 0 0 / .62) 83%, rgb(0 0 0 / 0) 100%); }
   #privatwelt#privatwelt :where(.dk-hero > .licht-bild[data-motiv^="auskunft"] :is(img, video)) { object-position: 0% 50%; }
 }
 

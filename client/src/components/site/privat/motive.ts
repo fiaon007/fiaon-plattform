@@ -24,7 +24,7 @@ const NACH_WORT: [RegExp, Motiv][] = [
   [/dispo|rueckstand|rahmenkredit|im-minus|kontoauszug/, "auszug"],
   [/kredit|ratenkauf|insolvenz|konkurs|schulden/, "muenzen"],
 ];
-const NACH_RUBRIK: Record<string, Motiv> = { eintraege: "auskunft-strich", score: "lineal", inkasso: "brief", grundlagen: "kartei", at: "laender", ch: "laender", karte: "karte", kredit: "muenzen", auskunft: "auskunft-klar", firmen: "ordner", business: "ordner" };
+const NACH_RUBRIK: Record<string, Motiv> = { eintraege: "auskunft-strich", score: "lineal", inkasso: "brief", grundlagen: "kartei", at: "oesterreich", ch: "schweiz", karte: "karte", kredit: "muenzen", auskunft: "auskunft-klar", firmen: "ordner", business: "ordner" };
 
 export function motivZuBeitrag(slug: string, rubrik: string): Motiv {
   return NACH_WORT.find(([wort]) => wort.test(slug))?.[1] ?? NACH_RUBRIK[rubrik] ?? "kartei";

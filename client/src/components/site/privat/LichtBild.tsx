@@ -19,7 +19,7 @@ import { ruhig } from "@/components/site/privat/rollen";
 export type Motiv =
   | "tuer" | "auskunft" | "auskunft-klar" | "auskunft-strich" | "karte" | "brief" | "gelb" | "kalender" | "archiv" | "muenzen" | "treppe"
   | "halle" | "faecher" | "lineal" | "rechner" | "kartei" | "schluessel" | "tassen" | "buecher" | "lampe" | "telefon" | "ringe"
-  | "ordner" | "antrag" | "plan" | "auszug" | "laender";
+  | "ordner" | "antrag" | "plan" | "auszug" | "laender" | "oesterreich" | "schweiz";
 
 /** Diese Motive bewegen sich. „beide“: auch hochkant fürs Telefon gerechnet. */
 const FILM: Partial<Record<Motiv, "beide" | "quer">> = {

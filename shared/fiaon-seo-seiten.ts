@@ -1029,7 +1029,7 @@ export const SEO_SEITEN: Record<string, SeoSeite> = {
         { h2: "The seriousness check", text: "Six questions that apply to every provider: deletion guarantees, success fees, concealed free rights, a missing legal notice, time pressure, no insight into the steps. FIAON answers all six — and shows where reviews stand: being set up, nothing invented.", punkte: ["Six warning signs of dubious providers", "Two typical journeys, reconstructed from practice", "Honest up to the no: justified entries stay"] },
       ],
       weiter: ["/preise", "/ueber-uns", "/transparenz", SERIOES_PFAD.de],
-      krumen: [{ name: "FIAON reviews", pfad: "/en/how-fiaon-works" }],
+      krumen: [{ name: "How FIAON works", pfad: "/en/how-fiaon-works" }],
     },
   },
   // 28.10.2026 (E-445): Search Console — „fiaon seriös“, „ist das abzocke“. 29.10.2026 (E-459): ganz auf FIAON Global (Justin:
@@ -2589,6 +2589,114 @@ for (const s of Object.values(SEO_SEITEN)) {
   };
   s.sprache = "de";
   s.schwester = en.pfad;
+}
+
+// ── Mindestens drei Wege zu jeder Seite der Privat-Welt (01.01.2027, E-700) ──
+// Gemessen am 01.01.2027: Vierzig Seiten hatten weniger als drei Links aus dem Inhalt anderer Seiten. Google holt solche
+// Seiten selten ab, und Besucher finden sie nur über das Menü. Diese Tabelle ergänzt die Listen oben um passende Ziele.
+// Dieselbe Liste steht im fertigen HTML des Servers und für Leser sichtbar am Ende der Seite (components/site/privat/Weiterlesen.tsx).
+const WEGE_ZUSATZ: Record<string, string> = {
+  "/was-ist-fiaon": "/ueber-uns /ist-fiaon-serioes /vergleich /termin",
+  "/privatkunden": "/vergleich /termin",
+  "/preise": "/vergleich /ist-fiaon-serioes /hilfe /transparenz",
+  "/team": "/ueber-uns /ist-fiaon-serioes",
+  "/karriere": "/ueber-uns",
+  "/kontakt": "/termin /hilfe /ist-fiaon-serioes /status /partner",
+  "/investoren": "/karriere /partner /ueber-uns /transparenz",
+  "/partnernetzwerk": "/partner",
+  "/ueber-uns": "/karriere /partner /plattform-konzept",
+  "/sicherheit": "/status /transparenz /hilfe",
+  "/transparenz": "/plattform-konzept /ist-fiaon-serioes",
+  "/fiaon-erfahrungen": "/transparenz /ueber-uns /termin",
+  "/hilfe": "/status",
+  "/bonitaet-verbessern": "/vergleich /kredit-ohne-schufa",
+  "/schufa-eintrag-loeschen": "/werkzeuge/widerspruch",
+  "/schufa-score-verstehen": "/bonitaetsauskunft/schufa",
+  "/auskunfteien": "/bonitaetsauskunft/schufa /bonitaetsauskunft/unternehmen",
+  "/selbstauskunft-checkliste": "/bonitaetsauskunft/schufa",
+  "/bonitaetsauskunft/ablauf": "/bonitaetsauskunft/unternehmen",
+  "/bonitaetsauskunft/fragen": "/bonitaetsauskunft/unternehmen",
+  "/oesterreich": "/bonitaetsauskunft/oesterreich",
+  "/schweiz": "/bonitaetsauskunft/schweiz",
+  "/inkasso-brief-erhalten": "/werkzeuge/inkasso-antwort /werkzeuge/mahnbescheid /werkzeuge/mahngebuehren",
+  "/ratenzahlung-und-bonitaet": "/werkzeuge/ratenplan /werkzeuge/schuldenplan",
+  "/girokonto-trotz-negativer-bonitaet": "/werkzeuge/basiskonto",
+  "/kreditkarte": "/werkzeuge/kartenkosten",
+  "/partnerbank-dkb": "/werkzeuge/kartenkosten",
+  "/kredit-ohne-schufa": "/werkzeuge/umschuldung",
+  "/werkzeuge/schulden-check": "/werkzeuge/pfaendungsrechner /werkzeuge/schuldenplan",
+  "/werkzeuge/verjaehrung": "/werkzeuge/mahnbescheid",
+  "/en/what-is-fiaon": "/en/about /en/how-the-platform-works /en/is-fiaon-legit /en/compare /en/personal /en/book-a-call",
+  "/en/about": "/en/team /en/careers /en/partners /en/transparency /en/is-fiaon-legit",
+  "/en/team": "/en/careers",
+  "/en/careers": "/en/partners",
+  "/en/private": "/en/personal /en/what-is-fiaon /en/austria /en/switzerland",
+  "/en/personal": "/en/compare /en/credit-card /en/book-a-call",
+  "/en/pricing": "/en/personal /en/compare /en/is-fiaon-legit /en/help /en/book-a-call",
+  "/en/contact": "/en/status /en/partners /en/is-fiaon-legit /en/security",
+  "/en/help": "/en/status /en/security /en/pricing",
+  "/en/book-a-call": "/en/team /en/help /en/what-is-fiaon",
+  "/en/partners": "/en/team",
+  "/en/security": "/en/transparency /en/status /en/how-the-platform-works",
+  "/en/transparency": "/en/is-fiaon-legit /en/security /en/how-the-platform-works /en/status",
+  "/en/status": "/en/help",
+  "/en/partner-network": "/en/partners",
+  "/en/credit-bureaus": "/en/credit-glossary /en/tools/request-your-data-copy",
+  "/en/schufa-score": "/en/credit-glossary",
+  "/en/request-your-credit-report": "/en/tools/request-your-data-copy /en/reading-your-credit-report /en/credit-glossary",
+  "/en/reading-your-credit-report": "/en/tools/request-your-data-copy",
+  "/en/entries-and-limitation": "/en/tools/deletion-deadline /en/tools/limitation-check /en/tools/deletion-request",
+  "/en/delete-a-schufa-entry": "/en/tools/deletion-request /en/tools/check-my-entry /en/strengthen-your-credit-file",
+  "/en/strengthen-your-credit-file": "/en/instalments-and-credit-file /en/tools/overdraft-calculator /en/loans-without-schufa",
+  "/en/schufa-neutral-enquiries": "/en/loans-without-schufa /en/tools/loan-calculator",
+  "/en/loans-without-schufa": "/en/tools/loan-calculator /en/strengthen-your-credit-file /en/tools/debt-consolidation",
+  "/en/credit-card": "/en/partner-bank-dkb /en/tools/card-check /en/tools/card-costs /en/strengthen-your-credit-file",
+  "/en/current-account-despite-poor-credit": "/en/partner-bank-dkb /en/tools/basic-account /en/loans-without-schufa",
+  "/en/partner-bank-dkb": "/en/tools/card-costs /en/tools/basic-account",
+  "/en/debt-collection-letter": "/en/tools/reply-to-debt-collector /en/tools/court-payment-order /en/tools/reminder-fees /en/tools/attachment-calculator",
+  "/en/instalments-and-credit-file": "/en/tools/instalment-plan /en/tools/debt-free-plan /en/strengthen-your-credit-file",
+  "/en/austria": "/en/tools/request-your-data-copy /en/book-a-call",
+  "/en/switzerland": "/en/tools/request-your-data-copy /en/book-a-call",
+  "/en/tools/card-check": "/en/partner-bank-dkb /en/tools/card-costs",
+  "/en/tools/check-my-entry": "/en/tools/deletion-request",
+  "/en/tools/deletion-deadline": "/en/tools/deletion-request",
+  "/en/tools/limitation-check": "/en/tools/court-payment-order",
+  "/en/tools/debt-check": "/en/tools/debt-free-plan /en/tools/attachment-calculator",
+  "/en/tools/instalment-plan": "/en/tools/debt-free-plan",
+  "/en/tools/court-payment-order": "/en/tools/attachment-calculator",
+  "/en/tools/reply-to-debt-collector": "/en/tools/reminder-fees",
+  "/en/tools/monthly-headroom": "/en/tools/overdraft-calculator /en/tools/loan-calculator",
+  "/en/tools/overdraft-calculator": "/en/tools/loan-calculator",
+};
+for (const [pfad, ziele] of Object.entries(WEGE_ZUSATZ)) {
+  const s = SEO_SEITEN[pfad];
+  if (s) s.weiter = Array.from(new Set([...(s.weiter ?? []), ...ziele.split(" ")]));
+}
+
+/** Kurze Namen für die sichtbare Liste, wo die Brotkrume allein nicht sagt, wohin es geht (oder erst der Server die Seite kennt). */
+const WEGE_NAMEN: Record<string, string> = {
+  "/": "FIAON Global", "/en": "FIAON Global",
+  "/ist-fiaon-serioes": "Ist FIAON seriös?", "/en/is-fiaon-legit": "Is FIAON legit?",
+  "/en/private": "Your credit file, explained", "/en/personal": "Personal customers",
+  "/vergleich": "Wege im Vergleich", "/en/compare": "Your options compared",
+  "/demo": "Demo ansehen", "/status": "Status der Plattform", "/en/status": "Platform status",
+  "/oesterreich": "Bonität in Österreich", "/schweiz": "Bonität in der Schweiz",
+  "/bonitaetsauskunft/schufa": "Bonitätsauswertung für Deutschland", "/bonitaetsauskunft/oesterreich": "Bonitätsauswertung für Österreich",
+  "/bonitaetsauskunft/schweiz": "Bonitätsauswertung für die Schweiz", "/bonitaetsauskunft/unternehmen": "Bonitätsauskunft für Unternehmen",
+  "/bonitaetsauskunft/ablauf": "So läuft die Auswertung ab", "/bonitaetsauskunft/fragen": "Fragen zur Auswertung", "/bonitaetsauskunft/handlungsplan": "Ihr Handlungsplan",
+};
+
+/** „Weiterlesen“ für die sichtbare Liste am Seitenende: Ziel in der Sprache der Seite und sein kurzer Name (letzte Brotkrume). */
+export function weiterNamen(pfad: string): { pfad: string; name: string }[] {
+  const s = seoSeite(pfad);
+  if (!s) return [];
+  const en = s.sprache === "en";
+  return (s.weiter ?? []).map((p) => {
+    const ziel = en ? (schwesterPfad(p, "en") ?? p) : p;
+    const z = seoSeite(ziel);
+    const krume = z?.krumen?.[z.krumen.length - 1];
+    return { pfad: ziel, name: WEGE_NAMEN[ziel] ?? (krume?.pfad === ziel ? krume.name : z?.h1.replace(/\s+/g, " ") ?? "") };
+  }).filter((z) => z.name && !(en && !z.pfad.startsWith("/en")));
 }
 
 /** Die Schwesterseite in der Zielsprache — oder null, wenn es sie (noch) nicht gibt. */

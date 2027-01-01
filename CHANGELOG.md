@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-700 (Nachtrag): „Weiterlesen“ unter den Privat-Seiten, und der Knopf im neuen Antrag ist wieder lesbar
+- **Warum:** 40 Privat-Seiten waren aus dem Inhalt anderer Seiten kaum verlinkt (weniger als drei Wege). Google findet und gewichtet solche Seiten schlecht.
+- **Was:** Jede Privat-Seite nennt jetzt verwandte Seiten, sichtbar als ruhige Reihe „Weiterlesen“ über dem Fuß, in der Sprache der Seite und mit kurzem Namen. Was die Seite oben schon verlinkt, steht dort nicht noch einmal. Rechtsseiten bleiben ohne Reihe. Dieselben Wege druckt der Server für Suchmaschinen.
+- **Ergebnis:** Keine Privat-Seite hat mehr weniger als drei eingehende Wege.
+- **Behoben:** Im neuen Antrag stand „Konto eröffnen“ im Kopf dunkel auf Blau (Folge des neuen Kopfes von heute 19:32). Kopf, Menü und Fuß behalten dort jetzt ihre eigene Schriftfarbe.
+- **Richtiggestellt:** `/antrag` führt seit dem 05.10.2026 neue Besucher auf den neuen Antrag (`/antrag-neu`, Anteil 100 Prozent). Der Eintrag zu Teil 2 nannte ihn „noch nicht geschaltet“.
+- **Wo:** Listen und Namen `shared/fiaon-seo-seiten.ts` (`WEGE_ZUSATZ`, `weiterNamen`), Anzeige `client/src/components/site/privat/Weiterlesen.tsx`, Stil `client/src/styles/privat-seiten.css`, Antrag `client/src/pages/antrag-neu/antrag-neu.css`.
+
 ## 01.01.2027 — E-699 (Nachtrag): Die Website öffnet sich wieder auf älteren iPhones
 - **Ausfall:** Auf iPhones mit iOS vor 16.4 (zum Beispiel iPhone 6s, 7 und SE der ersten Reihe) blieben `/start`, `/antrag` und `/login` seit dem 13.11.2026 leer. Alle anderen Seiten zeigten nur den nackten Vorab-Text ohne Gestaltung und ohne Knöpfe mit Funktion.
 - **Ursache:** Ein einziges Suchmuster mit „Rückblick“ (`(?<=…)`) in der Haupt-Datei. Safari kennt es erst seit iOS 16.4 und bricht beim Laden ab. Zwölf weitere Stellen hätten einzelne Seiten getroffen (Startseite, Unterseiten von FIAON Global, Ratgeber, Mandatsbereich).
@@ -24,7 +32,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Tablet:** Vier Zahlen oder Schritte stehen zwei und zwei, drei Karten in einer Reihe. Vorher rutschte die letzte allein in eine zweite Reihe.
 - **Lesbarkeit:** Im Auftakt steht nie Text auf hellem Bild, gemessen auf allen Seiten der Privat-Welt an Telefon, Tablet und zwei Rechner-Breiten. Österreich und die Schweiz zeigen ihr eigenes Blatt vorne (vorher stand dort „Deutschland“).
 - **Richtiggestellt:** Auf der Investoren-Seite sind es acht Schritte, nicht sechs.
-- **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.
+- **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`.
 - **Wo:** Hülle `client/src/components/site/DunkleBuehne.tsx`, Bausteine `client/src/components/site/privat/`, Maßblätter `client/src/styles/privat-*.css`, `antrag-haus.css`, `termin-haus.css`, `bonitaet-antrag.css`, Regeln für Gedankenstrich und Überschriften `client/src/lib/feinstrich.ts` und `ueberschrift.ts`.
 
 ## 01.01.2027 — E-700 (Teil B): Wege zwischen den Seiten, Datenblöcke und die Datei für KI-Leser

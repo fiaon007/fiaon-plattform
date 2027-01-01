@@ -419,3 +419,12 @@
 #privatwelt#privatwelt :where(.pr-kasten a):is(:hover, :focus-visible) b { color: var(--p-akzent); text-decoration: none; }
 @media (min-width: 761px) { #privatwelt#privatwelt :where(.pr-kasten ul) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1101px) { #privatwelt#privatwelt :where(.pr-kasten) { display: grid; grid-template-columns: calc(25% - 18px) minmax(0, 1fr); column-gap: 24px; } #privatwelt#privatwelt :where(.pr-kasten h2) { margin: 18px 0 0; } }
+
+/* „Weiterlesen“: eine ruhige Reihe Links am Ende der Seite, unter „Ratgeber zum Thema“ */
+#privatwelt#privatwelt :where(.wl-reihe) { position: relative; z-index: 1; max-width: calc(1200px + 2 * var(--g-rand)); margin: 0 auto; padding: 0 var(--g-rand) clamp(48px, 5vw, 72px); box-sizing: border-box; font-family: var(--h-schrift); }
+#privatwelt#privatwelt :where(.wl-reihe:not(.pr-kasten + .wl-reihe)) { padding-top: clamp(48px, 5vw, 72px); }
+#privatwelt#privatwelt :where(.wl-reihe h2) { margin: 0 0 8px; font: var(--f-4); color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.wl-reihe ul) { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0; padding: 0; list-style: none; }
+#privatwelt#privatwelt :where(.wl-reihe a) { display: flex; align-items: center; min-height: 44px; font: var(--f-5); color: var(--p-akzent); text-decoration: none; }
+#privatwelt#privatwelt :where(.wl-reihe a):is(:hover, :focus-visible) { color: var(--p-tinte); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+@media (min-width: 1101px) { #privatwelt#privatwelt :where(.wl-reihe) { display: grid; grid-template-columns: calc(25% - 18px) minmax(0, 1fr); column-gap: 24px; } #privatwelt#privatwelt :where(.wl-reihe h2) { margin: 11px 0 0; } }

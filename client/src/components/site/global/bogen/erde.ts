@@ -2,14 +2,13 @@
 // DIE ERDE BEI NACHT: DER ZEICHNER (E-698, Startseite Teil 2, 01.01.2027)
 //
 // Der Blick aus der Umlaufbahn über den Atlantik: vorn die Ostküste mit Miami, hinten Europa kurz vor dem Horizont. Gerechnet wird eine echte
-// Kugel mit einer echten Kamera; Küsten, Städte und Entfernungen stimmen (Kartendaten der Seite, Lichter aus nachtflug/lichter.ts). Darüber
+// Kugel mit einer echten Kamera; Küsten, Städte und Entfernungen stimmen (Kartendaten der Seite, Lichter aus nachtflug/lichter.ts über den Helfer). Darüber
 // dünne Wolken, der Dunst am Rand und die schmale Lufthülle. Kein Foto, kein erzeugtes Bild.
 //
 // Zwei Leinwände: `boden` wird einmal je Größe gezeichnet und steht dann still. `luft` trägt nur die beiden Wege und das Licht.
 // ═══════════════════════════════════════════════════════════════════════════
 import type { KartenDaten } from "@/components/site/global/karte/daten";
 import { breiteAus } from "@/components/site/global/karte/projektion";
-import { lichterRechnen, type Licht } from "@/components/site/global-seite/nachtflug/lichter";
 import { etappenUhr } from "@/components/site/global/etappen";
 
 type V3 = readonly [number, number, number];
@@ -123,8 +122,11 @@ function korn(): HTMLCanvasElement {
   return c;
 }
 
+/** Küstenpunkte, die näher beieinander liegen (Bildpunkte), sieht niemand. Sie kosten nur Zeit: Das Füllen stand sonst 40 bis 70 ms am Stück. */
+const FEIN = 0.5;
+
 /** Zeichnet die Nachtseite der Erde einmal auf `c`, in Etappen: Nach jedem `yield` darf der Browser erst anderes tun. Ergebnis: die Zahl der Lichter. */
-function* bodenZeichnen(c: HTMLCanvasElement, w: number, h: number, dpr: number, k: Kamera, daten: KartenDaten): Generator<undefined, number, undefined> {
+function* bodenZeichnen(c: HTMLCanvasElement, w: number, h: number, dpr: number, k: Kamera, daten: KartenDaten, lichter: Float32Array): Generator<undefined, number, undefined> {
   c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
   const g = c.getContext("2d");
   if (!g) return 0;
@@ -149,6 +151,7 @@ function* bodenZeichnen(c: HTMLCanvasElement, w: number, h: number, dpr: number,
   const sinG = Math.sqrt(1 - k.sicht * k.sicht), [fc, fg] = flaeche(w * dpr, h * dpr);
   if (fg) {
     fg.setTransform(dpr, 0, 0, dpr, 0, 0); fg.fillStyle = "#2a477c";
+    const uhr = etappenUhr();
     const malen = (n: number, lon: (i: number) => number, lat: (i: number) => number) => {
       let vorn = false;
       const zug: number[] = [];
@@ -157,25 +160,30 @@ function* bodenZeichnen(c: HTMLCanvasElement, w: number, h: number, dpr: number,
         const a = mal(v, k.e);
         if (a > k.sicht) vorn = true;
         else { const o: V3 = [v[0] - a * k.e[0], v[1] - a * k.e[1], v[2] - a * k.e[2]], l = Math.hypot(...o) || 1; v = [k.sicht * k.e[0] + (sinG * o[0]) / l, k.sicht * k.e[1] + (sinG * o[1]) / l, k.sicht * k.e[2] + (sinG * o[2]) / l]; }
-        const [x, y] = k.ort(v);
-        zug.push(x, y);
+        const [x, y] = k.ort(v), z = zug.length;
+        if (!z || Math.abs(x - zug[z - 2]) + Math.abs(y - zug[z - 1]) > FEIN) zug.push(x, y);
       }
       if (!vorn) return;
       for (let i = 0; i < zug.length; i += 2) { if (i) fg.lineTo(zug[i], zug[i + 1]); else fg.moveTo(zug[0], zug[1]); }
       fg.closePath();
     };
-    fg.beginPath(); for (const s of daten.land) malen(s.p.length / 2, (i) => s.p[2 * i], (i) => breiteAus(s.p[2 * i + 1])); fg.fill("evenodd");
+    fg.beginPath(); for (const s of daten.land) { malen(s.p.length / 2, (i) => s.p[2 * i], (i) => breiteAus(s.p[2 * i + 1])); if (uhr.voll()) { yield; uhr.neu(); } }
+    yield; fg.fill("evenodd"); yield;
     for (const f of FERNES_LAND) { fg.beginPath(); malen(f.length / 2, (i) => f[2 * i], (i) => f[2 * i + 1]); fg.fill(); }
     g.globalAlpha = 0.44; g.drawImage(fc, 0, 0, w, h); g.globalAlpha = 1;
   }
+  yield;
+  const zeit = etappenUhr();
   g.beginPath();
   for (const s of daten.kueste) {
-    let an = false;
+    let an = false, vx = 0, vy = 0;
     for (let i = 0; i < s.p.length; i += 2) {
+      if (i % 240 === 238 && zeit.voll()) { yield; zeit.neu(); }
       const [x, y, a] = k.ort(kugel(s.p[i], breiteAus(s.p[i + 1])));
       if (a <= k.sicht + 0.02) { an = false; continue; }
+      if (an && Math.abs(x - vx) + Math.abs(y - vy) <= FEIN) continue;
       if (an) g.lineTo(x, y); else g.moveTo(x, y);
-      an = true;
+      an = true; vx = x; vy = y;
     }
   }
   g.strokeStyle = "rgba(150,188,246,.2)"; g.lineWidth = 0.6; g.stroke();
@@ -206,20 +214,21 @@ function* bodenZeichnen(c: HTMLCanvasElement, w: number, h: number, dpr: number,
   let zahl = 0;
   if (lg) {
     lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.globalCompositeOperation = "lighter";
-    const hoefe = TOENE.map(punktBild), { alteWelt, neueWelt } = lichterRechnen(daten), mass = k.r / 540;
-    const setze = (l: Licht) => {
-      const v = kugel(l.x, breiteAus(l.y)), [x, y, a] = k.ort(v), flach = (a - k.sicht) / (1 - k.sicht);
+    const hoefe = TOENE.map(punktBild), mass = k.r / 540;
+    /** Ein Licht, ab der Stelle `i`: x, y, Halbmesser, Helligkeit, Hof, Farbton (siehe lichter-packen.ts). */
+    const setze = (i: number) => {
+      const lr = lichter[i + 2], lhell = lichter[i + 3], lhof = lichter[i + 4], lton = lichter[i + 5], [x, y, a] = k.ort(kugel(lichter[i], breiteAus(lichter[i + 1]))), flach = (a - k.sicht) / (1 - k.sicht);
       if (flach < 0.004 || x < -20 || x > w + 20 || y < -20 || y > h + 20) return;
       const wo = Math.min(wh - 1, Math.max(0, Math.floor(y / q))) * wb + Math.min(wb - 1, Math.max(0, Math.floor(x / q)));
-      const dunst = 0.34 + 0.66 * Math.pow(klemme(flach), 0.42), hell = l.hell * (1 - 0.72 * dicht[wo]) * dunst, ton = l.ton < 0.45 ? 0 : l.ton < 0.82 ? 1 : 2;
+      const dunst = 0.34 + 0.66 * Math.pow(klemme(flach), 0.42), hell = lhell * (1 - 0.72 * dicht[wo]) * dunst, ton = lton < 0.45 ? 0 : lton < 0.82 ? 1 : 2;
       zahl++;
-      const r = (l.hof ? l.r * 0.42 : l.r * 0.5) * mass + 0.08;
+      const r = (lhof ? lr * 0.42 : lr * 0.5) * mass + 0.08;
       lg.fillStyle = `rgba(${TOENE[ton]},${Math.min(1, hell * 0.95).toFixed(3)})`;
       lg.beginPath(); lg.arc(x, y, r, 0, 6.2832); lg.fill();
-      if (l.hof) { const f = l.hof * 0.62 * mass; lg.globalAlpha = hell * 0.42; lg.drawImage(hoefe[ton], x - f, y - f, 2 * f, 2 * f); lg.globalAlpha = 1; }
+      if (lhof) { const f = lhof * 0.62 * mass; lg.globalAlpha = hell * 0.42; lg.drawImage(hoefe[ton], x - f, y - f, 2 * f, 2 * f); lg.globalAlpha = 1; }
     };
     const uhr = etappenUhr();
-    for (const welt of [neueWelt, alteWelt]) for (let i = 0; i < welt.length; i++) { setze(welt[i]); if (i % 150 === 149 && uhr.voll()) { yield; uhr.neu(); } }
+    for (let i = 0; i < lichter.length; i += 6) { setze(i); if (i % 900 === 894 && uhr.voll()) { yield; uhr.neu(); } }
     // Ausstrahlen: dasselbe Licht, zweimal verkleinert, weich darübergelegt.
     const [klein, kg] = flaeche((w * dpr) / 4, (h * dpr) / 4), [winzig, wg2] = flaeche((w * dpr) / 14, (h * dpr) / 14);
     g.globalCompositeOperation = "lighter";
@@ -276,10 +285,8 @@ export interface Erdbild {
 }
 
 /** Baut das Bild in Etappen (siehe bodenZeichnen). Wer es sofort braucht, ruft `.next()`, bis `done` kommt. */
-export function* erdbild(boden: HTMLCanvasElement, luft: HTMLCanvasElement, w: number, h: number, lage: ErdLage, daten: KartenDaten): Generator<undefined, Erdbild | null, undefined> {
-  lichterRechnen(daten);
-  yield;
-  const dpr = Math.min(2, window.devicePixelRatio || 1), k = kamera(lage, w, h), bau = bodenZeichnen(boden, w, h, dpr, k, daten), g = luft.getContext("2d");
+export function* erdbild(boden: HTMLCanvasElement, luft: HTMLCanvasElement, w: number, h: number, lage: ErdLage, daten: KartenDaten, licht: Float32Array): Generator<undefined, Erdbild | null, undefined> {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), k = kamera(lage, w, h), bau = bodenZeichnen(boden, w, h, dpr, k, daten, licht), g = luft.getContext("2d");
   if (!g) return null;
   let teil = bau.next();
   while (!teil.done) { yield; teil = bau.next(); }

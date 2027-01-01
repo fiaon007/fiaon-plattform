@@ -11,6 +11,7 @@ import PassendeRatgeber from "@/components/ratgeber/PassendeRatgeber";
 import PremiumFooter from "@/components/PremiumFooter";
 import Daemmerung from "@/components/site/privat/Daemmerung";
 import Tuer from "@/components/site/privat/Tuer";
+import Weiterlesen from "@/components/site/privat/Weiterlesen";
 import LichtBild, { type Motiv } from "@/components/site/privat/LichtBild";
 import { useDokument } from "@/components/site/privat/rollen";
 import { gesetzt, ueberschrift } from "@/lib/ueberschrift";
@@ -91,6 +92,7 @@ export function Dunkel({ seite, titel, beschreibung, sprache, haus = false, chil
       <main className="relative z-[1]" {...(business ? { id: "inhalt", tabIndex: -1 } : {})}>{children}</main>
       {/* E-700: „Ratgeber zum Thema“ unter jeder Themen- und Werkzeugseite. Zeichnet nur, wo es passende Ratgeber gibt. */}
       {!business && !haus && <PassendeRatgeber />}
+      {!business && !haus && <Weiterlesen />}
       <PremiumFooter />
     </div>
   );

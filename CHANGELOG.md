@@ -24,6 +24,42 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Wo:** `server/lib/fiaon-global-verkauf.ts` (`verkaufStarten`, `verkaufKampagneLesen`, `verkaufZuordnungMerken`), `server/lib/fiaon-werbung.ts` (Art „angebot“), `shared/fiaon-felder/worte.ts` (Einleitung), `shared/fiaon-felder/global.ts` (Stand der Übersicht), `scripts/pruef-verkaufsmotor.ts` (neuer Abschnitt 7c).
 - **Abnahme:** `pruef-verkaufsmotor` 602 grün (vorher 572; die 30 neuen Prüfungen werden rot, wenn man den Einbau herausnimmt). Vorher und nachher gleich: `pruef-felder`, `pruef-felder-en`, `pruef-global-seiten` 13.949, `pruef-global-en` 6.331, `pruef-wortwand-de`, `pruef-auftakt` 5.615, `pruef-og-business` 3.793, `pruef-kontakt-sperre-e580` 54, `pruef-global-leitfaden` wie vorher (12 Sperren in anderen Dateien). In der Produktion nur gelesen: Die Spalte `art` nimmt das neue Wort an.
 - **Datenschutzerklärung:** Der Satz zur Zuordnung von Anzeigen (Abschnitt 4) nennt jetzt auch den Honorarrechner: Die Kampagnenangaben hängen am Angebot oder an der Anfrage, nicht nur an Gespräch und Auftrag. So beschreibt die Erklärung genau, was gespeichert wird (`client/src/pages/privacy.tsx`).
+## 01.01.2027 — E-700 (Nachtrag): „Weiterlesen“ unter den Privat-Seiten, und der Knopf im neuen Antrag ist wieder lesbar
+- **Warum:** 40 Privat-Seiten waren aus dem Inhalt anderer Seiten kaum verlinkt (weniger als drei Wege). Google findet und gewichtet solche Seiten schlecht.
+- **Was:** Jede Privat-Seite nennt jetzt verwandte Seiten, sichtbar als ruhige Reihe „Weiterlesen“ über dem Fuß, in der Sprache der Seite und mit kurzem Namen. Was die Seite oben schon verlinkt, steht dort nicht noch einmal. Rechtsseiten bleiben ohne Reihe. Dieselben Wege druckt der Server für Suchmaschinen.
+- **Ergebnis:** Keine Privat-Seite hat mehr weniger als drei eingehende Wege.
+- **Behoben:** Im neuen Antrag stand „Konto eröffnen“ im Kopf dunkel auf Blau (Folge des neuen Kopfes von heute 19:32). Kopf, Menü und Fuß behalten dort jetzt ihre eigene Schriftfarbe.
+- **Richtiggestellt:** `/antrag` führt seit dem 05.10.2026 neue Besucher auf den neuen Antrag (`/antrag-neu`, Anteil 100 Prozent). Der Eintrag zu Teil 2 nannte ihn „noch nicht geschaltet“.
+- **Wo:** Listen und Namen `shared/fiaon-seo-seiten.ts` (`WEGE_ZUSATZ`, `weiterNamen`), Anzeige `client/src/components/site/privat/Weiterlesen.tsx`, Stil `client/src/styles/privat-seiten.css`, Antrag `client/src/pages/antrag-neu/antrag-neu.css`.
+
+## 01.01.2027 — E-700 (Nachtrag): Ein Thema weniger im Plan der Beitrags-Automatik
+- **Ausfall:** Der Prüfstand `pruef-redaktion-lenkung` stand auf main auf 1 rot. Auf der Website war nichts falsch.
+- **Ursache:** Im Themenplan stand noch ein Beitrag zum „Certificate of Good Standing“. Genau das beantwortet seit heute die feste Seite `/business/wissen/handelsregister-usa`. Geschrieben hätte die Automatik ihn nicht, denn Themen mit fester Seite überspringt sie.
+- **Fix:** Das Thema ist aus dem Plan gestrichen, 16 Themen bleiben. Dazu die Adresse der englischen E-Rechnungs-Seite in diesem Änderungsbuch berichtigt.
+- **Abnahme:** `pruef-redaktion-lenkung` 73 geprüft, 0 rot.
+- **Wo:** `server/lib/fiaon-redaktion-lenkung.ts`.
+
+## 01.01.2027 — E-698 (Startseite, Teil 3b): Ein echtes Gesicht, weniger Etiketten, ruhige Beiträge (Vorschau)
+- **Warum:** In der Mitte des Sterns saß ein Platzhalter-Männchen, die Kachel „Ihr Ansprechpartner“ zeigte im Wechsel kleine runde Köpfe, über elf Überschriften stand ein kleines Etikett, das die Überschrift nur wiederholte. Genau solche Wiederholungen lesen Besucher als Baukasten.
+- **Was:** Die Kachel zeigt den Ansprechpartner jetzt groß, als ruhiges Schwarz-Weiß-Porträt aus einem echten Foto (nur zugeschnitten und getönt, nichts am Gesicht verändert). Dasselbe Gesicht sitzt in der Mitte des Sterns. Die Vertrags-Kachel beginnt mit einer klaren ersten Zeile. Elf Etiketten sind weg, geblieben sind die, die etwas Eigenes sagen („Ab 1 Mio. US-Dollar“, „Ab dem zweiten Jahr“, „FIAON auf Instagram“).
+- **Instagram:** Auf der Startseite stehen die Beiträge zu Gründung, Fristen und Geschäft in den USA, wie es der Satz darüber sagt. Die Eilmeldungen des Tages mit ihren orangen Banderolen bleiben auf Instagram. Sind zu wenige ruhige Beiträge da, zeigt die Seite wieder alle.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `Auge.tsx` (neu), `AufEinenBlick.tsx`, `stern/SternFaeden.tsx`, `SozialFenster.tsx`, `VerkaufProdukt.tsx`, `GlobalSchritte.tsx`, `GlobalPresse.tsx`, `felder/Banner.tsx`, `pages/site/business.tsx`, `lib/global-bilder.ts`, `styles/startseite-szenen.css`, drei Bilder unter `client/public/global/`.
+- **Abnahme:** Sieben Breiten von 360 bis 1440, Deutsch und Englisch, echtes Safari-Fenster, „weniger Bewegung“ und Druck angesehen. Schrift über dem Porträt an der schlechtesten Stelle 4,8 zu 1 (nötig 4,5 zu 1). `tsc` 183 (Grundlinie).
+
+## 01.01.2027 — E-698 (Startseite, Teil 3a): Schlussbild und Zeitung selbst gerechnet, kein KI-Bild mehr (Vorschau)
+- **Warum:** Kunden sagten, die Seite sehe nach KI aus, und am Schlussbild stand es sogar wörtlich: „mit KI erstellt“. Neben „Zitiert in Die Presse“ lag ein Blatt aus grauen Balken, ein Platzhalter.
+- **Was:** Das Schlussbild ist neu: ein Eichentisch bei Nacht, eine Lampe, darunter Ihre Urkunde mit Siegel, hinter dem Fenster die Stadt. Der Mac hat das Licht dafür Strahl für Strahl nachgerechnet, mit der echten Urkunde der Seite. Weil nichts davon aus einer KI kommt, fällt dort auch der Hinweis weg. Kommt das Bild in Sicht, geht einmal die Lampe an; beim Scrollen wandert die Stadt hinter dem Fenster. Auf Deutsch steht „IHRE FIRMA LLC“ auf dem Blatt, auf Englisch „YOUR COMPANY LLC“.
+- **Presse:** Statt der Balken eine Nahaufnahme einer Zeitungsseite, scharf ist nur das Wort „FIAON“, und einmal fährt ein Textmarker darüber. Der Blindtext ist Goethe, es steht kein Zeitungsname darauf, und es ist kein Foto des echten Artikels.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `Schlussraum.tsx` (neu), `GlobalSchlussBild.tsx`, `GlobalPresse.tsx`, `lib/global-bilder.ts`, `styles/startseite-szenen.css`, Bilder unter `client/public/global/`. Die normale Ansicht ist auf den Bildpunkt gleich geblieben.
+- **Abnahme:** Sechs Breiten von 390 bis 1920, Deutsch und Englisch, echtes Safari-Fenster, „weniger Bewegung“ und Druck angesehen. Kontrast der Überschrift über den Stadtlichtern an der schlechtesten Stelle 4,4 zu 1 (nötig 3 zu 1). `tsc` 183 (Grundlinie).
+
+## 01.01.2027 — E-698 (Startseite, Teil 2e): Auch wer ohne Pause durchscrollt, spürt vor der Erde keinen Hänger mehr (Vorschau)
+- **Ausfall:** Wer die feine Fassung in einem Zug bis zum Bild der Erde scrollte, sah kurz davor ein Stocken: rund 80 Tausendstelsekunden am PC, 300 und mehr auf einem langsamen Telefon. Bisher wurde das vorher in einer Lesepause erledigt; ohne Lesepause fiel es mitten ins Scrollen.
+- **Ursache:** Wo auf der Erde nachts Licht ist, rechnete der Browser am Stück auf der Seite selbst, und das Füllen der Küsten auch.
+- **Fix:** Die Lichter rechnet jetzt ein Helfer neben der Seite (Web Worker). Kann ein Browser das nicht, rechnet die Seite wie bisher selbst. Küstenpunkte, die man nicht unterscheiden kann, fallen weg, und das Zeichnen gibt dem Browser öfter Luft.
+- **Wo:** `client/src/components/site/global/bogen/` (neu: `lichter-helfer.ts`, `lichter-laden.ts`, `lichter-packen.ts`), `etappen.ts`.
+- **Abnahme:** Ganze Seite am echten Grafikchip mit vierfach gebremstem Prozessor durchgescrollt: kein Hänger, jedes Bild 17 Tausendstelsekunden. Die Erde sieht aus wie vorher.
+
 ## 01.01.2027 — E-699 (Nachtrag): Die Website öffnet sich wieder auf älteren iPhones
 - **Ausfall:** Auf iPhones mit iOS vor 16.4 (zum Beispiel iPhone 6s, 7 und SE der ersten Reihe) blieben `/start`, `/antrag` und `/login` seit dem 13.11.2026 leer. Alle anderen Seiten zeigten nur den nackten Vorab-Text ohne Gestaltung und ohne Knöpfe mit Funktion.
 - **Ursache:** Ein einziges Suchmuster mit „Rückblick“ (`(?<=…)`) in der Haupt-Datei. Safari kennt es erst seit iOS 16.4 und bricht beim Laden ab. Zwölf weitere Stellen hätten einzelne Seiten getroffen (Startseite, Unterseiten von FIAON Global, Ratgeber, Mandatsbereich).
@@ -43,7 +79,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Tablet:** Vier Zahlen oder Schritte stehen zwei und zwei, drei Karten in einer Reihe. Vorher rutschte die letzte allein in eine zweite Reihe.
 - **Lesbarkeit:** Im Auftakt steht nie Text auf hellem Bild, gemessen auf allen Seiten der Privat-Welt an Telefon, Tablet und zwei Rechner-Breiten. Österreich und die Schweiz zeigen ihr eigenes Blatt vorne (vorher stand dort „Deutschland“).
 - **Richtiggestellt:** Auf der Investoren-Seite sind es acht Schritte, nicht sechs.
-- **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.
+- **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`.
 - **Wo:** Hülle `client/src/components/site/DunkleBuehne.tsx`, Bausteine `client/src/components/site/privat/`, Maßblätter `client/src/styles/privat-*.css`, `antrag-haus.css`, `termin-haus.css`, `bonitaet-antrag.css`, Regeln für Gedankenstrich und Überschriften `client/src/lib/feinstrich.ts` und `ueberschrift.ts`.
 
 ## 01.01.2027 — E-700 (Teil B): Wege zwischen den Seiten, Datenblöcke und die Datei für KI-Leser
@@ -95,7 +131,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Ausfall:** Auf den Seiten zu den Bundesstaaten 2027 stand, Pennsylvania löse eine LLC sechs Monate nach der Frist auf.
 - **Ursache:** Der Hinweis der Behörde war verkürzt gelesen. Das Gesetz (15 Pa.C.S. §§ 381 bis 383) sagt: Nach sechs Monaten darf das Verfahren beginnen, nach dem Brief der Behörde bleiben 60 Tage, eine Wiedereintragung ist möglich.
 - **Fix:** Vier Sätze je Sprache berichtigt, das Gesetz steht jetzt bei den Quellen. Wo: `/business/wissen/us-bundesstaaten-2027`, `/en/business/knowledge/us-state-changes-2027`.
-- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing`.
+- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing-us-company`.
 - **Titel:** Sechs Privat-Ratgeber hatten Titel über 60 Zeichen, die Google abschneidet. Sie sind jetzt kürzer, das Suchwort steht vorn.
 
 ## 01.01.2027 — E-700 (Teil A): Suche bei Google, die schnellen Hebel

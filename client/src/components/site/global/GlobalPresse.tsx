@@ -16,8 +16,10 @@
 import { useRef } from "react";
 import { presseZeile, type SatzSprache } from "@shared/fiaon-global-saetze";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
-import { useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
 import { useGeste } from "@/components/site/global/geste";
+import { sauber } from "@/components/site/global/VerkaufSatz";
+import { GLOBAL_BILDER } from "@/lib/global-bilder";
 import "@/styles/global-tokens.css";
 import "@/styles/global-presse.css";
 
@@ -39,6 +41,22 @@ function Pfeil() {
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d="M7 17 17 7M9 7h8v8" />
     </svg>
+  );
+}
+
+/** Die feine Startseite (E-698): statt des Blatts aus grauen Balken eine berechnete Nahaufnahme. Scharf ist nur das Wort, einmal fährt der Marker darüber. */
+function Zeitung() {
+  const foto = useRef<HTMLDivElement>(null);
+  useGeste(foto, 0.6);
+  const z = GLOBAL_BILDER.zeitung, [links, oben, breite, hoehe] = z.strich.ort;
+  return (
+    <div ref={foto} className="gpr-foto" aria-hidden="true">
+      <div className="gpr-foto-blatt">
+        <img src={`${z.pfad}-${z.breiten[0]}.webp?v=${z.version}`} srcSet={z.breiten.map((b) => `${z.pfad}-${b}.webp?v=${z.version} ${b}w`).join(", ")} sizes="(max-width: 900px) 100vw, 680px"
+          width={z.masse[0]} height={z.masse[1]} alt="" loading="lazy" decoding="async" />
+        <img className="gpr-foto-strich" src={`${z.strich.datei}?v=${z.version}`} width={z.strich.masse[0]} height={z.strich.masse[1]} alt="" loading="lazy" decoding="async" style={{ left: links, top: oben, width: breite, height: hoehe }} />
+      </div>
+    </div>
   );
 }
 
@@ -75,6 +93,7 @@ function Blatt() {
 
 export default function GlobalPresse({ sprache }: { sprache: SatzSprache }) {
   const ref = useRef<HTMLElement>(null);
+  const haus = useHaus();
   useEinmalSichtbar(ref, 0, "0px 0px -18% 0px");
   const w = useHaussatz(WORT[sprache === "en" ? "en" : "de"]);
   const zeile = presseZeile(sprache);
@@ -84,7 +103,7 @@ export default function GlobalPresse({ sprache }: { sprache: SatzSprache }) {
       <div className="fg-rahmen">
         <div className="gpr">
           <div className="gpr-text">
-            <span className="gpr-auge" aria-hidden="true"><span className="gpr-punkt" />{sprache === "en" ? "Press" : "Presse"}</span>
+            {!haus && <span className="gpr-auge" aria-hidden="true"><span className="gpr-punkt" />{sprache === "en" ? "Press" : "Presse"}</span>}
             {/* Die Presse-Zeile genau im festen Wortlaut (PRESSE_ZEILE) und mit ihrem Link — groß gesetzt, das Datum leiser. */}
             <h2 className="gpr-name" id="gpr-titel">
               <a href={zeile.adresse} target="_blank" rel="noopener noreferrer" aria-label={`${zeile.text} — ${w.fenster}`}>
@@ -92,12 +111,12 @@ export default function GlobalPresse({ sprache }: { sprache: SatzSprache }) {
                 {klammer >= 0 ? <>{zeile.text.slice(0, klammer).trimEnd().replace("Die Presse", "Die\u00a0Presse")} <span className="gpr-datum">{zeile.text.slice(klammer)}</span></> : zeile.text}
               </a>
             </h2>
-            <p className="gpr-satz">{w.satz}</p>
+            <p className="gpr-satz">{haus ? sauber(w.satz) : w.satz}</p>
             <div className="gpr-fuss">
               <a className="gpr-knopf" href={zeile.adresse} target="_blank" rel="noopener noreferrer" aria-label={`${w.lesen} — ${w.fenster}`}>{w.lesen}<Pfeil /></a>
             </div>
           </div>
-          <div className="gpr-bild"><Blatt /></div>
+          <div className="gpr-bild">{haus ? <Zeitung /> : <Blatt />}</div>
         </div>
       </div>
     </section>

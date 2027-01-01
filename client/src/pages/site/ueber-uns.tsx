@@ -31,7 +31,7 @@ export default function UeberUns() {
       <SeoDaten pfad={pfad} titel={t.seoTitel} beschreibung={t.seoBeschreibung} fragen={t.fragen} krumen={[{ name: t.krume, pfad }]} />
 
       <Hero
-        bild="/kino/investoren.jpg"
+        bild="halle"
         pille={t.pille}
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
@@ -65,7 +65,7 @@ export default function UeberUns() {
         </Block>
       </Licht>
 
-      <Szenenbild tief src="/kino/kugel.jpg" titel={<>{t.szeneA}<span className="dk-verlauf">{t.szeneB}</span></>} text={t.szeneText} />
+      <Szenenbild motiv="treppe" titel={<>{t.szeneA}<span className="dk-verlauf">{t.szeneB}</span></>} text={t.szeneText} />
 
       <Licht>
         <Block titel={<>{t.haltungH2a}<span className="dk-verlauf">{t.haltungH2b}</span></>} lead={t.haltungLead}>

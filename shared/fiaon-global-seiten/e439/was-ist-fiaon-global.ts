@@ -292,7 +292,7 @@ export const SEITE: GlobalSeite = {
     { f: "Muss ich für FIAON Global in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. ${weitererSatz("UEBERGANG-EINREICHUNG")} ${PASS_WEG} Verlangt ein Institut einen Termin vor Ort, bereiten wir ihn vor. ${MIAMI}` },
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: `Nein. ${MITTEL_IN_EUROPA}` },
   ],
-  weiter: ["/business/leistungen", "/business/ablauf", "/business/vergleich", "/business/wissen/us-funding", "/business/wissen/us-llc-steuern"],
+  weiter: ["/business/leistungen", "/business/ablauf", "/business/vergleich", "/business/wissen/us-funding", "/business/wissen/us-llc-steuern", "/business/ueber-uns"],
   quellen: [
     QUELLEN.chFirma,
     QUELLEN.chOrgane,

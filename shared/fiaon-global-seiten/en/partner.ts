@@ -94,7 +94,7 @@ export const PARTNER_SEITE_EN: GlobalSeite = {
     { f: "Who files the formation in the United States?", a: `${EINREICHUNG} You choose the state; once registered, your company exists.` },
     { f: "Is Schwarzott Group independent of FIAON?", a: `No. ${GLOBAL_VERBUNDEN_EN}` },
   ],
-  weiter: ["/business/miami", "/business/wissen/anbieter-pruefen", "/business/firmenkarten-kapital", "/business/us-firmengruendung"].map(globalEnPfad),
+  weiter: ["/business/miami", "/business/wissen/anbieter-pruefen", "/business/firmenkarten-kapital", "/business/us-firmengruendung", "/business/ueber-uns", "/business/fuer-steuerberater"].map(globalEnPfad),
   quellen: [
     { titel: `Companies House — ${FIRMA}`, url: `https://find-and-update.company-information.service.gov.uk/company/${NR}` },
   ],

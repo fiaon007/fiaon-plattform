@@ -27,6 +27,7 @@
 // „Unternehmensberatung“ als Selbstbezeichnung erlaubt (E-439, nicht auf der AT-Seite).
 // Die Bankverbindung steht bewusst im Text (E-445: woran Sie uns erkennen) — immer aus BANK, nie von Hand.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "./fiaon-saetze-teilen";
 import type { GlobalSeite } from "./fiaon-global-seiten/typen";
 import { FIAON_FIRMA as F, hotlinesText, hotlinesSatz } from "./fiaon-firma";
 import { BANK, BANK_AED } from "./fiaon-bank";
@@ -42,7 +43,7 @@ const STAND = SERIOES_STAND;
 const KOPF = SERIOES_KOPF;
 
 /** Die Sätze eines festen Wortlauts (getrennt an „Punkt Leerzeichen“) — um einen Teil zu zeigen, ohne ihn neu zu tippen. */
-const saetzeVon = (text: string): string[] => text.split(/(?<=\.)\s+/);
+const saetzeVon = nachPunkt;
 const B = SAETZE_BETRAEGE;
 /** Das Honorar in Kurzform (Leitfaden 1.3, Antwort „Was kostet es — und wann?“) — immer alle drei Teile, Beträge aus der Preisquelle. */
 const HONORAR = {
@@ -202,7 +203,7 @@ const de: GlobalSeite = {
     { f: "Wie arbeite ich als Steuerberater, Anwalt oder Finanzierer mit FIAON zusammen?", a: `Über eine schriftliche Vereinbarung, die vor dem Beginn feststeht. Wer als Tippgeber oder Kooperationspartner vergütet wird, erhält eine Gutschrift mit Monatsbericht. Anwälte und Steuerberater erhalten für das Zuführen von Mandanten keine Vergütung und keinen sonstigen Vorteil (§ 49b Abs. 3 BRAO, § 9 StBerG). Wirken sie an den Leistungen eines Vertrags mit, trägt FIAON ihre Honorare dafür. Schreiben Sie uns an ${F.email}.` },
     { f: "Warum finde ich Warnungen oder Erfahrungsberichte, die nicht zu FIAON passen?", a: `Weil es Unternehmen mit ähnlich klingenden Namen gibt. FIAON schreibt sich F-I-A-O-N, die Internetadresse ist fiaon.com, Vertragspartner ist die ${F.name} in London. Warnlisten von Aufsichtsbehörden und Verbraucherportalen nennen Anbieter mit Namen und Anschrift. Prüfen Sie beides genau, und fragen Sie uns direkt, wenn etwas nicht zusammenpasst.` },
   ],
-  weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/presse", "/business/kosten", "/business/fragen"],
+  weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/presse", "/business/kosten", "/business/fragen", "/business/ueber-uns", "/business/leistungen"],
   quellen: QUELLEN_DE,
   schluss: { a: "Prüfen Sie uns. ", b: "Dann sprechen wir.", text: "Dreißig Minuten, kostenfrei — mit Ihrem festen Ansprechpartner." },
   prio: 0.8,
@@ -332,7 +333,7 @@ const en: GlobalSeite = {
     { f: "How do I work with FIAON as a tax adviser, lawyer or financier?", a: `Through a written agreement that is fixed before we begin. Anyone remunerated as an introducer or cooperation partner receives a credit note with a monthly report. Lawyers and tax advisers receive no fee or other benefit for introducing clients (section 49b(3) BRAO, section 9 StBerG). Where they contribute to the services in an agreement, FIAON bears their fees for those services. Write to us at ${F.email}.` },
     { f: "Why do I find warnings or reviews that do not fit FIAON?", a: `Because there are companies with similar-sounding names. FIAON is spelt F-I-A-O-N, the web address is fiaon.com, and the contracting party is ${F.name} in London. Warning lists from regulators and consumer portals name providers with their name and address. Check both carefully, and ask us directly if something does not add up.` },
   ],
-  weiter: ["/en/business/what-is-fiaon-global", "/en/business/client-experience", "/en/business/references", "/en/business/press", "/en/business/costs", "/en/business/faq"],
+  weiter: ["/en/business/what-is-fiaon-global", "/en/business/client-experience", "/en/business/references", "/en/business/press", "/en/business/costs", "/en/business/faq", "/en/business/about-us", "/en/business/services"],
   quellen: [
     { titel: `Companies House (England and Wales): ${F.name}, No. ${F.companyNo}`, url: COMPANIES_HOUSE_URL },
     { titel: "Section 49b Federal Lawyers' Act (BRAO) — remuneration", url: "https://www.gesetze-im-internet.de/brao/__49b.html" },

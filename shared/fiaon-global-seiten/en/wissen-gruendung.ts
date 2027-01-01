@@ -440,7 +440,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       ...ITIN_FRAGEN_EN,
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/ein-itin", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/llc-tax-returns"],
+    weiter: ["/en/business/ein-itin", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/llc-tax-returns", "/en/business/private-individuals"],
     quellen: [Q.itin, Q.w7, Q.caa, Q.itinAusland, Q.itinUebersicht],
   },
 
@@ -555,7 +555,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "What happens if my LLC has no registered agent?", a: "It loses its good standing with the state. If the defect persists, the state can dissolve it. Lawsuits may then not reach you in time." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/us-company-formation", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents", "/en/business/florida", "/en/business/knowledge/review-an-existing-us-llc"],
+    weiter: ["/en/business/us-company-formation", "/en/business/knowledge/form-a-us-llc", "/en/business/knowledge/us-bank-account-documents", "/en/business/florida", "/en/business/knowledge/review-an-existing-us-llc", "/en/business/knowledge/us-address-and-phone"],
     quellen: [QUELLEN_STAATEN_EN.florida[3], Q.floridaAufloesung, Q.delawareAgent, QUELLEN_STAATEN_EN.wyoming[1], Q.cip, quelleA2("delawareLlcGesetz", "en")],
   },
 
@@ -676,7 +676,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Do I need an ITIN to file a US tax return?", a: "Anyone who files their own US return as an individual, Form 1040-NR for example, needs an ITIN or SSN. For Form 5472, the company’s EIN is sufficient; for the shareholder, the IRS permits a reference number." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/us-compliance", "/en/business/knowledge/form-5472", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/us-llc-deadlines", "/en/business/knowledge/review-an-existing-us-llc"],
+    weiter: ["/en/business/us-compliance", "/en/business/knowledge/form-5472", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/us-llc-deadlines", "/en/business/knowledge/review-an-existing-us-llc", "/en/business/for-tax-advisers", "/en/business/agencies-software"],
     quellen: [Q.i5472, Q.i1120, Q.i1040nr, Q.i1065, Q.i1120f, Q.abzug1446, Q.fbar, Q.dba],
   },
 
@@ -811,7 +811,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Must I report a US subsidiary to the German tax office?", a: "Yes. In Germany, the formation or acquisition of an interest in a foreign company must be notified under section 138 of the German Fiscal Code (AO), together with the tax return." },
     ],
     paket: "global_kapital",
-    weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/boi-report", "/en/business/from-germany"],
+    weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/boi-report", "/en/business/from-germany", "/en/business/industry-and-engineering"],
     quellen: [Q.dba, Q.i1120f, Q.i5472, Q.f8832, Q.boi, Q.ao138, Q.astg1, Q.kstg8b, quelleA2("abkommenIrs", "en"), quelleA2("ao12", "en"), quelleA2("verrechnungIrs", "en")],
   },
 ];

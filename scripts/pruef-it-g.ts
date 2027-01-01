@@ -439,8 +439,8 @@ titel("A5  Quelltext-Wände: jede Eingabestelle über das eine Bauteil");
       && JSON.stringify(v.daten).includes("{{params.eingang_text}}") && JSON.stringify(v.daten).includes("{{params.zeitpunkt_text}}") && JSON.stringify(v.daten).includes("{{params.erklaerung_text}}")
       && /gilt ab ihrem Eingang/.test(v.absaetze.join(" ")) && !v.knopf);
     pruef("Querprüfung § 312k: Kündigungsseite — Geburtsdatum freiwillig, Eingang und Bestätigung auf der Fertig-Seite, Ausweg genannt",
-      /<Field label="Geburtsdatum \(optional\)">/.test(seite) && !/gebGelesen\.stand === "leer"\) \{/.test(seite) && /\.\.\.\(birthdate \? \{ birthdate \} : \{\}\)/.test(seite)
-      && /Eingegangen am <span/.test(seite) && /bestaetigungGesendet === false/.test(seite) && /support@fiaon\.com/.test(seite) && !/1–2 Werktagen/.test(seite));
+      /<(?:Field label="|span>)Geburtsdatum \(optional\)/.test(seite) && !/gebGelesen\.stand === "leer"\) \{/.test(seite) && /\.\.\.\(birthdate \? \{ birthdate \} : \{\}\)/.test(seite)
+      && /Eingegangen am(?: <span|<\/dt><dd>\{eingangText\})/.test(seite) && /bestaetigungGesendet === false/.test(seite) && /support@fiaon\.com/.test(seite) && !/1–2 Werktagen/.test(seite));
   }
   pruef("Einmal-Lauf: C1/C2 nur bei passendem Namen", /vollerNamePasst\(/.test(quelle("scripts/it-g-einmal.ts")) && /if \(b\.namePasst\) c1\.push/.test(quelle("scripts/it-g-einmal.ts")));
   pruef("Einmal-Lauf: zeigt das VALIDATE zum Nachholen", /VALIDATE CONSTRAINT \$\{b\.conname\}/.test(quelle("scripts/it-g-einmal.ts")));

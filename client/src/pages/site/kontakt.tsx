@@ -9,14 +9,12 @@
 // auf der englischen Seite auf Englisch (KiChat sendet sprache).
 import { useEffect, useState } from "react";
 import { Dunkel, Block, Licht, Knopf, Auf, Glas, Fragen } from "@/components/site/DunkleBuehne";
-import NeuralSphere from "@/components/home3d/NeuralSphere";
 import KiChat from "@/components/site/KiChat";
 import { SUPPORT } from "@shared/fiaon-wissen";
 import { useWoerter, useSprache } from "@/i18n/sprache";
 import { KONTAKT_WOERTER } from "@/i18n/kontakt";
 import "@/styles/kontakt.css";
-// E-533 (25.11.2026): dunkles Kino-Glas (nur Optik und Bewegung — Inhalte und Menü unverändert).
-import "@/styles/dunkel-kino.css";
+import LichtBild from "@/components/site/privat/LichtBild";
 
 export default function Kontakt() {
   const t = useWoerter(KONTAKT_WOERTER);
@@ -39,10 +37,10 @@ export default function Kontakt() {
   };
 
   return (
-    <Dunkel seite="kontakt" titel={t.metaTitel} beschreibung={t.metaBeschreibung} kino>
+    <Dunkel seite="kontakt" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <section className="dk-hero kt-hero">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/hero.jpg" alt="" decoding="async" {...({ fetchpriority: "high" } as any)} /><div className="schleier" /></div>
-        <div className="dk-rahmen dk-zweispaltig">
+        <LichtBild motiv="telefon" />
+        <div className="dk-rahmen">
           <Auf>
             <span className="dk-pille">{t.pille}</span>
             <h1 className="dk-h1">{t.h1a}<span className="dk-verlauf">{t.h1b}</span></h1>
@@ -58,7 +56,6 @@ export default function Kontakt() {
               <a href="#dringend" className="kt-weg hervor"><small>{t.dringend}</small><b>{t.dringendTitel}</b><span>{t.dringendSatz}</span></a>
             </div>
           </Auf>
-          <Auf verzoegerung={150}><div className="dk-szene gross kt-szene"><NeuralSphere className="absolute inset-0" /></div></Auf>
         </div>
       </section>
 

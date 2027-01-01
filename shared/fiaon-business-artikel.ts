@@ -150,10 +150,12 @@ export const THEMEN_SEITEN: Readonly<Record<RedaktionsThema, readonly string[]>>
   markt: ["/business/wissen/markteintritt-usa", "/business/wissen/sales-tax-usa", "/business/wissen/markteintritt-usa-kosten", "/business/tochtergesellschaft-usa",
     "/business/wissen/geschaeft-in-den-usa-eroeffnen",
     "/business/onlinehandel", "/business/agenturen-software", "/business/bau-immobilien", "/business/wissen/tochter-oder-zweigniederlassung"],
-  visum: ["/business/wissen/e2-visum", "/business/wissen/esta-geschaeftsreise-usa", "/business/wissen/e2-visum-investitionssumme", "/business/wissen/mitarbeiter-usa-entsenden",
+  visum: ["/business/wissen/e2-visum", "/business/wissen/esta-geschaeftsreise-usa", "/business/wissen/e2-visum-investitionssumme", "/business/businessplan-e2-visum", "/business/wissen/mitarbeiter-usa-entsenden",
     "/business/miami"],
   // Die Beiträge zur Firmenbonität verweisen auf die US-Bonität — „Aktuell zum Thema“ zeigt sie nicht (sie sind nicht aktuell).
-  firmenbonitaet: ["/business/wissen/us-bonitaet-aufbauen", "/business/wissen/business-credit-usa", "/business/aus-deutschland", "/business/wissen"],
+  // E-700 (01.01.2027): vierter Platz die Seite für Handwerksbetriebe statt der Übersicht „Wissen“ — die Übersicht steht in jedem
+  // Beitrag schon in den Brotkrumen, und die Beiträge handeln von Liquidität, Zahlungszielen und Bankgesprächen deutscher Betriebe.
+  firmenbonitaet: ["/business/wissen/us-bonitaet-aufbauen", "/business/wissen/business-credit-usa", "/business/aus-deutschland", "/business/handwerk"],
 };
 /** „Weiterlesen“, wenn kein Thema passt — die vier Seiten, die bis E-530 unter jedem Beitrag standen. */
 export const WEITER_STANDARD: readonly string[] = ["/business/wissen", "/business/us-firmengruendung", "/business/firmenkarten-kapital", "/business/kosten"];
@@ -317,6 +319,10 @@ function paarErlaubt(a: Pick<RedaktionsEintrag, "titel" | "land">, b: Pick<Redak
  * Themen, gemeinsame Schlagworte; bei Gleichstand der zeitlich nähere, dann der neuere. Der dritte Platz ist der Vorgänger im
  * selben Thema (Kette — jeder ältere Beitrag bekommt so einen Link). Reicht das nicht, füllen die neuesten der Gruppe auf.
  * Länderregel in beide Richtungen (paarErlaubt).
+ * E-700 (01.01.2027): Ab drei Plätzen ist jedes Thema ein Ring in beide Richtungen — Platz zwei gehört dem Nachfolger (der
+ * nächstjüngere Beitrag; beim neuesten der älteste), Platz drei dem Vorgänger (der nächstältere; beim ältesten der neueste).
+ * Vorher bekam der neueste Beitrag eines Themas von keinem anderen Beitrag einen Link, und von den Beiträgen eines Tages
+ * (Firmenbonität, 09.09.2026) hatten mehrere nur zwei Links im Inhalt (Übersicht und Nachfolger). Platz eins bleibt der beste Treffer.
  */
 export function verwandteBeitraege<T extends RedaktionsEintrag>(a: RedaktionsEintrag, liste: readonly T[], anzahl = 3): T[] {
   const ta = redaktionsThema(a);
@@ -338,9 +344,19 @@ export function verwandteBeitraege<T extends RedaktionsEintrag>(a: RedaktionsEin
   // Der letzte Platz gehört dem Vorgänger im selben Thema (der nächstältere Beitrag): So bildet jedes Thema eine Kette, und jeder
   // Beitrag bekommt mindestens einen Link von seinem Nachfolger — auch die älteren, die sonst nie oben stünden.
   const aelter = (b: T) => b.erschienen < a.erschienen || (b.erschienen === a.erschienen && b.slug > a.slug);
-  const vorgaenger = kandidaten.filter((b) => aelter(b) && redaktionsThema(b).thema === ta.thema).sort(neuesteZuerst)[0];
-  const treffer = bewertet.filter((x) => x.g > 0 && x.b !== vorgaenger).slice(0, vorgaenger ? anzahl - 1 : anzahl).map((x) => x.b);
-  if (vorgaenger && anzahl > 0) treffer.push(vorgaenger);
+  // E-700: der Ring — ohne älteren Beitrag ist der Vorgänger der neueste des Themas, ohne jüngeren der Nachfolger der älteste.
+  const imThema = kandidaten.filter((b) => redaktionsThema(b).thema === ta.thema).sort(neuesteZuerst);
+  const aeltere = imThema.filter(aelter), juengere = imThema.filter((b) => !aelter(b));
+  const vorgaenger = aeltere[0] ?? juengere[0];
+  const nachfolger = juengere[juengere.length - 1] ?? aeltere[aeltere.length - 1];
+  // Feste Plätze: unter drei Plätzen nur der Vorgänger (wie bisher), ab drei auch der Nachfolger. In einem Thema mit zwei Beiträgen sind beide derselbe.
+  const kette = [vorgaenger, nachfolger].filter((x, i, l): x is T => !!x && l.indexOf(x) === i);
+  const fest = kette.slice(0, anzahl >= 3 ? 2 : anzahl > 0 ? 1 : 0);
+  const treffer = bewertet.filter((x) => x.g > 0 && !fest.includes(x.b)).slice(0, anzahl - fest.length).map((x) => x.b);
+  treffer.push(...[...fest].reverse()); // Reihenfolge: beste Treffer, Nachfolger, Vorgänger
+  // Ist der beste Treffer selbst Nachbar im Ring, steht er trotzdem vorn (Prüfstand: der BOI-Ausnahme-Beitrag beim BOI Report).
+  const bester = bewertet[0];
+  if (bester && bester.g > 0 && treffer.indexOf(bester.b) > 0) { treffer.splice(treffer.indexOf(bester.b), 1); treffer.unshift(bester.b); }
   for (const x of bewertet) { if (treffer.length >= anzahl) break; if (!treffer.includes(x.b)) treffer.push(x.b); }
   return treffer.slice(0, anzahl);
 }

@@ -282,7 +282,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       { f: "Was passiert beim Verkauf einer US-Immobilie?", a: "Der Käufer behält nach FIRPTA in der Regel 15 Prozent des Kaufpreises für die US-Steuer ein und führt sie an die US-Steuerbehörde IRS ab. Die endgültige Steuer ergibt sich aus der US-Steuererklärung." },
     ],
     paket: "global_kapital",
-    weiter: ["/business/wissen/finanzierungswege-usa", "/business/wissen/llc-gruenden", "/business/wissen/us-llc-steuern", "/business/wissen/bundesstaat-waehlen"],
+    weiter: ["/business/wissen/finanzierungswege-usa", "/business/wissen/llc-gruenden", "/business/wissen/us-llc-steuern", "/business/wissen/bundesstaat-waehlen", "/business/bau-immobilien"],
     quellen: [QF.dscrHandbuch, QF.dscrProgramm, QF.firpta],
   },
 
@@ -382,7 +382,7 @@ export const WISSEN_FINANZIERUNG: GlobalSeite[] = [
       { f: "Wie begleitet FIAON die Finanzierung?", a: `Wir bereiten die Anträge vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung. Den Antrag stellt Ihre Gesellschaft selbst; Kredite vergeben und vermitteln wir nicht.` },
     ],
     paket: "global_kapital",
-    weiter: ["/business/wissen/business-credit-usa", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-funding", "/business/firmenkarten-kapital"],
+    weiter: ["/business/wissen/business-credit-usa", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-funding", "/business/firmenkarten-kapital", "/business/wissen/sba-kredit-auslaender", "/business/wissen/kreditkarten-stacking"],
     quellen: [Q.duns, Q.paydex, QF.sbaKredite, QF.sbaRegel2026, Q.ftcSeek],
   },
 ];

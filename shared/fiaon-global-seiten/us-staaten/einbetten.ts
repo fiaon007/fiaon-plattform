@@ -20,6 +20,7 @@ export const EINBETTEN_WORTE = {
     inhalt: ["Gründungsgebühr und laufende Gebühr aller 50 Staaten und D.C.", "Körperschaftsteuer, Einkommensteuer und Sales Tax", "Amtliche Quelle zu jeder Gebühr"],
     kopieren: "Code kopieren", kopiert: "Code kopiert", markiert: "Code markiert – bitte von Hand kopieren", bild: "Bild öffnen", tabelle: "Tabelle (CSV)",
     codeName: "Code zum Einbauen", quelle: "Quelle", zitat: "So zitieren Sie", angaben: "PNG 1600 × 1240 · CSV mit 51 Zeilen, Deutsch und Englisch",
+    lizenz: "Verwendung mit Quellenangabe",
   },
   en: {
     name: "What an LLC costs in every US state",
@@ -28,6 +29,7 @@ export const EINBETTEN_WORTE = {
     inhalt: ["Formation fee and recurring fee for all 50 states and D.C.", "Corporate income tax, personal income tax and sales tax", "Official source for every fee"],
     kopieren: "Copy the code", kopiert: "Code copied", markiert: "Code selected – please copy it manually", bild: "Open the image", tabelle: "Table (CSV)",
     codeName: "Code to embed", quelle: "Source", zitat: "How to cite", angaben: "PNG 1600 × 1240 · CSV with 51 rows, German and English",
+    lizenz: "Use with a source credit",
   },
 } as const;
 
@@ -57,6 +59,9 @@ export function staatenDatensatz(sp: StaatSprache, kopf: { beschreibung: string;
     "@context": "https://schema.org", "@type": "Dataset", "@id": `${url}#daten`, url, name: w.name, description: kopf.beschreibung, inLanguage: sp,
     usageInfo: `${url}#verwenden`, dateModified: STAATEN_GEPRUEFT.iso, datePublished: kopf.erschienen,
     creator: { "@id": `${BASIS}/#fiaon-global` }, publisher: { "@id": `${BASIS}/#fiaon-global` }, isPartOf: { "@id": `${url}#seite` },
+    // E-700 (01.01.2027): die Bedingung der Verwendung als Lizenz-Angabe — genau das, was der Abschnitt „Karte und Daten verwenden“ sagt
+    // (übernehmen erlaubt, mit Quelle). Bewusst kein Name einer fremden Lizenz (etwa Creative Commons): Eine solche ist nicht vereinbart.
+    license: { "@type": "CreativeWork", name: w.lizenz, url: `${url}#verwenden` },
     spatialCoverage: { "@type": "Country", name: "United States" }, variableMeasured: [...w.inhalt],
     image: `${BASIS}${EINBETTEN_BILD[sp]}`,
     distribution: [

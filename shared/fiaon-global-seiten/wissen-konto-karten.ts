@@ -168,7 +168,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       { f: "Sind Einlagen auf einem US-Geschäftskonto gesichert?", a: `Bei einem FDIC-versicherten Institut schützt die Einlagensicherung ${SCHWELLEN.fdic} je Einleger, Institut und Eigentumskategorie. Bei Finanzplattformen richtet sich der Schutz nach der kontoführenden Bank.` },
     ],
     paket: "global_banking",
-    weiter: ["/business/us-geschaeftskonto", "/business/wissen/ein-beantragen", "/business/wissen/registered-agent-adresse", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/operating-agreement"],
+    weiter: ["/business/us-geschaeftskonto", "/business/wissen/ein-beantragen", "/business/wissen/registered-agent-adresse", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/operating-agreement", "/business/wissen/us-adresse-und-telefon"],
     quellen: [Q.cip, Q.cdd, Q.cddAusnahme, Q.fdic, Q.fbar],
   },
 
@@ -297,7 +297,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       { f: "Hilft eine Firmenkarte meinem persönlichen Score?", a: "Das legt jeder Herausgeber selbst fest. Manche melden Firmenkarten in der persönlichen Kreditakte, manche nur bei Verzug, manche nicht." },
     ],
     paket: "global_banking",
-    weiter: ["/business/firmenkarten-kapital", "/business/wissen/business-credit-usa", "/business/wissen/itin-beantragen", "/business/wissen/us-firmenkarte-beantragen"],
+    weiter: ["/business/firmenkarten-kapital", "/business/wissen/business-credit-usa", "/business/wissen/itin-beantragen", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/kreditkarten-stacking"],
     quellen: [
       Q.ficoFaktoren, Q.ficoMindest, Q.ftcAuskunft, Q.ftcCredit, Q.itinUebersicht,
       { titel: "Experian — Kreditaufbau für Neuankömmlinge in den USA (26.05.2026)", url: "https://www.experian.com/blogs/ask-experian/how-to-build-credit-when-new-to-us/" },
@@ -416,7 +416,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
     ],
     paket: "global_kapital",
-    weiter: ["/business/firmenkarten-kapital", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-bankkonto-unterlagen"],
+    weiter: ["/business/firmenkarten-kapital", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-bankkonto-unterlagen", "/business/wissen/kreditkarten-stacking", "/business/wissen/sba-kredit-auslaender"],
     quellen: [Q.duns, Q.paydex, Q.experian, Q.ftcSeek],
   },
 
@@ -537,7 +537,7 @@ export const WISSEN_KONTO_KARTEN: GlobalSeite[] = [
       { f: "Woran erkenne ich unseriöse Anbieter für Firmenkarten?", a: "An sechs Warnzeichen: zugesagte Rahmen, ein Honorar, das mit jedem Kartenantrag wächst, und „Darlehen“, die Kartenanträge sind. Hinzu kommen viele Anträge an einem Tag, kein Hinweis auf die persönliche Haftung und ein Verbot von Bewertungen im Vertrag." },
     ],
     paket: "global_banking",
-    weiter: ["/business/firmenkarten-kapital", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/business-credit-usa", "/business/wissen/anbieter-pruefen"],
+    weiter: ["/business/firmenkarten-kapital", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/business-credit-usa", "/business/wissen/anbieter-pruefen", "/business/wissen/kreditkarten-stacking"],
     quellen: [Q.regZ3, Q.regZ12, Q.ftcSeek, Q.ftcSeekUrteil],
   },
 ];

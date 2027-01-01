@@ -64,7 +64,7 @@ export default function EintragPruefen() {
   return (
     <Dunkel seite="ratgeber" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
       <SeoDaten pfad={pfad} titel={t.metaTitel} beschreibung={t.metaBeschreibung} />
-      <Hero bild="/kino/akten.jpg" pille={t.pille} titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
+      <Hero bild="auskunft-strich" pille={t.pille} titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
             lead={t.lead}
             knoepfe={<><Knopf href="#pruefer">{t.starten}</Knopf><Knopf href={zu("/ratgeber")} still>{t.zumRatgeber}</Knopf></>} />
       <Licht>

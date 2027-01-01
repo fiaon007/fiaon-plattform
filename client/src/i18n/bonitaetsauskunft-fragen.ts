@@ -26,6 +26,7 @@ import {
 } from "@shared/fiaon-auskunft";
 import { AUSKUNFT_KEIN_WIDERRUF, auskunftLeistungszeit } from "@shared/fiaon-auskunft-widerruf";
 import { BX_INKLUSIVE_NEU, BX_PREIS } from "@/i18n/bonitaetsauskunft-familie";
+import { feinstrichIn } from "@/lib/feinstrich";
 
 export type BxFrage = { f: string; a: string };
 
@@ -95,20 +96,20 @@ const WIDERRUF: BxFrage = {
 };
 
 /** Alle Fragen, in drei Gruppen — die Seite /bonitaetsauskunft/fragen. */
-export const BX_FRAGEN_GRUPPEN: BxFrage[][] = [
+export const BX_FRAGEN_GRUPPEN: BxFrage[][] = feinstrichIn([
   [KOSTENLOS, PREIS, INHALT, PAKET, KEIN_SCORE, PARTNER],
   [DAUER, SELBST_TUN, ZAHLUNG, UNVOLLSTAENDIG],
   [SCORE, SCORE_ZAHL, DATENSCHUTZ, WIDERRUF],
-];
+]);
 
 /** Der Auszug auf der Übersicht. */
-export const BX_FRAGEN_HUB: BxFrage[] = [KOSTENLOS, PREIS, DAUER, KEIN_SCORE];
+export const BX_FRAGEN_HUB: BxFrage[] = feinstrichIn([KOSTENLOS, PREIS, DAUER, KEIN_SCORE]);
 
 /** Auf der Ablauf-Seite. */
-export const BX_FRAGEN_ABLAUF: BxFrage[] = [SELBST_TUN, UNVOLLSTAENDIG, ZAHLUNG];
+export const BX_FRAGEN_ABLAUF: BxFrage[] = feinstrichIn([SELBST_TUN, UNVOLLSTAENDIG, ZAHLUNG]);
 
 /** Auf der Seite zu Ihrem Plan. */
-export const BX_FRAGEN_PLAN: BxFrage[] = [
+export const BX_FRAGEN_PLAN: BxFrage[] = feinstrichIn([
   {
     f: "Was bedeutet „Potenzial“?",
     a: "Was im Monat und im Jahr frei werden kann — etwa durch Verträge, die doppelt laufen, Abos, die Sie nicht mehr nutzen, oder Gebühren, die sich vermeiden lassen. Jede Zahl stammt aus Ihren eigenen Buchungen.",
@@ -118,10 +119,10 @@ export const BX_FRAGEN_PLAN: BxFrage[] = [
     a: "Dann sagt Ihnen der Plan genau das — und was als Nächstes zählt, damit es so bleibt.",
   },
   SCORE_ZAHL,
-];
+]);
 
 /** Je Land eigene Fragen. */
-export const BX_FRAGEN_LAND: Record<"DE" | "AT" | "CH", BxFrage[]> = {
+export const BX_FRAGEN_LAND: Record<"DE" | "AT" | "CH", BxFrage[]> = feinstrichIn({
   DE: [
     {
       f: "Warum fragt FIAON nicht bei der SCHUFA an?",
@@ -161,10 +162,10 @@ export const BX_FRAGEN_LAND: Record<"DE" | "AT" | "CH", BxFrage[]> = {
       a: `In Euro: ${P.privat} einzeln, ${P.privatPaket} für FIAON-Kunden mit laufendem Paket — einmalig, per Überweisung.`,
     },
   ],
-};
+});
 
 /** Auf der Unternehmensseite — die Firmen-Auskunft ist unverändert. */
-export const BX_FRAGEN_FIRMA: BxFrage[] = [
+export const BX_FRAGEN_FIRMA: BxFrage[] = feinstrichIn([
   {
     f: "Gilt die kostenlose Datenkopie auch für Firmen?",
     a: "Das Auskunftsrecht nach Art. 15 DSGVO schützt Menschen, nicht Unternehmen. Für die Daten Ihres Unternehmens fragen wir bei den Wirtschaftsauskunfteien an — wann sie liefern, liegt bei ihnen. Ihre persönliche Datenkopie als Inhaber oder Geschäftsführung bleibt Ihr Recht.",
@@ -181,4 +182,4 @@ export const BX_FRAGEN_FIRMA: BxFrage[] = [
     f: "Kann ich als Unternehmen widerrufen?",
     a: AUSKUNFT_KEIN_WIDERRUF,
   },
-];
+]);

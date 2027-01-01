@@ -122,7 +122,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { f: "Wo sehe ich den Stand meines Mandats?", a: "In Ihrem Portal: aktueller Schritt, nächste Handlung, Unterlagen und Pflichtenkalender. Den Zugang erhalten Sie mit Vertrag und Rechnung." },
       { f: "Was muss ich selbst tun?", a: `Sie wählen den Namen, laden Ihren Reisepass hoch und unterzeichnen die Unterlagen, die wir vorlegen. ${satz("S2")}` },
     ],
-    weiter: ["/business/kosten", "/business/vergleich", "/business/us-firmengruendung", "/business/privatpersonen"],
+    weiter: ["/business/kosten", "/business/vergleich", "/business/us-firmengruendung", "/business/privatpersonen", "/business/leistungen"],
     quellen: [Q.ss4, Q.w7, quelleA2("delawareLlcGesetz", "de")],
   },
 
@@ -206,7 +206,7 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       { f: "Kann ich selbst gründen und FIAON nur für Konto und Karten beauftragen?", a: `Ja. Haben Sie schon eine US-Gesellschaft, gründen wir nicht neu. ${weitererSatz("UNTERLAGEN-ZUERST")} Konto- und Kartenanträge setzen Unterlagen voraus, die von Anfang an zusammenpassen.` },
       { f: "Worauf achte ich bei einem Gründungsdienst?", a: "Auf drei Punkte: die Kosten ab dem zweiten Jahr, wer die jährliche Meldung mit Form 5472 abgibt, und ob Registered Agent und Operating Agreement enthalten sind. Lassen Sie sich die Antworten schriftlich geben. Dieser Vergleich beschreibt das übliche Angebot am Markt, nicht einzelne Anbieter." },
     ],
-    weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung"],
+    weiter: ["/business/kosten", "/business/ablauf", "/business/wissen/anbieter-pruefen", "/business/us-firmengruendung", "/business/privatpersonen", "/business/was-ist-fiaon-global"],
     quellen: [Q.i5472, Q.delawareAgent, quelleA2("ao10", "de")],
   },
 ];

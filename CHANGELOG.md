@@ -25,6 +25,39 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Fix:** Die Lichter rechnet jetzt ein Helfer neben der Seite (Web Worker). Kann ein Browser das nicht, rechnet die Seite wie bisher selbst. Küstenpunkte, die man nicht unterscheiden kann, fallen weg, und das Zeichnen gibt dem Browser öfter Luft.
 - **Wo:** `client/src/components/site/global/bogen/` (neu: `lichter-helfer.ts`, `lichter-laden.ts`, `lichter-packen.ts`), `etappen.ts`.
 - **Abnahme:** Ganze Seite am echten Grafikchip mit vierfach gebremstem Prozessor durchgescrollt: kein Hänger, jedes Bild 17 Tausendstelsekunden. Die Erde sieht aus wie vorher.
+## 01.01.2027 — E-699 (Nachtrag): Die Website öffnet sich wieder auf älteren iPhones
+- **Ausfall:** Auf iPhones mit iOS vor 16.4 (zum Beispiel iPhone 6s, 7 und SE der ersten Reihe) blieben `/start`, `/antrag` und `/login` seit dem 13.11.2026 leer. Alle anderen Seiten zeigten nur den nackten Vorab-Text ohne Gestaltung und ohne Knöpfe mit Funktion.
+- **Ursache:** Ein einziges Suchmuster mit „Rückblick“ (`(?<=…)`) in der Haupt-Datei. Safari kennt es erst seit iOS 16.4 und bricht beim Laden ab. Zwölf weitere Stellen hätten einzelne Seiten getroffen (Startseite, Unterseiten von FIAON Global, Ratgeber, Mandatsbereich).
+- **Fix:** Alle dreizehn Stellen teilen Sätze jetzt ohne Rückblick, über die Helfer in `shared/fiaon-saetze-teilen.ts`. Kein Text, kein Link und keine Wortregel ändert sich.
+- **Damit es nicht wiederkommt:** neuer Prüfstand `scripts/pruef-alte-iphones.ts` (zwei Sekunden). Er baut die Website wie für den Browser und sucht in allem, was Besucher und Kunden laden, nach Befehlen, die ältere iPhones nicht kennen. Er läuft auch bei GitHub mit.
+- **Abnahme:** 93.816 Texte und 215.679 Absätze alt gegen neu verglichen, kein Unterschied. Altes iPhone nachgespielt, vorher leer, nachher vollständig.
+
+## 01.01.2027 — E-699 (Teil 2): Die Privat-Seiten nach einem gemeinsamen Maß, vom ersten Aufruf bis zur Zahlung
+- **Warum:** Justin: „jede Seite perfekt, nichts mehr nach KI“. Rund 200 Privat-Adressen hatten über den Sommer verschiedene Handschriften bekommen: Milchglas, Leuchten, Verläufe in Überschriften, Schrift bis 8 Pixel, und ein Vorhang, der vor Kontakt, Termin und Partnernetz lief.
+- **Eine Gestaltung:** eine Schrift, acht Größen, ein Raster, ruhige Nacht und helle Lesebereiche mit weichem Übergang. Neuer Kopf und neuer Fuß für alle Privat-Seiten, gleiche Maße am Rechner, Tablet und Telefon. Überschriften aus einem Satz stehen ohne Punkt, der lange Gedankenstrich ist kurz. Bewegung läuft nur noch über CSS und ruht bei „weniger Bewegung“.
+- **Eigene Aufnahmen:** Die Bilder und dreizehn kurzen Filme der Privat-Seiten sind am Computer gerechnet (Datenkopie, Kontoauszug, Karten, Tür, Kalender …). Keine Bild-KI, darum auch kein Hinweis darauf. Werkzeug: `10_Nacharbeit/werkzeuge/lichtwerk/` beim Betreiber, Dateien in `client/public/licht/`.
+- **Antrag und private Zahlungsseite:** gleiche Schritte, Felder, Preise, Wortlaute und Messpunkte wie vorher, neu gestaltet. Zahlungsdaten stehen als heller Zettel zum Abschreiben. **Die Zahlungsseite für Firmenaufträge ist unverändert** (Bild für Bild verglichen). Der Knopf zum Überspringen von Schritten erscheint nur noch beim Entwickeln, nicht mehr auf der echten Seite.
+- **Bestellseite der Bonitätsauswertung, Termin, Absage, Zustimmung, Vertragsbestätigung, Kündigung, Passwort, Anmeldung, Fehlerseite:** in derselben Gestaltung. Nach dem Buchen oder Bestätigen steht man am Telefon wieder oben (vorher am Fuß der Seite).
+- **Rechtsseiten:** AGB mit allen früheren Fassungen, Datenschutz, Widerruf, Impressum und Cookies haben ein Inhaltsverzeichnis und laufen in Lesebreite. Der Wortlaut ist Zeichen für Zeichen derselbe.
+- **Ratgeber:** Unter Themen- und Werkzeugseiten steht jetzt „Ratgeber zum Thema“ (E-700), und ein Ratgeber zeigt seinen Text sofort beim Öffnen statt „wird geladen“.
+- **Zeilenumbruch:** „US-Gesellschaft“, „E-Mail“, „DACH-Raum“, „3 Monate“ und „§ 37a“ trennen sich nicht mehr.
+- **Tablet:** Vier Zahlen oder Schritte stehen zwei und zwei, drei Karten in einer Reihe. Vorher rutschte die letzte allein in eine zweite Reihe.
+- **Lesbarkeit:** Im Auftakt steht nie Text auf hellem Bild, gemessen auf allen Seiten der Privat-Welt an Telefon, Tablet und zwei Rechner-Breiten. Österreich und die Schweiz zeigen ihr eigenes Blatt vorne (vorher stand dort „Deutschland“).
+- **Richtiggestellt:** Auf der Investoren-Seite sind es acht Schritte, nicht sechs.
+- **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.
+- **Wo:** Hülle `client/src/components/site/DunkleBuehne.tsx`, Bausteine `client/src/components/site/privat/`, Maßblätter `client/src/styles/privat-*.css`, `antrag-haus.css`, `termin-haus.css`, `bonitaet-antrag.css`, Regeln für Gedankenstrich und Überschriften `client/src/lib/feinstrich.ts` und `ueberschrift.ts`.
+
+## 01.01.2027 — E-700 (Teil B): Wege zwischen den Seiten, Datenblöcke und die Datei für KI-Leser
+- **Warum:** Die Messung aller 610 Adressen vom 01.01.2027 zeigte: 38 Seiten von FIAON Global hatten weniger als drei Links aus dem Inhalt anderer Seiten (die vier Branchen-Seiten, „Über uns“, „Für Steuerberater“, die Übersicht der Leistungen, Alaska, Hawaii, Maine und mehrere Ratgeber, deutsch und englisch). Solche Seiten holt Google selten ab. In der Datei für KI-Leser (`/llms.txt`) fehlten 225 Adressen der Sitemap.
+- **Wege zwischen den Seiten:** 36 der 38 Seiten haben jetzt mindestens drei, meist fünf oder mehr Links aus passenden Seiten (nachgerechnet am Vorab-HTML). Wie: Die Übersicht „Wissen“ zeigt am Ende zwei neue Karten-Reihen („Nach Branche“, „Leistungen und Unternehmen“). Rund 40 Seiten je Sprache nennen unter „Weiterlesen“ ein bis zwei passende Seiten mehr. Kalifornien, Oregon und Washington nennen Alaska und Hawaii, Massachusetts und Vermont nennen Maine, je mit einer Überschrift, die sagt, dass das keine Nachbarn mit Landgrenze sind. Keine neuen Texte: Titel und Zeilen kommen von den Zielseiten.
+- **Beiträge der Redaktion:** Unter jedem Beitrag stehen weiter drei verwandte Beiträge. Platz zwei und drei gehören jetzt dem nächstjüngeren und dem nächstälteren Beitrag desselben Themas, so bekommt jeder Beitrag zwei Links aus seinem Thema (vorher hatten mehrere nur einen). Der beste Treffer bleibt vorn. Unter Beiträgen zum Visum führt ein Link zum Businessplan für das E-2-Visum, unter den älteren Beiträgen zur Firmenbonität einer zur Seite für Handwerksbetriebe.
+- **Bewusst offen:** Zwei ältere Beiträge über Österreich und die Schweiz mit Bonität im Titel bleiben bei einem Link. Die Hausregel lässt sie neben keinem Beitrag zu Konto, Karte oder Finanzierung stehen.
+- **Zwei Titel gekürzt (höchstens 60 Zeichen):** „Warenkreditversicherung: warum Limits fallen“ und “Business credit card refused: four reasons”. Der Server trägt sie beim nächsten Start ein.
+- **Profile im Datenblock:** Facebook mit der Adresse, die Facebook selbst als gültig nennt. Instagram und Facebook stehen jetzt auch im Datenblock von FIAON Global. Das Vorab-HTML von `/start` bleibt Zeichen für Zeichen gleich.
+- **Datenblöcke geprüft:** Die Tabelle der Bundesstaaten nennt jetzt die Bedingung der Verwendung („mit Quellenangabe“) als Lizenz-Angabe. Sonst fehlte nichts: Person des Gründers vollständig, Brotkrumen auf allen 443 Unterseiten, alle 126 Ratgeber mit Verfasser und Datum, der Satz über die Firma in der Business-Welt überall derselbe (Österreich-Seite ohne „Unternehmensberatung“).
+- **Datei für KI-Leser:** `/llms.txt` nennt jetzt jede der 610 Adressen der Sitemap. Neu sind unter „FIAON Bonität (Privatkunden)“ drei kurze Listen mit Titel und Adresse (weitere Seiten, englische Seiten, alle 93 Ratgeber-Beiträge) und die englische Vertrauensseite. `robots.txt` ist unverändert.
+- **Pressemappe:** drei gesperrte Wörter ersetzt („günstigste“, „schnell“, “cheapest”), ohne neue Tatsache.
+- **Wo:** Karten-Reihen der Übersicht in `shared/fiaon-global-seiten/wissen-wegweiser.ts`; „Weiterlesen“ in den Seiten-Dateien unter `shared/fiaon-global-seiten/` (deutsch und `en/`); Staaten in `us-staaten/karte.ts` (`STAAT_WEITERE`) und `us-staaten/seite.ts`; verwandte Beiträge und Themen in `shared/fiaon-business-artikel.ts`; Titel in `server/lib/fiaon-ratgeber-korrekturen-daten.ts`; Profile in `shared/fiaon-sozial.ts` und `server/lib/fiaon-seiten-seo.ts`; Lizenz-Angabe in `us-staaten/einbetten.ts`; `/llms.txt` in `server/lib/fiaon-llms.ts`, `server/lib/fiaon-privat-artikel-liste.ts` (neu) und `server/routes.ts`; Pressemappe in `e532/presse.ts` und `en/e532/press.ts`.
 
 ## 01.01.2027 — E-698 (Startseite, Teil 2d): In Safari schien die Urkunde spiegelverkehrt durch das Mandat
 - **Ausfall:** Auf dem iPhone und in Safari am Mac stand hinter „2.799 €“ blass und spiegelverkehrt „Certificate of Formation“. In Chrome war nichts zu sehen, deshalb fiel es nicht auf.
@@ -844,6 +877,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Sicherheit Telefon:** „Ohne Aufzeichnung fortsetzen“ meldet „beendet“ nur noch, wenn Twilio den Stopp bestätigt; der Server stoppt die Aufnahme jetzt über die richtige Adresse (Anruf › Aufnahme). Vorher kam „beendet“ auch bei einem Fehler. Gespeichert ist keine solche Aufnahme mehr (alle nach Frist gelöscht).
 - **Kleinere Fehler:** Mail-Galerie im Office lud nie (Route wurde abgefangen), „Bist du noch da?“ unterbricht kein laufendes Gespräch mehr, eine gute Meldung räumt alte Fehlermeldungen weg.
 - **Wo:** `client/src/pages/agent/*` (Räume), `akte-cockpit.tsx`, `client/src/styles/office-raum-*.css`, `server/routes/fiaon-telefonie.ts` (ohne-aufzeichnung), `server/routes/fiaon-mail.ts` (Galerie), Rundgänge in `rundgaenge.ts`. Prüfstände: `pruef-e567-raeume.ts`, `pruef-e561-startansicht.ts`, `pruef-angebotsliste-e579.ts`.
+
 ## 23.12.2026 — E-631: Jeder FIAON-Link zeigt beim Teilen sein eigenes Thema
 
 - **Warum:** Justin schickte den Link der Terminseite per WhatsApp, und in der Vorschau stand „FIAON – Das Betriebssystem für Bonität“. Gemessen: 148 von 354 Adressen trugen diesen Titel, 306 das Bild dazu.
@@ -2735,6 +2769,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   (Migration 120), Kundenroute `POST /api/fiaon/global/mein-auftrag/:ref/zusatz`, Chef-Routen
   `/api/fiaon/chef/global/mandate/:ref/zusatz…`, Portal `client/src/pages/global-portal-dienste.tsx`, Prüfstand
   `scripts/pruef-global-zusatz.ts`.
+
 ## 22.10.2026 — FIAON Global: persönlicher Zugang mit Passwort und Code per E-Mail (E-423)
 - **Was:** Firmenkunden von FIAON Global bekommen einen eigenen Zugang statt nur des Links aus der Mail.
   1. **Anmeldung** unter `fiaon.com/business/login` (englisch `/en/business/login`): E-Mail-Adresse + Passwort →
@@ -3453,6 +3488,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   client/src/pages/business-angebot-begleit.tsx, Chefbüro › Global-Aufträge › Angebote (eigener Block), Anlegen nur per Skript
   scripts/angebot-begleit-anlegen.ts (Kundendaten in einer privaten Datei außerhalb des Repos). Prüfstand scripts/pruef-angebot-begleit.ts
   115/0; Individual- und Firmenangebot unverändert (882/882, 432/0).
+
 ## 08.10.2026 — E-310: Zugang digital übergeben (Link + Code statt Übergabe-PDF)
 
 Stand: live seit 08.10.2026 abends. Warum: Bisher bekam ein neues Teammitglied ein Übergabe-PDF mit
@@ -6322,6 +6358,7 @@ server/routes/fiaon-auskunft-kauf.ts, fiaon-chef-auskunft(-beschaffung).ts, serv
 auskunft-lead.ts, client/src/pages/site/bonitaetsauskunft/ (neu), ChefAuskunft(Beschaffung).tsx. Prüfstände: E2E 72,
 Takt 143, Beschaffung 98 + 46, Mails 1.843, Texte 906, Postmeister 185/237, Mara-Verkauf 196, Lead-Motor 788,
 Sperre alle Wege 60, E-240-E2E 79, Seiten 8 (0 Wortwand-Treffer), SEO und Global-Seiten ohne Fehler; tsc 183 (Altbestand).
+
 ## 25.09.2026 (2) — utm trägt nur noch Kampagnen-Angaben, nie mehr Passwörter (E-242)
 
 **Der Anlass:** Beim Bau des Meta-Kostenberichts fiel auf, dass `fiaon_applications.utm` fast nie ein Objekt ist,
@@ -6423,6 +6460,7 @@ statt „Live" — das schaltet nur Justin im App-Dashboard um. Bis dahin holt d
 (POST /api/meta/widerruf), server/routes/fiaon-agent.ts (Kauf), client/src/lib/werbung.ts, EinwilligungsHinweis.tsx,
 cookie-einstellungen.tsx, privacy.tsx, i18n/sicherheit.ts, ChefLeadMotor.tsx. Prüfstand: 30 Fälle grün (lokale DB +
 nachgebauter Meta-Server).
+
 ## 24.09.2026 (7) — Kein weißer Bildschirm mehr beim Öffnen von fiaon.com
 
 **Der Anlass (Justin):** „Wenn man die FIAON-Seite öffnet, kommen die ersten Sekunden so ein komischer weißer
@@ -6491,6 +6529,7 @@ der gespeicherte Werbe-Herkunftswert bei fast allen Anträgen kein Objekt ist. D
 
 **Sofort umgesetzt:** Die beiden heute vereinbarten Rückrufe (Ferat Met 12:30 bei Nikita, Hitesh Dahiya 13:10 bei
 Daniel) stehen im Kalender, die Mails sind raus.
+
 ## 24.09.2026 (5) — Englischer Vertragswortlaut: „business credit cards", neue Vertragsfassung 2026-09-24 (E-234, Nachtrag)
 
 **Der Anlass (Justin):** „Vertragswortlaut natürlich auf business credit cards — und alles andere ebenfalls fertig machen."
@@ -6548,6 +6587,7 @@ client/src/i18n/global-seite.ts, client/src/pages/site/global-seite.tsx, GlobalN
 server/lib/fiaon-global-seo.ts, server/lib/fiaon-seiten-seo.ts, scripts/pruef-global-en.ts.
 
 ---
+
 ## 24.09.2026 (3) — Mara antwortet immer, kennt das Haus, erinnert an Monatsraten (E-230)
 
 **Der Anlass (Justin):** „Mara muss IMMER antworten, Mara hat auf einige Kunden nicht reagiert — was hat es damit auf
@@ -6582,6 +6622,7 @@ führten auf „nicht gefunden".
 
 **Wo:** server/lib/fiaon-whatsapp-mara.ts, server/lib/fiaon-wa-zentrale.ts, shared/fiaon-lead-texte.ts (fiaon_kk_rate),
 shared/fiaon-whatsapp-erlaubnis.ts, Chefbüro → Mara → WhatsApp-Zentrale.
+
 ## 24.09.2026 (2) — FIAON Global: zehn neue Ratgeber, Wissen neu geordnet, eigenes Vorschaubild, llms.txt (E-232)
 
 **Der Anlass (Justin, 23.09.):** „Schreibe 10 neue Ratgeber perfekt zu diesem Thema … 100 % SEO-optimiert … bring uns
@@ -7970,6 +8011,7 @@ deutschen Rechnungen sind Byte für Byte dieselben (Prüfstand).
 `shared/fiaon-wissen.ts`, `server/lib/fiaon-postmeister-werkzeuge.ts`; Leitungs-Seite
 `client/src/components/admin/ChefGlobalAuftraege.tsx` (Knopf „Auftrag stornieren“, Stand des Zahlungstakts).
 Prüfstand ohne Datenbank: `npx tsx scripts/pruef-global-querschnitt.ts` (gut 560 Prüfungen).
+
 ## 17.09.2026 — FIAON Global: „Mein Auftrag“ im Server — Etappen, Dokumentenraum, Pflichtenkalender, monatlicher Durchgang (E-188)
 
 **Was geändert wurde:** Die Pakete von FIAON Global sagen einen eigenen Dokumentenraum, einen Pflichtenkalender, einen
@@ -8025,6 +8067,7 @@ Lauf, dass postgres.js ein mit JSON.stringify gebautes JSONB doppelt kodiert; se
 **Offen:** New Mexico ist nicht an einer Primärquelle belegt (deshalb dort keine Staatsfrist, mit Hinweis ans Office).
 Der Kunde sieht als Adresse des Ansprechpartners `welcome@fiaon.com`, solange der Mitarbeiter keine Hausadresse hat —
 private Adressen und Nummern gehen nie an den Kunden. Noch kein Auftrag ist gegen die Produktion gelaufen.
+
 ## 17.09.2026 — FIAON Global im Office: der Raum „Global“ — Liste und Akte für die zuständige Person (E-188)
 
 **Was geändert wurde:** Im Mitarbeiter-Office gibt es einen neuen Raum **Global** (Leiste, direkt hinter „Firmen“;
@@ -8738,6 +8781,7 @@ ist der 07.09. um 18:19 Berlin. Wer ein Datum braucht, liest es (`SELECT NOW() A
 ### Wo zu finden
 `server/routes/fiaon-lastschrift.ts`, Route `/admin/lastschrift/abgleich`. Nichts am Bildschirm, keine
 Agenten-Datei berührt. Register E-163.
+
 ## 07.09.2026 (spät) — Die heißesten Leads zuerst: Hitze statt Stufen-Quote, Verteilung nach Abschluss, gesperrte Bestände frei (E-162)
 
 **Was geändert wurde:**

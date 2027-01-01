@@ -93,7 +93,7 @@ export const SEITE: GlobalSeite = {
     { f: "Wie prüfe ich FIAON ohne Referenz?", a: `Am Registereintrag der ${F.name} im Companies House (Nr. ${F.companyNo}), am vollständigen Vertrag, den Sie vor der Unterschrift lesen, und an der Zahlung: ${beleg("zahlung")}` },
     { f: "Ist das Mandat für jedes Vorhaben geeignet?", a: `Nein. ${beleg("fuerWenNicht")}` },
   ],
-  weiter: ["/business/erfahrungen", "/business/wissen/anbieter-pruefen", "/business/tochtergesellschaft-usa", "/business/presse"],
+  weiter: ["/business/erfahrungen", "/business/wissen/anbieter-pruefen", "/business/tochtergesellschaft-usa", "/business/presse", "/business/was-ist-fiaon-global", "/business/leistungen"],
   quellen: [
     { titel: `Companies House (England und Wales): ${F.name}, Nr. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],

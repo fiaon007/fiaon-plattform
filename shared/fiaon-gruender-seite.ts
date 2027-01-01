@@ -33,6 +33,7 @@
 // Werkzeuge und zwei Fragen. Das Porträt steht seit E-542 als gläserner Gegenstand im Kopf (auftakt/plan.ts), im Vorab-HTML als Bild.
 // Register am 23.12.2026 neu gelesen: Director und Company Secretary seit 3. Juli 2026, Identität bestätigt, Gesellschaft aktiv.
 // ═══════════════════════════════════════════════════════════════════════════
+import { nachPunkt } from "./fiaon-saetze-teilen";
 import type { GlobalSeite } from "./fiaon-global-seiten/typen";
 import { FIAON_FIRMA as F, hotlinesSatz } from "./fiaon-firma";
 import { PRESSE_ZEILE, satz, weitererSatz } from "./fiaon-global-saetze";
@@ -45,7 +46,7 @@ import {
 
 const BASIS = "https://fiaon.com";
 /** Die Sätze eines festen Wortlauts (getrennt an „Punkt Leerzeichen“) — um einen Teil zu zeigen, ohne ihn neu zu tippen. */
-const saetzeVon = (text: string): string[] => text.split(/(?<=\.)\s+/);
+const saetzeVon = nachPunkt;
 /** Der Satz eines festen Wortlauts, der so beginnt — über seinen Anfang gesucht, nicht über die Stelle (bekommt der Wortlaut
  *  einen Satz mehr oder weniger, bleibt es der richtige). Fehlt er, steht der ganze Wortlaut da; pruef-global-seiten §16 meldet das. */
 const satzMitAnfang = (text: string, anfang: string): string => saetzeVon(text).find((x) => x.startsWith(anfang)) ?? text;

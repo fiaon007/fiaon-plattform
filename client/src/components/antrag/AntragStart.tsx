@@ -7,11 +7,14 @@
 // alles andere ist neu: Bühne, Lichtband, Karten in voller Breite, Ablauf,
 // Vertrauen, Fragen, Abschluss. Die Wahl ruft `onWahl` — die Logik dahinter
 // (Paket setzen, Limit, Tracking, nächster Schritt) bleibt unverändert.
+//
+// E-699 (01.01.2027): in der Hülle der Privat-Seiten (#privatwelt, pages/antrag.tsx). Die Pakete stehen auf einer Fläche mit den
+// Metallkarten von /privatkunden; am Telefon eine Reihe zum Wischen.
 // ═══════════════════════════════════════════════════════════════════════════
+import { useEffect, useRef } from "react";
 import { Block, Karten, Schritte, Glas, Fragen, Zwischenruf, Knopf, Auf, Licht } from "@/components/site/DunkleBuehne";
-import KartenSzene from "@/components/home3d/KartenSzene";
-import SchichtenSzene from "@/components/home3d/SchichtenSzene";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import { PaketKarte } from "@/components/site/privat/PaketKarte";
+import LichtBild, { LichtFeld } from "@/components/site/privat/LichtBild";
 
 export interface StartPaket { key: string; name: string; sub: string; fee: number; lim: number; rec?: boolean; bg: string; feats: readonly string[] | string[] }
 
@@ -19,12 +22,19 @@ const euro = (n: number) => n.toFixed(2).replace(".", ",");
 
 export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; onWahl: (p: StartPaket) => void }) {
   const zuPaketen = () => document.getElementById("pakete")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Am Telefon steht das mittlere Paket zuerst im Bild, die Nachbarn lugen hervor.
+  const reihe = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const r = reihe.current, i = Math.max(0, packs.findIndex((p) => p.rec));
+    const el = r?.children[i] as HTMLElement | undefined;
+    if (r && el && window.matchMedia("(max-width: 640px)").matches) r.scrollLeft = el.offsetLeft - (r.clientWidth - el.clientWidth) / 2;
+  }, [packs]);
   return (
     <div className="antrag-start">
       {/* 1 · Eintritt */}
       <section className="dk-hero as-hero">
-        <div className="dk-hero-bild" aria-hidden="true"><img src="/kino/hero.jpg" alt="" decoding="async" {...({ fetchpriority: "high" } as any)} /><div className="schleier" /></div>
-        <div className="dk-rahmen dk-zweispaltig">
+        <LichtBild motiv="karte" />
+        <div className="dk-rahmen">
           <Auf>
             <span className="dk-pille">Ihr Antrag beginnt hier</span>
             <h1 className="dk-h1">Wählen Sie Ihr Paket. <span className="dk-verlauf">Der Rest dauert zwei Minuten.</span></h1>
@@ -32,7 +42,6 @@ export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; o
             <div className="dk-knoepfe"><Knopf onClick={zuPaketen}>Pakete ansehen</Knopf><Knopf href="#ablauf" still>So geht es weiter</Knopf></div>
             <p className="dk-leise" style={{ marginTop: 22 }}>Zahlung per Überweisung · zwölf Raten, danach Ihre Entscheidung · anwaltlich geprüfte Schreiben · Server in der EU</p>
           </Auf>
-          <Auf verzoegerung={150}><div className="dk-szene gross"><KartenSzene anzahl={1} className="absolute inset-0" /></div></Auf>
         </div>
       </section>
 
@@ -40,19 +49,15 @@ export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; o
         {/* 2 · Die Pakete — in voller Breite */}
         <Block id="pakete" pille="Ihr Paket" titel={<>Vier Pakete. <span className="dk-verlauf">Ein Weg.</span></>}
                lead="Jedes Paket beginnt mit Ihrer Auskunft. Je weiter Sie gehen, desto mehr nimmt FIAON Ihnen ab. Über Konto, Karte und Rahmen entscheidet immer die Bank – FIAON bereitet Sie darauf vor." mitte>
-          <div className="as-preise">
+          <div className="pk-pakete" ref={reihe}>
             {packs.map((p, i) => (
               <Auf key={p.key} verzoegerung={i * 90}>
-                <button type="button" className="as-paket" data-top={p.rec ? "1" : undefined} onClick={() => onWahl(p)} aria-label={`${p.name} (${p.sub}) wählen`}>
+                <button type="button" className="pk-paket" data-top={p.rec ? "1" : undefined} onClick={() => onWahl(p)} aria-label={`${p.name} (${p.sub}) wählen`}>
                   {p.rec && <span className="band">Beliebt</span>}
-                  <div className="as-karte" style={{ background: p.bg }}>
-                    <span className="chip" /><span className="wort"><FiaonWortmarke /></span>
-                    <span className="limit">{p.lim.toLocaleString("de-DE")} €</span>
-                    <span className="inhaber">Ziel-Rahmen</span>
-                  </div>
-                  <p className="name">{p.name}</p>
-                  <p className="sub">{p.sub}</p>
-                  <p className="betrag dk-verlauf zahl">{euro(p.fee)} €<small>/ Monat</small></p>
+                  <PaketKarte art={p.key} inhaber="Ihr Name" />
+                  <div className="pk-rahmen"><small>Ziel-Rahmen</small><b>{p.lim.toLocaleString("de-DE")} €</b></div>
+                  <p className="name">{p.name}<span className="sub"> · {p.sub}</span></p>
+                  <p className="betrag">{euro(p.fee)} €<small>/ Monat</small></p>
                   <ul className="dk-liste">{p.feats.map((f) => <li key={f}>{f}</li>)}</ul>
                   <span className={`dk-knopf${p.rec ? "" : " still"}`}>Dieses Paket wählen</span>
                 </button>
@@ -100,7 +105,7 @@ export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; o
               { tag: "04", titel: "Ein Mensch am Telefon", text: "Jeder Kunde beginnt mit einem Startgespräch. Danach kennen Sie Ihren Ansprechpartner mit Namen." },
             ].map((k, i) => <Auf key={k.tag} verzoegerung={i * 80}><Glas tag={k.tag} titel={k.titel}>{k.text}</Glas></Auf>)}
           </div>
-          <Auf verzoegerung={150}><div className="dk-szene gross"><SchichtenSzene namen={["Anwaltlich geprüft", "Überweisung", "EU-Server"]} className="absolute inset-0" /></div></Auf>
+          <Auf verzoegerung={150}><LichtFeld motiv="faecher" /></Auf>
         </div>
       </Block>
 
@@ -122,7 +127,7 @@ export function AntragStart({ packs, onWahl }: { packs: readonly StartPaket[]; o
         <div className="dk-rahmen schmal mitte">
           <Auf>
             <span className="dk-pille">Bereit</span>
-            <h2 className="dk-h2">Ihr Weg beginnt <span className="dk-verlauf">mit einem Klick.</span></h2>
+            <h2 className="dk-h2">Ihr Weg beginnt <span className="dk-verlauf">mit einem Klick</span></h2>
             <p className="dk-lead">Antrag in zwei Minuten. Ihre Bonität aus Sicht einer Bank. Ein Mensch, der Sie durch alles Weitere begleitet.</p>
             <div className="dk-knoepfe"><Knopf onClick={zuPaketen}>Paket wählen</Knopf></div>
           </Auf>

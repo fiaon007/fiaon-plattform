@@ -28,9 +28,9 @@ export default function Ratgeber() {
   return (
     <Dunkel seite="ratgeber" titel="Ratgeber" beschreibung="Bonität verstehen: SCHUFA-Einträge löschen, Auskunft kostenlos anfordern, Kreditkarte trotz Eintrag, KSV und CRIF – geprüft, ehrlich, ohne Versprechen.">
       <Hero
-        bild="/kino/akten.jpg"
+        bild="kartei"
         pille="Ratgeber · Bonität verstehen"
-        titel={<>Wissen, das <span className="dk-verlauf">Einträge bewegt.</span></>}
+        titel={<>Wissen, das <span className="dk-verlauf">Einträge bewegt</span></>}
         lead="Welche Einträge angreifbar sind, wie die kostenlose Auskunft funktioniert, was trotz Eintrag realistisch ist – für Deutschland, Österreich und die Schweiz. Jeder Text wird gegen Gesetz, Verhaltensregeln der Auskunfteien und die Praxis aus FIAON-Akten geprüft."
         knoepfe={<><Knopf href="#artikel">Artikel lesen</Knopf><Knopf href="/antrag" still>Antrag starten</Knopf></>}
       />
@@ -62,7 +62,7 @@ export default function Ratgeber() {
           </div>
         </Block>
 
-        <Block id="werkzeuge" pille="Werkzeuge" titel={<>Kostenlos, sofort, <span className="dk-verlauf">ohne Anmeldung.</span></>} mitte>
+        <Block id="werkzeuge" pille="Werkzeuge" titel={<>Kostenlos, sofort, <span className="dk-verlauf">ohne Anmeldung</span></>} mitte>
           <div className="rg-liste" style={{ gridTemplateColumns: "repeat(2,1fr)", textAlign: "left", marginTop: 28 }}>
             <a href="/werkzeuge/eintrag-pruefen" className="rg-karte"><div className="rg-kopfzeile"><span>Werkzeug</span></div><h3>Ist mein Eintrag angreifbar?</h3><p>Fünf Fragen, eine ehrliche Einschätzung nach § 37a BDSG, Löschfristen und BGH-Rechtsprechung – mit Ihrem nächsten Schritt.</p><div className="rg-karte-fuss"><span>2 Minuten</span><b>Prüfen →</b></div></a>
             <a href="/werkzeuge/selbstauskunft" className="rg-karte"><div className="rg-kopfzeile"><span>Werkzeug</span></div><h3>Selbstauskunft-Generator</h3><p>Der fertige Brief für Ihre kostenlose Datenkopie nach Art. 15 DSGVO – an SCHUFA, KSV1870, CRIF oder Intrum. Kopieren, drucken, absenden.</p><div className="rg-karte-fuss"><span>1 Minute</span><b>Brief erstellen →</b></div></a>

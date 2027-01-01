@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Dunkel, Hero, Block, Karten, Kennzahlen, Glas, Zitat, Fragen, Zwischenruf, Abschluss, Knopf, Auf, Licht } from "@/components/site/DunkleBuehne";
 import SeoDaten from "@/components/site/SeoDaten";
-import NeuralSphere from "@/components/home3d/NeuralSphere";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { KARRIERE_WOERTER, KARRIERE_OPTION_EN, type Bereich } from "@/i18n/karriere";
 
@@ -53,8 +52,7 @@ export default function Karriere() {
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf onClick={() => zurBewerbung()}>{t.bewerbungStarten}</Knopf><Knopf href="#bereiche" still>{t.bereicheEntdecken}</Knopf></>}
-        szene={<NeuralSphere variant="hero" className="absolute inset-0" />}
-        bild="/kino/karriere.jpg"
+        bild="treppe"
       />
 
       <Block eng>
@@ -75,8 +73,8 @@ export default function Karriere() {
           <div className="ka-bereich" style={{ textAlign: "left" }}>
             <Glas ruhig>
               <span className="tag">{bereich.ort} · {bereich.arten.map(artL).join(" · ")}</span>
-              <h3 className="dk-h3" style={{ fontSize: 22 }}>{bereich.name}</h3>
-              <p className="dk-text" style={{ marginTop: 8, fontSize: 15 }}>{bereich.kurz}</p>
+              <h3 className="dk-h3">{bereich.name}</h3>
+              <p className="dk-text" style={{ marginTop: 8 }}>{bereich.kurz}</p>
               <div className="ka-zwei">
                 <div><p className="ka-titel">{t.wasTun}</p><ul className="dk-liste">{bereich.tun.map((x) => <li key={x}>{x}</li>)}</ul></div>
                 <div><p className="ka-titel">{t.wasMitbringen}</p><ul className="dk-liste">{bereich.mitbringen.map((x) => <li key={x}>{x}</li>)}</ul></div>
@@ -223,7 +221,7 @@ function Bewerbung({ vorwahl, t, en, bereiche, vorbelegung }: { vorwahl: string 
           <>
             <h3 className="dk-h3">{t.f3}</h3>
             <div style={{ marginTop: 14 }}>
-              {[b?.name, artL(w.art), t.laender[w.land] || w.land, w.start || t.offen, opt(w.stunden) || t.offen, w.name, w.email, w.telefon, opt(w.erfahrung) || "—"].map((v, i) => (
+              {[b?.name, artL(w.art), t.laender[w.land] || w.land, w.start || t.offen, opt(w.stunden) || t.offen, w.name, w.email, w.telefon, opt(w.erfahrung) || "–"].map((v, i) => (
                 <div key={t.pruefZeilen[i]} className="dk-zeile"><span>{t.pruefZeilen[i]}</span><b>{v}</b></div>
               ))}
             </div>

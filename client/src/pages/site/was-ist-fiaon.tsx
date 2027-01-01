@@ -3,11 +3,8 @@
 // 02.09.2026: zweisprachig — /was-ist-fiaon (Deutsch) und /en/what-is-fiaon (Englisch);
 // alle Texte im Wörterbuch client/src/i18n/was-ist-fiaon.ts, Sprache aus der Adresse.
 import { Dunkel, Hero, Block, Karten, Kennzahlen, Schritte, Glas, Zitat, Fragen, Zwischenruf, Abschluss, Knopf, Auf, Szenenbild } from "@/components/site/DunkleBuehne";
+import { LichtFeld } from "@/components/site/privat/LichtBild";
 import { Team } from "@/components/site/Team";
-import NeuralSphere from "@/components/home3d/NeuralSphere";
-import ArasCore from "@/components/home3d/ArasCore";
-import SchichtenSzene from "@/components/home3d/SchichtenSzene";
-import KartenSzene from "@/components/home3d/KartenSzene";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { WAS_IST_FIAON_WOERTER } from "@/i18n/was-ist-fiaon";
 
@@ -24,8 +21,7 @@ export default function WasIstFiaon() {
         titel={<>{t.h1a}<span className="dk-verlauf">{t.h1b}</span></>}
         lead={t.lead}
         knoepfe={<><Knopf href="/antrag">{t.jetztStarten}</Knopf><Knopf href="#schichten" still>{t.dreiSchichten}</Knopf></>}
-        szene={<NeuralSphere variant="hero" className="absolute inset-0" />}
-        bild="/kino/hero.jpg"
+        bild="auskunft"
       />
 
       {/* 2 · Die Idee */}
@@ -41,12 +37,12 @@ export default function WasIstFiaon() {
         <Auf><p className="dk-lead" style={{ marginTop: 40, color: "#e5e7eb" }}>{t.platzA}<span className="dk-verlauf">{t.platzB}</span></p></Auf>
       </Block>
 
-      <Szenenbild src="/kino/akten.jpg" titel={<>{t.szene1a}<span className="dk-verlauf">{t.szene1b}</span></>} text={t.szene1Text} />
+      <Szenenbild motiv="antrag" titel={<>{t.szene1a}<span className="dk-verlauf">{t.szene1b}</span></>} text={t.szene1Text} />
 
       {/* 4 · Schicht 1: Einsicht */}
       <Block id="schichten" pille={t.s1Pille} titel={<>{t.s1H2a}<span className="dk-verlauf">{t.s1H2b}</span></>} lead={t.s1Lead}>
         <div className="dk-zweispaltig" style={{ marginTop: 56 }}>
-          <Auf><div className="dk-szene gross"><SchichtenSzene namen={["SCHUFA", "KSV", "CRIF"]} className="absolute inset-0" /></div></Auf>
+          <Auf><LichtFeld motiv="laender" /></Auf>
           <div style={{ display: "grid", gap: 18 }}>
             {t.s1Karten.map((k, i) => <Auf key={k.tag} verzoegerung={i * 100}><Glas tag={k.tag} titel={k.titel}>{k.text}</Glas></Auf>)}
           </div>
@@ -60,16 +56,16 @@ export default function WasIstFiaon() {
           <div style={{ display: "grid", gap: 18 }}>
             {t.s2Karten.map((k, i) => <Auf key={k.tag} verzoegerung={i * 100}><Glas tag={k.tag} titel={k.titel}>{k.text}</Glas></Auf>)}
           </div>
-          <Auf verzoegerung={150}><div className="dk-szene gross"><ArasCore className="absolute inset-0" /></div></Auf>
+          <Auf verzoegerung={150}><LichtFeld motiv="kartei" /></Auf>
         </div>
       </Block>
 
-      <Szenenbild tief src="/kino/tuer.jpg" titel={<>{t.szene2a}<span className="dk-verlauf">{t.szene2b}</span></>} text={t.szene2Text} />
+      <Szenenbild motiv="treppe" titel={<>{t.szene2a}<span className="dk-verlauf">{t.szene2b}</span></>} text={t.szene2Text} />
 
       {/* 6 · Schicht 3: Zugang */}
       <Block pille={t.s3Pille} titel={<>{t.s3H2a}<span className="dk-verlauf">{t.s3H2b}</span></>} lead={t.s3Lead}>
         <div className="dk-zweispaltig" style={{ marginTop: 56 }}>
-          <Auf><div className="dk-szene gross"><KartenSzene anzahl={1} className="absolute inset-0" /></div></Auf>
+          <Auf><LichtFeld motiv="karte" /></Auf>
           <div style={{ display: "grid", gap: 18 }}>
             {t.s3Karten.map((k, i) => <Auf key={k.tag} verzoegerung={i * 100}><Glas tag={k.tag} titel={k.titel}>{k.text}</Glas></Auf>)}
           </div>

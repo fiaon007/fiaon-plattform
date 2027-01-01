@@ -177,131 +177,52 @@
 @media (prefers-reduced-motion:reduce){.wzh-karte,.wzh-pfeil{transition:none}}
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   DER LESE-AUFRUF (27.08.2026)
+   DER LESE-AUFRUF — das Fenster nach 80 Sekunden (27.08.2026, neu gefasst E-699, 01.01.2027)
 
-   Justin: „im BESTEN Design (glas, 3d, …)"
-
-   ── WIE DIE TIEFE ENTSTEHT ───────────────────────────────────────────────
-   Nicht durch einen Rahmen, sondern durch vier Schichten übereinander:
-     1. Der Grund wird aufgehellt und unscharf — die Seite bleibt LESBAR als
-        Struktur. Ein schwarzer Schleier sagt „hier ist nichts mehr", Glas
-        sagt „das hier liegt darüber".
-     2. Ein blauer Schein HINTER dem Fenster, weich und groß.
-     3. Das Fenster selbst tritt aus der Tiefe entgegen (perspective +
-        translateZ + minimale Kippung), statt von unten hereinzurutschen.
-     4. Eine Lichtkante an der Oberseite — der einzige harte Strich.
-
-   Bewegung respektiert `prefers-reduced-motion`; die Tiefe bleibt dann über
-   Schatten erhalten.
+   Links der Text, rechts geht eine Tür auf: derselbe Film wie am Ende jeder Privat-Seite (components/site/privat/Tuer.tsx). Vorher trug
+   das Fenster Milchglas, einen Schein, eine Leuchtkante, Verlaufsschrift und Großbuchstaben. Es hängt an <body>, darum eigene Werte.
    ═══════════════════════════════════════════════════════════════════════════ */
-.la-buehne {
-  position: fixed; inset: 0; z-index: 9000;
-  display: grid; place-items: center; padding: 20px;
-  perspective: 1400px;
-  background: radial-gradient(ellipse at 50% 40%, rgba(37, 99, 235, .16), transparent 60%),
-              rgba(8, 15, 30, .58);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  backdrop-filter: blur(14px) saturate(130%);
-  animation: laGrund .32s ease both;
-}
-.la-buehne.zu { animation: laGrundZu .26s ease both; }
-@keyframes laGrund { from { opacity: 0 } to { opacity: 1 } }
+.la-buehne { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 20px; background: rgb(4 10 22 / .74); font-family: "FIAON Inter", "Inter", system-ui, sans-serif; animation: laGrund .32s ease both; }
+.la-buehne.zu { animation: laGrundZu .24s ease both; }
+@keyframes laGrund { from { opacity: 0 } }
 @keyframes laGrundZu { to { opacity: 0 } }
+.la-fenster { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 300px; width: min(880px, 100%); max-height: calc(100svh - 40px); overflow: auto; border-radius: 16px; background: #0c1d3a; box-shadow: 0 2px 4px rgb(3 9 22 / .3), 0 32px 64px -24px rgb(3 9 22 / .8), 0 0 0 1px rgb(255 255 255 / .12); animation: laAuf .56s cubic-bezier(.22, 1, .36, 1) both; }
+.la-buehne.zu .la-fenster { animation: laZu .2s ease both; }
+@keyframes laAuf { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
+@keyframes laZu { to { opacity: 0; transform: translate3d(0, 10px, 0); } }
+.la-inhalt { padding: 44px 40px 36px 44px; }
+.la-bild { position: relative; min-height: 100%; overflow: hidden; background: #0a1830; }
+.la-bild > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 82%; }
+.la-bild::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0c1d3a 0, rgb(12 29 58 / 0) 34%); }
 
-.la-fenster {
-  position: relative; width: min(520px, 100%); max-height: 90vh; overflow-y: auto;
-  padding: 38px 38px 30px; border-radius: 26px;
-  background: linear-gradient(165deg, rgba(23, 33, 56, .93), rgba(11, 18, 34, .95));
-  border: 1px solid rgba(255, 255, 255, .1);
-  box-shadow:
-    0 60px 120px -30px rgba(2, 6, 23, .85),
-    0 0 90px -30px rgba(59, 130, 246, .45),
-    inset 0 1px 0 rgba(255, 255, 255, .08);
-  transform-style: preserve-3d;
-  animation: laAuf .5s cubic-bezier(.16, 1, .3, 1) both;
-}
-.la-buehne.zu .la-fenster { animation: laZu .24s ease both; }
-@keyframes laAuf {
-  from { opacity: 0; transform: translateZ(-140px) translateY(26px) rotateX(7deg); }
-  to   { opacity: 1; transform: none; }
-}
-@keyframes laZu { to { opacity: 0; transform: translateZ(-60px) translateY(10px); } }
+.la-zu { position: absolute; z-index: 1; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; background: none; color: #c6d3ea; transition: background-color .16s, color .16s; }
+.la-zu:hover { background: rgb(255 255 255 / .1); color: #fff; }
+.la-zu:focus-visible, .la-knopf:focus-visible { outline: 2px solid #9ccbff; outline-offset: 3px; }
 
-/* Der Schein liegt HINTER dem Fenster und ist größer als es — das ist der
-   Unterschied zwischen „leuchtet" und „hat einen Rand". */
-.la-schein {
-  position: absolute; inset: -70px -50px 20px; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 0%, rgba(59, 130, 246, .38), transparent 65%);
-  filter: blur(34px);
-}
-/* Eine einzige helle Kante oben — Licht fällt von schräg oben ein. */
-.la-kante {
-  position: absolute; left: 12%; right: 12%; top: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(147, 197, 253, .75), transparent);
-}
-
-.la-zu {
-  position: absolute; top: 16px; right: 16px; width: 34px; height: 34px;
-  display: grid; place-items: center; border-radius: 11px; cursor: pointer;
-  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1);
-  color: #94a3b8; transition: background .2s, color .2s;
-}
-.la-zu:hover { background: rgba(255, 255, 255, .13); color: #fff; }
-.la-zu:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
-
-.la-augenbraue {
-  margin: 0 0 14px; font: 500 10.5px/1 'Inter', sans-serif;
-  letter-spacing: .2em; text-transform: uppercase; color: #93c5fd;
-}
-.la-fenster h2 {
-  margin: 0; font: 300 clamp(24px, 4.4vw, 31px)/1.18 'Inter', sans-serif;
-  letter-spacing: -.025em; color: #fff; text-wrap: balance;
-}
-.la-verlauf {
-  background: linear-gradient(92deg, #93c5fd, #3b82f6);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.la-text { margin: 16px 0 0; font: 300 14px/1.72 'Inter', sans-serif; color: #b6c2d3; }
-
-.la-punkte { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
-.la-punkte li {
-  position: relative; padding-left: 26px;
-  font: 300 13px/1.55 'Inter', sans-serif; color: #cbd5e1;
-}
-.la-punkte li::before {
-  content: ""; position: absolute; left: 6px; top: 7px; width: 6px; height: 6px;
-  border-radius: 50%; background: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, .16);
-}
-
-.la-knoepfe { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
-.la-knopf {
-  display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px;
-  border-radius: 13px; cursor: pointer; text-decoration: none;
-  font: 400 13.5px/1 'Inter', sans-serif; border: 1px solid transparent;
-  transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .2s;
-}
-.la-knopf.haupt {
-  flex: 1; justify-content: center; color: #fff;
-  background: linear-gradient(135deg, #2563eb, #3b82f6);
-  box-shadow: 0 18px 38px -12px rgba(37, 99, 235, .7);
-}
-.la-knopf.haupt:hover { transform: translateY(-2px); box-shadow: 0 24px 48px -12px rgba(37, 99, 235, .82); }
-.la-knopf.still {
-  background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .12); color: #cbd5e1;
-}
-.la-knopf.still:hover { background: rgba(255, 255, 255, .11); color: #fff; }
-.la-knopf:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
-
-.la-fuss { margin: 20px 0 0; font: 300 11.5px/1.6 'Inter', sans-serif; color: #475569; }
+.la-augenbraue { margin: 0 0 12px; font-size: 13px; font-weight: 500; line-height: 1.4; color: #a3b6d6; }
+.la-fenster h2 { margin: 0; font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.125rem); font-weight: 300; line-height: 1.18; letter-spacing: -.018em; color: #f4f7ff; text-wrap: balance; }
+.la-verlauf { color: #9ccbff; }
+.la-text { margin: 16px 0 0; font-size: 16px; line-height: 1.6; color: #c6d3ea; text-wrap: pretty; }
+.la-punkte { display: grid; gap: 9px; margin: 20px 0 0; padding: 0; list-style: none; }
+.la-punkte li { position: relative; padding-left: 22px; font-size: 15px; line-height: 1.5; color: #c6d3ea; }
+.la-punkte li::before { content: ""; position: absolute; left: 1px; top: .5em; width: 10px; height: 5px; border: solid #9ccbff; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+.la-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.la-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer; font: 500 15px/1.2 "FIAON Inter", "Inter", system-ui, sans-serif; text-align: center; text-decoration: none; transition: background-color .16s, transform .12s; }
+.la-knopf:active { transform: scale(.98); }
+.la-knopf.haupt { background: #fff; color: #0c1a2e; }
+.la-knopf.haupt:hover { background: #e6edf8; }
+.la-knopf.still { background: none; color: #f4f7ff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .34); }
+.la-knopf.still:hover { background: rgb(255 255 255 / .08); }
 /* E-381: kleine Zeile unter dem Themen-Knopf („inklusive Weg zur eigenen Visa-Kreditkarte") */
-.la-zusatz { margin: 10px 0 0; font-size: 13px; color: rgba(214, 228, 255, .78); letter-spacing: .01em; }
+.la-zusatz { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: #c6d3ea; }
+.la-fuss { margin: 20px 0 0; font-size: 13px; line-height: 1.55; color: #a3b6d6; }
 
-@media (max-width: 520px) {
-  .la-fenster { padding: 32px 24px 24px; border-radius: 22px; }
-  .la-knopf.haupt { flex: 1 1 100%; }
+@media (max-width: 760px) {
+  .la-buehne { place-items: end center; padding: 12px; }
+  .la-fenster { grid-template-columns: minmax(0, 1fr); }
+  .la-inhalt { padding: 32px 22px 24px; }
+  .la-augenbraue { padding-right: 40px; }
+  .la-bild { display: none; }
+  .la-knopf { flex: 1 1 100%; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .la-buehne, .la-fenster, .la-buehne.zu, .la-buehne.zu .la-fenster { animation: none; }
-  .la-knopf { transition: none; }
-  .la-knopf.haupt:hover { transform: none; }
-}
+@media (prefers-reduced-motion: reduce) { .la-buehne, .la-fenster, .la-buehne.zu, .la-buehne.zu .la-fenster { animation: none; } .la-knopf { transition: none; } }

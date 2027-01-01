@@ -144,7 +144,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "How long does it take to set up a US subsidiary?", a: "Delaware usually registers in one or two business days with express, Wyoming in around three business days and Florida often in around two weeks (as at October 2026). The time for the parent company’s documents is added. The usual timings for each step are on the “Process” page." },
     ],
     paket: "global_banking",
-    weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten", "/en/business/knowledge/posting-employees-to-the-us"].map(globalEnPfad),
+    weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten", "/en/business/knowledge/posting-employees-to-the-us", "/business/industrie", "/business/handel"].map(globalEnPfad),
     quellen: [Q.ao138, Q.i5472, quelleA2("floridaF1120", "en")],
   },
 
@@ -218,7 +218,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "Does a US LLC lower my taxes?", a: `No. ${satz("S10", "en")} If the company is managed from there, it is generally taxable there.` },
     ],
     paket: "global_banking",
-    weiter: ["/business/us-geschaeftskonto", "/business/wissen/sales-tax-usa", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc"].map(globalEnPfad),
+    weiter: ["/business/us-geschaeftskonto", "/business/wissen/sales-tax-usa", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc", "/business/handel", "/business/agenturen-software"].map(globalEnPfad),
     quellen: [quelleA2("wayfair", "en"), Q.ein, Q.ao138],
   },
 
@@ -285,7 +285,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "Who reviews my client contracts?", a: "A US lawyer whom you instruct yourself. Your engagement includes the operating agreement and formation documents for your company." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-firmengruendung", "/business/wissen/llc-oder-corporation", "/business/delaware", "/business/wissen/llc-steuererklaerung"].map(globalEnPfad),
+    weiter: ["/business/us-firmengruendung", "/business/wissen/llc-oder-corporation", "/business/delaware", "/business/wissen/llc-steuererklaerung", "/business/software", "/business/onlinehandel"].map(globalEnPfad),
     quellen: [quelleA2("w9", "en"), quelleA2("w8bene", "en"), Q.ao138],
   },
 
@@ -352,7 +352,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "Do I have to travel to the US for formation and applications?", a: `Not for the formation or your company’s tax identification number. Some institutions accept applications online, others require you to attend in person. We prepare both with you. ${weitererSatz("MIAMI", "en")}` },
     ],
     paket: "global_kapital",
-    weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa"].map(globalEnPfad),
+    weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa", "/business/handwerk"].map(globalEnPfad),
     quellen: [quelleA2("llcIrs", "en"), quelleA2("firpta", "en"), Q.ao138],
   },
 
@@ -428,7 +428,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
       { f: "How does the German tax office classify an LLC?", a: "By means of a Typenvergleich: depending on the operating agreement, like a corporation or like a partnership. The classification should therefore be clarified before the operating agreement is drafted." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/wissen/us-llc-steuern", "/business/wissen/llc-oder-gmbh", "/business/wissen/llc-gruenden", "/business/wissen/us-llc-wohnsitz-deutschland"].map(globalEnPfad),
+    weiter: ["/business/wissen/us-llc-steuern", "/business/wissen/llc-oder-gmbh", "/business/wissen/llc-gruenden", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/aus-oesterreich", "/business/fuer-steuerberater"].map(globalEnPfad),
     quellen: [
       QUELLEN_RECHT_EN.ao10,
       QUELLEN_RECHT_EN.ao138,

@@ -53,7 +53,7 @@ export function FassungenListe({ ausser }: { ausser?: string }) {
           {i > 0 ? " · " : ""}
           {f === ausser
             ? <span>{agbDatumLang(f)}</span>
-            : <Link href={`/agb/${f}`} className="text-blue-600 hover:text-blue-700 underline">{agbDatumLang(f)}</Link>}
+            : <Link href={`/agb/${f}`}>{agbDatumLang(f)}</Link>}
         </span>
       ))}
     </>
@@ -64,16 +64,16 @@ export function ArchivKopf({ fassung }: { fassung: string }) {
   const geltung = GELTUNG_OHNE_NENNUNG[fassung];
   const genannt = !NIE_GENANNT.has(fassung);
   return (
-    <div className="mb-10 rounded-2xl border-2 border-amber-300 bg-amber-50 p-6 text-sm leading-relaxed text-gray-800" role="note" data-agb-archiv={fassung}>
+    <div className="rt-archiv" role="note" data-agb-archiv={fassung}>
       {/* Erst die Verträge, die diese Fassung nennen; darunter, für wen sie gilt, wenn der Vertrag keine nennt. */}
-      <p className="font-semibold text-gray-900 mb-2">
+      <p className="rt-fett">
         Archivfassung vom {agbDatumLang(fassung)}{genannt ? " – gilt für Verträge, die diese Fassung nennen." : "."}
       </p>
-      {geltung ? <p className="mb-2">{geltung}</p> : null}
-      <p className="mb-2">
-        Aktuelle Fassung: <Link href="/agb" className="text-blue-600 hover:text-blue-700 underline font-semibold">fiaon.com/agb</Link>
+      {geltung ? <p>{geltung}</p> : null}
+      <p>
+        Aktuelle Fassung: <Link href="/agb">fiaon.com/agb</Link>
       </p>
-      <p className="text-gray-600">
+      <p className="klein">
         Alle früheren Fassungen: <FassungenListe ausser={fassung} />
       </p>
     </div>

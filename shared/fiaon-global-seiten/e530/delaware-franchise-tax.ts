@@ -328,7 +328,7 @@ export const SEITE: GlobalSeite = {
     { f: "Endet die Steuerpflicht in Delaware, wenn ich die Gesellschaft nicht mehr nutze?", a: "Nein. Die Steuer läuft weiter, bis der Staat eine Urkunde angenommen hat, die die Gesellschaft beendet, etwa ein Certificate of Dissolution bei der Corporation oder ein Certificate of Cancellation bei der LLC. Eine LLC zahlt vor der Löschung die volle Jahressteuer für das laufende Jahr. Eine Corporation reicht vorher den Jahresbericht ein und begleicht alle offene Steuer." },
   ],
   paket: "global_struktur",
-  weiter: ["/business/delaware", "/business/wissen/llc-oder-corporation", "/business/wissen/llc-retten-oder-aufloesen", "/business/wissen/us-llc-fristen"],
+  weiter: ["/business/delaware", "/business/wissen/llc-oder-corporation", "/business/wissen/llc-retten-oder-aufloesen", "/business/wissen/us-llc-fristen", "/business/wissen/us-bundesstaaten-2027"],
   quellen: [
     ...WERKZEUG.quellen,
     DFT_QUELLEN.llcGesetz,

@@ -264,7 +264,7 @@ export const SEITE: GlobalSeite = {
     { f: "What should I do if my ESTA is refused?", a: `You then pay only the processing fee of ${BEARB}. Embassies and consulates give no reasons for the refusal and cannot overturn it. The route to the US is then a visa: for a business trip, you apply for a B-1 visa at a US consulate.` },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/e2-visa-investment-amount", "/en/business/knowledge/open-a-business-in-the-us"],
+  weiter: ["/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/e2-visa-investment-amount", "/en/business/e2-visa-business-plan", "/en/business/knowledge/posting-employees-to-the-us", "/en/business/knowledge/open-a-business-in-the-us"],
   quellen: [
     QUELLEN.estaFaq,
     QUELLEN.esta,

@@ -85,16 +85,16 @@ export default function EinwilligungsHinweis() {
   const imGlobal = typeof window !== "undefined" && istBusinessBereich(window.location.pathname, window.location.search);
   const zuSehen = offen && !OHNE_MESSUNG.test(pfadJetzt);
 
-  // Die Höhe der Karte für den Fuß (nur FIAON Global) — sie ändert sich mit Breite, Auswahl und „Ganzen Text zeigen“.
+  // Die Höhe der Karte für den Fuß (FIAON Global, seit E-699 auch die Privat-Seiten) — sie ändert sich mit Breite, Auswahl und „Ganzen Text zeigen“.
   // data-kurz: Der Text passt nicht ganz hinein und rollt in sich.
   useEffect(() => {
     const el = karte.current;
-    if (!zuSehen || !imGlobal || !el || typeof ResizeObserver === "undefined") return;
+    if (!zuSehen || !el || typeof ResizeObserver === "undefined") return;
     const stil = document.documentElement.style;
     const text = el.querySelector("p");
     const messen = () => {
       stil.setProperty("--ew-h", `${Math.round(el.offsetHeight)}px`);
-      el.toggleAttribute("data-kurz", !!text && text.scrollHeight > text.clientHeight + 2);
+      if (imGlobal) el.toggleAttribute("data-kurz", !!text && text.scrollHeight > text.clientHeight + 2);
     };
     const beobachter = new ResizeObserver(messen);
     beobachter.observe(el);

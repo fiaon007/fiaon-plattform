@@ -1,0 +1,300 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAS MASSBLATT DER PRIVAT-WELT (E-699, 01.01.2027)
+
+   Ausgangslage, gemessen am 01.01.2027: 14 bis 26 Schriftgrößen, 8 bis 29 Schatten und 9 bis 18 Radien je Seite, 50 bis 73 Stellen mit
+   Verlaufs-Schrift, 59 bis 87 endlose Bewegungen, Milchglas-Kästen für jeden Absatz. Dieses Blatt gibt den rund 200 Privat-Seiten dieselben
+   Werte wie FIAON Global (styles/startseite-haus.css, styles/unterseiten-haus.css): eine Schrift, acht Größen, drei Schatten, zwei Radien
+   und die Pille. Die Welt bleibt, wie Justin sie wollte: tiefes Nachtblau und helle Abschnitte, die ineinander übergehen.
+
+   Drei Regeln für den Aufbau:
+     1. Text steht offen auf dem Grund, mit einer Haarlinie darüber. Eine Fläche trägt nur, was ein Gegenstand ist (Formular, Rechner, Paket).
+     2. Lesetext erscheint nie nachträglich. Bewegt werden Überschriften, Linien und Szenen, gekoppelt an den Bildlauf über den Compositor
+        (animation-timeline). Kann der Browser das nicht, steht alles sofort da. Nichts bewegt sich endlos.
+     3. Jede Seite zeigt ihren Gegenstand: ein Blatt Papier, auf dem etwas geschieht (components/site/privat/blatt). Am Ende geht die Tür auf.
+
+   So schreibt man hier: #privatwelt#privatwelt :where(…) — jede Regel wiegt gleich viel, die spätere gewinnt. Pseudo-Elemente stehen hinter der
+   Klammer. Zuerst das Telefon, dann die Breite. id="privatwelt" trägt nur die Hülle Dunkel auf Privat-Seiten (components/site/DunkleBuehne.tsx).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 Werte ──────────────────────────────────────────────────────────────── */
+html:has(#privatwelt), html:has(#privatwelt) body, html:has(#privatwelt) #root { background: #0a1830; }
+html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
+#privatwelt#privatwelt {
+  --h-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  /* Acht Größen. Telefon: 48 · 37 · 28 · 22 · 18 · 16 · 15 · 13 */
+  --h-zahl: 3rem;
+  --h-1: min(2.3125rem, .225rem + 8.57vw);
+  --h-2: clamp(1.625rem, 1.2rem + 2.2vw, 1.75rem);
+  --h-3: 1.375rem;
+  --h-4: 1.125rem;
+  --h-5: 1rem;
+  --h-6: .9375rem;
+  --h-7: .8125rem;
+  --f-zahl: 200 var(--h-zahl)/1 var(--h-schrift);
+  --f-1: 250 var(--h-1)/1.1 var(--h-schrift);
+  --f-2: 300 var(--h-2)/1.18 var(--h-schrift);
+  --f-3: 300 var(--h-3)/1.36 var(--h-schrift);
+  --f-vor: 350 var(--h-4)/1.55 var(--h-schrift);
+  --f-4: 400 var(--h-4)/1.38 var(--h-schrift);
+  --f-5: 400 var(--h-5)/1.65 var(--h-schrift);
+  --f-6: 400 var(--h-6)/1.55 var(--h-schrift);
+  --f-7: 400 var(--h-7)/1.55 var(--h-schrift);
+  --f-marke: 500 var(--h-7)/1.4 var(--h-schrift);
+  --h-aus: cubic-bezier(.22, 1, .36, 1);
+  --h-weg: cubic-bezier(.65, 0, .35, 1);
+  --h-luft: clamp(72px, 8.4vw, 128px);
+  --h-nach: clamp(28px, 3.4vw, 48px);
+  --p-schatten-2: 0 0 0 1px rgb(18 40 74 / .06), 0 1px 1px rgb(18 40 74 / .04), 0 4px 8px rgb(18 40 74 / .04), 0 12px 24px -4px rgb(18 40 74 / .06), 0 32px 64px -16px rgb(18 40 74 / .14);
+  --p-schatten-3: 0 2px 4px rgb(3 9 22 / .3), 0 32px 64px -24px rgb(3 9 22 / .7);
+
+  /* Nacht */
+  --p-nacht: #0a1830;
+  --p-tinte: #f4f7ff; --p-zwei: #a9bee0; --p-text: #c6d3ea; --p-leise: #a3b6d6; --p-linie: rgb(255 255 255 / .15); --p-linie-fest: rgb(255 255 255 / .34);
+  --p-flaeche: rgb(255 255 255 / .045); --p-feld: rgb(255 255 255 / .06); --p-akzent: #9ccbff;
+  --p-knopf: #fff; --p-knopf-text: #0c1a2e; --p-knopf-an: #e6edf8; --p-still-an: rgb(255 255 255 / .08);
+
+  background: var(--p-nacht); color: var(--p-text); font: var(--f-5); font-optical-sizing: auto; letter-spacing: 0; overflow-x: clip;
+}
+#privatwelt#privatwelt :where(.dk-licht) {
+  --p-tinte: #0c1a2e; --p-zwei: #5b6c87; --p-text: #3b4658; --p-leise: #5b6576; --p-linie: rgb(18 40 74 / .14); --p-linie-fest: rgb(18 40 74 / .3);
+  --p-flaeche: #fff; --p-feld: #fff; --p-akzent: #1d4ed8;
+  --p-knopf: #1d4ed8; --p-knopf-text: #fff; --p-knopf-an: #1a45c2; --p-still-an: rgb(18 40 74 / .05);
+  color: var(--p-text);
+}
+@media (min-width: 761px) {
+  #privatwelt#privatwelt {
+    --h-zahl: clamp(3rem, 5vw, 4.5rem);
+    --h-1: clamp(2.5rem, 4.15vw, 3.875rem);
+    --h-2: clamp(1.875rem, 1.25rem + 1.5vw, 2.625rem);
+    --h-3: clamp(1.375rem, 1.8vw, 1.625rem);
+    --h-4: clamp(1.125rem, 1.4vw, 1.25rem);
+    --h-5: clamp(1rem, 1.2vw, 1.0625rem);
+  }
+}
+#privatwelt#privatwelt :where(a, button, input, select, textarea, p, li, dt, dd, span, b, small, em, h1, h2, h3, h4, summary, label, th, td) { font-family: inherit; }
+#privatwelt#privatwelt :where(.nur-vorlesen) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#privatwelt#privatwelt :focus-visible { outline: 2px solid var(--p-akzent); outline-offset: 3px; border-radius: 8px; }
+#privatwelt#privatwelt :where(.dk-knopf):focus-visible { border-radius: 999px; }
+/* Was im Bild ist, ist da: Die alte Zeitsteuerung (.dk-auf → .da) ist aus. */
+#privatwelt#privatwelt :where(.dk-auf) { opacity: 1; transform: none; transition: none !important; }
+
+/* ── 2 Raster ─────────────────────────────────────────────────────────────── */
+#privatwelt#privatwelt :where(.dk-rahmen, .dk-rahmen.schmal) { max-width: calc(1200px + 2 * var(--g-rand)); padding-inline: var(--g-rand); box-sizing: border-box; }
+#privatwelt#privatwelt :where(.dk-block) { padding: calc(var(--h-luft) / 2) 0; }
+#privatwelt#privatwelt :where(.dk-block.eng) { padding: calc(var(--h-luft) / 2) 0; }
+#privatwelt#privatwelt :where(.mitte) { text-align: left; }
+#privatwelt#privatwelt :where(.mitte .dk-lead) { margin-inline: 0; }
+#privatwelt#privatwelt :where(.mitte .dk-knoepfe) { justify-content: flex-start; }
+#privatwelt#privatwelt :where(.dk-raster, .dk-raster.zwei, .dk-zahlen, .dk-schritte) { margin-top: var(--h-nach); }
+@media (min-width: 1101px) {
+  /* Der Name des Abschnitts steht am Rand, Überschrift und Text in der breiten Spalte. */
+  #privatwelt#privatwelt :where(.dk-kopf:has(> .dk-pille)) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  #privatwelt#privatwelt :where(.dk-kopf > .dk-pille) { grid-column: 1 / span 3; grid-row: 1; }
+  #privatwelt#privatwelt :where(.dk-kopf:has(> .dk-pille) > :is(.dk-h2, .dk-lead)) { grid-column: 4 / -1; }
+  #privatwelt#privatwelt :where(.dk-rahmen.schmal > :not(.dk-kopf)) { margin-left: calc((100% + 24px) / 12 * 3); max-width: 760px; }
+  #privatwelt#privatwelt :where(.dk-hero .dk-rahmen.schmal > *) { margin-left: 0; max-width: none; }
+}
+
+/* ── 3 Schrift ────────────────────────────────────────────────────────────── */
+#privatwelt#privatwelt :where(.dk-h1, .dk-h2, .dk-h3) { color: var(--p-tinte); text-wrap: balance; text-shadow: none; }
+#privatwelt#privatwelt :where(.dk-h1) { margin: 14px 0 0; font: var(--f-1); letter-spacing: -.022em; }
+#privatwelt#privatwelt :where(.dk-h2) { margin: 0; font: var(--f-2); letter-spacing: -.018em; max-width: 21em; }
+#privatwelt#privatwelt :where(.dk-h3) { margin: 0; font: var(--f-4); letter-spacing: -.004em; }
+/* Kein Verlauf: Die zweite Hälfte einer Überschrift spricht leiser. */
+#privatwelt#privatwelt :where(.dk-verlauf) { background: none; color: var(--p-zwei); -webkit-text-fill-color: currentColor; }
+#privatwelt#privatwelt :where(.dk-h1 .dk-verlauf) { color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.zahl, .betrag) { color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.dk-pille, .dk-glas .tag, .hw-tag, .ka-titel) { display: block; margin: 0 0 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--p-leise); }
+#privatwelt#privatwelt :where(.dk-kopf > .dk-pille) { margin: .62em 0 14px; }
+#privatwelt#privatwelt :where(.dk-lead) { margin: 18px 0 0; max-width: 38rem; font: var(--f-vor); letter-spacing: -.004em; color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.dk-text) { margin: 0; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.dk-leise) { font: var(--f-7); color: var(--p-leise); text-wrap: pretty; }
+#privatwelt#privatwelt :where(b, strong) { font-weight: 500; }
+#privatwelt#privatwelt :where(.dk-lead b, .dk-text b, .dk-zwischenruf-text b) { color: var(--p-tinte); }
+
+/* ── 4 Knöpfe ─────────────────────────────────────────────────────────────── */
+#privatwelt#privatwelt :where(.dk-knoepfe) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 30px; }
+#privatwelt#privatwelt :where(.dk-knopf, .dk-licht .dk-knopf) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--p-knopf); color: var(--p-knopf-text); box-shadow: none;
+  font: 500 var(--h-6)/1.2 var(--h-schrift); letter-spacing: 0; text-align: center; text-decoration: none; transform: none; cursor: pointer; transition: background-color .16s, box-shadow .16s, transform .12s; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#privatwelt#privatwelt :where(.dk-knopf.still, .dk-licht .dk-knopf.still) { background: none; color: var(--p-tinte); box-shadow: inset 0 0 0 1px var(--p-linie-fest); border: 0; }
+#privatwelt#privatwelt :where(.dk-knopf svg) { flex: none; transition: transform .28s var(--h-aus); }
+@media (hover: hover) and (pointer: fine) {
+  #privatwelt#privatwelt :where(.dk-knopf):hover { background: var(--p-knopf-an); color: var(--p-knopf-text); box-shadow: none; transform: none; }
+  #privatwelt#privatwelt :where(.dk-knopf.still):hover { background: var(--p-still-an); color: var(--p-tinte); box-shadow: inset 0 0 0 1px var(--p-linie-fest); }
+  #privatwelt#privatwelt :where(.dk-knopf:hover svg) { transform: translate3d(4px, 0, 0); }
+}
+#privatwelt#privatwelt :where(.dk-knopf):active { transform: scale(.98); }
+#privatwelt#privatwelt :where(.dk-knopf:disabled) { opacity: .5; cursor: not-allowed; }
+@media (max-width: 420px) { #privatwelt#privatwelt :where(.dk-hero .dk-knoepfe > .dk-knopf, .dk-abschluss .dk-knoepfe > .dk-knopf, .dk-ruf .dk-knoepfe > .dk-knopf) { flex: 1 1 100%; } }
+
+/* ── 5 Der Anfang der Seite ───────────────────────────────────────────────── */
+/* Ein Licht von oben rechts, es steht still. */
+#privatwelt#privatwelt :where(.dk-hero) { position: relative; padding: 128px 0 calc(var(--h-luft) * .75); overflow: clip; background: radial-gradient(58vw 46vw at 84% -8%, rgb(64 138 232 / .26), rgb(64 138 232 / 0) 72%); }
+#privatwelt#privatwelt :where(.dk-hero.kurz) { padding-bottom: calc(var(--h-luft) * .5); }
+#privatwelt#privatwelt :where(.dk-hero .dk-rahmen) { text-align: left; }
+#privatwelt#privatwelt :where(.dk-hero .dk-pille) { margin: 0; }
+#privatwelt#privatwelt :where(.dk-hero .dk-lead) { margin-top: 20px; max-width: 33rem; }
+#privatwelt#privatwelt :where(.dk-zweispaltig) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 24px; align-items: center; margin-top: 0; }
+#privatwelt#privatwelt :where(.dk-block .dk-zweispaltig) { margin-top: var(--h-nach) !important; }
+@media (min-width: 961px) {
+  #privatwelt#privatwelt :where(.dk-hero) { padding-top: 168px; }
+  #privatwelt#privatwelt :where(.dk-hero.kurz) { padding-top: 148px; }
+  #privatwelt#privatwelt :where(.dk-hero .dk-rahmen:not(.dk-zweispaltig) > *) { max-width: 47rem; }
+  #privatwelt#privatwelt :where(.dk-zweispaltig) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  #privatwelt#privatwelt :where(.dk-zweispaltig > :first-child) { grid-column: 1 / span 6; }
+  #privatwelt#privatwelt :where(.dk-zweispaltig > :last-child) { grid-column: 7 / -1; }
+  #privatwelt#privatwelt :where(.dk-hero .dk-zweispaltig) { min-height: min(560px, calc(100vh - 260px)); }
+}
+
+/* ── 6 Absätze unter einer Haarlinie ──────────────────────────────────────── */
+/* Eine Fläche trägt nur, was ein Gegenstand ist: das Formular, der Rechner, das Blatt. */
+#privatwelt#privatwelt :where(.dk-glas) { padding: clamp(22px, 2.6vw, 32px); border: 0; border-radius: 16px; background: var(--p-flaeche); box-shadow: inset 0 0 0 1px var(--p-linie); -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--p-text); transform: none; transition: none; }
+#privatwelt#privatwelt :where(.dk-licht .dk-glas) { box-shadow: var(--p-schatten-2); }
+#privatwelt#privatwelt :where(.dk-glas):hover { transform: none; }
+#privatwelt#privatwelt :where(.dk-glas > .dk-h3) { margin: 0 0 8px; }
+#privatwelt#privatwelt :where(.dk-glas > .tag) { margin: 0 0 8px; }
+#privatwelt#privatwelt :where(.dk-raster) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 24px; }
+#privatwelt#privatwelt :where(.dk-raster > .dk-auf, .dk-zweispaltig > [style*="grid"] > .dk-auf) { min-width: 0; }
+#privatwelt#privatwelt :where(.dk-raster > .dk-glas, .dk-raster > .dk-auf > .dk-glas, .dk-zweispaltig > [style*="grid"] > .dk-auf > .dk-glas) { position: relative; height: 100%; padding: 20px 0 0; border-radius: 0; background: none; box-shadow: none; }
+#privatwelt#privatwelt :where(.dk-raster > .dk-glas, .dk-raster > .dk-auf > .dk-glas, .dk-zweispaltig > [style*="grid"] > .dk-auf > .dk-glas)::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--p-linie-fest); transform-origin: left; }
+#privatwelt#privatwelt :where(.dk-zweispaltig > [style*="grid"]) { gap: 28px !important; }
+#privatwelt#privatwelt :where(.dk-raster .dk-text, .dk-zweispaltig .dk-glas .dk-text) { max-width: 34em; }
+@media (min-width: 701px) { #privatwelt#privatwelt :where(.dk-raster, .dk-raster.zwei) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 24px; } }
+/* Drei Karten stehen schon am Tablet in einer Reihe, statt zwei und eine. */
+@media (min-width: 761px) { #privatwelt#privatwelt :where(.dk-raster:not(.zwei):has(> :nth-child(3):last-child)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 961px) {
+  #privatwelt#privatwelt :where(.dk-raster:not(.zwei):has(> :nth-child(3)):not(:has(> :nth-child(4))), .dk-raster:not(.zwei):has(> :nth-child(5))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #privatwelt#privatwelt :where(.dk-raster) { row-gap: 56px; }
+}
+
+/* Zahlen: eine Zeile, Ziffern rollen einmal ein */
+#privatwelt#privatwelt :where(.dk-zahlen) { display: grid; gap: 0 24px; margin-bottom: 0; }
+#privatwelt#privatwelt :where(.dk-zahlen > div) { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 18px 0; }
+#privatwelt#privatwelt :where(.dk-zahlen > div)::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--p-linie-fest); transform-origin: left; }
+#privatwelt#privatwelt :where(.dk-zahlen dd) { order: -1; flex: none; margin: 0; }
+#privatwelt#privatwelt :where(.dk-kennzahl) { font: var(--f-zahl); font-size: clamp(2.25rem, 10vw, var(--h-zahl)); letter-spacing: -.035em; white-space: nowrap; }
+#privatwelt#privatwelt :where(.dk-zahlen[data-lang] .dk-kennzahl) { font-size: clamp(1.75rem, 7.4vw, 2.5rem); letter-spacing: -.025em; }
+#privatwelt#privatwelt :where(.dk-zahlen[data-lang="sehr"] .dk-kennzahl) { font-size: 1.625rem; letter-spacing: -.02em; }
+@media (max-width: 760px) { #privatwelt#privatwelt :where(.dk-zahlen[data-lang="sehr"] > div) { display: grid; justify-content: start; gap: 6px; } }
+#privatwelt#privatwelt :where(.dk-kennzahl-label) { margin: 0; font: var(--f-6); color: var(--p-text); text-wrap: balance; }
+#privatwelt#privatwelt :where(.dk-zahlen .dk-kennzahl-label) { max-width: 15em; text-align: right; }
+@media (max-width: 760px) { #privatwelt#privatwelt :where(.dk-zahlen[data-lang="sehr"] .dk-kennzahl-label) { max-width: none; text-align: left; } }
+@media (min-width: 761px) {
+  #privatwelt#privatwelt :where(.dk-zahlen) { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 44px 24px; }
+  #privatwelt#privatwelt :where(.dk-zahlen > div) { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; padding: 22px 0 0; }
+  #privatwelt#privatwelt :where(.dk-zahlen .dk-kennzahl-label) { text-align: left; max-width: 17em; }
+}
+/* Tablet: vier stehen zwei und zwei, nie drei und eins. */
+@media (min-width: 761px) and (max-width: 980px) { #privatwelt#privatwelt :where(.dk-zahlen:has(> :nth-child(4):last-child)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#privatwelt#privatwelt :where(.rz) { display: inline-block; height: 1em; overflow: clip; vertical-align: top; }
+#privatwelt#privatwelt :where(.rollzahl) { display: inline-block; height: 1em; line-height: 1; font-variant-numeric: tabular-nums; }
+#privatwelt#privatwelt :where(.rz i) { display: block; font-style: normal; transform: translate3d(0, calc(var(--z) * -1em), 0); }
+#privatwelt#privatwelt :where(.rz b) { display: block; height: 1em; font: inherit; }
+
+/* Eine echte Reihenfolge: Ziffern auf einer Linie, die mit dem Lesen wächst */
+#privatwelt#privatwelt :where(.dk-schritte) { position: relative; display: grid; gap: 0; margin-bottom: 0; padding: 0; list-style: none; }
+#privatwelt#privatwelt :where(.dk-schritte > li) { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 0 0 32px; }
+#privatwelt#privatwelt :where(.dk-schritte .n) { grid-row: 1 / span 2; position: relative; font: 300 var(--h-3)/1.2 var(--h-schrift); color: var(--p-akzent); }
+#privatwelt#privatwelt :where(.dk-schritte .dk-h3) { padding-top: 3px; }
+#privatwelt#privatwelt :where(.dk-schritte .dk-text) { margin-top: 8px; max-width: 34em; }
+#privatwelt#privatwelt :where(.dk-schritte > li:not(:last-child))::before { content: ""; position: absolute; left: 6px; top: 36px; bottom: 6px; width: 1px; background: var(--p-linie-fest); transform-origin: top; }
+@media (min-width: 761px) {
+  #privatwelt#privatwelt :where(.dk-schritte) { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 44px 24px; }
+  #privatwelt#privatwelt :where(.dk-schritte > li) { display: block; padding: 24px 0 0; }
+  #privatwelt#privatwelt :where(.dk-schritte > li:nth-child(n))::before { content: ""; left: 0; top: 0; bottom: auto; right: -24px; width: auto; height: 1px; transform-origin: left; }
+  #privatwelt#privatwelt :where(.dk-schritte > li:last-child)::before { right: 0; }
+  #privatwelt#privatwelt :where(.dk-schritte .n) { display: block; margin-bottom: 14px; }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  #privatwelt#privatwelt :where(.dk-schritte[data-zahl="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #privatwelt#privatwelt :where(.dk-schritte[data-zahl="4"] > li:nth-child(2))::before { right: 0; }
+}
+
+/* Begriff und Erklärung */
+#privatwelt#privatwelt :where(.dk-zeile, .dk-licht .dk-zeile) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 24px; padding: 18px 0; border: 0; border-top: 1px solid var(--p-linie); font: var(--f-5); color: var(--p-text); }
+#privatwelt#privatwelt :where(.dk-zeile span, .dk-licht .dk-zeile span) { padding: 0; font: var(--f-4); letter-spacing: 0; text-transform: none; color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.dk-zeile b, .dk-licht .dk-zeile b) { font-weight: 400; color: var(--p-text); text-align: left; }
+@media (min-width: 761px) { #privatwelt#privatwelt :where(.dk-zeile, .dk-licht .dk-zeile) { grid-template-columns: calc(25% - 18px) minmax(0, 1fr); padding: 20px 0; } }
+/* Die zweite Spalte beginnt genau unter der Überschrift (Spalte 4 von 12), die Liste hält Abstand zum Vorspann. */
+#privatwelt#privatwelt :where(.dk-kopf + .dk-zeilen) { margin-top: var(--h-nach); }
+#privatwelt#privatwelt :where(.dk-liste) { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+#privatwelt#privatwelt :where(.dk-liste li) { position: relative; padding-left: 22px; font: var(--f-6); color: var(--p-text); }
+#privatwelt#privatwelt :where(.dk-liste li)::before { content: ""; position: absolute; left: 1px; top: .5em; width: 10px; height: 5px; border: solid var(--p-akzent); border-width: 0 0 1.5px 1.5px; border-radius: 0; background: none; box-shadow: none; transform: rotate(-45deg); }
+
+/* Fragen */
+#privatwelt#privatwelt :where(.dk-frage, .dk-licht .dk-frage) { border: 0; border-top: 1px solid var(--p-linie); }
+#privatwelt#privatwelt :where(.dk-frage:last-child) { border-bottom: 1px solid var(--p-linie); }
+#privatwelt#privatwelt :where(.dk-frage button, .dk-licht .dk-frage button) { min-height: 64px; padding: 18px 0; font: var(--f-4); color: var(--p-tinte); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.dk-frage .plus, .dk-frage.auf .plus) { width: 20px; height: 20px; border: 0; background: none; color: var(--p-akzent); transition: transform .32s var(--h-aus); }
+#privatwelt#privatwelt :where(.dk-frage .plus svg) { width: 18px; height: 18px; stroke-width: 1.5; }
+#privatwelt#privatwelt :where(.dk-frage .antwort p, .dk-licht .dk-frage .antwort p) { max-width: 44rem; padding: 0 44px 26px 0; font: var(--f-5); color: var(--p-text); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.dk-rahmen.schmal:has(> .dk-kopf > .dk-pille:only-child) > :not(.dk-kopf)) { margin-top: 0 !important; }
+@media (min-width: 1101px) {
+  /* Nur ein Name am Rand, keine Überschrift: Name und Liste stehen auf einer Höhe. */
+  #privatwelt#privatwelt :where(.dk-rahmen:has(> .dk-kopf > .dk-pille:only-child)) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  #privatwelt#privatwelt :where(.dk-rahmen:has(> .dk-kopf > .dk-pille:only-child) > .dk-kopf) { display: block; grid-column: 1 / span 3; grid-row: 1; }
+  #privatwelt#privatwelt :where(.dk-rahmen:has(> .dk-kopf > .dk-pille:only-child) > :not(.dk-kopf)) { grid-column: 4 / -1; margin-left: 0; max-width: 820px; }
+}
+
+/* Zitat und Zwischenruf */
+#privatwelt#privatwelt :where(.dk-zitat) { max-width: 24em; font: var(--f-2); font-size: var(--h-3); letter-spacing: -.01em; line-height: 1.4; color: var(--p-tinte); text-wrap: balance; }
+#privatwelt#privatwelt :where(.dk-zitat + .wer) { margin-top: 16px; font: var(--f-6); color: var(--p-leise); }
+#privatwelt#privatwelt :where(.dk-ruf-zeile) { position: relative; display: grid; gap: 24px; padding: 30px 0 34px; border-block: 1px solid var(--p-linie-fest); }
+#privatwelt#privatwelt :where(.dk-zwischenruf-text, .dk-licht .dk-zwischenruf-text) { max-width: 33em; margin: 0; font: var(--f-3); letter-spacing: -.008em; color: var(--p-tinte); text-wrap: pretty; }
+#privatwelt#privatwelt :where(.dk-ruf-zeile .dk-knoepfe) { margin: 0; }
+@media (min-width: 961px) { #privatwelt#privatwelt :where(.dk-ruf-zeile) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; padding: 40px 0; } #privatwelt#privatwelt :where(.dk-ruf-zeile .dk-knoepfe) { justify-content: flex-end; } }
+
+/* ── 7 Formulare ──────────────────────────────────────────────────────────── */
+#privatwelt#privatwelt :where(.dk-form) { gap: 18px; margin-top: var(--h-nach); }
+#privatwelt#privatwelt :where(.dk-form .zwei) { gap: 18px 16px; }
+#privatwelt#privatwelt :where(.dk-label) { margin: 0 0 7px; font: var(--f-6); color: var(--p-text); }
+#privatwelt#privatwelt :where(.dk-feld) { min-height: 52px; padding: 13px 15px; border: 0; border-radius: 10px; background: var(--p-feld); color: var(--p-tinte); font: 400 1rem/1.4 var(--h-schrift); box-shadow: inset 0 0 0 1px var(--p-linie-fest); transition: box-shadow .16s; }
+#privatwelt#privatwelt :where(.dk-fehler) { margin: 0; font: var(--f-6); color: #ffb4a9; }
+#privatwelt#privatwelt :where(.dk-licht .dk-fehler) { color: #b3261e; }
+#privatwelt#privatwelt :where(.dk-feld:focus) { border: 0; outline: 0; box-shadow: inset 0 0 0 2px var(--p-akzent); }
+
+/* ── 8 Aus Nacht wird Morgen ──────────────────────────────────────────────── */
+#privatwelt#privatwelt :where(.dk-licht) { --band: clamp(200px, 24vw, 380px); padding-block: var(--band); background: linear-gradient(180deg, #0a1830 0, #f5f9ff var(--band), #fdfeff 50%, #f5f9ff calc(100% - var(--band)), #0a1830 100%); }
+#privatwelt#privatwelt :where(.dk-licht)::before, #privatwelt#privatwelt :where(.dk-licht)::after { display: none; }
+#privatwelt#privatwelt :where(.daemmerung) { position: absolute; z-index: 0; left: 0; right: 0; top: -1px; height: calc(var(--band) + 2px); overflow: clip; pointer-events: none;
+  background: linear-gradient(180deg, #0a1830 0%, #0b1b36 8%, #0d2143 16%, #112c57 25%, #183c73 34%, #245296 43%, #396eb7 52%, #5b8fd2 61%, #86b1e6 70%, #b0cef2 78.5%, #d1e3f9 86.5%, #e8f1fd 93.5%, #f5f9ff 100%); }
+#privatwelt#privatwelt :where(.daemmerung.unten) { top: auto; bottom: -1px; transform: scaleY(-1); }
+/* Das Licht steht tief an einer Seite. */
+#privatwelt#privatwelt :where(.daemmerung > i) { position: absolute; left: 22%; bottom: -46%; width: 92%; height: 118%; background: radial-gradient(closest-side, rgb(255 255 255 / .9), rgb(236 245 255 / .5) 34%, rgb(214 231 253 / .18) 62%, rgb(214 231 253 / 0)); }
+#privatwelt#privatwelt :where(.daemmerung.unten > i) { left: -14%; }
+#privatwelt#privatwelt :where(.daemmerung)::after { content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23k)'/%3E%3C/svg%3E"); }
+
+/* ── 9 Die Tür: privat-licht.css ──────────────────────────────────────────── */
+
+/* ── 10 Bewegung: gekoppelt an den Bildlauf ───────────────────────────────── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #privatwelt#privatwelt :where(.dk-block .dk-kopf > .dk-h2, .dk-abschluss .dk-h2, .dk-zitat, .dk-zwischenruf-text) { animation: pr-hebt linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+    #privatwelt#privatwelt :where(.dk-raster > .dk-glas, .dk-raster > .dk-auf > .dk-glas, .dk-zweispaltig > [style*="grid"] > .dk-auf > .dk-glas, .dk-zahlen > div)::before { animation: pr-zieht linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
+    #privatwelt#privatwelt :where(.dk-schritte > li)::before { animation: pr-zieht linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; }
+    #privatwelt#privatwelt :where(.rollzahl:not([data-steht]) .rz i) { animation: pr-rollt linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
+    #privatwelt#privatwelt :where(.daemmerung > i) { animation: pr-steigt linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 760px) { #privatwelt#privatwelt :where(.dk-schritte > li)::before { animation-name: pr-zieht-runter; } }
+}
+@keyframes pr-hebt { from { opacity: .3; transform: translate3d(0, 28px, 0); } }
+@keyframes pr-zieht { from { transform: scaleX(0); } }
+@keyframes pr-zieht-runter { from { transform: scaleY(0); } }
+@keyframes pr-rollt { from { transform: translate3d(0, 0, 0); } }
+@keyframes pr-steigt { from { transform: translate3d(0, 16%, 0) scale(.86); } to { transform: translate3d(0, -4%, 0) scale(1.04); } }
+
+@media print { #privatwelt#privatwelt { background: #fff; color: #000; } }
+
+/* Merkmale: eine stille Zeile unter den Knöpfen */
+#privatwelt#privatwelt :where(.dk-merkmale) { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 32px 0 0; padding: 0; list-style: none; font: var(--f-6); color: var(--p-leise); }
+
+/* Die Leiste unter dem Seitenanfang: verwandte Seiten in einer Zeile, am Telefon wischbar */
+#privatwelt#privatwelt :where(.dk-leiste) { position: relative; z-index: 1; display: flex; gap: 32px; margin-inline: calc(-1 * var(--g-rand)); padding-inline: var(--g-rand); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+#privatwelt#privatwelt :where(.dk-leiste a) { position: relative; flex: none; display: flex; align-items: center; min-height: 56px; font: var(--f-6); color: var(--p-text); text-decoration: none; white-space: nowrap; transition: color .16s; }
+#privatwelt#privatwelt :where(.dk-leiste a)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 12px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .28s var(--h-aus); }
+#privatwelt#privatwelt :where(.dk-leiste a[aria-current]) { color: var(--p-tinte); }
+#privatwelt#privatwelt :where(.dk-leiste a[aria-current])::after { transform: none; }
+@media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.dk-leiste a):hover { color: var(--p-tinte); } #privatwelt#privatwelt :where(.dk-leiste a):hover::after { transform: none; } }
+@media (min-width: 961px) { #privatwelt#privatwelt :where(.dk-leiste) { margin: 0; padding: 0; border-block: 1px solid var(--p-linie); } }

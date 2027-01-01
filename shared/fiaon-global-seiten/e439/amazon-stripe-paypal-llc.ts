@@ -282,7 +282,7 @@ export const SEITE: GlobalSeite = {
     { f: "Warum schränken Stripe oder PayPal ein Konto ein?", a: "Gründe sind nach Angaben der Plattformen Geschäfte auf der Liste eingeschränkter Branchen, viele Streitfälle und Rückbuchungen. Stripe stuft mehr als 0,75 Prozent Streitfälle als hohes Risiko ein. Weitere Gründe sind ein plötzlicher Umsatzanstieg, neue Produktarten und lange Lieferzeiten. Auch fehlende Angaben zählen dazu. Stripe kann Erlöse als Rücklage zurückhalten; PayPal kann das Konto einschränken, bis der Sachverhalt geklärt ist. Schließt Stripe ein Konto, nennt es den Grund per E-Mail und bietet darin eine erneute Prüfung an." },
   ],
   paket: "global_banking",
-  weiter: ["/business/onlinehandel", "/business/wissen/us-adresse-und-telefon", "/business/wissen/us-bankkonto-unterlagen", "/business/wissen/us-llc-wohnsitz-deutschland"],
+  weiter: ["/business/onlinehandel", "/business/wissen/us-adresse-und-telefon", "/business/wissen/us-bankkonto-unterlagen", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/handel", "/business/software"],
   quellen: [
     QUELLEN.amazonAnmeldung, QUELLEN.amazonEuropa, QUELLEN.amazonPreis,
     QUELLEN.stripeSteuernummer, QUELLEN.stripeEigentuemer, QUELLEN.stripeKyc, QUELLEN.stripeBranchen, QUELLEN.stripeRuecklage, QUELLEN.stripeRisiko, QUELLEN.stripeSchliessung,

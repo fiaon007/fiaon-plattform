@@ -228,7 +228,7 @@ export const SEITE: GlobalSeite = {
     { f: "What happens if an LLC does not pay its annual fee?", a: `Surcharges are added: in Delaware ${u(Z.deVerzug.wert)} plus ${p(Z.deVerzugProzent.wert)} a month, in Florida ${u(Z.flZuschlag.wert)} after 1 May, in Nevada ${u(Z.nvListeVerzug.wert)} and ${u(Z.nvLizenzVerzug.wert)}. If the report stays outstanding, the LLC risks dissolution; Wyoming dissolves the LLC after sixty days without a report. Reinstatement carries its own fee on top of all outstanding taxes, fees and surcharges: ${u(SZ.deRevival.wert)} in Delaware, ${u(SZ.wyWieder.wert)} in Wyoming and ${u(SZ.flWieder.wert)} in Florida. Wyoming allows it only within two years.` },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/costs", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/form-5472", "/en/business/knowledge/delaware-franchise-tax", "/en/business/knowledge/us-company-roadmap"],
+  weiter: ["/en/business/costs", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/form-5472", "/en/business/knowledge/delaware-franchise-tax", "/en/business/knowledge/us-company-roadmap", "/en/business/knowledge/us-state-changes-2027"],
   quellen: [
     ...WERKZEUG.quellen,
     QUELLEN_EN.flAgent,

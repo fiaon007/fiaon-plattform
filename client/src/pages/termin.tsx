@@ -1,8 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { anrufHinweis, anrufHinweisKurz, anrufHinweisSie, ABSAGE_HINWEIS } from "@shared/fiaon-termin-text";
 import { useRoute } from "wouter";
-import GlassNav from "@/components/GlassNav";
-import PremiumFooter from "@/components/PremiumFooter";
+import { Dunkel, Licht } from "@/components/site/DunkleBuehne";
+import LichtBild from "@/components/site/privat/LichtBild";
+import { istBusinessBereich } from "@/lib/bereich";
+import { feinstrich } from "@/lib/feinstrich";
+import "@/styles/login.css";
+import "@/styles/privat-recht.css";
+import "@/styles/termin-haus.css";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // /termin/:token — der Kunde sucht sich selbst eine Uhrzeit
@@ -145,8 +150,25 @@ function rufname(name: string): string {
   return String(name || "").trim().split(/\s+/)[0] || "";
 }
 
-/** Sichtbarer Tastatur-Fokus für alle Knöpfe der Seite (nur bei Tastatur, nie beim Klick). */
-const FOKUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2";
+/**
+ * E-699 (01.01.2027): Jeder Zustand der Seite steht auf derselben Bühne — links der Satz, rechts der Kalender im Licht.
+ * Ein Termin aus dem Bereich FIAON Global (?bereich=business) bekommt das helle Blatt der Global-Seiten.
+ */
+function Buehne({ titel, business = false, kopf, children }: { titel: string; business?: boolean; kopf: ReactNode; children?: ReactNode }) {
+  return (
+    <Dunkel seite={business ? "business" : "kontakt"} titel={titel} beschreibung="Termin wählen oder absagen.">
+      {business ? (
+        <div className="rt"><div className="rt-rahmen"><div className="rt-kopf tm-frei">{kopf}</div></div></div>
+      ) : (
+        <section className="dk-hero lg-hero">
+          <LichtBild motiv="kalender" />
+          <div className="dk-rahmen"><div className="tm-kopf">{kopf}</div></div>
+        </section>
+      )}
+      {children}
+    </Dunkel>
+  );
+}
 
 const WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
@@ -231,6 +253,8 @@ export default function TerminPage() {
   }, [token, frage]);
 
   useEffect(() => { void laden(); }, [laden]);
+  // E-699: Bestätigung und Grund stehen oben auf der Seite, der Knopf unten. Ohne diesen Sprung sah der Kunde am Telefon nach dem Klick nur den Fuß.
+  useEffect(() => { if (fertig || fehler) window.scrollTo(0, 0); }, [fertig, fehler]);
 
   /** Slots nach Tag gruppieren — eine flache Liste mit 300 Knöpfen ist unlesbar. */
   const tage = useMemo(() => {
@@ -267,7 +291,7 @@ export default function TerminPage() {
     }
     if (fehlend.length === 0) return null;
     const name = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE",
-      { weekday: "long", day: "numeric", month: "long" });
+      { weekday: "long", day: "numeric", month: "long" }).replace(/\. /g, ".\u00a0"); // „1. Januar“ bricht nicht um
     return {
       anzahl: fehlend.length,
       text: fehlend.length <= 3
@@ -317,263 +341,191 @@ export default function TerminPage() {
     else setFehler(json?.error || "Die Absage hat nicht geklappt.");
   };
 
+  // ══════════════════════════════════════════════════════════════════
+  // DER GRUND ÜBERLEBT DAS NACHLADEN (19.08.2026)
+  //
+  // ── DER BEFUND (Browsertest aus Kundensicht) ────────────────────
+  // Nach einem abgelehnten Termin rief die Seite `laden()`. Das setzt
+  // `laedt = true`, und der Ladehinweis ersetzte die GANZE Seite —
+  // samt der eben gesetzten Fehlermeldung. Der Kunde sah für einen
+  // Wimpernschlag „Dieser Termin wurde gerade vergeben", dann „Freie
+  // Zeiten werden geladen …", dann eine frische Liste. Ohne jede
+  // Erklärung, warum sein Klick nichts bewirkt hat.
+  //
+  // Wer zweimal klickt und zweimal nichts erfährt, ruft an. Genau das
+  // hat Herr Hertel getan.
+  //
+  // Der Fehler steht deshalb ÜBER dem Ladehinweis und bleibt stehen,
+  // bis eine neue Zeit gewählt wird.
+  //
+  // DER GROSSE FEHLERBLOCK — NUR NOCH, WENN ES KEINE LISTE GIBT
+  //
+  // Er stand vorher IMMER da, wenn ein Fehler gesetzt war. Zusammen mit
+  // dem Streifen oben stand der Grund damit ZWEIMAL auf einer Seite.
+  // Zweimal derselbe Satz liest sich wie zwei Fehler.
+  //
+  // Jetzt: Gibt es Zeiten zur Auswahl, genügt der Streifen — der Kunde
+  // soll weiterklicken, nicht erschrecken. Gibt es KEINE (abgelaufener
+  // Link, kein Angebot), ist der große Block richtig: Dann ist der
+  // Fehler die ganze Nachricht. (E-699: Auch dort steht er jetzt nur noch
+  // einmal — der Streifen erscheint nur, wenn es darunter Zeiten gibt.)
+  // ══════════════════════════════════════════════════════════════════
+  const zeitenDa = !!daten?.slots?.length;
+  const streifen = fehler && !fertig && (laedt || daten?.termin || zeitenDa) ? (
+    <div className="lg-problem tm-streifen" role="alert">
+      <b>{feinstrich(fehler)}</b>
+      <p>{feinstrich(T.andereZeit)}</p>
+    </div>
+  ) : null;
+
+  let kopf: ReactNode;
+  if (laedt) {
+    kopf = <>{streifen}<p className="lg-fehlt" role="status" aria-live="polite">Freie Zeiten werden geladen …</p></>;
+  } else if (fertig) {
+    // ── Nach der Buchung ───────────────────────────────────────────────
+    // DER ANRUF-SATZ, HERVORGEHOBEN: Er stand vorher mitten im Absatz („… ruft dich an. Du bekommst gleich …") — dort liest
+    // ihn niemand, der die Seite überfliegt. Wer einen Link erwartet, sucht nach einem Link und übersieht Fließtext.
+    kopf = (
+      <div role="status" aria-live="polite">
+        <h1 className="dk-h1">Termin steht</h1>
+        <p className="lg-fehlt"><b>{fertig.datumText} um {fertig.uhrzeit} Uhr</b>. {T.bestaetigung}</p>
+        <div className="tm-ruf">
+          <b>{feinstrich(T.anruf(fertig.agentVorname))}</b>
+          <p>{T.absageHinweis}</p>
+        </div>
+      </div>
+    );
+  } else if (daten?.termin) {
+    // ── Es gibt schon einen Termin ─────────────────────────────────────
+    kopf = (
+      <>
+        {streifen}
+        <h1 className="dk-h1">{T.bestehendTitel}</h1>
+        <p className="lg-fehlt"><b>{daten.termin.datumText} um {daten.termin.uhrzeit} Uhr</b> mit {daten.termin.agentDat || daten.termin.agentVorname}.</p>
+        <p className="lg-fehlt leise">{T.bestehendNeu}</p>
+        <div className="dk-knoepfe">
+          <button type="button" className="dk-knopf still" onClick={() => void absagen(daten.termin!.stornoToken)}>Termin absagen und neu wählen</button>
+        </div>
+      </>
+    );
+  } else if (fehler && !zeitenDa) {
+    kopf = <><h1 className="dk-h1">Das hat nicht geklappt</h1><p className="lg-fehlt" role="alert">{feinstrich(fehler)}</p></>;
+  } else if (daten) {
+    // ── Die Auswahl ────────────────────────────────────────────────────
+    // SIE-FASSUNG: DER NAME DES BETREUERS FÜHRT (24.09.2026). „Anna, wann passt es Ihnen?" mischt Vornamen und Sie — das liest
+    // sich wie ein Serienbrief. In der Sie-Fassung steht deshalb der Mensch vorn, der anrufen wird: „Ihr Rückruf mit Nikita".
+    // Gibt es keinen festen Betreuer (Zeiten aus dem Team), bleibt die Frage ohne Namen.
+    kopf = (
+      <>
+        {streifen}
+        <h1 className="dk-h1">
+          {sie
+            ? (daten.betreuer && (daten.betreuer.dat || rufname(daten.betreuer.vorname))
+                ? `Ihr Rückruf mit ${daten.betreuer.dat || rufname(daten.betreuer.vorname)}`
+                : "Wann passt es Ihnen?")
+            : (daten.vorname ? `${daten.vorname}, wann passt es dir?` : "Wann passt es dir?")}
+        </h1>
+        {sie ? (
+          <p className="lg-fehlt">
+            Wählen Sie eine Zeit für ein <span className="whitespace-nowrap">{daten.slotMinuten}-minütiges</span> Gespräch mit
+            {" "}{daten.betreuer
+              ? <b>{daten.betreuer.dat || daten.betreuer.vorname}, {daten.betreuer.anrede === "Frau" ? "Ihrer persönlichen Ansprechpartnerin" : "Ihrem persönlichen Ansprechpartner"}</b>
+              : <b>Ihrem persönlichen Ansprechpartner</b>}.
+          </p>
+        ) : (
+          <p className="lg-fehlt">
+            Wähl eine Zeit für ein <span className="whitespace-nowrap">{daten.slotMinuten}-minütiges</span> Gespräch mit
+            {" "}{daten.betreuer
+              ? <b>{daten.betreuer.dat || daten.betreuer.vorname}, {daten.betreuer.anrede === "Frau" ? "deiner persönlichen Ansprechpartnerin" : "deinem persönlichen Ansprechpartner"}</b>
+              : <b>deinem persönlichen Ansprechpartner</b>}.
+          </p>
+        )}
+        {/* ── DER ANRUF-SATZ, VOR DER WAHL ─────────────────────────────
+            Wer einen Link erwartet, liest den Absatz nicht bis zum Punkt, sondern sucht nach einer Adresse. Der Satz steht
+            deshalb allein, zwischen zwei Linien — und er nennt ausdrücklich „halte dein Telefon bereit", weil das die
+            Handlung ist, die zählt.
+            ── VERTRETUNG (01.10.2026) ──────────────────────────────────
+            Ist der feste Ansprechpartner nicht im Haus, gehören die Zeiten davor dem Vertreter. Der Satz nennt beide, damit
+            niemand beim Anruf von einem fremden Namen überrascht wird. Ohne festen Ansprechpartner steht nichts da — jede
+            Zeit nennt ihren Namen. E-265: Die Namen kommen in der Nennform („Herr Stripling ist bis … nicht im Haus — bis
+            dahin ruft Sie Nikita Boychenko an") — nie durch rufname(), das wäre wieder der Vorname allein. */}
+        <div className="tm-ruf">
+          <b>{feinstrich(T.anruf(daten.betreuer?.nom || daten.betreuer?.vorname))}</b>
+          {daten.vertretung?.betreuer && (
+            <p>
+              {sie
+                ? `${daten.vertretung.betreuer} ist bis ${daten.vertretung.bis} nicht im Haus – bis dahin ruft Sie ${daten.vertretung.anrufer} an.`
+                : `${daten.vertretung.betreuer} ist bis ${daten.vertretung.bis} nicht im Haus – bis dahin ruft dich ${daten.vertretung.anrufer} an.`}
+            </p>
+          )}
+        </div>
+      </>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <GlassNav />
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16">
-
-        {/* ══════════════════════════════════════════════════════════════════
-            DER GRUND ÜBERLEBT DAS NACHLADEN (19.08.2026)
-
-            ── DER BEFUND (Browsertest aus Kundensicht) ────────────────────
-            Nach einem abgelehnten Termin rief die Seite `laden()`. Das setzt
-            `laedt = true`, und der Ladehinweis ersetzte die GANZE Seite —
-            samt der eben gesetzten Fehlermeldung. Der Kunde sah für einen
-            Wimpernschlag „Dieser Termin wurde gerade vergeben", dann „Freie
-            Zeiten werden geladen …", dann eine frische Liste. Ohne jede
-            Erklärung, warum sein Klick nichts bewirkt hat.
-
-            Wer zweimal klickt und zweimal nichts erfährt, ruft an. Genau das
-            hat Herr Hertel getan.
-
-            Der Fehler steht deshalb ÜBER dem Ladehinweis und bleibt stehen,
-            bis eine neue Zeit gewählt wird.
-            ══════════════════════════════════════════════════════════════════ */}
-        {fehler && !fertig && (
-          <div className="mb-5 px-4 py-3.5 rounded-2xl"
-               style={{ background: "rgba(180,83,9,.07)", border: "1px solid rgba(180,83,9,.3)" }}
-               role="alert">
-            <p className="text-[13.5px] leading-relaxed" style={{ color: "#92400e" }}>{fehler}</p>
-            <p className="text-[12.5px] mt-1.5 text-slate-600">
-              {T.andereZeit}
-            </p>
-          </div>
-        )}
-
-        {laedt && (
-          <div className="text-center py-16" role="status" aria-live="polite">
-            <p className="text-[14px] text-slate-500">Freie Zeiten werden geladen …</p>
-          </div>
-        )}
-
-        {/* ── Nach der Buchung ─────────────────────────────────────────────── */}
-        {!laedt && fertig && (
-          <div className="text-center py-12" role="status" aria-live="polite">
-            <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="1.5"
-                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">Termin steht</h1>
-            <p className="text-[15px] text-slate-600 leading-relaxed max-w-md mx-auto">
-              <b className="text-slate-900">{fertig.datumText} um {fertig.uhrzeit} Uhr</b>.
-              {" "}{T.bestaetigung}
-            </p>
-            {/* ── DER ANRUF-SATZ, HERVORGEHOBEN ────────────────────────────
-                Er stand vorher mitten im Absatz („… ruft dich an. Du bekommst
-                gleich …") — dort liest ihn niemand, der die Seite überfliegt.
-                Wer einen Link erwartet, sucht nach einem Link und übersieht
-                Fließtext. Deshalb steht der Satz jetzt allein, in einem Rahmen,
-                mit dem Telefon-Zeichen davor. */}
-            <div className="mt-4 mx-auto max-w-md flex items-start gap-2.5 text-left px-4 py-3 rounded-xl"
-                 style={{ background: "rgba(29,78,216,.05)", boxShadow: "inset 0 0 0 1px rgba(29,78,216,.16)" }}>
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#1d4ed8" strokeWidth={1.5}
-                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-                   style={{ flexShrink: 0, marginTop: 2 }}>
-                <path d="M6.2 3.6c.7 0 1.3.5 1.5 1.2l.5 2a1.6 1.6 0 0 1-.5 1.6l-.9.8a9 9 0 0 0 4 4l.8-.9a1.6 1.6 0 0 1 1.6-.5l2 .5c.7.2 1.2.8 1.2 1.5v1.7c0 .9-.8 1.6-1.7 1.5C8.3 16.7 3.3 11.7 2.7 5.3c-.1-.9.6-1.7 1.5-1.7h2Z" />
-              </svg>
-              <span className="text-[13.5px] leading-relaxed" style={{ color: "#1e3a8a" }}>
-                <b>{T.anruf(fertig.agentVorname)}</b>
-                <br />
-                <span style={{ color: "rgba(30,58,138,.72)" }}>{T.absageHinweis}</span>
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* ── Es gibt schon einen Termin ───────────────────────────────────── */}
-        {!laedt && !fertig && daten?.termin && (
-          <div className="py-8">
-            <div className="text-center mb-6">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">{T.bestehendTitel}</h1>
-              <p className="text-[15px] text-slate-600 leading-relaxed">
-                <b className="text-slate-900">{daten.termin.datumText} um {daten.termin.uhrzeit} Uhr</b> mit {daten.termin.agentDat || daten.termin.agentVorname}.
-              </p>
-            </div>
-            <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 text-center">
-              <p className="text-[13px] text-slate-600 mb-3">
-                {T.bestehendNeu}
-              </p>
-              <button type="button" onClick={() => void absagen(daten.termin!.stornoToken)}
-                      className={`px-4 py-2.5 rounded-xl text-[13px] font-bold border border-slate-300 bg-white hover:bg-slate-50 ${FOKUS}`}
-                      style={{ minHeight: 44 }}>
-                Termin absagen und neu wählen
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ══════════════════════════════════════════════════════════════════
-            DER GROSSE FEHLERBLOCK — NUR NOCH, WENN ES KEINE LISTE GIBT
-
-            Er stand vorher IMMER da, wenn ein Fehler gesetzt war. Zusammen mit
-            dem Streifen oben stand der Grund damit ZWEIMAL auf einer Seite
-            (gesehen im Screenshot der Abnahme). Zweimal derselbe Satz liest
-            sich wie zwei Fehler.
-
-            Jetzt: Gibt es Zeiten zur Auswahl, genügt der Streifen — der Kunde
-            soll weiterklicken, nicht erschrecken. Gibt es KEINE (abgelaufener
-            Link, kein Angebot), ist der große Block richtig: Dann ist der
-            Fehler die ganze Nachricht.
-            ══════════════════════════════════════════════════════════════════ */}
-        {!laedt && fehler && !daten?.termin && !fertig && !(daten?.slots?.length) && (
-          <div className="text-center py-12">
-            <h1 className="text-2xl font-bold tracking-tight mb-3">Das hat nicht geklappt</h1>
-            <p className="text-[15px] text-slate-600 leading-relaxed max-w-md mx-auto">{fehler}</p>
-          </div>
-        )}
-
-        {/* ── Die Auswahl ──────────────────────────────────────────────────── */}
-        {!laedt && daten && !daten.termin && !fertig && (
-          <>
-            <div className="text-center mb-8">
-              {/* ── SIE-FASSUNG: DER NAME DES BETREUERS FÜHRT (24.09.2026) ──
-                  „Anna, wann passt es Ihnen?" mischt Vornamen und Sie — das
-                  liest sich wie ein Serienbrief. In der Sie-Fassung steht
-                  deshalb der Mensch vorn, der anrufen wird: „Ihr Rückruf mit
-                  Nikita". Gibt es keinen festen Betreuer (Zeiten aus dem
-                  Team), bleibt die Frage ohne Namen. */}
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3 leading-tight">
-                {sie
-                  ? (daten.betreuer && (daten.betreuer.dat || rufname(daten.betreuer.vorname))
-                      ? `Ihr Rückruf mit ${daten.betreuer.dat || rufname(daten.betreuer.vorname)}`
-                      : "Wann passt es Ihnen?")
-                  : (daten.vorname ? `${daten.vorname}, wann passt es dir?` : "Wann passt es dir?")}
-              </h1>
-              {sie ? (
-                <p className="text-[14px] text-slate-500 leading-relaxed">
-                  Wählen Sie eine Zeit für ein {daten.slotMinuten}-minütiges Gespräch mit
-                  {" "}{daten.betreuer
-                    ? <b className="text-slate-900">{daten.betreuer.dat || daten.betreuer.vorname}, {daten.betreuer.anrede === "Frau" ? "Ihrer persönlichen Ansprechpartnerin" : "Ihrem persönlichen Ansprechpartner"}</b>
-                    : <b className="text-slate-900">Ihrem persönlichen Ansprechpartner</b>}.
-                </p>
-              ) : (
-                <p className="text-[14px] text-slate-500 leading-relaxed">
-                  Wähl eine Zeit für ein {daten.slotMinuten}-minütiges Gespräch mit
-                  {" "}{daten.betreuer
-                    ? <b className="text-slate-900">{daten.betreuer.dat || daten.betreuer.vorname}, {daten.betreuer.anrede === "Frau" ? "deiner persönlichen Ansprechpartnerin" : "deinem persönlichen Ansprechpartner"}</b>
-                    : <b className="text-slate-900">deinem persönlichen Ansprechpartner</b>}.
-                </p>
-              )}
-              {/* ── DER ANRUF-SATZ, VOR DER WAHL ─────────────────────────────
-                  Hier stand „Wir rufen dich zur gewählten Zeit an." am Ende des
-                  Absatzes. Richtig, aber zu leise: Wer einen Link erwartet,
-                  liest den Absatz nicht bis zum Punkt, sondern sucht nach einer
-                  Adresse. Der Satz steht jetzt in einer eigenen Zeile, mit dem
-                  Telefon-Zeichen — und er nennt ausdrücklich „halte dein
-                  Telefon bereit", weil das die Handlung ist, die zählt. */}
-              <p className="mt-3 flex items-start justify-center gap-2 text-[13px] font-semibold"
-                 style={{ color: "#1e3a8a" }}>
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                     strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-                     style={{ flexShrink: 0, marginTop: 2 }}>
-                  <path d="M6.2 3.6c.7 0 1.3.5 1.5 1.2l.5 2a1.6 1.6 0 0 1-.5 1.6l-.9.8a9 9 0 0 0 4 4l.8-.9a1.6 1.6 0 0 1 1.6-.5l2 .5c.7.2 1.2.8 1.2 1.5v1.7c0 .9-.8 1.6-1.7 1.5C8.3 16.7 3.3 11.7 2.7 5.3c-.1-.9.6-1.7 1.5-1.7h2Z" />
-                </svg>
-                <span>{T.anruf(daten.betreuer?.nom || daten.betreuer?.vorname)}</span>
-              </p>
-              {/* ── VERTRETUNG (01.10.2026) ──────────────────────────────────
-                  Ist der feste Ansprechpartner nicht im Haus, gehören die Zeiten
-                  davor dem Vertreter. Der Satz nennt beide, damit niemand beim
-                  Anruf von einem fremden Namen überrascht wird. Ohne festen
-                  Ansprechpartner steht nichts da — jede Zeit nennt ihren Namen.
-                  E-265: Die Namen kommen in der Nennform („Herr Stripling ist bis …
-                  nicht im Haus — bis dahin ruft Sie Nikita Boychenko an") — nie
-                  durch rufname(), das wäre wieder der Vorname allein. */}
-              {daten.vertretung?.betreuer && (
-                <p className="mt-2 text-[13px] text-slate-500 leading-relaxed">
-                  {sie
-                    ? `${daten.vertretung.betreuer} ist bis ${daten.vertretung.bis} nicht im Haus — bis dahin ruft Sie ${daten.vertretung.anrufer} an.`
-                    : `${daten.vertretung.betreuer} ist bis ${daten.vertretung.bis} nicht im Haus — bis dahin ruft dich ${daten.vertretung.anrufer} an.`}
-                </p>
-              )}
-            </div>
-
-            {tage.length === 0 && (
-              <div className="p-6 rounded-2xl border border-slate-200 text-center">
-                <p className="text-[14px] font-semibold text-slate-900">Gerade sind keine Zeiten frei.</p>
-                <p className="text-[13px] text-slate-500 mt-1.5">
-                  {T.keineZeiten}
-                </p>
-              </div>
-            )}
-
-            {/* ── DIE LÜCKEN, IM KLARTEXT ────────────────────────────────
-                „Nie eine leere Fläche ohne Erklärung." Tage ohne Zeiten werden
-                nicht gezeichnet — dieser Satz sagt, dass das Absicht ist. */}
-            {luecken && (
-              <p className="text-[12.5px] text-slate-500 mb-4 text-center leading-relaxed">
-                An diesen Tagen ist nichts mehr frei: {luecken.text}.
-                {luecken.naechster && <> Der nächste freie Tag ist <b>{luecken.naechster}</b>.</>}
-              </p>
-            )}
-
-            <div className="space-y-6">
-              {tage.slice(0, tageOffen).map(({ datum, slots }) => (
-                <div key={datum}>
-                  <p className="text-[12px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-                    {tagUeberschrift(datum)}
-                  </p>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                    {slots.map((s) => {
-                      const an = gewaehlt?.beginn === s.beginn && gewaehlt?.agentId === s.agentId;
-                      return (
-                        <button key={`${s.agentId}-${s.beginn}`} type="button"
-                                onClick={() => { setFehler(null); setGewaehlt(an ? null : s); }}
-                                aria-pressed={an}
-                                aria-label={`${tagUeberschrift(datum)}, ${s.uhrzeit} Uhr`}
-                                className={`rounded-xl text-[14px] font-semibold transition-all ${FOKUS} ${
-                                  an ? "bg-[#1d4ed8] text-white border border-[#1d4ed8]"
-                                     : "bg-white text-slate-900 border border-slate-200 hover:border-slate-400"
-                                }`}
-                                style={{ minHeight: 46 }}>
-                          {s.uhrzeit}
-                        </button>
-                      );
-                    })}
-                  </div>
+    <Buehne titel={sie ? "Ihr Termin" : "Dein Termin"} kopf={kopf}>
+      {!laedt && daten && !daten.termin && !fertig && !(fehler && !zeitenDa) && (
+        <Licht>
+          <section className="dk-block tm">
+            <div className="dk-rahmen schmal">
+              {tage.length === 0 && (
+                <div className="tm-leer">
+                  <p><b>Gerade sind keine Zeiten frei.</b></p>
+                  <p>{T.keineZeiten}</p>
                 </div>
-              ))}
-            </div>
+              )}
 
-            {tage.length > tageOffen && (
-              <button type="button" onClick={() => setTageOffen((n) => n + 4)}
-                      className={`w-full mt-5 rounded-xl text-[13.5px] font-semibold text-slate-700 border border-slate-200 bg-white hover:bg-slate-50 ${FOKUS}`}
-                      style={{ minHeight: 46 }}>
-                Weitere Tage anzeigen ({tage.length - tageOffen} noch)
-              </button>
-            )}
+              {/* ── DIE LÜCKEN, IM KLARTEXT ────────────────────────────────
+                  „Nie eine leere Fläche ohne Erklärung." Tage ohne Zeiten werden
+                  nicht gezeichnet — dieser Satz sagt, dass das Absicht ist. */}
+              {luecken && (
+                <p className="tm-hinweis">
+                  An diesen Tagen ist nichts mehr frei: {luecken.text}.
+                  {luecken.naechster && <> Der nächste freie Tag ist <b>{luecken.naechster}</b>.</>}
+                </p>
+              )}
 
-            {gewaehlt && (
-              <div className="sticky bottom-4 mt-8">
-                <div className="p-4 rounded-2xl border border-slate-200 bg-white shadow-lg">
-                  <p className="text-[13px] text-slate-600 mb-3">
-                    <b className="text-slate-900">{tagUeberschrift(gewaehlt.datum)}, {gewaehlt.uhrzeit} Uhr</b>
-                    {" "}— {T.anrufKurz(gewaehlt.agentVorname)}
-                  </p>
-                  <button type="button" onClick={() => void buchen()} disabled={bucht}
-                          className={`w-full rounded-xl text-[15px] font-bold text-white bg-[#1d4ed8] hover:bg-[#1e40af] disabled:opacity-60 ${FOKUS}`}
-                          style={{ minHeight: 50 }}>
+              <div className="tm-tagliste">
+                {tage.slice(0, tageOffen).map(({ datum, slots }) => (
+                  <div key={datum}>
+                    <h2>{tagUeberschrift(datum)}</h2>
+                    <div className="tm-zeiten">
+                      {slots.map((s) => {
+                        const an = gewaehlt?.beginn === s.beginn && gewaehlt?.agentId === s.agentId;
+                        return (
+                          <button key={`${s.agentId}-${s.beginn}`} type="button" className="tm-zeit"
+                                  onClick={() => { setFehler(null); setGewaehlt(an ? null : s); }}
+                                  aria-pressed={an}
+                                  aria-label={`${tagUeberschrift(datum)}, ${s.uhrzeit} Uhr`}>
+                            {s.uhrzeit}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {tage.length > tageOffen && (
+                <button type="button" className="tm-knopf still tm-mehr" onClick={() => setTageOffen((n) => n + 4)}>
+                  Weitere Tage anzeigen ({tage.length - tageOffen} noch)
+                </button>
+              )}
+
+              {gewaehlt && (
+                <div className="tm-leiste">
+                  <p><b>{tagUeberschrift(gewaehlt.datum)}, {gewaehlt.uhrzeit} Uhr</b> – {T.anrufKurz(gewaehlt.agentVorname)}</p>
+                  <button type="button" className="tm-knopf" onClick={() => void buchen()} disabled={bucht}>
                     {bucht ? "Wird gebucht …" : "Termin verbindlich wählen"}
                   </button>
                 </div>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-      <PremiumFooter />
-    </div>
+              )}
+            </div>
+          </section>
+        </Licht>
+      )}
+    </Buehne>
   );
 }
 
@@ -605,57 +557,52 @@ export function TerminAbsagenPage() {
     else { setFehler(json?.error || "Die Absage hat nicht geklappt."); setStand("fehler"); }
   };
 
+  const business = istBusinessBereich(window.location.pathname, window.location.search);
+  // Dieselben Sätze auf beiden Bühnen: dunkel mit Kalender (Privatkunden), helles Blatt (FIAON Global).
+  const h1 = business ? undefined : "dk-h1";
+  const text = business ? "rt-zusatz" : "lg-fehlt";
+
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <GlassNav />
-      <div className="max-w-xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 text-center">
-        {stand === "weg" ? (
-          <>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">Termin abgesagt</h1>
-            <p className="text-[15px] text-slate-600 leading-relaxed">
-              {sie ? "Die Zeit ist wieder frei. Wenn Sie möchten, wählen Sie gleich eine neue."
-                   : "Die Zeit ist wieder frei. Wenn du möchtest, wähl gleich eine neue."}
-            </p>
-            {neuBuchen && (
-              <a href={neuBuchen}
-                 className={`inline-block mt-6 px-5 py-3 rounded-xl text-[14px] font-bold text-white bg-[#1d4ed8] hover:bg-[#1e40af] ${FOKUS}`}
-                 style={{ minHeight: 46 }}>
-                Neuen Termin wählen
+    <Buehne titel={sie ? "Ihr Termin" : "Dein Termin"} business={business} kopf={
+      stand === "weg" ? (
+        <div role="status" aria-live="polite">
+          <h1 className={h1}>Termin abgesagt</h1>
+          <p className={text}>
+            {sie ? "Die Zeit ist wieder frei. Wenn Sie möchten, wählen Sie gleich eine neue."
+                 : "Die Zeit ist wieder frei. Wenn du möchtest, wähl gleich eine neue."}
+          </p>
+          {neuBuchen && <div className="tm-tun"><a href={neuBuchen} className={business ? "tm-knopf" : "dk-knopf"}>Neuen Termin wählen</a></div>}
+          {/* E-263 (Gegenprüfung 29.09.2026): Wer den Termin aus Bestätigung oder Erinnerung in seinen Kalender
+              übernommen hat, nimmt ihn hier heraus — dieselbe Datei liefert für einen abgesagten Termin METHOD:CANCEL. */}
+          {/^[0-9a-f]{16,96}$/.test(token) && (
+            <p className="tm-nach" data-kalender-entfernen>
+              {sie ? "Stand der Termin in Ihrem Kalender? " : "Stand der Termin in deinem Kalender? "}
+              <a href={`/kalender/k/${token}.ics`}>
+                {sie ? "Aus Ihrem Kalender entfernen (Apple / Outlook)" : "Aus deinem Kalender entfernen (Apple / Outlook)"}
               </a>
-            )}
-            {/* E-263 (Gegenprüfung 29.09.2026): Wer den Termin aus Bestätigung oder Erinnerung in seinen Kalender
-                übernommen hat, nimmt ihn hier heraus — dieselbe Datei liefert für einen abgesagten Termin METHOD:CANCEL. */}
-            {/^[0-9a-f]{16,96}$/.test(token) && (
-              <p className="mt-6 text-[13px] text-slate-500 leading-relaxed" data-kalender-entfernen>
-                {sie ? "Stand der Termin in Ihrem Kalender? " : "Stand der Termin in deinem Kalender? "}
-                <a href={`/kalender/k/${token}.ics`} className={`font-semibold text-[#1d4ed8] underline ${FOKUS}`}>
-                  {sie ? "Aus Ihrem Kalender entfernen (Apple / Outlook)" : "Aus deinem Kalender entfernen (Apple / Outlook)"}
-                </a>
-                {" · Bei Google bitte von Hand löschen."}
-              </p>
-            )}
-          </>
-        ) : stand === "fehler" ? (
-          <>
-            <h1 className="text-2xl font-bold tracking-tight mb-3">Das hat nicht geklappt</h1>
-            <p className="text-[15px] text-slate-600 leading-relaxed">{fehler}</p>
-          </>
-        ) : (
-          <>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">Termin absagen?</h1>
-            <p className="text-[15px] text-slate-600 leading-relaxed mb-6">
-              {sie ? "Das Gespräch findet dann nicht statt. Sie können danach jederzeit eine neue Zeit wählen."
-                   : "Dein Ansprechpartner ruft dich dann nicht an. Du kannst danach jederzeit eine neue Zeit wählen."}
+              {" · Bei Google bitte von Hand löschen."}
             </p>
-            <button type="button" onClick={() => void absagen()} disabled={stand === "laeuft"}
-                    className={`px-5 py-3 rounded-xl text-[14px] font-bold border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 ${FOKUS}`}
-                    style={{ minHeight: 46 }}>
+          )}
+        </div>
+      ) : stand === "fehler" ? (
+        <>
+          <h1 className={h1}>Das hat nicht geklappt</h1>
+          <p className={text} role="alert">{feinstrich(fehler)}</p>
+        </>
+      ) : (
+        <>
+          <h1 className={h1}>Termin absagen?</h1>
+          <p className={text}>
+            {sie ? "Das Gespräch findet dann nicht statt. Sie können danach jederzeit eine neue Zeit wählen."
+                 : "Dein Ansprechpartner ruft dich dann nicht an. Du kannst danach jederzeit eine neue Zeit wählen."}
+          </p>
+          <div className="tm-tun">
+            <button type="button" onClick={() => void absagen()} disabled={stand === "laeuft"} className={business ? "tm-knopf still" : "dk-knopf still"}>
               {stand === "laeuft" ? "Wird abgesagt …" : "Ja, Termin absagen"}
             </button>
-          </>
-        )}
-      </div>
-      <PremiumFooter />
-    </div>
+          </div>
+        </>
+      )
+    } />
   );
 }

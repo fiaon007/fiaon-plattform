@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 1c): Kleine Texte besser lesbar, Kartenpunkte zurück, ruhiges Springen
+
+- **Ausfall:** In der feinen Vorschau waren vier kleine Zeilen auf farbigem Grund zu blass (Kontrast unter 4,5), die Ländercodes vor den Telefonnummern ebenso, und die Orte Wyoming und Florida hatten ihren Punkt auf der Karte verloren. Wer am Gerät „weniger Bewegung“ gewählt hat, dem glitt die Seite beim Springen trotzdem.
+- **Ursache:** Das Maßblatt nahm den Punkten ihren Rand mit dem Schatten weg und setzte die Ländercodes auf 72 % Deckkraft. Das Gleiten steht in `index.css` für alle Seiten.
+- **Fix:** Die Zeilen stehen eine Stufe dunkler, auf dem Schlussbild eine Stufe heller. Die Punkte sind wieder gezeichnet, der helle Saum ist eine Linie statt eines Schattens. Bei „weniger Bewegung“ springt die Seite direkt ans Ziel. Alles gilt nur in der feinen Fassung (`?ansicht=fein`).
+- **Wo:** `client/src/styles/startseite-haus.css`
+- **Abnahme:** Jeder Text gegen die Bildpunkte dahinter gemessen, 189 Tastatur-Stationen mit sichtbarer Markierung, normale Ansicht unverändert.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 1b): Die feine Fassung der Startseite als Vorschau
 - **Warum:** Kunden sagen, die Startseite sehe nach KI aus (Justin, 01.01.). Gemessen: 58 Schriftgrößen, 56 Schatten, 26 Rundungen, 107 kleine Großbuchstaben-Zeilen. So etwas entsteht, wenn Stück für Stück ohne ein gemeinsames Maß gebaut wird.
 - **Neu, nur als Vorschau:** Mit `?ansicht=fein` hinter der Adresse zeigt die Startseite (Deutsch und Englisch) dieselben Abschnitte nach EINEM Maßblatt: acht Schriftgrößen, drei Schatten, drei Rundungen, ein Blau für Knöpfe, ein Raster, keine langen Striche mehr im Text. Die Wahl gilt für das offene Fenster, `?ansicht=alt` schaltet zurück.

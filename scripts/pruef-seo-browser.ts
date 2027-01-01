@@ -157,7 +157,7 @@ const erreicht = (start: string[]): { dateien: Set<string>; lader: string[] } =>
   // c) Bestand geduldet, Neues rot: Diese Dateien im Client luden die große Tabelle am 01.01.2027. Wer eine umstellt
   //    (schwesterPfad → @shared/fiaon-seo-browser/schwester, seoSeite → seoKopf aus @shared/fiaon-seo-browser/kopf), streicht sie hier.
   const GEDULDET = new Set([
-    "client/src/components/GlassNav.tsx",                       // schwesterPfad · im Haupt-Skript
+    "client/src/components/site/privat/PrivatKopf.tsx",         // seit E-699 (01.01.2027) der Kopf der Privat-Seiten, vorher GlassNav.tsx · im Haupt-Skript
     "client/src/components/site/GlobalFuss.tsx",                // schwesterPfad · im Haupt-Skript
     "client/src/components/site/DunkleBuehne.tsx",              // seoSeite: titel, beschreibung, sprache · im Haupt-Skript
     "client/src/components/site/SeoDaten.tsx",                  // seoSeite: titel, beschreibung

@@ -36,7 +36,7 @@
 // der zurückgeholten Abschnitte in i18n/global.ts (GLOBAL_START_WOERTER). Jeder Betrag aus SAETZE_BETRAEGE.
 // Bis E-542 stand hier die Glas-Bühne (HeroGlas, E-442) mit dem Honorar als Blickfang im ersten Bild.
 // ═══════════════════════════════════════════════════════════════════════════
-import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { Dunkel, Fragen } from "@/components/site/DunkleBuehne";
 import GlobalGespraech from "@/components/site/GlobalGespraech";
 import { useWoerter, useSprache } from "@/i18n/sprache";
@@ -57,6 +57,7 @@ import ErdeBogen from "@/components/site/global/bogen/ErdeBogen";
 import GlobalSchlussBild from "@/components/site/global/GlobalSchlussBild";
 // E-530 Korb A Teil 2 (25.11.2026, A7a): „Nach Thema“ — zwölf Fachseiten mit eigenem Ankertext, nur auf / und /en.
 import GlobalThemen from "@/components/site/global/GlobalThemen";
+import HandyLeiste from "@/components/site/global/HandyLeiste";
 import { START_THEMEN_SICHTBAR } from "@shared/fiaon-global-seiten/startseite-themen";
 import GlobalJahresbetreuung from "@/components/site/GlobalJahresbetreuung";
 import { SozialFenster } from "@/components/site/sozial/SozialFenster";
@@ -119,6 +120,10 @@ function Sek({ id, className, titelId, children }: { id?: string; className: str
   return <section ref={ref} id={id} className={className} aria-labelledby={titelId} style={id ? { scrollMarginTop: 72 } : undefined}>{children}</section>;
 }
 
+/** Abschnitte, die nur von Sprache, Zielgruppe und Fassung abhängen (`von`). Wählt jemand einen Bundesstaat oder klappt die Fragen auf, lässt React
+    sie in Ruhe (E-698). Vorher rechnete bei jedem Klick die ganze Seite neu, genau in dem Moment, in dem der Flug beginnt. */
+const Fest = memo(function Fest({ children }: { von: string; children: ReactNode }) { return <>{children}</>; }, (a, b) => a.von === b.von);
+
 // ── ZWEI STARTSEITEN, EIN AUFBAU (19.09.2026, E-196) ─────────────────────────
 // /business/privatpersonen zeigt dieselbe Seite mit eigenem Kopf (aus dem Registereintrag) und eigener Augenzeile.
 // Seit E-509 schließt jeder als Person ab (Vertrag der Fassung C) — die beiden Seiten unterscheiden sich nur im Kopf.
@@ -154,9 +159,6 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   const [staat, setStaat] = useState<KartenStaat | null>(null);
   const [thema, setThema] = useState<string | null>(null);
   const [alleFragen, setAlleFragen] = useState(false);
-  // Klebeleiste am Handy: aus, solange Bühne, Honorarrechner, Kalender oder Schlussband im Bild stehen — und solange ein Abschnitt
-  // seinen eigenen Knopf zeigt (E-698: „Prüfung starten“ stand sonst zweimal übereinander).
-  const [leiste, setLeiste] = useState(false);
   const fragenRestRef = useRef<HTMLDivElement>(null);
   const glatt = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
 
@@ -167,28 +169,6 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
     const alt: Record<string, string> = { "#pakete": "#konfigurator" };
     return ankerAnsteuern(alt[window.location.hash] ?? window.location.hash);
   }, []);
-
-  useEffect(() => {
-    let bild = 0;
-    const messen = () => {
-      bild = 0;
-      const h = window.innerHeight;
-      const rahmen = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null;
-      const imBild = (r: DOMRect | null) => !!r && r.top < h * 0.85 && r.bottom > h * 0.15;
-      const buehne = rahmen(".ue-held");
-      const schluss = rahmen(".fg-schluss");
-      const eigener = Array.from(document.querySelectorAll(".vk-honorar .vk-knopf, .vk-honorar .fg-knopf, .fg-miami .fg-knopf, .fg-jb.band .fg-knopf, .fg-bogen-sek .fg-knopf"))
-        .some((k) => { const r = k.getBoundingClientRect(); return r.height > 0 && r.top < h - 8 && r.bottom > 64; });
-      // Feine Fassung: Solange die Urkunde mit dem Honorar mindestens halb im Bild steht, verdeckt die Leiste sie nicht.
-      const akt = haus ? rahmen(".ue-akt-buehne") : null, mandatImBild = !!akt && Math.min(h, akt.bottom) - Math.max(0, akt.top) > akt.height / 2;
-      setLeiste(!(!buehne || buehne.bottom >= 80 || mandatImBild || imBild(rahmen("#konfigurator")) || imBild(rahmen("#gespraech")) || eigener || (!!schluss && schluss.top < h)));
-    };
-    const planen = () => { if (!bild) bild = requestAnimationFrame(messen); };
-    messen();
-    window.addEventListener("scroll", planen, { passive: true });
-    window.addEventListener("resize", planen);
-    return () => { window.removeEventListener("scroll", planen); window.removeEventListener("resize", planen); if (bild) cancelAnimationFrame(bild); };
-  }, [haus]);
 
   // Die zugeklappten Fragen sind für Tab und Screenreader aus (inert), solange sie zu sind (per Ref: React 18/19 lesen inert verschieden).
   useEffect(() => { fragenRestRef.current?.toggleAttribute("inert", !alleFragen); }, [alleFragen]);
@@ -234,6 +214,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
     schalter: { name: V.akt.seiteName, vorne: V.akt.vorne, hinten: V.akt.hinten },
   };
 
+  const fest = `${zielgruppe} ${s} ${haus}`;
   return (
     <HausAnsicht.Provider value={haus}>
     <Dunkel seite="business" haus={haus} titel={kopf.titel} beschreibung={kopf.beschreibung}>
@@ -249,7 +230,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
 
         {/* ── 1a Der Banner „Die Tafel“ (E-635): alle Leistungen der internationalen Unternehmensberatung auf einer Glas-Karte —
                nur auf der Startseite, nicht auf /business/privatpersonen. Fällt er aus, fehlt er still (die Seite bleibt ganz). ── */}
-        {!privat && <Fehlergrenze ersatz={null}><FeldWelt.Provider value={feldWelt(s)}><LeistungsBanner /></FeldWelt.Provider></Fehlergrenze>}
+        {!privat && <Fehlergrenze ersatz={null}><Fest von={fest}><FeldWelt.Provider value={feldWelt(s)}><LeistungsBanner /></FeldWelt.Provider></Fest></Fehlergrenze>}
 
         {/* ── 2 Der zweite Akt = „Ein Mandat“: acht Bereiche, die Tipp-Zeile (E-442) und die Urkunde, die sich zum Mandat
                wendet — erst hier das Honorar (mit Glanz über der Zahl und der Zeile zum Erfolgshonorar) ── */}
@@ -264,6 +245,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
             </Fehlergrenze>
           } />
 
+        <Fest von={fest}>
         {/* ── 3 Auf einen Blick: die drei Kacheln (Kapitalrahmen · das Team im Wechsel · Ihr Vertrag) mit Fußnoten und die vier
                Antworten der 30-Sekunden-Probe — vorher unter der Glas-Bühne ── */}
         <AufEinenBlick en={s === "en"} onGespraech={zumGespraech} t={{
@@ -360,6 +342,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
 
         {/* ── 12a Nach Thema (E-530 Korb A Teil 2): zwölf Fachseiten mit eigenem Ankertext — nur auf der Startseite ── */}
         {START_THEMEN_SICHTBAR && !privat && <GlobalThemen sprache={s} />}
+        </Fest>
 
         {/* ── 13 Erstgespräch ── */}
         <Sek id="gespraech" className="fg-sek fg-gespraech-sek" titelId="fg-gespraech-titel">
@@ -410,10 +393,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         </section>
 
         {/* ── Leiste am Handy: ein Weg zum Angebot, einer zum Gespräch — dieselben zwei Namen wie überall ── */}
-        <div className={`fg-mobil${leiste ? " da" : ""}`} aria-hidden={!leiste}>
-          <button type="button" className="hell" onClick={zumGespraech} tabIndex={leiste ? 0 : -1}>{V.leiste.gespraech}</button>
-          <button type="button" className="voll" onClick={zumKonfigurator("leiste")} tabIndex={leiste ? 0 : -1}>{V.leiste.zusammenstellen(preis)}</button>
-        </div>
+        <HandyLeiste haus={haus} gespraech={V.leiste.gespraech} angebot={V.leiste.zusammenstellen(preis)} onGespraech={zumGespraech} onAngebot={zumKonfigurator("leiste")} />
       </div>
     </Dunkel>
     </HausAnsicht.Provider>

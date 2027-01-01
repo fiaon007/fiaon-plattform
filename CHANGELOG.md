@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 2c): Kein Hänger mehr beim Scrollen und beim Wählen
+- **Ausfall:** Auf langsamen Telefonen blieb die Startseite beim Scrollen immer wieder kurz stehen (50 bis 100 Tausendstelsekunden). Wer im ersten Bild Florida wählte, wartete dort anderthalb Sekunden, bis sich überhaupt etwas bewegte. Das betrifft auch die heutige Seite, nicht nur die Vorschau.
+- **Ursache:** Die Leiste am unteren Handy-Rand hatte ihren Zustand in der ganzen Seite. Jedes Ein- und Ausblenden ließ alle Abschnitte neu rechnen, mitten im Scrollen, und jeder Klick auf einen Bundesstaat ebenso. In der Vorschau kamen zwei Nachtbilder dazu, die am Stück gerechnet wurden, und bei den sechs Schritten bekam in jedem Bild der ganze Abschnitt neue Werte statt nur der Linie, die wächst.
+- **Fix:** Die Leiste ist ein eigener Baustein. Die Abschnitte, die nicht vom Bundesstaat abhängen, bleiben beim Wählen in Ruhe. Die Nachtbilder rechnen in Etappen von rund 6 Tausendstelsekunden, das schwerste Stück schon vorher in einer Lesepause. Die Linie der sechs Schritte bekommt ihren Wert selbst.
+- **Feinheiten, nur in der Vorschau:** Textlinks zeigen beim Zeigen einen ruhigen Strich, Karten zum Anklicken einen kräftigeren Rand, kein Bild zoomt mehr. Der Jahresring ist besser zu erkennen, und am Telefon ordnen sich die acht Fäden, solange der Ansprechpartner im Bild ist.
+- **Wo:** `client/src/components/site/global/HandyLeiste.tsx`, `etappen.ts`, `GlobalSchritte.tsx`, `miami/`, `bogen/`, `stern/SternFaeden.tsx`, `client/src/pages/site/business.tsx`, `styles/startseite-szenen.css`.
+- **Abnahme:** Gemessen am echten Grafikchip mit vierfach gebremstem Prozessor, wie auf einem älteren Telefon. Scrollen: vorher acht lange Hänger, jetzt keiner, jedes Bild braucht 17 Tausendstelsekunden. Florida wählen: vorher 1.603, jetzt 72 Tausendstelsekunden. Die normale Ansicht sieht aus wie vorher. `tsc` 183 (Grundlinie), `pruef-verkaufsmotor` 572 und `pruef-global-seiten` 13.473 grün.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 2b): Eine Bewegung je Szene, echte Tiefe beim Scrollen (Vorschau)
 - **Warum:** Vier Prüfer, die die Seite nicht kannten, nannten die Bewegung „Baukasten“: Jeder Abschnitt blendete sich selbst ein, siebzehn Dinge liefen ohne Ende, dieselbe Bewegung kam bis zu dreimal.
 - **Neu, nur in der Vorschau `?ansicht=fein`:** Jeder Text steht, sobald er im Bild ist. Jede große Szene hat genau eine Bewegung, die etwas erzählt, und danach steht sie still. Ohne Ende läuft nur noch der getippte Satz der Leistungstafel (mit Anhalten).

@@ -7,6 +7,8 @@
 // Alle Maße in Kilometern: x nach Osten, y nach Norden, Ursprung Flagler Street Ecke Miami Avenue. Keine fremden Kartendaten.
 // ═══════════════════════════════════════════════════════════════════════════
 
+import { etappenUhr } from "../etappen";
+
 const LAT0 = 25.7743, LON0 = -80.1935, KX = 100.23, KY = 110.77;
 type P = readonly [number, number];
 /** Breite und Länge in Kilometer ab dem Ursprung. */
@@ -93,8 +95,9 @@ export interface Turm { x: number; y: number; b: number; h: number }
 /** Wo ein Ort am Ende des Flugs im Bild steht: waagrecht, senkrecht, Abstand. Rückweg: vom Bildpunkt auf den Boden. */
 export interface Blick { hin(x: number, y: number): readonly [number, number, number]; rueck(X: number, Y: number): readonly [number, number]; breite: number; fern: number; kueste: number }
 
-/** Die ganze Stadt, so dicht gestreut, wie das Bild es braucht. `dichte` 1 = Rechner, kleiner = Telefon. */
-export function stadtLichter(dichte: number, blick: Blick): { lichter: Lichter; tuerme: Turm[] } {
+/** Die ganze Stadt, so dicht gestreut, wie das Bild es braucht. `dichte` 1 = Rechner, kleiner = Telefon. In Etappen (../etappen.ts). */
+export function* stadtLichter(dichte: number, blick: Blick): Generator<undefined, { lichter: Lichter; tuerme: Turm[] }, undefined> {
+  const uhr = etappenUhr();
   const X: number[] = [], Y: number[] = [], H: number[] = [], K: number[] = [], T: number[] = [], F: number[] = [], W: number[] = [], tuerme: Turm[] = [];
   /** Gilt für alle Lichter, die gerade gesetzt werden. */
   let spiegel = 0;
@@ -130,10 +133,11 @@ export function stadtLichter(dichte: number, blick: Blick): { lichter: Lichter; 
   const landein = (x: number, y: number) => liegtIn(FESTLAND, x, y) && !dunkel(x, y) && w() < 0.55 + stadt(x, y) * 0.5;
 
   // 1 · Das große Raster: jede halbe Meile eine Hauptstraße, jede zweite davon heller.
-  for (let k = -30; k <= 36; k++) { const ganz = k % 2 !== 0, y = k * MEILE * 0.5; linie([[1.2, y], [-25.5, y]], ganz ? 2.1 : 2.9, ganz ? 1.0 : 0.62, undefined, ganz ? 2 : 1, 0, landein); }
-  for (let k = 0; k <= 31; k++) { const ganz = k % 2 !== 0, x = -k * MEILE * 0.5; linie([[x, -26], [x, 30]], ganz ? 2.3 : 3.1, ganz ? 0.95 : 0.6, undefined, ganz ? 2 : 1, 0, landein); }
+  for (let k = -30; k <= 36; k++) { const ganz = k % 2 !== 0, y = k * MEILE * 0.5; linie([[1.2, y], [-25.5, y]], ganz ? 2.1 : 2.9, ganz ? 1.0 : 0.62, undefined, ganz ? 2 : 1, 0, landein); if (uhr.voll()) { yield; uhr.neu(); } }
+  for (let k = 0; k <= 31; k++) { const ganz = k % 2 !== 0, x = -k * MEILE * 0.5; linie([[x, -26], [x, 30]], ganz ? 2.3 : 3.1, ganz ? 0.95 : 0.6, undefined, ganz ? 2 : 1, 0, landein); if (uhr.voll()) { yield; uhr.neu(); } }
   // 2 · Die Wohnstraßen: gleichmäßig über das Bild gestreut, dann auf die nächste Straße gerückt (16 Straßen und 10 Avenues je Meile).
   for (let i = 0; i < 15500 * dichte; i++) {
+    if (i % 200 === 0 && uhr.voll()) { yield; uhr.neu(); }
     const a = blick.rueck((w() * 1.9 - 0.45) * blick.breite, blick.fern + Math.pow(w(), 0.86) * (blick.kueste - blick.fern));
     let [x, y] = a;
     if (w() < 0.62) y = Math.round(y / (MEILE / 16)) * (MEILE / 16); else x = Math.round(x / (MEILE / 10)) * (MEILE / 10);
@@ -152,6 +156,7 @@ export function stadtLichter(dichte: number, blick: Blick): { lichter: Lichter; 
     let x0 = 99, x1 = -99, y0 = 99, y1 = -99;
     for (const [x, y] of f) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     for (let i = 0; i < n * dichte; i++) {
+      if (i % 200 === 0 && uhr.voll()) { yield; uhr.neu(); }
       const x = x0 + w() * (x1 - x0), y = w() < 0.55 ? Math.round((y0 + w() * (y1 - y0)) / 0.1) * 0.1 : y0 + w() * (y1 - y0);
       if (liegtIn(f, x, y)) setze(x, y, 0.008, kraft * (0.25 + w() * w() * 1.3));
     }
@@ -161,6 +166,7 @@ export function stadtLichter(dichte: number, blick: Blick): { lichter: Lichter; 
   for (const t of [0.2, 0.5]) for (let i = 0; i < 64; i++) { const u = (w() - 0.5) * 0.3, deck = Math.floor(w() * 6); setze(1.25 + t * 3.1 + u * 0.93, 0.72 - t * 1.12 - u * 0.36 + (w() - 0.5) * 0.03, 0.012 + deck * 0.0085, 0.2 + w() * 0.45, 1); }
   // 5 · Hochhäuser: ein dunkler Körper, darauf erleuchtete Fenster. Brickell, Downtown und Edgewater am Festland, Hotels und Türme am Strand.
   const abTurm = X.length;
+  if (uhr.voll()) { yield; uhr.neu(); }
   const turm = (x: number, y: number, h: number, voll: number, stock: number) => {
     const b = 0.012 + w() * 0.012, warm = w() < 0.5 ? 0 : 1, reihen = Math.max(4, Math.round(h / stock)), spalten = 3;
     tuerme.push({ x, y, b, h });

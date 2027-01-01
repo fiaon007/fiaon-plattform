@@ -138,6 +138,9 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
   useEffect(() => {
     const sek = ref.current, b = bahn.current, st = buehneRef.current, sz = szene.current, ol = liste.current;
     if (!sek || !b || !st || !sz || !ol || ruhigGewuenscht()) return;
+    // Die zwei Linien bekommen ihren Stand selbst gesagt. Stand er am ganzen Abschnitt, rechnete der Browser bei jedem Bild den Stil aller 200 Elemente
+    // darin neu; auf langsamen Telefonen war das die halbe Zeit eines Bildes (E-698).
+    const reihenLinie = reihe.current?.querySelector("ol"), lauf = sz.querySelector<HTMLElement>(".vk-sechs-lauf");
     let bild = 0;
     const messen = () => {
       bild = 0;
@@ -147,7 +150,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
         const weg = r.height - st.offsetHeight;
         const p = weg > 0 ? klemme((oben - r.top) / weg, 0, 1) : 0;
         // Feine Fassung: Die Linie berührt den nächsten Kreis genau in dem Augenblick, in dem sein Blatt kommt (0,11 = halber Kreis).
-        sek.style.setProperty("--f", String(n > 1 ? klemme((p * teile - (haus ? 0.11 : 0.5)) / (n - 1), 0, 1) : 0));
+        reihenLinie?.style.setProperty("--f", String(n > 1 ? klemme((p * teile - (haus ? 0.11 : 0.5)) / (n - 1), 0, 1) : 0));
         setAktiv(haus || r.top < window.innerHeight * 0.72 ? Math.min(n - 1, Math.floor(p * teile)) : -1);
         return;
       }
@@ -155,12 +158,12 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
       const linie = window.innerHeight * 0.58;
       const mitten = Array.from(ol.children, (li) => { const k = li.querySelector(".vk-sechs-punkt")?.getBoundingClientRect(); return k ? k.top + k.height / 2 : 0; });
       const y0 = mitten[0] ?? 0, yN = mitten[mitten.length - 1] ?? 0;
-      sz.style.setProperty("--lauf-oben", `${Math.round(y0 - sz.getBoundingClientRect().top)}px`);
-      sz.style.setProperty("--lauf-lang", `${Math.max(0, Math.round(yN - y0))}px`);
-      sz.style.setProperty("--lauf", String(yN > y0 ? klemme((linie - y0) / (yN - y0), 0, 1) : 0));
+      lauf?.style.setProperty("--lauf-oben", `${Math.round(y0 - sz.getBoundingClientRect().top)}px`);
+      lauf?.style.setProperty("--lauf-lang", `${Math.max(0, Math.round(yN - y0))}px`);
+      lauf?.style.setProperty("--lauf", String(yN > y0 ? klemme((linie - y0) / (yN - y0), 0, 1) : 0));
       let i = -1;
       for (let k = 0; k < mitten.length; k++) if (mitten[k] <= linie) i = k;
-      sek.style.setProperty("--f", String(n > 1 ? Math.max(0, i) / (n - 1) : 0));
+      reihenLinie?.style.setProperty("--f", String(n > 1 ? Math.max(0, i) / (n - 1) : 0));
       setAktiv(i);
     };
     const anstossen = () => { if (!bild) bild = requestAnimationFrame(messen); };

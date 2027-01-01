@@ -6,8 +6,8 @@
 
      1  Text ist da, sobald er im Bild ist. Kein Absatz, keine Liste, kein Knopf erscheint nachträglich.
      2  Tiefe gibt es an genau drei Stellen: im ersten Bild, über Miami und im Schlussraum. Genau zwei Flächen setzen sich beim
-        Hereinkommen einmal, deckend und ohne Ausblenden: die Leistungstafel und der Rechner. Überschriften gleiten ein kleines
-        Stück nach, aber sie sind dabei immer voll lesbar. Nur transform, gekoppelt über den Compositor.
+        Hereinkommen einmal, deckend und ohne Ausblenden: die Leistungstafel und der Rechner. Die Köpfe der Abschnitte gleiten ein
+        kleines Stück nach, aber sie sind dabei immer voll lesbar. Nur transform, gekoppelt über den Compositor.
      3  Jede große Szene hat genau eine Bewegung, und die erzählt etwas. Danach steht sie still.
      4  Nichts läuft ohne Ende, außer dem getippten Satz der Leistungstafel (mit Anhalten).
 
@@ -49,7 +49,9 @@
 /* Die Animation braucht eine Dauer über null, sonst läuft sie in Firefox nicht; die Zeitleiste kommt immer nach der Kurzschrift. */
 @supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-    #haus#haus :where(.fg-kopf .fg-h2, .vk-akt-kopf .fg-h2, .lb-kopf .lb-h2, .hg-blick-titel, .fg-fragen-kopf .fg-h2, .vk-garantie-kopf .fg-h2) { animation: hs-hebt 1ms linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
+    /* Der Kopf gleitet als ein Stück, damit der Abstand zwischen Überschrift und Text immer derselbe ist. Der Kopf der Fragen klebt am oberen
+       Rand, dort gleiten seine Zeilen einzeln. */
+    #haus#haus :where(.fg-kopf, .vk-akt-kopf, .lb-kopf, .hg-blick-titel, .vk-garantie-kopf, .fg-fragen-kopf > *) { animation: hs-hebt 1ms linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
   }
 }
 @keyframes hs-hebt { from { transform: translate3d(0, 28px, 0); } to { transform: none; } }
@@ -267,16 +269,16 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 /* „Your country of residence“ ist länger als „Ihr Wohnsitz“ und bricht am PC in zwei Zeilen. */
 .hse-ort.sie small { width: max-content; max-width: 9.6em; white-space: normal; }
 .hse-satz { position: absolute; z-index: 1; top: 26px; left: 28px; display: grid; gap: 3px; max-width: 46%; }
-.hse-satz b { color: #b9cae6; transition: color 280ms linear; }
+.hse-satz b { color: #b9cae6; white-space: nowrap; transition: color 280ms linear; }
 .hse-satz[data-an] b { color: #fff; }
-.hse-satz small { text-wrap: balance; }
+.hse-satz small { max-width: 17em; text-wrap: balance; }
 .hse-etappen { position: absolute; z-index: 1; inset: auto 28px 22px; display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 0 0; border-top: 1px solid rgb(186 214 255 / .22); list-style: none; font: var(--f-7); color: #dbe7fa; }
 @media (min-width: 701px) and (max-width: 960px) { .hse { aspect-ratio: 16 / 11; } }
 @media (max-width: 487px) { .hse { aspect-ratio: 35 / 46; } }
 @container (max-width: 479.9px) {
   .hse-satz { top: 18px; left: 18px; right: 18px; max-width: none; }
-  .hse-ort.sie::before { height: 70px; }
-  .hse-ort.sie span { left: auto; right: 10px; bottom: 40px; justify-items: end; }
+  .hse-ort.sie::before { height: clamp(70px, 21.5cqw, 104px); }
+  .hse-ort.sie span { left: auto; right: 10px; bottom: calc(clamp(70px, 21.5cqw, 104px) - 30px); justify-items: end; }
   .hse-ort.sie small { max-width: none; }
   .hse-etappen { inset: auto 18px 14px; padding-top: 10px; gap: 8px; }
 }
@@ -318,6 +320,9 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 /* Wo der Zeiger vorbeikommt, wird der Punkt der Leistung blau. Die Zeiten sind aus der Kurve gerechnet: 60°, 120°, 180° … */
 #haus#haus :where(.fg-jb.band .fg-jb-ring .zeiger) { animation: none; }
 #haus#haus :where(.fg-jb.band .fg-jb-zeit .zwei)::after { animation: none; clip-path: none; -webkit-clip-path: none; }
+#haus#haus :where(.fg-jb-ring .kreis) { stroke: #b4c2d6; }
+#haus#haus :where(.fg-jb-ring .monat) { stroke: #8496b0; }
+#haus#haus :where(.fg-jb-ring .monat.eins) { stroke: var(--g-handlung); }
 #haus#haus :where(.fg-jb.band .fg-jb-kurz li)::before { background: var(--g-handlung); }
 #haus#haus :where(.fg-jb-ring-rahmen[data-geste="0"] .fg-jb-kurz li)::before { background: #c5d0e0; }
 #haus#haus :where(.fg-jb-ring-rahmen[data-geste="1"] .zeiger) { animation: fg-b-runde 1400ms var(--g-kurve-weg) backwards; }
@@ -325,6 +330,13 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 #haus#haus :where(.fg-jb-kurz li:nth-child(1)) { --wann: 486ms; } #haus#haus :where(.fg-jb-kurz li:nth-child(2)) { --wann: 613ms; }
 #haus#haus :where(.fg-jb-kurz li:nth-child(3)) { --wann: 700ms; } #haus#haus :where(.fg-jb-kurz li:nth-child(4)) { --wann: 787ms; }
 #haus#haus :where(.fg-jb-kurz li:nth-child(5)) { --wann: 914ms; } #haus#haus :where(.fg-jb-kurz li:nth-child(6)) { --wann: 1340ms; }
+/* Am Telefon ist der Ring halb so groß: Die Striche werden im selben Maß kräftiger. */
+@media (max-width: 760px) {
+  #haus#haus :where(.fg-jb-ring .kreis) { stroke-width: 2.6; }
+  #haus#haus :where(.fg-jb-ring .monat) { stroke-width: 4.2; }
+  #haus#haus :where(.fg-jb-ring .monat.eins) { stroke-width: 7; }
+  #haus#haus :where(.fg-jb-ring .zeiger) { stroke-width: 3.6; }
+}
 @media (min-width: 761px) {
   #haus#haus :where(.fg-jb-ring-rahmen[data-geste="0"] ~ .fg-jb-mitte .zwei)::after { clip-path: inset(0 100% 0 0); -webkit-clip-path: inset(0 100% 0 0); }
   #haus#haus :where(.fg-jb-ring-rahmen[data-geste="1"] ~ .fg-jb-mitte .zwei)::after { clip-path: inset(0); -webkit-clip-path: inset(0); transition: clip-path 560ms var(--g-kurve-aus) 1026ms, -webkit-clip-path 560ms var(--g-kurve-aus) 1026ms; }
@@ -366,6 +378,9 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 #haus#haus :where(.fg-knopf, .ue-knopf, .vk-knopf, .lb-knopf, .gpr-knopf, .hg-w-knopf) :where(svg) { transition: transform 280ms var(--g-kurve-aus); }
 #haus#haus :where(.sz-profil, .sz-karte-flaeche, .lb-chip, .sz-profil-knoepfe a) { transition: background-color 300ms, color 300ms, border-color 300ms, transform 120ms; }
 #haus#haus :where(.sz-kachel img) { transform: none; animation: none; transition: none; }
+/* Textlinks: Der Strich liegt leise unter dem Wort und wird beim Zeigen so kräftig wie das Wort selbst. */
+#haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle > span) { text-decoration: underline 1px transparent; text-underline-offset: 4px; }
+#haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle > span, .hg-w-unten a, .fg-ehrlich-zeile a, .fg-kal-direkt a, .fg-rueckruf-schalter) { transition: text-decoration-color 160ms linear, color 160ms linear; }
 /* Die Visitenkarte steht. Ihr Foto behält seinen Ausschnitt, auch unter dem Zeiger. */
 #haus#haus :where(.fg-visitenkarte, .fg-visitenkarte.mit-bild, .fg-visitenkarte-bild, .fg-visitenkarte-kontakt a) { animation: none; transform: none; }
 #haus#haus :where(.fg-visitenkarte-bild img) { transform: scale(1.08); animation: none; transition: none; }
@@ -376,7 +391,10 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   #haus#haus :where(.fg-knopf, .ue-knopf, .vk-knopf, .lb-knopf, .gpr-knopf, .hg-w-knopf, .sz-profil, .sz-karte-flaeche, .lb-chip):hover { transform: none; transition-duration: 150ms, 150ms, 150ms, 120ms; }
   #haus#haus :where(.vk-knopf, .lb-knopf, .fg-knopf, .hg-w-knopf):hover :where(svg) { transform: translate3d(3px, 0, 0); }
   #haus#haus :where(.gpr-knopf):hover :where(svg) { transform: translate3d(2px, -2px, 0); }
-  #haus#haus :where(.sz-karte-flaeche:hover) { transform: none; }
+  #haus#haus :where(.sz-karte-flaeche:hover) { transform: none; background: #fff; box-shadow: 0 0 0 1px rgb(18 40 74 / .24); }
+  #haus#haus :where(.sz-karte-flaeche:hover .sz-karte-bild img) { transform: none; }
+  #haus#haus :where(.sz-profil:hover) { background: #fff; border-color: rgb(18 40 74 / .24); }
+  #haus#haus :where(.ue-m-link, .fg-textknopf, .hg-w-unten a, .fg-ehrlich-zeile a, .fg-kal-direkt a, .fg-rueckruf-schalter):hover, #haus#haus :where(.fg-fragen-alle):hover :where(span) { text-decoration-color: currentColor; }
   #haus#haus :where(.fg-visitenkarte.mit-bild):hover { transform: none; box-shadow: var(--g-schatten-2); }
   #haus#haus :where(.fg-visitenkarte.mit-bild):hover :where(.fg-visitenkarte-bild img) { transform: scale(1.08); }
 }

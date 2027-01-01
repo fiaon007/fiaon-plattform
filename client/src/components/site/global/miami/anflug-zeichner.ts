@@ -47,7 +47,8 @@ function streifBild(ton: string, versatz: number): HTMLCanvasElement {
   return c;
 }
 
-export function anflugBild(grundC: HTMLCanvasElement, lichtC: HTMLCanvasElement, vw: number, vh: number, lage: AnflugLage): AnflugBild | null {
+/** Baut das Bild in Etappen (../etappen.ts): Die Stadt wird gestreut, während die Seite weiter flüssig scrollt. */
+export function* anflugBild(grundC: HTMLCanvasElement, lichtC: HTMLCanvasElement, vw: number, vh: number, lage: AnflugLage): Generator<undefined, AnflugBild | null, undefined> {
   const a = grundC.getContext("2d"), g = lichtC.getContext("2d");
   if (!a || !g) return null;
   const dpr = Math.min(window.devicePixelRatio || 1, vw < 700 ? 1.75 : 2, Math.sqrt(PUNKTE_MAX / (vw * vh)));
@@ -80,7 +81,11 @@ export function anflugBild(grundC: HTMLCanvasElement, lichtC: HTMLCanvasElement,
     rueck: (X, Y) => { const d = (ende.f * ende.z) / Math.max(1, Y - ende.h), s = ((X - ende.cx) * d) / ende.f; return [ende.x + d * ende.dx + s * ende.dy, ende.y + d * ende.dy - s * ende.dx]; },
     breite: vw, fern: bildY(0, ende, 36), kueste: bildY(0, ende, 12.6),
   };
-  const { lichter: L, tuerme } = stadtLichter(mobil ? 0.5 : 1, blick);
+  const streuen = stadtLichter(mobil ? 0.5 : 1, blick);
+  let teil = streuen.next();
+  while (!teil.done) { yield; teil = streuen.next(); }
+  const { lichter: L, tuerme } = teil.value;
+  yield;
 
   // Helligkeit am Ende des Flugs (Abstand, Dunst), in Stufen sortiert: So braucht jedes Bild nur wenige Farbwechsel.
   const STUFEN = 10, G = STUFEN * 3;
@@ -99,6 +104,7 @@ export function anflugBild(grundC: HTMLCanvasElement, lichtC: HTMLCanvasElement,
     return { zahl, ordnung };
   };
   const boden = sortiere(0, L.abTurm), fenster = sortiere(L.abTurm, L.n);
+  yield;
   const mitHof: number[] = [], amStrand: number[] = [], amUfer: number[] = [];
   for (let i = 0; i < L.n; i++) {
     if (L.hof[i]) mitHof.push(i);

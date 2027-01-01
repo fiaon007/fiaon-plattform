@@ -10,6 +10,7 @@
 import type { KartenDaten } from "@/components/site/global/karte/daten";
 import { breiteAus } from "@/components/site/global/karte/projektion";
 import { lichterRechnen, type Licht } from "@/components/site/global-seite/nachtflug/lichter";
+import { etappenUhr } from "@/components/site/global/etappen";
 
 type V3 = readonly [number, number, number];
 const RAD = Math.PI / 180;
@@ -183,13 +184,16 @@ function* bodenZeichnen(c: HTMLCanvasElement, w: number, h: number, dpr: number,
   // Wolken in kleiner Auflösung, weich vergrößert.
   const q = 2, [wc, wg] = flaeche(w / q, h / q), wb = wc.width, wh = wc.height, dicht = new Float32Array(wb * wh);
   if (wg) {
-    const bild = wg.createImageData(wb, wh);
-    for (let y = 0, i = 0; y < wh; y++) for (let x = 0; x < wb; x++, i++) {
-      const v = k.zurueck((x + 0.5) * q, (y + 0.5) * q);
-      if (!v) continue;
-      const n = wolke(v);
-      dicht[i] = n;
-      bild.data[4 * i] = 150; bild.data[4 * i + 1] = 182; bild.data[4 * i + 2] = 232; bild.data[4 * i + 3] = 255 * 0.24 * n;
+    const bild = wg.createImageData(wb, wh), uhr = etappenUhr();
+    for (let y = 0, i = 0; y < wh; y++) {
+      for (let x = 0; x < wb; x++, i++) {
+        const v = k.zurueck((x + 0.5) * q, (y + 0.5) * q);
+        if (!v) continue;
+        const n = wolke(v);
+        dicht[i] = n;
+        bild.data[4 * i] = 150; bild.data[4 * i + 1] = 182; bild.data[4 * i + 2] = 232; bild.data[4 * i + 3] = 255 * 0.24 * n;
+      }
+      if (uhr.voll()) { yield; uhr.neu(); }
     }
     wg.putImageData(bild, 0, 0);
     g.imageSmoothingQuality = "high";
@@ -214,7 +218,8 @@ function* bodenZeichnen(c: HTMLCanvasElement, w: number, h: number, dpr: number,
       lg.beginPath(); lg.arc(x, y, r, 0, 6.2832); lg.fill();
       if (l.hof) { const f = l.hof * 0.62 * mass; lg.globalAlpha = hell * 0.42; lg.drawImage(hoefe[ton], x - f, y - f, 2 * f, 2 * f); lg.globalAlpha = 1; }
     };
-    neueWelt.forEach(setze); alteWelt.forEach(setze);
+    const uhr = etappenUhr();
+    for (const welt of [neueWelt, alteWelt]) for (let i = 0; i < welt.length; i++) { setze(welt[i]); if (i % 150 === 149 && uhr.voll()) { yield; uhr.neu(); } }
     // Ausstrahlen: dasselbe Licht, zweimal verkleinert, weich darübergelegt.
     const [klein, kg] = flaeche((w * dpr) / 4, (h * dpr) / 4), [winzig, wg2] = flaeche((w * dpr) / 14, (h * dpr) / 14);
     g.globalCompositeOperation = "lighter";

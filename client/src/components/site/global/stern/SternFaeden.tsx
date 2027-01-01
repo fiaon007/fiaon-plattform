@@ -128,13 +128,15 @@ export default function SternFaeden(p: {
     const r = f.getBoundingClientRect();
     if (!ruhigGewuenscht() && typeof IntersectionObserver !== "undefined" && (r.top >= window.innerHeight * 0.9 || r.bottom <= 0)) {
       setMit(false); gehe(0, true);
-      const genug = () => Math.min(0.7, (0.85 * window.innerHeight) / Math.max(1, f.offsetHeight));
+      // Am Telefon steht die Hand oben, die Karten stehen darunter: Dort wird früher gezogen, sonst ist sie schon hinausgerollt.
+      const quer = () => bau.current?.quer !== false;
+      const genug = () => Math.min(quer() ? 0.7 : 0.5, (0.85 * window.innerHeight) / Math.max(1, f.offsetHeight));
       io = new IntersectionObserver((alle) => {
         const e = alle[alle.length - 1];
         // Oben hinausgerollt, bevor gezogen wurde: Wer zurückkommt, findet die Ordnung vor.
         if (!e.isIntersecting && e.boundingClientRect.bottom <= 0) { io?.disconnect(); setMit(true); gehe(DAUER, true); return; }
         if (e.intersectionRatio + 0.005 < genug()) { window.clearTimeout(u.warte); u.warte = 0; }
-        else if (!u.warte) u.warte = window.setTimeout(() => { io?.disconnect(); setMit(true); gehe(DAUER); }, 560);
+        else if (!u.warte) u.warte = window.setTimeout(() => { io?.disconnect(); setMit(true); gehe(DAUER); }, quer() ? 560 : 300);
       }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
       io.observe(f);
     }

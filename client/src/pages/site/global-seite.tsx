@@ -118,7 +118,7 @@ import { VerkaufKarte } from "@/components/site/global/VerkaufProdukt";
 // Geschützte Umbrüche (E-542 Nachtrag 1): Ein Betrag bleibt bei seiner Einheit („2.799 €“, „100 $“, „1 Mio. US-Dollar“), „US-LLC“ ab Tablet-Breite zusammen.
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import { ohneBindestrichBruch } from "@/components/site/global/Wortbruch";
-import { feinstrichIn } from "@/lib/feinstrich";
+import { ersterSatz, feinstrichIn } from "@/lib/feinstrich";
 import { zellenLink, zellenText } from "@shared/fiaon-zellen-link";
 import VerkaufKonfigurator from "@/components/site/global/VerkaufKonfigurator";
 import { verkaufPfad } from "@shared/fiaon-global-verkauf";
@@ -672,7 +672,7 @@ function Seite({ s: roh, redaktionLand, zusatz, redaktion }: { s: GlobalSeite; r
 /** „Weiterlesen“ erscheint einmal als Ganzes, seine Zeilen gleiten gestaffelt nach (data-an wie jeder Abschnitt). */
 /** Kurztext einer „Weiterlesen“-Karte: der erste Satz; ist er zu lang, bis zum letzten Teilsatz, der passt — nie mitten im Wort (E-629). */
 function weiterText(text: string): string {
-  const satz = text.split(/(?<=[a-zäöüß)%][.!?])(?<!\b(?:Mio|Nr|Mrd|bzw|ca|vgl|No|Inc|approx)\.)\s+(?=[A-ZÄÖÜ])/)[0];
+  const satz = ersterSatz(text);
   if (satz.length <= 150) return satz;
   const kurz = satz.slice(0, 131);
   const schnitt = Math.max(...[", ", " — ", " – ", "; ", ": "].map((z) => kurz.lastIndexOf(z)));

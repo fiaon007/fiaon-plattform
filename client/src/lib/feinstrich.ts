@@ -18,6 +18,13 @@ const PAARE: readonly (readonly [string, string])[] = [
   ["We form your company — it belongs to you alone", "We form your company; it belongs to you alone"],
 ];
 
+// „E-Mail“, „US-Gesellschaft“, „DACH-Raum“ und „FIAON-Kunde“ trennen sich nicht am Bindestrich: Dahinter steht ein unsichtbares Zeichen, das
+// den Umbruch verbietet. Lange Wörter dürfen weiter trennen. Das kleine „e-mail“ nur nach einem Leerzeichen, nie in einer Adresse.
+// Alle Muster ohne Rückblick „(?<=…)“: iPhones vor iOS 16.4 kennen ihn nicht und zeigen sonst die ganze Seite nicht.
+const KURZWORT = /\b(E-(?=Mail)|(?:US|EU|UK|USA|DACH|P|LLC)-(?=[A-ZÄÖÜ][\wäöüß]{1,15}(?![\wäöüß-]))|FIAON-(?=Kunde))/g;
+const KLEIN = /(^|[\s(„“"])(e-)(?=mail)/g;
+const halten = (s: string): string => s.replace(/(\d) (?=[€$%]|Mio\.|Mrd\.)/g, `$1${NB}`).replace(/ –(?= )/g, `${NB}–`).replace(KURZWORT, `$1${WJ}`).replace(KLEIN, `$1$2${WJ}`);
+
 /** Ein Text, wie ihn die Website setzt. */
 export function feinstrich(text: string): string {
   let s = text;
@@ -26,8 +33,20 @@ export function feinstrich(text: string): string {
     s = s.replace(/[ \u00a0]—(?=[ \u00a0])/g, `${NB}–`).replace(/—/g, "–");
   }
   // „700 €“ steht in einer Zeile, und auch ein schon kurzer Strich beginnt keine. Kurze Werte (Auswahlfelder, Beträge) bleiben, wie sie sind.
-  // „E-Mail“ und „FIAON-Kunde“ trennen sich nicht am Bindestrich (dahinter steht ein unsichtbares Zeichen, das den Umbruch verbietet).
-  return s.length > 30 ? s.replace(/(\d) (?=[€$%]|Mio\.|Mrd\.)/g, `$1${NB}`).replace(/ –(?= )/g, `${NB}–`).replace(/\b(E-(?=Mail)|FIAON-(?=Kunde))/g, `$1${WJ}`) : s;
+  return s.length > 30 ? halten(s) : s;
+}
+
+/** Derselbe Satz für Stellen, die nur zeigen (Überschrift, Vorspann, Kartentext): gilt auch für kurze Stücke. */
+export const satz = (text: string): string => halten(feinstrich(text));
+
+/** Der erste Satz eines Texts. „z. B.“, „Nr.“, „Mio.“ beenden keinen. Ohne Rückblick im Muster (siehe oben). */
+export function ersterSatz(text: string): string {
+  const ende = /[a-zäöüß)%][.!?]\s+(?=[A-ZÄÖÜ])/g;
+  for (let m = ende.exec(text); m; m = ende.exec(text)) {
+    const bis = text.slice(0, m.index + 2);
+    if (!/\b(?:Mio|Nr|Mrd|bzw|ca|vgl|No|Inc|approx)\.$/.test(bis)) return bis;
+  }
+  return text;
 }
 
 /** Nur Listen und einfache Objekte; ein React-Element, ein Datum oder eine Map bleibt, was es ist. */

@@ -13,6 +13,8 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Bestellseite der Bonitätsauswertung, Termin, Absage, Zustimmung, Vertragsbestätigung, Kündigung, Passwort, Anmeldung, Fehlerseite:** in derselben Gestaltung. Nach dem Buchen oder Bestätigen steht man am Telefon wieder oben (vorher am Fuß der Seite).
 - **Rechtsseiten:** AGB mit allen früheren Fassungen, Datenschutz, Widerruf, Impressum und Cookies haben ein Inhaltsverzeichnis und laufen in Lesebreite. Der Wortlaut ist Zeichen für Zeichen derselbe.
 - **Ratgeber:** Unter Themen- und Werkzeugseiten steht jetzt „Ratgeber zum Thema“ (E-700), und ein Ratgeber zeigt seinen Text sofort beim Öffnen statt „wird geladen“.
+- **Ältere iPhones (vor iOS 16.4):** Die Unterseiten von FIAON Global blieben dort leer. Ursache: ein Suchmuster mit „Rückblick“, das alte Safari-Fassungen schon beim Laden ablehnen. Jetzt ohne Rückblick, an 26.000 Texten verglichen, gleiches Ergebnis. Die drei Stellen der Startseite folgen dort.
+- **Zeilenumbruch:** „US-Gesellschaft“, „E-Mail“ und „DACH-Raum“ trennen sich nicht mehr am Bindestrich.
 - **Richtiggestellt:** Auf der Investoren-Seite sind es acht Schritte, nicht sechs.
 - **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.
 - **Wo:** Hülle `client/src/components/site/DunkleBuehne.tsx`, Bausteine `client/src/components/site/privat/`, Maßblätter `client/src/styles/privat-*.css`, `antrag-haus.css`, `termin-haus.css`, `bonitaet-antrag.css`, Regeln für Gedankenstrich und Überschriften `client/src/lib/feinstrich.ts` und `ueberschrift.ts`.

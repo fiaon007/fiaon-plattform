@@ -13,7 +13,7 @@ import Daemmerung from "@/components/site/privat/Daemmerung";
 import Tuer from "@/components/site/privat/Tuer";
 import LichtBild, { type Motiv } from "@/components/site/privat/LichtBild";
 import { useDokument } from "@/components/site/privat/rollen";
-import { ueberschrift } from "@/lib/ueberschrift";
+import { gesetzt, ueberschrift } from "@/lib/ueberschrift";
 import { seoSeite } from "@shared/fiaon-seo-seiten";
 import "@/styles/dunkel.css";
 // E-699 (01.01.2027): das Maßblatt der Privat-Welt. Es hängt allein an der Kennung „privatwelt“ der Hülle (Dunkel).
@@ -131,7 +131,7 @@ export function Hero({ pille, titel, lead, knoepfe, unten, szene, bild }: { pill
           <Auf>
             <span className="dk-pille">{pille}</span>
             <h1 className="dk-h1">{ueberschrift(titel)}</h1>
-            <p className="dk-lead">{lead}</p>
+            <p className="dk-lead">{gesetzt(lead)}</p>
             {knoepfe && <div className="dk-knoepfe">{knoepfe}</div>}
           </Auf>
           <Auf verzoegerung={150}><div className="dk-szene gross">{szene}</div></Auf>
@@ -146,7 +146,7 @@ export function Hero({ pille, titel, lead, knoepfe, unten, szene, bild }: { pill
         <Auf>
           <span className="dk-pille">{pille}</span>
           <h1 className="dk-h1">{ueberschrift(titel)}</h1>
-          <p className="dk-lead">{lead}</p>
+          <p className="dk-lead">{gesetzt(lead)}</p>
           {knoepfe && <div className="dk-knoepfe">{knoepfe}</div>}
           {unten}
         </Auf>
@@ -163,7 +163,7 @@ export function Block({ id, pille, titel, lead, children, mitte = false, eng = f
           <Auf className="dk-kopf">
             {pille && <span className="dk-pille">{pille}</span>}
             {titel && <h2 className="dk-h2">{ueberschrift(titel)}</h2>}
-            {lead && <p className="dk-lead">{lead}</p>}
+            {lead && <p className="dk-lead">{gesetzt(lead)}</p>}
           </Auf>
         )}
         {children}
@@ -178,7 +178,7 @@ export function Glas({ children, tag, titel, ruhig = false, style, className = "
       {/* „01, 02, 03“ an Punkten ohne Reihenfolge ist nur Schmuck (E-699). Echte Schritte zählt <Schritte>. */}
       {tag && !/^\d{1,2}$/.test(tag) && <span className="tag">{tag}</span>}
       {titel && <h3 className="dk-h3">{ueberschrift(titel)}</h3>}
-      {typeof children === "string" ? <p className="dk-text">{children}</p> : children}
+      {typeof children === "string" ? <p className="dk-text">{gesetzt(children)}</p> : children}
     </div>
   );
 }
@@ -187,7 +187,7 @@ export function Karten({ items, zwei = false }: { items: { tag?: string; titel: 
   return (
     <div className={`dk-raster${zwei ? " zwei" : ""}`}>
       {items.map((k, i) => (
-        <Auf key={i} verzoegerung={i * 80}><Glas tag={k.tag} titel={k.titel}>{typeof k.text === "string" ? <p className="dk-text">{k.text}</p> : k.text}</Glas></Auf>
+        <Auf key={i} verzoegerung={i * 80}><Glas tag={k.tag} titel={k.titel}>{typeof k.text === "string" ? <p className="dk-text">{gesetzt(k.text)}</p> : k.text}</Glas></Auf>
       ))}
     </div>
   );
@@ -218,7 +218,7 @@ export function Kennzahlen({ items }: { items: { wert: string; label: string }[]
     <dl className="dk-zahlen" data-lang={lang}>
       {items.map((k) => (
         <div key={k.label}>
-          <dt className="dk-kennzahl-label">{k.label}</dt>
+          <dt className="dk-kennzahl-label">{gesetzt(k.label)}</dt>
           <dd className="dk-kennzahl zahl"><Rollzahl wert={k.wert} /></dd>
         </div>
       ))}
@@ -233,7 +233,7 @@ export function Schritte({ items }: { items: { titel: string; text: string }[] }
         <li key={s.titel}>
           <span className="n zahl" aria-hidden="true">{i + 1}</span>
           <h3 className="dk-h3">{ueberschrift(s.titel)}</h3>
-          <p className="dk-text">{s.text}</p>
+          <p className="dk-text">{gesetzt(s.text)}</p>
         </li>
       ))}
     </ol>
@@ -268,14 +268,14 @@ export function Fragen({ items, start = 0, ebene }: { items: { f: string; a: Rea
         const offen = auf === i;
         const knopf = (
           <button type="button" onClick={() => setAuf(offen ? null : i)} aria-expanded={offen} aria-controls={ebene ? `${kennung}-a${i}` : undefined}>
-            <span>{q.f}</span>
+            <span>{gesetzt(q.f)}</span>
             <span className="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span>
           </button>
         );
         return (
           <div key={q.f} className={`dk-frage${offen ? " auf" : ""}`}>
             {H ? <H className="dk-frage-titel">{knopf}</H> : knopf}
-            <div className="antwort" {...(ebene ? { id: `${kennung}-a${i}`, ...(offen ? {} : { inert: "" }) } : {})}><div><p>{q.a}</p></div></div>
+            <div className="antwort" {...(ebene ? { id: `${kennung}-a${i}`, ...(offen ? {} : { inert: "" }) } : {})}><div><p>{gesetzt(q.a)}</p></div></div>
           </div>
         );
       })}
@@ -289,7 +289,7 @@ export function Zwischenruf({ text, knopf, href, still }: { text: ReactNode; kno
     <section className="dk-block eng dk-ruf">
       <div className="dk-rahmen">
         <div className="dk-ruf-zeile">
-          <p className="dk-zwischenruf-text">{text}</p>
+          <p className="dk-zwischenruf-text">{gesetzt(text)}</p>
           <div className="dk-knoepfe">
             <Knopf href={href}>{knopf}</Knopf>
             {still && <Knopf href={still.href} still>{still.knopf}</Knopf>}
@@ -308,7 +308,7 @@ export function Abschluss({ titel, text, knoepfe }: { titel: ReactNode; text: Re
       <div className="dk-rahmen">
         <Auf className="dk-abschluss-text">
           <h2 className="dk-h2">{ueberschrift(titel)}</h2>
-          <p className="dk-lead">{text}</p>
+          <p className="dk-lead">{gesetzt(text)}</p>
           <div className="dk-knoepfe">{knoepfe}</div>
         </Auf>
       </div>
@@ -382,7 +382,7 @@ export function Szenenbild({ motiv, titel, text }: { motiv: Motiv; titel?: React
         <div className="dk-rahmen">
           <div className="inhalt">
             {titel && <h2 className="dk-h2">{ueberschrift(titel)}</h2>}
-            {text && <p className="dk-lead">{text}</p>}
+            {text && <p className="dk-lead">{gesetzt(text)}</p>}
           </div>
         </div>
       )}

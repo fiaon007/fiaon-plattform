@@ -322,7 +322,7 @@ export const SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
   ],
   paket: "global_banking",
-  weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa-kosten", "/business/wissen/e2-visum", "/business/wissen/us-funding", "/business/wissen/mitarbeiter-usa-entsenden", "/business/bundesstaaten"],
+  weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa-kosten", "/business/wissen/e2-visum", "/business/wissen/us-funding", "/business/wissen/mitarbeiter-usa-entsenden", "/business/bundesstaaten", "/business/wissen/geschaeft-in-den-usa-eroeffnen"],
   quellen: [
     QUELLEN.selectusa,
     QUELLEN.cfius,

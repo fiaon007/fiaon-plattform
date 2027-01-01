@@ -2,15 +2,18 @@ import type { FeldSeite } from "../typen";
 
 const s: FeldSeite = {
   slug: "us-firmengruendung",
+  geaendert: "2027-01-01", // E-700: Titel, Hauptzeile, Einleitung und der Abschnitt „Als Deutscher“
   seo: {
-    titel: "US-Firma gründen: LLC, Staat, Unterlagen — FIAON Global",
-    beschreibung: "US-Firma gründen ohne Reise und Wohnsitz: Bundesstaat wählen, LLC anmelden, Operating Agreement, EIN und Adresse. Ein Mandat, ein Ansprechpartner.",
+    // E-700 (01.01.2027): die EINE Hauptseite für „Firma in den USA gründen“ (auch: firma gründen usa, firmengründung usa). Das Suchwort steht
+    // vorn im Titel, in der Hauptzeile und im ersten Satz; die Seiten daneben verlinken mit genau diesem Wortlaut hierher (e530-a2.ts, ANKER).
+    titel: "Firma in den USA gründen: LLC, Staat, EIN — FIAON Global",
+    beschreibung: "Firma in den USA gründen, ohne Reise und ohne Wohnsitz: Bundesstaat wählen, LLC anmelden, Operating Agreement, EIN und Adresse. In einem Mandat.",
   },
   handlung: "angebot",
   held: {
     form: "weit", bild: "staatshaus", film: "staatshaus", alt: "Historisches Regierungsgebäude eines US-Bundesstaats aus rotem Backstein bei Sonnenaufgang, auf dem weißen Turm weht die Flagge.", lage: "60% 40%", lageHandy: "86% 40%",
-    h1: "Ihre Gesellschaft", h1b: "in den USA.",
-    lead: "Sie wählen Bundesstaat und Namen; wir melden Ihre LLC an, holen jede Unterlage ein und beantragen die Steuernummern. Die Gesellschaft gehört allein Ihnen.",
+    h1: "Ihre Firma", h1b: "in den USA gründen.",
+    lead: "Eine Firma in den USA gründen Sie ohne Reise und ohne Wohnsitz. Sie wählen Bundesstaat und Namen; wir melden Ihre LLC an, holen jede Unterlage ein und beantragen die Steuernummern.",
     werkzeug: { titel: "Bundesstaat bestimmen", zeile: "Drei Staaten, Vor- und Nachteile" },
   },
   abschnitte: [
@@ -61,6 +64,16 @@ const s: FeldSeite = {
         ["Steuern", "in Deutschland", "in der Regel dort, wo die Gesellschaft tatsächlich geführt wird"],
       ],
       fuss: "Die Grundzüge beider Formen. Ihren Einzelfall klären Steuerberater und Anwälte mit eigener Zulassung.",
+    },
+    {
+      // E-700: Suchwort „firma in usa gründen als deutscher“. Nur Tatsachen, die auf /business/aus-deutschland mit Quelle stehen; der Link führt dorthin.
+      art: "text", ton: "nacht", auge: "Aus Deutschland", h2: "Als Deutscher eine Firma in den USA gründen.",
+      absaetze: [
+        "Als Deutscher gründen Sie Ihre US-Gesellschaft ohne Wohnsitz und ohne Staatsbürgerschaft in den USA. Gesellschafter sind Sie selbst oder Ihre deutsche Firma; eine Reise in die USA ist dafür nicht nötig.",
+        "Zu Hause kommen drei Punkte hinzu. Leiten Sie die Gesellschaft von Deutschland aus, ist sie in der Regel hier steuerpflichtig. Die Beteiligung melden Sie dem Finanzamt mit Ihrer Steuererklärung. Und das Finanzamt ordnet Ihre LLC nach einem Typenvergleich ein, der vom Operating Agreement abhängt.",
+      ],
+      seite: { titel: "In Deutschland zu klären", punkte: ["Ort der Geschäftsleitung (§ 10 AO)", "Meldung der Beteiligung (§ 138 AO)", "Typenvergleich, bevor das Operating Agreement steht"] },
+      mehr: { text: "US-Firma aus Deutschland: Steuern und Recht", ziel: "/business/aus-deutschland" },
     },
     {
       art: "rollen", ton: "tiefe", h2: "Vier Aufgaben für Sie. Den Rest organisieren wir.", partner: "Partner-Anwalt, US-Steuerberater",

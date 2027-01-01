@@ -320,13 +320,14 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       titel: "ITIN beantragen aus Deutschland: Form W-7 — FIAON Global",
       beschreibung: "ITIN aus Deutschland beantragen: Form W-7 Zeile für Zeile, die fünf Ausnahmen, Reisepass, Anschrift der IRS, Dauer und Verfall — mit Quellen und Stand.",
     },
-    stand: "2026-12-23",
+    stand: "2027-01-01", // E-700: Einleitung beantwortet „ITIN beantragen“; vorher 2026-12-23
     erschienen: ERSCHIENEN,
     kennung: "FG · 32",
     auge: "Wissen · ITIN",
     h1: "Die ITIN beantragen.",
     h1b: "Nur mit steuerlichem Grund.",
-    lead: "Die ITIN ist Ihre persönliche Steuernummer in den USA. Die US-Steuerbehörde IRS vergibt sie nur für steuerliche Zwecke und nur mit Begründung. Die Kreditwürdigkeit allein ist kein Grund. Ein Antrag mit tragfähigem Grund und vollständigen Nachweisen vermeidet Rückfragen.",
+    // E-700 (01.01.2027): Suchwort „itin beantragen“ — der erste Satz sagt, wie es geht (Formular, Behörde, Reisepass, Grund).
+    lead: "Die ITIN beantragen Sie mit Form W-7 bei der US-Steuerbehörde IRS, mit Ihrem Reisepass und einem steuerlichen Grund. Die ITIN ist Ihre persönliche Steuernummer in den USA; die IRS vergibt sie nur für steuerliche Zwecke, die Kreditwürdigkeit allein ist kein Grund. Ein Antrag mit tragfähigem Grund und vollständigen Nachweisen vermeidet Rückfragen.",
     ziffern: [
       { wert: "Form W-7", label: "mit Reisepass und steuerlichem Grund" },
       { wert: "5 Ausnahmen", label: "erlauben den Antrag ohne US-Steuererklärung" },

@@ -190,6 +190,8 @@ export const PREISE_UND_ABLAUF: GlobalSeite[] = [
       {
         typ: "text", id: "unterschied", h2: "Der eigentliche Unterschied",
         absaetze: [
+          // E-700: der Wortlaut „Firma in den USA gründen“ wird zum Link auf die Hauptseite (shared/fiaon-global-begriffe.ts).
+          "Wer eine Firma in den USA gründen will, wählt zuerst einen dieser drei Wege. Der Unterschied zeigt sich nicht am Tag der Eintragung, sondern danach.",
           "Die Gründung beim Bundesstaat ist ein Formular. Was eine US-Gesellschaft teuer macht, sind die Dinge danach: eine vergessene Form 5472, ein Kontoantrag mit widersprüchlichen Unterlagen, ungeordnete Kartenanträge. Oder eine Steuerpflicht im Wohnsitzland, die vorab niemand geklärt hat.",
           weitererSatz("ROLLEN"),
         ],

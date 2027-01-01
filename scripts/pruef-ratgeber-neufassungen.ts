@@ -4,10 +4,11 @@
 // Aufruf: npx tsx scripts/pruef-ratgeber-neufassungen.ts — ohne Datenbank.
 // Hält: jede Neufassung besteht die strenge Redaktionsprüfung, ihre Adresse ist neu und sauber, der Umzug läuft genau einmal, die Vorfassung
 // bleibt liegen, die alte Adresse zeigt erst weiter, wenn die neue steht, und alle drei Lesewege (Route, Vorrenderer, Schnittstelle) kennen sie.
-import { readFileSync } from "node:fs";
+// E-700: dazu die zusammengelegten Doppel — archiviert statt gelöscht, genau einmal, nie ohne veröffentlichtes Ziel, kein Verweis mehr auf die alte Adresse.
+import { readdirSync, readFileSync } from "node:fs";
 process.env.DATABASE_URL ||= "postgres://nie:nie@127.0.0.1:1/nie";
 
-const { RATGEBER_NEUFASSUNGEN: L, RATGEBER_UMZUG, ratgeberNeufassen, ratgeberUmzugsziel } = await import("../server/lib/fiaon-ratgeber-neufassungen");
+const { RATGEBER_NEUFASSUNGEN: L, RATGEBER_ZUSAMMENLEGUNGEN: Z, RATGEBER_UMZUG, ratgeberNeufassen, ratgeberZusammenlegen, ratgeberUmzugsziel } = await import("../server/lib/fiaon-ratgeber-neufassungen");
 const { pruefstand, altesScoringRecht, slugify } = await import("../shared/fiaon-ratgeber");
 const { linkZiele } = await import("../server/lib/fiaon-ratgeber-redaktion");
 const { ratgeberTitel } = await import("../server/lib/fiaon-ratgeber-seo");
@@ -63,12 +64,40 @@ for (const n of L) {
 abfragen = 0; ok((await ratgeberUmzugsziel(sql, "schufa-eintrag-verjaehrung")) === null && (await ratgeberUmzugsziel(sql, "constructor")) === null && abfragen === 0, "fragt die Tabelle auch für fremde Adressen");
 ok(JSON.stringify(tabelle.find((z) => z.id === 99)).includes("fremd"), "fremder Beitrag geändert");
 
+// Zusammengelegte Doppel (E-700)
+const alteAdressen = Z.map((z) => z.alterSlug);
+ok(new Set(alteAdressen).size === Z.length && Z.every((z) => z.alterSlug !== z.ziel && !Object.prototype.hasOwnProperty.call(RATGEBER_UMZUG, z.ziel) && RATGEBER_UMZUG[z.alterSlug] === z.ziel), "Zusammenlegung: doppelt, im Kreis oder ohne Weiterleitung");
+const t2: any[] = [...Z.flatMap((z, i) => [{ id: 100 + i, slug: z.alterSlug, status: "veroeffentlicht", inhalt: "alter Text", vorfassung: { titel: "noch älter" } }, { id: 200 + i, slug: z.ziel, status: i === 0 ? "entwurf" : "veroeffentlicht", inhalt: "ziel", vorfassung: null }]), { id: 300, slug: "fremder-beitrag", status: "veroeffentlicht", inhalt: "fremd", vorfassung: null }];
+const sql2: any = async (teile: TemplateStringsArray, ...w: any[]) => {
+  const q = teile.join("?");
+  if (/ALTER TABLE/.test(q)) return [];
+  ok(/status = 'archiv'/.test(q) && !/DELETE/i.test(q) && /'davor', vorfassung/.test(q) && /'inhalt', inhalt/.test(q) && /x\.status = 'veroeffentlicht'/.test(q) && /AND status = 'veroeffentlicht'/.test(q) && /IS DISTINCT FROM/.test(q), "Zusammenlegung: Abfrage ohne Rückweg oder ohne Schutz");
+  const [ziel, alt, merk, ziel2] = w; ok(ziel === merk && ziel === ziel2, "Zusammenlegung: prüft ein anderes Ziel");
+  const z = t2.find((x) => x.slug === alt && x.status === "veroeffentlicht" && x.vorfassung?.zusammengelegtMit !== ziel);
+  if (!z || !t2.some((x) => x.slug === ziel && x.status === "veroeffentlicht")) return [];
+  Object.assign(z, { vorfassung: { slug: z.slug, inhalt: z.inhalt, status: z.status, zusammengelegtMit: ziel, davor: z.vorfassung }, status: "archiv" });
+  return [{ slug: z.slug, sprache: "de", bereich: "privat" }];
+};
+console.log = () => {};
+const lauf1 = await ratgeberZusammenlegen(sql2); ok(lauf1.length === Z.length - 1 && t2.find((z) => z.id === 100)!.status === "veroeffentlicht", "Zusammenlegung ohne veröffentlichtes Ziel");
+t2.find((z) => z.id === 200)!.status = "veroeffentlicht"; const lauf2 = await ratgeberZusammenlegen(sql2); ok(lauf2.length === 1, "Zusammenlegung holt das Ziel nicht nach");
+ok(alteAdressen.every((s) => { const z = t2.find((x) => x.slug === s)!; return z.status === "archiv" && z.inhalt === "alter Text" && z.vorfassung.davor?.titel === "noch älter"; }), "Zusammenlegung: Text oder Rückweg verloren");
+t2.find((z) => z.id === 101)!.status = "veroeffentlicht"; ok((await ratgeberZusammenlegen(sql2)).length === 0, "archiviert ein zweites Mal, obwohl der Beitrag wieder veröffentlicht wurde"); console.log = log;
+ok(t2.find((z) => z.id === 300)!.inhalt === "fremd", "Zusammenlegung ändert fremde Beiträge");
+// Kein neuer Text und keine Seite zeigt noch auf eine alte Adresse (die Korrekturliste darf sie als „alt“ nennen).
+const { RATGEBER_KORREKTUREN } = await import("../server/lib/fiaon-ratgeber-korrekturen-daten");
+for (const s of Object.keys(RATGEBER_UMZUG)) {
+  const weg = `/ratgeber/${s}`; const trifft = (t: string) => new RegExp(`${weg}(?![a-z0-9-])`).test(t);
+  for (const k of RATGEBER_KORREKTUREN) ok(!trifft(k.neu), `${k.slug}: neuer Text verlinkt ${weg}`);
+  for (const ordner of ["shared", "server", "client/src"]) for (const f of readdirSync(ordner, { recursive: true }) as string[]) if (/\.tsx?$/.test(f) && !/korrekturen-daten\.ts$|ratgeber-e700\/staerkungen\.ts$/.test(f)) ok(!trifft(readFileSync(`${ordner}/${f}`, "utf8")), `${ordner}/${f}: verlinkt ${weg}`);
+}
+
 // Die drei Lesewege und der Start
 const lies = (p: string) => readFileSync(p, "utf8");
 ok(/ratgeberUmzug\(String\(req\.params\.slug\)\);\s+if \(umzug\) return res\.redirect\(301,/.test(lies("server/routes.ts")), "server/routes.ts: 301 fehlt");
 ok(/ratgeberUmzugsziel\(sqlPool, String\(req\.params\.slug\)\)/.test(lies("server/routes/fiaon-ratgeber.ts")), "Schnittstelle kennt den Umzug nicht");
-ok(/korrigiert\.concat\(await ratgeberNeufassen\(sqlPool\)\)/.test(lies("server/lib/fiaon-ratgeber-redaktion.ts")), "Start ruft die Neufassung nicht auf");
+ok(/korrigiert\.concat\(await ratgeberNeufassen\(sqlPool\)\)\.concat\(await ratgeberZusammenlegen\(sqlPool\)\)/.test(lies("server/lib/fiaon-ratgeber-redaktion.ts")), "Start ruft Neufassung oder Zusammenlegung nicht auf");
 
 for (const r of rot) console.log("ROT ·", r);
-console.log(`\n${rot.length ? "ROT" : "GRÜN"} — ${gruen} geprüft, ${rot.length} rot · ${L.length} Neufassung`);
+console.log(`\n${rot.length ? "ROT" : "GRÜN"} — ${gruen} geprüft, ${rot.length} rot · ${L.length} Neufassung, ${Z.length} Zusammenlegungen`);
 process.exit(rot.length ? 1 : 0);

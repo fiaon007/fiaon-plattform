@@ -80,13 +80,15 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       titel: "How to form a US LLC as a non-resident — FIAON Global",
       beschreibung: "A do-it-yourself guide to forming a US LLC from Germany: ten steps from the tax classification at home to Form 5472, with fees and sources.",
     },
-    stand: STAND_A2,
+    stand: "2027-01-01", // E-700: headline and introduction answer “how to form a US LLC”; vorher 23.12.2026 (STAND_A2)
     erschienen: ERSCHIENEN,
     kennung: "FG · 30",
     auge: "Knowledge · Formation",
-    h1: "Form a US LLC.",
-    h1b: "In ten steps, from Germany.",
-    lead: "You can form a US LLC from abroad, without residence in the US and without minimum capital. Filing with the state is one of ten steps. This article sets them out in sequence, with fees, responsibilities and common mistakes.",
+    // E-700 (01.01.2027): search question “how to form an LLC” (asked from outside the US). Headline and first paragraph give the complete
+    // answer in three sentences; every fact in it stands further down this page with its source (steps 3, 5, 6, 8 and 10, first question).
+    h1: "How to form a US LLC",
+    h1b: "as a non-resident, in ten steps.",
+    lead: "To form a US LLC as a non-resident, you choose a state, appoint a registered agent there and file the formation document with the state, together with its fee. You need neither US residence nor US citizenship, and there is no minimum capital. After registration, you apply for the EIN with Form SS-4. Each year, most states expect an annual report, and a foreign-owned single-member LLC files Form 5472 with the IRS.",
     ziffern: [
       { wert: "10 steps", label: "from the tax classification at home to the first US filing" },
       { wert: `${STAAT_EN.wyoming.gruendung} – ${STAAT_EN.florida.gruendung}`, label: "state formation fee" },
@@ -327,13 +329,13 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       titel: "Apply for an ITIN from Germany: Form W-7 — FIAON Global",
       beschreibung: "Apply for an ITIN from Germany: Form W-7 line by line, the five exceptions, passport, IRS address, processing time and expiry — with sources and dates.",
     },
-    stand: "2026-12-23",
+    stand: "2027-01-01", // E-700: introduction answers “apply for an ITIN”; vorher 2026-12-23
     erschienen: ERSCHIENEN,
     kennung: "FG · 32",
     auge: "Knowledge · ITIN",
     h1: "Apply for your ITIN.",
     h1b: "Only with a tax reason.",
-    lead: "The ITIN is your personal tax number in the US. The US tax authority, the IRS, issues it only for tax purposes and only with a stated reason. Creditworthiness alone is not a reason. An application with a sound reason and complete supporting documents avoids queries.",
+    lead: "You apply for an ITIN with Form W-7 to the US tax authority, the IRS, with your passport and a tax reason. The ITIN is your personal tax number in the US; the IRS issues it only for tax purposes, and creditworthiness alone is not a reason. An application with a sound reason and complete supporting documents avoids queries.",
     ziffern: [
       { wert: "Form W-7", label: "with passport and tax reason" },
       { wert: "5 exceptions", label: "allow an application without a US tax return" },

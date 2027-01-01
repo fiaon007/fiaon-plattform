@@ -320,7 +320,7 @@ export const SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
   ],
   paket: "global_banking",
-  weiter: ["/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-market-entry-costs", "/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/posting-employees-to-the-us", "/en/business/us-states"],
+  weiter: ["/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-market-entry-costs", "/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/posting-employees-to-the-us", "/en/business/us-states", "/en/business/knowledge/open-a-business-in-the-us"],
   quellen: [
     QUELLEN.selectusa,
     QUELLEN.cfius,

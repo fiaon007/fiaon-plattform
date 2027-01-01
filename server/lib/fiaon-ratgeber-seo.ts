@@ -29,6 +29,7 @@ import { globalSeite } from "@shared/fiaon-global-seiten/alle";
 import { gruenderVerweis } from "@shared/fiaon-gruender";
 import { ensureRatgeberTabelle, zeile, artikelOeffentlich } from "./fiaon-ratgeber-redaktion";
 import { RATGEBER_UMZUG, ratgeberUmzugsziel } from "./fiaon-ratgeber-neufassungen";
+import { nachbarnVon, ratgeberKastenHtml } from "./fiaon-ratgeber-liste";
 
 // Titel für die Trefferliste: höchstens 60 Zeichen. Der Report vom 02.09.
 // fand 20 Artikel „zu lang" — jeder trug „· FIAON Ratgeber" (17 Zeichen)
@@ -45,9 +46,11 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
   await ensureRatgeberTabelle();
   if (!slug) {
     // E-379: Die Privat-Seite zeigt nur Privat-Artikel auf Deutsch — Business steht auf /business/wissen (dieselbe Regel wie der Client).
-    const rows = (await sqlPool`SELECT slug, titel, teaser, kategorie, published_at, updated_at FROM fiaon_ratgeber WHERE status = 'veroeffentlicht' AND bereich = 'privat' AND sprache = 'de' ORDER BY published_at DESC LIMIT 100`) as any[];
-    const liste = rows.map((r) => `<li><a href="/ratgeber/${esc(r.slug)}"><h3>${esc(r.titel)}</h3></a><p>${esc(r.teaser)}</p></li>`).join("");
-    const inhalt = `<main><article><h1>Ratgeber: Bonität verstehen – SCHUFA, KSV, CRIF</h1><p>Welche Einträge angreifbar sind, wie die kostenlose Auskunft funktioniert, was trotz Eintrag realistisch ist – geprüft, ehrlich, ohne Versprechen. Für Deutschland, Österreich und die Schweiz.</p><section><h2>Alle Artikel</h2><ul>${liste}</ul></section>${pfeilerLinks()}</article></main>`;
+    const rows = (await sqlPool`SELECT slug, titel, teaser, kategorie, published_at, updated_at FROM fiaon_ratgeber WHERE status = 'veroeffentlicht' AND bereich = 'privat' AND sprache = 'de' ORDER BY published_at DESC LIMIT 500`) as any[];
+    // E-700: nach Thema geordnet und ohne Kappung bei 100 — ab dem 101. Beitrag hätten die ältesten sonst keinen Link von der Übersicht mehr.
+    const liste = (Object.keys(KATEGORIEN) as (keyof typeof KATEGORIEN)[]).map((k) => ({ k, r: rows.filter((r) => r.kategorie === k) })).concat([{ k: "grundlagen" as const, r: rows.filter((r) => !(r.kategorie in KATEGORIEN)) }])
+      .filter((g) => g.r.length).map((g) => `<section><h2>${esc(KATEGORIEN[g.k].label)}</h2><ul>${g.r.map((r) => `<li><a href="/ratgeber/${esc(r.slug)}">${esc(r.titel)}</a><p>${esc(r.teaser)}</p></li>`).join("")}</ul></section>`).join("");
+    const inhalt = `<main><article><h1>Ratgeber: Bonität verstehen – SCHUFA, KSV, CRIF</h1><p>Welche Einträge angreifbar sind, wie die kostenlose Auskunft funktioniert, was trotz Eintrag realistisch ist – geprüft, ehrlich, ohne Versprechen. Für Deutschland, Österreich und die Schweiz.</p>${liste}${pfeilerLinks()}</article></main>`;
     const ld = [
       // E-530 A12 (25.11.2026): ohne subOrganization — der Knoten #fiaon-global steht auf Privat-Seiten nicht (Verweis ins Leere);
       // der WebSite-Knoten steht wie auf jeder vorgerenderten Seite.
@@ -72,7 +75,11 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
   const krume2 = business ? { name: "Wissen", pfad: "/business/wissen" } : { name: "Ratgeber", pfad: "/ratgeber" };
   const body = markdownZuHtml(a.inhalt);
   const faqHtml = faq.length ? `<section><h2>Häufige Fragen</h2>${faq.map((f: any) => `<h3>${esc(f.frage)}</h3><p>${esc(f.antwort)}</p>`).join("")}</section>` : "";
-  const inhalt = `<main><article><p><a href="${krume1.pfad}">${krume1.name}</a> › <a href="${krume2.pfad}">${krume2.name}</a> › ${esc(kat)}</p><h1>${esc(a.titel)}</h1>${a.untertitel ? `<p>${esc(a.untertitel)}</p>` : ""}<p>Von ${esc(AUTORIN.name)}, ${esc(AUTORIN.rolle)} · ${new Date(a.published_at || a.updated_at).toLocaleDateString("de-DE")} · ${a.lesezeit} Min. Lesezeit</p>${body}${faqHtml}${pfeilerLinks(a.kategorie)}</article></main>`;
+  // E-700: die passenden Nachbarn aus dem Link-Netz (dieselben zeigt die Seite unter „Weiterlesen“), dazu der Stand, wenn der Beitrag später geändert wurde.
+  const nachbarn = business ? [] : await nachbarnVon(a.slug);
+  const tag = (d: any) => new Date(d).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" });
+  const stand = a.published_at && tag(a.updated_at) !== tag(a.published_at) ? ` · Aktualisiert am ${tag(a.updated_at)}` : "";
+  const inhalt = `<main><article><p><a href="${krume1.pfad}">${krume1.name}</a> › <a href="${krume2.pfad}">${krume2.name}</a> › ${esc(kat)}</p><h1>${esc(a.titel)}</h1>${a.untertitel ? `<p>${esc(a.untertitel)}</p>` : ""}<p>Von ${esc(AUTORIN.name)}, ${esc(AUTORIN.rolle)} · ${tag(a.published_at || a.updated_at)}${stand} · ${a.lesezeit} Min. Lesezeit</p>${body}${faqHtml}${ratgeberKastenHtml("Passende Ratgeber", nachbarn)}${pfeilerLinks(a.kategorie)}</article></main>`;
   const ld = [
     // E-530 A12: wie oben — ohne Verweis auf #fiaon-global, den es auf dieser Seite nicht gibt; der WebSite-Knoten auf jeder Seite.
     organisationLd(undefined, { globalKnoten: false }), websiteLd(),
@@ -86,8 +93,14 @@ export async function ratgeberSeitenHtml(slug: string | null): Promise<string | 
   // vorher erbten sie das Bonitäts-Bild aus index.html, auch wenn man sie auf LinkedIn teilte.
   // E-631 (23.12.2026): Jeder Artikel trägt ein Bild mit seiner eigenen Überschrift; ein von Hand gebautes Business-Bild geht vor.
   const bild = (business ? ogBusinessBild(ogArtikelSchluessel(a.slug), String(a.titel)) : null) ?? { url: bildFuerSeite(url, a.titel, { global: business }), alt: String(a.titel) };
-  return kopfEinsetzen(html, { titel: ratgeberTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld, og: { type: "article" }, bild: bild.url, bildAlt: bild.alt })
-    .replace('<div id="root"></div>', `<div id="root"><div class="vorab">${seoRahmen().kopf}${inhalt}${seoRahmen().fuss}</div></div>`);
+  const fertig = kopfEinsetzen(html, { titel: ratgeberTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld,
+    og: { type: "article", erschienen: new Date(a.published_at || a.updated_at).toISOString(), geaendert: new Date(a.updated_at).toISOString() }, bild: bild.url, bildAlt: bild.alt });
+  // E-700: Die Artikeldaten reisen wie bei den Business-Beiträgen (E-530) im HTML mit, außerhalb von #root. Ohne sie zeigte die Seite beim Start
+  // „Der Text wird geladen …“, bis /api/ antwortet — Google sah im November auf vier Beiträgen nur das und hielt sie für Duplikate.
+  const daten = JSON.stringify({ ok: true, artikel: artikelOeffentlich(zeile(a)), weitere: nachbarn.map((n) => ({ slug: n.slug, titel: n.titel, teaser: n.teaser, kategorie: n.kategorie, land: n.land, lesezeit: n.lesezeit, veroeffentlichtAm: n.erschienen })) })
+    .replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  return fertig.replace("</body>", () => `<script type="application/json" id="fiaon-ratgeber-daten">${daten}</script></body>`)
+    .replace('<div id="root"></div>', () => `<div id="root"><div class="vorab">${seoRahmen().kopf}${inhalt}${seoRahmen().fuss}</div></div>`);
 }
 
 // ── Weiterlesen: von jedem Artikel zu den Pfeilern und Werkzeugen ────────────

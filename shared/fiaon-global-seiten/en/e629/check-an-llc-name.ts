@@ -178,7 +178,7 @@ export const SEITE: GlobalSeite = {
     { f: "Do I need a DBA for my LLC?", a: "Only if the LLC trades under a name other than its registered one. Florida then requires registration of a fictitious name for $50. In Delaware, the trade name is registered with the Division of Revenue for $25. In Wyoming, registration is voluntary. If you work under the full name of the LLC, you do not need a DBA." },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/delaware", "/en/business/florida", "/en/business/wyoming", "/en/business/knowledge/llc-vs-corporation"],
+  weiter: ["/en/business/delaware", "/en/business/florida", "/en/business/wyoming", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/us-company-registers"],
   quellen: [
     QUELLEN.deGesetz,
     QUELLEN_STAATEN_EN.delaware[0],

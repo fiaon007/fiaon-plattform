@@ -114,6 +114,7 @@ export const WISSEN_EN: GlobalSeite[] = [
           { pfad: "/en/business/knowledge/checking-providers", tag: "Providers" },
           { pfad: "/en/business/knowledge/us-market-entry", tag: "Market entry" },
           { pfad: "/en/business/knowledge/us-market-entry-costs", tag: "Budget" },
+          { pfad: "/en/business/knowledge/open-a-business-in-the-us", tag: "Shop and office" },
           { pfad: "/en/business/knowledge/us-llc-disadvantages", tag: "Trade-offs" },
           { pfad: "/en/business/knowledge/check-an-llc-name", tag: "Name" },
           { pfad: "/en/business/knowledge/operating-agreement", tag: "Agreement" },
@@ -185,6 +186,7 @@ export const WISSEN_EN: GlobalSeite[] = [
           { pfad: "/en/business/tools", tag: "Overview" },
           { pfad: "/en/business/knowledge/us-state-fees-deadlines-2027", tag: "Data" },
           { pfad: "/en/business/knowledge/us-state-changes-2027", tag: "New in 2027" },
+          { pfad: "/en/business/knowledge/us-company-registers", tag: "Company search" },
         ],
       },
       CHECKLISTE_GRUENDUNG_EN,
@@ -449,7 +451,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       {
         typ: "text", id: "struktur", h2: "The usual structure: GmbH and LLC",
         absaetze: [
-          "Anyone who runs a business in Germany and is building business in the US generally forms an LLC under the GmbH. The GmbH is the shareholder. The LLC enters into contracts in the US, holds the US account and builds a payment record there.",
+          "Anyone who runs a business in Germany and wants to set up a company in the USA generally forms an LLC under the GmbH. The GmbH is the shareholder. The LLC enters into contracts in the US, holds the US account and builds a payment record there.",
           "This keeps the liability and the figures of the US business separate. For tax purposes, what matters is where the LLC is managed and how the tax office classifies it. These questions belong with a tax adviser before formation. If a GmbH owns a Florida LLC, the GmbH also files its own tax return in Florida.",
         ],
       },

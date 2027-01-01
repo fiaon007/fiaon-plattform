@@ -13,13 +13,13 @@ const de = {
   artLabel: "Art des Eintrags",
   arten: [
     { wert: "erledigt", label: "Erledigte (bezahlte) Forderung", datumLabel: "Datum der Erledigung" },
-    { wert: "hundert", label: "Forderung, binnen 100 Tagen nach Meldung bezahlt", datumLabel: "Datum der Meldung" },
+    { wert: "hundert", label: "Forderung, binnen 100 Tagen nach Meldung bezahlt", datumLabel: "Datum der Zahlung" },
     { wert: "restschuld", label: "Restschuldbefreiung nach Insolvenz", datumLabel: "Datum der Erteilung" },
     { wert: "anfrage", label: "Kreditanfrage", datumLabel: "Datum der Anfrage" },
     { wert: "vertrag", label: "Girokonto / Kreditkarte (Vertragsdaten)", datumLabel: "Datum der Kündigung" },
     { wert: "offen", label: "Offene, unbezahlte Forderung", datumLabel: "Datum der Meldung" },
   ],
-  offenSatz: "Für offene, unbezahlte Forderungen läuft KEINE Löschfrist — sie beginnt erst mit der Erledigung. Der schnellste Weg zur Frist ist die Zahlung (bei Ausgleich binnen 100 Tagen nach Meldung gilt die verkürzte 18-Monats-Frist).",
+  offenSatz: "Offene, unbezahlte Forderungen bleiben drei Jahre ab der Meldung gespeichert. Jede neue Meldung des Gläubigers startet diese Frist neu, deshalb steht so ein Eintrag oft viel länger. Der schnellste Weg hinaus ist die Zahlung: Binnen 100 Tagen nach der Meldung bezahlt, gilt die kurze Frist von 18 Monaten.",
   vertragSatz: "Vertragsdaten zu Girokonto und Kreditkarte werden mit der Beendigung des Vertrags gelöscht — hier gibt es keine Nachlauffrist. Steht ein beendetes Konto noch drin, ist das ein Berichtigungsfall.",
   vorbeiSatz: (datum: string) => `Die Speicherfrist wäre demnach am ${datum} abgelaufen — der Eintrag dürfte heute nicht mehr in Ihrer Auskunft stehen. Steht er noch, ist das ein klarer Löschgrund.`,
   bisSatz: (datum: string, monate: number) => `Gespeichert bis voraussichtlich ${datum} (${monate} Monate ab dem gewählten Datum).`,
@@ -27,9 +27,9 @@ const de = {
   fristenTitel: "Alle Speicherfristen je Eintragsart", fristenLead: "Stand der Verhaltensregeln 2024 — taggenau gerechnet, nicht mehr zum Jahresende.",
   fristenKopf: ["Eintrag", "Frist", "läuft ab"],
   fristen: [
-    ["Erledigte Forderung", "3 Jahre", "Erledigung"], ["Erledigt binnen 100 Tagen nach Meldung", "18 Monate", "Meldung"], ["Restschuldbefreiung", "6 Monate", "Erteilung"],
+    ["Erledigte Forderung", "3 Jahre", "Erledigung"], ["Erledigt binnen 100 Tagen nach Meldung", "18 Monate", "Zahlung"], ["Restschuldbefreiung", "6 Monate", "Erteilung"],
     ["Kreditanfrage", "12 Monate (10 Tage sichtbar für andere)", "Anfrage"], ["Konditionsanfrage", "12 Monate, nur für Sie sichtbar — scorefrei", "Anfrage"],
-    ["Girokonto, Kreditkarte (Vertragsdaten)", "bei Beendigung", "Kündigung"], ["Offene, nicht bestrittene Forderung", "keine — Frist beginnt erst mit Erledigung", "—"],
+    ["Girokonto, Kreditkarte (Vertragsdaten)", "bei Beendigung", "Kündigung"], ["Offene, nicht bestrittene Forderung", "3 Jahre, jede neue Meldung startet neu", "Meldung"],
   ] as string[][],
   unterschiedTitel: "Berechtigt oder unberechtigt — der Unterschied entscheidet", unterschiedLead: "Die Frist ist nur ein Löschgrund von dreien.",
   unterschied: [
@@ -48,7 +48,7 @@ const de = {
   fragen: [
     { f: "Verschwindet ein SCHUFA-Eintrag automatisch nach der Frist?", a: "Er sollte — die Auskunfteien löschen nach ihren Verhaltensregeln taggenau. In der Praxis bleiben verfristete Einträge trotzdem immer wieder stehen: nach Systemumstellungen, bei nie nachgetragenen Erledigungen, bei Doppelmeldungen. Deshalb lohnt der Abgleich der eigenen Datenkopie gegen die Fristen — eine überschrittene Frist ist der klarste Löschgrund überhaupt." },
     { f: "Ist Verjährung dasselbe wie die Löschfrist?", a: "Nein, und diese Verwechslung kostet bares Geld: Die VERJÄHRUNG betrifft die Forderung selbst (meist drei Jahre zum Jahresende) — danach müssen Sie nicht mehr zahlen, wenn Sie sich darauf berufen. Die SPEICHERFRIST betrifft den Eintrag bei der Auskunftei und läuft unabhängig davon. Eine verjährte Forderung kann noch eingetragen sein — und eine bezahlte Forderung bleibt trotz Zahlung bis zu drei Jahre sichtbar." },
-    { f: "Wann genau greift die 18-Monats-Regel?", a: "Wenn die gemeldete Forderung innerhalb von 100 Tagen nach der Meldung vollständig bezahlt wird und sonst keine weiteren Negativmerkmale bestehen. Dann verkürzt sich die Speicherfrist von drei Jahren auf 18 Monate. Die Regel gilt seit 2024 und wird taggenau gerechnet." },
+    { f: "Wann genau greift die 18-Monats-Regel?", a: "Wenn die gemeldete Forderung innerhalb von 100 Tagen nach der Meldung vollständig bezahlt wird und sonst keine weiteren Negativmerkmale bestehen. Dann verkürzt sich die Speicherfrist von drei Jahren auf 18 Monate. Gerechnet wird ab dem Tag der Zahlung. Die Regel gilt seit dem 1. Januar 2025, auch für ältere Einträge." },
     { f: "Kann ich eine vorzeitige Löschung erreichen?", a: "Bei zulässig gemeldeten, inhaltlich richtigen Einträgen vor Fristablauf grundsätzlich nicht — Anbieter, die das pauschal versprechen, arbeiten unseriös. Angreifbar sind Einträge, die ohne die Voraussetzungen des § 37a BDSG gemeldet wurden, inhaltlich falsch sind oder deren Frist bereits abgelaufen ist. Das ist häufiger, als viele denken." },
     { f: "Zählt die Frist ab Rechnung, Mahnung oder Zahlung?", a: "Bei erledigten Forderungen zählt die Frist ab dem Datum der ERLEDIGUNG (Zahlung), nicht ab Rechnung oder Meldung. Bei Kreditanfragen ab dem Tag der Anfrage, bei der Restschuldbefreiung ab der Erteilung. Genau deshalb fragt der Checker oben nach dem passenden Datum je Eintragsart." },
     { f: "Gilt das auch in Österreich und der Schweiz?", a: "Die Grundrechte (Auskunft, Berichtigung, Löschung) sind vergleichbar — die DSGVO gilt in Österreich unmittelbar, die Schweiz hat das revidierte DSG. Die konkreten Speicherpraktiken von KSV und CRIF unterscheiden sich im Detail. FIAON prüft alle drei Häuser; die Länderseiten für Österreich und die Schweiz erklären die Unterschiede." },
@@ -69,13 +69,13 @@ const en: typeof de = {
   artLabel: "Type of entry",
   arten: [
     { wert: "erledigt", label: "Settled (paid) claim", datumLabel: "Date of settlement" },
-    { wert: "hundert", label: "Claim paid within 100 days of the report", datumLabel: "Date of the report" },
+    { wert: "hundert", label: "Claim paid within 100 days of the report", datumLabel: "Date of payment" },
     { wert: "restschuld", label: "Discharge of residual debt after insolvency", datumLabel: "Date granted" },
     { wert: "anfrage", label: "Credit enquiry", datumLabel: "Date of the enquiry" },
     { wert: "vertrag", label: "Current account / credit card (contract data)", datumLabel: "Date of termination" },
     { wert: "offen", label: "Open, unpaid claim", datumLabel: "Date of the report" },
   ],
-  offenSatz: "For open, unpaid claims NO deletion period runs — it only begins with settlement. The fastest route to a deadline is payment (if settled within 100 days of the report, the shortened 18-month period applies).",
+  offenSatz: "Open, unpaid claims stay stored for three years from the report. Every new report by the creditor restarts that period, so such an entry often stays much longer. The fastest way out is payment: if you pay within 100 days of the report, the short period of 18 months applies.",
   vertragSatz: "Contract data for current accounts and credit cards is deleted when the contract ends — there is no run-on period here. If a closed account is still shown, that is a case for rectification.",
   vorbeiSatz: (datum: string) => `The storage period would therefore have expired on ${datum} — the entry should no longer be in your report today. If it is still there, that is a clear ground for deletion.`,
   bisSatz: (datum: string, monate: number) => `Stored until approximately ${datum} (${monate} months from the chosen date).`,
@@ -83,9 +83,9 @@ const en: typeof de = {
   fristenTitel: "All storage periods per entry type", fristenLead: "As per the 2024 code of conduct — calculated to the day, no longer to the end of the year.",
   fristenKopf: ["Entry", "Period", "runs from"],
   fristen: [
-    ["Settled claim", "3 years", "settlement"], ["Settled within 100 days of the report", "18 months", "report"], ["Discharge of residual debt", "6 months", "grant"],
+    ["Settled claim", "3 years", "settlement"], ["Settled within 100 days of the report", "18 months", "payment"], ["Discharge of residual debt", "6 months", "grant"],
     ["Credit enquiry", "12 months (visible to others for 10 days)", "enquiry"], ["Rate enquiry", "12 months, visible only to you — score-neutral", "enquiry"],
-    ["Current account, credit card (contract data)", "on termination", "termination"], ["Open, undisputed claim", "none — the period only begins with settlement", "—"],
+    ["Current account, credit card (contract data)", "on termination", "termination"], ["Open, undisputed claim", "3 years, every new report restarts it", "report"],
   ],
   unterschiedTitel: "Justified or unjustified — the difference decides", unterschiedLead: "The deadline is only one of three grounds for deletion.",
   unterschied: [
@@ -104,7 +104,7 @@ const en: typeof de = {
   fragen: [
     { f: "Does a SCHUFA entry disappear automatically after the deadline?", a: "It should — the credit bureaus delete to the day under their code of conduct. In practice expired entries nevertheless keep remaining: after system changes, with settlements never recorded, with duplicate reports. That is why comparing your own data copy against the deadlines is worthwhile — an exceeded deadline is the clearest ground for deletion of all." },
     { f: "Is limitation the same as the deletion period?", a: "No, and this confusion costs hard cash: LIMITATION concerns the claim itself (usually three years to the end of the year) — after that you no longer have to pay if you rely on it. The STORAGE PERIOD concerns the entry at the credit bureau and runs independently. A time-barred claim can still be on file — and a paid claim remains visible for up to three years despite payment." },
-    { f: "When exactly does the 18-month rule apply?", a: "When the reported claim is paid in full within 100 days of the report and no other negative features exist. Then the storage period shortens from three years to 18 months. The rule has applied since 2024 and is calculated to the day." },
+    { f: "When exactly does the 18-month rule apply?", a: "When the reported claim is paid in full within 100 days of the report and no other negative features exist. Then the storage period shortens from three years to 18 months. The period runs from the day of payment. The rule has applied since 1 January 2025, also to older entries." },
     { f: "Can I achieve an early deletion?", a: "For lawfully reported, factually correct entries before the deadline expires, generally not — providers who promise that across the board are not serious. Entries can be challenged if they were reported without the requirements of Section 37a BDSG, are factually wrong or their period has already expired. That is more common than many think." },
     { f: "Does the period run from the invoice, the reminder or the payment?", a: "For settled claims the period runs from the date of SETTLEMENT (payment), not from the invoice or the report. For credit enquiries from the day of the enquiry, for the discharge of residual debt from the day it was granted. That is exactly why the checker above asks for the appropriate date per entry type." },
     { f: "Does this also apply in Austria and Switzerland?", a: "The basic rights (access, rectification, erasure) are comparable — the GDPR applies directly in Austria, Switzerland has the revised DSG. The specific storage practices of KSV and CRIF differ in detail. FIAON checks all three bureaus; the country pages for Austria and Switzerland explain the differences." },

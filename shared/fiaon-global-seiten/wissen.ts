@@ -109,6 +109,7 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/wissen/anbieter-pruefen", tag: "Anbieter" },
           { pfad: "/business/wissen/markteintritt-usa", tag: "Markteintritt" },
           { pfad: "/business/wissen/markteintritt-usa-kosten", tag: "Budget" },
+          { pfad: "/business/wissen/geschaeft-in-den-usa-eroeffnen", tag: "Laden und Büro" },
           { pfad: "/business/wissen/nachteile-us-llc", tag: "Abwägung" },
           { pfad: "/business/wissen/llc-name-pruefen", tag: "Name" },
           { pfad: "/business/wissen/operating-agreement", tag: "Vertrag" },
@@ -180,6 +181,7 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/werkzeuge", tag: "Übersicht" },
           { pfad: "/business/wissen/us-gebuehren-fristen-2027", tag: "Daten" },
           { pfad: "/business/wissen/us-bundesstaaten-2027", tag: "Neu 2027" },
+          { pfad: "/business/wissen/handelsregister-usa", tag: "Firmensuche" },
         ],
       },
       CHECKLISTE_GRUENDUNG,
@@ -435,7 +437,7 @@ export const WISSEN: GlobalSeite[] = [
       {
         typ: "text", id: "struktur", h2: "Die übliche Struktur: GmbH und LLC",
         absaetze: [
-          "Wer in Deutschland ein Unternehmen führt und in den USA Geschäft aufbaut, gründet in der Regel eine LLC unter der GmbH. Die GmbH ist Gesellschafterin. Die LLC schließt Verträge in den USA, führt das US-Konto und baut dort eine Zahlungshistorie auf.",
+          "Wer in Deutschland ein Unternehmen führt und eine Firma in den USA gründen will, gründet in der Regel eine LLC unter der GmbH. Die GmbH ist Gesellschafterin. Die LLC schließt Verträge in den USA, führt das US-Konto und baut dort eine Zahlungshistorie auf.",
           "So bleiben Haftung und Zahlen des US-Geschäfts getrennt. Steuerlich kommt es darauf an, wo die LLC geführt wird und wie das Finanzamt sie einordnet. Diese Fragen gehören vor der Gründung zu einem Steuerberater. Gehört eine Florida-LLC einer GmbH, gibt die GmbH in Florida zudem eine eigene Steuererklärung ab.",
         ],
       },

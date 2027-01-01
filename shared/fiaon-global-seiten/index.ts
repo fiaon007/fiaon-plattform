@@ -5,6 +5,7 @@
 import type { GlobalBlock, GlobalSeite, VerzeichnisEintrag } from "./typen";
 import { GLOBAL_SEITE_WORTE, alsVerweis, eintragSicht, normPfad } from "./kern";
 import { globalEnPfad } from "../fiaon-global-pfade";
+import { zellenKlartext } from "../fiaon-zellen-link";
 import { LEISTUNGEN } from "./leistungen";
 import { PREISE_UND_ABLAUF } from "./preise";
 import { KOSTEN } from "./kosten";
@@ -22,6 +23,8 @@ import { WISSEN_E629_EN } from "./en/wissen-e629";
 // 01.01.2027 (E-698): vier Ratgeber zum neuen Jahr (FG · 75 bis FG · 78).
 import { WISSEN_E698 } from "./wissen-e698";
 import { WISSEN_E698_EN } from "./en/wissen-e698";
+import { WISSEN_E700 } from "./wissen-e700";
+import { WISSEN_E700_EN } from "./en/wissen-e700";
 // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 57 bis FG · 66; FG · 54–56 sind die Vertrauens-Seiten aus E-532).
 import { WISSEN_E530 } from "./wissen-e530";
 // 25.11.2026 (E-530 Korb A2, A8): Übersicht aller Werkzeuge (FG · 67) und die Datenseite Gebühren und Fristen 2027 (FG · 68).
@@ -58,7 +61,7 @@ import { PRIVAT_SEITE_EN } from "./en/privat";
 export * from "./typen";
 
 /** Alle Unterseiten ohne die Fragen-Seite (die sammelt aus allen anderen). */
-const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, staatenUebersicht("de"), ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E530, ...E530_A2_WERKZEUGE, ...WISSEN_E629, ...WISSEN_E698, PARTNER_SEITE, ...VERTRAUEN_E532];
+const OHNE_FRAGEN: GlobalSeite[] = [...LEISTUNGEN, WAS_IST_FIAON_GLOBAL_SEITE, ...KOSTEN, ...PREISE_UND_ABLAUF, ...ZIELGRUPPEN, AUS_OESTERREICH_SEITE, PRIVAT_SEITE, staatenUebersicht("de"), ...STAATEN, ...WISSEN, ...WISSEN_GRUENDUNG, ...WISSEN_KONTO_KARTEN, ...WISSEN_FINANZIERUNG, ...WISSEN_E439, ...WISSEN_E530, ...E530_A2_WERKZEUGE, ...WISSEN_E629, ...WISSEN_E698, ...WISSEN_E700, PARTNER_SEITE, ...VERTRAUEN_E532];
 
 /**
  * E-635 (23.12.2026): Drei Adressen zeigen jetzt die neuen Leistungsseiten der Unternehmensberatung (shared/fiaon-felder, Art „feld“):
@@ -75,7 +78,7 @@ export { LANDINGPAGES, globalLandingpage };
  * deutsche. GLOBAL_SEITEN bleibt deutsch: die deutsche Wortwand, das Menü, der Firmen-Radar und die
  * deutsche Fragen-Seite lesen es. Nur die Adresssuche (globalSeite) und der Server kennen beide.
  */
-const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, staatenUebersicht("en"), ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, ...WISSEN_E530_EN, ...E530_A2_WERKZEUGE_EN, ...WISSEN_E629_EN, ...WISSEN_E698_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
+const OHNE_FRAGEN_EN: GlobalSeite[] = [...LEISTUNGEN_EN, WAS_IST_FIAON_GLOBAL_SEITE_EN, ...KOSTEN_EN, ...PREISE_UND_ABLAUF_EN, ...ZIELGRUPPEN_EN, AUS_OESTERREICH_SEITE_EN, PRIVAT_SEITE_EN, staatenUebersicht("en"), ...STAATEN_EN, ...WISSEN_EN, ...WISSEN_GRUENDUNG_EN, ...WISSEN_KONTO_KARTEN_EN, ...WISSEN_FINANZIERUNG_EN, ...WISSEN_E439_EN, ...WISSEN_E530_EN, ...E530_A2_WERKZEUGE_EN, ...WISSEN_E629_EN, ...WISSEN_E698_EN, ...WISSEN_E700_EN, PARTNER_SEITE_EN, ...VERTRAUEN_E532_EN]
   .filter((s): s is GlobalSeite => !!s);
 export const GLOBAL_SEITEN_EN: GlobalSeite[] = OHNE_FRAGEN_EN.length ? [...OHNE_FRAGEN_EN.filter((s) => !FELD_ERSETZT_EN.includes(s.pfad)), fragenSeiteEn(OHNE_FRAGEN_EN)] : [];
 
@@ -125,7 +128,7 @@ export function blockAlsText(b: GlobalBlock, seitenTitel: (pfad: string) => stri
     case "etappen": return { h2: b.h2, text: b.lead ?? "", punkte: b.etappen.map((e, i) => `${i + 1}. ${e.titel}${e.dauer ? ` (${e.dauer})` : ""}: ${e.text}`) };
     case "rollen": return { h2: b.h2, text: b.lead ?? "", punkte: [`${rFiaon}: ${b.fiaon.join("; ")}`, `${rPartner}: ${b.partner.join("; ")}`, `${rSie}: ${b.sie.join("; ")}`] };
     // E-439: die Tabelle bleibt eine Tabelle (punkte für Leser ohne Tabellen, z. B. llms.txt).
-    case "tabelle": return { h2: b.h2, text: (b.lead ?? "").trim(), punkte: b.zeilen.map((z) => z.map((zelle, i) => (b.kopf[i] ? `${b.kopf[i]}: ${zelle}` : zelle)).join(" · ")), tabelle: { kopf: b.kopf, zeilen: b.zeilen, fuss: b.fuss } };
+    case "tabelle": return { h2: b.h2, text: (b.lead ?? "").trim(), punkte: b.zeilen.map((z) => z.map((zelle, i) => (b.kopf[i] ? `${b.kopf[i]}: ${zellenKlartext(zelle)}` : zellenKlartext(zelle))).join(" · ")), tabelle: { kopf: b.kopf, zeilen: b.zeilen, fuss: b.fuss } };
     case "karten": return { h2: b.h2, text: b.lead ?? "", punkte: b.karten.map((k) => `${k.tag ? `${k.tag} — ` : ""}${k.titel}: ${k.text}`), ...(b.karten.some((k) => k.pfad) ? { links: b.karten.filter((k) => k.pfad).map((k) => ({ pfad: k.pfad!, text: k.titel })) } : {}) };
     case "hinweis": return { h2: b.h2, text: b.lead ?? "", punkte: b.punkte };
     case "fragen": return { h2: b.h2, text: b.lead ?? "", punkte: b.fragen.map((f) => `${f.f} ${f.a}`) };

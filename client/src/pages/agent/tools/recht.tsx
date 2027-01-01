@@ -115,7 +115,7 @@ function Satz({ text, grundlage }: { text: string; grundlage: string }) {
 type ArtE = "erledigt" | "offen" | "titel" | "rsb" | "anfrage" | "konto";
 const ARTEN: { wert: ArtE; label: string; hinweis: string }[] = [
   { wert: "erledigt", label: "Erledigte Forderung (bezahlt)", hinweis: "Eintrag trägt einen Erledigungsvermerk." },
-  { wert: "offen", label: "Offene Forderung", hinweis: "Ohne Erledigung läuft keine Löschfrist." },
+  { wert: "offen", label: "Offene Forderung", hinweis: "Drei Jahre ab der Meldung, jede neue Meldung startet neu." },
   { wert: "titel", label: "Titulierte Forderung", hinweis: "Mahn- oder Vollstreckungsbescheid." },
   { wert: "rsb", label: "Restschuldbefreiung", hinweis: "Seit März 2023 nur noch sechs Monate." },
   { wert: "anfrage", label: "Kreditanfrage", hinweis: "Keine Negativinformation, aber gespeichert." },
@@ -134,11 +134,11 @@ function Loeschfrist() {
   const e = useMemo(() => {
     if (!art) return null;
     const ed = parse(erledigt), m = parse(gemeldet);
-    if (art === "offen") return { marke: "Keine Frist", farbe: "#b45309", titel: "Keine Löschfrist – der Eintrag bleibt, bis die Forderung erledigt oder die Meldung unzulässig ist.", regel: "Offene Forderungen werden erst nach Erledigung gelöscht (drei Jahre taggenau nach Erledigung). Zuerst prüfen, ob die Meldung zulässig war: mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen vor der Meldung, vorher ein Hinweis auf die Auskunftei, Forderung nicht bestritten (§ 37a Abs. 3 BDSG).", satz: "Solange die Forderung offen ist, läuft keine Löschfrist. Zwei Wege: Wir prüfen, ob die Meldung überhaupt zulässig war – oder Sie begleichen die Forderung innerhalb von 100 Tagen nach der Meldung, dann gilt die kurze Frist von 18 Monaten.", datum: null as Date | null };
+    if (art === "offen") return { marke: "3 Jahre ab Meldung", farbe: "#b45309", titel: "Drei Jahre ab der Meldung, und jede neue Meldung startet die Frist neu.", regel: "Solange der Gläubiger den Stand immer wieder meldet, bleibt eine offene Forderung stehen. Nach der Zahlung sind es noch drei Jahre, bei schneller Zahlung 18 Monate. Zuerst prüfen, ob die Meldung zulässig war: mindestens zwei schriftliche Mahnungen, die erste mindestens vier Wochen vor der Meldung, vorher ein Hinweis auf die Auskunftei, Forderung nicht bestritten (§ 37a Abs. 3 BDSG).", satz: "Solange die Forderung offen ist und der Gläubiger sie weiter meldet, bleibt der Eintrag stehen. Zwei Wege: Wir prüfen, ob die Meldung überhaupt zulässig war – oder Sie begleichen die Forderung innerhalb von 100 Tagen nach der Meldung, dann gilt die kurze Frist von 18 Monaten.", datum: null as Date | null };
     if (art === "anfrage") {
       if (!ed) return null;
       const d = plusMonate(ed, 12);
-      return { marke: "12 Monate", farbe: "#1d4ed8", titel: `Löschung am ${fmt(d)}`, regel: "Kreditanfragen werden zwölf Monate gespeichert und sind nur zehn Tage für andere Vertragspartner sichtbar. Sie wirken nicht wie ein Negativmerkmal; viele Anfragen in kurzer Zeit können den Score aber drücken. Konditionsanfragen sind neutral.", satz: `Ihre Kreditanfrage wird am ${fmt(d)} gelöscht. Sie ist kein Negativmerkmal und für andere nur zehn Tage sichtbar. Verlangen Sie bei Vergleichen künftig ausdrücklich eine Konditionsanfrage – die ist neutral.`, datum: d };
+      return { marke: "12 Monate", farbe: "#1d4ed8", titel: `Löschung am ${fmt(d)}`, regel: "Kreditanfragen werden zwölf Monate gespeichert und sind nur zehn Tage für andere Vertragspartner sichtbar. Im SCHUFA-Score seit März 2026 zählen sie nicht mehr. Anfragen für Girokonten und Kreditkarten zählen dagegen mit. Konditionsanfragen sieht nur der Kunde selbst.", satz: `Ihre Kreditanfrage wird am ${fmt(d)} gelöscht. Sie ist kein Negativmerkmal und für andere nur zehn Tage sichtbar. Verlangen Sie bei Vergleichen künftig ausdrücklich eine Konditionsanfrage, die sehen andere Banken nicht.`, datum: d };
     }
     if (art === "rsb") {
       if (!ed) return null;

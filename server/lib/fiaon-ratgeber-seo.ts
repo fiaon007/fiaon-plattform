@@ -28,6 +28,7 @@ import { SEO_SEITEN } from "@shared/fiaon-seo-seiten";
 import { globalSeite } from "@shared/fiaon-global-seiten/alle";
 import { gruenderVerweis } from "@shared/fiaon-gruender";
 import { ensureRatgeberTabelle, zeile, artikelOeffentlich } from "./fiaon-ratgeber-redaktion";
+import { RATGEBER_UMZUG, ratgeberUmzugsziel } from "./fiaon-ratgeber-neufassungen";
 
 // Titel für die Trefferliste: höchstens 60 Zeichen. Der Report vom 02.09.
 // fand 20 Artikel „zu lang" — jeder trug „· FIAON Ratgeber" (17 Zeichen)
@@ -134,6 +135,13 @@ export function businessTitel(roh: string): string {
   const t = String(roh ?? "").replace(/\s*[|·—-]\s*FIAON( Global| Ratgeber)?\s*$/i, "").trim();
   const mit = `${t} — FIAON Global`;
   return titelPixel(mit) <= TITEL_MAX_PX ? mit : t;
+}
+
+/** Umgezogene Privat-Beiträge (E-698): die neue Adresse, sonst null. Fragt die Tabelle nur, wenn der Slug auf der Umzugsliste steht. */
+export async function ratgeberUmzug(slug: string): Promise<string | null> {
+  if (!Object.prototype.hasOwnProperty.call(RATGEBER_UMZUG, slug)) return null;
+  await ensureRatgeberTabelle();
+  return ratgeberUmzugsziel(sqlPool, slug);
 }
 
 /** Wohin gehört ein Artikel? Business-Artikel → ihre Business-Adresse, sonst null (bleibt unter /ratgeber). */

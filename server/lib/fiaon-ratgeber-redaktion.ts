@@ -44,6 +44,7 @@
 // setzt eine Attrappe ein und ruft nie das Netz.
 // ═══════════════════════════════════════════════════════════════════════════
 import { ratgeberKorrigieren } from "./fiaon-ratgeber-korrekturen";
+import { ratgeberNeufassen } from "./fiaon-ratgeber-neufassungen";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { sqlPool } from "./db-pool";
 import { openaiFetch, kiPausiert, istKiPause, kiSchluessel, kiLesenMoeglich } from "./fiaon-ki-pause";
@@ -166,7 +167,9 @@ export async function ensureRatgeberTabelle(): Promise<void> {
   tabelleDa = true;
   // E-629 (23.12.2026): veröffentlichte Beiträge auf den heutigen Stand bringen (alte Pakete und Preise, alte Formularfassung,
   // abgelaufene Fristen) — einmal je Stand der Korrekturliste; danach Suchmaschinen und die Business-Liste auffrischen.
-  void ratgeberKorrigieren(sqlPool).then(async (neu) => {
+  // E-698 (01.01.2027): danach ganze Neufassungen mit neuer Adresse — einmal je Beitrag, die alte Adresse leitet weiter.
+  void ratgeberKorrigieren(sqlPool).then(async (korrigiert) => {
+    const neu = korrigiert.concat(await ratgeberNeufassen(sqlPool));
     if (!neu.length) return;
     await import("./fiaon-indexnow").then((m) => m.indexNowMelden(neu.map((x) => (x.bereich === "business" ? businessArtikelPfad(x.slug, x.sprache) : `/ratgeber/${x.slug}`)), "Korrektur"));
     if (neu.some((x) => x.bereich === "business")) await import("./fiaon-business-artikel-liste").then((m) => m.businessArtikelLaden());

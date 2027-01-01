@@ -106,6 +106,11 @@ export const GLOBAL_EN_PFADE: Record<string, string> = {
   "/business/wissen/operating-agreement": "/en/business/knowledge/operating-agreement",
   "/business/wissen/llc-name-pruefen": "/en/business/knowledge/check-an-llc-name",
   "/business/wissen/bestehende-llc-pruefen": "/en/business/knowledge/review-an-existing-us-llc",
+  // 01.01.2027 (E-698): vier Ratgeber zum neuen Jahr (FG · 75 bis FG · 78).
+  "/business/wissen/us-firma-fahrplan": "/en/business/knowledge/us-company-roadmap",
+  "/business/wissen/us-llc-jahresunterlagen": "/en/business/knowledge/us-llc-year-end-records",
+  "/business/wissen/e-rechnung-us-firma": "/en/business/knowledge/german-e-invoicing-us-company",
+  "/business/wissen/us-bundesstaaten-2027": "/en/business/knowledge/us-state-changes-2027",
   "/business/aus-oesterreich": "/en/business/from-austria",
   "/business/was-ist-fiaon-global": "/en/business/what-is-fiaon-global",
   // 25.11.2026 (E-530): zehn Ratgeber mit Werkzeug (FG · 57 bis FG · 66; FG · 54–56 sind die Vertrauens-Seiten aus E-532).

@@ -187,7 +187,7 @@ export const WISSEN_GRUENDUNG: GlobalSeite[] = [
       { f: "Muss eine neue LLC noch eine BOI-Meldung abgeben?", a: "Nein, wenn sie in den USA gegründet wurde. Seit dem 14. August 2026 sind US-Gesellschaften endgültig von der BOI-Meldung befreit. Meldepflichtig bleiben ausländische Gesellschaften, die sich in einem Bundesstaat registrieren." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-firmengruendung", "/business/wissen/bundesstaat-waehlen", "/business/wissen/ein-beantragen", "/business/wissen/registered-agent-adresse", "/business/bundesstaaten", "/business/wissen/llc-name-pruefen", "/business/wissen/operating-agreement"],
+    weiter: ["/business/us-firmengruendung", "/business/wissen/bundesstaat-waehlen", "/business/wissen/ein-beantragen", "/business/wissen/registered-agent-adresse", "/business/bundesstaaten", "/business/wissen/llc-name-pruefen", "/business/wissen/operating-agreement", "/business/wissen/us-firma-fahrplan"],
     quellen: [QUELLEN_STAATEN.florida[0], QUELLEN_STAATEN.delaware[0], QUELLEN_STAATEN.wyoming[0], Q.ein, Q.boiEnde, Q.caa, Q.ao138],
     prio: 0.7,
   },

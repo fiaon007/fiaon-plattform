@@ -105,6 +105,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       {
         typ: "verzeichnis", id: "gruendung", h2: "Before formation",
         eintraege: [
+          { pfad: "/en/business/knowledge/us-company-roadmap", tag: "Roadmap 2027" },
           { pfad: "/en/business/knowledge/form-a-us-llc", tag: "Guide" },
           { pfad: "/en/business/knowledge/choosing-a-state", tag: "State" },
           { pfad: "/en/business/knowledge/llc-vs-corporation", tag: "Legal form" },
@@ -155,6 +156,8 @@ export const WISSEN_EN: GlobalSeite[] = [
           { pfad: "/en/business/knowledge/form-5472", tag: "Reporting duty" },
           { pfad: "/en/business/knowledge/us-llc-german-resident", tag: "Germany" },
           { pfad: "/en/business/knowledge/us-llc-deadlines", tag: "Deadlines" },
+          { pfad: "/en/business/knowledge/us-llc-year-end-records", tag: "Year end" },
+          { pfad: "/en/business/knowledge/german-e-invoicing-us-company", tag: "E-invoicing" },
           { pfad: "/en/business/knowledge/us-llc-annual-costs", tag: "Running costs" },
           { pfad: "/en/business/knowledge/delaware-franchise-tax", tag: "Delaware" },
           { pfad: "/en/business/knowledge/boi-report", tag: "BOI" },
@@ -181,6 +184,7 @@ export const WISSEN_EN: GlobalSeite[] = [
         eintraege: [
           { pfad: "/en/business/tools", tag: "Overview" },
           { pfad: "/en/business/knowledge/us-state-fees-deadlines-2027", tag: "Data" },
+          { pfad: "/en/business/knowledge/us-state-changes-2027", tag: "New in 2027" },
         ],
       },
       CHECKLISTE_GRUENDUNG_EN,
@@ -545,7 +549,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Can I file Form 5472 electronically?", a: "No. The pro forma Form 1120 with Form 5472 goes to the IRS by fax or post." },
       { f: "What is the penalty for not filing Form 5472?", a: `The IRS can impose ${IRS_EN.strafe5472}. If the failure continues after a notice, further amounts are added.` },
     ],
-    weiter: ["/en/business/us-compliance", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/us-llc-deadlines", "/en/business/knowledge/review-an-existing-us-llc"],
+    weiter: ["/en/business/us-compliance", "/en/business/knowledge/llc-tax-returns", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/us-llc-deadlines", "/en/business/knowledge/review-an-existing-us-llc", "/en/business/knowledge/us-llc-year-end-records"],
     quellen: [QUELLEN_IRS_EN[4], QUELLEN_IRS_EN[5], QUELLE_I1120],
   },
 

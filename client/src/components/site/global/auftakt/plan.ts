@@ -214,6 +214,15 @@ const JE_PFAD: Readonly<Record<string, Eintrag>> = {
   "/business/wissen/llc-name-pruefen": { szene: sz("atlas", "dach", "usa"), ding: bahn("pruefliste") },
   /** Schritt für Schritt bis zur geprüften Urkunde (acht Stationen — für eine Treppe zu viele). */
   "/business/wissen/bestehende-llc-pruefen": { szene: sz("totale", "dach", "florida"), ding: bahn("bogen", "urkunde") },
+  // ── E-698 (01.01.2027): vier Ratgeber zum Neujahr ──
+  /** Sechs Schritte von Januar bis Dezember als Stufen. */
+  "/business/wissen/us-firma-fahrplan": { szene: sz("fahrt", "dach", "usa"), ding: bahn("treppe") },
+  /** Die fünf Schritte bis zur Abgabe, zum Abhaken. */
+  "/business/wissen/us-llc-jahresunterlagen": { szene: sz("nah", "dach", "usa"), ding: bahn("pruefliste") },
+  /** Der Weg beginnt in Deutschland: dort steht der Schreibtisch, um den es geht. */
+  "/business/wissen/e-rechnung-us-firma": { szene: sz("totale", "de", "usa"), ding: bahn("bogen") },
+  /** Die ersten vier Staaten aus der Tabelle der Seite als Glasplatten. */
+  "/business/wissen/us-bundesstaaten-2027": { szene: sz("atlas", "dach", "usa", "staaten"), ding: ({ s }) => ({ art: "ebenen", titel: tabellenSpalte(s, "gebuehren", 0).slice(0, 4) }) },
   // ── Ratgeber mit Werkzeug, Übersicht und Datenseite (E-530, 23.12.2026) — jeder Gegenstand kommt aus dem Inhalt seiner Seite ──
   /** Alle Termine eines Jahres: der Pflichtenring, diesmal in der Totale (auf /business/us-pflichten fährt die Kamera). */
   "/business/wissen/us-llc-fristen": { szene: sz("totale", "dach", "wyoming"), ding: () => ({ art: "ring", staat: "alle" }) },

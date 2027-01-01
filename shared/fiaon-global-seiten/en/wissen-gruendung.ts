@@ -190,7 +190,7 @@ export const WISSEN_GRUENDUNG_EN: GlobalSeite[] = [
       { f: "Does a new LLC still have to file a BOI report?", a: "No, if it was formed in the US. Since 14 August 2026, US companies have been definitively exempt from BOI reporting. Foreign companies that register in a state must still report." },
     ],
     paket: "global_struktur",
-    weiter: ["/en/business/us-company-formation", "/en/business/knowledge/choosing-a-state", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/registered-agent-address", "/en/business/us-states", "/en/business/knowledge/check-an-llc-name", "/en/business/knowledge/operating-agreement"],
+    weiter: ["/en/business/us-company-formation", "/en/business/knowledge/choosing-a-state", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/registered-agent-address", "/en/business/us-states", "/en/business/knowledge/check-an-llc-name", "/en/business/knowledge/operating-agreement", "/en/business/knowledge/us-company-roadmap"],
     quellen: [QUELLEN_STAATEN_EN.florida[0], QUELLEN_STAATEN_EN.delaware[0], QUELLEN_STAATEN_EN.wyoming[0], Q.ein, Q.boiEnde, Q.caa, Q.ao138],
     prio: 0.7,
   },

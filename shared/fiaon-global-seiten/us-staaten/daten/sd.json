@@ -13,8 +13,8 @@
   "usd": 55,
   "turnus": "jaehrlich",
   "name": "Annual Report",
-  "frist_de": "ab 2027 nach Wahl: Monat der Gründung oder 31. Januar",
-  "frist_en": "from 2027 by choice: month of formation or 31 January",
+  "frist_de": "nach Wahl: Monat der Gründung oder 31. Januar (seit 2027)",
+  "frist_en": "by choice: month of formation or 31 January (since 2027)",
   "verzug_de": "Verspätung kostet 55 $ zusätzlich. Fehlt der Bericht sechzig Tage nach der Frist, kann der Staat die Auflösung der LLC einleiten.",
   "verzug_en": "Filing late costs an extra $55. If the report is still missing sixty days after the deadline, the state can start to dissolve the LLC.",
   "url": "https://sdlegislature.gov/Statutes/47-34A-212"
@@ -90,14 +90,14 @@
   "de": [
    "Der Staat erhebt weder eine Körperschaftsteuer noch eine Umsatzabgabe auf Firmenebene.",
    "Der Staat erhebt keine Einkommensteuer auf Personen.",
-   "Der Annual Report kostet 55 $ im Jahr, und ab 2027 wählen Sie den Termin selbst.",
+   "Der Annual Report kostet 55 $ im Jahr, und seit 2027 wählen Sie den Termin selbst.",
    "Führen die Inhaber die LLC selbst, stehen ihre Namen weder in der Gründungsurkunde noch im Jahresbericht.",
    "Auf Maschinen, Möbel und Lagerbestand erhebt South Dakota keine Vermögensteuer."
   ],
   "en": [
    "The state levies neither a corporate income tax nor a gross receipts tax on companies.",
    "The state has no personal income tax.",
-   "The annual report costs $55 a year, and from 2027 you choose the date yourself.",
+   "The annual report costs $55 a year, and since 2027 you choose the date yourself.",
    "If the owners run the LLC themselves, their names appear neither in the articles nor in the annual report.",
    "South Dakota has no property tax on machinery, furniture or inventory."
   ]

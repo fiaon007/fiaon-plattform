@@ -194,7 +194,7 @@ export const GEBUEHREN_SEITE: GlobalSeite = {
     { f: `Darf ich die Tabelle „${TITEL_DATEN}“ verwenden?`, a: `Ja, mit Quelle: FIAON Global, „${TITEL_DATEN}“, Stand ${zitatDatum(STAND, "de")}, mit Link auf ${WERKZEUG_BASIS}${GF_PFAD.de}. Die CSV-Datei enthält dieselben Zeilen mit der Adresse jeder amtlichen Quelle.` },
   ],
   paket: "global_struktur",
-  weiter: [WERKZEUGE_UEBERSICHT.de, "/business/wissen/us-llc-fristen", "/business/wissen/delaware-franchise-tax", "/business/wissen/us-llc-laufende-kosten"],
+  weiter: [WERKZEUGE_UEBERSICHT.de, "/business/wissen/us-llc-fristen", "/business/wissen/delaware-franchise-tax", "/business/wissen/us-llc-laufende-kosten", "/business/wissen/us-bundesstaaten-2027"],
   quellen: [GF_CSV_QUELLE.de, ...gfQuellen()],
 };
 

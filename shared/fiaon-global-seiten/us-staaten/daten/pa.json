@@ -44,10 +44,10 @@
  },
  "steuer": {
   "koerperschaft": {
-   "kurz_de": "7,49 % (2027: 6,99 %)",
-   "kurz_en": "7.49% (2027: 6.99%)",
-   "de": "Lässt sich die LLC wie eine Kapitalgesellschaft besteuern, zahlt sie 2026 7,49 % und 2027 6,99 %; bis 2031 sinkt der Satz auf 4,99 %.",
-   "en": "If the LLC is taxed as a corporation, it pays 7.49% in 2026 and 6.99% in 2027; by 2031 the rate falls to 4.99%.",
+   "kurz_de": "6,99 % (2026: 7,49 %)",
+   "kurz_en": "6.99% (2026: 7.49%)",
+   "de": "Lässt sich die LLC wie eine Kapitalgesellschaft besteuern, zahlt sie für 2027 6,99 % (für 2026 waren es 7,49 %); bis 2031 sinkt der Satz auf 4,99 %.",
+   "en": "If the LLC is taxed as a corporation, it pays 6.99% for 2027 (for 2026 it was 7.49%); by 2031 the rate falls to 4.99%.",
    "url": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/corporation-taxes/corporate-net-income-tax"
   },
   "eigene": {

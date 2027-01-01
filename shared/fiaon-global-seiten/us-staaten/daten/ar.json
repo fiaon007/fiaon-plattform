@@ -44,10 +44,10 @@
  },
  "steuer": {
   "koerperschaft": {
-   "kurz_de": "1 % bis 4,3 %",
-   "kurz_en": "1% to 4.3%",
-   "de": "Der höchste Satz beginnt bei 11.000 $ Gewinn. Ab 1. Januar 2027 sinkt er auf 4,1 %.",
-   "en": "The top rate already applies above $11,000 of profit. From 1 January 2027 it falls to 4.1%.",
+   "kurz_de": "1 % bis 4,1 % (2026: 4,3 %)",
+   "kurz_en": "1% to 4.1% (2026: 4.3%)",
+   "de": "Der höchste Satz beginnt bei 11.000 $ Gewinn. Seit dem 1. Januar 2027 liegt er bei 4,1 %.",
+   "en": "The top rate already applies above $11,000 of profit. Since 1 January 2027 it has been 4.1%.",
    "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
   },
   "eigene": {
@@ -167,9 +167,9 @@
   },
   {
    "f_de": "Wie hoch ist die Einkommensteuer in Arkansas ab 2026?",
-   "a_de": "Der höchste Satz liegt seit dem 1. Januar 2026 bei 3,7 %. Das wurde im Mai 2026 beschlossen und gilt rückwirkend. Für Corporations sinkt der höchste Satz ab dem 1. Januar 2027 auf 4,1 %.",
+   "a_de": "Der höchste Satz liegt seit dem 1. Januar 2026 bei 3,7 %. Das wurde im Mai 2026 beschlossen und gilt rückwirkend. Für Corporations liegt der höchste Satz seit dem 1. Januar 2027 bei 4,1 %.",
    "f_en": "What is the Arkansas income tax rate from 2026?",
-   "a_en": "The top rate has been 3.7% since 1 January 2026. It was passed in May 2026 and applies retroactively. For corporations the top rate falls to 4.1% from 1 January 2027."
+   "a_en": "The top rate has been 3.7% since 1 January 2026. It was passed in May 2026 and applies retroactively. For corporations the top rate has been 4.1% since 1 January 2027."
   }
  ],
  "quellen": [

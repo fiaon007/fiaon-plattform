@@ -128,7 +128,8 @@ export function redaktionsThema(a: RedaktionsEintrag): RedaktionsThemen {
  */
 export const THEMEN_SEITEN: Readonly<Record<RedaktionsThema, readonly string[]>> = {
   pflichten: ["/business/us-pflichten", "/business/wissen/us-llc-fristen", "/business/wissen/form-5472", "/business/wissen/us-gebuehren-fristen-2027",
-    "/business/wissen/boi-meldung", "/business/wissen/bestehende-llc-pruefen",
+    "/business/wissen/boi-meldung", "/business/wissen/bestehende-llc-pruefen", "/business/wissen/us-llc-jahresunterlagen", "/business/wissen/us-bundesstaaten-2027",
+    "/business/wissen/e-rechnung-us-firma",
     "/business/wissen/llc-steuererklaerung", "/business/wissen/delaware-franchise-tax", "/business/wissen/w-8ben-e-formular", "/business/wissen/us-llc-steuern",
     "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/llc-retten-oder-aufloesen", "/business/wissen/us-llc-laufende-kosten", "/business/delaware",
     "/business/aus-deutschland", "/business/aus-der-schweiz", "/business/aus-oesterreich"],
@@ -140,7 +141,7 @@ export const THEMEN_SEITEN: Readonly<Record<RedaktionsThema, readonly string[]>>
     "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-funding", "/business/wissen/kreditkarten-stacking",
     "/business/wissen/us-immobilie-finanzieren", "/business/miami", "/business/bau-immobilien"],
   gruendung: ["/business/us-firmengruendung", "/business/bundesstaaten", "/business/wissen/us-llc-laufende-kosten", "/business/wissen/delaware-franchise-tax",
-    "/business/wissen/llc-gruenden", "/business/wissen/bundesstaat-waehlen", "/business/wissen/llc-name-pruefen", "/business/wissen/operating-agreement",
+    "/business/wissen/llc-gruenden", "/business/wissen/us-firma-fahrplan", "/business/wissen/bundesstaat-waehlen", "/business/wissen/llc-name-pruefen", "/business/wissen/operating-agreement",
     "/business/was-ist-fiaon-global", "/business/kosten", "/business/ablauf", "/business/vergleich", "/business/florida", "/business/delaware", "/business/wyoming",
     "/business/wissen/registered-agent-adresse", "/business/wissen/llc-oder-corporation", "/business/wissen/llc-oder-gmbh",
     "/business/wissen/anbieter-pruefen", "/business/wissen/nachteile-us-llc", "/business/privatpersonen", "/business/agenturen-software",
@@ -217,6 +218,9 @@ export const SEITEN_SCHLUESSEL: Readonly<Record<string, RegExp>> = {
   "/business/wissen/mitarbeiter-usa-entsenden": /\b[EL]-?[12]\b|[Vv]isum|\bI-129\b|[Ee]ntsend/,
   "/business/wissen/operating-agreement": /[Oo]perating [Aa]greement/,
   "/business/wissen/llc-name-pruefen": /\b[Mm]arken?\b|USPTO|[Tt]rademark|[Ff]irmenname/,
+  "/business/wissen/us-llc-jahresunterlagen": /\b(5472|7004|1099)\b|\bFrist|[Dd]eadline/,
+  "/business/wissen/us-bundesstaaten-2027": /[Aa]nnual [Rr]eport|[Jj]ahressteuer|[Ff]ranchise [Tt]ax|[Ss]tate [Tt]ax/,
+  "/business/wissen/e-rechnung-us-firma": /E-Rechnung|[Ee]-[Ii]nvoic|[Uu]msatzsteuer|\bVAT\b/,
   "/business/wissen/us-gebuehren-fristen-2027": /\bFrist|[Dd]eadline|[Aa]nnual [Rr]eport|[Jj]ahressteuer|[Ff]ranchise [Tt]ax/,
 };
 /**

@@ -100,6 +100,7 @@ export const WISSEN: GlobalSeite[] = [
       {
         typ: "verzeichnis", id: "gruendung", h2: "Vor der Gründung",
         eintraege: [
+          { pfad: "/business/wissen/us-firma-fahrplan", tag: "Fahrplan 2027" },
           { pfad: "/business/wissen/llc-gruenden", tag: "Anleitung" },
           { pfad: "/business/wissen/bundesstaat-waehlen", tag: "Bundesstaat" },
           { pfad: "/business/wissen/llc-oder-corporation", tag: "Rechtsform" },
@@ -150,6 +151,8 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/wissen/form-5472", tag: "Meldepflicht" },
           { pfad: "/business/wissen/us-llc-wohnsitz-deutschland", tag: "Deutschland" },
           { pfad: "/business/wissen/us-llc-fristen", tag: "Fristen" },
+          { pfad: "/business/wissen/us-llc-jahresunterlagen", tag: "Jahreswechsel" },
+          { pfad: "/business/wissen/e-rechnung-us-firma", tag: "E-Rechnung" },
           { pfad: "/business/wissen/us-llc-laufende-kosten", tag: "Laufende Kosten" },
           { pfad: "/business/wissen/delaware-franchise-tax", tag: "Delaware" },
           { pfad: "/business/wissen/boi-meldung", tag: "BOI" },
@@ -176,6 +179,7 @@ export const WISSEN: GlobalSeite[] = [
         eintraege: [
           { pfad: "/business/werkzeuge", tag: "Übersicht" },
           { pfad: "/business/wissen/us-gebuehren-fristen-2027", tag: "Daten" },
+          { pfad: "/business/wissen/us-bundesstaaten-2027", tag: "Neu 2027" },
         ],
       },
       CHECKLISTE_GRUENDUNG,
@@ -528,7 +532,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Kann ich Form 5472 elektronisch einreichen?", a: "Nein. Die Pro-forma-Form 1120 mit Form 5472 geht per Fax oder Post an die IRS." },
       { f: "Wie hoch ist die Strafe für eine vergessene Form 5472?", a: `Die IRS kann ${IRS.strafe5472} festsetzen. Dauert das Versäumnis nach einer Aufforderung an, kommen weitere Beträge hinzu.` },
     ],
-    weiter: ["/business/us-pflichten", "/business/wissen/llc-steuererklaerung", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-fristen", "/business/wissen/bestehende-llc-pruefen"],
+    weiter: ["/business/us-pflichten", "/business/wissen/llc-steuererklaerung", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-fristen", "/business/wissen/bestehende-llc-pruefen", "/business/wissen/us-llc-jahresunterlagen"],
     quellen: [QUELLEN_IRS[4], QUELLEN_IRS[5], QUELLE_I1120],
   },
 

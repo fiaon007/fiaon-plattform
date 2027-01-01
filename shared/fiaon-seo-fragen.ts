@@ -2537,7 +2537,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "Wie hoch dürfen Verzugszinsen sein?",
-      "a": "Fünf Prozentpunkte über dem Basiszinssatz der Bundesbank (§ 288 Abs. 1 BGB); der Basiszinssatz wird zum 1. Januar und 1. Juli festgesetzt. Im zweiten Halbjahr 2026 sind das 6,52 Prozent pro Jahr, ab 1. Januar 2027 7,02 Prozent (Basiszinssatz 2,02 Prozent). Ein höherer Zins ist nur zulässig, wenn er vertraglich vereinbart oder als konkreter Schaden nachgewiesen ist – etwa, weil der Gläubiger selbst einen teureren Kredit in Anspruch nehmen musste."
+      "a": "Fünf Prozentpunkte über dem Basiszinssatz der Bundesbank (§ 288 Abs. 1 BGB); der Basiszinssatz wird zum 1. Januar und 1. Juli festgesetzt. Seit dem 1. Januar 2027 sind das 7,02 Prozent pro Jahr (Basiszinssatz 2,02 Prozent), im zweiten Halbjahr 2026 waren es 6,52 Prozent. Ein höherer Zins ist nur zulässig, wenn er vertraglich vereinbart oder als konkreter Schaden nachgewiesen ist – etwa, weil der Gläubiger selbst einen teureren Kredit in Anspruch nehmen musste."
     },
     {
       "f": "Was tue ich mit überhöhten Gebühren?",
@@ -2559,7 +2559,7 @@ export const SEO_FRAGEN: Record<string, SeoFrage[]> = {
     },
     {
       "f": "How high may default interest be?",
-      "a": "Five percentage points above the Bundesbank base rate (Section 288(1) BGB); the base rate is set on 1 January and 1 July. In the second half of 2026 that is 6.52 per cent a year, from 1 January 2027 it is 7.02 per cent (base rate 2.02 per cent). A higher rate is permissible only if agreed in the contract or proven as specific damage – for example because the creditor itself had to take out a more expensive loan."
+      "a": "Five percentage points above the Bundesbank base rate (Section 288(1) BGB); the base rate is set on 1 January and 1 July. Since 1 January 2027 that has been 7.02 per cent a year (base rate 2.02 per cent); in the second half of 2026 it was 6.52 per cent. A higher rate is permissible only if agreed in the contract or proven as specific damage – for example because the creditor itself had to take out a more expensive loan."
     },
     {
       "f": "What do I do with excessive fees?",

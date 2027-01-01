@@ -72,7 +72,8 @@ type AbschnittArt =
   | { art: "bildband"; bild: string; alt: string; lage?: string; film?: string; satz: string; zeile?: string }
   /** Fakten Dritter, je mit Quelle. */
   | { art: "fakten"; ton: Ton; h2: string; punkte: { wert: string; label: string; quelle: string; url: string }[] }
-  | { art: "text"; ton: Ton; h2: string; absaetze: string[]; seite?: { titel: string; punkte: string[] } }
+  /** `mehr` (E-700): eine Link-Zeile unter den Absätzen, führt auf eine andere Seite des Hauses (`ziel` = Adresse in der Sprache der Seite). */
+  | { art: "text"; ton: Ton; h2: string; absaetze: string[]; seite?: { titel: string; punkte: string[] }; mehr?: { text: string; ziel: string } }
   /** Was zur Leistung gehört und was nicht — ohne Beträge (Justin, 23.12.2026: „Keine Honorare“). */
   | { art: "umfang"; h2: string; text: string; stufen?: { name: string; text: string }[]; /** „wahl“: Die Stufen sind Varianten, kein Nacheinander: Punkte statt Ziffern. */ stufenArt?: "wahl"; enthalten: string[]; nicht: string[]; /** Eigene Titel der beiden Listen, wenn sie nur für einen Teil gelten. */ listen?: [string, string] }
   | { art: "grenzen"; ton: Ton; h2: string; punkte: { titel: string; text: string }[] }
@@ -95,4 +96,6 @@ export interface FeldSeite {
   handlung?: "gespraech" | "angebot";
   /** Amtliche oder andere Quellen am Seitenende. */
   quellen?: { titel: string; url: string }[];
+  /** E-700: Tag der letzten inhaltlichen Änderung dieser einen Seite (JJJJ-MM-TT), wenn er nach FELD_STAND liegt — für Sitemap und Datenblock. */
+  geaendert?: string;
 }

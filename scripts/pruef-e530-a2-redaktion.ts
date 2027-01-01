@@ -275,7 +275,7 @@ abschnitt("A6 e · Sprachpaar (hreflang) aus schwester_slug");
   const en = businessArtikelVorab(indexHtml() ?? "", zeileVon(nach("fb-en-1")), EN, LISTE);
   const deUrl = "https://fiaon.com/business/wissen/fb-de-1"; const enUrl = "https://fiaon.com/en/business/knowledge/fb-en-1";
   for (const [h, wo] of [[de, "DE"], [en, "EN"]] as const) {
-    ok(h.includes(`<link rel="alternate" hreflang="de" href="${deUrl}" />`) && h.includes(`<link rel="alternate" hreflang="en" href="${enUrl}" />`) && h.includes(`<link rel="alternate" hreflang="x-default" href="${deUrl}" />`), `${wo}: hreflang-Paar fehlt im Kopf`);
+    ok(h.includes(`<link rel="alternate" hreflang="de" href="${deUrl}" />`) && h.includes(`<link rel="alternate" hreflang="en" href="${enUrl}" />`) && h.includes(`<link rel="alternate" hreflang="x-default" href="${enUrl}" />`), `${wo}: hreflang-Paar fehlt im Kopf (E-700: x-default zeigt in der Business-Welt auf die englische Fassung)`);
   }
   const artikelDe = ldVon(de).find((x) => x?.["@type"] === "Article");
   const artikelEn = ldVon(en).find((x) => x?.["@type"] === "Article");

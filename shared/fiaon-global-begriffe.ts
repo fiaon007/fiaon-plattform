@@ -17,6 +17,11 @@
 // und bei „Franchise Tax Board“ (Kalifornien) wäre der Link falsch. Dort springt er zur nächsten passenden Stelle oder entfällt.
 // 13.11.2026 (E-510, Sprachleitfaden Abschnitt 10 Zeile 32): Der Eintrag für das Wort mit der Leiter (Karten) ist
 // entfernt, deutsch und englisch — das Wort steht auf keiner Seite mehr und soll auch nie wieder verlinkt werden.
+// 01.01.2027 (E-700): Das Hauptsuchwort als ganzer Wortlaut, oben in der Liste. „Firma in den USA gründen“ (englisch: “set up a
+// company in the USA”) führt von jeder Seite auf die EINE Hauptseite dafür (/business/us-firmengruendung) — derselbe Ankertext wie
+// im Verweis-Baustein (ANKER.leistung in shared/fiaon-global-seiten/e530-a2.ts). Der Eintrag greift nur, wo genau dieser Wortlaut
+// im Fließtext steht. Bewusst NICHT aufgenommen: „ITIN beantragen“ — der Wortlaut steht auch in Sätzen wie „ohne ITIN beantragen
+// Sie …“, dort wäre der Link falsch.
 // ═══════════════════════════════════════════════════════════════════════════
 
 /** Die Franchise Tax eines anderen Staats (Texas, Kalifornien mit dem Franchise Tax Board) ist nicht die aus Delaware. */
@@ -25,6 +30,7 @@ const ANDERER_STAAT = /Texas|Kaliforni|Californ|Tennessee|Board/;
 /** Begriff → Zielseite (→ optional: Muster für den Satz, in dem er nicht verlinkt wird). Längere Begriffe zuerst. */
 const BEGRIFFE: Record<"de" | "en", ([string, string] | [string, string, RegExp])[]> = {
   de: [
+    ["Firma in den USA gründen", "/business/us-firmengruendung"],
     ["Registered Agent", "/business/wissen/registered-agent-adresse"],
     ["Form 5472", "/business/wissen/form-5472"],
     ["US-Geschäftskonto", "/business/us-geschaeftskonto"],
@@ -47,6 +53,7 @@ const BEGRIFFE: Record<"de" | "en", ([string, string] | [string, string, RegExp]
     ["EIN", "/business/wissen/ein-beantragen"],
   ],
   en: [
+    ["set up a company in the USA", "/en/business/us-company-formation"],
     ["registered agent", "/en/business/knowledge/registered-agent-address"],
     ["Form 5472", "/en/business/knowledge/form-5472"],
     ["US business bank account", "/en/business/us-business-bank-account"],

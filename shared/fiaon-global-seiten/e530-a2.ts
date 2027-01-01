@@ -4,7 +4,7 @@
 // Gesamtprüfung fiaon.com (06_Marketing/E-530…/GESAMTPRUEFUNG_2026-11-25.md, Korb A):
 // · A5 — eigene Seiten-Konkurrenz auflösen: Je Suchwort EINE Zielseite. Die Seiten daneben verlinken sie mit einem
 //   FESTEN Ankertext (immer derselbe Wortlaut), damit Google erkennt, welche Seite gemeint ist:
-//   „US-Steuernummer“ → /business/wissen/us-steuernummer, „US-Firmengründung“ → /business/us-firmengruendung,
+//   „US-Steuernummer“ → /business/wissen/us-steuernummer, „Firma in den USA gründen“ (seit E-700) → /business/us-firmengruendung,
 //   „Markteintritt USA“ → Recht (markteintritt-usa) und Kosten (markteintritt-usa-kosten) verlinken einander.
 //   Gebaut als Baustein „verzeichnis“ mit einem Eintrag: Browser (global-seite.tsx), Vorab-HTML (blockAlsText → Link)
 //   und Prüfstand lesen denselben Wortlaut — ohne Änderung an der Vorlage.
@@ -27,10 +27,14 @@ type Sp = "de" | "en";
 
 /** Die Zielseiten mit ihrem festen Ankertext — deutsch und englisch. */
 export const ANKER = {
-  /** Die Leistung „US-Firmengründung“ — Ziel von /business/ablauf, /fragen, /vergleich und llc-gruenden. */
+  /**
+   * Die Leistung „US-Firmengründung“ — Ziel von /business/ablauf, /fragen, /vergleich und llc-gruenden.
+   * E-700 (01.01.2027): Der feste Ankertext ist das Hauptsuchwort der Zielseite („Firma in den USA gründen“; vorher „US-Firmengründung
+   * in einem Mandat“). Derselbe Wortlaut wird im Fließtext verlinkt (shared/fiaon-global-begriffe.ts) — ein Suchwort, eine Seite.
+   */
   leistung: {
-    de: { pfad: "/business/us-firmengruendung", tag: "Leistung", titel: "US-Firmengründung in einem Mandat" },
-    en: { pfad: "/en/business/us-company-formation", tag: "Service", titel: "US company formation under one engagement" },
+    de: { pfad: "/business/us-firmengruendung", tag: "Leistung", titel: "Firma in den USA gründen" },
+    en: { pfad: "/en/business/us-company-formation", tag: "Service", titel: "Set up a company in the USA" },
   },
   /** Die eine Seite für „US-Steuernummer / TIN“ — Ziel von ein-itin, ein-beantragen und itin-beantragen. */
   steuernummer: {

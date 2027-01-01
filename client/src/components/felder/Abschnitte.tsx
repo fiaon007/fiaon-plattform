@@ -139,7 +139,7 @@ function Fakten({ a, id }: { a: A<"fakten">; id?: string }) {
 }
 function Text({ a, id }: { a: A<"text">; id?: string }) {
   const da = useDa<HTMLDivElement>();
-  return <Rahmen ton={a.ton} art="text" id={id}><Kopf a={a} /><div className="tx gleit" ref={da}><div>{a.absaetze.map((t) => <p key={t}>{t}</p>)}</div>{a.seite && <aside data-zl=""><h3>{a.seite.titel}</h3><ul>{a.seite.punkte.map((p) => <li key={p}>{p}</li>)}</ul></aside>}</div></Rahmen>;
+  return <Rahmen ton={a.ton} art="text" id={id}><Kopf a={a} /><div className="tx gleit" ref={da}><div>{a.absaetze.map((t) => <p key={t}>{t}</p>)}{a.mehr && <p className="tx-mehr"><a href={a.mehr.ziel}>{a.mehr.text}</a></p>}</div>{a.seite && <aside data-zl=""><h3>{a.seite.titel}</h3><ul>{a.seite.punkte.map((p) => <li key={p}>{p}</li>)}</ul></aside>}</div></Rahmen>;
 }
 function Umfang({ a, id }: { a: A<"umfang">; id?: string }) {
   const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>(); const wt = useWorte(); const auge = a.auge ?? wt.auge.umfang;

@@ -244,7 +244,7 @@ export const SEITE: GlobalSeite = {
     { f: "Is the investment amount assessed again on renewal?", a: "Generally not. Once the consulate has recognised the investment as substantial, the State Department’s manual says this point generally does not need to be assessed again. The exception is a change in ownership, for example when another company acquires the shares (9 FAM 402.9-6(D))." },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/knowledge/e2-visa-own-us-company", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/esta-business-travel-usa", "/en/business/knowledge/us-market-entry-costs"],
+  weiter: ["/en/business/knowledge/e2-visa-own-us-company", "/en/business/e2-visa-business-plan", "/en/business/knowledge/us-market-entry", "/en/business/knowledge/esta-business-travel-usa", "/en/business/knowledge/us-market-entry-costs"],
   quellen: [
     ...WERKZEUG.quellen,
     E2I_QUELLEN.cfr214,

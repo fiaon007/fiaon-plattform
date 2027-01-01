@@ -47,9 +47,9 @@ export const SEITE: GlobalSeite = {
   auge: "Wissen · Rechnungen",
   h1: "E-Rechnung und US-Firma.",
   h1b: "Was seit dem 1. Januar 2027 gilt.",
-  lead: "Seit heute müssen größere Unternehmen in Deutschland einander E-Rechnungen schicken. Ihre Kunden in den USA betrifft das nicht. Ihre US-Firma kann es sehr wohl betreffen, nämlich dann, wenn Sie sie von Deutschland aus führen. Diese Seite zeigt, woran Sie das erkennen.",
+  lead: "Seit dem 1. Januar 2027 müssen größere Unternehmen in Deutschland einander E-Rechnungen schicken. Ihre Kunden in den USA betrifft das nicht. Ihre US-Firma kann es sehr wohl betreffen, nämlich dann, wenn Sie sie von Deutschland aus führen. Diese Seite zeigt, woran Sie das erkennen.",
   ziffern: [
-    { wert: "800.000 €", label: "Umsatz im Jahr 2026 trennen die Pflicht ab heute von der Pflicht ab 2028" },
+    { wert: "800.000 €", label: "Umsatz im Jahr 2026 trennen die Pflicht ab 2027 von der Pflicht ab 2028" },
     { wert: "2028", label: "endet der Übergang auch für kleinere Unternehmen" },
     { wert: "250 €", label: "brutto: Rechnungen in dieser Höhe oder darunter bleiben ausgenommen" },
   ],
@@ -131,7 +131,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "etappen", id: "januar", h2: "Was Sie im Januar erledigen",
       etappen: [
-        { titel: "Umsatz 2026 zusammenrechnen", text: "Vergleichen Sie die Summe mit 800.000 €. Davon hängt ab, ob für Kunden in Deutschland schon heute oder erst 2028 Schluss mit dem PDF ist." },
+        { titel: "Umsatz 2026 zusammenrechnen", text: "Vergleichen Sie die Summe mit 800.000 €. Davon hängt ab, ob für Kunden in Deutschland schon 2027 oder erst 2028 Schluss mit dem PDF ist." },
         { titel: "Aufschreiben, wo die US-Firma geleitet wird", text: "Halten Sie fest, wer entscheidet und an welchem Ort. Eine halbe Seite reicht. Ihr Steuerberater braucht genau diese Angabe." },
         { titel: "Kundenliste teilen", text: "Kunden in Deutschland kommen auf die eine Liste, Kunden im Ausland auf die andere. Nur die erste Liste betrifft die E-Rechnung." },
         { titel: "Eine Testrechnung schreiben", text: "Erzeugen Sie im Rechnungsprogramm eine XRechnung oder ZUGFeRD-Datei und schicken Sie sie an sich selbst. Lässt sie sich öffnen, können Sie solche Rechnungen auch empfangen." },
@@ -168,7 +168,7 @@ export const SEITE: GlobalSeite = {
   fragen: [
     { f: "Muss ich US-Kunden eine E-Rechnung schicken?", a: "Nein. Die Pflicht gilt nur, wenn beide Seiten in Deutschland ansässig sind. Für Kunden in den USA genügt eine Rechnung auf Papier oder, mit Zustimmung des Kunden, als PDF. Die Zustimmung braucht keine besondere Form, sie kann auch stillschweigend erfolgen." },
     { f: "Gilt die E-Rechnung auch für eine US-LLC?", a: "Ja, wenn die LLC in Deutschland ansässig ist und an Unternehmer in Deutschland verkauft. Ansässig ist sie schon dann, wenn hier ihre Geschäftsleitung liegt. Führen Sie die Firma allein von Ihrem Schreibtisch in Deutschland, trifft das in der Regel zu." },
-    { f: "Darf ich 2027 noch Rechnungen als PDF verschicken?", a: "Ja, wenn Ihr Gesamtumsatz im Jahr 2026 höchstens 800.000 € betrug und der Empfänger einverstanden ist. Das gilt für Umsätze, die Sie bis zum 31. Dezember 2027 ausführen. Lag Ihr Umsatz darüber, ist für Kunden in Deutschland seit dem 1. Januar 2027 die E-Rechnung Pflicht." },
+    { f: "Darf ich 2027 noch Rechnungen als PDF verschicken?", a: "Ja, wenn Ihr Gesamtumsatz im Jahr 2026 höchstens 800.000 € betrug und der Empfänger einverstanden ist. Das gilt für Umsätze, die Sie im Jahr 2027 ausführen. Für Leistungen aus 2026 endete die Übergangszeit am 31. Dezember 2026; eine Rechnung, die Sie dafür erst jetzt schreiben, stellen Sie am sichersten als E-Rechnung. Lag Ihr Umsatz darüber, ist für Kunden in Deutschland seit dem 1. Januar 2027 die E-Rechnung Pflicht." },
     { f: "Zählt der Umsatz meiner US-Firma bei den 800.000 € mit?", a: "Maßgeblich ist der Gesamtumsatz des Unternehmers, der die Rechnung schreibt, berechnet nach § 19 UStG. Ob LLC und deutsche Firma dabei als ein Unternehmer zählen, hängt von der Einordnung der LLC ab. Liegen Sie in der Nähe der Grenze, lassen Sie das vom Steuerberater prüfen." },
     { f: "Muss meine Firma E-Rechnungen empfangen können?", a: "Jeder Unternehmer in Deutschland muss das seit dem 1. Januar 2025 können, auch ein Kleinunternehmer. Ein gewöhnliches E-Mail-Postfach reicht dafür aus. Zum Lesen und Aufbewahren brauchen Sie ein Programm, das XRechnung und ZUGFeRD öffnet." },
     { f: "Was muss auf der Rechnung einer US-LLC stehen?", a: "Name und Anschrift der LLC genau wie im Register, der Kunde, Datum, fortlaufende Nummer, Leistung und Betrag. Für Kunden in Deutschland kommen die Angaben nach § 14 UStG hinzu, darunter die Umsatzsteuer oder der Hinweis, warum keine ausgewiesen ist." },

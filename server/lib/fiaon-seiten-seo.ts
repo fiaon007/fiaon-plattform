@@ -114,6 +114,22 @@ export function beschreibungKuerzen(text: string, max = 155): string {
   return (schnitt > max * 0.6 ? kurz.slice(0, schnitt) : kurz).replace(/[,–\-\s]+$/, "") + "…";
 }
 
+/**
+ * E-700 (01.01.2027): Welche Fassung eines Sprachpaars ist die Auffang-Adresse (hreflang x-default)? Das ist die Seite für alle,
+ * deren Sprache weder Deutsch noch Englisch ist. Bis E-700 war es immer die deutsche. Folge laut Search Console (Dezember 2026):
+ * Wer auf Englisch nach der Gründung einer LLC suchte, bekam die deutsche Anleitung gezeigt und klickte nicht.
+ * · Business-Welt (istBusinessPfad: /business…, /en/business…, Gründerseite, Vertrauensseite): Englisch.
+ * · Startseite (/ und /en): Deutsch. Die Mehrheit der Einblendungen kam aus Deutschland, Österreich und der Schweiz, und die
+ *   deutsche Startseite wurde deutlich öfter gezeigt als die englische (Stand 01.01.2027; bei anderen Zahlen hier ändern).
+ * · Privat-Welt (alles andere, auch /start): Deutsch, wie bisher.
+ * `pfad` ist eine der beiden Adressen des Paars, als Pfad oder ganze Adresse.
+ */
+export function xDefaultSprache(pfad: string): Sprache {
+  const p = (pfad.replace(/^https?:\/\/[^/]+/, "").split(/[?#]/)[0].replace(/\/+$/, "") || "/").toLowerCase();
+  if (p === BUSINESS_START.de || p === BUSINESS_START.en) return "de";
+  return istBusinessPfad(p) ? "en" : "de";
+}
+
 export function kopfEinsetzen(html: string, kopf: {
   titel: string; beschreibung: string; url: string; ld?: unknown[];
   /** E-631: Titel im Browser-Tab, wenn er allgemeiner sein soll als der in der Link-Vorschau (Office, Chefbüro). */
@@ -123,7 +139,7 @@ export function kopfEinsetzen(html: string, kopf: {
   bildAlt?: string;
   /** Sprache der Seite (02.09.2026) — setzt html lang, meta language, og:locale. Fehlt = Deutsch. */
   sprache?: Sprache;
-  /** hreflang-Paar: deutsche und englische Adresse derselben Seite (absolut). x-default zeigt auf Deutsch. */
+  /** hreflang-Paar: deutsche und englische Adresse derselben Seite (absolut). Wohin x-default zeigt, sagt xDefaultSprache (E-700). */
   alternativen?: { de: string; en: string };
   /** false = kein rel=canonical (19.09.2026, Nicht-gefunden-Seite: eine 404-Adresse ist für nichts maßgeblich). Fehlt = mit. */
   canonical?: boolean;
@@ -190,12 +206,12 @@ export function kopfEinsetzen(html: string, kopf: {
   // standen ZWEI Organization-Blöcke auf jeder Seite — mit zwei
   // verschiedenen URLs (www und ohne).
   out = out.replace(/<script type="application\/ld\+json">\s*\{\s*"@context": "https:\/\/schema\.org",\s*"@type": "Organization"[\s\S]*?<\/script>/, "");
-  // hreflang (02.09.2026): beide Sprachen verweisen aufeinander, x-default auf
-  // Deutsch. Ohne dieses Paar wäre /en/pricing für Google eine Dublette von /preise.
+  // hreflang (02.09.2026): beide Sprachen verweisen aufeinander. Ohne dieses Paar wäre /en/pricing für Google eine Dublette
+  // von /preise. E-700 (01.01.2027): x-default zeigt in der Business-Welt auf Englisch, sonst auf Deutsch (xDefaultSprache).
   const hreflang = kopf.alternativen ? [
     `<link rel="alternate" hreflang="de" href="${esc(kopf.alternativen.de)}" />`,
     `<link rel="alternate" hreflang="en" href="${esc(kopf.alternativen.en)}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${esc(kopf.alternativen.de)}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${esc(kopf.alternativen[xDefaultSprache(kopf.alternativen.de)])}" />`,
   ] : [];
   const extra = [
     ...(kopf.canonical === false ? [] : [`<link rel="canonical" href="${esc(kopf.url)}" />`]),

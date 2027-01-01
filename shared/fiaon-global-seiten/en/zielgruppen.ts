@@ -75,15 +75,15 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     art: "zielgruppe",
     seo: {
       titel: "Set up a US subsidiary for SMEs — FIAON Global",
-      beschreibung: "A US subsidiary for SMEs: when it is appropriate, LLC or corporation, reporting duties at home. Formation and tax numbers under one engagement.",
+      beschreibung: "Forming a US subsidiary: when it is appropriate, LLC or corporation, reporting duties at home. Formation and tax numbers under one engagement.",
     },
-    stand: "2026-12-24", // E-641: an der Quelle nachgeprüft
+    stand: "2027-01-01", // E-700: description, introduction and first section sharpened with the German sister; vorher 2026-12-24 (E-641: an der Quelle nachgeprüft)
     erschienen: ERSCHIENEN,
     kennung: "FG · 11",
     auge: "Who it is for · SMEs",
     h1: "A subsidiary in the United States.",
     h1b: "For genuine US business.",
-    lead: "Customers in the US, a supplier in Texas, a project in Florida: companies with genuine US business form their own company there. We form your US subsidiary, apply for its tax identification numbers and prepare your account applications with you.",
+    lead: "Forming a US subsidiary suits genuine US business: customers in the US, a supplier in Texas, a project in Florida. We form your US subsidiary, apply for its tax identification numbers and prepare your account applications with you.",
     ziffern: [
       { wert: "Liability", label: "for the US business kept separate from the parent company" },
       { wert: "§ 138 AO", label: "notification of the shareholding to the tax office in Germany" },
@@ -101,7 +101,7 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
     bloecke: [
       {
         typ: "text", id: "wann", h2: "Reasons for a US subsidiary",
-        absaetze: ["A company of your own in the US is worthwhile when genuine business develops there — not as a formality. Typical reasons are:"],
+        absaetze: ["Forming a company in the US is worthwhile when genuine business develops there — not as a formality. Typical reasons are:"],
         punkte: [
           "US customers require a contracting party based in the US",
           "Purchasing, warehousing or manufacturing in the US",
@@ -394,6 +394,8 @@ export const ZIELGRUPPEN_EN: GlobalSeite[] = [
         absaetze: [
           "Under section 10 of the German Fiscal Code (AO), the place of management is the centre of the company’s top-level management — where the important decisions are made. A corporation (Kapitalgesellschaft) whose place of management is in Germany is subject to unlimited corporate income tax liability there (section 1 of the German Corporate Income Tax Act, KStG). This applies even if its registered office is in the US.",
           "For most entrepreneurs this means: if you run your US company from your desk in Germany, it is taxed in Germany. In the US, the annual filing obligations apply in addition.",
+          // E-700: the wording “set up a company in the USA” becomes the link to the main page (shared/fiaon-global-begriffe.ts).
+          "Anyone who wants to set up a company in the USA from Germany therefore plans for both: the formation there and the tax liability here.",
         ],
       },
       {

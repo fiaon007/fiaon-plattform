@@ -3,7 +3,10 @@
 //
 // Justin: „JEDE Seite auf DE und EN, perfektes Englisch, der Umschalter
 // perfekt platziert." Entschieden (02.09.2026): britisches Englisch, Pfade
-// unter /en/ (keine Subdomain), hreflang-Paare mit x-default auf Deutsch.
+// unter /en/ (keine Subdomain), hreflang-Paare. x-default zeigte bis E-700 immer
+// auf Deutsch; seit dem 01.01.2027 in der Business-Welt auf Englisch, auf der
+// Startseite und in der Privat-Welt weiter auf Deutsch (die Regel steht einmal:
+// xDefaultSprache in server/lib/fiaon-seiten-seo.ts).
 //
 // ── WARUM ADRESSEN, NICHT NUR EIN SCHALTER ─────────────────────────────────
 // Ein Schalter im Browser (localStorage) ist für Google unsichtbar: Der

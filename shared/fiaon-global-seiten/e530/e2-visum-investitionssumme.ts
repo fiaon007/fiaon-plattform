@@ -283,7 +283,7 @@ export const SEITE: GlobalSeite = {
     { f: "Wird die Investitionssumme bei einer Verlängerung neu bewertet?", a: "In der Regel nicht. Hat das Konsulat die Investition einmal als erheblich anerkannt, wird dieser Punkt nach dem Handbuch des Außenministeriums meist nicht erneut beurteilt. Eine Ausnahme ist ein Wechsel der Eigentümer, etwa wenn ein anderes Unternehmen die Anteile übernimmt (9 FAM 402.9-6(D))." },
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/e2-visum", "/business/wissen/markteintritt-usa", "/business/wissen/esta-geschaeftsreise-usa", "/business/wissen/markteintritt-usa-kosten"],
+  weiter: ["/business/wissen/e2-visum", "/business/businessplan-e2-visum", "/business/wissen/markteintritt-usa", "/business/wissen/esta-geschaeftsreise-usa", "/business/wissen/markteintritt-usa-kosten"],
   quellen: [
     ...WERKZEUG.quellen,
     E2I_QUELLEN.cfr214,

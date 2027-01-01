@@ -2,13 +2,15 @@ import type { FeldSeite } from "../../typen";
 
 const s: FeldSeite = {
   slug: "businessplan-e2-visum",
+  geaendert: "2027-01-01", // E-700: headline
   seo: {
     titel: "Business plan for the E-2 visa — FIAON Global",
     beschreibung: "Business plan for the E-2 visa: five-year figures, proof of investment and hiring plan in English, coordinated with your US immigration attorney.",
   },
   held: {
     form: "akte", bild: "flugsteig", film: "flugsteig", alt: "Empty departure gate in the morning, a single suitcase in front of the glass front, an aircraft standing outside.", lage: "40% 60%",
-    h1: "The plan behind", h1b: "your application.",
+    // E-700 (01.01.2027): sister of the German headline „Businessplan für Ihr E2 Visum“ — the search term in the headline.
+    h1: "Business plan", h1b: "for your E-2 visa.",
     lead: "Anyone moving to the US as an entrepreneur on an E-2 visa has to show that the business is viable. We write the business plan and work out the figures; your US immigration attorney files the application.",
     werkzeug: { titel: "Check your documents", zeile: "What you have and what is missing" },
   },

@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 4b): Drei kleine Stellen glatt gezogen (Vorschau)
+- **Warum:** Beim Nachsehen auf Tablet und mit „weniger Bewegung“ fielen drei Stellen auf: Im Stern erklärte das Fenster unter „Banken“ nur, was schon in der Zeile darunter steht. Über „Geld-zurück-Garantie“ standen zwei lose Punkte, bevor der Kreis gezogen wird. Auf dem Tablet war die Liste der Jahresbetreuung nur 130 Bildpunkte breit.
+- **Was:** „Banken“ und „Kartenherausgeber“ stehen ohne Erklär-Fenster, die übrigen Fenster liegen als kleines Blatt mit Schatten über der Karte. Die Punkte sind weg. Auf dem Tablet steht die Liste unter der Uhr und hat die ganze Spalte; „Jahr 2“ bricht nicht mehr um.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `stern/SternFaeden.tsx`, `GlobalJahresbetreuung.tsx`, `styles/startseite-haus.css`, `styles/startseite-szenen.css`.
+- **Abnahme:** Angesehen auf 820, 1024 und 1440, Deutsch und Englisch.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 4a): Jede Tatsache an einer guten Stelle, kürzere Seite, weniger Knöpfe (Vorschau)
 - **Warum:** Kunden sagten, die Seite lese sich wie von einer KI. Überschriften wie „Sechs Schritte. Ein Ansprechpartner.“ folgten alle demselben Muster, „vollständig vorbereitet“ stand elfmal da, „Ansprechpartner“ zehnmal, und der Knopf „Prüfung starten“ neunmal.
 - **Was:** Die Startseite sagt jede Tatsache einmal an der Stelle, an der man sie braucht. Überschriften sagen, worum es geht („Was wir für Sie übernehmen“, „So läuft Ihr Mandat ab“, „Wer wofür zuständig ist“). Die Geld-zurück-Garantie steht einmal im vollen Wortlaut, an den anderen Stellen führt ein Verweis dorthin. Unter dem Honorarrechner steht, was nach dem Knopf passiert.

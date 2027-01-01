@@ -53,6 +53,8 @@ function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; 
   useEinmalSichtbar(ref);
   const ring = useRef<HTMLDivElement>(null);
   useGeste(ring, 0.9, 0.1);
+  // „Jahr 2“ bleibt in einer Zeile (nur die feine Fassung; die normale Ansicht bleibt Zeichen für Zeichen gleich).
+  const zeile = (t: string) => (haus ? t.replace(/(Jahr|[Yy]ear) (\d)/g, "$1\u00a0$2") : t);
   const j = { ...useHaussatz(GLOBAL_JAHRESBETREUUNG[sprache]), ...(ueber?.zeitleiste ? { zeitleiste: ueber.zeitleiste } : {}), ...(ueber?.lead ? { lead: ueber.lead } : {}) };
   return (
     <section ref={ref} id="jahresbetreuung" className="fg-sek eng fg-jb-band-sek" style={{ scrollMarginTop: 72 }}>
@@ -67,8 +69,8 @@ function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; 
             <h2 className="fg-jb-titel">{j.titel}: <span className="fg-glanz">{j.preisZeile}</span></h2>
             <p className="fg-jb-satz">{sauber(j.bandSatz)}</p>
             <div className="fg-jb-zeit" aria-hidden="false">
-              <span className="eins">{j.zeitleiste[0]}</span>
-              <span className="zwei">{j.zeitleiste[1]}</span>
+              <span className="eins">{zeile(j.zeitleiste[0])}</span>
+              <span className="zwei">{zeile(j.zeitleiste[1])}</span>
             </div>
             <p className="fg-jb-klein">{j.bandBedingung}</p>
           </div>

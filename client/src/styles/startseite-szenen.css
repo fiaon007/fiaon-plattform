@@ -341,7 +341,8 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 @media (min-width: 761px) and (max-width: 900px) { #haus#haus :where(.gpr-foto) { margin: -56px -64px 0; } }
 
 /* ── 12 Geld zurück: Kreis ziehen, Haken setzen ───────────────────────────── */
-#haus#haus :where(.vk-siegel) :where(.kreis, .haken) { animation: none; stroke-dashoffset: 0; }
+/* Strich 1, Lücke 2: Mit gleich langer Lücke fing am Ende des Weges schon der nächste Strich an, und zwei Punkte standen frei im Raum. */
+#haus#haus :where(.vk-siegel) :where(.kreis, .haken) { animation: none; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
 #haus#haus :where(.vk-siegel[data-geste="0"]) :where(.kreis, .haken) { stroke-dashoffset: 1.02; }
 #haus#haus :where(.vk-siegel[data-geste="1"]) :where(.kreis) { transition: stroke-dashoffset 560ms var(--g-kurve-weg); }
 #haus#haus :where(.vk-siegel[data-geste="1"]) :where(.haken) { transition: stroke-dashoffset 280ms var(--g-kurve-aus) 440ms; }

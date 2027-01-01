@@ -204,7 +204,7 @@ export default function VertragBestaetigenPage() {
           {laeuft ? "Wird gespeichert …" : stand.knopf}
         </button>
         <p className="klein">
-          {eur(p.rateCents)} im Monat für 12 Monate (zusammen {eur(p.gesamtCents)}). Bereits gezahlte Beträge zählen mit. Als Verbraucher können Sie den Vertrag binnen vierzehn Tagen widerrufen; Einzelheiten stehen in der Widerrufsbelehrung. Vertrag, Bestätigung und Widerrufsbelehrung kommen sofort per E-Mail.
+          {eur(p.rateCents)} im Monat für 12 Monate (zusammen {eur(p.gesamtCents)}). Bereits gezahlte Beträge zählen mit. Als Verbraucher können Sie den Vertrag binnen vierzehn Tagen widerrufen; Einzelheiten stehen in der Widerrufsbelehrung. Vertrag, Bestätigung und Widerrufsbelehrung kommen sofort per <span className="nummer">E-Mail</span>.
         </p>
       </section>
     </>,

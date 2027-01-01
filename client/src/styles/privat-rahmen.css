@@ -117,13 +117,15 @@ html.pri-dokument { scroll-padding-top: 84px; }
 .pri-fuss { --gk-sans: var(--pri-schrift); }
 /* Logo, Inhalt und Fuß beginnen auf derselben Linie, auch am Telefon. */
 .pri-fuss .gf-rahmen { max-width: calc(1200px + 2 * var(--g-rand, clamp(16px, 3vw, 32px))); padding-inline: var(--g-rand, clamp(16px, 3vw, 32px)); }
-.pri-fuss h2.gf-titel { letter-spacing: 0; }
+/* Der Fuß steht auf Seiten mit eigenen Regeln für h2 und p (Rechtsseiten, Privat-Welt). Seine Überschriften sehen überall gleich aus. */
+.pri-fuss h2.gf-titel, #privatwelt#privatwelt .pri-fuss h2.gf-titel { margin: 0 0 14px; font: 500 13px/1.4 var(--pri-schrift); letter-spacing: 0; color: #a3b6d6; }
+.pri-fuss .pri-fuss-demo, #privatwelt#privatwelt .pri-fuss .pri-fuss-demo { margin: 32px 0 0; }
 .pri-fuss-marke { display: inline-flex; min-height: 44px; align-items: center; }
 .pri-fuss-marke svg { display: block; width: auto; height: 22px; }
 .pri-fuss .gf-marke p { margin-top: 10px; }
 .pri-fuss .gf-marke .pri-fuss-abzeichen { margin-top: 12px; font-size: 13px; color: #a3b6d6; }
 .pri-fuss-wissen { margin-top: clamp(40px, 4.4vw, 60px); padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .14); }
-.pri-fuss-wissen .gf-titel { margin-bottom: 10px; }
+.pri-fuss .pri-fuss-wissen h2.gf-titel, #privatwelt#privatwelt .pri-fuss .pri-fuss-wissen h2.gf-titel { margin-bottom: 10px; }
 .pri-fuss-wissen ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
 .pri-fuss-wissen a { display: flex; align-items: center; min-height: 44px; padding: 5px 0; box-sizing: border-box; font: 400 15px/1.35 var(--pri-schrift); color: #dfe8f7; text-decoration: none; text-wrap: balance; }
 .pri-fuss-wissen a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }

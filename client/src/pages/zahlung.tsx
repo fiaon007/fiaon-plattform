@@ -620,7 +620,7 @@ export default function ZahlungPage() {
             <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12" /></svg>
             </div>
-            <h1 className="text-2xl font-bold mb-3">{w.bezahltTitel}</h1>
+            <h1 className="text-2xl font-bold mb-3">{order.firmenauftrag ? w.bezahltTitel : w.bezahltTitel.replace(/ ✓$/, "")}</h1>
             <p className="text-[14px] text-gray-500">
               {order.firmenauftrag
                 ? w.bezahltFirma(order.firmenName || "", order.packName || "")
@@ -639,8 +639,7 @@ export default function ZahlungPage() {
             </p>
             {order.status === "expired" && (
               <a href={ta.neuBestellen(auskunft.art).ziel}
-                 className="inline-flex items-center justify-center mt-5 px-6 rounded-xl text-[14px] font-bold text-white"
-                 style={{ minHeight: 48, background: "linear-gradient(180deg,#3b82f6,#1d4ed8)", boxShadow: "0 8px 22px -10px rgba(29,78,216,.8)" }}>
+                 className="zahlung-auskunft-neu">
                 {ta.neuBestellen(auskunft.art).text}
               </a>
             )}
@@ -729,7 +728,7 @@ export default function ZahlungPage() {
 
             {/* 3. Erklär-Box: So bezahlen Sie – ganz einfach */}
             <div className="zl-anleitung rounded-2xl border border-blue-100 bg-blue-50/60 p-5 sm:p-6 mb-5">
-              <p className="text-[16px] sm:text-[17px] font-bold zahlung-shimmer-heading mb-4 inline-block">{order.art === "rate" ? "Rate überweisen – ganz einfach" : auskunft ? ta.boxTitel : order.firmenauftrag ? w.boxTitelFirma : <>Konto aktivieren &amp; Karte versenden – ganz einfach</>}</p>
+              <p className="text-[16px] sm:text-[17px] font-bold zahlung-shimmer-heading mb-4 inline-block">{order.art === "rate" ? "Rate überweisen\u00a0– ganz einfach" : auskunft ? ta.boxTitel : order.firmenauftrag ? w.boxTitelFirma : <>Konto aktivieren &amp; Karte versenden&nbsp;– ganz einfach</>}</p>
 
               <p className="text-[12px] font-bold uppercase tracking-wider text-[#2563eb] mb-2.5">{auskunft ? ta.schnell : order.firmenauftrag ? w.schnellFirma : <>Empfohlen (schnell &amp; fehlerfrei)</>}</p>
               <ol className="space-y-2.5 mb-5">

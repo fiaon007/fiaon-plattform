@@ -24,8 +24,8 @@ export function feinstrich(text: string): string {
     for (const [alt, neu] of PAARE) if (s.includes(alt)) s = s.split(alt).join(neu);
     s = s.replace(/[ \u00a0]—(?=[ \u00a0])/g, `${NB}–`).replace(/—/g, "–");
   }
-  // „700 €“ steht in einer Zeile. Kurze Werte (Auswahlfelder, Beträge) bleiben, wie sie sind.
-  return s.length > 30 ? s.replace(/(\d) (?=[€$%]|Mio\.|Mrd\.)/g, `$1${NB}`) : s;
+  // „700 €“ steht in einer Zeile, und auch ein schon kurzer Strich beginnt keine. Kurze Werte (Auswahlfelder, Beträge) bleiben, wie sie sind.
+  return s.length > 30 ? s.replace(/(\d) (?=[€$%]|Mio\.|Mrd\.)/g, `$1${NB}`).replace(/ –(?= )/g, `${NB}–`) : s;
 }
 
 /** Nur Listen und einfache Objekte; ein React-Element, ein Datum oder eine Map bleibt, was es ist. */

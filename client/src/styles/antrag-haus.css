@@ -335,10 +335,16 @@
 @media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.zl-unten .zahlung-claim-btn:not(:disabled)):hover { background: var(--p-knopf-an); } }
 #privatwelt#privatwelt :where(.zl-unten > p) { margin: 12px 0 0; padding: 0; text-align: left; font: var(--f-7); color: var(--p-leise); }
 
+/* Eine Bestellung, die nicht mehr offen ist: der eine Weg weiter */
+#privatwelt#privatwelt :where(.zahlung-auskunft-neu) { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin: 24px 0 8px; padding: 12px 26px; border-radius: 999px; background: var(--p-knopf); font: 500 .9375rem/1.4 var(--h-schrift); color: var(--p-knopf-text); text-decoration: none; transition: background-color .16s var(--h-aus); }
+@media (hover: hover) and (pointer: fine) { #privatwelt#privatwelt :where(.zahlung-auskunft-neu):hover { background: var(--p-knopf-an); } }
+
 /* Danke: die Tür geht auf */
 #privatwelt#privatwelt :where(.zahlung-privat.mit-bild) { position: relative; overflow: clip; }
 #privatwelt#privatwelt :where(.zahlung-privat.mit-bild .ant-rahmen) { position: relative; z-index: 1; display: grid; align-content: center; min-height: min(820px, 92svh); box-sizing: border-box; }
-@media (max-width: 760px) { #privatwelt#privatwelt :where(.zahlung-privat.mit-bild .ant-rahmen) { align-content: start; min-height: max(760px, 100svh); } }
+/* Am Telefon steht die Tür unter dem Text, egal wie lang er ist. */
+@media (max-width: 960px) { #privatwelt#privatwelt :where(.zahlung-privat.mit-bild .ant-rahmen) { align-content: start; min-height: 0; padding-bottom: 92vw; } }
+@media (min-width: 761px) and (max-width: 960px) { #privatwelt#privatwelt :where(.zahlung-privat.mit-bild .ant-rahmen) { padding-bottom: 50vw; } }
 #privatwelt#privatwelt :where(.zl-danke) { max-width: 36rem; }
 #privatwelt#privatwelt :where(.zl-danke .vor) { max-width: 33rem; }
 #privatwelt#privatwelt :where(.zl-teil) { margin-top: 36px; }

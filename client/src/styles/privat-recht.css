@@ -8,7 +8,7 @@
 .rt {
   --r-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --r-tinte: #0c1a2e; --r-text: #3b4658; --r-leise: #5b6576; --r-linie: rgb(18 40 74 / .14); --r-linie-fest: rgb(18 40 74 / .3); --r-akzent: #1d4ed8; --r-flaeche: #f4f8ff;
-  --r-rand: clamp(20px, 5vw, 48px);
+  --r-rand: var(--g-rand, clamp(20px, 5vw, 48px));
   position: relative; min-height: 100vh; overflow-x: clip; background: linear-gradient(180deg, #eef5ff 0, #fff 520px); color: var(--r-text); font: 400 1rem/1.65 var(--r-schrift); -webkit-font-smoothing: antialiased;
 }
 .rt-rahmen { box-sizing: border-box; max-width: calc(1200px + 2 * var(--r-rand)); margin: 0 auto; padding: 124px var(--r-rand) 96px; }
@@ -159,3 +159,17 @@ div > .rt-etikett { margin: 0 0 8px; }
   .rt h1 { font-size: 22pt; } .rt h2 { font-size: 13pt; break-after: avoid; } .rt h3, .rt h4 { font-size: 10.5pt; break-after: avoid; }
   .rt-teil, .rt-teil.wichtig { margin: 0; padding: 12pt 0; border-top: .5pt solid #999; border-radius: 0; background: none; }
 }
+
+/* ── Zustimmung (/zustimmung) ─────────────────────────────────────────────── */
+.rt-zusatz.klein { font-size: .9375rem; font-weight: 400; }
+.rt-haken.gross { padding: 18px 0; border-top: 1px solid var(--r-linie-fest); cursor: pointer; }
+.rt-haken.gross + .rt-haken.gross { margin-top: -20px; }
+.rt-haken.gross b { display: block; margin-bottom: 2px; font: 400 1.125rem/1.4 var(--r-schrift); color: var(--r-tinte); }
+.rt-vermerk { padding: 18px 0; border-block: 1px solid var(--r-linie-fest); font-size: .9375rem; line-height: 1.6; text-wrap: pretty; }
+.rt [data-bestelluebersicht] { padding: 22px 22px 20px; border: 0; border-radius: 16px; background: var(--r-flaeche); }
+.rt [data-bestelluebersicht] h3 { margin: 0 0 10px; font: 300 1.375rem/1.36 var(--r-schrift); letter-spacing: -.008em; text-transform: none; color: var(--r-tinte); }
+.rt [data-bestelluebersicht] dl > div { padding: 12px 0; border-top: 1px solid var(--r-linie); }
+.rt [data-bestelluebersicht] dt { font: 400 .9375rem/1.55 var(--r-schrift); color: var(--r-leise); }
+.rt [data-bestelluebersicht] dd { font: 400 .9375rem/1.55 var(--r-schrift); color: var(--r-tinte); }
+.rt [data-bestelluebersicht] p { margin: 10px 0 0; font: 400 .8125rem/1.6 var(--r-schrift); color: var(--r-leise); }
+.rt [data-bestelluebersicht] p a { padding: 6px 0; color: var(--r-akzent); text-decoration-thickness: 1px; text-underline-offset: 3px; }

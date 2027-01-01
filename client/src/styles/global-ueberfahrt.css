@@ -405,7 +405,7 @@ html .fg.fg .vk-akt .vk-akt-kopf > div { display: flex; flex-direction: column; 
 html .fg.fg .vk-akt .vk-akt-kopf .fg-auge { font: var(--g-w-fest) 12px/1.3 var(--ue-schrift); letter-spacing: .18em; text-transform: uppercase; color: var(--g-handlung); gap: 0; }
 html .fg.fg .vk-akt .vk-akt-kopf .fg-auge::before { display: none; }
 html .fg.fg .vk-akt .vk-akt-kopf .fg-h2 {
-  margin: 20px 0 0; max-width: none; font-family: var(--ue-schrift); font-weight: var(--g-w-duenn); font-size: clamp(36px, 4.3vw, 62px);
+  margin: 20px 0 -.14em; max-width: none; font-family: var(--ue-schrift); font-weight: var(--g-w-duenn); font-size: clamp(36px, 4.3vw, 62px);
   line-height: 1.06; letter-spacing: -.024em; color: var(--g-tinte); text-wrap: balance;
 }
 html .fg.fg .vk-akt .vk-akt-kopf .fg-h2 em {

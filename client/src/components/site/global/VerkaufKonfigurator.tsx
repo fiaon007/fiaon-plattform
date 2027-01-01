@@ -56,6 +56,7 @@ import { useVerkaufSicht, verkaufTag, verkaufKurs } from "@/lib/verkauf";
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import { werbeEreignis, kampagne } from "@/lib/werbung";
+import { useHaussatz } from "@/components/site/global/hausansicht";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 
@@ -127,7 +128,7 @@ const Boegen = () => (
  * und nichts springt (der Platz ist mit dem Satz des Selbstabschlusses reserviert, unsichtbar bis zur Antwort).
  */
 export function VerkaufKonfigLead({ sprache }: { sprache: VerkaufSprache }) {
-  const K = VERKAUF_TEXTE[sprache].konfig;
+  const K = useHaussatz(VERKAUF_TEXTE[sprache].konfig);
   const { sicht } = useVerkaufSicht();
   return (
     <p className="fg-lead">
@@ -137,7 +138,7 @@ export function VerkaufKonfigLead({ sprache }: { sprache: VerkaufSprache }) {
 }
 
 export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { sprache: VerkaufSprache; eigeneSeite?: boolean }) {
-  const T = VERKAUF_TEXTE[sprache]; const K = T.konfig; const en = sprache === "en";
+  const T = useHaussatz(VERKAUF_TEXTE[sprache]); const K = T.konfig; const en = sprache === "en";
   const { sicht, neu } = useVerkaufSicht();
   const wurzel = useRef<HTMLDivElement>(null);
   const flaeche = useRef<HTMLDivElement>(null);

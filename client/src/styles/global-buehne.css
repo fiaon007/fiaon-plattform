@@ -140,13 +140,20 @@ li[data-z="spaeter"] em{color:#8a94a6;padding-inline:0}
 .hb-c-ort[data-an="1"] span{translate:0 0}
 .hb-c-ort b{font:400 13px/1.1 var(--sans,'Inter',sans-serif);color:#fff}
 .hb-c-ort small{font:300 10.5px/1.2 var(--sans,'Inter',sans-serif);color:#a9c1e2}
-.hb-c-sie{position:absolute;right:22px;display:grid;gap:12px;justify-items:end;text-align:right;pointer-events:none}
+.hb-c-sie{position:absolute;pointer-events:none}
+.hb-c-sie:not(.rechts) > span{position:absolute;left:12px;bottom:30px;white-space:nowrap}
+/* „Your country of residence“ ist länger als „Ihr Wohnsitz“: Es bricht um, statt am Rand abgeschnitten zu werden oder im Bogen zu stehen (E-698). */
+.hb-c-sie:not(.rechts) small{white-space:normal;width:max-content;max-width:7.6em;text-wrap:balance}
+.hb-c-sie.rechts{right:22px;display:grid;justify-items:end;text-align:right}
 .hb-c-sie > span{display:grid;gap:2px;opacity:0;translate:0 8px;transition:opacity .8s,translate 1s var(--hb-e);text-shadow:0 1px 10px rgba(5,12,28,.9)}
 .hb-c-sie > span[data-an="1"]{opacity:1;translate:0 0}
 .hb-c-sie b{font:400 13px/1.1 var(--sans,'Inter',sans-serif);color:#fff}
 .hb-c-sie small{font:300 10.5px/1.25 var(--sans,'Inter',sans-serif);color:#b4c9e6}
-.hb-c-sie .kapital b{font:300 clamp(16px,4.3cqw,19px)/1.15 var(--serif,'Newsreader',Georgia,serif);color:#fff}
-.hb-c-ort.miami span{left:20px;top:-2px}
+/* zwei Zeilen: so bleibt der Satz rechts der beiden Bögen */
+.hb-c-sie .kapital small{max-width:17em;justify-self:end;text-wrap:balance}
+.hb-c-sie .kapital b{font:300 clamp(14px,4.3cqw,19px)/1.15 var(--serif,'Newsreader',Georgia,serif);color:#fff}
+@container (max-width:335px){.hb-c-sie .kapital b{max-width:11em;justify-self:end;text-wrap:balance}}
+.hb-c-ort.miami span{left:clamp(32px,10.5cqw,62px);top:-14px}
 .hb-c-etappen{position:absolute;right:22px;bottom:22px;margin:0;padding:0;list-style:none;display:grid;gap:7px;justify-items:end}
 .hb-c-etappen li{display:flex;align-items:center;gap:9px;width:max-content;padding:6px 12px 6px 6px;border-radius:99px;
   font:300 12px/1 var(--sans,'Inter',sans-serif);color:#e8f0fb;background:rgba(14,34,71,.66);border:1px solid rgba(156,203,255,.22);
@@ -189,7 +196,9 @@ li[data-z="spaeter"] em{color:#8a94a6;padding-inline:0}
   .hb-c-etappen li i{min-width:22px;height:18px}
   .hb-c-etappen .lang{display:none}
   .hb-c-etappen .kurz{display:inline}
-  .hb-c-sie{right:16px}
+  .hb-c-sie.rechts{right:16px}
+  .hb-c-sie:not(.rechts) > span{left:auto;right:-78px;bottom:24px;text-align:right}
+  .hb-c-sie:not(.rechts) small{justify-self:end}
 }
 @media(prefers-reduced-motion:reduce){
   .hb,.hb *,.hb *::before,.hb *::after{animation:none!important;transition:none!important}

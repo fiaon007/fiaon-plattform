@@ -19,6 +19,7 @@ import { useRef } from "react";
 import { GLOBAL_JAHRESBETREUUNG, globalJahresbetreuungPreisText } from "@shared/fiaon-global";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber } from "@/components/site/global/VerkaufSatz";
+import { useHaussatz } from "@/components/site/global/hausansicht";
 
 function Haken() {
   return (
@@ -48,7 +49,7 @@ type BandUeber = { zeitleiste?: readonly [string, string] | readonly string[]; l
 function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; startPfad: string; knopf: string; so: string; ueber?: BandUeber }) {
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref);
-  const j = { ...GLOBAL_JAHRESBETREUUNG[sprache], ...(ueber?.zeitleiste ? { zeitleiste: ueber.zeitleiste } : {}), ...(ueber?.lead ? { lead: ueber.lead } : {}) };
+  const j = { ...useHaussatz(GLOBAL_JAHRESBETREUUNG[sprache]), ...(ueber?.zeitleiste ? { zeitleiste: ueber.zeitleiste } : {}), ...(ueber?.lead ? { lead: ueber.lead } : {}) };
   return (
     <section ref={ref} id="jahresbetreuung" className="fg-sek eng fg-jb-band-sek" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">

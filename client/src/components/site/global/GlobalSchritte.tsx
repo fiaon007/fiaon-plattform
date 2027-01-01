@@ -43,6 +43,7 @@ import { SCHRITTE_KOPF, sechsSchritte, type SatzLand, type SatzSprache } from "@
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { useKinderEinmalSichtbar } from "@/components/site/global/VerkaufProdukt";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
+import { useHaussatz } from "@/components/site/global/hausansicht";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 import "@/styles/global-schritte-buehne.css";
@@ -67,8 +68,8 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
   /** Beschriftung des Knopfs für „Ihr Teil“ und „Ihr Ergebnis“ am Handy (VERKAUF_TEXTE[s].ablauf.mehr). */
   mehr: string;
 }) {
-  const kopf = SCHRITTE_KOPF[sprache];
-  const { schritte, zusatz } = sechsSchritte(sprache, land);
+  const kopf = useHaussatz(SCHRITTE_KOPF[sprache]);
+  const { schritte, zusatz } = useHaussatz(sechsSchritte(sprache, land));
   const [h2a, h2b] = zweiTeile(kopf.h2);
   const n = schritte.length;
   const ref = useRef<HTMLElement>(null);

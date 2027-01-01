@@ -17,6 +17,25 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Wo:** `client/src/styles/unterseiten-haus.css` (Maßblatt), `client/src/lib/feinstrich.ts` (Strich-Regel), `client/src/pages/site/global-seite.tsx`, `components/site/global-seite/` (`Nachtflug.tsx`, `Werkzeug.tsx`, `BlickPlatte.tsx`), `components/site/GlobalSchlagzeilen.tsx`, `styles/global-rahmen.css`, `styles/global-kopf.css`.
 - **Abnahme:** 16 Seitenarten am PC, Telefon, Tablet und auf 1920 px angesehen, keine Konsolenfehler; `pruef-global-seiten` (13.473), `pruef-auftakt` (5.529), `pruef-wortwand-de` (34.235), `pruef-verkaufsmotor` (572), `pruef-e530-a2-werkzeuge` (906) grün, alle übrigen wie vorher.
 
+## 01.01.2027 — E-698 (Startseite, Teil 1b): Die feine Fassung der Startseite als Vorschau
+- **Warum:** Kunden sagen, die Startseite sehe nach KI aus (Justin, 01.01.). Gemessen: 58 Schriftgrößen, 56 Schatten, 26 Rundungen, 107 kleine Großbuchstaben-Zeilen. So etwas entsteht, wenn Stück für Stück ohne ein gemeinsames Maß gebaut wird.
+- **Neu, nur als Vorschau:** Mit `?ansicht=fein` hinter der Adresse zeigt die Startseite (Deutsch und Englisch) dieselben Abschnitte nach EINEM Maßblatt: acht Schriftgrößen, drei Schatten, drei Rundungen, ein Blau für Knöpfe, ein Raster, keine langen Striche mehr im Text. Die Wahl gilt für das offene Fenster, `?ansicht=alt` schaltet zurück.
+- **Für Kunden ändert sich nichts:** Ohne diesen Zusatz sieht jeder die Startseite wie bisher. Sie wird erst nach Justins Ja umgestellt.
+- **Texte:** Kein Inhalt, keine Zahl und keine Bedingung ist geändert. Aus dem langen Strich wird ein Komma, ein Doppelpunkt, ein Punkt oder ein kurzer Strich, an wenigen Stellen ein „und“. Die Regel wirkt nur auf der Startseite, Verträge und Mails bleiben unberührt.
+- **Wo:** `styles/startseite-haus.css` (Maßblatt), `components/site/global/haussatz.ts` (Satzregel), `components/site/global/hausansicht.ts` (Schalter), dazu je eine Zeile in den Abschnitten der Startseite.
+
+## 01.01.2027 — E-698 (Startseite, Teil 1a): Sechs kleine Fehler auf der Startseite behoben
+- **Ausfall, Karte „Von Europa nach Miami“:** „Sie, Ihr Wohnsitz“ stand über Afrika, der Satz zum Kapital lief quer durch beide Bögen, „Miami“ stand im Leuchtpunkt.
+- **Ursache:** Die drei Beschriftungen hingen am rechten Rand statt an ihren Orten auf der Karte.
+- **Fix:** „Sie“ steht über Europa, der Satz rechts neben den Bögen, „Miami“ neben dem Ring. Auf Englisch und auf kleinen Telefonen bricht der Text um, statt abgeschnitten zu werden.
+- **Ausfall, Überschriften:** Bei Buchstaben, die unter die Zeile reichen (das „g“ in „Ihr Erstgespräch.“), fehlte unten ein Stück. Bei den großen Ziffern 05 und 06 fehlte rechts ein Stück.
+- **Fix:** Die Farbe reicht jetzt bis unter die Buchstaben. Abstände und Höhen sind dabei auf den Pixel gleich geblieben.
+- **Ausfall, Telefon:** Die feste Leiste unten zeigte „Prüfung starten“ auch dann, wenn derselbe Knopf gerade im Abschnitt zu sehen war. Er stand zweimal übereinander.
+- **Fix:** Die Leiste tritt zurück, solange der Abschnitt seinen eigenen Knopf zeigt.
+- **Ausfall, Kopfleiste:** War sie beim Scrollen weggeschoben, blieb am oberen Rand ein blauer Fleck stehen (der Schatten des Knopfs). **Fix:** Der Schatten geht mit.
+- **Wo:** `GlobalBogen.tsx`, `pages/site/business.tsx` (Regel der Leiste), `styles/global-buehne.css`, `global-schritte-buehne.css`, `global-kopf.css`, `global.css` und die Kopf-Abstände in `global-apple.css`, `global-grafik.css`, `global-themen.css`, `global-ueberfahrt.css`.
+- **Abnahme:** 13 Seiten am PC und am Telefon, jedes sichtbare Textstück live gegen neu verglichen: überall gleich, nur die Beschriftung der Karte sitzt neu.
+
 ## 01.01.2027 — E-698 (Nachtrag): Aufgefrischte Ratgeber zeigen ihren Stand, P-Konto überall 1.590 Euro
 - **Ausfall 1:** Der heute neu geschriebene Verjährungs-Beitrag zeigte oben nur „27. Oktober 2026“, den Tag seiner ersten Fassung.
 - **Fix 1:** Wurde ein Beitrag später geändert, steht neben dem ersten Datum jetzt „Aktualisiert am …“. Es ist derselbe Tag, den auch die Suchmaschinen lesen.

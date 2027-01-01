@@ -155,7 +155,7 @@ html.fg-dokument #root { overflow-x:clip; }
 .gf-sozial a:hover { transform:none !important; color:#fff; }
 
 .gf-themen { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px 24px; }
-.gf-titel { margin:0 0 8px; font:500 13px/1.4 var(--gk-sans); color:#a3b6d6; }
+.gf-titel { margin:0 0 14px; font:500 13px/1.4 var(--gk-sans); color:#a3b6d6; }
 .gf-spalte ul { list-style:none; margin:0; padding:0; }
 .gf-spalte li a { display:flex; align-items:center; min-height:36px; padding:6px 0; font:400 15px/1.4 var(--gk-sans); color:#dfe8f7; text-decoration:none; text-wrap:balance; transition:color .16s; }
 .gf-spalte li a:hover { color:#fff; text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }

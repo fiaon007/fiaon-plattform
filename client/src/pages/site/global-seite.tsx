@@ -800,7 +800,7 @@ function Kopf({ h2, lead }: { h2: string; lead?: string }) {
 /** E-629: Tabellen mit fünf Spalten oder mit vier Spalten und ganzen Sätzen stehen über beide Spalten — sonst fehlte rechts die letzte Spalte. */
 const tabelleBreit = (b: Extract<GlobalBlock, { typ: "tabelle" }>) => b.kopf.length >= 5 || (b.kopf.length >= 3 && b.zeilen.some((z) => z.slice(1).some((x) => x.length > (b.kopf.length === 4 ? 34 : 90))));
 /** E-699: Gegenstände stehen über beide Spalten, Lesetext bleibt schmal. Kleine Tabellen dürfen neben einer Randnotiz stehen. */
-const BREITE: ReadonlySet<GlobalBlock["typ"]> = new Set(["etappen", "karten", "rollen", "fuerwider", "paket", "pakete", "finder", "staaten", "einbetten", "werkzeug"]);
+const BREITE: ReadonlySet<GlobalBlock["typ"]> = new Set<GlobalBlock["typ"]>(["etappen", "karten", "rollen", "fuerwider", "paket", "pakete", "finder", "staaten", "einbetten", "werkzeug"]);
 /** Ab zwölf Fragen stehen zwei Listen nebeneinander — jede klappt für sich, die andere bleibt ruhig stehen. */
 const FRAGEN_ZWEISPALTIG = 12;
 /** Nur kurze Werte in höchstens drei Spalten: Die Tabelle bleibt auch am Telefon eine Tabelle. */

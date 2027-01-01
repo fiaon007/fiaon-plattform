@@ -33,6 +33,8 @@ import { istBusinessPfad, PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { GlobalMarke, globalOeffentlich } from "@/components/site/GlobalNav";
 import GlobalOrte from "@/components/site/global/GlobalOrte";
 import { satz, satzLand } from "@shared/fiaon-global-saetze";
+import { useHaussatz } from "@/components/site/global/hausansicht";
+import { feinstrich } from "@/lib/feinstrich";
 import "@/styles/global-tokens.css";
 import "@/styles/global-rahmen.css";
 import "@/styles/global-grafik.css";
@@ -58,6 +60,7 @@ export default function GlobalFuss({ text, mehr = [] }: { text?: string; mehr?: 
   const oeffentlich = globalOeffentlich(pfad);
   // Die weiteren Leistungen stehen vor dem letzten Eintrag der Spalte („Alle Leistungen“).
   // Auf diesen Seiten steht „US-“ nie allein am Zeilenende (fester Strich, wie components/felder/feinsatz.ts); überall sonst bleibt der Text, wie er ist.
+  const rolle = useHaussatz(satz("S8", en ? "en" : "de", satzLand(pfad)));
   const fest = (s: string) => (mehr.length ? s.replace(/\bUS-/g, "US\u2011") : s);
   const spalten = globalMenue(en ? "en" : "de").map((g, i) => ({ titel: g.titel, eintraege: (i === 0 && mehr.length ? [...g.eintraege.slice(0, -1), ...mehr, ...g.eintraege.slice(-1)] : g.eintraege).map((e) => ({ ...e, titel: fest(e.titel) })) }));
 
@@ -111,7 +114,7 @@ export default function GlobalFuss({ text, mehr = [] }: { text?: string; mehr?: 
             <p>© {jahr} {FIAON_FIRMA.name} · {w.registriert}, Company No. {FIAON_FIRMA.companyNo} · {FIAON_FIRMA.strasse}, {FIAON_FIRMA.ortZeile}</p>
             {oeffentlich ? (
               // Der Rollen-Satz, wortgleich auf jeder öffentlichen Seite (Leitfaden 5.3, S8 — Österreich: S8-AT).
-              <p className="gf-verbunden">{fest(satz("S8", en ? "en" : "de", satzLand(pfad)))}</p>
+              <p className="gf-verbunden">{fest(feinstrich(rolle))}</p>
             ) : (
               <>
                 <p className="gf-verbunden">{w.keineBank}</p>

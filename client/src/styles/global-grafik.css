@@ -505,7 +505,7 @@
 .fg-schluss-buehne img{object-fit:cover;object-position:50% 62%}
 .fg-schluss-buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,34,.88) 0,rgba(8,18,34,.8) 30%,rgba(8,18,34,.3) 50%,rgba(8,18,34,.12) 72%,rgba(8,18,34,.2) 100%)}
 .fg-schluss-text{max-width:min(500px,42%)}
-.fg-schluss.mit-bild .fg-h2{margin:0;max-width:none;text-align:left}
+.fg-schluss.mit-bild .fg-h2{margin:0 0 -.14em;max-width:none;text-align:left}
 .fg-schluss.mit-bild .fg-lead{margin:18px 0 0;max-width:46ch}
 .fg-schluss.mit-bild .fg-knoepfe{justify-content:flex-start}
 .fg-schluss-nachweis{position:absolute;right:20px;bottom:16px;z-index:1;padding:4px 7px;border-radius:3px;background:rgba(8,18,34,.55);font:500 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.9}

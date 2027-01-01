@@ -103,7 +103,7 @@ export default function GlobalBogen({ w, etappen }: {
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const leinwand = useRef<HTMLCanvasElement>(null);
-  const [lage, setLage] = useState<{ sie: [number, number]; miami: [number, number] } | null>(null);
+  const [lage, setLage] = useState<{ sie: [number, number]; miami: [number, number]; hoehe: number } | null>(null);
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
@@ -139,7 +139,7 @@ export default function GlobalBogen({ w, etappen }: {
         g.beginPath(); g.arc(q[0], q[1], pk.art === 0 ? r * 0.7 : pk.art === 2 ? r * 1.15 : r, 0, Math.PI * 2); g.fill();
       }
       const s = kam.p(A), m = kam.p(B);
-      if (s && m) setLage({ sie: [s[0], s[1]], miami: [m[0], m[1]] });
+      if (s && m) setLage({ sie: [s[0], s[1]], miami: [m[0], m[1]], hoehe });
     };
 
     const bogenZeichnen = (art: typeof HIN, bis: number, farbe: [number, number, number], staerke: number) => {
@@ -257,8 +257,12 @@ export default function GlobalBogen({ w, etappen }: {
       <div className="hb-c-nebel" aria-hidden="true" />
       {lage && (
         <>
-          <div className="hb-c-sie" aria-hidden="true" style={{ top: lage.sie[1] + 18 }}>
+          {/* E-698: „Sie“ steht über seinem Punkt (vorher über Afrika), der Satz zum Kapital unter dem Land und rechts der Bögen
+              (vorher lief er quer durch beide), „Miami“ neben dem Ring. */}
+          <div className="hb-c-sie" aria-hidden="true" style={{ left: lage.sie[0], top: lage.sie[1] }}>
             <span data-an={phase >= 1 ? "1" : "0"}><b>{w.bogenSie}</b><small>{w.bogenSieZeile}</small></span>
+          </div>
+          <div className="hb-c-sie rechts" aria-hidden="true" style={{ top: lage.sie[1] + lage.hoehe * 0.17 }}>
             <span className="kapital" data-an={phase >= 6 ? "1" : "0"}><b>{w.bogenKapital}</b><small>{w.bogenKapitalZeile}</small></span>
           </div>
           <div className="hb-c-ort miami" aria-hidden="true" data-an={phase >= 3 ? "1" : "0"} style={{ left: lage.miami[0], top: lage.miami[1] }}>

@@ -60,7 +60,7 @@
   --h-spalt: 24px;
   --h-halb: minmax(0, 1fr) minmax(0, 1fr);
   --h-rahmen: calc(var(--g-breite) + 2 * var(--g-rand));
-  --h-luft: clamp(56px, 6.1vw, 88px);
+  --h-luft: clamp(48px, 5vw, 72px);
   --vk-kopf-luft: clamp(32px, 4vw, 56px);
 }
 /* Breite Fenster: 92 · 62 · 48 · 28 · 20 · 17 · 15 · 13 (bei 1440) */
@@ -98,25 +98,25 @@
 #haus#haus :where(.fg-glanz) { background: none; color: inherit; -webkit-text-fill-color: currentColor; animation: none; }
 
 /* Vorspann */
-#haus#haus :where(.fg-lead, .ue-unter, .lb-lead, .vk-sechs-satz, .fg-tarif.vip .fuer, .fg-stern-partner) { font: var(--f-vor); letter-spacing: -.004em; color: var(--g-text); text-wrap: pretty; }
+#haus#haus :where(.fg-lead, .ue-unter, .lb-lead, .vk-sechs-satz, .fg-tarif.vip .fuer) { font: var(--f-vor); letter-spacing: -.004em; color: var(--g-text); text-wrap: pretty; }
 
 /* Beschriftungen: normal geschrieben, ohne Sperrung, grau. Blau heißt: Das kann man anklicken. */
-#haus#haus :where(.fg-auge, .lb-auge, .lb-k-kopf, .lb-k-kopf span, .lb-label, .lb-fuerwen > span, .hg-w-auge, .vk-urkunde-label, .vk-sechs-akte dt, .vk-wahlzeile em, .vk-blatt-auge, .gpr-auge, .gpr-datum, .fg-tarif.vip .marke, .fg-vip-zeichen, .fg-vip-kapital span, .fg-ticket-kopf, .fg-ticket-route small, .fg-ticket-fuss dt, .sz-reihe-titel, .sz-profil-text small, .sz-karte-wer small, .fg-fuer-chips > span, .fg-visitenkarte-titel, .fg-visitenkarte-name small, .ue-auge-marke, .ue-ort.ue-meer span, .gf-titel, .vk-mobil-text > span:first-child, .ue-m .ue-m-label, .ue-m-kopf) {
+#haus#haus :where(.fg-auge, .lb-auge, .lb-k-kopf, .lb-k-kopf span, .lb-label, .lb-fuerwen > span, .hg-w-auge, .vk-urkunde-label, .vk-sechs-akte dt, .vk-wahlzeile em, .vk-blatt-auge, .gpr-auge, .gpr-datum, .fg-tarif.vip .marke, .fg-vip-zeichen, .fg-ticket-kopf, .fg-ticket-route small, .fg-ticket-fuss dt, .sz-reihe-titel, .sz-profil-text small, .sz-karte-wer small, .fg-fuer-chips > span, .fg-visitenkarte-titel, .fg-visitenkarte-name small, .ue-auge-marke, .ue-ort.ue-meer span, .gf-titel, .vk-mobil-text > span:first-child, .ue-m .ue-m-label, .ue-m-kopf) {
   font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-leise); opacity: 1;
 }
 #haus#haus :where(.fg-auge, .lb-auge, .fg-vip-zeile) { display: block; margin: 0 0 12px; }
 
 /* 28: Werte, Namen von Dingen */
-#haus#haus :where(.vk-urkunde-name, .vk-konfig h3.vk-nr, .fg-jb-titel, .lb-tipp, .ue-tipp, .lb-zahl .einheit, .fg-ticket-route b, .vk-wissen :is(h2, h3), .fg-vip-kapital b) { font: var(--f-3); letter-spacing: -.014em; color: var(--g-tinte); }
+#haus#haus :where(.vk-urkunde-name, .vk-konfig h3.vk-nr, .fg-jb-titel, .lb-tipp, .ue-tipp, .lb-zahl .einheit, .fg-ticket-route b, .vk-wissen :is(h2, h3)) { font: var(--f-3); letter-spacing: -.014em; color: var(--g-tinte); }
 /* 20: kleine Überschriften */
 #haus#haus :where(.vk-bereich-text b, .vk-rolle-liste h3, .hg-w-person b, .fg-visitenkarte-wer b, .fg-ticket-titel, .vk-blatt-name, .vk-blick-liste dt, .fg-kal h3, .vk-mobil-text b) { font: var(--f-4); letter-spacing: -.01em; text-transform: none; color: var(--g-tinte); }
 /* 17: Lesetext */
 #haus#haus :where(.vk-bereich-text > span, .fg-bogen-punkte dt, .dk-frage button, .dk-frage .antwort p, .vk-garantie-mittel > li, .lb-posten b, .vk-blick-liste dd, .gpr-satz, .fg-zuerst-text) { font: var(--f-5); letter-spacing: 0; }
 /* 15: kleiner Text, Tabellen, Listen, Bedienteile */
-#haus#haus :where(.vk-sechs-akte dd, .vk-sechs-folge p, .vk-sechs-folge h4, .vk-sechs-reihe-titel, .vk-bereich-mehr li, .vk-urkunde-satz, .hg-w-vertrag li, .hg-widget small, .lb-feld a, .lb-chip, .fg-tarif.vip li, .vk-sub, .vk-zahl-euro, .vk-zeilen dt, .vk-wahl-text b, .fg-jb-satz, .fg-jb-kurz li, .sn-karte .fg-begriff, .sn-zentrale-name, .fg-ehrlich-zeile, .fg-ehrlich-zeile b, .vk-rolle-liste p, .vk-wissen li, .fg-fuer-chips li > a, .fg-fuer-chips li > span, .fg-bogen-punkte dd, .fg-visitenkarte p, .fg-visitenkarte-kontakt a, .fg-wege, .fg-wege > span, .fg-textknopf, .fg-fragen-alle, .fg-ticket-fuss dd, .sz-profil-text b, .ue-titel-auge, .ue-name, .fg-jb-so li, .fg-jb-so li span) { font-size: var(--h-6); letter-spacing: 0; }
+#haus#haus :where(.vk-sechs-akte dd, .hsk-garantie, .vk-sechs-reihe-titel, .vk-bereich-mehr li, .vk-urkunde-satz, .hg-w-vertrag li, .hg-widget small, .lb-feld a, .lb-chip, .fg-tarif.vip li, .vk-sub, .vk-zahl-euro, .vk-zeilen dt, .vk-wahl-text b, .fg-jb-satz, .fg-jb-kurz li, .sn-karte .fg-begriff, .sn-zentrale-name, .fg-ehrlich-zeile, .fg-ehrlich-zeile b, .vk-rolle-liste p, .vk-wissen li, .fg-fuer-chips li > a, .fg-fuer-chips li > span, .fg-bogen-punkte dd, .fg-visitenkarte p, .fg-visitenkarte-kontakt a, .fg-wege, .fg-wege > span, .fg-textknopf, .fg-fragen-alle, .fg-ticket-fuss dd, .sz-profil-text b, .ue-titel-auge, .ue-name, .fg-jb-so li, .fg-jb-so li span) { font-size: var(--h-6); letter-spacing: 0; }
 #haus#haus :where(.fg-bogen-punkte dd, .fg-tarif.vip li) { font-weight: 400; line-height: 1.55; }
 /* 13: Fußnoten, Hinweise, Skalen */
-#haus#haus :where(.lb-satz, .lb-posten span, .hg-w-chip, .hg-fussnote, .hg-widget small.hg-w-ki, .fg-jb-zeit span, .fg-jb-klein, .fg-jb-so, .fg-jb-so summary, .sz-ki-satz, .sz-karte-kopf b, .sz-karte-kopf time, .sz-karte-text, .sz-karte-mehr, .sn-karte small, .sn-karte-text .ohne-text, .fg-stern-legende li, .fg-stern-schalter button, .fg-vip-kapital em, .fg-ticket-route .ort span, .fg-kal-direkt, .fg-rueckruf-schalter, .ue-abflug span, .ue-ort span, .ue-staat, .vk-urkunde-fein, .vk-skala b, .vk-fein, .vk-zeilen dt small, .vk-wahl-text > span, .vk-blatt-liste li, .vk-blatt-frage summary, .vk-garantie-fein, .sn-sie, .vk-sechs-knopf) { font-size: var(--h-7); letter-spacing: 0; }
+#haus#haus :where(.lb-satz, .lb-posten span, .hg-w-chip, .hg-fussnote, .hg-widget small.hg-w-ki, .fg-jb-zeit span, .fg-jb-klein, .fg-jb-so, .fg-jb-so summary, .sz-ki-satz, .sz-karte-kopf b, .sz-karte-kopf time, .sz-karte-text, .sz-karte-mehr, .sn-karte small, .sn-karte-text .ohne-text, .fg-stern-legende li, .fg-stern-schalter button, .fg-ticket-route .ort span, .fg-kal-direkt, .fg-rueckruf-schalter, .ue-abflug span, .ue-ort span, .ue-staat, .vk-urkunde-fein, .vk-skala b, .vk-fein, .vk-zeilen dt small, .vk-wahl-text > span, .vk-blatt-liste li, .vk-blatt-frage summary, .vk-garantie-fein, .sn-sie, .vk-sechs-knopf, .hsk-danach) { font-size: var(--h-7); letter-spacing: 0; }
 /* Die großen Zahlen stehen gerade nebeneinander und tragen Tinte, keinen Verlauf. */
 #haus#haus :where(.lb-zahl, .vk-sechs-ziffer) { font: var(--f-zahl); letter-spacing: -.035em; color: var(--g-tinte); }
 #haus#haus :where(.lb-zahl .ziffern, .vk-sechs-rolle b) { background: none; color: var(--g-tinte); -webkit-text-fill-color: currentColor; animation: none; }
@@ -184,6 +184,11 @@
 #haus#haus :where(.sz-ki-satz) { margin: 0; }
 /* Die Leiste am Telefon: deckend, dieselbe Kante wie jedes Blatt */
 #haus#haus :where(.fg-mobil, .vk-mobil) { border: 0; border-radius: var(--g-r-pille); background: #fff; box-shadow: var(--g-schatten-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Schmale Telefone: Die Zeile über dem Betrag bleibt eine Zeile */
+@media (max-width: 374px) {
+  #haus#haus :where(.vk-mobil) { gap: 8px; padding-left: 14px; }
+  #haus#haus :where(.vk-mobil .vk-knopf) { padding: 0 12px; }
+}
 #haus#haus :where(.fg-mobil) { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 0; padding: 8px; }
 #haus#haus :where(.fg-mobil a, .fg-mobil button) { padding: 0 12px; }
 
@@ -194,9 +199,10 @@
 #haus#haus :where(.fg-kopf) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: end; }
 #haus#haus :where(.fg-kopf .fg-lead) { margin: 0; max-width: 33rem; }
 #haus#haus :where(.vk-akt-kopf, .lb-kopf) { max-width: 44rem; margin-inline: auto; }
+#haus#haus :where(.vk-akt-kopf .ue-satz) { text-wrap: balance; }
 #haus#haus :where(.vk-produkt-raster) { margin-top: var(--h-luft); }
 @media (min-width: 1001px) {
-  #haus#haus :where(.fg-kopf, .vk-garantie-band, .vk-wissen, .fg-bogen-raster, .fg-fragen, .fg-stern-unter, .sz-kanzlei .sz-kopf) { grid-template-columns: var(--h-halb); column-gap: var(--h-spalt); }
+  #haus#haus :where(.fg-kopf, .vk-garantie-band, .vk-wissen, .fg-bogen-raster, .fg-fragen, .sz-kanzlei .sz-kopf) { grid-template-columns: var(--h-halb); column-gap: var(--h-spalt); }
   #haus#haus :where(.fg-kopf) { row-gap: 20px; }
   #haus#haus :where(.vk-produkt-raster) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: var(--h-spalt); }
   #haus#haus :where(.vk-verzeichnis) { padding-right: 48px; }
@@ -220,8 +226,8 @@
 #haus#haus :where(.lb-tipp, .ue-tipp) { margin-top: 16px; font-size: var(--h-4); color: var(--g-handlung); }
 #haus#haus :where(.lb-buehne) { margin-top: var(--vk-kopf-luft); }
 #haus#haus :where(.lb-karte) { padding: 24px 20px; }
-#haus#haus :where(.lb-zahl) { gap: 14px; align-items: flex-end; }
-#haus#haus :where(.lb-zahl .einheit) { padding-bottom: .34em; color: var(--g-tinte); }
+#haus#haus :where(.lb-zahl) { gap: 12px; align-items: flex-end; }
+#haus#haus :where(.lb-zahl .einheit) { margin: 0; padding-bottom: .34em; color: var(--g-tinte); }
 #haus#haus :where(.lb-feld h3) { font: 500 var(--h-6)/1.35 var(--h-schrift); letter-spacing: 0; text-transform: none; color: var(--g-tinte); }
 #haus#haus :where(.lb-licht) { box-sizing: content-box; margin-left: -12px; padding-inline: 12px; border-radius: var(--g-r-feld); background: rgb(29 78 216 / .07); box-shadow: none; }
 #haus#haus :where(.lb-tun) { gap: 12px; }
@@ -248,6 +254,13 @@
 #haus#haus :where(.vk-plus) { width: 24px; height: 24px; }
 #haus#haus :where(.vk-plus)::before, #haus#haus :where(.vk-plus)::after { left: 5px; top: 11px; width: 14px; height: 1.5px; margin: 0; }
 #haus#haus :where(.vk-urkunde-label) { margin-bottom: 4px; }
+/* Ein stiller Verweis zum Rechner: Der blaue Knopf steht im Hero, am Rechner und am Schluss. */
+#haus#haus :where(.hsk-verweis) { display: inline-flex; align-items: center; gap: 8px; min-height: var(--g-tippen); margin-top: 8px; padding: 0; color: var(--g-handlung); }
+@media (max-width: 760px) {
+  /* Zugeklappt steht nur der Name des Bereichs: acht Zeilen auf einen Blick. Ein Tipp öffnet Satz und Einzelheiten. */
+  #haus#haus :where(.vk-verzeichnis > li:not(.auf) .vk-bereich-text > span) { display: none; }
+  #haus#haus :where(.vk-verzeichnis > li > button) { padding: 16px 0; }
+}
 @media (min-width: 761px) {
   #haus#haus :where(.vk-verzeichnis > li > button) { padding: 22px 0; }
   #haus#haus :where(.vk-bereich-text) { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); column-gap: var(--h-spalt); align-items: baseline; }
@@ -263,7 +276,7 @@
 #haus#haus :where(.hg-w-vertrag li) { padding: 16px 0; color: var(--g-text); }
 #haus#haus :where(.hg-w-vertrag li)::before { display: none; }
 #haus#haus :where(.hg-fussnote) { padding: 14px 20px 20px; }
-#haus#haus :where(.hg-blick-fragen) { margin-top: var(--h-spalt); padding: 8px 20px 12px; }
+#haus#haus :where(.hg-blick-fragen) { margin-top: var(--h-spalt); padding: 24px 20px; }
 @media (min-width: 921px) {
   #haus#haus :where(.hg-widgets) { gap: 0 var(--h-spalt); }
   #haus#haus :where(.hg-widget) { min-height: 404px; padding: 28px; }
@@ -287,12 +300,7 @@
 
 /* Miami */
 #haus#haus :where(.fg-vip-inhalt) { padding: 32px 20px; }
-#haus#haus :where(.fg-vip-zeichen) { height: auto; padding: 0; border: 0; background: none; box-shadow: none; }
 #haus#haus :where(.fg-tarif.vip .marke) { display: none; }
-#haus#haus :where(.fg-vip-kapital) { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; align-items: baseline; margin-top: 28px; padding: 18px 0; border: solid var(--g-linie); border-width: 1px 0; border-radius: 0; background: none; box-shadow: none; }
-#haus#haus :where(.fg-vip-kapital :is(span, b, em)) { margin: 0; }
-#haus#haus :where(.fg-vip-kapital span) { grid-column: 1 / -1; }
-#haus#haus :where(.fg-vip-kapital em) { color: var(--g-leise); }
 #haus#haus :where(.fg-tarif.vip li .fg-haken) { color: var(--g-leise); }
 #haus#haus :where(.fg-tarif.vip ul) { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 20px; }
 #haus#haus :where(.fg-ticket-kopf b) { padding: 0; border-radius: 0; background: none; font: inherit; letter-spacing: 0; color: inherit; }
@@ -303,7 +311,10 @@
 #haus#haus :where(.vk-sechs-punkt) { box-sizing: border-box; border: 1px solid rgb(29 78 216 / .34); background: #fff; color: var(--g-handlung); font: 500 var(--h-6)/1 var(--h-schrift); }
 #haus#haus :where([data-lage="vor"], [data-lage="aktiv"]) :where(.vk-sechs-punkt) { border-color: var(--g-handlung); background: var(--g-handlung); color: #fff; }
 #haus#haus :where(.vk-sechs-was) { max-width: 30rem; }
-#haus#haus :where(.vk-sechs-folge) { border-left-color: var(--g-linie-stark); border-left-width: 1px; }
+/* Die Garantie steht einmal im Wortlaut; hier und im Honorarblatt führt ihr Name dorthin. */
+/* In der Liste (Telefon) steht der Verweis nach der Bedingung und vor dem Knopf, dieselbe Reihenfolge wie in global-verkauf.css. */
+#haus#haus :where(.hsk-garantie) { order: 2; margin: 20px 0 0; line-height: 1.5; text-wrap: balance; }
+@media (max-width: 899px) { #haus#haus :where(.vk-sechs-akte .hsk-garantie) { margin: 0; padding: 12px 0 14px; border-top: 1px solid var(--g-linie); } }
 #haus#haus :where(.vk-sechs-ziffer i) { display: none; }
 #haus#haus :where(.vk-sechs-fenster) { margin-left: -.05em; padding-right: .14em; }
 #haus#haus :where(.vk-sechs-rolle b) { padding-right: .1em; }
@@ -325,6 +336,9 @@
 #haus#haus :where(.vk-zeilen dd) { font: var(--f-4); letter-spacing: -.01em; color: var(--g-tinte); }
 #haus#haus :where(.vk-zeilen .summe dd) { font: var(--f-3); letter-spacing: -.014em; color: var(--g-tinte); }
 #haus#haus :where(.vk-zeilen .leise dd) { color: var(--g-leise); }
+#haus#haus :where(.hsk-danach) { margin: 14px 0 0; line-height: 1.55; color: var(--g-text); text-wrap: pretty; }
+#haus#haus :where(.hsk-danach[data-gilt="0"]) { visibility: hidden; }
+@media (max-width: 1000px) { #haus#haus :where(.hsk-danach[data-gilt="0"]) { display: none; } }
 
 @media (max-width: 760px) {
   #haus#haus :where(.vk-flaeche) { margin-inline: 0; padding: 24px 16px 12px; }
@@ -336,11 +350,25 @@
 
 /* Jahresbetreuung */
 #haus#haus :where(.fg-jb.band) { padding: 28px 20px; }
+#haus#haus :where(.fg-jb-so) { margin-top: 0; }
+#haus#haus :where(.fg-jb-tun, .fg-jb-so[open]) { max-width: none; }
 #haus#haus :where(.fg-jb-satz) { margin-top: 12px; }
 #haus#haus :where(.fg-jb.band .fg-jb-kurz li) { position: relative; padding-left: 16px; opacity: 1; animation: none; line-height: 1.45; color: var(--g-text); }
 #haus#haus :where(.fg-jb.band .fg-jb-kurz li)::before { position: absolute; left: 0; top: .62em; margin: 0; }
-@media (max-width: 760px) { #haus#haus :where(.fg-jb-zeit) { grid-template-columns: var(--h-halb); } }
-@media (min-width: 761px) { #haus#haus :where(.fg-jb.band) { padding: 40px 48px; } }
+@media (max-width: 760px) {
+  #haus#haus :where(.fg-jb-zeit) { grid-template-columns: var(--h-halb); }
+  /* Die Uhr sitzt unten rechts neben den kurzen Zeilen. Der Text fließt um sie herum, auch wenn sich die Liste ändert. */
+  #haus#haus :where(.fg-jb-ring-rahmen, .fg-jb.band .fg-jb-kurz) { display: block; }
+  #haus#haus :where(.fg-jb-ring) { float: right; width: 84px; height: 84px; margin: 78px 0 0 12px; shape-outside: border-box; }
+  #haus#haus :where(.fg-jb.band .fg-jb-kurz li + li) { margin-top: 6px; }
+}
+/* Zwei Hälften wie überall: links das Jahr, rechts der Text mit seinem Link. */
+@media (min-width: 761px) {
+  #haus#haus :where(.fg-jb.band) { grid-template-columns: var(--h-halb); gap: 20px var(--h-spalt); padding: 40px 48px; }
+  #haus#haus :where(.fg-jb-ring-rahmen) { grid-row: 1 / span 2; gap: 32px; }
+  #haus#haus :where(.fg-jb-mitte) { align-self: end; }
+  #haus#haus :where(.fg-jb-tun) { grid-column: 2; grid-row: 2; align-self: start; justify-items: stretch; }
+}
 
 /* Instagram */
 #haus#haus :where(.sz-kanzlei .sz-kopf) { gap: 16px var(--h-spalt); }
@@ -349,6 +377,8 @@
 
 /* Stern */
 #haus#haus :where(.fg-stern-sek .fg-kopf) { display: block; max-width: 44rem; margin-inline: auto; text-align: center; }
+#haus#haus :where(.fg-stern-unter) { display: block; max-width: 40rem; margin: 28px auto 0; padding: 0; border: 0; text-align: center; }
+#haus#haus :where(.fg-ehrlich-zeile) { text-wrap: balance; }
 #haus#haus :where(.fg-ehrlich-zeile b) { color: var(--g-tinte); font-weight: 500; }
 /* am Telefon: eine Linie in einer Farbe, von „Sie“ bis zur letzten Stelle */
 #haus#haus :where(.sn-m-zu) { width: 1px; background: rgb(29 78 216 / .5); }
@@ -390,6 +420,12 @@
 #haus#haus .gf-kontakt a[href^="tel:"] > span { color: rgb(255 255 255 / .74); }
 #haus#haus :where(.fg-kal-direkt) { display: flex; flex-wrap: wrap; gap: 0 24px; align-items: baseline; margin-top: auto; }
 #haus#haus :where(.fg-kal-direkt > .fg-kal-frage) { flex: 1 0 100%; }
+@media (max-width: 640px) {
+  /* Am Telefon ein ruhiges Raster: zwei Spalten, wenn beide passen, sonst jede Nummer in ihrer Zeile */
+  #haus#haus :where(.fg-kal-direkt) { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr)); gap: 0 20px; }
+  #haus#haus :where(.fg-kal-direkt > .fg-kal-frage) { grid-column: 1 / -1; }
+  #haus#haus :where(.fg-kal-direkt a) { justify-self: start; }
+}
 @media (min-width: 961px) {
   #haus#haus :where(.fg-gespraech) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
   #haus#haus :where(.fg-gespraech-seite) { display: contents; }
@@ -410,10 +446,10 @@
 #haus#haus :where(.gk-knopf) { background: var(--g-handlung); box-shadow: none; }
 #haus#haus:where(.dk) .gf.gf { background: linear-gradient(180deg, #0b1c36, #091730); }
 #haus#haus :where(.gf-rahmen) { max-width: var(--h-rahmen); padding-inline: var(--g-rand); }
-#haus#haus :where(.gf-marke p, .gf-spalte li a, .gf-kontakt, .gf-knopf) { font-weight: 400; font-size: var(--h-6); }
+#haus#haus :where(.gf-marke p, .gf-spalte li a, .gf-kontakt) { font-weight: 400; font-size: var(--h-6); }
 #haus#haus .gf-kontakt.gf-kontakt { font-size: var(--h-6) !important; }
-#haus#haus :where(.gf-knopf) { min-height: 48px; padding: 0 24px; font-weight: 500; box-shadow: none; }
-#haus#haus :where(.gf-knopf.hell) { background: none; border: 1px solid rgb(255 255 255 / .45); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Das Schlussbild direkt darüber trägt dieselben zwei Knöpfe. */
+#haus#haus :where(.gf-tun) { display: none; }
 #haus#haus :where(.gf-titel) { margin: 0 0 10px; }
 #haus#haus :where(.gf-unten, .gf-recht a, .gf-recht button) { font-size: var(--h-7); }
 @media (min-width: 1181px) {

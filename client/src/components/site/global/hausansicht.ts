@@ -5,6 +5,7 @@
 // Fenster die neue, bis er es schließt oder ?ansicht=alt aufruft. Nach der Freigabe fallen dieser Schalter und die alten Zweige weg.
 import { createContext, useContext } from "react";
 import { haussatz } from "@/components/site/global/haussatz";
+import { HAUS_SAETZE } from "@/i18n/startseite-haus";
 
 const MERKER = "fiaon_startseite_ansicht";
 
@@ -28,3 +29,6 @@ export const useHaus = (): boolean => useContext(HausAnsicht);
 export function useHaussatz<T>(texte: T): T {
   return useHaus() ? haussatz(texte) : texte;
 }
+/** Wörter, die es nur auf der feinen Startseite gibt; auf jeder anderen Seite `null`. */
+export type Hausworte = (typeof HAUS_SAETZE)["de"]["worte"];
+export const useHausworte = (sprache: "de" | "en"): Hausworte | null => (useHaus() ? HAUS_SAETZE[sprache].worte : null);

@@ -19,7 +19,7 @@ import { useRef } from "react";
 import { GLOBAL_JAHRESBETREUUNG, globalJahresbetreuungPreisText } from "@shared/fiaon-global";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber } from "@/components/site/global/VerkaufSatz";
-import { useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
 import { useGeste } from "@/components/site/global/geste";
 
 function Haken() {
@@ -49,6 +49,7 @@ function Jahresring() {
 type BandUeber = { zeitleiste?: readonly [string, string] | readonly string[]; lead?: string };
 function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; startPfad: string; knopf: string; so: string; ueber?: BandUeber }) {
   const ref = useRef<HTMLElement>(null);
+  const haus = useHaus();
   useEinmalSichtbar(ref);
   const ring = useRef<HTMLDivElement>(null);
   useGeste(ring, 0.9, 0.1);
@@ -72,7 +73,7 @@ function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; 
             <p className="fg-jb-klein">{j.bandBedingung}</p>
           </div>
           <div className="fg-jb-tun">
-            <a className="fg-knopf" href={startPfad}>{knopf}</a>
+            {!haus && <a className="fg-knopf" href={startPfad}>{knopf}</a>}
             <details className="fg-jb-so">
               <summary>{so}</summary>
               <p>{sauber(j.lead)}</p>

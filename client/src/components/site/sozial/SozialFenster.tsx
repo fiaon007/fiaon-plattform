@@ -35,7 +35,7 @@ import type { SozialesProfil } from "@shared/fiaon-sozial";
 import { useSprache, useWoerter } from "@/i18n/sprache";
 import { SOZIAL_WOERTER, type SozialWoerter } from "@/i18n/sozial";
 import { beobachteSichtbar, ruhigGewuenscht, useEinmalSichtbar, useNeigung } from "@/components/site/global/bewegung";
-import { useHaus } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
 import { anzeigeText, bildMasse, sozialDatum, useSozialFeed } from "./sozial-daten";
 import { SozialAnsicht, type SozialAussehen } from "./SozialAnsicht";
 import { KanalZeichen, KarussellZeichen, HakenZeichen, KettenZeichen, NachAussenZeichen, PfeilZeichen, Profilbild, RasterZeichen, ReelZeichen, Statusleiste, UnterleisteZeichen } from "./SozialZeichen";
@@ -406,7 +406,7 @@ function Titel({ aussehen, a, b, id }: { aussehen: SozialAussehen; a: string; b:
  * KEINEN Rückfall — die Business-Welt zeigt nie Privatthemen wie Bonität oder P-Konto (E-192, Prüfung 06.10.2026).
  */
 export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "social" }: { aussehen: "dunkel" | "kanzlei"; marke: SozialFeedMarke; ersatz?: SozialFeedMarke; mindestens?: number; id?: string }) {
-  const w = useWoerter(SOZIAL_WOERTER);
+  const w = useHaussatz(useWoerter(SOZIAL_WOERTER));
   const ref = useRef<HTMLElement>(null);
   const titelId = useId();
   const ohne = useRef<HTMLElement>(null);

@@ -69,6 +69,7 @@ import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 // E-698 (01.01.2027): die feine Fassung als Vorschau (?ansicht=fein) und ihre Satzregel.
 import { HausAnsicht, feineAnsichtGewuenscht, useHaus } from "@/components/site/global/hausansicht";
 import { haussatz } from "@/components/site/global/haussatz";
+import { HAUS_SAETZE } from "@/i18n/startseite-haus";
 import { ankerAnsteuern } from "@/components/site/global/anker";
 import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
 // E-635 (23.12.2026): der Banner der Leistungen unter der Bühne (Justin: Banner 1, im Gewand der Startseite).
@@ -122,6 +123,9 @@ function Sek({ id, className, titelId, children }: { id?: string; className: str
   return <section ref={ref} id={id} className={className} aria-labelledby={titelId} style={id ? { scrollMarginTop: 72 } : undefined}>{children}</section>;
 }
 
+/** Feine Fassung: „Für wen“, „Wie begleitet FIAON die Finanzierung“, „Kosten Kreditkarten zusätzlich“, „Wer klärt Rechts- und Steuerfragen“. */
+const FRAGEN_VORN: readonly number[] = [4, 2, 5, 6];
+
 /** Abschnitte, die nur von Sprache, Zielgruppe und Fassung abhängen (`von`). Wählt jemand einen Bundesstaat oder klappt die Fragen auf, lässt React
     sie in Ruhe (E-698). Vorher rechnete bei jedem Klick die ganze Seite neu, genau in dem Moment, in dem der Flug beginnt. */
 const Fest = memo(function Fest({ children }: { von: string; children: ReactNode }) { return <>{children}</>; }, (a, b) => a.von === b.von);
@@ -142,6 +146,8 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   const t = privat ? { ...basis, ...basis.privat } : basis;
   const sprache = useSprache();
   const s = sprache === "en" ? "en" : "de";
+  /** Wörter, die es nur auf der feinen Startseite gibt. */
+  const eigen = haus ? HAUS_SAETZE[s].worte : null;
   const V = setze(VERKAUF_TEXTE[s]);
   // 29.10.2026 (E-461): Die Übersicht ist die Startseite fiaon.com/ (und /en) — vorher /business.
   const seitePfad = privat ? (s === "en" ? "/en/business/private-individuals" : "/business/privatpersonen") : BUSINESS_START[s];
@@ -187,8 +193,9 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   // Die Fragen stehen im Wörterbuch (i18n/global.ts) — dieselbe Liste, aus der das FAQ-Markup für Suchmaschinen entsteht.
   // Sichtbar sind die ersten fünf: die vier Fragen der 30-Sekunden-Probe und „Für wen passt das Mandat nicht?“.
   const fragen = basis.fragen.map((x) => ({ f: x.f, a: sauber(x.a) })); // Beträge und „US-…“ reißen am Zeilenende nicht auseinander
-  const fragenZuerst = fragen.slice(0, 5);
-  const fragenRest = fragen.slice(5);
+  // Feine Fassung: sichtbar sind die vier, auf die die Seite darüber noch keine ganze Antwort gab; alle zehn bleiben im Dokument.
+  const fragenZuerst = haus ? FRAGEN_VORN.flatMap((i) => fragen[i] ?? []) : fragen.slice(0, 5);
+  const fragenRest = haus ? fragen.filter((_, i) => !FRAGEN_VORN.includes(i)) : fragen.slice(5);
 
   // Die Spanne des Kapitalrahmens aus der Preisquelle — sie steht nie ohne ihren Satz (S9 und der Miami-Satz).
   const rahmenSpanne = SAETZE_BETRAEGE[s].rahmen;
@@ -255,6 +262,8 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
           kapitalFrei: frei.kurz, fussnoteNr: 1, fussnote: `${frei.satz} ${frei.steuer}`,
           personTitel: st.personTitel, teamTitel: st.teamTitel, teamHinweis: st.teamHinweis, teamAnhalten: st.teamAnhalten, teamFortsetzen: st.teamFortsetzen,
           knopfGespraech: V.buehne.knopfGespraech, vertragTitel: st.vertragTitel, vertrag: vertragZeilen, blickName: V.blick.titel, blick: V.blick.punkte,
+          // Feine Fassung: Hier steht nur die Bedingung; der ganze Satz über Europa steht einmal, beim Bogen.
+          ...(eigen && { fussnote: `${eigen.fussnoteRahmen} ${frei.steuer}` }),
         }} />
 
         {/* ── 3a Die Presse-Bühne (17.11.2026): „Zitiert in Die Presse“ — die Presse-Zeile genau einmal auf der Seite ── */}
@@ -304,7 +313,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
               : <SternZentrale knoten={st.sternKnoten} ohne={st.ohne} schalter={st.sternSchalter} mitte={st.sternMitte} sie={st.sternSie} legende={st.sternLegende}
               label={st.sternLabel} inklusive={GLOBAL_INKLUSIVE[s]} begriffe={[]} />}
             <div className="fg-stern-unter">
-              <p className="fg-stern-partner">{sauber(V.partnerSatz)}</p>
+              {!haus && <p className="fg-stern-partner">{sauber(V.partnerSatz)}</p>}
               <p className="fg-ehrlich-zeile"><b>{st.ehrlichTitel}:</b> {st.ehrlichText}{" "}
                 <a href={st.vergleichPfad}>{st.ehrlichLink}<Pfeil /></a></p>
             </div>
@@ -330,15 +339,17 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
               <h2 className="fg-h2">{st.bogenH2a} <em>{st.bogenH2b}</em></h2>
               <p className="fg-lead">{sauber(st.bogenLead)}</p>
               <dl className="fg-bogen-punkte">
-                {st.bogenPunkte.map((p, i) => (
+                {/* Feine Fassung: ohne den Punkt „Sechs Schritte, ein Ansprechpartner“; beides steht schon weiter oben. */}
+                {st.bogenPunkte.map((p, i) => (haus && i === 1 ? null : (
                   <div key={p.titel}><i aria-hidden="true">{["I", "II", "III"][i]}</i><dt>{p.titel}</dt><dd>{sauber(p.text)}</dd></div>
-                ))}
+                )))}
               </dl>
-              <div className="fg-knoepfe">
+              {/* Das Erstgespräch ist der nächste Abschnitt: Die feine Fassung braucht hier keinen Knopf dorthin. */}
+              {!haus && <div className="fg-knoepfe">
                 <button type="button" className="fg-knopf" onClick={zumGespraech}>{st.bogenKnopf}<Pfeil /></button>
-              </div>
+              </div>}
             </div>
-            <div className="fg-bogen-bild">{haus ? <ErdeBogen w={buehne} etappen={buehne.bogenEtappenKurz} /> : <GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} />}</div>
+            <div className="fg-bogen-bild">{haus ? <ErdeBogen w={buehne} /> : <GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} />}</div>
           </div>
         </Sek>
 

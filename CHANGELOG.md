@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 4a): Jede Tatsache an einer guten Stelle, kürzere Seite, weniger Knöpfe (Vorschau)
+- **Warum:** Kunden sagten, die Seite lese sich wie von einer KI. Überschriften wie „Sechs Schritte. Ein Ansprechpartner.“ folgten alle demselben Muster, „vollständig vorbereitet“ stand elfmal da, „Ansprechpartner“ zehnmal, und der Knopf „Prüfung starten“ neunmal.
+- **Was:** Die Startseite sagt jede Tatsache einmal an der Stelle, an der man sie braucht. Überschriften sagen, worum es geht („Was wir für Sie übernehmen“, „So läuft Ihr Mandat ab“, „Wer wofür zuständig ist“). Die Geld-zurück-Garantie steht einmal im vollen Wortlaut, an den anderen Stellen führt ein Verweis dorthin. Unter dem Honorarrechner steht, was nach dem Knopf passiert.
+- **Kürzer:** am PC 18.307 statt 22.792 Bildpunkte (ein Fünftel weniger), am Telefon 25.594 statt 30.163. Sichtbare Wörter am PC 2.836 statt 3.352. „vollständig vorbereitet“ steht noch zweimal, „Prüfung starten“ noch fünfmal.
+- **Nicht geändert:** Beträge, Fristen, Erstattung, Haftung und jeder andere Rechtssatz stehen Wort für Wort da. Angebote, Mails, Verträge und die übrigen Seiten lesen ihre Sätze weiter aus denselben Quellen; kein Zeichen davon ist anders.
+- **Damit es so bleibt:** neuer Prüfstand `scripts/pruef-startseite-saetze.ts`. Er vergleicht jeden eigenen Satz der Startseite mit seiner Quelle: Ändert sich dort etwas, zeigt die Seite von selbst den neuen Satz der Quelle, und der Prüfstand meldet es. Er achtet auch darauf, dass keine Zahl dazukommt und beide Sprachen dasselbe sagen.
+- **Kleinigkeiten:** Auf der Urkunde verdeckt das Siegel den längeren englischen Namen nicht mehr. Die Telefonnummern stehen am Telefon in einem ruhigen Raster.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `i18n/startseite-haus.ts` (neu, hier stehen alle Sätze), `components/site/global/haussatz.ts`, `hausansicht.ts`, `GlobalSchritte.tsx`, `VerkaufProdukt.tsx`, `VerkaufKonfigurator.tsx`, `pages/site/business.tsx`, `styles/startseite-haus.css`, `styles/startseite-szenen.css`.
+- **Abnahme:** 4.886 Punkte des neuen Prüfstands, die ganze Prüfkette, `tsc` 183 (Grundlinie). Angesehen auf 360, 390 und 1440, Deutsch und Englisch. Die normale Ansicht ist in beiden Sprachen Punkt für Punkt gleich geblieben.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 3b): Ein echtes Gesicht, weniger Etiketten, ruhige Beiträge (Vorschau)
 - **Warum:** In der Mitte des Sterns saß ein Platzhalter-Männchen, die Kachel „Ihr Ansprechpartner“ zeigte im Wechsel kleine runde Köpfe, über elf Überschriften stand ein kleines Etikett, das die Überschrift nur wiederholte. Genau solche Wiederholungen lesen Besucher als Baukasten.
 - **Was:** Die Kachel zeigt den Ansprechpartner jetzt groß, als ruhiges Schwarz-Weiß-Porträt aus einem echten Foto (nur zugeschnitten und getönt, nichts am Gesicht verändert). Dasselbe Gesicht sitzt in der Mitte des Sterns. Die Vertrags-Kachel beginnt mit einer klaren ersten Zeile. Elf Etiketten sind weg, geblieben sind die, die etwas Eigenes sagen („Ab 1 Mio. US-Dollar“, „Ab dem zweiten Jahr“, „FIAON auf Instagram“).

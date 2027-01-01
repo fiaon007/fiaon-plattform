@@ -49,6 +49,8 @@ import { GLOBAL_STANDORTE, GLOBAL_VERBUNDEN } from "../shared/fiaon-global-partn
 import { STARTGESPRAECH_TEXTE } from "../shared/fiaon-global-startgespraech";
 // E-296 (06.10.2026): der Social-Feed auf Startseite, /privatkunden, /business und im Ratgeber.
 import { SOZIAL_WOERTER } from "../client/src/i18n/sozial";
+// E-698 (01.01.2027): die eigenen Sätze der feinen Startseite (was sie statt der Quelle sagt).
+import { HAUS_SAETZE } from "../client/src/i18n/startseite-haus";
 // E-IT-G (08.10.2026): die Sätze des einen Geburtsdatum-Lesers (Kunden- und Office-Seiten).
 import { GEBURT_TEXTE } from "../shared/fiaon-geburtsdatum";
 // 08.10.2026: die Empfängerseite „Zugang übergeben“ (Willkommen, drei Schritte, Regeln, Zustände des Links).
@@ -162,6 +164,7 @@ sammle(GLOBAL_VERBUNDEN, "verbunden", texte);
 sammle(STARTGESPRAECH_TEXTE, "startgespraech", texte);
 // E-296: Handy, Karten, Profilband und Ratgeber-Beitrag (Funktionen mit Musterwerten).
 sammle(SOZIAL_WOERTER.de, "i18n/sozial", texte);
+sammle({ ganz: HAUS_SAETZE.de.ganz.map(([, neu]) => neu), teil: HAUS_SAETZE.de.teil.map(([, neu]) => neu), worte: HAUS_SAETZE.de.worte }, "verkauf/startseite-haus", texte);
 sammle(GEBURT_TEXTE, "geburtsdatum", texte);
 sammle(ZUGANG_UEBERGABE_TEXTE, "zugang-uebergabe", texte);
 sammle(GLOBAL_KONTO_WOERTER.de, "global-konto", texte);

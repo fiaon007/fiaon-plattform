@@ -728,4 +728,11 @@ export const RATGEBER_KORREKTUREN: readonly RatgeberKorrektur[] = [
   {"slug": "jahresabschluss-offenlegen-frist-ordnungsgeld", "feld": "faq", "alt": "bei einem Stichtag zum 31. Dezember 2025 also am 31. Dezember 2026 (§ 325 Abs. 1a HGB).", "neu": "bei einem Stichtag zum 31. Dezember 2026 also am 31. Dezember 2027 (§ 325 Abs. 1a HGB). Für den Abschluss 2025 ist die Frist am 31. Dezember 2026 abgelaufen."},
   {"slug": "late-payment-b2b-interest-and-40-euro", "feld": "faq", "alt": "In the second half of 2026 the base rate is 1.52 per cent, which puts default interest at 10.52 per cent a year. From 1 January 2027 the figures are 2.02 and 11.02 per cent. Against consumers it is five points, so 6.52 per cent and, from January 2027, 7.02 per cent.", "neu": "Since 1 January 2027 the base rate has been 2.02 per cent, which puts default interest at 11.02 per cent a year. In the second half of 2026 the figures were 1.52 and 10.52 per cent. Against consumers it is five points, so 7.02 per cent today."},
   ...RATGEBER_STAERKUNGEN,
+  // E-700: sechs Titel über 60 Zeichen gekürzt, Google schnitt sie ab.
+  {"slug": "ksv-auskunft-oesterreich", "feld": "meta_titel", "alt": "KSV-Auskunft: So erhalten Sie Ihre Selbstauskunft in Österreich", "neu": "KSV-Auskunft: Selbstauskunft in Österreich anfordern"},
+  {"slug": "vergleich-mit-inkasso", "feld": "meta_titel", "alt": "Inkasso Vergleich: Teilverzicht, Einmalzahlung, SCHUFA-Eintrag", "neu": "Inkasso-Vergleich: Teilverzicht, Einmalzahlung, SCHUFA"},
+  {"slug": "bonitaetsauskunft-fuer-vermieter", "feld": "meta_titel", "alt": "SCHUFA Bonitätsauskunft Vermieter: Kosten, Inhalt, Alternativen", "neu": "Bonitätsauskunft für den Vermieter: Kosten und Inhalt"},
+  {"slug": "bonitaet-in-oesterreich-grundlagen", "feld": "meta_titel", "alt": "Bonität Österreich: KSV1870, CRIF & Warenkreditevidenz erklärt", "neu": "Bonität Österreich: KSV1870, CRIF, Warenkreditevidenz"},
+  {"slug": "bonitaet-in-der-schweiz-grundlagen", "feld": "meta_titel", "alt": "Bonität Schweiz: CRIF, Intrum, ZEK & Betreibungsauszug erklärt", "neu": "Bonität Schweiz: CRIF, Intrum, ZEK, Betreibungsauszug"},
+  {"slug": "bonitaet-monitoring-warum", "feld": "meta_titel", "alt": "Bonität überwachen: Monatlicher Abgleich schützt vor Einträgen", "neu": "Bonität überwachen: Ein Abgleich im Monat schützt"},
 ];

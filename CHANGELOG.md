@@ -5,10 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
-## 01.01.2027 — E-700 (Ratgeber, Nachtrag): Pennsylvania löst Firmen nicht von selbst auf
+## 01.01.2027 — E-700 (Ratgeber, Nachtrag): Pennsylvania löst Firmen nicht von selbst auf, E-Rechnung klarer, sechs Titel gekürzt
 - **Ausfall:** Auf den Seiten zu den Bundesstaaten 2027 stand, Pennsylvania löse eine LLC sechs Monate nach der Frist auf.
 - **Ursache:** Der Hinweis der Behörde war verkürzt gelesen. Das Gesetz (15 Pa.C.S. §§ 381 bis 383) sagt: Nach sechs Monaten darf das Verfahren beginnen, nach dem Brief der Behörde bleiben 60 Tage, eine Wiedereintragung ist möglich.
 - **Fix:** Vier Sätze je Sprache berichtigt, das Gesetz steht jetzt bei den Quellen. Wo: `/business/wissen/us-bundesstaaten-2027`, `/en/business/knowledge/us-state-changes-2027`.
+- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing`.
+- **Titel:** Sechs Privat-Ratgeber hatten Titel über 60 Zeichen, die Google abschneidet. Sie sind jetzt kürzer, das Suchwort steht vorn.
 
 ## 01.01.2027 — E-700 (Ratgeber, Teil 3): 30 Privat-Ratgeber gestärkt, Fristen richtiggestellt, vier Doppel zusammengelegt
 - **Ausfall 1 (falsche Angaben):** Viele Beiträge und Seiten schrieben, die 18-Monats-Frist der SCHUFA gelte „seit 2024“ und nur für neue Einträge, und die Sechs-Monats-Frist nach der Restschuldbefreiung komme vom Bundesgerichtshof. Richtig ist: seit dem 1. Januar 2025, auch für ältere Einträge, und der Europäische Gerichtshof hat am 7. Dezember 2023 entschieden. Auch „offene Forderungen haben keine Frist“ stimmte nicht (drei Jahre ab der Meldung, jede neue Meldung startet neu).

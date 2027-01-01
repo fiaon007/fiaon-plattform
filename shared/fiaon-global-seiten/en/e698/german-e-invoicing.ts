@@ -40,9 +40,9 @@ export const SEITE: GlobalSeite = {
   auge: "Knowledge · Invoices",
   h1: "E-invoicing and your US company.",
   h1b: "What has applied in Germany since 1 January 2027.",
-  lead: "From today, larger businesses in Germany have to send each other e-invoices. Your customers in the US are not affected. Your US company may well be, namely if you run it from Germany. This page shows how to tell.",
+  lead: "Since 1 January 2027, larger businesses in Germany have had to send each other e-invoices. Your customers in the US are not affected. Your US company may well be, namely if you run it from Germany. This page shows how to tell.",
   ziffern: [
-    { wert: "€800,000", label: "turnover in 2026 separates the duty from today from the duty from 2028" },
+    { wert: "€800,000", label: "turnover in 2026 separates the duty from 2027 from the duty from 2028" },
     { wert: "2028", label: "is when the transition ends for smaller businesses too" },
     { wert: "€250", label: "gross: invoices of this amount or less remain exempt" },
   ],
@@ -124,7 +124,7 @@ export const SEITE: GlobalSeite = {
     {
       typ: "etappen", id: "januar", h2: "What to do in January",
       etappen: [
-        { titel: "Add up your 2026 turnover", text: "Compare the total with €800,000. It decides whether the PDF is over for customers in Germany today or only in 2028." },
+        { titel: "Add up your 2026 turnover", text: "Compare the total with €800,000. It decides whether the PDF is over for customers in Germany in 2027 or only in 2028." },
         { titel: "Write down where the US company is run", text: "Record who takes the decisions and in which place. Half a page is enough. It is exactly what your tax adviser needs." },
         { titel: "Split the customer list", text: "Customers in Germany go on one list, customers abroad on the other. Only the first list is about e-invoicing." },
         { titel: "Write a test invoice", text: "Create an XRechnung or ZUGFeRD file in your invoicing software and send it to yourself. If it opens, receiving will work too." },
@@ -161,7 +161,7 @@ export const SEITE: GlobalSeite = {
   fragen: [
     { f: "Do I have to send US customers an e-invoice?", a: "No. The duty only applies when both sides are established in Germany. For customers in the US, an invoice on paper is enough, or a PDF if the customer agrees. Consent needs no particular form and can also be tacit." },
     { f: "Does e-invoicing apply to a US LLC?", a: "Yes, if the LLC is established in Germany and sells to businesses there. It is established there as soon as its place of management is in Germany. If you run the company alone from your desk in Germany, that is usually the case." },
-    { f: "Can I still send invoices as PDFs in 2027?", a: "Yes, if your total turnover in 2026 was €800,000 or less and the recipient agrees. This covers supplies you make by 31 December 2027. If your turnover was higher, e-invoices to customers in Germany have been mandatory since 1 January 2027." },
+    { f: "Can I still send invoices as PDFs in 2027?", a: "Yes, if your total turnover in 2026 was €800,000 or less and the recipient agrees. This covers supplies you make during 2027. For supplies made in 2026 the transition ended on 31 December 2026, so an invoice you write for them only now is safest as an e-invoice. If your turnover was higher, e-invoices to customers in Germany have been mandatory since 1 January 2027." },
     { f: "Does the turnover of my US company count towards the €800,000?", a: "What matters is the total turnover of the business that issues the invoice, calculated under section 19 UStG. Whether the LLC and a German company count as one business depends on how the LLC is classified. If you are close to the limit, have your tax adviser check it." },
     { f: "Does my company have to be able to receive e-invoices?", a: "Every business in Germany has had to since 1 January 2025, small businesses included. An ordinary email inbox is enough. To read and store them you need software that opens XRechnung and ZUGFeRD." },
     { f: "What has to be on an invoice from a US LLC?", a: "Name and address of the LLC exactly as in the register, the customer, date, a consecutive number, the service and the amount. For customers in Germany, the details required by section 14 UStG are added, including the VAT or the reason why none is shown." },

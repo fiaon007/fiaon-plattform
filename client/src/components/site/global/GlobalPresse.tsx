@@ -88,7 +88,8 @@ export default function GlobalPresse({ sprache }: { sprache: SatzSprache }) {
             {/* Die Presse-Zeile genau im festen Wortlaut (PRESSE_ZEILE) und mit ihrem Link — groß gesetzt, das Datum leiser. */}
             <h2 className="gpr-name" id="gpr-titel">
               <a href={zeile.adresse} target="_blank" rel="noopener noreferrer" aria-label={`${zeile.text} — ${w.fenster}`}>
-                {klammer >= 0 ? <>{zeile.text.slice(0, klammer).trimEnd()} <span className="gpr-datum">{zeile.text.slice(klammer)}</span></> : zeile.text}
+                {/* Der Name der Zeitung bleibt zusammen: Safari brach sonst „Zitiert in Die | Presse“ um. */}
+                {klammer >= 0 ? <>{zeile.text.slice(0, klammer).trimEnd().replace("Die Presse", "Die\u00a0Presse")} <span className="gpr-datum">{zeile.text.slice(klammer)}</span></> : zeile.text}
               </a>
             </h2>
             <p className="gpr-satz">{w.satz}</p>

@@ -442,10 +442,16 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   #haus#haus :where(.mi) { box-shadow: var(--g-schatten-2); }
 }
 
+/* Wer mit der Tastatur durch die Seite geht, sieht jeden Halt über der Leiste am unteren Rand, nicht dahinter. */
+@media (max-width: 640px) { #haus#haus :where(a, button, input, summary) { scroll-margin-block: 24px 104px; } }
+
 /* ── 18 Papier ────────────────────────────────────────────────────────────── */
 /* Wer druckt, bekommt das fertige Bild: Die Gesten setzen beim Drucken auf „gezeigt“, und nichts braucht dann noch Zeit. */
 @media print {
   #haus#haus :where([data-geste], [data-geste] *), #haus#haus :where([data-geste], [data-geste] *)::before, #haus#haus :where([data-geste], [data-geste] *)::after { transition: none !important; animation: none !important; }
   #haus#haus :where(.hs-halt)::after { display: none; }
   #haus#haus :where(.hs-halt > .ue-akt-karte) { position: static; }
+  /* Weiche Schatten werden im PDF zu grauen Kästen. Und eine Erde, die noch nicht gezeichnet ist, wäre nur ein schwarzes Feld. */
+  #haus#haus :where(*), #haus#haus :where(*)::before, #haus#haus :where(*)::after { box-shadow: none !important; filter: none !important; }
+  .hse:not([data-da]) { display: none; }
 }

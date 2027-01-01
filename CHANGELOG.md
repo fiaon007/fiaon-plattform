@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 2d): In Safari schien die Urkunde spiegelverkehrt durch das Mandat
+- **Ausfall:** Auf dem iPhone und in Safari am Mac stand hinter „2.799 €“ blass und spiegelverkehrt „Certificate of Formation“. In Chrome war nichts zu sehen, deshalb fiel es nicht auf.
+- **Ursache:** Safari blendet die abgewandte Seite eines gedrehten Blatts nur aus, wenn diese Seite selbst eine 3D-Lage trägt. Die Vorderseite der Urkunde hatte keine.
+- **Fix:** Eine Zeile in `styles/global-ueberfahrt-urkunde.css`, gilt für beide Ansichten.
+- **Dazu:** „Die Presse“ bleibt in der Überschrift zusammen (Safari trennte den Namen). Im Druck der feinen Fassung keine grauen Schattenkästen mehr, und die Erde fehlt dort, solange sie noch nicht gezeichnet ist. In der Vorschau gleiten die Abschnittsköpfe als ein Stück, und die Beschriftung der Erde steht auch auf Tablets frei. Mit der Tastatur steht jeder Halt am Telefon über der Leiste am unteren Rand.
+- **Wo:** Startseite, Abschnitt „Ihre US-LLC“ und Presse; `ueberfahrt/Urkunde.tsx` unverändert, `GlobalPresse.tsx`, `styles/startseite-szenen.css`.
+- **Abnahme:** Echtes Safari-Fenster (Apples WebKit, Telefon und PC) vorher und nachher fotografiert: Mandat, Urkunde, wieder Mandat ohne Spiegelschrift, in der heutigen und in der feinen Fassung; alle 18 Abschnitte durchgesehen, keine Fehler.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 2c): Kein Hänger mehr beim Scrollen und beim Wählen
 - **Ausfall:** Auf langsamen Telefonen blieb die Startseite beim Scrollen immer wieder kurz stehen (50 bis 100 Tausendstelsekunden). Wer im ersten Bild Florida wählte, wartete dort anderthalb Sekunden, bis sich überhaupt etwas bewegte. Das betrifft auch die heutige Seite, nicht nur die Vorschau.
 - **Ursache:** Die Leiste am unteren Handy-Rand hatte ihren Zustand in der ganzen Seite. Jedes Ein- und Ausblenden ließ alle Abschnitte neu rechnen, mitten im Scrollen, und jeder Klick auf einen Bundesstaat ebenso. In der Vorschau kamen zwei Nachtbilder dazu, die am Stück gerechnet wurden, und bei den sechs Schritten bekam in jedem Bild der ganze Abschnitt neue Werte statt nur der Linie, die wächst.

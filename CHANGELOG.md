@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698: Die Jahreszahl in der Fußzeile stellt sich von selbst um
+- **Ausfall:** Unten in der Fußzeile der Privatkunden-Seiten, der Ratgeber, von „Über uns“ und der Rechtstexte stand am Neujahrstag noch „© 2026“. Auf den Seiten von FIAON Global stand schon 2027.
+- **Ursache:** In dieser Fußzeile war die Jahreszahl fest eingetippt. Die Fußzeile von FIAON Global rechnet sie aus.
+- **Fix:** Beide Fußzeilen rechnen jetzt das Jahr aus. Zum nächsten Jahreswechsel ist nichts mehr zu tun.
+- **Wo:** `client/src/components/PremiumFooter.tsx` (letzte Zeile der Fußzeile).
+
 ## 31.12.2026 — E-697: Kopfbild für die Neujahrsmails 2027
 - **Neu:** Ein Kopfbild „2027 über dem Atlantik“ für persönliche Neujahrsmails. Es liegt auf unserer Seite, damit es in jedem Postfach ankommt (Regel aus E-541).
 - **Wo:** `client/public/mail/neujahr-2027.jpg`. Kein Eingriff in Seiten oder Abläufe.

@@ -206,7 +206,7 @@ function PrivatFuss() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4" style={{ borderTop: "1px solid rgba(255, 255, 255, 0.05)" }}>
           {/* Copyright */}
           <span className="pf-leise text-[12px]">
-            © 2026 FIAON – FIAON LTD, Registered in England and Wales, Companies House No. 17318250 · Director: Justin Schwarzott. {en ? "All rights reserved." : "Alle Rechte vorbehalten. / All rights reserved."}
+            © {new Date().getFullYear()} FIAON – FIAON LTD, Registered in England and Wales, Companies House No. 17318250 · Director: Justin Schwarzott. {en ? "All rights reserved." : "Alle Rechte vorbehalten. / All rights reserved."}
           </span>
 
           {/* ── MITARBEITER-ZUGANG ────────────────────────────────────────────

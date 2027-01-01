@@ -107,7 +107,7 @@ export const SEITE: GlobalSeite = {
     { f: "Warum nennt FIAON keine Namen von Klienten?", a: "Diskretion gehört zum Mandat: Wer eine US-Gesellschaft aufbaut, entscheidet selbst, wann sein Vorhaben öffentlich wird. Deshalb nennen wir Klienten nur mit ihrer schriftlichen Zustimmung. Wie Sie uns ohne Referenz prüfen, steht auf der Seite „Mandate und Referenzen“." },
     { f: "Erstattet FIAON das Honorar?", a: `Ja. ${satz("S7")}` },
   ],
-  weiter: ["/business/referenzen", "/business/ablauf", "/business/mustervertrag", "/business/presse"],
+  weiter: ["/business/referenzen", "/business/ablauf", "/business/mustervertrag", "/business/presse", "/business/ueber-uns", "/business/was-ist-fiaon-global"],
   quellen: [
     { titel: `Companies House (England und Wales): ${F.name}, Nr. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],

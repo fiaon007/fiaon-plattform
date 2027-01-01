@@ -6,7 +6,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { satz, sechsSchritte, vierSchritte } from "../../fiaon-global-saetze";
 import type { GlobalBlock, GlobalSeite } from "../typen";
-import { STAAT_NACHBARN } from "./karte";
+import { STAAT_NACHBARN, STAAT_WEITERE } from "./karte";
 import {
   STAATEN_GEPRUEFT, STAATEN_NACH_CODE, STAATEN_UEBERSICHT, fuenfJahre, jahresSchnitt, kostenRang, laufendText, staatAuge, staatBeschreibung,
   staatH1, staatIn, staatKurzname, staatName, staatPfad, staatTitel, usd,
@@ -107,7 +107,9 @@ export function staatSeite(d: StaatDaten, sp: StaatSprache): GlobalSeite {
   const zw = ZAHLWORT[sp];
   const nV = d.vorteile[sp].length, nN = d.nachteile[sp].length;
   const st = d.steuer;
-  const nachbarn = (STAAT_NACHBARN[d.code] ?? []).map(K);
+  // E-700: nach den Nachbarn mit Landgrenze die Staaten, die die Seite zusätzlich nennt (STAAT_WEITERE) — die Überschrift sagt es.
+  const weitere = STAAT_WEITERE[d.code];
+  const nachbarn = [...(STAAT_NACHBARN[d.code] ?? []), ...(weitere?.codes ?? [])].map(K);
   const { h1, h1b } = staatH1(k, sp);
   const frist = en ? d.laufend.frist_en : d.laufend.frist_de;
   const verzug = en ? d.laufend.verzug_en : d.laufend.verzug_de;
@@ -196,7 +198,10 @@ export function staatSeite(d: StaatDaten, sp: StaatSprache): GlobalSeite {
         paket: "global_struktur",
       },
       {
-        typ: "verzeichnis", id: "nachbarn", h2: ["AK", "HI"].includes(d.code) ? (en ? "Other states in the west" : "Weitere Staaten im Westen") : (en ? `States next to ${kurzname}` : `Nachbarstaaten von ${kurzname}`),
+        typ: "verzeichnis", id: "nachbarn", h2: ["AK", "HI"].includes(d.code) ? (en ? "Other states in the west" : "Weitere Staaten im Westen")
+          : weitere?.region === "westen" ? (en ? `States next to ${kurzname} and others in the west` : `Nachbarstaaten von ${kurzname} und weitere Staaten im Westen`)
+          : weitere?.region === "neuengland" ? (en ? `States next to ${kurzname} and others in New England` : `Nachbarstaaten von ${kurzname} und weitere Staaten in Neuengland`)
+          : (en ? `States next to ${kurzname}` : `Nachbarstaaten von ${kurzname}`),
         eintraege: nachbarn.map((n) => ({ pfad: staatPfad(n, sp), tag: `${usd(n.gruendung, sp)} · ${laufendText(n, sp)}` })),
       },
     ],

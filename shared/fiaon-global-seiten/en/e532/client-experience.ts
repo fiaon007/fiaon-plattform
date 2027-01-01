@@ -102,7 +102,7 @@ export const SEITE: GlobalSeite = {
     { f: "Why does FIAON not name its clients?", a: "Discretion is part of the engagement: anyone building a US company decides for themselves when their plans become public. That is why we name clients only with their written consent. How you can check us without a reference is set out on the page “Engagements and references”." },
     { f: "Does FIAON refund its fees?", a: `Yes. ${satz("S7", "en")}` },
   ],
-  weiter: ["/business/referenzen", "/business/ablauf", "/business/mustervertrag", "/business/presse"].map(globalEnPfad),
+  weiter: ["/business/referenzen", "/business/ablauf", "/business/mustervertrag", "/business/presse", "/business/ueber-uns", "/business/was-ist-fiaon-global"].map(globalEnPfad),
   quellen: [
     { titel: `Companies House (England and Wales): ${F.name}, No. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],

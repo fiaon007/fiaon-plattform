@@ -64,7 +64,7 @@ export const SEITE: GlobalSeite = {
       lead: `Darüber spricht ${F.director}, auf Deutsch oder Englisch, per Video, am Telefon oder vor Ort.`,
       karten: [
         { tag: "Strategie", titel: "Wann sich eine eigene US-Gesellschaft lohnt", text: "Und wann der Export aus der Heimat die bessere Wahl bleibt." },
-        { tag: "Standort", titel: "Der Mythos Delaware", text: "Was eine LLC in den einzelnen Staaten jedes Jahr kostet und warum der bekannteste Staat selten der günstigste ist." },
+        { tag: "Standort", titel: "Der Mythos Delaware", text: "Was eine LLC in den einzelnen Staaten jedes Jahr kostet und warum der bekannteste Staat selten den niedrigsten Unterhalt hat." },
         { tag: "Pflichten", titel: "Die Fristen, die Gründer übersehen", text: "Form 5472, Franchise Tax und Sales Tax, verständlich erklärt." },
         { tag: "Zölle", titel: "Was Exporteure jetzt regeln", text: "Lieferbedingungen, Zollkosten und Verträge mit US-Händlern." },
         { tag: "Aufbau", titel: "Ein junges Unternehmen mit eigener KI", text: "Welche Arbeit die Software übernimmt und wo Menschen das letzte Wort haben." },
@@ -73,7 +73,7 @@ export const SEITE: GlobalSeite = {
     },
     {
       typ: "text", id: "einstieg", h2: "Sechs Fragen zum Einstieg",
-      absaetze: ["Wer das Thema zum ersten Mal behandelt, kommt mit diesen Fragen schnell zum Kern:"],
+      absaetze: ["Wer das Thema zum ersten Mal behandelt, kommt mit diesen Fragen direkt zum Kern:"],
       punkte: [
         "Braucht ein Unternehmen eine eigene Gesellschaft, um in die USA zu verkaufen?",
         "Woran erkennt man den richtigen Bundesstaat?",
@@ -148,7 +148,7 @@ export const SEITE: GlobalSeite = {
     { f: `Kann ich ${F.director} für einen Podcast oder ein Interview anfragen?`, a: `Ja. Schreiben Sie an ${F.email} mit dem Betreff „Presse“ und nennen Sie Format, Thema und Wunschtermin. Das Gespräch führt er auf Deutsch oder Englisch.` },
     { f: "Ist FIAON eine Bank?", a: `Nein. ${satz("S8")}` },
   ],
-  weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/partner"],
+  weiter: ["/business/was-ist-fiaon-global", "/business/erfahrungen", "/business/referenzen", "/business/partner", "/business/ueber-uns"],
   quellen: [
     { titel: `Companies House (England und Wales): ${F.name}, Nr. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],

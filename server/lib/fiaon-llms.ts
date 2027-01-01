@@ -39,10 +39,13 @@ import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN, type GlobalSeite } from "@shared/fiaon
 import { SERIOES_SEITE } from "@shared/fiaon-serioes-seite";
 import { STAATEN_STAND_TEXT, STAATEN_ZUR_WAHL } from "@shared/fiaon-global-bundesstaaten";
 import { FIAON_FIRMA, FIAON_HOTLINES, fiaonVerwechslungSatz } from "@shared/fiaon-firma";
-import { SEO_BASIS, seoSeite } from "@shared/fiaon-seo-seiten";
+import { SEO_BASIS, seoSeite, seoIndexierbar } from "@shared/fiaon-seo-seiten";
+import { istBusinessPfad } from "@shared/fiaon-business-grenze";
 import { blockAlsText, GLOBAL_SEITE_WORTE } from "@shared/fiaon-global-seiten/alle";
 import { businessArtikelPfad, REDAKTION_WORTE } from "@shared/fiaon-business-artikel";
 import { businessArtikelGruppen, type BusinessArtikel } from "./fiaon-business-artikel-liste";
+// E-700 (01.01.2027): die Ratgeber-Beiträge der Privatkunden — Adresse und Titel, aus dem Speicher (wie die Beiträge der Business-Welt).
+import { privatArtikel, privatArtikelBereit } from "./fiaon-privat-artikel-liste";
 // E-530 (25.11.2026): wer hinter FIAON steht — der Gründer mit Funktion, Registernummer und Link auf seine Personenseite.
 import { GRUENDER_SEITE } from "@shared/fiaon-gruender-seite";
 import { GRUENDER_AMTSTRAEGER_URL } from "@shared/fiaon-gruender";
@@ -122,12 +125,42 @@ function privatLinks(): string[] {
     .map((s) => `- [${s.titel.replace(/\s+[—–|-]\s+FIAON$/, "")}](${SEO_BASIS}${s.pfad === "/" ? "" : s.pfad}): ${s.beschreibung}`);
 }
 
+/**
+ * E-700 (01.01.2027): alle öffentlichen Seiten der Privatkunden-Linie und ihre Ratgeber-Beiträge — je Zeile nur Titel und Adresse.
+ * Messung vom 01.01.2027: Von 610 Adressen der Sitemap fehlten hier 225 (93 Ratgeber-Beiträge, 131 weitere Privat-Seiten und
+ * die englische Vertrauensseite). Eine KI, die nur diese Datei liest, kannte sie nicht.
+ * Quelle der Seiten ist die SEO-Tabelle (dieselbe Auswahl wie die Sitemap: indexierbar, eigene Adresse), Quelle der Beiträge
+ * die Datenbank über den Speicher. Kein neuer Satz: nur Titel, die auf den Seiten stehen. `schon` = Adressen, die die Datei
+ * weiter oben nennt (keine Adresse zweimal). Die Überschriften sind Unterpunkte von „FIAON Bonität (Privatkunden)“ — die
+ * Prüfstände der Business-Welt lesen die Datei nur bis dorthin.
+ */
+function privatVerzeichnis(schon: ReadonlySet<string>): string[] {
+  const titel = (t: string) => t.replace(/\s+[—–|-]\s+FIAON$/, "");
+  const seiten = seoIndexierbar().filter((s) => !istBusinessPfad(s.pfad) && !schon.has(`${SEO_BASIS}${s.pfad}`))
+    .sort((a, b) => a.pfad.localeCompare(b.pfad));
+  const zeilen = (l: typeof seiten) => l.map((s) => `- [${titel(s.titel)}](${SEO_BASIS}${s.pfad})`);
+  const de = seiten.filter((s) => s.sprache !== "en"), en = seiten.filter((s) => s.sprache === "en");
+  const beitraege = privatArtikel().filter((a) => !schon.has(`${SEO_BASIS}/ratgeber/${a.slug}`));
+  return [
+    ...(de.length ? ["### Weitere Seiten für Privatkunden", "", ...zeilen(de), ""] : []),
+    ...(en.length ? ["### Pages for private clients in English", "", ...zeilen(en), ""] : []),
+    ...(beitraege.length ? ["### Ratgeber für Privatkunden: alle Beiträge", "", ...beitraege.map((a) => `- [${a.titel}](${SEO_BASIS}/ratgeber/${a.slug})`), ""] : []),
+  ];
+}
+
+/** Vor dem ersten Abruf von /llms.txt einmal warten, bis die Liste der Ratgeber-Beiträge geladen ist (server/routes.ts). Wirft nie. */
+export async function llmsVorbereiten(): Promise<void> {
+  try { await privatArtikelBereit(); } catch { /* ohne Liste fehlt nur der Abschnitt der Beiträge */ }
+}
+
 export function llmsTxt(): string {
   const art = (...a: GlobalSeite["art"][]) => GLOBAL_SEITEN.filter((s) => a.includes(s.art));
   const stand = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => s.stand).sort().pop();
   const V = VERKAUF_TEXTE.de;
   const B = SAETZE_BETRAEGE.de;
-  return [
+  // E-700: Platzhalter für das Verzeichnis der Privat-Seiten — eingesetzt, wenn der Rest steht (dann ist bekannt, welche Adressen schon genannt sind).
+  const PRIVAT_PLATZ = "\u0000privat-verzeichnis";
+  const text = [
     "# FIAON",
     "",
     // 27.10.2026 (E-439): ein Definitionssatz, den Assistenten wörtlich übernehmen können — wer FIAON Global ist.
@@ -217,6 +250,8 @@ export function llmsTxt(): string {
       ...gruenderZeilen("en"),
       "",
       ...GLOBAL_SEITEN_EN.map(zeile),
+      // E-700: die englische Vertrauensseite — sie steht nicht im Register und fehlte hier als einzige Adresse der Business-Welt.
+      zeile(SERIOES_SEITE.en),
       "",
       ...werkzeugZeilen("en", "###"),
       ...redaktionZeilen("en", "###"),
@@ -225,6 +260,7 @@ export function llmsTxt(): string {
     "",
     ...privatLinks(),
     "",
+    PRIVAT_PLATZ,
     "## Kontakt",
     "",
     `- E-Mail: ${FIAON_FIRMA.email}`,
@@ -235,7 +271,10 @@ export function llmsTxt(): string {
     `Stand: ${stand}`,
     `Volltext aller Business-Seiten: ${SEO_BASIS}/llms-full.txt`,
     "",
-  ].join("\n");
+  ];
+  const schon = new Set(Array.from(text.join("\n").matchAll(/\]\((https:\/\/fiaon\.com[^)\s#?]*)/g)).map((m) => m[1].replace(/\/+$/, "")));
+  schon.add(`${SEO_BASIS}/impressum`); // steht unter „Kontakt“ als nackte Adresse
+  return text.flatMap((z) => (z === PRIVAT_PLATZ ? privatVerzeichnis(schon) : [z])).join("\n");
 }
 
 /**

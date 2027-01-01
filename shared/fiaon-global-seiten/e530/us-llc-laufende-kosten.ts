@@ -282,7 +282,7 @@ export const SEITE: GlobalSeite = {
     { f: "Was passiert, wenn eine LLC ihre Jahresgebühr nicht zahlt?", a: `Es kommen Zuschläge hinzu: in Delaware ${u(Z.deVerzug.wert)} und ${p(Z.deVerzugProzent.wert)} je Monat, in Florida ${u(Z.flZuschlag.wert)} nach dem 1. Mai, in Nevada ${u(Z.nvListeVerzug.wert)} und ${u(Z.nvLizenzVerzug.wert)}. Bleibt der Bericht länger aus, droht die Auflösung; Wyoming löst die LLC nach sechzig Tagen ohne Bericht auf. Die Wiederherstellung kostet zusätzlich zu allen offenen Steuern, Gebühren und Zuschlägen eine eigene Gebühr: in Delaware ${u(SZ.deRevival.wert)}, in Wyoming ${u(SZ.wyWieder.wert)} und in Florida ${u(SZ.flWieder.wert)}. Wyoming lässt sie nur binnen zwei Jahren zu.` },
   ],
   paket: "global_struktur",
-  weiter: ["/business/kosten", "/business/wissen/registered-agent-adresse", "/business/wissen/form-5472", "/business/wissen/delaware-franchise-tax", "/business/wissen/us-firma-fahrplan"],
+  weiter: ["/business/kosten", "/business/wissen/registered-agent-adresse", "/business/wissen/form-5472", "/business/wissen/delaware-franchise-tax", "/business/wissen/us-firma-fahrplan", "/business/wissen/us-bundesstaaten-2027"],
   quellen: [
     ...WERKZEUG.quellen.map(quelleDe),
     LJK_SEITE_QUELLEN.flAgent,

@@ -23,6 +23,8 @@ import { CHECKLISTE_5472, CHECKLISTE_GRUENDUNG } from "./e629/ausbau";
 import type { GlobalSeite } from "./typen";
 import { bundesstaatWahlSeite } from "./bundesstaat-wahl";
 import { LLC_GMBH_BLOECKE, LLC_GMBH_FRAGEN, QUELLE_CFR7701 } from "./e629/ausbau";
+// E-700 (01.01.2027): zwei Karten-Reihen am Ende der Übersicht — Branchen, Leistungen und Unternehmen.
+import { wissenWegweiser } from "./wissen-wegweiser";
 
 /** Tag der letzten inhaltlichen Änderung (E-510, Sprachleitfaden). Erstveröffentlichung dieser Seiten: 19.09.2026 (Standard des Registers, Feld „erschienen“ fehlt). */
 const S = "2026-12-02";
@@ -202,6 +204,8 @@ export const WISSEN: GlobalSeite[] = [
           { pfad: "/business/partner", tag: "Standorte" },
         ],
       },
+      // E-700 (01.01.2027): Branchen, Leistungen und Unternehmen — zwei Karten-Reihen mit Link (shared/fiaon-global-seiten/wissen-wegweiser.ts).
+      ...wissenWegweiser("de"),
       {
         typ: "pakete", id: "mandat", h2: EIN_PRODUKT.de.karteH2,
         lead: `Jeder Beitrag beschreibt eine Aufgabe. In einem Mandat übernimmt FIAON Global die Gründung, die Anträge für EIN und ITIN und die US-Präsenz. Im ersten Jahr enthalten sind außerdem der Pflichtenkalender und die erste jährliche US-Meldung. Zu Konto und Karten: ${ANTRAEGE} ${EIN_PRODUKT.de.partner}`,
@@ -306,7 +310,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Warum gilt die US-LLC oft als „steuerfrei“?", a: "Eine LLC mit ausländischem Gesellschafter zahlt in den USA oft keine Bundessteuer. Das gilt für die USA. Über die Steuerpflicht im Wohnsitzland entscheidet der Ort der Geschäftsleitung." },
       { f: "Wofür eignet sich eine US-Gesellschaft?", a: `Für das Geschäft in den USA: Verträge mit US-Kunden, Zahlungen in US-Dollar und getrennte Haftung. Die Gesellschaft kann dort ein Konto führen, eine Zahlungshistorie aufbauen und Finanzierung beantragen. ${GLOBAL_KAPITAL_FREI.de.satz} ${GLOBAL_KAPITAL_FREI.de.steuer}` },
     ],
-    weiter: ["/business/aus-deutschland", "/business/aus-der-schweiz", "/business/wissen/form-5472", "/business/wissen/llc-steuererklaerung"],
+    weiter: ["/business/aus-deutschland", "/business/aus-der-schweiz", "/business/wissen/form-5472", "/business/wissen/llc-steuererklaerung", "/business/aus-oesterreich", "/business/fuer-steuerberater"],
     quellen: [
       QUELLE_AO10, QUELLE_KSTG1, QUELLE_BMF, QUELLE_ASTG, QUELLE_AO138,
       QUELLE_BAO27, QUELLE_KSTG_AT1, QUELLE_EAS1159, QUELLE_BAO120, QUELLE_BAO121, QUELLE_KSTG_AT10A,
@@ -385,7 +389,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Welche Rechtsform brauche ich für US-Investoren?", a: "In der Regel eine Corporation, oft in Delaware. Investoren in den USA kennen diese Form und erwarten sie." },
       { f: "Kann ich eine LLC später in eine Corporation umwandeln?", a: "Ja. Der Wechsel bringt Gebühren, neue Unterlagen und eine steuerliche Klärung in beiden Ländern mit sich." },
     ],
-    weiter: ["/business/delaware", "/business/wissen/llc-oder-gmbh", "/business/us-firmengruendung", "/business/wissen/llc-gruenden"],
+    weiter: ["/business/delaware", "/business/wissen/llc-oder-gmbh", "/business/us-firmengruendung", "/business/wissen/llc-gruenden", "/business/agenturen-software"],
     quellen: [QUELLE_I1120, QUELLEN_IRS[4], QUELLEN_STAATEN.delaware[3]],
   },
 
@@ -456,7 +460,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Spart die LLC gegenüber der GmbH Steuern?", a: "In der Regel nicht. Beide sind dort steuerpflichtig, wo sie geführt werden. Für die LLC kommen Meldepflichten in den USA hinzu." },
       ...LLC_GMBH_FRAGEN,
     ],
-    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/us-llc-steuern", "/business/wissen/operating-agreement"],
+    weiter: ["/business/tochtergesellschaft-usa", "/business/wissen/llc-oder-corporation", "/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/us-llc-steuern", "/business/wissen/operating-agreement", "/business/wissen/e-rechnung-us-firma"],
     quellen: [QUELLE_GMBHG5, QUELLE_AO10, QUELLE_AO138, QUELLE_CFR7701, QUELLEN_STAATEN.florida[4]],
   },
 
@@ -609,7 +613,7 @@ export const WISSEN: GlobalSeite[] = [
       { f: "Ist eine LLC an sich unseriös?", a: "Nein. Die LLC ist eine gewöhnliche Rechtsform in den USA. Über Seriosität entscheidet die Arbeitsweise eines Anbieters, nicht seine Rechtsform." },
       { f: "Wie prüfe ich die Registernummer von FIAON?", a: "Im Companies House (England und Wales) unter Nr. 17318250." },
     ],
-    weiter: ["/business/partner", "/business/vergleich", "/business/kosten", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/bestehende-llc-pruefen"],
+    weiter: ["/business/partner", "/business/vergleich", "/business/kosten", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/bestehende-llc-pruefen", "/business/wissen/kreditkarten-stacking"],
     quellen: [
       { titel: "Companies House — FIAON LTD", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" },
       { titel: "Zefix — Zentraler Firmenindex der Schweiz", url: "https://www.zefix.ch/de/search/entity/welcome" },

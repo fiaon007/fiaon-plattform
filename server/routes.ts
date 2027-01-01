@@ -1070,7 +1070,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // (server/lib/fiaon-llms.ts). Vorher lieferte die Adresse die HTML-Hülle der App.
   app.get('/llms.txt', async (_req, res) => {
     try {
-      const { llmsTxt } = await import('./lib/fiaon-llms');
+      const { llmsTxt, llmsVorbereiten } = await import('./lib/fiaon-llms');
+      // E-700: beim ersten Abruf einmal auf die Liste der Ratgeber-Beiträge warten — sonst ginge die Datei ohne sie in den Zwischenspeicher.
+      await llmsVorbereiten();
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=3600');
       res.send(llmsTxt());

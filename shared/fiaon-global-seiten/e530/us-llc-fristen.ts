@@ -277,6 +277,6 @@ export const SEITE: GlobalSeite = {
     { f: "Wie kommen die US-Fristen in meinen Kalender?", a: "Der Fristen-Planer von FIAON Global erstellt aus Bundesstaat, Rechtsform und Gründungsdatum die Termine für drei Kalenderjahre. Mit der Kalender-Datei (.ics) übernehmen Sie sie in Ihren Kalender, etwa in Outlook, Apple Kalender oder Google Kalender, jeweils mit Erinnerung eine Woche vorher." },
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/llc-steuererklaerung", "/business/wissen/form-5472", "/business/us-pflichten", "/business/wissen/llc-retten-oder-aufloesen", "/business/wissen/us-llc-jahresunterlagen"],
+  weiter: ["/business/wissen/llc-steuererklaerung", "/business/wissen/form-5472", "/business/us-pflichten", "/business/wissen/llc-retten-oder-aufloesen", "/business/wissen/us-llc-jahresunterlagen", "/business/wissen/us-bundesstaaten-2027"],
   quellen: QUELLEN,
 };

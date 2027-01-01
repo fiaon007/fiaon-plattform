@@ -259,7 +259,7 @@ export const SEITE: GlobalSeite = {
     { f: "Does the Delaware tax stop if I no longer use the company?", a: "No. The tax continues until the state has accepted a document ending the company’s existence, such as a certificate of dissolution for a corporation or a certificate of cancellation for an LLC. An LLC pays the full annual tax for the current year before cancellation. A corporation first files the annual report and pays all tax due." },
   ],
   paket: "global_struktur",
-  weiter: ["/en/business/delaware", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/reinstate-or-dissolve-us-llc", "/en/business/knowledge/us-llc-deadlines"],
+  weiter: ["/en/business/delaware", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/reinstate-or-dissolve-us-llc", "/en/business/knowledge/us-llc-deadlines", "/en/business/knowledge/us-state-changes-2027"],
   quellen: [
     ...WERKZEUG.quellen,
     DFT_QUELLEN.llcGesetz,

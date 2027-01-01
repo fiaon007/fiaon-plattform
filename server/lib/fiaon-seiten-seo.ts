@@ -54,7 +54,7 @@ function hotlineKontaktpunkte(contactType: string, areaServed?: string[]) {
 import { FIAON_GRUENDUNG, GRUENDER_KOPF, GRUENDER_PFAD, gruenderVerweis, istGruenderPfad } from "@shared/fiaon-gruender";
 import { gruenderPersonLd } from "@shared/fiaon-gruender-seite";
 import { istOesterreichSeite } from "@shared/fiaon-global-wortregeln";
-import { SOZIALE_PROFILE } from "@shared/fiaon-sozial";
+import { SOZIALE_PROFILE, FACEBOOK_ADRESSE_BIS_E700 } from "@shared/fiaon-sozial";
 import { markeSvg, MARKE_NAVY } from "@shared/fiaon-marke";
 import { ogBusinessBild, istBusinessPfad } from "@shared/fiaon-og-business-regeln";
 import { BUSINESS_START, PRIVAT_START } from "@shared/fiaon-business-grenze";
@@ -261,6 +261,8 @@ export interface OrganisationOptionen {
    * außerhalb dieser Datei nicht.
    */
   globalKnoten?: boolean;
+  /** E-700: /start — der Datenblock behält die Facebook-Adresse, die er bis zum 01.01.2027 trug (die Seite bleibt Zeichen für Zeichen). */
+  startSeite?: boolean;
 }
 
 /** Der Satz der Firma auf Business-Seiten bis E-510 — steht nur noch im Kopf des Kundenportals (`portal`), auf keiner öffentlichen Seite. */
@@ -334,7 +336,7 @@ export function organisationLd(bereich?: "business", optionen: OrganisationOptio
     // 06.10.2026 (E-292): Instagram fiaon.ltd und die Facebook-Seite „FIAON“ — per Graph geprüft (Seite ↔ IG verbunden).
     sameAs: [
       `https://find-and-update.company-information.service.gov.uk/company/${FIAON_FIRMA.companyNo}`,
-      ...SOZIALE_PROFILE.map((p) => p.href),
+      ...SOZIALE_PROFILE.map((p) => (optionen.startSeite && p.kanal === "facebook" ? FACEBOOK_ADRESSE_BIS_E700 : p.href)),
     ],
   };
 }
@@ -395,7 +397,9 @@ export function globalOrganisationLd(sprache: Sprache = "de", optionen: Pick<Org
     // NewsMediaOrganization (wie auf der Personenseite), damit kein zweiter Knoten vom Typ „Organization“ entsteht.
     foundingDate: FIAON_GRUENDUNG,
     subjectOf: { "@type": "NewsArticle", url: PRESSE_ZEILE.adresse, datePublished: "2026-11-02", publisher: { "@type": "NewsMediaOrganization", name: "Die Presse" } },
-    sameAs: [`https://find-and-update.company-information.service.gov.uk/company/${FIAON_FIRMA.companyNo}`],
+    // E-700 (01.01.2027): dazu die beiden Profile der Firma aus der einen Liste (Instagram fiaon.ltd, Facebook-Seite „FIAON“). Sie zeigen seit
+    // dem 24.12.2026 fast nur noch FIAON Global. Nie hier: Profile des Gründers (gehören zur Person) und Netzwerke ohne eigenes Konto.
+    sameAs: [`https://find-and-update.company-information.service.gov.uk/company/${FIAON_FIRMA.companyNo}`, ...SOZIALE_PROFILE.map((p) => p.href)],
   };
 }
 
@@ -861,7 +865,7 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   const globalKopf = istBusinessPfad(s.pfad) || !!link;
   // Seiten mit noindex (auch /start) tragen nur den Block der Firma — Zeichen für Zeichen wie vor E-530 A12.
   const ldNoindex = s.robots?.includes("noindex")
-    ? [organisationLd(globalKopf ? "business" : undefined, { sprache: s.sprache === "en" ? "en" : "de", oesterreich: istOesterreichSeite(s.pfad), portal })]
+    ? [organisationLd(globalKopf ? "business" : undefined, { sprache: s.sprache === "en" ? "en" : "de", oesterreich: istOesterreichSeite(s.pfad), portal, ...(s.pfad === "/start" ? { startSeite: true } : {}) })]
     : null;
   const sprache: Sprache = s.sprache === "en" ? "en" : "de";
   const absolut = (p: string) => `${BASIS}${p === "/" ? "/" : p}`;

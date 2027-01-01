@@ -89,7 +89,7 @@ export const SEITE: GlobalSeite = {
     { f: "How can I check FIAON without a reference?", a: `By the register entry of ${F.name} at Companies House (No. ${F.companyNo}), by the full contract you read before signing, and by the payment: ${beleg("zahlung", "en")}` },
     { f: "Is the engagement suitable for every plan?", a: `No. ${beleg("fuerWenNicht", "en")}` },
   ],
-  weiter: ["/business/erfahrungen", "/business/wissen/anbieter-pruefen", "/business/tochtergesellschaft-usa", "/business/presse"].map(globalEnPfad),
+  weiter: ["/business/erfahrungen", "/business/wissen/anbieter-pruefen", "/business/tochtergesellschaft-usa", "/business/presse", "/business/was-ist-fiaon-global", "/business/leistungen"].map(globalEnPfad),
   quellen: [
     { titel: `Companies House (England and Wales): ${F.name}, No. ${F.companyNo}`, url: `https://find-and-update.company-information.service.gov.uk/company/${F.companyNo}` },
   ],

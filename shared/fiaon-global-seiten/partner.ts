@@ -91,7 +91,7 @@ export const PARTNER_SEITE: GlobalSeite = {
     { f: "Wer reicht die Gründung in den USA ein?", a: `${EINREICHUNG} Den Bundesstaat wählen Sie; mit der Eintragung besteht Ihre Gesellschaft.` },
     { f: "Ist die Schwarzott Group unabhängig von FIAON?", a: `Nein. ${GLOBAL_VERBUNDEN}` },
   ],
-  weiter: ["/business/miami", "/business/wissen/anbieter-pruefen", "/business/firmenkarten-kapital", "/business/us-firmengruendung"],
+  weiter: ["/business/miami", "/business/wissen/anbieter-pruefen", "/business/firmenkarten-kapital", "/business/us-firmengruendung", "/business/ueber-uns", "/business/fuer-steuerberater"],
   quellen: [
     { titel: `Companies House — ${FIRMA}`, url: `https://find-and-update.company-information.service.gov.uk/company/${NR}` },
   ],

@@ -269,7 +269,7 @@ export const SEITE: GlobalSeite = {
     { f: "Was tun, wenn die ESTA abgelehnt wird?", a: `Sie zahlen dann nur die Bearbeitungsgebühr von ${BEARB}. Botschaften und Konsulate nennen keine Gründe für die Ablehnung und können sie nicht aufheben. Der Weg in die USA ist dann ein Visum: Für eine Geschäftsreise beantragen Sie ein B-1-Visum beim US-Konsulat.` },
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/e2-visum", "/business/wissen/markteintritt-usa", "/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/e2-visum-investitionssumme"],
+  weiter: ["/business/wissen/e2-visum", "/business/wissen/markteintritt-usa", "/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/e2-visum-investitionssumme", "/business/businessplan-e2-visum", "/business/wissen/mitarbeiter-usa-entsenden"],
   quellen: [
     QUELLEN.estaFaq,
     QUELLEN.esta,

@@ -305,7 +305,7 @@ export const SEITE: GlobalSeite = {
     { f: "Kann ich in die USA verkaufen, ohne dort eine Gesellschaft zu gründen?", a: "Ja. Beim Export schließt Ihr Unternehmen die Verträge mit US-Kunden selbst; Gründungs- und Jahresgebühren in den USA fallen nicht an. Ein Bundesstaat kann trotzdem die Erhebung seiner Sales Tax verlangen, sobald Ihre Verkäufe dort seine Schwelle überschreiten. Wer Mitarbeiter in den USA anstellen will, braucht dafür eine eigene US-Gesellschaft, eine Zweigniederlassung seines Unternehmens oder einen Dienstleister, der die Anstellung übernimmt (Employer of Record)." },
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/markteintritt-usa", "/business/wissen/tochter-oder-zweigniederlassung", "/business/tochtergesellschaft-usa", "/business/wissen/us-llc-laufende-kosten"],
+  weiter: ["/business/wissen/markteintritt-usa", "/business/wissen/tochter-oder-zweigniederlassung", "/business/tochtergesellschaft-usa", "/business/wissen/us-llc-laufende-kosten", "/business/industrie"],
   quellen: [
     ...WERKZEUG.quellen,
     MKK_QUELLEN.blsService,

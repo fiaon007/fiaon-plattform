@@ -237,7 +237,7 @@ export const SEITE: GlobalSeite = {
     { f: "Welche Finanzierung bleibt meiner US-LLC ohne SBA-Kredit?", a: "In den USA bleiben Firmenbonität mit D-U-N-S-Nummer und Lieferantenkonten, Firmenkarten und ein Bankkredit gegen Sicherheiten. Aus Europa kommen Eigenkapital und Kredite Ihrer Hausbank hinzu. Als Sicherheit kommen eine Einlage, die Haftung der Muttergesellschaft oder eine Immobilie in Betracht." },
   ],
   paket: "global_kapital",
-  weiter: ["/business/wissen/finanzierungswege-usa", "/business/wissen/business-credit-usa", "/business/wissen/us-funding", "/business/wissen/e2-visum"],
+  weiter: ["/business/wissen/finanzierungswege-usa", "/business/wissen/business-credit-usa", "/business/wissen/us-funding", "/business/wissen/e2-visum", "/business/bau-immobilien"],
   quellen: [
     QUELLEN.procedural,
     QUELLEN.proceduralText,

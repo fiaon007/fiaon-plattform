@@ -258,7 +258,7 @@ export const SEITE: GlobalSeite = {
     { f: "Welche Steuernummer gehört in Zeile 9b des W-8BEN-E?", a: "Die Steuernummer, die der Staat Ihres Sitzes Ihrer Gesellschaft für Steuerzwecke erteilt hat (Foreign TIN), nie die Nummer eines Gesellschafters. Laut IRS genügt sie für den Satz laut Abkommen, wenn Zeile 8 keine EIN enthält. Die Umsatzsteuer-Identifikationsnummer dient der Umsatzsteuer in der EU. Welche Nummer Ihre Steuerbehörde als Steuernummer der Gesellschaft führt, stimmen Sie mit Ihrem Steuerberater ab." },
   ],
   paket: "global_struktur",
-  weiter: ["/business/wissen/amazon-stripe-paypal-llc", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/us-steuernummer"],
+  weiter: ["/business/wissen/amazon-stripe-paypal-llc", "/business/wissen/us-llc-steuern", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/wissen/us-steuernummer", "/business/software", "/business/wissen/e-rechnung-us-firma"],
   quellen: [
     QUELLEN.w8bene,
     QUELLEN.fw8bene,

@@ -22,6 +22,8 @@ import { CHECKLISTE_5472_EN, CHECKLISTE_GRUENDUNG_EN } from "./e629/ausbau";
 import type { GlobalSeite } from "../typen";
 import { bundesstaatWahlSeite } from "../bundesstaat-wahl";
 import { LLC_GMBH_BLOECKE_EN, LLC_GMBH_FRAGEN_EN, QUELLE_CFR7701_EN } from "./e629/ausbau";
+// E-700 (01.01.2027): zwei Karten-Reihen am Ende der Übersicht — Branchen, Leistungen und Unternehmen.
+import { wissenWegweiser } from "../wissen-wegweiser";
 
 /** Date of first publication (E-234). */
 const ERSCHIENEN = "2026-09-24";
@@ -207,6 +209,8 @@ export const WISSEN_EN: GlobalSeite[] = [
           { pfad: "/en/business/partners", tag: "Locations" },
         ],
       },
+      // E-700 (01.01.2027): Branchen, Leistungen und Unternehmen — zwei Karten-Reihen mit Link (shared/fiaon-global-seiten/wissen-wegweiser.ts).
+      ...wissenWegweiser("en"),
       {
         typ: "pakete", id: "mandat", h2: EIN_PRODUKT.en.karteH2,
         lead: `Every article describes a task. Under one engagement, FIAON Global handles the formation, the EIN and ITIN applications and the US presence. The first year also includes the compliance calendar and the first annual US filing. On accounts and cards: ${ANTRAEGE} ${EIN_PRODUKT.en.partner}`,
@@ -314,7 +318,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Why is the US LLC often described as “tax-free”?", a: "An LLC with a foreign shareholder often pays no federal tax in the US. That holds for the US. Tax liability in the country of residence depends on the place of management." },
       { f: "What is a US company suited to?", a: `Business in the US: contracts with US customers, payments in US dollars and separate liability. The company can hold an account there, build a payment record and apply for financing. ${KAPITAL}` },
     ],
-    weiter: ["/en/business/from-germany", "/en/business/from-switzerland", "/en/business/knowledge/form-5472", "/en/business/knowledge/llc-tax-returns"],
+    weiter: ["/en/business/from-germany", "/en/business/from-switzerland", "/en/business/knowledge/form-5472", "/en/business/knowledge/llc-tax-returns", "/en/business/from-austria", "/en/business/for-tax-advisers"],
     quellen: [
       QUELLE_AO10, QUELLE_KSTG1, QUELLE_BMF, QUELLE_ASTG, QUELLE_AO138,
       QUELLE_BAO27, QUELLE_KSTG_AT1, QUELLE_EAS1159, QUELLE_BAO120, QUELLE_BAO121, QUELLE_KSTG_AT10A,
@@ -396,7 +400,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Which legal form do I need for US investors?", a: "Generally a corporation, often in Delaware. Investors in the US know this form and expect it." },
       { f: "Can I convert an LLC into a corporation later?", a: "Yes. The switch involves fees, new documents and clarification of the tax position in both countries." },
     ],
-    weiter: ["/en/business/delaware", "/en/business/knowledge/llc-vs-gmbh", "/en/business/us-company-formation", "/en/business/knowledge/form-a-us-llc"],
+    weiter: ["/en/business/delaware", "/en/business/knowledge/llc-vs-gmbh", "/en/business/us-company-formation", "/en/business/knowledge/form-a-us-llc", "/en/business/agencies-software"],
     quellen: [QUELLE_I1120, QUELLEN_IRS_EN[4], QUELLEN_STAATEN_EN.delaware[3]],
   },
 
@@ -470,7 +474,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Does an LLC pay less tax than a GmbH?", a: "As a rule, no. Both are taxable where they are managed. The LLC also brings reporting duties in the US." },
       ...LLC_GMBH_FRAGEN_EN,
     ],
-    weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/operating-agreement"],
+    weiter: ["/en/business/us-subsidiary", "/en/business/knowledge/llc-vs-corporation", "/en/business/knowledge/subsidiary-or-branch", "/en/business/knowledge/us-llc-tax", "/en/business/knowledge/operating-agreement", "/en/business/knowledge/german-e-invoicing-us-company"],
     quellen: [QUELLE_GMBHG5, QUELLE_AO10, QUELLE_AO138, QUELLE_CFR7701_EN, QUELLEN_STAATEN_EN.florida[4]],
   },
 
@@ -627,7 +631,7 @@ export const WISSEN_EN: GlobalSeite[] = [
       { f: "Is an LLC inherently dubious?", a: "No. The LLC is an ordinary legal form in the US. What matters is the way a provider operates, not its legal form." },
       { f: "How do I check FIAON’s registration number?", a: "At Companies House (England and Wales) under company number 17318250." },
     ],
-    weiter: ["/en/business/partners", "/en/business/comparison", "/en/business/costs", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/review-an-existing-us-llc"],
+    weiter: ["/en/business/partners", "/en/business/comparison", "/en/business/costs", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/review-an-existing-us-llc", "/en/business/knowledge/credit-card-stacking"],
     quellen: [
       { titel: "Companies House — FIAON LTD", url: "https://find-and-update.company-information.service.gov.uk/company/17318250" },
       { titel: "Zefix — Swiss Central Business Name Index", url: "https://www.zefix.ch/de/search/entity/welcome" },

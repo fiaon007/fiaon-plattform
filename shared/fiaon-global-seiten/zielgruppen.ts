@@ -143,7 +143,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Wie lange dauert die Gründung der Tochter?", a: "In Delaware trägt der Staat mit Express in der Regel in ein bis zwei Werktagen ein, in Wyoming in rund drei Werktagen, in Florida oft in rund zwei Wochen (Stand: Oktober 2026). Hinzu kommt die Zeit für die Unterlagen der Muttergesellschaft. Die üblichen Zeiten je Schritt stehen auf der Seite „Ablauf“." },
     ],
     paket: "global_banking",
-    weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten", "/business/wissen/mitarbeiter-usa-entsenden"],
+    weiter: ["/business/wissen/tochter-oder-zweigniederlassung", "/business/wissen/markteintritt-usa", "/business/aus-deutschland", "/business/us-pflichten", "/business/wissen/mitarbeiter-usa-entsenden", "/business/industrie", "/business/handel"],
     quellen: [Q.ao138, Q.i5472, quelleA2("floridaF1120", "de")],
   },
 
@@ -214,7 +214,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Spare ich mit einer US-LLC Steuern?", a: `Nein. ${satz("S10", "de")} Wird die Gesellschaft von dort aus geführt, ist sie dort in der Regel steuerpflichtig.` },
     ],
     paket: "global_banking",
-    weiter: ["/business/us-geschaeftskonto", "/business/wissen/sales-tax-usa", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc"],
+    weiter: ["/business/us-geschaeftskonto", "/business/wissen/sales-tax-usa", "/business/us-pflichten", "/business/wissen/amazon-stripe-paypal-llc", "/business/handel", "/business/agenturen-software"],
     quellen: [quelleA2("wayfair", "de"), Q.ein, Q.ao138],
   },
 
@@ -278,7 +278,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Wer prüft meine Kundenverträge?", a: "Ein US-Anwalt, den Sie dafür selbst beauftragen. Ihr Mandat enthält das Operating Agreement und die Gründungsunterlagen Ihrer Gesellschaft." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/us-firmengruendung", "/business/wissen/llc-oder-corporation", "/business/delaware", "/business/wissen/llc-steuererklaerung"],
+    weiter: ["/business/us-firmengruendung", "/business/wissen/llc-oder-corporation", "/business/delaware", "/business/wissen/llc-steuererklaerung", "/business/software", "/business/onlinehandel"],
     quellen: [quelleA2("w9", "de"), quelleA2("w8bene", "de"), Q.ao138],
   },
 
@@ -342,7 +342,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Muss ich für Gründung und Anträge in die USA reisen?", a: `Für die Gründung und die Steuernummer Ihrer Gesellschaft nicht. Manche Institute nehmen Anträge online entgegen, andere verlangen einen Termin vor Ort. Beides bereiten wir mit Ihnen vor. ${weitererSatz("MIAMI", "de")}` },
     ],
     paket: "global_kapital",
-    weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa"],
+    weiter: ["/business/firmenkarten-kapital", "/business/miami", "/business/wissen/us-immobilie-finanzieren", "/business/wissen/business-credit-usa", "/business/handwerk"],
     quellen: [quelleA2("llcIrs", "de"), quelleA2("firpta", "de"), Q.ao138],
   },
 
@@ -415,7 +415,7 @@ export const ZIELGRUPPEN: GlobalSeite[] = [
       { f: "Wie ordnet das Finanzamt eine LLC ein?", a: "Über einen Typenvergleich: je nach Operating Agreement wie eine Kapitalgesellschaft oder wie eine Personengesellschaft. Deshalb sollte die Einordnung geklärt sein, bevor das Operating Agreement geschrieben wird." },
     ],
     paket: "global_struktur",
-    weiter: ["/business/wissen/us-llc-steuern", "/business/wissen/llc-oder-gmbh", "/business/wissen/llc-gruenden", "/business/wissen/us-llc-wohnsitz-deutschland"],
+    weiter: ["/business/wissen/us-llc-steuern", "/business/wissen/llc-oder-gmbh", "/business/wissen/llc-gruenden", "/business/wissen/us-llc-wohnsitz-deutschland", "/business/aus-oesterreich", "/business/fuer-steuerberater"],
     quellen: [
       { titel: "§ 10 AO — Geschäftsleitung", url: "https://www.gesetze-im-internet.de/ao_1977/__10.html" },
       { titel: "§ 138 AO — Anzeigen über die Erwerbstätigkeit", url: "https://www.gesetze-im-internet.de/ao_1977/__138.html" },

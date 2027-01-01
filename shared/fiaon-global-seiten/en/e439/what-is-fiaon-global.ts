@@ -281,7 +281,7 @@ export const SEITE: GlobalSeite = {
     { f: "Do I have to travel to the US for FIAON Global?", a: `Not for the formation or for your company’s tax identification number. ${weitererSatz("UEBERGANG-EINREICHUNG", "en")} ${PASS_WEG} If an institution requires a meeting, we prepare it. ${MIAMI}` },
     { f: GLOBAL_KAPITAL_FREI.en.frage, a: `No. ${MITTEL_IN_EUROPA}` },
   ],
-  weiter: ["/en/business/services", "/en/business/process", "/en/business/comparison", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/us-llc-tax"],
+  weiter: ["/en/business/services", "/en/business/process", "/en/business/comparison", "/en/business/knowledge/us-funding-for-foreign-owned-companies", "/en/business/knowledge/us-llc-tax", "/en/business/about-us"],
   quellen: [
     QUELLEN.chFirma,
     QUELLEN.chOrgane,

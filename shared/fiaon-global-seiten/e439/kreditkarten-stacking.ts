@@ -249,6 +249,6 @@ export const SEITE: GlobalSeite = {
     { f: GLOBAL_KAPITAL_FREI.de.frage, a: GLOBAL_KAPITAL_FREI.de.antwort },
   ],
   paket: "global_kapital",
-  weiter: ["/business/wissen/us-funding", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/anbieter-pruefen"],
+  weiter: ["/business/wissen/us-funding", "/business/wissen/us-firmenkarte-beantragen", "/business/wissen/us-bonitaet-aufbauen", "/business/wissen/anbieter-pruefen", "/business/wissen/sba-kredit-auslaender"],
   quellen: [Q.ftcSeek, Q.ftcSeekUrteil, Q.ficoFaktoren, QUELLEN.ficoAnfragen, QUELLEN.cfpbAnfrage, Q.regZ3, QUELLEN.regZ3Auslegung, Q.regZ12, QUELLEN.usc1014, QUELLEN.eo14406, QUELLEN.fincenItin, QUELLEN.gewo34c],
 };

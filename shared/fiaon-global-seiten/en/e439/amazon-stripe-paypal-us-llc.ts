@@ -263,7 +263,7 @@ export const SEITE: GlobalSeite = {
     { f: "Why do Stripe or PayPal restrict an account?", a: "According to the platforms, the reasons include businesses on the list of restricted industries, and many disputes and chargebacks. Stripe classifies a dispute rate above 0.75 per cent as high risk. Further reasons are a sudden rise in sales, new product types and long delivery times. Missing details are another. Stripe can hold back proceeds as a reserve; PayPal can limit the account until the matter is resolved. If Stripe closes an account, it gives the reason by email and offers a further review." },
   ],
   paket: "global_banking",
-  weiter: ["/en/business/e-commerce", "/en/business/knowledge/us-address-and-phone", "/en/business/knowledge/us-bank-account-documents", "/en/business/knowledge/us-llc-german-resident"],
+  weiter: ["/en/business/e-commerce", "/en/business/knowledge/us-address-and-phone", "/en/business/knowledge/us-bank-account-documents", "/en/business/knowledge/us-llc-german-resident", "/en/business/retail-and-e-commerce", "/en/business/software-and-agencies"],
   quellen: [
     QUELLEN.amazonAnmeldung, QUELLEN.amazonEuropa, QUELLEN.amazonPreis,
     QUELLEN.stripeSteuernummer, QUELLEN.stripeEigentuemer, QUELLEN.stripeKyc, QUELLEN.stripeBranchen, QUELLEN.stripeRuecklage, QUELLEN.stripeRisiko, QUELLEN.stripeSchliessung,

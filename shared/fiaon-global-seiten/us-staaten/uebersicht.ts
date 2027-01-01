@@ -144,7 +144,7 @@ export function staatenUebersicht(sp: StaatSprache): GlobalSeite {
           { f: "Kann ich ohne Wohnsitz in jedem Bundesstaat eine LLC gründen?", a: "Ja. Ein Wohnsitz im Bundesstaat ist keine Voraussetzung. Fast jeder Staat verlangt aber einen Registered Agent mit Anschrift vor Ort." },
         ],
     paket: "global_struktur",
-    weiter: [p("/business/us-firmengruendung", "/en/business/us-company-formation"), p("/business/wissen/bundesstaat-waehlen", "/en/business/knowledge/choosing-a-state"), p("/business/wissen/llc-gruenden", "/en/business/knowledge/form-a-us-llc"), p("/business/kosten", "/en/business/costs")],
+    weiter: [p("/business/us-firmengruendung", "/en/business/us-company-formation"), p("/business/wissen/bundesstaat-waehlen", "/en/business/knowledge/choosing-a-state"), p("/business/wissen/llc-gruenden", "/en/business/knowledge/form-a-us-llc"), p("/business/kosten", "/en/business/costs"), p("/business/wissen/us-bundesstaaten-2027", "/en/business/knowledge/us-state-changes-2027"), p("/business/leistungen", "/en/business/services")],
     quellen: [
       { titel: en ? "US Small Business Administration — choose your business structure and register" : "US Small Business Administration — Unternehmen anmelden", url: "https://www.sba.gov/business-guide/launch-your-business/register-your-business" },
       { titel: en ? "Tax Foundation — state corporate income tax rates" : "Tax Foundation — Körperschaftsteuersätze der Staaten", url: "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/" },

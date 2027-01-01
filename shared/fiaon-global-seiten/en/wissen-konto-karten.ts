@@ -174,7 +174,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       { f: "Are deposits in a US business bank account insured?", a: `At an FDIC-insured institution, deposit insurance protects ${SCHWELLEN_EN.fdic} per depositor, institution and ownership category. With financial platforms, protection depends on the bank holding the account.` },
     ],
     paket: "global_banking",
-    weiter: ["/en/business/us-business-bank-account", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/operating-agreement"],
+    weiter: ["/en/business/us-business-bank-account", "/en/business/knowledge/applying-for-an-ein", "/en/business/knowledge/registered-agent-address", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/operating-agreement", "/en/business/knowledge/us-address-and-phone"],
     quellen: [Q.cip, Q.cdd, Q.cddAusnahme, Q.fdic, Q.fbar],
   },
 
@@ -302,7 +302,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       { f: "Does a business credit card help my personal credit score?", a: "That varies by issuer. Some report business credit cards in the personal credit file, some only when payments are late, some not at all." },
     ],
     paket: "global_banking",
-    weiter: ["/en/business/us-business-credit-cards", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/applying-for-an-itin", "/en/business/knowledge/us-business-credit-card"],
+    weiter: ["/en/business/us-business-credit-cards", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/applying-for-an-itin", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/credit-card-stacking"],
     quellen: [
       Q.ficoFaktoren, Q.ficoMindest, Q.ftcAuskunft, Q.ftcCredit, Q.itinUebersicht,
       { titel: "Experian — 8 ways to build credit if you’re new to the US (26 May 2026)", url: "https://www.experian.com/blogs/ask-experian/how-to-build-credit-when-new-to-us/" },
@@ -423,7 +423,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       { f: GLOBAL_KAPITAL_FREI.en.frage, a: GLOBAL_KAPITAL_FREI.en.antwort },
     ],
     paket: "global_kapital",
-    weiter: ["/en/business/us-business-credit-cards", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/us-bank-account-documents"],
+    weiter: ["/en/business/us-business-credit-cards", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/us-business-credit-card", "/en/business/knowledge/us-bank-account-documents", "/en/business/knowledge/credit-card-stacking", "/en/business/knowledge/sba-loans-non-us-citizens"],
     quellen: [Q.duns, Q.paydex, Q.experian, QUELLE_FTC_SEEK],
   },
 
@@ -546,7 +546,7 @@ export const WISSEN_KONTO_KARTEN_EN: GlobalSeite[] = [
       { f: "How do I spot dubious business credit card providers?", a: "By six warning signs: promised limits, a fee that grows with every card application and “loans” that are card applications. Others are many applications in one day, no mention of the personal guarantee and a ban on reviews in the contract." },
     ],
     paket: "global_banking",
-    weiter: ["/en/business/us-business-credit-cards", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/checking-providers"],
+    weiter: ["/en/business/us-business-credit-cards", "/en/business/knowledge/building-us-credit", "/en/business/knowledge/us-business-credit", "/en/business/knowledge/checking-providers", "/en/business/knowledge/credit-card-stacking"],
     quellen: [Q.regZ3, Q.regZ12, QUELLE_FTC_SEEK, Q.ftcSeekUrteil],
   },
 ];

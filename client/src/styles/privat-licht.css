@@ -27,6 +27,8 @@
 @media (min-width: 761px) and (max-width: 960px) {
   #privatwelt#privatwelt :where(.licht-bild) { aspect-ratio: 16 / 10; }
   #privatwelt#privatwelt :where(.dk-hero:has(> .licht-bild), .dk-hero:has(> .licht-bild:is([data-motiv="telefon"], [data-motiv="rechner"], [data-motiv="auszug"], [data-motiv="antrag"], [data-motiv="treppe"])), .dk-szenenbild.licht) { padding-bottom: 47vw; }
+  /* Die Bestellseite hat unter den Knöpfen noch zwei kleine Zeilen: Das Blatt beginnt darunter. */
+  #privatwelt#privatwelt :where(.dk-hero.bx-hero:has(> .licht-bild)) { padding-bottom: 55vw; }
 }
 @media (min-width: 961px) {
   #privatwelt#privatwelt :where(.licht-bild) { inset: 0 0 0 auto; width: 78%; aspect-ratio: auto; -webkit-mask-composite: source-in; mask-composite: intersect;

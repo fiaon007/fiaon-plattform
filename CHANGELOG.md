@@ -21,7 +21,8 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Rechtsseiten:** AGB mit allen früheren Fassungen, Datenschutz, Widerruf, Impressum und Cookies haben ein Inhaltsverzeichnis und laufen in Lesebreite. Der Wortlaut ist Zeichen für Zeichen derselbe.
 - **Ratgeber:** Unter Themen- und Werkzeugseiten steht jetzt „Ratgeber zum Thema“ (E-700), und ein Ratgeber zeigt seinen Text sofort beim Öffnen statt „wird geladen“.
 - **Zeilenumbruch:** „US-Gesellschaft“, „E-Mail“, „DACH-Raum“, „3 Monate“ und „§ 37a“ trennen sich nicht mehr.
-- **Lesbarkeit:** Im Auftakt steht nie Text auf hellem Bild, gemessen auf allen Seiten der Privat-Welt. Österreich und die Schweiz zeigen ihr eigenes Blatt vorne (vorher stand dort „Deutschland“).
+- **Tablet:** Vier Zahlen oder Schritte stehen zwei und zwei, drei Karten in einer Reihe. Vorher rutschte die letzte allein in eine zweite Reihe.
+- **Lesbarkeit:** Im Auftakt steht nie Text auf hellem Bild, gemessen auf allen Seiten der Privat-Welt an Telefon, Tablet und zwei Rechner-Breiten. Österreich und die Schweiz zeigen ihr eigenes Blatt vorne (vorher stand dort „Deutschland“).
 - **Richtiggestellt:** Auf der Investoren-Seite sind es acht Schritte, nicht sechs.
 - **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.
 - **Wo:** Hülle `client/src/components/site/DunkleBuehne.tsx`, Bausteine `client/src/components/site/privat/`, Maßblätter `client/src/styles/privat-*.css`, `antrag-haus.css`, `termin-haus.css`, `bonitaet-antrag.css`, Regeln für Gedankenstrich und Überschriften `client/src/lib/feinstrich.ts` und `ueberschrift.ts`.

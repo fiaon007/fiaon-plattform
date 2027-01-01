@@ -162,6 +162,8 @@ html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
 #privatwelt#privatwelt :where(.dk-zweispaltig > [style*="grid"]) { gap: 28px !important; }
 #privatwelt#privatwelt :where(.dk-raster .dk-text, .dk-zweispaltig .dk-glas .dk-text) { max-width: 34em; }
 @media (min-width: 701px) { #privatwelt#privatwelt :where(.dk-raster, .dk-raster.zwei) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 24px; } }
+/* Drei Karten stehen schon am Tablet in einer Reihe, statt zwei und eine. */
+@media (min-width: 761px) { #privatwelt#privatwelt :where(.dk-raster:not(.zwei):has(> :nth-child(3):last-child)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 961px) {
   #privatwelt#privatwelt :where(.dk-raster:not(.zwei):has(> :nth-child(3)):not(:has(> :nth-child(4))), .dk-raster:not(.zwei):has(> :nth-child(5))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #privatwelt#privatwelt :where(.dk-raster) { row-gap: 56px; }
@@ -184,6 +186,8 @@ html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
   #privatwelt#privatwelt :where(.dk-zahlen > div) { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; padding: 22px 0 0; }
   #privatwelt#privatwelt :where(.dk-zahlen .dk-kennzahl-label) { text-align: left; max-width: 17em; }
 }
+/* Tablet: vier stehen zwei und zwei, nie drei und eins. */
+@media (min-width: 761px) and (max-width: 980px) { #privatwelt#privatwelt :where(.dk-zahlen:has(> :nth-child(4):last-child)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #privatwelt#privatwelt :where(.rz) { display: inline-block; height: 1em; overflow: clip; vertical-align: top; }
 #privatwelt#privatwelt :where(.rollzahl) { display: inline-block; height: 1em; line-height: 1; font-variant-numeric: tabular-nums; }
 #privatwelt#privatwelt :where(.rz i) { display: block; font-style: normal; transform: translate3d(0, calc(var(--z) * -1em), 0); }
@@ -202,6 +206,10 @@ html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
   #privatwelt#privatwelt :where(.dk-schritte > li:nth-child(n))::before { content: ""; left: 0; top: 0; bottom: auto; right: -24px; width: auto; height: 1px; transform-origin: left; }
   #privatwelt#privatwelt :where(.dk-schritte > li:last-child)::before { right: 0; }
   #privatwelt#privatwelt :where(.dk-schritte .n) { display: block; margin-bottom: 14px; }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  #privatwelt#privatwelt :where(.dk-schritte[data-zahl="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #privatwelt#privatwelt :where(.dk-schritte[data-zahl="4"] > li:nth-child(2))::before { right: 0; }
 }
 
 /* Begriff und Erklärung */

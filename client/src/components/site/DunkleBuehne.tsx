@@ -4,7 +4,7 @@
 // Jede Seite: Hero → viele kurze Blöcke mit Mehrwert → Zwischen-CTAs →
 // Abschluss, der den Zusammenhang zur Startseite und zum nächsten Schritt zieht.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Children, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import GlassNav from "@/components/GlassNav";
 import { globalOeffentlich } from "@/components/site/GlobalNav";
 import PassendeRatgeber from "@/components/ratgeber/PassendeRatgeber";
@@ -178,7 +178,7 @@ export function Glas({ children, tag, titel, ruhig = false, style, className = "
       {/* „01, 02, 03“ an Punkten ohne Reihenfolge ist nur Schmuck (E-699). Echte Schritte zählt <Schritte>. */}
       {tag && !/^\d{1,2}$/.test(tag) && <span className="tag">{tag}</span>}
       {titel && <h3 className="dk-h3">{ueberschrift(titel)}</h3>}
-      {typeof children === "string" ? <p className="dk-text">{gesetzt(children)}</p> : children}
+      {typeof children === "string" ? <p className="dk-text">{gesetzt(children)}</p> : Children.map(children, (k) => (typeof k === "string" ? gesetzt(k) : k))}
     </div>
   );
 }

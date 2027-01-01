@@ -1363,9 +1363,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Ratgeber vorgerendert für Suchmaschinen (Kopf + Inhalt im HTML) — VOR der SPA-Auslieferung.
   app.get(['/ratgeber', '/ratgeber/:slug'], async (req, res, next) => {
     try {
-      const { ratgeberSeitenHtml, businessArtikelZiel } = await import('./lib/fiaon-ratgeber-seo');
+      const { ratgeberSeitenHtml, businessArtikelZiel, ratgeberUmzug } = await import('./lib/fiaon-ratgeber-seo');
       // 27.10.2026 (E-439): Business-Artikel sind umgezogen — dauerhaft auf ihre Business-Adresse (Abfrage ohne bereich=…).
       if (req.params.slug && req.query.vorschau !== '1') {
+        // 01.01.2027 (E-698): Ein neu geschriebener Beitrag mit neuer Adresse — die alte leitet dauerhaft weiter, samt Kampagnen-Anhang.
+        const umzug = await ratgeberUmzug(String(req.params.slug));
+        if (umzug) return res.redirect(301, `/ratgeber/${umzug}${req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : ''}`);
         const ziel = await businessArtikelZiel(String(req.params.slug));
         if (ziel) {
           const q = new URLSearchParams(req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?') + 1) : '');

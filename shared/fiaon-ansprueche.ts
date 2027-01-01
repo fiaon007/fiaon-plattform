@@ -139,6 +139,9 @@ export const PFAENDUNG_2026 = {
   geprueftAm: "2026-09-05",
 } as const;
 
+/** Grundfreibetrag auf dem P-Konto: der Grundbetrag, aufgerundet auf volle zehn Euro (§ 899 Abs. 1 ZPO) — 1.590 € statt 1.587,40 € (E-698). */
+export const P_KONTO_GRUND_CENTS = Math.ceil(PFAENDUNG_2026.grundbetragCents / 1000) * 1000;
+
 /** Erhöhungsbetrag auf dem P-Konto für n unterhaltsberechtigte Personen (§ 902 ZPO). */
 export function pKontoErhoehungCents(personen: number): number {
   const n = Math.max(0, Math.min(PFAENDUNG_2026.maxPersonen, Math.floor(personen || 0)));
@@ -286,8 +289,8 @@ export function befunde(a: Antworten): Befund[] {
   }
   if (a.pfaendung === true && a.p_konto === false) {
     const r = regel("p_konto_umwandlung");
-    if (r) liste.push({ regel: r, betragCents: PFAENDUNG_2026.grundbetragCents, rhythmus: "monatlich",
-      begruendung: `Auf einem P-Konto sind ${eur(PFAENDUNG_2026.grundbetragCents)} im Monat vor der Pfändung geschützt${unterhalt > 0 ? ", mit Bescheinigung mehr" : ""}.`,
+    if (r) liste.push({ regel: r, betragCents: P_KONTO_GRUND_CENTS, rhythmus: "monatlich",
+      begruendung: `Auf einem P-Konto sind ${eur(P_KONTO_GRUND_CENTS)} im Monat vor der Pfändung geschützt${unterhalt > 0 ? ", mit Bescheinigung mehr" : ""}.`,
       naechsterSchritt: "Umwandlungsschreiben an Ihre Bank – die Bank muss binnen vier Geschäftstagen umstellen." });
   }
   if (a.sozialleistung === true && a.rundfunk_gezahlt === true) {

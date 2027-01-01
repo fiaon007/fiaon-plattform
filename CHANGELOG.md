@@ -23,6 +23,23 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Ausfall, Kopfleiste:** War sie beim Scrollen weggeschoben, blieb am oberen Rand ein blauer Fleck stehen (der Schatten des Knopfs). **Fix:** Der Schatten geht mit.
 - **Wo:** `GlobalBogen.tsx`, `pages/site/business.tsx` (Regel der Leiste), `styles/global-buehne.css`, `global-schritte-buehne.css`, `global-kopf.css`, `global.css` und die Kopf-Abstände in `global-apple.css`, `global-grafik.css`, `global-themen.css`, `global-ueberfahrt.css`.
 - **Abnahme:** 13 Seiten am PC und am Telefon, jedes sichtbare Textstück live gegen neu verglichen: überall gleich, nur die Beschriftung der Karte sitzt neu.
+## 01.01.2027 — E-698 (Nachtrag): Aufgefrischte Ratgeber zeigen ihren Stand, P-Konto überall 1.590 Euro
+- **Ausfall 1:** Der heute neu geschriebene Verjährungs-Beitrag zeigte oben nur „27. Oktober 2026“, den Tag seiner ersten Fassung.
+- **Fix 1:** Wurde ein Beitrag später geändert, steht neben dem ersten Datum jetzt „Aktualisiert am …“. Es ist derselbe Tag, den auch die Suchmaschinen lesen.
+- **Ausfall 2:** Der Ratgeber nennt seit heute Mittag für das P-Konto 1.590 Euro. Der Pfändungsrechner und die Ansprüche-Seite im Kundenbereich nannten 1.587,40 Euro.
+- **Ursache 2:** Beide übernahmen den Grundbetrag aus der Pfändungstabelle. Für das P-Konto rundet das Gesetz ihn auf volle zehn Euro auf (§ 899 ZPO).
+- **Fix 2:** Beide runden jetzt auf. Die Werte für die Lohnpfändung bleiben, wie sie sind.
+- **Wo:** `client/src/pages/site/ratgeber-artikel.tsx`, `client/src/pages/site/werkzeuge/pfaendungsrechner.tsx`, `client/src/i18n/wz-pfaendungsrechner.ts`, `shared/fiaon-ansprueche.ts` (`P_KONTO_GRUND_CENTS`).
+
+## 01.01.2027 — E-698: Vier neue Ratgeber zum Neujahr, und die Ratgeber stehen auf 2027
+- **Auftrag:** Justin wünscht sich „neue Ratgeber passend zum Neujahr“. Dazu alles nachziehen, was seit heute anders gilt.
+- **Neu (deutsch und englisch):** „US-Firma gründen 2027: Fahrplan“ (`/business/wissen/us-firma-fahrplan`), „US-LLC: Unterlagen zum Jahreswechsel“ (`/business/wissen/us-llc-jahresunterlagen`), „E-Rechnung 2027 und US-Firma“ (`/business/wissen/e-rechnung-us-firma`) und „US-Bundesstaaten 2027: Was sich ändert“ (`/business/wissen/us-bundesstaaten-2027`). Jeder Beitrag hat ein Rechenbeispiel, amtliche Quellen, ein eigenes Vorschaubild und ein eigenes Motiv am Seitenanfang.
+- **Neu geschrieben:** Der Verjährungs-Beitrag riet bis gestern, vor dem 31. Dezember 2026 zu handeln. Er erklärt jetzt, was seit dem 1. Januar 2027 verjährt ist. Die alte Adresse leitet auf die neue weiter.
+- **Aufgefrischt:** Pfändungsfreigrenze (gilt bis 30. Juni 2027), Startdatum der Florida-LLC (jetzt für jedes Jahr), Verzugszins und Basiszinssatz in acht Beiträgen und beim Mahngebühren-Rechner, Offenlegung des Jahresabschlusses, Seiten zu Kosten und Fristen der US-LLC, dazu sechs Staaten-Seiten (Arkansas, Colorado, Missouri, Nebraska, Pennsylvania, South Dakota).
+- **Fehler behoben:** Im Beitrag zur Pfändungsfreigrenze stand für das P-Konto 1.587,40 Euro. Auf dem P-Konto wird der Betrag auf volle zehn Euro aufgerundet (§ 899 ZPO), richtig sind 1.590 Euro.
+- **Technik:** Ein Beitrag der Redaktion kann jetzt neu gefasst werden und dabei umziehen. Die alte Fassung bleibt in der Datenbank liegen, die Zugriffe auf die alte Adresse gehen per Weiterleitung 301 auf die neue. Die Themenautomatik kennt die vier neuen Seiten und schreibt sie nicht doppelt.
+- **Wo:** `shared/fiaon-global-seiten/e698/` und `en/e698/`, `server/lib/fiaon-ratgeber-neufassungen.ts`, `server/lib/fiaon-ratgeber-korrekturen-daten.ts`, `server/lib/fiaon-redaktion-lenkung.ts`, `shared/fiaon-global-seiten/us-staaten/daten/`, `client/src/components/site/global/auftakt/plan.ts`.
+- **Abnahme:** `scripts/pruef-ratgeber-neufassungen.ts` (neu), `pruef-ratgeber-korrekturen`, `pruef-global-seiten`, `pruef-global-en`, `pruef-us-staaten`, `pruef-auftakt`, `pruef-link-vorschau`, `pruef-wortwand-de` grün.
 
 ## 01.01.2027 — E-698: Die Jahreszahl in der Fußzeile stellt sich von selbst um
 - **Ausfall:** Unten in der Fußzeile der Privatkunden-Seiten, der Ratgeber, von „Über uns“ und der Rechtstexte stand am Neujahrstag noch „© 2026“. Auf den Seiten von FIAON Global stand schon 2027.

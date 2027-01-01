@@ -44,10 +44,10 @@
  },
  "steuer": {
   "koerperschaft": {
-   "kurz_de": "4,55 % (2027: 3,99 %)",
-   "kurz_en": "4.55% (2027: 3.99%)",
-   "de": "Der Satz fiel 2026 von 5,2 % auf 4,55 %. Ab 2027 sind es 3,99 %.",
-   "en": "The rate fell from 5.2% to 4.55% in 2026. From 2027 it is 3.99%.",
+   "kurz_de": "3,99 % (2026: 4,55 %)",
+   "kurz_en": "3.99% (2026: 4.55%)",
+   "de": "Der Satz fiel 2026 von 5,2 % auf 4,55 %. Seit 2027 sind es 3,99 %.",
+   "en": "The rate fell from 5.2% to 4.55% in 2026. Since 2027 it has been 3.99%.",
    "url": "https://taxfoundation.org/data/all/state/state-corporate-income-tax-rates-brackets/"
   },
   "eigene": {
@@ -57,8 +57,8 @@
    "url": "https://sos.nebraska.gov/business-services/annualbiennial-reporting"
   },
   "einkommen": {
-   "kurz_de": "2,46 % bis 4,55 % (2027: höchstens 3,99 %)",
-   "kurz_en": "2.46% to 4.55% (2027: 3.99% at most)",
+   "kurz_de": "höchstens 3,99 % (2026: 4,55 %)",
+   "kurz_en": "3.99% at most (2026: 4.55%)",
    "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
   },
   "umsatz": {
@@ -90,13 +90,13 @@
   "de": [
    "Der Bericht ist nur alle zwei Jahre fällig und kostet online 25 $.",
    "Die Namen der Mitglieder stehen weder im Gründungsformular noch im Biennial Report.",
-   "Die Steuersätze sinken: 2026 höchstens 4,55 %, ab 2027 höchstens 3,99 %.",
+   "Die Steuersätze sind gesunken: 2026 waren es höchstens 4,55 %, seit 2027 sind es höchstens 3,99 %.",
    "Für Agrar- und Lebensmitteltechnik sind die Kunden vor Ort: Der Staat zählt 44.300 Farmen."
   ],
   "en": [
    "The report is due only every two years and costs $25 online.",
    "Members' names appear neither in the formation form nor in the biennial report.",
-   "Tax rates are falling: 4.55% at most in 2026 and 3.99% at most from 2027.",
+   "Tax rates have fallen: from 4.55% at most in 2026 to 3.99% at most since 2027.",
    "Customers for farm and food technology are on site: the state counts 44,300 farms."
   ]
  },

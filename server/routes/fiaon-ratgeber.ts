@@ -23,6 +23,7 @@
 import { schlagworteLesen, REDAKTION_LISTE_GRENZE } from "@shared/fiaon-business-artikel";
 import { Router, type Request, type Response } from "express";
 import { sqlPool } from "../lib/db-pool";
+import { ratgeberUmzugsziel } from "../lib/fiaon-ratgeber-neufassungen";
 import { AUTORIN, THEMEN, pruefstand, slugify, lesezeitVon, bereichVonKategorie, type Artikel, type Bereich } from "@shared/fiaon-ratgeber";
 import { kiPausiert, kiLesenMoeglich } from "../lib/fiaon-ki-pause";
 import {
@@ -87,7 +88,9 @@ router.get("/ratgeber/:slug", async (req: Request, res: Response) => {
   try {
     await ensureRatgeberTabelle();
     const vorschau = req.query.vorschau === "1";
-    const [r] = (await sqlPool`SELECT * FROM fiaon_ratgeber WHERE slug = ${String(req.params.slug)} LIMIT 1`) as any[];
+    // E-698: umgezogene Beiträge auch hier finden (ein alter Link innerhalb der App lädt die Seite nicht neu).
+    const slug = (await ratgeberUmzugsziel(sqlPool, String(req.params.slug))) ?? String(req.params.slug);
+    const [r] = (await sqlPool`SELECT * FROM fiaon_ratgeber WHERE slug = ${slug} LIMIT 1`) as any[];
     if (!r || (r.status !== "veroeffentlicht" && !vorschau)) return res.status(404).json({ ok: false, error: "Diesen Ratgeber gibt es nicht." });
     const a = oeffentlich(zeile(r));
     // E-379: Weiterlesen bleibt im Bereich und in der Sprache — ein Unternehmer liest weiter Unternehmerthemen.

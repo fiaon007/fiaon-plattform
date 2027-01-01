@@ -5,8 +5,8 @@
  "slug": "missouri",
  "gruendung": {
   "usd": 45,
-  "detail_de": "Articles of Organization online ab dem 1. Januar 2027. Auf Papier sind es 100 $. Bis zum 31. Dezember 2026 kommt jeweils ein Technik-Zuschlag von 5 $ dazu.",
-  "detail_en": "Articles of Organization online from 1 January 2027. On paper it is $100. Until 31 December 2026 a $5 technology surcharge is added in each case.",
+  "detail_de": "Articles of Organization online. Auf Papier sind es 100 $. Der frühere Technik-Zuschlag von 5 $ ist am 31. Dezember 2026 ausgelaufen.",
+  "detail_en": "Articles of Organization online. On paper it is $100. The former $5 technology surcharge expired on 31 December 2026.",
   "url": "https://revisor.mo.gov/main/OneSection.aspx?section=347.179"
  },
  "laufend": {
@@ -108,7 +108,7 @@
   "de": [
    "St. Louis und Kansas City erheben eine Earnings Tax von 1 % auf Löhne und Gewinne.",
    "Die Gemeinden verdoppeln die Umsatzsteuer fast: von 4,225 % auf im Schnitt 8,44 %.",
-   "Eine LLC aus einem anderen Staat zahlt ab 2027 für die Registrierung 100 $, mehr als doppelt so viel wie eine neue online.",
+   "Eine LLC aus einem anderen Staat zahlt für die Registrierung 100 $, mehr als doppelt so viel wie eine neue online.",
    "Ohne jährliche Erinnerung veralten Angaben leicht. Um Änderungen beim Registered Agent müssen Sie sich selbst kümmern."
   ],
   "en": [
@@ -151,9 +151,9 @@
  "fragen": [
   {
    "f_de": "Was kostet eine LLC in Missouri?",
-   "a_de": "Ab dem 1. Januar 2027 kostet die Gründung online 45 $, auf Papier 100 $. Bis dahin kommen jeweils 5 $ Technik-Zuschlag dazu. Einen Jahresbericht für LLCs gibt es nicht, also fallen beim Register keine laufenden Gebühren an. Dazu kommt der Registered Agent, den jede LLC in Missouri braucht.",
+   "a_de": "Die Gründung kostet online 45 $, auf Papier 100 $. Der Technik-Zuschlag von 5 $ ist Ende 2026 ausgelaufen. Einen Jahresbericht für LLCs gibt es nicht, also fallen beim Register keine laufenden Gebühren an. Dazu kommt der Registered Agent, den jede LLC in Missouri braucht.",
    "f_en": "How much does an LLC cost in Missouri?",
-   "a_en": "From 1 January 2027 formation costs $45 online and $100 on paper. Until then a $5 technology surcharge is added in each case. There is no annual report for LLCs, so no recurring registry fees arise. On top comes the registered agent that every LLC in Missouri needs."
+   "a_en": "Formation costs $45 online and $100 on paper. The $5 technology surcharge expired at the end of 2026. There is no annual report for LLCs, so no recurring registry fees arise. On top comes the registered agent that every LLC in Missouri needs."
   },
   {
    "f_de": "Muss eine LLC in Missouri einen Annual Report abgeben?",

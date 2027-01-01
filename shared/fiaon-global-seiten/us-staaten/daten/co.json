@@ -44,10 +44,10 @@
  },
  "steuer": {
   "koerperschaft": {
-   "kurz_de": "4,4 % (ab 2027 gestaffelt)",
-   "kurz_en": "4.4% (graduated from 2027)",
-   "de": "Für 2026 gilt ein fester Satz von 4,4 %. Ab 2027 gelten sechs Stufen von 3,7 % bis 8,4 %.",
-   "en": "A flat rate of 4.4% applies for 2026. From 2027 there are six brackets from 3.7% to 8.4%.",
+   "kurz_de": "3,7 % bis 8,4 % (2026: 4,4 %)",
+   "kurz_en": "3.7% to 8.4% (2026: 4.4%)",
+   "de": "Für das Steuerjahr 2027 gelten sechs Stufen von 3,7 % bis 8,4 %. 2026 war es ein fester Satz von 4,4 %. Gegen die neuen Stufen läuft eine Klage (Stand Dezember 2026).",
+   "en": "Six brackets from 3.7% to 8.4% apply for tax year 2027. In 2026 it was a flat rate of 4.4%. The new brackets are being challenged in court (as at December 2026).",
    "url": "https://tax.colorado.gov/sites/default/files/2026-11/DR_1098_2027.pdf"
   },
   "eigene": {
@@ -57,8 +57,8 @@
    "url": "https://tax.colorado.gov/retail-delivery-fee-rates"
   },
   "einkommen": {
-   "kurz_de": "4,4 % (ab 2027: 3,7 % bis 8,4 %)",
-   "kurz_en": "4.4% (from 2027: 3.7% to 8.4%)",
+   "kurz_de": "3,7 % bis 8,4 % (2026: 4,4 %)",
+   "kurz_en": "3.7% to 8.4% (2026: 4.4%)",
    "url": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/"
   },
   "umsatz": {
@@ -93,7 +93,7 @@
    "Für den Periodic Report haben Sie rund um den Berichtsmonat ein Fenster von zwei Monaten davor und zwei Monaten danach.",
    "Das Certificate of Good Standing ist gebührenfrei.",
    "Die Umsatzsteuer des Staats liegt bei 2,9 %, dem niedrigsten Satz aller Staaten mit eigener Sales Tax.",
-   "Kleine Gewinne zahlen ab 2027 weniger: 3,7 % auf die ersten 25.000 $ und 4,2 % bis 100.000 $."
+   "Kleine Gewinne zahlen seit 2027 weniger: 3,7 % auf die ersten 25.000 $ und 4,2 % bis 100.000 $."
   ],
   "en": [
    "At $50 to start and $25 a year, state charges stay small.",
@@ -101,7 +101,7 @@
    "For the periodic report you have a window around the reporting month: two months before and two months after.",
    "There is no fee for the Certificate of Good Standing.",
    "The state sales tax is 2.9%, the lowest rate of any state that levies one.",
-   "Small profits are taxed less from 2027: 3.7% on the first $25,000 and 4.2% to $100,000."
+   "Small profits have been taxed less since 2027: 3.7% on the first $25,000 and 4.2% to $100,000."
   ]
  },
  "nachteile": {
@@ -137,16 +137,16 @@
  "passt_weniger": {
   "de": [
    "Online-Händler mit vielen Lieferungen nach Colorado, wegen der Gebühr je Lieferung und der vielen örtlichen Steuern",
-   "Unternehmen mit mehr als 500.000 $ Gewinn, weil die Sätze ab 2027 steigen"
+   "Unternehmen mit mehr als 500.000 $ Gewinn, weil die Sätze seit 2027 höher sind"
   ],
   "en": [
    "Online sellers with many deliveries to Colorado, because of the fee per delivery and the many local taxes",
-   "Businesses with more than $500,000 in profit, because the rates rise from 2027"
+   "Businesses with more than $500,000 in profit, because the rates have been higher since 2027"
   ]
  },
  "besonderheit": {
-  "titel_de": "Neue Steuerstufen ab 2027",
-  "titel_en": "New tax brackets from 2027",
+  "titel_de": "Neue Steuerstufen seit 2027",
+  "titel_en": "New tax brackets since 2027",
   "de": "Die Wähler haben am 3. November 2026 Amendment 87 angenommen. Aus dem festen Satz von 4,4 % werden ab dem Steuerjahr 2027 sechs Stufen, für Personen und für Corporations. Die Stufen reichen von 3,7 % auf die ersten 25.000 $ bis 8,4 % auf den Teil über 1 Mio. $. Für das Steuerjahr 2026 bleibt es bei 4,4 %.",
   "en": "Voters approved Amendment 87 on 3 November 2026. From tax year 2027 the flat 4.4% rate becomes six brackets, for individuals and for corporations. They run from 3.7% on the first $25,000 to 8.4% on the part above $1 million. For tax year 2026 the rate remains 4.4%."
  },

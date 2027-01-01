@@ -59,6 +59,15 @@ export function kernDoppelt(k: { titel: string; keyword: string }, kuerzlich: Le
   return null;
 }
 
+/** E-698 (01.01.2027): Suchbegriffe, die eine feste Seite beantwortet, obwohl sie nicht so in ihrer Adresse stehen — sonst schriebe die
+ *  Tagesautomatik am nächsten Morgen denselben Beitrag noch einmal. Die Reihenfolge der Wörter ist egal. */
+export const SEITEN_SUCHBEGRIFFE: Readonly<Record<string, readonly string[]>> = {
+  "/business/wissen/us-firma-fahrplan": ["us firma gründen 2027", "us firma 2027", "llc gründen 2027", "us gesellschaft gründen 2027", "us firma gründen januar", "llc gründen januar", "us firma gründen ablauf"],
+  "/business/wissen/us-llc-jahresunterlagen": ["us llc jahresabschluss", "llc jahresabschluss", "jahresunterlagen us firma", "us llc unterlagen steuerberater", "buchhaltung us llc", "us llc buchhaltung", "llc belege aufbewahren"],
+  "/business/wissen/e-rechnung-us-firma": ["e-rechnung 2027", "e-rechnung", "e-rechnung pflicht", "e-rechnung pflicht 2027", "e-rechnungspflicht 2027", "e-rechnung us llc", "e-rechnung llc", "e-rechnung ausland", "xrechnung us firma"],
+  "/business/wissen/us-bundesstaaten-2027": ["us bundesstaaten änderungen 2027", "llc gebühren 2027", "us bundesstaaten steuern 2027", "llc bundesstaat 2027", "california franchise tax 2027", "missouri llc gebühr 2027", "colorado steuer 2027"],
+};
+
 /** Gibt es zu diesem Suchbegriff schon eine feste Seite? Dann schwächen sich beide gegenseitig. null = frei. Rein. */
 export function festeSeiteDoppelt(k: { titel: string; keyword: string }, seiten: { pfad: string; titel: string }[], woerter: (s: string) => string[]): string | null {
   // „s corporation“ ist eine eigene Form: Der einzelne Buchstabe fiele sonst weg, und die Seite „LLC oder Corporation“ sperrte das Thema.
@@ -66,7 +75,8 @@ export function festeSeiteDoppelt(k: { titel: string; keyword: string }, seiten:
   if (!kw) return null;
   for (const s of seiten) {
     const slug = s.pfad.split("/").pop() ?? "";
-    if (woerter(slug.replace(/-/g, " ")).slice().sort().join(" ") === kw) return `dazu gibt es die feste Seite „${s.titel}“ (${s.pfad})`;
+    const begriffe = [slug.replace(/-/g, " "), ...(SEITEN_SUCHBEGRIFFE[s.pfad] ?? [])];
+    if (begriffe.some((b) => woerter(b).slice().sort().join(" ") === kw)) return `dazu gibt es die feste Seite „${s.titel}“ (${s.pfad})`;
   }
   return null;
 }
@@ -108,7 +118,6 @@ export const BUSINESS_THEMENPLAN: readonly PlanThema[] = [
   { slug: "fulfillment-lager-nexus", titel: "Lager in den USA: Warum Ware im Regal eine Steuerpflicht im Bundesstaat auslöst", keyword: "fulfillment lager usa" },
   { slug: "us-telefonnummer-llc", titel: "US-Telefonnummer für die LLC: Was Banken, Karten und Verzeichnisse abgleichen", keyword: "us telefonnummer firma" },
   { slug: "holding-llc", titel: "GmbH hält die LLC: Was bei einer Tochtergesellschaft in den Unterlagen anders ist", keyword: "gmbh gesellschafter einer llc" },
-  { slug: "llc-buchhaltung", titel: "Buchhaltung einer US-LLC: Welche Belege ein Jahr tragen", keyword: "buchhaltung us llc" },
 ];
 
 /** Tag im Themenplan-Takt? (jeder dritte Kalendertag, gezählt ab 1970 — unabhängig von Monatsgrenzen) Rein. */

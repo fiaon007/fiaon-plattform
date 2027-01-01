@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-700 (Ratgeber, Teil 1): Jeder Privat-Ratgeber bekommt echte Nachbarn, die Themenseiten zeigen auf sie
+- **Ausfall:** Google hat von 93 Privat-Ratgebern sechs aufgenommen, 66 kennt es gar nicht. Vier meldet es als Duplikat eines fünften.
+- **Ursache 1:** 75 der 93 Beiträge hatten genau einen internen Link, den von der Übersicht `/ratgeber`. Die Übersicht selbst hat Google nie geholt. Unter jedem Beitrag standen dieselben drei neuesten.
+- **Ursache 2 (Duplikate):** Google holte die vier am 16.11.2026. Damals sperrte `robots.txt` noch `/api/`, deshalb sah es beim Darstellen auf allen Seiten nur „Der Text wird geladen“. Die Sperre ist seit dem 25.11. weg; es fehlt nur ein neuer Abruf.
+- **Fix:** Ein Link-Netz. Jeder Beitrag zeigt sechs inhaltlich passende Nachbarn und wird von mindestens drei anderen verlinkt. 44 Themen- und Werkzeugseiten nennen sechs bis acht passende Ratgeber. Die Übersicht ist nach Themen gegliedert und zeigt alle Beiträge (vorher höchstens 100).
+- **Dazu:** Die Artikeldaten stehen im HTML der Seite, „Aktualisiert am“ steht im Text, die Vorschau nennt Erscheinen und letzte Änderung.
+- **Wo:** `shared/fiaon-ratgeber-netz.ts` (Regeln), `server/lib/fiaon-ratgeber-liste.ts` (Speicher, Kasten), `server/lib/fiaon-ratgeber-seo.ts`, `server/routes/fiaon-ratgeber.ts` (`?seite=`), `server/routes.ts`. Bausteine für die Seiten: `components/ratgeber/PassendeRatgeber.tsx`, `lib/ratgeber-vorab.ts` (eingebaut werden sie mit dem Umbau der Privat-Seiten, E-699).
+- **Abnahme:** `scripts/pruef-ratgeber-netz.ts` (949) grün, dazu alle 93 echten Beiträge gerechnet: jeder mit sechs Nachbarn, mindestens drei Links von Beiträgen und einem von einer Themenseite.
+
 ## 01.01.2027 — E-699 (Teil 1): Die Unterseiten von FIAON Global nach einem gemeinsamen Maß
 - **Warum:** Kunden sagen, die Website sehe nach KI aus (Justin, 01.01.: „wirklich jede Seite durchoptimieren“). Gemessen auf den Unterseiten: 24 bis 36 Schriftgrößen, 15 bis 26 Schatten, 9 bis 17 Rundungen und 30 bis 67 kleine Großbuchstaben-Zeilen je Seite. So etwas entsteht, wenn Stück für Stück ohne ein festes Maß gebaut wird.
 - **Neu:** EIN Maßblatt für rund 310 Adressen (Deutsch und Englisch), dasselbe Maß wie auf der feinen Startseite: acht Schriftgrößen, drei Schatten, drei Rundungen, ein Blau für Knöpfe, ein Raster. Aufbau und Inhalte sind geblieben.

@@ -159,6 +159,7 @@ const erreicht = (start: string[]): { dateien: Set<string>; lader: string[] } =>
   const GEDULDET = new Set([
     "client/src/components/site/privat/PrivatKopf.tsx",         // seit E-699 (01.01.2027) der Kopf der Privat-Seiten, vorher GlassNav.tsx · im Haupt-Skript
     "client/src/components/site/GlobalFuss.tsx",                // schwesterPfad · im Haupt-Skript
+    "client/src/components/site/privat/Weiterlesen.tsx",        // weiterNamen (Reihe „Weiterlesen“ der Privat-Seiten, E-700 Nachtrag 01.01.2027) · im Haupt-Skript
     "client/src/components/site/DunkleBuehne.tsx",              // seoSeite: titel, beschreibung, sprache · im Haupt-Skript
     "client/src/components/site/SeoDaten.tsx",                  // seoSeite: titel, beschreibung
     "client/src/pages/bonitaet-antrag.tsx",                     // seoSeite: titel

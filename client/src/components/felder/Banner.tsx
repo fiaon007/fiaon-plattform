@@ -4,7 +4,9 @@
 // mit der großen dünnen Zahl, Zeilen an Haarlinien, Pillen „Für wen“. Schrift „FIAON Inter“, keine Feder mit Überschwingen.
 // Alle 23 Leistungen stehen mit Namen da; die Tipp-Zeile nennt eine nach der anderen, das Licht gleitet zu ihrer Zeile.
 // Liest nur das Verzeichnis (shared/fiaon-felder/register*.ts). Stil: styles/felder-banner.css (Wurzel .lb).
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useHaus } from "@/components/site/global/hausansicht";
+import { useGeste } from "@/components/site/global/geste";
 import { ruhig, useVz, useWelt, useWorte } from "./welt";
 import "@/styles/global-tokens.css";
 import "@/styles/global-ueberfahrt-schrift.css";
@@ -46,6 +48,25 @@ function Tipp({ vor, saetze, laeuft, fest, onWechsel }: { vor: string; saetze: s
   }, [laeuft, fest, saetze]);
   return <p className="lb-tipp" aria-hidden="true">{vor}<b>{saetze[st.i].slice(0, st.n)}</b><i className={st.tippt ? "" : "ruht"} /></p>;
 }
+/** Die Tipp-Zeile der feinen Startseite (E-698): eine Uhr für alles. Der alte Satz geht, das Licht gleitet zur nächsten Zeile, dann tippt
+ *  sich ihr Satz, und 3,4 Sekunden lang steht alles still. Es wird nichts mehr Zeichen für Zeichen gelöscht. */
+function TippFein({ vor, saetze, laeuft, fest, onWechsel }: { vor: string; saetze: string[]; laeuft: boolean; fest: number | null; onWechsel: (i: number) => void }) {
+  const [st, setSt] = useState({ i: 0, n: saetze[0].length, tippt: false, weg: false }); const stand = useRef(st); stand.current = st;
+  useEffect(() => { onWechsel(st.i); }, [st.i]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (fest !== null) { setSt({ i: fest, n: saetze[fest].length, tippt: false, weg: false }); return; }
+    if (!laeuft || ruhig()) return;
+    let { i, n } = stand.current; let uhr = 0;
+    const plan = (f: () => void, ms: number) => { uhr = window.setTimeout(f, ms); };
+    const halten = () => { setSt({ i, n, tippt: false, weg: false }); plan(hinaus, 3400); };
+    const hinaus = () => { setSt({ i, n, tippt: false, weg: true }); plan(weiter, 120); };
+    const weiter = () => { i = (i + 1) % saetze.length; n = 0; setSt({ i, n, tippt: true, weg: false }); plan(tippen, 240); };
+    const tippen = () => { n++; if (n >= saetze[i].length) { n = saetze[i].length; halten(); return; } setSt({ i, n, tippt: true, weg: false }); plan(tippen, 28); };
+    plan(n >= saetze[i].length ? hinaus : tippen, n >= saetze[i].length ? 1600 : 60);
+    return () => window.clearTimeout(uhr);
+  }, [laeuft, fest, saetze]);
+  return <p className="lb-tipp" aria-hidden="true">{vor}<b data-weg={st.weg ? "" : undefined}>{saetze[st.i].slice(0, st.n)}</b><i className={st.tippt ? "" : "ruht"} /></p>;
+}
 /** Die Zahl läuft einmal von null zum Wert (wie die Zahlen der Startseite). */
 function Zaehler({ bis, los }: { bis: number; los: boolean }) {
   const [z, setZ] = useState(bis);
@@ -60,20 +81,45 @@ function Zaehler({ bis, los }: { bis: number; los: boolean }) {
 const SPALTEN = [["gesellschaften", "strategie"], ["markteintritt", "pruefung", "nachfolge"], ["finanzierung", "digital"]];
 
 export default function Banner() {
-  const w = useWelt(); const t = useWorte().banner; const vz = useVz(); const FELDER = vz.felder; const schmal = useSchmal();
-  const [ref, an, da] = useSichtbar<HTMLElement>(); const [fest, setFest] = useState<number | null>(null); const [i, setI] = useState(0); const [aus, setAus] = useState(false); const [offen, setOffen] = useState<string | null>("gesellschaften");
+  const haus = useHaus(); const w = useWelt(); const t = useWorte().banner; const vz = useVz(); const FELDER = vz.felder; const schmal = useSchmal();
+  const [ref, an, da] = useSichtbar<HTMLElement>(); const [fest, setFest] = useState<number | null>(null); const [i, setI] = useState(0); const [aus, setAus] = useState(false); const [offen, setOffen] = useState<readonly string[]>(["gesellschaften"]);
   const brett = useRef<HTMLDivElement>(null); const zeilen = useRef(new Map<string, HTMLElement>()); const [licht, setLicht] = useState<CSSProperties>({ opacity: 0 }); const [mass, setMass] = useState(0);
   const verben = useMemo(() => FELDER.map((f) => `${f.verb}.`), [FELDER]); const aktiv = FELDER[i].slug;
   useEffect(() => { const el = brett.current; if (!el || typeof ResizeObserver === "undefined") return; const ro = new ResizeObserver(() => setMass((m) => m + 1)); ro.observe(el); return () => ro.disconnect(); }, []);
   // Das Licht liegt genau unter der Zeile der genannten Leistung (gemessen ohne Verwandlungen, damit der Auftakt nicht stört).
-  useLayoutEffect(() => { const el = zeilen.current.get(aktiv), b = brett.current; if (!el || !b || schmal) { setLicht({ opacity: 0 }); return; } let x = 0, y = 0; let e: HTMLElement | null = el; while (e && e !== b) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent as HTMLElement | null; } setLicht({ opacity: 1, width: el.offsetWidth, height: el.offsetHeight, transform: `translate(${x}px, ${y}px)` }); }, [aktiv, mass, schmal]);
+  const war = useRef({ slug: "", x: -1 });
+  useLayoutEffect(() => {
+    const el = zeilen.current.get(aktiv), b = brett.current;
+    if (!el || !b || schmal) { war.current = { slug: "", x: -1 }; setLicht({ opacity: 0 }); return; }
+    let x = 0, y = 0; let e: HTMLElement | null = el; while (e && e !== b) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent as HTMLElement | null; }
+    const neu: CSSProperties = { opacity: 1, width: el.offsetWidth, height: el.offsetHeight, transform: `translate(${x}px, ${y}px)` };
+    if (!haus) { setLicht(neu); return; }
+    // Feine Fassung: In derselben Spalte gleitet das Licht. In eine andere Spalte fährt es nie quer über die Karte: Es geht aus und dort wieder an.
+    const alt = war.current; war.current = { slug: aktiv, x };
+    if (alt.slug === aktiv) { setLicht({ ...neu, transition: "none" }); return; }
+    if (Math.abs(alt.x - x) < 4) { setLicht(neu); return; }
+    setLicht((l) => ({ ...l, opacity: 0, transition: undefined }));
+    const id = window.setTimeout(() => setLicht({ ...neu, transition: "opacity 160ms linear" }), 130);
+    return () => window.clearTimeout(id);
+  }, [aktiv, mass, schmal, haus]);
+  // Feine Fassung: Die Karte kommt einmal 24 px hoch (geste.ts), und der erste Satz tippt sich erst, wenn sie wirklich im Bild steht.
+  useGeste(brett, 0.12, 0.08);
+  const [bereit, setBereit] = useState(false);
+  useEffect(() => {
+    const el = brett.current;
+    if (!haus || !el || typeof IntersectionObserver === "undefined") return;
+    const soll = schmal ? 0.25 : 0.5;
+    const io = new IntersectionObserver((alle) => setBereit(alle[alle.length - 1].intersectionRatio >= soll - 0.01), { threshold: [0, soll] });
+    io.observe(el); return () => io.disconnect();
+  }, [haus, schmal]);
+  const TippZeile = haus ? TippFein : Tipp;
   return (
     <section className={`lb ue-schrift ${da ? "an" : ""}`} id="felder" ref={ref} aria-labelledby="lb-h" lang={w.sprache}>
       <div className="lb-rahmen">
         <div className="lb-kopf">
           <p className="lb-auge">{t.auge}</p>
           <h2 className="lb-h2" id="lb-h"><span>{t.h2a}</span><em>{t.h2b}</em></h2>
-          <Tipp vor={t.wir} saetze={verben} laeuft={an && !aus} fest={fest} onWechsel={setI} />
+          <TippZeile vor={t.wir} saetze={verben} laeuft={(haus ? bereit : an) && !aus} fest={fest} onWechsel={setI} />
         </div>
         <div className="lb-buehne">
           <div className="lb-karte" ref={brett} onMouseLeave={() => setFest(null)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFest(null); }}>
@@ -82,15 +128,15 @@ export default function Banner() {
             <div className="lb-rumpf">
               <div className="lb-links">
                 <p className="lb-label"><span>{t.label[0]}</span><span>{t.label[1]}</span></p>
-                <p className="lb-zahl" aria-label={t.anzahl(FELDER.length)}><Zaehler bis={FELDER.length} los={da} /><span className="einheit" aria-hidden="true">{t.einheit}</span></p>
+                <p className="lb-zahl" aria-label={t.anzahl(FELDER.length)}><Zaehler bis={FELDER.length} los={da && !haus} /><span className="einheit" aria-hidden="true">{t.einheit}</span></p>
                 <p className="lb-satz">{t.satz}</p>
                 <div className="lb-posten"><p className="lb-label">{t.haupt}</p>{FELDER.filter((f) => f.haupt).map((f) => <a key={f.slug} href={w.zu(f.slug)}><b>{f.name}</b><Pfeil /><span>{f.zeile}</span></a>)}</div>
               </div>
               <div className="lb-felder">{SPALTEN.map((sp, s) => (
-                <div key={s} className="lb-spalte">{sp.map((id, k) => { const g = vz.gruppe(id); const liste = vz.felderVon(id); const auf = offen === id; return (
+                <div key={s} className="lb-spalte">{sp.map((id, k) => { const g = vz.gruppe(id); const liste = vz.felderVon(id); const auf = offen.includes(id); return (
                   <div key={id} className={`lb-feld ${auf ? "offen" : ""}`} style={{ "--k": Math.min(5, s + k), "--o": vz.gruppen.indexOf(g) } as CSSProperties}>
-                    <h3>{schmal ? <button type="button" aria-expanded={auf} aria-controls={`lb-${id}`} onClick={() => setOffen(auf ? null : id)}><span>{g.name}</span><Winkel /></button> : g.name}</h3>
-                    <div className="lb-fach" id={`lb-${id}`}><ul>{liste.map((f) => { const n = FELDER.indexOf(f); return <li key={f.slug}><a href={w.zu(f.slug)} tabIndex={schmal && !auf ? -1 : 0} ref={(e) => { if (e) zeilen.current.set(f.slug, e); else zeilen.current.delete(f.slug); }} className={`${f.slug === aktiv ? "an" : ""} ${f.haupt ? "haupt" : ""}`} onMouseEnter={() => setFest(n)} onFocus={() => setFest(n)}><span>{f.kurz}</span><Pfeil /></a></li>; })}</ul></div>
+                    <h3>{schmal ? <button type="button" aria-expanded={auf} aria-controls={`lb-${id}`} onClick={() => setOffen((o) => (auf ? o.filter((x) => x !== id) : haus ? [...o, id] : [id]))}><span>{g.name}</span><Winkel /></button> : g.name}</h3>
+                    <div className="lb-fach" id={`lb-${id}`}><ul>{liste.map((f) => { const n = FELDER.indexOf(f); return <li key={f.slug}><a href={w.zu(f.slug)} tabIndex={schmal && !auf ? -1 : 0} ref={(e) => { if (e) zeilen.current.set(f.slug, e); else zeilen.current.delete(f.slug); }} className={`${f.slug === aktiv ? "an" : ""} ${f.haupt ? "haupt" : ""}`} {...(haus ? { onPointerMove: (e: PointerEvent) => { if (e.pointerType === "mouse" && (e.movementX || e.movementY)) setFest(n); } } : { onMouseEnter: () => setFest(n) })} onFocus={() => setFest(n)}><span>{f.kurz}</span><Pfeil /></a></li>; })}</ul></div>
                   </div>); })}</div>))}</div>
             </div>
             <div className="lb-k-fuss">

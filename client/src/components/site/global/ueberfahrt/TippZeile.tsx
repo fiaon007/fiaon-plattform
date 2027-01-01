@@ -11,6 +11,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { beobachteSichtbar, ruhigGewuenscht } from "../bewegung";
+import { useHaus } from "../hausansicht";
 
 /** Wie viele Zeichen zwei Sätze vorn teilen — „Ihr Weg “ bleibt stehen, nur der Rest wird gelöscht und neu getippt. */
 function gemeinsam(a: string, b: string) {
@@ -19,7 +20,14 @@ function gemeinsam(a: string, b: string) {
   return i;
 }
 
-export function TippZeile({ saetze, startbereit, className }: { saetze: readonly string[]; startbereit: boolean; className?: string }) {
+interface TippZeileTeile { saetze: readonly string[]; startbereit: boolean; className?: string }
+
+/** Feine Fassung (E-698): Auf der Seite tippt nur noch EINE Zeile, die der Leistungstafel. Hier steht der erste Satz ruhig da. */
+export function TippZeile(p: TippZeileTeile) {
+  return useHaus() ? <p className="hs-leitsatz">{p.saetze[0]}</p> : <TippLauf {...p} />;
+}
+
+function TippLauf({ saetze, startbereit, className }: TippZeileTeile) {
   const ref = useRef<HTMLDivElement>(null);
   const [stand, setStand] = useState({ i: 0, n: saetze[0]?.length ?? 0, tippt: false });
   useEffect(() => {

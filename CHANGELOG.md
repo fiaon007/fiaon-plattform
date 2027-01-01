@@ -17,6 +17,39 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.
 - **Wo:** Hülle `client/src/components/site/DunkleBuehne.tsx`, Bausteine `client/src/components/site/privat/`, Maßblätter `client/src/styles/privat-*.css`, `antrag-haus.css`, `termin-haus.css`, `bonitaet-antrag.css`, Regeln für Gedankenstrich und Überschriften `client/src/lib/feinstrich.ts` und `ueberschrift.ts`.
 
+## 01.01.2027 — E-698 (Startseite, Teil 2d): In Safari schien die Urkunde spiegelverkehrt durch das Mandat
+- **Ausfall:** Auf dem iPhone und in Safari am Mac stand hinter „2.799 €“ blass und spiegelverkehrt „Certificate of Formation“. In Chrome war nichts zu sehen, deshalb fiel es nicht auf.
+- **Ursache:** Safari blendet die abgewandte Seite eines gedrehten Blatts nur aus, wenn diese Seite selbst eine 3D-Lage trägt. Die Vorderseite der Urkunde hatte keine.
+- **Fix:** Eine Zeile in `styles/global-ueberfahrt-urkunde.css`, gilt für beide Ansichten.
+- **Dazu:** „Die Presse“ bleibt in der Überschrift zusammen (Safari trennte den Namen). Im Druck der feinen Fassung keine grauen Schattenkästen mehr, und die Erde fehlt dort, solange sie noch nicht gezeichnet ist. In der Vorschau gleiten die Abschnittsköpfe als ein Stück, und die Beschriftung der Erde steht auch auf Tablets frei. Mit der Tastatur steht jeder Halt am Telefon über der Leiste am unteren Rand.
+- **Wo:** Startseite, Abschnitt „Ihre US-LLC“ und Presse; `ueberfahrt/Urkunde.tsx` unverändert, `GlobalPresse.tsx`, `styles/startseite-szenen.css`.
+- **Abnahme:** Echtes Safari-Fenster (Apples WebKit, Telefon und PC) vorher und nachher fotografiert: Mandat, Urkunde, wieder Mandat ohne Spiegelschrift, in der heutigen und in der feinen Fassung; alle 18 Abschnitte durchgesehen, keine Fehler.
+
+## 01.01.2027 — E-698 (Startseite, Teil 2c): Kein Hänger mehr beim Scrollen und beim Wählen
+- **Ausfall:** Auf langsamen Telefonen blieb die Startseite beim Scrollen immer wieder kurz stehen (50 bis 100 Tausendstelsekunden). Wer im ersten Bild Florida wählte, wartete dort anderthalb Sekunden, bis sich überhaupt etwas bewegte. Das betrifft auch die heutige Seite, nicht nur die Vorschau.
+- **Ursache:** Die Leiste am unteren Handy-Rand hatte ihren Zustand in der ganzen Seite. Jedes Ein- und Ausblenden ließ alle Abschnitte neu rechnen, mitten im Scrollen, und jeder Klick auf einen Bundesstaat ebenso. In der Vorschau kamen zwei Nachtbilder dazu, die am Stück gerechnet wurden, und bei den sechs Schritten bekam in jedem Bild der ganze Abschnitt neue Werte statt nur der Linie, die wächst.
+- **Fix:** Die Leiste ist ein eigener Baustein. Die Abschnitte, die nicht vom Bundesstaat abhängen, bleiben beim Wählen in Ruhe. Die Nachtbilder rechnen in Etappen von rund 6 Tausendstelsekunden, das schwerste Stück schon vorher in einer Lesepause. Die Linie der sechs Schritte bekommt ihren Wert selbst.
+- **Feinheiten, nur in der Vorschau:** Textlinks zeigen beim Zeigen einen ruhigen Strich, Karten zum Anklicken einen kräftigeren Rand, kein Bild zoomt mehr. Der Jahresring ist besser zu erkennen, und am Telefon ordnen sich die acht Fäden, solange der Ansprechpartner im Bild ist.
+- **Wo:** `client/src/components/site/global/HandyLeiste.tsx`, `etappen.ts`, `GlobalSchritte.tsx`, `miami/`, `bogen/`, `stern/SternFaeden.tsx`, `client/src/pages/site/business.tsx`, `styles/startseite-szenen.css`.
+- **Abnahme:** Gemessen am echten Grafikchip mit vierfach gebremstem Prozessor, wie auf einem älteren Telefon. Scrollen: vorher acht lange Hänger, jetzt keiner, jedes Bild braucht 17 Tausendstelsekunden. Florida wählen: vorher 1.603, jetzt 72 Tausendstelsekunden. Die normale Ansicht sieht aus wie vorher. `tsc` 183 (Grundlinie), `pruef-verkaufsmotor` 572 und `pruef-global-seiten` 13.473 grün.
+
+## 01.01.2027 — E-698 (Startseite, Teil 2b): Eine Bewegung je Szene, echte Tiefe beim Scrollen (Vorschau)
+- **Warum:** Vier Prüfer, die die Seite nicht kannten, nannten die Bewegung „Baukasten“: Jeder Abschnitt blendete sich selbst ein, siebzehn Dinge liefen ohne Ende, dieselbe Bewegung kam bis zu dreimal.
+- **Neu, nur in der Vorschau `?ansicht=fein`:** Jeder Text steht, sobald er im Bild ist. Jede große Szene hat genau eine Bewegung, die etwas erzählt, und danach steht sie still. Ohne Ende läuft nur noch der getippte Satz der Leistungstafel (mit Anhalten).
+- **Erstes Bild:** Der Flug ist dichter erzählt (7,6 statt 8,8 Sekunden, keine leere Sekunde mehr). Die Urkunde hat einen gestochenen Rand, Licht je nach Winkel und einen Schatten auf der Karte. Beim Weiterscrollen hebt sich das Blatt von der Karte ab.
+- **Das Mandat:** Dieselbe Urkunde wird beim Scrollen kurz gehalten und wendet sich einmal. Danach steht das Honorar still. **Sechs Schritte:** Die Akte wächst Blatt für Blatt zu einem Stapel. **Miami:** Anflug auf die Stadt bei Nacht, gerechnet aus echten Küstenlinien, dazu eine Bordkarte mit Abriss. **Ein Ansprechpartner:** Acht verknotete Fäden werden einmal durch eine Hand gezogen. **Von Europa nach Miami:** die Erde bei Nacht, ein Licht fliegt heim. **Schluss:** Die Lampe geht einmal an.
+- **Kleine Antworten:** Nur was man anklicken kann, antwortet auf den Zeiger. Umschalter haben eine gleitende Pille, Aufklappen ist überall gleich schnell, und was man öffnet, bleibt offen.
+- **Für Kunden ändert sich nichts:** Ohne den Zusatz sieht jeder die Startseite wie bisher. Sie wird erst nach Justins Ja umgestellt.
+- **Wo:** `styles/startseite-szenen.css` (alle Bewegungen), `components/site/global/bogen/`, `miami/`, `stern/`, `ueberfahrt/MandatWende.tsx`, `ueberfahrt/UrkundenRand.tsx`, `geste.ts`, `vorwaerts.ts`, dazu Verzweigungen in den Abschnitten der Startseite. Prüfstand: `scripts/pruef-verkaufsmotor.ts` prüft jetzt auch das neue Drehbuch.
+- **Abnahme:** Normale Ansicht am PC und am Telefon, Deutsch und Englisch, jedes Textstück gegen die Live-Seite verglichen: gleich. `tsc` 183 (Grundlinie), `pruef-verkaufsmotor` 572, `pruef-ueberfahrt-kern` 150, `pruef-startbuehne-nacht` 653, `pruef-e640` 10 grün.
+
+## 01.01.2027 — E-698 (Startseite, Teil 2a): Der Flug im ersten Bild läuft wieder flüssig
+- **Ausfall:** Der Flug von Frankfurt nach Delaware ruckelte, sobald die Kamera nah über der Karte stand. Auf langsameren Rechnern fiel er ganz aus, dann stand sofort das Endbild da.
+- **Ursache:** Das feine gestrichelte Gradnetz wurde auch dort berechnet, wo es niemand sieht: Im Nahbild laufen die Linien Zehntausende Bildpunkte über den Rand hinaus, und der Browser rechnet jeden einzelnen Strich aus. Das kostete rund 30 Tausendstelsekunden je Bild. Ab 40 greift die eingebaute Notbremse und überspringt den Flug.
+- **Fix:** Jede Linie wird vor dem Zeichnen auf das Stück im Bild gekürzt. Der Anfang rückt nur um ganze Striche vor, darum sitzt jeder Strich genau da wie vorher.
+- **Wo:** `client/src/components/site/global/karte/zeichnen.ts`. Der Fix gilt für alle Seiten mit dieser Karte.
+- **Abnahme:** Ein Bild braucht jetzt 17 bis 20 statt 30 bis 55 Tausendstelsekunden (echter Grafikchip, normale und feine Ansicht), die Notbremse greift nicht mehr. Bildpunkte vorher gegen nachher verglichen: kein sichtbarer Unterschied. `pruef-ueberfahrt-kern` 150 grün.
+
 ## 01.01.2027 — E-700 (Ratgeber, Nachtrag): Pennsylvania löst Firmen nicht von selbst auf, E-Rechnung klarer, sechs Titel gekürzt
 - **Ausfall:** Auf den Seiten zu den Bundesstaaten 2027 stand, Pennsylvania löse eine LLC sechs Monate nach der Frist auf.
 - **Ursache:** Der Hinweis der Behörde war verkürzt gelesen. Das Gesetz (15 Pa.C.S. §§ 381 bis 383) sagt: Nach sechs Monaten darf das Verfahren beginnen, nach dem Brief der Behörde bleiben 60 Tage, eine Wiedereintragung ist möglich.
@@ -802,6 +835,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Sicherheit Telefon:** „Ohne Aufzeichnung fortsetzen“ meldet „beendet“ nur noch, wenn Twilio den Stopp bestätigt; der Server stoppt die Aufnahme jetzt über die richtige Adresse (Anruf › Aufnahme). Vorher kam „beendet“ auch bei einem Fehler. Gespeichert ist keine solche Aufnahme mehr (alle nach Frist gelöscht).
 - **Kleinere Fehler:** Mail-Galerie im Office lud nie (Route wurde abgefangen), „Bist du noch da?“ unterbricht kein laufendes Gespräch mehr, eine gute Meldung räumt alte Fehlermeldungen weg.
 - **Wo:** `client/src/pages/agent/*` (Räume), `akte-cockpit.tsx`, `client/src/styles/office-raum-*.css`, `server/routes/fiaon-telefonie.ts` (ohne-aufzeichnung), `server/routes/fiaon-mail.ts` (Galerie), Rundgänge in `rundgaenge.ts`. Prüfstände: `pruef-e567-raeume.ts`, `pruef-e561-startansicht.ts`, `pruef-angebotsliste-e579.ts`.
+
 ## 23.12.2026 — E-631: Jeder FIAON-Link zeigt beim Teilen sein eigenes Thema
 
 - **Warum:** Justin schickte den Link der Terminseite per WhatsApp, und in der Vorschau stand „FIAON – Das Betriebssystem für Bonität“. Gemessen: 148 von 354 Adressen trugen diesen Titel, 306 das Bild dazu.
@@ -2693,6 +2727,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   (Migration 120), Kundenroute `POST /api/fiaon/global/mein-auftrag/:ref/zusatz`, Chef-Routen
   `/api/fiaon/chef/global/mandate/:ref/zusatz…`, Portal `client/src/pages/global-portal-dienste.tsx`, Prüfstand
   `scripts/pruef-global-zusatz.ts`.
+
 ## 22.10.2026 — FIAON Global: persönlicher Zugang mit Passwort und Code per E-Mail (E-423)
 - **Was:** Firmenkunden von FIAON Global bekommen einen eigenen Zugang statt nur des Links aus der Mail.
   1. **Anmeldung** unter `fiaon.com/business/login` (englisch `/en/business/login`): E-Mail-Adresse + Passwort →
@@ -3411,6 +3446,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
   client/src/pages/business-angebot-begleit.tsx, Chefbüro › Global-Aufträge › Angebote (eigener Block), Anlegen nur per Skript
   scripts/angebot-begleit-anlegen.ts (Kundendaten in einer privaten Datei außerhalb des Repos). Prüfstand scripts/pruef-angebot-begleit.ts
   115/0; Individual- und Firmenangebot unverändert (882/882, 432/0).
+
 ## 08.10.2026 — E-310: Zugang digital übergeben (Link + Code statt Übergabe-PDF)
 
 Stand: live seit 08.10.2026 abends. Warum: Bisher bekam ein neues Teammitglied ein Übergabe-PDF mit
@@ -6280,6 +6316,7 @@ server/routes/fiaon-auskunft-kauf.ts, fiaon-chef-auskunft(-beschaffung).ts, serv
 auskunft-lead.ts, client/src/pages/site/bonitaetsauskunft/ (neu), ChefAuskunft(Beschaffung).tsx. Prüfstände: E2E 72,
 Takt 143, Beschaffung 98 + 46, Mails 1.843, Texte 906, Postmeister 185/237, Mara-Verkauf 196, Lead-Motor 788,
 Sperre alle Wege 60, E-240-E2E 79, Seiten 8 (0 Wortwand-Treffer), SEO und Global-Seiten ohne Fehler; tsc 183 (Altbestand).
+
 ## 25.09.2026 (2) — utm trägt nur noch Kampagnen-Angaben, nie mehr Passwörter (E-242)
 
 **Der Anlass:** Beim Bau des Meta-Kostenberichts fiel auf, dass `fiaon_applications.utm` fast nie ein Objekt ist,
@@ -6381,6 +6418,7 @@ statt „Live" — das schaltet nur Justin im App-Dashboard um. Bis dahin holt d
 (POST /api/meta/widerruf), server/routes/fiaon-agent.ts (Kauf), client/src/lib/werbung.ts, EinwilligungsHinweis.tsx,
 cookie-einstellungen.tsx, privacy.tsx, i18n/sicherheit.ts, ChefLeadMotor.tsx. Prüfstand: 30 Fälle grün (lokale DB +
 nachgebauter Meta-Server).
+
 ## 24.09.2026 (7) — Kein weißer Bildschirm mehr beim Öffnen von fiaon.com
 
 **Der Anlass (Justin):** „Wenn man die FIAON-Seite öffnet, kommen die ersten Sekunden so ein komischer weißer
@@ -6449,6 +6487,7 @@ der gespeicherte Werbe-Herkunftswert bei fast allen Anträgen kein Objekt ist. D
 
 **Sofort umgesetzt:** Die beiden heute vereinbarten Rückrufe (Ferat Met 12:30 bei Nikita, Hitesh Dahiya 13:10 bei
 Daniel) stehen im Kalender, die Mails sind raus.
+
 ## 24.09.2026 (5) — Englischer Vertragswortlaut: „business credit cards", neue Vertragsfassung 2026-09-24 (E-234, Nachtrag)
 
 **Der Anlass (Justin):** „Vertragswortlaut natürlich auf business credit cards — und alles andere ebenfalls fertig machen."
@@ -6506,6 +6545,7 @@ client/src/i18n/global-seite.ts, client/src/pages/site/global-seite.tsx, GlobalN
 server/lib/fiaon-global-seo.ts, server/lib/fiaon-seiten-seo.ts, scripts/pruef-global-en.ts.
 
 ---
+
 ## 24.09.2026 (3) — Mara antwortet immer, kennt das Haus, erinnert an Monatsraten (E-230)
 
 **Der Anlass (Justin):** „Mara muss IMMER antworten, Mara hat auf einige Kunden nicht reagiert — was hat es damit auf
@@ -6540,6 +6580,7 @@ führten auf „nicht gefunden".
 
 **Wo:** server/lib/fiaon-whatsapp-mara.ts, server/lib/fiaon-wa-zentrale.ts, shared/fiaon-lead-texte.ts (fiaon_kk_rate),
 shared/fiaon-whatsapp-erlaubnis.ts, Chefbüro → Mara → WhatsApp-Zentrale.
+
 ## 24.09.2026 (2) — FIAON Global: zehn neue Ratgeber, Wissen neu geordnet, eigenes Vorschaubild, llms.txt (E-232)
 
 **Der Anlass (Justin, 23.09.):** „Schreibe 10 neue Ratgeber perfekt zu diesem Thema … 100 % SEO-optimiert … bring uns
@@ -7928,6 +7969,7 @@ deutschen Rechnungen sind Byte für Byte dieselben (Prüfstand).
 `shared/fiaon-wissen.ts`, `server/lib/fiaon-postmeister-werkzeuge.ts`; Leitungs-Seite
 `client/src/components/admin/ChefGlobalAuftraege.tsx` (Knopf „Auftrag stornieren“, Stand des Zahlungstakts).
 Prüfstand ohne Datenbank: `npx tsx scripts/pruef-global-querschnitt.ts` (gut 560 Prüfungen).
+
 ## 17.09.2026 — FIAON Global: „Mein Auftrag“ im Server — Etappen, Dokumentenraum, Pflichtenkalender, monatlicher Durchgang (E-188)
 
 **Was geändert wurde:** Die Pakete von FIAON Global sagen einen eigenen Dokumentenraum, einen Pflichtenkalender, einen
@@ -7983,6 +8025,7 @@ Lauf, dass postgres.js ein mit JSON.stringify gebautes JSONB doppelt kodiert; se
 **Offen:** New Mexico ist nicht an einer Primärquelle belegt (deshalb dort keine Staatsfrist, mit Hinweis ans Office).
 Der Kunde sieht als Adresse des Ansprechpartners `welcome@fiaon.com`, solange der Mitarbeiter keine Hausadresse hat —
 private Adressen und Nummern gehen nie an den Kunden. Noch kein Auftrag ist gegen die Produktion gelaufen.
+
 ## 17.09.2026 — FIAON Global im Office: der Raum „Global“ — Liste und Akte für die zuständige Person (E-188)
 
 **Was geändert wurde:** Im Mitarbeiter-Office gibt es einen neuen Raum **Global** (Leiste, direkt hinter „Firmen“;
@@ -8696,6 +8739,7 @@ ist der 07.09. um 18:19 Berlin. Wer ein Datum braucht, liest es (`SELECT NOW() A
 ### Wo zu finden
 `server/routes/fiaon-lastschrift.ts`, Route `/admin/lastschrift/abgleich`. Nichts am Bildschirm, keine
 Agenten-Datei berührt. Register E-163.
+
 ## 07.09.2026 (spät) — Die heißesten Leads zuerst: Hitze statt Stufen-Quote, Verteilung nach Abschluss, gesperrte Bestände frei (E-162)
 
 **Was geändert wurde:**

@@ -118,7 +118,7 @@ function useOhneMit(ref: RefObject<HTMLElement | null>, pause = 450) {
   return { mit, selbst, waehle };
 }
 
-function Zeichen({ status }: { status: "fest" | "antrag" }) {
+export function Zeichen({ status }: { status: "fest" | "antrag" }) {
   return status === "fest" ? (
     <svg className="sn-zeichen fest" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" /><path d="M6 10.4l2.7 2.7L14.2 7.4" /></svg>
   ) : (
@@ -127,7 +127,7 @@ function Zeichen({ status }: { status: "fest" | "antrag" }) {
 }
 
 /** Ein Strichsymbol je Stelle (Reihenfolge wie sternKnoten). */
-function Symbol({ i }: { i: number }) {
+export function Symbol({ i }: { i: number }) {
   const d = [
     "M4 20V9l8-5 8 5v11M9 20v-6h6v6M3 20h18", // Gründungsdienst
     "M4 8h16v11H4zM4 8l8 6 8-6M8 4h8", // Registered Agent (Post)
@@ -141,7 +141,7 @@ function Symbol({ i }: { i: number }) {
   return <svg className="sn-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 }
 
-function Person() {
+export function Person() {
   return <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14.5" r="6.2" /><path d="M8.5 33c1.8-6.4 6.3-9.6 11.5-9.6S29.7 26.6 31.5 33" /></svg>;
 }
 

@@ -9,12 +9,17 @@
 // (GLOBAL_BILDER.boardroom.film = null). KI-Kennzeichnung: szeneKi aus i18n,
 // unten rechts am Bild. Gilt für /business und die 78 Unterseiten.
 // ═══════════════════════════════════════════════════════════════════════════
+import { useRef } from "react";
 import { GLOBAL_BILDER } from "@/lib/global-bilder";
+import { useGeste } from "@/components/site/global/geste";
 
 export default function GlobalSchlussBild({ nachweis }: { nachweis: string }) {
   const b = GLOBAL_BILDER.boardroom, v = GLOBAL_BILDER.version;
+  // Nur auf der feinen Startseite (E-698): Steht der Raum im Bild, geht einmal die Lampe an.
+  const raum = useRef<HTMLDivElement>(null);
+  useGeste(raum, 0.45, 0);
   return (
-    <div className="fg-schluss-buehne">
+    <div ref={raum} className="fg-schluss-buehne">
       <picture>
         <source media="(max-width: 720px)" srcSet={`${b.hoch}?v=${v}`} width={b.hochMasse[0]} height={b.hochMasse[1]} />
         <img src={`${b.quer}?v=${v}`} width={b.querMasse[0]} height={b.querMasse[1]} alt="" loading="lazy" decoding="async" />

@@ -20,6 +20,7 @@ import { GLOBAL_JAHRESBETREUUNG, globalJahresbetreuungPreisText } from "@shared/
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber } from "@/components/site/global/VerkaufSatz";
 import { useHaussatz } from "@/components/site/global/hausansicht";
+import { useGeste } from "@/components/site/global/geste";
 
 function Haken() {
   return (
@@ -49,12 +50,14 @@ type BandUeber = { zeitleiste?: readonly [string, string] | readonly string[]; l
 function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; startPfad: string; knopf: string; so: string; ueber?: BandUeber }) {
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref);
+  const ring = useRef<HTMLDivElement>(null);
+  useGeste(ring, 0.9, 0.1);
   const j = { ...useHaussatz(GLOBAL_JAHRESBETREUUNG[sprache]), ...(ueber?.zeitleiste ? { zeitleiste: ueber.zeitleiste } : {}), ...(ueber?.lead ? { lead: ueber.lead } : {}) };
   return (
     <section ref={ref} id="jahresbetreuung" className="fg-sek eng fg-jb-band-sek" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">
         <div className="fg-jb band">
-          <div className="fg-jb-ring-rahmen">
+          <div ref={ring} className="fg-jb-ring-rahmen">
             <Jahresring />
             <ul className="fg-jb-kurz">{j.kurzLeistungen.map((x, i) => <li key={x} style={{ "--i": i } as React.CSSProperties}>{sauber(x)}</li>)}</ul>
           </div>

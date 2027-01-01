@@ -56,7 +56,8 @@ import { useVerkaufSicht, verkaufTag, verkaufKurs } from "@/lib/verkauf";
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import { werbeEreignis, kampagne } from "@/lib/werbung";
-import { useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
+import { useGeste } from "@/components/site/global/geste";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 
@@ -142,6 +143,8 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
   const { sicht, neu } = useVerkaufSicht();
   const wurzel = useRef<HTMLDivElement>(null);
   const flaeche = useRef<HTMLDivElement>(null);
+  const haus = useHaus();
+  useGeste(flaeche, 0.15, 0.08);
   const knopf = useRef<HTMLButtonElement>(null);
   useEinmalSichtbar(wurzel, 0, "0px 0px -18% 0px");
   const id = useId();
@@ -211,7 +214,7 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
     const da = () => { setGleiten((g) => ({ raus: false, vor, n: g.n + 1 })); setSchritt(ziel); if (danach) requestAnimationFrame(danach); };
     if (ruhigGewuenscht()) { da(); return; }
     setGleiten((g) => ({ ...g, raus: true, vor }));
-    uhr.current = window.setTimeout(da, 230);
+    uhr.current = window.setTimeout(da, haus ? 160 : 230);
   };
 
   const zuKontakt = () => {

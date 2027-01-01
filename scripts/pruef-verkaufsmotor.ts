@@ -855,7 +855,6 @@ const musterDaten = (() => {
     let bilder = 0, raender = 0, ohneSchild = 0;
     for (const [name, vw, vh, mobil, textRechts, textUnten, kopf, breite] of GROESSEN) {
       const b = Pj.buehneMessen(vw, vh, mobil), l = Vl.ueberfahrtLage(b, { textRechts, textUnten, kopf, randvermerkBreite: breite });
-      const zl = Zl.baueZeitleiste(D.HELD_START, Dk.mitKurven(D.heldDrehbuch(mobil, 14)), D.HELD.ENDE);
       const frei = (wo: string, r: { x0: number; y0: number; x1: number; y1: number }, bahn: { bogen: number[]; boden: number[] }, luftBogen: number, luftBoden: number) => {
         if (Sch.kreuzt(bahn.bogen, r, luftBogen)) funde.push(`${wo}: Flugbogen`);
         if (Sch.kreuzt(bahn.boden, r, luftBoden)) funde.push(`${wo}: Bodenspur`);
@@ -863,7 +862,10 @@ const musterDaten = (() => {
       };
       const kr = Sch.ruheKamera(b, l), NAMEN = mobil ? [58, 43, 58] : [63, 46, 63];
       const versatzDe = Sch.namenVersaetze(b, kr, l, 0, Vl.UEBERFAHRT_WEGE.delaware, HOCH, NAMEN);
-      for (let i = 0; i <= D.HELD.ENDE * 30; i++) {
+      // Beide Fassungen des Flugs (E-698): das Drehbuch der normalen Ansicht und das dichtere der feinen, kurzer und langer Name.
+      for (const [fassung, drehbuch, ende] of [["", D.heldDrehbuch(mobil, 14), D.HELD.ENDE], [" (fein)", D.heldDrehbuchFein(mobil, 14), D.HELD_FEIN.ENDE], [" (fein, EN)", D.heldDrehbuchFein(mobil, 16), D.HELD_FEIN.ENDE]] as const) {
+      const zl = Zl.baueZeitleiste(D.HELD_START, Dk.mitKurven(drehbuch), ende);
+      for (let i = 0; i <= ende * 30; i++) {
         const S = zl.zustandBei(i / 30);
         // Die Staatennamen erscheinen, während die Kamera noch ausläuft — auch dann liegt die Bahn nicht im Wort.
         if (S.st0 > 0.05 && S.k2 < 1) {
@@ -871,16 +873,17 @@ const musterDaten = (() => {
           [S.st0, S.st1, S.st2].forEach((o, j) => {
             if (o <= 0.05) return;
             const r = Sch.namensRahmen(j, b, k, l, NAMEN[j]), v = versatzDe[j], rv = { x0: r.x0 + v[0], x1: r.x1 + v[0], y0: r.y0 + v[1], y1: r.y1 + v[1] };
-            if (Sch.kreuzt(bahn.bogen, rv, 0.5) || Sch.kreuzt(bahn.boden, rv, 0.5)) funde.push(`${name}, Landung bei ${(i / 30).toFixed(2)} s: durch den Namen ${Kd.KARTEN_STAATEN[j]}`);
+            if (Sch.kreuzt(bahn.bogen, rv, 0.5) || Sch.kreuzt(bahn.boden, rv, 0.5)) funde.push(`${name}${fassung}, Landung bei ${(i / 30).toFixed(2)} s: durch den Namen ${Kd.KARTEN_STAATEN[j]}`);
           });
         }
         if (S.notiz > 0.01) {
           const k = Pj.kameraSetzen(b, Pj.neueKamera(), Pj.entlang([l.K1, l.K2, l.K3], [S.k1, S.k2]), S.neig);
           const r = Sch.schildRechteck(Sch.schildInDerTotale(b, k, breite), breite);
           bilder++;
-          frei(`${name}, Schild bei ${(i / 30).toFixed(2)} s`, r, Sch.bahnImBild(b, k, Vl.UEBERFAHRT_WEGE.delaware, HOCH, S.p), 6, 4);
+          frei(`${name}${fassung}, Schild bei ${(i / 30).toFixed(2)} s`, r, Sch.bahnImBild(b, k, Vl.UEBERFAHRT_WEGE.delaware, HOCH, S.p), 6, 4);
         }
-        if (S.schild > 0.01 && (S.k1 < 1 || S.k2 < 1)) funde.push(`${name}: Schild am Rand, solange die Kamera noch fährt (${(i / 30).toFixed(2)} s)`);
+        if (S.schild > 0.01 && (S.k1 < 1 || S.k2 < 1)) funde.push(`${name}${fassung}: Schild am Rand, solange die Kamera noch fährt (${(i / 30).toFixed(2)} s)`);
+      }
       }
       for (const st of Kd.KARTEN_STAATEN) {
         const bahn = Sch.bahnImBild(b, kr, Vl.UEBERFAHRT_WEGE[st], HOCH);

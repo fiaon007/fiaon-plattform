@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-700 (Ratgeber, Teil 3): 30 Privat-Ratgeber gestärkt, Fristen richtiggestellt, vier Doppel zusammengelegt
+- **Ausfall 1 (falsche Angaben):** Viele Beiträge und Seiten schrieben, die 18-Monats-Frist der SCHUFA gelte „seit 2024“ und nur für neue Einträge, und die Sechs-Monats-Frist nach der Restschuldbefreiung komme vom Bundesgerichtshof. Richtig ist: seit dem 1. Januar 2025, auch für ältere Einträge, und der Europäische Gerichtshof hat am 7. Dezember 2023 entschieden. Auch „offene Forderungen haben keine Frist“ stimmte nicht (drei Jahre ab der Meldung, jede neue Meldung startet neu).
+- **Ausfall 2 (Rechner):** Der Fristen-Checker auf `/eintrag-verjaehrung` rechnete die 18 Monate ab der Meldung statt ab der Zahlung und nannte damit ein zu frühes Datum. Er fragt jetzt nach dem Datum der Zahlung.
+- **Ausfall 3 (neuer Score):** Mehrere Seiten sagten noch, Kreditanfragen drückten den Score. Seit März 2026 zählen sie nicht mehr; gezählt werden Anfragen für Girokonten, Kreditkarten und außerhalb der Banken. Berichtigt auf Deutsch und Englisch, im Glossar, in den Werkzeugen, im fertigen HTML und im Faktenblatt der Redaktion.
+- **Stärkung:** 30 Beiträge mit dem größten Suchinteresse beginnen mit der Antwort, haben ein eigenes Rechenbeispiel, amtliche Quellen mit Link und mindestens drei passende Links. Weitere Gesetzesstellen auf heutigem Stand (Basiskonto, Dispo-Kündigung, Stromsperre, Mietkaution).
+- **Doppel:** Vier Beiträge beantworteten dieselbe Frage wie ein stärkerer. Sie gehen ins Archiv (nichts gelöscht, `vorfassung` merkt sich den Weg zurück), ihre Adressen leiten per 301 weiter.
+- **Wo:** `server/lib/ratgeber-e700/staerkungen.ts`, `fiaon-ratgeber-korrekturen-daten.ts`, `fiaon-ratgeber-neufassungen.ts`, `shared/fiaon-ratgeber.ts`, `client/src/i18n/`. Prüfstände: `pruef-ratgeber-korrekturen.ts`, `pruef-ratgeber-neufassungen.ts`.
+
 ## 01.01.2027 — E-700 (Ratgeber, Teil 2): Zwei neue Wissensseiten, „Handelsregister USA“ und „Geschäft in den USA eröffnen“
 - **Ausfall:** Zu „Handelsregister USA“ und „Geschäft in den USA eröffnen“ zeigte Google uns an, aber keine Seite beantwortete die Frage.
 - **Fix:** Zwei Seiten auf Deutsch und zwei auf Englisch, jede mit eigener Rechnung oder eigenem Ablauf und amtlichen Quellen. Die Registerseite nennt für alle 50 Staaten und Washington, D.C. die Behörde, den Link zur amtlichen Firmensuche und ob dort Inhaber stehen müssen.

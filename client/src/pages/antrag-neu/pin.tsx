@@ -151,7 +151,7 @@ export function SchrittPin() {
             const voll = gesichert || i < ziffern.length;
             return (
               <div key={i} className={`an-pin-zelle${voll ? " an-voll" : ""}${i === aktivIndex ? " an-aktiv" : ""}`} aria-hidden="true">
-                {zeigen && !gesichert && ziffern[i] ? <span style={{ fontSize: 24, fontWeight: 300, color: "var(--tief)" }}>{ziffern[i]}</span> : <span className="an-pin-punkt" />}
+                {zeigen && !gesichert && ziffern[i] ? <span>{ziffern[i]}</span> : <span className="an-pin-punkt" />}
               </div>
             );
           })}

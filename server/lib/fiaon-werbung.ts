@@ -21,6 +21,10 @@
 // · Eine Tabelle für alle Zuordnungen: Termin, Anfrage, Auftrag. Damit lassen
 //   sich später Offline-Conversions („Zahlung eingegangen") an Google Ads
 //   zurückspielen — die stärkste Rückmeldung, die ein Auftrag geben kann.
+// · E-700 (01.01.2027): dazu die Art „angebot“ für den Honorarrechner. Bezug
+//   ist die Nummer des Angebots (fiaon_global_angebote.angebot_ref) — an ihm
+//   hängen später Unterschrift, Rechnung und Zahlung. Die Spalte „art“ nimmt
+//   das Wort ohne Änderung an der Tabelle an (VARCHAR(20), keine Liste).
 // ═══════════════════════════════════════════════════════════════════════════
 import { sqlPool } from "./db-pool";
 
@@ -91,8 +95,8 @@ function tabelle(): Promise<void> {
   return tabelleDa;
 }
 
-/** Hält fest, dass ein Termin, eine Anfrage oder ein Auftrag aus einer Anzeige oder Kampagne kam. Fehler brechen nichts ab. */
-export async function kampagneSpeichern(art: "termin" | "anfrage" | "auftrag", bezug: string | number | null | undefined, roh: unknown): Promise<void> {
+/** Hält fest, dass ein Termin, eine Anfrage, ein Angebot (Honorarrechner, E-700) oder ein Auftrag aus einer Anzeige oder Kampagne kam. Fehler brechen nichts ab. */
+export async function kampagneSpeichern(art: "termin" | "anfrage" | "angebot" | "auftrag", bezug: string | number | null | undefined, roh: unknown): Promise<void> {
   const k = kampagneLesen(roh);
   if (!k || bezug == null || bezug === "") return;
   try {

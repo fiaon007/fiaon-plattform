@@ -75,6 +75,8 @@ export function feldAlsGlobalSeite(s: FeldSeite, sp: FeldSprache, nr: number): G
 }
 
 // ── Die Übersicht „Leistungen“ ───────────────────────────────────────────────
+/** E-700 (01.01.2027): Einleitung der Übersicht neu — der erste Satz sagt, was FIAON Global ist (deutsch und englisch, worte.ts). */
+const UEBERSICHT_GEAENDERT = "2027-01-01";
 /** Kopf, Suchmaschinen-Zeilen und Fragen der Übersicht — auch der Browser zeigt die Fragen aus dieser Liste (Uebersicht.tsx). */
 export const UEBERSICHT_TEXTE = {
   de: {
@@ -110,7 +112,7 @@ export function uebersichtAlsGlobalSeite(sp: FeldSprache, kopf: { marke: string;
   const vz = verzeichnisIn(sp); const t = UEBERSICHT_TEXTE[sp]; const eintrag = (slug: string): VerzeichnisEintrag => ({ pfad: feldPfad(slug, sp) });
   return {
     pfad: feldPfad(FELD_UEBERSICHT, sp), ...(sp === "en" ? { sprache: "en" as const, schwester: feldPfad(FELD_UEBERSICHT, "de") } : {}),
-    art: "feld", seo: t.seo, stand: FELD_STAND, erschienen: FELD_ERSCHIENEN, kennung: "LS · 00", prio: 0.9,
+    art: "feld", seo: t.seo, stand: UEBERSICHT_GEAENDERT > FELD_STAND ? UEBERSICHT_GEAENDERT : FELD_STAND, erschienen: FELD_ERSCHIENEN, kennung: "LS · 00", prio: 0.9,
     auge: kopf.marke, h1: kopf.h1a, h1b: kopf.h1b, lead: kopf.lead, blick: t.blick.map(([a, b]) => [a, b] as [string, string]), kurz: t.kurz,
     bloecke: [
       { typ: "karten", id: "anlaesse", h2: kopf.wegH2, karten: kopf.anlaesse.map(([titel, text]) => ({ titel, text })) },

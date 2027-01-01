@@ -21,6 +21,48 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `i18n/startseite-haus.ts` (neu, hier stehen alle Sätze), `components/site/global/haussatz.ts`, `hausansicht.ts`, `GlobalSchritte.tsx`, `VerkaufProdukt.tsx`, `VerkaufKonfigurator.tsx`, `pages/site/business.tsx`, `styles/startseite-haus.css`, `styles/startseite-szenen.css`.
 - **Abnahme:** 4.886 Punkte des neuen Prüfstands, die ganze Prüfkette, `tsc` 183 (Grundlinie). Angesehen auf 360, 390 und 1440, Deutsch und Englisch. Die normale Ansicht ist in beiden Sprachen Punkt für Punkt gleich geblieben.
 
+## 01.01.2027 — E-699 (Teil 3): Der neue Privat-Antrag im gemeinsamen Maß der Website
+- **Warum:** Der Antrag `/antrag-neu` hatte noch eigene Schriften, Verläufe, Milchglas und viele kleine Kästen. Am iPhone stand auf dem ersten Bild kein Namensfeld, weil Kopf und Karte die halbe Höhe brauchten.
+- **Was:** Eine Schrift in acht Größen, ein weißes Blatt mit genau einer Frage, Haarlinien statt Kästen, Blau nur für Anklickbares. Am Telefon reicht das Blatt bis an den Rand, und die Namensfelder stehen im ersten Bild. Überschriften und Einleitungen stehen sofort da, getippt wird nur noch die Prüfliste, die Urkunde und die Annahme. Die 3D-Karte, das Siegel, die PIN und die Unterschrift bleiben.
+- **Behoben:** Die Löschen-Taste der PIN saß links statt mittig · bei „Banking-App öffnen …“ fehlten die Nummern · die IBAN brach am Telefon um · „Ziel-Limit“ verdeckte den Paketnamen auf der Karte · das Siegel verdeckte Text · „AGB“ und „Datenschutz“ in der Bestellübersicht sahen nicht wie Links aus · abgeschnittene Namen an den Nachbarkarten · „Aa“ vergrößert jetzt wirklich jede Schrift · am Rechner läuft die Karte beim Scrollen mit (das war immer gedacht und hat nie funktioniert).
+- **Gleich geblieben:** Alle Texte, Felder, Schritte, Haken, Zustimmungen, Preise, Pflichtangaben und die Messung.
+- **Wo:** `client/src/pages/antrag-neu/` (Stilblatt neu, kleine Umbauten in den Schritten, `karte3d.ts`).
+- **Abnahme:** Am nachgestellten Server von Hand vom Namen bis zum Danke durchgespielt (Telefon 390 × 664 und Rechner), dazu 360, 820 und 1024 px. Kein Fehler, kein Querlauf. `tsc` 183 (Grundlinie).
+
+## 01.01.2027 — E-700 (Teil D): Haupt-Skript entlastet, erster Schritt (kleine Adress-Tabelle für den Browser)
+- **Ausfall:** Am Handy ist das größte Element einer Seite erst nach 6 bis 11 Sekunden sichtbar (Labormessung vom 01.01.2027). Ein Grund: Das Haupt-Skript, das jeder Besucher zuerst lädt, trägt die ganze SEO-Tabelle mit jedem Absatz jeder Seite. Der Browser braucht davon nur zwei Dinge: die Adresse der Seite in der anderen Sprache (Sprachumschalter) und Titel und Beschreibung.
+- **Fix, Schritt 1:** Es gibt jetzt einen kleinen Auszug der Tabelle für den Browser: die Sprachpaare (5 KB) und die Titel mit Beschreibung (41 KB) statt der ganzen Tabelle (305 KB Quelltext). Ein Skript schreibt den Auszug aus der SEO-Tabelle, niemand pflegt eine zweite Liste von Hand. Die Funktion hinter „Link in der aktuellen Sprache“ (`inSprache`) liest schon daraus.
+- **Ehrlich zum Stand:** Mit diesem Schritt allein wird das Haupt-Skript noch nicht kleiner (gemessen 510,0 → 511,3 KB gepackt), weil Kopf, Fuß und die Seitenhülle die große Tabelle weiter selbst laden. Diese drei Dateien bearbeitet gerade ein anderer Umbau. Werden dort vier Zeilen umgestellt, sinkt das Haupt-Skript auf 436,5 KB gepackt (minus 73,5 KB, 14 %), roh von 1.801 auf 1.538 KB. Das ist in einer Probe-Kopie gebaut und gemessen, nicht live.
+- **Für Besucher ändert sich nichts:** gleiche Adressen, gleiche Sprachwahl, gleiche Weiterleitungen. Der Server nimmt weiter die große Tabelle. Das HTML vom Server ist unverändert, auch das von `/start`.
+- **Nach einer neuen Seite, einem neuen Sprachpaar oder einem geänderten Titel in der SEO-Tabelle:** `node_modules/.bin/tsx scripts/seo-browser.ts` aufrufen. Wer es vergisst, bekommt Rot von `scripts/pruef-seo-browser.ts` und von `scripts/seo-pruefen.ts`.
+- **Wo:** `shared/fiaon-seo-browser/` (neu: `paare.ts` und `koepfe.ts` erzeugt, `schwester.ts`, `kopf.ts`), `scripts/seo-browser.ts` (neu, schreibt den Auszug), `scripts/pruef-seo-browser.ts` (neu), `client/src/i18n/sprache.ts` (eine Import-Zeile), `scripts/seo-pruefen.ts` (prüft den Stand mit), `shared/fiaon-seo-seiten.ts` (nur ein Hinweis im Kommentar).
+- **Abnahme:** `pruef-seo-browser` 25 grün: Die kleine Fassung antwortet auf 6.758 Adressen in beiden Sprachen genauso wie die große, und fünf absichtlich eingebaute Fehler wurden jeweils rot. Vorher und nachher gleich: `pruef-global-seiten` 13.949, `pruef-global-en` 6.331, `pruef-wortwand-de`, `pruef-auftakt` 5.615, `pruef-link-vorschau` 3.286, `pruef-felder`, `pruef-felder-en`, `pruef-og-business` 3.793, `seo-pruefen`, `pruef-backticks`; Typprüfung 183 wie vorher, `npm run haken` und der Bau ohne Fehler. Das Vorab-HTML aller 452 vorgerenderten Adressen hat dieselbe Prüfsumme wie vorher.
+- **Nicht gebaut:** das frühe Ankündigen der Seiten-Bausteine (`modulepreload`). Der Bau schreibt heute keine Liste seiner Dateien, und die Zuordnung Seite → Bausteine lässt sich ohne Änderung an der Bau-Einstellung nicht verlässlich lesen.
+
+## 01.01.2027 — E-700 (Teil C): Klick-Kennung am Honorarrechner, Leistungsübersicht
+- **Ausfall:** Wer über eine Anzeige kam und im Honorarrechner „Prüfung starten“ abschickte, stand danach ohne Herkunft im System. Der Browser schickte die Klick-Kennung der Anzeige mit (zum Beispiel `gclid` von Google, dazu die `utm`-Angaben), der Server las das Feld nie. Bei gebuchten Gesprächen wurde sie schon gespeichert.
+- **Fix:** Der Server nimmt die Kennung jetzt auch am Rechner an. Er prüft und kürzt sie mit derselben Funktion wie beim Gespräch und hängt sie an das, was entsteht: an das Angebot (Art „angebot“, Bezug ist die Angebotsnummer) oder an die Anfrage (Art „anfrage“, wie beim Rückruf-Wunsch). Dieselbe Tabelle `fiaon_werbe_zuordnung`, keine neue Spalte, keine Migration. Gelöscht wird wie bisher nach 13 Monaten.
+- **Hält nichts auf:** Das Speichern läuft nebenher. Scheitert es oder ist das Feld nicht lesbar, steht eine Zeile im Protokoll, und die Prüfung startet trotzdem.
+- **Was gleich bleibt:** Der Browser schickt die Kennung nur nach seiner bisherigen Regel mit (mit Einwilligung in Marketing, sonst nur auf der Seite, auf der der Klick ankam). An Google wird nichts gemeldet. Cookie-Fenster und Datenschutz-Texte sind nicht geändert.
+- **Leistungsübersicht:** Die Einleitung von `/business/leistungen` und `/en/business/services` beginnt jetzt mit dem Satz, der sagt, was FIAON Global ist: „FIAON Global ist die internationale Unternehmensberatung der FIAON LTD, London.“ (englisch: “FIAON Global is the international business consultancy of FIAON LTD, London.”). Der bisherige Satz folgt unverändert. Hauptzeile und die kleine Zeile darüber bleiben, wie sie waren. Stand der Seite: 01.01.2027.
+- **Wo:** `server/lib/fiaon-global-verkauf.ts` (`verkaufStarten`, `verkaufKampagneLesen`, `verkaufZuordnungMerken`), `server/lib/fiaon-werbung.ts` (Art „angebot“), `shared/fiaon-felder/worte.ts` (Einleitung), `shared/fiaon-felder/global.ts` (Stand der Übersicht), `scripts/pruef-verkaufsmotor.ts` (neuer Abschnitt 7c).
+- **Abnahme:** `pruef-verkaufsmotor` 602 grün (vorher 572; die 30 neuen Prüfungen werden rot, wenn man den Einbau herausnimmt). Vorher und nachher gleich: `pruef-felder`, `pruef-felder-en`, `pruef-global-seiten` 13.949, `pruef-global-en` 6.331, `pruef-wortwand-de`, `pruef-auftakt` 5.615, `pruef-og-business` 3.793, `pruef-kontakt-sperre-e580` 54, `pruef-global-leitfaden` wie vorher (12 Sperren in anderen Dateien). In der Produktion nur gelesen: Die Spalte `art` nimmt das neue Wort an.
+- **Datenschutzerklärung:** Der Satz zur Zuordnung von Anzeigen (Abschnitt 4) nennt jetzt auch den Honorarrechner: Die Kampagnenangaben hängen am Angebot oder an der Anfrage, nicht nur an Gespräch und Auftrag. So beschreibt die Erklärung genau, was gespeichert wird (`client/src/pages/privacy.tsx`).
+## 01.01.2027 — E-700 (Nachtrag): „Weiterlesen“ unter den Privat-Seiten, und der Knopf im neuen Antrag ist wieder lesbar
+- **Warum:** 40 Privat-Seiten waren aus dem Inhalt anderer Seiten kaum verlinkt (weniger als drei Wege). Google findet und gewichtet solche Seiten schlecht.
+- **Was:** Jede Privat-Seite nennt jetzt verwandte Seiten, sichtbar als ruhige Reihe „Weiterlesen“ über dem Fuß, in der Sprache der Seite und mit kurzem Namen. Was die Seite oben schon verlinkt, steht dort nicht noch einmal. Rechtsseiten bleiben ohne Reihe. Dieselben Wege druckt der Server für Suchmaschinen.
+- **Ergebnis:** Keine Privat-Seite hat mehr weniger als drei eingehende Wege.
+- **Behoben:** Im neuen Antrag stand „Konto eröffnen“ im Kopf dunkel auf Blau (Folge des neuen Kopfes von heute 19:32). Kopf, Menü und Fuß behalten dort jetzt ihre eigene Schriftfarbe.
+- **Richtiggestellt:** `/antrag` führt seit dem 05.10.2026 neue Besucher auf den neuen Antrag (`/antrag-neu`, Anteil 100 Prozent). Der Eintrag zu Teil 2 nannte ihn „noch nicht geschaltet“.
+- **Wo:** Listen und Namen `shared/fiaon-seo-seiten.ts` (`WEGE_ZUSATZ`, `weiterNamen`), Anzeige `client/src/components/site/privat/Weiterlesen.tsx`, Stil `client/src/styles/privat-seiten.css`, Antrag `client/src/pages/antrag-neu/antrag-neu.css`.
+
+## 01.01.2027 — E-700 (Nachtrag): Ein Thema weniger im Plan der Beitrags-Automatik
+- **Ausfall:** Der Prüfstand `pruef-redaktion-lenkung` stand auf main auf 1 rot. Auf der Website war nichts falsch.
+- **Ursache:** Im Themenplan stand noch ein Beitrag zum „Certificate of Good Standing“. Genau das beantwortet seit heute die feste Seite `/business/wissen/handelsregister-usa`. Geschrieben hätte die Automatik ihn nicht, denn Themen mit fester Seite überspringt sie.
+- **Fix:** Das Thema ist aus dem Plan gestrichen, 16 Themen bleiben. Dazu die Adresse der englischen E-Rechnungs-Seite in diesem Änderungsbuch berichtigt.
+- **Abnahme:** `pruef-redaktion-lenkung` 73 geprüft, 0 rot.
+- **Wo:** `server/lib/fiaon-redaktion-lenkung.ts`.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 3b): Ein echtes Gesicht, weniger Etiketten, ruhige Beiträge (Vorschau)
 - **Warum:** In der Mitte des Sterns saß ein Platzhalter-Männchen, die Kachel „Ihr Ansprechpartner“ zeigte im Wechsel kleine runde Köpfe, über elf Überschriften stand ein kleines Etikett, das die Überschrift nur wiederholte. Genau solche Wiederholungen lesen Besucher als Baukasten.
 - **Was:** Die Kachel zeigt den Ansprechpartner jetzt groß, als ruhiges Schwarz-Weiß-Porträt aus einem echten Foto (nur zugeschnitten und getönt, nichts am Gesicht verändert). Dasselbe Gesicht sitzt in der Mitte des Sterns. Die Vertrags-Kachel beginnt mit einer klaren ersten Zeile. Elf Etiketten sind weg, geblieben sind die, die etwas Eigenes sagen („Ab 1 Mio. US-Dollar“, „Ab dem zweiten Jahr“, „FIAON auf Instagram“).
@@ -41,6 +83,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Fix:** Die Lichter rechnet jetzt ein Helfer neben der Seite (Web Worker). Kann ein Browser das nicht, rechnet die Seite wie bisher selbst. Küstenpunkte, die man nicht unterscheiden kann, fallen weg, und das Zeichnen gibt dem Browser öfter Luft.
 - **Wo:** `client/src/components/site/global/bogen/` (neu: `lichter-helfer.ts`, `lichter-laden.ts`, `lichter-packen.ts`), `etappen.ts`.
 - **Abnahme:** Ganze Seite am echten Grafikchip mit vierfach gebremstem Prozessor durchgescrollt: kein Hänger, jedes Bild 17 Tausendstelsekunden. Die Erde sieht aus wie vorher.
+
 ## 01.01.2027 — E-699 (Nachtrag): Die Website öffnet sich wieder auf älteren iPhones
 - **Ausfall:** Auf iPhones mit iOS vor 16.4 (zum Beispiel iPhone 6s, 7 und SE der ersten Reihe) blieben `/start`, `/antrag` und `/login` seit dem 13.11.2026 leer. Alle anderen Seiten zeigten nur den nackten Vorab-Text ohne Gestaltung und ohne Knöpfe mit Funktion.
 - **Ursache:** Ein einziges Suchmuster mit „Rückblick“ (`(?<=…)`) in der Haupt-Datei. Safari kennt es erst seit iOS 16.4 und bricht beim Laden ab. Zwölf weitere Stellen hätten einzelne Seiten getroffen (Startseite, Unterseiten von FIAON Global, Ratgeber, Mandatsbereich).
@@ -60,7 +103,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Tablet:** Vier Zahlen oder Schritte stehen zwei und zwei, drei Karten in einer Reihe. Vorher rutschte die letzte allein in eine zweite Reihe.
 - **Lesbarkeit:** Im Auftakt steht nie Text auf hellem Bild, gemessen auf allen Seiten der Privat-Welt an Telefon, Tablet und zwei Rechner-Breiten. Österreich und die Schweiz zeigen ihr eigenes Blatt vorne (vorher stand dort „Deutschland“).
 - **Richtiggestellt:** Auf der Investoren-Seite sind es acht Schritte, nicht sechs.
-- **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`, der noch nicht geschaltet ist.
+- **Entfernt:** der Vorhang (`styles/dunkel-kino.css`). Bewusst unverändert: `/start` und der neue Antrag `/antrag-neu`.
 - **Wo:** Hülle `client/src/components/site/DunkleBuehne.tsx`, Bausteine `client/src/components/site/privat/`, Maßblätter `client/src/styles/privat-*.css`, `antrag-haus.css`, `termin-haus.css`, `bonitaet-antrag.css`, Regeln für Gedankenstrich und Überschriften `client/src/lib/feinstrich.ts` und `ueberschrift.ts`.
 
 ## 01.01.2027 — E-700 (Teil B): Wege zwischen den Seiten, Datenblöcke und die Datei für KI-Leser
@@ -112,7 +155,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Ausfall:** Auf den Seiten zu den Bundesstaaten 2027 stand, Pennsylvania löse eine LLC sechs Monate nach der Frist auf.
 - **Ursache:** Der Hinweis der Behörde war verkürzt gelesen. Das Gesetz (15 Pa.C.S. §§ 381 bis 383) sagt: Nach sechs Monaten darf das Verfahren beginnen, nach dem Brief der Behörde bleiben 60 Tage, eine Wiedereintragung ist möglich.
 - **Fix:** Vier Sätze je Sprache berichtigt, das Gesetz steht jetzt bei den Quellen. Wo: `/business/wissen/us-bundesstaaten-2027`, `/en/business/knowledge/us-state-changes-2027`.
-- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing`.
+- **E-Rechnung:** „Seit heute“ wäre ab morgen falsch, jetzt steht dort das Datum. Neu ist der Satz, dass die Übergangszeit für Leistungen aus 2026 am 31. Dezember 2026 endete (§ 27 Abs. 38 Nr. 1 UStG). Wo: `/business/wissen/e-rechnung-us-firma`, `/en/business/knowledge/german-e-invoicing-us-company`.
 - **Titel:** Sechs Privat-Ratgeber hatten Titel über 60 Zeichen, die Google abschneidet. Sie sind jetzt kürzer, das Suchwort steht vorn.
 
 ## 01.01.2027 — E-700 (Teil A): Suche bei Google, die schnellen Hebel

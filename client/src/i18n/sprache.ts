@@ -10,7 +10,9 @@
 import { feinstrichIn, woerterbuch } from "@/lib/feinstrich";
 import { useLocation } from "wouter";
 import { spracheVonPfad, type Sprache } from "@shared/fiaon-sprache";
-import { schwesterPfad } from "@shared/fiaon-seo-seiten";
+// E-700 Teil D (01.01.2027): die Schwesterseite aus der kleinen Paartabelle, nicht aus shared/fiaon-seo-seiten.ts — wer sie
+// von dort holt, lädt jeden Absatz jeder Seite mit. Gleiche Antwort auf jede Adresse: scripts/pruef-seo-browser.ts.
+import { schwesterPfad } from "@shared/fiaon-seo-browser/schwester";
 
 export function useSprache(): Sprache {
   const [pfad] = useLocation();

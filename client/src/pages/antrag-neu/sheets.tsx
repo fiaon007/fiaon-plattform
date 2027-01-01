@@ -12,6 +12,7 @@ import { BERUF_TEXT, EINTRAG_TEXT, WOHNEN_TEXT } from "@shared/fiaon-antrag-neu"
 import { Fehlerkasten, Haken, Pfeil, Tipp, Zeile, useAntrag } from "./bausteine";
 import { api } from "./api";
 import { anredeWort, anschriftText, einkommenText, euro, kartenName, mitWem, naechstesPaket, paket, telefonText, zweckText } from "./zustand";
+import { satz } from "@/lib/feinstrich";
 
 // ── Der vollständige Vertrag (Text vom Server — derselbe, der bei der Annahme gespeichert wird) ──
 export function VertragSheet({ fokus }: { fokus?: "widerruf" | "agb" }) {
@@ -44,7 +45,7 @@ export function VertragSheet({ fokus }: { fokus?: "widerruf" | "agb" }) {
       {fehler ? <Fehlerkasten text={fehler} knopf="Noch einmal" onKnopf={() => { setFehler(null); setVersuch((v) => v + 1); }} /> : null}
       {!html && !fehler ? <p className="an-klein">Der Vertrag wird geladen …</p> : null}
       {html ? <div className="an-vertragstext" dangerouslySetInnerHTML={{ __html: html }} /> : null}
-      <div className="an-knoepfe" style={{ marginTop: 14 }}>
+      <div className="an-knoepfe">
         {S.angenommenAm && S.ref ? <a className="an-knopf an-leise" href={api.vertragPdf(S.ref)} target="_blank" rel="noopener">Als PDF öffnen</a> : null}
         <button type="button" className="an-knopf an-leise" onClick={schliesseSheet}>Schließen</button>
       </div>
@@ -60,9 +61,9 @@ export function LeistungSheet({ P }: { P: AntragNeuPaket }) {
   const N = naechstesPaket(P.key);
   return (
     <>
-      <h2 id="an-sheetTitel" tabIndex={-1}>{P.name} · Ziel-Limit bis {euro(P.bis, false)}</h2>
-      <p className="an-lead" style={{ margin: "0 0 12px", fontSize: ".875rem" }}>{P.intro}</p>
-      <ol className="an-nummern">{leistungen.map((l) => <li key={l}><span>{l}</span></li>)}</ol>
+      <h2 id="an-sheetTitel" tabIndex={-1}>{P.name} · Ziel-{"\u2060"}Limit bis {euro(P.bis, false)}</h2>
+      <p className="an-lead">{satz(P.intro)}</p>
+      <ol className="an-nummern">{leistungen.map((l) => <li key={l}><span>{satz(l)}</span></li>)}</ol>
       <p className="an-klein" style={{ marginTop: 12 }}>Monatsrate und alle Bedingungen sehen Sie vor dem Abschluss in Ihrem Vertrag. {BANK_SATZ}</p>
       {N ? (
         <button type="button" className="an-pitch" style={{ marginTop: 12 }} onClick={() => {
@@ -74,7 +75,7 @@ export function LeistungSheet({ P }: { P: AntragNeuPaket }) {
           <span>Oder lieber auf ein Ziel bis <b>{euro(N.bis, false)}</b> hinarbeiten – mit {N.name}?</span><Pfeil />
         </button>
       ) : null}
-      <div className="an-knoepfe" style={{ marginTop: 12 }}><button type="button" className="an-knopf an-leise" onClick={schliesseSheet}>Schließen</button></div>
+      <div className="an-knoepfe"><button type="button" className="an-knopf an-leise" onClick={schliesseSheet}>Schließen</button></div>
     </>
   );
 }
@@ -194,7 +195,7 @@ export function TerminWahl({ art, eingebettet = false }: { art: "vorher" | "star
   return (
     <>
       <h2 id="an-sheetTitel" tabIndex={-1}>{art === "vorher" ? (S.angenommenAm ? "Fragen vor der Überweisung?" : "Fragen? Wir rufen Sie zurück.") : "Ihr Startgespräch"}</h2>
-      <p className="an-lead" style={{ margin: "0 0 12px" }}>
+      <p className="an-lead">
         Wählen Sie eine Zeit, wir rufen Sie unter {telefonText(S) || "Ihrer Mobilnummer"} an. {S.angenommenAm ? "Ihr Vertrag und Ihre Zahlungsdaten bleiben gespeichert." : "Ihre Angaben bleiben gespeichert."}
       </p>
       {inhalt}
@@ -233,7 +234,7 @@ export function AuskunftSheet() {
         <Haken an={S.ak1} fehlt={fehlt} onClick={() => { setze({ ak1: !S.ak1 }); setFehlt(false); }}>{buendelHakenText("privat")}</Haken>
         <Haken an={S.ak2} onClick={() => setze({ ak2: !S.ak2 })}>{BUENDEL_SOFORT_TEXT}</Haken>
       </div>
-      <p className="an-klein" style={{ margin: "0 0 4px 36px" }}>Freiwillig. {BUENDEL_SOFORT_OHNE}</p>
+      <p className="an-klein" style={{ margin: "0 0 4px 38px" }}>Freiwillig. {BUENDEL_SOFORT_OHNE}</p>
       <div className="an-uebersicht" style={{ marginTop: 10 }}>
         <h3>Ihre Bestellung</h3>
         <Zeile a="Anbieter" b={FIAON_FIRMA.name} />
@@ -245,7 +246,7 @@ export function AuskunftSheet() {
         {BUENDEL_FAELLIG_SATZ} <a href="/widerrufsbelehrung" target="_blank" rel="noopener" style={{ color: "var(--tief)" }}>Widerrufsbelehrung und Muster-Widerrufsformular lesen</a> – sie kommen außerdem mit der Bestätigung per E-Mail.
       </p>
       {fehler ? <Fehlerkasten text={fehler} /> : null}
-      <div className="an-knoepfe" style={{ marginTop: 10 }}>
+      <div className="an-knoepfe">
         <button type="button" className="an-knopf an-haupt" onClick={() => void bestellen()} disabled={laedt}>{laedt ? <span className="an-laden" aria-hidden="true" /> : null}Zahlungspflichtig bestellen</button>
         <button type="button" className="an-knopf an-text" style={{ alignSelf: "center" }} onClick={() => { ereignis("auskunft_abgelehnt", { schritt: "danke" }); schliesseSheet(); }}>Jetzt nicht</button>
       </div>
@@ -282,7 +283,7 @@ export function PasswortSheet() {
           onChange={(e) => { setPw(e.target.value); setFehler(null); }} onKeyDown={(e) => { if (e.key === "Enter") void speichern(); }} />
         {fehler ? <Tipp text={fehler} /> : <div className="an-klein" style={{ marginTop: 6 }}>Mindestens 8 Zeichen.</div>}
       </div>
-      <div className="an-knoepfe" style={{ marginTop: 12 }}>
+      <div className="an-knoepfe">
         <button type="button" className="an-knopf an-leise" onClick={() => void speichern()} disabled={laedt}>{laedt ? "Wird gespeichert …" : "Passwort speichern"}</button>
       </div>
     </>

@@ -380,7 +380,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
 
         {/* ── 15 Schlussband mit Bild (Szene mit KI erstellt — der Nachweis steht am Bild) ── */}
         <section className="fg-schluss mit-bild" aria-labelledby="fg-schluss-titel">
-          <GlobalSchlussBild nachweis={t.szeneKi} />
+          <GlobalSchlussBild nachweis={t.szeneKi} sprache={s} />
           <div className="fg-rahmen">
             <div className="fg-schluss-text">
               <h2 className="fg-h2" id="fg-schluss-titel">{t.schlussA}<em>{t.schlussB}</em></h2>

@@ -43,6 +43,18 @@ export const GLOBAL_BILDER = {
     hochMasse: [900, 1125],
     film: null,
   },
+  // Der Schlussraum der Startseite (E-698 Teil 3): kein KI-Bild, sondern eine berechnete Szene. Tisch, Urkunde, Siegel, Lampe und Fenster
+  // sind als Geometrie gebaut und mit echtem Licht gerechnet; das Blatt ist die Urkunde aus der Überfahrt. Drei Ebenen liegen deckungsgleich
+  // übereinander: `stadt` (deckend), `aus-de|en` (Raum bei Nacht, Alpha), `an-de|en` (Raum mit Lampe, Alpha). Datei: `${pfad}-${form}-${ebene}-${breite}.webp`.
+  schlussraum: {
+    pfad: "/global/schlussraum",
+    quer: { breiten: [1600, 2880], masse: [2880, 1200] },
+    hoch: { breiten: [800, 1200], masse: [1200, 1200] },
+    version: 1,
+  },
+  // Die Zeitung der Presse-Karte (E-698 Teil 3): ebenfalls berechnet. Blindtext (Goethe, gemeinfrei), kein Zeitungsname, lesbar ist nur das Wort „FIAON“.
+  // Der Strich des Textmarkers liegt als eigene Ebene darüber; `ort` = links, oben, Breite, Höhe in % des Bildes.
+  zeitung: { pfad: "/global/zeitung", breiten: [720, 1280], masse: [1280, 1190], strich: { datei: "/global/zeitung-strich.webp", masse: [305, 108], ort: ["41.328%", "50.42%", "23.828%", "9.076%"] }, version: 1 },
   // Cache-Bruch: an jede URL `?v=${version}` hängen; bei neuer Bildfassung hochzählen.
   version: 1,
 } as const;

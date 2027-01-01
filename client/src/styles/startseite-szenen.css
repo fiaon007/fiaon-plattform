@@ -26,7 +26,7 @@
   .vk-flaeche, .vk-blatt, .vk-wahlzeile, .vk-garantie-kopf > :not(.vk-siegel), .vk-garantie-mittel > li, .vk-garantie-fein, .vk-wissen > *,
   .vk-rolle-liste > li, .hg-blick-titel, .hg-widget, .hg-fussnote, .hg-blick-fragen, .vk-blick-titel, .vk-blick-liste > div,
   .vk-sechs > li > *, .vk-sechs-akte dl > div, .vk-sechs-folge, .vk-sechs-knopf,
-  .gpr-text > *, .gpr-blatt-linie, .hs-blatt, .gpr-blatt-titel i, .gpr-blatt-spalte i, .gpr-blatt-marke,
+  .gpr-text > *, .hs-blatt,
   .lb-kopf > *, .lb-buehne, .lb-posten a, .lb-feld, .sz-profile.gross li, .sz-kachel, .sz-karte
 ) { opacity: 1; transform: none; animation: none; }
 #haus#haus :where(.sz-profile.gross li, .sz-kachel, .sz-karte) { transition: none; }
@@ -303,12 +303,26 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 }
 
 /* ── 11 Presse: ein Strich mit dem Textmarker ─────────────────────────────── */
-#haus#haus :where(.gpr-blatt) { opacity: 1; animation: none; }
-#haus#haus :where(.gpr-blatt-glanz) { display: none; }
-#haus#haus :where(.gpr-blatt-marke) { isolation: isolate; border: 0; background: none; }
-#haus#haus :where(.gpr-blatt-marke)::before { content: ""; position: absolute; inset: 3px -2px; z-index: -1; border-radius: 2px; background: rgb(40 141 250 / .26); transform-origin: 0 50%; }
-#haus#haus :where([data-geste="0"] .gpr-blatt-marke)::before { transform: scaleX(0); }
-#haus#haus :where([data-geste="1"] .gpr-blatt-marke)::before { transition: transform 560ms var(--g-kurve-weg) 300ms; }
+#haus#haus :where(.gpr-text) { z-index: 1; }
+#haus#haus :where(.gpr-satz) { max-width: 490px; }
+#haus#haus :where(.gpr-satz .fd-wort) { white-space: nowrap; }
+#haus#haus :where(.gpr-bild) { position: static; display: block; perspective: none; }
+#haus#haus :where(.gpr-foto) { position: absolute; z-index: 0; inset: 0 0 0 auto; width: 51%; overflow: hidden; container-type: size; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 46%); mask-image: linear-gradient(90deg, transparent 4%, #000 46%); }
+/* Feines Korn über Bild und Verlauf: Ohne das zeigt ein so weicher Übergang am Bildschirm Streifen. */
+#haus#haus { --hs-korn: url("/global/korn.webp?v=1") 0 0 / 64px; }
+#haus#haus :where(.gpr-bild)::after { content: ""; position: absolute; z-index: 0; inset: 0 0 0 auto; width: 51%; background: var(--hs-korn); pointer-events: none; }
+/* Das Bild füllt die Fläche, und der Strich sitzt dabei immer genau auf dem Wort. */
+#haus#haus :where(.gpr-foto-blatt) { position: absolute; left: 50%; top: 50%; width: 130%; width: max(100cqw, 107.57cqh); aspect-ratio: 1280 / 1190; transform: translate(-50%, -50%); }
+#haus#haus :where(.gpr-foto-blatt img) { display: block; width: 100%; height: 100%; }
+#haus#haus :where(.gpr-foto-blatt .gpr-foto-strich) { position: absolute; }
+#haus#haus :where([data-geste="0"] .gpr-foto-strich) { clip-path: inset(0 100% 0 0); }
+#haus#haus :where([data-geste="1"] .gpr-foto-strich) { clip-path: inset(0); transition: clip-path 640ms var(--g-kurve-weg) 300ms; }
+@media (max-width: 900px) {
+  #haus#haus :where(.gpr-foto) { position: relative; inset: auto; width: auto; height: clamp(236px, 66vw, 440px); margin: -24px -20px 0; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
+}
+@media (max-width: 900px) { #haus#haus :where(.gpr-bild)::after { inset: 0 0 auto 0; width: auto; height: clamp(236px, 66vw, 440px); } }
+@media (max-width: 640px) { #haus#haus :where(.gpr-foto-blatt) { top: 0; transform: translate(-50%, 0); } }
+@media (min-width: 761px) and (max-width: 900px) { #haus#haus :where(.gpr-foto) { margin: -56px -64px 0; } }
 
 /* ── 12 Geld zurück: Kreis ziehen, Haken setzen ───────────────────────────── */
 #haus#haus :where(.vk-siegel) :where(.kreis, .haken) { animation: none; stroke-dashoffset: 0; }
@@ -360,16 +374,31 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 @keyframes hs-feed { to { transform: translate3d(0, calc(-1 * min(var(--weg, 0px), var(--hs-feed-weg))), 0); } }
 
 /* ── 15 Der Schlussraum: Einmal geht die Lampe an ─────────────────────────── */
-#haus#haus :where(.fg-schluss-buehne)::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgb(4 10 24 / .74); opacity: 0; pointer-events: none; }
-#haus#haus :where(.fg-schluss-buehne[data-geste="0"])::before { opacity: 1; }
-#haus#haus :where(.fg-schluss-buehne[data-geste="1"])::before { transition: opacity 560ms var(--g-kurve-aus) 200ms; }
+/* Drei Ebenen, deckungsgleich (Schlussraum.tsx): Stadt · Raum bei Nacht · Raum mit Lampe. Die Stadt ist 6 % größer, damit sie hinter dem Fenster wandern kann. */
+#haus#haus :where(.hsr) { background: #060d1c; overflow: hidden; }
+#haus#haus :where(.hsr > picture) { position: absolute; inset: 0; width: auto; height: auto; }
+#haus#haus :where(.hsr img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 64% 50%; }
+#haus#haus :where(.hsr-stadt) { transform: scale(1.06); }
+#haus#haus :where(.hsr[data-geste="0"] .hsr-an, .hsr[data-geste="1"]:not([data-da]) .hsr-an) { opacity: 0; }
+#haus#haus :where(.hsr[data-geste="1"][data-da] .hsr-an) { transition: opacity 560ms var(--g-kurve-aus) 200ms; }
+/* Der Text steht auf der dunklen Tischhälfte. Ein leiser Verlauf nimmt dort die Stadtlichter zurück. */
+#haus#haus :where(.hsr)::after { background: var(--hs-korn), linear-gradient(90deg, rgb(6 13 28 / .74) 0, rgb(6 13 28 / .62) 32%, rgb(6 13 28 / 0) 56%); }
+@media (max-width: 1020px) {
+  #haus#haus :where(.hsr > picture) { left: 36%; }
+  #haus#haus :where(.hsr img) { object-position: 50% 50%; }
+  #haus#haus :where(.hsr)::after { background: var(--hs-korn), linear-gradient(90deg, #060d1c 0, #060d1c 36%, rgb(6 13 28 / .5) 52%, rgb(6 13 28 / 0) 72%); }
+}
+@media (max-width: 720px) {
+  #haus#haus :where(.hsr > picture) { left: 0; }
+  #haus#haus :where(.hsr)::after { background: var(--hs-korn), linear-gradient(180deg, rgb(11 28 54 / 0) 82%, var(--navy-2) 100%); }
+}
 @supports ((animation-timeline: view()) and (animation-range: entry)) {
-  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) {
     #haus#haus :where(.fg-schluss.mit-bild) { view-timeline: --hs-schluss block; }
-    #haus#haus :where(.fg-schluss-buehne img) { height: calc(100% + 80px); margin-top: -40px; animation: hs-raum 1ms linear both; animation-timeline: --hs-schluss; animation-range: cover 0% cover 100%; }
+    #haus#haus :where(.hsr-stadt) { animation: hs-stadt 1ms linear both; animation-timeline: --hs-schluss; animation-range: cover 0% cover 100%; }
   }
 }
-@keyframes hs-raum { from { transform: translate3d(0, -40px, 0); } to { transform: translate3d(0, 40px, 0); } }
+@keyframes hs-stadt { from { transform: translate3d(0, -3%, 0) scale(1.06); } to { transform: translate3d(0, 3%, 0) scale(1.06); } }
 
 /* ── 16 Kleine Antworten ──────────────────────────────────────────────────── */
 /* Was man anklicken kann, antwortet sofort und leise. Was man nicht anklicken kann, bleibt still. */
@@ -454,4 +483,8 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   /* Weiche Schatten werden im PDF zu grauen Kästen. Und eine Erde, die noch nicht gezeichnet ist, wäre nur ein schwarzes Feld. */
   #haus#haus :where(*), #haus#haus :where(*)::before, #haus#haus :where(*)::after { box-shadow: none !important; filter: none !important; }
   .hse:not([data-da]) { display: none; }
+  /* Eine Maske über einem Bild bricht im PDF an der Kachelgrenze ab. Gedruckt übernimmt ein weißer Verlauf denselben weichen Rand. */
+  #haus#haus :where(.gpr-foto) { -webkit-mask-image: none; mask-image: none; }
+  #haus#haus :where(.gpr-bild)::after { background: linear-gradient(90deg, #fdfdff 4%, rgb(253 253 255 / 0) 46%); }
 }
+@media print and (max-width: 900px) { #haus#haus :where(.gpr-bild)::after { background: linear-gradient(180deg, rgb(253 253 255 / 0) 72%, #fdfdff); } }

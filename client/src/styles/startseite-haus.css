@@ -101,7 +101,7 @@
 #haus#haus :where(.fg-lead, .ue-unter, .lb-lead, .vk-sechs-satz, .fg-tarif.vip .fuer, .fg-stern-partner) { font: var(--f-vor); letter-spacing: -.004em; color: var(--g-text); text-wrap: pretty; }
 
 /* Beschriftungen: normal geschrieben, ohne Sperrung, grau. Blau heißt: Das kann man anklicken. */
-#haus#haus :where(.fg-auge, .lb-auge, .lb-k-kopf, .lb-k-kopf span, .lb-label, .lb-fuerwen > span, .hg-w-auge, .vk-urkunde-label, .vk-sechs-akte dt, .vk-wahlzeile em, .vk-blatt-auge, .gpr-auge, .gpr-datum, .gpr-blatt-datum, .fg-tarif.vip .marke, .fg-vip-zeichen, .fg-vip-kapital span, .fg-ticket-kopf, .fg-ticket-route small, .fg-ticket-fuss dt, .sz-reihe-titel, .sz-profil-text small, .sz-karte-wer small, .fg-fuer-chips > span, .fg-visitenkarte-titel, .fg-visitenkarte-name small, .fg-schluss-nachweis, .ue-auge-marke, .ue-ort.ue-meer span, .gf-titel, .vk-mobil-text > span:first-child, .ue-m .ue-m-label, .ue-m-kopf) {
+#haus#haus :where(.fg-auge, .lb-auge, .lb-k-kopf, .lb-k-kopf span, .lb-label, .lb-fuerwen > span, .hg-w-auge, .vk-urkunde-label, .vk-sechs-akte dt, .vk-wahlzeile em, .vk-blatt-auge, .gpr-auge, .gpr-datum, .fg-tarif.vip .marke, .fg-vip-zeichen, .fg-vip-kapital span, .fg-ticket-kopf, .fg-ticket-route small, .fg-ticket-fuss dt, .sz-reihe-titel, .sz-profil-text small, .sz-karte-wer small, .fg-fuer-chips > span, .fg-visitenkarte-titel, .fg-visitenkarte-name small, .ue-auge-marke, .ue-ort.ue-meer span, .gf-titel, .vk-mobil-text > span:first-child, .ue-m .ue-m-label, .ue-m-kopf) {
   font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-leise); opacity: 1;
 }
 #haus#haus :where(.fg-auge, .lb-auge, .fg-vip-zeile) { display: block; margin: 0 0 12px; }
@@ -140,8 +140,8 @@
 #haus#haus :where(.ue-urkunde[data-groesse="klein"] .ue-u-koerper) { box-shadow: var(--g-schatten-2); }
 /* Schein, Lichtstreifen, laufende Kanten, Funkenzeichen: entfallen */
 #haus#haus :where(.ue-akt-buehne, .lb-buehne, .lb-karte, .fg-ticket-blatt)::after { display: none; }
-#haus#haus :where(.gpr-blatt-glanz, .fg-vip-rand, .fg-funke, .gpr-punkt, .fg-vip-licht) { display: none; }
-#haus#haus :where(.hg-w-bild img, .hg-w-reihe img, .vk-sechs-punkt, .vk-regler-daumen, .vk-wahl-haken, .sz-avatar-kern, .sn-sie i, .sn-m-sie i, .ue-ring, .ue-ort i, .ue-punkt i, .gpr-blatt-marke, .hb-c-etappen li, .fg-visitenkarte-bild .innen) { box-shadow: none; }
+#haus#haus :where(.fg-vip-rand, .fg-funke, .gpr-punkt, .fg-vip-licht) { display: none; }
+#haus#haus :where(.hg-w-bild img, .hg-w-reihe img, .vk-sechs-punkt, .vk-regler-daumen, .vk-wahl-haken, .sz-avatar-kern, .sn-sie i, .sn-m-sie i, .ue-ring, .ue-ort i, .ue-punkt i, .hb-c-etappen li, .fg-visitenkarte-bild .innen) { box-shadow: none; }
 #haus#haus :where(.sn-zentrale, .sn-m-zentrale) { box-shadow: var(--g-schatten-3); }
 #haus#haus :where(.sn-karte) { animation: none; }
 /* Kein bunter Schimmer auf dem Ticket: Die Seite kennt nur Blau, Navy und Weiß. */
@@ -153,7 +153,7 @@
 #haus#haus :where(.ue-staat[data-ziel] .ue-punkt i) { border-color: var(--g-licht); }
 #haus#haus :where(.ue-staat[aria-pressed="true"] .ue-punkt i) { border-color: var(--g-licht); outline: 4px solid rgb(40 141 250 / .2); }
 #haus#haus :where(.ue-ort i) { outline: 2px solid rgb(255 255 255 / .9); }
-#haus#haus :where(.sz-profil, .sz-karte-bild, .fg-schluss-nachweis) { border-radius: var(--g-r-feld); }
+#haus#haus :where(.sz-profil, .sz-karte-bild) { border-radius: var(--g-r-feld); }
 #haus#haus :where(.sz-profil-glyphe) { background: none; }
 #haus#haus :where(.sz-fortschritt, .sz-fortschritt i, .sn-sie, .sn-m-sie, .hb-c-etappen li) { border-radius: var(--g-r-pille); }
 
@@ -283,7 +283,6 @@
 #haus#haus :where(.gpr) { padding: 24px 20px 28px; }
 #haus#haus :where(.gpr-auge) { height: auto; min-height: 0; padding: 0; border: 0; background: none; }
 #haus#haus :where(.gpr-name) { font: 300 var(--h-zahl)/1 "Newsreader", Georgia, serif; letter-spacing: -.03em; color: var(--g-tinte); }
-#haus#haus :where(.gpr-blatt) { border-radius: var(--g-r-karte); box-shadow: var(--g-schatten-2); }
 @media (min-width: 761px) { #haus#haus :where(.gpr) { padding: 56px 64px; } }
 
 /* Miami */
@@ -422,9 +421,8 @@
   #haus#haus :where(.gf-themen) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--h-spalt); }
 }
 
-/* Kleine Texte, die auf farbigem Grund zu blass waren (Kontrast unter 4,5): eine Stufe dunkler, auf dem Schlussbild eine Stufe heller. */
+/* Kleine Texte, die auf farbigem Grund zu blass waren (Kontrast unter 4,5): eine Stufe dunkler. */
 #haus#haus :where(.ue-ort.ue-meer span, .fg-jb-so p, .sz-ki-satz) { color: var(--g-text); }
-#haus#haus :where(.fg-schluss-nachweis) { color: #d5e0f2; }
 
 /* Wer am Gerät „weniger Bewegung“ gewählt hat, springt ans Ziel; index.css ließ die Seite trotzdem gleiten. */
 @media (prefers-reduced-motion: reduce) { html:has(#haus) { scroll-behavior: auto; } }

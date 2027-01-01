@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 01.01.2027 — E-698 (Startseite, Teil 3a): Schlussbild und Zeitung selbst gerechnet, kein KI-Bild mehr (Vorschau)
+- **Warum:** Kunden sagten, die Seite sehe nach KI aus, und am Schlussbild stand es sogar wörtlich: „mit KI erstellt“. Neben „Zitiert in Die Presse“ lag ein Blatt aus grauen Balken, ein Platzhalter.
+- **Was:** Das Schlussbild ist neu: ein Eichentisch bei Nacht, eine Lampe, darunter Ihre Urkunde mit Siegel, hinter dem Fenster die Stadt. Der Mac hat das Licht dafür Strahl für Strahl nachgerechnet, mit der echten Urkunde der Seite. Weil nichts davon aus einer KI kommt, fällt dort auch der Hinweis weg. Kommt das Bild in Sicht, geht einmal die Lampe an; beim Scrollen wandert die Stadt hinter dem Fenster. Auf Deutsch steht „IHRE FIRMA LLC“ auf dem Blatt, auf Englisch „YOUR COMPANY LLC“.
+- **Presse:** Statt der Balken eine Nahaufnahme einer Zeitungsseite, scharf ist nur das Wort „FIAON“, und einmal fährt ein Textmarker darüber. Der Blindtext ist Goethe, es steht kein Zeitungsname darauf, und es ist kein Foto des echten Artikels.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `Schlussraum.tsx` (neu), `GlobalSchlussBild.tsx`, `GlobalPresse.tsx`, `lib/global-bilder.ts`, `styles/startseite-szenen.css`, Bilder unter `client/public/global/`. Die normale Ansicht ist auf den Bildpunkt gleich geblieben.
+- **Abnahme:** Sechs Breiten von 390 bis 1920, Deutsch und Englisch, echtes Safari-Fenster, „weniger Bewegung“ und Druck angesehen. Kontrast der Überschrift über den Stadtlichtern an der schlechtesten Stelle 4,4 zu 1 (nötig 3 zu 1). `tsc` 183 (Grundlinie).
+
 ## 01.01.2027 — E-698 (Startseite, Teil 2e): Auch wer ohne Pause durchscrollt, spürt vor der Erde keinen Hänger mehr (Vorschau)
 - **Ausfall:** Wer die feine Fassung in einem Zug bis zum Bild der Erde scrollte, sah kurz davor ein Stocken: rund 80 Tausendstelsekunden am PC, 300 und mehr auf einem langsamen Telefon. Bisher wurde das vorher in einer Lesepause erledigt; ohne Lesepause fiel es mitten ins Scrollen.
 - **Ursache:** Wo auf der Erde nachts Licht ist, rechnete der Browser am Stück auf der Seite selbst, und das Füllen der Küsten auch.

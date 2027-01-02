@@ -19,8 +19,8 @@ import { useRef } from "react";
 import { GLOBAL_JAHRESBETREUUNG, globalJahresbetreuungPreisText } from "@shared/fiaon-global";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber } from "@/components/site/global/VerkaufSatz";
-import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
-import { useGeste } from "@/components/site/global/geste";
+import { useHaussatz, useHausworte } from "@/components/site/global/hausansicht";
+import { Jahreslinie } from "@/components/site/global/Jahreslinie";
 
 function Haken() {
   return (
@@ -47,35 +47,33 @@ function Jahresring() {
 
 /** 17.11.2026: Die Startseite spricht vom einen Mandat statt vom Paket — sie reicht Zeitleiste und Einleitung selbst herein. */
 type BandUeber = { zeitleiste?: readonly [string, string] | readonly string[]; lead?: string };
-function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; startPfad: string; knopf: string; so: string; ueber?: BandUeber }) {
+function Band({ sprache, startPfad, knopf, so, ueber, staat }: { sprache: "de" | "en"; startPfad: string; knopf: string; so: string; ueber?: BandUeber; staat?: "delaware" | "florida" | "wyoming" }) {
   const ref = useRef<HTMLElement>(null);
-  const haus = useHaus();
+  const eigen = useHausworte(sprache);
   useEinmalSichtbar(ref);
-  const ring = useRef<HTMLDivElement>(null);
-  useGeste(ring, 0.9, 0.1);
-  // „Jahr 2“ bleibt in einer Zeile (nur die feine Fassung; die normale Ansicht bleibt Zeichen für Zeichen gleich).
-  const zeile = (t: string) => (haus ? t.replace(/(Jahr|[Yy]ear) (\d)/g, "$1\u00a0$2") : t);
   const j = { ...useHaussatz(GLOBAL_JAHRESBETREUUNG[sprache]), ...(ueber?.zeitleiste ? { zeitleiste: ueber.zeitleiste } : {}), ...(ueber?.lead ? { lead: ueber.lead } : {}) };
   return (
     <section ref={ref} id="jahresbetreuung" className="fg-sek eng fg-jb-band-sek" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">
         <div className="fg-jb band">
-          <div ref={ring} className="fg-jb-ring-rahmen">
-            <Jahresring />
+          <div className="fg-jb-ring-rahmen">
+            {eigen ? <Jahreslinie sprache={sprache} staat={staat ?? "delaware"} /> : <Jahresring />}
             <ul className="fg-jb-kurz">{j.kurzLeistungen.map((x, i) => <li key={x} style={{ "--i": i } as React.CSSProperties}>{sauber(x)}</li>)}</ul>
           </div>
           <div className="fg-jb-mitte">
             <span className="fg-auge">{j.marke}</span>
             <h2 className="fg-jb-titel">{j.titel}: <span className="fg-glanz">{j.preisZeile}</span></h2>
             <p className="fg-jb-satz">{sauber(j.bandSatz)}</p>
-            <div className="fg-jb-zeit" aria-hidden="false">
-              <span className="eins">{zeile(j.zeitleiste[0])}</span>
-              <span className="zwei">{zeile(j.zeitleiste[1])}</span>
-            </div>
+            {eigen ? <p className="fg-jb-satz">{sauber(eigen.jahr.beginn)}</p> : (
+              <div className="fg-jb-zeit" aria-hidden="false">
+                <span className="eins">{j.zeitleiste[0]}</span>
+                <span className="zwei">{j.zeitleiste[1]}</span>
+              </div>
+            )}
             <p className="fg-jb-klein">{j.bandBedingung}</p>
           </div>
           <div className="fg-jb-tun">
-            {!haus && <a className="fg-knopf" href={startPfad}>{knopf}</a>}
+            {!eigen && <a className="fg-knopf" href={startPfad}>{knopf}</a>}
             <details className="fg-jb-so">
               <summary>{so}</summary>
               <p>{sauber(j.lead)}</p>
@@ -89,7 +87,7 @@ function Band({ sprache, startPfad, knopf, so, ueber }: { sprache: "de" | "en"; 
   );
 }
 
-export default function GlobalJahresbetreuung({ sprache, groesse = "kompakt", startPfad, onGespraech, knopf, gespraech, so, ueber }: {
+export default function GlobalJahresbetreuung({ sprache, groesse = "kompakt", startPfad, onGespraech, knopf, gespraech, so, ueber, staat }: {
   sprache: "de" | "en";
   groesse?: "voll" | "kompakt" | "band";
   /** Wohin „beim Auftrag dazubuchen" führt (Auftrag mit oder ohne Paket). */
@@ -101,8 +99,10 @@ export default function GlobalJahresbetreuung({ sprache, groesse = "kompakt", st
   so: string;
   /** Nur Größe „band“: eigene Zeitleiste und Einleitung (Startseite: „im Mandat enthalten“ statt „Paket“). */
   ueber?: BandUeber;
+  /** Nur Größe „band“ auf der feinen Startseite: der oben gewählte Bundesstaat (sein Termin steht auf der Jahreslinie). */
+  staat?: "delaware" | "florida" | "wyoming";
 }) {
-  if (groesse === "band") return <Band sprache={sprache} startPfad={startPfad} knopf={knopf} so={so} ueber={ueber} />;
+  if (groesse === "band") return <Band sprache={sprache} startPfad={startPfad} knopf={knopf} so={so} ueber={ueber} staat={staat} />;
   const j = GLOBAL_JAHRESBETREUUNG[sprache];
   const preis = globalJahresbetreuungPreisText(sprache);
   const [zahl, einheit] = sprache === "en" ? [preis, "a year"] : [preis, "im Jahr"];

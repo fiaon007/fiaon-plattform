@@ -48,24 +48,21 @@ function Tipp({ vor, saetze, laeuft, fest, onWechsel }: { vor: string; saetze: s
   }, [laeuft, fest, saetze]);
   return <p className="lb-tipp" aria-hidden="true">{vor}<b>{saetze[st.i].slice(0, st.n)}</b><i className={st.tippt ? "" : "ruht"} /></p>;
 }
-/** Die Tipp-Zeile der feinen Startseite (E-698): eine Uhr für alles. Der alte Satz geht, das Licht gleitet zur nächsten Zeile, dann tippt
- *  sich ihr Satz, und 3,4 Sekunden lang steht alles still. Es wird nichts mehr Zeichen für Zeichen gelöscht. */
-function TippFein({ vor, saetze, laeuft, fest, onWechsel }: { vor: string; saetze: string[]; laeuft: boolean; fest: number | null; onWechsel: (i: number) => void }) {
-  const [st, setSt] = useState({ i: 0, n: saetze[0].length, tippt: false, weg: false }); const stand = useRef(st); stand.current = st;
-  useEffect(() => { onWechsel(st.i); }, [st.i]); // eslint-disable-line react-hooks/exhaustive-deps
+/** Die Satzzeile der feinen Startseite (E-698): Drei Leistungen stellen sich mit einem ganzen Satz vor, das Licht gleitet mit, und nach knapp fünf
+ *  Sekunden steht alles still. Danach antwortet die Zeile nur noch: Wer auf eine Leistung zeigt, liest sofort ihren Satz. */
+const VORSTELLUNG = ["fahrplan-usa", "firmenkarten-kapital", "us-firmengruendung"];
+function SatzFein({ vor, saetze, folge, laeuft, fest, onWechsel }: { vor: string; saetze: string[]; folge: readonly number[]; laeuft: boolean; fest: number | null; onWechsel: (i: number) => void }) {
+  const [i, setI] = useState(0); const schritt = useRef(0);
+  useEffect(() => { onWechsel(i); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (fest !== null) { setSt({ i: fest, n: saetze[fest].length, tippt: false, weg: false }); return; }
+    if (fest !== null) { schritt.current = folge.length; setI(fest); return; }
     if (!laeuft || ruhig()) return;
-    let { i, n } = stand.current; let uhr = 0;
-    const plan = (f: () => void, ms: number) => { uhr = window.setTimeout(f, ms); };
-    const halten = () => { setSt({ i, n, tippt: false, weg: false }); plan(hinaus, 3400); };
-    const hinaus = () => { setSt({ i, n, tippt: false, weg: true }); plan(weiter, 120); };
-    const weiter = () => { i = (i + 1) % saetze.length; n = 0; setSt({ i, n, tippt: true, weg: false }); plan(tippen, 240); };
-    const tippen = () => { n++; if (n >= saetze[i].length) { n = saetze[i].length; halten(); return; } setSt({ i, n, tippt: true, weg: false }); plan(tippen, 28); };
-    plan(n >= saetze[i].length ? hinaus : tippen, n >= saetze[i].length ? 1600 : 60);
+    let uhr = 0;
+    const weiter = () => { if (schritt.current >= folge.length) return; setI(folge[schritt.current++]); uhr = window.setTimeout(weiter, 1600); };
+    uhr = window.setTimeout(weiter, 1500);
     return () => window.clearTimeout(uhr);
-  }, [laeuft, fest, saetze]);
-  return <p className="lb-tipp" aria-hidden="true">{vor}<b data-weg={st.weg ? "" : undefined}>{saetze[st.i].slice(0, st.n)}</b><i className={st.tippt ? "" : "ruht"} /></p>;
+  }, [laeuft, fest, folge]);
+  return <p className="lb-tipp" aria-hidden="true">{vor}<b key={i}>{saetze[i]}</b></p>;
 }
 /** Die Zahl läuft einmal von null zum Wert (wie die Zahlen der Startseite). */
 function Zaehler({ bis, los }: { bis: number; los: boolean }) {
@@ -102,7 +99,7 @@ export default function Banner() {
     const id = window.setTimeout(() => setLicht({ ...neu, transition: "opacity 160ms linear" }), 130);
     return () => window.clearTimeout(id);
   }, [aktiv, mass, schmal, haus]);
-  // Feine Fassung: Die Karte kommt einmal 24 px hoch (geste.ts), und der erste Satz tippt sich erst, wenn sie wirklich im Bild steht.
+  // Feine Fassung: Die Karte kommt einmal 24 px hoch (geste.ts), und die Sätze wechseln erst, wenn sie wirklich im Bild steht.
   useGeste(brett, 0.12, 0.08);
   const [bereit, setBereit] = useState(false);
   useEffect(() => {
@@ -112,22 +109,22 @@ export default function Banner() {
     const io = new IntersectionObserver((alle) => setBereit(alle[alle.length - 1].intersectionRatio >= soll - 0.01), { threshold: [0, soll] });
     io.observe(el); return () => io.disconnect();
   }, [haus, schmal]);
-  const TippZeile = haus ? TippFein : Tipp;
+  const folge = useMemo(() => VORSTELLUNG.map((slug) => FELDER.findIndex((f) => f.slug === slug)).filter((k) => k >= 0), [FELDER]);
   return (
     <section className={`lb ue-schrift ${da ? "an" : ""}`} id="felder" ref={ref} aria-labelledby="lb-h" lang={w.sprache}>
       <div className="lb-rahmen">
         <div className="lb-kopf">
           {!haus && <p className="lb-auge">{t.auge}</p>}
           <h2 className="lb-h2" id="lb-h"><span>{t.h2a}</span><em>{t.h2b}</em></h2>
-          <TippZeile vor={t.wir} saetze={verben} laeuft={(haus ? bereit : an) && !aus} fest={fest} onWechsel={setI} />
+          {haus ? <SatzFein vor={t.wir} saetze={verben} folge={folge} laeuft={bereit} fest={fest} onWechsel={setI} /> : <Tipp vor={t.wir} saetze={verben} laeuft={an && !aus} fest={fest} onWechsel={setI} />}
         </div>
         <div className="lb-buehne">
           <div className="lb-karte" ref={brett} onMouseLeave={() => setFest(null)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFest(null); }}>
             <i className="lb-licht" style={licht} aria-hidden="true" />
-            <div className="lb-k-kopf"><span>{t.karteLinks}</span><span>{t.karteRechts}</span></div>
+            {!haus && <div className="lb-k-kopf"><span>{t.karteLinks}</span><span>{t.karteRechts}</span></div>}
             <div className="lb-rumpf">
               <div className="lb-links">
-                <p className="lb-label"><span>{t.label[0]}</span><span>{t.label[1]}</span></p>
+                <p className="lb-label">{!haus && <span>{t.label[0]}</span>}<span>{t.label[1]}</span></p>
                 <p className="lb-zahl" aria-label={t.anzahl(FELDER.length)}><Zaehler bis={FELDER.length} los={da && !haus} /><span className="einheit" aria-hidden="true">{t.einheit}</span></p>
                 <p className="lb-satz">{t.satz}</p>
                 <div className="lb-posten"><p className="lb-label">{t.haupt}</p>{FELDER.filter((f) => f.haupt).map((f) => <a key={f.slug} href={w.zu(f.slug)}><b>{f.name}</b><Pfeil /><span>{f.zeile}</span></a>)}</div>
@@ -141,7 +138,7 @@ export default function Banner() {
             </div>
             <div className="lb-k-fuss">
               <div className="lb-fuerwen"><span>{t.fuerWen}</span>{vz.felderVon("branchen").map((f) => <a key={f.slug} className="lb-chip" href={w.zu(f.slug)}>{f.name}</a>)}</div>
-              <div className="lb-tun">{!ruhig() && <button type="button" className="lb-halt" aria-pressed={aus} onClick={() => setAus(!aus)}>{t.halt[aus ? 1 : 0]}</button>}<a className="lb-knopf" href={w.uebersicht}>{t.alle}<Pfeil /></a></div>
+              <div className="lb-tun">{!haus && !ruhig() && <button type="button" className="lb-halt" aria-pressed={aus} onClick={() => setAus(!aus)}>{t.halt[aus ? 1 : 0]}</button>}<a className="lb-knopf" href={w.uebersicht}>{t.alle}<Pfeil /></a></div>
             </div>
           </div>
         </div>

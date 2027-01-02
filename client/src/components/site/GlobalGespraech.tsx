@@ -300,6 +300,23 @@ export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZ
     </div>
   );
 
+  // E-481 (Mara Business): Telefon ist der Kalender rechts — wer lieber schreibt, wählt E-Mail oder WhatsApp mit Mara.
+  // Auf der feinen Startseite (E-698) steht dieser Weg in der Karte neben den Telefonnummern, sonst unter der Visitenkarte.
+  const wege = frei?.waLink && !fertig && (
+    <div className="fg-wege">
+      <span>{t.wegeTitel}</span>
+      {wegMail ? (
+        <p role="status">{wegMail}</p>
+      ) : (
+        <p>
+          {persoenlich && <><button type="button" className="fg-textknopf" onClick={mailWaehlen}>{t.wegMail}</button>{" · "}</>}
+          <a className="fg-textknopf" href={frei.waLink} target="_blank" rel="noopener noreferrer" onClick={() => { if (persoenlich) void wegMelden("whatsapp"); }}>{t.wegWhatsapp}</a>
+        </p>
+      )}
+    </div>
+  );
+  const anrufen = !fertig && <p className="fg-kal-direkt"><span className="fg-kal-frage">{t.direkt}</span> <HotlineNummern en={sprache === "en"} /></p>;
+
   return (
     <div className="fg-gespraech">
       <div className="fg-gespraech-seite">
@@ -318,11 +335,12 @@ export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZ
               </span>
               <span className="fg-visitenkarte-name">
                 <b>{karte.name}</b>
-                <small>{karte.rolle[sp]}</small>
+                {/* Feine Startseite: Aufgabe und Bereich je eine Zeile, kein Punkt am Zeilenende */}
+                {eigen ? karte.rolle[sp].split(" · ").map((x) => <small key={x}>{x}</small>) : <small>{karte.rolle[sp]}</small>}
               </span>
             </div>
             {portraitMitKi(karte.kuerzel) && !bildFehlt && <small className="fg-visitenkarte-ki">{KI_PORTRAIT_HINWEIS[sp]}</small>}
-            <p>{t.mitPerson(karte.vorname)}</p>
+            <p>{t.mitPerson(eigen ? karte.name : karte.vorname)}</p>
             <div className="fg-visitenkarte-kontakt">
               <a href={`mailto:${karte.email}`} aria-label={t.mailAn(karte.name)}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
@@ -349,20 +367,7 @@ export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZ
             {t.punkte.map((p) => <li key={p}><svg className="fg-haken" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7.25" stroke="currentColor" strokeOpacity=".28" /><path d="M4.8 8.2l2.1 2.1 4.3-4.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>{p}</li>)}
           </ul>
         )}
-        {/* E-481 (Mara Business): Telefon ist der Kalender rechts — wer lieber schreibt, wählt E-Mail oder WhatsApp mit Mara. */}
-        {frei?.waLink && !fertig && (
-          <div className="fg-wege">
-            <span>{t.wegeTitel}</span>
-            {wegMail ? (
-              <p role="status">{wegMail}</p>
-            ) : (
-              <p>
-                {persoenlich && <><button type="button" className="fg-textknopf" onClick={mailWaehlen}>{t.wegMail}</button>{" · "}</>}
-                <a className="fg-textknopf" href={frei.waLink} target="_blank" rel="noopener noreferrer" onClick={() => { if (persoenlich) void wegMelden("whatsapp"); }}>{t.wegWhatsapp}</a>
-              </p>
-            )}
-          </div>
-        )}
+        {!eigen && wege}
       </div>
 
       <div className="fg-kal" aria-live="polite">
@@ -430,7 +435,7 @@ export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZ
             )}
           </form>
         )}
-        {!fertig && <p className="fg-kal-direkt"><span className="fg-kal-frage">{t.direkt}</span> <HotlineNummern en={sprache === "en"} /></p>}
+        {eigen ? !fertig && <div className="hsg-fuss">{anrufen}{wege}</div> : anrufen}
       </div>
     </div>
   );

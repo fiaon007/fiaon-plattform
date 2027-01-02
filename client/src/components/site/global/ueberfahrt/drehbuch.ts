@@ -121,10 +121,11 @@ export function heldDrehbuch(mobil: boolean, zeichen: number): DrehBaustein<Held
 /**
  * Derselbe Flug, lückenlos geschnitten: Im langen Drehbuch stand von 5,45 bis 6,50 s fast nichts zu sehen (das Licht war gelandet,
  * die Urkunde noch nicht da). Hier wächst sie aus dem Landering. Funken, Küstenschimmer, Glanzzug, Siegelwelle und der Lichtzug über
- * der Überschrift entfallen. Mit Tempo 0,9 ist der Hero nach ≈ 7,6 s fertig (Handy ≈ 6,8 s): länger als die 5,8 s, zu denen Justin am
- * 01.12. „ruhig ein wenig länger“ sagte, kürzer als die 8,8 s danach. Länger oder kürzer heißt: nur TEMPO ändern.
+ * der Überschrift entfallen. Mit Tempo 1,1 steht die Urkunde nach gut 4 s im Bild, und der Hero ist nach ≈ 6,2 s fertig (Handy ≈ 5,6 s):
+ * ein wenig länger als die 5,8 s, zu denen Justin am 01.12. „ruhig ein wenig länger“ sagte. Länger oder kürzer heißt: nur TEMPO ändern.
+ * Solange die Kamera fährt, steht keine Schrift auf der Karte: Die Städte gehen vorher, „Atlantik“ und das Schild am Rand kommen danach.
  */
-export const HELD_FEIN = { ...HELD, FERTIG: 6.8, ENDE: 8.9, KURZ_AB: 2.9, TIPP_S: 0.06, TEMPO: 0.9 } as const;
+export const HELD_FEIN = { ...HELD, FERTIG: 6.8, ENDE: 8.9, KURZ_AB: 2.9, TIPP_S: 0.06, TEMPO: 1.1 } as const;
 /** Tempo der Uhr in der feinen Fassung (Drehbuch-Sekunden je Sekunde): Die Kurzfassung für Wiederkehrer läuft wie bisher. */
 export const heldTempoFein = (mobil: boolean, kurz: boolean): number => heldTempo(mobil, kurz) * (kurz ? 1 : HELD_FEIN.TEMPO);
 
@@ -139,15 +140,15 @@ export function heldDrehbuchFein(mobil: boolean, zeichen: number): DrehBaustein<
     b("k1", 1.35, 1.15, 1, "sine.inOut"), b("neig", 1.35, 1.15, 40, "sine.inOut"),
     b("o0", 1.5, 0.35, 0, "power1.in"), b("o1", 1.5, 0.35, 0, "power1.in"), b("o2", 1.5, 0.35, 0, "power1.in"),
     b("p", 1.45, 2.6, 1, "sine.inOut"), b("lot", 1.6, 0.6, 1, "power1.out"),
-    b("notiz", 1.8, 0.5, 1, "power1.out"), b("meer", 2.0, 0.8, 0.8, "power1.out"), b("dach", 2.2, 0.9, 0.55, "power1.inOut"),
+    b("dach", 2.2, 0.9, 0.55, "power1.inOut"),
     // ── Delaware: Landung bei 4,05 ──
-    b("k2", 2.9, 1.6, 1, "kamera"), b("neig", 2.9, 1.6, 48, "kamera"), b("notiz", 2.9, 0.3, 0, "power1.in"),
+    b("k2", 2.9, 1.6, 1, "kamera"), b("neig", 2.9, 1.6, 48, "kamera"), b("meer", 4.5, 0.6, 0.8, "power1.out"),
     b("st0", 3.75, 0.45, 1, "power2.out"), b("licht", 4.0, 0.5, 0, "power1.in"), b("lot", 4.0, 0.5, 0, "power1.in"),
     b("ring", 4.05, 1.2, 0, "power2.out", 0.85), b("ringS", 4.05, 1.2, 2.4, "power2.out", 0.35),
     b("st1", 4.05, 0.45, 1, "power2.out"), b("st2", 4.3, 0.45, 1, "power2.out"), b("schraffur", 4.45, 0.7, 1, "power2.out"),
     // ── Eine Linie wächst aus dem Punkt, daraus richtet sich das Blatt auf ──
     b("leitAuf", 4.2, 0.5, 1, "power2.inOut"),
-    b("uOp", 4.55, 0.3, 1, "power1.out"), b("uRx", 4.55, 1.2, 0, "power3.out", 48), b("uSc", 4.55, 1.2, 1, "power3.out"), b("uY", 4.55, 1.2, 0, "power3.out"),
+    b("uOp", 4.55, 0.14, 1, "linear"), b("uRx", 4.55, 1.2, 0, "power3.out", 48), b("uSc", 4.55, 1.2, 1, "power3.out"), b("uY", 4.55, 1.2, 0, "power3.out"),
     b("tipp", 5.25, n * HELD_FEIN.TIPP_S, n, "linear"), b("caret", 5.25, 0, 1), b("caret", getippt + 0.2, 0.3, 0, "power1.out"),
     // ── Das Siegel drückt sich ein, das Blatt gibt nach ──
     b("sgO", siegel, 0.12, 1, "power1.out"), b("sgS", siegel, 0.26, 1, "power2.inOut", 1.28), b("sgR", siegel, 0.26, 0, "power2.inOut", -10),

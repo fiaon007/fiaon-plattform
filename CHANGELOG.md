@@ -5,6 +5,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-698 (Startseite, Teil 5): Der letzte Feinschliff nach sieben Prüfberichten (Vorschau)
+- **Warum:** Vier Prüfer, die die Seite nicht kannten, gaben der neuen Fassung 36 statt 50 von 100 auf ihrer „Baukasten“-Skala. Was sie noch nannten: Texte, die sich beim Wechsel überlagern, eine Überschrift, die in den Schritten verschwindet, Tipp-Effekt, Uhr und Haken als Schmuck, fünf Arten von Links, krumme Kanten, gleich gebaute Sätze.
+- **Bewegung:** In den sechs Schritten bleibt die Überschrift stehen. Die Blätter gleiten einzeln und deckend auf den Stapel, auch beim schnellen Scrollen. Eine Linie über die ganze Breite zeigt den Weg. Im Stern bleiben die Namen stehen, er ist doppelt so schnell fertig. Die Tafel tippt nicht mehr, drei ganze Sätze wechseln, nach knapp fünf Sekunden steht alles still. Die Urkunde steht eine knappe Sekunde, bevor sie sich wendet. Der Auftakt ist nach gut sechs Sekunden fertig, auf der Karte fährt keine Schrift mehr mit.
+- **Form:** Ein Zeichen zum Aufklappen, ein Pfeil, zwei Arten von Links, zwei gleich hohe Umschalter, Kanten auf einem Raster, Innenabstand 48 oder 32. Statt der Uhr ein Jahreskalender mit den zwei festen US-Terminen (der zweite richtet sich nach dem gewählten Bundesstaat). Statt des Hakens das kleine Siegel der Urkunde. Die Insel vor Miami hat Ufer und Lichter, das Schlussbild läuft weich in die Fußzeile aus.
+- **Inhalt berichtigt:** Die persönliche Steuernummer (ITIN) steht als „bei Bedarf“ da, nicht mehr als fester Teil des Mandats (Vertrag Ziffer 2, E-590). Die Kachel mit Daniel Stripling heißt „Aus unserem Team“. Am Zeitungsbild steht „Illustration“. Der Kurssatz nennt auch das Erfolgshonorar. Auf Englisch steht dabei, dass der Vertrag deutsch ist.
+- **Sprache:** Kaum noch Strichpunkte, ganze Sätze auf den Blättern, keine Aussage dreimal. Rechtssätze Wort für Wort gleich.
+- **Ladezeit:** Die Zeitungsschrift lädt nur noch die 16 Zeichen, die sie braucht: 10 statt 116 KB. Das gilt auch in der normalen Ansicht, das Bild bleibt gleich.
+- **Wo:** Vorschau `/?ansicht=fein`. `startseite-haus.css`, `startseite-szenen.css`, `GlobalSchritte.tsx`, `stern/`, `Banner.tsx`, `Jahreslinie.tsx`, `SiegelKlein.tsx`, `startseite-haus.ts`.
+
 ## 02.01.2027 — E-698 (Startseite, Teil 4d): Die Seite für Privatpersonen passt zur feinen Fassung, ruhigere Umbrüche (Vorschau)
 - **Warum:** `/business/privatpersonen` ist dieselbe Seite mit eigenem Kopf und schaltet am Tag der Freigabe mit um. Dort lief der lange Vorspann in der feinen Fassung in die Karte. Am Telefon stand in der Honorarübersicht das Wort „Wunsch“ allein in der zweiten Zeile, und auf dem Mandat trugen zwei Zeilen eine eigene Schriftgröße.
 - **Was:** Überschrift und Vorspann der Privatpersonen-Seite stehen eine Stufe kleiner und enden vor der Karte. Die Überschrift der Fragen klebt beim Scrollen nicht mehr fest; sie lag sonst über der neuen Linkliste. Die Beschriftungen teilen sich in zwei gleich lange Zeilen; „Fast-Track“ und „Jahresbetreuung“ stehen in der gemeinsamen Größe.

@@ -27,8 +27,8 @@ import "@/styles/global-ueberfahrt.css";
 /** Sekunden für eine halbe Drehung. Sie ist auf beiden Seiten gleich weich (--g-kurve-weg): genau zur Hälfte steht das Blatt auf der Kante. */
 const WENDE_S = 1.15;
 const WEG = kubischeBezier(0.65, 0, 0.35, 1);
-/** So lange muss die Urkunde ruhig im Bild stehen, bevor sie sich wendet. */
-const RUHE_MS = 140;
+/** So lange steht die Urkunde ganz im Bild, bevor sie sich wendet: Zeit genug, sie zu lesen. */
+const RUHE_MS = 900;
 type Seite = "vorne" | "hinten";
 
 export function MandatWende({ staat, sprache, m }: { staat: KartenStaat; sprache: "de" | "en"; m: MandatTexte }) {

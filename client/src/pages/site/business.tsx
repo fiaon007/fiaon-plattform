@@ -246,7 +246,8 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         {/* ── 2 Der zweite Akt = „Ein Mandat“: acht Bereiche, die Tipp-Zeile (E-442) und die Urkunde, die sich zum Mandat
                wendet — erst hier das Honorar (mit Glanz über der Zahl und der Zeile zum Erfolgshonorar) ── */}
         <VerkaufProdukt sprache={s} onKonfigurator={zumKonfigurator("produkt")}
-          tipp={privat ? undefined : <TippZeile saetze={st.wechsel} startbereit />}
+          // Feine Fassung ohne diese Zeile: Ihr Satz „Ihre Gesellschaft gehört allein Ihnen“ steht schon im ersten Bild.
+          tipp={privat || haus ? undefined : <TippZeile saetze={st.wechsel} startbereit />}
           bild={
             // Kommt der Teil nie an, steht das Mandat als ruhige Karte da — nie eine weiße Seite und nie ein Abschnitt ohne Honorar.
             <Fehlergrenze ersatz={<MandatStill m={mandat} />}>
@@ -298,7 +299,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
 
         {/* ── 8 Jahresbetreuung als Band (trägt id="jahresbetreuung" selbst) — „im Mandat enthalten“ statt „Paket“ ── */}
         <GlobalJahresbetreuung sprache={s} groesse="band" startPfad="#konfigurator" knopf={st.jbKnopf} so={st.jbSo}
-          ueber={{ zeitleiste: st.jbZeit, lead: st.jbLead }} />
+          ueber={{ zeitleiste: st.jbZeit, lead: st.jbLead }} staat={staat ?? undefined} />
 
         {/* ── 9 FIAON Global auf Instagram und Facebook (E-296): nur Beiträge von FIAON Global ── */}
         <SozialFenster aussehen="kanzlei" marke="global" />
@@ -316,7 +317,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
               label={st.sternLabel} inklusive={GLOBAL_INKLUSIVE[s]} begriffe={[]} />}
             <div className="fg-stern-unter">
               {!haus && <p className="fg-stern-partner">{sauber(V.partnerSatz)}</p>}
-              <p className="fg-ehrlich-zeile"><b>{st.ehrlichTitel}:</b> {st.ehrlichText}{" "}
+              <p className="fg-ehrlich-zeile">{!haus && <><b>{st.ehrlichTitel}:</b>{" "}</>}{st.ehrlichText}{" "}
                 <a href={st.vergleichPfad}>{st.ehrlichLink}<Pfeil /></a></p>
             </div>
           </div>

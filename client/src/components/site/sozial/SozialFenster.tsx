@@ -400,6 +400,10 @@ function Titel({ aussehen, a, b, id }: { aussehen: SozialAussehen; a: string; b:
     : <h2 id={id} className="dk-h2">{a}<span className="dk-verlauf">{b}</span></h2>;
 }
 
+/** Themen, um die es auf der Startseite geht: Gründung, Fristen, Verträge, Kosten, Geschäft in den USA. */
+const SACHE = new Set(["llc", "termine", "fristen", "steuer", "steuern", "vertrag", "kosten", "anbieter", "partnerpruefung", "onlinehandel", "liquiditaet", "markteintritt", "konto", "karten", "nachfolge"]);
+const istSache = (x: SozialFeedPost): boolean => x.themen.some((t) => SACHE.has(t)) && !x.themen.some((t) => t === "jahreswechsel" || t === "rueckblick");
+
 /**
  * Der Abschnitt. `marke`: welche Beiträge (Startseite „alle“, Privat „fiaon“, Business „global“);
  * `ersatz` + `mindestens`: Rückfall, wenn die Marke zu wenige hat (Privat: unter drei → „alle“). Business hat
@@ -432,7 +436,13 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
     const ruhig = haus ? daten.posts.filter((x) => !x.themen.includes("insider") && !(sprache === "en" && x.themen.includes("zweisprachig"))) : daten.posts;
     return ruhig.length >= 6 ? ruhig : daten.posts;
   }, [daten.posts, haus, sprache]);
-  const karten = useMemo(() => [...posts].sort(neuesteZuerst).slice(0, KARTEN_MAX), [posts]);
+  // Feine Startseite: Auf den Karten stehen zuerst die Beiträge, die der Satz darüber verspricht, das Neueste voran; Grüße zum Jahreswechsel
+  // nicht. Das Telefon zeigt die anderen Beiträge zuerst: So sieht man nirgends dasselbe Bild zweimal nebeneinander.
+  const karten = useMemo(() => {
+    const neu = [...posts].sort(neuesteZuerst);
+    return (haus ? [...neu.filter(istSache), ...neu.filter((x) => !istSache(x))] : neu).slice(0, KARTEN_MAX);
+  }, [posts, haus]);
+  const imTelefon = useMemo(() => (haus ? [...posts.filter((x) => !karten.includes(x)), ...posts.filter((x) => karten.includes(x))] : posts), [posts, karten, haus]);
   const kanzlei = aussehen === "kanzlei";
   const klasse = `sz sz-${aussehen}${voll ? " sz-voll" : " sz-leer"} ${kanzlei ? `fg-sek${voll ? "" : " eng"}` : `dk-block${voll ? "" : " eng"}`}`;
   const rahmen = kanzlei ? "fg-rahmen" : "dk-rahmen";
@@ -463,7 +473,7 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
                 <ProfilLinks profile={daten.profile} w={w} />
               </div>
             </div>
-            <Handy posts={posts} profile={daten.profile} w={w} aussehen={aussehen} onOeffnen={setOffen} />
+            <Handy posts={imTelefon} profile={daten.profile} w={w} aussehen={aussehen} onOeffnen={setOffen} />
             <Reihe posts={karten} w={w} onOeffnen={setOffen} />
           </div>
         )}

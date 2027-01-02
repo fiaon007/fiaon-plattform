@@ -25,7 +25,7 @@ import type { KartenStaat } from "../karte/daten";
 import "@/styles/global-ueberfahrt.css";
 
 /** Sekunden für eine halbe Drehung. Sie ist auf beiden Seiten gleich weich (--g-kurve-weg): genau zur Hälfte steht das Blatt auf der Kante. */
-const WENDE_S = 1.15;
+const WENDE_S = 1;
 const WEG = kubischeBezier(0.65, 0, 0.35, 1);
 /** So lange steht die Urkunde ganz im Bild, bevor sie sich wendet: Zeit genug, sie zu lesen. */
 const RUHE_MS = 900;
@@ -79,12 +79,21 @@ export function MandatWende({ staat, sprache, m }: { staat: KartenStaat; sprache
       else if (!wecker) wecker = window.setTimeout(() => { if (!st.schon) drehe("hinten"); io.disconnect(); }, RUHE_MS);
     }, { threshold: Array.from({ length: 41 }, (_, i) => i / 40) });
     io.observe(b);
+    // Die Seite hält die Urkunde fest (.hs-halt). Wer dort weiterrollt, will weiter: Dann wendet sie sich gleich, und die Mandatsseite steht still, bevor sie geht.
+    const halt = b.closest<HTMLElement>(".hs-halt"), karte = b.parentElement;
+    const rollen = () => {
+      if (st.schon) { window.removeEventListener("scroll", rollen); return; }
+      if (!halt || !karte) return;
+      const weg = karte.getBoundingClientRect().top - halt.getBoundingClientRect().top;
+      if (weg > window.innerHeight * 0.03) { window.clearTimeout(wecker); io.disconnect(); drehe("hinten"); }
+    };
+    window.addEventListener("scroll", rollen, { passive: true });
     const sofort = () => drehe("hinten", true);
     // Mit der Tastatur landet man auf der Rückseite (dort stehen Link und Beträge). Ein Mausklick dagegen dreht wie gewohnt.
     const fokus = (e: FocusEvent) => { if (!st.schon && e.target instanceof Element && e.target.matches(":focus-visible")) sofort(); };
     b.addEventListener("focusin", fokus);
     window.addEventListener("beforeprint", sofort);
-    return () => { io.disconnect(); window.clearTimeout(wecker); st.uhr?.abbrechen(); b.removeEventListener("focusin", fokus); window.removeEventListener("beforeprint", sofort); };
+    return () => { io.disconnect(); window.clearTimeout(wecker); window.removeEventListener("scroll", rollen); st.uhr?.abbrechen(); b.removeEventListener("focusin", fokus); window.removeEventListener("beforeprint", sofort); };
   }, [drehe]);
 
   return (

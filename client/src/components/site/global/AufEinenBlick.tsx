@@ -193,9 +193,9 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
 }
 
 /** Feine Fassung: Ein Link sind nur die Worte, zu denen er führt, nicht der ganze Satz. */
-const LINKWORTE = ["Companies House", "vollständigen Vertrag", "complete agreement"];
+const LINKWORTE = /Companies House|company number \d+|vollständigen Vertrag|complete agreement/;
 function NurDasWort({ x }: { x: { text: string; href?: string; extern?: boolean } }) {
-  const wort = LINKWORTE.find((w) => x.text.includes(w)) ?? x.text, i = x.text.indexOf(wort);
+  const wort = LINKWORTE.exec(x.text)?.[0] ?? x.text, i = x.text.indexOf(wort);
   return <span>{W(x.text.slice(0, i))}<a href={x.href} {...(x.extern ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{W(wort)}</a>{W(x.text.slice(i + wort.length))}</span>;
 }
 

@@ -31,13 +31,13 @@ const seite = readFileSync("client/src/pages/site/business.tsx", "utf8");
 
 /** Die Abschnitte der Seite: wo sie in business.tsx stehen und woran ihre Überschrift im Server-Text zu erkennen ist. */
 const ABSCHNITTE: [string, Record<VorabSprache, string>][] = [
-  ["<LeistungsBanner />", { de: "Was wir für Sie übernehmen", en: "What we take on for you" }],
+  ["<LeistungsBanner />", { de: "Was wir für Sie übernehmen", en: "What we handle for you" }],
   ["<VerkaufProdukt ", { de: "Ihre US-LLC und was dazugehört", en: "Your US LLC and what comes with it" }],
   ["<AufEinenBlick ", { de: "Auf einen Blick", en: "At a glance" }],
   ["<GlobalPresse ", { de: presseZeile("de").text, en: presseZeile("en").text }],
   ["<GlobalMiami ", { de: "Persönlich in Miami", en: "In person in Miami" }],
   ["<GlobalSchritte ", { de: "So läuft Ihr Mandat ab", en: "How your engagement works" }],
-  ["<VerkaufKonfigurator ", { de: "Ihre Prüfung beginnt hier", en: "Your assessment starts here" }],
+  ["<VerkaufKonfigurator ", { de: "Ihr Mandat zusammenstellen", en: "Set up your engagement" }],
   ["<VerkaufGarantie ", { de: "Geld-zurück-Garantie", en: "Money-back commitment" }],
   ['id="vk-wissen-titel"', { de: "Pflichten als Inhaber", en: "Duties as the owner" }],
   ["<GlobalJahresbetreuung ", { de: "Jahresbetreuung: ", en: "Annual administration: " }],

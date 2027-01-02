@@ -22,14 +22,15 @@ const de = {
     ["Ein Haus.", "Was wir für Sie"],
     ["Dreiundzwanzig Leistungen.", "übernehmen"],
     ["Kernleistung", "Kernleistungen"],
-    ["Jede Leistung hat ihre eigene Seite, mit einem Werkzeug zum Ausprobieren.", "Jede Leistung ist einzeln beschrieben, mit einem Werkzeug zum Ausprobieren."],
+    ["Jede Leistung hat ihre eigene Seite, mit einem Werkzeug zum Ausprobieren.", "Zu jeder Leistung gibt es eine Beschreibung und ein Werkzeug, das Sie ausprobieren können."],
     ["Finanzierung und Firmenkreditkarten für Ihre US-Gesellschaft, vollständig vorbereitet.", "Finanzierung und Firmenkreditkarten für Ihre US-Gesellschaft: Wir bereiten die Anträge vor."],
     ["Eintritt DE und CH", "Markteintritt DE und CH"],
-    ["Sie wählen den Bundesstaat. Wir gründen Ihre Gesellschaft – sie gehört allein Ihnen.", "Wir gründen Ihre Gesellschaft im Bundesstaat Ihrer Wahl. Sie gehört allein Ihnen."],
+    ["Sie wählen den Bundesstaat. Wir gründen Ihre Gesellschaft – sie gehört allein Ihnen.", "Wir gründen Ihre Gesellschaft in Delaware, Florida oder Wyoming. Sie gehört allein Ihnen."],
     // Das Mandat und seine acht Bereiche
     ["Ihre US-LLC:", "Ihre US-LLC"],
     ["ein Mandat, acht Bereiche.", "und was dazugehört"],
-    ["Mit Vertragsschluss · im ersten Jahr enthalten: acht Bereiche", "Mit Vertragsschluss · das erste Jahr mit allen acht Bereichen"],
+    ["Mit Vertragsschluss · im ersten Jahr enthalten: acht Bereiche", "Mit Vertragsschluss · für alle acht Bereiche im ersten Jahr"],
+    ["Urkunde", "Musterurkunde"],
     ["Ein Mandat, ein Vertrag, ein Ansprechpartner. Wir legen Ihnen jede Unterlage unterschriftsreif vor.", "Das Mandat reicht von der Gründung bis zur ersten US-Meldung. Jede Unterlage legen wir Ihnen unterschriftsreif vor."],
     ["Gründung mit aktiver Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten.", "Gründung und Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten."],
     ["Gründung mit aktiver Betreuung im ersten Jahr", "Gründung und Betreuung im ersten Jahr"],
@@ -47,17 +48,17 @@ const de = {
     // Auf einen Blick
     ["Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor.", "Wir gründen Ihre US-Gesellschaft in dem Bundesstaat, den Sie wählen, besorgen die Unterlagen und bereiten Ihre Anträge vor: für Konten, Finanzierung und auf Wunsch Kreditkarten."],
     ["Ihr Kapitalrahmen", "Kapitalrahmen"],
-    ["Ihr Vertrag", "Vertrag"],
+    ["Ihr Vertrag", "Ihr Vertragspartner"],
     ["Was geschieht?", "Was übernimmt FIAON?"],
     ["Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats. Ab 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami.", "Den Kapitalrahmen legen Sie als Ziel Ihres Mandats selbst fest."],
     // Miami
     ["Persönlich in Miami.", "Persönlich in Miami"],
-    ["Dasselbe Mandat, dieselben acht Bereiche — und ab einem Kapitalrahmen von 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami. Wie Ablauf und Termine aussehen, besprechen wir im Erstgespräch.", "Wählen Sie als Ziel Ihres Mandats einen Kapitalrahmen ab 1 Mio. US-Dollar, begleiten wir Sie persönlich in Miami. Am Umfang des Mandats ändert sich nichts. Ablauf und Termine besprechen wir im Erstgespräch."],
+    ["Dasselbe Mandat, dieselben acht Bereiche — und ab einem Kapitalrahmen von 1 Mio. US-Dollar begleiten wir Sie persönlich in Miami. Wie Ablauf und Termine aussehen, besprechen wir im Erstgespräch.", "Ab einem Kapitalrahmen von 1 Mio. US-Dollar als Ziel Ihres Mandats begleiten wir Sie persönlich in Miami. Am Umfang des Mandats ändert sich nichts. Ablauf und Termine besprechen wir im Erstgespräch."],
     // Die sechs Schritte
     ["Sechs Schritte. Ein Ansprechpartner.", "So läuft Ihr Mandat ab"],
     ["Gut zu wissen", "Zu beachten"],
     ["Ihr Teil", "Ihre Aufgabe"],
-    ["Wir bereiten jeden Antrag vollständig vor — mit einem Menschen, der Ihr Vorhaben von Anfang an kennt.", "Wer Ihre Anträge vorbereitet, kennt Ihr Vorhaben von Anfang an."],
+    ["Wir bereiten jeden Antrag vollständig vor — mit einem Menschen, der Ihr Vorhaben von Anfang an kennt.", "Von der Gründung bis zur Finanzierung, und was Sie in jedem Schritt selbst tun."],
     ["Ihr Ergebnis", "Ergebnis"],
     ["Ihr Teil und Ihr Ergebnis", "Ihre Aufgabe und das Ergebnis"],
     ["Die Anmeldung beim Bundesstaat, Staatsgebühr enthalten; nach der Eintragung die Gründungsunterlagen in Ihrem Portal.", "Ihre Gesellschaft ist beim Bundesstaat angemeldet, die Staatsgebühr ist enthalten. Nach der Eintragung liegen die Gründungsunterlagen in Ihrem Portal."],
@@ -68,20 +69,21 @@ const de = {
     ["Vollständig vorbereitete Kartenanträge.", "Ihre Kartenanträge liegen fertig zum Einreichen vor."],
     ["Sie wählen Ihren Kapitalrahmen. Wir bereiten jeden Antrag für die Finanzierung vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.", "Wir bereiten die Finanzierungsanträge für Ihren Kapitalrahmen vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung."],
     ["Vollständig vorbereitete Finanzierungsanträge und unsere Begleitung auf dem Weg zur Finanzierung.", "Ihre Finanzierungsanträge liegen fertig zum Einreichen vor."],
-    ["Eine Entscheidungsgrundlage für Sie; auf Ihren Wunsch bereiten wir die Anträge vor.", "Sie haben eine Grundlage für Ihre Entscheidung. Auf Wunsch bereiten wir die Anträge vor."],
+    ["Eine Entscheidungsgrundlage für Sie; auf Ihren Wunsch bereiten wir die Anträge vor.", "Das Ergebnis unserer Prüfung liegt Ihnen vor. Auf Wunsch bereiten wir die Anträge vor."],
     // Der Honorarrechner
     ["Ihre Prüfung", "Ihr Mandat"],
     ["für die US-Gesellschaft.", "zusammenstellen"],
     ["Sie wählen Ihre Schwerpunkte und Ihren Kapitalrahmen. Der Honorarrechner zeigt Ihr Honorar vollständig: mit Vertragsschluss, mit der Absicherung Ihrer Finanzierung und ab dem zweiten Jahr.", "Wählen Sie Schwerpunkte und Kapitalrahmen. Der Honorarrechner zeigt, was wann anfällt."],
     ["Ihre Schwerpunkte", "Schwerpunkte"],
     ["Ihre Honorarübersicht", "Honorarübersicht"],
-    ["Begleitung auf dem Weg zur Finanzierung.", "Wir bereiten die Anträge Ihrer Gesellschaft vor."],
+    ["Begleitung auf dem Weg zur Finanzierung.", "Für Ihre Gesellschaft."],
     ["Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats. Wir begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.", "Den Kapitalrahmen legen Sie als Ziel Ihres Mandats selbst fest."],
     ["persönlich nach dem Start", "im Gespräch nach dem Start"],
-    ["Privat und für Ihre Gesellschaft, Anträge vorbereitet.", "Wir bereiten die Anträge vor, privat und für Ihre Gesellschaft."],
+    ["Privat und für Ihre Gesellschaft, Anträge vorbereitet.", "Privat und für Ihre Gesellschaft."],
     // Garantie und Pflichten
     ["Geld-zurück-Garantie.", "Geld-zurück-Garantie"],
     ["Ihre Pflichten als Inhaber", "Pflichten als Inhaber"],
+    ["Ab dem zweiten Jahr", "Ab dem zweiten Jahr, auf Wunsch"],
     // Der Stern
     ["Ein Ansprechpartner statt acht Anlaufstellen.", "Ein Ansprechpartner statt acht Anlaufstellen"],
     ["Gründung samt Staatsgebühren", "samt Staatsgebühren"],
@@ -102,11 +104,11 @@ const de = {
     // Der Bogen
     ["Von Europa nach Miami", "Sie bleiben,"],
     ["— und zurück.", "wo Sie sind"],
-    ["Sie bleiben, wo Sie sind. Ihre Gesellschaft entsteht in den USA — Ihr Ansprechpartner behält alle sechs Schritte im Blick.", "Für die Gründung und die Steuernummer Ihrer Gesellschaft müssen Sie nicht in die USA reisen. Manche Institute verlangen später einen Termin vor Ort. Auch den bereiten wir mit Ihnen vor."],
+    ["Sie bleiben, wo Sie sind. Ihre Gesellschaft entsteht in den USA — Ihr Ansprechpartner behält alle sechs Schritte im Blick.", "Für die Gründung und die Steuernummer Ihrer Gesellschaft müssen Sie nicht in die USA reisen. Manche Institute verlangen später einen Termin vor Ort, den wir mit Ihnen vorbereiten."],
     // Das Erstgespräch
     ["Dreißig Minuten am Telefon — wir rufen Sie zur gewählten Zeit an.", "Das Gespräch dauert dreißig Minuten. Wir rufen Sie zur gewählten Zeit an."],
     ["Zuerst Ihre Prüfung", "Beginnen Sie mit der Prüfung"],
-    ["Ich brauche vorher Hilfe", "Ich habe vorher eine Frage"],
+    ["Ich brauche vorher Hilfe", "Gesprächstermin wählen"],
     ["Auf WhatsApp mit Mara, der digitalen Assistentin", "Mara, unserer digitalen Assistentin, auf WhatsApp schreiben"],
     ["Kosten Kreditkarten zusätzlich?", "Kosten die Kreditkarten extra?"],
   ] as Satzpaar[],
@@ -138,6 +140,8 @@ const de = {
     ["Wir bereiten jeden Antrag bei Instituten vollständig vor; Sie stellen ihn selbst.", "Wir bereiten jeden Antrag bei Instituten vollständig vor, Sie stellen ihn selbst."],
     ["bereiten Ihre Anträge vor; Kredite vergeben und vermitteln wir nicht.", "bereiten Ihre Anträge vor. Kredite vergeben und vermitteln wir nicht."],
     ["ruft Sie zur gewählten Zeit persönlich an.", "ruft Sie zur gewählten Zeit an."],
+    ["Alle Beträge sind Endpreise und stehen auf Ihrer Prüfungsseite, bevor Sie unterzeichnen.", "Alle Beträge sind Endpreise."],
+    ["und unterzeichnen die Unterlagen, die wir Ihnen unterschriftsreif vorlegen.", "und unterzeichnen die Unterlagen, die wir Ihnen vorlegen."],
   ] as Satzpaar[],
   worte: {
     /** Über dem Foto in „Auf einen Blick“. Nicht „Ihr Ansprechpartner“: So heißt auf der Prüfungsseite, wer das Mandat wirklich führt. */
@@ -152,6 +156,8 @@ const de = {
     gespraechMit: "Ihr Gespräch führt",
     /** Die Fußnote zu „Auch in Europa einsetzbar“; der ganze Satz steht beim Bogen. */
     fussnoteRahmen: "Im Rahmen der Bedingungen des jeweiligen Instituts.",
+    /** In den Schritten 1 und 2 steht in dieser Zeile eine Zusage, keine Bedingung. */
+    gutZuWissen: "Gut zu wissen",
     /** „Ihr Teil“ bei Konten und Karten: In der Quelle steht bei beiden „Sie stellen jeden Antrag selbst.“ */
     ihrTeil: {
       quelle: "Sie stellen jeden Antrag selbst.",
@@ -160,7 +166,7 @@ const de = {
     } as Record<"quelle" | number, string>,
     /** Jahresbetreuung: zwei feste Termine im Jahr einer LLC mit einem Inhaber. Tage wie in shared/fiaon-global-bundesstaaten.ts. */
     jahr: {
-      beginn: "Das erste Jahr ist in Ihrem Mandat enthalten. Ab dem zweiten Jahr begleiten wir Sie auf Wunsch weiter.",
+      beginn: "Das erste Jahr ist in Ihrem Mandat enthalten.",
       bild: "Feste US-Termine im Jahr",
       bund: ["15. April", "US-Meldung an die Steuerbehörde"],
       staaten: {
@@ -190,16 +196,17 @@ const en: typeof de = {
     ["One firm.", "What we handle"],
     ["Twenty-three services.", "for you"],
     ["Core service", "Core services"],
-    ["Every service has its own page, with a tool to try.", "Each service is described in detail, with a tool to try."],
+    ["Every service has its own page, with a tool to try.", "Each service has a description and a tool you can try."],
     ["Financing and business credit cards for your US company, fully prepared.", "Financing and business credit cards for your US company: we prepare the applications."],
     ["Entry: DE and CH", "Germany and Switzerland"],
     ["Further countries", "Other countries"],
     ["take on your finance lead for a time", "act as your interim finance lead"],
-    ["You choose the state. We form your company — it belongs to you alone.", "We form your company in the state you choose. It belongs to you alone."],
+    ["You choose the state. We form your company — it belongs to you alone.", "We form your company in Delaware, Florida or Wyoming. It belongs to you alone."],
     // The engagement and its eight areas
     ["Your US LLC:", "Your US LLC"],
     ["one engagement, eight areas.", "and what comes with it"],
-    ["On engagement · included in the first year: eight areas", "On engagement · the first year, with all eight areas"],
+    ["On engagement · included in the first year: eight areas", "On engagement · for all eight areas in the first year"],
+    ["Certificate", "Sample certificate"],
     ["One engagement, one agreement, one dedicated contact. We present every document ready for your signature.", "Your engagement runs from formation to the first US filing. Every document reaches you ready to sign."],
     ["You choose the state — Delaware, Florida or Wyoming. We form your company (LLC), file it with the state and document the formation.", "We form your company (LLC) in Delaware, Florida or Wyoming, file it with the state and document the formation."],
     ["Your company belongs to you alone. FIAON acquires no interest in it.", "FIAON acquires no interest in your company."],
@@ -215,7 +222,7 @@ const en: typeof de = {
     // At a glance
     ["You choose the state. We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing.", "We form your US company in the state you choose, assemble the documents and prepare your applications: for accounts, financing and, on request, credit cards."],
     ["Your funding target", "Funding target"],
-    ["Your agreement", "Agreement"],
+    ["Your agreement", "Contracting party"],
     ["You read your complete agreement before you sign", "You can read your complete agreement (in German) before you sign"],
     ["What happens?", "What does FIAON do for me?"],
     ["You choose your own funding target. From US$1 million, we work with you in person in Miami.", "You set the figure yourself, as the goal of your engagement."],
@@ -224,12 +231,12 @@ const en: typeof de = {
     ["You choose the state, the name and your funding target, upload your passport and sign the documents we present ready for your signature. You submit the applications to the institutions yourself; we prepare them in full.", "You choose the state, the name and your funding target, upload your passport and sign the finished documents we send you. We prepare the applications in full, and you submit them yourself."],
     // Miami
     ["In person in Miami.", "In person in Miami"],
-    ["The same engagement, the same eight areas — and from a funding target of US$1 million, we work with you in person in Miami. We discuss the process and dates in your initial call.", "If you set a funding target of US$1 million or more as the goal of your engagement, we work with you in person in Miami. The scope of the engagement stays the same. We discuss details and dates in your initial call."],
+    ["The same engagement, the same eight areas — and from a funding target of US$1 million, we work with you in person in Miami. We discuss the process and dates in your initial call.", "From a funding target of US$1 million, set by you as the goal of your engagement, we work with you in person in Miami. The scope of the engagement stays the same. We discuss details and dates in your initial call."],
     ["Process", "Details"],
     // The six steps
     ["Six steps. One dedicated contact.", "How your engagement works"],
     ["Worth knowing", "Please note"],
-    ["We prepare every application in full — with one person who knows your plans from the outset.", "Your applications are prepared by someone who has known your plans from the outset."],
+    ["We prepare every application in full — with one person who knows your plans from the outset.", "From formation to financing, and what you do yourself at each step."],
     ["Your outcome", "Outcome"],
     ["Your part and your outcome", "Your part and the outcome"],
     ["The state filing, state fee included; once registered, the formation documents in your portal.", "Your company is filed with the state, state fee included. Once it is registered, you will find the formation documents in your portal."],
@@ -241,20 +248,21 @@ const en: typeof de = {
     ["Fully prepared card applications.", "Your card applications are ready to submit."],
     ["You choose your funding target. We prepare every application for financing in full and support your company on its way to financing.", "We prepare the financing applications for your funding target and support your company on its way to financing."],
     ["Fully prepared financing applications and our support on the way to financing.", "Your financing applications are ready to submit."],
-    ["A basis for your decision; at your request we prepare the applications.", "You have a basis for your decision. At your request, we prepare the applications."],
+    ["A basis for your decision; at your request we prepare the applications.", "You have the result of our review. At your request, we prepare the applications."],
     // The fee calculator
     ["Your assessment", "Set up"],
     ["for a US company.", "your engagement"],
     ["Choose your priorities and your funding target. The fee calculator sets out your fees in full: on engagement, on provision of security for your financing and from the second year.", "Choose your priorities and your funding target. The fee calculator shows what falls due, and when."],
     ["Your priorities", "Priorities"],
     ["Your schedule of fees", "Schedule of fees"],
-    ["Support on the way to financing.", "We prepare your company’s applications."],
+    ["Support on the way to financing.", "For your company."],
     ["You choose your own funding target. We support your company on its way to financing.", "You set the figure yourself, as the goal of your engagement."],
     ["in person after the start", "one to one, once your engagement begins"],
-    ["Personal and business, applications prepared.", "We prepare your personal and business applications."],
+    ["Personal and business, applications prepared.", "Personal and business."],
     // Commitment and duties
     ["Money-back commitment.", "Money-back commitment"],
     ["Your duties as the owner", "Duties as the owner"],
+    ["From the second year", "From the second year, on request"],
     // Annual administration: one name for it on the whole page
     ["Annual care plan", "Annual administration"],
     ["Starts with the second year after formation. Billed annually in advance; the plan does not renew automatically – the next year of care begins when the annual invoice is paid.", "Starts with the second year after formation. Billed annually in advance. It does not renew automatically; the next year begins when the annual invoice is paid."],
@@ -278,11 +286,11 @@ const en: typeof de = {
     // The arc
     ["From Europe to Miami", "You stay"],
     ["— and back.", "where you are"],
-    ["You stay where you are. Your company is formed in the United States — your dedicated contact keeps all six steps in view.", "You do not need to travel to the US for the formation or for your company’s tax identification number. Some institutions later require you to attend in person. We prepare that appointment with you as well."],
+    ["You stay where you are. Your company is formed in the United States — your dedicated contact keeps all six steps in view.", "You do not need to travel to the US for the formation or for your company’s tax identification number. Some institutions later require you to attend in person, and we prepare that appointment with you."],
     // The initial call
     ["Thirty minutes by telephone — we call you at the time you choose.", "Please allow thirty minutes. We call you at the time you choose."],
     ["Your assessment first", "Begin with your assessment"],
-    ["I need help first", "I have a question first"],
+    ["I need help first", "Choose a time for a call"],
     ["On WhatsApp with Mara, the digital assistant", "Message Mara, our digital assistant, on WhatsApp"],
   ],
   teil: [
@@ -306,7 +314,7 @@ const en: typeof de = {
     ["What does the engagement cost — and when is each fee due?", "What does the engagement cost, and when is each fee due?"],
     ["Converted at the European Central Bank reference rate", "Funding target and success fee converted at the European Central Bank reference rate"],
     ["The other team photos — except Daniel Stripling and Florentine Lombardi — are", "The other team photos (except Daniel Stripling and Florentine Lombardi) are"],
-    ["All fees are stated in full on your assessment page before you sign.", "All fees are stated in full on your assessment page before you sign; nothing is added."],
+    ["All fees are stated in full on your assessment page before you sign.", "All fees are stated in full; nothing is added."],
     ["Your account is yours alone; FIAON holds no authority over it.", "You alone operate your account. FIAON holds no authority over it."],
     ["Your personal assessment then opens; you instruct us online.", "Your personal assessment then opens. You instruct us online."],
     ["prepare your applications; we neither lend nor broker loans.", "prepare your applications. We neither lend nor broker loans."],
@@ -322,13 +330,14 @@ const en: typeof de = {
     garantieBlatt: ["The ", "money-back commitment under clause 4 of your agreement", " applies to the financing."],
     gespraechMit: "You will speak to",
     fussnoteRahmen: "Subject to the lender’s terms.",
+    gutZuWissen: "Worth knowing",
     ihrTeil: {
       quelle: "You submit every application yourself.",
       3: "You decide which accounts you wish to open, personally and for your company.",
       4: "You decide whether you want credit cards, and which, and submit every application yourself.",
     },
     jahr: {
-      beginn: "The first year is included in your engagement. From the second year, we continue at your request.",
+      beginn: "The first year is included in your engagement.",
       bild: "Fixed US dates in the year",
       bund: ["15 April", "US filing with the tax authority"],
       staaten: {

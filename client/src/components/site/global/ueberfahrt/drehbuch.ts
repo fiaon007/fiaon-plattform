@@ -123,7 +123,7 @@ export function heldDrehbuch(mobil: boolean, zeichen: number): DrehBaustein<Held
  * die Urkunde noch nicht da). Hier wächst sie aus dem Landering. Funken, Küstenschimmer, Glanzzug, Siegelwelle und der Lichtzug über
  * der Überschrift entfallen. Mit Tempo 1,1 steht die Urkunde nach gut 4 s im Bild, und der Hero ist nach ≈ 6,2 s fertig (Handy ≈ 5,6 s):
  * ein wenig länger als die 5,8 s, zu denen Justin am 01.12. „ruhig ein wenig länger“ sagte. Länger oder kürzer heißt: nur TEMPO ändern.
- * Solange die Kamera fährt, steht keine Schrift auf der Karte: Die Städte gehen vorher, „Atlantik“ und das Schild am Rand kommen danach.
+ * Solange die Kamera fährt, steht keine Schrift auf der Karte: Die Städte gehen vorher, das Schild am Rand kommt danach; „Atlantik“ entfällt.
  */
 export const HELD_FEIN = { ...HELD, FERTIG: 6.8, ENDE: 8.9, KURZ_AB: 2.9, TIPP_S: 0.06, TEMPO: 1.1 } as const;
 /** Tempo der Uhr in der feinen Fassung (Drehbuch-Sekunden je Sekunde): Die Kurzfassung für Wiederkehrer läuft wie bisher. */
@@ -142,7 +142,7 @@ export function heldDrehbuchFein(mobil: boolean, zeichen: number): DrehBaustein<
     b("p", 1.45, 2.6, 1, "sine.inOut"), b("lot", 1.6, 0.6, 1, "power1.out"),
     b("dach", 2.2, 0.9, 0.55, "power1.inOut"),
     // ── Delaware: Landung bei 4,05 ──
-    b("k2", 2.9, 1.6, 1, "kamera"), b("neig", 2.9, 1.6, 48, "kamera"), b("meer", 4.5, 0.6, 0.8, "power1.out"),
+    b("k2", 2.9, 1.6, 1, "kamera"), b("neig", 2.9, 1.6, 48, "kamera"),
     b("st0", 3.75, 0.45, 1, "power2.out"), b("licht", 4.0, 0.5, 0, "power1.in"), b("lot", 4.0, 0.5, 0, "power1.in"),
     b("ring", 4.05, 1.2, 0, "power2.out", 0.85), b("ringS", 4.05, 1.2, 2.4, "power2.out", 0.35),
     b("st1", 4.05, 0.45, 1, "power2.out"), b("st2", 4.3, 0.45, 1, "power2.out"), b("schraffur", 4.45, 0.7, 1, "power2.out"),

@@ -135,7 +135,7 @@
 
 /* ── 4 Flächen ────────────────────────────────────────────────────────────── */
 /* Blatt: liegt auf, hat Kante und Schatten */
-#haus#haus :where(.lb-karte, .gpr, .vk-sechs-sek[data-buehne="1"] .vk-sechs-akte, .hg-blick-fragen, .fg-jb.band, .fg-visitenkarte, .fg-visitenkarte.mit-bild, .fg-kal) {
+#haus#haus :where(.lb-karte, .gpr, .vk-sechs-sek[data-buehne="1"] .vk-sechs-akte, .fg-jb.band, .fg-visitenkarte, .fg-visitenkarte.mit-bild, .fg-kal) {
   border: 0; border-radius: var(--g-r-flaeche); background: var(--h-blatt); box-shadow: var(--g-schatten-2); -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 /* Kachel: nur eine Kante */
@@ -186,6 +186,7 @@
   #haus#haus :where(.fg-schluss .fg-knopf.hell):hover { background: rgb(255 255 255 / .12); box-shadow: none; }
 }
 #haus#haus :where(.fg-knopf, .ue-knopf, .vk-knopf, .lb-knopf, .gpr-knopf):active { transform: scale(.98); }
+#haus#haus :where(.lb-knopf, .gpr-knopf) { flex: none; white-space: nowrap; }
 /* Ein Knopf ist schon ein Knopf, er braucht keinen Pfeil. Pfeile stehen nur an Textlinks; der nach außen bleibt („Artikel lesen“). */
 #haus#haus :where(.fg-knopf, .ue-knopf, .vk-knopf, .lb-knopf) > :where(svg) { display: none; }
 /* Chips und Umschalter: Kante statt Schein */
@@ -201,6 +202,7 @@
 #haus#haus :where(.vk-plus, .dk-frage .plus, .vk-sechs-knopf i) { position: static; box-sizing: border-box; display: grid; justify-content: end; align-content: center; flex: none; width: 24px; height: 24px; border: 0; transform: none; color: var(--g-handlung); }
 #haus#haus :where(.vk-plus)::before, #haus#haus :where(.vk-sechs-knopf i)::before { display: none; }
 #haus#haus :where(.dk-frage .plus) > :where(svg) { display: none; }
+#haus#haus :where(.vk-verzeichnis .vk-plus) { align-self: start; margin-top: 1px; }
 #haus#haus :where(.vk-plus, .dk-frage .plus, .vk-sechs-knopf i, .vk-blatt-frage summary, .fg-jb-so summary)::after {
   content: ""; position: static; display: block; flex: none; width: var(--h-kreuz); height: var(--h-kreuz); margin: 0; border: 0; border-radius: 0; transform: none;
   background: linear-gradient(currentColor, currentColor) 50% 50% / 100% var(--h-strich) no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / var(--h-strich) 100% no-repeat;
@@ -222,6 +224,7 @@
 }
 #haus#haus :where(.fg-mobil) { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 0; padding: 8px; }
 #haus#haus :where(.fg-mobil a, .fg-mobil button) { padding: 0 12px; }
+#haus#haus :where(.fg-mobil .hell) { background: none; box-shadow: none; }
 
 /* ── 6 Raster und Luft ────────────────────────────────────────────────────── */
 #haus#haus :where(.fg-rahmen, .lb-rahmen) { max-width: var(--h-rahmen); margin-inline: auto; padding-inline: var(--g-rand); }
@@ -249,10 +252,12 @@
 #haus#haus :where(.ue-auge-marke) { display: block; min-height: 0; height: auto; margin: 0 0 4px; padding: 0; border: 0; background: none; box-shadow: none; }
 #haus#haus :where(.ue-auge-marke)::before { display: none; }
 
+@media (max-width: 860px) { #haus#haus :where(.fg-stern-unter, .fg-stern-unter .fg-ehrlich-zeile) { text-align: left; text-wrap: pretty; } }
 @media (max-width: 760px) {
   #haus#haus :where(.ue-tun .ue-knopf.ue-glas) { min-height: 44px; background: none; box-shadow: none; }
   /* „Your company in the US.“ ist länger als die deutsche Zeile: Die Bühne kennt ihre Zeichenzahl (--ue-z), so hält jede Zeile denselben Rand. */
-  #haus#haus :where(.ue-held .ue-titel) { font-size: min(var(--h-1), calc((100vw - 40px) / (var(--ue-z, 22) * .43))); }
+  #haus#haus :where(.ue-held .ue-titel) { font-size: min(var(--h-1), calc((100vw - 48px) / (var(--ue-z, 22) * .43))); }
+  #haus#haus :where(.ue-held-text) { margin-inline: 24px; }
 }
 /* /business/privatpersonen: lange Überschrift und fünf Zeilen Vorspann. Eine Stufe kleiner, damit beides links der Karte bleibt. */
 #haus#haus :where(.ue-held[data-lang] .ue-titel) { font-size: var(--h-2); line-height: 1.14; }
@@ -316,7 +321,10 @@
 #haus#haus :where(.hg-w-vertrag li) { padding: 16px 0; color: var(--g-text); }
 #haus#haus :where(.hg-w-vertrag li)::before { display: none; }
 #haus#haus :where(.hg-fussnote) { padding: 14px 20px 20px; }
-#haus#haus :where(.hg-blick-fragen) { margin-top: var(--h-spalt); padding: 24px 20px; }
+/* Die vier Fragen stehen offen an Linien. Drei gleiche Kästen hintereinander (Fragen, Presse, Miami) wären einer zu viel. */
+#haus#haus :where(.hg-blick-fragen) { margin-top: 48px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#haus#haus :where(.vk-blick-liste > div) { padding: 20px 0 28px; border-top: 1px solid var(--g-linie-stark); }
+#haus#haus :where(.vk-blick-liste > div)::before { display: none; }
 @media (min-width: 921px) {
   #haus#haus :where(.hg-widgets) { gap: 0 var(--h-spalt); }
   #haus#haus :where(.hg-widget) { min-height: 404px; padding: var(--h-innen-klein); }
@@ -329,7 +337,6 @@
   #haus#haus :where(.hg-fussnote) { padding: 16px var(--h-innen-klein) 0; }
   #haus#haus :where(.hg-fussnote-kapital) { grid-column: 1 / span 2; }
   #haus#haus :where(.hg-fussnote-team) { grid-column: 3; }
-  #haus#haus :where(.hg-blick-fragen) { padding: var(--h-innen); }
   #haus#haus :where(.vk-blick-liste) { grid-template-columns: var(--h-halb); column-gap: var(--h-spalt); }
 }
 
@@ -406,6 +413,9 @@
 }
 
 /* Geld zurück, Pflichten */
+#haus#haus :where(.vk-garantie-band) { align-items: start; }
+#haus#haus :where(.vk-wissen .fd-wort) { white-space: normal; }
+#haus#haus :where(.vk-blatt-frage) { margin: 0; padding: 0; border: 0; }
 #haus#haus :where(.vk-siegel.hs-siegel) { width: 72px; height: 72px; margin: 0 0 20px -4px; color: #5b7fd6; }
 #haus#haus :where(.vk-wissen) { margin-top: clamp(40px, 4vw, 56px); }
 
@@ -433,12 +443,12 @@
 @media (max-width: 480px) { #haus#haus :where(.fg-jb.band .fg-jb-kurz) { grid-template-columns: minmax(0, 1fr); } }
 #haus#haus :where(.fg-jb-satz + .fg-jb-satz) { margin-top: 8px; }
 #haus#haus :where(.fg-jb.band .fg-jb-klein) { margin-top: 14px; }
-/* Zwei Hälften wie überall: links das Jahr, rechts der Text mit seinem Link. */
+/* Zwei Hälften wie überall: links der Text mit seinem Link, rechts das Jahr. */
 @media (min-width: 761px) {
   #haus#haus :where(.fg-jb.band) { grid-template-columns: var(--h-halb); gap: 20px var(--h-spalt); padding: var(--h-innen); }
-  #haus#haus :where(.fg-jb-ring-rahmen) { grid-row: 1 / span 2; align-content: space-between; }
-  #haus#haus :where(.fg-jb-mitte) { align-self: end; }
-  #haus#haus :where(.fg-jb-tun) { grid-column: 2; grid-row: 2; align-self: start; justify-items: stretch; }
+  #haus#haus :where(.fg-jb-ring-rahmen) { grid-column: 2; grid-row: 1 / span 2; align-content: space-between; }
+  #haus#haus :where(.fg-jb-mitte) { grid-column: 1; grid-row: 1; align-self: start; }
+  #haus#haus :where(.fg-jb-tun) { grid-column: 1; grid-row: 2; align-self: end; justify-items: stretch; }
 }
 @media (min-width: 761px) and (max-width: 1040px) { #haus#haus :where(.fg-jb.band) { padding: 36px 40px; } }
 
@@ -489,7 +499,7 @@
 #haus#haus :where(.fg-visitenkarte, .fg-visitenkarte.mit-bild, .fg-kal) { padding: 24px 20px; }
 #haus#haus :where(.fg-visitenkarte)::before { display: none; }
 #haus#haus :where(.fg-visitenkarte-bild) { padding: 0; background: none; box-shadow: var(--g-schatten-1); }
-#haus#haus :where(.fg-visitenkarte-bild img) { filter: grayscale(1); }
+#haus#haus :where(.fg-visitenkarte-bild img) { filter: grayscale(1) brightness(1.14) contrast(.94); }
 #haus#haus :where(.fg-visitenkarte-name) { gap: 1px; }
 #haus#haus :where(.fg-visitenkarte-name b) { margin-bottom: 3px; }
 #haus#haus :where(.fg-kal) { display: flex; flex-direction: column; }
@@ -497,7 +507,11 @@
 #haus#haus :where(.fg-zuerst > h3, .fg-zuerst > p) { flex: 1 0 100%; }
 #haus#haus :where(.fg-zuerst > h3) { margin: 0 0 10px; }
 #haus#haus :where(.fg-zuerst-text) { max-width: 36rem; margin: 0 0 24px; color: var(--g-text); }
-#haus#haus :where(.fg-zuerst .fg-rueckruf-schalter) { margin: 0; min-height: 44px; font-size: var(--h-6); }
+/* Der zweite Weg neben der Prüfung: ein ruhiger Knopf, der zur Wahl von Tag und Uhrzeit führt */
+#haus#haus :where(.fg-zuerst) { gap: 12px; }
+#haus#haus :where(.fg-zuerst .fg-rueckruf-schalter) { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin: 0; padding: 0 24px; border-radius: var(--g-r-pille); background: rgb(255 255 255 / .86); box-shadow: var(--g-schatten-1); font: 500 var(--h-6)/1.2 var(--h-schrift); color: var(--g-tinte); text-decoration: none; }
+@media (max-width: 760px) { #haus#haus :where(.fg-zuerst .fg-rueckruf-schalter) { width: 100%; } }
+@media (min-width: 961px) { #haus#haus :where(.fg-kal-direkt) { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 28px; justify-content: start; } #haus#haus :where(.fg-kal-direkt > .fg-kal-frage) { grid-column: 1 / -1; } }
 /* Nummern: je eine Zeile am Telefon, nebeneinander in der Breite, nie ein Punkt am Zeilenende */
 #haus#haus :where(.hl-trenner) { display: none; }
 /* das Länderkürzel trägt seine Größe am Element selbst (HotlineNummern.tsx), darum hier mit Nachdruck */

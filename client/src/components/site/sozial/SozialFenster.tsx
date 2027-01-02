@@ -267,6 +267,7 @@ function Handy({ posts, profile, w, aussehen, onOeffnen }: { posts: SozialFeedPo
 
 // ── Die Karten der neuesten Beiträge ───────────────────────────────────────
 function Karte({ p, w, onOeffnen, i }: { p: SozialFeedPost; w: SozialWoerter; onOeffnen: (p: SozialFeedPost) => void; i: number }) {
+  const haus = useHaus();
   const textId = useId();
   const nameId = useId();
   const { klein, gross } = p.bilder[0];
@@ -284,7 +285,7 @@ function Karte({ p, w, onOeffnen, i }: { p: SozialFeedPost; w: SozialWoerter; on
           {p.format === "karussell" && p.bilder.length > 1 && <span className="sz-art" aria-hidden="true"><KarussellZeichen groesse={15} /></span>}
           {p.format === "reel" && <span className="sz-art" aria-hidden="true"><ReelZeichen groesse={15} /></span>}
         </span>
-        <span id={textId} className="sz-karte-text" lang={w.inhaltLang || undefined}>{anzeigeText(p.text || p.titel)}</span>
+        <span id={textId} className="sz-karte-text" lang={w.inhaltLang || undefined}>{haus ? ganzeSaetze(anzeigeText(p.text || p.titel)) : anzeigeText(p.text || p.titel)}</span>
         <span className="sz-karte-mehr" aria-hidden="true">{w.ansehen}<PfeilZeichen groesse={14} /></span>
         <span id={nameId} className="sz-unsichtbar"><Vorlesen p={p} w={w} /></span>
       </button>
@@ -400,6 +401,14 @@ function Titel({ aussehen, a, b, id }: { aussehen: SozialAussehen; a: string; b:
     : <h2 id={id} className="dk-h2">{a}<span className="dk-verlauf">{b}</span></h2>;
 }
 
+/** Der Anfang eines Beitragstexts, so weit ganze Sätze reichen (höchstens rund 130 Zeichen). „15. April“ und „1. Wer“ sind kein Satzende. */
+function ganzeSaetze(text: string): string {
+  const t = text.replace(/\s+/g, " ").trim(), enden: number[] = [];
+  const muster = /[.!?](?= [A-ZÄÖÜ„“"])/g;
+  for (let m = muster.exec(t); m; m = muster.exec(t)) if (!/\d$/.test(t.slice(0, m.index))) enden.push(m.index + 1);
+  const passt = enden.filter((e) => e <= 130).pop() ?? enden[0];
+  return passt && passt <= 220 ? t.slice(0, passt) : t;
+}
 /** Themen, um die es auf der Startseite geht: Gründung, Fristen, Verträge, Kosten, Geschäft in den USA. */
 const SACHE = new Set(["llc", "termine", "fristen", "steuer", "steuern", "vertrag", "kosten", "anbieter", "partnerpruefung", "onlinehandel", "liquiditaet", "markteintritt", "konto", "karten", "nachfolge"]);
 const istSache = (x: SozialFeedPost): boolean => x.themen.some((t) => SACHE.has(t)) && !x.themen.some((t) => t === "jahreswechsel" || t === "rueckblick");

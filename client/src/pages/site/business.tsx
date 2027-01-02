@@ -246,8 +246,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         {/* ── 2 Der zweite Akt = „Ein Mandat“: acht Bereiche, die Tipp-Zeile (E-442) und die Urkunde, die sich zum Mandat
                wendet — erst hier das Honorar (mit Glanz über der Zahl und der Zeile zum Erfolgshonorar) ── */}
         <VerkaufProdukt sprache={s} onKonfigurator={zumKonfigurator("produkt")}
-          // Feine Fassung ohne diese Zeile: Ihr Satz „Ihre Gesellschaft gehört allein Ihnen“ steht schon im ersten Bild.
-          tipp={privat || haus ? undefined : <TippZeile saetze={st.wechsel} startbereit />}
+          tipp={privat ? undefined : <TippZeile saetze={st.wechsel} startbereit />}
           bild={
             // Kommt der Teil nie an, steht das Mandat als ruhige Karte da — nie eine weiße Seite und nie ein Abschnitt ohne Honorar.
             <Fehlergrenze ersatz={<MandatStill m={mandat} />}>

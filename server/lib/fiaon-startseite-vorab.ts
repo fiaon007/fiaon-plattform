@@ -35,7 +35,6 @@ export interface StartseiteVorab { vorzeile: string; h1: string; lead: string; t
 /** Eine Überschrift der Seite endet ohne Punkt; der unsichtbare Trennschutz der Seite gehört nicht in den Text für Leser ohne Skript. */
 const klar = (t: string): string => t.replace(/\u2060/g, "");
 const kopf = (...t: string[]): string => klar(t.join(" ")).trim().replace(/\.$/, "");
-const klein = (t: string): string => t.charAt(0).toLowerCase() + t.slice(1);
 
 /** Der ganze Text der feinen Startseite in der Reihenfolge der Seite. */
 export function startseiteVorab(s: VorabSprache): StartseiteVorab {
@@ -49,14 +48,14 @@ export function startseiteVorab(s: VorabSprache): StartseiteVorab {
   const teile: VorabTeil[] = [
     { // Die Tafel der Leistungen
       h2: kopf(tafel.h2a, tafel.h2b),
-      absaetze: [`${tafel.label[0]}: ${klein(tafel.label[1])}. ${tafel.satz}`],
+      absaetze: [`${tafel.label[1]}. ${tafel.satz}`],
       links: [...[...vz.felder, ...vz.felderVon("branchen")].map((f) => ({ pfad: feldPfad(f.slug, s), text: f.name, zusatz: f.zeile })), { pfad: feldPfad(FELD_UEBERSICHT, s), text: tafel.alle }],
     },
     { // Das Mandat: nie ein Betrag ohne die Zeile zum Erfolgshonorar
       h2: kopf(V.produkt.h2a, V.produkt.h2b),
       absaetze: [
         V.produkt.lead,
-        `${V.produkt.preisLabel}: ${B.honorarAuftrag}. ${V.produkt.preisSatz} ${V.buehne.honorarZeile} ${eigen.honorarFein}`,
+        `${V.produkt.preisLabel}: ${B.honorarAuftrag}. ${V.produkt.preisSatz} ${V.buehne.honorarZeile} ${V.konfig.blatt.endpreise}`,
         `${V.akt.fastTrack}: ${B.fastTrack}, ${V.akt.fastTrackWas}. ${V.akt.jahr}: ${B.jahresbetreuung} ${V.akt.jahrWas}.`,
       ],
       unter: V.produkt.bereiche.map((b) => ({ h3: b.titel, text: b.zeile, punkte: b.details })),
@@ -67,7 +66,7 @@ export function startseiteVorab(s: VorabSprache): StartseiteVorab {
       unter: V.blick.punkte.map((p) => ({ h3: p.frage, text: p.antwort })),
       punkte: [
         `${V.buehne.kapitalTitel}: ${B.rahmen}. ${V.buehne.kapitalSatz} ${frei.kurz}: ${eigen.fussnoteRahmen} ${frei.steuer}`,
-        `${st.personTitel}: ${person.name}, ${person.rolle[s]}`,
+        `${eigen.ausDemTeam}: ${person.name}, ${person.rolle[s]}`,
         ...band.filter((z) => z.art !== "presse").map((z) => z.text),
       ],
     },
@@ -80,7 +79,7 @@ export function startseiteVorab(s: VorabSprache): StartseiteVorab {
       h2: kopf(schrittKopf.h2), absaetze: [schrittKopf.lead],
       unter: schritte.map((x) => ({
         h3: `${x.nr}. ${x.titel}`, text: x.satz,
-        punkte: [`${schrittKopf.teile.bedingung}: ${x.bedingung}`, `${schrittKopf.teile.ihrTeil}: ${x.ihrTeil === eigen.ihrTeil.quelle ? eigen.ihrTeil[x.nr] ?? x.ihrTeil : x.ihrTeil}`, `${schrittKopf.teile.ihrErgebnis}: ${x.ihrErgebnis}`],
+        punkte: [`${x.nr <= 2 ? eigen.gutZuWissen : schrittKopf.teile.bedingung}: ${x.bedingung}`, `${schrittKopf.teile.ihrTeil}: ${x.ihrTeil === eigen.ihrTeil.quelle ? eigen.ihrTeil[x.nr] ?? x.ihrTeil : x.ihrTeil}`, `${schrittKopf.teile.ihrErgebnis}: ${x.ihrErgebnis}`],
       })),
     },
     { // Der Honorarrechner
@@ -89,14 +88,14 @@ export function startseiteVorab(s: VorabSprache): StartseiteVorab {
     },
     { h2: kopf(V.garantie.h2), absaetze: [V.garantie.text], punkte: [...V.garantie.mittel, V.garantie.fein] },
     { h2: kopf(t.wissenTitel), punkte: haussatz(GLOBAL_PFLICHTHINWEIS[s]) },
-    { h2: kopf(`${jahr.titel}: ${jahr.preisZeile}`), absaetze: [`${jahr.bandSatz} ${jahr.bandBedingung}`, st.jbLead], punkte: jahr.leistungen },
+    { h2: kopf(`${jahr.titel}: ${jahr.preisZeile}`), absaetze: [`${jahr.bandSatz} ${eigen.jahr.beginn} ${jahr.bandBedingung}`, st.jbLead], punkte: [...jahr.leistungen, `${eigen.jahr.bund[0]}: ${eigen.jahr.bund[1]}`, ...Object.values(eigen.jahr.staaten).map(([tag, was]) => `${tag}: ${was}`)] },
     { // Instagram
       h2: kopf(`${sozial.h2a.trim()} ${sozial.h2b}`), absaetze: [sozial.leadGlobal],
       links: SOZIALE_PROFILE.map((p) => ({ pfad: p.href, text: p.name, zusatz: p.handle })),
     },
     { // Ein Ansprechpartner statt acht Anlaufstellen
       h2: kopf(st.vsH2), punkte: st.sternKnoten.map((k) => `${k.name}: ${k.umfang ?? st.sternLegende[1]}`),
-      absaetze: [`${st.ehrlichTitel}: ${st.ehrlichText}`], links: [{ pfad: st.vergleichPfad, text: st.ehrlichLink }],
+      absaetze: [st.ehrlichText], links: [{ pfad: st.vergleichPfad, text: st.ehrlichLink }],
     },
     { h2: kopf(V.rolle.h2), absaetze: [V.rolle.lead], unter: V.rolle.punkte.map((p) => ({ h3: p.titel, text: p.text })) },
     { h2: kopf(st.bogenH2a, st.bogenH2b), absaetze: [st.bogenLead], unter: st.bogenPunkte.filter((_, i) => i !== 1).map((p) => ({ h3: p.titel, text: p.text })) },

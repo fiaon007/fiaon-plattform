@@ -148,7 +148,7 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
               ) : (
                 // Feine Fassung: ein stiller Verweis statt des vierten blauen Knopfs; was das Blatt darüber schon nennt, steht hier nicht noch einmal.
                 <>
-                  <p className="vk-urkunde-fein" style={stufe(3)}>{W(V.konfig.blatt.endpreise)}</p>
+                  <p className="vk-urkunde-fein" style={stufe(3)}>{W(saetzeVon(V.konfig.blatt.endpreise).slice(1).join(" "))}</p>
                   <button type="button" className="fg-textknopf hsk-verweis" style={stufe(4)} onClick={onKonfigurator}>{eigen.honorarBerechnen}<Pfeil /></button>
                 </>
               )}

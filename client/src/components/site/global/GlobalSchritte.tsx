@@ -77,7 +77,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
   /** Feine Fassung (E-698): Die Akte wächst. Jeder Schritt legt ein Blatt auf den Stapel, die früheren bleiben darunter liegen. */
   const haus = useHaus();
   const eigen = useHausworte(sprache);
-  // So viele gleich lange Wege hat die Bahn. Feine Fassung: je Blatt 30vh, das letzte nur 20vh (startseite-szenen.css rechnet dasselbe).
+  // So viele gleich lange Wege hat die Bahn. Feine Fassung: je Blatt 39vh, das letzte nur 26vh (startseite-szenen.css rechnet dasselbe).
   const teile = haus ? n - 1 / 3 : n;
   const sprung = useRef(0);
   /**
@@ -167,13 +167,13 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
       st5.wecker = 0;
       const offen = st5.soll - st5.liegt;
       if (!offen) return;
-      const warte = (Math.abs(offen) > 2 ? 150 : Math.abs(offen) > 1 ? 210 : 300) - (performance.now() - st5.zuletzt);
+      const warte = (Math.abs(offen) > 2 ? 220 : Math.abs(offen) > 1 ? 300 : 360) - (performance.now() - st5.zuletzt);
       if (warte > 4) { st5.wecker = window.setTimeout(legen, warte); return; }
       st5.liegt += Math.sign(offen);
       st5.zuletzt = performance.now();
       setAktiv(st5.liegt);
       linieZiehen();
-      if (st5.soll !== st5.liegt) st5.wecker = window.setTimeout(legen, 150);
+      if (st5.soll !== st5.liegt) st5.wecker = window.setTimeout(legen, 220);
     };
     const messen = (sofort = false) => {
       bild = 0;
@@ -325,7 +325,8 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
                 </div>
                 <div className="vk-sechs-akte">
                   <dl className="vk-sechs-fest">
-                    <div><dt>{kopf.teile.bedingung}</dt><dd>{W(s.bedingung)}</dd></div>
+                    {/* Bei Gründung und Unterlagen steht hier eine Zusage, sonst eine Bedingung. Die feine Startseite nennt beides beim Namen. */}
+                    <div><dt>{eigen && s.nr <= 2 ? eigen.gutZuWissen : kopf.teile.bedingung}</dt><dd>{W(s.bedingung)}</dd></div>
                     {!haus && <div className="entscheidet"><dt>{kopf.spalten.entscheidet}</dt><dd>{s.entscheidet}</dd></div>}
                   </dl>
                   <button type="button" className="vk-sechs-knopf" aria-expanded={auf} aria-controls={mehrId}

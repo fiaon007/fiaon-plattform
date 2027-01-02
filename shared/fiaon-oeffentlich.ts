@@ -15,7 +15,7 @@ const GLOBAL = new Set<string>([...Object.keys(GLOBAL_EN_PFADE), ...Object.value
 /** Öffentliche Seiten, die in keiner der beiden Adresslisten stehen. */
 const WEITERE = /^\/($|en$|start$|karte-sichern$|antrag(-neu)?$|login$|passwort-vergessen$|abo-kuendigen$|agb(\/|$)|termin(\/|$)|justin$|ratgeber(\/|$)|zahlung\/|business\/(start$|lp\/|wissen(\/|$))|en\/business\/(start$|knowledge(\/|$)))/;
 /** Anmeldungen und persönliche Links im gemeinsamen Eingang (styles/eingang.css): eigener Grund, eigene Schrift, kein Hintergrundfilm. */
-const EINGANG = /^\/(app\/login|nummer-aktualisieren|(zugang|unterlagen|abmelden)\/[^/]+|datenraum\/(zugang|raum)|business\/(login|passwort-vergessen|zugang|konto)|en\/business\/(login|forgot-password|access|account))$/;
+const EINGANG = /^\/(app\/login|nummer-aktualisieren|(zugang|unterlagen|abmelden|app\/unterschrift|mitarbeiter\/abschluss)\/[^/]+|datenraum\/(zugang|raum)|business\/(login|passwort-vergessen|zugang|konto)|en\/business\/(login|forgot-password|access|account))$/;
 /** Das Kundenportal von FIAON Global mit jeder Auftragsnummer (styles/global-buero.css): dasselbe. */
 const PORTAL = /^\/(en\/)?business\/auftrag(\/|$)/;
 

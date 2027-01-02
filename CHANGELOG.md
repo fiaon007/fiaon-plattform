@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-699 (Teil 12): Unterschreiben fühlt sich an wie auf Papier, und die Vollmacht druckt sauber
+- **Warum:** Auf den Seiten zum Unterschreiben stand das Schreiben in einer Karte in einer Karte, die Linie war ein dicker Strich, und beim Drehen des Telefons war die Unterschrift weg. Im gedruckten PDF der Vollmacht rutschte die Unterschrift in die Fußzeile von Seite 1, Name und Datum standen allein auf Seite 2.
+- **Vollmacht und Antrag (`/app/unterschrift/…`):** Das Schreiben liegt als weißes Blatt auf der Seite, so wie es später gedruckt wird. Darunter unterschreibt der Kunde auf einer Linie. Schnell gezogen wird die Tinte dünner, langsam gezogen breiter, mit einem Stift zählt der Druck. Beim Drehen des Telefons bleibt die Unterschrift in derselben Größe stehen. Nach dem Absenden zieht sie sich noch einmal über die Linie.
+- **Klare Schritte:** Bei mehreren Anfragen hintereinander stand auf einer Seite „Schritt 2 von 4“ und darunter „Schritt 4 von 4“. Es gibt jetzt eine Zählung. Aus „Ihr Antrag: Antrag auf …“ wurde „Ihr Antrag auf …“.
+- **Abschluss für Mitarbeiter (`/mitarbeiter/abschluss/…`):** derselbe Rahmen, dieselbe Linie. Daten und offene Provisionen stehen vor dem Schreiben, die Unterschrift kann man zeichnen oder tippen.
+- **PDF:** Letzter Absatz, Gruß, Unterschrift, Name und Datum bleiben immer zusammen auf einer Seite. Am Text der Schreiben und an ihrem Fingerabdruck ändert sich nichts.
+- **Schneller:** Beide Seiten holen keine Schriften von Google und keinen verdeckten Hintergrundfilm mehr.
+- **Gleich geblieben:** jeder Satz der Schreiben, die Häkchen und Zustimmungen, die Vorgabe beim Umfang der Vollmacht, Gültigkeit und Einmaligkeit der Links und alles, was der Server dabei speichert.
+- **Wo:** `pages/app/Unterschrift.tsx`, `pages/mitarbeiter-abschluss.tsx`, neu `components/zugang/UnterschriftFeld.tsx`, `styles/unterschrift.css`, `lib/vorgangsarten.ts`; `server/lib/fiaon-schreiben.ts` (nur Druckregeln), `shared/fiaon-oeffentlich.ts`. Das alte Stilblatt `mitarbeiter-abschluss.css` ist weg.
+- **Abnahme:** Mit eigenem Server und Testdatenbank wirklich unterschrieben: Vollmacht und Antrag, eine Kette mit zwei Auskünften, derselbe Link noch einmal, ein abgelaufener Link, der Abschluss gezeichnet und getippt. Neun Schreiben als PDF gedruckt und Seite für Seite angesehen. 14 Zustände in vier Bildschirmgrößen nachgemessen: nichts ragt heraus, keine Schrift unter 13 Pixel, Kontrast mindestens 5,1. Prüfstände Schreiben, Räume, Schriften, Vorladen, ältere iPhones, Wortwand grün.
+
 ## 02.01.2027 — E-699 (Teil 11): Unterlagen hochladen, Abmelden, Passwort festlegen und sechs Seiten aus unseren E-Mails im gemeinsamen Rahmen
 - **Warum:** Wer in einer E-Mail auf einen Link tippte, landete auf sehr verschiedenen Seiten: graue Kästchen mit der Schrift des Geräts, Karten in Karten, eine Seite duzte den Kunden. Sechs dieser Seiten zeichnet der Server selbst, jede hatte ihr eigenes kleines Aussehen.
 - **Unterlagen hochladen (`/unterlagen/…`):** Jede Unterlage ist eine Zeile mit ihrem Stand: liegt vor, fehlt noch, wird geprüft, bitte ergänzen. Fotos zeigen ein kleines Vorschaubild, am Rechner kann man Dateien hineinziehen, beim Senden läuft ein echter Fortschritt mit. Der Knopf zum Hochladen bleibt am Telefon in Reichweite. Was schon vorliegt, drängt sich nicht mehr vor.

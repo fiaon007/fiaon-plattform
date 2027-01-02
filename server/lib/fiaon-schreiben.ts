@@ -590,6 +590,16 @@ export function unterschriftEinsetzen(html: string, unterschriftBlock: string): 
 }
 
 /**
+ * E-699 (02.01.2027): Letzter Absatz, Gruß, Unterschrift, Name und Datum bleiben auf EINER Seite. Vorher rutschte die Unterschrift
+ * einer Vollmacht mit allen sieben Zeilen in die Fußzeile, und die Linie mit Namen und Datum stand allein auf Seite 2.
+ * Nur Druckregeln: Der Text des Schreibens und sein Fingerabdruck (doc_hash) ändern sich nicht.
+ */
+const UNTERSCHRIFT_BLEIBT_BEISAMMEN = `
+  .unterschrift { break-inside: avoid; break-after: avoid; }
+  p:has(+ .unterschrift), p:has(+ p + .unterschrift) { break-inside: avoid; break-after: avoid; }
+`;
+
+/**
  * PDF über renderDocumentPdf — liefert immer ein PDF (Playwright, sonst pdfkit).
  * Die Markenzeile im Kopf ist standardmäßig die des Übermittlers; für die
  * Vollmacht (an FIAON gerichtet) und die Boten-Nachfrage übergibt der Aufrufer
@@ -601,6 +611,7 @@ export async function schreibenAlsPdf(html: string, titel: string, fusszeile: st
     bodyHtml: html,
     markenzeile: markenzeile || markenzeileFuer("p_konto"),
     fusszeile,
+    zusatzCss: UNTERSCHRIFT_BLEIBT_BEISAMMEN,
   });
 }
 

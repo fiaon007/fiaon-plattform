@@ -63,12 +63,16 @@ const HANDLER_ERSETZT: Record<string, Record<string, string>> = {
   "client/src/pages/zugang-uebergabe.tsx": { setFrage: "setGeaendert" },
   // 02.01.2027 (Teil 9): Im Portal wählt man die Datei (setDatei) und die Art (setArt), der Knopf schickt sie ab (onClick={hochladen}).
   "client/src/pages/business-auftrag.tsx": { waehleDatei: "setDatei", hochladen: "hochladen" },
+  // 02.01.2027 (Teil 12): Das Unterschriftsfeld ist ein eigener Baustein; „Löschen“ heißt dort leeren, die Seite bekommt die Striche statt des Bildes.
+  "client/src/pages/app/Unterschrift.tsx": { aufziehen: "leeren" },
+  "client/src/pages/mitarbeiter-abschluss.tsx": { setUnterschriftPng: "setSpur" },
 };
 // Ansichten, deren Bedienung in eine bestehende Datei umgezogen ist (E-699 Teil 9: „Mein Auftrag“ ist nur noch die Tür, bedient wird im Portal).
 const UMGEZOGEN_NACH: Record<string, string[]> = {
   "client/src/pages/business-auftrag.tsx": ["client/src/pages/global-portal.tsx"],
   // E-699 Teil 10: zahlung.tsx ist nur noch der Ablauf; gemeldet und kopiert wird in den Körpern.
   "client/src/pages/zahlung.tsx": ["ZahlungFirma", "ZahlungPrivat", "Zettel", "Stand"].map((n) => `client/src/components/zahlung/${n}.tsx`),
+  "client/src/pages/app/Unterschrift.tsx": ["client/src/components/zugang/UnterschriftFeld.tsx"],
 };
 // Felder, die zweimal dastanden und jetzt ein Baustein mit zwei Aufrufen sind (E-699 Teil 7: das E-Mail-Feld der Anmeldung und von „Passwort vergessen“).
 const FELDER_ZUSAMMENGELEGT: Record<string, { baustein: RegExp; aufrufe: number }> = {

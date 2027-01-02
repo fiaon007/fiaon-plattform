@@ -84,6 +84,25 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-699 Teil 12 (02.01.2027): Vollmacht und Antrag unterschreiben im gemeinsamen Rahmen. Texte, Häkchen und Links sind gleich geblieben.
+    id: "2027-01-02-e699-unterschrift",
+    date: "2027-01-02",
+    category: "Verbessert",
+    title: "Kunden unterschreiben jetzt wie auf Papier",
+    summary:
+      "Die Seite, auf der Kunden ihre Vollmacht und ihren Antrag unterschreiben, sieht neu aus. Links, die schon verschickt sind, gelten weiter.",
+    changes: [
+      "Der Kunde sieht das ganze Schreiben als Blatt und unterschreibt darunter mit dem Finger, einem Stift oder der Maus.",
+      "Er sieht immer, bei welchem Schritt er ist, zum Beispiel „Schritt 1 von 2“: zuerst die Vollmacht, danach der Antrag.",
+      "Im PDF der Vollmacht stehen Unterschrift, Name und Datum jetzt immer zusammen auf einer Seite.",
+    ],
+    howto: [
+      "Ein Kunde kommt nicht weiter? Der Knopf wird erst blau, wenn er unterschrieben und das Häkchen „gelesen“ gesetzt hat. Was noch fehlt, steht direkt unter dem Knopf.",
+      "Verschrieben? Rechts unter der Fläche steht „Löschen“, dann beginnt er neu.",
+      "Steht dort „Dieser Link ist abgelaufen“, findet der Kunde in seinem Bereich unter „Vorgänge“ einen neuen.",
+    ],
+  },
+  {
     // E-699 Teil 11 (02.01.2027): Upload-Seite, Abmelden, Passwort und die kleinen Server-Seiten im gemeinsamen Rahmen. Abläufe und Links sind gleich geblieben.
     id: "2027-01-02-e699-kleine-seiten",
     date: "2027-01-02",

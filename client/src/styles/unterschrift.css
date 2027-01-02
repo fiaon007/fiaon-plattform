@@ -1,0 +1,95 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   LESEN UND UNTERSCHREIBEN (E-699, 02.01.2027): /app/unterschrift/:token und /mitarbeiter/abschluss/:token
+   im Rahmen „Eingang“ (styles/eingang.css). Oben das Schreiben als Blatt Papier, darunter das Feld für die Unterschrift.
+   Das Schreiben kommt fertig vom Server, mit eigenen Größen für den Druck. Am Bildschirm gilt das Maß der Website.
+   ═══════════════════════════════════════════════════════════════════════════ */
+#eingang#eingang:where(.unr.breit) :where(.ein-bild img) { object-position: 50% 46%; }
+#eingang#eingang :where(.unr-an) { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 10px; font: var(--f-6); color: var(--e-leise); }
+/* Ein Aktenzeichen oder eine Adresse rückt ganz in die nächste Zeile, statt am Bindestrich zu brechen. */
+#eingang#eingang :where(.unr-an > span, .unr-ganz) { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+#eingang#eingang :where(.unr .ein-meldung) { margin-top: 24px; }
+#eingang#eingang :where(.unr .ein-form .ein-meldung) { margin-top: 0; }
+#eingang#eingang :where(.unr-satz) { margin-top: 12px; font: var(--f-6); color: var(--e-text); }
+
+/* ── 1 Das Blatt ──────────────────────────────────────────────────────────── */
+#eingang#eingang :where(.unr-blatt) { position: relative; margin: 32px -12px 0; padding: 28px 22px 32px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px rgb(18 40 74 / .08), 0 2px 4px rgb(18 40 74 / .05), 0 24px 48px -20px rgb(18 40 74 / .22); font: var(--f-6); color: #26324a; overflow-wrap: break-word; hyphens: manual; }
+/* Darunter liegt die nächste Seite, einen Hauch versetzt: ein Blatt, kein Kasten. */
+#eingang#eingang :where(.unr-blatt)::before { content: ""; position: absolute; z-index: -1; inset: 10px 8px -7px; border-radius: 4px; background: #fbfcff; box-shadow: 0 0 0 1px rgb(18 40 74 / .07), 0 10px 20px -12px rgb(18 40 74 / .2); }
+#eingang#eingang :where(.unr-blatt h1, .unr-blatt h2, .unr-blatt h3) { margin: 24px 0 8px; font: 400 1.125rem/1.35 var(--e-schrift); letter-spacing: -.008em; text-wrap: balance; color: var(--e-tinte); }
+#eingang#eingang :where(.unr-blatt h1, .unr-blatt h2) { font: var(--f-3); letter-spacing: -.008em; }
+#eingang#eingang :where(.unr-blatt h3) { font-size: 1rem; font-weight: 500; }
+#eingang#eingang :where(.unr-blatt p) { margin: 0 0 12px; font: inherit; }
+#eingang#eingang :where(.unr-blatt ul) { margin: 0 0 12px; padding: 0; list-style: none; }
+#eingang#eingang :where(.unr-blatt ul li) { position: relative; margin: 6px 0; padding-left: 18px; }
+#eingang#eingang :where(.unr-blatt ul li)::before { content: ""; position: absolute; left: 0; top: .78em; width: 8px; height: 1px; background: var(--e-linie-fest); }
+#eingang#eingang :where(.unr-blatt ol) { margin: 0 0 12px; padding-left: 22px; list-style: decimal; }
+#eingang#eingang :where(.unr-blatt hr) { margin: 20px 0; border: 0; border-top: 1px solid var(--e-linie); }
+#eingang#eingang :where(.unr-blatt table) { width: 100%; border-collapse: collapse; }
+#eingang#eingang :where(.unr-blatt td, .unr-blatt th) { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--e-linie); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+#eingang#eingang :where(.unr-blatt td:last-child, .unr-blatt th:last-child) { padding-right: 0; }
+#eingang#eingang :where(.unr-blatt .kopf td) { border: 0; }
+#eingang#eingang :where(.unr-blatt img) { max-width: 100%; height: auto; }
+#eingang#eingang :where(.unr-blatt .muted, .unr-blatt .meta, .unr-blatt small, .unr-blatt .fuss) { font: var(--f-7); color: var(--e-leise); }
+#eingang#eingang :where(.unr-blatt .hash) { font: 400 .8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+#eingang#eingang :where(.unr-blatt .unterschrift-platz) { display: none; }
+#eingang#eingang :where(.unr-blatt .sig-grid) { display: grid; gap: 28px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--e-linie); }
+#eingang#eingang :where(.unr-blatt .sig-line) { padding: 8px 0; border-bottom: 1px solid var(--e-linie); overflow-wrap: anywhere; }
+#eingang#eingang :where(.unr-blatt > :last-child, .unr-blatt .brief > :last-child) { margin-bottom: 0; }
+/* Angaben für den Druck (Punkt, fett, Farbe) stehen im Schreiben selbst; nur am Bildschirm gilt unser Maß. */
+#eingang .unr-blatt [style*="font-weight:700"] { font-weight: 500 !important; color: var(--e-tinte); }
+#eingang .unr-blatt [style*="font-size:9"], #eingang .unr-blatt [style*="font-size:8"] { font-size: .8125rem !important; line-height: 1.55; color: var(--e-leise) !important; }
+#eingang .unr-blatt .sig-line[style] { max-width: none !important; }
+
+/* Solange es lädt, liegt schon ein leeres Blatt da. */
+#eingang#eingang :where(.unr-blatt.leer) { display: grid; gap: 14px; align-content: start; min-height: 420px; }
+#eingang#eingang :where(.unr-blatt.leer i) { height: 10px; border-radius: 5px; background: #e9eff9; animation: unr-puls 1.5s ease-in-out infinite alternate; }
+#eingang#eingang :where(.unr-blatt.leer i:nth-child(1)) { width: 34%; margin-bottom: 20px; }
+#eingang#eingang :where(.unr-blatt.leer i:nth-child(4)) { width: 78%; margin-bottom: 20px; }
+#eingang#eingang :where(.unr-blatt.leer i:last-child) { width: 56%; }
+
+/* ── 2 Umfang: je Zeile ein Haken ─────────────────────────────────────────── */
+#eingang#eingang :where(.unr-umfang) { margin-top: 16px; border-top: 1px solid var(--e-linie); }
+#eingang#eingang :where(.unr-umfang .ein-haken) { padding: 14px 0; border-bottom: 1px solid var(--e-linie); }
+#eingang#eingang :where(.unr-umfang + p) { margin-top: 12px; }
+#eingang#eingang :where(.unr .ein-haken > span) { font: var(--f-5); text-wrap: pretty; color: var(--e-tinte); }
+#eingang#eingang :where(.unr .ein-haken input:disabled) { opacity: .6; cursor: default; }
+
+/* ── 3 Das Feld für die Unterschrift ──────────────────────────────────────── */
+#eingang#eingang :where(.unr-feld) { display: grid; gap: 7px; min-width: 0; }
+#eingang#eingang :where(.unr-feld > span) { font: var(--f-6); color: var(--e-tinte); }
+#eingang#eingang :where(.unr-flaeche) { position: relative; height: 184px; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--e-linie-fest); transition: box-shadow .16s; }
+#eingang#eingang :where(.unr-flaeche[data-aktiv]) { box-shadow: inset 0 0 0 2px var(--e-blau); }
+#eingang#eingang :where(.unr-flaeche canvas) { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#eingang#eingang :where(.unr-linie) { position: absolute; left: 24px; right: 24px; bottom: 46px; height: 1px; background: var(--e-linie-fest); transform-origin: 0 50%; transition: background-color .3s; animation: unr-linie .9s .25s var(--e-aus) backwards; }
+#eingang#eingang :where(.unr-flaeche[data-da] .unr-linie) { background: var(--e-linie); }
+#eingang#eingang :where(.unr-hinweis) { position: absolute; left: 24px; right: 24px; bottom: 14px; font: var(--f-7); color: var(--e-leise); transition: opacity .2s; }
+#eingang#eingang :where(.unr-flaeche[data-da] .unr-hinweis) { opacity: 0; }
+#eingang#eingang :where(.unr-zeile) { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: -4px; font: var(--f-7); color: var(--e-leise); }
+#eingang#eingang :where(.unr-fehlt) { margin-top: -8px; font: var(--f-7); text-wrap: pretty; color: var(--e-leise); }
+
+/* Zeichnen oder Namen tippen: ein Umschalter, zwei gleich breite Hälften */
+#eingang#eingang :where(.unr-wahl) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: #dfe8f7; }
+#eingang#eingang :where(.unr-wahl button) { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 999px; background: none; font: var(--f-6); color: var(--e-text); cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s; }
+#eingang#eingang :where(.unr-wahl button[aria-pressed="true"]) { background: #fff; box-shadow: 0 1px 2px rgb(18 40 74 / .14), 0 4px 12px -4px rgb(18 40 74 / .18); color: var(--e-tinte); }
+#eingang#eingang :where(.unr-getippt) { display: grid; align-content: end; height: 184px; padding: 0 24px 14px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--e-linie-fest); }
+#eingang#eingang :where(.unr-getippt b) { padding-bottom: 6px; border-bottom: 1px solid var(--e-linie-fest); font: 400 2.25rem/1.2 "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--e-tinte); }
+#eingang#eingang :where(.unr-getippt small) { margin-top: 8px; font: var(--f-7); color: var(--e-leise); }
+
+/* ── 4 Danach: die Unterschrift noch einmal ───────────────────────────────── */
+#eingang#eingang :where(.unr-spur) { width: fit-content; min-width: 240px; max-width: 100%; margin-top: 32px; }
+#eingang#eingang :where(.unr-spur canvas) { display: block; max-width: 100%; height: auto; }
+#eingang#eingang :where(.unr-spur figcaption) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--e-linie-fest); font: var(--f-7); color: var(--e-leise); }
+#eingang#eingang :where(.unr-spur figcaption span:first-child) { color: var(--e-tinte); }
+
+@media (min-width: 601px) {
+  #eingang#eingang :where(.unr-blatt) { margin-inline: 0; padding: 44px 48px 48px; }
+  #eingang#eingang :where(.unr-blatt)::before { inset: 12px 12px -9px; }
+  #eingang#eingang :where(.unr-blatt .sig-grid) { grid-template-columns: 1fr 1fr; gap: 32px; }
+  #eingang#eingang :where(.unr-form) { max-width: 560px; }
+}
+@media (min-width: 1181px) { #eingang#eingang :where(.unr-blatt) { padding: 56px 64px 60px; font: var(--f-5); } }
+
+@keyframes unr-linie { from { transform: scaleX(0); } }
+@keyframes unr-puls { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { #eingang#eingang :where(.unr-linie, .unr-blatt.leer i) { animation: none; } }
+@media print { #eingang#eingang :where(.unr-blatt) { margin: 0; padding: 0; box-shadow: none; } #eingang#eingang :where(.unr-blatt)::before { display: none; } }

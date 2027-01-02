@@ -22,16 +22,17 @@
 // bevor sie den Knopf freigibt; die eigentliche Prüfung wiederholt der Server.
 //
 // ── UNTERSCHRIFT ──────────────────────────────────────────────────────────
-// Dieselbe Leinwand wie beim Vertrag zum Eintritt (components/agent/
-// SignaturPad.tsx), Finger oder Maus. Wer nicht zeichnen kann oder will,
-// tippt seinen Namen — der Server hält beides als Empfangsbestätigung fest.
+// Dasselbe Feld wie bei Vollmacht und Antrag (components/zugang/
+// UnterschriftFeld.tsx), Finger, Stift oder Maus. Wer nicht zeichnen kann oder
+// will, tippt seinen Namen — der Server hält beides als Empfangsbestätigung fest.
+//
+// E-699 (02.01.2027): im gemeinsamen Rahmen „Eingang“, das Schreiben liegt als Blatt da. Abläufe, Felder und die Zustimmung wie vorher.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRoute } from "wouter";
-import SignaturePad from "@/components/agent/SignaturPad";
-import "@/styles/agent-anmeldung.css";
-import "@/styles/mitarbeiter-abschluss.css";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import Eingang from "@/components/zugang/Eingang";
+import UnterschriftFeld, { type Spur } from "@/components/zugang/UnterschriftFeld";
+import { feinstrich } from "@/lib/feinstrich";
 
 interface Lage {
   vorname: string;
@@ -98,15 +99,13 @@ export default function MitarbeiterAbschlussPage() {
 
   // Formular — Haken stehen alle hier oben, vor dem ersten `return`.
   const [modus, setModus] = useState<"drawn" | "typed">("drawn");
-  const [unterschriftPng, setUnterschriftPng] = useState<string | null>(null);
+  const [spur, setSpur] = useState<Spur | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [bestaetigt, setBestaetigt] = useState(false);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const [mail, setMail] = useState<MailErgebnis | null>(null);
-
-  useEffect(() => { document.title = "Abschluss · FIAON Mitarbeiterbereich"; }, []);
 
   const laden = useCallback(async () => {
     setLaedt(true);
@@ -126,11 +125,13 @@ export default function MitarbeiterAbschlussPage() {
 
   const nameOk = name.trim().length >= 3;
   const emailOk = EMAIL_OK.test(email.trim());
-  const unterschriftOk = modus === "typed" || !!unterschriftPng;
+  const unterschriftOk = modus === "typed" || !!spur;
   const bereit = !!lage && !lage.unterschrieben && nameOk && emailOk && unterschriftOk && bestaetigt && !sendet;
 
   const unterschreiben = async () => {
     if (!bereit) return;
+    const png = modus === "drawn" ? spur?.png() ?? null : null;
+    if (modus === "drawn" && !png) { setFehler("Bitte zeichne deine Unterschrift oder wechsle auf „Name tippen“."); return; }
     setSendet(true);
     setFehler(null);
     const res = await fetch(`/api/fiaon/abschluss/${encodeURIComponent(token)}`, {
@@ -140,7 +141,7 @@ export default function MitarbeiterAbschlussPage() {
       body: JSON.stringify({
         signatureName: name.trim(),
         signatureMode: modus,
-        signaturePng: modus === "drawn" ? unterschriftPng : null,
+        signaturePng: png,
         email: email.trim(),
         confirm: true,
       }),
@@ -165,31 +166,24 @@ export default function MitarbeiterAbschlussPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const buehne = (inhalt: React.ReactNode) => (
-    <div className="aa">
-      <div className="aa-bild" aria-hidden="true"><img src="/office/flur.jpg" alt="" decoding="async" /><div className="aa-schleier" /></div>
-      <header className="aa-kopf"><a href="/" className="aa-wort"><FiaonWortmarke /></a><span className="aa-marke">Mitarbeiterbereich</span></header>
-      {inhalt}
-    </div>
-  );
+  const rahmen = (inhalt: ReactNode, bild = "mappe") => <Eingang breit titel="Abschluss · FIAON Mitarbeiterbereich" heim="/" bild={bild} klasse="unr">{inhalt}</Eingang>;
 
-  if (laedt) {
-    return buehne(
-      <section className="ma-mitte">
-        <span className="aa-pille">Abschluss deiner Zeit bei FIAON</span>
-        <h1>Einen <span className="aa-verlauf">Moment.</span></h1>
-        <p>Deine Unterlagen werden geladen.</p>
-      </section>,
+  if (laedt && !lage) {
+    return rahmen(
+      <div key="laedt">
+        <h1 role="status">Einen Moment, deine Unterlagen werden geladen</h1>
+        <div className="unr-blatt leer" aria-hidden="true">{Array.from({ length: 9 }, (_, n) => <i key={n} />)}</div>
+      </div>,
     );
   }
 
-  if (ladeFehler || !lage) {
-    return buehne(
-      <section className="ma-mitte">
-        <span className="aa-pille">Link nicht gültig</span>
-        <h1>Das hat <span className="aa-verlauf">nicht geklappt.</span></h1>
-        <p>{ladeFehler || fehlerText(undefined, null)}</p>
-      </section>,
+  if (!lage) {
+    return rahmen(
+      <div className="ein-schritt" key="fehler" role="alert">
+        <h1>Das hat nicht geklappt</h1>
+        <p className="ein-lead">{ladeFehler || fehlerText(undefined, null)}</p>
+        <div className="ein-form unr-form"><button type="button" className="ein-knopf zweit" onClick={() => void laden()}>Noch einmal versuchen</button></div>
+      </div>,
     );
   }
 
@@ -207,110 +201,89 @@ export default function MitarbeiterAbschlussPage() {
         ? "Es waren keine Provisionen mehr offen — die Abrechnung ist damit vollständig."
         : `Zurzeit sind keine Provisionen offen. Was bis ${datum(lage.schlussabrechnungAm)} noch bestätigt wird, zahlen wir an diesem Tag aus.`;
 
-  return buehne(
-    <main className="ma-buehne">
-      <section className="ma-kopf">
-        <span className="aa-pille">Abschluss deiner Zeit bei FIAON</span>
-        <h1>Deine Kündigung, {lage.vorname || lage.name} — <span className="aa-verlauf">sauber abgeschlossen.</span></h1>
-        <p>Lies das Schreiben, bestätige den Erhalt mit deiner Unterschrift und gib die E-Mail-Adresse an, an die die unterschriebene Ausfertigung gehen soll.</p>
-      </section>
+  const fehlt = !unterschriftOk ? "Bitte zeichne deine Unterschrift oder wechsle auf „Name tippen“."
+    : !nameOk ? "Bitte trage deinen vollständigen Namen ein."
+    : !emailOk ? "Bitte trage eine gültige E-Mail-Adresse ein."
+    : !bestaetigt ? "Bitte bestätige den Erhalt mit dem Kästchen." : "";
 
-      <div className="ma-kacheln">
-        <div className="ma-kachel">
-          <small>Kündigung ausgesprochen</small>
-          <b>{datum(lage.ausgesprochenAm)}</b>
-        </div>
-        <div className="ma-kachel">
-          <small>Vertragsende</small>
-          <b>{datum(lage.wirksamAm)}</b>
-          <span>freigestellt ab {datum(lage.freigestelltAb)}</span>
-        </div>
-        <div className="ma-kachel">
-          <small>Offene Provisionen</small>
-          <b>{eur(lage.provisionenOffenCents)}</b>
-          <span>{lage.provisionenAnzahl} {lage.provisionenAnzahl === 1 ? "Buchung" : "Buchungen"}</span>
-        </div>
-        <div className="ma-kachel breit">
-          <small>Auszahlung</small>
-          {lage.unterschrieben && lage.schlussabrechnungAm
-            ? <b>{datum(lage.schlussabrechnungAm)}</b>
-            : <b className="klein">{lage.schlussabrechnungText}</b>}
-          <span>{lage.ibanMaskiert ? `auf IBAN ${lage.ibanMaskiert}` : "IBAN noch nicht hinterlegt — bitte an Florentine oder Daniel"}</span>
-        </div>
-      </div>
-
-      {lage.unterschrieben && (
-        <section className="ma-fertig" aria-live="polite">
-          <h2>Unterschrieben am {datum(lage.unterschriebenAm, true)} von {lage.unterschriftName || lage.name}</h2>
+  return rahmen(
+    <div className="ein-schritt" key={lage.unterschrieben ? "fertig" : "offen"}>
+      {lage.unterschrieben ? (
+        <div role="status">
+          <h1>Der Erhalt ist bestätigt</h1>
+          <p className="ein-lead">Unterschrieben am {datum(lage.unterschriebenAm, true)} von {lage.unterschriftName || lage.name}.</p>
           {mailVersandt
-            ? <p>Ausfertigung an {mailAn} gesendet.</p>
-            : <p className="warnung">Die Mail konnte nicht gesendet werden{mailGrund ? ` (${mailGrund})` : ""} — du kannst die PDF hier herunterladen; wir schicken sie dir zusätzlich nach.</p>}
-          {lage.pdfUrl && <a className="aa-knopf" href={lage.pdfUrl} target="_blank" rel="noopener noreferrer">PDF herunterladen</a>}
-          <p>{provisionenSatz}</p>
-        </section>
+            ? <p className="ein-meldung gut">Ausfertigung an <span className="unr-ganz">{mailAn}</span> gesendet.</p>
+            : <p className="ein-meldung fehler">Die Mail konnte nicht gesendet werden{mailGrund ? ` (${mailGrund})` : ""} – du kannst die PDF hier herunterladen; wir schicken sie dir zusätzlich nach.</p>}
+          {lage.pdfUrl && <div className="ein-form unr-form"><a className="ein-knopf" href={lage.pdfUrl} target="_blank" rel="noopener noreferrer">PDF herunterladen</a></div>}
+        </div>
+      ) : (
+        <>
+          <h1>Abschluss deiner Zeit bei FIAON</h1>
+          <p className="ein-lead">{lage.vorname || lage.name}, lies das Schreiben, bestätige den Erhalt mit deiner Unterschrift und gib die E-Mail-Adresse an, an die die unterschriebene Ausfertigung gehen soll.</p>
+        </>
       )}
 
-      <article className="ma-papier">
-        <div className="ma-papier-band"><b><FiaonWortmarke hoehe={15} /></b><span>Kündigungsschreiben · {datum(lage.ausgesprochenAm)}</span></div>
-        {/* Server-gerendert und vertrauenswürdig — enthält keine Eingaben Dritter. */}
-        <div className="ma-dokument" dangerouslySetInnerHTML={{ __html: lage.dokumentHtml || "" }} />
-      </article>
+      <dl className="ein-angaben">
+        <div><dt>Kündigung ausgesprochen</dt><dd>{datum(lage.ausgesprochenAm)}</dd></div>
+        <div><dt>Freigestellt ab</dt><dd>{datum(lage.freigestelltAb)}</dd></div>
+        <div><dt>Vertragsende</dt><dd>{datum(lage.wirksamAm)}</dd></div>
+        <div><dt>Offene Provisionen ({lage.provisionenAnzahl} {lage.provisionenAnzahl === 1 ? "Buchung" : "Buchungen"})</dt><dd>{eur(lage.provisionenOffenCents)}</dd></div>
+      </dl>
+      <p className="unr-satz">{feinstrich(lage.unterschrieben ? provisionenSatz : `Die Auszahlung folgt ${lage.schlussabrechnungText}.${lage.ibanMaskiert ? ` Sie geht auf die IBAN ${lage.ibanMaskiert}.` : ""}`)}</p>
+      {!lage.ibanMaskiert && <p className="ein-meldung">IBAN noch nicht hinterlegt – bitte an Florentine oder Daniel.</p>}
+
+      {/* Server-gerendert und vertrauenswürdig — enthält keine Eingaben Dritter. */}
+      <article className="unr-blatt" aria-label={`Kündigungsschreiben vom ${datum(lage.ausgesprochenAm)}`} dangerouslySetInnerHTML={{ __html: lage.dokumentHtml || "" }} />
 
       {!lage.unterschrieben && (
-        <section className="ma-unterschrift">
+        <>
           <h2>Erhalt bestätigen</h2>
           <p>Mit deiner Unterschrift bestätigst du, dass du dieses Schreiben erhalten hast. Die unterschriebene Ausfertigung bekommst du als PDF an die Adresse unten.</p>
 
-          <div className="ma-modi" role="group" aria-label="Art der Unterschrift">
-            <button type="button" className={`ma-modus${modus === "drawn" ? " an" : ""}`} onClick={() => setModus("drawn")}>Unterschrift zeichnen</button>
-            <button type="button" className={`ma-modus${modus === "typed" ? " an" : ""}`} onClick={() => setModus("typed")}>Name tippen</button>
+          <div className="ein-form unr-form">
+            <div className="unr-wahl" role="group" aria-label="Art der Unterschrift">
+              <button type="button" aria-pressed={modus === "drawn"} onClick={() => setModus("drawn")}>Unterschrift zeichnen</button>
+              <button type="button" aria-pressed={modus === "typed"} onClick={() => { setModus("typed"); setSpur(null); }}>Name tippen</button>
+            </div>
+
+            {modus === "drawn"
+              ? <UnterschriftFeld name="Unterschrift" hinweis="Hier unterschreiben" leer="Die Fläche ist noch leer." gesetzt="Deine Unterschrift ist gesetzt." gesperrt={sendet} onAenderung={setSpur} />
+              : (
+                <div className="unr-getippt">
+                  <b>{name.trim() || "Dein Name"}</b>
+                  <small>Der getippte Name gilt als Empfangsbestätigung.</small>
+                </div>
+              )}
+
+            <label className="ein-feld">
+              <span>Vollständiger Name</span>
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Vor- und Nachname" />
+              {!nameOk && name.length > 0 && <small>Mindestens drei Zeichen.</small>}
+            </label>
+
+            <label className="ein-feld">
+              <span>Ausfertigung senden an</span>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="deine@adresse.de" />
+              <small>{emailOk || email.length === 0 ? "Deine private Adresse ist hier richtig – der FIAON-Zugang endet." : "Bitte eine gültige E-Mail-Adresse."}</small>
+            </label>
+
+            <label className="ein-haken">
+              <input type="checkbox" checked={bestaetigt} onChange={(e) => setBestaetigt(e.target.checked)} />
+              <span>Ich bestätige den Erhalt dieser Kündigung und habe die Schlussabrechnung zur Kenntnis genommen.</span>
+            </label>
+
+            {fehler && <p className="ein-meldung fehler" role="alert">{fehler}</p>}
+            <button type="button" className="ein-knopf" disabled={!bereit} onClick={() => void unterschreiben()}>
+              {sendet ? "Wird gespeichert …" : "Kündigung unterschreiben und Ausfertigung senden"}
+            </button>
+            {!bereit && !sendet && <p className="unr-fehlt">{fehlt}</p>}
           </div>
-
-          {modus === "drawn"
-            // Eine Leinwand ohne Maße (Seite noch nicht gezeichnet) liefert „data:," —
-            // das ist keine Unterschrift und darf den Knopf nicht freigeben.
-            ? <SignaturePad onChange={(d) => setUnterschriftPng(d && d.startsWith("data:image/png") ? d : null)} />
-            : (
-              <div className="ma-getippt">
-                <span>{name.trim() || "Dein Name"}</span>
-                <small>Der getippte Name gilt als Empfangsbestätigung.</small>
-              </div>
-            )}
-
-          <label className="ma-feld">
-            <span>Vollständiger Name</span>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Vor- und Nachname" />
-            {!nameOk && name.length > 0 && <small>Mindestens drei Zeichen.</small>}
-          </label>
-
-          <label className="ma-feld">
-            <span>Ausfertigung senden an</span>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="deine@adresse.de" />
-            <small>{emailOk || email.length === 0 ? "Deine private Adresse ist hier richtig — der FIAON-Zugang endet." : "Bitte eine gültige E-Mail-Adresse."}</small>
-          </label>
-
-          <label className="ma-haken">
-            <input type="checkbox" checked={bestaetigt} onChange={(e) => setBestaetigt(e.target.checked)} />
-            <span>Ich bestätige den Erhalt dieser Kündigung und habe die Schlussabrechnung zur Kenntnis genommen.</span>
-          </label>
-
-          <button type="button" className="ma-senden" disabled={!bereit} onClick={() => void unterschreiben()}>
-            {sendet ? "Wird gespeichert …" : "Kündigung unterschreiben und Ausfertigung senden"}
-          </button>
-          {fehler && <p className="ma-fehler">{fehler}</p>}
-          {!bereit && !sendet && (
-            <p className="ma-hinweis">
-              {!unterschriftOk ? "Bitte zeichne deine Unterschrift oder wechsle auf „Name tippen“."
-                : !nameOk ? "Bitte trage deinen vollständigen Namen ein."
-                : !emailOk ? "Bitte trage eine gültige E-Mail-Adresse ein."
-                : !bestaetigt ? "Bitte bestätige den Erhalt mit dem Kästchen."
-                : ""}
-            </p>
-          )}
-        </section>
+        </>
       )}
 
-      <p className="ma-dank">Danke für deine Zeit bei FIAON. Fragen beantworten Florentine oder Daniel.</p>
-    </main>,
+      <p className="ein-weiter">Danke für deine Zeit bei FIAON. Fragen beantworten Florentine oder Daniel.</p>
+    </div>,
+    lage.unterschrieben ? "siegel" : "mappe",
   );
 }

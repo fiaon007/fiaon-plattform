@@ -1,0 +1,86 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE ANZEIGEN-SEITEN /business/lp/… (E-699, 02.01.2027)
+   Maße, Farben und Knöpfe kommen aus unterseiten-haus.css (id="blatt"). Hier steht nur der Aufbau dieser Seiten: schlanker Kopf, Auftakt mit
+   drei Angaben, offene Abschnitte an Haarlinien, ein dunkles Schlussband, kurzer Fuß. Zuerst das Telefon, dann die Breite.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* Kopf: die Linie der Website, darin Marke und die eine Handlung */
+#blatt#blatt :where(.lp-kopf) { position: sticky; top: 0; z-index: 60; margin: 0; padding: 0; border-bottom: 1px solid var(--g-linie); background: rgb(246 250 255 / .96); }
+#blatt#blatt :where(.lp-kopf-innen) { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; max-width: calc(1200px + 2 * var(--g-rand)); min-height: 56px; margin: 0 auto; padding: 0 var(--g-rand); border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.lp-marke) { display: inline-flex; align-items: center; min-height: 44px; }
+#blatt#blatt :where(.lp-knopf) { min-height: 40px; padding: 0 18px; }
+
+/* Auftakt */
+#blatt#blatt :where(.lp-held) { padding: 56px 0 48px; }
+#blatt#blatt :where(.lp-held-raster) { display: grid; gap: 40px; }
+#blatt#blatt :where(.lp-held h1) { margin: 0; font: var(--f-1); letter-spacing: -.022em; text-wrap: balance; color: var(--g-tinte); }
+#blatt#blatt :where(.lp-vorspann) { margin: 20px 0 0; max-width: 36rem; font: var(--f-vor); letter-spacing: -.004em; text-wrap: pretty; color: var(--g-text); }
+#blatt#blatt :where(.lp-held .fg-knoepfe) { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+#blatt#blatt :where(.lp-blick) { margin: 0; border-top: 1px solid var(--g-linie-stark); }
+#blatt#blatt :where(.lp-blick > div) { padding: 14px 0 16px; border-bottom: 1px solid var(--g-linie); }
+#blatt#blatt :where(.lp-blick dt) { font: var(--f-7); color: var(--g-leise); }
+#blatt#blatt :where(.lp-blick dd) { margin: 2px 0 0; font: var(--f-5); color: var(--g-tinte); text-wrap: pretty; }
+
+/* Abschnitte */
+#blatt#blatt :where(.lp-sek) { padding: 0 0 56px; opacity: 1; transform: none; }
+#blatt#blatt :where(.lp-sek-raster) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 32px; }
+#blatt#blatt :where(.lp-sek-raster)::before { content: ""; position: absolute; left: var(--g-rand); right: var(--g-rand); top: 0; height: 1px; background: var(--g-linie-stark); transform: none; animation: none; }
+#blatt#blatt :where(.lp-sek-raster) { position: relative; }
+#blatt#blatt :where(.lp-sek-raster > h2) { margin: 0; max-width: 18ch; font: var(--f-2); letter-spacing: -.018em; text-wrap: balance; color: var(--g-tinte); }
+#blatt#blatt :where(.lp-sek#gespraech) { scroll-margin-top: 72px; }
+#blatt#blatt :where(.lp-sek .fd-gespraech-karte) { margin-top: 0; }
+#blatt#blatt :where(.lp-liste, .lp-schritte, .lp-wissen ol) { margin: 0; padding: 0; list-style: none; }
+#blatt#blatt :where(.lp-liste li) { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--g-linie); font: var(--f-4); letter-spacing: -.004em; color: var(--g-tinte); text-wrap: pretty; }
+#blatt#blatt :where(.lp-liste li:first-child, .lp-schritte li:first-child) { padding-top: 0; }
+#blatt#blatt :where(.lp-schritte li) { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; margin: 0; padding: 22px 0; border-bottom: 1px solid var(--g-linie); }
+#blatt#blatt :where(.lp-schritte .nr) { font: 200 1.75rem/1 var(--h-schrift); font-variant-numeric: lining-nums; color: var(--g-leise); }
+#blatt#blatt :where(.lp-schritte h3) { margin: 0; font: var(--f-4); letter-spacing: -.004em; color: var(--g-tinte); }
+#blatt#blatt :where(.lp-schritte p) { margin: 6px 0 0; max-width: 40rem; font: var(--f-5); color: var(--g-text); }
+#blatt#blatt :where(.lp-satz) { margin: 0; max-width: 34rem; font: var(--f-3); letter-spacing: -.008em; text-wrap: pretty; color: var(--g-tinte); }
+#blatt#blatt :where(.lp-klein) { margin: 16px 0 0; max-width: 40rem; font: var(--f-6); color: var(--g-text); }
+#blatt#blatt :where(.lp-mehr a) { color: var(--g-handlung); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+#blatt#blatt :where(.lp-wissen) { margin: 32px 0 0; padding: 0; border: 0; }
+#blatt#blatt :where(.lp-wissen h3) { margin: 0; font: var(--f-4); color: var(--g-tinte); }
+#blatt#blatt :where(.lp-wissen ol) { display: block; margin-top: 8px; counter-reset: none; }
+#blatt#blatt :where(.lp-wissen li) { display: block; max-width: 40rem; margin: 0; padding: 12px 0; border-top: 1px solid var(--g-linie); font: var(--f-6); color: var(--g-text); }
+#blatt#blatt :where(.lp-wissen li)::before { display: none; }
+
+/* Schluss: die eine dunkle Fläche */
+#blatt#blatt :where(.lp-schluss) { margin: 24px 0 0; padding: 72px 0; background: linear-gradient(180deg, #0c1f3d, #0a1830); }
+#blatt#blatt :where(.lp-schluss h2) { margin: 0; max-width: 22ch; font: var(--f-2); letter-spacing: -.018em; text-wrap: balance; color: #f4f7ff; }
+#blatt#blatt :where(.lp-schluss .fg-knoepfe) { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+#blatt#blatt :where(.lp-schluss .fg-knopf) { background: #fff; color: #0c1a2e; }
+#blatt#blatt :where(.lp-schluss .fg-knopf.hell) { background: none; color: #f4f7ff; box-shadow: inset 0 0 0 1px rgb(244 247 255 / .36); }
+@media (hover: hover) and (pointer: fine) {
+  #blatt#blatt :where(.lp-schluss .fg-knopf):hover { background: #e6efff; }
+  #blatt#blatt :where(.lp-schluss .fg-knopf.hell):hover { background: rgb(244 247 255 / .1); box-shadow: inset 0 0 0 1px rgb(244 247 255 / .6); }
+}
+
+/* Fuß */
+#blatt#blatt :where(.lp-fuss) { margin: 0; padding: 32px 0 calc(40px + env(safe-area-inset-bottom)); border: 0; background: #0a1830; }
+#blatt#blatt :where(.lp-fuss-innen) { display: grid; gap: 20px; font: var(--f-7); color: #a3b6d6; }
+#blatt#blatt :where(.lp-fuss-innen)::before { content: ""; height: 1px; margin-bottom: 8px; background: rgb(163 182 214 / .24); }
+#blatt#blatt :where(.lp-fuss-firma) { display: grid; gap: 8px; max-width: 46rem; }
+#blatt#blatt :where(.lp-fuss-firma p) { margin: 0; font: var(--f-7); color: #a3b6d6; }
+#blatt#blatt :where(.lp-fuss-links) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+#blatt#blatt :where(.lp-fuss a) { display: inline-flex; align-items: center; min-height: 44px; font: var(--f-6); color: #c6d3ea; }
+#blatt#blatt :where(.lp-fuss a):hover { color: #fff; }
+
+@media (min-width: 761px) {
+  #blatt#blatt :where(.lp-held) { padding: 104px 0 72px; }
+  #blatt#blatt :where(.lp-sek) { padding-bottom: 88px; }
+  #blatt#blatt :where(.lp-sek-raster) { padding-top: 48px; }
+  #blatt#blatt :where(.lp-schritte li) { grid-template-columns: 56px minmax(0, 1fr); padding: 26px 0; }
+  #blatt#blatt :where(.lp-schluss) { padding: 104px 0; }
+  #blatt#blatt :where(.lp-fuss-links) { display: flex; flex-wrap: wrap; gap: 0 24px; }
+}
+@media (min-width: 1101px) {
+  #blatt#blatt :where(.lp-held-raster) { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: calc(24px + 100% / 12); align-items: end; }
+  #blatt#blatt :where(.lp-sek-raster) { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: calc(24px + 100% / 12); align-items: start; }
+  #blatt#blatt :where(.lp-sek#gespraech .lp-sek-raster) { grid-template-columns: minmax(0, 1fr); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #blatt#blatt :where(.lp-sek-raster > h2, .lp-schluss h2) { animation: bl-hebt linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
+  }
+}
+@media print { #blatt#blatt :where(.lp-kopf) { position: static; } #blatt#blatt :where(.lp-schluss, .lp-held .fg-knoepfe) { display: none; } }

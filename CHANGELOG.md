@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-699 (Teil 4): Anzeigen-Seiten und Rechtsseiten von FIAON Global im gemeinsamen Maß
+- **Warum:** Diese sechs Adressen trugen noch das alte Kleid: Glasblasen, Verläufe in der Überschrift, gesperrte Großbuchstaben, Kasten in Kasten.
+- **Was:** Die vier Anzeigen-Seiten `/business/lp/…` stehen offen an Haarlinien, links die Überschrift, rechts der Inhalt, im ersten Bild die drei Angaben Vertragspartner, Honorar, Zahlung. „Ihr Vertrag im Überblick“ zeigt links, was der Vertrag ist, und rechts Ziffer für Ziffer. Die Widerrufsbelehrung ist ein ruhiger Lesetext, das Formular ein Blatt Papier, das sich sauber drucken lässt.
+- **Gleich geblieben:** Rechtstexte Zeichen für Zeichen, alle Beträge, Hinweise, Wege und die Messung der Klicks.
+- **Wo:** `global-lp.tsx`, `global-recht.tsx`, neu `styles/global-lp.css`, `styles/global-recht.css`.
+
 ## 02.01.2027 — E-699/E-700: Die Website lädt schneller, ein ruhiges Cookie-Fenster, keine Google-Schriften mehr
 - **Ausfall:** Am Handy (langsames Netz) stand der Inhalt erst nach 5,3 bis 7,1 Sekunden. Jede Seite wartete auf Schriften von Google, die sie nicht zeigte, lud das Dreifache an Skript, einen verdeckten Hintergrundfilm und holte ihre eigenen Teile erst danach, eines nach dem anderen. Dazu hielt React jede fertige Seite beim ersten Öffnen eine halbe Sekunde zurück. Das Cookie-Fenster verdeckte am Handy die halbe Seite.
 - **Ursache:** `index.css` holte vier Google-Schriften per `@import`; Login, Rechtstexte, Zahlung und die Suchmaschinen-Tabelle aller Seiten steckten im Haupt-Skript; `FiaonRaum` lief auch auf öffentlichen Seiten; `React.lazy` zeigt beim ersten Aufruf immer erst den Platzhalter.

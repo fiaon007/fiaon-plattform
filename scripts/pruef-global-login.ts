@@ -337,7 +337,7 @@ abschnitt("9 · Weiterleitung nur innerhalb der Business-Welt");
 // ═══ CLIENT: Code-Felder ═════════════════════════════════════════════════════
 abschnitt("Client: sechs Felder, Einfügen, Auto-Ausfüllen, Haken oben");
 {
-  const seite = lies("client/src/pages/business-konto.tsx");
+  const seite = lies("client/src/pages/business-konto.tsx") + lies("client/src/components/zugang/CodeFelder.tsx");   // die sechs Felder teilt sich die Anmeldung mit der Übergabe eines Zugangs
   ok(/autoComplete=\{i === 0 \? "one-time-code" : "off"\}/.test(seite) && /inputMode="numeric"/.test(seite) && /onPaste=/.test(seite), "Code: one-time-code, Ziffernblock, Einfügen");
   ok(/felder\.current\[0\]\?\.focus\(\)/.test(seite), "Code: Fokus auf dem ersten Feld");
   ok(/history\.replaceState\(window\.history\.state, "", window\.location\.pathname\)/.test(seite), "Einladungslink verschwindet sofort aus der Adresszeile");

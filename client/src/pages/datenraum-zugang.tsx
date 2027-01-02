@@ -4,7 +4,7 @@
 // Justin: „Wenn er eintritt, muss er alle Infos für die NDA angeben, dann diese direkt unterzeichnen und dann
 // soll er direkt Zugriff haben."
 //
-//   Eintritt   persönlicher Link (#c=<Code>) oder Code eintippen — als Sperrbildschirm im Glas
+//   Eintritt   persönlicher Link (#c=<Code>) oder Code eintippen
 //   Schritt 1  Angaben für die Vereinbarung (vorbefüllt, änderbar; eine neue E-Mail bestätigt ein Code)
 //   Schritt 2  Vereinbarung lesen (auch als Entwurf im PDF) → „gelesen und einverstanden“
 //   Schritt 3  zeichnen (Finger/Maus) + vollen Namen tippen → „Jetzt verbindlich unterzeichnen“
@@ -20,9 +20,12 @@
 // Nachbesserung (Gutachten 09.11.2026): Nach Schritt 1 übernimmt die Seite die GESPEICHERTEN Angaben (vorher prüfte
 // die Unterschrift gegen den alten Namen und hing fest); die Schrittleiste ist kurz; die Nummern der Unterlagen sind
 // ihre eigenen (00, 01 …), nicht die Position.
+//
+// Gestaltung (E-699): der gemeinsame Eingang. Beim Eintritt steht das Archiv groß daneben, ab Schritt 1 tritt es zurück und das Blatt
+// bekommt den Platz. Stil: styles/eingang.css, nur das Besondere hier steht in styles/datenraum-gast.css.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import Eingang from "@/components/zugang/Eingang";
 import Raumtour from "@/components/datenraum/Raumtour";
 import {
   DR_ANREDEN, DR_FELD_TEXT, DR_GAST_LEER, DR_LAENDER, DR_ZUSTIMMUNG, drAnredeKurz, drFesteLeerzeichen, drFettStuecke, drNamePasst,
@@ -52,7 +55,7 @@ async function ruf(pfad: string, koerper?: unknown): Promise<Antwort> {
     });
     return { status: r.status, j: await r.json().catch(() => null) };
   } catch {
-    return { status: 0, j: { ok: false, error: "Keine Verbindung — bitte prüfen Sie Ihre Internetverbindung." } };
+    return { status: 0, j: { ok: false, error: "Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung." } };
   }
 }
 const zeitText = (iso: string | null | undefined) => {
@@ -61,6 +64,7 @@ const zeitText = (iso: string | null | undefined) => {
   return `${d.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" })} um ${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" })} Uhr`;
 };
 const groesse = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toLocaleString("de-DE", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const RECHT = [["/impressum", "Impressum"], ["/datenschutz#datenraum", "Datenschutz"]] as const;
 const zweistellig = (n: number) => String(n).padStart(2, "0");
 
 /** Hat der Gast in dieser Sitzung des Browsers die Ordner statt der Tour gewählt? */
@@ -86,10 +90,9 @@ export default function DatenraumZugang() {
   const [meldung, setMeldung] = useState<{ art: "gut" | "schlecht" | "info"; text: string } | null>(null);
   const [gelesen, setGelesen] = useState(false);
   const [frisch, setFrisch] = useState(false);
-  const oben = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    document.title = "Datenraum — FIAON";
+    document.title = "Datenraum · FIAON";
     let m = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
     if (!m) { m = document.createElement("meta"); m.name = "robots"; document.head.appendChild(m); }
     m.content = "noindex,nofollow";
@@ -100,7 +103,7 @@ export default function DatenraumZugang() {
 
   const zeigen = useCallback((a: Ansicht) => {
     setAnsicht(a);
-    window.setTimeout(() => oben.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+    window.scrollTo(0, 0);
   }, []);
 
   const ndaHolen = useCallback(async (): Promise<boolean> => {
@@ -160,32 +163,22 @@ export default function DatenraumZugang() {
   }
 
   return (
-    <div className={`drg${sperre ? " drg-sperre" : ""}`} data-fiaon="datenraum-gast" ref={oben}>
-      <header className="drg-kopf">
-        <div className="drg-kopf-innen">
-          <span className="drg-kopf-marke"><FiaonWortmarke hoehe="21px" farbe="#fff" /><span>Datenraum</span></span>
-          <span className="drg-kopf-rechts"><Schloss />Vertraulich</span>
-        </div>
-      </header>
-      <main className="drg-blatt">
+    <Eingang breit={!sperre} bild="archiv" sicher="Vertraulich · FIAON LTD, 128 City Road, London EC1V 2NX" recht={RECHT}
+      rechts={stand ? <button type="button" onClick={abmelden}>Abmelden</button> : undefined}>
+      <div data-fiaon="datenraum-gast">
         {schritt > 0 && !ergaenzung && (
-          <div className="drg-schritte-rahmen">
-            <p className="drg-schritt-zahl">Schritt {schritt} von 3</p>
-            <ol className="drg-schritte" aria-label="Fortschritt">
-              {["Angaben", "Lesen", "Unterzeichnen"].map((t, i) => (
-                <li key={t} className={i + 1 < schritt ? "fertig" : i + 1 === schritt ? "aktiv" : ""} aria-current={i + 1 === schritt ? "step" : undefined}>
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ol className="drg-schritte" aria-label={`Schritt ${schritt} von 3`}>
+            {["Angaben", "Lesen", "Unterzeichnen"].map((t, i) => (
+              <li key={t} className={i + 1 <= schritt ? "da" : ""} aria-current={i + 1 === schritt ? "step" : undefined}>{t}</li>
+            ))}
+          </ol>
         )}
-        {meldung && <p className={`drg-meldung ${meldung.art === "info" ? "" : meldung.art}`} role={meldung.art === "schlecht" ? "alert" : "status"}>{meldung.text}</p>}
+        {meldung && <p className={`ein-meldung drg-oben ${meldung.art === "schlecht" ? "fehler" : meldung.art}`} role={meldung.art === "schlecht" ? "alert" : "status"}>{meldung.text}</p>}
 
-        {ansicht === "laedt" && <div className="drg-laedt" role="status">Ihr Zugang wird geprüft …</div>}
+        {ansicht === "laedt" && <h1 role="status">Einen Moment …</h1>}
         {ansicht === "code" && <CodeEingabe weiter={async (s) => { setMeldung(null); await uebernehmen(s); }} fehler={(t) => setMeldung({ art: "schlecht", text: t })} />}
         {ansicht === "angaben" && stand?.gast && (
-          <Angaben gast={stand.gast} raumTitel={stand.raum?.titel ?? ""} projekte={stand.projekte ?? []}
+          <Angaben gast={stand.gast} projekte={stand.projekte ?? []}
             fertig={(n, gast) => {
               // Die gespeicherten Angaben übernehmen — Vertrag, Zusammenfassung und Namensprüfung lesen alle dieselbe Quelle.
               setStand((s) => (s ? { ...s, gast: gast ?? s.gast, schritt: "vereinbarung" } : s));
@@ -195,41 +188,38 @@ export default function DatenraumZugang() {
             abgelaufen={abgelaufen} />
         )}
         {ansicht === "vereinbarung" && nda && (
-          <section>
-            <p className="drg-auge">{ergaenzung ? "Ergänzte Vereinbarung" : "Vertraulichkeit"}</p>
-            <h1>{ergaenzung ? "Ihre Vereinbarung wird ergänzt." : "Bitte lesen Sie die Vereinbarung."}</h1>
-            <p className="drg-lead">{ergaenzung
-              ? "Ein Thema ist hinzugekommen oder genauer beschrieben. Die Vereinbarung nennt jetzt alle Themen des Datenraums — mit Ihrer Unterschrift öffnen sich die Unterlagen dazu."
+          <section className="ein-schritt" key="vereinbarung">
+            <h1>{ergaenzung ? "Ihre Vereinbarung wird ergänzt" : "Bitte lesen Sie die Vereinbarung"}</h1>
+            <p className="ein-lead">{ergaenzung
+              ? "Ein Thema ist hinzugekommen oder genauer beschrieben. Die Vereinbarung nennt jetzt alle Themen des Datenraums. Mit Ihrer Unterschrift öffnen sich die Unterlagen dazu."
               : "Ihre Angaben stehen als Partei 3 darin, die Themen des Datenraums in § 1. Danach unterzeichnen Sie im nächsten Schritt."}</p>
-            <p className="drg-fein"><a href={`${API}/nda-entwurf.pdf`} target="_blank" rel="noopener" data-fiaon="dr-entwurf">Als PDF ansehen</a> — zum Gegenlesen, zum Beispiel durch Ihren Anwalt (Entwurf, nicht unterzeichnet).</p>
+            <p className="drg-wege"><a href={`${API}/nda-entwurf.pdf`} target="_blank" rel="noopener" data-fiaon="dr-entwurf">Entwurf als PDF ansehen</a><span>Zum Gegenlesen, zum Beispiel durch Ihren Anwalt. Noch nicht unterzeichnet.</span></p>
             <Vereinbarung bloecke={nda.bloecke} />
-            <label className={`drg-haken${gelesen ? " an" : ""}`}>
-              <input type="checkbox" checked={gelesen} onChange={(e) => setGelesen(e.target.checked)} data-fiaon="nda-gelesen" />
-              <span>{DR_ZUSTIMMUNG}</span>
-            </label>
-            <div className="drg-knoepfe">
-              <button type="button" className="drg-knopf breit" disabled={!gelesen} onClick={() => { setMeldung(null); zeigen("unterschrift"); }}>Weiter zur Unterschrift</button>
-              {!ergaenzung && !stand?.gast?.fest && <button type="button" className="drg-link" onClick={() => zeigen("angaben")}>Angaben ändern</button>}
+            <div className="ein-form">
+              <label className="ein-haken">
+                <input type="checkbox" checked={gelesen} onChange={(e) => setGelesen(e.target.checked)} data-fiaon="nda-gelesen" />
+                <span><b>{DR_ZUSTIMMUNG}</b></span>
+              </label>
+              <div className="drg-knoepfe">
+                <button type="button" className="ein-knopf" disabled={!gelesen} onClick={() => { setMeldung(null); zeigen("unterschrift"); }}>Weiter zur Unterschrift</button>
+                {!ergaenzung && !stand?.gast?.fest && <button type="button" className="ein-text" onClick={() => zeigen("angaben")}>Angaben ändern</button>}
+              </div>
             </div>
           </section>
         )}
         {ansicht === "unterschrift" && nda && stand?.gast && (
           <Unterschrift nda={nda} gelesen={gelesen}
             zurueck={() => zeigen("vereinbarung")}
-            fertig={(s) => { setMeldung({ art: "gut", text: "Vereinbarung unterzeichnet — Ihr Datenraum ist freigeschaltet. Eine Kopie kommt per E-Mail." }); setStand(s); setFrisch(true); ordnerMerken(false); zeigen("tour"); }}
+            fertig={(s) => { setMeldung({ art: "gut", text: "Die Vereinbarung ist unterzeichnet, Ihr Datenraum ist freigeschaltet. Eine Kopie kommt per E-Mail." }); setStand(s); setFrisch(true); ordnerMerken(false); zeigen("tour"); }}
             geaendert={async (t) => { setMeldung({ art: "info", text: t }); if (await ndaHolen()) { setGelesen(false); zeigen("vereinbarung"); } }}
             abgelaufen={abgelaufen} />
         )}
         {ansicht === "raum" && stand && (
-          <Raum stand={stand} abmelden={abmelden} tour={() => { ordnerMerken(false); setMeldung(null); zeigen("tour"); }}
+          <Raum stand={stand} tour={() => { ordnerMerken(false); setMeldung(null); zeigen("tour"); }}
             nachtrag={async () => { setMeldung(null); if (await ndaHolen()) { setGelesen(false); zeigen("vereinbarung"); } }} />
         )}
-      </main>
-      <footer className="drg-fuss">
-        <span>FIAON LTD · 128 City Road, London EC1V 2NX</span>
-        <span><a href="/impressum">Impressum</a> · <a href="/datenschutz#datenraum">Datenschutz</a></span>
-      </footer>
-    </div>
+      </div>
+    </Eingang>
   );
 }
 
@@ -246,27 +236,25 @@ function CodeEingabe({ weiter, fehler }: { weiter: (s: Stand) => Promise<void>; 
     if (r.j?.ok) await weiter(r.j as Stand); else fehler(r.j?.error || "Der Code ließ sich nicht prüfen.");
   };
   return (
-    <section className="drg-eintritt">
-      <span className="drg-eintritt-schloss" aria-hidden="true"><Schloss /></span>
-      <p className="drg-auge">Persönliche Einladung</p>
-      <h1>Willkommen im Datenraum.</h1>
-      <p className="drg-lead">Bitte geben Sie Ihren Einladungscode ein. Sie finden ihn in Ihrer Einladung.</p>
-      <form className="drg-form" onSubmit={senden}>
-        <label className="drg-feld drg-code">
+    <section>
+      <h1>Willkommen im Datenraum</h1>
+      <p className="ein-lead">Bitte geben Sie Ihren Einladungscode ein. Er steht in Ihrer Einladung.</p>
+      <form className="ein-form" onSubmit={senden}>
+        <label className="ein-feld drg-code">
           <span>Einladungscode</span>
           <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="DR-XXXX-XXXX-XXXX" autoComplete="one-time-code"
             autoCapitalize="characters" autoCorrect="off" spellCheck={false} inputMode="text" maxLength={40} data-fiaon="dr-code" />
         </label>
-        <div className="drg-knoepfe"><button type="submit" className="drg-knopf breit" disabled={laeuft || code.trim().length < 6}>{laeuft ? "Wird geprüft …" : "Eintreten"}</button></div>
-        <p className="drg-fein">Noch keine Einladung? <a href="/datenraum#anfrage">Zugang anfragen</a></p>
+        <button type="submit" className="ein-knopf" disabled={laeuft || code.trim().length < 6}>{laeuft ? "Wird geprüft …" : "Eintreten"}</button>
       </form>
+      <div className="ein-weiter"><p>Noch keine Einladung? <a href="/datenraum#anfrage">Zugang anfragen</a></p></div>
     </section>
   );
 }
 
 // ── Schritt 1: Angaben ─────────────────────────────────────────────────────
-function Angaben({ gast, raumTitel, projekte, fertig, gespeichert, abgelaufen }: {
-  gast: GastStand; raumTitel: string; projekte: Projekt[]; fertig: (n: Nda, gast: GastStand | null) => void; gespeichert: (gast: GastStand | null) => void; abgelaufen: () => void;
+function Angaben({ gast, projekte, fertig, gespeichert, abgelaufen }: {
+  gast: GastStand; projekte: Projekt[]; fertig: (n: Nda, gast: GastStand | null) => void; gespeichert: (gast: GastStand | null) => void; abgelaufen: () => void;
 }) {
   const [w, setW] = useState<DrGastAngaben>(() => ({ ...DR_GAST_LEER, ...gast }));
   const [fehler, setFehler] = useState<Partial<Record<keyof DrGastAngaben, string>>>({});
@@ -288,7 +276,7 @@ function Angaben({ gast, raumTitel, projekte, fertig, gespeichert, abgelaufen }:
     setLaeuft(false);
     if (r.status === 401) return abgelaufen();
     if (r.j?.ok && r.j.nda) return fertig(r.j.nda as Nda, (r.j.gast as GastStand) ?? null);
-    if (r.j?.ok) { gespeichert((r.j.gast as GastStand) ?? null); setSatz({ art: "info", text: r.j.hinweis || "Ihre Angaben sind gespeichert. Die Vereinbarung ist gerade nicht verfügbar — bitte versuchen Sie es etwas später noch einmal." }); return; }
+    if (r.j?.ok) { gespeichert((r.j.gast as GastStand) ?? null); setSatz({ art: "info", text: r.j.hinweis || "Ihre Angaben sind gespeichert. Die Vereinbarung ist gerade nicht verfügbar. Bitte versuchen Sie es etwas später noch einmal." }); return; }
     if (r.j?.code === "EMAIL_CODE" || r.j?.code === "EMAIL_CODE_FALSCH") {
       setCodeFeld(true);
       setSatz({ art: r.j.code === "EMAIL_CODE" ? "info" : "schlecht", text: r.j.error });
@@ -297,24 +285,23 @@ function Angaben({ gast, raumTitel, projekte, fertig, gespeichert, abgelaufen }:
     }
     setFehler((r.j?.fehler ?? {}) as Partial<Record<keyof DrGastAngaben, string>>);
     setSatz({ art: "schlecht", text: r.j?.error || "Bitte prüfen Sie Ihre Angaben." });
-    window.setTimeout(() => (document.querySelector(".drg-feld.fehlt input") as HTMLInputElement | null)?.focus(), 30);
+    window.setTimeout(() => (document.querySelector(".ein-feld.fehlt input") as HTMLInputElement | null)?.focus(), 30);
   };
   const feld = (k: keyof DrGastAngaben, klasse: string, opt: { typ?: string; auto?: string; pflicht?: boolean; liste?: string; modus?: React.HTMLAttributes<HTMLInputElement>["inputMode"] } = {}) => (
-    <label className={`drg-feld ${klasse}${fehler[k] ? " fehlt" : ""}`}>
-      <span>{DR_FELD_TEXT[k]}{opt.pflicht === false ? <em> · optional</em> : null}</span>
+    <label className={`ein-feld ${klasse}${fehler[k] ? " fehlt" : ""}`}>
+      <span>{DR_FELD_TEXT[k]}{opt.pflicht === false ? <em>optional</em> : null}</span>
       <input type={opt.typ ?? "text"} value={w[k]} onChange={(e) => setze(k, e.target.value)} autoComplete={opt.auto} list={opt.liste} inputMode={opt.modus}
         aria-invalid={!!fehler[k]} required={opt.pflicht !== false} data-fiaon={`dr-${k}`} />
-      {fehler[k] && <small>{fehler[k]}</small>}
+      {fehler[k] && <small role="alert">{fehler[k]}</small>}
     </label>
   );
   return (
-    <section>
-      <p className="drg-auge">{raumTitel || "Datenraum"}</p>
-      <h1>Ihre Angaben für die Vereinbarung.</h1>
-      <p className="drg-lead">So stehen Sie in der Vertraulichkeitsvereinbarung. Wir haben vorbereitet, was wir wissen — bitte prüfen und ergänzen.</p>
-      {projekte.length > 0 && <p className="drg-fein">Themen: {projekte.map((p) => `${p.buchstabe} · ${p.titel}`).join(", ")}</p>}
-      <form className="drg-form" onSubmit={senden} noValidate>
-        <div className="drg-feld">
+    <section className="ein-schritt" key="angaben">
+      <h1>Ihre Angaben für die Vereinbarung</h1>
+      <p className="ein-lead">So stehen Sie in der Vertraulichkeitsvereinbarung. Was wir schon wissen, ist eingetragen. Bitte prüfen und ergänzen Sie es.</p>
+      {projekte.length > 0 && <dl className="ein-angaben"><div><dt>Themen</dt><dd>{projekte.map((p) => p.titel).join(", ")}</dd></div></dl>}
+      <form className="ein-form" onSubmit={senden} noValidate>
+        <div className="ein-feld">
           <span>{DR_FELD_TEXT.anrede}</span>
           <div className="drg-wahl" role="group" aria-label="Anrede">
             {DR_ANREDEN.map((a) => <button key={a.text} type="button" aria-pressed={w.anrede === a.wert} onClick={() => setze("anrede", a.wert as DrAnrede)}>{a.text}</button>)}
@@ -326,38 +313,39 @@ function Angaben({ gast, raumTitel, projekte, fertig, gespeichert, abgelaufen }:
           {feld("firma", "drg-s4", { auto: "organization", pflicht: false })}
           {feld("funktion", "drg-s2", { auto: "organization-title", pflicht: false })}
           {feld("strasse", "drg-s6", { auto: "street-address" })}
-          {feld("plz", "drg-s2", { auto: "postal-code" })}
-          {feld("ort", "drg-s2", { auto: "address-level2" })}
+          {feld("plz", "drg-t2 drg-s2", { auto: "postal-code" })}
+          {feld("ort", "drg-t4 drg-s2", { auto: "address-level2" })}
           {feld("land", "drg-s2", { auto: "country-name", liste: "drg-laender" })}
           {feld("email", "drg-s3", { typ: "email", auto: "email", modus: "email" })}
           {feld("telefon", "drg-s3", { typ: "tel", auto: "tel", modus: "tel", pflicht: false })}
           {codeFeld && (
-            <label className={`drg-feld drg-s6${satz?.art === "schlecht" ? " fehlt" : ""}`}>
+            <label className={`ein-feld drg-s6${satz?.art === "schlecht" ? " fehlt" : ""}`}>
               <span>Bestätigungscode aus der E-Mail an {w.email}</span>
               <input value={emailCode} onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
                 placeholder="6 Ziffern" maxLength={6} data-fiaon="dr-email-code" />
-              <span className="drg-fein" style={{ margin: 0 }}>Kein Code angekommen? Feld leer lassen und erneut auf „Weiter“ — dann kommt ein neuer.</span>
+              <span className="ein-hinweis">Kein Code angekommen? Lassen Sie das Feld leer und wählen Sie noch einmal „Weiter“. Dann kommt ein neuer.</span>
             </label>
           )}
-          <label className={`drg-feld drg-s6${fehler.weitergabe ? " fehlt" : ""}`}>
-            <span>{DR_FELD_TEXT.weitergabe}<em> · optional</em></span>
+          <label className={`ein-feld drg-s6${fehler.weitergabe ? " fehlt" : ""}`}>
+            <span>{DR_FELD_TEXT.weitergabe}<em>optional</em></span>
             <input value={w.weitergabe} onChange={(e) => setze("weitergabe", e.target.value)} maxLength={600} data-fiaon="dr-weitergabe" placeholder="leer lassen, wenn niemand" />
-            {fehler.weitergabe && <small>{fehler.weitergabe}</small>}
-            <span className="drg-fein" style={{ margin: 0 }}>Nur ausfüllen, wenn Informationen zu den Themen schon an andere gingen als an Ihre Mitarbeitenden oder Berater. Die Namen stehen dann in Anlage 1 (§ 8).</span>
+            {fehler.weitergabe && <small role="alert">{fehler.weitergabe}</small>}
+            <span className="ein-hinweis">Nur ausfüllen, wenn Informationen zu den Themen schon an andere gingen als an Ihre Mitarbeitenden oder Berater. Die Namen stehen dann in Anlage 1 (§ 8).</span>
           </label>
         </div>
         <datalist id="drg-laender">{DR_LAENDER.map((l) => <option key={l} value={l} />)}</datalist>
-        {satz && <p className={`drg-meldung ${satz.art === "schlecht" ? "schlecht" : ""}`} role={satz.art === "schlecht" ? "alert" : "status"}>{satz.text}</p>}
-        <div className="drg-knoepfe"><button type="submit" className="drg-knopf breit" disabled={laeuft || (codeFeld && emailCode.length > 0 && emailCode.length < 6)} data-fiaon="dr-angaben-weiter">{laeuft ? "Wird gespeichert …" : "Weiter zur Vereinbarung"}</button></div>
-        <p className="drg-fein">Ihre Angaben nutzen wir nur für diese Vereinbarung und den Datenraum — <a href="/datenschutz#datenraum" target="_blank" rel="noopener">Datenschutz</a>.</p>
+        {satz && <p className={`ein-meldung ${satz.art === "schlecht" ? "fehler" : ""}`} role={satz.art === "schlecht" ? "alert" : "status"}>{satz.text}</p>}
+        <div className="drg-knoepfe"><button type="submit" className="ein-knopf" disabled={laeuft || (codeFeld && emailCode.length > 0 && emailCode.length < 6)} data-fiaon="dr-angaben-weiter">{laeuft ? "Wird gespeichert …" : "Weiter zur Vereinbarung"}</button></div>
+        <p className="ein-hinweis">Ihre Angaben nutzen wir nur für diese Vereinbarung und den Datenraum. <a href="/datenschutz#datenraum" target="_blank" rel="noopener">Datenschutz</a></p>
       </form>
     </section>
   );
 }
 
 // ── Die Vereinbarung ───────────────────────────────────────────────────────
+// Nur für die Anzeige: „E-Mail“ trennt sich am Zeilenende nicht (unsichtbarer Verbinder). Den Wortlaut kennt allein der Server.
 function Fett({ text }: { text: string }) {
-  return <>{drFettStuecke(drFesteLeerzeichen(text)).map((s, i) => (s.fett ? <b key={i}>{s.text}</b> : <span key={i}>{s.text}</span>))}</>;
+  return <>{drFettStuecke(drFesteLeerzeichen(text).replace(/E-Mail/g, "E-\u2060Mail")).map((s, i) => (s.fett ? <b key={i}>{s.text}</b> : <span key={i}>{s.text}</span>))}</>;
 }
 function Vereinbarung({ bloecke }: { bloecke: DrNdaBlock[] }) {
   // Aufeinanderfolgende Parteien und Themen stehen je in EINEM Rahmen.
@@ -433,34 +421,33 @@ function Unterschrift({ nda, gelesen, zurueck, fertig, geaendert, abgelaufen }: 
     setSatz(r.j?.error || "Die Unterschrift ließ sich nicht speichern. Bitte versuchen Sie es noch einmal.");
   };
   return (
-    <section>
-      <p className="drg-auge">Unterzeichnen</p>
-      <h1>Ihre Unterschrift.</h1>
-      <p className="drg-lead">Zeichnen Sie im Feld und tragen Sie Ihren vollen Namen ein. Danach ist Ihr Datenraum sofort geöffnet.</p>
-      <dl className="drg-zusammen">
+    <section className="ein-schritt" key="unterschrift">
+      <h1>Ihre Unterschrift</h1>
+      <p className="ein-lead">Zeichnen Sie im Feld und tragen Sie Ihren vollen Namen ein. Danach ist Ihr Datenraum sofort geöffnet.</p>
+      <dl className="ein-angaben">
         <div><dt>Partei 3</dt><dd>{partei3?.name ?? ""}</dd></div>
-        <div><dt>Themen</dt><dd>{themen.map((t) => `${t.bu} · ${t.titel}`).join(", ")}</dd></div>
+        <div><dt>Themen</dt><dd>{themen.map((t) => t.titel).join(", ")}</dd></div>
         <div><dt>Fassung</dt><dd>{nda.fassung}</dd></div>
       </dl>
-      <div className="drg-form">
-        <div className="drg-feld">
-          <span>Unterschrift (mit dem Finger oder der Maus)</span>
+      <div className="ein-form">
+        <div className="ein-feld">
+          <span>Unterschrift, mit dem Finger oder der Maus</span>
           <Zeichenfeld melden={setPng} gesperrt={laeuft} />
         </div>
-        <label className={`drg-feld${name && !namePasst ? " fehlt" : ""}`}>
+        <label className={`ein-feld${name && !namePasst ? " fehlt" : ""}`}>
           <span>Ihr voller Name</span>
           <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={soll} maxLength={160} disabled={laeuft} data-fiaon="dr-name" />
           {name && !namePasst && <small>Bitte genau so eintragen, wie Sie in der Vereinbarung stehen: {soll}.</small>}
         </label>
-        <p className="drg-hinweis">Sie unterzeichnen mit einer einfachen elektronischen Unterschrift. Gespeichert werden Ihre Zeichnung, Ihr Name, Zeitpunkt, IP-Adresse und Browser sowie der Wortlaut mit seiner Prüfsumme. Die FIAON-Seite nimmt die Vereinbarung mit der Freischaltung des Datenraums an.</p>
-        {satz && <p className="drg-meldung schlecht" role="alert">{satz}</p>}
+        <p className="ein-hinweis">Sie unterzeichnen mit einer einfachen elektronischen Unterschrift. Gespeichert werden Ihre Zeichnung, Ihr Name, Zeitpunkt, IP-Adresse und Browser sowie der Wortlaut mit seiner Prüfsumme. Die FIAON-Seite nimmt die Vereinbarung mit der Freischaltung des Datenraums an.</p>
+        {satz && <p className="ein-meldung fehler" role="alert">{satz}</p>}
         <div className="drg-knoepfe">
-          <button type="button" className="drg-knopf breit" disabled={!png || !namePasst || !gelesen || laeuft} onClick={() => void unterzeichnen()} data-fiaon="dr-unterzeichnen">
+          <button type="button" className="ein-knopf" disabled={!png || !namePasst || !gelesen || laeuft} onClick={() => void unterzeichnen()} data-fiaon="dr-unterzeichnen">
             {laeuft ? "Wird unterzeichnet …" : "Jetzt verbindlich unterzeichnen"}
           </button>
-          <button type="button" className="drg-link" onClick={zurueck} disabled={laeuft}>Zurück zur Vereinbarung</button>
+          <button type="button" className="ein-text" onClick={zurueck} disabled={laeuft}>Zurück zur Vereinbarung</button>
         </div>
-        {(!png || !namePasst) && <p className="drg-fein">{!png ? "Es fehlt noch Ihre Zeichnung." : "Es fehlt noch Ihr voller Name."}</p>}
+        {(!png || !namePasst) && <p className="ein-hinweis">{!png ? "Es fehlt noch Ihre Zeichnung." : "Es fehlt noch Ihr voller Name."}</p>}
       </div>
     </section>
   );
@@ -559,56 +546,55 @@ function Zeichenfeld({ melden, gesperrt }: { melden: (png: string | null) => voi
         <canvas ref={cv} onPointerDown={runter} onPointerMove={ziehen} onPointerUp={hoch} onPointerCancel={hoch} onPointerLeave={hoch}
           role="img" aria-label="Unterschriftsfeld" data-fiaon="dr-zeichenfeld" />
         <span className="linie" aria-hidden="true" />
-        <span className="x" aria-hidden="true">×</span>
         {!tinte && <span className="platz" aria-hidden="true">Hier unterschreiben</span>}
       </div>
       <div className="drg-pad-fuss">
-        <span className="drg-fein" style={{ margin: 0 }}>{tinte ? " " : "Mit dem Finger oder der Maus."}</span>
-        <button type="button" className="drg-link" onClick={leeren} disabled={gesperrt || !tinte}>Neu zeichnen</button>
+        <button type="button" className="ein-text" onClick={leeren} disabled={gesperrt || !tinte}>Neu zeichnen</button>
       </div>
     </>
   );
 }
 
 // ── Der Raum ───────────────────────────────────────────────────────────────
-function Raum({ stand, abmelden, nachtrag, tour }: { stand: Stand; abmelden: () => void; nachtrag: () => void; tour: () => void }) {
+function Raum({ stand, nachtrag, tour }: { stand: Stand; nachtrag: () => void; tour: () => void }) {
   const [zu, setZu] = useState<Record<string, boolean>>({});
   const g = stand.gast;
   const projekte = stand.projekte ?? [];
   const offen = projekte.filter((p) => p.abgedeckt);
   return (
-    <section data-fiaon="dr-raum">
-      <p className="drg-auge">{stand.raum?.titel || "Datenraum"}</p>
-      <h1>{g ? `Willkommen, ${drAnredeKurz(g)}.` : "Willkommen."}</h1>
-      <div className="drg-status">
-        <span className="gruen"><Haken />Vereinbarung unterzeichnet{stand.nda ? ` am ${zeitText(stand.nda.unterzeichnetAm)}` : ""}</span>
-        <a href={`${API}/nda.pdf`} target="_blank" rel="noopener">Ihr Exemplar (PDF)</a>
-      </div>
-      <p className="drg-fein">Alle Unterlagen sind vertraulich; jede PDF-Seite trägt Ihren Namen und eine Vorgangsnummer. Jeder Abruf wird protokolliert.</p>
+    <section data-fiaon="dr-raum" className="ein-schritt" key="raum">
+      <h1>{g ? `Willkommen, ${drAnredeKurz(g).replace(" ", "\u00a0")}` : "Willkommen"}</h1>
+      <p className="ein-lead">Alle Unterlagen sind vertraulich. Jede PDF-Seite trägt Ihren Namen und eine Vorgangsnummer, jeder Abruf wird protokolliert.</p>
+      <dl className="ein-angaben">
+        {stand.raum?.titel && <div><dt>Datenraum</dt><dd>{stand.raum.titel}</dd></div>}
+        {stand.nda && <div><dt>Vereinbarung unterzeichnet</dt><dd>{zeitText(stand.nda.unterzeichnetAm)}</dd></div>}
+        <div><dt>Ihr Exemplar</dt><dd><a href={`${API}/nda.pdf`} target="_blank" rel="noopener">Als PDF ansehen</a></dd></div>
+      </dl>
       {offen.length > 0 && (
-        <div className="drt-einstieg" data-fiaon="dr-tour-starten">
-          <p>Geführter Rundgang<small>Raum für Raum durch die Projekte — mit Kennzahlen und Unterlagen.</small></p>
-          <button type="button" className="drg-knopf klein" onClick={tour}>Rundgang starten</button>
+        <div className="drg-knoepfe drg-rundgang" data-fiaon="dr-tour-starten">
+          <button type="button" className="ein-knopf" onClick={tour}>Rundgang starten</button>
+          <p>Raum für Raum durch die Projekte, mit Kennzahlen und Unterlagen</p>
         </div>
       )}
       {stand.nachtrag && (
-        <div className="drg-nachtrag">
+        <div className="ein-meldung drg-nachtrag">
           <p>Zu einem weiteren oder genauer beschriebenen Thema liegen Unterlagen bereit. Dafür ergänzen wir Ihre Vereinbarung.</p>
-          <button type="button" className="drg-knopf klein" onClick={nachtrag}>Ergänzte Vereinbarung ansehen</button>
+          <button type="button" className="ein-text" onClick={nachtrag}>Ergänzte Vereinbarung ansehen</button>
         </div>
       )}
-      {offen.length === 0 && <p className="drg-meldung">Die Unterlagen werden gerade eingestellt. Bitte schauen Sie etwas später wieder vorbei.</p>}
+      {offen.length === 0 && <p className="ein-meldung drg-nachtrag">Die Unterlagen werden gerade eingestellt. Bitte schauen Sie etwas später wieder vorbei.</p>}
       {offen.map((p) => {
         const auf = !zu[p.buchstabe];
         // Die eigenen Nummern der Unterlagen (00, 01 …) — die Projektübersicht verweist darauf. Nur ohne Nummern zählt die Position.
         const mitNummer = p.dokumente.some((d) => d.nr > 0);
         return (
           <section key={p.buchstabe} className="drg-ordner" data-fiaon="dr-ordner">
-            <button type="button" className="drg-ordner-kopf" aria-expanded={auf} onClick={() => setZu((z) => ({ ...z, [p.buchstabe]: auf }))}>
-              <span className="bu" aria-hidden="true">{p.buchstabe}</span>
-              <span><b>{p.titel}</b>{p.beschreibung ? <small>{p.beschreibung}</small> : null}</span>
-              <span className="zahl">{p.dokumente.length} {p.dokumente.length === 1 ? "Unterlage" : "Unterlagen"}<Pfeil /></span>
-            </button>
+            <h2>
+              <button type="button" aria-expanded={auf} onClick={() => setZu((z) => ({ ...z, [p.buchstabe]: auf }))}>
+                <span>{p.titel}{p.beschreibung ? <small>{p.beschreibung}</small> : null}</span>
+                <span className="zahl">{p.dokumente.length} {p.dokumente.length === 1 ? "Unterlage" : "Unterlagen"}<Pfeil /></span>
+              </button>
+            </h2>
             {auf && (p.dokumente.length === 0 ? <p className="drg-leer">Zu diesem Thema folgen die Unterlagen in Kürze.</p> : (
               <ol>
                 {p.dokumente.map((d, i) => (
@@ -617,11 +603,11 @@ function Raum({ stand, abmelden, nachtrag, tour }: { stand: Stand; abmelden: () 
                     <div>
                       <b>{d.titel}</b>
                       {d.beschreibung && <p>{d.beschreibung}</p>}
-                      <div className="meta">{[d.typ, d.seiten ? `${d.seiten} ${d.seiten === 1 ? "Seite" : "Seiten"}` : "", groesse(d.groesse)].filter(Boolean).join(" · ")}</div>
+                      <p className="meta">{[d.typ, d.seiten ? `${d.seiten} ${d.seiten === 1 ? "Seite" : "Seiten"}` : "", groesse(d.groesse)].filter(Boolean).join(" · ")}</p>
                     </div>
                     <div className="wege">
-                      {d.ansehen && <a className="drg-knopf klein still" href={`${API}/dokument/${encodeURIComponent(d.kennung)}`} target="_blank" rel="noopener">Ansehen</a>}
-                      <a className="drg-knopf klein still" href={`${API}/dokument/${encodeURIComponent(d.kennung)}?laden=1`} download>Herunterladen</a>
+                      {d.ansehen && <a href={`${API}/dokument/${encodeURIComponent(d.kennung)}`} target="_blank" rel="noopener" aria-label={`${d.titel} ansehen`}>Ansehen</a>}
+                      <a href={`${API}/dokument/${encodeURIComponent(d.kennung)}?laden=1`} download aria-label={`${d.titel} herunterladen`}>Herunterladen</a>
                     </div>
                   </li>
                 ))}
@@ -630,14 +616,10 @@ function Raum({ stand, abmelden, nachtrag, tour }: { stand: Stand; abmelden: () 
           </section>
         );
       })}
-      <h2>Fragen?</h2>
-      <p>{stand.kontakt?.name} beantwortet sie persönlich: <a href={`mailto:${stand.kontakt?.email ?? ""}`}>{stand.kontakt?.email}</a></p>
-      <div className="drg-knoepfe" style={{ marginTop: 18 }}><button type="button" className="drg-link" onClick={abmelden}>Abmelden</button></div>
+      <div className="ein-weiter"><p>Fragen? {stand.kontakt?.name} antwortet persönlich: <a href={`mailto:${stand.kontakt?.email ?? ""}`}>{stand.kontakt?.email}</a></p></div>
     </section>
   );
 }
 
 // ── Zeichen (selbst gezeichnet, 1,5 px, currentColor) ──────────────────────
-function Schloss() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7" /></svg>; }
-function Haken() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12.4l2.7 2.6L16.2 9.5" /></svg>; }
 function Pfeil() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>; }

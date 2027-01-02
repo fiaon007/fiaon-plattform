@@ -4009,7 +4009,7 @@ function maskPhoneDisplay(e164: string | null): string | null {
 router.get("/number-update/:token", async (req, res) => {
   try {
     const t = verifyNumberToken(req.params.token);
-    if (!t) return res.status(400).json({ ok: false, error: "Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an." });
+    if (!t) return res.status(400).json({ ok: false, error: "Dieser Link ist abgelaufen oder wurde schon benutzt." });
     if (t.kind === "app") {
       const [a] = await sqlPool`
         SELECT first_name, contact_name, phone, phone_country_code, contact_phone FROM fiaon_applications WHERE ref = ${t.id} AND merged_into IS NULL

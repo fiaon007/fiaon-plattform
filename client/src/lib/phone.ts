@@ -16,7 +16,7 @@ export interface PhoneCheck {
 /** Normalisiert eine Eingabe zu E.164 (+49…) und prüft Plausibilität. */
 export function checkPhone(raw: string): PhoneCheck {
   const input = String(raw || "").trim();
-  if (!input) return { valid: false, e164: null, reason: "Bitte gib deine Telefonnummer ein." };
+  if (!input) return { valid: false, e164: null, reason: "Bitte geben Sie Ihre Telefonnummer ein." };
 
   // Nur erlaubte Zeichen (Ziffern, +, Trenner). Buchstaben o. Ä. → Fehler.
   if (/[^\d\s+\-()./]/.test(input)) {
@@ -35,11 +35,11 @@ export function checkPhone(raw: string): PhoneCheck {
   const digits = p.slice(1);
   // Unsinn abfangen: alle Ziffern gleich (0000000, 1111111 …)
   if (/^(\d)\1+$/.test(digits)) {
-    return { valid: false, e164: null, reason: "Bitte gib eine echte Telefonnummer ein." };
+    return { valid: false, e164: null, reason: "Bitte geben Sie eine echte Telefonnummer ein." };
   }
   // Deutsche Nummern: nach der 49 sollten mind. 6 signifikante Ziffern folgen.
   if (digits.startsWith("49") && digits.length < 8) {
-    return { valid: false, e164: null, reason: "Die Nummer ist zu kurz. Bitte prüfe die Eingabe." };
+    return { valid: false, e164: null, reason: "Die Nummer ist zu kurz. Bitte prüfen Sie die Eingabe." };
   }
 
   return { valid: true, e164: p, reason: null };

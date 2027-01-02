@@ -28,11 +28,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useRoute } from "wouter";
 import { Dunkel } from "@/components/site/DunkleBuehne";
-import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
+import { useWoerter, useSprache } from "@/i18n/sprache";
 import { GLOBAL_AUFTRAG_WOERTER } from "@/i18n/global-auftrag";
 import { GLOBAL_JAHRESBETREUUNG, globalPreisText } from "@shared/fiaon-global";
 import { ANGEBOT_MEIN_AUFTRAG } from "@shared/fiaon-global-angebot";
 // E-423 (22.10.2026): der persönliche Zugang — Leiste „Angemeldet als …“ bzw. Banner „Zugang einrichten“ über dem Portal.
+import Eingang from "@/components/zugang/Eingang";
 import GlobalKontoLeiste, { zurGlobalAnmeldung } from "@/components/site/GlobalKontoLeiste";
 import { GLOBAL_KONTO_WOERTER } from "@/i18n/global-konto";
 // E-507 (12.11.2026): die Karte „Ihre Partnerschaft“ — nur für Kunden, die zugleich Partner nach E-507 sind.
@@ -195,7 +196,6 @@ export default function BusinessAuftrag() {
   };
 
   const a = auftrag;
-  const titel = stand === "da" && a ? a.firma.name : t.zugangTitel;
   const J = GLOBAL_JAHRESBETREUUNG[s];
 
   // E-338: Das neue Portal hat seinen eigenen Rahmen (Leiste, Bühne, Fuß) — ohne die dunkle Seitenbühne.
@@ -210,35 +210,45 @@ export default function BusinessAuftrag() {
     );
   }
 
+  // Laden und „Zugang zu Ihrem Auftrag“ stehen im gemeinsamen Eingang, wie die Anmeldung (E-699).
+  if (stand !== "da" || !a) {
+    const en = s === "en";
+    return (
+      <Eingang marke="global" s={s} titel={t.metaTitel} halt={zugangStand === "ok" ? 2 : 1} film={stand === "zugang"} satz={kw.bildSatz} sicher={t.zugangSicher}
+        rechts={<a href={`/${en ? "" : "en/"}business/auftrag${ref ? `/${encodeURIComponent(ref)}` : ""}${window.location.search}`} hrefLang={en ? "de" : "en"} lang={en ? "de" : "en"}>{en ? "Deutsch" : "English"}</a>}>
+        {stand === "laedt" ? <h1 role="status">{t.laedt}</h1> : zugangStand === "ok" ? (
+          <div className="ein-schritt" key="ok">
+            <h1>{t.zugangOkTitel}</h1>
+            <p className="ein-lead" role="status">{t.zugangOk}</p>
+            <div className="ein-form"><button type="button" className="ein-knopf zweit" onClick={() => setZugangStand("")}>{t.zugangAndere}</button></div>
+          </div>
+        ) : (
+          <>
+            <h1>{t.zugangTitel}</h1>
+            <p className="ein-lead">{ref && token ? t.zugangAbgelaufen : t.zugangOhne}</p>
+            <form onSubmit={zugang} className="ein-form" noValidate data-fiaon="global-auftrag-zugang">
+              <label className="ein-feld"><span>{t.zugangEmail}</span><input type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+              <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} style={{ position: "absolute", left: -9999, width: 1, height: 1, opacity: 0 }} />
+              <button type="submit" className="ein-knopf" disabled={zugangStand === "sendet" || !email.trim()}>{zugangStand === "sendet" ? t.zugangSendet : t.zugangKnopf}</button>
+            </form>
+            {/* E-423: Wer seinen persönlichen Zugang eingerichtet hat, meldet sich an — der Link wird dann nicht mehr gebraucht. */}
+            <div className="ein-weiter"><p>{kw.mitZugang} <a href={en ? "/en/business/login" : "/business/login"}>{kw.anmelden}</a></p></div>
+          </>
+        )}
+      </Eingang>
+    );
+  }
+
   return (
     <Dunkel seite="business" titel={t.metaTitel} beschreibung={t.metaBeschreibung}>
-      {stand === "da" && <GlobalKontoLeiste s={s} konto={konto} einrichten={zugangEinrichten && token ? { ref, token } : null} />}
+      <GlobalKontoLeiste s={s} konto={konto} einrichten={zugangEinrichten && token ? { ref, token } : null} />
       <div className="gs">
         <div className="dk-rahmen">
           <header className="gs-kopf">
             <span className="gs-auge">{t.pille}</span>
-            <h1 className="gs-h1">{stand === "laedt" ? t.laedt : titel}</h1>
-            {stand === "da" && a && <p className="gs-lead">FIAON {a.paketName.replace(/^FIAON\s+/, "")} · {t.status[a.status] || a.status}</p>}
+            <h1 className="gs-h1">{a.firma.name}</h1>
+            <p className="gs-lead">FIAON {a.paketName.replace(/^FIAON\s+/, "")} · {t.status[a.status] || a.status}</p>
           </header>
-
-          {stand === "zugang" && (
-            <div className="gs-rahmen" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
-              <div className="gs-blatt ga-zugang">
-                <h2>{t.zugangTitel}</h2>
-                <p className="lead">{ref && token ? t.zugangAbgelaufen : t.zugangOhne}</p>
-                {zugangStand === "ok" ? <p className="gs-gut" role="status">{t.zugangOk}</p> : (
-                  <form onSubmit={zugang} className="gs-felder" noValidate>
-                    <label><span className="gs-label">{t.zugangEmail}</span><input className="gs-feld" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-                    <input className="gs-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" value={falle} onChange={(e) => setFalle(e.target.value)} />
-                    <button type="submit" className="gs-knopf" disabled={zugangStand === "sendet" || !email.trim()}>{zugangStand === "sendet" ? t.zugangSendet : t.zugangKnopf}</button>
-                  </form>
-                )}
-                {/* E-423: Wer seinen persönlichen Zugang eingerichtet hat, meldet sich an — der Link wird dann nicht mehr gebraucht. */}
-                <p className="lead" style={{ marginTop: 18 }}>{kw.mitZugang} <a href={s === "en" ? "/en/business/login" : "/business/login"}>{kw.anmelden}</a></p>
-                <div className="gs-fuss"><a className="gs-zurueck" href={inSprache("/", sprache)}>{t.zurSeite}</a><span /></div>
-              </div>
-            </div>
-          )}
 
           {stand === "da" && a && (
             <div className="gs-rahmen">

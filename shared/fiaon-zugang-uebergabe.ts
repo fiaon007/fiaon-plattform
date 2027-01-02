@@ -137,45 +137,47 @@ export function uebergabeIstGoogle(anmeldeadresse: string): boolean {
 // ── Die Sätze der Empfängerseite ────────────────────────────────────────────
 // Vorlage: das Übergabe-PDF (Gestaltung und Wortlaut), verallgemeinert — die
 // Rolle, der Zugang und die Ansprechperson kommen aus der Eingabe der Leitung.
+// \u2060 nach einem Bindestrich (Wortverbinder): „Start-Passwort“ trennt sich nicht am Zeilenende.
 export const ZUGANG_UEBERGABE_TEXTE = {
   seitenTitel: "Ihr Zugang · FIAON",
-  vertraulich: "Vertraulich · nur für Sie",
-  auge: "Übergabe durch die Geschäftsleitung",
+  vertraulich: "Vertraulich, nur für Sie",
 
-  codeTitel: "Ihr Zugang liegt bereit.",
-  codeSatz: "Geben Sie den sechsstelligen Übergabe-Code ein, den Sie persönlich erhalten haben. Link und Code kommen bewusst getrennt.",
+  codeTitel: "Ihr Zugang liegt bereit",
+  codeSatz: "Geben Sie den sechsstelligen Code ein, den Sie persönlich erhalten haben. Link und Code kommen bewusst getrennt.",
   codeFeld: "Übergabe-Code",
+  codeZiffer: (n: number) => `Ziffer ${n} von 6`,
   codeKnopf: "Zugang öffnen",
   codePrueft: "Wird geprüft …",
   codeUnvollstaendig: "Bitte alle sechs Ziffern eingeben.",
   codeFalsch: (rest: number) => (rest === 1
-    ? "Dieser Code stimmt nicht. Ein Versuch bleibt — danach wird der Link gesperrt."
+    ? "Dieser Code stimmt nicht. Ein Versuch bleibt, danach wird der Link gesperrt."
     : `Dieser Code stimmt nicht. Es bleiben ${rest} Versuche.`),
   gilt: (bis: string) => `Dieser Link gilt bis ${bis}.`,
 
-  willkommen: (vorname: string) => (vorname ? `Willkommen im Team, ${vorname}.` : "Willkommen im Team."),
-  unter: (rolle: string) => (rolle ? `Ihr persönlicher Zugang — ${rolle}.` : "Ihr persönlicher Zugang."),
+  willkommen: (vorname: string) => (vorname ? `Willkommen im Team, ${vorname}` : "Willkommen im Team"),
+  unter: "Hier steht alles, was Sie für Ihre erste Anmeldung brauchen.",
   metaFuer: "Für",
+  metaRolle: "Aufgabe",
   metaVon: "Übergeben von",
   metaBis: "Gültig bis",
 
-  zugangTitel: "Ihr Zugang",
+  zugangTitel: "Ihre Zugangsdaten",
   feldZugang: "Zugang",
   feldAnmeldung: "Anmeldung",
   feldPasswort: "Start-Passwort",
-  anzeigen: "Anzeigen",
+  anzeigen: "Zeigen",
   verbergen: "Verbergen",
-  kopieren: "Kopieren",
+  kopieren: "Start-Passwort kopieren",
   kopiert: "Kopiert",
-  kopierenGeht: "Kopieren ist hier nicht möglich — bitte abschreiben.",
-  passwortHinweis: "Das Start-Passwort gilt nur für die erste Anmeldung. Es wird gelöscht, sobald Sie unten bestätigen — spätestens mit Ablauf dieses Links.",
+  kopierenGeht: "Kopieren ist hier nicht möglich. Bitte schreiben Sie es ab.",
+  passwortHinweis: "Es gilt nur für die erste Anmeldung und wird gelöscht, sobald Sie unten bestätigen, spätestens mit Ablauf dieses Links.",
 
-  schritteTitel: "Erste Anmeldung — in drei Schritten",
-  schritt1: (adresse: string) => `Öffnen Sie ${adresse} und melden Sie sich mit Ihrem Zugang und dem Start-Passwort an.`,
+  schritteTitel: "Ihre erste Anmeldung in drei Schritten",
+  schritt1: (adresse: string) => `Öffnen Sie ${adresse} und melden Sie sich mit Ihrem Zugang und dem Start-\u2060Passwort an.`,
   schritt2: "Vergeben Sie gleich ein eigenes Passwort: mindestens zwölf Zeichen, nur für diesen Zugang, und notieren Sie es nirgends offen.",
   schritt3: (google: boolean) => (google
-    ? "Schalten Sie die Bestätigung in zwei Schritten ein (Google-Konto → Sicherheit → Bestätigung in zwei Schritten), am besten mit der App Google Authenticator."
-    : "Schalten Sie die Bestätigung in zwei Schritten ein (in den Sicherheitseinstellungen des Kontos), am besten mit einer Authenticator-App."),
+    ? "Schalten Sie im Google-Konto unter „Sicherheit“ die Bestätigung in zwei Schritten ein, am besten mit der App Google Authenticator."
+    : "Schalten Sie in den Sicherheitseinstellungen des Kontos die Bestätigung in zwei Schritten ein, am besten mit einer Authenticator-App."),
 
   sicherTitel: "Damit Ihre Arbeit sicher bleibt",
   sicher: [
@@ -186,33 +188,32 @@ export const ZUGANG_UEBERGABE_TEXTE = {
   ],
 
   ansprechTitel: "Ihre Ansprechperson",
-  ansprechSatz: "bei allen Fragen zu Ihrem Zugang und zu Ihren Aufgaben.",
+  ansprechSatz: "Für alle Fragen zu Ihrem Zugang und zu Ihren Aufgaben.",
 
-  bestaetigenKnopf: "Ich habe meinen Zugang erhalten und das Passwort geändert",
+  bestaetigenTitel: "Angemeldet und Passwort geändert?",
+  bestaetigenHaken: "Ich habe meinen Zugang erhalten und das Passwort geändert",
+  bestaetigenSatz: "Mit Ihrer Bestätigung wird das Start-\u2060Passwort hier endgültig gelöscht, und der Link ist abgeschlossen.",
+  bestaetigenKnopf: "Empfang bestätigen",
   bestaetigenLaeuft: "Wird bestätigt …",
-  bestaetigenSatz: "Mit diesem Klick wird das Start-Passwort hier endgültig gelöscht, und der Link ist abgeschlossen.",
-  bestaetigenFrage: "Haben Sie sich angemeldet und ein eigenes Passwort vergeben? Danach ist das Start-Passwort hier nicht mehr abrufbar.",
-  bestaetigenJa: "Ja, bestätigen",
-  bestaetigenNein: "Noch nicht",
 
-  fertigTitel: (vorname: string) => (vorname ? `Danke, ${vorname}. Ihr Zugang ist übergeben.` : "Danke. Ihr Zugang ist übergeben."),
-  fertigSatz: (wann: string) => `Bestätigt am ${wann}. Das Start-Passwort ist gelöscht, dieser Link ist abgeschlossen. Sie können das Fenster schließen.`,
+  fertigTitel: (vorname: string) => (vorname ? `Vielen Dank, ${vorname}` : "Vielen Dank"),
+  fertigSatz: (wann: string) => `Ihr Zugang ist übergeben, bestätigt am ${wann}. Das Start-\u2060Passwort ist gelöscht. Sie können das Fenster schließen.`,
 
   // Zustände, in denen der Link nichts mehr zeigt
-  laedt: "Einen Moment — der Link wird geprüft.",
-  abgelaufenTitel: "Dieser Link ist abgelaufen.",
-  abgelaufenSatz: "Er galt 48 Stunden, das Start-Passwort ist gelöscht. Bitte wenden Sie sich an die Person, die Ihnen den Zugang übergeben hat — sie stellt einen neuen aus.",
-  gesperrtTitel: "Dieser Link ist gesperrt.",
+  laedt: "Einen Moment …",
+  abgelaufenTitel: "Dieser Link ist abgelaufen",
+  abgelaufenSatz: "Er galt 48 Stunden, das Start-\u2060Passwort ist gelöscht. Die Person, die Ihnen den Zugang übergeben hat, stellt Ihnen gern einen neuen aus.",
+  gesperrtTitel: "Dieser Link ist gesperrt",
   gesperrtSatz: "Der Übergabe-Code wurde dreimal falsch eingegeben. Zu Ihrem Schutz ist das Start-Passwort gelöscht. Bitte lassen Sie sich einen neuen Zugang ausstellen.",
-  bestaetigtTitel: "Diese Übergabe ist abgeschlossen.",
-  bestaetigtSatz: "Der Empfang wurde bestätigt, das Start-Passwort ist gelöscht.",
-  zurueckTitel: "Dieser Link gilt nicht mehr.",
+  bestaetigtTitel: "Diese Übergabe ist abgeschlossen",
+  bestaetigtSatz: "Der Empfang wurde bestätigt, das Start-\u2060Passwort ist gelöscht.",
+  zurueckTitel: "Dieser Link gilt nicht mehr",
   zurueckSatz: "Die Geschäftsleitung hat ihn zurückgezogen oder durch einen neuen ersetzt. Bitte verwenden Sie den neuen Link.",
-  unbekanntTitel: "Dieser Link ist ungültig.",
-  unbekanntSatz: "Bitte prüfen Sie, ob Sie ihn vollständig geöffnet haben — am besten über den QR-Code oder durch Kopieren des ganzen Links.",
-  zuVieleTitel: "Zu viele Versuche von diesem Gerät.",
+  unbekanntTitel: "Dieser Link ist ungültig",
+  unbekanntSatz: "Bitte prüfen Sie, ob Sie ihn vollständig geöffnet haben, am besten über den QR-\u2060Code oder durch Kopieren des ganzen Links.",
+  zuVieleTitel: "Zu viele Versuche von diesem Gerät",
   zuVieleSatz: (minuten: number) => `Bitte warten Sie ${minuten} ${minuten === 1 ? "Minute" : "Minuten"} und versuchen Sie es dann noch einmal.`,
-  fehlerTitel: "Das hat gerade nicht geklappt.",
+  fehlerTitel: "Das hat gerade nicht geklappt",
   verbindung: "Keine Verbindung. Bitte versuchen Sie es gleich noch einmal.",
-  fuss: "FIAON LTD · Vertraulich",
+  nochmal: "Noch einmal versuchen",
 } as const;

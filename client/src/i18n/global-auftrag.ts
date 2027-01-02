@@ -82,12 +82,15 @@ const de = {
   jahrSpaeter: (titel: string, preis: string) => `${titel} ab dem zweiten Jahr (${preis}, alle Gebühren inklusive): Sie können sie auch später dazubuchen — schreiben Sie dazu einfach Ihrem Ansprechpartner.`,
 
   zugangTitel: "Zugang zu Ihrem Auftrag",
-  zugangAbgelaufen: "Dieser Link ist abgelaufen oder ungültig. Fordern Sie einen neuen an — er kommt an die E-Mail-Adresse Ihres Auftrags.",
+  zugangAbgelaufen: "Dieser Link gilt nicht mehr. Fordern Sie hier einen neuen an, er kommt an die E-Mail-Adresse Ihres Auftrags.",
   zugangOhne: "Geben Sie die E-Mail-Adresse Ihres Auftrags ein. Sie erhalten sofort einen neuen Link.",
   zugangEmail: "E-Mail-Adresse",
   zugangKnopf: "Link anfordern",
   zugangSendet: "Wird gesendet …",
+  zugangOkTitel: "Bitte sehen Sie in Ihr Postfach",
   zugangOk: "Wenn zu dieser Adresse ein Auftrag besteht, ist der Link jetzt unterwegs.",
+  zugangAndere: "Andere Adresse eingeben",
+  zugangSicher: "Verschlüsselte Verbindung, persönlicher Link per E-Mail",
   zurSeite: "Zu FIAON Global",
 };
 
@@ -161,12 +164,15 @@ const en: typeof de = {
   jahrSpaeter: (titel: string, preis: string) => `${titel} from the second year (${preis}, all fees included): you can also add it later — simply write to your contact.`,
 
   zugangTitel: "Access to your order",
-  zugangAbgelaufen: "This link has expired or is invalid. Request a new one — it is sent to the email address of your order.",
+  zugangAbgelaufen: "This link is no longer valid. Request a new one here; it will be sent to the email address of your order.",
   zugangOhne: "Enter the email address of your order. You will receive a new link straight away.",
   zugangEmail: "Email address",
   zugangKnopf: "Request link",
   zugangSendet: "Sending …",
+  zugangOkTitel: "Please check your inbox",
   zugangOk: "If an order exists for this address, the link is now on its way.",
+  zugangAndere: "Enter another address",
+  zugangSicher: "Encrypted connection, personal link by email",
   zurSeite: "To FIAON Global",
 };
 

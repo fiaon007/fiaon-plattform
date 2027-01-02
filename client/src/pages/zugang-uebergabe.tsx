@@ -12,10 +12,13 @@
 //
 // /zugang/:ref (Setz-Link für Kunden, zugang-setzen.tsx) ist eine andere Seite;
 // diese Route steht in App.tsx VOR ihr. Gesiezt, wie im PDF. Immer hell.
+// Gestaltung (E-699): der gemeinsame Eingang. Erst liegen die Schlüssel bereit,
+// nach dem richtigen Code geht die Tür auf. Nur die Passwortzeile hat eigenen Stil.
 // Texte: shared/fiaon-zugang-uebergabe.ts (dort prüft sie die Wortwand).
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, useState } from "react";
-import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
+import { useEffect, useState } from "react";
+import CodeFelder, { LEER6 } from "@/components/zugang/CodeFelder";
+import Eingang from "@/components/zugang/Eingang";
 import { UEBERGABE_CODE_STELLEN, ZUGANG_UEBERGABE_TEXTE as T, type UebergabeStand } from "@shared/fiaon-zugang-uebergabe";
 import "@/styles/zugang-uebergabe.css";
 
@@ -57,30 +60,26 @@ function tokenAusAnker(): string {
   return /^[A-Za-z0-9_-]{43}$/.test(roh) ? roh : "";
 }
 
-function Zeichen({ art }: { art: "schloss" | "haken" | "halt" }) {
-  // Selbst gezeichnet, 1,5 px, currentColor (AGENTS.md: keine Icon-Bibliotheken auf neuen Flächen).
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {art === "schloss" && (<><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" /></>)}
-      {art === "haken" && <path d="M5 12.5l4.5 4.5L19 7.5" />}
-      {art === "halt" && (<><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5" /><path d="M12 16.2v.3" /></>)}
-    </svg>
-  );
+/** Die Anmeldeadresse als Link, wenn sie wie eine Adresse im Netz aussieht (die Leitung trägt sie frei ein). */
+function adresse(roh: string): string | null {
+  const a = roh.trim();
+  if (!/^(https:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s<>"]*)?$/i.test(a)) return null;
+  return /^https:/i.test(a) ? a : `https://${a}`;
 }
 
 export default function ZugangUebergabePage() {
   // AGENTS.md: alle Haken oben, vor dem ersten return.
   const [token] = useState(tokenAusAnker);
   const [lage, setLage] = useState<Lage>({ art: "laedt" });
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState<string[]>(LEER6);
   const [codeFehler, setCodeFehler] = useState<string | null>(null);
+  const [codeFalsch, setCodeFalsch] = useState(false);
   const [laeuft, setLaeuft] = useState(false);
   const [anzeige, setAnzeige] = useState<Anzeige | null>(null);
   const [sichtbar, setSichtbar] = useState(false);
   const [kopiert, setKopiert] = useState<"ja" | "nein" | null>(null);
-  const [frage, setFrage] = useState(false);
+  const [geaendert, setGeaendert] = useState(false);
   const [bestFehler, setBestFehler] = useState<string | null>(null);
-  const codeRef = useRef<HTMLInputElement | null>(null);
 
   // Kopf: Titel, keine Suchmaschine, kein Referer. Beim Verlassen zurücksetzen.
   useEffect(() => {
@@ -116,19 +115,17 @@ export default function ZugangUebergabePage() {
     return () => { an = false; };
   }, [token]);
 
-  useEffect(() => { if (lage.art === "code") window.setTimeout(() => codeRef.current?.focus(), 150); }, [lage.art]);
-
-  const oeffnen = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setCodeFehler(null);
-    const c = code.replace(/\D/g, "");
+  const oeffnen = async (wert?: string) => {
+    if (laeuft) return;
+    setCodeFehler(null); setCodeFalsch(false);
+    const c = wert ?? code.join("");
     if (c.length !== UEBERGABE_CODE_STELLEN) { setCodeFehler(T.codeUnvollstaendig); return; }
     setLaeuft(true);
     const { status, json } = await senden("oeffnen", { token, code: c });
     setLaeuft(false);
-    if (status === 200 && json?.ok) { setCode(c); setAnzeige(json.anzeige); setLage({ art: "offen" }); return; }
-    if (status === 401) { setCode(""); setCodeFehler(T.codeFalsch(Number(json?.rest) || 1)); codeRef.current?.focus(); return; }
-    if (status === 410) { setCode(""); setLage({ art: "zu", stand: json?.stand ?? "abgelaufen" }); return; }
+    if (status === 200 && json?.ok) { setCode(c.split("")); setAnzeige(json.anzeige); setLage({ art: "offen" }); window.scrollTo(0, 0); return; }
+    if (status === 401) { setCode(LEER6); setCodeFalsch(true); setCodeFehler(T.codeFalsch(Number(json?.rest) || 1)); return; }
+    if (status === 410) { setCode(LEER6); setLage({ art: "zu", stand: json?.stand ?? "abgelaufen" }); return; }
     if (status === 404) { setLage({ art: "zu", stand: "unbekannt" }); return; }
     if (status === 429) { setLage({ art: "zuViele", minuten: Number(json?.minuten) || 15 }); return; }
     if (status === 400) { setCodeFehler(T.codeUnvollstaendig); return; }
@@ -144,167 +141,131 @@ export default function ZugangUebergabePage() {
   const bestaetigen = async () => {
     setBestFehler(null);
     setLaeuft(true);
-    const { status, json } = await senden("bestaetigen", { token, code });
+    const { status, json } = await senden("bestaetigen", { token, code: code.join("") });
     setLaeuft(false);
     if (status === 200 && json?.ok) {
       // Das Passwort verlässt auch den Speicher dieser Seite.
-      setAnzeige(null); setCode(""); setSichtbar(false);
-      setLage({ art: "fertig", vorname: json.vorname || "", wann: zeit(json.bestaetigtAm) });
+      setAnzeige(null); setCode(LEER6); setSichtbar(false);
+      setLage({ art: "fertig", vorname: json.vorname || "", wann: zeit(json.bestaetigtAm) }); window.scrollTo(0, 0);
       return;
     }
-    if (status === 410) { setAnzeige(null); setCode(""); setLage({ art: "zu", stand: json?.stand ?? "abgelaufen" }); return; }
+    if (status === 410) { setAnzeige(null); setCode(LEER6); setLage({ art: "zu", stand: json?.stand ?? "abgelaufen" }); return; }
     if (status === 429) { setLage({ art: "zuViele", minuten: Number(json?.minuten) || 15 }); return; }
     setBestFehler(json?.error || T.verbindung);
   };
 
-  const kopf = (
-    <div className="zu-kopf">
-      <span className="zu-marke"><FiaonWortmarke /></span>
-      <span>{T.vertraulich}</span>
-    </div>
-  );
-
-  const zustand = (zeichen: "schloss" | "haken" | "halt", titel: string, satz: string, ton = "") => (
-    <div className="zu-inhalt zu-zustand">
-      <div className={`zu-symbol ${ton}`}><Zeichen art={zeichen} /></div>
-      <p className="zu-auge">{T.auge}</p>
+  const zustand = (titel: string, satz: string, nochmal = false) => (
+    <div className="ein-schritt" key={titel}>
       <h1>{titel}</h1>
-      <p className="zu-unter">{satz}</p>
+      <p className="ein-lead">{satz}</p>
+      {nochmal && <div className="ein-form"><button type="button" className="ein-knopf" onClick={() => window.location.reload()}>{T.nochmal}</button></div>}
     </div>
   );
 
   let inhalt: JSX.Element;
   if (lage.art === "laedt") {
-    inhalt = (
-      <div className="zu-inhalt" role="status">
-        <p className="zu-auge">{T.auge}</p>
-        <p className="zu-unter">{T.laedt}</p>
-        <div className="zu-laedt" />
-      </div>
-    );
+    inhalt = <h1 role="status">{T.laedt}</h1>;
   } else if (lage.art === "code") {
     inhalt = (
-      <div className="zu-inhalt">
-        <p className="zu-auge">{T.auge}</p>
+      <>
         <h1>{T.codeTitel}</h1>
-        <p className="zu-unter">{T.codeSatz}</p>
-        <form className="zu-code-form" onSubmit={oeffnen} noValidate>
-          <label htmlFor="zu-code">{T.codeFeld}</label>
-          <input id="zu-code" ref={codeRef} className="zu-code-eingabe" value={code}
-                 onChange={(e) => { setCode(e.target.value.replace(/[^\d ]/g, "").slice(0, UEBERGABE_CODE_STELLEN + 1)); setCodeFehler(null); }}
-                 inputMode="numeric" autoComplete="one-time-code" maxLength={UEBERGABE_CODE_STELLEN + 1}
-                 aria-invalid={!!codeFehler} aria-describedby="zu-code-hinweis" placeholder="••••••" />
-          <button type="submit" className="zu-knopf" disabled={laeuft}>{laeuft ? T.codePrueft : T.codeKnopf}</button>
-          <p id="zu-code-hinweis" className={codeFehler ? "zu-fehler" : "zu-leise"} role={codeFehler ? "alert" : undefined}>
-            {codeFehler ?? T.gilt(zeit(lage.gueltigBis))}
-          </p>
+        <p className="ein-lead">{T.codeSatz}</p>
+        <form className="ein-form" onSubmit={(e) => { e.preventDefault(); void oeffnen(); }} noValidate>
+          <div className="ein-feld">
+            <span>{T.codeFeld}</span>
+            <CodeFelder werte={code} setzen={(w) => { setCode(w); setCodeFehler(null); setCodeFalsch(false); }} fertig={(c) => void oeffnen(c)} falsch={codeFalsch}
+              aus={laeuft} label={T.codeFeld} ziffer={T.codeZiffer} />
+          </div>
+          {codeFehler && <p className="ein-meldung fehler" role="alert">{codeFehler}</p>}
+          <button type="submit" className="ein-knopf" disabled={laeuft || code.some((z) => !z)}>{laeuft ? T.codePrueft : T.codeKnopf}</button>
+          <p className="ein-hinweis">{T.gilt(zeit(lage.gueltigBis))}</p>
         </form>
-      </div>
+      </>
     );
   } else if (lage.art === "offen" && anzeige) {
     const a = anzeige;
-    const ansprech = [a.ansprech.funktion, a.ansprech.email, a.ansprech.telefon].filter(Boolean).join(" · ");
+    const ziel = adresse(a.anmeldeadresse);
     inhalt = (
-      <div className="zu-inhalt">
-        <p className="zu-auge">{T.auge}</p>
+      <div className="ein-schritt" key="offen">
         <h1>{T.willkommen(a.vorname)}</h1>
-        <p className="zu-unter">{T.unter(a.rolle ?? "")}</p>
-
-        <dl className="zu-meta">
-          <div><dt>{T.metaFuer}</dt><dd>{a.name}{a.rolle ? ` · ${a.rolle}` : ""}</dd></div>
-          <div><dt>{T.metaVon}</dt><dd>{a.ausgestelltVon || "—"}</dd></div>
+        <p className="ein-lead">{T.unter}</p>
+        <dl className="ein-angaben">
+          <div><dt>{T.metaFuer}</dt><dd>{a.name}</dd></div>
+          {a.rolle && <div><dt>{T.metaRolle}</dt><dd>{a.rolle}</dd></div>}
+          {a.ausgestelltVon && <div><dt>{T.metaVon}</dt><dd>{a.ausgestelltVon}</dd></div>}
           <div><dt>{T.metaBis}</dt><dd>{zeit(a.gueltigBis)}</dd></div>
         </dl>
 
         <h2>{T.zugangTitel}</h2>
-        <div className="zu-zugang">
-          <div className="zu-zeile"><b>{T.feldZugang}</b><span>{a.zugang}</span></div>
-          <div className="zu-zeile"><b>{T.feldAnmeldung}</b><span>{a.anmeldeadresse}</span></div>
-          <div className="zu-zeile">
-            <b>{T.feldPasswort}</b>
+        <dl className="ein-angaben">
+          <div><dt>{T.feldZugang}</dt><dd>{a.zugang}</dd></div>
+          <div><dt>{T.feldAnmeldung}</dt><dd>{ziel ? <a href={ziel} target="_blank" rel="noopener noreferrer">{a.anmeldeadresse}</a> : a.anmeldeadresse}</dd></div>
+        </dl>
+        <div className="ein-form">
+          <div className="ein-feld">
+            <span>{T.feldPasswort}</span>
             {/* data-clarity-mask: zusätzlich zur Messsperre (EinwilligungsHinweis) — keine Aufzeichnung sieht diese Zeile. */}
             <span className="zu-pw" data-clarity-mask="True">
               {sichtbar
                 ? <code aria-label={T.feldPasswort}>{a.passwort}</code>
                 : <code className="verdeckt" aria-label={`${T.feldPasswort} verdeckt`}>{"•".repeat(Math.min(14, Math.max(8, a.passwort.length)))}</code>}
-              <button type="button" className="zu-knopf-klein" onClick={() => setSichtbar((v) => !v)} aria-pressed={sichtbar}>
-                {sichtbar ? T.verbergen : T.anzeigen}
-              </button>
-              <button type="button" className="zu-knopf-klein" onClick={() => void kopieren()}>
-                {kopiert === "ja" ? T.kopiert : T.kopieren}
-              </button>
+              <button type="button" className="ein-zeigen" onClick={() => setSichtbar((v) => !v)} aria-pressed={sichtbar}>{sichtbar ? T.verbergen : T.anzeigen}</button>
             </span>
+            <small>{T.passwortHinweis}</small>
           </div>
-          {kopiert === "nein" && <p className="zu-fehler">{T.kopierenGeht}</p>}
-          <p className="zu-hinweis">{T.passwortHinweis}</p>
+          <button type="button" className="ein-knopf zweit" onClick={() => void kopieren()}>{kopiert === "ja" ? T.kopiert : T.kopieren}</button>
+          {kopiert === "nein" && <p className="ein-meldung fehler" role="alert">{T.kopierenGeht}</p>}
         </div>
 
         <h2>{T.schritteTitel}</h2>
-        <ol className="zu-schritte">
+        <ol className="ein-folge">
           <li>{T.schritt1(a.anmeldeadresse)}</li>
           <li>{T.schritt2}</li>
           <li>{T.schritt3(a.google)}</li>
         </ol>
 
         <h2>{T.sicherTitel}</h2>
-        <ul className="zu-regeln">
-          {T.sicher.map((s) => <li key={s}>{s}</li>)}
-        </ul>
+        <ul className="ein-regeln">{T.sicher.map((s) => <li key={s}>{s}</li>)}</ul>
 
         {a.ansprech.name && (
           <>
             <h2>{T.ansprechTitel}</h2>
-            <p><strong>{a.ansprech.name}</strong>{ansprech ? `, ${ansprech}` : ""} — {T.ansprechSatz}</p>
+            <p>{T.ansprechSatz}</p>
+            <dl className="ein-angaben">
+              <div><dt>{a.ansprech.funktion || "Name"}</dt><dd>{a.ansprech.name}</dd></div>
+              {a.ansprech.email && <div><dt>E-Mail</dt><dd><a href={`mailto:${a.ansprech.email}`}>{a.ansprech.email}</a></dd></div>}
+              {a.ansprech.telefon && <div><dt>Telefon</dt><dd><a href={`tel:${a.ansprech.telefon.replace(/[^+\d]/g, "")}`}>{a.ansprech.telefon}</a></dd></div>}
+            </dl>
           </>
         )}
 
-        <div className="zu-bestaetigen">
-          {!frage ? (
-            <>
-              <button type="button" className="zu-knopf" onClick={() => setFrage(true)}>{T.bestaetigenKnopf}</button>
-              <p className="zu-leise">{T.bestaetigenSatz}</p>
-            </>
-          ) : (
-            <div className="zu-frage" role="dialog" aria-modal="false" aria-label={T.bestaetigenKnopf}>
-              <p style={{ margin: 0 }}>{T.bestaetigenFrage}</p>
-              <div className="zu-reihe">
-                <button type="button" className="zu-knopf" onClick={() => void bestaetigen()} disabled={laeuft}>
-                  {laeuft ? T.bestaetigenLaeuft : T.bestaetigenJa}
-                </button>
-                <button type="button" className="zu-knopf still" onClick={() => setFrage(false)} disabled={laeuft}>{T.bestaetigenNein}</button>
-              </div>
-            </div>
-          )}
-          {bestFehler && <p className="zu-fehler" role="alert">{bestFehler}</p>}
-        </div>
+        <h2>{T.bestaetigenTitel}</h2>
+        <p>{T.bestaetigenSatz}</p>
+        <form className="ein-form" onSubmit={(e) => { e.preventDefault(); void bestaetigen(); }}>
+          <label className="ein-haken">
+            <input type="checkbox" checked={geaendert} onChange={(e) => setGeaendert(e.target.checked)} />
+            <span><b>{T.bestaetigenHaken}</b></span>
+          </label>
+          {bestFehler && <p className="ein-meldung fehler" role="alert">{bestFehler}</p>}
+          <button type="submit" className="ein-knopf" disabled={laeuft || !geaendert}>{laeuft ? T.bestaetigenLaeuft : T.bestaetigenKnopf}</button>
+        </form>
       </div>
     );
   } else if (lage.art === "fertig") {
-    inhalt = zustand("haken", T.fertigTitel(lage.vorname), T.fertigSatz(lage.wann), "gut");
+    inhalt = zustand(T.fertigTitel(lage.vorname), T.fertigSatz(lage.wann));
   } else if (lage.art === "zuViele") {
-    inhalt = zustand("halt", T.zuVieleTitel, T.zuVieleSatz(lage.minuten), "halt");
+    inhalt = zustand(T.zuVieleTitel, T.zuVieleSatz(lage.minuten));
   } else if (lage.art === "fehler") {
-    inhalt = zustand("halt", T.fehlerTitel, lage.text, "halt");
+    inhalt = zustand(T.fehlerTitel, lage.text, true);
   } else {
     const stand = lage.art === "zu" ? lage.stand : "unbekannt";
-    inhalt = stand === "abgelaufen" ? zustand("schloss", T.abgelaufenTitel, T.abgelaufenSatz)
-      : stand === "gesperrt" ? zustand("halt", T.gesperrtTitel, T.gesperrtSatz, "halt")
-      : stand === "bestaetigt" ? zustand("haken", T.bestaetigtTitel, T.bestaetigtSatz, "gut")
-      : stand === "zurueckgezogen" || stand === "ersetzt" ? zustand("schloss", T.zurueckTitel, T.zurueckSatz)
-      : zustand("halt", T.unbekanntTitel, T.unbekanntSatz, "halt");
+    inhalt = stand === "abgelaufen" ? zustand(T.abgelaufenTitel, T.abgelaufenSatz)
+      : stand === "gesperrt" ? zustand(T.gesperrtTitel, T.gesperrtSatz)
+      : stand === "bestaetigt" ? zustand(T.bestaetigtTitel, T.bestaetigtSatz)
+      : stand === "zurueckgezogen" || stand === "ersetzt" ? zustand(T.zurueckTitel, T.zurueckSatz)
+      : zustand(T.unbekanntTitel, T.unbekanntSatz);
   }
 
-  return (
-    <main className="zu-seite">
-      <div className="zu-blatt">
-        {kopf}
-        <div className="zu-gold" />
-        {inhalt}
-      </div>
-      <div className="zu-fuss">
-        <span>{T.fuss}</span>
-        <span><a href="/impressum" rel="noreferrer">Impressum</a> · <a href="/datenschutz" rel="noreferrer">Datenschutz</a></span>
-      </div>
-    </main>
-  );
+  const auf = lage.art === "offen" || lage.art === "fertig";
+  return <Eingang bild={auf ? undefined : "/licht/schluessel"} halt={3} sicher={T.vertraulich}>{inhalt}</Eingang>;
 }

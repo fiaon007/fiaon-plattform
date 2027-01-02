@@ -1,9 +1,9 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // VON EUROPA NACH MIAMI UND ZURÜCK: DIE ERDE BEI NACHT (E-698 Teil 2, 01.01.2027)
 //
-// Die feine Fassung von GlobalBogen.tsx, mit denselben Worten. Der Hinweg liegt schon da, denn ihn kennt man aus dem ersten Bild der Seite.
-// Hier fliegt das Licht einmal heim: von Miami über den Atlantik zurück zu „Sie“. Ist es da, leuchtet der Satz zum Kapital in Europa auf. Danach ist
-// das Bild still; es wird nichts mehr gerechnet. „Weniger Bewegung“ und Druck: gleich das Endbild.
+// Die feine Fassung von GlobalBogen.tsx. Gezeichnet wird nur der Rückweg; den Hinweg kennt man aus dem ersten Bild der Seite. Das Licht fliegt einmal
+// heim: von Miami über den Atlantik zurück zu „Sie“. Danach ist das Bild still; es wird nichts mehr gerechnet. „Weniger Bewegung“ und Druck: gleich
+// das Endbild.
 // Gezeichnet wird eine Bildschirmhöhe im Voraus und in Etappen, damit das Scrollen nicht stockt.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
@@ -24,7 +24,8 @@ const SCHMAL_BIS = 480;
 /** Näherung an --g-kurve-weg. */
 const weg = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export default function ErdeBogen({ w }: { w: (typeof GLOBAL_BUEHNE_WOERTER)["de"] }) {
+/** `bild`: was ein Bildschirmleser vorliest. Hier ist nur der Rückweg zu sehen, darum nicht die Beschreibung von GlobalBogen (zwei Wege, vier Schritte). */
+export default function ErdeBogen({ w, bild: sagt }: { w: (typeof GLOBAL_BUEHNE_WOERTER)["de"]; bild?: string }) {
   const ref = useRef<HTMLDivElement>(null), boden = useRef<HTMLCanvasElement>(null), luft = useRef<HTMLCanvasElement>(null);
   const [lage, setLage] = useState<{ sie: [number, number]; miami: [number, number] } | null>(null);
 
@@ -77,7 +78,7 @@ export default function ErdeBogen({ w }: { w: (typeof GLOBAL_BUEHNE_WOERTER)["de
   }, []);
 
   return (
-    <div ref={ref} className="hse" role="img" aria-label={w.bogenLabel}>
+    <div ref={ref} className="hse" role="img" aria-label={sagt ?? w.bogenLabel}>
       <canvas ref={boden} aria-hidden="true" />
       <canvas ref={luft} aria-hidden="true" />
       {lage && (

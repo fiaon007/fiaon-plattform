@@ -184,7 +184,7 @@ export default function SternFaeden(p: {
                 <span className="hsf-symbol">{i === 2 ? <svg className="sn-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L18 6.5V21H6zM14.5 3v3.5H18M9 10h6M9 13h6M9 17.5h2.5" /></svg> : <Symbol i={i} />}</span>
                 <span className="hsf-text">
                   <b>{mehr === p.legende[1] ? k.name : <Begriff wort={k.name} erklaerung={mehr} />}</b>
-                  <span className="hsf-zeile"><small className="hsf-mit">{k.umfang ? mitBegriffen(k.umfang, p.begriffe) : p.legende[1]}</small><small className="hsf-ohne" aria-hidden={mit}>{ohneName(k.name, p.ohne[i])}</small></span>
+                  <span className="hsf-zeile"><small className="hsf-mit" aria-hidden={!mit}>{k.umfang ? mitBegriffen(k.umfang, p.begriffe) : p.legende[1]}</small><small className="hsf-ohne" aria-hidden={mit}>{ohneName(k.name, p.ohne[i])}</small></span>
                 </span>
                 <span className="hsf-zeichen"><Zeichen status={k.status} /></span>
               </li>

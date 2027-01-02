@@ -159,7 +159,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     // Die zwei Linien bekommen ihren Stand selbst gesagt. Stand er am ganzen Abschnitt, rechnete der Browser bei jedem Bild den Stil aller 200 Elemente
     // darin neu; auf langsamen Telefonen war das die halbe Zeit eines Bildes (E-698).
     const reihenLinie = reihe.current?.querySelector("ol"), lauf = sz.querySelector<HTMLElement>(".vk-sechs-lauf");
-    let bild = 0;
+    let bild = 0, eilig = 0;
     const st5 = stapel.current;
     // Die Linie wartet am nächsten Punkt, bis dessen Blatt liegt.
     const linieZiehen = () => reihenLinie?.style.setProperty("--f", String(klemme(Math.min(st5.weg, st5.liegt + 1) / n, 0, 1)));
@@ -184,8 +184,13 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
         st5.soll = Math.min(letzter, Math.floor(weg));
         // Das letzte Blatt hat einen kürzeren Weg; die Linie füllt sein Sechstel trotzdem ganz.
         st5.weg = weg < letzter ? weg : letzter + (weg - letzter) / (teile - letzter);
-        if (sofort || r.bottom < 0 || r.top > window.innerHeight) { window.clearTimeout(st5.wecker); st5.wecker = 0; st5.liegt = st5.soll; setAktiv(st5.liegt); }
-        else if (!st5.wecker) legen();
+        // Ist die Strecke zu Ende und die Bühne fährt mit der Seite weg, liegt der Stapel sofort ganz da (data-eilig: ohne Gleiten). Wer schnell
+        // weiterscrollt oder zu einem Anker darunter springt, sähe sonst eine Sekunde lang Blätter über dem nächsten Abschnitt.
+        const vorbei = weg >= teile && st5.liegt !== st5.soll;
+        if (sofort || vorbei || r.bottom < 0 || r.top > window.innerHeight) {
+          if (vorbei) { sek.setAttribute("data-eilig", ""); window.clearTimeout(eilig); eilig = window.setTimeout(() => sek.removeAttribute("data-eilig"), 240); }
+          window.clearTimeout(st5.wecker); st5.wecker = 0; st5.liegt = st5.soll; setAktiv(st5.liegt);
+        } else if (!st5.wecker) legen();
         linieZiehen();
         return;
       }
@@ -215,7 +220,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     messen(true);
     window.addEventListener("scroll", anstossen, { passive: true });
     window.addEventListener("resize", anstossen);
-    return () => { window.removeEventListener("scroll", anstossen); window.removeEventListener("resize", anstossen); if (bild) cancelAnimationFrame(bild); window.clearTimeout(st5.wecker); st5.wecker = 0; };
+    return () => { window.removeEventListener("scroll", anstossen); window.removeEventListener("resize", anstossen); if (bild) cancelAnimationFrame(bild); window.clearTimeout(st5.wecker); st5.wecker = 0; window.clearTimeout(eilig); sek.removeAttribute("data-eilig"); };
   }, [buehne, n, haus, teile]);
 
   /** Wohin die Seite scrollen muss, damit Schritt i (0 … n−1) auf der Bühne steht. */

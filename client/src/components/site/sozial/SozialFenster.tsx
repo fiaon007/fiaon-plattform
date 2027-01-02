@@ -401,13 +401,15 @@ function Titel({ aussehen, a, b, id }: { aussehen: SozialAussehen; a: string; b:
     : <h2 id={id} className="dk-h2">{a}<span className="dk-verlauf">{b}</span></h2>;
 }
 
-/** Der Anfang eines Beitragstexts, so weit ganze Sätze reichen (höchstens rund 130 Zeichen). „15. April“ und „1. Wer“ sind kein Satzende. */
+/** Davor steht kein Satzende: „15. April“, „z. B. Delaware“, „Dr. Weber“. */
+const KEIN_ENDE = /(?:\d|(?:^|[\s("„“])[A-Za-zÄÖÜäöü]|(?:^|\s)(?:Dr|Nr|St|Inc|Co|Corp|Ltd|Abs|Art|Mio|Mrd|bzw|ca|etc|evtl|ggf|inkl|usw|vgl))$/;
+/** Der Anfang eines Beitragstexts, so weit ganze Sätze reichen (höchstens rund 130 Zeichen). Eine nummerierte Liste bleibt im Beitrag. */
 function ganzeSaetze(text: string): string {
-  const t = text.replace(/\s+/g, " ").trim(), enden: number[] = [];
-  const muster = /[.!?](?= [A-ZÄÖÜ„“"])/g;
-  for (let m = muster.exec(t); m; m = muster.exec(t)) if (!/\d$/.test(t.slice(0, m.index))) enden.push(m.index + 1);
+  const alles = text.replace(/\s+/g, " ").trim(), liste = alles.search(/[:.!?] 1[.)] /), t = liste > 0 ? alles.slice(0, liste + 1) : alles, enden: number[] = [];
+  const muster = /[.!?](?= [A-ZÄÖÜ„“"]|$)/g;
+  for (let m = muster.exec(t); m; m = muster.exec(t)) if (!KEIN_ENDE.test(t.slice(0, m.index))) enden.push(m.index + 1);
   const passt = enden.filter((e) => e <= 130).pop() ?? enden[0];
-  return passt && passt <= 220 ? t.slice(0, passt) : t;
+  return passt && passt <= 220 ? t.slice(0, passt) : t.replace(/:$/, ".");
 }
 /** Themen, um die es auf der Startseite geht: Gründung, Fristen, Verträge, Kosten, Geschäft in den USA. */
 const SACHE = new Set(["llc", "termine", "fristen", "steuer", "steuern", "vertrag", "kosten", "anbieter", "partnerpruefung", "onlinehandel", "liquiditaet", "markteintritt", "konto", "karten", "nachfolge"]);

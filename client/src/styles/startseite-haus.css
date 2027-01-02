@@ -323,8 +323,8 @@
 #haus#haus :where(.hg-fussnote) { padding: 14px 20px 20px; }
 /* Die vier Fragen stehen offen an Linien. Drei gleiche Kästen hintereinander (Fragen, Presse, Miami) wären einer zu viel. */
 #haus#haus :where(.hg-blick-fragen) { margin-top: 48px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-#haus#haus :where(.vk-blick-liste > div) { padding: 20px 0 28px; border-top: 1px solid var(--g-linie-stark); }
-#haus#haus :where(.vk-blick-liste > div)::before { display: none; }
+#haus#haus :where(.hg-blick-fragen .vk-blick-liste > div) { padding: 20px 0 28px; border-top: 1px solid var(--g-linie-stark); }
+#haus#haus :where(.hg-blick-fragen .vk-blick-liste > div)::before { display: none; }
 @media (min-width: 921px) {
   #haus#haus :where(.hg-widgets) { gap: 0 var(--h-spalt); }
   #haus#haus :where(.hg-widget) { min-height: 404px; padding: var(--h-innen-klein); }
@@ -410,12 +410,15 @@
 @media (min-width: 1001px) {
   #haus#haus :where(.vk-flaeche) { grid-template-columns: minmax(0, 1fr) var(--h-fuenf-innen); gap: 48px; padding: var(--h-innen); }
   #haus#haus :where(.vk-blatt) { padding: var(--h-innen-klein); }
+  #haus#haus :where(.vk-boegen) { margin-inline: calc(var(--h-innen-klein) * -1); }
 }
 
 /* Geld zurück, Pflichten */
 #haus#haus :where(.vk-garantie-band) { align-items: start; }
 #haus#haus :where(.vk-wissen .fd-wort) { white-space: normal; }
 #haus#haus :where(.vk-blatt-frage) { margin: 0; padding: 0; border: 0; }
+/* Auf /business/start steht zwischen Knopf und Frage kein Satz; dort braucht die Linie ihren Abstand selbst. */
+#haus#haus :where(.vk-seite .vk-blatt-frage) { margin-top: 16px; }
 #haus#haus :where(.vk-siegel.hs-siegel) { width: 72px; height: 72px; margin: 0 0 20px -4px; color: #5b7fd6; }
 #haus#haus :where(.vk-wissen) { margin-top: clamp(40px, 4vw, 56px); }
 
@@ -579,6 +582,9 @@
 
 /* Kleine Texte, die auf farbigem Grund zu blass waren (Kontrast unter 4,5): eine Stufe dunkler. */
 #haus#haus :where(.ue-ort.ue-meer span, .fg-jb-so p, .sz-ki-satz) { color: var(--g-text); }
+
+/* Scrollt jemand schneller, als der Browser malt, scheint die Farbe ganz hinten durch: der Grund der Seite, kein weißer Blitz. */
+@media screen { html:has(#haus), html:has(#haus) body { background-color: #eef3fc; } }
 
 /* Wer am Gerät „weniger Bewegung“ gewählt hat, springt ans Ziel; index.css ließ die Seite trotzdem gleiten. */
 @media (prefers-reduced-motion: reduce) { html:has(#haus) { scroll-behavior: auto; } }

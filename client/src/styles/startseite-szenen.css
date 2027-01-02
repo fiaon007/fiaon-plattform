@@ -126,6 +126,8 @@
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="aktiv"] > .vk-sechs-akte) { transform: none; }
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="vor"] > .vk-sechs-akte) { transform: translate3d(0, calc(var(--t, 0) * var(--hs-stufe, -9px)), 0) scale(calc(1 - var(--t, 0) * .02)); }
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-akte)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #d5e2f6; opacity: calc(var(--t, 0) * .2); transition: opacity 560ms linear; pointer-events: none; }
+  /* Wer schnell über das Ende hinausscrollt, findet den Stapel fertig vor (GlobalSchritte.tsx); kein Blatt gleitet über den nächsten Abschnitt. */
+  #haus#haus :where(.vk-sechs-sek[data-eilig]) :where(.vk-sechs-akte, .vk-sechs-was, .vk-sechs-rolle), #haus#haus :where(.vk-sechs-sek[data-eilig] .vk-sechs-akte)::before, #haus#haus :where(.vk-sechs-sek[data-eilig] .vk-sechs-akte)::after { transition: none; }
   /* Wer eine Station anklickt, springt dorthin; nur die Linie fährt den Weg. */
   #haus#haus :where(.vk-sechs-sek[data-sprung] .vk-sechs-reihe ol)::after { transition: transform 560ms var(--g-kurve-weg); }
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-akte) { padding: 8px var(--h-innen-klein); }
@@ -397,6 +399,8 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 #haus#haus :where(.fg-knopf, .ue-knopf, .vk-knopf, .lb-knopf, .gpr-knopf, .hg-w-knopf) :where(svg) { transition: transform 280ms var(--g-kurve-aus); }
 #haus#haus :where(.sz-profil, .sz-karte-flaeche, .lb-chip, .sz-profil-knoepfe a) { transition: background-color 300ms, color 300ms, border-color 300ms, transform 120ms; }
 #haus#haus :where(.sz-kachel img) { transform: none; animation: none; transition: none; }
+#haus#haus :where(.sz-profil-text b) { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color 160ms linear; }
+#haus#haus :where(.sz-reihe-knoepfe button) { width: var(--g-tippen); height: var(--g-tippen); }
 /* Zwei Arten von Links. Für sich allein: blau, halbfett, mit Pfeil; der Strich kommt beim Zeigen. Mitten im Text: blau mit feinem Strich, auch ohne Maus zu erkennen. */
 #haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle) { display: inline-flex; align-items: center; gap: 8px; min-height: var(--g-tippen); padding: 0; font: 500 var(--h-6)/1.4 var(--h-schrift); letter-spacing: 0; color: var(--g-handlung); text-decoration: underline 1px transparent; text-underline-offset: 4px; }
 #haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle) :where(svg) { flex: none; width: 14px; height: 14px; }
@@ -422,7 +426,11 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   #haus#haus :where(.gpr-knopf):hover :where(svg) { transform: translate3d(2px, -2px, 0); }
   #haus#haus :where(.sz-karte-flaeche:hover) { transform: none; background: #fff; box-shadow: 0 0 0 1px rgb(18 40 74 / .24); }
   #haus#haus :where(.sz-karte-flaeche:hover .sz-karte-bild img) { transform: none; }
-  #haus#haus :where(.sz-profil:hover) { background: #fff; border-color: rgb(18 40 74 / .24); }
+  /* Die zwei Profil-Links und die Wege auf der Visitenkarte sind Textlinks: Sie bekommen beim Zeigen den feinen Strich, keinen Kasten. */
+  #haus#haus :where(.sz-profil:hover, .fg-visitenkarte-kontakt a:hover) { background: none; border-color: transparent; }
+  #haus#haus :where(.sz-profil:hover .sz-profil-text b) { text-decoration-color: currentColor; }
+  #haus#haus :where(.fg-visitenkarte-kontakt a:hover svg) { transform: none; }
+  #haus#haus :where(.sz-reihe-knoepfe button:not(:disabled):hover) { background: #fff; border-color: rgb(18 40 74 / .24); transform: none; }
   #haus#haus :where(.ue-m-link, .fg-textknopf, .hg-w-unten a, .fg-ehrlich-zeile a, .fg-kal-direkt a, .fg-rueckruf-schalter, .hsk-garantie a, .vk-blatt-liste a, .gpr-satz a):hover, #haus#haus :where(.fg-fragen-alle):hover :where(span) { text-decoration-color: currentColor; }
   #haus#haus :where(.hsk-nachlesen a):hover { color: var(--g-handlung); }
   #haus#haus :where(.fg-visitenkarte.mit-bild):hover { transform: none; box-shadow: var(--g-schatten-2); }

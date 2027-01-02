@@ -29,7 +29,7 @@ const de = {
     // Das Mandat und seine acht Bereiche
     ["Ihre US-LLC:", "Ihre US-LLC"],
     ["ein Mandat, acht Bereiche.", "und was dazugehört"],
-    ["Mit Vertragsschluss · im ersten Jahr enthalten: acht Bereiche", "Mit Vertragsschluss · für alle acht Bereiche im ersten Jahr"],
+    ["Mit Vertragsschluss · im ersten Jahr enthalten: acht Bereiche", "Mit Vertragsschluss · Gründung und Betreuung im ersten Jahr"],
     ["Urkunde", "Musterurkunde"],
     ["Ein Mandat, ein Vertrag, ein Ansprechpartner. Wir legen Ihnen jede Unterlage unterschriftsreif vor.", "Das Mandat reicht von der Gründung bis zur ersten US-Meldung. Jede Unterlage legen wir Ihnen unterschriftsreif vor."],
     ["Gründung mit aktiver Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten.", "Gründung und Betreuung im ersten Jahr. Staatsgebühr und eine etwaige Umsatzsteuer sind enthalten."],
@@ -78,7 +78,7 @@ const de = {
     ["Ihre Honorarübersicht", "Honorarübersicht"],
     ["Begleitung auf dem Weg zur Finanzierung.", "Für Ihre Gesellschaft."],
     ["Ihren Kapitalrahmen wählen Sie selbst — als Ziel Ihres Mandats. Wir begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.", "Den Kapitalrahmen legen Sie als Ziel Ihres Mandats selbst fest."],
-    ["persönlich nach dem Start", "im Gespräch nach dem Start"],
+    ["persönlich nach dem Start", "im Gespräch, nach Beginn des Mandats"],
     ["Privat und für Ihre Gesellschaft, Anträge vorbereitet.", "Privat und für Ihre Gesellschaft."],
     // Garantie und Pflichten
     ["Geld-zurück-Garantie.", "Geld-zurück-Garantie"],
@@ -118,6 +118,8 @@ const de = {
     ["koordiniert von Ihrem Ansprechpartner. Ab 1 Mio. US-Dollar Kapitalrahmen begleiten wir Sie persönlich in Miami.", "koordiniert von Ihrem Ansprechpartner."],
     ["Wir holen jede Unterlage ein: Gründungsunterlagen", "Wir besorgen Gründungsunterlagen"],
     ["Die Steuernummer Ihrer Gesellschaft (EIN) beantragen wir, Ihre persönliche Steuernummer (ITIN) nach unserem ITIN-Check.", "Die Steuernummer Ihrer Gesellschaft (EIN) beantragen wir, Ihre persönliche (ITIN) bei Bedarf und nach unserem ITIN-Check."],
+    ["beantragen die Steuernummern und bereiten", "beantragen die Steuernummer Ihrer Gesellschaft (EIN), bei Bedarf auch Ihre persönliche (ITIN), und bereiten"],
+    ["Das erste Jahr ist in Ihrem Mandat enthalten. Ab dem zweiten Jahr halten wir", "Ab dem zweiten Jahr halten wir"],
     ["Dreißig Minuten am Telefon — ", "Das Gespräch dauert dreißig Minuten. "],
     ["den Bundesstaat — Delaware, Florida oder Wyoming", "den Bundesstaat: Delaware, Florida oder Wyoming"],
     ["Ihre US-Gesellschaft — mit aktiver Betreuung", "Ihre US-Gesellschaft mit aktiver Betreuung"],
@@ -156,6 +158,8 @@ const de = {
     gespraechMit: "Ihr Gespräch führt",
     /** Die Fußnote zu „Auch in Europa einsetzbar“; der ganze Satz steht beim Bogen. */
     fussnoteRahmen: "Im Rahmen der Bedingungen des jeweiligen Instituts.",
+    /** Die Erde neben „Sie bleiben, wo Sie sind“, in Worten für Bildschirmleser. */
+    erde: "Die Erde bei Nacht. Ein Lichtbogen führt von Miami über den Atlantik zu Ihrem Wohnsitz in Europa.",
     /** In den Schritten 1 und 2 steht in dieser Zeile eine Zusage, keine Bedingung. */
     gutZuWissen: "Gut zu wissen",
     /** „Ihr Teil“ bei Konten und Karten: In der Quelle steht bei beiden „Sie stellen jeden Antrag selbst.“ */
@@ -205,7 +209,7 @@ const en: typeof de = {
     // The engagement and its eight areas
     ["Your US LLC:", "Your US LLC"],
     ["one engagement, eight areas.", "and what comes with it"],
-    ["On engagement · included in the first year: eight areas", "On engagement · for all eight areas in the first year"],
+    ["On engagement · included in the first year: eight areas", "On engagement · formation and administration in the first year"],
     ["Certificate", "Sample certificate"],
     ["One engagement, one agreement, one dedicated contact. We present every document ready for your signature.", "Your engagement runs from formation to the first US filing. Every document reaches you ready to sign."],
     ["You choose the state — Delaware, Florida or Wyoming. We form your company (LLC), file it with the state and document the formation.", "We form your company (LLC) in Delaware, Florida or Wyoming, file it with the state and document the formation."],
@@ -239,7 +243,7 @@ const en: typeof de = {
     ["We prepare every application in full — with one person who knows your plans from the outset.", "From formation to financing, and what you do yourself at each step."],
     ["Your outcome", "Outcome"],
     ["Your part and your outcome", "Your part and the outcome"],
-    ["The state filing, state fee included; once registered, the formation documents in your portal.", "Your company is filed with the state, state fee included. Once it is registered, you will find the formation documents in your portal."],
+    ["The state filing, state fee included; once registered, the formation documents in your portal.", "The formation is filed with the state, state fee included. Once your company is registered, you will find the formation documents in your portal."],
     ["A complete company file and your compliance calendar.", "Your complete company file and your compliance calendar are in place."],
     ["You choose the state: Delaware, Florida or Wyoming. We form your US company (LLC); it belongs to you alone.", "We form your US company (LLC) in Delaware, Florida or Wyoming."],
     ["Fully prepared account applications.", "Your account applications are ready to submit."],
@@ -298,6 +302,8 @@ const en: typeof de = {
     ["coordinated by your dedicated contact. From a funding target of US$1 million, we work with you in person in Miami.", "coordinated by your dedicated contact."],
     ["We assemble every document: formation documents", "We arrange formation documents"],
     ["We apply for your company’s tax identification number (EIN) and, following our ITIN check, for your personal number (ITIN).", "We apply for your company’s tax identification number (EIN) and, where needed and following our ITIN check, for your personal number (ITIN)."],
+    ["apply for its tax identification numbers and prepare", "apply for its tax identification number (EIN) and, where needed, your personal number (ITIN), and prepare"],
+    ["The first year is included in your engagement. From the second year, on request, we keep your company running for", "From the second year, on request, we look after your company for"],
     ["Thirty minutes by telephone — ", "Please allow thirty minutes. "],
     ["You choose the state — Delaware, Florida or Wyoming", "You choose the state: Delaware, Florida or Wyoming"],
     ["Your US company — formed and administered", "Your US company, formed and administered"],
@@ -330,6 +336,7 @@ const en: typeof de = {
     garantieBlatt: ["The ", "money-back commitment under clause 4 of your agreement", " applies to the financing."],
     gespraechMit: "You will speak to",
     fussnoteRahmen: "Subject to the lender’s terms.",
+    erde: "The Earth at night. An arc of light leads from Miami across the Atlantic to your country of residence in Europe.",
     gutZuWissen: "Worth knowing",
     ihrTeil: {
       quelle: "You submit every application yourself.",

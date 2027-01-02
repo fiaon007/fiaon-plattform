@@ -1,0 +1,61 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   WIDERRUFSBELEHRUNG UND „IHR VERTRAG IM ÜBERBLICK“ (E-699, 02.01.2027)
+   Maße, Farben und Knöpfe kommen aus unterseiten-haus.css. Hier steht nur, was allein diese zwei Seiten haben.
+   Lesetext erscheint nie nachträglich. Zuerst das Telefon, dann die Breite.
+   ═══════════════════════════════════════════════════════════════════════════ */
+#blatt#blatt :where(.gr-kopf) { padding: 112px 0 40px; }
+#blatt#blatt :where(.gr-kopf h1) { margin: 0; max-width: 20ch; font: var(--f-1); letter-spacing: -.022em; text-wrap: balance; color: var(--g-tinte); }
+#blatt#blatt :where(.gr-kopf p) { margin: 20px 0 0; max-width: 42rem; font: var(--f-vor); letter-spacing: -.004em; text-wrap: pretty; color: var(--g-text); }
+#blatt#blatt :where(.fg-sek.eng) { padding: 0 0 var(--h-luft); }
+
+/* ── Der Vertrag: links, was er ist, rechts Ziffer für Ziffer an Haarlinien ── */
+#blatt#blatt :where(.gr-vertrag) { display: grid; gap: 32px; }
+#blatt#blatt :where(.gr-seite h2) { margin: 0; font: var(--f-2); letter-spacing: -.018em; color: var(--g-tinte); }
+#blatt#blatt :where(.gr-seite p) { margin: 16px 0 0; max-width: 36rem; font: var(--f-5); color: var(--g-text); }
+#blatt#blatt :where(.gr-seite p b) { display: block; font-weight: 500; color: var(--g-tinte); }
+#blatt#blatt :where(.gr-aufbau-liste) { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--g-linie-stark); }
+#blatt#blatt :where(.gr-aufbau-liste > li) { display: grid; gap: 4px; margin: 0; padding: 20px 0; border-bottom: 1px solid var(--g-linie); opacity: 1; transform: none; animation: none; }
+#blatt#blatt :where(.gr-aufbau-liste > li)::before { display: none; }
+#blatt#blatt :where(.gr-aufbau-nr) { display: block; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#blatt#blatt :where(.gr-aufbau-liste h3) { margin: 0; font: var(--f-4); letter-spacing: -.004em; color: var(--g-tinte); }
+#blatt#blatt :where(.gr-aufbau-liste p) { margin: 6px 0 0; max-width: 40rem; font: var(--f-5); color: var(--g-text); }
+#blatt#blatt :where(.gr-weiter) { display: block; max-width: none; margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.gr-weiter > p:first-child) { margin: 0; max-width: 40rem; font: var(--f-vor); color: var(--g-tinte); }
+#blatt#blatt :where(.gr-weiter .fg-knoepfe) { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 0; }
+#blatt#blatt :where(.gr-quelle) { max-width: none; margin: 20px 0 0; font: var(--f-6); color: var(--g-leise); }
+#blatt#blatt :where(.gr-quelle a, .gr-beginn a) { color: var(--g-handlung); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ── Die Widerrufsbelehrung: ein Lesetext, darunter das Formular als Blatt Papier ── */
+#blatt#blatt :where(.gr-lesen > *) { max-width: 42rem; }
+#blatt#blatt :where(.gr-beginn) { margin: 0; padding: 20px 0 24px; border: 0; border-block: 1px solid var(--g-linie); border-radius: 0; background: none; box-shadow: none; }
+#blatt#blatt :where(.gr-beginn p) { margin: 0; font: var(--f-5); color: var(--g-text); }
+#blatt#blatt :where(.gr-klein) { margin: 0 0 6px; font: var(--f-4); letter-spacing: -.004em; text-transform: none; color: var(--g-tinte); }
+#blatt#blatt :where(.gr-text) { margin: 0; }
+#blatt#blatt :where(.gr-text h2) { margin: 40px 0 12px; font: var(--f-3); letter-spacing: -.008em; color: var(--g-tinte); }
+#blatt#blatt :where(.gr-text p) { margin: 0 0 14px; max-width: none; font: var(--f-5); color: var(--g-text); }
+#blatt#blatt :where(.gr-formular) { margin: 48px 0 0; padding: 24px 20px 28px; border: 0; border-radius: 16px; background: var(--h-blatt); box-shadow: var(--g-schatten-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#blatt#blatt :where(.gr-formular h2) { margin: 0 0 8px; }
+#blatt#blatt :where(.gr-formular ul) { margin: 20px 0; padding: 0; list-style: none; }
+#blatt#blatt :where(.gr-formular li) { margin: 0 0 14px; font: var(--f-5); color: var(--g-tinte); }
+#blatt#blatt :where(.gr-formular li i) { display: block; height: 28px; border: 0; border-bottom: 1px solid var(--g-linie-stark); }
+#blatt#blatt :where(.gr-leise) { font: var(--f-6); color: var(--g-leise); }
+#blatt#blatt :where(.gr-drucken) { margin: 8px 0 0; }
+
+@media (min-width: 761px) {
+  #blatt#blatt :where(.gr-kopf) { padding: 152px 0 64px; }
+  #blatt#blatt :where(.gr-kopf p) { margin-top: 24px; }
+  #blatt#blatt :where(.gr-aufbau-liste > li) { grid-template-columns: 104px minmax(0, 1fr); column-gap: 24px; padding: 24px 0; }
+  #blatt#blatt :where(.gr-aufbau-nr) { padding-top: .3em; font: var(--f-6); }
+  #blatt#blatt :where(.gr-formular) { padding: 40px 48px 44px; }
+}
+@media (min-width: 1101px) {
+  #blatt#blatt :where(.gr-vertrag) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 64px; row-gap: 48px; align-items: start; }
+  #blatt#blatt :where(.gr-seite) { position: sticky; top: 112px; }
+  #blatt#blatt :where(.gr-weiter) { grid-column: 2; }
+}
+/* Gedruckt wird nur, was man ausfüllt und liest. */
+@media print {
+  #blatt#blatt :where(.gr-kopf) { padding: 0 0 16px; }
+  #blatt#blatt :where(.gr-formular) { box-shadow: none; padding: 16px 0 0; break-inside: avoid; }
+  #blatt#blatt :where(.gr-drucken, .gr-weiter .fg-knoepfe) { display: none; }
+}

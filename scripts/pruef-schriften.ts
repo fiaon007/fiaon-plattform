@@ -77,7 +77,7 @@ ok(!Array.from(fest("shared/fiaon-global-verkauf-karte.ts")).some((d) => /fiaon-
 // 7 · Die Seite ist da, bevor React zeichnet, und der Seitenkörper trägt die Hausschrift.
 ok(/Promise\.all\(\[stilblattBereit\(\), seiteBereit\]\)/.test(lies("client/src/main.tsx")) && /seiteVorladen\(window\.location\.pathname\)/.test(lies("client/src/main.tsx")), "main.tsx holt die Seite vor dem ersten Zeichnen");
 ok(/nachladen as lazy/.test(app) && /GlobalOderFeldPage\.vorladen = /.test(app), "App.tsx lädt Seiten über lib/nachladen.tsx, auch die Weiche der Unterseiten");
-ok(["/", "/en", "/business/florida", "/preise", "/privat", "/agb", "/login", "/antrag-neu"].every(hausSchrift) && !["/start", "/karte-sichern", "/business/start", "/business/lp/x", "/business/mustervertrag", "/business/leistungen", "/agent", "/app", "/mein-bereich", "/business/auftrag/X"].some(hausSchrift), "hausSchrift: nur Seiten, die ganz in „FIAON Inter“ stehen");
+ok(["/", "/en", "/business/florida", "/preise", "/privat", "/agb", "/login", "/antrag-neu", "/business/start", "/business/lp/ein-itin", "/business/mustervertrag"].every(hausSchrift) && !["/start", "/karte-sichern", "/business/leistungen", "/agent", "/app", "/mein-bereich", "/business/auftrag/X"].some(hausSchrift), "hausSchrift: nur Seiten, die ganz in „FIAON Inter“ stehen");
 
 console.log(`\n${gut} Prüfungen grün, ${rot.length} rot.`);
 process.exit(rot.length ? 1 : 0);

@@ -11,6 +11,18 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `styles/startseite-haus.css`.
 - **Abnahme:** Kopf der Privatpersonen-Seite in vier Breiten angesehen, dazu auf Englisch. Nachgemessen, am PC noch acht Schriftgrößen ohne Kopfzeile und Zeichnungen (vorher 44). Probelauf mit umgelegtem Schalter „feine Fassung für alle“: ganze Prüfkette grün.
 
+## 02.01.2027 — E-700: Die Leistungsübersicht heißt im Suchtreffer „Leistungen“
+- **Warum:** Die Startseite bekommt das Hauptwort „Internationale Unternehmensberatung“ in ihre Trefferzeile. Die Leistungsübersicht trug fast denselben Titel. Zwei Seiten mit demselben Titelwort nehmen sich bei Google gegenseitig die Plätze weg.
+- **Was:** Titel der Übersicht neu: „Leistungen: US-Gesellschaft bis Nachfolge — FIAON Global“, englisch „Services: from US companies to succession — FIAON Global“. Der erste Absatz mit dem Satz, was FIAON Global ist, bleibt.
+- **Gleich geblieben:** Überschrift, Texte, Fragen, Beschreibung, Vorschaubild und Adresse der Seite.
+- **Wo:** `shared/fiaon-felder/global.ts` (`UEBERSICHT_TEXTE`), zu sehen unter `/business/leistungen` und `/en/business/services`.
+- **Abnahme:** Prüfstände Felder DE/EN, Wortwand, Global-Seiten DE/EN, Vorschaubilder, Link-Vorschau und Browser-Auszug ohne Fehler.
+## 02.01.2027 — E-699 (Teil 4): Anzeigen-Seiten und Rechtsseiten von FIAON Global im gemeinsamen Maß
+- **Warum:** Diese sechs Adressen trugen noch das alte Kleid: Glasblasen, Verläufe in der Überschrift, gesperrte Großbuchstaben, Kasten in Kasten.
+- **Was:** Die vier Anzeigen-Seiten `/business/lp/…` stehen offen an Haarlinien, links die Überschrift, rechts der Inhalt, im ersten Bild die drei Angaben Vertragspartner, Honorar, Zahlung. „Ihr Vertrag im Überblick“ zeigt links, was der Vertrag ist, und rechts Ziffer für Ziffer. Die Widerrufsbelehrung ist ein ruhiger Lesetext, das Formular ein Blatt Papier, das sich sauber drucken lässt.
+- **Gleich geblieben:** Rechtstexte Zeichen für Zeichen, alle Beträge, Hinweise, Wege und die Messung der Klicks.
+- **Wo:** `global-lp.tsx`, `global-recht.tsx`, neu `styles/global-lp.css`, `styles/global-recht.css`.
+
 ## 02.01.2027 — E-700 (Startseite, E-698 Teil 4c): Google liest zuerst, was FIAON ist
 - **Warum:** Die Startseite ist unsere stärkste Seite. Ihr Titel sprach nur von der Gründung, „internationale Unternehmensberatung“ stand erst in der Beschreibung.
 - **Für alle sofort:** Titel „Internationale Unternehmensberatung für die USA — FIAON“, Beschreibung mit London, Firmen aus Europa und dem Honorar vorab, auf Englisch entsprechend. Das Porträt im Gespräch (91 KB) lädt erst, wenn man hinkommt. Auf den Bildpunkt sieht die Seite aus wie vorher.

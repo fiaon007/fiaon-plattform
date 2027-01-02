@@ -101,7 +101,7 @@
 #haus#haus :where(.fg-lead, .ue-unter, .lb-lead, .vk-sechs-satz, .fg-tarif.vip .fuer) { font: var(--f-vor); letter-spacing: -.004em; color: var(--g-text); text-wrap: pretty; }
 
 /* Beschriftungen: normal geschrieben, ohne Sperrung, grau. Blau heißt: Das kann man anklicken. */
-#haus#haus :where(.fg-auge, .lb-auge, .lb-k-kopf, .lb-k-kopf span, .lb-label, .lb-fuerwen > span, .hg-w-auge, .vk-urkunde-label, .vk-sechs-akte dt, .vk-wahlzeile em, .vk-blatt-auge, .gpr-auge, .gpr-datum, .fg-tarif.vip .marke, .fg-vip-zeichen, .fg-ticket-kopf, .fg-ticket-route small, .fg-ticket-fuss dt, .sz-reihe-titel, .sz-profil-text small, .sz-karte-wer small, .fg-fuer-chips > span, .fg-visitenkarte-titel, .fg-visitenkarte-name small, .ue-auge-marke, .ue-ort.ue-meer span, .gf-titel, .vk-mobil-text > span:first-child, .ue-m .ue-m-label, .ue-m-kopf) {
+#haus#haus :where(.fg-auge, .lb-auge, .lb-k-kopf, .lb-k-kopf span, .lb-label, .lb-fuerwen > span, .hg-w-auge, .vk-urkunde-label, .vk-sechs-akte dt, .vk-wahlzeile em, .vk-blatt-auge, .gpr-auge, .gpr-datum, .fg-tarif.vip .marke, .fg-vip-zeichen, .fg-ticket-kopf, .fg-ticket-route small, .fg-ticket-fuss dt, .sz-reihe-titel, .sz-profil-text small, .sz-karte-wer small, .fg-fuer-chips > span, .fg-visitenkarte-titel, .fg-visitenkarte-name small, .ue-auge, .ue-ort.ue-meer span, .gf-titel, .vk-mobil-text > span:first-child, .ue-m .ue-m-label, .ue-m-kopf) {
   font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-leise); opacity: 1;
 }
 #haus#haus :where(.fg-auge, .lb-auge, .fg-vip-zeile) { display: block; margin: 0 0 12px; }
@@ -113,7 +113,7 @@
 /* 17: Lesetext */
 #haus#haus :where(.vk-bereich-text > span, .fg-bogen-punkte dt, .dk-frage button, .dk-frage .antwort p, .vk-garantie-mittel > li, .lb-posten b, .vk-blick-liste dd, .gpr-satz, .fg-zuerst-text) { font: var(--f-5); letter-spacing: 0; }
 /* 15: kleiner Text, Tabellen, Listen, Bedienteile */
-#haus#haus :where(.vk-sechs-akte dd, .hsk-garantie, .vk-sechs-reihe-titel, .vk-bereich-mehr li, .vk-urkunde-satz, .hg-w-vertrag li, .hg-widget small, .lb-feld a, .lb-chip, .fg-tarif.vip li, .vk-sub, .vk-zahl-euro, .vk-zeilen dt, .vk-wahl-text b, .fg-jb-satz, .fg-jb-kurz li, .sn-karte .fg-begriff, .sn-zentrale-name, .fg-ehrlich-zeile, .fg-ehrlich-zeile b, .vk-rolle-liste p, .vk-wissen li, .fg-fuer-chips li > a, .fg-fuer-chips li > span, .fg-bogen-punkte dd, .fg-visitenkarte p, .fg-visitenkarte-kontakt a, .fg-wege, .fg-wege > span, .fg-textknopf, .fg-fragen-alle, .fg-ticket-fuss dd, .sz-profil-text b, .ue-titel-auge, .ue-name, .fg-jb-so li, .fg-jb-so li span) { font-size: var(--h-6); letter-spacing: 0; }
+#haus#haus :where(.ue-m-posten dt, .vk-sechs-akte dd, .hsk-garantie, .vk-sechs-reihe-titel, .vk-bereich-mehr li, .vk-urkunde-satz, .hg-w-vertrag li, .hg-widget small, .lb-feld a, .lb-chip, .fg-tarif.vip li, .vk-sub, .vk-zahl-euro, .vk-zeilen dt, .vk-wahl-text b, .fg-jb-satz, .fg-jb-kurz li, .sn-karte .fg-begriff, .sn-zentrale-name, .fg-ehrlich-zeile, .fg-ehrlich-zeile b, .vk-rolle-liste p, .vk-wissen li, .fg-fuer-chips li > a, .fg-fuer-chips li > span, .fg-bogen-punkte dd, .fg-visitenkarte p, .fg-visitenkarte-kontakt a, .fg-wege, .fg-wege > span, .fg-textknopf, .fg-fragen-alle, .fg-ticket-fuss dd, .sz-profil-text b, .ue-titel-auge, .ue-name, .fg-jb-so li, .fg-jb-so li span) { font-size: var(--h-6); letter-spacing: 0; }
 #haus#haus :where(.fg-bogen-punkte dd, .fg-tarif.vip li) { font-weight: 400; line-height: 1.55; }
 /* 13: Fußnoten, Hinweise, Skalen */
 #haus#haus :where(.lb-satz, .lb-posten span, .hg-w-chip, .hg-fussnote, .hg-widget small.hg-w-ki, .fg-jb-zeit span, .fg-jb-klein, .fg-jb-so, .fg-jb-so summary, .sz-ki-satz, .sz-karte-kopf b, .sz-karte-kopf time, .sz-karte-text, .sz-karte-mehr, .sn-karte small, .sn-karte-text .ohne-text, .fg-stern-legende li, .fg-stern-schalter button, .fg-ticket-route .ort span, .fg-kal-direkt, .fg-rueckruf-schalter, .ue-abflug span, .ue-ort span, .ue-staat, .vk-urkunde-fein, .vk-skala b, .vk-fein, .vk-zeilen dt small, .vk-wahl-text > span, .vk-blatt-liste li, .vk-blatt-frage summary, .vk-garantie-fein, .sn-sie, .vk-sechs-knopf, .hsk-danach) { font-size: var(--h-7); letter-spacing: 0; }
@@ -223,6 +223,9 @@
   /* „Your company in the US.“ ist länger als die deutsche Zeile: Die Bühne kennt ihre Zeichenzahl (--ue-z), so hält jede Zeile denselben Rand. */
   #haus#haus :where(.ue-held .ue-titel) { font-size: min(var(--h-1), calc((100vw - 40px) / (var(--ue-z, 22) * .43))); }
 }
+/* /business/privatpersonen: lange Überschrift und fünf Zeilen Vorspann. Eine Stufe kleiner, damit beides links der Karte bleibt. */
+#haus#haus :where(.ue-held[data-lang] .ue-titel) { font-size: var(--h-2); line-height: 1.14; }
+#haus#haus :where(.ue-held[data-lang] .ue-unter) { font: var(--f-5); max-width: 32em; }
 
 /* Die Tafel: Überschrift, Linie und Zeile stehen auf derselben Kante */
 #haus#haus :where(.lb-tipp, .ue-tipp) { margin-top: 16px; font-size: var(--h-4); color: var(--g-handlung); }
@@ -335,6 +338,7 @@
 #haus#haus :where(.vk-nr i) { display: none; }
 #haus#haus :where(.vk-wahlzeile em) { text-align: right; }
 #haus#haus :where(.vk-zahl-einheit) { font: 350 var(--h-4)/1 var(--h-schrift); letter-spacing: 0; }
+#haus#haus :where(.vk-zeilen dt) { text-wrap: balance; }
 #haus#haus :where(.vk-zeilen dd) { font: var(--f-4); letter-spacing: -.01em; color: var(--g-tinte); }
 #haus#haus :where(.vk-zeilen .summe dd) { font: var(--f-3); letter-spacing: -.014em; color: var(--g-tinte); }
 #haus#haus :where(.vk-zeilen .leise dd) { color: var(--g-leise); }

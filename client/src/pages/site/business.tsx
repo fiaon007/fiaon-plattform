@@ -158,8 +158,10 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   // E-542: Auf der Startseite steht das Suchwort klein IN der Überschrift (h1a), darunter die zwei Zeilen der Überfahrt; auf
   // /business/privatpersonen trägt die Überschrift aus dem Registereintrag das Suchwort selbst, die Augenzeile steht darüber.
   const kopf = privat
-    ? { titel: eintrag.seo.titel, beschreibung: eintrag.seo.beschreibung, auge: basis.privat.auge, titelAuge: undefined, zeile1: eintrag.h1, zeile2: eintrag.h1b ?? "", lead: eintrag.lead }
-    : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: V.buehne.auge, titelAuge: V.buehne.h1a, zeile1: V.buehne.h1b, zeile2: V.buehne.h1c, lead: V.buehne.lead };
+    ? { titel: eintrag.seo.titel, beschreibung: eintrag.seo.beschreibung, auge: basis.privat.auge, augeOrt: undefined, titelAuge: undefined, zeile1: eintrag.h1, zeile2: eintrag.h1b ?? "", lead: eintrag.lead }
+    : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: V.buehne.auge, augeOrt: V.buehne.augeOrt, titelAuge: V.buehne.h1a, zeile1: V.buehne.h1b, zeile2: V.buehne.h1c, lead: V.buehne.lead,
+      // Feine Fassung (E-700): In der Hauptüberschrift steht, was FIAON ist, darüber das Suchwort zur Gründung. Dieselben Wörter, die zwei kleinen Zeilen getauscht.
+      ...(haus && { auge: V.buehne.h1a.split(" · ")[0], augeOrt: V.buehne.h1a.split(" · ")[1], titelAuge: `${V.buehne.auge} · ${V.buehne.augeOrt}` }) };
 
   // Der Bundesstaat, den der Klient auf der Karte gewählt hat (die Seite wählt nie selbst — null bis zur Wahl). Er steht als
   // Thema im Gespräch schon da (D6); „Prüfung starten“ führt für jeden Staat in dieselbe Prüfung (E-679). Nachtrag 1 (03.12.2026): Das Thema setzt schon die Wahl selbst — so stimmt es für jeden Weg zum Gespräch
@@ -231,7 +233,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         {/* ── 1 Der Hero „Die Überfahrt“ (E-542): kein Betrag, keine Presse-Zeile — der Klient wählt den Bundesstaat ── */}
         <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setThema(V.buehne.themaStaat(name)); }}
           onAngebot={heldAngebot} onGespraech={zumGespraech} weiterZiel="produkt" t={{
-            auge: kopf.auge, augeOrt: privat ? undefined : V.buehne.augeOrt, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
+            auge: kopf.auge, augeOrt: kopf.augeOrt, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
             unter: saetzeVon(kopf.lead).map((x) => sauber(x)),
             knopfAngebot: V.buehne.knopf, knopfGespraech: V.buehne.knopfGespraech,
             wahlName: V.buehne.wahlName, gewaehlt: V.buehne.gewaehlt, weiter: st.weiter,
@@ -388,6 +390,13 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
                 </>
               )}
             </div>
+            {/* Feine Fassung (E-700): die Hauptseiten mit klaren Worten. Am Rechner im freien Platz links neben den Fragen, am Telefon darunter. */}
+            {eigen && (
+              <nav className="hsk-nachlesen" aria-labelledby="hsk-nachlesen-titel">
+                <h3 id="hsk-nachlesen-titel">{eigen.nachlesen.titel}</h3>
+                <ul>{eigen.nachlesen.ziele.map(([pfad, text]) => <li key={pfad}><a href={pfad}><span>{sauber(text)}</span></a></li>)}</ul>
+              </nav>
+            )}
           </div>
         </Sek>
 

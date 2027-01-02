@@ -74,6 +74,7 @@ import { globalSeite, globalLandingpage } from "@shared/fiaon-global-seiten/alle
 import { zellenLink } from "@shared/fiaon-zellen-link";
 // E-530 A13: Priorität und Stand der Sitemap (Index + vier Dateien) — eine Quelle.
 import { sitemapPrio, sitemapStand, urlZeile } from "./fiaon-sitemap";
+import { feineStartseite, startseiteVorab, startseiteVorabHtml } from "./fiaon-startseite-vorab";
 // E-631 (23.12.2026): jede Adresse trägt in der Link-Vorschau ihren eigenen Titel und ihr eigenes Bild.
 import { bildFuerSeite, globalLinkKopf, linkKopf, persoenlicherKopf } from "./fiaon-link-vorschau";
 
@@ -633,6 +634,9 @@ function korpus(s: SeoSeite, businessRahmen = false): string {
   // 29.10.2026 (E-461): Wurzel FIAON Global = fiaon.com/ (und /en), Wurzel der Privat-Welt = /privat (und /en/private).
   const wurzelPfad = business ? BUSINESS_START[en ? "en" : "de"] : PRIVAT_START[en ? "en" : "de"];
   const wurzel = link(wurzelPfad, business ? "FIAON Global" : "FIAON");
+  // E-698/E-700: Gilt die feine Startseite für alle, steht hier derselbe Text wie auf der Seite (fiaon-startseite-vorab.ts).
+  const fein = feineStartseite(s.pfad);
+  if (fein) return `<div class="vorab vorab-hell">${nav}<main><article>${startseiteVorabHtml(fein)}${weiterlesen(s, business)}</article></main>${fuss}</div>`;
   const krumen = s.krumen?.length ? `<nav aria-label="${en ? "Breadcrumbs" : "Brotkrumen"}"><ol><li>${wurzel}</li>${s.krumen.filter((k) => k.pfad !== wurzelPfad).map((k) => `<li>${link(k.pfad, k.name)}</li>`).join("")}</ol></nav>` : "";
   // 27.10.2026 (E-439): Tabellen als <table>, Verzeichnisse als Links, Quellen als verlinkte Liste — vorher stand
   // hier alles als flache Aufzählung, und die Quellen sah nur, wer JavaScript ausführt (KI-Crawler tun das nicht).
@@ -855,7 +859,9 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   // Gegenprüfung 2: /termin/justin ist dieselbe Gründer-Buchung wie /justin (shared/fiaon-business-grenze.ts) — derselbe Kopf, canonical /justin.
   const tabelle = seoSeite(pfad) ?? seoSeite(pfad.replace(/^(\/(?:en\/)?business\/auftrag)\/[^/]+\/?$/, "$1")) ?? (/^\/termin\/justin\/?$/i.test(pfad.split("?")[0]) ? seoSeite("/justin") : null);
   const link = tabelle ? null : businessLinkSeite(pfad, optionen);
-  const s = tabelle ?? link;
+  const eintrag = tabelle ?? link;
+  const fein = eintrag && feineStartseite(eintrag.pfad);
+  const s = fein ? { ...eintrag, h1: startseiteVorab(fein).h1 } : eintrag;
   // /ratgeber hat seinen eigenen Vorrenderer (Artikel aus der Datenbank).
   if (!s || s.eigenerVorrenderer) return null;
   const html = indexHtml();

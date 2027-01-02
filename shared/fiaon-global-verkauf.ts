@@ -380,8 +380,8 @@ const B = SAETZE_BETRAEGE;
 
 const DE: VerkaufTexte = {
   seo: {
-    titel: "US-Gesellschaft (LLC) gründen mit Betreuung — FIAON Global",
-    beschreibung: "Internationale Unternehmensberatung in London: US-Gesellschaft (LLC) gründen, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab.",
+    titel: "Internationale Unternehmensberatung für die USA — FIAON",
+    beschreibung: "Internationale Unternehmensberatung in London. Wir gründen und betreuen US-Gesellschaften (LLC) für Firmen aus Europa. Ihr Honorar sehen Sie vorab.",
   },
   buehne: {
     label: "Mit Vertragsschluss · im ersten Jahr enthalten: acht Bereiche",
@@ -709,8 +709,8 @@ const DE: VerkaufTexte = {
 
 const EN: VerkaufTexte = {
   seo: {
-    titel: "US LLC formation with ongoing administration — FIAON Global",
-    beschreibung: "International business consultancy in London: US LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out before you sign.",
+    titel: "International business consultancy for the USA — FIAON",
+    beschreibung: "International business consultancy in London. We form and administer US companies (LLCs) for businesses in Europe. Your fees are set out before you sign.",
   },
   buehne: {
     label: "On engagement · included in the first year: eight areas",

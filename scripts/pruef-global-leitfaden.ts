@@ -1403,7 +1403,7 @@ const ERLAUBT: Probe[] = [
   P("de", "„Steuerfrei“ oder „ohne Steuern“ verschweigt den Ort der Geschäftsleitung.", WISSEN),
   P("de", "Die EIN ist bei der US-Steuerbehörde kostenlos.", WISSEN),
   P("de", "Anders als eine GmbH braucht die LLC kein Mindestkapital; die Gründung geht ohne Termin beim Notar."),
-  P("de", "US-Gesellschaft (LLC) gründen mit Betreuung — FIAON Global", { rolle: "titel", flaechen: ["startseite"] }),
+  P("de", "Internationale Unternehmensberatung für die USA — FIAON", { rolle: "titel", flaechen: ["startseite"] }),
   P("de", "Unternehmensberatung für Ihre US-Gesellschaft: LLC-Gründung, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab und vollständig.", { rolle: "beschreibung", flaechen: ["startseite"] }),
   P("de", "US-Gesellschaft aus Österreich: Gründung, Steuernummern und Meldungen im ersten Jahr. Ihr weiteres Vorhaben besprechen wir persönlich.", { rolle: "beschreibung", flaechen: AT }),
   P("de", "FIAON Global gründet Ihre US-Gesellschaft, holt jede Unterlage ein und übernimmt im ersten Jahr Fristen und Meldungen.", { flaechen: AT }),

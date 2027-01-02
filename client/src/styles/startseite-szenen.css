@@ -427,8 +427,11 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 /* Textlinks: Der Strich liegt leise unter dem Wort und wird beim Zeigen so kräftig wie das Wort selbst. */
 #haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle > span) { text-decoration: underline 1px transparent; text-underline-offset: 4px; }
 /* Ein Verweis mitten im Text ist auch ohne Maus zu erkennen. */
-#haus#haus :where(.hsk-garantie a, .vk-blatt-liste a) { color: var(--g-handlung); text-decoration: underline 1px rgb(29 78 216 / .35); text-underline-offset: 4px; }
-#haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle > span, .hg-w-unten a, .fg-ehrlich-zeile a, .fg-kal-direkt a, .fg-rueckruf-schalter, .hsk-garantie a, .vk-blatt-liste a) { transition: text-decoration-color 160ms linear, color 160ms linear; }
+#haus#haus :where(.hsk-garantie a, .vk-blatt-liste a, .gpr-satz a) { color: var(--g-handlung); text-decoration: underline 1px rgb(29 78 216 / .35); text-underline-offset: 4px; }
+/* Der Name im Satz ist am Telefon 44 px hoch zu treffen; die Zeile selbst wird davon nicht höher. */
+#haus#haus :where(.gpr-satz a) { padding-block: 9px; white-space: nowrap; }
+#haus#haus :where(.hsk-nachlesen a) { text-decoration: none; transition: color 160ms linear; }
+#haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle > span, .hg-w-unten a, .fg-ehrlich-zeile a, .fg-kal-direkt a, .fg-rueckruf-schalter, .hsk-garantie a, .vk-blatt-liste a, .gpr-satz a) { transition: text-decoration-color 160ms linear, color 160ms linear; }
 /* Die Visitenkarte steht. Ihr Foto behält seinen Ausschnitt, auch unter dem Zeiger. */
 #haus#haus :where(.fg-visitenkarte, .fg-visitenkarte.mit-bild, .fg-visitenkarte-bild, .fg-visitenkarte-kontakt a) { animation: none; transform: none; }
 #haus#haus :where(.fg-visitenkarte-bild img) { transform: scale(1.08); animation: none; transition: none; }
@@ -442,7 +445,8 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   #haus#haus :where(.sz-karte-flaeche:hover) { transform: none; background: #fff; box-shadow: 0 0 0 1px rgb(18 40 74 / .24); }
   #haus#haus :where(.sz-karte-flaeche:hover .sz-karte-bild img) { transform: none; }
   #haus#haus :where(.sz-profil:hover) { background: #fff; border-color: rgb(18 40 74 / .24); }
-  #haus#haus :where(.ue-m-link, .fg-textknopf, .hg-w-unten a, .fg-ehrlich-zeile a, .fg-kal-direkt a, .fg-rueckruf-schalter, .hsk-garantie a, .vk-blatt-liste a):hover, #haus#haus :where(.fg-fragen-alle):hover :where(span) { text-decoration-color: currentColor; }
+  #haus#haus :where(.ue-m-link, .fg-textknopf, .hg-w-unten a, .fg-ehrlich-zeile a, .fg-kal-direkt a, .fg-rueckruf-schalter, .hsk-garantie a, .vk-blatt-liste a, .gpr-satz a):hover, #haus#haus :where(.fg-fragen-alle):hover :where(span) { text-decoration-color: currentColor; }
+  #haus#haus :where(.hsk-nachlesen a):hover { color: var(--g-handlung); }
   #haus#haus :where(.fg-visitenkarte.mit-bild):hover { transform: none; box-shadow: var(--g-schatten-2); }
   #haus#haus :where(.fg-visitenkarte.mit-bild):hover :where(.fg-visitenkarte-bild img) { transform: scale(1.08); }
 }

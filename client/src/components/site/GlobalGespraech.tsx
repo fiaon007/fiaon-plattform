@@ -313,7 +313,7 @@ export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZ
                 <span className="innen">
                   {bildFehlt
                     ? <span className="monogramm" aria-hidden="true">{karte.vorname.charAt(0)}</span>
-                    : <img src={portraitUrl(karte.kuerzel)} alt={portraitAlt(karte.kuerzel, karte.name, sp)} width={84} height={84} decoding="async" onError={() => setBildFehlt(true)} />}
+                    : <img src={portraitUrl(karte.kuerzel)} alt={portraitAlt(karte.kuerzel, karte.name, sp)} width={84} height={84} loading="lazy" decoding="async" onError={() => setBildFehlt(true)} />}
                 </span>
               </span>
               <span className="fg-visitenkarte-name">

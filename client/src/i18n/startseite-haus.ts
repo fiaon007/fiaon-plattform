@@ -34,6 +34,8 @@ const de = {
     ["Wir bereiten jeden Antrag vollständig vor, Sie stellen ihn. Kreditkarten auf Wunsch, ohne zusätzliches Honorar von FIAON.", "Wir bereiten die Anträge vor, Sie stellen sie. Kreditkarten auf Wunsch, ohne zusätzliches Honorar von FIAON."],
     ["Privates US-Konto und Geschäftskonto: jeder Antrag vollständig vorbereitet", "Privates US-Konto und Geschäftskonto: jeder Antrag vorbereitet"],
     ["Sie wählen den Kapitalrahmen. Wir bereiten jeden Antrag vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.", "Wir bereiten jeden Antrag für den Kapitalrahmen vor, den Sie wählen, und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung."],
+    // Die Presse: der Gründer mit Name und Aufgabe (sein Name führt auf seine Seite)
+    ["Justin Schwarzott von der Londoner Unternehmensberatung FIAON ordnet ein, ab welchem US-Umsatz sich eine eigene Gesellschaft in den USA rechnet — und was Exporteure bei Zöllen beachten sollten.", "Justin Schwarzott, Gründer der Londoner Unternehmensberatung FIAON, ordnet ein, ab welchem US-Umsatz sich eine eigene Gesellschaft in den USA rechnet und was Exporteure bei Zöllen beachten sollten."],
     // Auf einen Blick
     ["Sie wählen den Bundesstaat. Wir gründen Ihre US-Gesellschaft, holen jede Unterlage ein und bereiten Ihre Anträge für Konten, auf Wunsch Kreditkarten und Finanzierung vor.", "Wir gründen Ihre US-Gesellschaft in dem Bundesstaat, den Sie wählen, besorgen die Unterlagen und bereiten Ihre Anträge vor: für Konten, Finanzierung und auf Wunsch Kreditkarten."],
     ["Ihr Kapitalrahmen", "Kapitalrahmen"],
@@ -88,7 +90,6 @@ const de = {
     ["Was kostet es — und wann?", "Was kostet es, und wann?"],
     ["in Europa investieren — im Rahmen", "in Europa investieren, im Rahmen"],
     ["in Projekte dort — im Rahmen", "in Projekte dort, im Rahmen"],
-    ["in den USA rechnet — und was Exporteure", "in den USA rechnet, und was Exporteure"],
     ["Kreditkartenanträge vor — privat und für Ihre Gesellschaft, ohne", "Kreditkartenanträge vor, privat und für Ihre Gesellschaft, ohne"],
     ["an uns gezahlt haben — binnen vierzehn Tagen", "an uns gezahlt haben, binnen vierzehn Tagen"],
     ["Ihrer Gesellschaft — alle Gebühren inklusive", "Ihrer Gesellschaft, alle Gebühren inklusive"],
@@ -116,6 +117,18 @@ const de = {
       3: "Sie entscheiden, welche Konten Sie eröffnen möchten, privat und für Ihre Gesellschaft.",
       4: "Sie entscheiden, ob und welche Kreditkarten Sie möchten, und stellen jeden Antrag selbst.",
     } as Record<"quelle" | number, string>,
+    /** Die Hauptseiten zum Weiterlesen, neben den Fragen (E-700). Der Linktext sagt, was auf der Seite steht. */
+    nachlesen: {
+      titel: "Zum Nachlesen",
+      ziele: [
+        ["/business/us-firmengruendung", "Firma in den USA gründen"],
+        ["/business/wissen/llc-gruenden", "LLC gründen: die Anleitung"],
+        ["/business/kosten", "Was eine US-LLC kostet"],
+        ["/business/bundesstaaten", "Alle US-Bundesstaaten"],
+        ["/business/werkzeuge", "Werkzeuge und Rechner"],
+        ["/justin-schwarzott", "Justin Schwarzott, Gründer"],
+      ] as (readonly [pfad: string, text: string])[],
+    },
   },
 };
 
@@ -137,6 +150,8 @@ const en: typeof de = {
     ["We prepare every application in full; you submit it. Credit cards on request, at no additional fee from FIAON.", "We prepare the applications; you submit them. Credit cards on request, at no additional fee from FIAON."],
     ["Personal US account and business account: every application prepared in full", "Personal US account and business account: every application prepared"],
     ["You choose the funding target. We prepare each application and support your company on its way to financing.", "We prepare each application for the funding target you choose and support your company on its way to financing."],
+    // The press: the founder by name and role (his name leads to his page)
+    ["Justin Schwarzott of the London consultancy FIAON explains from what level of US revenue a company of your own in the United States pays off — and what exporters should watch for with tariffs.", "Justin Schwarzott, founder of the London consultancy FIAON, explains from what level of US revenue a company of your own in the United States pays off and what exporters should watch for with tariffs."],
     // At a glance
     ["You choose the state. We form your US company, assemble every document and prepare your applications for accounts, credit cards on request and financing.", "We form your US company in the state you choose, assemble the documents and prepare your applications: for accounts, financing and, on request, credit cards."],
     ["Your funding target", "Funding target"],
@@ -193,7 +208,6 @@ const en: typeof de = {
     ["your funding target — at least", "your funding target, at least"],
     ["in Europe — within the terms", "in Europe, within the terms"],
     ["in projects there — within the terms", "in projects there, within the terms"],
-    ["in the United States pays off — and what exporters", "in the United States pays off, and what exporters"],
     ["card applications — at no additional fee", "card applications, at no additional fee"],
     ["paid to us — within fourteen days", "paid to us, within fourteen days"],
     ["on an ongoing basis — all fees included", "on an ongoing basis, all fees included"],
@@ -214,6 +228,17 @@ const en: typeof de = {
       quelle: "You submit every application yourself.",
       3: "You decide which accounts you wish to open, personally and for your company.",
       4: "You decide whether you want credit cards, and which, and submit every application yourself.",
+    },
+    nachlesen: {
+      titel: "Further reading",
+      ziele: [
+        ["/en/business/us-company-formation", "Set up a company in the USA"],
+        ["/en/business/knowledge/form-a-us-llc", "How to form a US LLC"],
+        ["/en/business/costs", "What a US LLC costs"],
+        ["/en/business/us-states", "All US states and D.C."],
+        ["/en/business/tools", "Tools and calculators"],
+        ["/en/justin-schwarzott", "Justin Schwarzott, founder"],
+      ],
     },
   },
 };

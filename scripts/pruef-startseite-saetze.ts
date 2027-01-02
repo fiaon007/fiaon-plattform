@@ -10,11 +10,11 @@
 //   4  Rechtssätze und Bedingungen wortgleich bleiben,
 //   5  die Wortverbote auch für die neuen Sätze gelten und kein langer Strich stehen bleibt.
 // ═══════════════════════════════════════════════════════════════════════════
-import { readFileSync } from "node:fs";
 import { haussatz, roh } from "../client/src/components/site/global/haussatz";
 import { HAUS_SAETZE } from "../client/src/i18n/startseite-haus";
 import { feinstrich } from "../client/src/lib/feinstrich";
 import { GLOBAL_WOERTER, GLOBAL_GESPRAECH_WOERTER, GLOBAL_FUSS_WOERTER, GLOBAL_BUEHNE_WOERTER, GLOBAL_START_WOERTER } from "../client/src/i18n/global";
+import { PRESSE_BUEHNE } from "../client/src/i18n/presse-buehne";
 import { SOZIAL_WOERTER } from "../client/src/i18n/sozial";
 import { VERKAUF_TEXTE } from "../shared/fiaon-global-verkauf";
 import { BELEGE, FESTE_SAETZE, GELD_ZURUECK, SCHRITTE_KOPF, WEITERE_SAETZE, sechsSchritte } from "../shared/fiaon-global-saetze";
@@ -37,18 +37,13 @@ function sammle(wert: unknown, ort: string, aus: Map<string, string>): Map<strin
   else if (wert && typeof wert === "object") for (const [k, v] of Object.entries(wert)) sammle(v, `${ort}.${k}`, aus);
   return aus;
 }
-/** Die zwei Sätze der Presse stehen im Baustein selbst. */
-const presse = (s: Sprache): string[] => {
-  const t = readFileSync("client/src/components/site/global/GlobalPresse.tsx", "utf8");
-  return Array.from(t.matchAll(/satz: "([^"]+)"/g), (m) => m[1]).slice(s === "de" ? 0 : 1, s === "de" ? 1 : 2);
-};
 /** Alles, was die Startseite durch die Satzregel schickt (pages/site/business.tsx und die Bausteine mit useHaussatz). */
 const quellen = (s: Sprache): Map<string, string> => {
   const aus = new Map<string, string>();
   sammle(GLOBAL_WOERTER[s], "seite", aus); sammle(GLOBAL_GESPRAECH_WOERTER[s], "gespraech", aus); sammle(GLOBAL_BUEHNE_WOERTER[s], "buehne", aus);
   sammle(GLOBAL_START_WOERTER[s], "start", aus); sammle(GLOBAL_FUSS_WOERTER[s], "fuss", aus); sammle(SOZIAL_WOERTER[s], "sozial", aus);
   sammle(VERKAUF_TEXTE[s], "verkauf", aus); sammle(SCHRITTE_KOPF[s], "schrittkopf", aus); sammle(sechsSchritte(s, "DE"), "schritte", aus);
-  sammle(GLOBAL_JAHRESBETREUUNG[s], "jahr", aus); sammle(WORTE[s].banner, "tafel", aus); sammle(verzeichnisIn(s), "verzeichnis", aus); sammle(presse(s), "presse", aus);
+  sammle(GLOBAL_JAHRESBETREUUNG[s], "jahr", aus); sammle(WORTE[s].banner, "tafel", aus); sammle(verzeichnisIn(s), "verzeichnis", aus); sammle(PRESSE_BUEHNE[s], "presse", aus);
   return aus;
 };
 const Q = { de: quellen("de"), en: quellen("en") };

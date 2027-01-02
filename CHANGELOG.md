@@ -5,6 +5,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-700 (Startseite, E-698 Teil 4c): Google liest zuerst, was FIAON ist; am Telefon lädt ein Drittel weniger
+- **Warum:** Die Startseite ist unsere stärkste Seite. Ihr Titel sprach nur von der Gründung, „internationale Unternehmensberatung“ stand erst in der Beschreibung. Und am Telefon lud im Hintergrund ein Film mit, den dort niemand sehen kann.
+- **Für alle sofort:** Titel „Internationale Unternehmensberatung für die USA — FIAON“, Beschreibung mit London, Firmen aus Europa und dem Honorar vorab, auf Englisch entsprechend. Der Hintergrundfilm und sein Standbild (460 KB) laden auf der Startseite nicht mehr, das Porträt im Gespräch (91 KB) erst, wenn man hinkommt. Auf den Bildpunkt sieht die Seite aus wie vorher.
+- **In der feinen Fassung (`/?ansicht=fein`):** Die Hauptüberschrift beginnt mit „Internationale Unternehmensberatung · London“. Neben den Fragen stehen sechs Seiten „Zum Nachlesen“ mit klaren Worten, zum Beispiel „Firma in den USA gründen“. Im Presse-Abschnitt steht der Gründer mit Name und Aufgabe, sein Name führt auf seine Seite. Bilder haben einen beschreibenden Text.
+- **Vorbereitet für den Tag der Freigabe:** Ein Schalter (`shared/fiaon-startseite-ansicht.ts`) stellt Browser und Server zugleich um. Dann steht im HTML vom Server derselbe Text wie auf der Seite: 16 Abschnitte, 41 Links, rund 2.800 Wörter, auch ohne Skript. Jeder Satz kommt aus der Quelle der Seite. `/?ansicht=…` nennt Google immer „/“ als die eine Adresse.
+- **Wo:** `server/lib/fiaon-startseite-vorab.ts` (neu), `server/lib/fiaon-seiten-seo.ts`, `shared/fiaon-seo-seiten.ts`, `shared/fiaon-global-verkauf.ts` (nur Titel und Beschreibung), `components/FiaonRaum.tsx`, `pages/site/business.tsx`, `i18n/startseite-haus.ts`, `i18n/presse-buehne.ts` (neu).
+- **Abnahme:** neuer Prüfstand `scripts/pruef-startseite-vorab.ts` (269 Punkte); dazu Satz für Satz mit der gezeigten Seite verglichen, in beiden Sprachen. Ob der Film je zu sehen war: an 48 Stellen mit und ohne ihn fotografiert, kein Bildpunkt Unterschied.
+
 ## 01.01.2027 — E-698 (Startseite, Teil 4b): Drei kleine Stellen glatt gezogen (Vorschau)
 - **Warum:** Beim Nachsehen auf Tablet und mit „weniger Bewegung“ fielen drei Stellen auf: Im Stern erklärte das Fenster unter „Banken“ nur, was schon in der Zeile darunter steht. Über „Geld-zurück-Garantie“ standen zwei lose Punkte, bevor der Kreis gezogen wird. Auf dem Tablet war die Liste der Jahresbetreuung nur 130 Bildpunkte breit.
 - **Was:** „Banken“ und „Kartenherausgeber“ stehen ohne Erklär-Fenster, die übrigen Fenster liegen als kleines Blatt mit Schatten über der Karte. Die Punkte sind weg. Auf dem Tablet steht die Liste unter der Uhr und hat die ganze Spalte; „Jahr 2“ bricht nicht mehr um.

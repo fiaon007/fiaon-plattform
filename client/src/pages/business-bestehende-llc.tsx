@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRoute } from "wouter";
 import { Dunkel } from "@/components/site/DunkleBuehne";
+import { useWegKleid } from "@/lib/weg-kleid";
 import { bestehendeLlcPruefen, BESTEHENDE_LLC_STAATEN, type BestehendeLlcWahl } from "@shared/fiaon-global-bestehende-llc";
 import "@/styles/global-apple.css";
 import "@/styles/global-bestehende-llc.css";
@@ -32,6 +33,7 @@ function Haken() {
 
 export default function BusinessBestehendeLlc() {
   const [, treffer] = useRoute("/business/angebot/:token/bestehende-gesellschaft");
+  const kleid = useWegKleid();
   const token = treffer?.token ? decodeURIComponent(treffer.token) : "";
   const api = `/api/fiaon/global/angebot/${encodeURIComponent(token)}/bestehende-gesellschaft`;
 
@@ -115,6 +117,7 @@ export default function BusinessBestehendeLlc() {
   const gruss = sicht ? (sicht.anrede === "Frau" ? `Guten Tag, Frau ${sicht.nachname}.` : sicht.anrede === "Herr" ? `Guten Tag, Herr ${sicht.nachname}.` : `Guten Tag, ${sicht.auftraggeber}.`) : "";
   const zeigeFormular = sicht && !fertig && (!sicht.weisung || neu);
 
+  if (!kleid) return null;
   return (
     <Dunkel seite="business" titel="Ihre bisherige Gesellschaft · FIAON Global" beschreibung="">
       <main className="gbl">

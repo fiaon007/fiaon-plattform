@@ -5,6 +5,16 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-699 (Teil 8): Die geführte Prüfung bleibt nicht mehr stehen, persönliche Seiten laden halb so viel, neues Kleid als Vorschau
+- **Ausfall:** In der geführten Prüfung konnte der Lauf mit der Prozentzahl bei rund 30 Prozent für immer stehen bleiben. Auf einem langsamen Telefon mit schneller Leitung geschah das im Versuch bei 4 von 6 Läufen.
+- **Ursache:** Die Antwort des Servers war schneller als der Bildwechsel. Der Wechsel setzte den Stand danach wieder zurück, und niemand schob ihn weiter.
+- **Fix:** Der nächste Schritt wartet, bis der Bildwechsel fertig ist. Im Versuch blieb danach keiner von 18 Läufen mehr stehen.
+- **Auch behoben:** Nach der Unterschrift stand der rote Hinweis „Bitte unterschreiben Sie“ noch da. Er verschwindet jetzt, sobald unterschrieben ist.
+- **Schneller:** Auf allen persönlichen Seiten (Prüfung, Angebot, Vorführung) lud ein Hintergrundfilm mit, den dort niemand sehen konnte. Er lädt dort nicht mehr. Eine Angebotsseite holt am Telefon 734 statt 1.193 KB, die geführte Prüfung 602 statt 1.061 KB. Am Aussehen ändert sich nichts.
+- **Vorschau, für Kunden noch nicht sichtbar:** Die geführte Prüfung im selben Maß wie die übrige Website: eine Schrift, acht Größen, drei Schatten, keine Kästen in Kästen, keine Bewegung ohne Ende. Eine einzige blaue Linie führt durch den ganzen Weg, sie richtet sich bei der Prüfung auf und schließt sich am Ende. Ansehen mit `?kleid=fein` hinter der Adresse, zurück mit `?kleid=alt`. Worte, Beträge, Verträge und Abläufe sind gleich. Für alle erst nach Justins Ja (`client/src/lib/weg-schalter.ts`).
+- **Wo:** `lib/seiten-wechsel.ts`, `pages/business-pruefung-phasen.tsx`, `shared/fiaon-oeffentlich.ts`, `lib/zusatz-schriften.ts`; Vorschau in `styles/weg/`, `components/pruef/Bogen.tsx`, `lib/weg-kleid.ts`; neue Prüfung `scripts/pruef-weg-kleid.ts`.
+- **Abnahme:** Die ganze Prüfung in der Testumgebung durchgeklickt, mit erfundenen Daten: 360, 390, 820 und 1440 px Breite, in Chrome und in Safari, auch mit „weniger Bewegung“. Altes Kleid: 36 Ansichten vorher und nachher verglichen, gleich bis auf die laufenden Uhrzeiger im Fuß. Kontrast, Tastatur, ältere iPhones, Schriften und Vorladen grün.
+
 ## 02.01.2027 — E-699 (Teil 7): Alle Anmeldeseiten und persönlichen Links haben einen Rahmen
 - **Warum:** Jede Anmeldung trug ein eigenes Kleid: eine Karte aus Milchglas, eine dunkle Bühne, ein graues Kästchen, drei Schriften. Die Seite für die Telefonnummer sprach Kunden noch mit „du“ an.
 - **Was:** Links steht das Formular offen auf hellem Grund, rechts (am Telefon oben) eine Tür. Sie steht einen Spalt offen beim Passwort, halb beim Code und ganz nach der Anmeldung. Das Bild ist ein eigenes, am Computer gerechnetes Modell, kein Bild aus einer KI. Bei „weniger Bewegung“, Datensparen oder langsamer Leitung steht gleich das passende Standbild da.

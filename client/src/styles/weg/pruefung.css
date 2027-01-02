@@ -1,0 +1,374 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE GEFÜHRTE PRÜFUNG (pages/business-pruefung-phasen.tsx, business-bereit.tsx, business-vorfuehrung.tsx) — E-699
+   Ein Schritt, eine Frage, ein Knopf. Die blaue Linie im Kopf trägt den Kunden durch den ganzen Weg, richtet sich beim Prüfen auf und steht
+   am Ende voll. Alles andere ist Schrift und Haarlinie.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 Die Seite ──────────────────────────────────────────────────────────── */
+#weg#weg :where(.ph-seite) { background: var(--w-grund); }
+#weg#weg :where(.ph-kopf, .ph-mitte, .ph-fuss) { width: 100%; max-width: 608px; margin-inline: auto; }
+#weg#weg :where(.ph-kopf) { padding: 18px var(--w-rand) 0; }
+#weg#weg :where(.ph-mitte) { padding: 36px var(--w-rand) 56px; }
+#weg#weg :where(.ph-karte) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: weg-vor .5s var(--h-aus) backwards; }
+#weg#weg[data-ph-wechsel="zurueck"] :where(.ph-karte) { animation-name: weg-zurueck; }
+@keyframes weg-vor { from { opacity: 0; transform: translate3d(20px, 0, 0); } }
+@keyframes weg-zurueck { from { opacity: 0; transform: translate3d(-20px, 0, 0); } }
+@keyframes weg-auf { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+/* Der Schritt kommt als Ganzes, nicht Zeile für Zeile. */
+#weg#weg :where(.ph-karte > form > *, .ph-start > *, .ph-vorschau li, .ph-willkommen, .ph-stufen p, .ph-siegel, .gut .ph-punkt, .gut .ph-punkt path) { animation: none; }
+#weg#weg :where(.ph-auf, .ph-staat-mehr) { animation: weg-auf var(--g-dauer-2) var(--h-aus) backwards; }
+#weg#weg :where(.ph-seite) :where(button, a, input, select, [tabindex]):focus-visible { outline: 2px solid var(--g-fokus); outline-offset: 3px; }
+#weg#weg :where(.ph-mitte, .ph-frage, .ph-staaten):focus-visible { outline: none; }
+
+/* ── 2 Der Kopf: Marke, Linie, fünf Halte ─────────────────────────────────── */
+#weg#weg :where(.ph-kopf-zeile) { gap: 16px; min-height: 24px; }
+#weg#weg :where(.ph-marke) { display: flex; color: var(--g-tinte); }
+#weg#weg :where(.ph-marke svg) { display: block; }
+#weg#weg :where(.ph-sicher) { gap: 7px; font: var(--f-7); color: var(--g-leise); white-space: nowrap; }
+#weg#weg :where(.ph-sicher[data-stand="offen"]) { white-space: normal; text-align: right; text-wrap: balance; }
+@media (max-width: 374px) { #weg#weg :where(.ph-kopf-zeile) { gap: 12px; } #weg#weg :where(.ph-marke svg) { width: 108px; height: 15px; } }
+@media (max-width: 349px) { #weg#weg :where(.ph-sicher) { white-space: normal; } }
+#weg#weg :where(.ph-sicher svg) { flex: none; color: var(--g-handlung); }
+#weg#weg :where(.ph-leiste) { margin: 9px 0 0; grid-template-columns: 1fr 2fr 2fr 2fr 1fr; gap: 0; }
+#weg#weg :where(.ph-leiste li) { display: flex; justify-content: center; font: var(--f-7); color: var(--g-leise); white-space: nowrap; transition: color var(--g-dauer-3); }
+#weg#weg :where(.ph-leiste li:first-child) { justify-content: flex-start; }
+#weg#weg :where(.ph-leiste li:last-child) { justify-content: flex-end; }
+#weg#weg :where(.ph-leiste li.jetzt, .ph-seite[data-schritt="start"] .ph-leiste li:first-child) { font-weight: 500; color: var(--g-tinte); }
+#weg#weg :where(.ph-leiste-strich) { display: none; }
+#weg#weg :where(.ph-leiste-text) { margin: 0; }
+/* Solange geprüft wird, gehört die Linie der Bühne darunter. Die Halte bleiben für Vorlese-Programme da. */
+#weg#weg :where(.ph-seite[data-schritt^="lauf-"] .ph-leiste) { position: absolute; opacity: 0; pointer-events: none; }
+
+/* Die Linie. Parabel y = 1 − 4t(1 − t): Der Punkt und die Halte liegen in jeder Breite und Höhe genau auf ihr. */
+@property --weg-t { syntax: "<number>"; inherits: true; initial-value: 0; }
+#weg#weg :where(.ph-bogen) { position: relative; width: 100%; transition: --weg-t var(--g-dauer-4) var(--h-weg); }
+#weg#weg :where(.ph-bogen svg) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#weg#weg :where(.ph-bogen path) { fill: none; stroke: rgb(18 40 74 / .2); stroke-width: 1.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#weg#weg :where(.ph-bogen .gang) { clip-path: inset(-6px calc((1 - var(--weg-t)) * 100%) -6px -6px); }
+#weg#weg :where(.ph-bogen .gang path) { stroke: var(--g-licht); stroke-width: 2px; }
+#weg#weg :where(.ph-bogen i, .ph-bogen .punkt) { position: absolute; display: block; border-radius: 50%; transform: translate(-50%, -50%); }
+#weg#weg :where(.ph-bogen i) { left: calc(var(--p) * 100%); top: calc((1 - 4 * var(--p) * (1 - var(--p))) * 100%); width: 7px; height: 7px; background: #f4f8ff; box-shadow: inset 0 0 0 1.5px rgb(18 40 74 / .34); transition: background-color var(--g-dauer-3), box-shadow var(--g-dauer-3); }
+#weg#weg :where(.ph-bogen i.da) { background: var(--g-licht); box-shadow: inset 0 0 0 1.5px var(--g-licht); }
+#weg#weg :where(.ph-bogen .punkt) { left: calc(var(--weg-t) * 100%); top: calc((1 - 4 * var(--weg-t) * (1 - var(--weg-t))) * 100%); width: 13px; height: 13px; background: var(--g-handlung); box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgb(18 40 74 / .12); }
+#weg#weg :where(.ph-bogen.kopf) { height: 20px; margin-top: 20px; }
+/* Am Start zieht sich die Linie einmal. */
+#weg#weg :where(.ph-seite[data-schritt="start"] .ph-bogen.kopf .bahn) { animation: weg-zug var(--g-dauer-5) var(--h-weg) backwards; }
+@keyframes weg-zug { from { clip-path: inset(-6px 100% -6px -6px); } to { clip-path: inset(-6px); } }
+#weg#weg :where(.ph-seite[data-schritt="start"] .ph-bogen.kopf i) { animation: weg-halt var(--g-dauer-2) calc((.5s + (var(--p) - .5) * .56s) * 1.4) var(--h-aus) backwards; }
+@keyframes weg-halt { from { opacity: 0; transform: translate(-50%, -50%) scale(.2); } }
+
+/* Der Seitenwechsel: Der Kopf bleibt stehen, die Linie legt sich nach dem Prüfen wieder hin. Sie bekommt bewusst KEINEN eigenen
+   view-transition-name: Läuft --weg-t in einem so benannten Teil, stürzt Chrome ab (02.01.2027, nach 1 bis 6 Wechseln, immer). */
+#weg#weg[data-ph-wechsel]::view-transition-group(ph-kopf) { animation-duration: .36s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+#weg#weg :where(.ph-bogen.kopf.legt) { animation: weg-liegt .62s var(--h-aus) backwards; }
+@keyframes weg-liegt { from { height: 74px; margin-bottom: -54px; } }
+@keyframes weg-steht { from { height: 20px; } }
+
+/* ── 3 Worte ──────────────────────────────────────────────────────────────── */
+#weg#weg :where(.ph-auge) { margin: 0 0 14px; font: var(--f-marke); color: var(--g-leise); }
+#weg#weg :where(.ph-auge.gut) { display: flex; align-items: center; gap: 8px; padding: 0; border-radius: 0; background: none; color: var(--g-handlung); }
+#weg#weg :where(.ph-vorgang) { display: block; margin: 1px 0 0; padding: 0; border: 0; font-weight: 400; color: var(--g-leise); }
+#weg#weg :where(.ph-titel) { margin: 0; font: var(--f-1); letter-spacing: -.022em; color: var(--g-tinte); text-wrap: balance; }
+#weg#weg :where(.ph-titel.klein) { font: var(--f-2); letter-spacing: -.018em; }
+#weg#weg :where(.ph-h2) { margin: 40px 0 0; font: var(--f-4); letter-spacing: -.006em; color: var(--g-tinte); text-wrap: balance; }
+#weg#weg :where(.ph-text) { margin: 12px 0 0; max-width: 33rem; font: var(--f-5); color: var(--g-text); text-wrap: pretty; }
+#weg#weg :where(.ph-text.gross) { margin-top: 18px; font: var(--f-vor); letter-spacing: -.004em; }
+#weg#weg :where(.ph-h2 + .ph-text) { margin-top: 6px; }
+#weg#weg :where(.ph-unter) { margin: 16px 0 0; font: var(--f-7); color: var(--g-leise); text-align: center; }
+#weg#weg :where(.ph-willkommen, .ph-willkommen.intern) { margin: 0 0 28px; padding: 0; gap: 10px; align-items: flex-start; border-radius: 0; background: none; font: var(--f-6); color: var(--g-tinte); }
+#weg#weg :where(.ph-willkommen svg) { margin-top: 6px; color: var(--g-handlung); }
+
+/* Vier Schritte am Start: eine echte Reihenfolge, darum Zahlen. */
+#weg#weg :where(.ph-vorschau) { margin: 32px 0 0; gap: 0; border-top: 1px solid var(--g-linie); }
+#weg#weg :where(.ph-vorschau li) { gap: 18px; min-height: 56px; padding: 14px 0; border-bottom: 1px solid var(--g-linie); font: var(--f-5); line-height: 1.45; color: var(--g-tinte); }
+#weg#weg :where(.ph-vorschau span) { display: block; width: 12px; height: auto; border-radius: 0; background: none; font: 300 var(--h-4)/1.3 var(--h-schrift); color: var(--g-handlung); font-variant-numeric: tabular-nums; }
+
+/* ── 4 Knöpfe ─────────────────────────────────────────────────────────────── */
+#weg#weg :where(.ph-knopf, .ph-knopf.gross) { min-height: 56px; padding: 0 28px; border-radius: var(--g-r-pille); background: var(--g-handlung); box-shadow: none; font: var(--f-knopf); color: #fff; transform: none; transition: background-color var(--g-dauer-1), color var(--g-dauer-1), transform 120ms; }
+#weg#weg :where(.ph-knopf.gross) { margin-top: 28px; }
+#weg#weg :where(.ph-knopf:disabled) { opacity: 1; background: rgb(18 40 74 / .09); color: var(--g-leise); }
+#weg#weg :where(.ph-knopf.sendet, .ph-knopf.sendet:disabled) { background: var(--g-handlung); color: #fff; }
+#weg#weg :where(.ph-knopf.sendet)::after { inset: calc(50% - 9px) 22px auto auto; width: 18px; height: 18px; border: 1.5px solid rgb(255 255 255 / .34); border-top-color: #fff; border-radius: 50%; background: none; transform: none; animation: weg-wartet .9s linear infinite; }
+@keyframes weg-wartet { to { transform: rotate(1turn); } }
+@media (hover: hover) and (pointer: fine) { #weg#weg :where(.ph-knopf:not(:disabled)):hover { background: var(--g-knopf-drueber); transform: none; } }
+#weg#weg :where(.ph-knopf:not(:disabled)):active { transform: scale(.98); }
+#weg#weg :where(.ph-fuss-knoepfe, .ph-start > .ph-knopf) { margin-top: 36px; }
+#weg#weg :where(.ph-leise) { margin: 8px auto 0; min-height: 48px; padding: 0 16px; font: var(--f-6); color: var(--g-text); transition: color var(--g-dauer-1); }
+#weg#weg :where(.ph-leise:disabled) { opacity: 1; color: var(--g-leise); }
+#weg#weg :where(.ph-link) { min-height: 44px; padding: 0; font: var(--f-6); color: var(--g-handlung); text-decoration: none; text-align: left; }
+@media (hover: hover) and (pointer: fine) { #weg#weg :where(.ph-leise:not(:disabled)):hover { color: var(--g-tinte); } #weg#weg :where(.ph-link):hover { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* ── 5 Felder ─────────────────────────────────────────────────────────────── */
+#weg#weg :where(.ph-felder) { margin-top: 32px; gap: 22px 12px; }
+#weg#weg :where(.ph-auf .ph-feld) { margin-top: 20px; }
+#weg#weg :where(.ph-felder .ph-feld) { margin-top: 0; }
+#weg#weg :where(.ph-feld label, .ph-code label) { margin: 0 0 8px; font: var(--f-marke); color: var(--g-text); }
+#weg#weg :where(.ph-feld input, .ph-feld select, .ph-code input) { height: 56px; border: 0; border-radius: var(--g-r-feld); background-color: #fff; box-shadow: var(--w-feld); color: var(--g-tinte); transition: box-shadow var(--g-dauer-1); }
+#weg#weg :where(.ph-feld input, .ph-feld select) { padding: 0 16px; font: 400 var(--h-5)/1.2 var(--h-schrift); }
+#weg#weg :where(.ph-feld select) { padding-right: 38px; }
+#weg#weg :where(.ph-feld input, .ph-code input)::placeholder { color: #6b7688; opacity: 1; }
+#weg#weg :where(.ph-feld input, .ph-feld select, .ph-code input):focus { outline: 2px solid transparent; box-shadow: var(--w-an); }
+#weg#weg :where(.ph-feld.fehlt input, .ph-feld.fehlt select, .ph-code.fehlt input) { box-shadow: var(--w-falsch); }
+#weg#weg :where(.ph-euro input) { padding-right: 40px; }
+#weg#weg :where(.ph-llc input) { padding-right: 62px; }
+#weg#weg :where(.ph-euro em, .ph-llc em) { height: 56px; font: 400 var(--h-5)/56px var(--h-schrift); color: var(--g-leise); }
+#weg#weg :where(.ph-feld-fehler) { margin: 8px 0 0; font: var(--f-7); color: var(--g-falsch); }
+#weg#weg :where(.ph-fehler) { margin: 24px 0 0; padding: 0 0 0 14px; border-radius: 0; background: none; box-shadow: inset 2px 0 0 var(--g-falsch); font: var(--f-6); color: var(--g-falsch); }
+#weg#weg :where(.ph-vorschlaege) { top: calc(100% + 8px); padding: 6px; border: 0; border-radius: var(--g-r-karte); background: #fff; box-shadow: var(--g-schatten-2); }
+#weg#weg :where(.ph-vorschlaege li) { gap: 0; padding: 10px 12px; border-radius: var(--g-r-feld); }
+#weg#weg :where(.ph-vorschlaege li.aktiv) { background: #eef4ff; }
+@media (hover: hover) and (pointer: fine) { #weg#weg :where(.ph-vorschlaege li):hover { background: #eef4ff; } }
+#weg#weg :where(.ph-vorschlaege b) { font: var(--f-5); color: var(--g-tinte); }
+#weg#weg :where(.ph-vorschlaege span) { font: var(--f-7); color: var(--g-leise); }
+/* Der Code: sechs Plätze auf einer Linie. */
+#weg#weg :where(.ph-code) { margin-top: 32px; }
+#weg#weg :where(.ph-code input) { height: 76px; padding: 0 0 0 .34em; font: 250 var(--h-2)/1 var(--h-schrift); letter-spacing: .34em; }
+#weg#weg :where(.ph-schutz) { margin-top: 20px; gap: 8px; }
+#weg#weg :where(.ph-nummer) { margin-top: 32px; padding: 20px 0 8px; gap: 2px; border-radius: 0; background: none; border-top: 1px solid var(--g-linie); }
+#weg#weg :where(.ph-nummer span) { font: var(--f-7); color: var(--g-leise); }
+#weg#weg :where(.ph-nummer b) { font: var(--f-3); letter-spacing: 0; color: var(--g-tinte); }
+
+/* ── 6 Antworten zum Antippen: gleiche Felder, eine Linie ─────────────────── */
+#weg#weg :where(.ph-frage) { margin: 40px 0 0; }
+#weg#weg :where(.ph-text + .ph-frage) { margin-top: 32px; }
+#weg#weg :where(.ph-frage legend) { font: var(--f-4); letter-spacing: -.006em; color: var(--g-tinte); }
+#weg#weg :where(.ph-frage legend small) { display: block; margin: 2px 0 0; font: var(--f-7); letter-spacing: 0; color: var(--g-leise); }
+#weg#weg :where(.ph-chips, .ph-frage .ph-chips) { margin: 14px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#weg#weg :where(.ph-laender) { margin-top: 32px; padding: 0; gap: 8px; border-radius: 0; background: none; }
+#weg#weg :where(.ph-chips button, .ph-laender button) { min-height: 52px; padding: 9px 14px; border: 0; border-radius: var(--g-r-feld); background: #fff; box-shadow: var(--w-wahl); font: var(--f-6); line-height: 1.35; color: var(--g-tinte); text-align: left; text-wrap: balance; transform: none; transition: box-shadow var(--g-dauer-1), transform 120ms; }
+#weg#weg :where(.ph-chips button.an, .ph-laender button.an) { background: #fff; box-shadow: var(--w-an); font-weight: 400; color: var(--g-tinte); }
+#weg#weg :where(.ph-frage .ph-chips button) { padding-right: 34px; background: #fff var(--w-haken) no-repeat right 12px center / 0 0; }
+#weg#weg :where(.ph-frage .ph-chips button.an) { background-size: 14px 14px; }
+#weg#weg :where(.ph-frage .ph-chips button:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+#weg#weg :where(.ph-laender button, .ph-tag .ph-chips button, .ph-jahre button) { text-align: center; }
+#weg#weg :where(#ph-namen) { display: flex; flex-wrap: wrap; }
+#weg#weg :where(#ph-namen button) { min-height: 44px; }
+#weg#weg :where(.ph-laender button) { padding-inline: 6px; }
+/* Fehlt eine Antwort, steht der Hinweis gleich unter der Frage. Zehn rote Kacheln wären zehn Vorwürfe. */
+#weg#weg :where(.ph-frage.fehlt) { display: flex; flex-direction: column; }
+#weg#weg :where(.ph-frage.fehlt > .ph-chips, .ph-frage.fehlt > .ph-auf) { order: 1; }
+#weg#weg :where(.ph-chips button, .ph-laender button, .ph-wahl button, button.ph-leistung):active { transform: scale(.985); }
+@media (hover: hover) and (pointer: fine) {
+  #weg#weg :where(.ph-chips button:not(.an, :disabled), .ph-laender button:not(.an), .ph-wahl button:not(.an, :disabled), button.ph-leistung:not(.an)):hover { box-shadow: inset 0 0 0 1px rgb(18 40 74 / .46); }
+}
+
+/* Größere Antworten mit einem Satz: neue oder bestehende Gesellschaft, der Bundesstaat. */
+#weg#weg :where(.ph-wahl) { margin-top: 32px; gap: 10px; }
+#weg#weg :where(.ph-wahl button) { gap: 4px; padding: 18px 54px 18px 18px; border: 0; border-radius: var(--g-r-karte); background: #fff; box-shadow: var(--w-wahl); color: var(--g-text); transition: box-shadow var(--g-dauer-1), transform 120ms; }
+#weg#weg :where(.ph-wahl button.an) { box-shadow: var(--w-an); }
+#weg#weg :where(.ph-wahl button:disabled) { opacity: 1; background: none; color: var(--g-leise); }
+#weg#weg :where(.ph-wahl b) { font: var(--f-4); letter-spacing: -.006em; color: var(--g-tinte); }
+#weg#weg :where(.ph-wahl button > span:last-child, .ph-staat-kopf > span) { font: var(--f-6); line-height: 1.5; }
+#weg#weg :where(.ph-wahl-punkt) { right: 18px; width: 22px; height: 22px; margin-top: -11px; border: 0; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .34); transition: background-color var(--g-dauer-1); }
+#weg#weg :where(.ph-wahl .an .ph-wahl-punkt) { background: var(--g-handlung); box-shadow: none; color: #fff; }
+#weg#weg :where(.ph-staaten .ph-wahl) { margin-top: 20px; }
+#weg#weg :where(.ph-wahl button.ph-staat) { grid-template-columns: 40px 1fr; column-gap: 12px; padding: 16px 54px 16px 18px; align-items: start; }
+#weg#weg :where(.ph-staat .ph-wahl-punkt) { top: 18px; margin-top: 0; }
+#weg#weg :where(.ph-staat-kurz, .ph-staat.an .ph-staat-kurz) { width: auto; height: auto; border-radius: 0; background: none; display: block; font: 300 var(--h-3)/1.2 var(--h-schrift); letter-spacing: -.01em; color: var(--g-handlung); }
+#weg#weg :where(.ph-staat-kopf) { gap: 2px; }
+#weg#weg :where(.ph-staat-mehr) { gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--g-linie); font: var(--f-6); line-height: 1.5; color: var(--g-tinte); margin-right: -36px; }
+#weg#weg :where(.ph-staat-mehr > span) { grid-template-columns: 16px 1fr; gap: 12px; font: inherit; }
+#weg#weg :where(.ph-staat-mehr i, .ph-staat-mehr .zeit i, .ph-staat-mehr .minus i) { width: 16px; height: 16px; margin-top: 3px; border: 0; border-radius: 0; background: none; color: var(--g-handlung); }
+#weg#weg :where(.ph-staat-mehr .plus, .ph-staat-mehr .zeit, .ph-staat-mehr .minus) { color: var(--g-text); }
+#weg#weg :where(.ph-staat-mehr .minus i)::after { width: 9px; height: 1.5px; border-radius: 0; background: var(--g-leise); }
+#weg#weg :where(.ph-fest) { margin: 20px 0 0; padding: 18px 0; border-radius: 0; background: none; border-block: 1px solid var(--g-linie); font: var(--f-4); color: var(--g-tinte); }
+#weg#weg :where(.ph-fest span) { font: var(--f-7); color: var(--g-leise); }
+
+/* Konto und Karte */
+#weg#weg :where(.ph-leistungen) { margin-top: 32px; gap: 10px; }
+#weg#weg :where(.ph-leistung) { gap: 4px; min-height: 0; padding: 20px 54px 20px 18px; border: 0; border-radius: var(--g-r-karte); background: #fff; box-shadow: var(--w-wahl); color: var(--g-text); transition: box-shadow var(--g-dauer-1), transform 120ms; }
+#weg#weg :where(.ph-leistung.an) { box-shadow: var(--w-an); }
+#weg#weg :where(.ph-leistung.fest) { background: none; box-shadow: var(--w-wahl); }
+#weg#weg :where(.ph-leistung .ph-kasten) { right: 18px; top: 20px; }
+#weg#weg :where(.ph-zeichen, .ph-leistung .ph-zeichen) { width: 28px; height: 28px; margin: 0 0 8px; stroke: var(--g-handlung); stroke-width: 1.2; }
+#weg#weg :where(.ph-leistung b) { font: var(--f-4); letter-spacing: -.006em; color: var(--g-tinte); }
+#weg#weg :where(.ph-leistung em) { padding: 0; border-radius: 0; background: none; font: var(--f-marke); color: var(--g-handlung); }
+#weg#weg :where(.ph-leistung-text) { font: var(--f-6); text-wrap: pretty; }
+
+/* Kästchen */
+#weg#weg :where(.ph-kasten) { width: 22px; height: 22px; border: 0; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .4); transition: background-color var(--g-dauer-1); }
+#weg#weg :where(.ph-zusatz.an .ph-kasten, .ph-leistung.an .ph-kasten, .ph-schnell.an .ph-kasten) { background: var(--g-handlung); box-shadow: none; color: #fff; }
+#weg#weg :where(.ph-leistung.fest .ph-kasten) { background: none; color: var(--g-handlung); }
+#weg#weg :where(.ph-zusatz) { margin-top: 24px; padding: 4px 0; gap: 14px; border: 0; border-radius: 0; background: none; box-shadow: none; font: var(--f-6); color: var(--g-tinte); }
+#weg#weg :where(.ph-zusatz.fehlt .ph-kasten) { box-shadow: var(--w-falsch); }
+#weg#weg :where(.ph-zusatz:focus-within, .ph-schnell:focus-within) { box-shadow: none; outline: none; }
+#weg#weg :where(.ph-zusatz input:focus-visible ~ .ph-kasten, .ph-schnell input:focus-visible ~ .ph-kasten) { outline: 2px solid var(--g-fokus); outline-offset: 3px; }
+
+/* ── 7 Kapital: eine große dünne Zahl, ein Regler, drei Zeilen ────────────── */
+#weg#weg :where(.ph-betrag) { margin: 40px 0 0; justify-items: start; gap: 8px; text-align: left; }
+#weg#weg :where(.ph-betrag b) { font: var(--f-zahl); letter-spacing: -.035em; color: var(--g-tinte); white-space: nowrap; }
+#weg#weg :where(.ph-betrag b small) { font: 300 var(--h-3)/1 var(--h-schrift); letter-spacing: 0; color: var(--g-leise); }
+#weg#weg :where(.ph-betrag > span) { font: var(--f-6); color: var(--g-leise); }
+#weg#weg :where(.ph-regler) { margin-top: 20px; }
+#weg#weg :where(.ph-regler p) { margin: 2px 0 0; font: var(--f-7); color: var(--g-leise); font-variant-numeric: tabular-nums; }
+#weg#weg :where(.ph-regler input)::-webkit-slider-runnable-track { height: 2px; border-radius: 0; background: linear-gradient(var(--g-handlung), var(--g-handlung)) 0 / var(--stand) 100% no-repeat, rgb(18 40 74 / .2); }
+#weg#weg :where(.ph-regler input)::-moz-range-track { height: 2px; border-radius: 0; background: linear-gradient(var(--g-handlung), var(--g-handlung)) 0 / var(--stand) 100% no-repeat, rgb(18 40 74 / .2); }
+#weg#weg :where(.ph-regler input)::-webkit-slider-thumb { width: 32px; height: 32px; margin-top: -15px; border: 0; background: radial-gradient(circle, var(--g-handlung) 0 4.5px, #fff 5px); box-shadow: 0 0 0 1px rgb(18 40 74 / .14), 0 4px 8px rgb(18 40 74 / .12); }
+#weg#weg :where(.ph-regler input)::-moz-range-thumb { width: 32px; height: 32px; border: 0; background: radial-gradient(circle, var(--g-handlung) 0 4.5px, #fff 5px); box-shadow: 0 0 0 1px rgb(18 40 74 / .14), 0 4px 8px rgb(18 40 74 / .12); }
+#weg#weg :where(.ph-regler input):focus-visible { outline: none; }
+#weg#weg :where(.ph-regler input):focus-visible::-webkit-slider-thumb { outline: 2px solid var(--g-fokus); outline-offset: 3px; }
+#weg#weg :where(.ph-regler input):focus-visible::-moz-range-thumb { outline: 2px solid var(--g-fokus); outline-offset: 3px; }
+#weg#weg :where(.ph-chips.ph-jahre) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+#weg#weg :where(.ph-jahre button) { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 64px; padding: 8px 2px; }
+#weg#weg :where(.ph-jahre button b) { font: 300 var(--h-3)/1.1 var(--h-schrift); letter-spacing: -.01em; }
+#weg#weg :where(.ph-jahre button span) { font: 400 var(--h-7)/1.3 var(--h-schrift); color: var(--g-leise); }
+#weg#weg :where(.ph-rate) { margin-top: 32px; padding: 18px 0 20px; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: baseline; gap: 4px 16px; border-radius: 0; background: none; border-block: 1px solid var(--g-linie); color: var(--g-tinte); text-align: left; }
+#weg#weg :where(.ph-rate > span) { font: var(--f-5); color: var(--g-tinte); }
+#weg#weg :where(.ph-rate b) { font: 300 var(--h-2)/1.1 var(--h-schrift); letter-spacing: -.022em; color: var(--g-tinte); white-space: nowrap; }
+#weg#weg :where(.ph-rate b small) { font: 300 var(--h-4)/1 var(--h-schrift); letter-spacing: 0; color: var(--g-leise); }
+#weg#weg :where(.ph-rate > small) { grid-column: 1 / -1; font: var(--f-7); color: var(--g-leise); }
+/* Die Konditionen an einer Zeitlinie */
+#weg#weg :where(.ph-konditionen .ph-text, .ph-refunding .ph-text) { margin-top: 6px; font: var(--f-5); }
+#weg#weg :where(.ph-konditionen ol) { margin: 24px 0 0; grid-template-columns: minmax(0, 1fr); border: 0; border-radius: 0; background: none; overflow: visible; }
+#weg#weg :where(.ph-kondition, .ph-kondition + .ph-kondition) { position: relative; padding: 0 0 26px 28px; gap: 1px; border: 0; }
+#weg#weg :where(.ph-kondition:last-child) { padding-bottom: 0; }
+#weg#weg :where(.ph-kondition)::before { content: ""; position: absolute; left: 0; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--g-handlung); }
+#weg#weg :where(.ph-kondition:not(:last-child))::after { content: ""; position: absolute; left: 4px; top: 20px; bottom: 1px; width: 1px; background: var(--g-linie-stark); }
+#weg#weg :where(.ph-kondition span) { font: var(--f-7); color: var(--g-leise); }
+#weg#weg :where(.ph-kondition b) { font: var(--f-3); letter-spacing: -.01em; color: var(--g-tinte); }
+#weg#weg :where(.ph-kondition small) { font: var(--f-6); color: var(--g-text); }
+/* Heute und danach: zwei ruhige Säulen */
+#weg#weg :where(.ph-refunding) { margin-top: 44px; padding: 0; border-radius: 0; background: none; }
+#weg#weg :where(.ph-stufen) { height: 168px; margin: 18px 0 18px; gap: 8px; }
+#weg#weg :where(.ph-stufen p) { padding: 14px; gap: 1px; border-radius: var(--g-r-feld); background: #d9e7fd; color: var(--g-tinte); }
+#weg#weg :where(.ph-stufen p + p) { background: var(--g-handlung); color: #fff; }
+#weg#weg :where(.ph-stufen b) { font: 300 var(--h-4)/1.3 var(--h-schrift); letter-spacing: -.01em; }
+#weg#weg :where(.ph-stufen span) { font: var(--f-7); opacity: 1; }
+
+/* ── 8 Unterschrift ───────────────────────────────────────────────────────── */
+#weg#weg :where(.ph-uebersicht) { margin: 32px 0 0; border-top: 1px solid var(--g-linie); }
+#weg#weg :where(.ph-uebersicht > div, .ph-uebersicht.fein > div) { grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 13px 0 14px; border-bottom: 1px solid var(--g-linie); font: var(--f-5); line-height: 1.5; }
+#weg#weg :where(.ph-uebersicht dt, .ph-uebersicht.fein dt) { font: var(--f-7); color: var(--g-leise); }
+#weg#weg :where(.ph-uebersicht dd) { color: var(--g-tinte); text-wrap: wrap; }   /* ohne pretty: Safari stellte sonst den Mittelpunkt an den Zeilenanfang */
+#weg#weg :where(.ph-uebersicht:not(.fein) dd) { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+#weg#weg :where(.ph-uebersicht dd .ph-link) { flex: none; min-height: 44px; margin: -10px 0; padding: 0 0 0 8px; font: var(--f-6); }
+#weg#weg :where(.ph-uebersicht.fein > div) { font: var(--f-6); }
+#weg#weg :where(.ph-uebersicht + .ph-link) { margin-top: 6px; }
+#weg#weg :where(.ph-lesen) { margin-top: 22px; display: grid; gap: 0; border-top: 1px solid var(--g-linie); }
+#weg#weg :where(.ph-lesen button) { min-height: 54px; padding: 10px 26px 10px 0; border: 0; border-bottom: 1px solid var(--g-linie); border-radius: 0; background: var(--w-pfeil) no-repeat right 2px center / 14px 14px; font: var(--f-5); line-height: 1.4; color: var(--g-tinte); text-align: left; }
+@media (hover: hover) and (pointer: fine) { #weg#weg :where(.ph-lesen button):hover { color: var(--g-handlung); } }
+#weg#weg :where(.ph-belehrung) { margin-top: 24px; padding: 0; border-radius: 0; background: none; font: var(--f-6); color: var(--g-text); }
+#weg#weg :where(.ph-belehrung h3) { margin: 20px 0 4px; font: 500 var(--h-6)/1.45 var(--h-schrift); color: var(--g-tinte); }
+#weg#weg :where(.ph-belehrung p) { margin: 0 0 8px; }
+#weg#weg :where(.ph-schnell, .ph-schnell.an) { margin-top: 36px; padding: 20px 0 22px; grid-template-columns: 24px minmax(0, 1fr) 22px; gap: 8px 14px; border: 0; border-block: 1px solid var(--g-linie); border-radius: 0; background: none; box-shadow: none; }
+#weg#weg :where(.ph-schnell .ph-zeichen) { width: 24px; height: 24px; margin: 0; }
+#weg#weg :where(.ph-schnell b) { font: var(--f-4); letter-spacing: -.006em; color: var(--g-tinte); }
+#weg#weg :where(.ph-schnell-text > span) { font: var(--f-6); color: var(--g-text); }
+#weg#weg :where(.ph-schnell em) { font: var(--f-marke); color: var(--g-handlung); }
+#weg#weg :where(.ph-schnell .ph-kasten) { background-color: #fff; }
+#weg#weg :where(.ph-schnell.an .ph-kasten) { background-color: var(--g-handlung); }
+#weg#weg :where(.ph-bestaetigung) { margin: 14px 0 0; font: var(--f-6); color: var(--g-tinte); }
+#weg#weg :where(.ph-kosten) { margin: 28px 0 0; font: var(--f-5); color: var(--g-tinte); }
+#weg#weg :where(.ph-kosten p + p) { margin-top: 8px; font: var(--f-6); color: var(--g-text); }
+
+/* ── 9 Der Prüflauf: Die Linie steht auf ──────────────────────────────────── */
+#weg#weg :where(.ph-lauf) { text-align: center; }
+#weg#weg :where(.ph-flug) { position: relative; width: 100%; max-width: 420px; height: 132px; margin: 12px auto 0; }
+#weg#weg :where(.ph-flug > .ph-bogen) { position: absolute; inset: 0 0 auto; height: 100%; }
+#weg#weg :where(.ph-bogen.lauf) { transition: none; animation: weg-steht .7s var(--h-aus) backwards; }
+#weg#weg :where(.ph-bogen:is(.lauf, .ziel) path) { stroke-width: 1.5px; }
+#weg#weg :where(.ph-bogen:is(.lauf, .ziel) .gang path) { stroke-width: 2.5px; }
+#weg#weg :where(.ph-flug-zahl) { position: absolute; inset: auto 0 -10px; margin: 0; display: flex; justify-content: center; align-items: baseline; gap: 4px; color: var(--g-tinte); font-variant-numeric: tabular-nums; }
+#weg#weg :where(.ph-flug-zahl b) { font: 200 4rem/1 var(--h-schrift); letter-spacing: -.04em; }
+#weg#weg :where(.ph-flug-zahl span) { font: 300 var(--h-3)/1 var(--h-schrift); color: var(--g-leise); }
+#weg#weg :where(.ph-lauf .ph-titel) { margin-top: 48px; font: var(--f-2); letter-spacing: -.018em; }
+#weg#weg :where(.ph-lauf .ph-text) { margin: 0 auto; }
+#weg#weg :where(.ph-wechsel) { animation: weg-auf var(--g-dauer-3) var(--h-aus) backwards; }
+#weg#weg :where(.ph-schau) { min-height: 52px; margin-top: 10px; }
+#weg#weg :where(.ph-wert) { padding: 0; border-radius: 0; background: none; font: var(--f-5); color: var(--g-handlung); }
+#weg#weg :where(.ph-wert)::after { content: none; animation: none; }
+/* Angekommen: ein einziger Ring um den Punkt. */
+#weg#weg :where(.ph-lauf.fertig .punkt, .ph-bogen.ziel .punkt)::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--g-licht); opacity: 0; animation: weg-da var(--g-dauer-4) var(--h-aus); }
+@keyframes weg-da { from { opacity: .9; transform: none; } to { opacity: 0; transform: scale(3.6); } }
+#weg#weg :where(.ph-punkte) { margin: 28px 0 36px; border-top: 1px solid var(--g-linie); }
+#weg#weg :where(.ph-punkte li) { gap: 14px; min-height: 54px; padding: 10px 0; border-bottom: 1px solid var(--g-linie); font: var(--f-5); line-height: 1.4; color: var(--g-leise); }
+#weg#weg :where(.ph-punkte li)::after { height: 2px; border-radius: 0; background: var(--g-licht); }
+#weg#weg :where(.ph-punkte li.laeuft, .ph-punkte li.gut, .ph-punkte li.offen) { color: var(--g-tinte); }
+#weg#weg :where(.ph-punkt, .laeuft .ph-punkt, .gut .ph-punkt, .offen .ph-punkt) { width: 18px; height: 18px; border: 0; background: none; color: var(--g-handlung); animation: none; }
+#weg#weg :where(.ph-punkt)::after, #weg#weg :where(.offen .ph-punkt)::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px rgb(18 40 74 / .34); }
+#weg#weg :where(.laeuft .ph-punkt, .offen .ph-punkt)::after { background: var(--g-licht); box-shadow: none; }
+#weg#weg :where(.gut .ph-punkt)::after { content: none; }
+#weg#weg :where(.gut .ph-punkt svg) { width: 15px; height: 15px; }
+
+/* ── 10 Angekommen: Ihre Prüfung läuft ────────────────────────────────────── */
+#weg#weg :where(.ph-flug.ziel) { max-width: none; height: 104px; margin: 8px 0 44px; color: var(--g-handlung); }
+#weg#weg :where(.ph-flug.ziel > svg) { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+#weg#weg :where(.ph-flug.ziel > svg path) { stroke-width: .9; stroke-dasharray: 14; animation: weg-haken .5s .9s var(--h-weg) backwards; }
+@keyframes weg-haken { from { stroke-dashoffset: 14; } }
+#weg#weg :where(.ph-bogen.ziel) { animation: weg-fuellt 1.1s var(--h-weg) backwards; }
+@keyframes weg-fuellt { from { --weg-t: 0; } }
+#weg#weg :where(.ph-bogen.ziel .punkt)::after { animation-delay: 1.05s; }
+#weg#weg :where(.ph-siegel) { width: 56px; height: 56px; margin: 0 0 22px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px var(--g-licht); color: var(--g-handlung); }
+#weg#weg :where(.ph-siegel svg) { width: 24px; height: 24px; }
+#weg#weg :where(.ph-bestaetigt) { text-align: left; }
+#weg#weg :where(.ph-bestaetigt .ph-text) { margin-inline: 0; }
+#weg#weg :where(.ph-bestaetigt .ph-knopf) { margin-top: 36px; }
+#weg#weg :where(.ph-weg) { margin: 36px 0 0; }
+#weg#weg :where(.ph-weg li) { gap: 16px; min-height: 48px; font: var(--f-5); line-height: 1.4; color: var(--g-leise); }
+#weg#weg :where(.ph-weg .da, .ph-weg .jetzt) { color: var(--g-tinte); }
+#weg#weg :where(.ph-weg span) { width: 18px; height: 18px; border: 0; background: none; color: var(--g-handlung); }
+#weg#weg :where(.ph-weg span)::after { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(18 40 74 / .34); }
+#weg#weg :where(.ph-weg .da span, .ph-weg .jetzt span) { background: none; animation: none; }
+#weg#weg :where(.ph-weg .da span)::after { content: none; }
+#weg#weg :where(.ph-weg .da span svg) { width: 15px; height: 15px; }
+#weg#weg :where(.ph-weg .jetzt span)::after { background: var(--g-handlung); box-shadow: 0 0 0 4px rgb(40 141 250 / .18); }
+#weg#weg :where(.ph-weg li:not(:last-child))::after { left: 8.5px; top: 36px; height: 24px; background: var(--g-linie-stark); }
+#weg#weg :where(.ph-rueckruf) { margin-top: 36px; padding: 28px 0 0; border-radius: 0; background: none; border-top: 1px solid var(--g-linie); }
+#weg#weg :where(.ph-rueckruf .ph-h2) { margin: 0; }
+#weg#weg :where(.ph-rueckruf .ph-text) { margin-top: 6px; font: var(--f-5); }
+#weg#weg :where(.ph-tag) { margin-top: 24px; }
+#weg#weg :where(.ph-tag b) { font: var(--f-marke); color: var(--g-text); }
+#weg#weg :where(.ph-tag .ph-chips) { margin: 10px 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#weg#weg :where(.ph-tag .ph-chips button) { padding-inline: 4px; white-space: nowrap; letter-spacing: -.01em; }
+#weg#weg :where(.ph-links) { margin-top: 32px; text-align: left; }
+#weg#weg :where(.ph-links a) { color: var(--g-handlung); }
+
+/* Das Ladebild: Hier beginnt die Linie. */
+#weg#weg :where(.angebot-laedt) { background: var(--w-grund); }
+#weg#weg :where(.angebot-laedt-mitte) { gap: 20px; }
+#weg#weg :where(.angebot-laedt-text) { font: var(--f-7); letter-spacing: 0; color: var(--g-leise); }
+#weg#weg :where(.angebot-laedt .ph-bogen) { width: 168px; height: 30px; margin-top: 6px; transition: none; animation: weg-laedt 7s cubic-bezier(.08, .7, .2, 1) both; }
+@keyframes weg-laedt { from { --weg-t: 0; } to { --weg-t: .88; } }
+
+/* ── 11 Der Fuß ───────────────────────────────────────────────────────────── */
+#weg#weg :where(.ph-fuss) { padding: 20px var(--w-rand) 36px; text-align: left; font: var(--f-7); color: var(--g-leise); }
+#weg#weg :where(.ph-fuss p) { margin: 0 0 8px; text-wrap: pretty; }
+/* Mit dem Daumen zu treffen: Die Nummer und die beiden Verweise reichen über und unter ihre Zeile. */
+#weg#weg :where(.ph-fuss a) { position: relative; color: var(--g-text); text-decoration-color: rgb(18 40 74 / .3); }
+#weg#weg :where(.ph-fuss a)::after { content: ""; position: absolute; inset: -14px -4px; }
+
+/* ── 12 Breite Fenster: ein Blatt ─────────────────────────────────────────── */
+@media (min-width: 521px) {
+  #weg#weg :where(.ph-leistungen) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #weg#weg :where(.ph-tag .ph-chips) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 379px) { #weg#weg :where(.ph-tag .ph-chips button) { font-size: var(--h-7); } }
+@media (max-width: 560px) { #weg#weg :where(.ph-leistungen) { grid-template-columns: minmax(0, 1fr); } #weg#weg :where(#phase-name .ph-felder) { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 761px) {
+  #weg#weg :where(.ph-kopf, .ph-mitte, .ph-fuss) { max-width: 640px; padding-inline: 0; }
+  #weg#weg :where(.ph-kopf) { padding-top: 36px; }
+  #weg#weg :where(.ph-bogen.kopf) { height: 34px; margin-top: 28px; }
+  #weg#weg :where(.ph-mitte) { padding-block: 40px 40px; }
+  #weg#weg :where(.ph-karte) { padding: 56px; border-radius: var(--g-r-flaeche); background: var(--h-blatt); box-shadow: var(--g-schatten-2); }
+  #weg#weg :where(.ph-titel) { font: var(--f-2); letter-spacing: -.022em; }
+  #weg#weg :where(.ph-vorgang) { display: inline; margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--g-linie-stark); }
+  #weg#weg :where(.ph-fuss) { padding-bottom: 48px; }
+  #weg#weg :where(.ph-fuss-knoepfe) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 44px; }
+  #weg#weg :where(.ph-fuss-knoepfe .ph-knopf, .ph-start .ph-knopf, .ph-bestaetigt .ph-knopf) { width: auto; min-width: 208px; min-height: 52px; }
+  #weg#weg :where(.ph-fuss-knoepfe .ph-leise) { margin: 0; padding: 0; }
+  #weg#weg :where(.ph-unter) { text-align: left; }
+  #weg#weg :where(.ph-schutz) { justify-content: flex-start; }
+  #weg#weg :where(.ph-flug) { height: 172px; }
+  #weg#weg :where(.ph-flug-zahl b) { font-size: var(--h-zahl); }
+  #weg#weg :where(.ph-flug.ziel) { height: 128px; }
+  #weg#weg :where(.ph-konditionen ol) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 20px; }
+  #weg#weg :where(.ph-kondition, .ph-kondition + .ph-kondition, .ph-kondition:last-child) { padding: 24px 0 0; }
+  #weg#weg :where(.ph-kondition)::before { top: 0; }
+  #weg#weg :where(.ph-kondition:not(:last-child))::after { left: 17px; right: -12px; top: 4px; bottom: auto; width: auto; height: 1px; }
+  #weg#weg :where(.ph-uebersicht > div, .ph-uebersicht.fein > div) { grid-template-columns: 148px minmax(0, 1fr); gap: 20px; align-items: baseline; }
+}
+
+/* ── 13 Weniger Bewegung ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  #weg#weg :where(.ph-seite, .ph-seite *), #weg#weg :where(.ph-seite *)::before, #weg#weg :where(.ph-seite *)::after { animation: none; transition: none; }
+}

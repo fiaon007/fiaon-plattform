@@ -12,6 +12,7 @@ import BusinessPruefungPhasen, { Haken, PruefEingang, type PhasenSchicken } from
 import type { BereitWeg } from "@/pages/business-bereit";
 import SofortFormular, { type FormularLead } from "@/components/vorfuehrung/SofortFormular";
 import { seitenWechsel } from "@/lib/seiten-wechsel";
+import { useWegKleid } from "@/lib/weg-kleid";
 import { mobilNummer } from "@shared/fiaon-pruef-phasen";
 import { selbstNameTeilen } from "@shared/fiaon-lead-selbst-pruefung";
 import "@/styles/business-pruefung-phasen.css";
@@ -26,6 +27,7 @@ const USD = [100_000, 250_000, 750_000, 250_000];
 
 export default function BusinessVorfuehrungPage() {
   const { key = "" } = useParams<{ key: string }>();
+  const kleid = useWegKleid();
   const [station, stationSetzen] = useState<Station>("formular");
   const setStation = useCallback((s: Station) => seitenWechsel("vor", () => stationSetzen(s)), []);
   const [runde, setRunde] = useState(0);
@@ -71,6 +73,7 @@ export default function BusinessVorfuehrungPage() {
   );
   const nr = STATIONEN.findIndex((x) => x.s === (station === "bereit" ? "pruefung" : station));
 
+  if (!kleid) return null;
   return (
     <div className="vf" data-station={station}>
       <div className="vf-leiste">

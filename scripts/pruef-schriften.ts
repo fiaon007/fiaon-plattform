@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "fs";
 import path from "path";
-import { hausSchrift, istOeffentlich } from "../shared/fiaon-oeffentlich";
+import { hausSchrift, istOeffentlich, istWeg } from "../shared/fiaon-oeffentlich";
 import { SEO_SEITEN } from "../shared/fiaon-seo-seiten";
 import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN } from "../shared/fiaon-global-seiten/index";
 import { feldAusPfad } from "../shared/fiaon-felder/pfade";
@@ -36,7 +36,8 @@ for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) ok(istOeffentlich(s.pfa
 for (const p of ["/start", "/karte-sichern", "/antrag", "/antrag-neu", "/login", "/ratgeber/irgendwas", "/termin/abc", "/zahlung/FIAON-X", "/zahlung/FIAON-X/danke", "/business/start", "/en/business/start", "/PREISE/", "/preise?x=1"]) ok(istOeffentlich(p), `${p} zählt als öffentliche Seite`);
 const EINGANG = ["/app/login", "/nummer-aktualisieren", "/zugang/uebergabe", "/datenraum/zugang", "/datenraum/raum", "/business/login", "/business/passwort-vergessen", "/business/zugang", "/business/konto", "/en/business/login", "/en/business/forgot-password", "/en/business/access", "/en/business/account"];
 for (const p of EINGANG) ok(istOeffentlich(p) && hausSchrift(p), `${p} steht im gemeinsamen Eingang: Hausschrift, kein Film, keine fremden Schriften`);
-for (const p of ["/admin", "/chef", "/chef/s/zahlen", "/agent/mail", "/app", "/mein-bereich", "/dashboard", "/banking", "/demo", "/demo/produkt", "/demo/kundenbereich", "/app/demo", "/app/karte", "/zugang/FIAON-X", "/banking/dashboard", "/als-kunde", "/bonitaet-service", "/vereinbarung", "/scp-datenraum", "/business/auftrag", "/en/business/auftrag/FIAON-X", "/business/auftrag/FIAON-X", "/business/angebot/abc", "/business/account", "/buchhaltung", "/unterlagen/abc"]) ok(!istOeffentlich(p), `${p} behält Schriften und Hintergrund wie bisher`);
+for (const p of ["/business/angebot/abc", "/business/angebot/abc/bestehende-gesellschaft", "/business/pruefung/abc", "/business/vorfuehrung/abc"]) ok(istOeffentlich(p) && istWeg(p) && !hausSchrift(p), `${p}: kein Hintergrundfilm (er ist dort ganz verdeckt), im bisherigen Kleid eigene Schriften`);
+for (const p of ["/admin", "/chef", "/chef/s/zahlen", "/agent/mail", "/app", "/mein-bereich", "/dashboard", "/banking", "/demo", "/demo/produkt", "/demo/kundenbereich", "/app/demo", "/app/karte", "/zugang/FIAON-X", "/banking/dashboard", "/als-kunde", "/bonitaet-service", "/vereinbarung", "/scp-datenraum", "/business/auftrag", "/en/business/auftrag/FIAON-X", "/business/auftrag/FIAON-X", "/business/account", "/buchhaltung", "/unterlagen/abc"]) ok(!istOeffentlich(p), `${p} behält Schriften und Hintergrund wie bisher`);
 
 // 4 · Der Server lässt je Seite genau eine Schrift zum Vorladen stehen.
 const kopf = ['<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/inter-var-latin-Ab12.woff2" />', '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/inter-latin-Cd34.woff2" />'].join("\n    ");

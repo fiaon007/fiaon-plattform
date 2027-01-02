@@ -1,0 +1,83 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   UNTERSCHRIFT UND VERTRAG (components/angebot-firma/UnterschriftFeld.tsx, VertragsLeser.tsx) — E-699
+   Beides nutzen die geführte Prüfung und alle Angebotsseiten. Das Feld zum Unterschreiben ist das eine Stück Papier des Schritts.
+   Der Vertragstext selbst bleibt Zeichen für Zeichen, hier steht nur, wie er gesetzt ist.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 Die Unterschrift ───────────────────────────────────────────────────── */
+#weg#weg :where(.gaf-signatur) { margin-top: 40px; padding-top: 0; border-top: 0; }
+#weg#weg :where(.gaf-signatur .gaf-h3) { margin: 0; font: var(--f-4); letter-spacing: -.006em; color: var(--g-tinte); }
+#weg#weg :where(.gaf-signatur-sub) { margin: 8px 0 0; font: var(--f-6); color: var(--g-text); text-wrap: pretty; }
+/* Zeichnen oder tippen: zwei Worte über einer Linie, die Marke steht unter dem gewählten. */
+#weg#weg :where(.gaf-signatur-wahl) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 20px; padding: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--g-linie-stark); }
+#weg#weg :where(.gaf-signatur-wahl button, .gaf-signatur-wahl button.an) { min-height: 48px; padding: 0 8px; border-radius: 0; background: none; box-shadow: none; font: var(--f-6); color: var(--g-leise); transition: color var(--g-dauer-1), box-shadow var(--g-dauer-1); }
+#weg#weg :where(.gaf-signatur-wahl button.an) { color: var(--g-tinte); box-shadow: inset 0 -2px 0 var(--g-handlung); }
+#weg#weg :where(.gaf-signatur-wahl button):focus-visible { outline: 2px solid var(--g-fokus); outline-offset: -4px; }
+#weg#weg :where(.gaf-signatur-flaeche) { margin-top: 14px; }
+#weg#weg :where(.gaf-signatur-feld) { height: 208px; border-radius: var(--g-r-karte); background: #fff; box-shadow: var(--w-feld); }
+#weg#weg :where(.gaf-signatur-linie) { left: 22px; right: 22px; bottom: 52px; height: 1px; background: rgb(18 40 74 / .34); }
+#weg#weg :where(.gaf-signatur-x) { left: 22px; bottom: 60px; font: 300 var(--h-4)/1 var(--h-schrift); color: var(--g-leise); }
+#weg#weg :where(.gaf-signatur-platz) { top: auto; bottom: 20px; left: 22px; right: 22px; text-align: left; font: var(--f-7); font-style: normal; color: var(--g-leise); }
+#weg#weg :where(.gaf-signatur.fehlt .gaf-signatur-feld, .gaf-signatur.fehlt .gaf-signatur-vorschau) { box-shadow: var(--w-falsch); }
+#weg#weg :where(.gaf-signatur-neu) { min-height: 44px; margin: 4px 0 0; padding: 0; border: 0; border-radius: 0; background: none; font: var(--f-6); color: var(--g-handlung); }
+#weg#weg :where(.gaf-signatur-neu:disabled) { opacity: 1; color: var(--g-leise); }
+#weg#weg :where(.gaf-signatur-tippen) { margin-top: 20px; gap: 0; }
+#weg#weg :where(.gaf-signatur-tippen label) { margin: 0 0 8px; font: var(--f-marke); color: var(--g-text); }
+#weg#weg :where(.gaf-signatur-tippen input) { min-height: 56px; padding: 0 16px; border: 0; border-radius: var(--g-r-feld); background: #fff; box-shadow: var(--w-feld); font: 400 var(--h-5)/1.2 var(--h-schrift); color: var(--g-tinte); }
+#weg#weg :where(.gaf-signatur-tippen input):focus { outline: 2px solid transparent; box-shadow: var(--w-an); }
+#weg#weg :where(.gaf-signatur .gaf-fein) { margin: 8px 0 0; font: var(--f-7); color: var(--g-leise); }
+#weg#weg :where(.gaf-signatur-vorschau) { min-height: 168px; margin-top: 14px; padding: 16px 22px 0; border-radius: var(--g-r-karte); background: #fff; box-shadow: var(--g-schatten-1); }
+#weg#weg :where(.gaf-signatur-vorschau-auge) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#weg#weg :where(.gaf-signatur-schrift) { margin-top: 4px; font-family: "Mrs Saint Delafield", "Snell Roundhand", "Apple Chancery", cursive; color: #12284a; }
+#weg#weg :where(.gaf-signatur-vorschau .gaf-signatur-linie) { bottom: 34px; }
+#weg#weg :where(.gaf-feld-hinweis) { margin: 8px 0 0; font: var(--f-7); color: var(--g-falsch); }
+
+/* ── 2 Der Vertrag im ganzen Fenster ──────────────────────────────────────── */
+#weg#weg :where(.gaf-leser) { background: #eef3fb; animation: weg-auf var(--g-dauer-2) var(--h-aus); }
+#weg#weg :where(.gaf-leser-leiste) { min-height: 60px; padding: 8px 16px 8px var(--w-rand); gap: 8px; background: rgb(244 248 255 / .94); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 var(--g-linie); }
+#weg#weg :where(.gaf-leser-titel) { font: var(--f-5); color: var(--g-tinte); }
+#weg#weg :where(.gaf-leser-knopf, .gaf-leser-zu) { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--g-r-pille); background: none; box-shadow: none; font: 400 var(--h-6)/1 var(--h-schrift); color: var(--g-tinte); }
+#weg#weg :where(.gaf-leser-inhalt-knopf) { margin-right: auto; padding-left: 0; }
+@media (hover: hover) and (pointer: fine) { #weg#weg :where(.gaf-leser-knopf, .gaf-leser-zu):hover { background: none; box-shadow: none; color: var(--g-handlung); } }
+#weg#weg :where(.gaf-leser-inhalt li) { margin: 0; }
+#weg#weg :where(.gaf-leser-inhalt a, .gaf-leser-inhalt li:nth-last-child(-n + 2) a) { grid-template-columns: 2.4em minmax(0, 1fr); gap: 0 8px; padding: 7px 12px; border-radius: 0; font: var(--f-6); line-height: 1.45; color: var(--g-text); }
+#weg#weg :where(.gaf-leser-inhalt .marke, .gaf-leser-inhalt li:nth-last-child(-n + 2) .marke) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#weg#weg :where(.gaf-leser-inhalt:not(.ohne-anlage) li:nth-last-child(-n + 2) a) { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+#weg#weg :where(.gaf-leser-inhalt a):hover { background: none; color: var(--g-tinte); }
+#weg#weg :where(.gaf-leser-inhalt a[aria-current]) { background: none; box-shadow: inset 2px 0 0 var(--g-handlung); color: var(--g-tinte); }
+#weg#weg :where(.gaf-leser-klapp) { top: 60px; padding: 12px calc(var(--w-rand) - 12px) 20px; background: #fff; box-shadow: var(--g-schatten-2); }
+#weg#weg :where(.gaf-leser-klapp .gaf-leser-inhalt a) { min-height: 44px; align-items: center; }
+#weg#weg :where(.gaf-leser-papier) { padding: 40px var(--w-rand) 64px; border-radius: 0; background: #fff; box-shadow: none; }
+#weg#weg :where(.gaf-leser-auge) { margin: 0 0 14px; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#weg#weg :where(.gaf-leser .gv) { max-width: 66ch; font: 400 var(--h-5)/1.7 var(--h-schrift); color: var(--g-text); }
+#weg#weg :where(.gaf-leser .gv p) { margin: 0 0 14px; }
+#weg#weg :where(.gaf-leser .gv .gv-titel) { margin: 0 0 10px; font: var(--f-2); letter-spacing: -.02em; color: var(--g-tinte); }
+#weg#weg :where(.gaf-leser .gv .gv-unterzeile) { margin: 0 0 40px; font: var(--f-7); color: var(--g-leise); }
+#weg#weg :where(.gaf-leser .gv h2) { margin: 44px 0 14px; font: var(--f-4); letter-spacing: -.006em; color: var(--g-tinte); }
+/* Die Ziffern hängen links vor dem Text, auch wenn die Überschrift zwei Zeilen braucht. */
+#weg#weg :where(.gaf-leser .gv .gv-ziffer) { --w-ziffer: 32px; padding-left: var(--w-ziffer); }
+#weg#weg :where(.gaf-leser .gv .gv-ziffer h2) { display: grid; grid-template-columns: var(--w-ziffer) minmax(0, 1fr); margin-left: calc(0px - var(--w-ziffer)); text-wrap: balance; }
+#weg#weg :where(.gaf-leser .gv .gv-abs) { width: var(--w-ziffer); margin-left: calc(0px - var(--w-ziffer)); }
+#weg#weg :where(.gaf-leser .gv .gv-nr) { min-width: 0; }
+#weg#weg :where(.gaf-leser .gv .gia-praeambel h2) { margin-top: 0; }
+#weg#weg :where(.gaf-leser .gv .gv-nr, .gaf-leser .gv .gv-abs) { font-weight: 400; color: var(--g-leise); }
+#weg#weg :where(.gaf-leser .gv .gv-anlage) { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--g-linie); }
+#weg#weg :where(.gaf-leser .gv .gv-anlage > h2) { font: var(--f-3); letter-spacing: -.012em; }
+#weg#weg :where(.gaf-leser .gv .gv-leise) { font: var(--f-7); }
+#weg#weg :where(.gaf-leser-ende) { margin-top: 56px; padding: 32px 0 0; border-radius: 0; border-top: 1px solid var(--g-linie); background: none; box-shadow: none; text-align: left; }
+#weg#weg :where(.gaf-leser-ende-auge) { font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--g-leise); }
+#weg#weg :where(.gaf-leser-ende-satz) { max-width: 33rem; margin: 8px 0 0; font: var(--f-5); color: var(--g-tinte); }
+#weg#weg :where(.gaf-leser-ende .gaf-knopf-annehmen) { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-width: 0; min-height: 56px; margin-top: 24px; padding: 0 28px; border: 0; border-radius: var(--g-r-pille); background: var(--g-handlung); box-shadow: none; font: var(--f-knopf); letter-spacing: 0; color: #fff; transform: none; }
+#weg#weg :where(.gaf-leser-ende .gaf-knopf-annehmen)::before, #weg#weg :where(.gaf-leser-ende .gaf-knopf-annehmen)::after { content: none; }
+#weg#weg :where(.gaf-leser-ende-zu) { min-height: 48px; margin: 8px 0 0; padding: 0; font: var(--f-6); color: var(--g-text); text-decoration: none; }
+
+@media (min-width: 761px) {
+  #weg#weg :where(.gaf-signatur) { margin-top: 48px; }
+  #weg#weg :where(.gaf-signatur-wahl) { display: inline-grid; grid-template-columns: auto auto; width: auto; column-gap: 28px; }
+  #weg#weg :where(.gaf-signatur-wahl button, .gaf-signatur-wahl button.an) { padding: 0; }
+  #weg#weg :where(.gaf-leser-leiste) { padding: 8px 24px 8px 32px; }
+  #weg#weg :where(.gaf-leser .gv .gv-ziffer) { --w-ziffer: 40px; }
+  #weg#weg :where(.gaf-leser-papier) { padding: 72px 72px 88px; border-radius: var(--g-r-karte); box-shadow: var(--g-schatten-2); }
+  #weg#weg :where(.gaf-leser-ende .gaf-knopf-annehmen) { width: auto; min-width: 240px; min-height: 52px; }
+}
+@media (min-width: 761px) and (max-width: 1099px) { #weg#weg :where(.gaf-leser-buehne) { padding-top: 32px; } }

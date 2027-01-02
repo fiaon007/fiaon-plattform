@@ -17,8 +17,15 @@ export const VORLADEN_DATEI = ".vite/fiaon-vorladen.json";
 export interface Teil { js: string[]; css: string[] }
 export interface VorladenListe { /** Weg aus App.tsx → Vorlagen (ohne „@/“) */ wege: [string, string[]][]; /** Vorlage → Dateien */ teile: Record<string, Teil>; /** Kennung des Inhalts → Datei */ inhalt: Record<string, string[]> }
 
-/** Vorlagen, die eine Seite erst nach ihrer Tür holt (pages/business-auftrag.tsx öffnet das Kundenportal). Sie stehen mit in der Liste der Teile. */
-export const NACH_DER_TUER = { portal: "pages/global-portal" } as const;
+/**
+ * Vorlagen, die eine Seite erst nach ihrer Tür holt. Sie stehen mit in der Liste der Teile, der Server wählt nach der Adresse.
+ * portal: pages/business-auftrag.tsx öffnet das Kundenportal. zahlung…/danke…: pages/zahlung.tsx holt das Kleid für Firma oder Privat.
+ */
+export const NACH_DER_TUER = {
+  portal: "pages/global-portal",
+  zahlungFirma: "components/zahlung/ZahlungFirma", zahlungPrivat: "components/zahlung/ZahlungPrivat",
+  dankeFirma: "components/zahlung/DankeFirma", dankePrivat: "components/zahlung/DankePrivat",
+} as const;
 
 /** Liest aus App.tsx: Weg → Vorlagen, die lazy() dafür holt. Fest eingebundene Seiten (/start) stehen nicht darin. */
 export function wegeAusApp(quelle: string): [string, string[]][] {

@@ -89,7 +89,7 @@ export const ZAHLUNG_AUSKUNFT = {
   schritte: (s: AuskunftSicht): AuskunftSchritt[] => [
     {
       titel: "Überweisen",
-      text: "Mit dem QR-Code unten ist die Überweisung schnell erledigt — Empfänger, Betrag und Verwendungszweck sind schon ausgefüllt.",
+      text: "Mit dem QR-Code ist die Überweisung schnell erledigt — Empfänger, Betrag und Verwendungszweck sind schon ausgefüllt.",
     },
     ...(s.art === "firma"
       ? [

@@ -86,8 +86,9 @@ const BonitaetPage = lazy(() => import("@/pages/bonitaet"));
 const BonitaetAntragPage = lazy(() => import("@/pages/bonitaet-antrag"));
 const InvestorLoginPage = lazy(() => import("@/pages/investor-login"));
 const InvestorDashboardPage = lazy(() => import("@/pages/investor-dashboard"));
-const ZahlungPage = lazy(() => import("@/pages/zahlung"));
-const ZahlungDankePage = lazy(() => import("@/pages/zahlung").then((m) => ({ default: m.ZahlungDankePage })));
+// E-699 (02.01.2027): Die Seite holt ihren Körper gleich mit (Firmenauftrag hell, Privatkunden dunkel), damit sie fertig dasteht.
+const ZahlungPage = lazy(() => import("@/pages/zahlung").then((m) => m.koerperVorladen().then(() => m)));
+const ZahlungDankePage = lazy(() => import("@/pages/zahlung").then((m) => m.dankeVorladen().then(() => ({ default: m.ZahlungDankePage }))));
 const NummerAktualisierenPage = lazy(() => import("@/pages/nummer-aktualisieren"));
 const AdminZahlungenPage = lazy(() => import("@/pages/admin-zahlungen"));
 const AdminHubPage = lazy(() => import("@/pages/admin-hub"));

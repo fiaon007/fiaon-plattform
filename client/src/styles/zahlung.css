@@ -1,0 +1,217 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE ZAHLUNGSSEITE (E-699, 02.01.2027) — zwei Kleider, ein Überweisungszettel
+
+   #zahlung.firma   Firmenauftrag von FIAON Global: hell, im Maß von #blatt (unterseiten-haus.css)
+   #zahlung.privat  Paket, Rate, Auskunft: Nachtblau, im Maß von #privatwelt (privat-haus.css)
+   Der Zettel ist auf beiden Seiten dasselbe helle Papier. Jede Regel wiegt gleich viel (#zahlung#zahlung :where(…)), die spätere gewinnt.
+   Die Schriftgrößen --f-1 bis --f-7 kommen aus der Welt ringsum. Zuerst das Telefon, dann die Breite.
+   ═══════════════════════════════════════════════════════════════════════════ */
+#zahlung#zahlung { --z-rand: 22px; position: relative; color: var(--z-text); }
+#zahlung#zahlung:where(.firma) {
+  --z-tinte: #0c1a2e; --z-text: #3b4658; --z-leise: #5b6576; --z-linie: rgb(18 40 74 / .14); --z-linie-fest: rgb(18 40 74 / .3);
+  --z-akzent: #1d4ed8; --z-knopf: #1d4ed8; --z-knopf-text: #fff; --z-knopf-an: #1a45c2; --z-flaeche: #eaf2ff; --z-licht: rgb(29 78 216 / .34);
+  --z-papier: 0 0 0 1px rgb(18 40 74 / .06), 0 1px 1px rgb(18 40 74 / .04), 0 4px 8px rgb(18 40 74 / .04), 0 12px 24px -4px rgb(18 40 74 / .06), 0 32px 64px -16px rgb(18 40 74 / .14);
+}
+#zahlung#zahlung:where(.privat) {
+  --z-tinte: var(--p-tinte); --z-text: var(--p-text); --z-leise: var(--p-leise); --z-linie: var(--p-linie); --z-linie-fest: var(--p-linie-fest);
+  --z-akzent: var(--p-akzent); --z-knopf: var(--p-knopf); --z-knopf-text: var(--p-knopf-text); --z-knopf-an: var(--p-knopf-an); --z-flaeche: rgb(255 255 255 / .07); --z-licht: rgb(156 203 255 / .8);
+  --z-papier: var(--p-schatten-3);
+}
+#zahlung#zahlung :where(.fg-rahmen, .ubw-achse) { padding-block: clamp(112px, 11.4vw, 164px) clamp(72px, 8vw, 128px); }
+/* Privat: Das Licht kommt von rechts oben wie auf jeder Privat-Seite, unten geht das Nachtblau ohne Kante in den Fuß über.
+   Das helle Papier wirft einen Schein in den Raum. Er wandert mit dem Zettel mit und geht beim Öffnen einmal auf. */
+#zahlung#zahlung:where(.privat:not(.danke)) { overflow: clip; background: linear-gradient(180deg, transparent calc(100% - 320px), #0b1c36), radial-gradient(58vw 46vw at 84% -8%, rgb(64 138 232 / .26), rgb(64 138 232 / 0) 72%); }
+#zahlung#zahlung:where(.privat) :where(.ubw-rechts) { position: relative; isolation: isolate; }
+#zahlung#zahlung:where(.privat) :where(.ubw-rechts)::before { content: ""; position: absolute; z-index: -1; inset: -140px -45%; background: radial-gradient(closest-side, rgb(74 138 255 / .3), rgb(52 108 230 / .12) 52%, transparent); pointer-events: none; animation: ubwSchein 1.6s var(--h-aus) backwards; }
+@keyframes ubwSchein { from { opacity: 0; transform: scale(.86); } }
+#zahlung#zahlung :where(.ubw-vorlesen) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── Das Raster ────────────────────────────────────────────────────────────
+   Am Telefon der Reihe nach: worum es geht, die Schritte, der Zettel, melden, zwei ruhige Absätze, wie es weitergeht.
+   Ab 1024 px liegt der Zettel rechts und läuft beim Lesen mit: Wer bei Schritt 2 ist, hält das Handy gleich vor den Code. */
+#zahlung#zahlung :where(.ubw-seite, .ubw-geruest) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; }
+#zahlung#zahlung :where(.ubw-seite > *, .ubw-geruest > *) { min-width: 0; }
+#zahlung#zahlung :where(.ubw-links, .ubw-rechts) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-content: start; }
+#zahlung#zahlung :where(.ubw-rechts) { gap: 28px; }
+#zahlung#zahlung :where(.ubw-hinweise) { margin-top: -12px; }
+
+/* ── Der Kopf ────────────────────────────────────────────────────────────── */
+#zahlung#zahlung :where(h1) { max-width: 17em; font: var(--f-1); letter-spacing: -.022em; color: var(--z-tinte); text-wrap: balance; }
+#zahlung#zahlung:where(.firma) :where(h1) { font: 300 2rem/1.2 var(--h-schrift); letter-spacing: -.018em; }
+#zahlung#zahlung :where(.ubw-vor) { max-width: 40rem; margin-top: 14px; font: var(--f-vor); color: var(--z-text); text-wrap: pretty; }
+#zahlung#zahlung :where(.ubw-vor b) { font-weight: 400; color: var(--z-tinte); }
+#zahlung#zahlung :where(.ubw-vor a, .ubw-meldung a) { color: var(--z-akzent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+#zahlung#zahlung :where(.ubw-wofuer) { margin-top: 10px; font: var(--f-6); color: var(--z-leise); }
+#zahlung#zahlung :where(.ubw-wofuer + .ubw-wofuer) { margin-top: 2px; }
+#zahlung#zahlung :where(.ubw-ganz, .ubw-anleitung p b) { white-space: nowrap; }
+
+/* ── Knöpfe ──────────────────────────────────────────────────────────────── */
+#zahlung#zahlung :where(.ubw-knopf) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 24px; border: 0; border-radius: 999px;
+  background: var(--z-knopf); color: var(--z-knopf-text); font: 500 .9375rem/1.35 var(--h-schrift); text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color .16s, box-shadow .16s, color .16s, transform .12s;
+}
+#zahlung#zahlung :where(.ubw-knopf.gross) { min-height: 54px; padding: 12px 28px; font-size: 1rem; }
+#zahlung#zahlung :where(.ubw-knopf):active { transform: scale(.985); }
+#zahlung#zahlung :where(.ubw-knopf:disabled) { opacity: .6; cursor: default; }
+#zahlung#zahlung :where(.ubw-knopf, .ubw-zeile button):focus-visible { outline: 2px solid var(--z-akzent); outline-offset: 3px; }
+#zahlung#zahlung :where(.ubw-hin) { width: 100%; margin-top: 24px; }
+
+/* ── Gezeichnete Haken ───────────────────────────────────────────────────── */
+#zahlung#zahlung :where(.ubw-haken) { flex: none; }
+#zahlung#zahlung :where(.ubw-haken path) { stroke-dasharray: 1; animation: ubwZug .42s var(--h-aus) backwards; }
+@keyframes ubwZug { from { stroke-dashoffset: 1; } }
+#zahlung#zahlung :where(.ubw-ring) { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 22px; border-radius: 50%; color: var(--z-akzent); box-shadow: inset 0 0 0 1px var(--z-linie-fest); }
+#zahlung#zahlung :where(.ubw-ring svg) { width: 24px; height: 24px; }
+#zahlung#zahlung :where(.ubw-ring path) { stroke-width: 1.5; animation-delay: .25s; animation-duration: .7s; }
+
+/* ── Der Zettel: helles Papier ───────────────────────────────────────────── */
+#zahlung#zahlung :where(.ubw-zettel) {
+  --z-tinte: #0c1a2e; --z-text: #3b4658; --z-leise: #5b6576; --z-linie: rgb(18 40 74 / .14); --z-linie-fest: rgb(18 40 74 / .3); --z-akzent: #1d4ed8; --z-knopf: #1d4ed8; --z-knopf-text: #fff; --z-knopf-an: #1a45c2;
+  position: relative; padding: var(--z-rand); border-radius: 16px; background: #fff; box-shadow: var(--z-papier); color: var(--z-text); scroll-margin-top: 88px;
+}
+#zahlung#zahlung :where(.ubw-zettel.leuchtet) { animation: ubwLeuchten 1.5s var(--h-aus); }
+@keyframes ubwLeuchten { 0%, 55% { box-shadow: 0 0 0 4px var(--z-licht), var(--z-papier); } 100% { box-shadow: 0 0 0 4px transparent, var(--z-papier); } }
+#zahlung#zahlung :where(.ubw-code) { position: relative; display: grid; justify-items: center; gap: 12px; padding-bottom: 24px; text-align: center; }
+#zahlung#zahlung :where(.ubw-qr) { width: 200px; margin-top: -4px; }
+#zahlung#zahlung :where(.ubw-qr svg) { display: block; width: 100%; height: auto; }
+#zahlung#zahlung :where(.ubw-code-text) { display: grid; justify-items: center; gap: 16px; }
+#zahlung#zahlung :where(.ubw-code-text p) { max-width: 19rem; font: var(--f-7); color: var(--z-leise); text-wrap: balance; }
+#zahlung#zahlung :where(.ubw-knopf.sichern) { min-width: 208px; }
+#zahlung#zahlung :where(.ubw-knopf.sichern[data-fertig]) { background: none; box-shadow: inset 0 0 0 1px var(--z-linie-fest); color: var(--z-tinte); }
+#zahlung#zahlung :where(.ubw-danach) { max-width: 24rem; font: var(--f-6); color: var(--z-text); text-wrap: balance; }
+#zahlung#zahlung :where(.ubw-vorlage) { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+#zahlung#zahlung :where(.ubw-zeile) { padding: 12px 0; border-top: 1px solid var(--z-linie); }
+#zahlung#zahlung :where(.ubw-zeile dt) { display: flex; align-items: center; gap: 6px; min-height: 20px; font: var(--f-7); color: var(--z-leise); }
+#zahlung#zahlung :where(.ubw-zeile dt svg) { width: 15px; height: 15px; color: #0b6b49; }
+#zahlung#zahlung :where(.ubw-zeile dd:not(.ubw-dazu)) { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#zahlung#zahlung :where(.ubw-zeile dd > span:first-child) { min-width: 0; font: 400 1.0625rem/1.4 var(--h-schrift); color: var(--z-tinte); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#zahlung#zahlung :where(.ubw-zeile[data-art="iban"] dd > span:first-child) { overflow-wrap: normal; text-wrap: balance; }
+#zahlung#zahlung :where(.ubw-zeile button) { flex: none; min-height: 44px; margin: -12px -10px -10px 0; padding: 0 10px; border: 0; border-radius: 10px; background: none; font: 500 .9375rem/1.3 var(--h-schrift); color: var(--z-akzent); cursor: pointer; transition: background-color .16s, color .16s; }
+#zahlung#zahlung :where(.ubw-zeile[data-lage="frisch"] button) { color: #0b6b49; }
+/* Der Verwendungszweck trägt das Blatt: unten, hervorgehoben, bis an den Rand. */
+#zahlung#zahlung :where(.ubw-zeile[data-art="zweck"]) { margin: 0 calc(-1 * var(--z-rand)) calc(-1 * var(--z-rand)); padding: 16px var(--z-rand) 20px; border-radius: 0 0 16px 16px; background: #eaf2ff; }
+#zahlung#zahlung :where(.ubw-zeile[data-art="zweck"] dd > span:first-child) { font-size: 1.25rem; font-weight: 500; letter-spacing: .01em; }
+#zahlung#zahlung :where(.ubw-dazu) { margin-top: 6px; font: var(--f-7); color: var(--z-text); }
+
+/* ── Die Schritte ────────────────────────────────────────────────────────── */
+#zahlung#zahlung :where(.ubw-anleitung h2) { font: var(--f-3); letter-spacing: -.01em; color: var(--z-tinte); text-wrap: balance; }
+#zahlung#zahlung :where(.ubw-leise) { margin-top: 4px; font: var(--f-5); color: var(--z-leise); text-wrap: pretty; }
+#zahlung#zahlung :where(.ubw-schritte) { margin-top: 20px; }
+#zahlung#zahlung :where(.ubw-schritte li) { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--z-linie); font: var(--f-5); line-height: 1.55; color: var(--z-text); }
+#zahlung#zahlung :where(.ubw-schritte li > i) { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--z-linie-fest); font: 400 .8125rem/1 var(--h-schrift); color: var(--z-akzent); }
+#zahlung#zahlung :where(.ubw-schritte b, .ubw-anleitung p b) { font-weight: 500; color: var(--z-tinte); }
+#zahlung#zahlung :where(.ubw-schritte.breit) { display: none; }
+#zahlung#zahlung :where(.ubw-marke) { margin-top: 18px; font: var(--f-marke); color: var(--z-leise); }
+#zahlung#zahlung :where(.ubw-marke + p) { margin-top: 4px; font: var(--f-5); line-height: 1.55; color: var(--z-text); text-wrap: pretty; }
+
+/* ── Unter dem Zettel: melden, dann zwei ruhige Absätze ──────────────────── */
+#zahlung#zahlung :where(.ubw-melden) { position: relative; display: grid; justify-items: start; gap: 10px; font: var(--f-6); color: var(--z-text); text-wrap: pretty; }
+#zahlung#zahlung :where(.ubw-melden p) { font: var(--f-7); color: var(--z-leise); text-wrap: pretty; }
+/* Ein gefüllter Knopf je Ansicht: Am Telefon ist es zuerst „QR-Code speichern“. Ist der Code gespeichert oder eine Zeile kopiert, füllt sich dieser. */
+#zahlung#zahlung :where(.ubw-melden .ubw-knopf) { width: 100%; background: none; box-shadow: inset 0 0 0 1px var(--z-linie-fest); color: var(--z-tinte); }
+#zahlung#zahlung :where(.ubw-zettel:has(.sichern[data-fertig], .ubw-zeile:not([data-lage="offen"])) + .ubw-melden .ubw-knopf) { background: var(--z-knopf); box-shadow: none; color: var(--z-knopf-text); }
+#zahlung#zahlung :where(.ubw-hinweise) { display: grid; gap: 14px; }
+#zahlung#zahlung :where(.ubw-hinweise p) { font: var(--f-6); color: var(--z-text); text-wrap: pretty; }
+#zahlung#zahlung :where(.ubw-hinweise p b) { font-weight: 500; color: var(--z-tinte); }
+#zahlung#zahlung :where(.ubw-siegel, .ubw-hinweise .ubw-siegel) { display: flex; align-items: flex-start; gap: 8px; font: var(--f-7); color: var(--z-leise); }
+#zahlung#zahlung :where(.ubw-siegel svg) { flex: none; margin-top: 2px; }
+
+/* ── Meldungen ───────────────────────────────────────────────────────────── */
+#zahlung#zahlung :where(.ubw-meldung) { display: flex; gap: 12px; padding: 16px 18px; border-radius: 10px; background: var(--z-flaeche); font: var(--f-6); color: var(--z-tinte); text-wrap: pretty; }
+#zahlung#zahlung :where(.ubw-meldung svg) { width: 18px; height: 18px; margin-top: 2px; color: var(--z-akzent); }
+#zahlung#zahlung :where(.ubw-meldung.spaet) { background: #fdecea; color: #7a1a13; }
+#zahlung#zahlung :where(.ubw-meldung.spaet a) { color: inherit; }
+
+/* ── Die zwei Wege (privat) ──────────────────────────────────────────────── */
+#zahlung#zahlung :where(.ubw-wege) { display: grid; gap: 28px; }
+#zahlung#zahlung :where(.ubw-weg) { display: grid; justify-items: start; padding-top: 20px; border-top: 1px solid var(--z-linie-fest); }
+#zahlung#zahlung :where(.ubw-weg > small) { margin-bottom: 6px; font: var(--f-marke); color: var(--z-leise); }
+#zahlung#zahlung :where(.ubw-weg > b) { font: var(--f-3); letter-spacing: -.008em; color: var(--z-tinte); text-wrap: balance; }
+#zahlung#zahlung :where(.ubw-weg.auskunft > b) { font: var(--f-4); text-wrap: pretty; }
+#zahlung#zahlung :where(.ubw-weg > span) { max-width: 34rem; margin-top: 8px; font: var(--f-5); color: var(--z-text); text-wrap: pretty; }
+#zahlung#zahlung :where(.ubw-weg .dk-knopf) { margin-top: 20px; }
+
+/* ── Kein Zettel: nicht gefunden, bezahlt, nicht mehr offen ──────────────── */
+#zahlung#zahlung :where(.ubw-seite.schmal > *) { max-width: 46rem; }
+#zahlung#zahlung :where(.ubw-sackgasse) { max-width: 44rem; min-height: min(420px, 48svh); }
+#zahlung#zahlung :where(.ubw-sackgasse .ubw-knopf) { margin-top: 26px; }
+#zahlung#zahlung :where(.ubw-sackgasse .ubw-wofuer) { margin-top: 18px; }
+
+/* ── Beim Laden: das Blatt liegt schon da ────────────────────────────────── */
+#zahlung#zahlung :where(.ubw-geruest i) { display: block; border-radius: 8px; background: var(--z-linie); animation: ubwWarten 1.5s ease-in-out infinite alternate; }
+@keyframes ubwWarten { from { opacity: .4; } }
+#zahlung#zahlung :where(.ubw-geruest .titel) { width: min(100%, 26rem); height: 38px; }
+#zahlung#zahlung :where(.ubw-geruest .satz) { width: min(100%, 30rem); height: 18px; margin-top: 20px; }
+#zahlung#zahlung :where(.ubw-geruest .satz.kurz) { width: 55%; margin-top: 10px; }
+#zahlung#zahlung :where(.ubw-geruest .code) { width: 168px; height: 168px; margin: 0 auto 40px; }
+#zahlung#zahlung :where(.ubw-geruest .zeile) { height: 22px; margin-top: 30px; }
+
+/* ── Danke (privat): die Tür geht auf ────────────────────────────────────── */
+#zahlung#zahlung:where(.danke) { overflow: clip; }
+#zahlung#zahlung:where(.danke) :where(.ubw-achse) { position: relative; z-index: 1; display: grid; align-content: center; min-height: min(820px, 92svh); box-sizing: border-box; }
+#zahlung#zahlung :where(.ubw-danke) { max-width: 36rem; }
+#zahlung#zahlung :where(.ubw-danke .ubw-vor) { max-width: 33rem; }
+#zahlung#zahlung :where(.ubw-danke .ubw-siegel) { margin-top: 40px; }
+#zahlung#zahlung :where(.ubw-teil) { margin-top: 36px; }
+#zahlung#zahlung :where(.ubw-teil h2) { font: var(--f-3); letter-spacing: -.008em; color: var(--z-tinte); }
+#zahlung#zahlung :where(.ubw-teil h2 + p) { margin-top: 8px; font: var(--f-5); color: var(--z-text); }
+#zahlung#zahlung :where(.ubw-teil .dk-knopf) { margin-top: 20px; }
+/* Am Telefon steht die Tür unter dem Text, egal wie lang er ist. */
+@media (max-width: 960px) { #zahlung#zahlung:where(.danke) :where(.ubw-achse) { align-content: start; min-height: 0; padding-bottom: 92vw; } }
+@media (min-width: 761px) and (max-width: 960px) { #zahlung#zahlung:where(.danke) :where(.ubw-achse) { padding-bottom: 50vw; } }
+
+/* ── Am Rechner: Man scannt den Code mit dem Handy, niemand speichert dort ein Bild ── */
+@media (hover: hover) and (pointer: fine) and (min-width: 601px) {
+  #zahlung#zahlung :where(.ubw-schritte.schmal) { display: none; }
+  #zahlung#zahlung :where(.ubw-schritte.breit) { display: block; }
+  #zahlung#zahlung :where(.ubw-knopf.sichern) { background: none; box-shadow: inset 0 0 0 1px var(--z-linie-fest); color: var(--z-tinte); }
+  #zahlung#zahlung :where(.ubw-melden .ubw-knopf) { background: var(--z-knopf); box-shadow: none; color: var(--z-knopf-text); }
+  #zahlung#zahlung :where(.ubw-knopf.sichern):hover { box-shadow: inset 0 0 0 1px var(--z-tinte); }
+}
+@media (hover: hover) and (pointer: fine) {
+  #zahlung#zahlung :where(.ubw-knopf:not(.sichern, :disabled)):hover { background: var(--z-knopf-an); }
+  #zahlung#zahlung :where(.ubw-zeile button):hover { background: rgb(29 78 216 / .07); }
+}
+
+@media (min-width: 601px) {
+  #zahlung#zahlung { --z-rand: clamp(28px, 2.5vw, 34px); }
+  #zahlung#zahlung:where(.firma) :where(h1) { font: var(--f-2); }
+  #zahlung#zahlung :where(.ubw-hin) { width: auto; }
+  #zahlung#zahlung :where(.ubw-melden .ubw-knopf) { width: auto; min-width: 20rem; }
+  #zahlung#zahlung :where(.ubw-code) { grid-template-columns: 184px minmax(0, 1fr); align-items: center; justify-items: start; gap: 14px 26px; text-align: left; }
+  #zahlung#zahlung :where(.ubw-qr) { width: 184px; margin: -8px 0 0 -12px; }
+  #zahlung#zahlung :where(.ubw-code-text) { justify-items: start; }
+  #zahlung#zahlung :where(.ubw-code-text p) { text-wrap: pretty; }
+  #zahlung#zahlung :where(.ubw-knopf.sichern) { min-width: 0; }
+  #zahlung#zahlung :where(.ubw-danach) { grid-column: 1 / -1; max-width: none; text-wrap: pretty; }
+}
+@media (min-width: 1024px) {
+  #zahlung#zahlung :where(.ubw-seite:not(.schmal), .ubw-geruest) { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 60px clamp(48px, 7.2vw, 104px); align-items: start; }
+  #zahlung#zahlung :where(.ubw-links) { grid-column: 1; gap: 48px; }
+  #zahlung#zahlung :where(.ubw-hinweise) { grid-column: 1; margin-top: -8px; }
+  /* Der Zettel samt Knopf ist rund 780 px hoch. Ist das Fenster niedriger, rastet er so ein, dass der Knopf unten sichtbar bleibt. */
+  #zahlung#zahlung :where(.ubw-rechts) { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: min(92px, calc(100vh - 796px)); }
+  #zahlung#zahlung :where(.ubw-hin) { display: none; }
+  #zahlung#zahlung:where(.privat) :where(.ubw-kopf) { grid-column: 1 / -1; }
+  #zahlung#zahlung:where(.privat) :where(.ubw-rechts) { grid-row: 2 / span 2; }
+  #zahlung#zahlung :where(.ubw-seite.bezahlt) { grid-template-rows: auto 1fr; row-gap: 48px; }
+  #zahlung#zahlung :where(.ubw-seite.bezahlt > :not(.ubw-rechts, .zla-weiter)) { grid-column: 1; }
+  #zahlung#zahlung :where(.ubw-seite.bezahlt .ubw-rechts) { top: 92px; }
+  #zahlung#zahlung :where(.ubw-melden .ubw-knopf) { width: 100%; }
+}
+/* Schmale Spalte neben dem Text (kleine Notebooks): Code oben, Text darunter. */
+@media (min-width: 1024px) and (max-width: 1180px) {
+  #zahlung#zahlung :where(.ubw-code) { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  #zahlung#zahlung :where(.ubw-qr) { margin-inline: auto; }
+  #zahlung#zahlung :where(.ubw-code-text) { justify-items: center; }
+}
+@media (max-width: 480px) { #zahlung#zahlung :where(.ubw-zettel) { margin-inline: -8px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #zahlung#zahlung :where(.ubw-haken path, .ubw-geruest i, .ubw-zettel.leuchtet) { animation: none; }
+  #zahlung#zahlung:where(.privat) :where(.ubw-rechts)::before { animation: none; }
+  #zahlung#zahlung :where(.ubw-zettel.leuchtet) { box-shadow: 0 0 0 4px var(--z-licht), var(--z-papier); }
+  #zahlung#zahlung :where(.ubw-knopf):active { transform: none; }
+}

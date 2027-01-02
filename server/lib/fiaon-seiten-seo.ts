@@ -100,6 +100,8 @@ export function schriftVorladen(html: string, pfad: string): string {
   return (hausSchrift(pfad) ? html.replace("<body>", '<body class="fi-haus">') : html).replace(inter ? /\s*<link rel="preload" as="font"[^>]*\/inter-var-latin[-.][^>]*>/ : /\s*<link rel="preload" as="font"[^>]*\/inter-latin[-.][^>]*>/, "");
 }
 
+/** Auf der Zahlungsseite entscheidet ?bereich=business, welches Kleid lädt (fiaon-vorladen.ts). Alles andere aus der Abfrage bleibt draußen. */
+const mitKleid = (weg: string, business: boolean): string => (business && /^\/zahlung\//i.test(weg) ? `${weg}?bereich=business` : weg);
 /** Die App-Hülle aus dem Bau, mit den Dateien dieser einen Adresse im Kopf (server/lib/fiaon-vorladen.ts). */
 export function indexHtml(pfad = ""): string | null {
   const html = indexRoh();
@@ -869,7 +871,7 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   // /ratgeber hat seinen eigenen Vorrenderer (Artikel aus der Datenbank).
   if (!s || s.eigenerVorrenderer) return null;
   // Das Kundenportal: mit der Auftragsnummer im Weg, dann lädt das Portal gleich mit (fiaon-vorladen.ts).
-  const html = indexHtml(istPortalPfad(s.pfad) ? pfad : s.pfad);
+  const html = indexHtml(istPortalPfad(s.pfad) ? pfad : mitKleid(s.pfad, optionen.bereich === "business"));
   if (!html) return null;
   const url = `${BASIS}${s.canonical ?? (s.pfad === "/" ? "/" : s.pfad)}`;
   const beschreibung = beschreibungKuerzen(s.beschreibung);
@@ -930,7 +932,7 @@ export async function persoenlicheHtml(pfad: string): Promise<string | null> {
 /** Die App-Hülle mit richtigem Kopf für JEDE Adresse, die sonst niemand beantwortet (server/vite.ts, letzter Weg). */
 export async function huelleHtml(pfad: string): Promise<string | null> {
   const p = pfad.split("?")[0]; const eigen = await persoenlicheHtml(p); if (eigen) return eigen;
-  const html = indexHtml(p); if (!html) return null; const k = linkKopf(p); const bekannt = k.titel !== "FIAON";
+  const html = indexHtml(mitKleid(p, /[?&]bereich=business(&|$)/.test(pfad))); if (!html) return null; const k = linkKopf(p); const bekannt = k.titel !== "FIAON";
   const out = kopfEinsetzen(html, { titel: k.titel, tabTitel: k.tab, beschreibung: k.beschreibung, url: `${BASIS}${p}`, canonical: false, bild: k.bild, bildAlt: k.titel, robots: bekannt ? "noindex,nofollow" : undefined });
   return k.global ? businessKopf(out) : out;
 }

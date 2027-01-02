@@ -82,7 +82,8 @@ html.pri-dokument { scroll-padding-top: 84px; }
 @media (min-width: 961px) {
   .pri-menue-blatt { height: auto; padding-top: 72px; }
   .pri-menue-sprache, .pri-menue-gruppen, .pri-menue-fuss { width: 100%; max-width: 1200px; margin-inline: auto; }
-  .pri-menue-sprache { justify-content: flex-start; gap: 24px; }
+  /* Mit Kennung: Die Seiten setzen Absätze auf Außenabstand 0, sonst stand die Zeile 88 px links neben der Achse (02.01.2027). */
+  #pri-menue .pri-menue-sprache { justify-content: flex-start; gap: 24px; margin-inline: auto; }
   .pri-menue-gruppen { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) repeat(3, minmax(0, .8fr)); gap: 24px 32px; padding: 20px 0 44px; }
   .pri-menue section:not(.gross) ul { display: block; }
   .pri-menue .gross li a { padding: 10px 0; }

@@ -35,7 +35,7 @@ import { globalStartPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
 import { globalSchwester } from "@shared/fiaon-global-pfade";
 import { SERIOES_PFAD } from "@shared/fiaon-serioes";
 import { GRUENDER_PFAD } from "@shared/fiaon-gruender";
-import { BUSINESS_START, istBusinessPfad } from "@shared/fiaon-business-grenze";
+import { BUSINESS_START } from "@shared/fiaon-business-grenze";
 import { HotlineNummern } from "@/components/site/HotlineNummern";
 // Jeder feste Satz und jeder Betrag kommt aus der einen Quelle — hier wird keiner getippt.
 import { SAETZE_BETRAEGE, beleg, handlung, hauptHandlung, satzLand, weitererSatz } from "@shared/fiaon-global-saetze";
@@ -50,17 +50,17 @@ import { useKopfLeiste } from "@/components/site/global/KopfLeiste";
 
 type Sp = "de" | "en";
 
-/** Seiten der Business-Welt, die NICHT öffentlich sind: das persönliche Angebot, der Auftrag, der Gründungsbogen (E-526), das Konto-Tor. */
+/** Seiten der Business-Welt mit eigenem Rahmen: das persönliche Angebot, der Auftrag, der Gründungsbogen (E-526), das Konto-Tor. */
 const NICHT_OEFFENTLICH = /^\/(en\/)?business\/(angebot|auftrag|gruendung|login|konto|zugang|passwort-vergessen|forgot-password|access|account)(\/|$)/;
 
 /**
- * Ist das eine öffentliche Seite von FIAON Global (Startseite, Unterseiten, Honorarrechner, Landingpages, Rechtsseiten)?
- * Nur dort gelten der neue Kopf und der helle Fuß (E-510). Gemeinsame Seiten mit ?bereich=business zählen nicht dazu.
+ * Trägt diese Seite Kopf („Linie · ein Menü“) und Fuß der öffentlichen Seiten von FIAON Global? Gefragt wird nur, wo der Rahmen von FIAON
+ * Global schon steht (Kopf, Fuß, Hülle). Bis zum 02.01.2027 zählten gemeinsame Seiten mit ?bereich=business nicht dazu: Wer im Fuß auf
+ * „Impressum“ tippte oder seine Rechnung öffnete, sah eine andere Leiste als eben noch. Jetzt ist es überall dieselbe (E-699).
  */
 export function globalOeffentlich(pfad?: string): boolean {
   const roh = pfad ?? (typeof window !== "undefined" ? window.location.pathname : "");
-  const p = (roh.split(/[?#]/)[0].replace(/\/+$/, "") || "/").toLowerCase();
-  return istBusinessPfad(p) && !NICHT_OEFFENTLICH.test(p);
+  return !NICHT_OEFFENTLICH.test((roh.split(/[?#]/)[0].replace(/\/+$/, "") || "/").toLowerCase());
 }
 
 /** Die Wörter des Kopfs, die keine festen Sätze sind. Kurz, als Hauptwort oder als Handlung. */
@@ -198,7 +198,8 @@ export default function GlobalNav() {
 
   // Auf dem Honorarrechner und im Auftrag selbst braucht es keinen zweiten Weg dorthin.
   // E-687 (31.12.2026): ebenso auf der Zahlungsseite — wer schon unterschrieben hat, soll hier nur noch bezahlen.
-  const imAuftrag = /^\/(en\/)?business\/(start|auftrag)(\/|$)/.test(pfad) || /^\/zahlung\//.test(pfad);
+  const zahlung = /^\/zahlung\//.test(pfad);
+  const imAuftrag = zahlung || /^\/(en\/)?business\/(start|auftrag)(\/|$)/.test(pfad);
   // 19.09.2026 (E-196): Auf der Startseite für Privatpersonen führt auch der Kopf in den Weg als Privatperson.
   const privatSeite = pfad === "/business/privatpersonen" || pfad === "/en/business/private-individuals";
   const startHref = globalStartPfad(undefined, sp, privatSeite ? "privat" : undefined);
@@ -316,7 +317,8 @@ export default function GlobalNav() {
 
         <div className="gk-tun">
           <a href={auftragHref} className="gk-leise" data-an={pfad.includes("/business/auftrag") ? "1" : undefined}>{auftragWort}</a>
-          {nurGespraech ? knopfGespraech : (
+          {/* Auf der Zahlungsseite ist die eine Handlung das Bezahlen: Das Gespräch steht dort als ruhiger Verweis. */}
+          {zahlung ? <a href={gespraechHref} className="gk-text">{gespraechWort}</a> : nurGespraech ? knopfGespraech : (
             <>
               {/* Öffentlich: das Gespräch als ruhiger Textverweis neben der einen Haupt-Handlung. */}
               {/* E-635: der Weg zur Übersicht aller Leistungen der Unternehmensberatung — nur auf den öffentlichen Seiten. */}

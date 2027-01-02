@@ -153,6 +153,8 @@ export default function PrivatKopf({ activePage = "startseite", grund = "hell" }
     ziel.focus({ preventScroll: true }); ziel.scrollIntoView();
   };
   const eroeffnen = () => { setOffen(false); setGeht(false); setWahl(true); };
+  // Wer gerade bezahlt, hat sein Konto schon bestellt: Dort steht „Konto eröffnen“ nicht neben „Ich habe die Überweisung getätigt“.
+  const zahlt = /^\/zahlung\//.test(pfad);
   const loginHref = drin ? "/dashboard" : "/login";
   const loginWort = drin ? ui.meinBereich : ui.login;
   const wege: Eintrag[] = [
@@ -175,7 +177,7 @@ export default function PrivatKopf({ activePage = "startseite", grund = "hell" }
           </nav>
           <div className="pri-tun">
             <a href={loginHref} className="pri-leise" aria-current={activePage === "login" ? "page" : undefined}>{loginWort}</a>
-            <button type="button" className="pri-knopf" onClick={eroeffnen}>{ui.kontoEroeffnen}</button>
+            {!zahlt && <button type="button" className="pri-knopf" onClick={eroeffnen}>{ui.kontoEroeffnen}</button>}
             <button ref={knopf} type="button" className="pri-menueknopf" aria-expanded={offen && !geht} aria-controls="pri-menue" aria-label={offen ? ui.menueZu : ui.menueAuf} onClick={() => (offen ? schliessen() : setOffen(true))}>
               <i /><i /><b aria-hidden="true">{en ? "Menu" : "Menü"}</b>
             </button>
@@ -213,7 +215,7 @@ export default function PrivatKopf({ activePage = "startseite", grund = "hell" }
               <p>{ui.vertrauen}</p>
               <div>
                 <a href={loginHref} className="pri-knopf hell">{loginWort}</a>
-                <button type="button" className="pri-knopf" onClick={eroeffnen}>{ui.kontoEroeffnen}</button>
+                {!zahlt && <button type="button" className="pri-knopf" onClick={eroeffnen}>{ui.kontoEroeffnen}</button>}
               </div>
             </div>
           </div>

@@ -67,6 +67,8 @@ const HANDLER_ERSETZT: Record<string, Record<string, string>> = {
 // Ansichten, deren Bedienung in eine bestehende Datei umgezogen ist (E-699 Teil 9: „Mein Auftrag“ ist nur noch die Tür, bedient wird im Portal).
 const UMGEZOGEN_NACH: Record<string, string[]> = {
   "client/src/pages/business-auftrag.tsx": ["client/src/pages/global-portal.tsx"],
+  // E-699 Teil 10: zahlung.tsx ist nur noch der Ablauf; gemeldet und kopiert wird in den Körpern.
+  "client/src/pages/zahlung.tsx": ["ZahlungFirma", "ZahlungPrivat", "Zettel", "Stand"].map((n) => `client/src/components/zahlung/${n}.tsx`),
 };
 // Felder, die zweimal dastanden und jetzt ein Baustein mit zwei Aufrufen sind (E-699 Teil 7: das E-Mail-Feld der Anmeldung und von „Passwort vergessen“).
 const FELDER_ZUSAMMENGELEGT: Record<string, { baustein: RegExp; aufrufe: number }> = {

@@ -1,0 +1,97 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DER AUFTRAG AUF DER ZAHLUNGSSEITE (E-699, 02.01.2027) — Urkunde aus Glas, Unterlagen, nächste Schritte, Ansprechpartner
+   Zu components/zahlung/AuftragBlock.tsx. Farben und Maße kommen aus zahlung.css (--z-…) und der Welt ringsum (--f-…).
+   Die Urkunde trägt dasselbe Glasblau wie die auf der Startseite (global-ueberfahrt-urkunde.css), die Justin abgenommen hat. Kein Gold.
+   ═══════════════════════════════════════════════════════════════════════════ */
+#zahlung#zahlung :where(.zla) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+#zahlung#zahlung :where(.zla h2) { font: var(--f-4); letter-spacing: -.006em; color: var(--z-tinte); }
+#zahlung#zahlung :where(.zla-satz) { max-width: 40rem; font: var(--f-5); color: var(--z-text); text-wrap: pretty; }
+
+/* ── Die Urkunde ─────────────────────────────────────────────────────────── */
+#zahlung#zahlung :where(.zla-urkunde) { container-type: inline-size; }
+#zahlung#zahlung :where(.zla-blatt) {
+  position: relative; overflow: hidden; padding: 26px 26px 24px; border-radius: 16px;
+  background: radial-gradient(90% 70% at 100% 100%, rgb(190 219 255 / .55), transparent 70%), linear-gradient(152deg, #fff 0%, #f7faff 46%, #e6f0ff 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .96), 0 0 0 1px rgb(40 141 250 / .16), 0 44px 80px -44px rgb(29 78 216 / .5), 0 18px 34px -24px rgb(18 40 74 / .3);
+}
+#zahlung#zahlung :where(.zla-blatt)::before { content: ""; position: absolute; inset: 9px; border: 1px solid rgb(40 141 250 / .22); border-radius: 10px; pointer-events: none; }
+#zahlung#zahlung :where(.zla-blatt)::after { content: ""; position: absolute; inset: 13px; border: 1px solid rgb(40 141 250 / .1); border-radius: 7px; pointer-events: none; }
+#zahlung#zahlung :where(.zla-kopf) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; font: var(--f-marke); color: var(--z-akzent); }
+#zahlung#zahlung :where(.zla-kopf span + span) { font-weight: 400; color: var(--z-leise); }
+#zahlung#zahlung :where(.zla-name) { margin-top: 30px; font: 300 min(2.375rem, 8.2cqi)/1.2 var(--h-schrift); letter-spacing: .045em; color: var(--z-tinte); }
+#zahlung#zahlung :where(.zla-name .wort) { display: inline-block; white-space: nowrap; }
+#zahlung#zahlung :where(.zla-name .wort > span) { display: inline-block; animation: zlaBuchstabe .6s var(--h-aus) backwards; animation-delay: calc(.4s + var(--n) * 44ms); }
+@keyframes zlaBuchstabe { from { opacity: 0; transform: translateY(.16em); } }
+#zahlung#zahlung :where(.zla-art) { margin-top: 6px; padding-right: 96px; font: var(--f-6); color: var(--z-leise); }
+#zahlung#zahlung :where(.zla-lage) { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 30px; padding-right: 96px; font: var(--f-6); color: var(--z-text); text-wrap: balance; }
+#zahlung#zahlung :where(.zla-lage i) { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #288dfa; }
+#zahlung#zahlung :where(.zla-lage i)::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #288dfa; animation: zlaPuls 2.6s var(--h-aus) infinite; }
+@keyframes zlaPuls { from { opacity: .5; } 70%, 100% { opacity: 0; transform: scale(3.2); } }
+#zahlung#zahlung :where(.zla-siegel) { position: absolute; right: 26px; bottom: 24px; width: 84px; height: 84px; overflow: visible; filter: drop-shadow(0 1px 0 rgb(255 255 255 / .95)) drop-shadow(0 6px 10px rgb(29 78 216 / .16)); animation: zlaPraegen .62s cubic-bezier(.2, 1.3, .4, 1) 1.5s backwards; }
+@keyframes zlaPraegen { from { opacity: 0; transform: scale(1.5) rotate(-16deg); } }
+
+/* ── Stand des Auftrags ──────────────────────────────────────────────────── */
+#zahlung#zahlung :where(.zla-stand ul, .zla-unterlagen ul) { margin-top: 12px; }
+#zahlung#zahlung :where(.zla-stand li) { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--z-linie); }
+#zahlung#zahlung :where(.zla-stand li > i) { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--z-akzent); box-shadow: inset 0 0 0 1px var(--z-linie-fest); }
+#zahlung#zahlung :where(.zla-stand li > i svg) { width: 14px; height: 14px; }
+#zahlung#zahlung :where(.zla-stand li[data-stand="offen"] > i)::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #288dfa; }
+#zahlung#zahlung :where(.zla-stand b, .zla-unterlagen b) { display: block; font: var(--f-5); font-weight: 500; line-height: 1.5; color: var(--z-tinte); }
+#zahlung#zahlung :where(.zla-stand b + span, .zla-unterlagen b + span) { display: block; font: var(--f-6); color: var(--z-leise); overflow-wrap: anywhere; }
+
+/* ── Vertrag und Rechnung ────────────────────────────────────────────────── */
+#zahlung#zahlung :where(.zla-unterlagen a) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 24px; padding: 14px 0; border-top: 1px solid var(--z-linie); color: inherit; text-decoration: none; }
+#zahlung#zahlung :where(.zla-unterlagen a > span) { flex: 1 1 15rem; min-width: 0; }
+#zahlung#zahlung :where(.zla-unterlagen em) { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font: 500 .9375rem/1.3 var(--h-schrift); color: var(--z-akzent); white-space: nowrap; }
+#zahlung#zahlung :where(.zla-unterlagen em svg) { transition: transform .28s var(--h-aus); }
+#zahlung#zahlung :where(.zla-unterlagen a):focus-visible { outline: 2px solid var(--z-akzent); outline-offset: 3px; border-radius: 4px; }
+#zahlung#zahlung :where(.zla-hinweis) { padding-top: 14px; border-top: 1px solid var(--z-linie); font: var(--f-6); color: var(--z-leise); text-wrap: pretty; }
+#zahlung#zahlung :where(.zla-hinweis.betont) { margin-top: 8px; padding: 16px 18px; border: 0; border-radius: 10px; background: var(--z-flaeche); color: var(--z-tinte); }
+
+/* ── So geht es weiter, und wer dafür da ist ─────────────────────────────── */
+#zahlung#zahlung :where(.zla-weiter) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; padding-top: 12px; }
+#zahlung#zahlung :where(.zla-weiter h2) { font: var(--f-3); letter-spacing: -.01em; color: var(--z-tinte); }
+#zahlung#zahlung :where(.zla-schritte) { display: grid; gap: 20px; margin-top: 20px; }
+#zahlung#zahlung :where(.zla-schritte li) { display: grid; align-content: start; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 14px; padding-top: 16px; border-top: 1px solid var(--z-linie-fest); }
+#zahlung#zahlung :where(.zla-schritte i) { grid-row: 1 / span 2; font: 400 1.0625rem/1.5 var(--h-schrift); color: var(--z-akzent); }
+#zahlung#zahlung :where(.zla-schritte b) { font: var(--f-5); font-weight: 500; line-height: 1.5; color: var(--z-tinte); text-wrap: balance; }
+#zahlung#zahlung :where(.zla-schritte li > span) { grid-column: 2; font: var(--f-6); color: var(--z-text); text-wrap: pretty; }
+#zahlung#zahlung :where(.zla-personen) { display: grid; gap: 28px; margin-top: 22px; }
+#zahlung#zahlung :where(.zla-personen li) { display: flex; align-items: flex-start; gap: 18px; min-width: 0; }
+#zahlung#zahlung :where(.zla-personen img, .zla-personen li > i) { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #eaf2ff; font: 300 1.5rem/1 var(--h-schrift); color: var(--z-akzent); }
+#zahlung#zahlung :where(.zla-personen div) { display: grid; justify-items: start; min-width: 0; }
+#zahlung#zahlung :where(.zla-personen b) { font: var(--f-5); font-weight: 500; line-height: 1.5; color: var(--z-tinte); }
+#zahlung#zahlung :where(.zla-personen span, .zla-personen small) { font: var(--f-7); color: var(--z-leise); }
+#zahlung#zahlung :where(.zla-personen a) { display: inline-flex; align-items: center; min-height: 40px; font: var(--f-6); color: var(--z-akzent); text-decoration: none; overflow-wrap: anywhere; }
+#zahlung#zahlung :where(.zla-personen span + a) { margin-top: 4px; }
+
+@media (max-width: 380px) {
+  #zahlung#zahlung :where(.zla-siegel) { width: 66px; height: 66px; }
+  #zahlung#zahlung :where(.zla-art, .zla-lage) { padding-right: 74px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  #zahlung#zahlung :where(.zla-unterlagen a):hover b { color: var(--z-akzent); }
+  #zahlung#zahlung :where(.zla-unterlagen a:hover em svg) { transform: translate(2px, -2px); }
+  #zahlung#zahlung :where(.zla-personen a):hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (min-width: 601px) {
+  #zahlung#zahlung :where(.zla-blatt) { padding: 34px 36px 32px; }
+  #zahlung#zahlung :where(.zla-name) { margin-top: 40px; }
+  #zahlung#zahlung :where(.zla-lage) { margin-top: 38px; }
+  #zahlung#zahlung :where(.zla-siegel) { right: 34px; bottom: 32px; width: 104px; height: 104px; }
+  #zahlung#zahlung :where(.zla-art, .zla-lage) { padding-right: 120px; }
+}
+@media (min-width: 761px) {
+  #zahlung#zahlung :where(.zla-schritte, .zla-personen) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 3.4vw, 48px); }
+}
+@media (min-width: 1024px) {
+  #zahlung#zahlung :where(.zla-weiter) { grid-column: 1 / -1; gap: 72px; padding-top: 24px; }
+  #zahlung#zahlung :where(.ubw-seite:not(.schmal) .zla-schritte, .ubw-seite:not(.schmal) .zla-personen) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #zahlung#zahlung :where(.ubw-seite:not(.schmal) .zla-schritte[data-zahl="4"]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #zahlung#zahlung :where(.ubw-seite:not(.schmal) .zla-schritte li) { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  #zahlung#zahlung :where(.ubw-seite:not(.schmal) .zla-schritte i, .ubw-seite:not(.schmal) .zla-schritte li > span) { grid-area: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #zahlung#zahlung :where(.zla-name .wort > span, .zla-siegel) { animation: none; }
+  #zahlung#zahlung :where(.zla-lage i)::after { animation: none; opacity: 0; }
+}

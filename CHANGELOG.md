@@ -5,6 +5,19 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-699 (Teil 10): Die Zahlungsseite ist neu, ein Überweisungszettel für alle
+- **Warum:** Wer bezahlen will, soll in Ruhe bezahlen können. Die Seite trug bei Firmen und bei Privatkunden zwei verschiedene Zettel, bis zu 17 Schriftgrößen, vier Schriften und am Telefon mehr als 40 Stellen unter 13 Pixel. Die Anleitung erklärte am Rechner, wie man ein Bild auf dem Handy speichert.
+- **Was:** Firma (hell) und Privat (Nachtblau) stehen auf einem Gerüst. Links steht, worum es geht, rechts ein einziger Überweisungszettel: QR-Code, Empfänger, IBAN, BIC, Betrag, Verwendungszweck, jede Zeile zum Kopieren. Darunter der eine Knopf „Ich habe die Überweisung getätigt“. Am Rechner bleibt der Zettel beim Lesen stehen.
+- **Nach der Zahlung:** Bei Firmen liegt dort, wo vorher der Zettel lag, die Urkunde mit dem Namen der Gesellschaft. Daneben der Stand des Auftrags und die Unterlagen. Die Danke-Seite zeigt die offene Tür der Anmeldeseiten.
+- **Eigene Schritte für den Rechner:** Dort scannt man den Code mit dem Handy. Am Telefon speichert man ihn und lädt ihn in der Banking-App hoch.
+- **Kein Weg ins Leere:** Nicht gefunden, kurz keine Verbindung, Frist abgelaufen, storniert: Überall steht jetzt, was man tun kann und wohin man schreibt. Ist die Frist vorbei, heißt es „Ihr Platz war bis … reserviert“ statt „ist“.
+- **Neben dem Bezahlen kein zweiter Knopf:** In der Kopfleiste stehen „Gespräch vereinbaren“ und „Konto eröffnen“ hier nicht mehr als gefüllte Knöpfe.
+- **Gleich geblieben:** Beträge, Bankdaten, Verwendungszweck, Code, die Sätze zu Vertrag und Kosten, die Meldung und alles, was der Server dabei tut. „Ich habe die Überweisung getätigt“ schaltet weiterhin nichts frei.
+- **Dazu:** Impressum, Datenschutz, Cookies, AGB und 404 tragen im Rahmen von FIAON Global jetzt dieselbe schmale Kopfleiste wie die übrigen Seiten. Im Menü der Privat-Seiten stand die Zeile „Sprache“ am Rechner 88 Pixel zu weit links.
+- **Schneller:** Die Seite holt nur noch das Kleid, das sie braucht, und der Server nennt es schon im Kopf.
+- **Wo:** `pages/zahlung.tsx` (nur noch der Ablauf, 86 statt 884 Zeilen), `components/zahlung/`, `styles/zahlung.css`, `styles/zahlung-auftrag.css`, `i18n/zahlung.ts`, `i18n/zahlung-auskunft.ts`, `components/site/GlobalNav.tsx`, `components/site/privat/PrivatKopf.tsx`, `styles/privat-rahmen.css`, `shared/fiaon-vorladen-bau.ts`, `server/lib/fiaon-vorladen.ts`, `server/lib/fiaon-seiten-seo.ts`. Der alte Abschnitt in `styles/antrag-haus.css` ist weg.
+- **Abnahme:** 27 Zustände (offen, Teilzahlung, gemeldet, abgelaufen, storniert, bezahlt, Auskunft, Danke, Fehler, englisch) mit erfundenen Daten am Rechner und am Telefon angesehen und nachgemessen, die wichtigsten auch am Tablet und bei 320 Pixeln: nichts ragt heraus, keine Schrift unter 13 Pixel, Kontrast mindestens 5,2. Prüfstände Querschnitt, Räume, Schriften, Vorladen (auch am fertigen Bau), ältere iPhones, Antrag, Startbühne und Wortwand grün. Die Prüfung „Menschen“ liest ihre Sätze jetzt aus den neuen Dateien.
+
 ## 02.01.2027 — E-699 (Teil 9): Das Kundenportal „Mein Auftrag“ hat ein neues Kleid und geht schneller auf
 - **Warum:** Das Portal war die letzte große Kundenseite mit eigener Schrift, eigenen Größen und eigenen Glaskästen. Am Telefon standen Kästen in Kästen, und beim Öffnen sah der Kunde erst einen Anmelderahmen, dann eine leere Fläche.
 - **Was:** Oben steht eine eigene, am Computer gerechnete Stadt am Wasser mit dem Namen der Gesellschaft. Sie zeigt Morgen, Tag oder Abend nach der Uhr des Kunden. Darunter drei Glasfelder: was gerade läuft, der Weg, der Ansprechpartner. Jede der zwölf Unterseiten beginnt mit ihrem eigenen Raum (Archiv für den Tresor, Steg für den Weg, Haus des Bundesstaats für die Firmendaten). Kein Bild stammt aus einer Bild-KI.

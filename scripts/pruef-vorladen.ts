@@ -31,8 +31,8 @@ ok(!wege.some(([w]) => w === "/start" || w === "/karte-sichern"), "/start und /k
 
 // 2 · Adresse → Dateien, an einer kleinen Liste.
 const klein: VorladenListe = {
-  wege: [["/", ["a/start"]], ["/preise", ["a/preise"]], ["/ratgeber/:slug", ["a/beitrag"]], ["/datenraum/:slug?", ["a/raum"]], ["/business/auftrag/:ref?", ["a/tuer"]], ["/business/:slug", ["pages/site/global-seite"]], ["/zahlung/:ref/danke", ["a/danke"]]],
-  teile: { "a/start": { js: ["s.js", "g.js"], css: ["s.css"] }, "a/preise": { js: ["p.js"], css: [] }, "a/beitrag": { js: ["b.js"], css: ["b.css"] }, "a/raum": { js: ["r.js"], css: [] }, "a/danke": { js: ["d.js"], css: [] }, "a/tuer": { js: ["t.js"], css: ["t.css"] }, "pages/global-portal": { js: ["portal.js"], css: ["portal.css"] }, "pages/site/global-seite": { js: ["u.js"], css: ["u.css"] }, "pages/site/feld-seite": { js: ["f.js"], css: ["f.css"] } },
+  wege: [["/", ["a/start"]], ["/preise", ["a/preise"]], ["/ratgeber/:slug", ["a/beitrag"]], ["/datenraum/:slug?", ["a/raum"]], ["/business/auftrag/:ref?", ["a/tuer"]], ["/business/:slug", ["pages/site/global-seite"]], ["/zahlung/:ref/danke", ["a/zahlung"]], ["/zahlung/:ref", ["a/zahlung"]], ["/abc/:x/danke", ["a/danke"]]],
+  teile: { "a/start": { js: ["s.js", "g.js"], css: ["s.css"] }, "a/preise": { js: ["p.js"], css: [] }, "a/beitrag": { js: ["b.js"], css: ["b.css"] }, "a/raum": { js: ["r.js"], css: [] }, "a/danke": { js: ["d.js"], css: [] }, "a/zahlung": { js: ["z.js"], css: [] }, "components/zahlung/ZahlungFirma": { js: ["zf.js"], css: ["zf.css"] }, "components/zahlung/ZahlungPrivat": { js: ["zp.js"], css: ["zp.css"] }, "components/zahlung/DankeFirma": { js: ["df.js"], css: [] }, "components/zahlung/DankePrivat": { js: ["dp.js"], css: [] }, "a/tuer": { js: ["t.js"], css: ["t.css"] }, "pages/global-portal": { js: ["portal.js"], css: ["portal.css"] }, "pages/site/global-seite": { js: ["u.js"], css: ["u.css"] }, "pages/site/feld-seite": { js: ["f.js"], css: ["f.css"] } },
   inhalt: { "seite:business-ein-nummer": ["ein.js"], "staat:tx": ["tx.js"], "staat": ["staat.js"], "feld:fahrplan-usa": ["fahrplan.js"], "feld:en/fahrplan-usa": ["fahrplan-en.js"] },
 };
 const js = (p: string) => dateienZu(p, klein).js.join(); const css = (p: string) => dateienZu(p, klein).css.join();
@@ -40,7 +40,9 @@ ok(js("/") === "s.js,g.js" && css("/") === "s.css", "Startseite: zwei Skripte, e
 ok(js("/preise/") === "p.js" && js("/preise?x=1") === "p.js", "Schrägstrich am Ende und Anhang stören nicht");
 ok(js("/ratgeber/irgendwas") === "b.js" && js("/ratgeber") === "" && js("/ratgeber/a/b") === "", "Weg mit Platzhalter: genau ein Teil");
 ok(js("/datenraum") === "r.js" && js("/datenraum/x") === "r.js", "Weg mit freiwilligem Platzhalter");
-ok(js("/zahlung/FIAON-X/danke") === "d.js" && js("/zahlung/FIAON-X") === "", "Platzhalter mitten im Weg");
+ok(js("/abc/FIAON-X/danke") === "d.js" && js("/abc/FIAON-X") === "", "Platzhalter mitten im Weg");
+ok(js("/zahlung/FIAON-X?bereich=business") === "z.js,zf.js" && css("/zahlung/FIAON-X?t=1&bereich=business") === "zf.css" && js("/zahlung/FIAON-X") === "z.js,zp.js" && css("/zahlung/FIAON-X") === "zp.css", "Zahlungsseite: Firma und Privat laden je ihr eigenes Kleid");
+ok(js("/zahlung/FIAON-X/danke?art=firma&bereich=business") === "z.js,df.js" && js("/zahlung/FIAON-X/danke") === "z.js,dp.js", "Dankeseite: Firma und Privat laden je ihr eigenes Kleid");
 ok(js("/business/ein-nummer") === "u.js,ein.js", "Unterseite: Vorlage und ihr Text");
 ok(js("/business/texas") === "u.js,tx.js,staat.js", "Staatsseite: Vorlage, Daten des Staats, Baustein");
 const fahrplan = feldPfade("de").find((p) => p.endsWith("/fahrplan-usa")) ?? ""; const fahrplanEn = feldPfade("en")[feldPfade("de").indexOf(fahrplan)];
@@ -68,6 +70,9 @@ if (bau) {
   for (const d of alle) ok(fs.existsSync(path.join(bau, d)), `Bau: ${d} gibt es`);
   const pfade = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => s.pfad).concat(feldPfade("de"), feldPfade("en"), Object.values(SEO_SEITEN).map((s: any) => s.pfad).filter((p: string) => !["/start", "/karte-sichern", "/terms", "/app", "/app/demo", "/bonitaet-danke"].includes(p))); // fest im Haupt-Skript, Umleitung oder eigener Weg ohne lazy()
   ok(dateienZu("/business/auftrag/FIAON-X", l).js.some((d) => /global-portal-/.test(d)) && dateienZu("/business/auftrag/FIAON-X", l).css.some((d) => /global-portal-/.test(d)), "Bau: das Kundenportal steht im Kopf seiner Adresse");
+  for (const [weg, muster] of [["/zahlung/FIAON-X?bereich=business", /ZahlungFirma-/], ["/zahlung/FIAON-X", /ZahlungPrivat-/], ["/zahlung/FIAON-X/danke?art=firma&bereich=business", /DankeFirma-/], ["/zahlung/FIAON-X/danke", /DankePrivat-/]] as const) {
+    const d = dateienZu(weg, l); ok(d.js.some((x) => muster.test(x)) && d.css.some((x) => /\/zahlung-|Zahlung|Eingang-/.test(x)), `Bau: ${weg} nennt sein eigenes Kleid`);
+  }
   const leer = pfade.filter((p) => !dateienZu(p, l).js.length); ok(leer.length === 0, `Bau: Seiten ohne Dateien: ${leer.slice(0, 12).join(", ")}`);
   const ohneText = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => s.pfad).filter((p) => !feldPfade("de").includes(p) && !feldPfade("en").includes(p)).filter((p) => { const d = dateienZu(p, l).js; return !Object.values(l.inhalt).some((x) => d.includes(x[x.length - 1])); });
   ok(ohneText.length === 0, `Bau: Unterseiten ohne ihren Text: ${ohneText.slice(0, 12).join(", ")} (${ohneText.length})`);

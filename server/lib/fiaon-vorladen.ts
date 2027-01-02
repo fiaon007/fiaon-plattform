@@ -33,7 +33,10 @@ export function dateienZu(pfad: string, l: VorladenListe | null = holen()): { js
   const staat = feld ? null : staatAusPfad(p);
   const texte = feld ? [`feld:${feld.sprache === "en" ? "en/" : ""}${feld.slug}`] : staat ? [`staat:${staat.staat.code.toLowerCase()}`, "staat"] : [`seite:${p.slice(1).replace(/[^a-z0-9]+/gi, "-")}`];
   // Mit Auftragsnummer öffnet die Tür gleich das Kundenportal: Es lädt mit ihr zusammen, nicht erst nach den Daten.
-  const danach = /^\/(en\/)?business\/auftrag\/[^/]+$/i.test(p) ? [NACH_DER_TUER.portal] : [];
+  // Die Zahlungsseite gibt es in zwei Kleidern: ?bereich=business (jeder Link aus Auftrag und Mail) lädt das helle der Firmen, sonst das private.
+  const zahlung = /^\/zahlung\/[^/]+(\/danke)?$/i.exec(p), firma = /[?&]bereich=business(&|#|$)/.test(pfad);
+  const danach = /^\/(en\/)?business\/auftrag\/[^/]+$/i.test(p) ? [NACH_DER_TUER.portal]
+    : zahlung ? [zahlung[1] ? (firma ? NACH_DER_TUER.dankeFirma : NACH_DER_TUER.dankePrivat) : (firma ? NACH_DER_TUER.zahlungFirma : NACH_DER_TUER.zahlungPrivat)] : [];
   for (const v of [...vorlagen, ...danach]) { const t = l.teile[v]; t?.css.forEach((x) => css.add(x)); t?.js.forEach((x) => js.add(x)); }
   for (const t of texte) l.inhalt[t]?.forEach((x) => js.add(x));
   return aus();

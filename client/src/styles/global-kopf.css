@@ -4,7 +4,8 @@
    Justin: „das neue Design passt — nur die Menüzeile oben muss cleaner werden.“ Gewählt (Handy): eine hauchdünne Glasleiste über
    die ganze Breite, kleines ruhiges Schriftbild, großes Glas-Menü; weicht beim Scrollen nach unten aus (KopfLeiste.ts, kn-kopf-weg).
    Geladen von GlobalNav.tsx, gesetzt von useKopfLeiste() auf jeder öffentlichen Global-Seite — Startseite und Unterseiten tragen
-   EINE Leiste. Angebot, Auftrag, Konto-Tor und gemeinsame Seiten (?bereich=business) behalten ihren Rahmen (ohne kn-kopf).
+   EINE Leiste, seit dem 02.01.2027 auch Impressum, Datenschutz und Zahlungsseite mit ?bereich=business. Angebot, Auftrag und Konto-Tor
+   behalten ihren Rahmen (ohne kn-kopf).
    Am PC (Justin 25.11. ~16:55: „auch für den PC eine andere Menüleiste … cleaner und moderner“; aus drei Vorschlägen gewählt):
    „Linie · ein Menü“ — unten im Abschnitt „Am Rechner“.
    ═══════════════════════════════════════════════════════════════════════════ */

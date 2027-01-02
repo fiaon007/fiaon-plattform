@@ -84,6 +84,27 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-699 Teil 10 (02.01.2027): ein Überweisungszettel für Firma und Privat. Beträge, Bankdaten und Ablauf sind gleich geblieben.
+    id: "2027-01-02-e699-zahlungsseite",
+    date: "2027-01-02",
+    category: "Verbessert",
+    title: "Zahlungsseite für Kunden: ein Zettel, ein Knopf",
+    summary:
+      "Die Seite, auf der Kunden überweisen, sieht neu aus. Beträge, Bankdaten, Verwendungszweck und Ablauf sind gleich geblieben. Gut zu wissen, wenn dich ein Kunde beim Bezahlen anruft.",
+    changes: [
+      "Es gibt nur noch einen Zettel mit QR-Code und fünf Zeilen: Empfänger, IBAN, BIC, Betrag, Verwendungszweck. Neben jeder Zeile steht „Kopieren“.",
+      "Am Rechner liegt der Zettel rechts. Am Telefon führt der Knopf „Zu den Zahlungsdaten“ dorthin.",
+      "Die Anleitung passt sich an: Am Rechner scannt der Kunde den Code mit dem Handy. Am Telefon speichert er ihn und lädt ihn in seiner Banking-App hoch.",
+      "Firmenkunden sehen nach der Zahlung die Urkunde mit dem Namen ihrer Gesellschaft, den Stand und ihre Unterlagen.",
+      "Ist die Frist vorbei oder der Link falsch, steht dort jetzt, wohin der Kunde schreiben kann.",
+    ],
+    howto: [
+      "Ein Kunde findet die IBAN nicht? Am Telefon soll er auf „Zu den Zahlungsdaten“ tippen.",
+      "Die Banking-App liest den Code nicht? Dann jede Zeile einzeln kopieren. Wichtig ist der Verwendungszweck.",
+      "„Ich habe die Überweisung getätigt“ ist nur eine Meldung. Bezahlt ist erst, was auf dem Konto angekommen ist.",
+    ],
+  },
+  {
     // E-699 Teil 9 (02.01.2027): das Kundenportal „Mein Auftrag“ im gemeinsamen Maß der Website. Menü, Seitennamen und Abläufe sind gleich geblieben.
     id: "2027-01-02-e699-kundenportal",
     date: "2027-01-02",

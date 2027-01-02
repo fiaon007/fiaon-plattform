@@ -50,14 +50,19 @@ export const GLOBAL_BILDER = {
     pfad: "/global/schlussraum",
     quer: { breiten: [1600, 2880], masse: [2880, 1200] },
     hoch: { breiten: [800, 1200], masse: [1200, 1200] },
+    alt: {
+      de: "Illustration: ein Schreibtisch bei Nacht. Unter der Lampe liegt die Gründungsurkunde einer US-Gesellschaft, hinter dem Fenster leuchtet die Stadt.",
+      en: "Illustration: a desk at night. The certificate of formation of a US company lies under the lamp; the city lights shine behind the window.",
+    },
     version: 1,
   },
   // Das Porträt des Ansprechpartners in der feinen Startseite (E-698 Teil 3): sein echtes Foto (Smartphone), nur zugeschnitten und in ein kühles
   // Schwarz-Weiß getont. Nichts freigestellt, nichts retuschiert, darum auch kein KI-Hinweis. `kuerzel` muss zur ersten Person in GLOBAL_TEAM passen.
-  ansprechpartner: { kuerzel: "daniel", pfad: "/global/ansprechpartner", breiten: [480, 824], masse: [824, 906], rund: "/global/ansprechpartner-rund.webp", version: 1 },
+  ansprechpartner: { kuerzel: "daniel", pfad: "/global/ansprechpartner", breiten: [480, 824], masse: [824, 906], rund: "/global/ansprechpartner-rund.webp", alt: { de: "Porträt von Daniel Stripling", en: "Portrait of Daniel Stripling" }, version: 1 },
   // Die Zeitung der Presse-Karte (E-698 Teil 3): ebenfalls berechnet. Blindtext (Goethe, gemeinfrei), kein Zeitungsname, lesbar ist nur das Wort „FIAON“.
   // Der Strich des Textmarkers liegt als eigene Ebene darüber; `ort` = links, oben, Breite, Höhe in % des Bildes.
-  zeitung: { pfad: "/global/zeitung", breiten: [720, 1280], masse: [1280, 1190], strich: { datei: "/global/zeitung-strich.webp", masse: [303, 108], ort: ["41.406%", "50.42%", "23.672%", "9.076%"] }, version: 1 },
+  zeitung: { pfad: "/global/zeitung", breiten: [720, 1280], masse: [1280, 1190], strich: { datei: "/global/zeitung-strich.webp", masse: [303, 108], ort: ["41.406%", "50.42%", "23.672%", "9.076%"] },
+    alt: { de: "Illustration: Nahaufnahme einer Zeitungsseite, das Wort FIAON ist blau angestrichen", en: "Illustration: close-up of a newspaper page with the word FIAON highlighted in blue" }, version: 1 },
   // Cache-Bruch: an jede URL `?v=${version}` hängen; bei neuer Bildfassung hochzählen.
   version: 1,
 } as const;

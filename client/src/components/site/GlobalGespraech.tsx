@@ -53,7 +53,7 @@ import { HotlineNummern } from "@/components/site/HotlineNummern";
 import { kampagne, messungsDaten, werbeKonversion } from "@/lib/werbung";
 import { visitenkarte, telefonLink } from "@shared/fiaon-visitenkarte";
 import { portraitAlt, portraitMitKi, portraitUrl, KI_PORTRAIT_HINWEIS } from "@shared/fiaon-portraits";
-import { useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaussatz, useHausworte } from "@/components/site/global/hausansicht";
 
 type FreierTag = { tag: string; zeiten: string[] };
 type Vorlage = { name?: string; firma?: string; email?: string; telefon?: string };
@@ -98,6 +98,7 @@ function pruefeFeld(k: Pflichtfeld, wert: string): Feldfehler | null {
 export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZuerst = true }: { paket?: string | null; thema?: string | null; punkte?: boolean; pruefungZuerst?: boolean }) {
   const t = useHaussatz(useWoerter(GLOBAL_GESPRAECH_WOERTER));
   const sprache = useSprache();
+  const eigen = useHausworte(sprache === "en" ? "en" : "de");
   const [frei, setFrei] = useState<Frei | null>(null);
   const [tag, setTag] = useState<string | null>(null);
   const [zeit, setZeit] = useState<string | null>(null);
@@ -306,13 +307,13 @@ export default function GlobalGespraech({ paket, thema, punkte = true, pruefungZ
             sonst Monogramm und Vorname wie bisher. */}
         {karte ? (
           <div className="fg-visitenkarte mit-bild">
-            <span className="fg-visitenkarte-titel">{t.karteTitel}</span>
+            <span className="fg-visitenkarte-titel">{eigen?.gespraechMit ?? t.karteTitel}</span>
             <div className="fg-visitenkarte-wer">
               <span className="fg-visitenkarte-bild">
                 <span className="innen">
                   {bildFehlt
                     ? <span className="monogramm" aria-hidden="true">{karte.vorname.charAt(0)}</span>
-                    : <img src={portraitUrl(karte.kuerzel)} alt={portraitAlt(karte.kuerzel, karte.name, sp)} width={84} height={84} decoding="async" onError={() => setBildFehlt(true)} />}
+                    : <img src={portraitUrl(karte.kuerzel)} alt={portraitAlt(karte.kuerzel, karte.name, sp)} width={84} height={84} loading="lazy" decoding="async" onError={() => setBildFehlt(true)} />}
                 </span>
               </span>
               <span className="fg-visitenkarte-name">

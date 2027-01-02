@@ -57,7 +57,7 @@ import { useVerkaufSicht, verkaufTag, verkaufKurs } from "@/lib/verkauf";
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import { werbeEreignis, kampagne } from "@/lib/werbung";
-import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz, useHausworte } from "@/components/site/global/hausansicht";
 import { useGeste } from "@/components/site/global/geste";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
@@ -132,6 +132,8 @@ const Boegen = () => (
 export function VerkaufKonfigLead({ sprache }: { sprache: VerkaufSprache }) {
   const K = useHaussatz(VERKAUF_TEXTE[sprache].konfig);
   const { sicht } = useVerkaufSicht();
+  // Feine Startseite (E-698): oben nur, was der Rechner zeigt. Was nach dem Knopf geschieht, steht am Knopf (siehe `hsk-danach`).
+  if (useHaus()) return <p className="fg-lead">{W(K.leadA)}</p>;
   return (
     <p className="fg-lead">
       {K.leadA} <span className={`vk-lead-b${sicht.geladen ? " da" : ""}`} aria-hidden={!sicht.geladen}>{W(sicht.geladen && !sicht.an ? K.persoenlich.leadB : K.leadB)}</span>
@@ -145,6 +147,7 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
   const wurzel = useRef<HTMLDivElement>(null);
   const flaeche = useRef<HTMLDivElement>(null);
   const haus = useHaus();
+  const eigen = useHausworte(sprache);
   useGeste(flaeche, 0.15, 0.08);
   const knopf = useRef<HTMLButtonElement>(null);
   useEinmalSichtbar(wurzel, 0, "0px 0px -18% 0px");
@@ -305,8 +308,10 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
 
   // Die große Zahl: Betrag und Einheit getrennt gesetzt (deutsch „150.000“ + „US-$“, englisch „US$“ + „150,000“).
   const ohneEinheit = (u: number) => verkaufUsd(u, sprache).replace(en ? "US$" : " US-$", "");
-  const zahlText = miami ? (en ? "1m +" : "1 Mio.") : ohneEinheit(usd);
-  const einheit = en ? "US$" : miami ? "US-$ +" : "US-$";
+  const zahlText = miami ? (en ? "1m +" : haus ? "ab 1 Mio." : "1 Mio.") : ohneEinheit(usd);
+  const einheit = en ? "US$" : haus ? "US-Dollar" : miami ? "US-$ +" : "US-$";
+  /** Ein Rahmen mit Einheit im Satz. Die feine Startseite schreibt die Währung überall gleich aus. */
+  const usdText = (u: number) => (haus ? verkaufUsd(u, sprache).replace("US-$", "US-Dollar") : verkaufUsd(u, sprache));
   // Die Marken des Reglers: Anfang, Viertel, Mitte, Dreiviertel und Ende des Rahmens — jede dort, wo ihr Rasterpunkt liegt.
   // Marken, die zu dicht an der nächsten stünden (ein Deckel aus der Einstellung staucht das Raster), fallen weg.
   const marken = useMemo(() => {
@@ -319,9 +324,10 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
   const zeileHeute = <div><dt>{K.blatt.heute}<small>{K.blatt.heuteText}</small></dt><dd>{verkaufEur(VERKAUF_PREISE.gruendungCents, sprache)}</dd></div>;
   const zeileJahr2 = <div className="leise"><dt>{K.blatt.jahr2}<small>{K.blatt.jahr2Text}</small></dt><dd>{verkaufEur(VERKAUF_PREISE.jahresCents, sprache)}</dd></div>;
   const knopfText = wegVorKontakt === "abschluss" ? K.weiter : K.wege[wegVorKontakt].knopf;
+  const kursSatz = K.blatt.kurs(verkaufKurs(sicht.kursUsdJeEur, en), verkaufTag(sicht.kursDatum, en));
   const leisteDa = leiste && schritt === "wahl" && !gleiten.raus;
   // Die eigene Wahl über den Angaben — aus den Titeln der Schwerpunkte und dem Kapitalrahmen (kein neuer Wortlaut).
-  const wahlZeile = [...VERKAUF_INTERESSEN.filter((k) => interessen.includes(k)).map((k) => K.interessen[k].titel), ...(mitKapital ? [miami ? K.wege.miami.titel : verkaufUsd(usd, sprache)] : [])];
+  const wahlZeile = [...VERKAUF_INTERESSEN.filter((k) => interessen.includes(k)).map((k) => K.interessen[k].titel), ...(mitKapital ? [miami ? K.wege.miami.titel : usdText(usd)] : [])];
 
   /** Ein Textfeld der Angaben mit Beschriftung darüber und seinem Hinweis darunter. */
   const eingabe = (name: Eingabefeld, art: "text" | "email" | "tel", auto: string, max: number, taste: "next" | "send") => {
@@ -374,7 +380,7 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
                 </div>
                 <div className="vk-regler" style={{ ["--f" as string]: String(fuellung) } as CSSProperties}>
                   <input type="range" min={0} max={stopps.length - 1} step={1} value={index} disabled={!mitKapital}
-                    aria-label={K.rahmenLabel} aria-valuetext={miami ? K.wege.miami.titel : verkaufUsd(usd, sprache)}
+                    aria-label={K.rahmenLabel} aria-valuetext={miami ? K.wege.miami.titel : usdText(usd)}
                     onChange={(ev) => setUsd(stopps[Number(ev.target.value)] ?? usd)} />
                   <div className="vk-regler-bild" aria-hidden="true">
                     <span className="vk-regler-fuell" />
@@ -389,6 +395,8 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
                   </div>
                 </div>
                 <p className="vk-fein">{W(`${K.rahmenInstitut} ${K.rahmenHinweis}`)}</p>
+                {/* Feine Fassung: Der Kurs steht dort, wo er gebraucht wird, beim umgerechneten Kapitalrahmen. So enden beide Spalten auf einer Höhe. */}
+                {haus && <p className="vk-fein">{W(kursSatz)}</p>}
               </div>
             </>
           )}
@@ -472,10 +480,10 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
               {/* Leitfaden 7.7: Endpreise · Geld-zurück-Garantie in der Kurz-Form mit Namen · S5-C · Fast-Track · Kurs. */}
               <ul className="vk-blatt-liste">
                 <li>{W(K.blatt.endpreise)}</li>
-                <li>{W(K.blatt.garantie)}</li>
+                <li>{eigen ? <a href="#geld-zurueck">{W(eigen.garantieVerweis)}</a> : W(K.blatt.garantie)}</li>
                 <li>{W(K.blatt.finanzierung)}</li>
                 <li>{W(K.blatt.fastTrack(verkaufEur(VERKAUF_PREISE.fastTrackCents, sprache)))}</li>
-                <li>{W(K.blatt.kurs(verkaufKurs(sicht.kursUsdJeEur, en), verkaufTag(sicht.kursDatum, en)))}</li>
+                {!haus && <li>{W(kursSatz)}</li>}
               </ul>
             </div>
             <div className="vk-lage vk-lage-miami" data-an={lage === "miami" ? "1" : "0"} aria-hidden={lage !== "miami"}>
@@ -496,6 +504,12 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
           <p className="vk-nur-sr" aria-live="polite" aria-atomic="true">{ansage}</p>
           {schritt === "wahl" && (
             <button type="button" className="vk-knopf voll" ref={knopf} onClick={zuKontakt}>{knopfText}<Pfeil /></button>
+          )}
+          {/* Feine Fassung: was nach dem Knopf geschieht und wann der Vertrag zustande kommt, genau dort, wo man drückt. Nur für den Weg, für den es gilt. */}
+          {haus && schritt === "wahl" && (
+            <p className="hsk-danach" data-gilt={wegVorKontakt === "abschluss" ? "1" : "0"} aria-hidden={wegVorKontakt !== "abschluss" || !sicht.geladen}>
+              <span className={`vk-lead-b${sicht.geladen ? " da" : ""}`}>{W(sicht.geladen && !sicht.an ? K.persoenlich.leadB : K.leadB)}</span>
+            </p>
           )}
           {/* Der Fuß hält seinen Platz auch ohne die Frage (ohne Kapital) — so steht der Knopf in jeder Lage an derselben Stelle. */}
           <div className="vk-blatt-fuss">

@@ -321,8 +321,8 @@ interface StartWort {
 const START_WORT: Record<SatzSprache, StartWort> = {
   de: {
     // VERKAUF_TEXTE.de.seo.titel · .seo.beschreibung
-    titel: "US-Gesellschaft (LLC) gründen mit Betreuung — FIAON Global",
-    beschreibung: "Internationale Unternehmensberatung in London: US-Gesellschaft (LLC) gründen, EIN und ITIN, US-Büro, vorbereitete Anträge. Ihr Honorar sehen Sie vorab.",
+    titel: "Internationale Unternehmensberatung für die USA — FIAON",
+    beschreibung: "Internationale Unternehmensberatung in London. Wir gründen und betreuen US-Gesellschaften (LLC) für Firmen aus Europa. Ihr Honorar sehen Sie vorab.",
     // buehne.h1a + „. “ + buehne.h1b + buehne.h1c · buehne.lead (E-542: das Suchwort klein vorn in der Überschrift, dann die
     // zwei Zeilen der Überfahrt; vorher „US-Gesellschaft gründen. In einem Mandat.“)
     h1: "US-Gesellschaft gründen · mit aktiver Betreuung. Von hier aus. Ihre Firma in den USA.",
@@ -380,8 +380,8 @@ const START_WORT: Record<SatzSprache, StartWort> = {
     fragenAlle: "Alle Fragen und Antworten zur US-Gesellschaft",
   },
   en: {
-    titel: "US LLC formation with ongoing administration — FIAON Global",
-    beschreibung: "International business consultancy in London: US LLC formation, EIN and ITIN, US office and prepared applications. Your fees are set out before you sign.",
+    titel: "International business consultancy for the USA — FIAON",
+    beschreibung: "International business consultancy in London. We form and administer US companies (LLCs) for businesses in Europe. Your fees are set out before you sign.",
     h1: "Form your US company · with ongoing administration. From here. Your company in the US.",
     lead: "You choose the state. We form your company — it belongs to you alone.",
     blickH2: "At a glance",

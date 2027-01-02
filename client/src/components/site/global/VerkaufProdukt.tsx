@@ -36,7 +36,7 @@ import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, type VerkaufSprache } from "
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import Auge from "@/components/site/global/Auge";
-import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz, useHausworte } from "@/components/site/global/hausansicht";
 import { useGeste } from "@/components/site/global/geste";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
@@ -101,7 +101,8 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
   useEinmalSichtbar(ref, 0, "0px 0px -20% 0px");
   useKinderEinmalSichtbar(liste);
   const haus = useHaus();
-  const [offen, setOffen] = useState<readonly number[]>([0]);
+  const eigen = useHausworte(sprache);
+  const [offen, setOffen] = useState<readonly number[]>(haus ? [] : [0]);
   /** Normale Ansicht: immer nur ein Bereich offen. Feine Fassung: Was man öffnet, bleibt offen, bis man es schließt (nichts springt). */
   const umschalten = (i: number) => setOffen((alt) => (alt.includes(i) ? alt.filter((k) => k !== i) : haus ? [...alt, i] : [i]));
   return (
@@ -138,9 +139,19 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
               <p className="vk-urkunde-name" style={stufe(0)}>{W(T.name)}</p>
               <p className="vk-urkunde-label" style={stufe(1)}>{T.preisLabel}</p>
               <p className="vk-urkunde-satz" style={stufe(2)}>{T.preisSatz}</p>
-              <button type="button" className="fg-knopf" style={stufe(3)} onClick={onKonfigurator}>{T.knopf}<Pfeil /></button>
-              <p className="vk-urkunde-fein" style={stufe(4)}>{W(T.preisFein)}</p>
-              <p className="vk-urkunde-fein vk-honorar-mikro" style={stufe(5)}>{W(V.buehne.mikro)}</p>
+              {!eigen ? (
+                <>
+                  <button type="button" className="fg-knopf" style={stufe(3)} onClick={onKonfigurator}>{T.knopf}<Pfeil /></button>
+                  <p className="vk-urkunde-fein" style={stufe(4)}>{W(T.preisFein)}</p>
+                  <p className="vk-urkunde-fein vk-honorar-mikro" style={stufe(5)}>{W(V.buehne.mikro)}</p>
+                </>
+              ) : (
+                // Feine Fassung: ein stiller Verweis statt des vierten blauen Knopfs; was das Blatt darüber schon nennt, steht hier nicht noch einmal.
+                <>
+                  <p className="vk-urkunde-fein" style={stufe(3)}>{W(eigen.honorarFein)}</p>
+                  <button type="button" className="fg-textknopf hsk-verweis" style={stufe(4)} onClick={onKonfigurator}>{eigen.honorarBerechnen}<Pfeil /></button>
+                </>
+              )}
             </aside>
           ) : (
             <aside className="vk-urkunde" aria-label={T.name}>

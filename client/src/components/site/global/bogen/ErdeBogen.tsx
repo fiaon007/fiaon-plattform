@@ -24,7 +24,7 @@ const SCHMAL_BIS = 480;
 /** Näherung an --g-kurve-weg. */
 const weg = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export default function ErdeBogen({ w, etappen }: { w: (typeof GLOBAL_BUEHNE_WOERTER)["de"]; etappen: readonly string[] }) {
+export default function ErdeBogen({ w }: { w: (typeof GLOBAL_BUEHNE_WOERTER)["de"] }) {
   const ref = useRef<HTMLDivElement>(null), boden = useRef<HTMLCanvasElement>(null), luft = useRef<HTMLCanvasElement>(null);
   const [lage, setLage] = useState<{ sie: [number, number]; miami: [number, number] } | null>(null);
   const [daheim, setDaheim] = useState(false);
@@ -84,14 +84,14 @@ export default function ErdeBogen({ w, etappen }: { w: (typeof GLOBAL_BUEHNE_WOE
     <div ref={ref} className="hse" role="img" aria-label={w.bogenLabel}>
       <canvas ref={boden} aria-hidden="true" />
       <canvas ref={luft} aria-hidden="true" />
-      <div className="hse-satz" aria-hidden="true" data-an={daheim ? "" : undefined}><b>{w.bogenKapital}</b><small>{w.bogenKapitalZeile}</small></div>
+      <b className="hse-satz" aria-hidden="true" data-an={daheim ? "" : undefined}>{w.bogenKapital}</b>
       {lage && (
         <>
           <div className="hse-ort sie" aria-hidden="true" style={{ left: lage.sie[0], top: lage.sie[1] }}><span><b>{w.bogenSie}</b><small>{w.bogenSieZeile}</small></span></div>
           <div className="hse-ort miami" aria-hidden="true" style={{ left: lage.miami[0], top: lage.miami[1] }}><span><b>{w.bogenMiami}</b><small>{w.bogenMiamiZeile}</small></span></div>
         </>
       )}
-      <ol className="hse-etappen" aria-hidden="true">{etappen.map((e) => <li key={e}>{e}</li>)}</ol>
+      <p className="hse-fuss" aria-hidden="true">{w.bogenKapitalZeile}</p>
     </div>
   );
 }

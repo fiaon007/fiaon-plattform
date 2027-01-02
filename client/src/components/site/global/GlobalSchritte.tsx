@@ -45,7 +45,7 @@ import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bew
 import { useKinderEinmalSichtbar } from "@/components/site/global/VerkaufProdukt";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import Auge from "@/components/site/global/Auge";
-import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz, useHausworte } from "@/components/site/global/hausansicht";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 import "@/styles/global-schritte-buehne.css";
@@ -76,7 +76,8 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
   const n = schritte.length;
   /** Feine Fassung (E-698): Die Akte wächst. Jeder Schritt legt ein Blatt auf den Stapel, die früheren bleiben darunter liegen. */
   const haus = useHaus();
-  // So viele gleich lange Wege hat die Bahn. Feine Fassung: je Blatt 36vh, das letzte nur 24vh (startseite-szenen.css rechnet dasselbe).
+  const eigen = useHausworte(sprache);
+  // So viele gleich lange Wege hat die Bahn. Feine Fassung: je Blatt 30vh, das letzte nur 20vh (startseite-szenen.css rechnet dasselbe).
   const teile = haus ? n - 1 / 3 : n;
   const sprung = useRef(0);
   const ref = useRef<HTMLElement>(null);
@@ -217,7 +218,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
       style={{ scrollMarginTop: 72, ["--n" as string]: String(n) } as CSSProperties}>
       <div className="fg-rahmen">
         <div className="fg-kopf">
-          <div><Auge>{kopf.auge}</Auge><h2 className="fg-h2" id={titelId}>{h2a} <em>{h2b}</em></h2></div>
+          <div><Auge>{kopf.auge}</Auge><h2 className="fg-h2" id={titelId}>{h2a}{h2b && <> <em>{h2b}</em></>}</h2></div>
           <p className="fg-lead">{W(kopf.lead)}</p>
         </div>
 
@@ -257,12 +258,17 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
             const mehrId = `${id}-mehr-${s.nr}`;
             // Auf dem Stapel steht der Satz zu Schritt 5 links beim Text: So sind alle sechs Blätter gleich groß.
             const links = haus && buehne;
-            const folge = s.ausbleiben && (
+            // „Ihr Teil“ bei Konten und Karten nennt die Wahl mit; die Zeile „Ihre Wahl“ braucht es dann nicht mehr.
+            const ihrTeil = eigen && s.ihrTeil === eigen.ihrTeil.quelle ? eigen.ihrTeil[s.nr] ?? s.ihrTeil : s.ihrTeil;
+            const folge = s.ausbleiben && (eigen ? (
+              // Feine Fassung: Die Garantie steht einmal im vollen Wortlaut, hier nur ihr Name mit der Fundstelle.
+              <p className="hsk-garantie"><a href="#geld-zurueck">{W(eigen.garantieVerweis)}</a></p>
+            ) : (
               <div className="vk-sechs-folge">
                 <h4>{s.ausbleiben.titel}</h4>
                 <p>{W(s.ausbleiben.text)}</p>
               </div>
-            );
+            ));
             return (
               <li key={s.nr} value={s.nr} id={anker(s.nr)} tabIndex={-1} data-lage={lage(i)} style={haus ? ({ ["--t" as string]: String(klemme(aktiv - i, 0, 4)) } as CSSProperties) : undefined}>
                 <span className="vk-sechs-punkt" aria-hidden="true">{s.nr}</span>
@@ -274,7 +280,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
                 <div className="vk-sechs-akte">
                   <dl className="vk-sechs-fest">
                     <div><dt>{kopf.teile.bedingung}</dt><dd>{W(s.bedingung)}</dd></div>
-                    <div className="entscheidet"><dt>{kopf.spalten.entscheidet}</dt><dd>{s.entscheidet}</dd></div>
+                    {!haus && <div className="entscheidet"><dt>{kopf.spalten.entscheidet}</dt><dd>{s.entscheidet}</dd></div>}
                   </dl>
                   <button type="button" className="vk-sechs-knopf" aria-expanded={auf} aria-controls={mehrId}
                     onClick={() => setOffen((alt) => (alt.includes(s.nr) ? alt.filter((n) => n !== s.nr) : [...alt, s.nr]))}>
@@ -283,7 +289,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
                   <div className="vk-sechs-mehr" id={mehrId} data-auf={auf ? "1" : "0"}>
                     <div>
                       <dl>
-                        <div><dt>{kopf.teile.ihrTeil}</dt><dd>{W(s.ihrTeil)}</dd></div>
+                        <div><dt>{kopf.teile.ihrTeil}</dt><dd>{W(ihrTeil)}</dd></div>
                         <div><dt>{kopf.teile.ihrErgebnis}</dt><dd>{W(s.ihrErgebnis)}</dd></div>
                       </dl>
                     </div>

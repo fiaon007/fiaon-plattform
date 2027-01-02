@@ -153,6 +153,7 @@ export default function SternFaeden(p: {
     f.toggleAttribute("data-zeigt", n !== null && uhr.current.t >= DAUER);
     linien.current.forEach((l, i) => l?.toggleAttribute("data-an", i === n));
   };
+  /** Steht hier nur dasselbe wie in der Zeile darunter („Antrag vorbereitet“), bleibt der Name ohne Erklär-Fenster. */
   const erklaerung = (k: GlobalSternKnoten) => [
     p.begriffe.find((b) => b.wort.toLowerCase() === k.name.toLowerCase())?.erklaerung,
     k.status === "fest" && k.inkl !== undefined ? p.inklusive[k.inkl] : p.legende[1],
@@ -174,12 +175,12 @@ export default function SternFaeden(p: {
         <b className="hsf-name" ref={name}>{p.mitte}</b>
         <ul className="hsf-liste" onFocusCapture={() => { if (!mit) waehle(true); }}>
           {PLATZ.map((i, n) => {
-            const k = p.knoten[i];
+            const k = p.knoten[i], mehr = erklaerung(k);
             return (
               <li key={k.name} className="hsf-karte" data-mit="" data-fertig="" ref={(e) => { if (e) karten.current[n] = e; }} onMouseEnter={() => zeigeFaden(n)} onMouseLeave={() => zeigeFaden(null)}>
                 <span className="hsf-symbol"><Symbol i={i} /></span>
                 <span className="hsf-text">
-                  <span className="hsf-mit"><b><Begriff wort={k.name} erklaerung={erklaerung(k)} /></b><small>{k.umfang ? mitBegriffen(k.umfang, p.begriffe) : p.legende[1]}</small></span>
+                  <span className="hsf-mit"><b>{mehr === p.legende[1] ? k.name : <Begriff wort={k.name} erklaerung={mehr} />}</b><small>{k.umfang ? mitBegriffen(k.umfang, p.begriffe) : p.legende[1]}</small></span>
                   <span className="hsf-ohne">{p.ohne[i]}</span>
                 </span>
                 <span className="hsf-zeichen"><Zeichen status={k.status} /></span>

@@ -5,7 +5,9 @@
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { FELD_UEBERSICHT, feldPfad, type FeldSprache } from "@shared/fiaon-felder/pfade";
 import { verzeichnisIn } from "@shared/fiaon-felder/register-en";
+import { FILME_HOCH, FILME_QUER } from "@shared/fiaon-felder/filme";
 import { WORTE } from "@shared/fiaon-felder/worte";
+import { einSatzMitPunkt } from "@/lib/feinstrich";
 import { mitPortraitStand } from "@shared/fiaon-portraits";
 
 export interface FeldWeltWerte {
@@ -34,6 +36,8 @@ export const useWelt = () => useContext(FeldWelt);
 export const useWorte = () => WORTE[useWelt().sprache];
 export const useVz = () => verzeichnisIn(useWelt().sprache);
 // Porträts (p-…) tragen den Stand der Team-Fotos: Sie liegen unter festem Namen und werden 30 Tage zwischengespeichert (E-645).
+/** Eine Überschrift aus einem Satz steht ohne Schlusspunkt, zwei Sätze behalten ihre Punkte (wie auf allen Seiten, lib/ueberschrift.ts). */
+export const titel = (x: string): string => (einSatzMitPunkt(x) ? x.trimEnd().replace(/\.$/, "") : x);
 /** Ein Satz in Sinn-Stücken: getrennt am Komma, wenn davor und danach mindestens zwei Wörter stehen. Muss die Zeile brechen, bricht sie dort und
  *  nicht mitten im Gedanken („Zwei Formulare, / ein Unterschied.“ statt „Zwei Formulare, ein / Unterschied.“). */
 const teile = (x: string): string[] => {
@@ -53,12 +57,12 @@ export function Saetze({ text }: { text: string }) {
   const satz = (x: string) => { const st = teile(x); return st.length < 2 ? fest(x) : st.map((y, i) => <Fragment key={i}>{i > 0 && " "}<span className="fl-teil">{fest(y)}</span></Fragment>); };
   return t.length < 2 ? <>{satz(text)}</> : <>{t.map((x, i) => <Fragment key={i}>{i > 0 && " "}<span className="fl-satz">{satz(x)}</span></Fragment>)}</>;
 }
-/** Bilder, die unter altem Namen neu gesetzt wurden: Der Stand sorgt dafür, dass der Browser die neue Datei holt (30 Tage Zwischenspeicher). */
-const BILD_STAND: Record<string, string> = { delaware: "2026-12-28", "delaware-f": "2026-12-28", florida: "2026-12-28", stadt: "2026-12-24", terrasse: "2026-12-24", etage: "2026-12-24", tisch: "2026-12-25-2" };
-/** Filme, die am 24.12.2026 neu geschnitten wurden (vor und zurück statt Überblendung am Schleifen-Ende, die Doppelbilder zeigte), und die zwei ältesten, am 28.12. in voller Schärfe neu erzeugt. */
-const FILM_NEU = new Set(["delaware", "florida"]);
-const FILM_STAND = new Set(["stadt", "terrasse", "miami", "wyoming", "bibliothek", "dachstuhl", "lager", "rechner", "sessel", "strasse", "treppe", "zahnrad"]);
-export const useBild = () => { const { bilder } = useWelt(); return (n: string, klein = false) => { const u = `${bilder}/${n}${klein ? "-s" : ""}.webp`; return n.startsWith("p-") ? mitPortraitStand(u) : BILD_STAND[n] ? `${u}?v=${BILD_STAND[n]}` : u; }; };
+/** Stand der Bilder und Filme (E-699): Alle Szenen sind seit dem 02.01.2027 am Computer gerechnete Modelle (Werkzeug „Lichtwerk“), keine KI-Bilder mehr.
+ *  Jedes Motiv gibt es quer (name.webp) und hoch (name-h.webp, der Gegenstand steht oben, darunter ist Ruhe für die Schrift). Neue Auflage unter altem
+ *  Namen: Stand hochsetzen, sonst zeigt der Browser bis zu 30 Tage das alte Bild. */
+const STAND = "2027-01-02";
+export const istPortraet = (n: string) => n.startsWith("p-");
+export const useBild = () => { const { bilder } = useWelt(); return (n: string, klein = false) => { const u = `${bilder}/${n}${klein ? "-s" : ""}.webp`; return istPortraet(n) ? mitPortraitStand(u) : `${u}?v=${STAND}`; }; };
 
 export const ruhig = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -115,9 +119,9 @@ export function Worte({ text, ab = 0 }: { text: string; ab?: number }) {
   return <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="w"><span style={{ "--i": ab + i } as CSSProperties}>{w}</span></span></Fragment>)}</>;
 }
 
-// Breite der Zeichen in der Titelschrift, in Geviert (Newsreader 300 mit Laufweite −0,045 em; im Browser gemessen, je Gruppe der größte Wert).
-const ZEICHEN_BREITE: [string, number][] = [["MW", .955], ["m", .815], ["w%", .75], ["OQHNUGDÖÜ", .744], ["AXKCVYTÄ", .672], ["REZBßLPF", .602], ["0123456789$€£", .555],
-  ["pdn+×−hvboöquüykxS§", .532], ["gaäe–cz", .465], ["srf/", .36], ["tJI-\u2011", .288], [";i()l:j \u00a0.’,'·!", .221]];
+// Breite der Zeichen in der Hausschrift, in Geviert (FIAON Inter 250 mit Laufweite −0,034 em; am 02.01.2027 im Browser gemessen, je Gruppe der größte Wert).
+const ZEICHEN_BREITE: [string, number][] = [["MW", .883], ["m", .787], ["w%", .784], ["OQHNUGDÖÜ", .683], ["AXKCVYTÄ", .657], ["REZBßLPF", .587], ["0123456789$€£", .595],
+  ["pdn+×−hvboöquüykxS§", .567], ["gaäe–cz", .522], ["J-\u2011", .486], ["srf/", .427], ["tI", .34], [";i()l:j \u00a0.’,'·!", .242]];
 /** Für die großen Werte einer Kartenreihe: Breite des längsten untrennbaren Teils aller Werte (ganz = jeder Wert bleibt in einer Zeile) als --b.
  *  Die Karten verkleinern die Schrift nur dann, wenn ein Wert sonst über den Rand liefe, und dann alle gleich (felder.css, .fl-mass und .fl-eng). */
 export function mass(werte: string[], ganz = false): CSSProperties {
@@ -140,20 +144,23 @@ export const Pfeil = ({ runter = false }: { runter?: boolean }) => (
 );
 
 /** Bild oder stiller Film (läuft nur im Bild und nur mit erlaubter Bewegung). */
-/** Filme, deren Anfang einen anderen Ausschnitt zeigt als das Standbild gleichen Namens. Dort steht beim Laden das erste Filmbild (…-f.webp), sonst
- *  blendet der Film über ein verschobenes Bild und man sieht kurz beide. Neuer Film: Versatz messen, bei Bedarf Startbild ablegen und hier eintragen. */
-const FILM_ANFANG = new Set(["atlantik", "belege", "bibliothek", "dachstuhl", "delaware", "florida", "koffer", "laden", "lager", "muenzen", "praegung", "rechner", "sessel", "staatshaus", "tisch", "treppe", "wyoming", "zettel"]);
-export function Szene({ bild, film, alt = "", lage, lageHandy, eilig = false, klasse = "" }: { bild: string; film?: string; alt?: string; lage?: string; lageHandy?: string; eilig?: boolean; klasse?: string }) {
-  const b = useBild(); const { bilder } = useWelt(); const v = useRef<HTMLVideoElement>(null); const [laeuft, setLaeuft] = useState(false);
+/** Hochkant gehaltene Geräte bekommen das Hochformat. */
+const HOCH = "(max-width: 900px) and (orientation: portrait)";
+/** `hoch`: Die Fläche ist an jedem Gerät höher als breit (Karten, stehende Bilder). Der Film beginnt genau auf dem Standbild, darum blendet er ohne Versatz ein. */
+export function Szene({ bild, film, alt = "", lage, lageHandy, eilig = false, klasse = "", hoch = false, breite = "100vw" }: { bild: string; film?: string; alt?: string; lage?: string; lageHandy?: string; eilig?: boolean; klasse?: string; hoch?: boolean; breite?: string }) {
+  const b = useBild(); const { bilder } = useWelt(); const v = useRef<HTMLVideoElement>(null); const [laeuft, setLaeuft] = useState(false); const mensch = istPortraet(bild);
   useEffect(() => {
-    const el = v.current; if (!el || ruhig()) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!el.src) el.src = `${bilder}/${film}.mp4${film && FILM_NEU.has(film) ? "?v=2026-12-28" : film && FILM_STAND.has(film) ? "?v=2026-12-24" : ""}`; el.play().then(() => setLaeuft(true)).catch(() => {}); } else el.pause(); }, { rootMargin: "10% 0px" });
+    const el = v.current; if (!el || !film || ruhig()) return; const stehend = hoch || matchMedia(HOCH).matches;
+    if (!(stehend ? FILME_HOCH : FILME_QUER).includes(film)) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!el.src) el.src = `${bilder}/${film}${stehend ? "-h" : ""}.mp4?v=${STAND}`; el.play().then(() => setLaeuft(true)).catch(() => {}); } else el.pause(); }, { rootMargin: "10% 0px" });
     io.observe(el); return () => io.disconnect();
-  }, [film, bilder]);
-  const stil = lage || lageHandy ? ({ "--lage": lage, "--lage-h": lageHandy } as CSSProperties) : undefined; const start = film && FILM_ANFANG.has(film) ? `${film}-f` : bild;
+  }, [film, bilder, hoch]);
+  const stil = lage || lageHandy ? ({ "--lage": lage, "--lage-h": lageHandy } as CSSProperties) : undefined;
+  const q = hoch && !mensch ? `${bild}-h` : bild; const [k, g] = mensch ? [543, 1000] : hoch ? [540, 1080] : [960, 2200];
   return (
     <div className={`fl-szene ${klasse}`} style={stil}>
-      <img src={b(start)} srcSet={`${b(start, true)} 960w, ${b(start)} ${start === bild ? 2200 : 1600}w`} sizes="100vw" alt={alt} loading={eilig ? "eager" : "lazy"} decoding="async" {...(eilig ? { fetchpriority: "high" } as object : {})} />
+      <picture>{!mensch && !hoch && <source media={HOCH} srcSet={`${b(`${bild}-h`, true)} 540w, ${b(`${bild}-h`)} 1080w`} sizes={breite} />}
+        <img src={b(q)} srcSet={`${b(q, true)} ${k}w, ${b(q)} ${g}w`} sizes={breite} alt={alt} loading={eilig ? "eager" : "lazy"} decoding="async" {...(eilig ? { fetchpriority: "high" } as object : {})} /></picture>
       {film && <video ref={v} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} className={laeuft ? "an" : ""} />}
     </div>
   );

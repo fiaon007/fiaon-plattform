@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Wann sich eine eigene US-Gesellschaft für Maschinenbauer trägt: Service, Ersatzteile, Haftung und Personal vor Ort, mit Rechner zum Wendepunkt.",
   },
   held: {
-    form: "horizont", bild: "zahnrad", film: "zahnrad", alt: "Großes geschliffenes Zahnrad in einer dunklen Halle, an den Zähnen läuft ein kaltes Licht entlang.", lage: "70% 50%",
+    form: "horizont", bild: "zahnrad", film: "zahnrad", alt: "Zwei Zahnräder greifen ineinander, das kleinere ist blau.",
     h1: "Ihre Maschine", h1b: "steht in Ohio.",
     lead: "Und heute Nacht steht sie still: Wer ist morgen früh dort? Ab einer bestimmten Zahl von Anlagen lohnen sich eigene Leute im Land.",
     werkzeug: { titel: "Wendepunkt berechnen", zeile: "Entsenden oder vor Ort sein" },
@@ -43,7 +43,7 @@ const s: FeldSeite = {
       text: ["Den Ausschlag gab am Ende ein Kunde in Texas. Er wollte die dritte Anlage nur nehmen, wenn jemand am selben Tag kommen kann."],
       vermerk: "Rechenbeispiel mit erfundener Firma: Standort 300.000 € im Jahr, 1.400 € je Einsatz vor Ort, 7.900 € je Entsendung, rund 2,4 Einsätze je Maschine.",
     },
-    { art: "bildband", bild: "koffer", film: "koffer", alt: "Servicekoffer mit geordnetem Werkzeug vor einer großen Maschine.", satz: "Eine Maschine verkauft man einmal. Verfügbar sein muss sie jeden Tag.", zeile: "Danach richtet sich, was Sie drüben brauchen. Und was noch nicht." },
+    { art: "bildband", bild: "koffer", film: "koffer", alt: "Offener Servicekoffer, jedes Werkzeug liegt an seinem Platz.", satz: "Eine Maschine verkauft man einmal. Verfügbar sein muss sie jeden Tag.", zeile: "Danach richtet sich, was Sie drüben brauchen. Und was noch nicht." },
     {
       art: "weg", ton: "papier", form: "leiter", h2: "Vom Bestand zum Beschluss.",
       schritte: [

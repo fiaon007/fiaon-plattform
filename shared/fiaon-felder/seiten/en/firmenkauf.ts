@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Buying a business instead of starting from scratch: we search for suitable companies, review figures and risks, and prepare purchase sum and financing.",
   },
   held: {
-    form: "horizont", bild: "steg", film: "steg", alt: "A lit footbridge connects two brick buildings at dusk.",
+    form: "horizont", bild: "steg", film: "steg", alt: "Model of an arched bridge spanning the water.",
     h1: "Take over a business", h1b: "that holds up.",
     lead: "Customers, staff and machines are already there. Together with you we find the right company, read what its figures say and work out whether it earns what you would pay for it.",
     werkzeug: { titel: "Work out the purchase sum", zeile: "Own funds, bank, seller" },

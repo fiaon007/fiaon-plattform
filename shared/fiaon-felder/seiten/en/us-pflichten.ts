@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Form 5472, annual report, Registered Agent: we keep the deadline calendar for your US LLC, submit the filings and place every proof in your file.",
   },
   held: {
-    form: "horizont", bild: "nacht", alt: "High-rise buildings by the water at night, their lights reflected in the river.", lage: "50% 55%",
+    form: "horizont", bild: "nacht", alt: "Model of a harbour city at night, the lit windows reflected in the water.",
     h1: "Three authorities,", h1b: "one calendar.",
     lead: "The state, the US tax authority IRS and your tax office at home expect filings, even without revenue. We keep all the dates and submit the filings in the US.",
     werkzeug: { titel: "Show deadlines", zeile: "Choose state and month of formation" },
@@ -66,7 +66,7 @@ const s: FeldSeite = {
         { titel: "Holding companies with a US subsidiary", text: "The parent company needs the same documents every year, in time for its own accounts: status in the register, filing, proof." },
       ],
     },
-    { art: "bildband", bild: "delaware", film: "delaware", alt: "Colonnaded hall of a government building, light falling in from above.", satz: "1 June.", zeile: "On this day the annual tax falls due in Delaware for every LLC, whether it has done business or not." },
+    { art: "bildband", bild: "delaware", film: "delaware", alt: "Relief map of the US East Coast with Delaware highlighted in blue.", satz: "1 June.", zeile: "On this day the annual tax falls due in Delaware for every LLC, whether it has done business or not." },
     {
       art: "rollen", ton: "tiefe", h2: "We manage, the CPA prepares, you sign.", partner: "US accountant (CPA)",
       aufgaben: [["Keep the deadline calendar and notify you before each date", "fiaon"], ["Compile the figures for the year", "sie"], ["Check the documents for completeness", "fiaon"], ["Prepare Form 5472 with Form 1120", "partner"], ["Apply for an extension with Form 7004, if needed", "partner"], ["Sign the filing", "sie"], ["Submit and file the proof", "fiaon"], ["File the annual report or pay the annual tax", "fiaon"], ["Renew the Registered Agent, sort the post", "fiaon"], ["Report the shareholding in your country of residence, with your tax adviser", "sie"]],

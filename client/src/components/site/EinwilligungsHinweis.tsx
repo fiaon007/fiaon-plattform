@@ -23,7 +23,7 @@
 //
 // 25.12.2026 (E-645): Auf den Leistungsseiten lag die Karte beim ersten Besuch am Handy auf allen 32 Seiten über der Überschrift, am PC auf
 // 13 bis 23. Dort trägt sie jetzt das Nachtglas dieser Seiten und nimmt am PC den Platz des rechten Feldes der Bühne ein
-// (styles/felder-einwilligung.css). Rollt der Text in sich, steht data-kurz an der Karte: Dann zeigen die Regeln dort „Ganzen Text zeigen“.
+// (styles/einwilligung.css). Rollt der Text in sich, steht data-kurz an der Karte: Dann zeigen die Regeln dort „Ganzen Text zeigen“.
 //
 // 01.01.2027 (E-699): Eine Form für die ganze Website. Startseite, Unterseiten und Privat-Seiten hatten je ein eigenes Stilblatt, und am Handy lag
 // die Karte mit 358 × 418 px über der halben Seite. Jetzt trägt sie dort die Kennung „ew“ und bekommt ihr Aussehen allein aus
@@ -33,7 +33,6 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { einwilligungLesen, einwilligungNoetig, einwilligungSetzen, messungStarten, metaSeitenwechsel } from "@/lib/werbung";
 import { istBusinessBereich, mitBereich } from "@/lib/bereich";
-import { feldAusPfad } from "@shared/fiaon-felder/pfade";
 import "@/styles/einwilligung.css";
 
 // E-315: /akte/… ist die EINE Akte (Chefbüro/Office) — intern, ohne Messung und ohne Hinweis.
@@ -93,7 +92,7 @@ export default function EinwilligungsHinweis() {
   const imGlobal = typeof window !== "undefined" && istBusinessBereich(window.location.pathname, window.location.search);
   const zuSehen = offen && !OHNE_MESSUNG.test(pfadJetzt);
   const aufStart = START.test(pfadJetzt);
-  const eineForm = !aufStart && !feldAusPfad(pfadJetzt); // die gemeinsame Form (#ew)
+  const eineForm = !aufStart; // die gemeinsame Form (#ew), seit 02.01.2027 auch auf den Leistungsseiten
 
   // Die Höhe der Karte für den Fuß (FIAON Global, seit E-699 auch die Privat-Seiten) — sie ändert sich mit Breite, Auswahl und „Ganzen Text zeigen“.
   // data-kurz: Der Text passt nicht ganz hinein und rollt in sich.

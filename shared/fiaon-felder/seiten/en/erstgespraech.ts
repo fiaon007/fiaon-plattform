@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "The initial call with FIAON Global: choose your subject, see the agenda, arrange a time. Thirty minutes, free of charge, with a clear assessment.",
   },
   held: {
-    form: "spalte", bild: "sessel", film: "sessel", alt: "Two leather armchairs at a round table in front of a tall window, the city below in the morning light.", lage: "70% 60%",
+    form: "spalte", bild: "sessel", film: "sessel", alt: "Model of a room with two armchairs, a small table and a floor lamp.",
     h1: "Thirty minutes,", h1b: "well prepared.",
     lead: "You tell us in advance what it is about, and we come with an agenda and our questions. By the end you know what the next step would be, with us or without us.",
     werkzeug: { titel: "Choose your subject", zeile: "And see the agenda" },
@@ -46,7 +46,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "Good to know", punkte: ["By telephone or video", "In German or English", "Your tax adviser is welcome to join", "Confidential, even if no engagement follows"] },
     },
-    { art: "bildband", bild: "tisch", film: "tisch", lage: "68% 50%", alt: "A blank sheet of paper and a pen on a dark slate surface, with the shadow pattern of a window falling across it.", satz: "Where do things stand? What should change? What is in the way?", zeile: "Three sentences on one sheet. That is where we begin." },
+    { art: "bildband", bild: "tisch", film: "tisch", alt: "A blank sheet of paper with a blue pen lying on it.", satz: "Where do things stand? What should change? What is in the way?", zeile: "Three sentences on one sheet. That is where we begin." },
     {
       art: "fragen", ton: "tiefe", h2: "Before the appointment.",
       fragen: [

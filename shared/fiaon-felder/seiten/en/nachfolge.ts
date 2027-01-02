@@ -8,7 +8,7 @@ const s: FeldSeite = {
     beschreibung: "Business succession planning: we work out the value, prepare the documents, seek buyers or successors, support the talks and see the handover through.",
   },
   held: {
-    form: "weit", bild: "werkstatt", film: "werkstatt", alt: "An old workshop in evening light, with tools lying on the workbench.", lage: "60% 70%", lageHandy: "78% 70%",
+    form: "weit", bild: "werkstatt", film: "werkstatt", alt: "Model of an old workshop with a workbench in front of tall windows.",
     h1: "A life’s work,", h1b: "handed over well.",
     lead: "You built the company. We prepare the ground for it to carry on without you: with a value backed by evidence, suitable successors and a handover at your pace.",
     werkzeug: { titel: "See the value range", zeile: "Five points that move it" },
@@ -82,7 +82,7 @@ const s: FeldSeite = {
       enthalten: ["Value range with reasons", "Anonymous short profile and sales file", "Approaching and vetting interested parties", "Support at every meeting", "Handover plan for the first year, with our support throughout"],
       nicht: ["Purchase agreement and company law: that is for your lawyer", "Calculating the taxes: that is for your tax adviser", "Sale of land and buildings: that is for a notary and an estate agent", "A formal valuation report"],
     },
-    { art: "bildband", bild: "pass", film: "pass", alt: "A road winds over a mountain pass into the next valley.", satz: "A good farewell is one after which everyone comes to work on Monday." },
+    { art: "bildband", bild: "pass", film: "pass", alt: "Mountain model with a blue road winding over the pass.", satz: "A good farewell is one after which everyone comes to work on Monday." },
     {
       art: "grenzen", ton: "tiefe", h2: "What you should know beforehand.",
       punkte: [

@@ -1,0 +1,410 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAS MASSBLATT DER LEISTUNGSSEITEN (E-699, 02.01.2027)
+
+   Ausgangslage: 64 Adressen mit Serifen in 30 Größen, einem kleinen Etikett über jeder Überschrift, Glaskarten mit Lichthof, einem Filmkorn
+   über der ganzen Seite und 74 Bildern aus einer KI. Jetzt: dieselbe Schrift, dieselben acht Größen und dieselben Knöpfe wie auf der Startseite
+   und den Unterseiten (styles/unterseiten-haus.css), hier bei Nacht, dazu eigene Szenen, am Computer gebaut und beleuchtet.
+
+   Aufbau:
+     1. Ein Abschnitt steht offen auf dem Grund. Eine Fläche trägt nur, was ein Gegenstand ist: Werkzeug, Bildkarte, Musterblatt.
+     2. Das Bild trägt den Auftakt. Am Rechner steht der Gegenstand rechts und die Schrift links, am Telefon steht er oben und die Schrift darunter.
+     3. Überschriften ohne Etikett, ohne Farbe, ohne Schlusspunkt. Blau heißt anklickbar.
+
+   So schreibt man hier: #feld#feld :where(…) — jede Regel wiegt gleich viel, die spätere gewinnt. Pseudo-Elemente stehen hinter der Klammer.
+   Zuerst das Telefon, dann die Breite. id="feld" tragen FeldSeite.tsx und Uebersicht.tsx. Grundlage bleibt styles/felder.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 Werte ──────────────────────────────────────────────────────────────── */
+#feld#feld {
+  --h-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --titel: var(--h-schrift); --lauf: var(--h-schrift);
+  --h-zahl: 2.5rem; --h-1: min(2.5rem, calc((100vw - 2 * var(--rand)) / (var(--lang, 12) * .56)));
+  --h-2: clamp(1.625rem, 1.2rem + 2.2vw, 1.75rem); --h-3: 1.375rem; --h-4: 1.125rem; --h-5: 1rem; --h-6: .9375rem; --h-7: .8125rem; --h-gross: 1.875rem;
+  --f-zahl: 250 var(--h-zahl)/1.05 var(--h-schrift); --f-1: 250 var(--h-1)/1.08 var(--h-schrift); --f-gross: 250 var(--h-gross)/1.18 var(--h-schrift);
+  --f-2: 300 var(--h-2)/1.18 var(--h-schrift); --f-3: 300 var(--h-3)/1.3 var(--h-schrift); --f-vor: 350 var(--h-4)/1.55 var(--h-schrift); --f-4: 400 var(--h-4)/1.35 var(--h-schrift);
+  --f-5: 400 var(--h-5)/1.65 var(--h-schrift); --f-6: 400 var(--h-6)/1.55 var(--h-schrift); --f-7: 400 var(--h-7)/1.5 var(--h-schrift); --f-marke: 500 var(--h-7)/1.4 var(--h-schrift);
+  --h-luft: 72px; --r-karte: 16px; --r-flaeche: 24px;
+  font: var(--f-5); letter-spacing: 0; font-optical-sizing: auto;
+}
+@media (min-width: 901px) {
+  #feld#feld {
+    --h-zahl: clamp(3rem, 4.2vw, 3.75rem); --h-1: min(clamp(3rem, 5vw, 5.25rem), 12svh, calc((100vw - 2 * var(--rand)) / (var(--lang, 12) * .56)));
+    --h-gross: clamp(2.25rem, 3.9vw, 3.75rem); --h-2: clamp(1.875rem, 1.25rem + 1.4vw, 2.5rem); --h-3: clamp(1.375rem, 1.8vw, 1.625rem); --h-4: clamp(1.125rem, 1.4vw, 1.25rem); --h-5: clamp(1rem, 1.2vw, 1.0625rem);
+    --h-luft: clamp(88px, 9vw, 148px);
+  }
+}
+/* Das Korn über der ganzen Seite und das Licht unter dem Zeiger sind weg: Die Bilder tragen ihr eigenes Licht. */
+#feld#feld::after { content: none; }
+#feld#feld :where([data-zl])::after { content: none; }
+#feld#feld :where(main) { background-image: radial-gradient(70vw 620px at 100% 1500px, rgb(40 141 250 / .1), transparent 72%), radial-gradient(64vw 680px at 0 3300px, rgb(29 78 216 / .14), transparent 72%); background-size: 100% 4400px; }
+#feld#feld :where(h1, h2, h3, h4, b, p, li, span, em, small, dt, dd, th, td, summary, legend, label, button, a, output) { font-family: inherit; }
+/* Musterblätter (.bl) tragen ihren eigenen Satzspiegel in em und bleiben, wie sie sind. */
+#feld#feld :where(h3:not(.bl h3)) { font: var(--f-4); letter-spacing: -.006em; }
+#feld#feld :where(:focus-visible) { outline: 2px solid var(--fokus, #9cc4ff); outline-offset: 3px; border-radius: 4px; }
+
+/* ── 2 Bild und Film ──────────────────────────────────────────────────────── */
+#feld#feld :where(.fl-szene picture) { display: contents; }
+#feld#feld :where(.fl-szene img, .fl-szene video, .ub-schau img, .ub-bild img, .ub-antwort .dann img) { filter: none; }
+#feld#feld :where(.fl-szene video) { transition: opacity .7s linear; }
+/* Ein Hauch Korn nur über Bild und Verlauf: Sonst zeigt der dunkle Übergang auf guten Bildschirmen feine Streifen (8 Bit je Farbe). Steht still. */
+#feld#feld :where(.held-bild, .band-bild)::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .032; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 96%); mask-image: linear-gradient(180deg, #000 55%, transparent 96%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E"); }
+
+/* Stehende Bilder zeigen den Gegenstand oben: Passt das Bild nicht ganz in die Fläche, fällt unten etwas weg, nie oben */
+#feld#feld :where(.lg-band, .wg-halt, .fl-tri, .ub-haupt) :where(.fl-szene img, .fl-szene video) { object-position: 50% 0; }
+#feld#feld :where(.ub-schau img) { object-position: 50% 0; }
+
+/* ── 3 Auftakt ────────────────────────────────────────────────────────────── */
+#feld#feld :where(.fl-held) { min-height: max(600px, 100svh); justify-content: flex-end; background: var(--grund); }
+#feld#feld :where(.held-bild) { position: absolute; inset: 0 0 34%; min-height: 0; flex: none; clip-path: none; animation: fh-bild 1.4s var(--aus) both; }
+@keyframes fh-bild { from { opacity: .001; transform: scale(1.03); } }
+#feld#feld :where(.held-bild)::after { background: linear-gradient(180deg, rgb(7 18 38 / .5), transparent 20%, transparent 46%, rgb(7 18 38 / .62) 78%, var(--grund)); }
+#feld#feld :where(.fl-held-text) { display: block; max-width: none; margin: 0; padding: 84px var(--rand) 28px; text-align: left; }
+#feld#feld :where(.fl-held-text)::before { content: none; }
+#feld#feld :where(.fl-krume) { display: flex; min-height: 0; margin: 0 0 14px; padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: var(--f-7); letter-spacing: 0; text-transform: none; color: #c6d3ea; white-space: normal; animation: fh-auf .8s .1s var(--aus) backwards; }
+#feld#feld :where(.fl-krume a) { display: inline; }
+#feld#feld :where(.fl-krume span)::before { content: ""; display: inline-block; width: 1px; height: .8em; margin: 0 10px 0 0; background: currentColor; opacity: .5; vertical-align: -.06em; }
+#feld#feld :where(h1) { margin: 0; padding: 0; font: var(--f-1); letter-spacing: -.032em; color: #fff; text-wrap: balance; }
+#feld#feld :where(h1 .h1b) { color: inherit; }
+#feld#feld :where(h1 .w) { overflow: visible; margin: 0; padding: 0; }
+#feld#feld :where(h1 .w > span) { animation: fh-wort .8s var(--aus) calc(.12s + var(--i, 0) * 45ms) backwards; }
+@keyframes fh-wort { from { opacity: .3; transform: translate3d(0, .32em, 0); } }
+@keyframes fh-auf { from { opacity: .001; transform: translate3d(0, 10px, 0); } }
+#feld#feld :where(.fl-lead) { margin: 16px 0 0; padding: 0; max-width: 34rem; font: var(--f-vor); letter-spacing: -.004em; color: #dce6f6; text-wrap: pretty; animation: fh-auf .9s .3s var(--aus) backwards; }
+#feld#feld :where(.fl-held .fl-taten) { margin: 24px 0 0; animation: fh-auf .9s .42s var(--aus) backwards; }
+/* Die Musterblätter der drei Seiten mit Mappe: am Telefon klein über dem Bild */
+#feld#feld :where(.f-akte .fl-held-text) { padding-top: 84px; }
+#feld#feld :where(.fl-akte) { top: 86px; right: var(--rand); width: min(27vw, 15svh); transform: perspective(1400px) rotateY(-10deg) rotate(3deg); }
+/* Vier Länder, drei Menschen: schmale Tafeln über dem Text */
+#feld#feld :where(.f-geteilt .fl-tafeln) { position: relative; inset: auto; flex: 1 1 auto; min-height: clamp(210px, calc(100svh - 500px), 380px); padding-top: 64px; }
+#feld#feld :where(.f-geteilt .fl-held-text) { padding-top: 26px; }
+#feld#feld :where(.fl-tafeln b) { font: var(--f-4); letter-spacing: -.006em; }
+#feld#feld :where(.fl-tafeln em) { font: var(--f-7); }
+#feld#feld :where(.fl-tafeln small) { font: var(--f-7); }
+@media (min-width: 901px) {
+  #feld#feld :where(.held-bild) { inset: 0; }
+  #feld#feld :where(.held-bild)::after { background: linear-gradient(90deg, rgb(7 18 38 / .92), rgb(7 18 38 / .8) 26%, rgb(7 18 38 / .42) 43%, rgb(7 18 38 / .1) 56%, transparent 66%), linear-gradient(180deg, rgb(7 18 38 / .5), transparent 16%, transparent 66%, rgb(7 18 38 / .5) 86%, var(--grund)); }
+  #feld#feld :where(.held-bild img, .held-bild video) { object-position: 22% 50%; }
+  #feld#feld :where(.fl-held-text) { padding: 120px var(--rand) clamp(56px, 10.5svh, 128px); max-width: calc(2 * var(--rand) + 47rem); }
+  #feld#feld :where(.fl-krume) { margin-bottom: 22px; }
+  #feld#feld :where(.fl-lead) { margin-top: 24px; max-width: 32rem; }
+  #feld#feld :where(.fl-held .fl-taten) { margin-top: 34px; }
+  /* Spalte: dasselbe Bild, die Schrift steht auf halber Höhe */
+  #feld#feld :where(.f-spalte) { justify-content: center; }
+  #feld#feld :where(.f-spalte .fl-held-text) { padding-block: 120px 72px; }
+  /* Horizont: das Bild oben über die ganze Breite, darunter Überschrift links und Vorspann rechts */
+  #feld#feld :where(.f-horizont .held-bild) { inset: 0 0 30%; }
+  #feld#feld :where(.f-horizont .held-bild)::after { background: linear-gradient(180deg, rgb(7 18 38 / .5), transparent 20%, transparent 58%, rgb(7 18 38 / .7) 86%, var(--grund)); }
+  #feld#feld :where(.f-horizont .fl-held-text) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 clamp(28px, 5vw, 88px); align-items: end; max-width: none; padding-bottom: clamp(44px, 7svh, 84px); }
+  #feld#feld :where(.f-horizont .fl-krume) { grid-column: 1 / -1; }
+  #feld#feld :where(.f-horizont h1) { grid-column: 1; grid-row: 2 / span 2; }
+  #feld#feld :where(.f-horizont .fl-lead) { grid-column: 2; grid-row: 2; margin: 0; align-self: end; }
+  #feld#feld :where(.f-horizont .fl-taten) { grid-column: 2; grid-row: 3; margin-top: 26px; }
+  /* Mitte: der Fluchtpunkt des Bildes liegt hinter der Schrift */
+  #feld#feld :where(.f-mitte) { justify-content: center; }
+  #feld#feld :where(.f-mitte .held-bild)::after { background: radial-gradient(56% 52% at 50% 52%, rgb(7 18 38 / .8), rgb(7 18 38 / .5) 58%, transparent), linear-gradient(180deg, rgb(7 18 38 / .5), transparent 18%, transparent 64%, rgb(7 18 38 / .5) 86%, var(--grund)); }
+  #feld#feld :where(.f-mitte .fl-held-text) { align-self: center; margin-inline: auto; text-align: center; }
+  #feld#feld :where(.f-mitte .fl-krume, .f-mitte .fl-taten) { justify-content: center; }
+  #feld#feld :where(.f-mitte .fl-lead) { margin-inline: auto; }
+  /* Die Treppe führt ins Licht: Die Tür bleibt frei, die Schrift steht auf den Stufen */
+  #feld#feld :where(.f-mitte[data-bild="treppe"]) { justify-content: flex-end; }
+  #feld#feld :where(.f-mitte[data-bild="treppe"] .held-bild)::after { background: linear-gradient(180deg, rgb(7 18 38 / .4), transparent 14%, transparent 34%, rgb(7 18 38 / .5) 58%, rgb(7 18 38 / .74) 84%, var(--grund)); }
+  #feld#feld :where(.f-mitte .held-bild img, .f-mitte .held-bild video) { object-position: 50% 50%; }
+  /* Akte: links die Schrift, rechts die Blätter, die am Ende in Ihrer Hand liegen */
+  #feld#feld :where(.f-akte .fl-held-text) { padding-top: 120px; }
+  #feld#feld :where(.fl-akte) { top: 50%; right: clamp(48px, 8vw, 150px); width: min(clamp(250px, 24vw, 400px), 44svh); transform: translateY(-50%) perspective(1800px) rotateY(-10deg) rotateX(4deg) rotate(1.5deg); }
+  #feld#feld :where(.f-akte .held-bild)::after { background: linear-gradient(90deg, rgb(7 18 38 / .86), rgb(7 18 38 / .6) 30%, rgb(7 18 38 / .36) 60%, rgb(7 18 38 / .5)), linear-gradient(180deg, rgb(7 18 38 / .5), transparent 16%, transparent 66%, rgb(7 18 38 / .5) 86%, var(--grund)); }
+  /* Geteilt: vier stehende Bilder nebeneinander über die ganze Höhe */
+  #feld#feld :where(.f-geteilt .fl-tafeln) { position: absolute; inset: 0; min-height: 0; padding-top: 0; gap: 2px; }
+  #feld#feld :where(.f-geteilt .fl-held-text) { padding-top: 120px; }
+  #feld#feld :where(.f-geteilt:not(.portraet) .fl-tafeln > *)::after { background: linear-gradient(180deg, rgb(7 18 38 / .4), transparent 22%, rgb(7 18 38 / .1) 40%, rgb(7 18 38 / .78) 60%, rgb(7 18 38 / .92) 78%, var(--grund)); }
+  /* Die Modelle beginnen unter den Ländernamen und lösen sich oben im Grund auf */
+  #feld#feld :where(.f-geteilt:not(.portraet) .fl-tafeln img) { inset: 84px 0 0; height: calc(100% - 84px); -webkit-mask-image: linear-gradient(180deg, transparent, #000 90px); mask-image: linear-gradient(180deg, transparent, #000 90px); }
+  #feld#feld :where(.fl-tafeln > *) { background: #081430; }
+  #feld#feld :where(.fl-tafeln .t) { top: 104px; }
+  /* Drei Menschen: Die Porträts stehen neben dem Text, nie darunter */
+  #feld#feld :where(.f-geteilt.portraet .fl-tafeln) { left: 42%; }
+  #feld#feld :where(.f-geteilt.portraet .fl-held-text) { max-width: 42%; }
+}
+@media (min-width: 901px) and (max-height: 760px) { #feld#feld :where(.fl-held-text) { padding-bottom: 44px; } #feld#feld :where(.fl-lead) { margin-top: 18px; } #feld#feld :where(.fl-held .fl-taten) { margin-top: 24px; } }
+
+/* ── 4 Knöpfe ─────────────────────────────────────────────────────────────── */
+#feld#feld :where(.fl-taten) { display: flex; flex-wrap: wrap; gap: 10px; }
+#feld#feld :where(.fl-knopf) { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: var(--r-pille); background: #fff; color: #0c1a2e; box-shadow: none; font: 500 var(--h-6)/1.2 var(--h-schrift); letter-spacing: 0; transition: background-color .16s, color .16s, transform .12s; }
+#feld#feld :where(.fl-knopf.zweit) { background: rgb(13 31 60 / .46); color: #fff; box-shadow: inset 0 0 0 1px rgb(214 228 255 / .36); padding: 0 22px; }
+#feld#feld :where(.fl-knopf i) { display: contents; color: inherit; }
+#feld#feld :where(.fl-knopf .fl-pfeil) { width: 16px; height: 16px; transition: transform .2s var(--aus); }
+#feld#feld :where(.fl-knopf .fl-pfeil path) { stroke-width: 1.8; }
+#feld#feld :where(.fl-knopf):active { transform: scale(.98); scale: none; translate: none; }
+@media (hover: hover) and (pointer: fine) {
+  #feld#feld :where(.fl-knopf):hover { translate: none; background: #dbe8ff; box-shadow: none; }
+  #feld#feld :where(.fl-knopf.zweit):hover { background: rgb(29 78 216 / .5); box-shadow: inset 0 0 0 1px rgb(214 228 255 / .56); }
+  #feld#feld :where(.fl-knopf:hover .fl-pfeil) { translate: none; }
+}
+@media (max-width: 430px) { #feld#feld :where(.fl-taten) { display: grid; } }
+
+/* ── 5 Auf dieser Seite ───────────────────────────────────────────────────── */
+#feld#feld :where(.fl-inhalt) { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 4px 28px; padding: 22px var(--rand) 0; }
+#feld#feld :where(.fl-inhalt > p) { flex: none; font: var(--f-marke); color: #a3b6d6; }
+#feld#feld :where(.fl-inhalt ol) { gap: 0 24px; }
+#feld#feld :where(.fl-inhalt a) { min-height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; font: var(--f-6); color: #dce6f6; }
+@media (hover: hover) { #feld#feld :where(.fl-inhalt a):hover { background: none; box-shadow: none; color: #9ccbff; translate: none; } }
+@media (max-width: 900px) { #feld#feld :where(.fl-inhalt) { display: block; } #feld#feld :where(.fl-inhalt ol) { gap: 0 20px; } }
+
+/* ── 6 Abschnitte ─────────────────────────────────────────────────────────── */
+#feld#feld :where(.fl-ab) { padding-block: var(--h-luft); }
+#feld#feld :where(.fl-ab.t-tiefe) { background: none; }
+#feld#feld :where(.fl-ab.t-papier) { background: linear-gradient(180deg, #f8fbff, #edf3fd); box-shadow: none; }
+#feld#feld :where(.fl-ab.t-papier + .fl-ab.t-papier) { background: #edf3fd; }
+#feld#feld :where(.fl-kopf, .wg-lauf .fl-kopf, .a-fragen .fl-kopf) { display: block; margin-bottom: clamp(32px, 4vw, 56px); }
+#feld#feld :where(.fl-kopf h2, .wg-lauf .fl-kopf h2, .a-fragen .fl-kopf h2, .ho h2) { margin: 0; padding: 0; max-width: 22em; font: var(--f-2); letter-spacing: -.018em; color: var(--stark); text-wrap: balance; }
+#feld#feld :where(.fl-kopf .vor, .wg-lauf .fl-kopf .vor) { margin: 14px 0 0; padding: 0; max-width: 40rem; font: var(--f-vor); letter-spacing: -.004em; color: var(--mut); }
+#feld#feld :where(.fl-vermerk) { margin-top: 20px; font: var(--f-7); max-width: 44rem; }
+/* Inhalte gleiten kürzer und stehen beim schnellen Blättern schon da */
+@keyframes gleit { from { opacity: .001; translate: 0 16px; } }
+#feld#feld :where(.auf.da) { animation-duration: .7s; }
+#feld#feld :where(.gleit.da > *) { animation-duration: .7s; animation-delay: calc(var(--i) * 60ms); }
+
+/* Satz und Bildband: je Seite ein großer Moment */
+#feld#feld :where(.a-satz) { padding-block: clamp(96px, 13vw, 200px); }
+#feld#feld :where(.a-satz .gross, .a-bildband .gross) { font: var(--f-gross); letter-spacing: -.026em; max-width: 19em; text-wrap: balance; }
+#feld#feld :where(.sz .gross span) { opacity: .34; }
+#feld#feld :where(.sz .dazu) { margin: 24px 0 0; padding: 0; border: 0; max-width: 38rem; font: var(--f-vor); color: var(--mut); }
+#feld#feld :where(.a-bildband) { min-height: min(100svh, 920px); padding-bottom: clamp(56px, 8vw, 112px); }
+#feld#feld :where(.a-bildband p + p) { margin-top: 18px; max-width: 34rem; font: var(--f-vor); color: #dce6f6; }
+#feld#feld :where(.band-bild)::after { background: linear-gradient(180deg, transparent 30%, rgb(7 18 38 / .6) 66%, rgb(7 18 38 / .88)); }
+@media (min-width: 901px) {
+  #feld#feld :where(.a-bildband .band-bild)::after { background: linear-gradient(90deg, rgb(7 18 38 / .8), rgb(7 18 38 / .5) 30%, transparent 62%), linear-gradient(180deg, transparent 56%, rgb(7 18 38 / .5)); }
+  #feld#feld :where(.a-bildband .gross) { max-width: 13em; }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  #feld#feld :where(.a-bildband) { display: block; min-height: 0; padding: 86vw var(--rand) 72px; }
+  #feld#feld :where(.a-bildband .band-bild, .fl-schluss .band-bild) { inset: 0 0 auto; height: 143vw; -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 56%, transparent 94%); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 56%, transparent 94%); }
+  #feld#feld :where(.a-bildband .band-bild, .fl-schluss .band-bild)::after { background: linear-gradient(180deg, transparent 50%, rgb(7 18 38 / .5) 72%); }
+  #feld#feld :where(.a-bildband .fl-szene, .fl-schluss .fl-szene) { inset: 0; animation: none; }
+}
+
+/* Zahlen, Beispiel, Gegenüber, Grenzen: offene Spalten an einer Haarlinie, keine Karten */
+#feld#feld :where(.a-fakten ul, .a-grenzen ul, .lg-paar, .bs) { gap: 36px clamp(24px, 3vw, 48px); }
+#feld#feld :where(.a-fakten li, .a-grenzen li, .lg-paar > div, .bs > div, .t-papier .a-fakten li, .t-papier .a-grenzen li, .t-papier .lg-paar > div, .t-papier .bs > div) { padding: 20px 0 0; border-top: 1px solid var(--linie-2); border-radius: 0; background: none; box-shadow: none; }
+#feld#feld :where(.a-fakten li) { gap: 14px; grid-template-rows: auto 1fr auto; }
+/* Ziffern steigen nur ein Stück auf und laufen nie in die Zeile darunter */
+@keyframes ziffer { from { opacity: .001; translate: 0 .14em; } }
+#feld#feld :where(.a-fakten b, .a-fakten .vier b, .bs dd) { font: var(--f-zahl); letter-spacing: -.034em; color: var(--stark); }
+#feld#feld :where(.a-fakten li > span, .bs dt) { margin: 0; font: var(--f-5); color: var(--ink); max-width: 24em; }
+#feld#feld :where(.bs dt) { margin-top: 8px; }
+#feld#feld :where(.a-fakten a) { padding: 10px 0; font: var(--f-7); }
+#feld#feld :where(.a-grenzen h3)::before { content: none; }
+#feld#feld :where(.a-grenzen p, .lg-paar p) { margin-top: 8px; font: var(--f-5); color: var(--mut); }
+#feld#feld :where(.bs-text) { margin-top: 36px; font: var(--f-5); }
+
+/* Lagen in Zeilen: links der Satz, rechts das Bild, ganz zu sehen */
+#feld#feld :where(.lg-zeilen button) { padding-block: 22px; grid-template-columns: minmax(0, 1fr); gap: 0; align-content: end; }
+#feld#feld :where(.lg-zeilen .titel, .lg-zeilen .auf .titel) { max-width: 24em; font: var(--f-3); letter-spacing: -.01em; padding-right: 44px; }
+#feld#feld :where(.lg-zeilen .mehr > span) { max-width: 31rem; padding-top: 0; font: var(--f-5); color: var(--mut); }
+#feld#feld :where(.lg-zeilen .auf .mehr > span) { padding-top: 10px; }
+#feld#feld :where(.lg-zeilen .auf:has(.fl-szene) .mehr > span) { color: #dce6f6; }
+#feld#feld :where(.lg-zeilen button)::after { top: 30px; width: 16px; height: 16px; }
+#feld#feld :where(.lg-zeilen .auf) { padding-block: 22px 30px; }
+#feld#feld :where(.lg-zeilen .fl-szene)::after { background: linear-gradient(180deg, transparent 40%, rgb(7 18 38 / .7) 74%, rgb(7 18 38 / .94)); }
+@media (hover: hover) { #feld#feld :where(.lg-zeilen button:not(.auf):hover .titel) { translate: none; color: #9ccbff; } #feld#feld :where(.t-papier .lg-zeilen button:not(.auf):hover .titel) { color: var(--akz); } }
+@media (max-width: 900px) { #feld#feld :where(.lg-zeilen .auf:has(.fl-szene)) { padding-top: min(74vw, 320px); } }
+@media (min-width: 901px) {
+  #feld#feld :where(.lg-zeilen .auf:has(.fl-szene)) { min-height: clamp(320px, 27vw, 440px); padding-block: 40px; }
+  #feld#feld :where(.lg-zeilen .fl-szene) { left: auto; width: 62%; clip-path: inset(50% 0); }
+  #feld#feld :where(.lg-zeilen .auf .fl-szene) { clip-path: inset(0); }
+  /* Das Bild löst sich nach links im Grund auf, ohne Kante */
+  #feld#feld :where(.lg-zeilen .fl-szene) { -webkit-mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .5) 22%, #000 46%); mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .5) 22%, #000 46%); }
+  #feld#feld :where(.lg-zeilen .fl-szene)::after { content: none; }
+  #feld#feld :where(.t-papier .lg-zeilen .auf:has(.fl-szene)) { background: #0a1830; }
+}
+/* Lagen als Bildkarten: stehendes Bild, Schrift unten */
+#feld#feld :where(.lg-band) { gap: clamp(10px, 1.2vw, 18px); }
+#feld#feld :where(.lg-band article) { min-height: clamp(440px, 62svh, 600px); padding: clamp(20px, 1.7vw, 26px); border-radius: var(--r-karte); background: #0a1830; }
+#feld#feld :where(.lg-band .fl-szene)::after { background: linear-gradient(180deg, transparent 40%, rgb(7 18 38 / .74) 66%, rgb(7 18 38 / .96)); }
+#feld#feld :where(.fl-ab .lg-band h3) { font: var(--f-3); letter-spacing: -.01em; }
+#feld#feld :where(.lg-band p) { margin-top: 8px; font: var(--f-6); color: #d3dfef; }
+@media (hover: hover) { #feld#feld :where(.lg-band article:hover img, .fl-tri a:hover img) { transform: scale(1.025); } }
+#feld#feld :where(.fl-blaettern button) { width: 44px; height: 44px; }
+
+/* Ablauf: stehendes Bild mit kleiner Ziffer, daneben laufen die Schritte */
+#feld#feld :where(.wg-halt)::after { background: linear-gradient(180deg, transparent 56%, rgb(7 18 38 / .8)); }
+#feld#feld :where(.wg-nr) { grid-template-columns: auto 1fr; align-items: baseline; gap: 10px 12px; }
+#feld#feld :where(.wg-nr span) { padding: 0; font: var(--f-zahl); letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; animation: fh-auf .5s var(--aus); }
+#feld#feld :where(.wg-nr em) { padding: 0; font: var(--f-7); color: #c6d3ea; }
+#feld#feld :where(.wg-lauf li) { padding: clamp(26px, 4.4vh, 44px) 0; }
+#feld#feld :where(.wg-lauf h3, .ex-liste > li > h3) { margin: 6px 0 8px; font: var(--f-3); letter-spacing: -.01em; }
+#feld#feld :where(.wg-lauf li p, .ex-liste > li > p) { max-width: 34rem; font: var(--f-5); color: var(--mut); }
+#feld#feld :where(.zeit, .ex-liste .nr) { margin: 0; font: var(--f-marke); letter-spacing: 0; text-transform: none; color: var(--akz); }
+#feld#feld :where(.wg-linie h3) { margin: 8px 0 6px; }
+#feld#feld :where(.wg-linie p) { font: var(--f-6); }
+#feld#feld :where(.wg-linie)::after { height: 1px; background: var(--akz); }
+#feld#feld :where(.wg-linie li)::before { top: -4px; width: 9px; height: 9px; background: var(--akz); box-shadow: none; }
+@media (max-width: 900px) { #feld#feld :where(.wg-linie)::after { width: 1px; height: auto; } #feld#feld :where(.wg-linie li)::before { left: -34px; top: 8px; } }
+#feld#feld :where(.wg-leiter) { display: block; }
+#feld#feld :where(.wg-leiter li, .t-papier .wg-leiter li) { position: relative; top: auto; display: grid; grid-template: "nr zeit" auto "nr titel" auto "nr text" auto / 3.25rem minmax(0, 1fr); gap: 4px 0; min-height: 0; margin: 0; padding: 26px 0; border-top: 1px solid var(--linie-2); border-radius: 0; background: none; box-shadow: none; }
+#feld#feld :where(.wg-leiter .nr) { grid-area: nr; align-self: start; font: var(--f-3); letter-spacing: -.01em; color: var(--mut); }
+#feld#feld :where(.wg-leiter .zeit) { grid-area: zeit; justify-self: start; text-align: left; }
+#feld#feld :where(.wg-leiter h3) { grid-area: titel; margin: 0; font: var(--f-3); letter-spacing: -.01em; }
+#feld#feld :where(.wg-leiter p) { grid-area: text; align-self: start; margin: 4px 0 0; max-width: 40rem; font: var(--f-5); }
+@media (min-width: 901px) { #feld#feld :where(.wg-leiter li, .t-papier .wg-leiter li) { grid-template: "nr zeit text" auto "nr titel text" 1fr / 5rem minmax(0, .9fr) minmax(0, 1.1fr); gap: 4px clamp(20px, 3vw, 48px); padding: 30px 0; } #feld#feld :where(.wg-leiter p) { margin: 0; } }
+
+/* Ergebnis: das Musterblatt vor ruhigem Grund, daneben die Erklärung */
+#feld#feld :where(.ex-grund) { filter: none; }
+#feld#feld :where(.ex-grund)::after { background: rgb(7 18 38 / .72); }
+#feld#feld :where(.ex-zahl) { font: var(--f-7); }
+#feld#feld :where(.ex-zahl b, .ub-zahl b) { font: var(--f-3); letter-spacing: -.02em; }
+#feld#feld :where(.ex-band figcaption b) { font: var(--f-4); }
+#feld#feld :where(.ex-band figcaption span) { font: var(--f-6); }
+
+/* Aufgaben, Vergleich, Text, Fragen, Umfang */
+#feld#feld :where(.ro-wahl) { gap: 8px; margin-bottom: 28px; }
+#feld#feld :where(.ro-wahl button) { display: flex; align-items: baseline; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: var(--r-pille); background: none; box-shadow: inset 0 0 0 1px var(--linie-2); align-items: center; }
+#feld#feld :where(.ro-wahl b) { font: 500 var(--h-6)/1.2 var(--h-schrift); letter-spacing: 0; }
+#feld#feld :where(.ro-wahl span) { font: var(--f-7); }
+@media (hover: hover) { #feld#feld :where(.ro-wahl button):hover { translate: none; box-shadow: inset 0 0 0 1px var(--akz); } }
+@media (max-width: 900px) { #feld#feld :where(.ro-wahl button) { flex: 0 1 auto; } }
+#feld#feld :where(.ro-liste li) { padding: 13px 0; font: var(--f-4); }
+#feld#feld :where(.ro-liste em) { padding: 0; border-radius: 0; background: none; box-shadow: none; font: var(--f-7); letter-spacing: 0; text-transform: none; color: var(--mut); }
+#feld#feld :where(.ro-liste .fiaon em) { background: none; box-shadow: none; color: var(--akz); }
+#feld#feld :where(.ro-liste .sie em) { background: none; color: var(--stark); font-weight: 500; }
+#feld#feld :where(.ro-liste .zu) { opacity: .3; }
+#feld#feld :where(.vg) { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+#feld#feld :where(.vg thead th) { padding-block: 14px; font: var(--f-4); letter-spacing: -.006em; }
+#feld#feld :where(.vg tbody th, .vg td) { padding-block: 15px; font: var(--f-5); }
+#feld#feld :where(.vg thead .ja) { border-radius: 12px 12px 0 0; box-shadow: none; }
+#feld#feld :where(.vg .ja) { background: rgb(112 168 255 / .1); }
+#feld#feld :where(.t-papier .vg .ja) { background: #dfeafd; }
+@media (max-width: 900px) { #feld#feld :where(.vg tbody th) { font: var(--f-4); } #feld#feld :where(.vg td)::before { font: var(--f-7); } #feld#feld :where(.vg .ja) { margin-top: 6px; border-radius: 12px; } }
+#feld#feld :where(.tx > div) { gap: 1em; max-width: 40rem; font: var(--f-vor); }
+#feld#feld :where(.tx aside) { padding: 20px 0 0; border-top: 1px solid var(--linie-2); border-radius: 0; background: none; box-shadow: none; }
+#feld#feld :where(.tx aside h3) { margin-bottom: 8px; }
+#feld#feld :where(.tx aside li) { padding: 11px 0; font: var(--f-6); }
+#feld#feld :where(.tx aside li:first-child) { border-top: 0; }
+#feld#feld :where(.a-fragen) { gap: 24px clamp(30px, 6vw, 96px); }
+#feld#feld :where(.a-fragen .fl-kopf) { margin: 0; }
+#feld#feld :where(.fr) { gap: 0; border-bottom: 1px solid var(--linie-2); }
+#feld#feld :where(.fr details, .fr details[open]) { border-top: 1px solid var(--linie-2); border-radius: 0; background: none; box-shadow: none; }
+#feld#feld :where(.fr summary) { min-height: 60px; padding: 16px 0; grid-template-columns: 1fr 16px; font: var(--f-4); letter-spacing: -.006em; }
+#feld#feld :where(.fr i, .fr [open] i) { width: 16px; height: 16px; border-radius: 0; background: none; box-shadow: none; color: var(--mut); }
+#feld#feld :where(.fr i)::before { left: 1px; right: 1px; top: 7.3px; }
+#feld#feld :where(.fr i)::after { left: 1px; right: 1px; top: 7.3px; }
+#feld#feld :where(.fr p) { padding: 0 44px 24px 0; max-width: 42rem; font: var(--f-5); }
+@media (hover: hover) { #feld#feld :where(.fr details:not([open])):hover { background: none; } #feld#feld :where(.fr summary):hover { color: var(--akz); } }
+#feld#feld :where(.ho-satz) { margin-top: 16px; max-width: 30rem; font: var(--f-vor); color: var(--mut); }
+#feld#feld :where(.ho-stufen) { margin-bottom: 40px; padding: 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--linie-2); }
+#feld#feld :where(.ho-stufen li, .ho-stufen li:first-child) { padding: 16px 0 16px 44px; border-top: 1px solid var(--linie-2); }
+#feld#feld :where(.ho-stufen li)::before { top: 16px; width: 26px; height: 26px; font: var(--f-marke); background: none; box-shadow: inset 0 0 0 1px var(--akz); }
+#feld#feld :where(.ho-stufen.wahl li) { padding-left: 24px; }
+#feld#feld :where(.ho-stufen.wahl li)::before { left: 0; top: 25px; width: 7px; height: 7px; box-shadow: none; background: var(--akz); }
+#feld#feld :where(.ho-stufen b) { font: var(--f-4); letter-spacing: -.006em; }
+#feld#feld :where(.ho-stufen span) { font: var(--f-6); }
+#feld#feld :where(.ho-listen) { gap: 32px clamp(24px, 3vw, 48px); }
+#feld#feld :where(.ho-listen > div) { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+#feld#feld :where(.ho-listen h3) { margin-bottom: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--linie-2); }
+#feld#feld :where(.ho-listen li) { padding: 8px 0 8px 26px; font: var(--f-6); }
+#feld#feld :where(.ho-listen li)::before { top: 13px; width: 12px; height: 12px; }
+#feld#feld :where(.ho-listen .nein li)::before { top: 19px; width: 10px; height: 1px; }
+
+/* Werkzeug: eine Fläche, kein Ring, kein Glanz */
+#feld#feld :where(.wz-rahmen, .t-papier .wz-rahmen) { border-radius: var(--r-flaeche); box-shadow: 0 0 0 1px var(--linie), 0 32px 64px -32px rgb(3 10 26 / .5); }
+#feld#feld :where(.t-papier .wz-rahmen) { box-shadow: 0 0 0 1px rgb(18 40 74 / .08), 0 32px 64px -24px rgb(18 40 74 / .2); }
+#feld#feld :where(.wz-rahmen)::before { content: none; }
+#feld#feld :where(.wz-regler label, .wz-wahl legend) { font: var(--f-6); }
+#feld#feld :where(.wz-regler output) { font: 300 var(--h-3)/1.1 var(--h-schrift); letter-spacing: -.02em; }
+#feld#feld :where(.wz-ergebnis b) { margin: 8px 0 6px; font: var(--f-zahl); letter-spacing: -.034em; }
+#feld#feld :where(.wz-wahl button) { min-height: 52px; padding: 11px 16px; border-radius: 12px; }
+#feld#feld :where(.wz-wahl b) { font: 500 var(--h-6)/1.35 var(--h-schrift); }
+#feld#feld :where(.wz-wahl span, .wz-haken em, .wz-regler small) { font: var(--f-7); }
+#feld#feld :where(.wz-regler input)::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(90deg, var(--akz) var(--p), var(--linie-2) var(--p)); }
+#feld#feld :where(.wz-regler input)::-moz-range-track { height: 3px; background: linear-gradient(90deg, var(--akz) var(--p), var(--linie-2) var(--p)); }
+#feld#feld :where(.wz-regler input)::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10.5px; box-shadow: 0 0 0 1px rgb(18 40 74 / .2), 0 2px 8px rgb(3 10 26 / .36); }
+#feld#feld :where(.wz-regler input):hover::-webkit-slider-thumb { box-shadow: 0 0 0 1px rgb(18 40 74 / .2), 0 3px 12px rgb(3 10 26 / .46); }
+
+/* ── 7 Verwandtes und Schluss ─────────────────────────────────────────────── */
+#feld#feld :where(.fl-verwandt) { padding-top: var(--h-luft); }
+#feld#feld :where(.fl-verwandt .fl-kopf) { margin-bottom: clamp(24px, 3vw, 40px); }
+#feld#feld :where(.fl-tri) { height: clamp(440px, 62svh, 600px); gap: clamp(10px, 1.2vw, 18px); }
+#feld#feld :where(.fl-tri a) { padding: clamp(20px, 1.7vw, 26px); border-radius: var(--r-karte); background: #0a1830; transition: none; }
+#feld#feld :where(.fl-tri a)::after { background: linear-gradient(180deg, transparent 42%, rgb(7 18 38 / .74) 68%, rgb(7 18 38 / .96)); }
+#feld#feld :where(.fl-tri .fl-szene) { position: absolute; z-index: 0; display: block; }
+#feld#feld :where(.fl-tri a > div:last-child) { gap: 6px; }
+#feld#feld :where(.fl-tri b) { font: var(--f-3); letter-spacing: -.01em; }
+#feld#feld :where(.fl-tri div > span) { font: var(--f-6); color: #d3dfef; }
+#feld#feld :where(.fl-tri i) { width: 20px; height: 20px; margin-top: 6px; border-radius: 0; box-shadow: none; background: none; place-items: start; }
+@media (hover: hover) { #feld#feld :where(.fl-tri a):hover { flex-grow: 1; } #feld#feld :where(.fl-tri a:hover i) { background: none; color: #9ccbff; } }
+@media (max-width: 900px) { #feld#feld :where(.fl-tri) { height: auto; } #feld#feld :where(.fl-tri a) { min-height: 380px; } #feld#feld :where(.fl-tri a)::after { background: linear-gradient(180deg, transparent 40%, rgb(7 18 38 / .74) 66%, rgb(7 18 38 / .96)); } }
+#feld#feld :where(.fl-schluss) { min-height: min(100svh, 920px); padding: clamp(120px, 16vw, 220px) var(--rand) clamp(56px, 7vw, 104px); }
+#feld#feld :where(.fl-schluss .band-bild)::after { background: linear-gradient(180deg, rgb(7 18 38 / .1), rgb(7 18 38 / .5) 44%, rgb(7 18 38 / .9) 80%, #0b1c36); }
+#feld#feld :where(.fl-schluss h2, .fl-schluss h2.lang) { margin: 0; max-width: 16em; font: var(--f-gross); letter-spacing: -.026em; color: #fff; text-wrap: balance; }
+#feld#feld :where(.fl-schluss .worte > p) { margin: 18px 0 28px; max-width: 32rem; font: var(--f-vor); color: #dce6f6; }
+#feld#feld :where(.fl-schluss small) { margin-top: 14px; font: var(--f-7); color: #a3b6d6; }
+#feld#feld :where(.fl-team) { gap: 16px; }
+#feld#feld :where(.fl-team img) { aspect-ratio: 1; border-radius: var(--r-karte); box-shadow: none; }
+#feld#feld :where(.fl-team figcaption) { padding: 12px 0 0; font: var(--f-7); color: #a3b6d6; }
+#feld#feld :where(.fl-team b) { margin: 0 0 2px; font: 500 var(--h-6)/1.35 var(--h-schrift); letter-spacing: 0; }
+@media (max-width: 900px) and (orientation: portrait) { #feld#feld :where(.fl-schluss) { min-height: 0; padding: 92vw var(--rand) 64px; gap: 44px; } #feld#feld :where(.fl-schluss .band-bild)::after { background: linear-gradient(180deg, transparent 50%, rgb(7 18 38 / .5) 72%); } }
+@media (min-width: 901px) {
+  #feld#feld :where(.fl-schluss) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  #feld#feld :where(.fl-schluss .band-bild)::after { background: linear-gradient(90deg, rgb(7 18 38 / .8), rgb(7 18 38 / .5) 32%, rgb(7 18 38 / .14) 62%), linear-gradient(180deg, transparent 42%, rgb(7 18 38 / .74) 76%, #0b1c36); }
+}
+#feld#feld :where(.fl-quellen) { padding-block: 32px; font: var(--f-7); }
+#feld#feld :where(.fl-quellen a) { padding: 12px 0 4px; }
+
+/* ── 8 Kopf, Menü, Fuß ────────────────────────────────────────────────────── */
+#feld#feld :where(.fl-leiste .wahl, .fl-leiste .ruf) { font: 500 .875rem/1 var(--h-schrift); }
+#feld#feld :where(.fl-leiste .ruf:not(.leise)) { min-height: 40px; padding: 0 18px; box-shadow: none; }
+#feld#feld :where(.fl-lese i) { background: var(--hell); }
+#feld#feld :where(.fl-menue) { background: #071226; }
+#feld#feld :where(.fl-menue .gr > button) { font: 250 clamp(1.5rem, min(2.9vw, 5svh), 2.5rem)/1.16 var(--h-schrift); letter-spacing: -.022em; padding: .2em 0; }
+#feld#feld :where(.fl-menue .gr.an > button) { translate: none; }
+#feld#feld :where(.fl-menue .schau img) { filter: none; object-position: 50% 0; }
+#feld#feld :where(.fl-menue .rechts)::after { background: linear-gradient(180deg, transparent 26%, rgb(7 18 38 / .66) 52%, rgb(7 18 38 / .95) 78%); }
+#feld#feld :where(.fl-menue .satz) { font: var(--f-7); letter-spacing: 0; text-transform: none; color: #c6d3ea; }
+#feld#feld :where(.fl-menue .rechts b, .fl-menue .innen b) { font: var(--f-4); letter-spacing: -.006em; }
+#feld#feld :where(.fl-menue .rechts span, .fl-menue .innen span) { font: var(--f-7); }
+#feld#feld :where(.fl-hand) { min-height: 50px; gap: 10px; padding: 0 20px; font: 500 var(--h-6)/1 var(--h-schrift); box-shadow: 0 0 0 1px rgb(18 40 74 / .08), 0 12px 32px -8px rgb(3 10 26 / .6); }
+#feld#feld :where(.fl-hand .fl-pfeil) { width: 16px; height: 16px; }
+#feld#feld :where(.gf) { background: linear-gradient(180deg, #0b1c36, var(--grund) 58%); }
+html:has(#ew) #feld#feld :where(.gf) { padding-bottom: calc(var(--ew-h, 0px) + 48px); }
+#feld#feld :where(.gf .gf-marke > p:first-of-type) { font: var(--f-vor); letter-spacing: -.004em; }
+#feld#feld :where(.gf .gf-titel) { font: 500 var(--h-6)/1.3 var(--h-schrift); letter-spacing: 0; }
+#feld#feld :where(.gf .gf-spalte li a) { font: var(--f-6); }
+#feld#feld :where(.gf .gf-knopf) { font: 500 var(--h-6)/1 var(--h-schrift); }
+
+/* ── 9 Die Übersicht ──────────────────────────────────────────────────────── */
+#feld#feld :where(.ub-haupt a) { border-radius: var(--r-flaeche); }
+#feld#feld :where(.ub-haupt a)::after { background: linear-gradient(180deg, transparent 44%, rgb(7 18 38 / .7) 70%, rgb(7 18 38 / .95)); }
+#feld#feld :where(.ub-haupt h2) { margin: 0; font: var(--f-2); letter-spacing: -.018em; color: #fff; }
+#feld#feld :where(.ub-haupt a p) { margin-top: 10px; font: var(--f-vor); color: #dce6f6; }
+#feld#feld :where(.ub-haupt span) { min-height: 48px; margin-top: 20px; padding: 0 20px; gap: 10px; font: 500 var(--h-6)/1.2 var(--h-schrift); }
+#feld#feld :where(.ub-haupt span i) { display: contents; color: inherit; }
+#feld#feld :where(.ub-antwort .erste i, .ub-antwort .erste:hover i) { width: auto; height: auto; border-radius: 0; background: none; color: #fff; }
+#feld#feld :where(.ub-haupt span svg, .ub-antwort .erste svg) { width: 16px; height: 16px; }
+#feld#feld :where(.ub-saetze button) { padding: 17px 0; font: var(--f-3); letter-spacing: -.01em; }
+#feld#feld :where(.ub-saetze button)::before { background: var(--akz); }
+#feld#feld :where(.ub-saetze [aria-selected="true"]) { padding-left: 18px; }
+#feld#feld :where(.ub-antwort) { gap: clamp(10px, 1.2vw, 18px); }
+#feld#feld :where(.ub-antwort a) { border-radius: var(--r-karte); }
+#feld#feld :where(.ub-antwort .erste)::after { background: linear-gradient(180deg, transparent 34%, rgb(7 18 38 / .72) 64%, rgb(7 18 38 / .95)); }
+#feld#feld :where(.ub-antwort .erste b) { margin-top: 6px; font: var(--f-3); letter-spacing: -.01em; }
+#feld#feld :where(.ub-antwort .erste p, .ub-antwort .erste span) { font: var(--f-6); }
+#feld#feld :where(.ub-antwort .dann a)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 20%, rgb(7 18 38 / .86)); }
+#feld#feld :where(.ub-antwort .dann span) { z-index: 1; font: var(--f-4); }
+#feld#feld :where(.ub-zahl) { font: var(--f-7); }
+#feld#feld :where(.ub-liste h2) { margin: 0 0 8px; font: var(--f-2); letter-spacing: -.018em; }
+#feld#feld :where(.ub-liste .ub-satz) { margin: 0 0 20px; font: var(--f-vor); }
+#feld#feld :where(.ub-liste li a) { padding-block: 15px; }
+#feld#feld :where(.ub-liste b) { font: var(--f-4); letter-spacing: -.006em; }
+#feld#feld :where(.ub-liste li a > span) { margin-top: 3px; font: var(--f-6); }
+#feld#feld :where(.ub-liste li svg) { top: 20px; width: 18px; height: 18px; }
+#feld#feld :where(.ub-tafel) { gap: 40px clamp(24px, 4vw, 72px); }
+#feld#feld :where(.ub-tafel > div) { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+#feld#feld :where(.ub-tafel h3) { margin-bottom: 8px; font: var(--f-4); }
+#feld#feld :where(.ub-tafel span) { font: var(--f-4); }
+#feld#feld :where(.ub-tafel em) { font: var(--f-6); }
+@media (hover: hover) { #feld#feld :where(.ub-liste li a, .ub-tafel li a):hover { padding-left: 0; } }
+
+/* ── 10 Wer wenig Bewegung möchte ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) { #feld#feld :where(*) { animation-duration: .001s; animation-delay: 0s; transition-duration: .001s; } }

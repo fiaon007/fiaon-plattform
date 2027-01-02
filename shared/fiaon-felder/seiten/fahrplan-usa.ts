@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Markteintritt USA als schriftlicher Fahrplan: Kunden, Zoll, Versicherung, Vertrieb, Kosten und Zuständige für die ersten zwölf Monate, Monat für Monat.",
   },
   held: {
-    form: "horizont", bild: "hafen", film: "hafen", alt: "Containerhafen im Morgendunst von oben, Kräne und Containerreihen am Kai.", lage: "50% 60%",
+    form: "horizont", bild: "hafen", film: "hafen", alt: "Modell eines Containerhafens, ein Frachtschiff liegt unter zwei Kränen.",
     h1: "Zwölf Monate", h1b: "bis Amerika.",
     lead: "Ein schriftlicher Plan für Ihren Start in den USA: wer Ihre Kunden sind, was an der Grenze anfällt, welche Versicherung Sie brauchen und was das erste Jahr kostet.",
     werkzeug: { titel: "Zeitachse ansehen", zeile: "Nach Ihrer Art von Geschäft" },
@@ -55,7 +55,7 @@ const s: FeldSeite = {
         { titel: "Übergeben", zeit: "Woche sechs", text: "Wir gehen den Fahrplan mit allen durch, die ihn umsetzen. Danach gehört er Ihnen." },
       ],
     },
-    { art: "bildband", bild: "atlantik", film: "atlantik", alt: "Der Atlantik aus großer Höhe, am Horizont die gekrümmte Linie der Atmosphäre.", satz: "Beginnen Sie in einem Bundesstaat.", zeile: "Wählen Sie dazu eine Kundengruppe und einen Vertriebsweg. Was dort funktioniert, übertragen Sie auf den nächsten Staat." },
+    { art: "bildband", bild: "atlantik", film: "atlantik", alt: "Reliefkarte des Nordatlantiks mit Nordamerika und Europa, dazwischen ein Flugbogen.", satz: "Beginnen Sie in einem Bundesstaat.", zeile: "Wählen Sie dazu eine Kundengruppe und einen Vertriebsweg. Was dort funktioniert, übertragen Sie auf den nächsten Staat." },
     {
       art: "vergleich", ton: "papier", h2: "Direkt, mit eigener Firma oder über Partner?", betont: 2,
       kopf: ["", "Direkt aus Europa", "Eigene US-Gesellschaft", "Über einen Vertriebspartner"],

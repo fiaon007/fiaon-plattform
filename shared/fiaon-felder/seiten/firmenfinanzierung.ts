@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Bankmappe erstellen lassen: Geschäftsplan, Finanzplan über drei Jahre, Kapitaldienst und Nachweise. Dazu die Vorbereitung auf Ihr Gespräch bei der Bank.",
   },
   held: {
-    form: "akte", bild: "mappe", film: "mappe", alt: "Ledermappe mit geordneten Unterlagen auf einem dunklen Holztisch.", lage: "40% 50%",
+    form: "akte", bild: "mappe", film: "mappe", alt: "Aufgeschlagene blaue Mappe mit Unterlagen, daneben ein Stift.",
     h1: "Zahlen, die ein", h1b: "Gespräch tragen.",
     lead: "Geschäftsplan, Finanzplan über drei Jahre, die Rechnung zu Ihren Raten und alle Nachweise in einer Mappe. Wir bereiten sie vor und üben mit Ihnen das Gespräch bei Ihrer Hausbank.",
     werkzeug: { titel: "Bankmappe prüfen", zeile: "Acht Unterlagen, eine Rechnung" },
@@ -75,7 +75,7 @@ const s: FeldSeite = {
         { wert: "Vor Beginn", label: "des Vorhabens muss ein Förderkredit beantragt sein, und zwar über Ihre Hausbank. Deshalb entsteht die Mappe, bevor Sie einen Auftrag vergeben.", quelle: "KfW, ERP-Förderkredit KMU, Stand Dezember 2026", url: "https://www.kfw.de/inlandsfoerderung/Unternehmen/Gr%C3%BCndung-und-Nachfolge/F%C3%B6rderprodukte/ERP-F%C3%B6rderkredit-KMU-(365-366)/" },
       ],
     },
-    { art: "bildband", bild: "frankfurt", film: "frankfurt", alt: "Hochhäuser am Fluss in der Dämmerung, einzelne Fenster sind beleuchtet.", satz: "Die beste Antwort steht schon in der Mappe.", zeile: "Zu jeder erwartbaren Frage nennt sie Blatt und Beleg." },
+    { art: "bildband", bild: "zuzweit", film: "zuzweit", alt: "Modell eines Büros mit einem kleinen Tisch und zwei Stühlen.", satz: "Die beste Antwort steht schon in der Mappe.", zeile: "Zu jeder erwartbaren Frage nennt sie Blatt und Beleg." },
     {
       art: "rollen", ton: "tiefe", auge: "Mit Ihrem Steuerberater", h2: "Wer was liefert.", partner: "Ihr Steuerberater",
       aufgaben: [["Vorhaben, Betrag und Zeitpunkt nennen", "sie"], ["Zwei Jahresabschlüsse bereitstellen", "partner"], ["Aktuelle Auswertung erstellen", "partner"], ["Laufende Verträge und Raten auflisten", "sie"], ["Unterlagen abgleichen, Widersprüche klären", "fiaon"], ["Finanzplan in zwei Verläufen rechnen", "fiaon"], ["Kapitaldienst belegen", "fiaon"], ["Geschäftsplan und Übersichtsseite schreiben", "fiaon"], ["Zwölf Fragen mit Antworten vorbereiten", "fiaon"], ["Gespräch mit Ihnen üben", "fiaon"], ["Das Gespräch bei Ihrer Hausbank führen", "sie"]],

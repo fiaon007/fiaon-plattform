@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Full books, empty account: where skilled trades businesses begin, with a calculator for interim payments, bank file, grants, succession and telephone.",
   },
   held: {
-    form: "weit", bild: "dachstuhl", film: "dachstuhl", alt: "A newly built roof frame in the morning light, a spirit level resting on one of the beams.", lage: "50% 45%", lageHandy: "36% 45%",
+    form: "weit", bild: "dachstuhl", film: "dachstuhl", alt: "Model of an open roof frame made of light wood.",
     h1: "Full books,", h1b: "empty account?",
     lead: "Materials and wages are paid; only the customer’s money has not arrived yet. In the trades, plenty of work often means laying out plenty in advance. That is where we start.",
     werkzeug: { titel: "Run the figures for a job", zeile: "What you advance to your customers" },
@@ -42,7 +42,7 @@ const s: FeldSeite = {
         { titel: "Too little is left over.", text: "Insurance, leasing, materials, waste disposal: contracts nobody has looked at for a long time.", bild: "belege" },
       ],
     },
-    { art: "bildband", bild: "werkstatt", film: "werkstatt", alt: "An old workshop in the morning, a bunch of keys lying in the light on the workbench.", satz: "You can tell a good business by the fact that someone wants to take it over.", zeile: "For that, the figures have to be right long before the keys change hands." },
+    { art: "bildband", bild: "werkstatt", film: "werkstatt", alt: "Model of an old workshop with a workbench in front of tall windows.", satz: "You can tell a good business by the fact that someone wants to take it over.", zeile: "For that, the figures have to be right long before the keys change hands." },
     {
       art: "weg", ton: "papier", form: "linie", h2: "No paperwork on site.",
       schritte: [

@@ -11,7 +11,7 @@ const s: FeldSeite = {
   },
   handlung: "angebot",
   held: {
-    form: "weit", bild: "staatshaus", film: "staatshaus", alt: "Historic government building of a US state in red brick at sunrise, the flag flying from its white tower.", lage: "60% 40%", lageHandy: "86% 40%",
+    form: "weit", bild: "staatshaus", film: "staatshaus", alt: "Model of a US state capitol with columns and a blue dome.",
     h1: "Set up your company", h1b: "in the USA.",
     lead: "You set up a company in the USA without travelling and without US residence. You choose the state and the name; we file your LLC, gather every document and apply for the tax numbers.",
     werkzeug: { titel: "Choose your state", zeile: "Three states, for and against" },
@@ -79,7 +79,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "tiefe", h2: "Four tasks for you. We organise the rest.", partner: "Partner attorney, US accountant",
       aufgaben: [["Choose state and name", "sie"], ["Upload passport", "sie"], ["Check the name in the register", "fiaon"], ["File the company, bear the state fee", "fiaon"], ["Present the operating agreement", "fiaon"], ["Set up registered agent, address and telephone", "fiaon"], ["File Form SS-4 for the EIN", "fiaon"], ["Prepare the business account application", "fiaon"], ["Sign the documents and the account application", "sie"], ["Settle legal questions on the formation", "partner", "Partner attorney"], ["Submit the first annual US filing", "partner", "US accountant"], ["Report the company to the tax office, with your tax adviser", "sie"], ["Monitor the deadlines of the first year", "fiaon"]],
     },
-    { art: "bildband", bild: "florida", film: "florida", alt: "Skyline of a coastal city in Florida at dusk, palm trees on the shore.", satz: "The business account is in your company’s name.", zeile: "We prepare the application, you submit it. FIAON receives no authority over the account and acquires no shares." },
+    { art: "bildband", bild: "florida", film: "florida", alt: "Relief map showing Florida, the state highlighted in blue.", satz: "The business account is in your company’s name.", zeile: "We prepare the application, you submit it. FIAON receives no authority over the account and acquires no shares." },
     {
       art: "fakten", ton: "nacht", h2: "Official figures for context.",
       punkte: [

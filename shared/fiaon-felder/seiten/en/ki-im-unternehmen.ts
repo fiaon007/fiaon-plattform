@@ -9,7 +9,7 @@ const s: FeldSeite = {
     beschreibung: "AI for your business: calls, emails, receipts and quotes. We find the recurring work in your firm, set up the AI and put data protection in order.",
   },
   held: {
-    form: "mitte", bild: "empfang", film: "empfang", alt: "An empty reception desk in the evening; the telephone is lit.", lage: "60% 50%", lageHandy: "66% 50%",
+    form: "weit", bild: "empfang", film: "empfang", alt: "Model of an empty reception in the evening, the phone on the counter.",
     h1: "The telephone rings.", h1b: "The AI answers.",
     lead: "It says that it is an AI, understands the request, enters the appointment and fetches a person as soon as one is needed. We set this up for your business and keep it running.",
     werkzeug: { titel: "Work out the hours", zeile: "Plus a conversation to click through" },
@@ -77,7 +77,7 @@ const s: FeldSeite = {
       absaetze: ["Anyone speaking to an AI must be told so. Article 50 of the EU Artificial Intelligence Act requires it, applicable since 2 August 2026. Your AI therefore says so in the first sentence of each conversation.", "Anyone who has customer data processed by a service provider needs a contract with that provider under Article 28 of the General Data Protection Regulation. It is in place before the first number is diverted.", "And anyone who records a conversation needs the caller’s consent. Without it there is only a written note, just as your own reception would make one."],
       seite: { titel: "Settled before the first call", punkte: ["Who in your firm is responsible for data protection", "Where the data is processed", "When notes are deleted", "What has to be added to your privacy notice", "How every caller reaches a person"] },
     },
-    { art: "bildband", bild: "etage", film: "etage", alt: "A tower block in the evening; on one floor the lights are on.", satz: "The last call of the day often comes when everybody has gone.", zeile: "The trial begins with calls like these, because nobody answers them today." },
+    { art: "bildband", bild: "etage", film: "etage", alt: "Model of a high-rise at night with a single floor lit.", satz: "The last call of the day often comes when everybody has gone.", zeile: "The trial begins with calls like these, because nobody answers them today." },
     {
       art: "rollen", ton: "tiefe", h2: "Who instructs the AI.", partner: "Your data protection lead",
       aufgaben: [["Show typical enquiries and templates", "sie"], ["Count for one week and evaluate", "fiaon"], ["Write the script", "fiaon"], ["Approve the script", "sie"], ["Connect calendar, telephone and inbox", "fiaon"], ["Check and approve the data protection sheet", "partner"], ["Run the trial with the team", "fiaon"], ["Name the contacts for handovers", "sie"], ["Evaluate and readjust every month", "fiaon"]],

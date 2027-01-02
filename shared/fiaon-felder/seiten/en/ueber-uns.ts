@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "FIAON Global is the international business consultancy of FIAON LTD in London. Who leads your engagement, what the register says and how to check us.",
   },
   held: {
-    form: "geteilt", bild: "strasse", alt: "Three people lead FIAON Global.",
+    form: "geteilt", bild: "strasse", alt: "Model of a London terrace, one house in blue.",
     bilder: [
       { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Managing Director", ziel: "#k-anlaesse" },
       { bild: "p-justin", name: "Justin Schwarzott", zeile: "Founder, Managing Director", nachweis: "Portrait created with AI", ziel: "#k-anlaesse" },
@@ -41,7 +41,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "In figures", punkte: ["Twenty-three services in seven fields", "One contracting party: FIAON LTD, London", "Telephone numbers in Munich, London and Miami", "Calls in German and English"] },
     },
-    { art: "bildband", bild: "london", film: "london", alt: "The City of London in the evening, seen across wet rooftops.", satz: "Our registered office is in London. On the telephone we are where you are.", zeile: "Contract and invoice come from FIAON LTD, 128 City Road." },
+    { art: "bildband", bild: "london", film: "london", alt: "City model of London with the Thames and a blue tower.", satz: "Our registered office is in London. On the telephone we are where you are.", zeile: "Contract and invoice come from FIAON LTD, 128 City Road." },
     {
       art: "grenzen", ton: "tiefe", h2: "What we leave to others.",
       punkte: [
@@ -56,7 +56,7 @@ const s: FeldSeite = {
         { f: "Who answers legal and tax questions?", a: "Partners who hold their own licence and whom you instruct yourself. We are a business consultancy, not a law firm." },
         { f: "Why a British company?", a: "London lies between Europe and America, and that is where we work. The register is public and can be viewed without signing in." },
         { f: "Are you also based in Munich or Miami?", a: "We have telephone numbers there, not offices. The company’s registered office is London. We arrange meetings wherever it makes sense for your project." },
-        { f: "Are the pictures on this page real?", a: "The portraits of Florentine Lombardi and Daniel Stripling are based on photographs; the one of Justin Schwarzott was created with AI from photographs of him. All three are set against the same midnight-blue studio background, which was added afterwards. The scenes and buildings on our service pages are created with AI." },
+        { f: "Are the pictures on this page real?", a: "The portraits of Florentine Lombardi and Daniel Stripling are based on photographs; the one of Justin Schwarzott was created with AI from photographs of him. All three are set against the same midnight-blue studio background, which was added afterwards. The buildings, rooms and maps on our service pages are models, built and lit on the computer." },
       ],
     },
   ],

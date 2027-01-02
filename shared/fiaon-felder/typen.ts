@@ -69,7 +69,7 @@ type AbschnittArt =
   /** Rechenbeispiel mit erfundener Firma — immer als solches gekennzeichnet. */
   | { art: "beispiel"; ton: Ton; h2: string; lead: string; zahlen: { wert: string; label: string }[]; text?: string[]; vermerk: string }
   /** Randloses Bild mit einem Satz. */
-  | { art: "bildband"; bild: string; alt: string; lage?: string; film?: string; satz: string; zeile?: string }
+  | { art: "bildband"; bild: string; alt: string; lage?: string; lageHandy?: string; film?: string; satz: string; zeile?: string }
   /** Fakten Dritter, je mit Quelle. */
   | { art: "fakten"; ton: Ton; h2: string; punkte: { wert: string; label: string; quelle: string; url: string }[] }
   /** `mehr` (E-700): eine Link-Zeile unter den Absätzen, führt auf eine andere Seite des Hauses (`ziel` = Adresse in der Sprache der Seite). */

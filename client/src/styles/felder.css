@@ -125,7 +125,7 @@
 .fl h1 .w>span{display:inline-block;animation:wort 1.1s var(--aus) calc(.2s + var(--i,0)*70ms) both}@keyframes wort{from{transform:translateY(112%) rotate(3deg)}}
 .fl h1 .h1b{display:block;color:#a8ccff}
 .fl-lead{font-size:clamp(18px,1.5vw,24px);line-height:1.46;max-width:33em;margin-top:clamp(18px,3.2vh,34px);color:#dce8f7;animation:sanft 1.1s .75s var(--aus) both}
-/* Der Vorspann schließt mit dem linken Feld ab: ruhige Kante, und das Cookie-Fenster auf dem rechten Feld lässt ihn frei (felder-einwilligung.css). */
+/* Der Vorspann schließt mit dem linken Feld ab: ruhige Kante, und das Cookie-Fenster rechts daneben lässt ihn frei (einwilligung.css). */
 @media(min-width:901px){.fl-held:not(.f-mitte,.f-horizont) .fl-lead{max-width:min(33em,calc(50vw - var(--rand) - var(--fuge)))}.fl-held.f-spalte .fl-lead{max-width:min(26em,calc(50vw - var(--rand) - var(--fuge)))}}
 /* Zwei Glasfelder am Fuß der Bühne: links die Handlung (hell), rechts das Werkzeug der Seite (dunkles Glas) */
 .fl-zwei{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:var(--fuge);padding:0 var(--fuge) var(--fuge);animation:dock 1.1s .85s var(--aus) both}@keyframes dock{from{translate:0 44px;opacity:0}}

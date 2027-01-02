@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Einnahmen in Dollar, Kosten in Euro: Wir zeigen, was der Währungstausch im Jahr kostet, und ordnen Konten, Rechnungen und Zahlungen ins Ausland neu.",
   },
   held: {
-    form: "mitte", bild: "muenzen", film: "muenzen", alt: "Nahaufnahme einer Säule aus Münzen, die Ränder glänzen vor dunklem Grund.", lage: "60% 50%", lageHandy: "28% 50%",
+    form: "weit", bild: "muenzen", film: "muenzen", alt: "Münzstapel in einer Reihe, auf dunklem Grund.",
     h1: "Dollar hier,", h1b: "Euro dort.",
     lead: "Wer in einer Währung einnimmt und in einer anderen zahlt, tauscht laufend Geld. Wir machen sichtbar, was dabei verloren geht, und ordnen Konten und Zahlungen so, dass weniger getauscht werden muss.",
     werkzeug: { titel: "Währungsrechner", zeile: "Kosten des Tauschs in einem Jahr" },
@@ -75,7 +75,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "papier", auge: "Mit Ihrer Buchhaltung", h2: "Was Sie tun, was wir tun.", partner: "Ihre Buchhaltung",
       aufgaben: [["Auszüge und Abrechnungen eines Jahres bereitstellen", "sie"], ["Zahlungen mit Währungstausch herausziehen", "fiaon"], ["Kurse gegen den Referenzkurs prüfen", "fiaon"], ["Übersicht der Bankkonten und Tauschregel entwerfen", "fiaon"], ["Institut auswählen und Konto eröffnen", "sie"], ["Rechnungsvorlagen und Kontodaten umstellen", "partner"], ["Freigaben und Kontrollanruf einführen", "fiaon"], ["Fremdwährung laufend verbuchen", "partner"], ["Meldungen an die Bundesbank abgeben", "partner"], ["Nach einem Quartal nachmessen", "fiaon"]],
     },
-    { art: "bildband", bild: "hafen", film: "hafen", alt: "Containerhafen aus der Luft, ein Schiff liegt an der Kaimauer.", satz: "Die Ware fährt einmal über den Atlantik. Das Geld wechselt zweimal die Währung.", zeile: "Dollar in Euro, Euro zurück in Dollar: Jeder Wechsel kostet, auch wenn ihn niemand verbucht." },
+    { art: "bildband", bild: "hafen", film: "hafen", alt: "Modell eines Containerhafens, ein Frachtschiff liegt unter zwei Kränen.", satz: "Die Ware fährt einmal über den Atlantik. Das Geld wechselt zweimal die Währung.", zeile: "Dollar in Euro, Euro zurück in Dollar: Jeder Wechsel kostet, auch wenn ihn niemand verbucht." },
     {
       art: "umfang", h2: "Konten und Länder bestimmen den Umfang.",
       text: "Drei Angaben genügen für ein Angebot: Jahresumsatz in fremder Währung, Länder und Zahl der Konten. Zeigt schon das Erstgespräch, dass sich eine Umstellung nicht rechnet, sagen wir das.",

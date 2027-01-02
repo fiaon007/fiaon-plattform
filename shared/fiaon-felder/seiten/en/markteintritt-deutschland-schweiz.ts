@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Market entry in Germany and Switzerland for companies from the US and the UK: legal form, register, tax number, staff and sales, put in order.",
   },
   held: {
-    form: "weit", bild: "frankfurt", film: "frankfurt", alt: "Empty office floor at blue hour, the towers of Frankfurt am Main behind the glass front.", lage: "50% 50%", lageHandy: "70% 50%",
+    form: "weit", bild: "frankfurt", film: "frankfurt", alt: "Relief map of Central Europe with Germany highlighted in blue.",
     h1: "Your company,", h1b: "at home here.",
     lead: "For companies from the US and the UK that want to sell, hire and invoice in Germany or Switzerland. We put the route in order, from the notary’s appointment to the first contract.",
     werkzeug: { titel: "Compare legal forms", zeile: "By plans, country and team" },
@@ -62,7 +62,7 @@ const s: FeldSeite = {
         { titel: "First contract", zeit: "Month four", text: "Invoice template, contracts in German, a list of the first people to talk to. From here on, your sales team does the talking.", bild: "empfang" },
       ],
     },
-    { art: "bildband", bild: "zuerich", film: "zuerich", alt: "Zurich in the early morning, the river between church towers and mountains.", lage: "50% 60%", satz: "Two countries, two legal systems.", zeile: "Switzerland is not part of the EU. If you begin in both countries, plan each one separately." },
+    { art: "bildband", bild: "zuerich", film: "zuerich", alt: "City model of Zurich with its river, bridges and the towers of the Grossmünster.", satz: "Two countries, two legal systems.", zeile: "Switzerland is not part of the EU. If you begin in both countries, plan each one separately." },
     {
       art: "rollen", ton: "tiefe", h2: "Steer from abroad, be represented here.", lead: "Notary, lawyer and tax adviser work under their own licence and issue their own invoices. We hold the process together.", partner: "Notary, lawyer, tax adviser",
       aufgaben: [["Set the aim, budget and time frame", "sie"], ["Compare legal forms from the commercial side", "fiaon"], ["Review the legal form for law and tax", "partner", "Lawyer, tax adviser"], ["Gather the parent company’s documents", "sie"], ["Arrange apostilles and translations", "fiaon"], ["Appoint the managing directors", "sie"], ["Draft and notarise the articles of association", "partner", "Lawyer, notary"], ["Prepare the account documents", "fiaon"], ["File the tax office’s questionnaire", "partner", "Tax adviser"], ["Select target customers and open conversations", "fiaon"], ["Weekly status in German and English", "fiaon"]],

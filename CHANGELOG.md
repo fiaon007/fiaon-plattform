@@ -15,6 +15,30 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Auch auf `/business/start`:** Der Honorarrechner trägt dort dasselbe Kleid und bekommt dieselben Feinheiten (ruhigeres Licht, gleiche Abstände, ein Aufklapp-Zeichen). Jedes Wort bleibt.
 - **Wo:** Vorschau `/?ansicht=fein`. `startseite-haus.css`, `startseite-szenen.css`, `GlobalSchritte.tsx`, `MandatWende.tsx`, `stern/`, `Banner.tsx`, `Jahreslinie.tsx`, `SiegelKlein.tsx`, `startseite-haus.ts`.
 
+## 02.01.2027 — E-699 (Teil 6): Cookie-Fenster auf den Leistungsseiten, Tablets, „Seite nicht gefunden“
+- **Warum:** Die Leistungsseiten hatten noch ein eigenes Cookie-Fenster mit Serifenschrift und eigenen Maßen. Am Tablet lag es über der Überschrift und den Knöpfen. Auf den Auftakten von FIAON Global klebte die Karte am Tablet an den Knöpfen, und die Seite „nicht gefunden“ hörte mit einem dunklen Streifen auf.
+- **Was:** Überall dieselbe Karte mit demselben Wortlaut. Auf den Leistungsseiten steht sie am Rechner rechts neben der Schrift, bei Bühnen mit Knöpfen rechts oder in der Mitte oben rechts, am Tablet immer oben über dem Bild. So deckt sie ab 561 px Breite nie Überschrift oder Knöpfe zu. Die zwei Knöpfe bleiben gleich groß und gleich gestaltet. Karte am Tablet mit 44 px Abstand, heller Grund bis zum Fuß auf der 404-Seite.
+- **Wo:** `styles/einwilligung.css`, `EinwilligungsHinweis.tsx`, `felder-haus.css`, `global-auftakt.css`, `not-found.tsx`, `privat-recht.css`; `felder-einwilligung.css` ist gelöscht.
+- **Abnahme:** 25 Ansichten mit offenem Fenster angesehen und nachgemessen (360 bis 1440 px, alle Bühnen, aufgeklappt, einzelne Auswahl, Fuß). Prüfstände Verkaufsmotor, Startbühne, Felder DE/EN, Schriften, Vorladen, ältere iPhones und Wortwand grün.
+
+## 02.01.2027 — E-397 (Nachtrag): Der Lauf-Wächter unterscheidet „ruhig“ von „stumm“
+- **Ausfall:** Drei rote Alarme standen Tag für Tag im Lagezimmer und im Morgenbericht: „rueckholung“, „antrag-erinnerungen“ und „lead_nachfass“ verschicken nichts.
+- **Ursache:** Es gab nichts zu verschicken. Die Nachfassmails der Leads ersetzt seit dem 31.12. der tägliche Prüfungsablauf, bei Privat ist kaum ein Antrag offen. Der Wächter zählte nur „0 verschickt“ und sah nicht, ob überhaupt etwas fällig war. Ein alter Alarm ging außerdem nur aus, wenn wieder etwas verschickt wurde.
+- **Fix:** Die Läufe nennen, wie viele Fälle fällig waren. Keine fällig heißt ruhig, fällig und nichts verschickt heißt weiter Alarm. Nach 24 ruhigen Stunden geht ein alter Alarm von selbst aus.
+- **Wo:** `server/lib/fiaon-crons.ts`, `server/lib/fiaon-antrag-erinnerung.ts`; zu sehen im Lagezimmer unter den Systemalarmen. An Auswahl und Versand der Mails ändert sich nichts.
+- **Abnahme:** `pruef-mara-topsales` mit zwei neuen Prüfpunkten, dazu sieben Proben an der Testdatenbank (ruhig, stumm, Alarm an, Alarm aus).
+
+## 02.01.2027 — E-699 (Teil 5): Die Leistungsseiten zeigen eigene Modelle statt Bilder aus einer KI
+- **Warum:** 64 Adressen (31 Leistungsseiten und die Übersicht, deutsch und englisch) trugen 74 Bilder und 43 Filme aus einer KI und mussten das dazusagen. Dazu kamen Serifen in rund 30 Größen, ein kleines Etikett über jeder Überschrift, Glaskarten und bis zu 5,4 MB am Telefon.
+- **Was:** 71 eigene Szenen: Was FIAON plant, steht als Modell auf einem dunklen Tisch, aus Gips, hellem Holz und einem Stück Blau, am Computer gebaut und beleuchtet. Staatshaus, Hafen, Dachstuhl, Werkstatt, Landkarten als Relief. Kein Bild stammt aus einer KI, der Hinweis entfällt. Jedes Motiv gibt es quer für den Rechner und hoch fürs Telefon, dort steht der Gegenstand oben und die Schrift darunter.
+- **Filme:** Die Kamera fährt langsam um das Modell. Der Film beginnt genau auf dem Standbild, nichts springt. Die ersten fünf sind dabei, die anderen folgen; bis dahin steht das Bild still (`shared/fiaon-felder/filme.ts`).
+- **Kleid:** dieselbe dünne Hausschrift, dieselben acht Größen und dieselben Knöpfe wie auf den übrigen Seiten. Abschnitte stehen offen an Haarlinien, eine Fläche trägt nur noch, was ein Gegenstand ist (Werkzeug, Bildkarte, Musterblatt). Überschriften ohne Etikett und ohne Schlusspunkt.
+- **Schneller:** Ein Bild wiegt im Schnitt 72 statt 209 KB. Die Seite für das Handwerk lädt am Telefon 485 KB (noch ohne Film) statt 5.367 KB. Die Serifenschrift (116 KB) und die zweite Inter-Datei (46 KB) lädt hier niemand mehr, auch nicht für den Vorab-Text vom Server.
+- **Gleich geblieben:** alle Seitentexte, Adressen, Titel, Werkzeuge und Musterblätter. Neu sind nur die Bildbeschreibungen, der Satz über die Bilder auf „Über uns“ und das Bildband der Bankmappe. Das Porträt des Gründers trägt weiter seinen Hinweis.
+- **Wo:** `components/felder/` (`welt.tsx`, `Held.tsx`, `Abschnitte.tsx`, `FeldSeite.tsx`, `Uebersicht.tsx`, `Rahmen.tsx`), neu `styles/felder-haus.css`, `shared/fiaon-felder/filme.ts`, `scripts/felder-filme.ts`; Bilder in `client/public/felder/`.
+- **Abnahme:** alle 32 Seiten am Rechner und am Telefon angesehen, dazu Menü, alle Werkzeuge und vier englische Seiten; kein Querlauf, keine Meldung in der Konsole. Prüfstände Felder DE/EN, Schriften, Vorladen, Startbühne, ältere iPhones, Global-Seiten DE/EN und Wortwand grün.
+- **Berichtigung zu „Teil 3, Tempo“:** Dort steht „Florida 5,7 → 3,6 s“; örtlich gemessen waren 4,1 s.
+
 ## 02.01.2027 — E-698 (Eilig): Das Ja zu WhatsApp kommt wieder an, `/business/start` sagt wieder die alten Sätze
 - **Ausfall 1:** Wer im Erstgespräch-Formular auf Absenden drückte, erlaubte uns WhatsApp, aber der Server speicherte dieses Ja nicht mehr. Seit dem 01.01. abends, ohne Meldung.
 - **Ursache 1:** Der Server merkt das Ja nur, wenn der mitgeschickte Satz Zeichen für Zeichen stimmt. Seit E-699 setzt die Seite vor den Gedankenstrich ein festes Leerzeichen. Für das Auge gleich, für den Vergleich fremd.

@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Englische Website, Domain, E-Mail, US-Mobilnummer und Telefonassistenz für Ihre US-Gesellschaft: gestaltet, eingerichtet und mit allen Zugängen übergeben.",
   },
   held: {
-    form: "weit", bild: "laden", film: "laden", lage: "62% 55%", lageHandy: "88% 55%", alt: "Erleuchtetes Ladenfenster mit Keramik und Holzwaren in einer stillen Straße nach dem Regen.",
+    form: "weit", bild: "laden", film: "laden", alt: "Modell eines kleinen Ladens am Abend, die Schaufenster leuchten.",
     h1: "Ihr Auftritt", h1b: "für Kunden in den USA.",
     lead: "Eine englische Website, eine US-Nummer, E-Mail unter eigener Domain und jemand, der abnimmt. Wir gestalten den Auftritt Ihrer Gesellschaft und richten alles ein.",
     werkzeug: { titel: "Auftritt zusammenstellen", zeile: "Mit Vorschau unter Ihrem Namen" },
@@ -58,7 +58,7 @@ const s: FeldSeite = {
         { titel: "Veröffentlichung", zeit: "Am Tag des Starts", text: "Sie sehen alles noch einmal durch, dann geht die Seite online. Zugänge und Verlängerungstermine liegen danach in Ihrer Akte.", bild: "eckladen" },
       ],
     },
-    { art: "bildband", bild: "empfang", film: "empfang", alt: "Empfangstresen aus dunklem Stein mit Telefon, hinter den Fenstern eine Stadt bei Nacht.", satz: "In Florida ist es drei Uhr nachmittags. Bei Ihnen neun Uhr abends.", zeile: "Der größere Teil des amerikanischen Arbeitstags liegt nach Ihrem Feierabend. Dafür gibt es die Telefonassistenz." },
+    { art: "bildband", bild: "empfang", film: "empfang", alt: "Modell eines leeren Empfangs am Abend, das Telefon steht auf dem Tresen.", satz: "In Florida ist es drei Uhr nachmittags. Bei Ihnen neun Uhr abends.", zeile: "Der größere Teil des amerikanischen Arbeitstags liegt nach Ihrem Feierabend. Dafür gibt es die Telefonassistenz." },
     {
       art: "vergleich", ton: "papier", h2: "Wer für Sie ans Telefon geht.", lead: "Die Mobilnummer brauchen Sie für Codes und Konten. Für Anrufer kommt eine der beiden Assistenzen hinzu.",
       kopf: ["", "US-Mobilnummer", "Digitale Assistenz", "Persönliche Assistenz"],

@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "How we work at FIAON Global: five steps from the initial call to handover, one point of contact and a fee set out in the contract before work begins.",
   },
   held: {
-    form: "mitte", bild: "treppe", film: "treppe", alt: "View from below into a curved stone staircase turning towards a round skylight.", lage: "50% 50%",
+    form: "mitte", bild: "treppe", film: "treppe", alt: "Staircase in the dark with a bright door at the top.",
     h1: "Five steps,", h1b: "one pair of hands.",
     lead: "Every engagement with us follows the same sequence. Before each step you know what happens, whose move it is and what will be on your desk at the end.",
     werkzeug: { titel: "Walk through an engagement", zeile: "Five steps for your project" },
@@ -50,7 +50,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "papier", auge: "The division of work", h2: "Who is in charge of what.", partner: "Lawyers, tax advisers, US accountants",
       aufgaben: [["Set the goal", "sie"], ["Put brief and result in writing", "fiaon"], ["Provide the documents", "sie"], ["Keep the deadlines and send reminders", "fiaon"], ["Draw up reports, plans and applications", "fiaon"], ["Answer legal questions", "partner", "Lawyers"], ["Assess the tax consequences", "partner", "Tax advisers, US accountants"], ["Decide and sign", "sie"], ["Hand over the files and explain them", "fiaon"]],
     },
-    { art: "bildband", bild: "zahnrad", film: "zahnrad", lage: "70% 50%", alt: "A large steel gear in a dark hall, light running over its teeth.", satz: "After the handover, it keeps running without us.", zeile: "That is why every file is yours at the end." },
+    { art: "bildband", bild: "zahnrad", film: "zahnrad", alt: "Two cogwheels interlocking, the smaller one in blue.", satz: "After the handover, it keeps running without us.", zeile: "That is why every file is yours at the end." },
     {
       art: "fragen", ton: "tiefe", h2: "Questions about the process.",
       fragen: [

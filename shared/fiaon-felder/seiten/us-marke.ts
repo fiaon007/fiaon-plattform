@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Name und Logo beim US-Markenamt USPTO anmelden: Klassen bestimmen, Amtsgebühr berechnen, Anmeldung über einen Partner-Anwalt mit US-Zulassung.",
   },
   held: {
-    form: "mitte", bild: "praegung", film: "praegung", alt: "Prägestempel aus Stahl drückt ein rundes Zeichen in dunkles Papier.", lage: "50% 45%", lageHandy: "16% 45%",
+    form: "weit", bild: "praegung", film: "praegung", alt: "Eine Presse prägt ein rundes Zeichen in blaues Papier.",
     h1: "Ihr Name,", h1b: "auch in Amerika geschützt.",
     lead: "Wir bestimmen mit Ihnen Zeichen und Klassen und stellen die Unterlagen zusammen. Beim US-Markenamt (USPTO) reicht ein Partner-Anwalt mit US-Zulassung die Anmeldung ein.",
     werkzeug: { titel: "Klassen bestimmen", zeile: "Mit Amtsgebühr je Klasse" },
@@ -48,7 +48,7 @@ const s: FeldSeite = {
         { titel: "Kalender der Marke", text: "Eine Marke bleibt, solange sie benutzt und verlängert wird. Die Termine liegen Jahre auseinander.", blatt: { titel: "Erhalt der Eintragung", unter: "Beispiel: eingetragen im November 2027", teile: [{ t: "tabelle", kopf: ["Zeitraum", "Erklärung", "je Klasse"], z: [["2032 bis 2033", "Benutzung", "325 US-$"], ["2036 bis 2037", "Benutzung und Verlängerung", "650 US-$"], ["alle zehn Jahre", "Benutzung und Verlängerung", "650 US-$"]] }, { t: "stempel", s: "Vorgemerkt" }] } },
       ],
     },
-    { art: "bildband", bild: "hafen", film: "hafen", alt: "Containerhafen aus der Luft, ein Schiff liegt an der Pier.", satz: "Auch der Zoll achtet auf Ihre Marke.", zeile: "Eine eingetragene Marke lässt sich bei der US-Zollbehörde CBP hinterlegen. Die Behörde kann Fälschungen dann an der Grenze anhalten." },
+    { art: "bildband", bild: "hafen", film: "hafen", alt: "Modell eines Containerhafens, ein Frachtschiff liegt unter zwei Kränen.", satz: "Auch der Zoll achtet auf Ihre Marke.", zeile: "Eine eingetragene Marke lässt sich bei der US-Zollbehörde CBP hinterlegen. Die Behörde kann Fälschungen dann an der Grenze anhalten." },
     {
       art: "vergleich", ton: "papier", h2: "Firma, Domain, Marke.", lead: "Drei Einträge, die sich leicht verwechseln lassen. Jeder schützt etwas anderes.", betont: 3,
       kopf: ["", "Firmenname", "Domain", "Eingetragene Marke"],

@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Documents for investors, all of a piece: pitch deck, financial model and data room. With the questions that follow the third slide, and the answers.",
   },
   held: {
-    form: "weit", bild: "saal", film: "saal", alt: "Empty boardroom with a long table and a lit screen, the city at dusk beyond.", lage: "84% 55%", lageHandy: "50% 55%",
+    form: "weit", bild: "saal", film: "saal", alt: "Model of a boardroom with a long table in front of a window wall.",
     h1: "Documents that", h1b: "withstand questioning.",
     lead: "A presentation, a financial model and a data room that tell the same story. We write them and work through the figures with you until every number has a source and every slide answers a question.",
     werkzeug: { titel: "View the slides", zeile: "Eight slides, before and after" },
@@ -71,7 +71,7 @@ const s: FeldSeite = {
         ["Form", "Business plan with appendices", "Presentation, model, data room"],
       ],
     },
-    { art: "bildband", bild: "tisch", film: "tisch", lage: "68% 50%", alt: "A sheet of paper and a pen on a dark table, nobody else in the room.", satz: "Your presentation is also read without you.", zeile: "That is why there are two versions: one to deliver in person, one to send." },
+    { art: "bildband", bild: "tisch", film: "tisch", alt: "A blank sheet of paper with a blue pen lying on it.", satz: "Your presentation is also read without you.", zeile: "That is why there are two versions: one to deliver in person, one to send." },
     {
       art: "rollen", ton: "tiefe", h2: "We write, your lawyer negotiates.", partner: "Your lawyer",
       aufgaben: [["Disclose the business, the goal and the figures to date", "sie"], ["Put statements and evidence in order", "fiaon"], ["Build the financial model with its assumptions", "fiaon"], ["Write the presentation in two versions", "fiaon"], ["Structure the data room and name the gaps", "fiaon"], ["Calculate the cap table before and after the round", "fiaon"], ["Prepare follow-up questions and rehearse the presentation", "fiaon"], ["Draft and negotiate the investment agreement", "partner"], ["Review rights and articles of association", "partner"], ["Approach and select investors", "sie"]],

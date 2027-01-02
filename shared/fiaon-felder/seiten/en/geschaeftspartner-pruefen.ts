@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Business partner checks before you pay, deliver or sign: registers, owners, figures, sanctions lists. A written report with a traffic light.",
   },
   held: {
-    form: "akte", bild: "etage", film: "etage", alt: "High-rise at night, only one floor lit.", lage: "60% 50%",
+    form: "akte", bild: "etage", film: "etage", alt: "Model of a high-rise at night with a single floor lit.",
     h1: "Know who you are", h1b: "signing with.",
     lead: "We check your counterparty before money moves: registers, owners, figures, sanctions lists, history. You receive a report with a traffic light and clear conditions for the contract.",
     werkzeug: { titel: "Find the scope of the check", zeile: "Four details about your transaction" },

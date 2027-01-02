@@ -33,7 +33,7 @@ export default function NotFound() {
       : [{ href: "/business/start", label: "Prüfung starten" }, { href: `${start}#gespraech`, label: "Erstgespräch vereinbaren" }, { href: "/business/fragen", label: "Fragen und Antworten" }];
     return (
       <Dunkel seite="business" titel={en ? "Page not found — FIAON Global" : "Seite nicht gefunden — FIAON Global"} beschreibung={en ? "This page does not exist." : "Diese Seite existiert nicht."} sprache={en ? "en" : "de"}>
-        <div className="rt">
+        <div className="rt rt-leer">
           <div className="rt-rahmen">
             <div className="rt-kopf">
               <h1>{en ? "This page does not exist" : "Diese Seite existiert nicht"}</h1>

@@ -10,7 +10,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { seoSprachpaar } from "./fiaon-seo-browser/schwester";
 import { GLOBAL_EN_PFADE } from "./fiaon-global-pfade";
-import { feldAusPfad } from "./fiaon-felder/pfade";
 
 const GLOBAL = new Set<string>([...Object.keys(GLOBAL_EN_PFADE), ...Object.values(GLOBAL_EN_PFADE)]);
 /** Öffentliche Seiten, die in keiner der beiden Adresslisten stehen. */
@@ -26,11 +25,11 @@ export function istOeffentlich(pfad: string): boolean {
   return !INNEN.test(p) && (WEITERE.test(p) || GLOBAL.has(p) || !!seoSprachpaar(p));
 }
 
-/** Öffentliche Seiten, deren Seitenkörper in „Inter“ steht: /start (bleibt, wie sie ist). Die Leistungsseiten prüft feldAusPfad. */
+/** Öffentliche Seiten, deren Seitenkörper in „Inter“ steht: /start (bleibt, wie sie ist). Seit dem 02.01.2027 tragen auch die Leistungsseiten die Hausschrift. */
 const ANDERE_SCHRIFT = /^\/(start|karte-sichern)$/;
 
 /**
  * Trägt die ganze Seite „FIAON Inter“? Dann steht „fi-haus“ an <html> (Server: fiaon-seiten-seo.ts, Browser: App.tsx), und auch der
  * Seitenkörper nutzt diese Schrift (styles/schriften.css). Sonst holte der Browser für seine unsichtbare Grundzeile „Inter“ dazu (46 KB).
  */
-export const hausSchrift = (pfad: string): boolean => istOeffentlich(pfad) && !ANDERE_SCHRIFT.test(norm(pfad)) && !feldAusPfad(pfad);
+export const hausSchrift = (pfad: string): boolean => istOeffentlich(pfad) && !ANDERE_SCHRIFT.test(norm(pfad));

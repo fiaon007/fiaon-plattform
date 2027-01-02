@@ -11,7 +11,7 @@ const s: FeldSeite = {
   },
   handlung: "angebot",
   held: {
-    form: "weit", bild: "staatshaus", film: "staatshaus", alt: "Historisches Regierungsgebäude eines US-Bundesstaats aus rotem Backstein bei Sonnenaufgang, auf dem weißen Turm weht die Flagge.", lage: "60% 40%", lageHandy: "86% 40%",
+    form: "weit", bild: "staatshaus", film: "staatshaus", alt: "Modell eines US-Regierungsgebäudes mit Säulen und blauer Kuppel.",
     h1: "Ihre Firma", h1b: "in den USA gründen.",
     lead: "Eine Firma in den USA gründen Sie ohne Reise und ohne Wohnsitz. Sie wählen Bundesstaat und Namen; wir melden Ihre LLC an, holen jede Unterlage ein und beantragen die Steuernummern.",
     werkzeug: { titel: "Bundesstaat bestimmen", zeile: "Drei Staaten, Vor- und Nachteile" },
@@ -79,7 +79,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "tiefe", h2: "Vier Aufgaben für Sie. Den Rest organisieren wir.", partner: "Partner-Anwalt, US-Steuerberater",
       aufgaben: [["Bundesstaat und Namen wählen", "sie"], ["Reisepass hochladen", "sie"], ["Namen im Register nachsehen", "fiaon"], ["Gesellschaft anmelden, Staatsgebühr tragen", "fiaon"], ["Operating Agreement vorlegen", "fiaon"], ["Registered Agent, Adresse und Telefon einrichten", "fiaon"], ["Form SS-4 für die EIN einreichen", "fiaon"], ["Antrag für das Geschäftskonto vorbereiten", "fiaon"], ["Unterlagen und Kontoantrag unterzeichnen", "sie"], ["Rechtsfragen zur Gründung klären", "partner", "Partner-Anwalt"], ["Erste jährliche US-Meldung abgeben", "partner", "US-Steuerberater"], ["Gesellschaft dem Finanzamt melden, mit Ihrem Steuerberater", "sie"], ["Fristen des ersten Jahres überwachen", "fiaon"]],
     },
-    { art: "bildband", bild: "florida", film: "florida", alt: "Skyline einer Küstenstadt in Florida in der Dämmerung, Palmen am Ufer.", satz: "Das Geschäftskonto läuft auf Ihre Gesellschaft.", zeile: "Wir bereiten den Antrag vor, Sie stellen ihn. FIAON erhält keine Vollmacht über das Konto und erwirbt keine Anteile." },
+    { art: "bildband", bild: "florida", film: "florida", alt: "Reliefkarte mit Florida, der Bundesstaat ist blau hervorgehoben.", satz: "Das Geschäftskonto läuft auf Ihre Gesellschaft.", zeile: "Wir bereiten den Antrag vor, Sie stellen ihn. FIAON erhält keine Vollmacht über das Konto und erwirbt keine Anteile." },
     {
       art: "fakten", ton: "nacht", h2: "Amtliche Zahlen zur Einordnung.",
       punkte: [

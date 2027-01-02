@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Ltd, OÜ, Schweizer GmbH oder eine Gesellschaft in den Emiraten: Einlage, Anwesenheit und Fristen im Vergleich, Gründung mit Partnern vor Ort.",
   },
   held: {
-    form: "geteilt", bild: "london", alt: "Die Hochhäuser der Londoner City im Abendlicht über den Dächern der Altstadt.",
+    form: "geteilt", bild: "london", alt: "Stadtmodell von London mit der Themse und einem blauen Turm.",
     bilder: [{ bild: "london", name: "Großbritannien", zeile: "Limited" }, { bild: "tallinn", name: "Estland", zeile: "OÜ" }, { bild: "zuerich", name: "Schweiz", zeile: "GmbH" }, { bild: "dubai", name: "Emirate", zeile: "Free Zone oder Mainland" }],
     h1: "Das Land folgt", h1b: "dem Geschäft.",
     lead: "Nicht jedes Vorhaben gehört in die USA. Wir klären mit Ihnen, welcher Standort passt, und führen die Gründung mit Partnern vor Ort durch.",
@@ -58,7 +58,7 @@ const s: FeldSeite = {
         { titel: "Betrieb", text: "Unterlagen für das Konto vorbereiten, Steuernummern beantragen lassen, Fristen eintragen. Wir bleiben Ihr Ansprechpartner für alle Länder." },
       ],
     },
-    { art: "bildband", bild: "pass", film: "pass", alt: "Passstraße in den Alpen, die Sonne liegt nur noch auf den Gipfeln.", satz: "In der Schweiz braucht Ihre Firma jemanden vor Ort.", zeile: "Mindestens eine vertretungsberechtigte Person muss dort wohnen. Deshalb beginnt die Gründung mit der Frage, wer diese Aufgabe übernimmt." },
+    { art: "bildband", bild: "pass", film: "pass", alt: "Gebirgsmodell, eine blaue Straße windet sich über den Pass.", satz: "In der Schweiz braucht Ihre Firma jemanden vor Ort.", zeile: "Mindestens eine vertretungsberechtigte Person muss dort wohnen. Deshalb beginnt die Gründung mit der Frage, wer diese Aufgabe übernimmt." },
     {
       art: "fakten", ton: "tiefe", h2: "Was Register und Finanzämter verlangen.",
       punkte: [

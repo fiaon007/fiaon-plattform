@@ -3,16 +3,16 @@
 import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Abschnitt, Wer } from "@shared/fiaon-felder/typen";
 import { Blatt } from "./Blatt";
-import { Saetze, Szene, Pfeil, Zaehl, mass, ruhig, useBild, useDa, useMitte, useWelt, useWorte } from "./welt";
+import { Saetze, Szene, Pfeil, Zaehl, mass, ruhig, titel, useBild, useDa, useMitte, useWelt, useWorte } from "./welt";
 import { werkzeugVon } from "./werkzeuge";
 
 type A<K extends Abschnitt["art"]> = Extract<Abschnitt, { art: K }>;
 const nr = (i: number) => ({ "--i": i } as CSSProperties);
 const Rahmen = ({ ton, art, id, children, klasse = "" }: { ton: string; art: string; id?: string; children: ReactNode; klasse?: string }) => <section className={`fl-ab a-${art} t-${ton} ${klasse}`} id={id} data-ton={ton}>{children}</section>;
-/** Kopf eines Abschnitts: Augenzeile, Überschrift, Vorspann — gleiten nacheinander ein. */
+/** Kopf eines Abschnitts: Überschrift und Vorspann. Das kleine Etikett darüber ist seit dem 02.01.2027 weg (E-699); seine Worte nennt weiter „Auf dieser Seite“. */
 function Kopf({ a, lead }: { a: Abschnitt & { h2: string }; lead?: string }) {
-  const da = useDa<HTMLDivElement>(); const wt = useWorte(); const auge = a.auge ?? wt.auge[a.art];
-  return <div className={lead ? "fl-kopf gleit" : "fl-kopf ohne gleit"} ref={da}>{auge && <p className="fl-auge">{auge}</p>}<h2><Saetze text={a.h2} /></h2>{lead && <p className="vor">{lead}</p>}</div>;
+  const da = useDa<HTMLDivElement>();
+  return <div className={lead ? "fl-kopf gleit" : "fl-kopf ohne gleit"} ref={da}><h2><Saetze text={titel(a.h2)} /></h2>{lead && <p className="vor">{lead}</p>}</div>;
 }
 
 function Satz({ a, id }: { a: A<"satz">; id?: string }) {
@@ -22,7 +22,7 @@ function Satz({ a, id }: { a: A<"satz">; id?: string }) {
 
 function Exponat({ a, id }: { a: A<"exponat">; id?: string }) {
   const [aktiv, ref] = useMitte(a.punkte.length); const b = useBild(); const wt = useWorte(); const n = a.punkte.length; const band = useRef<HTMLDivElement>(null);
-  const stil = a.bild ? { backgroundImage: `url(${b(a.bild)})` } as CSSProperties : undefined;
+  const stil = a.bild ? { backgroundImage: `url("${b(a.form === "tisch" ? a.bild : `${a.bild}-h`)}")` } as CSSProperties : undefined;
   if (a.form === "tisch") return (
     <Rahmen ton={a.ton} art="exponat" klasse="tisch" id={id}><Kopf a={a} lead={a.lead} />
       <div className="ex-band" ref={band} style={stil}>{a.punkte.map((p, i) => <figure key={p.titel} style={{ "--d": `${((i * 37) % 5) - 2}`, "--i": i } as CSSProperties}><Blatt d={p.blatt} nr={i + 1} von={n} /><figcaption><b>{p.titel}</b><span>{p.text}</span></figcaption></figure>)}</div>
@@ -52,17 +52,17 @@ function Lagen({ a, id }: { a: A<"lagen">; id?: string }) {
   const [offen, setOffen] = useState(0); const band = useRef<HTMLDivElement>(null); const da = useDa<HTMLDivElement>();
   if (a.form === "streifen") return (
     <Rahmen ton={a.ton} art="lagen" klasse="streifen" id={id}><Kopf a={a} lead={a.lead} />
-      <div className="lg-band" ref={band}>{a.punkte.map((p, i) => <article key={p.titel} style={nr(i)}>{p.bild && <Szene bild={p.bild} />}<div><h3>{p.titel}</h3><p>{p.text}</p></div></article>)}</div><Blaettern band={band} />
+      <div className="lg-band" ref={band}>{a.punkte.map((p, i) => <article key={p.titel} style={nr(i)}>{p.bild && <Szene bild={p.bild} hoch breite="(max-width: 900px) 84vw, 29vw" />}<div><h3>{titel(p.titel)}</h3><p>{p.text}</p></div></article>)}</div><Blaettern band={band} />
     </Rahmen>
   );
   if (a.form === "paar") return (
-    <Rahmen ton={a.ton} art="lagen" klasse="paar" id={id}><Kopf a={a} lead={a.lead} /><div className="lg-paar gleit" ref={da}>{a.punkte.map((p) => <div key={p.titel} data-zl=""><h3>{p.titel}</h3><p>{p.text}</p></div>)}</div></Rahmen>
+    <Rahmen ton={a.ton} art="lagen" klasse="paar" id={id}><Kopf a={a} lead={a.lead} /><div className="lg-paar gleit" ref={da}>{a.punkte.map((p) => <div key={p.titel}><h3>{titel(p.titel)}</h3><p>{p.text}</p></div>)}</div></Rahmen>
   );
   return (
     <Rahmen ton={a.ton} art="lagen" klasse="zeilen" id={id}><Kopf a={a} lead={a.lead} />
       <div className="lg-zeilen gleit" ref={da}>{a.punkte.map((p, i) => (
         <button type="button" key={p.titel} className={i === offen ? "auf" : ""} aria-expanded={i === offen} onClick={() => setOffen(i)} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOffen(i); }}>
-          {p.bild && <Szene bild={p.bild} />}<span className="titel">{p.titel}</span><span className="mehr"><span>{p.text}</span></span>
+          {p.bild && <Szene bild={p.bild} breite="(max-width: 900px) 100vw, 60vw" />}<span className="titel">{titel(p.titel)}</span><span className="mehr"><span>{p.text}</span></span>
         </button>
       ))}</div>
     </Rahmen>
@@ -83,7 +83,7 @@ function Weg({ a, id }: { a: A<"weg">; id?: string }) {
   const [aktiv, ref] = useMitte(a.schritte.length); const da = useDa<HTMLOListElement>("0px 0px -18% 0px"); const wt = useWorte(); const n = a.schritte.length;
   if (a.form === "klebend") return (
     <Rahmen ton={a.ton} art="weg" klasse="klebend" id={id}>
-      <div className="wg-halt">{a.schritte.map((s, i) => { const bild = s.bild ?? a.bild; return bild && (i === 0 || s.bild) ? <Szene key={i} bild={bild} klasse={(a.schritte.slice(0, aktiv + 1).reduce((v, x, j) => (j === 0 || x.bild ? j : v), 0)) === i ? "an" : ""} /> : null; })}
+      <div className="wg-halt">{a.schritte.map((s, i) => { const bild = s.bild ?? a.bild; return bild && (i === 0 || s.bild) ? <Szene key={i} bild={bild} hoch breite="(max-width: 900px) 100vw, 50vw" klasse={(a.schritte.slice(0, aktiv + 1).reduce((v, x, j) => (j === 0 || x.bild ? j : v), 0)) === i ? "an" : ""} /> : null; })}
         <div className="wg-nr" aria-hidden="true"><span key={aktiv}>{aktiv + 1}</span><em>{`${wt.schritt} ${aktiv + 1} ${wt.von} ${n}`}</em><i>{a.schritte.map((s, i) => <u key={s.titel} className={i === aktiv ? "an" : i < aktiv ? "war" : ""} />)}</i></div></div>
       <div className="wg-lauf"><Kopf a={a} lead={a.lead} /><ol>{a.schritte.map((s, i) => <li key={s.titel} ref={ref(i)} className={i === aktiv ? "an" : ""}><span className="zeit">{s.zeit ?? `${wt.schritt} ${i + 1}`}</span><h3>{s.titel}</h3><p>{s.text}</p></li>)}</ol></div>
     </Rahmen>
@@ -126,7 +126,7 @@ function Beispiel({ a, id }: { a: A<"beispiel">; id?: string }) {
 }
 function Bildband({ a }: { a: A<"bildband"> }) {
   const da = useDa<HTMLDivElement>("0px 0px -22% 0px");
-  return <section className="fl-ab a-bildband" data-ton="nacht"><div className="band-bild"><Szene bild={a.bild} film={a.film} alt={a.alt} lage={a.lage} /></div><div className="gleit" ref={da}><p className="gross"><Saetze text={a.satz} /></p>{a.zeile && <p>{a.zeile}</p>}</div></section>;
+  return <section className="fl-ab a-bildband" data-ton="nacht"><div className="band-bild"><Szene bild={a.bild} film={a.film} alt={a.alt} lage={a.lage} lageHandy={a.lageHandy} /></div><div className="gleit" ref={da}><p className="gross"><Saetze text={a.satz} /></p>{a.zeile && <p>{a.zeile}</p>}</div></section>;
 }
 function Fakten({ a, id }: { a: A<"fakten">; id?: string }) {
   const da = useDa<HTMLUListElement>();
@@ -134,18 +134,18 @@ function Fakten({ a, id }: { a: A<"fakten">; id?: string }) {
   const wert = (w: string) => (/\d/.test(w) && w.length < 11 ? w.replace(/ /g, "\u00a0") : w); const m = mass(a.punkte.map((p) => wert(p.wert)));
   return <Rahmen ton={a.ton} art="fakten" id={id}><Kopf a={a} /><ul className={a.punkte.length > 3 ? "gleit vier" : "gleit"} ref={da}>{a.punkte.map((p) => {
     const w = wert(p.wert); const e = p.quelle.lastIndexOf(" ") + 1; // das letzte Wort der Quelle bleibt beim Pfeil, damit er nie allein in der nächsten Zeile steht
-    return <li key={p.label} data-zl=""><b className="fl-mass"><span className="fl-eng" style={m}><Zaehl wert={w} /></span></b><span>{p.label}</span><a href={p.url} target="_blank" rel="noopener">{p.quelle.slice(0, e)}<span className="fa-ende">{p.quelle.slice(e)}<Pfeil /></span></a></li>;
+    return <li key={p.label}><b className="fl-mass"><span className="fl-eng" style={m}><Zaehl wert={w} /></span></b><span>{p.label}</span><a href={p.url} target="_blank" rel="noopener">{p.quelle.slice(0, e)}<span className="fa-ende">{p.quelle.slice(e)}<Pfeil /></span></a></li>;
   })}</ul></Rahmen>;
 }
 function Text({ a, id }: { a: A<"text">; id?: string }) {
   const da = useDa<HTMLDivElement>();
-  return <Rahmen ton={a.ton} art="text" id={id}><Kopf a={a} /><div className="tx gleit" ref={da}><div>{a.absaetze.map((t) => <p key={t}>{t}</p>)}{a.mehr && <p className="tx-mehr"><a href={a.mehr.ziel}>{a.mehr.text}</a></p>}</div>{a.seite && <aside data-zl=""><h3>{a.seite.titel}</h3><ul>{a.seite.punkte.map((p) => <li key={p}>{p}</li>)}</ul></aside>}</div></Rahmen>;
+  return <Rahmen ton={a.ton} art="text" id={id}><Kopf a={a} /><div className="tx gleit" ref={da}><div>{a.absaetze.map((t) => <p key={t}>{t}</p>)}{a.mehr && <p className="tx-mehr"><a href={a.mehr.ziel}>{a.mehr.text}</a></p>}</div>{a.seite && <aside><h3>{a.seite.titel}</h3><ul>{a.seite.punkte.map((p) => <li key={p}>{p}</li>)}</ul></aside>}</div></Rahmen>;
 }
 function Umfang({ a, id }: { a: A<"umfang">; id?: string }) {
-  const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>(); const wt = useWorte(); const auge = a.auge ?? wt.auge.umfang;
+  const da = useDa<HTMLDivElement>(); const da2 = useDa<HTMLDivElement>(); const wt = useWorte();
   return (
     <Rahmen ton="papier" art="umfang" id={id ?? "umfang"}>
-      <div className="ho"><div className="ho-links gleit" ref={da}>{auge && <p className="fl-auge">{auge}</p>}<h2><Saetze text={a.h2} /></h2><p className="ho-satz">{a.text}</p></div>
+      <div className="ho"><div className="ho-links gleit" ref={da}><h2><Saetze text={titel(a.h2)} /></h2><p className="ho-satz">{a.text}</p></div>
         <div className="ho-rechts gleit" ref={da2}>{a.stufen && (a.stufenArt === "wahl"
           ? <ul className="ho-stufen wahl">{a.stufen.map((s, i) => <li key={s.name} style={nr(i)}><b>{s.name}</b><span>{s.text}</span></li>)}</ul>
           : <ol className="ho-stufen">{a.stufen.map((s, i) => <li key={s.name} style={nr(i)}><b>{s.name}</b><span>{s.text}</span></li>)}</ol>)}
@@ -155,7 +155,7 @@ function Umfang({ a, id }: { a: A<"umfang">; id?: string }) {
 }
 function Grenzen({ a, id }: { a: A<"grenzen">; id?: string }) {
   const da = useDa<HTMLUListElement>();
-  return <Rahmen ton={a.ton} art="grenzen" id={id}><Kopf a={a} /><ul className="gleit" ref={da}>{a.punkte.map((p) => <li key={p.titel} data-zl=""><h3>{p.titel}</h3><p>{p.text}</p></li>)}</ul></Rahmen>;
+  return <Rahmen ton={a.ton} art="grenzen" id={id}><Kopf a={a} /><ul className="gleit" ref={da}>{a.punkte.map((p) => <li key={p.titel}><h3>{titel(p.titel)}</h3><p>{p.text}</p></li>)}</ul></Rahmen>;
 }
 function Fragen({ a, id }: { a: A<"fragen">; id?: string }) {
   const da = useDa<HTMLDivElement>();

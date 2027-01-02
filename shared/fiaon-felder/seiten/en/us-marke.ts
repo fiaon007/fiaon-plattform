@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Register a US trade mark: name and logo filed with the USPTO, classes determined, official fee calculated, through a US-licensed partner attorney.",
   },
   held: {
-    form: "mitte", bild: "praegung", film: "praegung", alt: "A steel embossing stamp presses a round mark into dark paper.", lage: "50% 45%", lageHandy: "16% 45%",
+    form: "weit", bild: "praegung", film: "praegung", alt: "A press embosses a round mark into blue paper.",
     h1: "Your name,", h1b: "protected in America too.",
     lead: "Together with you, we determine the mark and the classes and compile the documents. A US-licensed partner attorney files the application with the US trade mark office (USPTO).",
     werkzeug: { titel: "Determine the classes", zeile: "With the official fee per class" },
@@ -48,7 +48,7 @@ const s: FeldSeite = {
         { titel: "The trade mark’s calendar", text: "A trade mark lasts as long as it is used and renewed. The dates lie years apart.", blatt: { titel: "Maintaining the registration", unter: "Example: registered in November 2027", teile: [{ t: "tabelle", kopf: ["Period", "Declaration", "Per class"], z: [["2032 to 2033", "Use", "US$325"], ["2036 to 2037", "Use and renewal", "US$650"], ["Every ten years", "Use and renewal", "US$650"]] }, { t: "stempel", s: "Noted" }] } },
       ],
     },
-    { art: "bildband", bild: "hafen", film: "hafen", alt: "Container port from the air, a ship lying at the pier.", satz: "Customs looks out for your trade mark too.", zeile: "A registered trade mark can be recorded with the US customs authority, CBP. The authority can then stop counterfeits at the border." },
+    { art: "bildband", bild: "hafen", film: "hafen", alt: "Model of a container port, a cargo ship lying beneath two cranes.", satz: "Customs looks out for your trade mark too.", zeile: "A registered trade mark can be recorded with the US customs authority, CBP. The authority can then stop counterfeits at the border." },
     {
       art: "vergleich", ton: "papier", h2: "Company name, domain, trade mark.", lead: "Three entries that are easily confused. Each protects something different.", betont: 3,
       kopf: ["", "Company name", "Domain", "Registered trade mark"],

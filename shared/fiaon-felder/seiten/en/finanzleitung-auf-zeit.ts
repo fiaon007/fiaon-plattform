@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Interim finance lead or advisory board: every month a clear view of figures, liquidity and decisions. Six months, with a handover to your office.",
   },
   held: {
-    form: "horizont", bild: "bruecke", film: "bruecke", alt: "A ship’s bridge at dusk, its displays lit, with the sea beyond.", lage: "50% 45%",
+    form: "horizont", bild: "bruecke", film: "bruecke", alt: "Model of a ship's bridge with wheel, consoles and a wide window front.",
     h1: "Someone who", h1b: "does the sums with you.",
     lead: "Once a month it is on the table: where things stand, what is coming and what needs deciding. For companies without a finance lead of their own.",
     werkzeug: { titel: "Liquidity cockpit", zeile: "Look thirteen weeks ahead" },
@@ -55,7 +55,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "How to tell which role is right", punkte: ["Nobody can state today what the bank balance will be in nine weeks: finance lead", "The forecast exists, but nobody challenges it: advisory board", "Your bank asks more questions than it used to: finance lead", "Several shareholders, differing opinions: advisory board"] },
     },
-    { art: "bildband", bild: "steg", film: "steg", alt: "Glazed walkway between a brick building and a new building in the evening.", satz: "Your office learns as we go, then carries on by itself.", zeile: "From the fourth month it helps produce the pack; in the sixth it produces it alone." },
+    { art: "bildband", bild: "steg", film: "steg", alt: "Model of an arched bridge spanning the water.", satz: "Your office learns as we go, then carries on by itself.", zeile: "From the fourth month it helps produce the pack; in the sixth it produces it alone." },
     {
       art: "fakten", ton: "tiefe", auge: "For managing directors", h2: "What German law expects of you.",
       punkte: [

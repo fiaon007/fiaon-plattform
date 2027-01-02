@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Standortbestimmung für Inhaber: Zahlen, Kunden, Führung, Abläufe und Risiken in acht Bereichen geprüft. Ein Bericht mit drei nächsten Schritten.",
   },
   held: {
-    form: "weit", bild: "theodolit", film: "theodolit", alt: "Vermessungsgerät auf einem Bergrücken vor einem Tal im Morgennebel.", lage: "20% 40%", lageHandy: "83% 40%",
+    form: "weit", bild: "theodolit", film: "theodolit", alt: "Vermessungsgerät auf einem Stativ aus Holz.",
     h1: "Wo steht Ihr", h1b: "Unternehmen?",
     lead: "Acht Bereiche, zwei Jahresabschlüsse, zwei Gespräche. Danach wissen Sie, was trägt, was bremst und welche drei Schritte als Nächstes zählen.",
     werkzeug: { titel: "Selbsttest beginnen", zeile: "Acht Fragen, ein Profil" },
@@ -49,7 +49,7 @@ const s: FeldSeite = {
       zahlen: [{ wert: "57", label: "Tage vergingen, bis Rechnungen bezahlt waren; vereinbart waren dreißig" }, { wert: "212.000 €", label: "lagen dadurch dauerhaft bei Kunden statt auf dem Konto" }, { wert: "3", label: "Maßnahmen im ersten Schritt: neue Zahlungsziele, Abschläge ab Baubeginn, wöchentliche Mahnliste" }],
       vermerk: "Rechenbeispiel mit erfundener Firma. Gebundenes Geld: 7.850 € Umsatz am Tag, siebenundzwanzig Tage Verzug.",
     },
-    { art: "bildband", bild: "saal", film: "saal", alt: "Langer Konferenztisch mit leeren Stühlen, dahinter die Stadt am Abend.", satz: "Jede Aussage hat einen Beleg.", zeile: "Im Bericht steht zu jedem Befund die Zahl oder das Dokument, aus dem er stammt." },
+    { art: "bildband", bild: "saal", film: "saal", alt: "Modell eines Sitzungssaals mit langem Tisch vor einer Fensterfront.", satz: "Jede Aussage hat einen Beleg.", zeile: "Im Bericht steht zu jedem Befund die Zahl oder das Dokument, aus dem er stammt." },
     {
       art: "rollen", ton: "tiefe", h2: "Was Sie beitragen und was wir übernehmen.", partner: "Ihr Steuerberater",
       aufgaben: [["Zwei Gespräche mit uns führen", "sie"], ["Vollmacht für Auskünfte erteilen", "sie"], ["Jahresabschlüsse und offene Posten bereitstellen", "partner"], ["Unterlagen ordnen und auswerten", "fiaon"], ["Kunden, Verträge und Risiken bewerten", "fiaon"], ["Liquidität für zwölf Monate rechnen", "fiaon"], ["Bericht schreiben und belegen", "fiaon"], ["Drei Schritte mit Terminen vorschlagen", "fiaon"], ["Reihenfolge festlegen", "sie"]],

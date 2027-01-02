@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Business cost review: energy, telephone, insurance, payment fees and software. We read your contracts and invoices and show where a change is possible.",
   },
   held: {
-    form: "spalte", bild: "belege", film: "belege", lage: "70% 50%", alt: "A tall stack of receipts in a tray on a dark desk, a pair of reading glasses beside it.",
+    form: "spalte", bild: "belege", film: "belege", alt: "Tall stack of receipts on a dark table, a pair of reading glasses beside it.",
     h1: "Costs that nobody", h1b: "looks at any more.",
     lead: "Electricity, telephone, insurance policies, card fees, software: much keeps running because it once ran. We read every invoice and set out for you what can stay and what cannot.",
     werkzeug: { titel: "Set your cost blocks", zeile: "See where we would begin" },
@@ -75,7 +75,7 @@ const s: FeldSeite = {
         ["Software and maintenance", "Licences, logins, inspection intervals", "Logins of former employees, equipment already sold", "You or your IT administrator"],
       ],
     },
-    { art: "bildband", bild: "leitungen", film: "leitungen", alt: "Valves and pipes in warm light.", lage: "30% 60%", satz: "Some valves are open only because nobody ever turned them off.", zeile: "That is why the review begins with the question of what a contract is still for today." },
+    { art: "bildband", bild: "leitungen", film: "leitungen", alt: "Copper pipes with gauges and a blue valve wheel.", satz: "Some valves are open only because nobody ever turned them off.", zeile: "That is why the review begins with the question of what a contract is still for today." },
     {
       art: "rollen", ton: "tiefe", h2: "Your effort: one box and one hour.", partner: "Licensed broker",
       aufgaben: [["Hand over the invoices of the last twelve months", "sie"], ["Match invoices to contracts", "fiaon"], ["Draw up the list of contracts with their terms", "fiaon"], ["Request comparison quotes for energy, telephone and card payments", "fiaon"], ["Look through the policies for gaps and duplicates", "partner"], ["Give reasons for the assessment of each contract", "fiaon"], ["Prepare the letters to the providers", "fiaon"], ["Say yes or no to each contract", "sie"], ["Enter the deadlines for the next twelve months", "fiaon"]],

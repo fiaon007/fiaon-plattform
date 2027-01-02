@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Strategie-Mandat für Inhaber: höchstens drei Vorhaben, zwölf Wochen, zwei Gespräche im Monat. Wir planen mit, halten nach und benennen, was offen ist.",
   },
   held: {
-    form: "weit", bild: "pass", film: "pass", alt: "Passstraße in Serpentinen, die sich im Abendlicht zum Bergsattel zieht.", lage: "50% 55%", lageHandy: "64% 55%",
+    form: "weit", bild: "pass", film: "pass", alt: "Gebirgsmodell, eine blaue Straße windet sich über den Pass.",
     h1: "Drei Vorhaben,", h1b: "zwölf Wochen.",
     lead: "Die Ideen liegen seit Monaten in der Schublade, der Alltag ist stärker. Im Strategie-Mandat wählen wir mit Ihnen aus, was zählt, und bleiben zwölf Wochen im festen Takt dabei.",
     werkzeug: { titel: "Plan zusammenstellen", zeile: "Aus Ihren Vorhaben und Stunden" },
@@ -66,7 +66,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "tiefe", h2: "Sie setzen um, wir halten den Takt.", partner: "Steuerberater, Anwalt",
       aufgaben: [["Alle offenen Ideen auf den Tisch legen", "sie"], ["Vorhaben nach Wirkung und Aufwand ordnen", "fiaon"], ["Drei Vorhaben auswählen", "sie"], ["Schritte, Stunden und Messwerte festlegen", "fiaon"], ["Zwei Gespräche im Monat vorbereiten und führen", "fiaon"], ["Monatliche Zahlen bereitstellen", "sie"], ["Aufgaben im Betrieb umsetzen", "sie"], ["Vorlagen, Berechnungen und Vergleiche ausarbeiten", "fiaon"], ["Steuerliche Folgen prüfen", "partner", "Steuerberater"], ["Rechtliche Folgen prüfen", "partner", "Anwalt"], ["Offenes nachhalten und benennen", "fiaon"], ["Bilanz ziehen und Übergabe aufschreiben", "fiaon"]],
     },
-    { art: "bildband", bild: "zettel", film: "zettel", alt: "Glaswand mit leeren Zetteln in geraden Reihen, vier davon hängen in einer eigenen Spalte.", satz: "Alle zwei Wochen fragen wir nach.", zeile: "Hinter jeder Aufgabe stehen im Plan ein Name und ein Datum." },
+    { art: "bildband", bild: "zettel", film: "zettel", alt: "Tafel mit Zetteln in geraden Reihen, vier davon sind blau.", satz: "Alle zwei Wochen fragen wir nach.", zeile: "Hinter jeder Aufgabe stehen im Plan ein Name und ein Datum." },
     {
       art: "umfang", h2: "Was im Mandat enthalten ist.",
       text: "Das Mandat endet nach zwölf Wochen von selbst. Eine Fortsetzung vereinbaren wir neu, wenn beide Seiten sie für sinnvoll halten.",

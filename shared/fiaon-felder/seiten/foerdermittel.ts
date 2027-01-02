@@ -8,7 +8,7 @@ const s: FeldSeite = {
     beschreibung: "Fördermittel in Deutschland: welche Programme zu Ihrem Vorhaben passen, wann der Antrag gestellt sein muss und welche Nachweise danach nötig sind.",
   },
   held: {
-    form: "spalte", bild: "halle", film: "halle", alt: "Helle, leere Fertigungshalle mit einer einzelnen neuen Maschine.", lage: "42% 50%",
+    form: "spalte", bild: "halle", film: "halle", alt: "Modell einer hellen Fertigungshalle, darin eine einzelne Maschine.",
     h1: "Erst der Antrag,", h1b: "dann der Auftrag.",
     lead: "Ein zu früh unterzeichneter Kaufvertrag kann den ganzen Zuschuss kosten. Wir prüfen, welche Programme zu Ihrem Vorhaben passen, und bringen die Schritte in die richtige Reihenfolge.",
     werkzeug: { titel: "Förder-Check", zeile: "Vorhaben, Bundesland, Größe, Stand" },
@@ -76,7 +76,7 @@ const s: FeldSeite = {
         ["Passt zu", "Investition, Energie, Standort", "Größeren Vorhaben, Übernahmen", "Eigener Entwicklung"],
       ],
     },
-    { art: "bildband", bild: "tisch", film: "tisch", lage: "68% 50%", alt: "Leeres Blatt und Stift auf einer dunklen Tischplatte, darüber wandert der Schatten eines Fensters.", satz: "Das Angebot ist da. Lassen Sie den Stift noch liegen.", zeile: "Den richtigen Tag für die Unterschrift nennt Ihr Zeitplan." },
+    { art: "bildband", bild: "tisch", film: "tisch", alt: "Ein leeres Blatt Papier, darauf liegt ein blauer Stift.", satz: "Das Angebot ist da. Lassen Sie den Stift noch liegen.", zeile: "Den richtigen Tag für die Unterschrift nennt Ihr Zeitplan." },
     {
       art: "beispiel", ton: "papier", h2: "Was bei einer Tischlerei zusammenkommt.", lead: "Eine neue Druckluftanlage und eine selbst entwickelte Verbindung für Schallschutztüren. Bei der Anlage muss der Bescheid vor dem Auftrag da sein, bei der Entwicklung nicht.",
       zahlen: [{ wert: "20.000 €", label: "Zuschuss für die Druckluft: 25 % von 80.000 € förderfähigen Kosten" }, { wert: "50.400 €", label: "Forschungszulage: 35 % von 144.000 €, also 120.000 € Personalkosten und pauschal 20 % Gemeinkosten" }, { wert: "70.400 €", label: "zusammen, bei Kosten von 200.000 €" }],

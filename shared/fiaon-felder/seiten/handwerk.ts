@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Volle Auftragsbücher und ein leeres Konto: Womit Handwerksbetriebe beginnen, mit Rechner für Abschläge, Bankmappe, Förderung, Nachfolge und Telefon.",
   },
   held: {
-    form: "weit", bild: "dachstuhl", film: "dachstuhl", alt: "Frischer Dachstuhl im Morgenlicht, auf einem Balken liegt eine Wasserwaage.", lage: "50% 45%", lageHandy: "36% 45%",
+    form: "weit", bild: "dachstuhl", film: "dachstuhl", alt: "Modell eines offenen Dachstuhls aus hellem Holz.",
     h1: "Volle Bücher,", h1b: "leeres Konto?",
     lead: "Material und Löhne sind bezahlt, nur der Kunde hat noch nicht überwiesen. Wer im Handwerk viel zu tun hat, streckt oft viel vor. Dort fangen wir an.",
     werkzeug: { titel: "Baustelle durchrechnen", zeile: "Was Sie Ihren Kunden vorstrecken" },
@@ -42,7 +42,7 @@ const s: FeldSeite = {
         { titel: "Es bleibt zu wenig hängen.", text: "Versicherungen, Leasing, Material, Entsorgung: Verträge, die lange keiner angesehen hat.", bild: "belege" },
       ],
     },
-    { art: "bildband", bild: "werkstatt", film: "werkstatt", alt: "Alte Werkstatt am Morgen, auf der Hobelbank liegt ein Schlüsselbund im Licht.", satz: "Einen guten Betrieb erkennt man daran, dass ihn jemand übernehmen will.", zeile: "Dafür müssen die Zahlen stimmen, lange bevor die Schlüssel wechseln." },
+    { art: "bildband", bild: "werkstatt", film: "werkstatt", alt: "Modell einer alten Werkstatt mit Werkbank vor hohen Fenstern.", satz: "Einen guten Betrieb erkennt man daran, dass ihn jemand übernehmen will.", zeile: "Dafür müssen die Zahlen stimmen, lange bevor die Schlüssel wechseln." },
     {
       art: "weg", ton: "papier", form: "linie", h2: "Ohne Papierkram auf der Baustelle.",
       schritte: [

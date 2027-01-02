@@ -9,7 +9,7 @@ const s: FeldSeite = {
     beschreibung: "KI für Anrufe, E-Mails, Belege und Angebote: Wir finden die wiederkehrende Arbeit in Ihrem Betrieb, richten die KI ein und regeln den Datenschutz.",
   },
   held: {
-    form: "mitte", bild: "empfang", film: "empfang", alt: "Ein leerer Empfang am Abend, das Telefon ist beleuchtet.", lage: "60% 50%", lageHandy: "66% 50%",
+    form: "weit", bild: "empfang", film: "empfang", alt: "Modell eines leeren Empfangs am Abend, das Telefon steht auf dem Tresen.",
     h1: "Das Telefon klingelt.", h1b: "Die KI nimmt ab.",
     lead: "Sie sagt, dass sie eine KI ist, versteht das Anliegen, trägt den Termin ein und holt einen Menschen, sobald einer gefragt ist. Wir richten das für Ihren Betrieb ein und halten es am Laufen.",
     werkzeug: { titel: "Stunden berechnen", zeile: "Dazu ein Gespräch zum Durchklicken" },
@@ -77,7 +77,7 @@ const s: FeldSeite = {
       absaetze: ["Wer mit einer KI spricht, muss es erfahren. Das verlangt Artikel 50 der europäischen KI-Verordnung, anwendbar seit dem 2. August 2026. Ihre KI sagt es deshalb im ersten Satz jedes Gesprächs.", "Wer Daten von Kunden durch einen Dienstleister verarbeiten lässt, braucht mit ihm einen Vertrag nach Artikel 28 der Datenschutz-Grundverordnung. Er liegt vor, bevor die erste Nummer umgeleitet wird.", "Und wer ein Gespräch aufzeichnet, braucht die Einwilligung des Anrufers. Ohne sie entsteht nur eine schriftliche Notiz, so wie sie auch Ihre Zentrale anlegen würde."],
       seite: { titel: "Vor dem ersten Anruf geklärt", punkte: ["Wer im Haus für den Datenschutz zuständig ist", "Wo die Daten verarbeitet werden", "Wann Notizen gelöscht werden", "Was Ihre Datenschutzhinweise ergänzen müssen", "Wie jeder Anrufer einen Menschen erreicht"] },
     },
-    { art: "bildband", bild: "etage", film: "etage", alt: "Hochhaus am Abend, in einem Stockwerk brennt Licht.", satz: "Der letzte Anruf des Tages kommt oft, wenn alle gegangen sind.", zeile: "Mit solchen Anrufen beginnt die Probe, denn heute nimmt sie niemand an." },
+    { art: "bildband", bild: "etage", film: "etage", alt: "Modell eines Hochhauses bei Nacht, eine einzige Etage ist hell.", satz: "Der letzte Anruf des Tages kommt oft, wenn alle gegangen sind.", zeile: "Mit solchen Anrufen beginnt die Probe, denn heute nimmt sie niemand an." },
     {
       art: "rollen", ton: "tiefe", h2: "Wer die KI anleitet.", partner: "Ihr Datenschutz",
       aufgaben: [["Typische Anfragen und Vorlagen zeigen", "sie"], ["Eine Woche mitzählen und auswerten", "fiaon"], ["Leitfaden schreiben", "fiaon"], ["Leitfaden freigeben", "sie"], ["Kalender, Telefon und Postfach anbinden", "fiaon"], ["Datenschutzblatt prüfen und freigeben", "partner"], ["Mit dem Team die Probe führen", "fiaon"], ["Ansprechpartner für Übergaben benennen", "sie"], ["Monatlich auswerten und nachstellen", "fiaon"]],

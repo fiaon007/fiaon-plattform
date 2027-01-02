@@ -835,9 +835,11 @@ export const VERKAUFSLAEUFE: Record<string, (e: any) => { versandt: Zahl; aus: b
   mara_aktion: (e) => ({ versandt: zahl0(e?.gesendet), aus: e?.grund === "aus" }),
   wa_zentrale_takt: (e) => ({ versandt: zahl0(e?.gesendet), aus: e?.grund === "aus" }),
   rueckholung: (e) => (Array.isArray(e)
-    ? { versandt: e.reduce((n: number, x: any) => n + (Number(x?.verschickt) || 0), 0), aus: e.length > 0 && e.every((x: any) => /abgeschaltet/.test(String(x?.grund ?? ""))) }
+    // 02.01.2027: „Nichts zu prüfen“ (kein Fall in keinem Segment) ist Ruhe, kein stummer Lauf. Vorher stand der Alarm Tag für Tag rot.
+    ? { versandt: e.reduce((n: number, x: any) => n + (Number(x?.verschickt) || 0), 0), aus: e.length > 0 && e.every((x: any) => /abgeschaltet/.test(String(x?.grund ?? "")) || !(Number(x?.geprueft) > 0)) }
     : { versandt: null, aus: false }),
-  "antrag-erinnerungen": (e) => ({ versandt: zahl0(e), aus: false }),
+  // 02.01.2027: Der Lauf nennt, wie viele Erinnerungen fällig waren. Keine fällig heißt ruhig, nicht stumm. (Zahl allein: alter Stand.)
+  "antrag-erinnerungen": (e) => (e && typeof e === "object" ? { versandt: zahl0(e.versandt), aus: !(Number(e.faellig) > 0) } : { versandt: zahl0(e), aus: false }),
   // Die Lead-Strecke läuft nur zu ihren Slots — dazwischen gibt der Takt null zurück (kein „versandt“, zählt nicht als gelaufen).
   "lead-nachfass-und-verteilung": (e) => ({ versandt: e && typeof e === "object" ? zahl0(e.sent) : null, aus: !!e?.skippedWindow && zahl0(e?.sent) === 0 }),
   mara_wa_nachfass: (e) => ({ versandt: zahl0(e?.gesendet), aus: !!e?.uebersprungen?.schalter_aus }),
@@ -895,13 +897,14 @@ export async function verkaufsLaeufeWachen(opts: { nichtSenden?: boolean } = {})
   const stumm: string[] = [];
   for (const name of Object.keys(VERKAUFSLAEUFE)) {
     const [z] = (await sqlPool`
-      SELECT COUNT(*)::int AS liefen,
+      SELECT COUNT(*) FILTER (WHERE meldung NOT LIKE '%"aus":true%')::int AS liefen,
+             COUNT(*) FILTER (WHERE meldung LIKE '%"aus":true%')::int AS ruhig,
              COALESCE(SUM((substring(meldung from '"versandt":([0-9]+)'))::int), 0)::int AS versandt,
-             MIN(begonnen) AS erster
+             MIN(begonnen) FILTER (WHERE meldung NOT LIKE '%"aus":true%') AS erster
         FROM fiaon_lauf_historie
        WHERE name = ${name} AND ergebnis = 'erfolg'
          AND begonnen > NOW() - make_interval(hours => ${VERKAUF_STUMM_STUNDEN})
-         AND meldung LIKE '%"versandt":%' AND meldung NOT LIKE '%"aus":true%'
+         AND meldung LIKE '%"versandt":%'
     `.catch(() => [])) as any[];
     const liefen = Number(z?.liefen || 0);
     const erster = z?.erster ? new Date(z.erster).getTime() : null;
@@ -910,6 +913,13 @@ export async function verkaufsLaeufeWachen(opts: { nichtSenden?: boolean } = {})
     if (liefen && Number(z?.versandt || 0) > 0 && !opts.nichtSenden) {
       const { alarmVorbei } = await import("./fiaon-system-alarme");
       await alarmVorbei(`lauf:${name}:null-versand`, `verschickt wieder (${Number(z?.versandt)} in 24 h)`, sqlPool,
+        { auftraege: { quelle: "lauf-waechter", schluesselWie: `lauf:${name}:null-versand:%` } });
+    }
+    // 02.01.2027: 24 Stunden lang war nichts fällig (oder der Lauf ist aus). Dann geht ein alter Alarm aus; vorher blieb er für immer
+    // rot, weil nur ein neuer Versand ihn löschte („lead_nachfass“ seit dem neuen Lead-Ablauf vom 31.12.).
+    if (!liefen && Number(z?.ruhig || 0) > 0 && !opts.nichtSenden) {
+      const { alarmVorbei } = await import("./fiaon-system-alarme");
+      await alarmVorbei(`lauf:${name}:null-versand`, "in den letzten 24 Stunden war nichts fällig", sqlPool,
         { auftraege: { quelle: "lauf-waechter", schluesselWie: `lauf:${name}:null-versand:%` } });
     }
     if (!liefen || Number(z?.versandt || 0) > 0 || erster == null || Date.now() - erster < (VERKAUF_STUMM_STUNDEN - 4) * 3_600_000) continue;

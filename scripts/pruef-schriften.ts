@@ -41,7 +41,7 @@ const kopf = ['<link rel="preload" as="font" type="font/woff2" crossorigin href=
 const bleibt = (p: string) => [...schriftVorladen(kopf, p).matchAll(/href="\/assets\/(inter(?:-var)?-latin)/g)].map((m) => m[1]).join();
 ok(bleibt("/") === "inter-var-latin" && bleibt("/business/florida") === "inter-var-latin" && bleibt("/preise") === "inter-var-latin" && bleibt("") === "inter-var-latin", "Vorladen: „FIAON Inter“ auf allen normalen Seiten");
 const feld = [...GLOBAL_SEITEN].map((s) => s.pfad).concat(["/business/leistungen"]).find((p) => feldAusPfad(p)) ?? "/business/leistungen";
-ok(bleibt("/start") === "inter-latin" && bleibt("/karte-sichern") === "inter-latin" && (!feldAusPfad(feld) || bleibt(feld) === "inter-latin"), "Vorladen: „Inter“ auf /start und den Leistungsseiten");
+ok(bleibt("/start") === "inter-latin" && bleibt("/karte-sichern") === "inter-latin" && feldAusPfad(feld) && bleibt(feld) === "inter-var-latin", "Vorladen: „Inter“ nur auf /start, „FIAON Inter“ auch auf den Leistungsseiten");
 ok((lies("client/index.html").match(/rel="preload" as="font"/g) ?? []).length === 2, "client/index.html nennt genau zwei Schriften zum Vorladen");
 
 // 5 · Das Haupt-Skript bleibt schlank: diese Seiten und Teile lädt App.tsx erst beim Aufruf. /start bleibt fest.
@@ -77,7 +77,7 @@ ok(!Array.from(fest("shared/fiaon-global-verkauf-karte.ts")).some((d) => /fiaon-
 // 7 · Die Seite ist da, bevor React zeichnet, und der Seitenkörper trägt die Hausschrift.
 ok(/Promise\.all\(\[stilblattBereit\(\), seiteBereit\]\)/.test(lies("client/src/main.tsx")) && /seiteVorladen\(window\.location\.pathname\)/.test(lies("client/src/main.tsx")), "main.tsx holt die Seite vor dem ersten Zeichnen");
 ok(/nachladen as lazy/.test(app) && /GlobalOderFeldPage\.vorladen = /.test(app), "App.tsx lädt Seiten über lib/nachladen.tsx, auch die Weiche der Unterseiten");
-ok(["/", "/en", "/business/florida", "/preise", "/privat", "/agb", "/login", "/antrag-neu", "/business/start", "/business/lp/ein-itin", "/business/mustervertrag"].every(hausSchrift) && !["/start", "/karte-sichern", "/business/leistungen", "/agent", "/app", "/mein-bereich", "/business/auftrag/X"].some(hausSchrift), "hausSchrift: nur Seiten, die ganz in „FIAON Inter“ stehen");
+ok(["/", "/en", "/business/florida", "/preise", "/privat", "/agb", "/login", "/antrag-neu", "/business/start", "/business/lp/ein-itin", "/business/mustervertrag", "/business/leistungen", "/en/business/services"].every(hausSchrift) && !["/start", "/karte-sichern", "/agent", "/app", "/mein-bereich", "/business/auftrag/X"].some(hausSchrift), "hausSchrift: nur Seiten, die ganz in „FIAON Inter“ stehen");
 
 console.log(`\n${gut} Prüfungen grün, ${rot.length} rot.`);
 process.exit(rot.length ? 1 : 0);

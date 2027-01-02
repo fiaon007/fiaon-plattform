@@ -56,7 +56,7 @@ export function Kopf() {
           <p className="unten" style={nr(menue.length)}><a className="alle" href={w.uebersicht} onClick={() => setOffen(false)}>{t.alle}<Pfeil /></a><a href={w.start}>{t.start}</a>{w.schwester && <a href={w.schwester} hrefLang={w.sprache === "en" ? "de" : "en"}>{t.fuss.andere}</a>}</p>
         </div>
         <div className="rechts">
-          <div className="schau" aria-hidden="true">{offen && menue.map((x, i) => <img key={x.id} src={b(x.bild)} alt="" className={i === g ? "an" : ""} />)}</div>
+          <div className="schau" aria-hidden="true">{offen && menue.map((x, i) => <img key={x.id} src={b(`${x.bild}-h`)} alt="" className={i === g ? "an" : ""} />)}</div>
           <p className="satz" key={`s${g}`}>{menue[g].satz}</p>
           <ul key={g}>{vz.felderVon(menue[g].id).map((f, i) => <li key={f.slug} style={nr(i)}><a href={w.zu(f.slug)} onClick={() => setOffen(false)}><b>{fein(f.name)}</b><span>{fein(f.zeile)}</span><Pfeil /></a></li>)}</ul>
         </div>
@@ -70,6 +70,6 @@ export function Fuss() {
   const w = useWelt(); const t = useWorte(); const vz = useVz(); const f = "https://www.fiaon.com";
   return (
     <footer className="fl-fuss"><div className="spalten">{[...vz.gruppen, ...vz.gruppenWeitere].map((g) => <div key={g.id}><h3>{g.name}</h3><ul>{vz.felderVon(g.id).map((x) => <li key={x.slug}><a href={w.zu(x.slug)}>{x.kurz}</a></li>)}</ul></div>)}</div>
-      <div className="unten"><span>{t.fuss.firma}</span><a href={`${f}/impressum?bereich=business`}>{t.fuss.impressum}</a><a href={`${f}/datenschutz?bereich=business`}>{t.fuss.datenschutz}</a>{w.schwester && <a href={w.schwester} hrefLang={w.sprache === "en" ? "de" : "en"}>{t.fuss.andere}</a>}<span>{t.fuss.ki}</span></div></footer>
+      <div className="unten"><span>{t.fuss.firma}</span><a href={`${f}/impressum?bereich=business`}>{t.fuss.impressum}</a><a href={`${f}/datenschutz?bereich=business`}>{t.fuss.datenschutz}</a>{w.schwester && <a href={w.schwester} hrefLang={w.sprache === "en" ? "de" : "en"}>{t.fuss.andere}</a>}</div></footer>
   );
 }

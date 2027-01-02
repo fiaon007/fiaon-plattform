@@ -11,6 +11,9 @@
   --r-rand: var(--g-rand, clamp(20px, 5vw, 48px));
   position: relative; min-height: 100vh; overflow-x: clip; background: linear-gradient(180deg, #eef5ff 0, #fff 520px); color: var(--r-text); font: 400 1rem/1.65 var(--r-schrift); -webkit-font-smoothing: antialiased;
 }
+/* Kurze Seite (404): Der helle Grund reicht bis zum Fuß, sonst stand dort ein weißer Streifen */
+.rt.rt-leer { min-height: 78svh; display: grid; align-items: center; background: linear-gradient(180deg, #eef5ff, #f4f8ff); }
+.rt.rt-leer > .rt-rahmen { width: 100%; }
 .rt-rahmen { box-sizing: border-box; max-width: calc(1200px + 2 * var(--r-rand)); margin: 0 auto; padding: 124px var(--r-rand) 96px; }
 .rt-kopf { max-width: 52rem; margin: 0 0 40px; }
 .rt-kopf.zweite { margin: 0 0 8px; padding-top: 72px; }

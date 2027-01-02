@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Was der Einkauf eines US-Kunden von Softwarehäusern und Agenturen wissen will: Steuerformular, Vertrag, Versicherung, Datenschutz. Mit Selbsttest.",
   },
   held: {
-    form: "weit", bild: "rechner", film: "rechner", alt: "Dunkler Gang eines Rechenzentrums mit feinen blauen Lichtern, am Ende eine helle Tür.", lage: "0% 50%", lageHandy: "50% 50%",
+    form: "weit", bild: "rechner", film: "rechner", alt: "Gang zwischen Serverschränken mit blauen Lichtern, am Ende eine helle Tür.",
     h1: "Der Einkauf", h1b: "hat noch Fragen.",
     lead: "Die Vorführung lief gut, das Team in Austin will starten. Dann kommt eine Datei mit vierzig Zeilen, und die Antworten fehlen.",
     werkzeug: { titel: "Den Fragebogen öffnen", zeile: "Neun Fragen eines US-Einkaufs" },
@@ -49,7 +49,7 @@ const s: FeldSeite = {
       ],
       fuss: "Welches Formular gilt, klärt ein US-Steuerberater. Wo der Gewinn versteuert wird, hängt davon ab, wo gearbeitet und entschieden wird. Das prüft er mit Ihrem Steuerberater.",
     },
-    { art: "bildband", bild: "atlantik", film: "atlantik", alt: "Der dunkelblaue Atlantik zwischen Europa und Amerika, vom Rand des Weltraums gesehen.", satz: "Sechs Stunden liegen zwischen Hamburg und Boston.", zeile: "Man kann sie als Hindernis sehen. Oder als Nachtschicht, die Fehler behebt, während der Kunde schläft." },
+    { art: "bildband", bild: "atlantik", film: "atlantik", alt: "Reliefkarte des Nordatlantiks mit Nordamerika und Europa, dazwischen ein Flugbogen.", satz: "Sechs Stunden liegen zwischen Hamburg und Boston.", zeile: "Man kann sie als Hindernis sehen. Oder als Nachtschicht, die Fehler behebt, während der Kunde schläft." },
     {
       art: "exponat", ton: "tiefe", form: "tisch", h2: "Die Mappe für den Einkauf.", lead: "Einmal zusammengestellt, liegt sie bei jedem weiteren US-Kunden bereit.", vermerk: "Muster einer erfundenen Softwarefirma.",
       punkte: [

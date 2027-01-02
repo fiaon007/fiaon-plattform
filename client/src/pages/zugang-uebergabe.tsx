@@ -19,6 +19,7 @@
 import { useEffect, useState } from "react";
 import CodeFelder, { LEER6 } from "@/components/zugang/CodeFelder";
 import Eingang from "@/components/zugang/Eingang";
+import { tuerVorladen } from "@/components/zugang/TuerBild";
 import { UEBERGABE_CODE_STELLEN, ZUGANG_UEBERGABE_TEXTE as T, type UebergabeStand } from "@shared/fiaon-zugang-uebergabe";
 import "@/styles/zugang-uebergabe.css";
 
@@ -114,6 +115,9 @@ export default function ZugangUebergabePage() {
     });
     return () => { an = false; };
   }, [token]);
+
+  // Während der Code getippt wird, kommt schon die Tür: Danach geht sie ohne Pause auf.
+  useEffect(() => { if (lage.art === "code") tuerVorladen(); }, [lage.art]);
 
   const oeffnen = async (wert?: string) => {
     if (laeuft) return;

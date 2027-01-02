@@ -39,7 +39,7 @@ const de = {
   codeBestaetigen: "Bestätigen",
   codeNeu: "Code neu senden",
   codeNeuIn: (s: number) => `Neuer Code in ${s} s`,
-  codeHinweis: "Der Code gilt 10 Minuten. Bitte sehen Sie auch im Spam-Ordner nach.",
+  codeHinweis: "Der Code gilt 10 Minuten. Bitte sehen Sie auch im Spam-\u2060Ordner nach.",
   codeMailFehler: "Der Code ließ sich gerade nicht verschicken. Bitte senden Sie ihn in einer Minute neu.",
   andereAdresse: "Zurück",
 

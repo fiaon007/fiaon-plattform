@@ -88,9 +88,6 @@
 .ga-zeilen b{font-size:14px;font-weight:500;color:var(--tinte);word-break:break-word}
 
 /* Zugang neu anfordern */
-.ga-zugang{max-width:520px}
-.ga-zugang .gs-felder{margin-top:22px}
-.ga-zugang .gs-knopf{margin-top:6px}
 
 /* 18.09.2026: helle Aufstellung — „Mein Auftrag" hat kein Kopfband, der Inhalt braucht Innenabstand. */
 .gs-seite.ga-seite{padding:24px 26px}

@@ -6,7 +6,7 @@
 // eigenes Modell. Am Telefon liegt das Bild oben, das Blatt mit dem Formular schiebt sich darüber.
 // Dieser Rahmen kennt keine Logik: Felder, Wege und Texte gehören der Seite. Stil: styles/eingang.css (#eingang).
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
 import { useDokument } from "@/components/site/privat/rollen";
 import TuerBild, { type Halt } from "@/components/zugang/TuerBild";
@@ -18,6 +18,12 @@ export function Schloss() {
       <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
     </svg>
   );
+}
+
+/** Ein eigenes Modell statt der Tür: quer fürs Telefon, hoch („-h“) für den Rechner. */
+function Modell({ name, unten }: { name: string; unten?: boolean }) {
+  const ort = name.startsWith("/") ? name : `/felder/${name}`;
+  return <picture className={unten ? "davor" : undefined}><source media="(max-width: 960px)" srcSet={`${ort}.webp`} /><img src={`${ort}-h.webp`} alt="" width={1080} height={1540} decoding="async" /></picture>;
 }
 
 const RECHT = {
@@ -51,8 +57,9 @@ export default function Eingang({ marke = "fiaon", s = "de", heim, halt = 1, fil
   children: ReactNode;
 }) {
   useDokument(true);
-  const ort = bild?.startsWith("/") ? bild : `/felder/${bild}`;
-  const erstes = useRef(bild);   // wechselt das Bild unterwegs, blendet das neue ein
+  // Wechselt das Bild unterwegs, blendet das neue über dem vorigen ein; ohne das vorige darunter wäre die Fläche so lange schwarz.
+  const [lage, setLage] = useState<{ jetzt?: string; davor?: string; neu?: boolean }>({ jetzt: bild });
+  if (lage.jetzt !== bild) setLage({ jetzt: bild, davor: lage.jetzt, neu: true });
   useEffect(() => { if (titel) document.title = titel; }, [titel]);
   // Die Adressleiste des Telefons geht in den Himmel des Bildes über.
   useEffect(() => {
@@ -68,10 +75,9 @@ export default function Eingang({ marke = "fiaon", s = "de", heim, halt = 1, fil
         <a className="ein-marke" href={heim ?? (s === "en" ? "/en" : "/")}><FiaonWortmarke variante={marke} hoehe={null} /></a>
         {rechts && <span className="ein-rechts">{rechts}</span>}
       </header>
-      <div className="ein-bild" data-bild={bild ?? "tuer"} data-neu={bild !== erstes.current || undefined}>
-        {bild
-          ? <picture><source media="(max-width: 960px)" srcSet={`${ort}.webp`} /><img src={`${ort}-h.webp`} alt="" width={1080} height={1540} decoding="async" /></picture>
-          : <TuerBild halt={halt} film={film} />}
+      <div className="ein-bild" data-bild={bild ?? "tuer"} data-neu={lage.neu || undefined}>
+        {lage.davor && <Modell key={lage.davor} name={lage.davor} unten />}
+        {bild ? <Modell key={bild} name={bild} /> : <TuerBild key="tuer" halt={halt} film={film} />}
         {satz && <p className="ein-satz">{satz}</p>}
       </div>
       <main className="ein-mitte"><section className="ein-blatt" aria-live={breit ? undefined : "polite"}>{children}</section></main>

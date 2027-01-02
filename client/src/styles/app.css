@@ -296,20 +296,7 @@ html.ap-scroll, html.ap-scroll body, html.ap-scroll #root {
 .ap-haken path { fill: none; stroke: var(--fi-erfolg); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: ap-haken var(--fi-ebene, 400ms) var(--fi-kurve, ease) forwards; }
 @keyframes ap-haken { to { stroke-dashoffset: 0; } }
 
-/* ── Login ──────────────────────────────────────────────────────────────── */
-.ap-login {
-  min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto;
-  background:
-    radial-gradient(70% 45% at 50% -10%, rgba(40, 141, 250, 0.16), transparent 70%),
-    var(--fi-seite);
-  padding: env(safe-area-inset-top, 0px) var(--ap-rand) env(safe-area-inset-bottom, 0px);
-}
-.ap-login-kopf { max-width: 420px; margin: 0 auto; width: 100%; padding: 22px 0 8px; display: flex; justify-content: space-between; align-items: center; }
-.ap-login-mitte { max-width: 420px; margin: 0 auto; width: 100%; display: grid; align-content: center; gap: 18px; padding: 12px 0 24px; }
-.ap-login h1 { margin: 0; font-family: Inter, sans-serif; font-size: 28px; font-weight: 400; letter-spacing: -0.015em; color: var(--fi-text); line-height: 1.15; }
-.ap-login h1 span { color: var(--fi-primaer); }
-.ap-login-lead { margin: 8px 0 0; color: var(--fi-text-leise); font-size: 17px; line-height: 1.5; }
-.ap-login form { display: grid; gap: 14px; }
+/* ── Felder (neues Passwort, Brief, Unterschrift). Die Anmeldung selbst steht im gemeinsamen Eingang: styles/eingang.css ── */
 .ap-feld { display: grid; gap: 6px; }
 .ap-feld > span { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--fi-text-leise); }
 .ap-feld input {
@@ -328,8 +315,6 @@ html.ap-scroll, html.ap-scroll body, html.ap-scroll #root {
 .ap-problem b { display: block; }
 .ap-problem p { margin: 4px 0 0; color: var(--fi-text-leise); }
 .ap-problem a { display: inline-block; margin-top: 6px; }
-.ap-login-fuss { max-width: 420px; margin: 0 auto; width: 100%; padding: 12px 0 22px; text-align: center; font-size: 13px; color: var(--fi-text-still); }
-.ap-login-fuss a { color: var(--fi-text-leise); }
 .ap-drin { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; }
 .ap-drin b { color: var(--fi-primaer); white-space: nowrap; }
 

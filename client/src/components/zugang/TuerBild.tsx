@@ -21,6 +21,9 @@ const TELEFON = "(max-width: 960px)";
 const pfad = (form: "feld" | "streifen", was: string) => `/zugang/tuer-${form}${was}?v=${STAND}`;
 const sparen = () => !!(navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
 
+/** Holt die geschlossene Tür, bevor sie gebraucht wird (Übergabe-Seite: Dort liegen zuerst die Schlüssel). */
+export function tuerVorladen() { new Image().src = pfad(window.matchMedia(TELEFON).matches ? "streifen" : "feld", "-0.webp"); }
+
 export default function TuerBild({ halt, film = true }: { halt: Halt; film?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [geht, setGeht] = useState(() => !ruhig() && !sparen());

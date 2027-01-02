@@ -45,7 +45,7 @@ html:has(#eingang), html:has(#eingang) body { background: #edf3fd; }
 #eingang#eingang :where(.ein-bild) { position: relative; flex: none; height: clamp(212px, 31svh, 300px); overflow: hidden; background: var(--e-nacht); }
 #eingang#eingang :where(.ein-bild > picture, .tuer-bild, .tuer-bild picture, .tuer-bild video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 #eingang#eingang :where(.ein-bild img, .tuer-bild video) { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 54%; }
-#eingang#eingang :where(.tuer-bild picture + picture, .ein-bild[data-neu] > picture, .ein-bild[data-neu] > .tuer-bild) { animation: ein-blende .7s ease both; }
+#eingang#eingang :where(.tuer-bild picture + picture, .ein-bild[data-neu] > picture:not(.davor), .ein-bild[data-neu] > .tuer-bild) { animation: ein-blende .7s ease both; }
 #eingang#eingang :where(.tuer-bild video) { opacity: 0; transition: opacity .35s ease; }
 #eingang#eingang :where(.tuer-bild[data-film="an"] video) { opacity: 1; }
 #eingang#eingang :where(.ein-satz) { display: none; }
@@ -192,7 +192,7 @@ html:has(#ew) #eingang#eingang :where(.ein-fuss) { padding-bottom: calc(var(--ew
   #eingang#eingang :where(.ein-bild img, .tuer-bild video) { object-position: 50% 50%; }
   #eingang#eingang :where(.ein-satz) { display: block; position: absolute; left: 40px; top: 36px; max-width: 17em; font: var(--f-3); letter-spacing: -.008em; text-wrap: balance; color: #f4f7ff; }
   #eingang#eingang :where(.ein-bild:not([data-bild="tuer"]) .ein-satz) { top: auto; bottom: 36px; }
-  #eingang#eingang :where(.ein-bild:not([data-bild="tuer"]) img) { object-position: 50% 0; }
+  #eingang#eingang :where(.ein-bild > picture img) { object-position: 50% 0; }
   #eingang#eingang :where(.ein-mitte) { justify-content: center; margin: 0; padding: 24px 40px 40px var(--e-achse); border-radius: 0; background: none; }
   #eingang#eingang :where(.ein-blatt) { max-width: 424px; margin: 0; }
   #eingang#eingang :where(.ein-fuss) { padding: 0 40px 28px var(--e-achse); }
@@ -216,7 +216,7 @@ html:has(#ew) #eingang#eingang :where(.ein-fuss) { padding-bottom: calc(var(--ew
 @keyframes ein-schritt { from { opacity: 0; transform: translateY(8px); } }
 @keyframes ein-nein { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 60% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) {
-  #eingang#eingang :where(.ein-schritt, .gko-code.falsch, .tuer-bild picture + picture, .ein-bild[data-neu] > picture, .ein-bild[data-neu] > .tuer-bild) { animation: none; }
+  #eingang#eingang :where(.ein-schritt, .gko-code.falsch, .tuer-bild picture + picture, .ein-bild[data-neu] > picture:not(.davor), .ein-bild[data-neu] > .tuer-bild) { animation: none; }
   #eingang#eingang :where(*) { transition-duration: .01ms; }
 }
 @media print { #eingang#eingang { padding: 0; } #eingang#eingang :where(.ein-bild) { display: none; } }

@@ -114,7 +114,7 @@ export default function AppLogin() {
       <div className="ein-weiter">
         <p>Ohne Passwort anmelden:</p>
         {linkMeldung && <p className={`ein-meldung ${linkMeldung.gut ? "gut" : "fehler"}`} role="status">{linkMeldung.text}</p>}
-        <button type="button" className="ein-knopf zweit" disabled={linkLaeuft} onClick={anmeldeLink}>{linkLaeuft ? "Einen Moment …" : "Anmelde-Link per E-Mail schicken"}</button>
+        <button type="button" className="ein-knopf zweit" disabled={linkLaeuft} onClick={anmeldeLink}>{linkLaeuft ? "Einen Moment …" : "Anmelde-\u2060Link per E-\u2060Mail schicken"}</button>
       </div>
       <div className="ein-weiter"><p>Noch kein Zugang? Er entsteht mit Ihrem Antrag. <a href="/app/demo">Beispiel ansehen</a></p></div>
     </Eingang>

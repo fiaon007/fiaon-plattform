@@ -91,7 +91,6 @@ const de = {
   zugangOk: "Wenn zu dieser Adresse ein Auftrag besteht, ist der Link jetzt unterwegs.",
   zugangAndere: "Andere Adresse eingeben",
   zugangSicher: "Verschlüsselte Verbindung, persönlicher Link per E-Mail",
-  zurSeite: "Zu FIAON Global",
 };
 
 const en: typeof de = {
@@ -173,7 +172,6 @@ const en: typeof de = {
   zugangOk: "If an order exists for this address, the link is now on its way.",
   zugangAndere: "Enter another address",
   zugangSicher: "Encrypted connection, personal link by email",
-  zurSeite: "To FIAON Global",
 };
 
 export const GLOBAL_AUFTRAG_WOERTER = { de, en };

@@ -105,10 +105,12 @@ export default function EinwilligungsHinweis() {
       stil.setProperty("--ew-h", `${Math.round(el.offsetHeight)}px`);
       if (!aufStart) el.toggleAttribute("data-kurz", !!text && text.scrollHeight > text.clientHeight + 2);
     };
-    const beobachter = new ResizeObserver(messen);
+    // Erst im nächsten Bild messen: Sonst meldet der Browser „ResizeObserver loop completed …“, sobald die Karte beim Aufklappen wächst.
+    let bild = 0;
+    const beobachter = new ResizeObserver(() => { cancelAnimationFrame(bild); bild = requestAnimationFrame(messen); });
     beobachter.observe(el);
     messen();
-    return () => { beobachter.disconnect(); stil.removeProperty("--ew-h"); };
+    return () => { cancelAnimationFrame(bild); beobachter.disconnect(); stil.removeProperty("--ew-h"); };
   }, [zuSehen, aufStart]);
 
   // Leistungsseiten (E-645): Die Karte steht am Ende des Dokuments, mit der Tastatur lagen über 150 Stationen davor. Der erste Tab führt dort

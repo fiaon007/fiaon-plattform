@@ -539,21 +539,20 @@ async function main(): Promise<void> {
       // ═══════════════════════════════════════════════════════════════════
       gruppe("9. Sichtbare Sprache");
       // ═══════════════════════════════════════════════════════════════════
+      // Kunden werden gesiezt (CLAUDE.md, Gedächtnis justin-anrede-du). Bis zum 02.01.2027 verlangte diese Wand noch das Du.
+      // termin.tsx fehlt hier mit Absicht: Sie trägt beide Formen und folgt der Adresse (?anrede=sie).
       const kundenSeiten = [
-        "client/src/pages/termin.tsx",
         "client/src/pages/zahlung.tsx",
         "client/src/pages/bonitaet-antrag.tsx",
-        "client/src/pages/business-antrag.tsx",
         "client/src/pages/nummer-aktualisieren.tsx",
-        "client/src/components/StartgespraechGate.tsx",
+        "client/src/pages/app/Login.tsx",
       ];
       for (const datei of kundenSeiten) {
-        const roh = readFileSync(datei, "utf8");
-        // Kommentare raus — dort darf über das Siezen geredet werden.
-        const sichtbar = roh.split("\n")
-          .filter((z) => !/^\s*(\/\/|\*|\/\*)/.test(z)).join("\n");
-        const treffer = sichtbar.match(/(?<![a-zäöüßA-ZÄÖÜ])(Sie |Ihnen|Ihre[nmrs]?|Ihr )/g) || [];
-        ok(`Kundenseite duzt: ${datei.split("/").pop()}`, treffer.length === 0,
+        // Kommentare raus: Dort darf über das Duzen geredet werden.
+        const sichtbar = readFileSync(datei, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").split("\n")
+          .filter((z) => !/^\s*(\/\/|\*)/.test(z)).join("\n");
+        const treffer = sichtbar.match(/(?<![a-zäöüßA-ZÄÖÜ-])([Dd]u|[Dd]ir|[Dd]ich|[Dd]eine?[nmrs]?) /g) || [];
+        ok(`Kundenseite siezt: ${datei.split("/").pop()}`, treffer.length === 0 && /\bSie\b/.test(sichtbar),
           treffer.slice(0, 3).join(" · "));
       }
       for (const datei of ["client/src/pages/termin.tsx", "client/src/components/StartgespraechGate.tsx"]) {

@@ -8,7 +8,7 @@
    Nichts klebt über dem Inhalt: die Pille lässt den Grund durchscheinen.
    ═══════════════════════════════════════════════════════════════════════════ */
 html .gk.gk, html .gf.gf, html .gk-mobil.gk-mobil {
-  --gk-sans: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; /* E-699: eine Schrift, auf jedem Gerät */
+  --gk-sans: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; /* E-699: eine Schrift, auf jedem Gerät */
   --gk-serif: var(--gk-sans);
   --gk-stein: rgba(18, 40, 74, .06); --gk-linie: rgba(18, 40, 74, .09); --gk-linie-2: rgba(18, 40, 74, .16);
   --gk-glas: rgba(255, 255, 255, .64);

@@ -173,7 +173,7 @@ export function serveStatic(app: Express) {
       // die internen Bereiche …), bleibt stehen — die Hülle setzt „noindex“ nur, wo noch keiner steht, und das meta sagt dasselbe.
       // E-631 (23.12.2026): … und mit dem Kopf der Seite: Titel, Satz und Bild für die Link-Vorschau (huelleHtml) statt des
       // neutralen „FIAON“. Jede Adresse, die bis hierher kommt (Terminseite, Zahlung, Office …), hieß vorher „Das Betriebssystem für Bonität“.
-      const html = seo.hatEigenenKopf(pfadOhneQuery) ? seo.indexHtml() : await seo.huelleHtml(req.originalUrl);
+      const html = seo.hatEigenenKopf(pfadOhneQuery) ? seo.indexHtml(pfadOhneQuery) : await seo.huelleHtml(req.originalUrl);
       if (html) {
         if (seo.hatEigenenKopf(pfadOhneQuery)) return res.type("html").send(html);
         if (!res.getHeader("X-Robots-Tag")) res.setHeader("X-Robots-Tag", "noindex");

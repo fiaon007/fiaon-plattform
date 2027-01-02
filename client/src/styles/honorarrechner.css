@@ -1,0 +1,14 @@
+/* Der Honorarrechner als eigene Seite (/business/start, E-699). Maße und Farben kommen aus startseite-haus.css, hier steht nur, was allein
+   diese Seite braucht: der Kopf direkt über dem Rechner. Zuerst das Telefon, dann die Breite. */
+#haus#haus :where(.vk-seite > .vk-konfig-sek) { padding-top: 104px; }
+#haus#haus :where(.vk-seite .hr-kopf) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin: 0 0 32px; padding: 0; }
+#haus#haus :where(.vk-seite .hr-kopf > *) { margin: 0; max-width: none; }
+
+@media (min-width: 761px) {
+  #haus#haus :where(.vk-seite > .vk-konfig-sek) { padding-top: 136px; }
+  #haus#haus :where(.vk-seite .hr-kopf) { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 24px; margin-bottom: 48px; }
+}
+@media (max-width: 760px) {
+  /* Am Telefon steht das Honorar unter dem Namen, nicht rechts am Rand. */
+  #haus#haus :where(.vk-seite .vk-wahlzeile em) { text-align: left; justify-self: start; }
+}

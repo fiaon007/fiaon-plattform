@@ -4,14 +4,14 @@
 // Zwanzig Werkzeuge, ein Verteiler — für die Suche der eine Ort, an dem
 // „kostenlose Schufa-Werkzeuge" eine Adresse hat. Die Karten sind zugleich
 // die Sprungmarken, auf die Anzeigen zeigen können. Namen, Fragen und Sätze
-// der Werkzeuge kommen aus shared/fiaon-seo-seiten.ts (eine Quelle für
+// der Werkzeuge kommen aus shared/fiaon-seo-werkzeuge.ts (eine Quelle für
 // Server-Vorrendering und Client), die Gruppen aus dieser Datei, die Rahmen-
 // texte aus client/src/i18n/wz-hub.ts. SEO: ItemList, Brotkrumen, FAQ.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect } from "react";
 import { Dunkel, Block, Licht, Knopf, Zwischenruf, Fragen, Auf } from "@/components/site/DunkleBuehne";
 import SeoDaten from "@/components/site/SeoDaten";
-import { SEO_WERKZEUGE, SEO_WERKZEUGE_EN } from "@shared/fiaon-seo-seiten";
+import { SEO_WERKZEUGE, SEO_WERKZEUGE_EN } from "@shared/fiaon-seo-werkzeuge";
 import { feinstrichIn } from "@/lib/feinstrich";
 import { useWoerter, useSprache, inSprache } from "@/i18n/sprache";
 import { WZ_HUB_WOERTER } from "@/i18n/wz-hub";

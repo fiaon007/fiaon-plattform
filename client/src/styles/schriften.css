@@ -1,0 +1,36 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DIE SCHRIFTEN DER WEBSITE, SELBST AUSGELIEFERT (01.01.2027, E-699)
+
+   Ausfall:  Jede Seite wartete vor dem Start auf fonts.googleapis.com: Das Haupt-Stilblatt holte dort per @import vier Familien
+             (Outfit, JetBrains Mono, Inter, Fraunces), index.html zwei weitere. Gezeigt wird auf den öffentlichen Seiten fast nur
+             „FIAON Inter“. Dazu erfuhr Google bei jedem Aufruf die Adresse des Besuchers.
+   Jetzt:    Inter und Newsreader liegen hier. Der Browser lädt eine Datei erst, wenn ein Text sie wirklich zeigt.
+             Was nur interne Bereiche und Kundenbereiche brauchen (Outfit, JetBrains Mono, Fraunces, Newsreader kursiv),
+             holt lib/zusatz-schriften.ts dort nach, nie auf einer öffentlichen Seite.
+   Quelle:   die Dateien aus felder-vorschau/public/f (dieselben, die Google ausliefert), Achsen eingegrenzt: Inter 300 … 900 bei
+             fester optischer Größe (so zeichnete Google sie bisher auch), Newsreader 300 … 500 mit optischer Größe 6 … 72.
+   Lizenz:   Inter und Newsreader, SIL Open Font License 1.1 (https://openfontlicense.org).
+   „FIAON Inter“ selbst steht in global-ueberfahrt-schrift.css.
+   U+2060 (Wortverbinder, lib/feinstrich.ts) fehlt mit Absicht in der Liste: Er ist unsichtbar und soll keine zweite Schrift laden.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@import "./global-ueberfahrt-schrift.css";
+@font-face { font-family: "Inter"; src: url("../assets/fonts/inter-latin.woff2") format("woff2"); font-weight: 300 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-205F, U+2061-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; src: url("../assets/fonts/inter-latin-ext.woff2") format("woff2"); font-weight: 300 900; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Newsreader"; src: url("../assets/fonts/newsreader-latin.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-205F, U+2061-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Newsreader"; src: url("../assets/fonts/newsreader-latin-ext.woff2") format("woff2"); font-weight: 300 500; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Ersatz, bis „FIAON Inter“ da ist: Arial bzw. Roboto, auf ihre Breite und Höhe gebracht, je Schnitt gemessen (große Schnitte laufen enger als kleine:
+   200 … 300 sind Überschriften ab 22 px, 350 … 900 Fließtext). So bricht kein Text um und nichts springt, wenn sie kommt (CLS 0,15 → 0).
+   Die Liste der Zeichen hält frei, was „FIAON Inter“ nicht hat (✓ ★ ≈): Das holt der Browser wie bisher aus der nächsten Schrift im Stapel. */
+@font-face { font-family: "FIAON Ersatz"; src: local("ArialMT"), local("Arial"); font-weight: 200; size-adjust: 92.0%; ascent-override: 105.3%; descent-override: 26.2%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: "FIAON Ersatz"; src: local("ArialMT"), local("Arial"); font-weight: 250; size-adjust: 93.3%; ascent-override: 103.8%; descent-override: 25.8%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: "FIAON Ersatz"; src: local("ArialMT"), local("Arial"); font-weight: 300; size-adjust: 95.8%; ascent-override: 101.1%; descent-override: 25.2%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: "FIAON Ersatz"; src: local("ArialMT"), local("Arial"); font-weight: 350 900; size-adjust: 105.9%; ascent-override: 91.5%; descent-override: 22.8%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: "FIAON Ersatz Android"; src: local("Roboto-Regular"), local("Roboto"); font-weight: 200; size-adjust: 92.9%; ascent-override: 104.2%; descent-override: 26.0%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: "FIAON Ersatz Android"; src: local("Roboto-Regular"), local("Roboto"); font-weight: 250; size-adjust: 94.3%; ascent-override: 102.7%; descent-override: 25.6%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: "FIAON Ersatz Android"; src: local("Roboto-Regular"), local("Roboto"); font-weight: 300; size-adjust: 96.8%; ascent-override: 100.1%; descent-override: 24.9%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212; }
+@font-face { font-family: "FIAON Ersatz Android"; src: local("Roboto-Regular"), local("Roboto"); font-weight: 350 900; size-adjust: 107.0%; ascent-override: 90.5%; descent-override: 22.5%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2193, U+2212; }
+
+/* Der Seitenkörper (und die Hülle von FIAON Global) der Seiten in „FIAON Inter“ (Klasse vom Server und von App.tsx, shared/fiaon-oeffentlich.ts). Ohne das holte der Browser für seine
+   unsichtbare Grundzeile zusätzlich „Inter“ (46 KB), obwohl kein Text sie zeigt. */
+html body.fi-haus, html body.fi-haus .dk.dk-global { font-family: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, sans-serif; }

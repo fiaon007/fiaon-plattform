@@ -88,7 +88,7 @@ import { landErkennen } from "@/lib/land-erkennen";
 import { appViewport } from "@/lib/app-viewport";
 import { messungsDaten } from "@/lib/werbung";
 import { feinstrich, feinstrichIn } from "@/lib/feinstrich";
-import { seoSeite } from "@shared/fiaon-seo-seiten";
+import { seoKopf } from "@shared/fiaon-seo-browser/kopf";
 // 25.09.2026 (E-240): die Belehrung der Auskunft statt der von FIAON Global — Anbieter wie im
 // Impressum; Seite und Zahlungsdaten-Mail lesen dieselbe Quelle.
 import { AUSKUNFT_WIDERRUF } from "@shared/fiaon-auskunft-widerruf";
@@ -527,7 +527,7 @@ export default function BonitaetAntragPage() {
   const nr = { daten: 2, kontakt: 3, pruefen: kunde ? (firma ? 3 : 2) : 4 };
 
   const kopf = firma ? W.firmaKopf : W;
-  const eintrag = seoSeite("/bonitaet-antrag");
+  const eintrag = seoKopf("/bonitaet-antrag");
 
   return (
     /* E-241: im Menü ist „Bonitätsauskunft" hervorgehoben, nicht „Startseite". */

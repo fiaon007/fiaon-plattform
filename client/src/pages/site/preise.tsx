@@ -47,7 +47,8 @@ import { Dunkel, Hero, Block, Licht, Knopf, Auf, Kennzahlen, Fragen, Zwischenruf
 import SeoDaten from "@/components/site/SeoDaten";
 import { PAKETE } from "@shared/fiaon-pakete";
 import { AUSKUNFT_PREISE_CENTS, auskunftSchluessel, euroText } from "@shared/fiaon-auskunft";
-import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, verkaufPfad } from "@shared/fiaon-global-verkauf";
+import { VERKAUF_PREISE, verkaufEur } from "@shared/fiaon-global-verkauf-preise";
+import { VERKAUF_KARTEN, verkaufPfad } from "@shared/fiaon-global-verkauf-karte";
 import { globalGespraechPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
 import "@/styles/preise.css";
 import "@/styles/plattform-konzept.css";
@@ -244,7 +245,7 @@ export default function Preise() {
 
       <Block id="business" pille={t.businessPille} titel={<>{t.businessH2a}<span className="dk-verlauf">{t.businessH2b}</span></>} lead={t.businessLead}>
         {/* E-509 (12.11.2026): FIAON Global ist EIN Produkt — eine Karte statt vier Paketkarten (Sätze und Preis aus shared/fiaon-global-verkauf.ts). */}
-        <div className="pr-business"><Auf><a href={verkaufPfad(sprache)} className="pr-bkarte"><small>{VERKAUF_TEXTE[sprache].produkt.kurz}</small><b>{verkaufEur(VERKAUF_PREISE.gruendungCents, sprache)}</b><span>{t.globalEinmalig}</span><span>{VERKAUF_TEXTE[sprache].karte.zeile}</span></a></Auf></div>
+        <div className="pr-business"><Auf><a href={verkaufPfad(sprache)} className="pr-bkarte"><small>{VERKAUF_KARTEN[sprache].kurz}</small><b>{verkaufEur(VERKAUF_PREISE.gruendungCents, sprache)}</b><span>{t.globalEinmalig}</span><span>{VERKAUF_KARTEN[sprache].karte.zeile}</span></a></Auf></div>
         <p className="dk-leise" style={{ marginTop: 18, maxWidth: "78ch" }}>{t.globalKosten}</p>
         <div className="dk-knoepfe" style={{ marginTop: 24 }}><Knopf href={globalSeitePfad(sprache)}>{t.zurBusiness}</Knopf><Knopf href={globalGespraechPfad(sprache)} still>{t.globalGespraech}</Knopf></div>
       </Block>

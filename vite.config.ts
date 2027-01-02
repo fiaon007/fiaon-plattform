@@ -4,6 +4,7 @@ import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import { buehneKopf, startbuehneHtml } from "./shared/fiaon-startbuehne";
 import { globalSeitenTeile } from "./shared/fiaon-global-seiten/vite-teile";
+import { seitenVorladen } from "./shared/fiaon-vorladen-bau";
 
 // Generate build ID from timestamp (can be replaced with git SHA in CI)
 const BUILD_ID = process.env.VITE_BUILD_ID || `build-${Date.now()}`;
@@ -69,6 +70,7 @@ export default defineConfig({
     stilblattOhneSperre(),
     startbuehne(),
     globalSeitenTeile(),
+    seitenVorladen(),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [

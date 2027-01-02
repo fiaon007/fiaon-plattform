@@ -16,17 +16,15 @@
 // shared/fiaon-global-saetze.ts; hier wird keiner getippt. Kein Inline-Stil mehr — alles in styles/global-apple.css (.lp-).
 // Der Kalender lädt erst auf Wunsch (wie auf den Unterseiten), die Seite bleibt damit leicht.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Auf, Fragen } from "@/components/site/DunkleBuehne";
+import { lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Auf, Fragen } from "@/components/site/Grundbau";
 import GespraechKarte from "@/components/site/global-seite/GespraechKarte";
 import Merkblatt from "@/components/site/global-seite/Merkblatt";
 import GlobalVertrauen from "@/components/site/global/GlobalVertrauen";
-import NotFound from "@/pages/not-found";
 // E-530 (25.11.2026): die Landingpages direkt aus ihrer Datei — nicht über das ganze Register (alle Unterseiten und Werkzeuge).
 import { globalLandingpage } from "@shared/fiaon-global-seiten/landingpages";
 import { GLOBAL_PFLICHTHINWEIS } from "@shared/fiaon-global";
 import { globalStartPfad } from "@shared/fiaon-global-wege";
-import { seoSeite } from "@shared/fiaon-seo-seiten";
 import { FIAON_FIRMA } from "@shared/fiaon-firma";
 import { SCHRITTE_KOPF, beleg, handlung, satz, sechsSchritte, weitererSatz } from "@shared/fiaon-global-saetze";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
@@ -44,6 +42,8 @@ import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { KinoBuehne, KinoWorte, kinoWortZahl, useGlasZeiger, useKinoEinstieg } from "@/components/site/global/KinoGlas";
 import "@/styles/global-rahmen-apple.css";
 import "@/styles/global-kino.css";
+
+const NotFound = lazy(() => import("@/pages/not-found"));
 
 /** Die Wörter der Landingpage, die keine festen Sätze sind (die Seite gibt es nur deutsch). */
 const WORT = {
@@ -104,8 +104,7 @@ export default function GlobalLandingPage() {
   }, []);
   useEffect(() => {
     if (!lp) return;
-    const e = seoSeite(lp.pfad);
-    document.title = e?.titel ?? lp.seo.titel;
+    document.title = lp.seo.titel;
     window.scrollTo(0, 0);
   }, [lp?.pfad]);
   if (!lp) return <NotFound />;
@@ -208,7 +207,7 @@ export default function GlobalLandingPage() {
         {/* ── Fragen ────────────────────────────────────────────────────────── */}
         <Abschnitt auge={WORT.fragenAuge} h2={WORT.fragenH2}>
           <div className="fd-fragen"><Fragen items={lp.fragen} ebene={3} /></div>
-          <p className="lp-klein lp-mehr">{WORT.mehr} <a href={lp.quelle}>{seoSeite(lp.quelle)?.h1 ?? "FIAON Global"}</a></p>
+          <p className="lp-klein lp-mehr">{WORT.mehr} <a href={lp.quelle}>FIAON Global</a></p>
         </Abschnitt>
 
         {/* ── Erstgespräch: die Karte, der Kalender erst auf Wunsch ─────────── */}

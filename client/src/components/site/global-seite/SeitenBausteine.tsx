@@ -20,7 +20,7 @@ import { useRef } from "react";
 import GlobalTafel, { Haken, Pfeil, TAFEL_ZUERST, tafelEtappenBis } from "@/components/site/global/GlobalTafel";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { UhrMini } from "@/components/site/GlobalUhren";
-import { Auf } from "@/components/site/DunkleBuehne";
+import { Auf } from "@/components/site/Grundbau";
 import { GLOBAL_WOERTER, GLOBAL_FUSS_WOERTER } from "@/i18n/global";
 import { GLOBAL_PAKETE, globalKapital, globalPaket, globalPreisText, type GlobalSchluessel } from "@shared/fiaon-global";
 import { globalStartPfad } from "@shared/fiaon-global-wege";

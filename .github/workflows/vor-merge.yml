@@ -150,6 +150,16 @@ jobs:
         if: ${{ !cancelled() && steps.werkzeuge.outcome == 'success' }}
         run: npx tsx scripts/pruef-alte-iphones.ts
 
+      # ── 6 und 7 ─────────────────────────────────────────────
+      # E-699/E-700 (02.01.2027): Google-Schriften, ein verdeckter Film und fremde
+      # Seiten im Haupt-Skript hielten jede Seite am Handy bis zu sieben Sekunden auf.
+      - name: "6 · Öffentliche Seiten laden keinen Ballast"
+        if: ${{ !cancelled() && steps.werkzeuge.outcome == 'success' }}
+        run: npx tsx scripts/pruef-schriften.ts
+      - name: "7 · Jede Seite nennt ihre Dateien im Kopf"
+        if: ${{ !cancelled() && steps.werkzeuge.outcome == 'success' }}
+        run: npx tsx scripts/pruef-vorladen.ts
+
       # ── DIE ROT-PROBEN ────────────────────────────────────────────────
       # Nur von Hand (`workflow_dispatch`): Sie bauen Schäden absichtlich ein.
       # In jedem Lauf mitzulaufen würde die Dauer verdoppeln, ohne dass sich

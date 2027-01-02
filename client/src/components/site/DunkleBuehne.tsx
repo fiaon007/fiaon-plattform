@@ -4,18 +4,18 @@
 // Jede Seite: Hero → viele kurze Blöcke mit Mehrwert → Zwischen-CTAs →
 // Abschluss, der den Zusammenhang zur Startseite und zum nächsten Schritt zieht.
 // ═══════════════════════════════════════════════════════════════════════════
-import { Children, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Children, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import GlassNav from "@/components/GlassNav";
-import { globalOeffentlich } from "@/components/site/GlobalNav";
+import { Auf, Fragen, GlobalHuelle, useSeitenKopf, type HuelleEigenschaften, type Seite } from "@/components/site/Grundbau";
 import PassendeRatgeber from "@/components/ratgeber/PassendeRatgeber";
 import PremiumFooter from "@/components/PremiumFooter";
 import Daemmerung from "@/components/site/privat/Daemmerung";
 import Tuer from "@/components/site/privat/Tuer";
-import Weiterlesen from "@/components/site/privat/Weiterlesen";
 import LichtBild, { type Motiv } from "@/components/site/privat/LichtBild";
 import { useDokument } from "@/components/site/privat/rollen";
 import { gesetzt, ueberschrift } from "@/lib/ueberschrift";
-import { seoSeite } from "@shared/fiaon-seo-seiten";
+import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
+import { beiwerkLaden } from "@/components/site/global/schmuck-laden";
 import "@/styles/dunkel.css";
 // E-699 (01.01.2027): das Maßblatt der Privat-Welt. Es hängt allein an der Kennung „privatwelt“ der Hülle (Dunkel).
 import "@/styles/global-tokens.css";
@@ -24,91 +24,29 @@ import "@/styles/privat-haus.css";
 import "@/styles/privat-seiten.css";
 import "@/styles/privat-licht.css";
 
-type Seite = "startseite" | "investoren" | "karriere" | "presse" | "partner" | "datenraum" | "team" | "demo" | "ratgeber" | "login" | "privatkunden" | "kontakt" | "business" | "plattform-konzept" | "was-ist-fiaon";
+// Einblenden und Fragen-Liste nutzen beide Welten, sie stehen in Grundbau.tsx. Wer sie bisher von hier holte, bekommt sie weiter.
+export { Auf, Fragen };
 
-/** `haus` gibt der Hülle die Kennung, an der allein das Maßblatt der Startseite hängt (styles/startseite-haus.css, E-698). */
-export function Dunkel({ seite, titel, beschreibung, sprache, haus = false, children }: { seite: Seite; titel: string; beschreibung: string; sprache?: "de" | "en"; haus?: boolean; children: ReactNode }) {
-  useEffect(() => {
-    // 02.09.2026 (E-079): Steht die Seite in der gemeinsamen SEO-Tabelle,
-    // gilt DEREN Titel und Beschreibung — dieselben, die der Server ins HTML
-    // schreibt. Vorher trug das gerenderte DOM „<Seitentitel> · FIAON" und
-    // das ausgelieferte HTML einen anderen Text; Google liest das gerenderte
-    // DOM, und zwei Titel für eine Seite sind ein vermeidbarer Widerspruch.
-    // Seiten ohne Tabelleneintrag (Ratgeber-Artikel) behalten ihre Props.
-    const pfad = typeof window !== "undefined" ? window.location.pathname : "";
-    const eintrag = seoSeite(pfad);
-    // Die Investoren-Seite ist zweisprachig über einen eigenen Schalter und
-    // setzt html lang="en" selbst — dort gelten ihre englischen Props, nicht
-    // die deutsche Tabelle. Seiten unter /en (02.09.2026) stehen mit
-    // sprache "en" IN der Tabelle und nehmen deren Kopf.
-    const tabelle = eintrag && (eintrag.sprache === "en" || document.documentElement.lang !== "en") ? eintrag : null;
-    // Seiten, deren Titel die Marke schon trägt (FIAON Global, 19.09.2026), bekommen
-    // kein zweites „· FIAON" — der Server schreibt denselben Titel ins HTML.
-    const neuerTitel = tabelle ? tabelle.titel : (/FIAON/.test(titel) ? titel : `${titel} · FIAON`);
-    const neueBeschreibung = tabelle ? tabelle.beschreibung : beschreibung;
-    const vorher = document.title;
-    document.title = neuerTitel;
-    const m = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const alt = m?.getAttribute("content") || "";
-    m?.setAttribute("content", neueBeschreibung);
-    // html lang folgt der Seite: Screenreader, Silbentrennung und Google lesen es.
-    // 24.09.2026 (E-234): Die englischen Unterseiten von FIAON Global stehen im Browser nicht in der Tabelle
-    // (der Server trägt sie ein) — sie sagen ihre Sprache selbst (Prop `sprache`).
-    const englisch = tabelle?.sprache === "en" || sprache === "en";
-    const langVorher = document.documentElement.lang;
-    if (englisch) document.documentElement.lang = "en";
-    window.scrollTo(0, 0);
-    return () => { document.title = vorher; m?.setAttribute("content", alt); if (englisch) document.documentElement.lang = langVorher || "de"; };
-  }, [titel, beschreibung, sprache]);
-  // 19.09.2026: Die Business-Seiten sind hell (Kanzlei) und tragen Kopf und Fuß von FIAON Global —
-  // GlassNav und PremiumFooter schalten im Business-Bereich selbst um (lib/bereich.ts).
-  const business = seite === "business";
-  // … und sie scrollen im Dokument, nicht in #root (Begründung: styles/global-rahmen.css, fg-dokument).
-  // E-533 (25.11.2026): useLayoutEffect statt useEffect — die Klasse steht VOR dem ersten Bild. Vorher stand die Seite ein
-  // Bild lang mit dem Kopf im Fluss (264 px tiefer) und sprang dann hoch: ein Verrutschen (CLS), das Google mitzählt.
-  useLayoutEffect(() => {
-    if (!business) return;
-    document.documentElement.classList.add("fg-dokument");
-    return () => document.documentElement.classList.remove("fg-dokument");
-  }, [business]);
-  // E-699 (01.01.2027): Auch die Privat-Seiten rollen im Dokument (eigene Klasse, Begründung: components/site/privat/rollen.ts).
-  useDokument(!business);
-  // E-510 (13.11.2026): Die öffentlichen Global-Seiten tragen die Marke dk-global — daran hängen der helle Fuß und der neue
-  // Kopf (styles/global-rahmen-apple.css). Angebot, Auftrag und Konto-Tor tragen sie nicht und bleiben, wie sie sind.
-  const oeffentlich = business && globalOeffentlich();
-  // Die Leiste des Handy-Browsers ist auf den hellen Global-Seiten hell (index.html setzt sie für die Privat-Welt dunkel).
-  useEffect(() => {
-    if (!oeffentlich) return;
-    const m = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (!m) return;
-    const alt = m.getAttribute("content") || "";
-    m.setAttribute("content", "#f4f8ff");
-    return () => { m.setAttribute("content", alt); };
-  }, [oeffentlich]);
-  return (
-    <div id={haus ? "haus" : business ? undefined : "privatwelt"} className={`dk${business ? " dk-business" : ""}${oeffentlich ? " dk-global" : ""}`}>
-      <GlassNav activePage={seite} grund={business ? undefined : "dunkel"} />
-      {/* id und tabIndex nur in der Business-Welt: das Ziel des Sprunglinks „Zum Inhalt“ im Kopf (GlobalNav). */}
-      <main className="relative z-[1]" {...(business ? { id: "inhalt", tabIndex: -1 } : {})}>{children}</main>
-      {/* E-700: „Ratgeber zum Thema“ unter jeder Themen- und Werkzeugseite. Zeichnet nur, wo es passende Ratgeber gibt. */}
-      {!business && !haus && <PassendeRatgeber />}
-      {!business && !haus && <Weiterlesen />}
-      <PremiumFooter />
-    </div>
-  );
+// Steht unter dem Inhalt und wird erst nach dem ersten Bild gebraucht (mit seiner Liste aller Ziele).
+const Weiterlesen = lazy(() => beiwerkLaden("Weiterlesen", () => import("@/components/site/privat/Weiterlesen")));
+
+/** Die Hülle einer Seite. Business-Seiten bekommen die von FIAON Global (Grundbau.tsx), alle anderen die der Privat-Welt. */
+export function Dunkel(p: HuelleEigenschaften & { seite: Seite }) {
+  return p.seite === "business" ? <GlobalHuelle {...p} /> : <PrivatHuelle {...p} />;
 }
 
-/** Erscheint beim Hereinscrollen. */
-export function Auf({ children, verzoegerung = 0, className = "" }: { children: ReactNode; verzoegerung?: number; className?: string }) {
+function PrivatHuelle({ seite, titel, beschreibung, sprache, children }: HuelleEigenschaften & { seite: Seite }) {
+  useSeitenKopf(titel, beschreibung, sprache);
+  // E-699 (01.01.2027): Auch die Privat-Seiten rollen im Dokument (eigene Klasse, Begründung: components/site/privat/rollen.ts).
+  useDokument(true);
   return (
-    <div className={`dk-auf ${className}`} style={{ transitionDelay: `${verzoegerung}ms` }}
-         ref={(el) => {
-           if (!el || el.classList.contains("da") || (el as any).__io) return;
-           if (el.getBoundingClientRect().top < window.innerHeight * 0.95) { el.classList.add("da"); return; }
-           const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add("da"); io.disconnect(); } }, { threshold: 0.1 });
-           (el as any).__io = io; io.observe(el);
-         }}>
-      {children}
+    <div id="privatwelt" className="dk">
+      <GlassNav activePage={seite} grund="dunkel" />
+      <main className="relative z-[1]">{children}</main>
+      {/* E-700: „Ratgeber zum Thema“ unter jeder Themen- und Werkzeugseite. Zeichnet nur, wo es passende Ratgeber gibt. */}
+      <PassendeRatgeber />
+      <Fehlergrenze><Suspense fallback={null}><Weiterlesen /></Suspense></Fehlergrenze>
+      <PremiumFooter />
     </div>
   );
 }
@@ -252,36 +190,6 @@ export function Zitat({ text, wer, en }: { text: string; wer: string; en?: boole
       <p className="dk-zitat">{en ? <>“{text}”</> : <>„{text}“</>}</p>
       <p className="wer">{wer}</p>
     </Auf>
-  );
-}
-
-// 06.10.2026 (E-293): `start` — welche Frage offen beginnt (Standard die erste; null = alle zu). /business zeigt
-// fünf Fragen offen sichtbar und die übrigen zwölf in einer zweiten Liste hinter „Alle 17 Fragen“, die zu beginnt.
-// E-510 (13.11.2026): `ebene` — auf den Global-Seiten ist jede Frage eine Überschrift (h3 unter der H2 des Abschnitts), und
-// eine zugeklappte Antwort ist „inert“: Tastatur und Bildschirmleser überspringen sie, bis sie offen ist. Ohne `ebene`
-// bleibt der Baustein Zeichen für Zeichen wie bisher (Privat-Seiten, Investoren, Presse).
-export function Fragen({ items, start = 0, ebene }: { items: { f: string; a: ReactNode }[]; start?: number | null; ebene?: 2 | 3 | 4 }) {
-  const [auf, setAuf] = useState<number | null>(start);
-  const kennung = useId();
-  const H = ebene ? (`h${ebene}` as "h2" | "h3" | "h4") : null;
-  return (
-    <div style={{ marginTop: 36 }} className={ebene ? "dk-fragen-liste" : undefined}>
-      {items.map((q, i) => {
-        const offen = auf === i;
-        const knopf = (
-          <button type="button" onClick={() => setAuf(offen ? null : i)} aria-expanded={offen} aria-controls={ebene ? `${kennung}-a${i}` : undefined}>
-            <span>{gesetzt(q.f)}</span>
-            <span className="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span>
-          </button>
-        );
-        return (
-          <div key={q.f} className={`dk-frage${offen ? " auf" : ""}`}>
-            {H ? <H className="dk-frage-titel">{knopf}</H> : knopf}
-            <div className="antwort" {...(ebene ? { id: `${kennung}-a${i}`, ...(offen ? {} : { inert: "" }) } : {})}><div><p>{gesetzt(q.a)}</p></div></div>
-          </div>
-        );
-      })}
-    </div>
   );
 }
 

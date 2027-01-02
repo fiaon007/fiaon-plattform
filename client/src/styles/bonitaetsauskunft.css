@@ -214,7 +214,7 @@
 } }
 
 /* ── 6 Die Kaufleiste am Telefon (hängt an <body>, kennt die Werte der Hülle nicht) ── */
-.bx-kaufleiste { position: fixed; z-index: 45; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; justify-content: space-between; gap: 14px; max-width: 560px; margin: 0 auto; padding: 10px 10px 10px 18px; box-sizing: border-box; border-radius: 16px; background: #fff; box-shadow: 0 2px 4px rgb(11 28 54 / .12), 0 32px 64px -24px rgb(11 28 54 / .5), 0 0 0 1px rgb(18 40 74 / .08); font-family: "FIAON Inter", "Inter", system-ui, sans-serif; transform: translate3d(0, calc(100% + 28px), 0); opacity: 0; pointer-events: none; transition: transform .56s cubic-bezier(.22, 1, .36, 1), opacity .28s; }
+.bx-kaufleiste { position: fixed; z-index: 45; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; justify-content: space-between; gap: 14px; max-width: 560px; margin: 0 auto; padding: 10px 10px 10px 18px; box-sizing: border-box; border-radius: 16px; background: #fff; box-shadow: 0 2px 4px rgb(11 28 54 / .12), 0 32px 64px -24px rgb(11 28 54 / .5), 0 0 0 1px rgb(18 40 74 / .08); font-family: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", system-ui, sans-serif; transform: translate3d(0, calc(100% + 28px), 0); opacity: 0; pointer-events: none; transition: transform .56s cubic-bezier(.22, 1, .36, 1), opacity .28s; }
 @media (max-width: 1099px) { .bx-kaufleiste { display: flex; } }
 .bx-kaufleiste.da { transform: none; opacity: 1; pointer-events: auto; }
 .bx-kaufleiste .was { min-width: 0; }
@@ -227,15 +227,15 @@
 
 /* ── 7 Die Bestellseite /bonitaet-antrag: Kopf der Familie ────────────────── */
 .bx-antrag-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin: 0 0 30px; padding-bottom: 18px; border-bottom: 1px solid rgb(18 40 74 / .14); }
-.bx-zurueck { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font: 400 15px/1.4 "FIAON Inter", "Inter", system-ui, sans-serif; color: #1d4ed8; text-decoration: none; }
+.bx-zurueck { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font: 400 15px/1.4 "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", system-ui, sans-serif; color: #1d4ed8; text-decoration: none; }
 .bx-zurueck svg { transform: rotate(180deg); }
 .bx-zurueck:hover { text-decoration: underline; text-underline-offset: 3px; }
 .bx-fortschritt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin: 0; padding: 0; list-style: none; }
-.bx-fortschritt li { display: inline-flex; align-items: baseline; gap: 7px; font: 400 13px/1.5 "FIAON Inter", "Inter", system-ui, sans-serif; color: #5b6576; }
+.bx-fortschritt li { display: inline-flex; align-items: baseline; gap: 7px; font: 400 13px/1.5 "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", system-ui, sans-serif; color: #5b6576; }
 .bx-fortschritt li[aria-current="step"] { color: #0c1a2e; font-weight: 500; }
 .bx-fortschritt li[aria-current="step"] .n { color: #1d4ed8; }
 @media (max-width: 600px) { .bx-fortschritt li:not([aria-current="step"]) .t { display: none; } .bx-fortschritt { gap: 6px 14px; } }
-.bx-antrag-mehr { margin: 22px 0 0; font: 400 15px/1.55 "FIAON Inter", "Inter", system-ui, sans-serif; }
+.bx-antrag-mehr { margin: 22px 0 0; font: 400 15px/1.55 "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", system-ui, sans-serif; }
 .bx-antrag-mehr a { color: #1d4ed8; text-decoration: none; }
 .bx-antrag-mehr a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .bx-kaufleiste { transition: none; } }

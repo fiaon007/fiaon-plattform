@@ -15,7 +15,7 @@ import { useWeichen } from "@/components/site/privat/rollen";
 import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
 import { useSprache, inSprache } from "@/i18n/sprache";
 import { UI } from "@shared/fiaon-sprache";
-import { schwesterPfad } from "@shared/fiaon-seo-seiten";
+import { schwesterPfad } from "@shared/fiaon-seo-browser/schwester";
 import { globalMenue } from "@shared/fiaon-global-menue";
 import { PRIVAT_START } from "@shared/fiaon-business-grenze";
 import "@/styles/global-ueberfahrt-schrift.css";

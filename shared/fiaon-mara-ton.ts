@@ -91,7 +91,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { paket, paketPreisCents } from "./fiaon-pakete";
 import { euroText, auskunftWort, type AuskunftLand } from "./fiaon-auskunft";
-import { SEO_BASIS } from "./fiaon-seo-seiten";
+import { SEO_BASIS } from "./fiaon-seo-basis";
 import { antragAbgeschickt, giltZumSatz } from "./fiaon-antrag-stand";
 // E-396 (19.10.2026): Jahresvertrag zum Laufzeitende — das Ende und DIE EINE Kulanz-Fassung.
 import { laufzeitSatz, kulanzSatz, RECHTE_SATZ, MARA_JAHRESVERTRAG_REGEL } from "./fiaon-jahresvertrag";

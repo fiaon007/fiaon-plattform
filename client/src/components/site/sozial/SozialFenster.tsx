@@ -35,7 +35,7 @@ import type { SozialesProfil } from "@shared/fiaon-sozial";
 import { useSprache, useWoerter } from "@/i18n/sprache";
 import { SOZIAL_WOERTER, type SozialWoerter } from "@/i18n/sozial";
 import { beobachteSichtbar, ruhigGewuenscht, useEinmalSichtbar, useNeigung } from "@/components/site/global/bewegung";
-import { useHaus } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
 import { anzeigeText, bildMasse, sozialDatum, useSozialFeed } from "./sozial-daten";
 import { SozialAnsicht, type SozialAussehen } from "./SozialAnsicht";
 import { KanalZeichen, KarussellZeichen, HakenZeichen, KettenZeichen, NachAussenZeichen, PfeilZeichen, Profilbild, RasterZeichen, ReelZeichen, Statusleiste, UnterleisteZeichen } from "./SozialZeichen";
@@ -280,7 +280,7 @@ function Karte({ p, w, onOeffnen, i }: { p: SozialFeedPost; w: SozialWoerter; on
       <button type="button" className="sz-karte-flaeche" onClick={() => onOeffnen(p)} aria-labelledby={nameId} aria-describedby={textId}>
         <span className="sz-karte-kopf" aria-hidden="true"><Profilbild groesse={30} ring={false} /><span className="sz-karte-wer"><b>fiaon.ltd</b>{p.ki && <small>{w.kiHinweis}</small>}</span>{datum && <time dateTime={p.datum}>{datum}</time>}</span>
         <span className={`sz-karte-bild${p.format === "reel" ? " reel" : ""}`}>
-          <SozialBild src={klein.url} srcSet={stufen} sizes="(max-width: 720px) 72vw, 380px" width={m.width} height={m.height} />
+          <SozialBild src={klein.url} srcSet={stufen} sizes="(max-width: 720px) 72vw, 380px" width={m.width} height={m.height} alt={anzeigeText(p.alt || p.titel)} lang={w.inhaltLang || undefined} />
           {p.format === "karussell" && p.bilder.length > 1 && <span className="sz-art" aria-hidden="true"><KarussellZeichen groesse={15} /></span>}
           {p.format === "reel" && <span className="sz-art" aria-hidden="true"><ReelZeichen groesse={15} /></span>}
         </span>
@@ -406,11 +406,12 @@ function Titel({ aussehen, a, b, id }: { aussehen: SozialAussehen; a: string; b:
  * KEINEN Rückfall — die Business-Welt zeigt nie Privatthemen wie Bonität oder P-Konto (E-192, Prüfung 06.10.2026).
  */
 export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "social" }: { aussehen: "dunkel" | "kanzlei"; marke: SozialFeedMarke; ersatz?: SozialFeedMarke; mindestens?: number; id?: string }) {
-  const w = useWoerter(SOZIAL_WOERTER);
+  const w = useHaussatz(useWoerter(SOZIAL_WOERTER));
   const ref = useRef<HTMLElement>(null);
   const titelId = useId();
   const ohne = useRef<HTMLElement>(null);
-  const daten = useSozialFeed(ref, { marke, n: PROFIL_MAX, ersatz, mindestens, sprache: useSprache() });
+  const sprache = useSprache();
+  const daten = useSozialFeed(ref, { marke, n: PROFIL_MAX, ersatz, mindestens, sprache });
   const [offen, setOffen] = useState<SozialFeedPost | null>(null);
   // Die Einblendung gilt dem, was wirklich kommt (Band oder Handy) — nicht dem unsichtbaren Platzhalter beim Laden.
   const bereit = daten.stand !== "wartet";
@@ -425,11 +426,12 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
   const voll = daten.stand === "voll";
   // Feine Startseite (E-698 Teil 3): Der Satz darüber verspricht „Gründung, Fristen und Geschäft in den USA“. Die Eilmeldungen des Tages
   // (Thema „insider“, orange Banderolen) gehören auf Instagram, nicht neben die Urkunde. Bleiben zu wenige übrig, steht der ganze Feed da.
+  // Auf Englisch fehlen auch die zweisprachigen Beiträge: Ihr Titel und ihr Text sind deutsch.
   const haus = useHaus();
   const posts = useMemo(() => {
-    const ruhig = haus ? daten.posts.filter((x) => !x.themen.includes("insider")) : daten.posts;
+    const ruhig = haus ? daten.posts.filter((x) => !x.themen.includes("insider") && !(sprache === "en" && x.themen.includes("zweisprachig"))) : daten.posts;
     return ruhig.length >= 6 ? ruhig : daten.posts;
-  }, [daten.posts, haus]);
+  }, [daten.posts, haus, sprache]);
   const karten = useMemo(() => [...posts].sort(neuesteZuerst).slice(0, KARTEN_MAX), [posts]);
   const kanzlei = aussehen === "kanzlei";
   const klasse = `sz sz-${aussehen}${voll ? " sz-voll" : " sz-leer"} ${kanzlei ? `fg-sek${voll ? "" : " eng"}` : `dk-block${voll ? "" : " eng"}`}`;

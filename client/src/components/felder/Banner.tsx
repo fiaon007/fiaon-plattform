@@ -5,7 +5,7 @@
 // Alle 23 Leistungen stehen mit Namen da; die Tipp-Zeile nennt eine nach der anderen, das Licht gleitet zu ihrer Zeile.
 // Liest nur das Verzeichnis (shared/fiaon-felder/register*.ts). Stil: styles/felder-banner.css (Wurzel .lb).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { useHaus } from "@/components/site/global/hausansicht";
+import { useHaus, useHaussatz } from "@/components/site/global/hausansicht";
 import { useGeste } from "@/components/site/global/geste";
 import { ruhig, useVz, useWelt, useWorte } from "./welt";
 import "@/styles/global-tokens.css";
@@ -81,8 +81,8 @@ function Zaehler({ bis, los }: { bis: number; los: boolean }) {
 const SPALTEN = [["gesellschaften", "strategie"], ["markteintritt", "pruefung", "nachfolge"], ["finanzierung", "digital"]];
 
 export default function Banner() {
-  const haus = useHaus(); const w = useWelt(); const t = useWorte().banner; const vz = useVz(); const FELDER = vz.felder; const schmal = useSchmal();
-  const [ref, an, da] = useSichtbar<HTMLElement>(); const [fest, setFest] = useState<number | null>(null); const [i, setI] = useState(0); const [aus, setAus] = useState(false); const [offen, setOffen] = useState<readonly string[]>(["gesellschaften"]);
+  const haus = useHaus(); const w = useWelt(); const t = useHaussatz(useWorte().banner); const vz = useHaussatz(useVz()); const FELDER = vz.felder; const schmal = useSchmal();
+  const [ref, an, da] = useSichtbar<HTMLElement>(); const [fest, setFest] = useState<number | null>(null); const [i, setI] = useState(0); const [aus, setAus] = useState(false); const [offen, setOffen] = useState<readonly string[]>(haus ? [] : ["gesellschaften"]);
   const brett = useRef<HTMLDivElement>(null); const zeilen = useRef(new Map<string, HTMLElement>()); const [licht, setLicht] = useState<CSSProperties>({ opacity: 0 }); const [mass, setMass] = useState(0);
   const verben = useMemo(() => FELDER.map((f) => `${f.verb}.`), [FELDER]); const aktiv = FELDER[i].slug;
   useEffect(() => { const el = brett.current; if (!el || typeof ResizeObserver === "undefined") return; const ro = new ResizeObserver(() => setMass((m) => m + 1)); ro.observe(el); return () => ro.disconnect(); }, []);

@@ -221,6 +221,9 @@ for (const { datei, s: e } of englisch) {
   sammle(GLOBAL_BUEHNE_WOERTER.en, "i18n/global#buehne.en", startseite);
   sammle(GLOBAL_START_WOERTER.en, "i18n/global#start.en", startseite);
   sammle({ buehne: VERKAUF_TEXTE.en.buehne, akt: VERKAUF_TEXTE.en.akt }, "verkauf.en#hero", startseite);
+  // E-698 (01.01.2027): die eigenen Sätze der feinen Startseite.
+  const { HAUS_SAETZE } = await import("../client/src/i18n/startseite-haus");
+  sammle({ ganz: HAUS_SAETZE.en.ganz.map(([, neu]) => neu), teil: HAUS_SAETZE.en.teil.map(([, neu]) => neu), worte: HAUS_SAETZE.en.worte }, "i18n/startseite-haus.en", startseite);
   sammle({ urkunde: URKUNDE_WOERTER.en, siegel: SIEGEL_TEXTE.en, karte: KARTEN_WOERTER.en, staaten: UEBERFAHRT_STAATEN_REIHE.map((x) => ({ name: x.name, kopf: x.kopf.en, titel: x.titel.en, feld: x.feld.en })) }, "ueberfahrt.en", startseite);
   const vorSeite = startseite.length;
   sammle(GLOBAL_SEITE_WOERTER.en, "i18n/global-seite.en", startseite);

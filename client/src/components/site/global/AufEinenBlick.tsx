@@ -127,7 +127,7 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
     return (
       <div className="hg-widget hg-w-person hsp" style={{ ["--i" as string]: 1 }}>
         <img className="hsp-bild" src={`${b.pfad}-${b.breiten[1]}.webp?v=${b.version}`} srcSet={b.breiten.map((x) => `${b.pfad}-${x}.webp?v=${b.version} ${x}w`).join(", ")} sizes="(max-width: 920px) 92vw, 400px"
-          alt="" width={b.masse[0]} height={b.masse[1]} loading="lazy" decoding="async" />
+          alt={b.alt[sp]} width={b.masse[0]} height={b.masse[1]} loading="lazy" decoding="async" />
         <span className="hg-w-auge">{x.titelRuhig}</span>
         <div className="hg-w-zeile"><div className="hg-w-wer"><b>{p.name}</b><small>{p.rolle[sp]}</small></div>{knopfEl}</div>
       </div>

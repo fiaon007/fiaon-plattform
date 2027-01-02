@@ -69,6 +69,7 @@ import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 // E-698 (01.01.2027): die feine Fassung als Vorschau (?ansicht=fein) und ihre Satzregel.
 import { HausAnsicht, feineAnsichtGewuenscht, useHaus } from "@/components/site/global/hausansicht";
 import { haussatz } from "@/components/site/global/haussatz";
+import { HAUS_SAETZE } from "@/i18n/startseite-haus";
 import { ankerAnsteuern } from "@/components/site/global/anker";
 import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
 // E-635 (23.12.2026): der Banner der Leistungen unter der Bühne (Justin: Banner 1, im Gewand der Startseite).
@@ -122,6 +123,9 @@ function Sek({ id, className, titelId, children }: { id?: string; className: str
   return <section ref={ref} id={id} className={className} aria-labelledby={titelId} style={id ? { scrollMarginTop: 72 } : undefined}>{children}</section>;
 }
 
+/** Feine Fassung: „Für wen“, „Wie begleitet FIAON die Finanzierung“, „Kosten Kreditkarten zusätzlich“, „Wer klärt Rechts- und Steuerfragen“. */
+const FRAGEN_VORN: readonly number[] = [4, 2, 5, 6];
+
 /** Abschnitte, die nur von Sprache, Zielgruppe und Fassung abhängen (`von`). Wählt jemand einen Bundesstaat oder klappt die Fragen auf, lässt React
     sie in Ruhe (E-698). Vorher rechnete bei jedem Klick die ganze Seite neu, genau in dem Moment, in dem der Flug beginnt. */
 const Fest = memo(function Fest({ children }: { von: string; children: ReactNode }) { return <>{children}</>; }, (a, b) => a.von === b.von);
@@ -142,6 +146,8 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   const t = privat ? { ...basis, ...basis.privat } : basis;
   const sprache = useSprache();
   const s = sprache === "en" ? "en" : "de";
+  /** Wörter, die es nur auf der feinen Startseite gibt. */
+  const eigen = haus ? HAUS_SAETZE[s].worte : null;
   const V = setze(VERKAUF_TEXTE[s]);
   // 29.10.2026 (E-461): Die Übersicht ist die Startseite fiaon.com/ (und /en) — vorher /business.
   const seitePfad = privat ? (s === "en" ? "/en/business/private-individuals" : "/business/privatpersonen") : BUSINESS_START[s];
@@ -152,8 +158,10 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   // E-542: Auf der Startseite steht das Suchwort klein IN der Überschrift (h1a), darunter die zwei Zeilen der Überfahrt; auf
   // /business/privatpersonen trägt die Überschrift aus dem Registereintrag das Suchwort selbst, die Augenzeile steht darüber.
   const kopf = privat
-    ? { titel: eintrag.seo.titel, beschreibung: eintrag.seo.beschreibung, auge: basis.privat.auge, titelAuge: undefined, zeile1: eintrag.h1, zeile2: eintrag.h1b ?? "", lead: eintrag.lead }
-    : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: V.buehne.auge, titelAuge: V.buehne.h1a, zeile1: V.buehne.h1b, zeile2: V.buehne.h1c, lead: V.buehne.lead };
+    ? { titel: eintrag.seo.titel, beschreibung: eintrag.seo.beschreibung, auge: basis.privat.auge, augeOrt: undefined, titelAuge: undefined, zeile1: eintrag.h1, zeile2: eintrag.h1b ?? "", lead: eintrag.lead }
+    : { titel: V.seo.titel, beschreibung: V.seo.beschreibung, auge: V.buehne.auge, augeOrt: V.buehne.augeOrt, titelAuge: V.buehne.h1a, zeile1: V.buehne.h1b, zeile2: V.buehne.h1c, lead: V.buehne.lead,
+      // Feine Fassung (E-700): In der Hauptüberschrift steht, was FIAON ist, darüber das Suchwort zur Gründung. Dieselben Wörter, die zwei kleinen Zeilen getauscht.
+      ...(haus && { auge: V.buehne.h1a.split(" · ")[0], augeOrt: V.buehne.h1a.split(" · ")[1], titelAuge: `${V.buehne.auge} · ${V.buehne.augeOrt}` }) };
 
   // Der Bundesstaat, den der Klient auf der Karte gewählt hat (die Seite wählt nie selbst — null bis zur Wahl). Er steht als
   // Thema im Gespräch schon da (D6); „Prüfung starten“ führt für jeden Staat in dieselbe Prüfung (E-679). Nachtrag 1 (03.12.2026): Das Thema setzt schon die Wahl selbst — so stimmt es für jeden Weg zum Gespräch
@@ -187,8 +195,9 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
   // Die Fragen stehen im Wörterbuch (i18n/global.ts) — dieselbe Liste, aus der das FAQ-Markup für Suchmaschinen entsteht.
   // Sichtbar sind die ersten fünf: die vier Fragen der 30-Sekunden-Probe und „Für wen passt das Mandat nicht?“.
   const fragen = basis.fragen.map((x) => ({ f: x.f, a: sauber(x.a) })); // Beträge und „US-…“ reißen am Zeilenende nicht auseinander
-  const fragenZuerst = fragen.slice(0, 5);
-  const fragenRest = fragen.slice(5);
+  // Feine Fassung: sichtbar sind die vier, auf die die Seite darüber noch keine ganze Antwort gab; alle zehn bleiben im Dokument.
+  const fragenZuerst = haus ? FRAGEN_VORN.flatMap((i) => fragen[i] ?? []) : fragen.slice(0, 5);
+  const fragenRest = haus ? fragen.filter((_, i) => !FRAGEN_VORN.includes(i)) : fragen.slice(5);
 
   // Die Spanne des Kapitalrahmens aus der Preisquelle — sie steht nie ohne ihren Satz (S9 und der Miami-Satz).
   const rahmenSpanne = SAETZE_BETRAEGE[s].rahmen;
@@ -224,7 +233,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
         {/* ── 1 Der Hero „Die Überfahrt“ (E-542): kein Betrag, keine Presse-Zeile — der Klient wählt den Bundesstaat ── */}
         <HeldUeberfahrt sprache={s} wahl={staat} onWahl={(k, name) => { setStaat(k); setThema(V.buehne.themaStaat(name)); }}
           onAngebot={heldAngebot} onGespraech={zumGespraech} weiterZiel="produkt" t={{
-            auge: kopf.auge, augeOrt: privat ? undefined : V.buehne.augeOrt, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
+            auge: kopf.auge, augeOrt: kopf.augeOrt, titelAuge: kopf.titelAuge, zeile1: kopf.zeile1, zeile2: kopf.zeile2,
             unter: saetzeVon(kopf.lead).map((x) => sauber(x)),
             knopfAngebot: V.buehne.knopf, knopfGespraech: V.buehne.knopfGespraech,
             wahlName: V.buehne.wahlName, gewaehlt: V.buehne.gewaehlt, weiter: st.weiter,
@@ -255,6 +264,8 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
           kapitalFrei: frei.kurz, fussnoteNr: 1, fussnote: `${frei.satz} ${frei.steuer}`,
           personTitel: st.personTitel, teamTitel: st.teamTitel, teamHinweis: st.teamHinweis, teamAnhalten: st.teamAnhalten, teamFortsetzen: st.teamFortsetzen,
           knopfGespraech: V.buehne.knopfGespraech, vertragTitel: st.vertragTitel, vertrag: vertragZeilen, blickName: V.blick.titel, blick: V.blick.punkte,
+          // Feine Fassung: Hier steht nur die Bedingung; der ganze Satz über Europa steht einmal, beim Bogen.
+          ...(eigen && { fussnote: `${eigen.fussnoteRahmen} ${frei.steuer}` }),
         }} />
 
         {/* ── 3a Die Presse-Bühne (17.11.2026): „Zitiert in Die Presse“ — die Presse-Zeile genau einmal auf der Seite ── */}
@@ -304,7 +315,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
               : <SternZentrale knoten={st.sternKnoten} ohne={st.ohne} schalter={st.sternSchalter} mitte={st.sternMitte} sie={st.sternSie} legende={st.sternLegende}
               label={st.sternLabel} inklusive={GLOBAL_INKLUSIVE[s]} begriffe={[]} />}
             <div className="fg-stern-unter">
-              <p className="fg-stern-partner">{sauber(V.partnerSatz)}</p>
+              {!haus && <p className="fg-stern-partner">{sauber(V.partnerSatz)}</p>}
               <p className="fg-ehrlich-zeile"><b>{st.ehrlichTitel}:</b> {st.ehrlichText}{" "}
                 <a href={st.vergleichPfad}>{st.ehrlichLink}<Pfeil /></a></p>
             </div>
@@ -330,15 +341,17 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
               <h2 className="fg-h2">{st.bogenH2a} <em>{st.bogenH2b}</em></h2>
               <p className="fg-lead">{sauber(st.bogenLead)}</p>
               <dl className="fg-bogen-punkte">
-                {st.bogenPunkte.map((p, i) => (
+                {/* Feine Fassung: ohne den Punkt „Sechs Schritte, ein Ansprechpartner“; beides steht schon weiter oben. */}
+                {st.bogenPunkte.map((p, i) => (haus && i === 1 ? null : (
                   <div key={p.titel}><i aria-hidden="true">{["I", "II", "III"][i]}</i><dt>{p.titel}</dt><dd>{sauber(p.text)}</dd></div>
-                ))}
+                )))}
               </dl>
-              <div className="fg-knoepfe">
+              {/* Das Erstgespräch ist der nächste Abschnitt: Die feine Fassung braucht hier keinen Knopf dorthin. */}
+              {!haus && <div className="fg-knoepfe">
                 <button type="button" className="fg-knopf" onClick={zumGespraech}>{st.bogenKnopf}<Pfeil /></button>
-              </div>
+              </div>}
             </div>
-            <div className="fg-bogen-bild">{haus ? <ErdeBogen w={buehne} etappen={buehne.bogenEtappenKurz} /> : <GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} />}</div>
+            <div className="fg-bogen-bild">{haus ? <ErdeBogen w={buehne} /> : <GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} />}</div>
           </div>
         </Sek>
 
@@ -377,6 +390,13 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
                 </>
               )}
             </div>
+            {/* Feine Fassung (E-700): die Hauptseiten mit klaren Worten. Am Rechner im freien Platz links neben den Fragen, am Telefon darunter. */}
+            {eigen && (
+              <nav className="hsk-nachlesen" aria-labelledby="hsk-nachlesen-titel">
+                <h3 id="hsk-nachlesen-titel">{eigen.nachlesen.titel}</h3>
+                <ul>{eigen.nachlesen.ziele.map(([pfad, text]) => <li key={pfad}><a href={pfad}><span>{sauber(text)}</span></a></li>)}</ul>
+              </nav>
+            )}
           </div>
         </Sek>
 

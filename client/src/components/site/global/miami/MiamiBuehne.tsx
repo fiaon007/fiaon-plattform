@@ -6,7 +6,7 @@
 // alles still. Das Bild ist gezeichnet (miami/gelaende.ts, miami/anflug-zeichner.ts), es gibt keine Bilddatei.
 //
 // Die Bordkarte trägt dieselben Angaben wie vorher. Neu: drei Abflughäfen, drei Linien, ein Ziel statt „DACH“; kein Strichcode,
-// der nichts bedeutet. Die drei Häkchen-Zeilen fallen weg, weil der Absatz darüber Wort für Wort dasselbe sagt.
+// der nichts bedeutet. Die drei Häkchen-Zeilen und die Zeile „Ihr Kapitalrahmen“ fallen weg: Der Absatz und die Karte sagen dasselbe.
 // Ohne JS, ohne Leinwand und im Druck steht der Text auf ruhigem Nachtblau. Stil: styles/startseite-szenen.css (.mi-…).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, type ReactNode } from "react";
@@ -96,10 +96,8 @@ export default function MiamiBuehne({ w, onGespraech, pfeil }: { w: Woerter; onG
       <Anflug />
       <div className="fg-vip-inhalt">
         <div className="fg-vip-text">
-          <p className="fg-vip-zeichen">{w.zeichen}</p>
           <h3>{w.titel}</h3>
           <p className="fuer">{sauber(w.text)}</p>
-          <div className="fg-vip-kapital"><span>{w.kapitalTitel}</span><b>{w.kapitalWert}</b><em>{w.kapitalSatz}</em></div>
         </div>
         <div className="fg-vip-seite">
           <Bordkarte t={w.ticket} />

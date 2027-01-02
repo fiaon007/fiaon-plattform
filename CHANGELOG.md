@@ -11,6 +11,14 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Gleich geblieben:** Rechtstexte Zeichen für Zeichen, alle Beträge, Hinweise, Wege und die Messung der Klicks.
 - **Wo:** `global-lp.tsx`, `global-recht.tsx`, neu `styles/global-lp.css`, `styles/global-recht.css`.
 
+## 02.01.2027 — E-700 (Startseite, E-698 Teil 4c): Google liest zuerst, was FIAON ist
+- **Warum:** Die Startseite ist unsere stärkste Seite. Ihr Titel sprach nur von der Gründung, „internationale Unternehmensberatung“ stand erst in der Beschreibung.
+- **Für alle sofort:** Titel „Internationale Unternehmensberatung für die USA — FIAON“, Beschreibung mit London, Firmen aus Europa und dem Honorar vorab, auf Englisch entsprechend. Das Porträt im Gespräch (91 KB) lädt erst, wenn man hinkommt. Auf den Bildpunkt sieht die Seite aus wie vorher.
+- **In der feinen Fassung (`/?ansicht=fein`):** Die Hauptüberschrift beginnt mit „Internationale Unternehmensberatung · London“. Neben den Fragen stehen sechs Seiten „Zum Nachlesen“ mit klaren Worten, zum Beispiel „Firma in den USA gründen“. Im Presse-Abschnitt steht der Gründer mit Name und Aufgabe, sein Name führt auf seine Seite. Bilder haben einen beschreibenden Text. Auf der englischen Seite stehen nur noch englische Beiträge von Instagram.
+- **Vorbereitet für den Tag der Freigabe:** Ein Schalter (`shared/fiaon-startseite-ansicht.ts`) stellt Browser und Server zugleich um. Dann steht im HTML vom Server derselbe Text wie auf der Seite: 16 Abschnitte, 41 Links, rund 2.800 Wörter, auch ohne Skript. Jeder Satz kommt aus der Quelle der Seite. `/?ansicht=…` nennt Google immer „/“ als die eine Adresse.
+- **Wo:** `server/lib/fiaon-startseite-vorab.ts` (neu), `server/lib/fiaon-seiten-seo.ts`, `shared/fiaon-seo-seiten.ts`, `shared/fiaon-global-verkauf.ts` (nur Titel und Beschreibung), `pages/site/business.tsx`, `i18n/startseite-haus.ts`, `i18n/presse-buehne.ts` (neu).
+- **Abnahme:** neuer Prüfstand `scripts/pruef-startseite-vorab.ts` (269 Punkte); dazu Satz für Satz mit der gezeigten Seite verglichen, in beiden Sprachen.
+
 ## 02.01.2027 — E-699/E-700: Die Website lädt schneller, ein ruhiges Cookie-Fenster, keine Google-Schriften mehr
 - **Ausfall:** Am Handy (langsames Netz) stand der Inhalt erst nach 5,3 bis 7,1 Sekunden. Jede Seite wartete auf Schriften von Google, die sie nicht zeigte, lud das Dreifache an Skript, einen verdeckten Hintergrundfilm und holte ihre eigenen Teile erst danach, eines nach dem anderen. Dazu hielt React jede fertige Seite beim ersten Öffnen eine halbe Sekunde zurück. Das Cookie-Fenster verdeckte am Handy die halbe Seite.
 - **Ursache:** `index.css` holte vier Google-Schriften per `@import`; Login, Rechtstexte, Zahlung und die Suchmaschinen-Tabelle aller Seiten steckten im Haupt-Skript; `FiaonRaum` lief auch auf öffentlichen Seiten; `React.lazy` zeigt beim ersten Aufruf immer erst den Platzhalter.
@@ -21,6 +29,22 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Gleich geblieben:** Aussehen und Texte. `/start` bleibt fest im Haupt-Skript und sieht Bild für Bild gleich aus. Office und Kundenbereiche behalten alle Schriften (`zusatz-schriften.ts`).
 - **Wände:** `pruef-schriften.ts` und `pruef-vorladen.ts` (neu, auch bei GitHub).
 - **Abnahme:** 30 Seiten alt gegen neu, Rechner und Telefon, Bild für Bild verglichen. Örtlich am nachgestellten Handy: Inhalt sichtbar Startseite 6,6 → 4,3 s, Florida 5,7 → 3,6 s, Privat-Ratgeber 3,7 → 3,1 s; kein Springen mehr (CLS 0,15 → 0,005). `tsc` 183 (Grundlinie).
+
+## 01.01.2027 — E-698 (Startseite, Teil 4b): Drei kleine Stellen glatt gezogen (Vorschau)
+- **Warum:** Beim Nachsehen auf Tablet und mit „weniger Bewegung“ fielen drei Stellen auf: Im Stern erklärte das Fenster unter „Banken“ nur, was schon in der Zeile darunter steht. Über „Geld-zurück-Garantie“ standen zwei lose Punkte, bevor der Kreis gezogen wird. Auf dem Tablet war die Liste der Jahresbetreuung nur 130 Bildpunkte breit.
+- **Was:** „Banken“ und „Kartenherausgeber“ stehen ohne Erklär-Fenster, die übrigen Fenster liegen als kleines Blatt mit Schatten über der Karte. Die Punkte sind weg. Auf dem Tablet steht die Liste unter der Uhr und hat die ganze Spalte; „Jahr 2“ bricht nicht mehr um.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `stern/SternFaeden.tsx`, `GlobalJahresbetreuung.tsx`, `styles/startseite-haus.css`, `styles/startseite-szenen.css`.
+- **Abnahme:** Angesehen auf 820, 1024 und 1440, Deutsch und Englisch.
+
+## 01.01.2027 — E-698 (Startseite, Teil 4a): Jede Tatsache an einer guten Stelle, kürzere Seite, weniger Knöpfe (Vorschau)
+- **Warum:** Kunden sagten, die Seite lese sich wie von einer KI. Überschriften wie „Sechs Schritte. Ein Ansprechpartner.“ folgten alle demselben Muster, „vollständig vorbereitet“ stand elfmal da, „Ansprechpartner“ zehnmal, und der Knopf „Prüfung starten“ neunmal.
+- **Was:** Die Startseite sagt jede Tatsache einmal an der Stelle, an der man sie braucht. Überschriften sagen, worum es geht („Was wir für Sie übernehmen“, „So läuft Ihr Mandat ab“, „Wer wofür zuständig ist“). Die Geld-zurück-Garantie steht einmal im vollen Wortlaut, an den anderen Stellen führt ein Verweis dorthin. Unter dem Honorarrechner steht, was nach dem Knopf passiert.
+- **Kürzer:** am PC 18.307 statt 22.792 Bildpunkte (ein Fünftel weniger), am Telefon 25.594 statt 30.163. Sichtbare Wörter am PC 2.836 statt 3.352. „vollständig vorbereitet“ steht noch zweimal, „Prüfung starten“ noch fünfmal.
+- **Nicht geändert:** Beträge, Fristen, Erstattung, Haftung und jeder andere Rechtssatz stehen Wort für Wort da. Angebote, Mails, Verträge und die übrigen Seiten lesen ihre Sätze weiter aus denselben Quellen; kein Zeichen davon ist anders.
+- **Damit es so bleibt:** neuer Prüfstand `scripts/pruef-startseite-saetze.ts`. Er vergleicht jeden eigenen Satz der Startseite mit seiner Quelle: Ändert sich dort etwas, zeigt die Seite von selbst den neuen Satz der Quelle, und der Prüfstand meldet es. Er achtet auch darauf, dass keine Zahl dazukommt und beide Sprachen dasselbe sagen.
+- **Kleinigkeiten:** Auf der Urkunde verdeckt das Siegel den längeren englischen Namen nicht mehr. Die Telefonnummern stehen am Telefon in einem ruhigen Raster.
+- **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `i18n/startseite-haus.ts` (neu, hier stehen alle Sätze), `components/site/global/haussatz.ts`, `hausansicht.ts`, `GlobalSchritte.tsx`, `VerkaufProdukt.tsx`, `VerkaufKonfigurator.tsx`, `pages/site/business.tsx`, `styles/startseite-haus.css`, `styles/startseite-szenen.css`.
+- **Abnahme:** 4.886 Punkte des neuen Prüfstands, die ganze Prüfkette, `tsc` 183 (Grundlinie). Angesehen auf 360, 390 und 1440, Deutsch und Englisch. Die normale Ansicht ist in beiden Sprachen Punkt für Punkt gleich geblieben.
 
 ## 01.01.2027 — E-699 (Teil 3): Der neue Privat-Antrag im gemeinsamen Maß der Website
 - **Warum:** Der Antrag `/antrag-neu` hatte noch eigene Schriften, Verläufe, Milchglas und viele kleine Kästen. Am iPhone stand auf dem ersten Bild kein Namensfeld, weil Kopf und Karte die halbe Höhe brauchten.

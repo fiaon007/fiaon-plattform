@@ -15,12 +15,12 @@ import { useGeste } from "@/components/site/global/geste";
 const R = GLOBAL_BILDER.schlussraum;
 const satz = (form: "quer" | "hoch", ebene: string) => R[form].breiten.map((b) => `${R.pfad}-${form}-${ebene}-${b}.webp?v=${R.version} ${b}w`).join(", ");
 
-function Ebene({ name, klasse, onDa }: { name: string; klasse: string; onDa?: () => void }) {
+function Ebene({ name, klasse, alt = "", onDa }: { name: string; klasse: string; alt?: string; onDa?: () => void }) {
   return (
     <picture className={klasse}>
       <source media="(max-width: 1020px)" srcSet={satz("hoch", name)} sizes="(max-width: 720px) 100vw, 60vw" width={R.hoch.masse[0]} height={R.hoch.masse[1]} />
       <img src={`${R.pfad}-quer-${name}-${R.quer.breiten[0]}.webp?v=${R.version}`} srcSet={satz("quer", name)} sizes="100vw" width={R.quer.masse[0]} height={R.quer.masse[1]}
-        alt="" loading="lazy" decoding="async" onLoad={onDa} ref={onDa ? (el) => { if (el?.complete && el.naturalWidth) onDa(); } : undefined} />
+        alt={alt} loading="lazy" decoding="async" onLoad={onDa} ref={onDa ? (el) => { if (el?.complete && el.naturalWidth) onDa(); } : undefined} />
     </picture>
   );
 }
@@ -33,7 +33,7 @@ export default function Schlussraum({ sprache }: { sprache: "de" | "en" }) {
     <div ref={raum} className="fg-schluss-buehne hsr" data-da={da ? "1" : undefined}>
       <Ebene klasse="hsr-stadt" name="stadt" />
       <Ebene klasse="hsr-aus" name={`aus-${sprache}`} />
-      <Ebene klasse="hsr-an" name={`an-${sprache}`} onDa={() => setDa(true)} />
+      <Ebene klasse="hsr-an" name={`an-${sprache}`} alt={R.alt[sprache]} onDa={() => setDa(true)} />
     </div>
   );
 }

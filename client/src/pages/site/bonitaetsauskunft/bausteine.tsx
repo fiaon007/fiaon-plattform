@@ -35,7 +35,7 @@ import Tuer from "@/components/site/privat/Tuer";
 import SeoDaten from "@/components/site/SeoDaten";
 import { metaEreignis, einwilligungLesen, EINWILLIGUNG_EREIGNIS } from "@/lib/werbung";
 import { META_PRODUKT } from "@shared/fiaon-meta-ereignisse";
-import { seoSeite } from "@shared/fiaon-seo-seiten";
+import { seoKopf } from "@shared/fiaon-seo-browser/kopf";
 import {
   AUSKUNFT_PREISE_CENTS, AUSWERTUNG_KEINE_AUSKUNFT_SATZ, auskunfteienFuer, auskunftLand, auskunftLeistung, type AuskunftArt, type AuskunftLand,
 } from "@shared/fiaon-auskunft";
@@ -550,7 +550,7 @@ export function BxRahmen({ seite, krume, art = "privat", land, arten, fragen, he
   children: ReactNode;
 }) {
   const pfad = BX_PFAD[seite];
-  const eintrag = seoSeite(pfad);
+  const eintrag = seoKopf(pfad);
   const krumen = seite === "hub"
     ? [{ name: "Bonitätsauswertung", pfad }]
     : [{ name: "Bonitätsauswertung", pfad: BX_PFAD.hub }, { name: krume ?? "", pfad }];

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 // E-IT-D (08.10.2026, 4a): Die Sätze je Stufe der Auskunft stehen in EINER Quelle — Betreiber- und Mitarbeiter-Akte lesen sie.
 import { auskunftStufenSatz, OHNE_ANGEBOT_TEXT, type BeschaffungAkte } from "@shared/fiaon-auskunft-akte";
+// .dk-knopf: kam bis 01.01.2027 über das Haupt-Stilblatt mit, jetzt holt die Kundenakte sie selbst.
+import "@/styles/dunkel.css";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DOKUMENTE — Ausweis, Kontoauszug, Bonitätsauskunft

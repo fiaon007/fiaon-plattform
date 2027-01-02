@@ -16,7 +16,7 @@
 // (handlung() aus den festen Sätzen), und am Ende steht das Vertrauens-Band. Kein Inline-Stil.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useRef } from "react";
-import { Dunkel, Auf } from "@/components/site/DunkleBuehne";
+import { GlobalHuelle as Dunkel, Auf } from "@/components/site/Grundbau";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 // E-533 (25.11.2026): Kino-Glas, hier bewusst leise — Kopf mit Einstieg, das Blatt als helles Glas; der Rechtstext bleibt ruhig lesbar.
 import { KinoBuehne, KinoWorte, kinoWortZahl, useKinoEinstieg } from "@/components/site/global/KinoGlas";

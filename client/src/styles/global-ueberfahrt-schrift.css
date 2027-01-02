@@ -24,7 +24,7 @@
 }
 
 .ue-schrift {
-  --ue-schrift: "FIAON Inter", var(--g-schrift, -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif);
+  --ue-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", var(--g-schrift, -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif);
   font-family: var(--ue-schrift);
   font-optical-sizing: auto;
 }

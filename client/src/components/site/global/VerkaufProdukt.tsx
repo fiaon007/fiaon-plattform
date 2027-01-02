@@ -15,7 +15,7 @@
 //   VerkaufGarantie  „Wenn die Finanzierung ausbleibt“: der Name als Überschrift, die Kurz-Form mit Fristbeginn, die drei
 //                    Zeilen der Mittel-Form an Linien, darunter der Satz zu Ziffer 4 und zum Institut.
 //   VerkaufRolle     „Was FIAON ist — und was nicht“: vier Abgrenzungen an Linien.
-//   VerkaufKarte     die kompakte Karte „Ein Mandat“ für die Unterseiten — mit eigener Fassung für die Schweiz (ohne
+//   VerkaufKarte     (eigene Datei: VerkaufKarte.tsx) die kompakte Karte „Ein Mandat“ für die Unterseiten — mit eigener Fassung für die Schweiz (ohne
 //                    Konto und Karten) und für Österreich (nur Gründung und Unterlagen, ohne Betrag, Knopf zum Gespräch).
 // Die sechs Schritte stehen in GlobalSchritte.tsx (vorher hier: VerkaufAblauf mit vier Schritten).
 // Bei „weniger Bewegung“ und ohne JS steht alles sofort im Endbild (data-an fehlt dann oder ist „1“).
@@ -32,11 +32,10 @@
 // sind für Tastatur und Screenreader aus (visibility), ohne acht eigene Regionen (UX-Prüfung M2).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, verkaufKarte, verkaufPfad, type VerkaufSprache } from "@shared/fiaon-global-verkauf";
+import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, type VerkaufSprache } from "@shared/fiaon-global-verkauf";
 import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import Auge from "@/components/site/global/Auge";
-import { feinstrichIn } from "@/lib/feinstrich";
 import { useHaus, useHaussatz, useHausworte } from "@/components/site/global/hausansicht";
 import { useGeste } from "@/components/site/global/geste";
 import "@/styles/global-tokens.css";
@@ -227,31 +226,5 @@ export function VerkaufRolle({ sprache, children }: { sprache: VerkaufSprache; c
         {children}
       </div>
     </section>
-  );
-}
-
-/**
- * Die kompakte Karte für die Unterseiten — überall dort, wo bis E-509 eine Paketkarte oder alle vier standen.
- * `ort` ist die Adresse der Seite: Auf der Schweiz-Seite steht die Fassung ohne Konto und Karten, auf der Österreich-Seite
- * die Fassung ohne Betrag, deren Knopf zum Erstgespräch führt (Leitfaden 5.12).
- */
-export function VerkaufKarte({ sprache, ort = "karte" }: { sprache: VerkaufSprache; ort?: string }) {
-  const T = feinstrichIn(verkaufKarte(sprache, ort));
-  const ziel = T.zumGespraech ? (sprache === "en" ? "/en#gespraech" : "/#gespraech") : verkaufPfad(sprache);
-  return (
-    <div className="vk-karte" data-ort={ort}>
-      <div className="vk-karte-text">
-        <span className="fg-auge">{T.auge}</span>
-        <h3>{T.titel}</h3>
-        <p>{W(T.zeile)}</p>
-        <ul>{T.punkte.map((p) => <li key={p}>{W(p)}</li>)}</ul>
-      </div>
-      <div className={`vk-karte-preis${T.mitBetrag ? "" : " ohne-betrag"}`}>
-        <span>{T.preisLabel}</span>
-        {T.mitBetrag && <b>{verkaufEur(VERKAUF_PREISE.gruendungCents, sprache)}</b>}
-        <a className="fg-knopf" href={ziel}>{T.knopf}<Pfeil /></a>
-        <small>{W(T.fein)}</small>
-      </div>
-    </div>
   );
 }

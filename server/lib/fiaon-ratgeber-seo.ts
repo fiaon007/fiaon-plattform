@@ -16,7 +16,7 @@ const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, 
 // 25.08.2026: Hier stand "https://www.fiaon.com". GEMESSEN: www antwortet mit
 // 301 auf die Adresse ohne www — jede Sitemap-Zeile und jedes Canonical
 // schickte Google also erst durch eine Umleitung. Eine Adresse, eine Wahrheit.
-import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, websiteLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf, vorabErsatzschrift } from "./fiaon-seiten-seo";
+import { BASIS, beschreibungKuerzen, organisationLd, globalOrganisationLd, websiteLd, indexHtml, kopfEinsetzen, seoRahmen, seoRahmenBusiness, businessKopf } from "./fiaon-seiten-seo";
 import { businessArtikelPfad } from "@shared/fiaon-business-artikel";
 import { titelPixel, TITEL_MAX_PX } from "@shared/fiaon-pixel";
 import { ogArtikelSchluessel, ogBusinessBild } from "@shared/fiaon-og-business-regeln";
@@ -42,7 +42,7 @@ export function ratgeberTitel(roh: string): string {
 }
 
 export async function ratgeberSeitenHtml(slug: string | null): Promise<string | null> {
-  const html = indexHtml(); if (!html) return null;
+  const html = indexHtml(slug ? `/ratgeber/${slug}` : "/ratgeber"); if (!html) return null;
   await ensureRatgeberTabelle();
   if (!slug) {
     // E-379: Die Privat-Seite zeigt nur Privat-Artikel auf Deutsch — Business steht auf /business/wissen (dieselbe Regel wie der Client).
@@ -167,7 +167,7 @@ export async function businessArtikelZiel(slug: string): Promise<string | null> 
 
 /** Vorab-HTML eines Business-Artikels — oder eine Umleitung, wenn die Sprache der Adresse nicht passt. */
 export async function businessArtikelHtml(slug: string, sprache: "de" | "en"): Promise<{ html: string } | { umleiten: string } | null> {
-  const html = indexHtml(); if (!html) return null;
+  const html = indexHtml(businessArtikelPfad(slug, sprache)); if (!html) return null;
   await ensureRatgeberTabelle();
   const [a] = (await sqlPool`SELECT * FROM fiaon_ratgeber WHERE slug = ${slug} AND status = 'veroeffentlicht' LIMIT 1`) as any[];
   if (!a || a.bereich !== "business") return null;
@@ -251,11 +251,11 @@ export function businessArtikelVorab(html: string, a: any, liste: readonly Busin
       { "@type": "ListItem", position: 3, name: a.titel, item: url }] },
   ].filter(Boolean);
   const { kopf, fuss } = seoRahmenBusiness(sp);
-  const out = vorabErsatzschrift(businessKopf(kopfEinsetzen(html, {
+  const out = businessKopf(kopfEinsetzen(html, {
     titel: businessTitel(a.meta_titel || a.titel), beschreibung: beschreibungKuerzen(a.meta_beschreibung || a.teaser), url, ld,
     og: { type: "article", erschienen, geaendert: new Date(a.updated_at).toISOString() }, sprache: sp, alternativen,
     bild: bild.url, bildAlt: bild.alt,
-  })));
+  }));
   // E-530 (25.11.2026, Prüfung A1): Die Artikeldaten reisen im Vorab-HTML mit (außerhalb von #root, React ersetzt nur #root).
   // So zeichnet der Browser — und Googlebot beim Darstellen — den Beitrag ohne Abruf von /api/. Dieselbe Auswahl wie die API.
   // E-530 Korb A2: dazu die drei verwandten Beiträge und die Schwester — der Browser zeigt sie ohne weiteren Abruf.

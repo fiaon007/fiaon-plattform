@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, type ComponentType } from "react";
+import { Children, isValidElement, Suspense, useEffect, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
+// 01.01.2027 (E-699): wie React.lazy, aber ohne die halbe Sekunde Platzhalter beim ersten Aufruf (lib/nachladen.tsx).
+import { nachladen as lazy } from "@/lib/nachladen";
 // Stil des Laders steht inline in index.html (E-287, shared/fiaon-startbuehne.ts) — vorher styles/laden.css.
 import { buehnenMotiv, buehneMindestensMs } from "@shared/fiaon-startbuehne";
 import { nachtMotiv } from "@shared/fiaon-startbuehne-nacht";
@@ -11,16 +13,20 @@ import { SoftphoneHost } from "@/components/SoftphoneHost";
 import { bereichMerken } from "@/lib/akte-bereich";
 import { besuchSeitenwechsel } from "@/lib/besuch";
 import { useSeitenTitel } from "@/lib/fiaon-titel";
+import { zusatzSchriften } from "@/lib/zusatz-schriften";
+import { hausSchrift, istOeffentlich } from "@shared/fiaon-oeffentlich";
+import { wegPasst } from "@shared/fiaon-weg-muster";
+import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
+import { beiwerkLaden } from "@/components/site/global/schmuck-laden";
+import { SeiteKamNicht, SeitenGrenze } from "@/components/SeitenGrenze";
 import { FiaonRaum } from "@/components/FiaonRaum";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
 import MaintenanceBanner from "@/components/MaintenanceBanner";
 import { KundenansichtBanner } from "@/components/KundenansichtBanner";
 // 29.10.2026 (E-461): Die Privat-Startseite wohnt unter /privat und lädt erst dort (mit ihr three.js für die
 // 3D-Szenen) — fiaon.com/ ist FIAON Global, das Hauptpaket trägt die Privat-Bühne nicht mehr mit.
 const FiaonHome = lazy(() => import("@/pages/fiaon-home"));
-import FiaonLanding from "@/pages/fiaon-landing";
 import StartPage from "@/pages/start";
 const BusinessPage = lazy(() => import("@/pages/site/business"));
 // Antrags- und Kundenstrecken: umfangreich und fuer Agenten irrelevant.
@@ -30,7 +36,13 @@ const AntragPage = lazy(() => import("@/pages/antrag"));
 // E-282 (05.10.2026): der neue Privatantrag — eigener Weg, der alte /antrag bleibt (Weiche: /chef/s/finanzen).
 const AntragNeuPage = lazy(() => import("@/pages/antrag-neu"));
 const Privacy = lazy(() => import("@/pages/privacy"));
-import NotFound from "@/pages/not-found";
+// ── DAS HAUPT-SKRIPT TRÄGT NUR NOCH, WAS JEDE SEITE BRAUCHT (01.01.2027, E-699/E-700) ──
+// Anmeldung, Passwort, Zahlungsseite, Rechtstexte und die Fehlerseite standen hier als feste Importe: Jeder Besucher lud sie mit,
+// bevor er etwas sah (samt ihren Stilblättern). Sie kommen jetzt wie alle anderen Seiten erst beim Aufruf. /start bleibt fest.
+const NotFound = lazy(() => import("@/pages/not-found"));
+// Kurzmeldungen (Radix, tailwind-merge: rund 30 KB gepackt) lädt der Browser, wenn er sonst nichts zu tun hat; eine Meldung, die
+// vorher ausgelöst wird, wartet in hooks/use-toast und erscheint, sobald der Baustein da ist.
+const Toaster = lazy(() => beiwerkLaden("toaster", () => import("@/components/ui/toaster").then((m) => ({ default: m.Toaster }))));
 const AdminKundenPage = lazy(() => import("@/pages/admin-kunden"));
 const AdminAntraegePage = lazy(() => import("@/pages/admin-antraege"));
 const AdminFunktionenPage = lazy(() => import("@/pages/admin-funktionen"));
@@ -41,7 +53,7 @@ const ZugangUebergabePage = lazy(() => import("@/pages/zugang-uebergabe"));
 const AuszahlungAusfuehrenPage = lazy(() => import("@/pages/auszahlung-ausfuehren"));
 const WasIstFiaonPage = lazy(() => import("@/pages/site/was-ist-fiaon"));
 const PlattformKonzeptPage = lazy(() => import("@/pages/site/plattform-konzept"));
-import LoginPage from "@/pages/login";
+const LoginPage = lazy(() => import("@/pages/login"));
 const DashboardPage = lazy(() => import("@/pages/dashboard"));
 // Mein Bereich — der neue Kundenbereich (E-013). Bis zur Abnahme unter eigener Route.
 const MeinBereichPage = lazy(() => import("@/pages/mein-bereich"));
@@ -53,14 +65,14 @@ const AppBereich = lazy(() => import("@/pages/app/Bereich"));
 const AppUnterschrift = lazy(() => import("@/pages/app/Unterschrift"));
 // Mitarbeiterseite zu einem Vorgang aus dem Kundenbereich: versenden, Ergebnis, zwei Sätze für den Kunden.
 const AgentAppVorgangPage = lazy(() => import("@/pages/agent/app-vorgang"));
-import ImpressumPage from "@/pages/impressum";
-import AGBPage from "@/pages/agb";
+const ImpressumPage = lazy(() => import("@/pages/impressum"));
+const AGBPage = lazy(() => import("@/pages/agb"));
 // E-283 (05.10.2026): frühere Fassungen der AGB unter /agb/<Fassung> — erst beim Aufruf geladen.
 const AgbFassungPage = lazy(() => import("@/pages/agb-archiv"));
-import WiderrufsbelehrungPage from "@/pages/widerrufsbelehrung";
-import CookieEinstellungenPage from "@/pages/cookie-einstellungen";
+const WiderrufsbelehrungPage = lazy(() => import("@/pages/widerrufsbelehrung"));
+const CookieEinstellungenPage = lazy(() => import("@/pages/cookie-einstellungen"));
 import EinwilligungsHinweis from "@/components/site/EinwilligungsHinweis";
-import PasswortVergessenPage from "@/pages/passwort-vergessen";
+const PasswortVergessenPage = lazy(() => import("@/pages/passwort-vergessen"));
 const AboKuendigenPage = lazy(() => import("@/pages/abo-kuendigen"));
 // E-398: derselbe Vertrag für jeden Abschlussweg (Betreuer-Anlage, alter Antrag) — persönlicher Link.
 const VertragBestaetigenPage = lazy(() => import("@/pages/vertrag-bestaetigen"));
@@ -73,8 +85,9 @@ const BonitaetPage = lazy(() => import("@/pages/bonitaet"));
 const BonitaetAntragPage = lazy(() => import("@/pages/bonitaet-antrag"));
 const InvestorLoginPage = lazy(() => import("@/pages/investor-login"));
 const InvestorDashboardPage = lazy(() => import("@/pages/investor-dashboard"));
-import ZahlungPage, { ZahlungDankePage } from "@/pages/zahlung";
-import NummerAktualisierenPage from "@/pages/nummer-aktualisieren";
+const ZahlungPage = lazy(() => import("@/pages/zahlung"));
+const ZahlungDankePage = lazy(() => import("@/pages/zahlung").then((m) => ({ default: m.ZahlungDankePage })));
+const NummerAktualisierenPage = lazy(() => import("@/pages/nummer-aktualisieren"));
 const AdminZahlungenPage = lazy(() => import("@/pages/admin-zahlungen"));
 const AdminHubPage = lazy(() => import("@/pages/admin-hub"));
 const AdminRechnungenPage = lazy(() => import("@/pages/admin-rechnungen"));
@@ -258,6 +271,8 @@ function GlobalOderFeldPage() {
   const [pfad] = useLocation();
   return feldAusPfad(pfad) ? <FeldSeitePage /> : <GlobalSeitePage />;
 }
+// Auch hier die richtige Hälfte vor dem ersten Zeichnen holen (seiteVorladen).
+GlobalOderFeldPage.vorladen = () => (feldAusPfad(window.location.pathname) ? FeldSeitePage : GlobalSeitePage).vorladen();
 // 19.09.2026 (E-196): /business/privatpersonen ist eine Startseite, keine Registerseite mehr.
 const BusinessPrivatPage = lazy(() => import("@/pages/site/business-privat"));
 const GlobalLandingPage = lazy(() => import("@/pages/site/global-lp"));
@@ -442,16 +457,8 @@ function AltSeiteWeiter({ nach }: { nach: string }) {
   return <Redirect to={`${nach}${rest}`} replace />;
 }
 
-function Router() {
-  // Der Tab bekommt den Bereichsnamen. Vorher trug jeder Tab denselben
-  // Werbetitel — bei drei offenen Tabs half das niemandem.
-  const [tabPfad] = useLocation();
-  useSeitenTitel(tabPfad);
-
-  return (
-    <>
-    <Suspense fallback={<SeiteLaedt pfad={tabPfad} />}>
-    <StartbuehneWeg />
+/** Alle Wege der Anwendung. Eine reine Funktion ohne Haken: seiteVorladen() (unten) sucht darin die Seite zur Adresse. */
+const wege = () => (
     <Switch>
       {/* 29.10.2026 (E-461, Justin: „wenn man fiaon.com aufmacht sollte Business kommen nicht mehr Privat“):
           / und /en sind FIAON Global, die Privat-Startseite zieht auf /privat und /en/private. /business und
@@ -975,7 +982,36 @@ function Router() {
       <Route path="/banking/dashboard" component={InvestorDashboardPage} />
       <Route component={NotFound} />
     </Switch>
+);
+
+/** Holt die Seite zur Adresse, bevor React das erste Mal zeichnet (main.tsx). Feste Seiten (/start) und Umleitungen: sofort fertig. */
+export async function seiteVorladen(adresse: string): Promise<void> {
+  const kinder = Children.toArray((wege() as ReactElement<{ children: ReactNode }>).props.children);
+  for (const k of kinder) {
+    if (!isValidElement<{ path?: string; component?: { vorladen?: () => Promise<unknown> } }>(k) || !k.props.path || !wegPasst(k.props.path, adresse)) continue;
+    await k.props.component?.vorladen?.();
+    return;
+  }
+}
+
+function Router() {
+  // Der Tab bekommt den Bereichsnamen. Vorher trug jeder Tab denselben
+  // Werbetitel — bei drei offenen Tabs half das niemandem.
+  const [tabPfad] = useLocation();
+  useSeitenTitel(tabPfad);
+  // Outfit, JetBrains Mono, Fraunces, Newsreader kursiv: nur, wo sie gebraucht werden (01.01.2027, lib/zusatz-schriften.ts).
+  useEffect(() => zusatzSchriften(tabPfad), [tabPfad]);
+  // „FIAON Inter“ auch für den Seitenkörper (shared/fiaon-oeffentlich.ts). Der Server setzt die Klasse schon, hier folgt sie dem Seitenwechsel.
+  useEffect(() => { document.body.classList.toggle("fi-haus", hausSchrift(tabPfad)); }, [tabPfad]);
+
+  return (
+    <>
+    <SeitenGrenze pfad={tabPfad} ersatz={<SeiteKamNicht en={/^\/en(\/|$)/.test(tabPfad)} davor={<StartbuehneWeg />} />}>
+    <Suspense fallback={<SeiteLaedt pfad={tabPfad} />}>
+    <StartbuehneWeg />
+    {wege()}
     </Suspense>
+    </SeitenGrenze>
     {/* Außerhalb des Schalters: Ein Seitenwechsel im Office baut das Telefon
         nicht mehr ab — ein laufendes Gespräch bleibt stehen (E-169). */}
     <SoftphoneHost />
@@ -985,14 +1021,31 @@ function Router() {
   );
 }
 
+/** Die Kurzmeldungen kommen nach der Seite: erst, wenn der Browser Luft hat, spätestens nach vier Sekunden. */
+function Kurzmeldungen() {
+  const [da, setDa] = useState(false);
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (n: number) => void };
+    if (w.requestIdleCallback) { const n = w.requestIdleCallback(() => setDa(true), { timeout: 4000 }); return () => w.cancelIdleCallback?.(n); }
+    const t = window.setTimeout(() => setDa(true), 1500);
+    return () => window.clearTimeout(t);
+  }, []);
+  // Fällt das Nachladen aus, fehlen nur die Kurzmeldungen, nie die Seite (Fehlergrenze).
+  return da ? <Fehlergrenze><Suspense fallback={null}><Toaster /></Suspense></Fehlergrenze> : null;
+}
+
+/** Öffentliche Seiten haben ihren eigenen Grund. Der Film lag dort ganz verdeckt und lud trotzdem (am Handy 460 KB, 01.01.2027). */
+function Raum() {
+  const [pfad] = useLocation();
+  return istOeffentlich(pfad) ? null : <FiaonRaum />;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Der Raum liegt HINTER allem — eine Ebene, für Verwaltung,
-          Team-Portal, Kundenportal und die öffentlichen Seiten gleichermaßen.
-          Er lädt nach dem Inhalt und verschwindet bei reduzierter Bewegung
-          oder Datensparmodus ganz. */}
-      <FiaonRaum />
+      {/* Der Raum liegt HINTER allem — eine Ebene, für Verwaltung, Team-Portal und Kundenportal.
+          Er lädt nach dem Inhalt und verschwindet bei reduzierter Bewegung oder Datensparmodus ganz. */}
+      <Raum />
       <div className="relative min-h-screen" style={{ background: "transparent" }}>
         <MaintenanceBanner />
         {/* ── DIE KUNDENSICHT-WARNUNG ─────────────────────────────────────
@@ -1004,7 +1057,7 @@ function App() {
             Die Komponente zeigt sich selbst nur, wenn wirklich eine Ansicht
             läuft — sonst gibt sie `null` zurück und kostet nichts. */}
         <KundenansichtBanner />
-        <Toaster />
+        <Kurzmeldungen />
         <Router />
         {/* 19.09.2026 (E-191): Einwilligung vor jeder Messung — Clarity, Google Analytics, Google Ads. */}
         <EinwilligungsHinweis />

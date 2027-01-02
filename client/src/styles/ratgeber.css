@@ -182,7 +182,7 @@
    Links der Text, rechts geht eine Tür auf: derselbe Film wie am Ende jeder Privat-Seite (components/site/privat/Tuer.tsx). Vorher trug
    das Fenster Milchglas, einen Schein, eine Leuchtkante, Verlaufsschrift und Großbuchstaben. Es hängt an <body>, darum eigene Werte.
    ═══════════════════════════════════════════════════════════════════════════ */
-.la-buehne { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 20px; background: rgb(4 10 22 / .74); font-family: "FIAON Inter", "Inter", system-ui, sans-serif; animation: laGrund .32s ease both; }
+.la-buehne { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 20px; background: rgb(4 10 22 / .74); font-family: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", system-ui, sans-serif; animation: laGrund .32s ease both; }
 .la-buehne.zu { animation: laGrundZu .24s ease both; }
 @keyframes laGrund { from { opacity: 0 } }
 @keyframes laGrundZu { to { opacity: 0 } }
@@ -207,7 +207,7 @@
 .la-punkte li { position: relative; padding-left: 22px; font-size: 15px; line-height: 1.5; color: #c6d3ea; }
 .la-punkte li::before { content: ""; position: absolute; left: 1px; top: .5em; width: 10px; height: 5px; border: solid #9ccbff; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
 .la-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-.la-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer; font: 500 15px/1.2 "FIAON Inter", "Inter", system-ui, sans-serif; text-align: center; text-decoration: none; transition: background-color .16s, transform .12s; }
+.la-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; cursor: pointer; font: 500 15px/1.2 "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", system-ui, sans-serif; text-align: center; text-decoration: none; transition: background-color .16s, transform .12s; }
 .la-knopf:active { transform: scale(.98); }
 .la-knopf.haupt { background: #fff; color: #0c1a2e; }
 .la-knopf.haupt:hover { background: #e6edf8; }

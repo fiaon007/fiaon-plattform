@@ -922,6 +922,7 @@ const musterDaten = (() => {
   const aufEinenBlick = ohneKommentar(quelle("client/src/components/site/global/AufEinenBlick.tsx"));
   const tippQuelle = ohneKommentar(quelle("client/src/components/site/global/ueberfahrt/TippZeile.tsx"));
   const heldStil = quelle("client/src/styles/global-ueberfahrt.css");
+  const ewStil = quelle("client/src/styles/einwilligung.css");
   ok(/<GlobalSchritte /.test(seite) && /sechsSchritte\(sprache, land\)/.test(schritte) && /<ol /.test(schritte) && /<h3>/.test(schritte) && /s\.bedingung/.test(schritte) && /s\.ihrTeil/.test(schritte) && /s\.ihrErgebnis/.test(schritte) && /s\.entscheidet/.test(schritte),
     "Startseite: die sechs Schritte stehen als geordnete Liste mit Satz, Bedingung, Ihr Teil, Ihr Ergebnis und dem, der entscheidet");
   // Der Hero: EINE h1 mit dem kleinen ersten Teil (Suchwort) und den zwei Zeilen — sichtbar, nicht nur für Suchmaschinen.
@@ -1098,8 +1099,8 @@ const musterDaten = (() => {
   // iPhone mit Browserleisten über „Angebot anfordern“. Seither wartet der Flug hochkant auf die Wahl, quer liegt der Hinweis flach unten.
   ok(/const hinweisLiegtDrueber = \(\) => karte\.buehne\.mobil && document\.querySelector\("\.ew-karte"\) !== null;/.test(heldBuehne)
     && /if \(hinweisLiegtDrueber\(\)\) \{ gewartet = true; return; \}/.test(heldBuehne) && /uhr\.halt\(\); gewartet = true;/.test(heldBuehne) && /hinweisWache\?\.disconnect\(\); sichtWeg\(\);/.test(heldBuehne)
-    && /html\.fg-dokument:has\(\.ue-held\) \.ew-karte \{\s*left: max\(20px, calc\(50% - 600px\)\); right:/.test(heldStil) && /max-height: max\(84px, calc\(100svh - 559px\)\); overflow-y: auto;/.test(heldStil),
-    "Hero: Einwilligungs-Hinweis beim ersten Besuch — hochkant wartet der Flug auf die Wahl, quer liegt der Hinweis flach unter Landung und Urkunde");
+    && !/\.ew-karte/.test(ohneKommentar(heldStil)) && /left: max\(var\(--ew-a\), calc\(50% - 600px\)\); right: max\(var\(--ew-a\), calc\(50% - 600px\)\);/.test(ewStil) && /#ew:not\(\[data-ganz\], \[data-wahl\]\) p \{ max-height: 4\.65em; overflow-y: auto;/.test(ewStil),
+    "Hero: Einwilligungs-Hinweis beim ersten Besuch — hochkant wartet der Flug auf die Wahl, quer liegt der Hinweis flach unter Landung und Urkunde (seit E-699 eine Form für alle Seiten: einwilligung.css)");
   // Wer mit /#gespraech ankommt, landet dort: springen, wenn das Ladebild geht, und kurz festhalten (Startseite und alle Unterseiten).
   ok(/return ankerAnsteuern\(alt\[window\.location\.hash\] \?\? window\.location\.hash\);/.test(seite) && /ankerAnsteuern\(window\.location\.hash\)/.test(ohneKommentar(quelle("client/src/pages/site/global-seite.tsx")))
     && /nachLadebild\(\(\) => \{\s*springe\(\);/.test(ohneKommentar(quelle("client/src/components/site/global/anker.ts"))),
@@ -1125,12 +1126,13 @@ const musterDaten = (() => {
     const hinweis = ohneKommentar(quelle("client/src/components/site/EinwilligungsHinweis.tsx"));
     const rahmenStil = quelle("client/src/styles/global-rahmen.css");
     // Impressum, Datenschutz, Widerruf im Fuß liegen frei, solange der Hinweis offen ist; die Karte ist nie höher als das Fenster.
-    ok(/setProperty\("--ew-h"/.test(hinweis) && /removeProperty\("--ew-h"\)/.test(hinweis) && /html\.fg-dokument:has\(\.ue-held\):has\(\.ew-karte\) \.gf \{ padding-bottom:calc\(var\(--ew-h/.test(rahmenStil) && /@media \(max-width:1099px\) \{ html\.fg-dokument:has\(\.ew-karte\) \.gf/.test(rahmenStil)
-      && /max-height: calc\(100dvh - 32px/.test(heldStil) && /position: sticky; bottom: 0;/.test(heldStil) && /grid-row: 1 \/ span 3; position: sticky;/.test(heldStil),
+    ok(/setProperty\("--ew-h"/.test(hinweis) && /removeProperty\("--ew-h"\)/.test(hinweis) && /^html\.fg-dokument:has\(\.ew-karte\) \.gf \{ padding-bottom:calc\(var\(--ew-h/m.test(rahmenStil) && /html:has\(\.ew-karte\) \.pri-fuss \{ padding-bottom: calc\(var\(--ew-h/.test(quelle("client/src/styles/privat-rahmen.css"))
+      && /max-height: calc\(100dvh - 2 \* var\(--ew-a\)/.test(ewStil) && /position: sticky; bottom: -5px;/.test(ewStil) && /position: sticky; top: 0; bottom: auto; grid-column: 3;/.test(ewStil),
       "Einwilligungs-Hinweis: Platz im Fuß (--ew-h), Karte nie höher als das Fenster, beide Knöpfe immer im Bild");
-    // Der ganze Text ist am Handy mit einem Tipp da; Wortlaut und die zwei gleichen Knöpfe bleiben, auf Privat-Seiten und /start ändert sich nichts.
-    ok(/\{imGlobal && !ganz && <button type="button" className="ew-text ew-mehr" onClick=\{\(\) => setGanz\(true\)\}>\{t\.ganz\}<\/button>\}/.test(hinweis) && /\{imGlobal && <div className="ew-fest">/.test(hinweis) && /\{imGlobal && <style>/.test(hinweis) && (hinweis.match(/className="ew-knopf"/g) ?? []).length === 3,
-      "Einwilligungs-Hinweis: „Ganzen Text zeigen“ und die feste Zeile nur im Bereich von FIAON Global, die zwei Knöpfe gleich");
+    // Der ganze Text ist am Handy mit einem Tipp da; Wortlaut und die zwei gleichen Knöpfe bleiben. Seit E-699 auch auf den Privat-Seiten; auf /start ändert sich nichts.
+    ok(/\{!aufStart && !ganz && <button type="button" className="ew-text ew-mehr" onClick=\{\(\) => setGanz\(true\)\}>\{t\.ganz\}<\/button>\}/.test(hinweis) && /\{!aufStart && <div className="ew-fest">/.test(hinweis) && /\{!aufStart && <style>/.test(hinweis) && (hinweis.match(/className="ew-knopf"/g) ?? []).length === 3
+      && /const START = \/\^\\\/\(start\|karte-sichern\)/.test(hinweis) && /const eineForm = !aufStart && !feldAusPfad\(pfadJetzt\);/.test(hinweis) && !/\.ew-knopf:(first|last|nth)/.test(ewStil),
+      "Einwilligungs-Hinweis: „Ganzen Text zeigen“ und die feste Zeile überall außer auf /start, die zwei Knöpfe gleich");
     // E-645 (25.12.2026): Der Wortlaut steht je Sprache in WORTE. Deutsch bleibt Zeichen für Zeichen, Englisch nennt dieselben Empfänger und Zwecke.
     {
       const roh = quelle("client/src/components/site/EinwilligungsHinweis.tsx"); const ab = roh.indexOf("const WORTE = {"); const bis = roh.indexOf("} as const;", ab);

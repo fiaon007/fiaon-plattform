@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
-import { BUSINESS_START } from "@shared/fiaon-business-grenze";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // DER RAUM — die Ambient-Schicht hinter der ganzen Anwendung
@@ -23,12 +21,6 @@ import { BUSINESS_START } from "@shared/fiaon-business-grenze";
 //    Aufhellungsschicht. Auf inhaltsdichten Seiten (Tabellen) wird sie
 //    stärker — dort zählt jede Zeile, nicht die Stimmung.
 // ═══════════════════════════════════════════════════════════════════════════
-
-/**
- * Wo der Raum gar nicht erst entsteht (E-700, 02.01.2027): Auf der Startseite liegt der helle Grund von FIAON Global über der ganzen Fläche.
- * Film und Standbild wären dort nie zu sehen und kosteten beim ersten Besuch am Telefon rund 460 KB.
- */
-const OHNE_RAUM: ReadonlySet<string> = new Set([BUSINESS_START.de, BUSINESS_START.en]);
 
 /** Wie stark ist das Video zu sehen? 0 = aus. */
 export type RaumStaerke = 0 | 1 | 2 | 3;
@@ -76,9 +68,7 @@ function sparsam(): boolean {
 }
 
 export function FiaonRaum({ dicht = false }: { dicht?: boolean }) {
-  const [pfad] = useLocation();
-  const [gewaehlt, setStaerke] = useState<RaumStaerke>(() => raumStaerkeLesen());
-  const staerke: RaumStaerke = OHNE_RAUM.has(pfad) ? 0 : gewaehlt;
+  const [staerke, setStaerke] = useState<RaumStaerke>(() => raumStaerkeLesen());
   const [videoAn, setVideoAn] = useState(false);
   const [schmal, setSchmal] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 820,

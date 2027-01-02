@@ -6,7 +6,7 @@
    Verlaufs-Überschrift. Der Wortlaut ist Zeichen für Zeichen derselbe. Werte wie in privat-haus.css (heller Abschnitt).
    ═══════════════════════════════════════════════════════════════════════════ */
 .rt {
-  --r-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --r-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --r-tinte: #0c1a2e; --r-text: #3b4658; --r-leise: #5b6576; --r-linie: rgb(18 40 74 / .14); --r-linie-fest: rgb(18 40 74 / .3); --r-akzent: #1d4ed8; --r-flaeche: #f4f8ff;
   --r-rand: var(--g-rand, clamp(20px, 5vw, 48px));
   position: relative; min-height: 100vh; overflow-x: clip; background: linear-gradient(180deg, #eef5ff 0, #fff 520px); color: var(--r-text); font: 400 1rem/1.65 var(--r-schrift); -webkit-font-smoothing: antialiased;

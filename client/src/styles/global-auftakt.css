@@ -105,22 +105,6 @@ html .fg.fg.fd.kino .fd-kopf.at > .kn-weiter { z-index: 3; }
     text-shadow: 0 0 2px var(--at-halo, #f3f7fe), 0 0 4px var(--at-halo, #f3f7fe), 0 0 8px var(--at-halo, #f3f7fe); }
 }
 
-/* ── 4b · Der Einwilligungs-Hinweis beim ersten Besuch (A6, wie auf der Startseite, global-ueberfahrt.css) ─────────────────────────
-   Als hohe Karte rechts unten lag er auf jeder Unterseite über dem Gegenstand (19 % des Platzes, dort wo Siegel und Landepunkt ihren Moment
-   haben). Quer liegt er jetzt flach und breit unten; Text, Reihenfolge und die zwei gleich großen Knöpfe sind unverändert. Hochkant bleibt die
-   Karte, wie sie ist — dort wartet der Auftakt auf die Wahl (useAuftakt.ts). */
-@media (min-width: 1101px), (min-width: 761px) and (min-aspect-ratio: 10/11) {
-  html.fg-dokument:has(.fd-kopf.at) .ew-karte {
-    left: max(20px, calc(50% - 600px)); right: max(20px, calc(50% - 600px)); width: auto;
-    display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2px 32px; padding: 16px 22px; font-size: 13px; line-height: 1.5;
-  }
-  html.fg-dokument:has(.fd-kopf.at) .ew-karte > :is(h2, p) { grid-column: 1; margin: 0; }
-  html.fg-dokument:has(.fd-kopf.at) .ew-karte h2 { font-size: 17px; }
-  html.fg-dokument:has(.fd-kopf.at) .ew-karte .ew-knoepfe { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 4px 0 0; }
-  html.fg-dokument:has(.fd-kopf.at) .ew-karte .ew-text { grid-column: 2; grid-row: 1 / span 2; align-self: end; justify-self: center; margin: 0 0 2px; min-height: 28px; }
-  html.fg-dokument:has(.fd-kopf.at) .ew-karte .ew-wahl { grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 10px; }
-}
-
 /* ── 5 · Tiefe beim Scrollen: Karte und Namen werden blasser, sobald der Kopf das Bild verlässt (nur Compositor, nie der Gegenstand — E-346).
    Verschoben wird nichts: Das Lot verbindet Gegenstand und Karte, beide müssen im selben Takt gehen. Die Zeitleiste --kn-kopf gehört dem Kopf (global-kino.css). */
 @supports (animation-timeline: view()) {

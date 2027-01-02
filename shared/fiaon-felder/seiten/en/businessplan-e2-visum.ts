@@ -8,7 +8,7 @@ const s: FeldSeite = {
     beschreibung: "Business plan for the E-2 visa: five-year figures, proof of investment and hiring plan in English, coordinated with your US immigration attorney.",
   },
   held: {
-    form: "akte", bild: "flugsteig", film: "flugsteig", alt: "Empty departure gate in the morning, a single suitcase in front of the glass front, an aircraft standing outside.", lage: "40% 60%",
+    form: "akte", bild: "flugsteig", film: "flugsteig", alt: "Model aeroplane on a stand, its shadow lying on the table.",
     // E-700 (01.01.2027): sister of the German headline „Businessplan für Ihr E2 Visum“ — the search term in the headline.
     h1: "Business plan", h1b: "for your E-2 visa.",
     lead: "Anyone moving to the US as an entrepreneur on an E-2 visa has to show that the business is viable. We write the business plan and work out the figures; your US immigration attorney files the application.",
@@ -67,7 +67,7 @@ const s: FeldSeite = {
         { titel: "Preparing for the interview", zeit: "Before the appointment", text: "We go through the figures with you until you can explain them without notes. The attorney prepares you for the procedure." },
       ],
     },
-    { art: "bildband", bild: "florida", film: "florida", alt: "High-rise buildings beside calm water in Florida after sunset, palm trees on the left.", satz: "Over there, nobody knows you yet.", zeile: "That is why the plan describes both: the company and the person who runs it." },
+    { art: "bildband", bild: "florida", film: "florida", alt: "Relief map showing Florida, the state highlighted in blue.", satz: "Over there, nobody knows you yet.", zeile: "That is why the plan describes both: the company and the person who runs it." },
     {
       art: "rollen", ton: "tiefe", h2: "Our plan, your attorney’s application.", lead: "The attorney works under their own licence and issues their own invoice. They represent you, not us.", partner: "US immigration attorney",
       aufgaben: [["Check eligibility for the visa", "partner"], ["Provide passport, CV and certificates", "sie"], ["Document the source of funds", "sie"], ["Form the US company, as a separate engagement", "fiaon"], ["Keep the list of investments with receipts", "fiaon"], ["Analyse market and location", "fiaon"], ["Calculate the five-year figures and give the reasons", "fiaon"], ["Write the business plan in English", "fiaon"], ["Complete and file the application", "partner"], ["Prepare you for the consulate", "partner"], ["Explain the figures at the interview", "sie"]],

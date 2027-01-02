@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Company formation abroad: Ltd, OÜ, Swiss GmbH or the Emirates. Share capital, presence and deadlines compared, with partners on the ground.",
   },
   held: {
-    form: "geteilt", bild: "london", alt: "The towers of the City of London in evening light above the roofs of the old town.",
+    form: "geteilt", bild: "london", alt: "City model of London with the Thames and a blue tower.",
     bilder: [{ bild: "london", name: "United Kingdom", zeile: "Limited" }, { bild: "tallinn", name: "Estonia", zeile: "OÜ" }, { bild: "zuerich", name: "Switzerland", zeile: "GmbH" }, { bild: "dubai", name: "Emirates", zeile: "Free-zone or mainland" }],
     h1: "The country follows", h1b: "the business.",
     lead: "Not every project belongs in the US. Together with you we examine which location fits, and we carry out the formation with partners on the ground.",
@@ -58,7 +58,7 @@ const s: FeldSeite = {
         { titel: "Operation", text: "Prepare the documents for the account, have the tax numbers applied for, enter the deadlines. We remain your contact for all countries." },
       ],
     },
-    { art: "bildband", bild: "pass", film: "pass", alt: "A pass road in the Alps with the last sun on the peaks.", satz: "In Switzerland your company needs someone who lives there.", zeile: "At least one authorised signatory must be resident. That is why the formation begins with the question of who takes on this role." },
+    { art: "bildband", bild: "pass", film: "pass", alt: "Mountain model with a blue road winding over the pass.", satz: "In Switzerland your company needs someone who lives there.", zeile: "At least one authorised signatory must be resident. That is why the formation begins with the question of who takes on this role." },
     {
       art: "fakten", ton: "tiefe", h2: "What registers and tax offices require.",
       punkte: [

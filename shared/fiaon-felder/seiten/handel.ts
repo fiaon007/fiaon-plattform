@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Was von einem Verkauf in den USA übrig bleibt: Zoll, Versand, Gebühren, Rücksendungen, Währung. Mit Rechner und den Schritten zur eigenen Gesellschaft.",
   },
   held: {
-    form: "mitte", bild: "lager", film: "lager", alt: "Endloser Gang eines Hochregallagers, in der Mitte steht ein einzelner Karton im Licht.", lage: "50% 60%",
+    form: "mitte", bild: "lager", film: "lager", alt: "Gang zwischen hohen Lagerregalen voller Kartons.",
     h1: "Was bleibt", h1b: "vom Karton?",
     lead: "Der Verkauf nach Amerika sieht auf dem Bildschirm gut aus, dann kommen Zoll, Versand, Gebühren und Rücksendungen. Rechnen Sie nach, bevor Sie auszeichnen.",
     werkzeug: { titel: "Karton aufschneiden", zeile: "Schicht für Schicht in US-Dollar" },
@@ -48,7 +48,7 @@ const s: FeldSeite = {
       ],
       fuss: "Ihre US-Gesellschaft muss für die Ware so viel zahlen, wie ein fremder Käufer zahlen würde. Das prüfen Ihr Steuerberater und ein US-Steuerberater.",
     },
-    { art: "bildband", bild: "hafen", film: "hafen", alt: "Containerhafen im Morgennebel, ein Schiff läuft ein.", satz: "Drei Wochen auf See, drei Monate im Lager.", zeile: "Handel ist gebundenes Geld. Darum planen wir Ware und Finanzierung zusammen." },
+    { art: "bildband", bild: "hafen", film: "hafen", alt: "Modell eines Containerhafens, ein Frachtschiff liegt unter zwei Kränen.", satz: "Drei Wochen auf See, drei Monate im Lager.", zeile: "Handel ist gebundenes Geld. Darum planen wir Ware und Finanzierung zusammen." },
     {
       art: "beispiel", ton: "nacht", h2: "Was der Versandweg ausmacht.", lead: "Eine Ledertasche für 180 US-Dollar, Wareneinsatz 48 Euro, Zollsatz fünfzehn Prozent, zwölf Prozent Rücksendungen.",
       zahlen: [{ wert: "35 US-$", label: "bleiben je Verkauf beim Einzelversand aus Europa" }, { wert: "67 US-$", label: "bleiben bei Lieferung auf Paletten" }, { wert: "38.000 US-$", label: "Unterschied im Jahr bei hundert Taschen im Monat, gerundet" }],

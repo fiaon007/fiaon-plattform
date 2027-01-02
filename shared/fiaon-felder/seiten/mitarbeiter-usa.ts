@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Mitarbeiter in den USA einstellen: Arbeitgeberkosten berechnen, Weg wählen, Fristen einhalten. Wir ordnen die erste Einstellung über zugelassene Dienste.",
   },
   held: {
-    form: "spalte", bild: "loft", film: "loft", alt: "Backsteinbüro mit hohen Fenstern, dahinter die Skyline einer amerikanischen Stadt.", lage: "40% 50%",
+    form: "spalte", bild: "loft", film: "loft", alt: "Modell eines Büros mit Arbeitsplätzen und Bücherregal vor hohen Fenstern.",
     h1: "Der erste Kollege", h1b: "in Amerika.",
     lead: "Wer in den USA einstellt, meldet sich bei Bund und Bundesstaat an, hält ab dem ersten Arbeitstag Fristen ein und braucht je nach Staat eine Unfallversicherung. Wir ordnen alles, bevor die Zusage hinausgeht.",
     werkzeug: { titel: "Kosten berechnen", zeile: "Gehalt, Abgaben, Versicherung" },
@@ -73,7 +73,7 @@ const s: FeldSeite = {
         { titel: "Erster Tag", zeit: "Danach", text: "Formulare, Zugänge, Ansprechpartner. Nach dem ersten Lohnlauf prüfen wir die Abrechnung einmal mit Ihnen." },
       ],
     },
-    { art: "bildband", bild: "stadt", film: "stadt", alt: "Straßenschlucht zwischen Glasfassaden, am Ende das Meer.", satz: "Wenn US-Kunden anrufen, ist bei Ihnen Feierabend.", zeile: "Zwölf Uhr in Miami ist achtzehn Uhr in Frankfurt. Eine Person in den USA ist den ganzen Arbeitstag für Ihre Kunden erreichbar." },
+    { art: "bildband", bild: "stadt", film: "stadt", alt: "Stadtmodell aus weißen Hochhäusern, in der Mitte ein blaues mit hellen Etagen.", satz: "Wenn US-Kunden anrufen, ist bei Ihnen Feierabend.", zeile: "Zwölf Uhr in Miami ist achtzehn Uhr in Frankfurt. Eine Person in den USA ist den ganzen Arbeitstag für Ihre Kunden erreichbar." },
     {
       art: "rollen", ton: "tiefe", h2: "Die Person wählen Sie aus.", lead: "Lohnabrechnung, Arbeitsrecht und Versicherung liegen bei Anbietern mit Zulassung im jeweiligen Bundesstaat.", partner: "Personaldienst, US-Anwalt",
       aufgaben: [["Stelle, Gehaltsrahmen und Bundesstaat nennen", "sie"], ["Stellenprofil für den US-Markt schreiben", "fiaon"], ["Angebote der Personaldienste vergleichen", "fiaon"], ["Arbeitgeberkosten für das erste Jahr rechnen", "fiaon"], ["Beim Bundesstaat als Arbeitgeber anmelden", "partner", "Personaldienst"], ["Unfall- und Krankenversicherung einrichten", "partner", "Personaldienst"], ["Bewerbungsgespräche führen und Person auswählen", "sie"], ["Eckpunkte des Angebotsschreibens zusammenstellen", "fiaon"], ["Angebotsschreiben prüfen", "partner", "US-Anwalt"], ["Lohn berechnen und Abgaben abführen", "partner", "Personaldienst"], ["Fristenkalender führen, die ersten drei Monate", "fiaon"], ["Arbeit anweisen und Ziele setzen", "sie"]],

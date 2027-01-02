@@ -8,7 +8,7 @@ const s: FeldSeite = {
     beschreibung: "Business grants in Germany: which programmes fit your project, when the application must be filed and what evidence is required afterwards.",
   },
   held: {
-    form: "spalte", bild: "halle", film: "halle", alt: "Bright, empty production hall with a single new machine.", lage: "42% 50%",
+    form: "spalte", bild: "halle", film: "halle", alt: "Model of a bright production hall with a single machine inside.",
     h1: "First the application,", h1b: "then the contract.",
     lead: "A purchase contract signed too early can cost you the entire grant. We check which programmes fit your project and put the steps in the right sequence.",
     werkzeug: { titel: "Grant check", zeile: "Project, federal state, size, progress" },
@@ -76,7 +76,7 @@ const s: FeldSeite = {
         ["Suitable for", "Investment, energy, location", "Larger projects, takeovers", "Development of your own"],
       ],
     },
-    { art: "bildband", bild: "tisch", film: "tisch", lage: "68% 50%", alt: "A blank sheet and a pen on a dark table top, crossed by the shadow of a window.", satz: "The quotation is here. Leave the pen where it is for now.", zeile: "Your timetable names the right day to sign." },
+    { art: "bildband", bild: "tisch", film: "tisch", alt: "A blank sheet of paper with a blue pen lying on it.", satz: "The quotation is here. Leave the pen where it is for now.", zeile: "Your timetable names the right day to sign." },
     {
       art: "beispiel", ton: "papier", h2: "What comes together for a joinery firm.", lead: "A new compressed-air system and a joint for soundproof doors developed in-house. For the system, the decision notice must arrive before the contract is signed; for the development, it need not.",
       zahlen: [{ wert: "€20,000", label: "grant for the compressed air: 25% of €80,000 in eligible costs" }, { wert: "€50,400", label: "research allowance: 35% of €144,000, that is €120,000 in staff costs and a flat 20% for overheads" }, { wert: "€70,400", label: "together, on costs of €200,000" }],

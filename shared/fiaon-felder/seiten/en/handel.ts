@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Selling to the US: what is left after customs duty, shipping, fees, returns and currency. With a calculator and the steps to your own US company.",
   },
   held: {
-    form: "mitte", bild: "lager", film: "lager", alt: "An endless aisle in a high-bay warehouse, a single box standing in the light at its centre.", lage: "50% 60%",
+    form: "mitte", bild: "lager", film: "lager", alt: "Aisle between tall warehouse shelves full of boxes.",
     h1: "What is left", h1b: "of the box?",
     lead: "A sale to America looks good on the screen; then come customs duty, shipping, fees and returns. Do the sums before you label your goods.",
     werkzeug: { titel: "Cut the box open", zeile: "Layer by layer in US dollars" },
@@ -48,7 +48,7 @@ const s: FeldSeite = {
       ],
       fuss: "Your US company has to pay for the goods what an unrelated buyer would pay. Your tax adviser and a US accountant (CPA) review this.",
     },
-    { art: "bildband", bild: "hafen", film: "hafen", alt: "A container port in the morning mist, a ship coming in.", satz: "Three weeks at sea, three months in the warehouse.", zeile: "Trade is money tied up. That is why we plan goods and financing together." },
+    { art: "bildband", bild: "hafen", film: "hafen", alt: "Model of a container port, a cargo ship lying beneath two cranes.", satz: "Three weeks at sea, three months in the warehouse.", zeile: "Trade is money tied up. That is why we plan goods and financing together." },
     {
       art: "beispiel", ton: "nacht", h2: "What the shipping route changes.", lead: "A leather bag at US$180, cost of goods €48, a duty rate of fifteen per cent, twelve per cent returns.",
       zahlen: [{ wert: "US$35", label: "left per sale when shipping individually from Europe" }, { wert: "US$67", label: "left when delivering on pallets" }, { wert: "US$38,000", label: "the difference per year at a hundred bags a month, rounded" }],

@@ -8,7 +8,7 @@ const s: FeldSeite = {
     beschreibung: "Nachfolge im Betrieb regeln: Wert bestimmen, Unterlagen ordnen, Käufer oder Nachfolger finden, Gespräche führen und die Übergabe geordnet begleiten.",
   },
   held: {
-    form: "weit", bild: "werkstatt", film: "werkstatt", alt: "Eine alte Werkstatt im Abendlicht, auf der Werkbank liegt Werkzeug.", lage: "60% 70%", lageHandy: "78% 70%",
+    form: "weit", bild: "werkstatt", film: "werkstatt", alt: "Modell einer alten Werkstatt mit Werkbank vor hohen Fenstern.",
     h1: "Ein Lebenswerk", h1b: "gut übergeben.",
     lead: "Sie haben das Unternehmen aufgebaut. Wir bereiten vor, dass es ohne Sie weitergehen kann: mit einem belegten Wert, passenden Nachfolgern und einer Übergabe in Ihrem Tempo.",
     werkzeug: { titel: "Wertspanne ansehen", zeile: "Fünf Punkte, die sie bewegen" },
@@ -82,7 +82,7 @@ const s: FeldSeite = {
       enthalten: ["Wertspanne mit Begründung", "Anonymes Kurzprofil und Verkaufsmappe", "Ansprache und Prüfung der Interessenten", "Begleitung jedes Gesprächs", "Übergabeplan für das erste Jahr, von uns begleitet"],
       nicht: ["Kaufvertrag und Gesellschaftsrecht, dafür Ihr Anwalt", "Berechnung der Steuern, dafür Ihr Steuerberater", "Verkauf von Grundstücken, dafür Notar und Makler", "Förmliches Wertgutachten"],
     },
-    { art: "bildband", bild: "pass", film: "pass", alt: "Eine Straße windet sich über einen Bergpass in das nächste Tal.", satz: "Ein guter Abschied ist einer, bei dem am Montag alle zur Arbeit kommen." },
+    { art: "bildband", bild: "pass", film: "pass", alt: "Gebirgsmodell, eine blaue Straße windet sich über den Pass.", satz: "Ein guter Abschied ist einer, bei dem am Montag alle zur Arbeit kommen." },
     {
       art: "grenzen", ton: "tiefe", h2: "Was Sie vorher wissen sollten.",
       punkte: [

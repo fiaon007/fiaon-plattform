@@ -9,7 +9,7 @@ const s: FeldSeite = {
   },
   handlung: "angebot",
   held: {
-    form: "mitte", bild: "stadt", film: "stadt", alt: "View down a street canyon of high-rise buildings to the sea, morning light.",
+    form: "weit", bild: "stadt", film: "stadt", alt: "City model of white high-rises, in the middle a blue one with lit floors.",
     h1: "Capital for your", h1b: "US company.",
     lead: "You choose the range, from US$50,000 to US$1,000,000. We prepare every application in full and support your company on its way to financing.",
     werkzeug: { titel: "Plan the use of funds", zeile: "Choose a range, see the items" },
@@ -46,7 +46,7 @@ const s: FeldSeite = {
         { titel: "Weigh the financing offer", zeit: "Your signature", text: "Your company submits the application and chooses which offer it accepts. It concludes the loan agreement in its own name." },
       ],
     },
-    { art: "bildband", bild: "terrasse", film: "terrasse", alt: "Empty terrace above a coastal city in Florida, the sea beyond.", satz: "At US$1 million, we sit beside you in Miami.", zeile: "Appointments, documents, interpreting in the meeting: your contact accompanies you in person." },
+    { art: "bildband", bild: "terrasse", film: "terrasse", alt: "Model of Miami, seen from the water.", satz: "At US$1 million, we sit beside you in Miami.", zeile: "Appointments, documents, interpreting in the meeting: your contact accompanies you in person." },
     {
       art: "text", ton: "papier", auge: "The refund", h2: "If no disbursement arrives, we pay you back.",
       absaetze: ["If the financing has not been disbursed within eight weeks of your engagement, we refund everything you have paid to us. Clause 4 of your agreement sets this out, with every condition.", "Waiting times at authorities and for your documents do not count. The refund follows within fourteen days of the end of that period. You keep your company; if you wish, we dissolve it and bear the costs of doing so."],

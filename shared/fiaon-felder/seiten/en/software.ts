@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "What a US customer’s procurement team asks software firms and agencies: tax form, contract, insurance, data protection. With a self-test.",
   },
   held: {
-    form: "weit", bild: "rechner", film: "rechner", alt: "A dark aisle in a data centre with fine blue lights, a bright door at the far end.", lage: "0% 50%", lageHandy: "50% 50%",
+    form: "weit", bild: "rechner", film: "rechner", alt: "Aisle between server racks with blue lights, a bright door at the end.",
     h1: "Procurement", h1b: "still has questions.",
     lead: "The demo went well, the team in Austin wants to start. Then a file with forty lines arrives, and the answers are missing.",
     werkzeug: { titel: "Open the questionnaire", zeile: "Nine questions from US procurement" },
@@ -49,7 +49,7 @@ const s: FeldSeite = {
       ],
       fuss: "A US accountant (CPA) settles which form applies. Where the profit is taxed depends on where the work is done and where decisions are made. The CPA reviews that with your tax adviser.",
     },
-    { art: "bildband", bild: "atlantik", film: "atlantik", alt: "The dark blue Atlantic between Europe and America, seen from the edge of space.", satz: "Six hours lie between Hamburg and Boston.", zeile: "You can see them as an obstacle. Or as a night shift that fixes bugs while the customer sleeps." },
+    { art: "bildband", bild: "atlantik", film: "atlantik", alt: "Relief map of the North Atlantic with North America and Europe, a flight arc between them.", satz: "Six hours lie between Hamburg and Boston.", zeile: "You can see them as an obstacle. Or as a night shift that fixes bugs while the customer sleeps." },
     {
       art: "exponat", ton: "tiefe", form: "tisch", h2: "The file for procurement.", lead: "Put together once, it is on hand for every further US customer.", vermerk: "Samples from an invented software company.",
       punkte: [

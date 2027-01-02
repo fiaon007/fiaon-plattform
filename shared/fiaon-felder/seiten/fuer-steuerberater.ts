@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Für Steuerberater und Anwälte: Ihr Mandant plant eine US-Gesellschaft. Wir ordnen Gründung, Fristen und Unterlagen, das Mandat bleibt bei Ihnen.",
   },
   held: {
-    form: "weit", bild: "bibliothek", film: "bibliothek", alt: "Zweigeschossige Bibliothek in der Dämmerung, auf dem langen Tisch brennt eine einzelne Lampe.", lage: "50% 60%",
+    form: "weit", bild: "bibliothek", film: "bibliothek", alt: "Modell einer Bibliothek: Bücher bis zur Decke, davor ein Tisch mit Stühlen.",
     h1: "Ihr Mandant", h1b: "will in die USA.",
     lead: "Und Sie sollen bis Freitag sagen, was das bedeutet. Gesellschaft, Anschrift, Fristen und Unterlagen in den USA übernehmen wir, das Steuermandat bleibt bei Ihnen.",
     werkzeug: { titel: "Aufgaben verteilen", zeile: "Vier Fälle, drei Schreibtische" },

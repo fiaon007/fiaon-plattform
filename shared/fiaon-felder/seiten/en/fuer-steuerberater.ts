@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "For tax advisers and lawyers: your client is planning a US company. We organise formation, deadlines and documents. The engagement stays with you.",
   },
   held: {
-    form: "weit", bild: "bibliothek", film: "bibliothek", alt: "A two-storey library at dusk, a single lamp lit on the long table.", lage: "50% 60%",
+    form: "weit", bild: "bibliothek", film: "bibliothek", alt: "Model of a library with floor-to-ceiling shelves, a table with chairs in front.",
     h1: "Your client wants", h1b: "to go to the US.",
     lead: "And you are expected to say by Friday what that means. We take on the company, address, deadlines and documents in the US; the tax engagement stays with you.",
     werkzeug: { titel: "Divide up the work", zeile: "Four cases, three desks" },

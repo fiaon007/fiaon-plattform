@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Form 5472, Jahresbericht, Registered Agent: Wir führen den Fristenkalender Ihrer US-LLC, reichen ein und legen jeden Nachweis in Ihre Akte.",
   },
   held: {
-    form: "horizont", bild: "nacht", alt: "Hochhäuser am Wasser bei Nacht, ihre Lichter spiegeln sich im Fluss.", lage: "50% 55%",
+    form: "horizont", bild: "nacht", alt: "Modell einer Hafenstadt bei Nacht, die hellen Fenster spiegeln sich im Wasser.",
     h1: "Drei Behörden,", h1b: "ein Kalender.",
     lead: "Der Bundesstaat, die US-Steuerbehörde IRS und Ihr Finanzamt erwarten Meldungen, auch ohne Umsatz. Wir führen alle Termine und reichen in den USA ein.",
     werkzeug: { titel: "Fristen anzeigen", zeile: "Nach Staat und Gründungsmonat" },
@@ -66,7 +66,7 @@ const s: FeldSeite = {
         { titel: "Holdings mit US-Tochter", text: "Die Muttergesellschaft braucht jedes Jahr dieselben Unterlagen, pünktlich zum eigenen Abschluss: Stand im Register, Meldung, Nachweis." },
       ],
     },
-    { art: "bildband", bild: "delaware", film: "delaware", alt: "Säulenhalle eines Regierungsgebäudes, Licht fällt von oben ein.", satz: "1. Juni.", zeile: "An diesem Tag wird in Delaware die Jahressteuer für jede LLC fällig, gleich ob sie Geschäfte gemacht hat oder nicht." },
+    { art: "bildband", bild: "delaware", film: "delaware", alt: "Reliefkarte der US-Ostküste, Delaware ist blau hervorgehoben.", satz: "1. Juni.", zeile: "An diesem Tag wird in Delaware die Jahressteuer für jede LLC fällig, gleich ob sie Geschäfte gemacht hat oder nicht." },
     {
       art: "rollen", ton: "tiefe", h2: "Wir führen, der CPA erstellt, Sie unterzeichnen.", partner: "US-Steuerberater (CPA)",
       aufgaben: [["Fristenkalender führen und vor jedem Termin Bescheid geben", "fiaon"], ["Zahlen des Jahres zusammenstellen", "sie"], ["Unterlagen auf Vollständigkeit prüfen", "fiaon"], ["Form 5472 mit Form 1120 erstellen", "partner"], ["Verlängerung mit Form 7004 beantragen, falls nötig", "partner"], ["Meldung unterzeichnen", "sie"], ["Einreichen und Nachweis ablegen", "fiaon"], ["Jahresbericht einreichen oder Jahressteuer zahlen", "fiaon"], ["Registered Agent verlängern, Post einordnen", "fiaon"], ["Beteiligung im Wohnsitzland melden, mit Ihrem Steuerberater", "sie"]],

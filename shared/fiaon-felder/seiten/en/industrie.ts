@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "When a US company of your own pays its way for machine builders: service, spare parts, liability and local staff, with a break-even calculator.",
   },
   held: {
-    form: "horizont", bild: "zahnrad", film: "zahnrad", alt: "A large ground gear wheel in a dark hall, a cold light running along its teeth.", lage: "70% 50%",
+    form: "horizont", bild: "zahnrad", film: "zahnrad", alt: "Two cogwheels interlocking, the smaller one in blue.",
     h1: "Your machine", h1b: "stands in Ohio.",
     lead: "And tonight it stands still: who will be there tomorrow morning? Above a certain number of installations, your own people in the country pay for themselves.",
     werkzeug: { titel: "Calculate the break-even point", zeile: "Send people over or be there" },
@@ -43,7 +43,7 @@ const s: FeldSeite = {
       text: ["In the end a customer in Texas tipped the balance. That customer would only take the third installation if someone could come on the same day."],
       vermerk: "Worked example with an invented company: site €300,000 per year, €1,400 per local call-out, €7,900 per call-out from Europe, around 2.4 call-outs per machine.",
     },
-    { art: "bildband", bild: "koffer", film: "koffer", alt: "A service case with neatly arranged tools in front of a large machine.", satz: "You sell a machine once. It has to be available every day.", zeile: "That determines what you need over there. And what you do not need yet." },
+    { art: "bildband", bild: "koffer", film: "koffer", alt: "Open service case, every tool in its place.", satz: "You sell a machine once. It has to be available every day.", zeile: "That determines what you need over there. And what you do not need yet." },
     {
       art: "weg", ton: "papier", form: "leiter", h2: "From installed base to decision.",
       schritte: [

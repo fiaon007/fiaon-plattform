@@ -4,7 +4,7 @@
 .fkw-bahn li{padding-top:30px;color:var(--mut);position:relative;transition:color .4s}.fkw-bahn li i{position:absolute;top:2px;left:0;width:13px;height:13px;border-radius:50%;background:#fff;border:1.5px solid #8fa6bd;transition:background .4s,box-shadow .5s,border-color .4s}
 .fkw-bahn .hier{color:var(--stark);font-weight:500}.fkw-bahn .hier i{background:#1d4ed8;border-color:#1d4ed8;box-shadow:0 0 0 7px rgb(29 78 216/.14)}.fkw-bahn.zu .hier i{background:#cf4040;border-color:#cf4040;box-shadow:0 0 0 7px rgb(207 64 64/.15)}.fkw-bahn .fehlt{color:#b53232;text-decoration:line-through}.fkw-bahn .fehlt i{border-color:#cf4040;border-style:dashed}
 .fl .fkw-bahn p{margin-top:16px;color:var(--mut)}
-.fl .fkw-zahl{font:300 clamp(32px,3.3vw,58px)/1.02 var(--titel);letter-spacing:-.04em;color:var(--stark);animation:sanft .7s var(--ruhe)}
+.fl .fkw-zahl{font:300 clamp(32px,3.3vw,58px)/1.02 var(--titel);letter-spacing:-.022em;color:var(--stark);animation:sanft .7s var(--ruhe)}
 .fkw-liste li{border-top:1px solid var(--linie);padding:18px 0 20px;display:grid;gap:7px;animation:sanft .6s var(--ruhe)}.fl .fkw-liste p{max-width:none;font-size:16px}
 .fl .fkw-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap}.fkw-kopf b{font:400 clamp(20px,1.55vw,26px)/1.15 var(--titel);letter-spacing:-.02em;color:var(--stark)}.fkw-kopf span{font-size:15px;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .fkw-kopf i{width:9px;height:9px;border-radius:50%;background:#1f9d61}.fkw-liste .pruefen i{background:#d99014}.fkw-liste .pause i{background:#8fa6bd}.fkw-liste .nein i{background:#cf4040}.fkw-liste .nein b{color:#5d7086}

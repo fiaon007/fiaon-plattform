@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Energie, Telefon, Versicherungen, Zahlungsgebühren und Software: Wir lesen Ihre Verträge und Rechnungen und zeigen, wo eine Änderung möglich ist.",
   },
   held: {
-    form: "spalte", bild: "belege", film: "belege", lage: "70% 50%", alt: "Hoher Stapel Belege in einer Ablage auf einem dunklen Schreibtisch, daneben eine Lesebrille.",
+    form: "spalte", bild: "belege", film: "belege", alt: "Hoher Stapel Belege auf einem dunklen Tisch, daneben eine Lesebrille.",
     h1: "Kosten, die niemand", h1b: "mehr ansieht.",
     lead: "Strom, Telefon, Policen, Kartengebühren, Software: Vieles läuft weiter, weil es einmal lief. Wir lesen jede Rechnung und legen Ihnen vor, was bleiben kann und was nicht.",
     werkzeug: { titel: "Kostenblöcke einstellen", zeile: "Sehen, womit wir beginnen würden" },
@@ -75,7 +75,7 @@ const s: FeldSeite = {
         ["Software und Wartung", "Lizenzen, Zugänge, Prüfintervalle", "Zugänge früherer Mitarbeiter, verkaufte Anlagen", "Sie oder Ihr Systembetreuer"],
       ],
     },
-    { art: "bildband", bild: "leitungen", film: "leitungen", alt: "Ventile und Leitungen in warmem Licht.", lage: "30% 60%", satz: "Manches Ventil steht nur offen, weil es nie jemand zugedreht hat.", zeile: "Deshalb beginnt die Durchsicht bei der Frage, wozu ein Vertrag heute noch dient." },
+    { art: "bildband", bild: "leitungen", film: "leitungen", alt: "Kupferrohre mit Manometern und einem blauen Ventilrad.", satz: "Manches Ventil steht nur offen, weil es nie jemand zugedreht hat.", zeile: "Deshalb beginnt die Durchsicht bei der Frage, wozu ein Vertrag heute noch dient." },
     {
       art: "rollen", ton: "tiefe", h2: "Ihr Aufwand: ein Karton und eine Stunde.", partner: "Zugelassener Makler",
       aufgaben: [["Rechnungen der letzten zwölf Monate übergeben", "sie"], ["Rechnungen den Verträgen zuordnen", "fiaon"], ["Vertragsliste mit Laufzeiten anlegen", "fiaon"], ["Vergleichsangebote für Energie, Telefon und Kartenzahlung einholen", "fiaon"], ["Policen auf Lücken und Doppelungen durchsehen", "partner"], ["Beurteilung je Vertrag begründen", "fiaon"], ["Schreiben an die Anbieter vorbereiten", "fiaon"], ["Zu jedem Vertrag Ja oder Nein sagen", "sie"], ["Fristen für die nächsten zwölf Monate eintragen", "fiaon"]],

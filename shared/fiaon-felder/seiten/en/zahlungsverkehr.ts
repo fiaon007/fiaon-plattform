@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Income in dollars, costs in euros: we show what currency exchange costs you each year and reorganise accounts, invoices and international payments.",
   },
   held: {
-    form: "mitte", bild: "muenzen", film: "muenzen", alt: "Close-up of a column of coins, their edges gleaming against a dark background.", lage: "60% 50%", lageHandy: "28% 50%",
+    form: "weit", bild: "muenzen", film: "muenzen", alt: "Stacks of coins in a row on a dark surface.",
     h1: "Dollars here,", h1b: "euros there.",
     lead: "Anyone who earns in one currency and pays in another exchanges money all the time. We make visible what is lost along the way, and arrange accounts and payments so that less has to be exchanged.",
     werkzeug: { titel: "Currency calculator", zeile: "Cost of exchange over one year" },
@@ -75,7 +75,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "papier", auge: "With your accounts team", h2: "What you do, what we do.", partner: "Your accounts team",
       aufgaben: [["Provide statements and settlement notes for one year", "sie"], ["Pull out payments involving a currency exchange", "fiaon"], ["Check rates against the reference rate", "fiaon"], ["Draft the overview of bank accounts and the exchange rule", "fiaon"], ["Choose the institution and open the account", "sie"], ["Change invoice templates and account details", "partner"], ["Introduce approvals and the call-back", "fiaon"], ["Record foreign currency on a running basis", "partner"], ["Submit reports to the Bundesbank", "partner"], ["Measure again after one quarter", "fiaon"]],
     },
-    { art: "bildband", bild: "hafen", film: "hafen", alt: "Container port from the air, a ship lying at the quay.", satz: "The goods cross the Atlantic once. The money changes currency twice.", zeile: "Dollars into euros, euros back into dollars: every exchange costs, even if nobody records it." },
+    { art: "bildband", bild: "hafen", film: "hafen", alt: "Model of a container port, a cargo ship lying beneath two cranes.", satz: "The goods cross the Atlantic once. The money changes currency twice.", zeile: "Dollars into euros, euros back into dollars: every exchange costs, even if nobody records it." },
     {
       art: "umfang", h2: "Accounts and countries set the scope.",
       text: "Three details are enough for a proposal: annual turnover in foreign currency, countries and number of accounts. If the initial call already shows that a changeover does not pay, we say so.",

@@ -77,7 +77,6 @@ import { sitemapPrio, sitemapStand, urlZeile } from "./fiaon-sitemap";
 import { feineStartseite, startseiteVorab, startseiteVorabHtml } from "./fiaon-startseite-vorab";
 // E-631 (23.12.2026): jede Adresse trägt in der Link-Vorschau ihren eigenen Titel und ihr eigenes Bild.
 import { bildFuerSeite, globalLinkKopf, linkKopf, persoenlicherKopf } from "./fiaon-link-vorschau";
-import { feldAusPfad } from "../../shared/fiaon-felder/pfade";
 import { hausSchrift } from "../../shared/fiaon-oeffentlich";
 import { vorladen } from "./fiaon-vorladen";
 
@@ -92,11 +91,11 @@ const esc = (s: string) => String(s ?? "")
 let indexCache: { html: string; zeit: number } | null = null;
 
 /**
- * 01.01.2027 (E-699): client/index.html nennt zwei Schriften zum Vorladen, gebraucht wird je Seite eine. „Inter“ tragen /start und die
- * Leistungsseiten, „FIAON Inter“ alle anderen. Die falsche Zeile geht hier heraus, sonst lädt der Browser sie umsonst vor allem anderen.
+ * 01.01.2027 (E-699): client/index.html nennt zwei Schriften zum Vorladen, gebraucht wird je Seite eine. „Inter“ trägt /start,
+ * „FIAON Inter“ tragen alle anderen (seit dem 02.01.2027 auch die Leistungsseiten). Die falsche Zeile geht hier heraus, sonst lädt der Browser sie umsonst vor allem anderen.
  */
 export function schriftVorladen(html: string, pfad: string): string {
-  const inter = /^\/(start|karte-sichern)\/?$/i.test(pfad) || !!feldAusPfad(pfad);
+  const inter = /^\/(start|karte-sichern)\/?$/i.test(pfad);
   // Der Seitenkörper trägt dieselbe Schrift wie die Seite (shared/fiaon-oeffentlich.ts).
   return (hausSchrift(pfad) ? html.replace("<body>", '<body class="fi-haus">') : html).replace(inter ? /\s*<link rel="preload" as="font"[^>]*\/inter-var-latin[-.][^>]*>/ : /\s*<link rel="preload" as="font"[^>]*\/inter-latin[-.][^>]*>/, "");
 }
@@ -251,20 +250,6 @@ export function businessKopf(html: string): string {
     .replace(/\s*<meta name="keywords" content="[^"]*"\s*\/?>/, "")
     .replace(/<meta property="og:site_name" content="[^"]*"\s*\/?>/, '<meta property="og:site_name" content="FIAON Global" />');
 }
-
-/**
- * E-542 (02.12.2026): Die Ersatzschrift des hellen Vorab-Texts — die Serifenschrift des Geräts, auf die Breite von Newsreader
- * gebracht (89,75 % bzw. 84 %). So bricht die Überschrift vor und nach dem Schriftwechsel gleich um, nichts rutscht (CLS am Handy).
- * Das Stilstück steht hier und nicht in client/index.html: Dort ginge es auf JEDE Seite, auch auf /start (dort bleibt jedes Byte,
- * wie es ist). Es steht hinter dem Stil aus index.html und gewinnt darum gegen die gleich starke Regel dort.
- * 01.01.2027 (E-699): Nur noch für die Leistungsseiten (feldAusPfad), denn nur ihre Überschriften stehen noch in Newsreader. Alle
- * anderen Seiten tragen „FIAON Inter“, und der Vorab-Text holte für sie 118 KB Serifenschrift, die danach niemand mehr sah.
- */
-export const vorabErsatzschrift = (html: string): string => html.replace("</head>", '    <style>'
-  + '@font-face{font-family:"Newsreader Ersatz";src:local("IowanOldStyle-Roman"),local("Iowan Old Style Roman"),local("Georgia");size-adjust:89.75%}'
-  + '@font-face{font-family:"Newsreader Ersatz Android";src:local("NotoSerif-Regular"),local("Noto Serif Regular"),local("Noto Serif");size-adjust:84%}'
-  + '.vorab-hell main h1,.vorab-hell main h2{font-family:Newsreader,"Newsreader Ersatz","Newsreader Ersatz Android","Iowan Old Style",Georgia,serif}'
-  + '</style>\n  </head>');
 
 /**
  * Optionen für den Datenblock der Organisation (28.10.2026, E-454):
@@ -927,7 +912,6 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
     // Datenblock für den Browser vor </body> (#fiaon-redaktion-daten, wie #fiaon-artikel-daten bei den Beiträgen).
     const vorab = pruefZeileEinsetzen(korpus(s, optionen.bereich === "business"), s.pfad);
     out = out.replace('<div id="root"></div>', () => `<div id="root">${vorab}</div>`);
-    if (feldAusPfad(s.pfad)) out = vorabErsatzschrift(out);
     const redaktionDaten = redaktionDatenBlock(s.pfad);
     if (redaktionDaten) out = out.replace("</body>", () => `${redaktionDaten}</body>`);
   }

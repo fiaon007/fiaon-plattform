@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "US market entry as a written roadmap: customers, customs, insurance, sales, costs and who is responsible, month by month for the first twelve months.",
   },
   held: {
-    form: "horizont", bild: "hafen", film: "hafen", alt: "Container port in the morning haze seen from above, cranes and rows of containers along the quay.", lage: "50% 60%",
+    form: "horizont", bild: "hafen", film: "hafen", alt: "Model of a container port, a cargo ship lying beneath two cranes.",
     h1: "Twelve months", h1b: "to America.",
     lead: "A written plan for your start in the US: who your customers are, what is due at the border, which insurance you need and what the first year costs.",
     werkzeug: { titel: "View the timeline", zeile: "By your type of business" },
@@ -55,7 +55,7 @@ const s: FeldSeite = {
         { titel: "Hand over", zeit: "Week six", text: "We go through the roadmap with everyone who will carry it out. After that it is yours." },
       ],
     },
-    { art: "bildband", bild: "atlantik", film: "atlantik", alt: "The Atlantic from a great height, the curved line of the atmosphere on the horizon.", satz: "Begin in one state.", zeile: "Choose one customer group and one sales channel to go with it. What works there, you then carry over to the next state." },
+    { art: "bildband", bild: "atlantik", film: "atlantik", alt: "Relief map of the North Atlantic with North America and Europe, a flight arc between them.", satz: "Begin in one state.", zeile: "Choose one customer group and one sales channel to go with it. What works there, you then carry over to the next state." },
     {
       art: "vergleich", ton: "papier", h2: "Direct, with your own company or a partner?", betont: 2,
       kopf: ["", "Direct from Europe", "Your own US company", "Through a distribution partner"],

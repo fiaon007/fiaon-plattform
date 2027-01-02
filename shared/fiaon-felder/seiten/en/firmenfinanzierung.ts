@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "A bank file for your business financing: business plan, three-year financial plan, debt service and evidence, plus preparation for your bank meeting.",
   },
   held: {
-    form: "akte", bild: "mappe", film: "mappe", alt: "Leather folder with neatly ordered documents on a dark wooden table.", lage: "40% 50%",
+    form: "akte", bild: "mappe", film: "mappe", alt: "Open blue folder with documents, a pen beside it.",
     h1: "Figures that carry", h1b: "a conversation.",
     lead: "Business plan, three-year financial plan, the calculation of your instalments and all evidence in one file. We prepare it and rehearse the meeting at your bank with you.",
     werkzeug: { titel: "Check your bank file", zeile: "Eight documents, one calculation" },
@@ -75,7 +75,7 @@ const s: FeldSeite = {
         { wert: "In advance", label: "of the project, a promotional loan must have been applied for, and through your own bank. That is why the file is written before you commit to a purchase.", quelle: "KfW, ERP-Förderkredit KMU (ERP promotional loan for SMEs), as at December 2026", url: "https://www.kfw.de/inlandsfoerderung/Unternehmen/Gr%C3%BCndung-und-Nachfolge/F%C3%B6rderprodukte/ERP-F%C3%B6rderkredit-KMU-(365-366)/" },
       ],
     },
-    { art: "bildband", bild: "frankfurt", film: "frankfurt", alt: "High-rise buildings by the river at dusk, a few windows lit.", satz: "The best answer is already in the file.", zeile: "For every question that can be expected, it names the sheet and the evidence." },
+    { art: "bildband", bild: "zuzweit", film: "zuzweit", alt: "Model of an office with a small table and two chairs.", satz: "The best answer is already in the file.", zeile: "For every question that can be expected, it names the sheet and the evidence." },
     {
       art: "rollen", ton: "tiefe", auge: "With your tax adviser", h2: "Who supplies what.", partner: "Your tax adviser",
       aufgaben: [["State the project, amount and timing", "sie"], ["Provide two sets of annual accounts", "partner"], ["Prepare current management accounts", "partner"], ["List current contracts and instalments", "sie"], ["Reconcile the documents, resolve contradictions", "fiaon"], ["Calculate the financial plan in two scenarios", "fiaon"], ["Document the debt service", "fiaon"], ["Write the business plan and summary page", "fiaon"], ["Prepare twelve questions with answers", "fiaon"], ["Rehearse the meeting with you", "fiaon"], ["Hold the meeting at your bank", "sie"]],

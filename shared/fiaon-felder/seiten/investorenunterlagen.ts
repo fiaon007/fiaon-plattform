@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Unterlagen für Investoren aus einem Guss: Präsentation, Zahlenmodell und Datenraum. Dazu die Rückfragen, die nach der dritten Folie kommen, mit Antworten.",
   },
   held: {
-    form: "weit", bild: "saal", film: "saal", alt: "Leerer Sitzungssaal mit langem Tisch und hellem Bildschirm, dahinter die Stadt in der Dämmerung.", lage: "84% 55%", lageHandy: "50% 55%",
+    form: "weit", bild: "saal", film: "saal", alt: "Modell eines Sitzungssaals mit langem Tisch vor einer Fensterfront.",
     h1: "Unterlagen, die", h1b: "Rückfragen aushalten.",
     lead: "Präsentation, Zahlenmodell und Datenraum, die dieselbe Geschichte erzählen. Wir schreiben und rechnen sie mit Ihnen, bis jede Zahl eine Quelle hat und jede Folie eine Frage beantwortet.",
     werkzeug: { titel: "Folien ansehen", zeile: "Acht Folien, vorher und nachher" },
@@ -71,7 +71,7 @@ const s: FeldSeite = {
         ["Form", "Geschäftsplan mit Anlagen", "Präsentation, Modell, Datenraum"],
       ],
     },
-    { art: "bildband", bild: "tisch", film: "tisch", lage: "68% 50%", alt: "Ein Blatt Papier und ein Stift auf einem dunklen Tisch, sonst ist niemand da.", satz: "Ihre Präsentation wird auch ohne Sie gelesen.", zeile: "Darum gibt es zwei Fassungen: eine zum Vortragen, eine zum Verschicken." },
+    { art: "bildband", bild: "tisch", film: "tisch", alt: "Ein leeres Blatt Papier, darauf liegt ein blauer Stift.", satz: "Ihre Präsentation wird auch ohne Sie gelesen.", zeile: "Darum gibt es zwei Fassungen: eine zum Vortragen, eine zum Verschicken." },
     {
       art: "rollen", ton: "tiefe", h2: "Wir schreiben, Ihr Anwalt verhandelt.", partner: "Ihr Anwalt",
       aufgaben: [["Geschäft, Ziel und bisherige Zahlen offenlegen", "sie"], ["Aussagen und Belege ordnen", "fiaon"], ["Zahlenmodell mit Annahmen bauen", "fiaon"], ["Präsentation in zwei Fassungen schreiben", "fiaon"], ["Datenraum gliedern und Lücken benennen", "fiaon"], ["Beteiligungsliste vor und nach der Runde rechnen", "fiaon"], ["Rückfragen vorbereiten und Vortrag proben", "fiaon"], ["Beteiligungsvertrag entwerfen und verhandeln", "partner"], ["Rechte und Gesellschaftsvertrag prüfen", "partner"], ["Investoren ansprechen und auswählen", "sie"]],

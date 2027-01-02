@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-699 (Teil 5): Die Leistungsseiten zeigen eigene Modelle statt Bilder aus einer KI
+- **Warum:** 64 Adressen (31 Leistungsseiten und die Übersicht, deutsch und englisch) trugen 74 Bilder und 43 Filme aus einer KI und mussten das dazusagen. Dazu kamen Serifen in rund 30 Größen, ein kleines Etikett über jeder Überschrift, Glaskarten und bis zu 5,4 MB am Telefon.
+- **Was:** 71 eigene Szenen: Was FIAON plant, steht als Modell auf einem dunklen Tisch, aus Gips, hellem Holz und einem Stück Blau, am Computer gebaut und beleuchtet. Staatshaus, Hafen, Dachstuhl, Werkstatt, Landkarten als Relief. Kein Bild stammt aus einer KI, der Hinweis entfällt. Jedes Motiv gibt es quer für den Rechner und hoch fürs Telefon, dort steht der Gegenstand oben und die Schrift darunter.
+- **Filme:** Die Kamera fährt langsam um das Modell. Der Film beginnt genau auf dem Standbild, nichts springt. Die ersten fünf sind dabei, die anderen folgen; bis dahin steht das Bild still (`shared/fiaon-felder/filme.ts`).
+- **Kleid:** dieselbe dünne Hausschrift, dieselben acht Größen und dieselben Knöpfe wie auf den übrigen Seiten. Abschnitte stehen offen an Haarlinien, eine Fläche trägt nur noch, was ein Gegenstand ist (Werkzeug, Bildkarte, Musterblatt). Überschriften ohne Etikett und ohne Schlusspunkt.
+- **Schneller:** Ein Bild wiegt im Schnitt 72 statt 209 KB. Die Seite für das Handwerk lädt am Telefon 485 KB (noch ohne Film) statt 5.367 KB. Die Serifenschrift (116 KB) und die zweite Inter-Datei (46 KB) lädt hier niemand mehr, auch nicht für den Vorab-Text vom Server.
+- **Gleich geblieben:** alle Seitentexte, Adressen, Titel, Werkzeuge und Musterblätter. Neu sind nur die Bildbeschreibungen, der Satz über die Bilder auf „Über uns“ und das Bildband der Bankmappe. Das Porträt des Gründers trägt weiter seinen Hinweis.
+- **Wo:** `components/felder/` (`welt.tsx`, `Held.tsx`, `Abschnitte.tsx`, `FeldSeite.tsx`, `Uebersicht.tsx`, `Rahmen.tsx`), neu `styles/felder-haus.css`, `shared/fiaon-felder/filme.ts`, `scripts/felder-filme.ts`; Bilder in `client/public/felder/`.
+- **Abnahme:** alle 32 Seiten am Rechner und am Telefon angesehen, dazu Menü, alle Werkzeuge und vier englische Seiten; kein Querlauf, keine Meldung in der Konsole. Prüfstände Felder DE/EN, Schriften, Vorladen, Startbühne, ältere iPhones, Global-Seiten DE/EN und Wortwand grün.
+- **Berichtigung zu „Teil 3, Tempo“:** Dort steht „Florida 5,7 → 3,6 s“; örtlich gemessen waren 4,1 s.
+
 ## 02.01.2027 — E-698 (Startseite, Teil 4d): Die Seite für Privatpersonen passt zur feinen Fassung, ruhigere Umbrüche (Vorschau)
 - **Warum:** `/business/privatpersonen` ist dieselbe Seite mit eigenem Kopf und schaltet am Tag der Freigabe mit um. Dort lief der lange Vorspann in der feinen Fassung in die Karte. Am Telefon stand in der Honorarübersicht das Wort „Wunsch“ allein in der zweiten Zeile, und auf dem Mandat trugen zwei Zeilen eine eigene Schriftgröße.
 - **Was:** Überschrift und Vorspann der Privatpersonen-Seite stehen eine Stufe kleiner und enden vor der Karte. Die Überschrift der Fragen klebt beim Scrollen nicht mehr fest; sie lag sonst über der neuen Linkliste. Die Beschriftungen teilen sich in zwei gleich lange Zeilen; „Fast-Track“ und „Jahresbetreuung“ stehen in der gemeinsamen Größe.

@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "FIAON Global ist die internationale Unternehmensberatung der FIAON LTD in London. Wer Ihr Mandat führt, was im Register steht und wie Sie uns prüfen.",
   },
   held: {
-    form: "geteilt", bild: "strasse", alt: "Drei Menschen führen FIAON Global.",
+    form: "geteilt", bild: "strasse", alt: "Modell einer Londoner Häuserzeile, ein Haus ist blau.",
     bilder: [
       { bild: "p-florentine", name: "Florentine Lombardi", zeile: "Geschäftsführerin", ziel: "#k-anlaesse" },
       { bild: "p-justin", name: "Justin Schwarzott", zeile: "Gründer, Geschäftsführer", nachweis: "Porträt mit KI erstellt", ziel: "#k-anlaesse" },
@@ -41,7 +41,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "In Zahlen", punkte: ["Dreiundzwanzig Leistungen in sieben Feldern", "Ein Vertragspartner: FIAON LTD, London", "Rufnummern in München, London und Miami", "Gespräche auf Deutsch und Englisch"] },
     },
-    { art: "bildband", bild: "london", film: "london", alt: "Die Londoner City am Abend, über nasse Dächer hinweg gesehen.", satz: "London ist unser Sitz. Am Telefon sind wir dort, wo Sie sind.", zeile: "Vertrag und Rechnung kommen von der FIAON LTD, 128 City Road." },
+    { art: "bildband", bild: "london", film: "london", alt: "Stadtmodell von London mit der Themse und einem blauen Turm.", satz: "London ist unser Sitz. Am Telefon sind wir dort, wo Sie sind.", zeile: "Vertrag und Rechnung kommen von der FIAON LTD, 128 City Road." },
     {
       art: "grenzen", ton: "tiefe", h2: "Was wir anderen überlassen.",
       punkte: [
@@ -56,7 +56,7 @@ const s: FeldSeite = {
         { f: "Wer beantwortet rechtliche und steuerliche Fragen?", a: "Partner mit eigener Zulassung, die Sie selbst beauftragen. Wir sind eine Unternehmensberatung, keine Kanzlei." },
         { f: "Warum eine britische Gesellschaft?", a: "London liegt zwischen Europa und Amerika, und dort arbeiten wir. Das Register ist öffentlich und ohne Anmeldung einsehbar." },
         { f: "Sitzen Sie auch in München oder Miami?", a: "Dort haben wir Rufnummern, keine Büros. Sitz der Gesellschaft ist London. Treffen vereinbaren wir, wo es für Ihr Vorhaben sinnvoll ist." },
-        { f: "Sind die Bilder auf dieser Seite echt?", a: "Die Porträts von Florentine Lombardi und Daniel Stripling beruhen auf Fotos, das von Justin Schwarzott entstand mit KI aus Fotos von ihm. Alle drei stehen vor demselben nachtblauen Studio-Hintergrund, der nachträglich eingesetzt wurde. Die Szenen und Gebäude auf unseren Leistungsseiten sind mit KI erstellt." },
+        { f: "Sind die Bilder auf dieser Seite echt?", a: "Die Porträts von Florentine Lombardi und Daniel Stripling beruhen auf Fotos, das von Justin Schwarzott entstand mit KI aus Fotos von ihm. Alle drei stehen vor demselben nachtblauen Studio-Hintergrund, der nachträglich eingesetzt wurde. Die Gebäude, Räume und Karten auf unseren Leistungsseiten sind Modelle, am Computer gebaut und beleuchtet." },
       ],
     },
   ],

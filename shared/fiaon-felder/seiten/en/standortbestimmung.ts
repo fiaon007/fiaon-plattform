@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "A business review for owners: figures, customers, leadership, processes and risks examined in eight areas. One report with three next steps.",
   },
   held: {
-    form: "weit", bild: "theodolit", film: "theodolit", alt: "Surveying instrument on a mountain ridge above a valley in morning mist.", lage: "20% 40%", lageHandy: "83% 40%",
+    form: "weit", bild: "theodolit", film: "theodolit", alt: "Surveying instrument on a wooden tripod.",
     h1: "Where does your", h1b: "company stand?",
     lead: "Eight areas, two sets of annual accounts, two conversations. After that you know what carries the business, what holds it back and which three steps matter next.",
     werkzeug: { titel: "Begin the self-test", zeile: "Eight questions, one profile" },
@@ -49,7 +49,7 @@ const s: FeldSeite = {
       zahlen: [{ wert: "57", label: "days passed before invoices were paid; thirty had been agreed" }, { wert: "€212,000", label: "therefore sat permanently with customers instead of in the bank" }, { wert: "3", label: "measures in the first step: new payment terms, interim payments from the start of work, a weekly reminder list" }],
       vermerk: "Worked example with an invented company. Money tied up: €7,850 of turnover a day, twenty-seven days late.",
     },
-    { art: "bildband", bild: "saal", film: "saal", alt: "A long conference table with empty chairs, the city behind it in the evening.", satz: "Every statement is backed by evidence.", zeile: "For each finding, the report names the figure or the document it comes from." },
+    { art: "bildband", bild: "saal", film: "saal", alt: "Model of a boardroom with a long table in front of a window wall.", satz: "Every statement is backed by evidence.", zeile: "For each finding, the report names the figure or the document it comes from." },
     {
       art: "rollen", ton: "tiefe", h2: "What you contribute and what we take on.", partner: "Your tax adviser",
       aufgaben: [["Hold two conversations with us", "sie"], ["Grant authority to request information", "sie"], ["Provide annual accounts and open items", "partner"], ["Sort and evaluate the documents", "fiaon"], ["Assess customers, contracts and risks", "fiaon"], ["Calculate liquidity for twelve months", "fiaon"], ["Write the report and back it with evidence", "fiaon"], ["Propose three steps with dates", "fiaon"], ["Set the sequence", "sie"]],

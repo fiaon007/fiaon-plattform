@@ -9,7 +9,7 @@ const s: FeldSeite = {
   },
   handlung: "angebot",
   held: {
-    form: "mitte", bild: "stadt", film: "stadt", alt: "Blick durch eine Straßenschlucht mit Hochhäusern auf das Meer, Morgenlicht.",
+    form: "weit", bild: "stadt", film: "stadt", alt: "Stadtmodell aus weißen Hochhäusern, in der Mitte ein blaues mit hellen Etagen.",
     h1: "Kapital für Ihre", h1b: "US-Gesellschaft.",
     lead: "Sie wählen den Rahmen, von 50.000 bis 1.000.000 US-Dollar. Wir bereiten jeden Antrag vollständig vor und begleiten Ihre Gesellschaft auf dem Weg zur Finanzierung.",
     werkzeug: { titel: "Verwendung planen", zeile: "Kapitalrahmen wählen, Posten sehen" },
@@ -46,7 +46,7 @@ const s: FeldSeite = {
         { titel: "Angebot prüfen", zeit: "Ihre Unterschrift", text: "Ihre Gesellschaft stellt den Antrag und wählt, welches Angebot sie annimmt. Den Darlehensvertrag schließt sie im eigenen Namen." },
       ],
     },
-    { art: "bildband", bild: "terrasse", film: "terrasse", alt: "Leere Terrasse über einer Küstenstadt in Florida, dahinter das Meer.", satz: "Bei einer Million US-Dollar sitzen wir in Miami neben Ihnen.", zeile: "Termine, Unterlagen, Übersetzung im Gespräch: Ihr Ansprechpartner begleitet Sie persönlich." },
+    { art: "bildband", bild: "terrasse", film: "terrasse", alt: "Modell von Miami, vom Wasser aus gesehen.", satz: "Bei einer Million US-Dollar sitzen wir in Miami neben Ihnen.", zeile: "Termine, Unterlagen, Übersetzung im Gespräch: Ihr Ansprechpartner begleitet Sie persönlich." },
     {
       art: "text", ton: "papier", auge: "Die Erstattung", h2: "Kommt die Auszahlung nicht, zahlen wir zurück.",
       absaetze: ["Kommt die Auszahlung nicht binnen acht Wochen ab Vertragsschluss, erstatten wir alles, was Sie an uns gezahlt haben. So steht es in Ziffer 4 Ihres Vertrags, mit allen Bedingungen.", "Wartezeiten bei Behörden und auf Ihre Unterlagen zählen nicht mit. Die Erstattung folgt binnen vierzehn Tagen nach Fristende. Ihre Gesellschaft behalten Sie; auf Ihren Wunsch lösen wir sie auf und tragen die Kosten dafür."],

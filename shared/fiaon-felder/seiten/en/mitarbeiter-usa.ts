@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Hiring staff in the US: calculate employer costs, choose the route, keep the deadlines. We organise your first hire through licensed providers.",
   },
   held: {
-    form: "spalte", bild: "loft", film: "loft", alt: "Brick-walled office with tall windows, the skyline of an American city beyond.", lage: "40% 50%",
+    form: "spalte", bild: "loft", film: "loft", alt: "Model of an office with desks and a bookcase in front of tall windows.",
     h1: "Your first colleague", h1b: "in America.",
     lead: "Anyone who hires in the US registers with the federal government and the state, meets deadlines from the first working day and, depending on the state, needs accident insurance for staff. We put everything in order before the job offer goes out.",
     werkzeug: { titel: "Calculate the costs", zeile: "Salary, contributions, insurance" },
@@ -73,7 +73,7 @@ const s: FeldSeite = {
         { titel: "First day", zeit: "After that", text: "Forms, access, contacts. After the first payroll run, we go through the payslip with you once." },
       ],
     },
-    { art: "bildband", bild: "stadt", film: "stadt", alt: "Street canyon between glass façades, the sea at the far end.", satz: "When US customers call, your office is closed.", zeile: "Noon in Miami is 6 p.m. in Frankfurt. Someone based in the US can be reached by your customers throughout the working day." },
+    { art: "bildband", bild: "stadt", film: "stadt", alt: "City model of white high-rises, in the middle a blue one with lit floors.", satz: "When US customers call, your office is closed.", zeile: "Noon in Miami is 6 p.m. in Frankfurt. Someone based in the US can be reached by your customers throughout the working day." },
     {
       art: "rollen", ton: "tiefe", h2: "You choose the person.", lead: "Payroll, employment law and insurance rest with providers licensed in the state concerned.", partner: "Employer of record, US attorney",
       aufgaben: [["Name the position, salary range and state", "sie"], ["Write the job profile for the US market", "fiaon"], ["Compare the quotes from employers of record", "fiaon"], ["Calculate employer costs for the first year", "fiaon"], ["Register as an employer with the state", "partner", "Employer of record"], ["Set up workers’ compensation and health insurance", "partner", "Employer of record"], ["Hold the interviews and choose the person", "sie"], ["Put together the key points of the job offer letter", "fiaon"], ["Review the job offer letter", "partner", "US attorney"], ["Run payroll and remit contributions", "partner", "Employer of record"], ["Keep the deadline calendar for the first three months", "fiaon"], ["Direct the work and set targets", "sie"]],

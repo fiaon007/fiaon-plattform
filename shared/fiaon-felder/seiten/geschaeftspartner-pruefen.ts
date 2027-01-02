@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Geschäftspartner prüfen lassen, bevor Sie zahlen, liefern oder unterzeichnen: Register, Eigentümer, Zahlen, Sanktionslisten. Ein Bericht mit Ampel.",
   },
   held: {
-    form: "akte", bild: "etage", film: "etage", alt: "Hochhaus bei Nacht, nur eine Etage ist beleuchtet.", lage: "60% 50%",
+    form: "akte", bild: "etage", film: "etage", alt: "Modell eines Hochhauses bei Nacht, eine einzige Etage ist hell.",
     h1: "Wissen, mit wem", h1b: "Sie unterzeichnen.",
     lead: "Wir prüfen Ihr Gegenüber, bevor Geld fließt: Register, Eigentümer, Zahlen, Sanktionslisten, Vorgeschichte. Sie erhalten einen Bericht mit Ampel und klaren Bedingungen für den Vertrag.",
     werkzeug: { titel: "Prüfumfang ermitteln", zeile: "Vier Angaben zu Ihrem Geschäft" },

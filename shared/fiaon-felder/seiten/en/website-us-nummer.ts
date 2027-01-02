@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "English website, domain, email, a US phone number and telephone answering for your US company: designed, set up and handed over with all access details.",
   },
   held: {
-    form: "weit", bild: "laden", film: "laden", lage: "62% 55%", lageHandy: "88% 55%", alt: "A lit shop window with ceramics and wooden goods on a quiet street after rain.",
+    form: "weit", bild: "laden", film: "laden", alt: "Model of a small shop in the evening, its windows glowing.",
     h1: "Your presence", h1b: "for US customers.",
     lead: "An English website, a US number, email under your own domain and someone who picks up. We design your company’s presence and set all of it up.",
     werkzeug: { titel: "Put your presence together", zeile: "With a preview under your name" },
@@ -58,7 +58,7 @@ const s: FeldSeite = {
         { titel: "Publication", zeit: "On launch day", text: "You look through everything once more, then the site goes online. Access details and renewal dates are then in your file.", bild: "eckladen" },
       ],
     },
-    { art: "bildband", bild: "empfang", film: "empfang", alt: "A reception desk of dark stone with a telephone; behind the windows, a city at night.", satz: "In Florida it is three in the afternoon. Where you are, nine in the evening.", zeile: "Most of the American working day falls after you have gone home. That is what telephone answering is for." },
+    { art: "bildband", bild: "empfang", film: "empfang", alt: "Model of an empty reception in the evening, the phone on the counter.", satz: "In Florida it is three in the afternoon. Where you are, nine in the evening.", zeile: "Most of the American working day falls after you have gone home. That is what telephone answering is for." },
     {
       art: "vergleich", ton: "papier", h2: "Who answers the telephone for you.", lead: "You need the mobile number for codes and accounts. For callers, one of the two answering services is added.",
       kopf: ["", "US mobile number", "Digital answering", "Personal answering"],

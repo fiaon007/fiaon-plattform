@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Bestehende US-LLC mit offenen Meldungen? Wir stellen den Stand bei Bundesstaat und IRS fest, holen Fehlendes nach und führen danach alle Fristen.",
   },
   held: {
-    form: "spalte", bild: "archiv", film: "archiv", alt: "Archivsaal mit hohen Schubladenschränken, eine Schublade mit Karteikarten steht offen.", lage: "60% 60%",
+    form: "spalte", bild: "archiv", film: "archiv", alt: "Wand aus dunkelblauen Karteischubladen, eine davon steht offen.",
     h1: "Ihre LLC,", h1b: "wieder in Ordnung.",
     lead: "Sie haben Ihre US-Gesellschaft selbst gegründet oder über einen Dienst, der sich nicht mehr meldet. Wir stellen fest, was beim Bundesstaat und bei der US-Steuerbehörde (IRS) offen ist, holen es nach und betreuen die Gesellschaft danach.",
     werkzeug: { titel: "Zustand prüfen", zeile: "Was offen ist und was zuerst kommt" },
@@ -72,7 +72,7 @@ const s: FeldSeite = {
       zahlen: [{ wert: "516,25\u00a0US-$", label: "an den Bundesstaat: Wiederherstellung und die Jahresberichte für 2024, 2025 und 2026" }, { wert: "3", label: "Meldungen an die IRS für 2023, 2024 und 2025, jede mit Begründung" }, { wert: "0 US-$", label: "Verspätungszuschlag: Er entfällt in Florida, wenn der fehlende Bericht der Grund der Auflösung war" }],
       vermerk: "Rechenbeispiel mit erfundener Gesellschaft. Gebühren nach Florida Statutes 2026, §§ 605.0213, 605.0715 und 607.193: 100 US-$ für die Wiederherstellung, dreimal 138,75 US-$ für Jahresberichte. Über mögliche Strafen der IRS sagt das Beispiel nichts aus.",
     },
-    { art: "bildband", bild: "eingang", alt: "Eingang eines Bürohauses aus Stahl und Glas.", satz: "Good standing.", zeile: "So heißt der Stand, wenn alle Berichte eingereicht und alle Abgaben bezahlt sind. Der Bundesstaat bescheinigt ihn mit dem Certificate of Good Standing, Florida mit dem Certificate of Status." },
+    { art: "bildband", bild: "eingang", alt: "Säulenhalle im Modell, dahinter eine helle Tür.", satz: "Good standing.", zeile: "So heißt der Stand, wenn alle Berichte eingereicht und alle Abgaben bezahlt sind. Der Bundesstaat bescheinigt ihn mit dem Certificate of Good Standing, Florida mit dem Certificate of Status." },
     {
       art: "rollen", ton: "tiefe", h2: "Wer die Lücken schließt.", partner: "US-Steuerberater (CPA)",
       aufgaben: [["Vorhandene Unterlagen und Behördenpost übergeben", "sie"], ["Vollmacht für Register und IRS erteilen", "sie"], ["Status und fehlende Berichte im Register feststellen", "fiaon"], ["Offene Jahre bei der IRS erfragen", "fiaon"], ["Neuen Registered Agent benennen", "fiaon"], ["Berichte und Wiederherstellung einreichen", "fiaon"], ["Anschrift und verantwortliche Person mit Form 8822-B ändern", "fiaon"], ["Form 5472 mit Form 1120 für jedes offene Jahr erstellen", "partner"], ["Begründung des Versäumnisses verfassen", "partner"], ["Tatsachen der Begründung bestätigen und unterzeichnen", "sie"], ["Akte aufbauen und Fristenkalender führen", "fiaon"]],

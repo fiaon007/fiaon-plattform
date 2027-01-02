@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Das Erstgespräch bei FIAON Global: Anliegen wählen, Tagesordnung ansehen, Termin vereinbaren. Dreißig Minuten, kostenfrei, mit klarer Einschätzung.",
   },
   held: {
-    form: "spalte", bild: "sessel", film: "sessel", alt: "Zwei Ledersessel an einem runden Tisch vor einem hohen Fenster, darunter die Stadt am Morgen.", lage: "70% 60%",
+    form: "spalte", bild: "sessel", film: "sessel", alt: "Modell eines Zimmers mit zwei Sesseln, einem kleinen Tisch und einer Stehlampe.",
     h1: "Dreißig Minuten,", h1b: "gut vorbereitet.",
     lead: "Sie sagen uns vorher, worum es geht, und wir kommen mit einer Tagesordnung und unseren Fragen. Am Ende wissen Sie, was der nächste Schritt wäre, mit uns oder ohne uns.",
     werkzeug: { titel: "Anliegen wählen", zeile: "Und die Tagesordnung ansehen" },
@@ -46,7 +46,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "Gut zu wissen", punkte: ["Per Telefon oder Video", "Auf Deutsch oder Englisch", "Ihr Steuerberater darf gern dabei sein", "Vertraulich, auch wenn kein Mandat daraus wird"] },
     },
-    { art: "bildband", bild: "tisch", film: "tisch", lage: "68% 50%", alt: "Ein leeres Blatt und ein Stift auf einer dunklen Schieferplatte, darüber das Schattenmuster eines Fensters.", satz: "Was ist? Was soll werden? Was steht im Weg?", zeile: "Drei Sätze auf einem Blatt. Damit fangen wir an." },
+    { art: "bildband", bild: "tisch", film: "tisch", alt: "Ein leeres Blatt Papier, darauf liegt ein blauer Stift.", satz: "Was ist? Was soll werden? Was steht im Weg?", zeile: "Drei Sätze auf einem Blatt. Damit fangen wir an." },
     {
       art: "fragen", ton: "tiefe", h2: "Vor dem Termin.",
       fragen: [

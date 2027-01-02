@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Einen Betrieb übernehmen statt neu beginnen: Wir suchen passende Unternehmen, prüfen Zahlen und Risiken und bereiten Kaufpreis und Finanzierung vor.",
   },
   held: {
-    form: "horizont", bild: "steg", film: "steg", alt: "Ein beleuchteter Steg verbindet zwei Backsteingebäude in der Dämmerung.",
+    form: "horizont", bild: "steg", film: "steg", alt: "Modell einer Bogenbrücke zwischen zwei Ufern.",
     h1: "Einen Betrieb", h1b: "übernehmen, der trägt.",
     lead: "Kunden, Mitarbeiter und Maschinen sind schon da. Wir finden mit Ihnen das passende Unternehmen, lesen, was in seinen Zahlen steht, und rechnen, ob es seinen eigenen Kaufpreis verdient.",
     werkzeug: { titel: "Kaufpreis durchrechnen", zeile: "Eigene Mittel, Bank, Verkäufer" },

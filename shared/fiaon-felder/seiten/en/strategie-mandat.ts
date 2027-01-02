@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "A strategy engagement for business owners: at most three projects, twelve weeks, two sessions a month. We plan with you, follow up and name what is open.",
   },
   held: {
-    form: "weit", bild: "pass", film: "pass", alt: "Mountain pass road winding in hairpin bends towards the saddle in evening light.", lage: "50% 55%", lageHandy: "64% 55%",
+    form: "weit", bild: "pass", film: "pass", alt: "Mountain model with a blue road winding over the pass.",
     h1: "Three projects,", h1b: "twelve weeks.",
     lead: "The ideas have sat in a drawer for months; daily business is stronger. In the Strategy engagement we choose with you what counts and stay with it in a fixed rhythm for twelve weeks.",
     werkzeug: { titel: "Draw up your plan", zeile: "From your projects and hours" },
@@ -66,7 +66,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "tiefe", h2: "You carry it out, we keep the rhythm.", partner: "Tax adviser, lawyer",
       aufgaben: [["Put all open ideas on the table", "sie"], ["Rank the projects by effect and effort", "fiaon"], ["Choose three projects", "sie"], ["Set steps, hours and measures", "fiaon"], ["Prepare and run two sessions a month", "fiaon"], ["Provide the monthly figures", "sie"], ["Carry out the tasks in the business", "sie"], ["Prepare briefing papers, calculations and comparisons", "fiaon"], ["Check the tax consequences", "partner", "Tax adviser"], ["Check the legal consequences", "partner", "Lawyer"], ["Follow up and name what is open", "fiaon"], ["Take stock and write up the handover", "fiaon"]],
     },
-    { art: "bildband", bild: "zettel", film: "zettel", alt: "A glass wall with blank notes in straight rows, four of them in a column of their own.", satz: "Every two weeks we ask how it went.", zeile: "In the plan, every task has a name and a date." },
+    { art: "bildband", bild: "zettel", film: "zettel", alt: "Board with notes in straight rows, four of them blue.", satz: "Every two weeks we ask how it went.", zeile: "In the plan, every task has a name and a date." },
     {
       art: "umfang", h2: "What the engagement includes.",
       text: "The engagement ends of its own accord after twelve weeks. A continuation is agreed afresh if both sides think it worthwhile.",

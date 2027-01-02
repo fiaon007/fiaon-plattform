@@ -10,7 +10,7 @@ const s: FeldSeite = {
     beschreibung: "Businessplan für das E-2-Visum: Fünf-Jahres-Zahlen, Investitionsnachweis und Personalplan auf Englisch, abgestimmt mit Ihrem US-Einwanderungsanwalt.",
   },
   held: {
-    form: "akte", bild: "flugsteig", film: "flugsteig", alt: "Leerer Flugsteig am Morgen, ein einzelner Koffer vor der Glasfront, draußen steht ein Flugzeug.", lage: "40% 60%",
+    form: "akte", bild: "flugsteig", film: "flugsteig", alt: "Flugzeugmodell auf einem Ständer, sein Schatten liegt auf dem Tisch.",
     h1: "Businessplan", h1b: "für Ihr E2 Visum.",
     lead: "Wer als Unternehmer mit einem E-2-Visum in die USA zieht, muss zeigen, dass sich sein Betrieb trägt. Wir schreiben Ihren Businessplan und rechnen die Zahlen, Ihr US-Einwanderungsanwalt stellt den Antrag.",
     werkzeug: { titel: "Stand Ihrer Unterlagen", zeile: "Was da ist, was fehlt, wer es liefert" },
@@ -68,7 +68,7 @@ const s: FeldSeite = {
         { titel: "Vorbereitung auf das Gespräch", zeit: "Vor dem Termin", text: "Wir gehen die Zahlen mit Ihnen durch, bis Sie sie ohne Blatt erklären können. Auf das Verfahren bereitet Sie der Anwalt vor." },
       ],
     },
-    { art: "bildband", bild: "florida", film: "florida", alt: "Hochhäuser am ruhigen Wasser in Florida nach Sonnenuntergang, links Palmen.", satz: "Drüben kennt man Sie noch nicht.", zeile: "Darum beschreibt der Plan beides: das Unternehmen und die Person, die es führt." },
+    { art: "bildband", bild: "florida", film: "florida", alt: "Reliefkarte mit Florida, der Bundesstaat ist blau hervorgehoben.", satz: "Drüben kennt man Sie noch nicht.", zeile: "Darum beschreibt der Plan beides: das Unternehmen und die Person, die es führt." },
     {
       art: "rollen", ton: "tiefe", h2: "Der Plan von uns, der Antrag vom Anwalt.", lead: "Der Anwalt arbeitet mit eigener Zulassung und eigener Rechnung. Er vertritt Sie, nicht uns.", partner: "US-Einwanderungsanwalt",
       aufgaben: [["Eignung für das Visum prüfen", "partner"], ["Pass, Lebenslauf und Zeugnisse bereitstellen", "sie"], ["Herkunft der Mittel belegen", "sie"], ["US-Gesellschaft gründen, als eigener Auftrag", "fiaon"], ["Liste der Investitionen mit Belegen führen", "fiaon"], ["Markt und Standort auswerten", "fiaon"], ["Fünf-Jahres-Zahlen rechnen und begründen", "fiaon"], ["Geschäftsplan auf Englisch schreiben", "fiaon"], ["Antrag ausfüllen und einreichen", "partner"], ["Auf das Konsulat vorbereiten", "partner"], ["Zahlen im Gespräch erklären", "sie"]],

@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "So arbeitet FIAON Global: fünf Stationen vom Erstgespräch bis zur Übergabe, ein fester Ansprechpartner und ein Honorar, das vor Beginn im Vertrag steht.",
   },
   held: {
-    form: "mitte", bild: "treppe", film: "treppe", alt: "Blick von unten in eine geschwungene Steintreppe, die sich zu einem runden Oberlicht dreht.", lage: "50% 50%",
+    form: "mitte", bild: "treppe", film: "treppe", alt: "Treppe im Dunkeln, oben steht eine helle Tür.",
     h1: "Fünf Stationen,", h1b: "eine Hand.",
     lead: "Jedes Mandat folgt bei uns demselben Ablauf. Sie wissen vor jeder Station, was geschieht, wer am Zug ist und was am Ende auf Ihrem Tisch liegt.",
     werkzeug: { titel: "Ein Mandat durchspielen", zeile: "Fünf Stationen für Ihr Vorhaben" },
@@ -50,7 +50,7 @@ const s: FeldSeite = {
       art: "rollen", ton: "papier", auge: "Die Arbeitsteilung", h2: "Wer was übernimmt.", partner: "Anwälte, Steuerberater, US-Steuerberater",
       aufgaben: [["Das Ziel festlegen", "sie"], ["Auftrag und Ergebnis schriftlich fassen", "fiaon"], ["Unterlagen bereitstellen", "sie"], ["Fristen führen und daran erinnern", "fiaon"], ["Berichte, Pläne und Anträge ausarbeiten", "fiaon"], ["Rechtliche Fragen beantworten", "partner", "Anwälte"], ["Steuerliche Folgen einordnen", "partner", "Steuerberater, US-Steuerberater"], ["Entscheiden und unterzeichnen", "sie"], ["Dateien übergeben und erklären", "fiaon"]],
     },
-    { art: "bildband", bild: "zahnrad", film: "zahnrad", lage: "70% 50%", alt: "Großes Zahnrad aus Stahl in einer dunklen Halle, Licht läuft über die Zähne.", satz: "Nach der Übergabe läuft es ohne uns weiter.", zeile: "Darum gehört Ihnen am Ende jede Datei." },
+    { art: "bildband", bild: "zahnrad", film: "zahnrad", alt: "Zwei Zahnräder greifen ineinander, das kleinere ist blau.", satz: "Nach der Übergabe läuft es ohne uns weiter.", zeile: "Darum gehört Ihnen am Ende jede Datei." },
     {
       art: "fragen", ton: "tiefe", h2: "Fragen zum Ablauf.",
       fragen: [

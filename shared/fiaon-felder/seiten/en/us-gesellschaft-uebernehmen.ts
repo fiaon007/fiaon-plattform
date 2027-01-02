@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "An existing US LLC with overdue filings? We find out where it stands with the state and the IRS, file what is missing and keep every deadline after that.",
   },
   held: {
-    form: "spalte", bild: "archiv", film: "archiv", alt: "Archive hall with tall cabinets of drawers, one drawer of index cards standing open.", lage: "60% 60%",
+    form: "spalte", bild: "archiv", film: "archiv", alt: "Wall of dark blue card-index drawers, one of them open.",
     h1: "Your LLC,", h1b: "back in order.",
     lead: "You formed your US company yourself, or through a service that no longer answers. We find out what is outstanding with the state and the US tax authority (IRS), catch up on it and look after the company from then on.",
     werkzeug: { titel: "Check its condition", zeile: "What is open and what comes first" },
@@ -72,7 +72,7 @@ const s: FeldSeite = {
       zahlen: [{ wert: "US$516.25", label: "to the state: reinstatement and the annual reports for 2024, 2025 and 2026" }, { wert: "3", label: "filings to the IRS for 2023, 2024 and 2025, each with its explanation" }, { wert: "US$0", label: "late charge: in Florida it does not apply when the missing report was the reason for the dissolution" }],
       vermerk: "Worked example with an invented company. Fees under Florida Statutes 2026, §§ 605.0213, 605.0715 and 607.193: US$100 for reinstatement, three times US$138.75 for annual reports. The example says nothing about possible IRS penalties.",
     },
-    { art: "bildband", bild: "eingang", alt: "Entrance of an office building of steel and glass.", satz: "Good standing.", zeile: "This is the status of a company that has filed its reports and paid the state what is due. The state confirms it with a Certificate of Good Standing, Florida with a Certificate of Status." },
+    { art: "bildband", bild: "eingang", alt: "Model of a columned hall with a bright door behind it.", satz: "Good standing.", zeile: "This is the status of a company that has filed its reports and paid the state what is due. The state confirms it with a Certificate of Good Standing, Florida with a Certificate of Status." },
     {
       art: "rollen", ton: "tiefe", h2: "Who closes the gaps.", partner: "US accountant (CPA)",
       aufgaben: [["Hand over existing documents and official post", "sie"], ["Grant authorisation for the register and the IRS", "sie"], ["Establish status and missing reports in the register", "fiaon"], ["Ask the IRS about open years", "fiaon"], ["Name a new registered agent", "fiaon"], ["File reports and reinstatement", "fiaon"], ["Change address and responsible party with Form 8822-B", "fiaon"], ["Prepare Form 5472 with Form 1120 for each open year", "partner"], ["Draft the explanation for the omission", "partner"], ["Confirm and sign the facts in the explanation", "sie"], ["Build the file and keep the deadline calendar", "fiaon"]],

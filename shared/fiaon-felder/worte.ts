@@ -15,11 +15,11 @@ const de = {
   zahlwort: ["Keine", "Eine", "Zwei", "Drei", "Vier", "Fünf", "Sechs", "Sieben", "Acht", "Neun", "Zehn", "Elf", "Zwölf"],
   team: { justin: "Gründer · Geschäftsführer", florentine: "Geschäftsführerin", daniel: "Gesellschafter · Leitung Vertrieb" } as Record<string, string>,
   portraet: (n: string, ki: boolean) => (ki ? `Porträt ${n}, mit KI aus echten Fotos erstellt` : `Porträt ${n}`), portraetKi: "Porträt mit KI erstellt",
-  fuss: { satz: "Internationale Unternehmensberatung mit Sitz in London. Wir gründen Gesellschaften, bereiten Finanzierungen vor und begleiten Markteintritt, Strategie und Nachfolge.", firma: "FIAON LTD, London", impressum: "Impressum", datenschutz: "Datenschutz", ki: "Szenen mit KI erstellt.", andere: "English", start: "Startseite" },
+  fuss: { satz: "Internationale Unternehmensberatung mit Sitz in London. Wir gründen Gesellschaften, bereiten Finanzierungen vor und begleiten Markteintritt, Strategie und Nachfolge.", firma: "FIAON LTD, London", impressum: "Impressum", datenschutz: "Datenschutz", andere: "English", start: "Startseite" },
   uebersicht: {
     marke: "Internationale Unternehmensberatung", h1a: "Dreiundzwanzig Leistungen.", h1b: "Ein Ansprechpartner.",
     lead: "FIAON Global ist die internationale Unternehmensberatung der FIAON LTD, London. Für Unternehmer aus Europa, die in die USA wollen, und für alle, die ihr Unternehmen gründen, finanzieren, führen oder übergeben.",
-    alt: "Der Atlantik bei Tagesanbruch, von weit oben gesehen.", womit: { titel: "Womit beginnen?", zeile: "Sechs Anlässe, je drei Leistungen" },
+    alt: "Reliefkarte des Nordatlantiks mit Nordamerika und Europa, dazwischen ein Flugbogen.", womit: { titel: "Womit beginnen?", zeile: "Sechs Anlässe, je drei Leistungen" },
     wegH2: "Was steht bei Ihnen an?", wegLead: "Wählen Sie den Satz, der Ihrer Lage am nächsten kommt. Wir zeigen, womit Sie beginnen könnten.", anlaesseName: "Anlässe",
     anlaesse: [
       ["Ich möchte in den USA verkaufen.", "Zuerst der Weg, dann die Gesellschaft. Der Fahrplan zeigt, was Sie davon brauchen."],
@@ -57,11 +57,11 @@ const en: typeof de = {
   zahlwort: ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"],
   team: { justin: "Founder · Managing Director", florentine: "Managing Director", daniel: "Shareholder · Head of Sales" },
   portraet: (n: string, ki: boolean) => (ki ? `Portrait of ${n}, created with AI from real photographs` : `Portrait of ${n}`), portraetKi: "Portrait created with AI",
-  fuss: { satz: "An international business consultancy based in London. We form companies, prepare financing and support market entry, strategy and succession.", firma: "FIAON LTD, London", impressum: "Legal notice", datenschutz: "Privacy", ki: "Scenes created with AI.", andere: "Deutsch", start: "Home" },
+  fuss: { satz: "An international business consultancy based in London. We form companies, prepare financing and support market entry, strategy and succession.", firma: "FIAON LTD, London", impressum: "Legal notice", datenschutz: "Privacy", andere: "Deutsch", start: "Home" },
   uebersicht: {
     marke: "International business consultancy", h1a: "Twenty-three services.", h1b: "One point of contact.",
     lead: "FIAON Global is the international business consultancy of FIAON LTD, London. For entrepreneurs from Europe who want to enter the US, and for business owners who want to form, finance, lead or hand over a company.",
-    alt: "The Atlantic at daybreak, seen from high above.", womit: { titel: "Where to begin?", zeile: "Six situations, three services each" },
+    alt: "Relief map of the North Atlantic with North America and Europe, a flight arc between them.", womit: { titel: "Where to begin?", zeile: "Six situations, three services each" },
     wegH2: "What is on your agenda?", wegLead: "Choose the sentence closest to your situation. We show where you could begin.", anlaesseName: "Situations",
     anlaesse: [
       ["I want to sell in the US.", "First the route, then the company. The roadmap shows which parts of it you need."],

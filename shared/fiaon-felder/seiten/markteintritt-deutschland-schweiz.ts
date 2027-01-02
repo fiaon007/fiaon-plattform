@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Markteintritt in Deutschland und der Schweiz für Unternehmen aus den USA und Großbritannien: Rechtsform, Register, Steuernummer, Personal und Vertrieb.",
   },
   held: {
-    form: "weit", bild: "frankfurt", film: "frankfurt", alt: "Leere Büroetage in der blauen Stunde, hinter der Glasfront die Hochhäuser von Frankfurt am Main.", lage: "50% 50%", lageHandy: "70% 50%",
+    form: "weit", bild: "frankfurt", film: "frankfurt", alt: "Reliefkarte von Mitteleuropa, Deutschland ist blau hervorgehoben.",
     h1: "Ihr Unternehmen,", h1b: "hier zu Hause.",
     lead: "Für Unternehmen aus den USA und Großbritannien, die in Deutschland oder der Schweiz verkaufen, einstellen und Rechnungen schreiben möchten. Wir ordnen den Weg vom Notartermin zum ersten Auftrag.",
     werkzeug: { titel: "Rechtsform vergleichen", zeile: "Nach Vorhaben, Land und Team" },
@@ -62,7 +62,7 @@ const s: FeldSeite = {
         { titel: "Erster Auftrag", zeit: "Monat vier", text: "Rechnungsvorlage, Verträge auf Deutsch, Liste der ersten Gesprächspartner. Ab hier übernimmt Ihr Vertrieb.", bild: "empfang" },
       ],
     },
-    { art: "bildband", bild: "zuerich", film: "zuerich", alt: "Zürich am frühen Morgen, der Fluss zwischen Kirchtürmen und Bergen.", lage: "50% 60%", satz: "Zwei Länder, zwei Rechtsordnungen.", zeile: "Die Schweiz gehört nicht zur EU. Wer in beiden Ländern beginnt, plant jedes für sich." },
+    { art: "bildband", bild: "zuerich", film: "zuerich", alt: "Stadtmodell von Zürich mit Fluss, Brücken und den Türmen des Grossmünsters.", satz: "Zwei Länder, zwei Rechtsordnungen.", zeile: "Die Schweiz gehört nicht zur EU. Wer in beiden Ländern beginnt, plant jedes für sich." },
     {
       art: "rollen", ton: "tiefe", h2: "Von drüben steuern, hier vertreten sein.", lead: "Notar, Anwalt und Steuerberater arbeiten mit eigener Zulassung und eigener Rechnung. Wir halten den Ablauf zusammen.", partner: "Notar, Anwalt, Steuerberater",
       aufgaben: [["Ziel, Budget und Zeitrahmen festlegen", "sie"], ["Rechtsformen kaufmännisch vergleichen", "fiaon"], ["Rechtsform rechtlich und steuerlich prüfen", "partner", "Anwalt, Steuerberater"], ["Unterlagen der Muttergesellschaft beschaffen", "sie"], ["Apostillen und Übersetzungen veranlassen", "fiaon"], ["Geschäftsführung ernennen", "sie"], ["Gesellschaftsvertrag entwerfen und beurkunden", "partner", "Anwalt, Notar"], ["Kontounterlagen vorbereiten", "fiaon"], ["Fragebogen des Finanzamts einreichen", "partner", "Steuerberater"], ["Zielkunden auswählen und Gespräche anbahnen", "fiaon"], ["Wöchentlicher Stand auf Deutsch und Englisch", "fiaon"]],

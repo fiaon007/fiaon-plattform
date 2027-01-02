@@ -7,7 +7,7 @@ const s: FeldSeite = {
     beschreibung: "Finanzleitung oder Beirat auf Zeit: jeden Monat ein klarer Blick auf Zahlen, Liquidität und Entscheidungen. Sechs Monate, mit Übergabe an Ihr Büro.",
   },
   held: {
-    form: "horizont", bild: "bruecke", film: "bruecke", alt: "Kommandobrücke eines Schiffes in der Dämmerung, Anzeigen leuchten, dahinter das Meer.", lage: "50% 45%",
+    form: "horizont", bild: "bruecke", film: "bruecke", alt: "Modell einer Kommandobrücke mit Steuerrad, Pulten und breiter Fensterfront.",
     h1: "Jemand, der", h1b: "mitrechnet.",
     lead: "Einmal im Monat liegt auf dem Tisch, wie es steht, was kommt und was zu entscheiden ist. Für Unternehmen ohne eigene Finanzleitung.",
     werkzeug: { titel: "Liquiditäts-Cockpit", zeile: "Dreizehn Wochen vorausschauen" },
@@ -55,7 +55,7 @@ const s: FeldSeite = {
       ],
       seite: { titel: "Woran Sie die richtige Rolle erkennen", punkte: ["Niemand kann heute den Kontostand in neun Wochen nennen: Finanzleitung", "Die Vorschau gibt es, aber keiner widerspricht ihr: Beirat", "Die Hausbank fragt öfter nach als früher: Finanzleitung", "Mehrere Gesellschafter, verschiedene Meinungen: Beirat"] },
     },
-    { art: "bildband", bild: "steg", film: "steg", alt: "Verglaster Übergang zwischen einem Backsteinbau und einem Neubau am Abend.", satz: "Ihr Büro lernt mit und macht danach selbst weiter.", zeile: "Ab dem vierten Monat arbeitet es an der Mappe mit, im sechsten erstellt es sie allein." },
+    { art: "bildband", bild: "steg", film: "steg", alt: "Modell einer Bogenbrücke zwischen zwei Ufern.", satz: "Ihr Büro lernt mit und macht danach selbst weiter.", zeile: "Ab dem vierten Monat arbeitet es an der Mappe mit, im sechsten erstellt es sie allein." },
     {
       art: "fakten", ton: "tiefe", auge: "Für die Geschäftsführung", h2: "Was das Gesetz von Ihnen erwartet.",
       punkte: [

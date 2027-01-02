@@ -15,11 +15,14 @@ import { Begriff, mitBegriffen } from "@/components/site/global/Begriff";
 import { Symbol, Zeichen } from "@/components/site/global/SternZentrale";
 import { ruhigGewuenscht } from "@/components/site/global/bewegung";
 import type { GlobalSternKnoten } from "@/i18n/global";
-import { GLOBAL_BILDER } from "@/lib/global-bilder";
+import { FiaonWortmarke } from "@/components/marke/FiaonWortmarke";
 import { DAUER, baueFaden, fadenBei, griff, klemme, spannung, type Faden, type Punkt } from "./faeden";
 
-/** In der Nabe sitzt der Mensch aus der Kachel „Ihr Ansprechpartner“, kein Strichmännchen: ein Gesicht, durch das alle acht Fäden laufen. */
-const GESICHT = `${GLOBAL_BILDER.ansprechpartner.rund}?v=${GLOBAL_BILDER.ansprechpartner.version}`;
+/** „Gründungsdienst für die Gesellschaft“ ohne den Namen davor: Er steht schon groß auf der Karte, nur die Zeile darunter wechselt. */
+const ohneName = (name: string, satz: string): string => {
+  const i = satz.toLowerCase().indexOf(name.toLowerCase());
+  return i < 0 ? satz : satz.slice(i + name.length).trim();
+};
 /** Platz → Stelle (links Gründung und Dokumente, rechts Steuern und Geld). */
 const PLATZ = [0, 1, 3, 2, 4, 5, 6, 7];
 /** So schief liegt die Karte ohne Ordnung: nach rechts, nach unten (px), gedreht (Grad). */
@@ -87,7 +90,7 @@ export default function SternFaeden(p: {
     const g = griff(t);
     if (nabe.current) { nabe.current.style.opacity = g >= 1 ? "" : g.toFixed(3); nabe.current.style.transform = g >= 1 ? "" : `scale(${(0.92 + 0.08 * g).toFixed(3)})`; }
     // Der Name kommt, wenn der Knoten vor ihm weg ist.
-    const w = klemme((t - 0.52) / 0.24);
+    const w = klemme((t - 0.38) / 0.18);
     if (name.current) name.current.style.opacity = w >= 1 ? "" : w.toFixed(3);
   }, []);
 
@@ -117,7 +120,7 @@ export default function SternFaeden(p: {
       f.querySelector("svg")?.setAttribute("viewBox", `0 0 ${f.offsetWidth} ${f.offsetHeight}`);
       karten.current.forEach((k, n) => {
         const links = bau.current!.quer && n < 4, c = punkte.current[n];
-        c?.setAttribute("cx", String(links ? k.offsetLeft + k.offsetWidth : k.offsetLeft)); c?.setAttribute("cy", String(k.offsetTop + k.offsetHeight / 2));
+        c?.setAttribute("cx", String(links ? k.offsetLeft + k.offsetWidth + 3.6 : k.offsetLeft - 3.6)); c?.setAttribute("cy", String(k.offsetTop + k.offsetHeight / 2));
       });
       zeige(u.t);
     };
@@ -126,20 +129,20 @@ export default function SternFaeden(p: {
     ro?.observe(f);
     const druck = () => flushSync(() => { setMit(true); gehe(DAUER, true); });
     window.addEventListener("beforeprint", druck);
-    // Außer Sicht geladen: verknotet. Erst wenn die Grafik fast ganz im Bild steht, wird EINMAL gezogen; bis dahin sieht man die Unordnung.
+    // Außer Sicht geladen: verknotet. Steht die Grafik fast ganz im Bild, wird EINMAL gezogen; bis dahin sieht man die Unordnung.
     let io: IntersectionObserver | null = null;
     const r = f.getBoundingClientRect();
     if (!ruhigGewuenscht() && typeof IntersectionObserver !== "undefined" && (r.top >= window.innerHeight * 0.9 || r.bottom <= 0)) {
       setMit(false); gehe(0, true);
-      // Am Telefon steht die Hand oben, die Karten stehen darunter: Dort wird früher gezogen, sonst ist sie schon hinausgerollt.
+      // Am Telefon steht die Nabe oben, die Karten stehen darunter: Dort wird früher gezogen, sonst ist sie schon hinausgerollt.
       const quer = () => bau.current?.quer !== false;
-      const genug = () => Math.min(quer() ? 0.7 : 0.5, (0.85 * window.innerHeight) / Math.max(1, f.offsetHeight));
+      const genug = () => Math.min(quer() ? 0.82 : 0.4, (0.72 * window.innerHeight) / Math.max(1, f.offsetHeight));
       io = new IntersectionObserver((alle) => {
         const e = alle[alle.length - 1];
         // Oben hinausgerollt, bevor gezogen wurde: Wer zurückkommt, findet die Ordnung vor.
         if (!e.isIntersecting && e.boundingClientRect.bottom <= 0) { io?.disconnect(); setMit(true); gehe(DAUER, true); return; }
         if (e.intersectionRatio + 0.005 < genug()) { window.clearTimeout(u.warte); u.warte = 0; }
-        else if (!u.warte) u.warte = window.setTimeout(() => { io?.disconnect(); setMit(true); gehe(DAUER); }, quer() ? 560 : 300);
+        else if (!u.warte) u.warte = window.setTimeout(() => { io?.disconnect(); setMit(true); gehe(DAUER); }, 320);
       }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
       io.observe(f);
     }
@@ -171,17 +174,17 @@ export default function SternFaeden(p: {
           {PLATZ.map((i, n) => <circle key={i} r="3" ref={(e) => { if (e) punkte.current[n] = e; }} />)}
         </svg>
         <div className="hsf-sie" ref={sie}><i aria-hidden="true" />{p.sie}</div>
-        <div className="hsf-nabe" ref={nabe} aria-hidden="true"><img src={GESICHT} alt="" width={256} height={256} loading="lazy" decoding="async" /></div>
+        <div className="hsf-nabe" ref={nabe} aria-hidden="true"><FiaonWortmarke dekorativ hoehe={null} /></div>
         <b className="hsf-name" ref={name}>{p.mitte}</b>
         <ul className="hsf-liste" onFocusCapture={() => { if (!mit) waehle(true); }}>
           {PLATZ.map((i, n) => {
             const k = p.knoten[i], mehr = erklaerung(k);
             return (
               <li key={k.name} className="hsf-karte" data-mit="" data-fertig="" ref={(e) => { if (e) karten.current[n] = e; }} onMouseEnter={() => zeigeFaden(n)} onMouseLeave={() => zeigeFaden(null)}>
-                <span className="hsf-symbol"><Symbol i={i} /></span>
+                <span className="hsf-symbol">{i === 2 ? <svg className="sn-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L18 6.5V21H6zM14.5 3v3.5H18M9 10h6M9 13h6M9 17.5h2.5" /></svg> : <Symbol i={i} />}</span>
                 <span className="hsf-text">
-                  <span className="hsf-mit"><b>{mehr === p.legende[1] ? k.name : <Begriff wort={k.name} erklaerung={mehr} />}</b><small>{k.umfang ? mitBegriffen(k.umfang, p.begriffe) : p.legende[1]}</small></span>
-                  <span className="hsf-ohne">{p.ohne[i]}</span>
+                  <b>{mehr === p.legende[1] ? k.name : <Begriff wort={k.name} erklaerung={mehr} />}</b>
+                  <span className="hsf-zeile"><small className="hsf-mit" aria-hidden={!mit}>{k.umfang ? mitBegriffen(k.umfang, p.begriffe) : p.legende[1]}</small><small className="hsf-ohne" aria-hidden={mit}>{ohneName(k.name, p.ohne[i])}</small></span>
                 </span>
                 <span className="hsf-zeichen"><Zeichen status={k.status} /></span>
               </li>

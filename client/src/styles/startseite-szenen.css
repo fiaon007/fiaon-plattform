@@ -9,7 +9,7 @@
         Hereinkommen einmal, deckend und ohne Ausblenden: die Leistungstafel und der Rechner. Die Köpfe der Abschnitte gleiten ein
         kleines Stück nach, aber sie sind dabei immer voll lesbar. Nur transform, gekoppelt über den Compositor.
      3  Jede große Szene hat genau eine Bewegung, und die erzählt etwas. Danach steht sie still.
-     4  Nichts läuft ohne Ende, außer dem getippten Satz der Leistungstafel (mit Anhalten).
+     4  Nichts läuft ohne Ende. Was sich von selbst bewegt, steht nach höchstens fünf Sekunden still.
 
    Zwei Kurven: --g-kurve-aus für alles, was erscheint oder antwortet, --g-kurve-weg für alles, was von A nach B geht. Zeiten:
    120 Druck und alter Text hinaus · 160 neuer Text hinein · 280 kleiner Wechsel · 560 großer Moment. Nur die Überfahrt hat ihre eigene Kamera.
@@ -86,6 +86,7 @@
 #haus#haus :where(.mi-orte > :last-child) { text-align: right; }
 #haus#haus :where(.mi-karte dt) { font: var(--f-7); color: var(--g-leise); }
 #haus#haus :where(.mi-karte dd) { font: 400 var(--h-7)/1.45 var(--h-schrift); color: var(--g-tinte); text-wrap: balance; }
+#haus#haus :where(.mi-karte-abriss dd) { white-space: nowrap; }
 
 @media (min-width: 761px) {
   #haus#haus :where(.mi) { --mi-horizont: 46px; --mi-strand: 168px; --mi-mitte: .42; --mi-text: 250px; }
@@ -93,7 +94,7 @@
 }
 @media (min-width: 1000px) {
   /* Abriss rechts */
-  #haus#haus :where(.mi-karte-blatt) { display: grid; grid-template-columns: minmax(0, 1fr) 150px; }
+  #haus#haus :where(.mi-karte-blatt) { display: grid; grid-template-columns: minmax(0, 1fr) 162px; }
   #haus#haus :where(.mi-karte-haupt) { padding: 20px 22px; border-radius: 12px 0 0 12px; -webkit-mask-image: radial-gradient(circle var(--k) at 100% 0, #0000 97%, #000), radial-gradient(circle var(--k) at 100% 100%, #0000 97%, #000); mask-image: radial-gradient(circle var(--k) at 100% 0, #0000 97%, #000), radial-gradient(circle var(--k) at 100% 100%, #0000 97%, #000); -webkit-mask-size: 100% 51%; mask-size: 100% 51%; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
   #haus#haus :where(.mi-karte-abriss) { grid-template-columns: 1fr; align-content: space-between; margin-left: -.5px; padding: 20px 18px 20px 20px; border-radius: 0 12px 12px 0; -webkit-mask-image: radial-gradient(circle var(--k) at 0 0, #0000 97%, #000), radial-gradient(circle var(--k) at 0 100%, #0000 97%, #000); mask-image: radial-gradient(circle var(--k) at 0 0, #0000 97%, #000), radial-gradient(circle var(--k) at 0 100%, #0000 97%, #000); -webkit-mask-size: 100% 51%; mask-size: 100% 51%; -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
   #haus#haus :where(.mi-karte-abriss)::before { left: 0; right: auto; top: 14px; bottom: 14px; width: 1px; height: auto; background: repeating-linear-gradient(180deg, rgb(18 40 74 / .3) 0 4px, #0000 4px 9px); }
@@ -102,26 +103,37 @@
 /* ── 5 Sechs Schritte: Die Akte wächst ────────────────────────────────────── */
 @media screen and (min-width: 1100px) and (min-height: 640px) {
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"]) { --b-hoehe: min(100svh - 116px, 660px); }
-  /* Je Blatt 30vh, das letzte 20vh: (n − 1) · 30 + 20 = (3n − 1) · 10. GlobalSchritte.tsx rechnet mit derselben Teilung. */
-  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-bahn) { height: calc((var(--n, 6) * 3 - 1) * 10vh + var(--b-hoehe)); }
-  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-szene) { margin-top: clamp(30px, 6vh, 56px); }
+  /* Je Blatt 39vh, das letzte 26vh: (n − 1) · 39 + 26 = (3n − 1) · 13. GlobalSchritte.tsx rechnet mit derselben Teilung. */
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-bahn) { height: calc((var(--n, 6) * 3 - 1) * 13vh + var(--b-hoehe)); }
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-szene) { margin-top: clamp(28px, 5vh, 48px); }
+  /* Passt die Überschrift mit ins Fenster, bleibt sie über der Bühne stehen, und beide gehen zusammen (GlobalSchritte.tsx misst sie). Der Rand unter ihr ist
+     so hoch wie die Bühne, die Bahn rückt um dasselbe Maß hinauf: Die Seite wird dadurch nicht länger. */
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"][data-mitkopf]) { --k-oben: max(84px, calc((100svh + 8px - var(--k-hoehe, 0px) - 44px - var(--b-hoehe)) / 2)); --b-oben: calc(var(--k-oben) + var(--k-hoehe, 0px) + 44px); }
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"][data-mitkopf] .fg-kopf) { position: sticky; top: var(--k-oben); margin-bottom: calc(44px + var(--b-hoehe)); animation: none; }
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"][data-mitkopf] .vk-sechs-bahn) { margin-top: calc(-1 * var(--b-hoehe)); }
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-rolle) { transition: transform 560ms var(--g-kurve-aus); }
   /* Alle sechs Blätter teilen sich eine Zeile und sind darum gleich hoch; links darf es länger werden. */
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs) { grid-template-rows: auto 1fr; }
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li) { grid-area: 1 / 1 / -1 / -1; grid-template-rows: subgrid; opacity: 1; transition: none; }
-  /* Der Text links wechselt auf der Stelle. */
-  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-was) { grid-row: 1 / -1; transform: none; opacity: 0 !important; transition: opacity 120ms linear; will-change: auto; }
-  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="aktiv"] > .vk-sechs-was) { transform: none; opacity: 1 !important; transition: opacity 160ms linear 100ms; }
-  /* Ein Blatt legt sich auf das vorige. Zurück gleitet es wieder herunter. */
-  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-akte) { position: relative; isolation: isolate; grid-row: 1; align-self: stretch; border-radius: var(--g-r-karte); background: #fff; box-shadow: none; transform-origin: 50% 0; transition: transform 560ms var(--g-kurve-aus) 80ms, opacity 120ms linear; }
+  /* Der Text links wechselt auf der Stelle: Erst ist der alte ganz weg, dann kommt der neue. */
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-was) { grid-row: 1 / -1; transform: none; opacity: 0 !important; transition: opacity 70ms linear; will-change: auto; }
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="aktiv"] > .vk-sechs-was) { transform: none; opacity: 1 !important; transition: opacity 130ms linear 60ms; }
+  /* Ein Blatt kommt von unten und legt sich auf das vorige. Es ist dabei immer deckend, nie liest man zwei Texte übereinander. Zurück gleitet es wieder hinaus. */
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-akte) { position: relative; isolation: isolate; grid-row: 1; align-self: stretch; border-radius: var(--g-r-karte); background: #fff; box-shadow: none; transform-origin: 50% 0; transition: transform 560ms var(--g-kurve-aus); }
   /* Jedes Blatt trägt seinen eigenen Schatten. Je tiefer es liegt, desto weniger: Fünf volle Schatten ergäben einen dunklen Rand. */
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-akte)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #fff; box-shadow: var(--g-schatten-2); opacity: calc(1 - var(--t, 0) * .22); transition: opacity 560ms linear; pointer-events: none; }
-  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="nach"] > .vk-sechs-akte) { transform: translate3d(0, 32px, 0) scale(1.02); opacity: 0 !important; transition: transform 240ms var(--g-kurve-weg), opacity 120ms linear 60ms; }
-  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="aktiv"] > .vk-sechs-akte) { transform: none; transition: transform 560ms var(--g-kurve-aus), opacity 120ms linear; }
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="nach"] > .vk-sechs-akte) { transform: translate3d(0, calc(100svh - var(--b-oben) - 60px), 0); transition: transform 360ms var(--g-kurve-weg); }
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="aktiv"] > .vk-sechs-akte) { transform: none; }
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs > li[data-lage="vor"] > .vk-sechs-akte) { transform: translate3d(0, calc(var(--t, 0) * var(--hs-stufe, -9px)), 0) scale(calc(1 - var(--t, 0) * .02)); }
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-akte)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #d5e2f6; opacity: calc(var(--t, 0) * .2); transition: opacity 560ms linear; pointer-events: none; }
+  /* Wer schnell über das Ende hinausscrollt, findet den Stapel fertig vor (GlobalSchritte.tsx); kein Blatt gleitet über den nächsten Abschnitt. */
+  #haus#haus :where(.vk-sechs-sek[data-eilig]) :where(.vk-sechs-akte, .vk-sechs-was, .vk-sechs-rolle), #haus#haus :where(.vk-sechs-sek[data-eilig] .vk-sechs-akte)::before, #haus#haus :where(.vk-sechs-sek[data-eilig] .vk-sechs-akte)::after { transition: none; }
   /* Wer eine Station anklickt, springt dorthin; nur die Linie fährt den Weg. */
   #haus#haus :where(.vk-sechs-sek[data-sprung] .vk-sechs-reihe ol)::after { transition: transform 560ms var(--g-kurve-weg); }
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-akte) { padding: 8px var(--h-innen-klein); }
+  /* Erst die Aufgabe, dann das Ergebnis, dann was zu beachten ist. Vorgelesen wird weiter zuerst die Bedingung. */
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-fest > div) { order: 3; border-top: 1px solid var(--g-linie); }
+  #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-mehr dl > div:first-child) { border-top: 0; }
   /* Kürzere Blätter: Der freie Platz verteilt sich gleichmäßig auf ihre Zeilen, statt unten als leeres Papier zu stehen. */
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"] .vk-sechs-akte) { display: grid; align-content: stretch; }
   #haus#haus :where(.vk-sechs-sek[data-buehne="1"]) :where(.vk-sechs-fest, .vk-sechs-mehr, .vk-sechs-mehr > div, .vk-sechs-mehr dl) { display: contents; }
@@ -185,14 +197,16 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 }
 #haus#haus :where(.ue-u-glanz)::before { animation: none; inset: 0; width: auto; opacity: .9; mix-blend-mode: normal; background: linear-gradient(100deg, #fff0 34%, rgb(255 255 255 / .62) 50%, #fff0 66%); transform: translate3d(calc((var(--ue-schatten, 0) - .4) * 260%), 0, 0); }
 #haus#haus :where(.ue-u-hinten .ue-u-glanz)::before { transform: translate3d(calc((.4 - var(--ue-schatten, 0)) * 260%), 0, 0); }
-#haus#haus :where(.ue-u-glanz)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(95deg, rgb(13 35 84 / .36), rgb(13 35 84 / .15) 55%, rgb(13 35 84 / .26)); opacity: var(--ue-schatten, 0); }
+#haus#haus :where(.ue-u-glanz)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(95deg, rgb(29 78 190 / .2), rgb(29 78 190 / .07) 55%, rgb(29 78 190 / .14)); opacity: var(--ue-schatten, 0); }
 #haus#haus :where(.ue-urkunde[data-groesse="klein"] .ue-u-glanz)::before { background: linear-gradient(176deg, #fff0 30%, rgb(255 255 255 / .46) 50%, #fff0 70%); transform: translate3d(0, calc((var(--ue-schatten, 0) - .4) * 260%), 0); }
-#haus#haus :where(.ue-urkunde[data-groesse="klein"] .ue-u-glanz)::after { background: linear-gradient(0deg, rgb(13 35 84 / .05), rgb(13 35 84 / .27)); }
+#haus#haus :where(.ue-urkunde[data-groesse="klein"] .ue-u-glanz)::after { background: linear-gradient(0deg, rgb(29 78 190 / .03), rgb(29 78 190 / .15)); }
 
 /* ── 7 Das Mandat ─────────────────────────────────────────────────────────── */
 /* Die Rückseite liegt auf demselben Papier wie die Vorderseite: derselbe Rand, mehr Luft. Die Zahl ist groß genug, sie muss nicht rufen. */
 #haus#haus :where(.ue-u-rand ~ .ue-m) { inset: 64px 66px 60px; }
 #haus#haus :where(.ue-u-rand ~ .ue-m .ue-m-zahl) { font-size: 128px; }
+#haus#haus :where(.ue-m-zahl .eur) { margin-left: .18em; font-size: .6em; vertical-align: baseline; color: inherit; }
+#haus#haus :where(.ue-m-zahl[data-eur="vorn"] .eur) { margin: 0 .1em 0 0; }
 @media (max-width: 760px) {
   #haus#haus :where(.ue-u-rand ~ .ue-m) { inset: 34px 30px 32px; }
   #haus#haus :where(.ue-u-rand ~ .ue-m .ue-m-zahl) { font-size: clamp(60px, 18vw, 76px); }
@@ -202,18 +216,17 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 #haus#haus :where(.hs-halt > .ue-akt-karte) { margin: 0; }
 #haus#haus :where(.hs-tischschatten) { position: absolute; left: 6%; right: 6%; bottom: -18px; height: 36px; border-radius: 50%; background: radial-gradient(closest-side, rgb(18 40 74 / .18), #0000); }
 @media screen and (prefers-reduced-motion: no-preference) and (min-width: 1000px) and (min-height: 600px) {
-  #haus#haus :where(.hs-halt)::after { content: ""; display: block; height: 36svh; }
+  #haus#haus :where(.hs-halt)::after { content: ""; display: block; height: 60svh; }
   #haus#haus :where(.hs-halt > .ue-akt-karte) { position: sticky; top: max(24px, calc((100svh - 650px) / 2)); }
 }
 @media screen and (prefers-reduced-motion: no-preference) and (max-width: 760px) and (min-height: 640px) {
-  #haus#haus :where(.hs-halt)::after { content: ""; display: block; height: 22svh; }
+  #haus#haus :where(.hs-halt)::after { content: ""; display: block; height: 40svh; }
   #haus#haus :where(.hs-halt > .ue-akt-karte) { position: sticky; top: max(12px, calc((100svh - 640px) / 2)); }
 }
-#haus#haus :where(.hs-leitsatz) { margin: 16px 0 0; font: var(--f-4); color: var(--g-handlung); text-align: center; text-wrap: balance; }
 
 /* ── 8 Ein Ansprechpartner: acht Fäden, eine Hand ─────────────────────────── */
-.hsf { display: grid; justify-items: center; gap: 28px; width: 100%; margin-top: 16px; }
-.hsf-feld { --hsf-quer: 1; position: relative; display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr) minmax(0, 280px); grid-template-rows: 40px 30px repeat(4, 84px); row-gap: 26px; width: 100%; max-width: 1080px; }
+.hsf { display: grid; justify-items: center; gap: 28px; width: 100%; margin-top: 40px; }
+.hsf-feld { --hsf-quer: 1; position: relative; display: grid; grid-template-columns: minmax(0, 282px) minmax(0, 1fr) minmax(0, 282px); grid-template-rows: 40px 22px repeat(4, 84px); row-gap: 20px; width: 100%; }
 .hsf-faeden { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .hsf-faeden path { fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; transition: opacity 160ms var(--g-kurve-aus), stroke-width 160ms var(--g-kurve-aus); }
 .hsf-faeden circle { fill: #fff; stroke: #1d4ed8; stroke-width: 1.25; }
@@ -221,21 +234,22 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 .hsf-feld[data-zeigt] .hsf-faeden path[data-an] { opacity: 1; stroke-width: 2; }
 .hsf-sie { position: relative; grid-area: 1 / 2; justify-self: center; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: var(--g-r-pille); background: #fff; box-shadow: var(--g-schatten-1); font: var(--f-6); color: var(--g-tinte); white-space: nowrap; }
 .hsf-sie i { width: 7px; height: 7px; border-radius: 50%; background: var(--g-handlung); }
-.hsf-nabe { position: relative; grid-area: 3 / 2 / 7 / 3; place-self: center; width: 112px; height: 112px; padding: 4px; border: 1.25px solid var(--g-handlung); border-radius: 50%; background: #fff; box-shadow: var(--g-schatten-2); }
-.hsf-nabe img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.hsf-nabe { position: relative; grid-area: 3 / 2 / 7 / 3; place-self: center; display: grid; place-items: center; width: 112px; height: 112px; border: 1.25px solid var(--g-handlung); border-radius: 50%; background: #fff; box-shadow: var(--g-schatten-2); color: var(--navy, #12284a); }
+.hsf-nabe svg { height: 17px; }
 .hsf-name { position: relative; grid-area: 3 / 2 / 7 / 3; place-self: center; margin-top: 160px; font: var(--f-5); color: var(--g-tinte); white-space: nowrap; }
 .hsf-liste { display: contents; list-style: none; margin: 0; padding: 0; }
-.hsf-karte { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; gap: 14px; align-items: center; padding: 0 18px; border-radius: var(--g-r-karte); background: #fff; box-shadow: var(--g-schatten-1); }
+.hsf-karte { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; gap: 12px; align-items: center; padding: 0 16px; border-radius: var(--g-r-karte); background: #fff; box-shadow: var(--g-schatten-1); }
 .hsf-karte:nth-child(-n+4) { grid-column: 1; }
 .hsf-karte:nth-child(n+5) { grid-column: 3; }
 .hsf-karte:nth-child(4n+1) { grid-row: 3; } .hsf-karte:nth-child(4n+2) { grid-row: 4; } .hsf-karte:nth-child(4n+3) { grid-row: 5; } .hsf-karte:nth-child(4n) { grid-row: 6; }
 .hsf-symbol { display: grid; color: #8a94a6; transition: color 240ms var(--g-kurve-aus); }
 .hsf-karte[data-mit] .hsf-symbol { color: var(--g-handlung); }
-.hsf-text { display: grid; min-width: 0; }
-.hsf-text > span { grid-area: 1 / 1; display: grid; gap: 2px; align-content: center; transition: opacity 160ms linear 120ms; }
-.hsf-text b { font: var(--f-5); color: var(--g-tinte); }
-.hsf-text small, .hsf-text .hsf-ohne { font: var(--f-6); color: var(--g-leise); }
-.hsf-karte[data-mit] .hsf-ohne, .hsf-karte:not([data-mit]) .hsf-mit { opacity: 0; pointer-events: none; transition: opacity 120ms linear; }
+/* Der Name der Stelle steht immer. Nur die Zeile darunter wechselt: erst geht die alte, dann kommt die neue. */
+.hsf-text { display: grid; gap: 1px; min-width: 0; }
+.hsf-text b { font: var(--f-5); line-height: 1.4; color: var(--g-tinte); }
+.hsf-zeile { display: grid; }
+.hsf-zeile > small { grid-area: 1 / 1; font: var(--f-6); line-height: 1.4; color: var(--g-leise); transition: opacity 160ms linear 90ms; }
+.hsf-karte[data-mit] .hsf-ohne, .hsf-karte:not([data-mit]) .hsf-mit { opacity: 0; pointer-events: none; transition: opacity 80ms linear; }
 /* Ohne FIAON Global bleibt der Kreis leer: gestrichelt, wie eine offene Stelle auf einem Formular. */
 .hsf-zeichen { position: relative; display: grid; width: 20px; height: 20px; }
 .hsf-zeichen::before { content: ""; position: absolute; inset: 1px; border: 1px dashed #a9b4c6; border-radius: 50%; }
@@ -252,7 +266,8 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   .hsf-feld { --hsf-quer: 0; display: block; max-width: 520px; }
   .hsf-sie, .hsf-nabe, .hsf-name { place-self: auto; justify-self: start; }
   .hsf-sie { width: max-content; height: 36px; padding: 0 16px; }
-  .hsf-nabe { width: 64px; height: 64px; margin: 26px 0 0; padding: 3px; }
+  .hsf-nabe { width: 64px; height: 64px; margin: 26px 0 0; }
+  .hsf-nabe svg { height: 10px; }
   .hsf-name { position: absolute; top: 62px; left: 80px; height: 64px; margin: 0; display: grid; align-items: center; }
   .hsf-liste { display: grid; gap: 10px; margin: 24px 0 0; padding: 0 0 0 58px; }
   .hsf-karte, .hsf-karte:nth-child(n) { grid-area: auto; min-height: 76px; padding: 12px 16px; }
@@ -263,27 +278,20 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 .hse { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 588 / 640; overflow: hidden; isolation: isolate; border-radius: var(--g-r-flaeche); background: #040a1b; box-shadow: var(--g-schatten-3); color: #fff; }
 .hse canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 320ms linear; }
 .hse[data-da] canvas { opacity: 1; }
-.hse::after { content: ""; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(0deg, rgb(3 8 24 / .86), rgb(3 8 24 / .5) 46%, rgb(3 8 24 / 0)); }
 .hse b { font: var(--f-6); font-weight: 500; color: #fff; }
-.hse small { font: var(--f-7); color: #b9cae6; }
 .hse-ort { position: absolute; z-index: 1; width: 0; height: 0; }
 .hse-ort span { position: absolute; display: grid; gap: 1px; white-space: nowrap; text-shadow: 0 0 10px rgb(3 8 24 / .9), 0 0 3px rgb(3 8 24 / .7); }
 .hse-ort.miami span { left: 24px; top: -14px; }
 .hse-ort.sie::before { content: ""; position: absolute; left: 0; bottom: 9px; width: 1px; height: clamp(40px, 11cqw, 66px); background: linear-gradient(0deg, rgb(214 230 255 / 0), rgb(214 230 255 / .7)); }
 .hse-ort.sie span { left: 10px; bottom: calc(clamp(40px, 11cqw, 66px) - 22px); }
 /* „Your country of residence“ ist länger als „Ihr Wohnsitz“ und bricht am PC in zwei Zeilen. */
-.hse-ort.sie small { width: max-content; max-width: 9.6em; white-space: normal; }
-.hse b.hse-satz { position: absolute; z-index: 1; top: 26px; left: 28px; color: #b9cae6; transition: color 280ms linear; }
-.hse b.hse-satz[data-an] { color: #fff; }
-.hse-fuss { position: absolute; z-index: 1; inset: auto 28px 22px; margin: 0; padding: 12px 0 0; border-top: 1px solid rgb(186 214 255 / .22); font: var(--f-7); color: #dbe7fa; text-wrap: balance; }
+.hse-ort.sie b { width: max-content; max-width: 8.4em; white-space: normal; }
 @media (min-width: 701px) and (max-width: 960px) { .hse { aspect-ratio: 16 / 11; } }
 @media (max-width: 487px) { .hse { aspect-ratio: 35 / 46; } }
 @container (max-width: 479.9px) {
-  .hse b.hse-satz { top: 18px; left: 18px; }
   .hse-ort.sie::before { height: clamp(70px, 21.5cqw, 104px); }
   .hse-ort.sie span { left: auto; right: 10px; bottom: calc(clamp(70px, 21.5cqw, 104px) - 30px); justify-items: end; }
-  .hse-ort.sie small { max-width: none; }
-  .hse-fuss { inset: auto 18px 14px; padding-top: 10px; }
+  .hse-ort.sie b { max-width: none; }
 }
 /* Am Telefon kommt das Bild gleich nach dem Satz, die drei Punkte stehen darunter. */
 @media (max-width: 960px) {
@@ -294,11 +302,7 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   #haus#haus :where(.fg-bogen-text > .fg-knoepfe) { order: 3; margin-top: 28px; }
 }
 
-/* ── 10 Auf einen Blick: der Rahmen wird einmal ausgemessen ───────────────── */
-#haus#haus :where(.hg-w-spanne[data-geste="0"])::before { transform: scaleX(0); }
-#haus#haus :where(.hg-w-spanne[data-geste="0"])::after { clip-path: inset(0 10px 0 0); }
-#haus#haus :where(.hg-w-spanne[data-geste="1"])::before { transition: transform 560ms var(--g-kurve-weg); }
-#haus#haus :where(.hg-w-spanne[data-geste="1"])::after { clip-path: inset(0); transition: clip-path 120ms linear 480ms; }
+/* ── 10 Auf einen Blick ───────────────────────────────────────────────────── */
 /* Ein Mensch statt zwölf kreisender Gesichter: Das Foto füllt die Kachel, nach unten läuft es ins Weiß der Kachel aus. */
 #haus#haus :where(.hsp) { overflow: hidden; isolation: isolate; min-height: 372px; }
 #haus#haus :where(.hsp .hg-w-zeile) { margin-top: auto; }
@@ -310,7 +314,6 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 }
 /* Der Vertrag: Wer Ihr Vertragspartner ist, steht groß; Vertrag und Zahlung folgen als zwei Zeilen. */
 #haus#haus :where(.hg-w-vertrag li:first-child) { padding-top: 0; border-top: 0; font: var(--f-4); line-height: 1.45; letter-spacing: -.01em; }
-#haus#haus :where(.hg-w-vertrag a) { text-decoration-color: rgb(18 40 74 / .22); }
 @media (min-width: 921px) {
   #haus#haus :where(.hg-w-vertrag .hg-w-unten) { display: flex; flex-direction: column; flex: 1; margin-top: 22px; }
   #haus#haus :where(.hg-w-vertrag li) { align-items: flex-start; padding: 18px 0; }
@@ -324,13 +327,13 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 #haus#haus :where(.gpr-satz .fd-wort) { white-space: nowrap; }
 #haus#haus :where(.gpr-bild) { position: static; display: block; perspective: none; }
 #haus#haus :where(.gpr-foto) { position: absolute; z-index: 0; inset: 0 0 0 auto; width: 51%; overflow: hidden; container-type: size; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 46%); mask-image: linear-gradient(90deg, transparent 4%, #000 46%); }
-/* Feines Korn über Bild und Verlauf: Ohne das zeigt ein so weicher Übergang am Bildschirm Streifen. */
-#haus#haus { --hs-korn: url("/global/korn.webp?v=1") 0 0 / 64px; }
 #haus#haus :where(.gpr-bild)::after { content: ""; position: absolute; z-index: 0; inset: 0 0 0 auto; width: 51%; background: var(--hs-korn); pointer-events: none; }
 /* Das Bild füllt die Fläche, und der Strich sitzt dabei immer genau auf dem Wort. */
 #haus#haus :where(.gpr-foto-blatt) { position: absolute; left: 50%; top: 50%; width: 130%; width: max(100cqw, 107.57cqh); aspect-ratio: 1280 / 1190; transform: translate(-50%, -50%); }
 #haus#haus :where(.gpr-foto-blatt img) { display: block; width: 100%; height: 100%; }
 #haus#haus :where(.gpr-foto-blatt .gpr-foto-strich) { position: absolute; }
+#haus#haus :where(.gpr-art) { position: absolute; z-index: 1; right: 24px; bottom: 18px; font: var(--f-7); color: var(--g-text); }
+@media (max-width: 900px) { #haus#haus :where(.gpr-art) { right: 16px; top: 14px; bottom: auto; } }
 #haus#haus :where([data-geste="0"] .gpr-foto-strich) { clip-path: inset(0 100% 0 0); }
 #haus#haus :where([data-geste="1"] .gpr-foto-strich) { clip-path: inset(0); transition: clip-path 640ms var(--g-kurve-weg) 300ms; }
 @media (max-width: 900px) {
@@ -340,49 +343,20 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 @media (max-width: 640px) { #haus#haus :where(.gpr-foto-blatt) { top: 0; transform: translate(-50%, 0); } }
 @media (min-width: 761px) and (max-width: 900px) { #haus#haus :where(.gpr-foto) { margin: -56px -64px 0; } }
 
-/* ── 12 Geld zurück: Kreis ziehen, Haken setzen ───────────────────────────── */
-/* Strich 1, Lücke 2: Mit gleich langer Lücke fing am Ende des Weges schon der nächste Strich an, und zwei Punkte standen frei im Raum. */
-#haus#haus :where(.vk-siegel) :where(.kreis, .haken) { animation: none; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
-#haus#haus :where(.vk-siegel[data-geste="0"]) :where(.kreis, .haken) { stroke-dashoffset: 1.02; }
-#haus#haus :where(.vk-siegel[data-geste="1"]) :where(.kreis) { transition: stroke-dashoffset 560ms var(--g-kurve-weg); }
-#haus#haus :where(.vk-siegel[data-geste="1"]) :where(.haken) { transition: stroke-dashoffset 280ms var(--g-kurve-aus) 440ms; }
-
-/* ── 13 Jahresbetreuung: ein Jahr in anderthalb Sekunden ──────────────────── */
-/* Wo der Zeiger vorbeikommt, wird der Punkt der Leistung blau. Die Zeiten sind aus der Kurve gerechnet: 60°, 120°, 180° … */
-#haus#haus :where(.fg-jb.band .fg-jb-ring .zeiger) { animation: none; }
-#haus#haus :where(.fg-jb.band .fg-jb-zeit .zwei)::after { animation: none; clip-path: none; -webkit-clip-path: none; }
-#haus#haus :where(.fg-jb-ring .kreis) { stroke: #b4c2d6; }
-#haus#haus :where(.fg-jb-ring .monat) { stroke: #8496b0; }
-#haus#haus :where(.fg-jb-ring .monat.eins) { stroke: var(--g-handlung); }
-#haus#haus :where(.fg-jb.band .fg-jb-kurz li)::before { background: var(--g-handlung); }
-#haus#haus :where(.fg-jb-ring-rahmen[data-geste="0"] .fg-jb-kurz li)::before { background: #c5d0e0; }
-#haus#haus :where(.fg-jb-ring-rahmen[data-geste="1"] .zeiger) { animation: fg-b-runde 1400ms var(--g-kurve-weg) backwards; }
-#haus#haus :where(.fg-jb-ring-rahmen[data-geste="1"] .fg-jb-kurz li)::before { transition: background-color 160ms linear var(--wann, 0ms); }
-#haus#haus :where(.fg-jb-kurz li:nth-child(1)) { --wann: 486ms; } #haus#haus :where(.fg-jb-kurz li:nth-child(2)) { --wann: 613ms; }
-#haus#haus :where(.fg-jb-kurz li:nth-child(3)) { --wann: 700ms; } #haus#haus :where(.fg-jb-kurz li:nth-child(4)) { --wann: 787ms; }
-#haus#haus :where(.fg-jb-kurz li:nth-child(5)) { --wann: 914ms; } #haus#haus :where(.fg-jb-kurz li:nth-child(6)) { --wann: 1340ms; }
-/* Am Telefon ist der Ring halb so groß: Die Striche werden im selben Maß kräftiger. */
-@media (max-width: 760px) {
-  #haus#haus :where(.fg-jb-ring .kreis) { stroke-width: 2.6; }
-  #haus#haus :where(.fg-jb-ring .monat) { stroke-width: 4.2; }
-  #haus#haus :where(.fg-jb-ring .monat.eins) { stroke-width: 7; }
-  #haus#haus :where(.fg-jb-ring .zeiger) { stroke-width: 3.6; }
-}
-@media (min-width: 761px) {
-  #haus#haus :where(.fg-jb-ring-rahmen[data-geste="0"] ~ .fg-jb-mitte .zwei)::after { clip-path: inset(0 100% 0 0); -webkit-clip-path: inset(0 100% 0 0); }
-  #haus#haus :where(.fg-jb-ring-rahmen[data-geste="1"] ~ .fg-jb-mitte .zwei)::after { clip-path: inset(0); -webkit-clip-path: inset(0); transition: clip-path 560ms var(--g-kurve-aus) 1026ms, -webkit-clip-path 560ms var(--g-kurve-aus) 1026ms; }
-}
-
-/* ── 14 Instagram: Der Feed zieht mit der Seite mit ───────────────────────── */
+/* ── 12 Instagram: Der Feed zieht mit der Seite mit ───────────────────────── */
 /* Nichts fährt von selbst. Wer scrollt, sieht den Feed im Telefon ein Stück mitlaufen; wer hineingreift, scrollt ihn ab genau dort selbst. */
 #haus#haus :where(.sz .sz-handy) { opacity: 1; transform: none; transition: none; }
+/* Im Telefon steht die Schrift des Telefons, wie auf einem echten Gerät, drumherum die Hausschrift. Vorher lud dieser eine Nachbau „Inter“ (45 KB) für alle mit. */
+#haus#haus :where(.sz-schirm-inhalt, .sz-ki) { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+#haus#haus :where(.sz-ki-satz, .sz-bewegung) { font-family: var(--h-schrift); }
 #haus#haus :where(.sz-neigung) { transform: perspective(1600px) rotateY(calc(var(--nx) * 3deg)) rotateX(calc(var(--ny) * -2deg)); transition: transform 600ms var(--g-kurve-aus); }
 #haus#haus :where(.sz-ring, .sz-schein, .sz-spur) { animation: none; }
 #haus#haus :where(.sz-glanz) { display: none; }
 @supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     #haus#haus :where(.sz-handy-ort) { view-timeline: --hs-feed block; }
-    #haus#haus :where(.sz-rolle:not([data-frei="1"]) .sz-spur) { animation: hs-feed 1ms linear both; animation-timeline: --hs-feed; animation-range: cover 18% cover 84%; }
+    /* Erst wenn das Telefon ganz im Bild steht, zieht der Feed los: Bis dahin sieht man das Profil vollständig. */
+    #haus#haus :where(.sz-rolle:not([data-frei="1"]) .sz-spur) { animation: hs-feed 1ms linear both; animation-timeline: --hs-feed; animation-range: cover 60% cover 96%; }
   }
 }
 /* Höchstens 300 px (am Telefon 240): So läuft der Feed langsamer als die Seite, und man kann ihn lesen. */
@@ -390,7 +364,7 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 @media (max-width: 760px) { #haus#haus { --hs-feed-weg: 240px; } }
 @keyframes hs-feed { to { transform: translate3d(0, calc(-1 * min(var(--weg, 0px), var(--hs-feed-weg))), 0); } }
 
-/* ── 15 Der Schlussraum: Einmal geht die Lampe an ─────────────────────────── */
+/* ── 13 Der Schlussraum: Einmal geht die Lampe an ─────────────────────────── */
 /* Drei Ebenen, deckungsgleich (Schlussraum.tsx): Stadt · Raum bei Nacht · Raum mit Lampe. Die Stadt ist 6 % größer, damit sie hinter dem Fenster wandern kann. */
 #haus#haus :where(.hsr) { background: #060d1c; overflow: hidden; }
 #haus#haus :where(.hsr > picture) { position: absolute; inset: 0; width: auto; height: auto; }
@@ -399,7 +373,8 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 #haus#haus :where(.hsr[data-geste="0"] .hsr-an, .hsr[data-geste="1"]:not([data-da]) .hsr-an) { opacity: 0; }
 #haus#haus :where(.hsr[data-geste="1"][data-da] .hsr-an) { transition: opacity 560ms var(--g-kurve-aus) 200ms; }
 /* Der Text steht auf der dunklen Tischhälfte. Ein leiser Verlauf nimmt dort die Stadtlichter zurück. */
-#haus#haus :where(.hsr)::after { background: var(--hs-korn), linear-gradient(90deg, rgb(6 13 28 / .74) 0, rgb(6 13 28 / .62) 32%, rgb(6 13 28 / 0) 56%); }
+/* Unten läuft das Bild weich in die Farbe der Fußzeile aus, statt an einer Kante zu enden. */
+#haus#haus :where(.hsr)::after { background: var(--hs-korn), linear-gradient(180deg, rgb(11 28 54 / 0) 76%, #0b1c36 100%), linear-gradient(90deg, rgb(6 13 28 / .74) 0, rgb(6 13 28 / .62) 32%, rgb(6 13 28 / 0) 56%); }
 @media (max-width: 1020px) {
   #haus#haus :where(.hsr > picture) { left: 36%; }
   #haus#haus :where(.hsr img) { object-position: 50% 50%; }
@@ -417,17 +392,24 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 }
 @keyframes hs-stadt { from { transform: translate3d(0, -3%, 0) scale(1.06); } to { transform: translate3d(0, 3%, 0) scale(1.06); } }
 
-/* ── 16 Kleine Antworten ──────────────────────────────────────────────────── */
+/* ── 14 Kleine Antworten ──────────────────────────────────────────────────── */
 /* Was man anklicken kann, antwortet sofort und leise. Was man nicht anklicken kann, bleibt still. */
 #haus#haus { --hs-winkel: 280ms var(--g-kurve-aus); }
 #haus#haus :where(.fg-knopf, .ue-knopf, .vk-knopf, .lb-knopf, .gpr-knopf, .hg-w-knopf, .fg-mobil a, .fg-mobil button) { transition: background-color 300ms, color 300ms, border-color 300ms, transform 120ms; }
 #haus#haus :where(.fg-knopf, .ue-knopf, .vk-knopf, .lb-knopf, .gpr-knopf, .hg-w-knopf) :where(svg) { transition: transform 280ms var(--g-kurve-aus); }
 #haus#haus :where(.sz-profil, .sz-karte-flaeche, .lb-chip, .sz-profil-knoepfe a) { transition: background-color 300ms, color 300ms, border-color 300ms, transform 120ms; }
 #haus#haus :where(.sz-kachel img) { transform: none; animation: none; transition: none; }
-/* Textlinks: Der Strich liegt leise unter dem Wort und wird beim Zeigen so kräftig wie das Wort selbst. */
-#haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle > span) { text-decoration: underline 1px transparent; text-underline-offset: 4px; }
-/* Ein Verweis mitten im Text ist auch ohne Maus zu erkennen. */
-#haus#haus :where(.hsk-garantie a, .vk-blatt-liste a, .gpr-satz a) { color: var(--g-handlung); text-decoration: underline 1px rgb(29 78 216 / .35); text-underline-offset: 4px; }
+#haus#haus :where(.sz-profil-text b) { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color 160ms linear; }
+#haus#haus :where(.sz-reihe-knoepfe button) { width: var(--g-tippen); height: var(--g-tippen); }
+/* Zwei Arten von Links. Für sich allein: blau, halbfett, mit Pfeil; der Strich kommt beim Zeigen. Mitten im Text: blau mit feinem Strich, auch ohne Maus zu erkennen. */
+#haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle) { display: inline-flex; align-items: center; gap: 8px; min-height: var(--g-tippen); padding: 0; font: 500 var(--h-6)/1.4 var(--h-schrift); letter-spacing: 0; color: var(--g-handlung); text-decoration: underline 1px transparent; text-underline-offset: 4px; }
+#haus#haus :where(.ue-m-link, .fg-textknopf, .fg-fragen-alle) :where(svg) { flex: none; width: 14px; height: 14px; }
+#haus#haus :where(.hsk-garantie a, .vk-blatt-liste a, .gpr-satz a, .fg-ehrlich-zeile a, .fg-rueckruf-schalter, .fg-kal-direkt a, .hg-w-vertrag a) { color: var(--g-handlung); font-weight: 400; text-decoration: underline 1px rgb(29 78 216 / .35); text-underline-offset: 4px; }
+/* Das Länderkürzel vor der Nummer ist kein Teil des Links: Der Strich steht nur unter den Ziffern. */
+#haus#haus :where(.fg-kal-direkt a[href^="tel:"]) { display: inline-block; line-height: 44px; }
+#haus#haus :where(.fg-kal-direkt a[href^="tel:"] > span) { display: inline-block; text-decoration: none; }
+/* „Gesprächstermin wählen“ steht als Knopf neben „Prüfung starten“, nicht als Link. */
+#haus#haus :where(.fg-zuerst .fg-rueckruf-schalter) { font-weight: 500; color: var(--g-tinte); text-decoration: none; }
 /* Der Name im Satz ist am Telefon 44 px hoch zu treffen; die Zeile selbst wird davon nicht höher. */
 #haus#haus :where(.gpr-satz a) { padding-block: 9px; white-space: nowrap; }
 #haus#haus :where(.hsk-nachlesen a) { text-decoration: none; transition: color 160ms linear; }
@@ -444,7 +426,11 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
   #haus#haus :where(.gpr-knopf):hover :where(svg) { transform: translate3d(2px, -2px, 0); }
   #haus#haus :where(.sz-karte-flaeche:hover) { transform: none; background: #fff; box-shadow: 0 0 0 1px rgb(18 40 74 / .24); }
   #haus#haus :where(.sz-karte-flaeche:hover .sz-karte-bild img) { transform: none; }
-  #haus#haus :where(.sz-profil:hover) { background: #fff; border-color: rgb(18 40 74 / .24); }
+  /* Die zwei Profil-Links und die Wege auf der Visitenkarte sind Textlinks: Sie bekommen beim Zeigen den feinen Strich, keinen Kasten. */
+  #haus#haus :where(.sz-profil:hover, .fg-visitenkarte-kontakt a:hover) { background: none; border-color: transparent; }
+  #haus#haus :where(.sz-profil:hover .sz-profil-text b) { text-decoration-color: currentColor; }
+  #haus#haus :where(.fg-visitenkarte-kontakt a:hover svg) { transform: none; }
+  #haus#haus :where(.sz-reihe-knoepfe button:not(:disabled):hover) { background: #fff; border-color: rgb(18 40 74 / .24); transform: none; }
   #haus#haus :where(.ue-m-link, .fg-textknopf, .hg-w-unten a, .fg-ehrlich-zeile a, .fg-kal-direkt a, .fg-rueckruf-schalter, .hsk-garantie a, .vk-blatt-liste a, .gpr-satz a):hover, #haus#haus :where(.fg-fragen-alle):hover :where(span) { text-decoration-color: currentColor; }
   #haus#haus :where(.hsk-nachlesen a):hover { color: var(--g-handlung); }
   #haus#haus :where(.fg-visitenkarte.mit-bild):hover { transform: none; box-shadow: var(--g-schatten-2); }
@@ -480,15 +466,13 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 @media (hover: hover) and (pointer: fine) { #haus#haus :where(.vk-regler input[type="range"]:hover ~ .vk-regler-bild .vk-regler-daumen) { transform: scale(1.05); } }
 #haus#haus :where(.vk-regler input[type="range"]:active ~ .vk-regler-bild .vk-regler-daumen) { transform: scale(1.1); }
 
-/* Die Tafel: Der alte Satz geht, das Licht gleitet, die Zeile wird blau, dann tippt sich der neue Satz. */
-#haus#haus :where(.lb-tipp b) { transition: none; }
-#haus#haus :where(.lb-tipp b[data-weg]) { opacity: 0; transition: opacity 120ms linear; }
-#haus#haus :where(.lb-tipp i.ruht) { opacity: 0; }
+/* Die Tafel: Der neue Satz steht, und das Licht gleitet zu seiner Zeile. */
+#haus#haus :where(.lb-tipp b) { transition: none; animation: hs-da 180ms linear; }
 #haus#haus :where(.lb-licht) { transition: transform 320ms var(--g-kurve-weg), opacity 120ms linear; }
 #haus#haus :where(.lb-feld a, .lb-feld a svg) { transition: color 160ms linear 120ms, opacity 160ms linear 120ms, transform 280ms var(--g-kurve-aus) 120ms; }
 @media (hover: hover) and (pointer: fine) { #haus#haus :where(.lb-feld a:hover, .lb-feld a:hover svg) { transition-delay: 0ms; } }
 
-/* ── 17 Kleinigkeiten am Telefon ──────────────────────────────────────────── */
+/* ── 15 Kleinigkeiten am Telefon ──────────────────────────────────────────── */
 @media (max-width: 760px) {
   #haus#haus :where(.vk-wahlzeile em) { text-align: left; }
   #haus#haus :where(.mi) { box-shadow: var(--g-schatten-2); }
@@ -497,7 +481,7 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 /* Wer mit der Tastatur durch die Seite geht, sieht jeden Halt über der Leiste am unteren Rand, nicht dahinter. */
 @media (max-width: 640px) { #haus#haus :where(a, button, input, summary) { scroll-margin-block: 24px 104px; } }
 
-/* ── 18 Papier ────────────────────────────────────────────────────────────── */
+/* ── 16 Papier ────────────────────────────────────────────────────────────── */
 /* Wer druckt, bekommt das fertige Bild: Die Gesten setzen beim Drucken auf „gezeigt“, und nichts braucht dann noch Zeit. */
 @media print {
   #haus#haus :where([data-geste], [data-geste] *), #haus#haus :where([data-geste], [data-geste] *)::before, #haus#haus :where([data-geste], [data-geste] *)::after { transition: none !important; animation: none !important; }

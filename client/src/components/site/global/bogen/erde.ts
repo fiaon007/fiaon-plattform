@@ -293,7 +293,7 @@ export function* erdbild(boden: HTMLCanvasElement, luft: HTMLCanvasElement, w: n
   const lichter = teil.value;
   luft.width = Math.round(w * dpr); luft.height = Math.round(h * dpr);
   const [ax, ay] = k.ort(MIAMI), [bx, by] = k.ort(SIE);
-  const hin = flugweg(SIE, MIAMI, 0.1).map((v) => k.ort(v)), heim = flugweg(MIAMI, SIE, 0.24).map((v) => k.ort(v)), N = heim.length - 1;
+  const heim = flugweg(MIAMI, SIE, 0.24).map((v) => k.ort(v)), N = heim.length - 1;
   const schein = punktBild(TOENE[2]);
   const zug = (p: readonly [number, number, number][], von: number, bis: number) => {
     g.beginPath();
@@ -325,9 +325,7 @@ export function* erdbild(boden: HTMLCanvasElement, luft: HTMLCanvasElement, w: n
     luft(p, r) {
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, luft.width, luft.height); g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.lineCap = g.lineJoin = "round";
-      // Der Hinweg liegt schon da: eine leise Linie.
-      g.strokeStyle = "rgba(122,172,246,.62)"; g.lineWidth = 1; zug(hin, 0, 1);
-      // Der Heimweg entsteht hinter dem Licht.
+      // Der eine Bogen entsteht hinter dem Licht.
       if (p > 0) {
         g.strokeStyle = "rgba(120,176,255,.13)"; g.lineWidth = 6; zug(heim, 0, p);
         g.strokeStyle = verlauf; g.lineWidth = 1.5; zug(heim, 0, p);

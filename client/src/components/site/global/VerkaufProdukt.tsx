@@ -37,7 +37,7 @@ import { ruhigGewuenscht, useEinmalSichtbar } from "@/components/site/global/bew
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import Auge from "@/components/site/global/Auge";
 import { useHaus, useHaussatz, useHausworte } from "@/components/site/global/hausansicht";
-import { useGeste } from "@/components/site/global/geste";
+import { SiegelKlein } from "@/components/site/global/SiegelKlein";
 import "@/styles/global-tokens.css";
 import "@/styles/global-verkauf.css";
 
@@ -148,7 +148,7 @@ export function VerkaufProdukt({ sprache, onKonfigurator, bild, tipp }: { sprach
               ) : (
                 // Feine Fassung: ein stiller Verweis statt des vierten blauen Knopfs; was das Blatt darüber schon nennt, steht hier nicht noch einmal.
                 <>
-                  <p className="vk-urkunde-fein" style={stufe(3)}>{W(eigen.honorarFein)}</p>
+                  <p className="vk-urkunde-fein" style={stufe(3)}>{W(saetzeVon(V.konfig.blatt.endpreise).slice(1).join(" "))}</p>
                   <button type="button" className="fg-textknopf hsk-verweis" style={stufe(4)} onClick={onKonfigurator}>{eigen.honorarBerechnen}<Pfeil /></button>
                 </>
               )}
@@ -174,17 +174,18 @@ export function VerkaufGarantie({ sprache, children }: { sprache: VerkaufSprache
   const T = useHaussatz(VERKAUF_TEXTE[sprache].garantie);
   const ref = useRef<HTMLElement>(null);
   useEinmalSichtbar(ref, 0, "0px 0px -22% 0px");
-  const siegel = useRef<SVGSVGElement>(null);
-  useGeste(siegel, 1, 0.2);
+  const haus = useHaus();
   return (
     <section className="fg-sek vk-garantie" id="geld-zurueck" ref={ref} aria-labelledby="vk-garantie-titel" style={{ scrollMarginTop: 72 }}>
       <div className="fg-rahmen">
         <div className="vk-garantie-band">
           <div className="vk-garantie-kopf">
-            <svg ref={siegel} className="vk-siegel" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false">
-              <circle cx="28" cy="28" r="26.5" pathLength={1} className="kreis" />
-              <path d="M18.5 28.8l6.6 6.6L38 22" pathLength={1} className="haken" />
-            </svg>
+            {haus ? <SiegelKlein className="vk-siegel hs-siegel" /> : (
+              <svg className="vk-siegel" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false">
+                <circle cx="28" cy="28" r="26.5" pathLength={1} className="kreis" />
+                <path d="M18.5 28.8l6.6 6.6L38 22" pathLength={1} className="haken" />
+              </svg>
+            )}
             <Auge>{T.auge}</Auge>
             <h2 className="fg-h2" id="vk-garantie-titel">{T.h2}</h2>
             <p className="fg-lead">{W(T.text)}</p>

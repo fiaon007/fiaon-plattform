@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { beobachteSichtbar, useEinmalSichtbar, useRuhig } from "@/components/site/global/bewegung";
 import { useGeste } from "@/components/site/global/geste";
 import { useHaus } from "@/components/site/global/hausansicht";
+import { HAUS_SAETZE } from "@/i18n/startseite-haus";
 import { KI_PORTRAIT_HINWEIS, portraitMitKi } from "@shared/fiaon-portraits";
 import { GLOBAL_BILDER } from "@/lib/global-bilder";
 import { GLOBAL_TEAM, GLOBAL_TEAM_TAKT_MS, teamFoto, teamFotoMittel, type GlobalTeamPerson } from "@shared/fiaon-global-team";
@@ -118,7 +119,7 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
   const weiter = () => { const n = (i + 1) % GLOBAL_TEAM.length; setVorher(i); setI(n); setBis((b) => Math.max(b, n + 1)); };
   const knopfEl = (
     <button type="button" className="hg-w-knopf" aria-label={x.knopf} onClick={onGespraech}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      {haus ? <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>}
     </button>
   );
   // Feine Fassung (E-698 Teil 3): ein Mensch, groß und echt. Sein Foto füllt die Kachel, der Name steht auf dem weißen Hemd.
@@ -128,7 +129,7 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
       <div className="hg-widget hg-w-person hsp" style={{ ["--i" as string]: 1 }}>
         <img className="hsp-bild" src={`${b.pfad}-${b.breiten[1]}.webp?v=${b.version}`} srcSet={b.breiten.map((x) => `${b.pfad}-${x}.webp?v=${b.version} ${x}w`).join(", ")} sizes="(max-width: 920px) 92vw, 400px"
           alt={b.alt[sp]} width={b.masse[0]} height={b.masse[1]} loading="lazy" decoding="async" />
-        <span className="hg-w-auge">{x.titelRuhig}</span>
+        <span className="hg-w-auge">{HAUS_SAETZE[sp].worte.ausDemTeam}</span>
         <div className="hg-w-zeile"><div className="hg-w-wer"><b>{p.name}</b><small>{p.rolle[sp]}</small></div>{knopfEl}</div>
       </div>
     );
@@ -191,6 +192,13 @@ function TeamKachel({ en, ruhig, x, onGespraech }: { en: boolean; ruhig: boolean
   );
 }
 
+/** Feine Fassung: Ein Link sind nur die Worte, zu denen er führt, nicht der ganze Satz. */
+const LINKWORTE = /Companies House|company number \d+|vollständigen Vertrag|complete agreement/;
+function NurDasWort({ x }: { x: { text: string; href?: string; extern?: boolean } }) {
+  const wort = LINKWORTE.exec(x.text)?.[0] ?? x.text, i = x.text.indexOf(wort);
+  return <span>{W(x.text.slice(0, i))}<a href={x.href} {...(x.extern ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{W(wort)}</a>{W(x.text.slice(i + wort.length))}</span>;
+}
+
 export default function AufEinenBlick({ t, en, onGespraech }: { t: AufEinenBlickTexte; en: boolean; onGespraech: () => void }) {
   // Eine Quelle für Team-Kachel und Fußnote ² (auch wenn „weniger Bewegung“ später umgeschaltet wird).
   // Feine Fassung (E-698): kein Gesichterwechsel von selbst; in der Kachel steht der Ansprechpartner mit seinem echten Foto.
@@ -223,9 +231,7 @@ export default function AufEinenBlick({ t, en, onGespraech }: { t: AufEinenBlick
           <span className="hg-w-auge">{t.vertragTitel}</span>
           <ul className="hg-w-unten">
             {t.vertrag.map((x) => (
-              <li key={x.text}>{x.href
-                ? <a href={x.href} {...(x.extern ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{W(x.text)}</a>
-                : <span>{W(x.text)}</span>}</li>
+              <li key={x.text}>{x.href ? (haus ? <NurDasWort x={x} /> : <a href={x.href} {...(x.extern ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{W(x.text)}</a>) : <span>{W(x.text)}</span>}</li>
             ))}
           </ul>
         </div>

@@ -48,6 +48,8 @@ function Zeitung({ sprache }: { sprache: "de" | "en" }) {
     </div>
   );
 }
+/** Das Bild zeigt nicht den echten Artikel; das steht sichtbar daran. */
+const ILLUSTRATION = { de: "Illustration", en: "Illustration" } as const;
 
 /** Das Glas-Zeitungsblatt: Kopfzeile, Schlagzeile, drei Spalten aus Linien, eine leuchtende Zeile. */
 function Blatt() {
@@ -111,7 +113,7 @@ export default function GlobalPresse({ sprache }: { sprache: SatzSprache }) {
               <a className="gpr-knopf" href={zeile.adresse} target="_blank" rel="noopener noreferrer" aria-label={`${w.lesen} — ${w.fenster}`}>{w.lesen}<Pfeil /></a>
             </div>
           </div>
-          <div className="gpr-bild">{haus ? <Zeitung sprache={sprache === "en" ? "en" : "de"} /> : <Blatt />}</div>
+          <div className="gpr-bild">{haus ? <><Zeitung sprache={sprache === "en" ? "en" : "de"} /><small className="gpr-art">{ILLUSTRATION[sprache === "en" ? "en" : "de"]}</small></> : <Blatt />}</div>
         </div>
       </div>
     </section>

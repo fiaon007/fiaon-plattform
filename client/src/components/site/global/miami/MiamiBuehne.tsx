@@ -62,7 +62,7 @@ function Anflug() {
 }
 
 /** Drei Abflughäfen, drei Linien, ein Ziel. */
-function Bordkarte({ t }: { t: Woerter["ticket"] }) {
+function Bordkarte({ t, rahmen }: { t: Woerter["ticket"]; rahmen: readonly [name: string, wert: string] }) {
   return (
     <div className="mi-karte">
       <div className="mi-karte-blatt">
@@ -82,7 +82,8 @@ function Bordkarte({ t }: { t: Woerter["ticket"] }) {
           </dl>
         </div>
         <dl className="mi-karte-abriss">
-          <div><dt>{t.enthalten}</dt><dd>{sauber(t.enthaltenText)}</dd></div>
+          {/* „Von … Ab …“ hieß auf Englisch zweimal „From“. Hier steht, worum es geht: der Kapitalrahmen. */}
+          <div><dt>{rahmen[0]}</dt><dd>{sauber(rahmen[1])}</dd></div>
           <div><dt>{t.fuer}</dt><dd>{t.fuerText}</dd></div>
         </dl>
       </div>
@@ -100,7 +101,7 @@ export default function MiamiBuehne({ w, onGespraech, pfeil }: { w: Woerter; onG
           <p className="fuer">{sauber(w.text)}</p>
         </div>
         <div className="fg-vip-seite">
-          <Bordkarte t={w.ticket} />
+          <Bordkarte t={w.ticket} rahmen={[w.kapitalTitel, w.kapitalWert]} />
           <div className="tun"><button type="button" className="fg-knopf voll" onClick={onGespraech}>{w.knopf}{pfeil}</button></div>
         </div>
       </div>

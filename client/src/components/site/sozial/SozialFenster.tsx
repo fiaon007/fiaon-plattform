@@ -267,6 +267,7 @@ function Handy({ posts, profile, w, aussehen, onOeffnen }: { posts: SozialFeedPo
 
 // ── Die Karten der neuesten Beiträge ───────────────────────────────────────
 function Karte({ p, w, onOeffnen, i }: { p: SozialFeedPost; w: SozialWoerter; onOeffnen: (p: SozialFeedPost) => void; i: number }) {
+  const haus = useHaus();
   const textId = useId();
   const nameId = useId();
   const { klein, gross } = p.bilder[0];
@@ -284,7 +285,7 @@ function Karte({ p, w, onOeffnen, i }: { p: SozialFeedPost; w: SozialWoerter; on
           {p.format === "karussell" && p.bilder.length > 1 && <span className="sz-art" aria-hidden="true"><KarussellZeichen groesse={15} /></span>}
           {p.format === "reel" && <span className="sz-art" aria-hidden="true"><ReelZeichen groesse={15} /></span>}
         </span>
-        <span id={textId} className="sz-karte-text" lang={w.inhaltLang || undefined}>{anzeigeText(p.text || p.titel)}</span>
+        <span id={textId} className="sz-karte-text" lang={w.inhaltLang || undefined}>{haus ? ganzeSaetze(anzeigeText(p.text || p.titel)) : anzeigeText(p.text || p.titel)}</span>
         <span className="sz-karte-mehr" aria-hidden="true">{w.ansehen}<PfeilZeichen groesse={14} /></span>
         <span id={nameId} className="sz-unsichtbar"><Vorlesen p={p} w={w} /></span>
       </button>
@@ -400,6 +401,20 @@ function Titel({ aussehen, a, b, id }: { aussehen: SozialAussehen; a: string; b:
     : <h2 id={id} className="dk-h2">{a}<span className="dk-verlauf">{b}</span></h2>;
 }
 
+/** Davor steht kein Satzende: „15. April“, „z. B. Delaware“, „Dr. Weber“. */
+const KEIN_ENDE = /(?:\d|(?:^|[\s("„“])[A-Za-zÄÖÜäöü]|(?:^|\s)(?:Dr|Nr|St|Inc|Co|Corp|Ltd|Abs|Art|Mio|Mrd|bzw|ca|etc|evtl|ggf|inkl|usw|vgl))$/;
+/** Der Anfang eines Beitragstexts, so weit ganze Sätze reichen (höchstens rund 130 Zeichen). Eine nummerierte Liste bleibt im Beitrag. */
+function ganzeSaetze(text: string): string {
+  const alles = text.replace(/\s+/g, " ").trim(), liste = alles.search(/[:.!?] 1[.)] /), t = liste > 0 ? alles.slice(0, liste + 1) : alles, enden: number[] = [];
+  const muster = /[.!?](?= [A-ZÄÖÜ„“"]|$)/g;
+  for (let m = muster.exec(t); m; m = muster.exec(t)) if (!KEIN_ENDE.test(t.slice(0, m.index))) enden.push(m.index + 1);
+  const passt = enden.filter((e) => e <= 130).pop() ?? enden[0];
+  return passt && passt <= 220 ? t.slice(0, passt) : t.replace(/:$/, ".");
+}
+/** Themen, um die es auf der Startseite geht: Gründung, Fristen, Verträge, Kosten, Geschäft in den USA. */
+const SACHE = new Set(["llc", "termine", "fristen", "steuer", "steuern", "vertrag", "kosten", "anbieter", "partnerpruefung", "onlinehandel", "liquiditaet", "markteintritt", "konto", "karten", "nachfolge"]);
+const istSache = (x: SozialFeedPost): boolean => x.themen.some((t) => SACHE.has(t)) && !x.themen.some((t) => t === "jahreswechsel" || t === "rueckblick");
+
 /**
  * Der Abschnitt. `marke`: welche Beiträge (Startseite „alle“, Privat „fiaon“, Business „global“);
  * `ersatz` + `mindestens`: Rückfall, wenn die Marke zu wenige hat (Privat: unter drei → „alle“). Business hat
@@ -432,7 +447,13 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
     const ruhig = haus ? daten.posts.filter((x) => !x.themen.includes("insider") && !(sprache === "en" && x.themen.includes("zweisprachig"))) : daten.posts;
     return ruhig.length >= 6 ? ruhig : daten.posts;
   }, [daten.posts, haus, sprache]);
-  const karten = useMemo(() => [...posts].sort(neuesteZuerst).slice(0, KARTEN_MAX), [posts]);
+  // Feine Startseite: Auf den Karten stehen zuerst die Beiträge, die der Satz darüber verspricht, das Neueste voran; Grüße zum Jahreswechsel
+  // nicht. Das Telefon zeigt die anderen Beiträge zuerst: So sieht man nirgends dasselbe Bild zweimal nebeneinander.
+  const karten = useMemo(() => {
+    const neu = [...posts].sort(neuesteZuerst);
+    return (haus ? [...neu.filter(istSache), ...neu.filter((x) => !istSache(x))] : neu).slice(0, KARTEN_MAX);
+  }, [posts, haus]);
+  const imTelefon = useMemo(() => (haus ? [...posts.filter((x) => !karten.includes(x)), ...posts.filter((x) => karten.includes(x))] : posts), [posts, karten, haus]);
   const kanzlei = aussehen === "kanzlei";
   const klasse = `sz sz-${aussehen}${voll ? " sz-voll" : " sz-leer"} ${kanzlei ? `fg-sek${voll ? "" : " eng"}` : `dk-block${voll ? "" : " eng"}`}`;
   const rahmen = kanzlei ? "fg-rahmen" : "dk-rahmen";
@@ -463,7 +484,7 @@ export function SozialFenster({ aussehen, marke, ersatz, mindestens = 1, id = "s
                 <ProfilLinks profile={daten.profile} w={w} />
               </div>
             </div>
-            <Handy posts={posts} profile={daten.profile} w={w} aussehen={aussehen} onOeffnen={setOffen} />
+            <Handy posts={imTelefon} profile={daten.profile} w={w} aussehen={aussehen} onOeffnen={setOffen} />
             <Reihe posts={karten} w={w} onOeffnen={setOffen} />
           </div>
         )}

@@ -24,6 +24,12 @@ const rund = (l: readonly P[], zu: boolean, mal = 2): P[] => {
   }
   return a;
 };
+/** Ein Ufer ist nie glatt: jede Kante in vier Stücken, jedes ein wenig verschoben (`weit` in Kilometern). Immer dieselbe Küste. */
+const ufer = (l: readonly P[], weit: number, saat: number): P[] => {
+  let a = saat;
+  const z = () => { a = (a * 16807) % 2147483647; return (a / 2147483647 - 0.5) * weit; };
+  return l.flatMap(([x, y], i) => { const [u, v] = l[(i + 1) % l.length]; return [0, 0.25, 0.5, 0.75].map((q) => [x + (u - x) * q + (q ? z() : 0), y + (v - y) * q + (q ? z() : 0)] as P); });
+};
 const zug = (...z: number[]): P[] => { const aus: P[] = []; for (let i = 0; i < z.length; i += 2) aus.push(km(z[i], z[i + 1])); return aus; };
 
 /** Das Festland an der Biscayne Bay von Nord nach Süd; im Westen reicht es durch die Everglades bis an den Horizont. */
@@ -40,8 +46,8 @@ export const STRANDINSEL = rund(zug(
 ), true, 1);
 const DODGE = rund(zug(25.7818, -80.18, 25.778, -80.16, 25.7705, -80.145, 25.7665, -80.147, 25.7695, -80.165, 25.7745, -80.181), true, 1);
 const FISHER = rund(zug(25.7645, -80.146, 25.7635, -80.138, 25.758, -80.1385, 25.7575, -80.146), true);
-const VIRGINIA = rund(zug(25.7555, -80.167, 25.7552, -80.1575, 25.7505, -80.1495, 25.7415, -80.1455, 25.736, -80.1485, 25.735, -80.155, 25.7365, -80.163, 25.741, -80.17, 25.7485, -80.1715), true);
-const KEY = rund(zug(25.716, -80.158, 25.69, -80.1555, 25.666, -80.157, 25.668, -80.172, 25.69, -80.1755, 25.71, -80.168), true);
+const VIRGINIA = rund(ufer(zug(25.7555, -80.167, 25.7552, -80.1575, 25.7505, -80.1495, 25.7415, -80.1455, 25.736, -80.1485, 25.735, -80.155, 25.7365, -80.163, 25.741, -80.17, 25.7485, -80.1715), 0.34, 11), true, 1);
+const KEY = rund(ufer(zug(25.716, -80.158, 25.69, -80.1555, 25.666, -80.157, 25.668, -80.172, 25.69, -80.1755, 25.71, -80.168), 0.3, 23), true, 1);
 const kreis = (lat: number, lon: number, rx: number, ry: number): P[] => { const [x, y] = km(lat, lon); return Array.from({ length: 14 }, (_, i) => [x + rx * Math.cos(i * 0.4488), y + ry * Math.sin(i * 0.4488)] as P); };
 /** Die kleinen Inseln in der Bucht: Venetian, Star, Palm, Hibiscus, North Bay Village, Bay Harbor, Indian Creek. */
 const INSELCHEN = [
@@ -151,8 +157,8 @@ export function* stadtLichter(dichte: number, blick: Blick): Generator<undefined
   linie(TRAIL, 3.4, 0.5, 0, 1);
   spiegel = 1; linie(STRAND[0], 1.9, 1.05, undefined, 3, 0.035); spiegel = 0;
   linie(STRAND[1], 2.3, 0.8, undefined, 2, 0.02);
-  // 4 · Die Inseln: dicht bewohnt. Der Hafen hell und kühl.
-  for (const [f, n, kraft] of [[STRANDINSEL, 7600, 0.62], [KEY, 420, 0.5], [FISHER, 130, 0.6], ...INSELCHEN.map((f) => [f, 74, 0.5] as const)] as const) {
+  // 4 · Die Inseln: dicht bewohnt, nur Virginia Key ist fast dunkel (ein Park mit Klärwerk und Meeresschule). Der Hafen hell und kühl.
+  for (const [f, n, kraft] of [[STRANDINSEL, 7600, 0.62], [VIRGINIA, 190, 0.34], [KEY, 420, 0.5], [FISHER, 130, 0.6], ...INSELCHEN.map((f) => [f, 74, 0.5] as const)] as const) {
     let x0 = 99, x1 = -99, y0 = 99, y1 = -99;
     for (const [x, y] of f) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     for (let i = 0; i < n * dichte; i++) {

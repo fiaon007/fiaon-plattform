@@ -319,6 +319,8 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
     const alle = [VERKAUF_RAHMEN.minUsd, max / 4, max / 2, (max * 3) / 4, max].filter((u) => stopps.includes(u)).map((u) => ({ usd: u, p: letzter > 0 ? stopps.indexOf(u) / letzter : 0 }));
     return alle.filter((m, i) => i === alle.length - 1 || alle[i + 1].p - m.p >= 0.12);
   }, [stopps]);
+  /** Feine Fassung: kurze Striche ohne Zahl zwischen Anfang und Viertel, denn dort wählen die meisten, und dort rückt der Regler in Hunderttausendern. */
+  const striche = useMemo(() => (eigen ? [100_000, 150_000, 200_000].filter((u) => stopps.includes(u)).map((u) => ({ usd: u, p: stopps.indexOf(u) / (stopps.length - 1) })) : []), [eigen, stopps]);
   /** Ein Betrag des Honorarblatts: sichtbar blendet die Zahl über, vorgelesen wird der Endwert. */
   const betrag = (cents: number) => { const t = verkaufEur(cents, sprache); return <><span className="vk-nur-sr">{t}</span><RollZahl text={t} wert={cents} /></>; };
   const zeileHeute = <div><dt>{K.blatt.heute}<small>{K.blatt.heuteText}</small></dt><dd>{verkaufEur(VERKAUF_PREISE.gruendungCents, sprache)}</dd></div>;
@@ -392,11 +394,12 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
                         <b>{m.usd === VERKAUF_RAHMEN.minUsd ? K.rahmenMin : m.usd === VERKAUF_RAHMEN.maxUsd ? K.rahmenMax : ohneEinheit(m.usd)}</b>
                       </span>
                     ))}
+                    {striche.map((m) => <span key={m.usd} className="strich" data-erreicht={m.p <= fuellung ? "1" : undefined} style={{ ["--p" as string]: String(m.p) } as CSSProperties} />)}
                   </div>
                 </div>
                 <p className="vk-fein">{W(`${K.rahmenInstitut} ${K.rahmenHinweis}`)}</p>
                 {/* Feine Fassung: Der Kurs steht dort, wo er gebraucht wird, beim umgerechneten Kapitalrahmen. So enden beide Spalten auf einer Höhe. */}
-                {eigen && <p className="vk-fein">{W(kursSatz)}</p>}
+                {eigen && <p className="vk-fein hsk-kurs" data-gilt={mitKapital && !miami ? "1" : "0"} aria-hidden={!mitKapital || miami}>{W(kursSatz)}</p>}
               </div>
             </>
           )}
@@ -480,7 +483,7 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
               {/* Leitfaden 7.7: Endpreise · Geld-zurück-Garantie in der Kurz-Form mit Namen · S5-C · Fast-Track · Kurs. */}
               <ul className="vk-blatt-liste">
                 <li>{W(K.blatt.endpreise)}</li>
-                <li>{eigen ? <a href="#geld-zurueck">{W(eigen.garantieVerweis)}</a> : W(K.blatt.garantie)}</li>
+                <li>{eigen ? <>{eigen.garantieBlatt[0]}<a href="#geld-zurueck">{W(eigen.garantieBlatt[1])}</a>{eigen.garantieBlatt[2]}</> : W(K.blatt.garantie)}</li>
                 <li>{W(K.blatt.finanzierung)}</li>
                 <li>{W(K.blatt.fastTrack(verkaufEur(VERKAUF_PREISE.fastTrackCents, sprache)))}</li>
                 {/* Ist der Regler nicht zu sehen (Schritt „Ihre Angaben“), steht der Kurs beim umgerechneten Honorar. */}

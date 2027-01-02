@@ -77,9 +77,15 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
   /** Feine Fassung (E-698): Die Akte wächst. Jeder Schritt legt ein Blatt auf den Stapel, die früheren bleiben darunter liegen. */
   const haus = useHaus();
   const eigen = useHausworte(sprache);
-  // So viele gleich lange Wege hat die Bahn. Feine Fassung: je Blatt 30vh, das letzte nur 20vh (startseite-szenen.css rechnet dasselbe).
+  // So viele gleich lange Wege hat die Bahn. Feine Fassung: je Blatt 39vh, das letzte nur 26vh (startseite-szenen.css rechnet dasselbe).
   const teile = haus ? n - 1 / 3 : n;
   const sprung = useRef(0);
+  /**
+   * Feine Fassung: Die Blätter kommen einzeln. Wer schnell durchrollt, sieht sie nacheinander auf den Stapel gleiten, statt von 2 auf 5 zu springen;
+   * je mehr noch warten, desto dichter folgen sie. `liegt` ist das oberste Blatt, `soll` der Schritt an dieser Stelle der Seite, `weg` der Weg in Schritten.
+   */
+  const stapel = useRef({ liegt: 0, soll: 0, weg: 0, zuletzt: 0, wecker: 0 });
+  const kopfRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLElement>(null);
   const reihe = useRef<HTMLElement>(null);
   const bahn = useRef<HTMLDivElement>(null);
@@ -124,17 +130,26 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     const inhalt = hoehe();
     // Feine Fassung: Die Bühne ist genau so hoch wie ihr Inhalt, sonst stand unter den Blättern leeres Papier. Die Schrift kommt nach, das Fenster
     // ändert sich: Der Kasten der Szene meldet jede neue Höhe selbst (sie hängt nicht an der Höhe der Bühne, darum läuft nichts im Kreis).
+    // Passt die Überschrift mit ins Fenster, bleibt sie über der Bühne stehen (data-mitkopf; die Maße rechnet startseite-szenen.css daraus).
     let ro: ResizeObserver | null = null;
+    const setzen = () => {
+      const s = ref.current, k = kopfRef.current;
+      if (!s) return;
+      const h = Math.ceil(hoehe()) + 2, kopfHoehe = k?.offsetHeight ?? 0;
+      s.style.setProperty("--b-hoehe", `min(100svh - 116px, ${h}px)`);
+      s.style.setProperty("--k-hoehe", `${kopfHoehe}px`);
+      s.toggleAttribute("data-mitkopf", window.innerHeight >= 84 + kopfHoehe + 44 + h + 24);
+    };
     if (haus) {
-      const setzen = () => ref.current?.style.setProperty("--b-hoehe", `min(100svh - 116px, ${Math.ceil(hoehe()) + 2}px)`);
       setzen();
-      if (typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(setzen); ro.observe(sz); }
+      if (typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(setzen); ro.observe(sz); if (kopfRef.current) ro.observe(kopfRef.current); }
+      window.addEventListener("resize", setzen);
     }
     // Ohne Strecke keine Bühne: Kennt ein alter Browser das Maß der Bahn nicht, bliebe sonst Schritt 1 stehen.
     const strecke = (bahn.current?.offsetHeight ?? 0) - b.offsetHeight;
     if (inhalt > b.clientHeight + 1 || strecke < window.innerHeight) { passtNicht.current = `${window.innerWidth}x${window.innerHeight}`; setBuehne(false); }
     const sek = ref.current;
-    return () => { ro?.disconnect(); sek?.style.removeProperty("--b-hoehe"); };
+    return () => { ro?.disconnect(); window.removeEventListener("resize", setzen); sek?.style.removeProperty("--b-hoehe"); sek?.style.removeProperty("--k-hoehe"); sek?.removeAttribute("data-mitkopf"); };
   }, [buehne, sprache, land, haus]);
 
   // 3) Der Lauf: Fortschritt und aktueller Schritt aus der Scroll-Lage — ein Lesevorgang je Bild.
@@ -144,17 +159,48 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     // Die zwei Linien bekommen ihren Stand selbst gesagt. Stand er am ganzen Abschnitt, rechnete der Browser bei jedem Bild den Stil aller 200 Elemente
     // darin neu; auf langsamen Telefonen war das die halbe Zeit eines Bildes (E-698).
     const reihenLinie = reihe.current?.querySelector("ol"), lauf = sz.querySelector<HTMLElement>(".vk-sechs-lauf");
-    let bild = 0;
-    const messen = () => {
+    let bild = 0, eilig = 0;
+    const st5 = stapel.current;
+    // Die Linie wartet am nächsten Punkt, bis dessen Blatt liegt.
+    const linieZiehen = () => reihenLinie?.style.setProperty("--f", String(klemme(Math.min(st5.weg, st5.liegt + 1) / n, 0, 1)));
+    const legen = () => {
+      st5.wecker = 0;
+      const offen = st5.soll - st5.liegt;
+      if (!offen) return;
+      const warte = (Math.abs(offen) > 2 ? 220 : Math.abs(offen) > 1 ? 300 : 360) - (performance.now() - st5.zuletzt);
+      if (warte > 4) { st5.wecker = window.setTimeout(legen, warte); return; }
+      st5.liegt += Math.sign(offen);
+      st5.zuletzt = performance.now();
+      setAktiv(st5.liegt);
+      linieZiehen();
+      if (st5.soll !== st5.liegt) st5.wecker = window.setTimeout(legen, 220);
+    };
+    const messen = (sofort = false) => {
       bild = 0;
+      if (buehne && haus) {
+        const oben = parseFloat(getComputedStyle(st).top) || 0;
+        const r = b.getBoundingClientRect(), strecke = r.height - st.offsetHeight, letzter = n - 1;
+        const weg = (strecke > 0 ? klemme((oben - r.top) / strecke, 0, 1) : 0) * teile;
+        st5.soll = Math.min(letzter, Math.floor(weg));
+        // Das letzte Blatt hat einen kürzeren Weg; die Linie füllt sein Sechstel trotzdem ganz.
+        st5.weg = weg < letzter ? weg : letzter + (weg - letzter) / (teile - letzter);
+        // Ist die Strecke zu Ende und die Bühne fährt mit der Seite weg, liegt der Stapel sofort ganz da (data-eilig: ohne Gleiten). Wer schnell
+        // weiterscrollt oder zu einem Anker darunter springt, sähe sonst eine Sekunde lang Blätter über dem nächsten Abschnitt.
+        const vorbei = weg >= teile && st5.liegt !== st5.soll;
+        if (sofort || vorbei || r.bottom < 0 || r.top > window.innerHeight) {
+          if (vorbei) { sek.setAttribute("data-eilig", ""); window.clearTimeout(eilig); eilig = window.setTimeout(() => sek.removeAttribute("data-eilig"), 240); }
+          window.clearTimeout(st5.wecker); st5.wecker = 0; st5.liegt = st5.soll; setAktiv(st5.liegt);
+        } else if (!st5.wecker) legen();
+        linieZiehen();
+        return;
+      }
       if (buehne) {
         const oben = parseFloat(getComputedStyle(st).top) || 0;
         const r = b.getBoundingClientRect();
         const weg = r.height - st.offsetHeight;
         const p = weg > 0 ? klemme((oben - r.top) / weg, 0, 1) : 0;
-        // Feine Fassung: Die Linie berührt den nächsten Kreis genau in dem Augenblick, in dem sein Blatt kommt (0,11 = halber Kreis).
-        reihenLinie?.style.setProperty("--f", String(n > 1 ? klemme((p * teile - (haus ? 0.11 : 0.5)) / (n - 1), 0, 1) : 0));
-        setAktiv(haus || r.top < window.innerHeight * 0.72 ? Math.min(n - 1, Math.floor(p * teile)) : -1);
+        reihenLinie?.style.setProperty("--f", String(n > 1 ? klemme((p * n - 0.5) / (n - 1), 0, 1) : 0));
+        setAktiv(r.top < window.innerHeight * 0.72 ? Math.min(n - 1, Math.floor(p * n)) : -1);
         return;
       }
       // Liste: die Leselinie liegt etwas unter der Bildmitte; die blaue Linie reicht von der ersten Nummer bis dorthin.
@@ -166,14 +212,15 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
       lauf?.style.setProperty("--lauf", String(yN > y0 ? klemme((linie - y0) / (yN - y0), 0, 1) : 0));
       let i = -1;
       for (let k = 0; k < mitten.length; k++) if (mitten[k] <= linie) i = k;
-      reihenLinie?.style.setProperty("--f", String(n > 1 ? Math.max(0, i) / (n - 1) : 0));
+      // Die feine Zeitachse gibt jedem Schritt ein Sechstel der Breite; die Reihe mit den Kreisen läuft von Mitte zu Mitte.
+      reihenLinie?.style.setProperty("--f", String(haus ? (i + 1) / n : n > 1 ? Math.max(0, i) / (n - 1) : 0));
       setAktiv(i);
     };
-    const anstossen = () => { if (!bild) bild = requestAnimationFrame(messen); };
-    messen();
+    const anstossen = () => { if (!bild) bild = requestAnimationFrame(() => messen()); };
+    messen(true);
     window.addEventListener("scroll", anstossen, { passive: true });
     window.addEventListener("resize", anstossen);
-    return () => { window.removeEventListener("scroll", anstossen); window.removeEventListener("resize", anstossen); if (bild) cancelAnimationFrame(bild); };
+    return () => { window.removeEventListener("scroll", anstossen); window.removeEventListener("resize", anstossen); if (bild) cancelAnimationFrame(bild); window.clearTimeout(st5.wecker); st5.wecker = 0; window.clearTimeout(eilig); sek.removeAttribute("data-eilig"); };
   }, [buehne, n, haus, teile]);
 
   /** Wohin die Seite scrollen muss, damit Schritt i (0 … n−1) auf der Bühne steht. */
@@ -207,6 +254,9 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
       sek.setAttribute("data-sprung", "");
       window.clearTimeout(sprung.current);
       sprung.current = window.setTimeout(() => sek.removeAttribute("data-sprung"), 700);
+      window.clearTimeout(stapel.current.wecker);
+      Object.assign(stapel.current, { liegt: i, soll: i, wecker: 0, zuletzt: performance.now() });
+      setAktiv(i);
       window.scrollTo({ top, behavior: "instant" });
     } else if (top !== null) window.scrollTo({ top, behavior: weich });
     else ziel.scrollIntoView({ behavior: weich, block: "start" });
@@ -217,7 +267,7 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
     <section className="fg-sek vk-ablauf vk-sechs-sek" id={id} ref={ref} aria-labelledby={titelId} data-buehne={buehne ? "1" : "0"}
       style={{ scrollMarginTop: 72, ["--n" as string]: String(n) } as CSSProperties}>
       <div className="fg-rahmen">
-        <div className="fg-kopf">
+        <div className="fg-kopf" ref={kopfRef}>
           <div><Auge>{kopf.auge}</Auge><h2 className="fg-h2" id={titelId}>{h2a}{h2b && <> <em>{h2b}</em></>}</h2></div>
           <p className="fg-lead">{W(kopf.lead)}</p>
         </div>
@@ -262,7 +312,8 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
             const ihrTeil = eigen && s.ihrTeil === eigen.ihrTeil.quelle ? eigen.ihrTeil[s.nr] ?? s.ihrTeil : s.ihrTeil;
             const folge = s.ausbleiben && (eigen ? (
               // Feine Fassung: Die Garantie steht einmal im vollen Wortlaut, hier nur ihr Name mit der Fundstelle.
-              <p className="hsk-garantie"><a href="#geld-zurueck">{W(eigen.garantieVerweis)}</a></p>
+              // Liegt das Blatt zu Schritt 5 gerade nicht oben, ist auch der Verweis daneben nicht zu sehen; dann überspringt ihn die Tabulatortaste.
+              <p className="hsk-garantie"><a href="#geld-zurueck" tabIndex={links && i !== aktiv ? -1 : undefined}>{W(eigen.garantieVerweis)}</a></p>
             ) : (
               <div className="vk-sechs-folge">
                 <h4>{s.ausbleiben.titel}</h4>
@@ -279,7 +330,8 @@ export default function GlobalSchritte({ sprache, land = "DE", id = "ablauf", me
                 </div>
                 <div className="vk-sechs-akte">
                   <dl className="vk-sechs-fest">
-                    <div><dt>{kopf.teile.bedingung}</dt><dd>{W(s.bedingung)}</dd></div>
+                    {/* Bei Gründung und Unterlagen steht hier eine Zusage, sonst eine Bedingung. Die feine Startseite nennt beides beim Namen. */}
+                    <div><dt>{eigen && s.nr <= 2 ? eigen.gutZuWissen : kopf.teile.bedingung}</dt><dd>{W(s.bedingung)}</dd></div>
                     {!haus && <div className="entscheidet"><dt>{kopf.spalten.entscheidet}</dt><dd>{s.entscheidet}</dd></div>}
                   </dl>
                   <button type="button" className="vk-sechs-knopf" aria-expanded={auf} aria-controls={mehrId}

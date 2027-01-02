@@ -523,7 +523,7 @@ export default function HeldBuehne({ steuer, held, text, zeile2, sprache, wahl, 
         {(["frankfurt", "muenchen", "zuerich"] as const).map((n) => (
           <div key={n} className="ue-ort" ref={(el) => { if (el) orte.current[n] = el; }}><i /><span>{KW.orte[n]}</span></div>
         ))}
-        <div className="ue-abflug" ref={abflug}><span ref={abflugText}>{randvermerk}<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3.4 2H8v4.6" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" /></svg></span></div>
+        <div className="ue-abflug" ref={abflug}><span ref={abflugText}>{randvermerk}{!haus && <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3.4 2H8v4.6" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" /></svg>}</span></div>
         <div className="ue-ort ue-meer" ref={(el) => { if (el) orte.current.atlantik = el; }}><span>{KW.atlantik}</span></div>
         {[0, 1, 2].map((i) => <div key={i} className="ue-funke" ref={(el) => { if (el) funken.current[i] = el; }} />)}
         <div className="ue-ring" ref={ring} />

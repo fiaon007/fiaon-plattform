@@ -22,9 +22,9 @@ function gemeinsam(a: string, b: string) {
 
 interface TippZeileTeile { saetze: readonly string[]; startbereit: boolean; className?: string }
 
-/** Feine Fassung (E-698): Auf der Seite tippt nur noch EINE Zeile, die der Leistungstafel. Hier steht der erste Satz ruhig da. */
+/** Feine Fassung (E-698): Hier tippt nichts mehr, und die Zeile entfällt. Ihr erster Satz „Ihre Gesellschaft gehört allein Ihnen“ steht schon im ersten Bild. */
 export function TippZeile(p: TippZeileTeile) {
-  return useHaus() ? <p className="hs-leitsatz">{p.saetze[0]}</p> : <TippLauf {...p} />;
+  return useHaus() ? null : <TippLauf {...p} />;
 }
 
 function TippLauf({ saetze, startbereit, className }: TippZeileTeile) {

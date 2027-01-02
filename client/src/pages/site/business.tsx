@@ -296,9 +296,14 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
           </div>
         </VerkaufGarantie>
 
-        {/* ── 8 Jahresbetreuung als Band (trägt id="jahresbetreuung" selbst) — „im Mandat enthalten“ statt „Paket“ ── */}
+        {/* ── 8 Jahresbetreuung als Band (trägt id="jahresbetreuung" selbst) — „im Mandat enthalten“ statt „Paket“.
+               Ein eigener Rahmen: Die Jahreslinie folgt dem Bundesstaat, den der Klient oben gewählt hat ── */}
+        </Fest>
+        <Fest von={`${fest} ${staat}`}>
         <GlobalJahresbetreuung sprache={s} groesse="band" startPfad="#konfigurator" knopf={st.jbKnopf} so={st.jbSo}
-          ueber={{ zeitleiste: st.jbZeit, lead: st.jbLead }} />
+          ueber={{ zeitleiste: st.jbZeit, lead: st.jbLead }} staat={staat ?? undefined} />
+        </Fest>
+        <Fest von={fest}>
 
         {/* ── 9 FIAON Global auf Instagram und Facebook (E-296): nur Beiträge von FIAON Global ── */}
         <SozialFenster aussehen="kanzlei" marke="global" />
@@ -316,7 +321,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
               label={st.sternLabel} inklusive={GLOBAL_INKLUSIVE[s]} begriffe={[]} />}
             <div className="fg-stern-unter">
               {!haus && <p className="fg-stern-partner">{sauber(V.partnerSatz)}</p>}
-              <p className="fg-ehrlich-zeile"><b>{st.ehrlichTitel}:</b> {st.ehrlichText}{" "}
+              <p className="fg-ehrlich-zeile">{!haus && <><b>{st.ehrlichTitel}:</b>{" "}</>}{st.ehrlichText}{" "}
                 <a href={st.vergleichPfad}>{st.ehrlichLink}<Pfeil /></a></p>
             </div>
           </div>
@@ -351,7 +356,7 @@ export function BusinessSeite({ zielgruppe = "unternehmen" }: { zielgruppe?: "un
                 <button type="button" className="fg-knopf" onClick={zumGespraech}>{st.bogenKnopf}<Pfeil /></button>
               </div>}
             </div>
-            <div className="fg-bogen-bild">{haus ? <ErdeBogen w={buehne} /> : <GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} />}</div>
+            <div className="fg-bogen-bild">{haus ? <ErdeBogen w={buehne} bild={eigen?.erde} /> : <GlobalBogen w={buehne} etappen={buehne.bogenEtappenKurz} />}</div>
           </div>
         </Sek>
 

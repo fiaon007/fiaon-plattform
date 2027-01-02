@@ -28,7 +28,7 @@ function Ebene({ name, klasse, alt = "", onDa }: { name: string; klasse: string;
 export default function Schlussraum({ sprache }: { sprache: "de" | "en" }) {
   const raum = useRef<HTMLDivElement>(null);
   const [da, setDa] = useState(false); // Das Licht geht erst an, wenn das beleuchtete Bild wirklich geladen ist.
-  useGeste(raum, 0.45, 0);
+  useGeste(raum, 0.68, 0);
   return (
     <div ref={raum} className="fg-schluss-buehne hsr" data-da={da ? "1" : undefined}>
       <Ebene klasse="hsr-stadt" name="stadt" />

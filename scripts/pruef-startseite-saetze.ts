@@ -18,8 +18,9 @@ import { GLOBAL_WOERTER, GLOBAL_GESPRAECH_WOERTER, GLOBAL_FUSS_WOERTER, GLOBAL_B
 import { PRESSE_BUEHNE } from "../client/src/i18n/presse-buehne";
 import { SOZIAL_WOERTER } from "../client/src/i18n/sozial";
 import { VERKAUF_TEXTE } from "../shared/fiaon-global-verkauf";
-import { BELEGE, FESTE_SAETZE, GELD_ZURUECK, SCHRITTE_KOPF, WEITERE_SAETZE, sechsSchritte } from "../shared/fiaon-global-saetze";
+import { BELEGE, FESTE_SAETZE, GELD_ZURUECK, SCHRITTE_KOPF, WEITERE_SAETZE, sechsSchritte, vertrauensBand } from "../shared/fiaon-global-saetze";
 import { GLOBAL_GELD_ZURUECK, GLOBAL_JAHRESBETREUUNG, GLOBAL_PFLICHTHINWEIS, GLOBAL_ROLLEN } from "../shared/fiaon-global";
+import { BUNDESSTAATEN } from "../shared/fiaon-global-bundesstaaten";
 import { WORTE } from "../shared/fiaon-felder/worte";
 import { verzeichnisIn } from "../shared/fiaon-felder/register-en";
 import { GLOBAL_SCHAERFER } from "../shared/fiaon-global-wortregeln";
@@ -44,7 +45,7 @@ const quellen = (s: Sprache): Map<string, string> => {
   sammle(GLOBAL_WOERTER[s], "seite", aus); sammle(GLOBAL_GESPRAECH_WOERTER[s], "gespraech", aus); sammle(GLOBAL_BUEHNE_WOERTER[s], "buehne", aus);
   sammle(GLOBAL_START_WOERTER[s], "start", aus); sammle(GLOBAL_FUSS_WOERTER[s], "fuss", aus); sammle(SOZIAL_WOERTER[s], "sozial", aus);
   sammle(VERKAUF_TEXTE[s], "verkauf", aus); sammle(SCHRITTE_KOPF[s], "schrittkopf", aus); sammle(sechsSchritte(s, "DE"), "schritte", aus);
-  sammle(GLOBAL_JAHRESBETREUUNG[s], "jahr", aus); sammle(WORTE[s].banner, "tafel", aus); sammle(verzeichnisIn(s), "verzeichnis", aus); sammle(PRESSE_BUEHNE[s], "presse", aus);
+  sammle(GLOBAL_JAHRESBETREUUNG[s], "jahr", aus); sammle(WORTE[s].banner, "tafel", aus); sammle(verzeichnisIn(s), "verzeichnis", aus); sammle(PRESSE_BUEHNE[s], "presse", aus); sammle(vertrauensBand(s), "band", aus);
   return aus;
 };
 const Q = { de: quellen("de"), en: quellen("en") };
@@ -69,6 +70,22 @@ const NUR_EINE_SPRACHE: Record<string, string> = {
   "schritte.schritte[4].entscheidet": "die Zeile „Ihre Wahl“ zeigt die feine Startseite nicht",
   "start.ehrlichText": "Englisch: „covers the steps after — from EIN“ braucht ohne den Strich ein Zeitwort („the steps that follow“)",
   "jahr.titel": "Englisch hieß hier „Annual care plan“, überall sonst auf der Seite „annual administration“",
+  // Nur Deutsch (Teil 5): Das Englische sagt es schon so.
+  "seite.fragen[5].f": "„Do credit cards cost extra?“ ist schon ein gesprochener Satz", "seite.fragen[5].a": "Englisch: „which you bear“, ohne Strichpunkt",
+  "verkauf.ablauf.schritte[3].text": "Englisch: „which you bear“, ohne Strichpunkt", "schritte.schritte[3].bedingung": "Englisch: „which you bear“, ohne Strichpunkt",
+  "verkauf.produkt.preisSatz": "„aktive Betreuung“ stand im Deutschen zweimal im selben Kasten", "verkauf.konfig.blatt.heuteText": "„aktive Betreuung“ stand im Deutschen zweimal im selben Kasten",
+  "schrittkopf.teile.ihrTeil": "„Ihre Aufgabe“ ist gebräuchlicher als „Ihr Teil“; „Your part“ ist gutes Englisch",
+  // Nur Englisch (Teil 5): Die Übersetzung folgte dem deutschen Satzbau; der Inhalt ist derselbe.
+  "gespraech.zuerstText": "„will then get in touch“ statt der deutschen Gegenwartsform", "start.jbLead": "„look after“ statt „keep your company running“",
+  "jahr.lead": "„look after“ statt „keep your company running“", "jahr.bedingungen": "„year of care“ klang nach Pflege",
+  "verkauf.blick.punkte[1].frage": "die englische Frage brach nach „and when?“ ab", "verkauf.blick.punkte[1].antwort": "„Alle Beträge sind Endpreise“ fehlte im Englischen",
+  "verkauf.blick.punkte[2].frage": "„What do I do myself?“ war wörtlich übersetzt", "verkauf.ablauf.schritte[2].text": "„You alone operate your account“ sagt, was das Deutsche sagt",
+  "schritte.schritte[2].satz": "„prepare the opening of your accounts“ war wörtlich übersetzt", "schritte.schritte[2].bedingung": "„You alone operate your account“ sagt, was das Deutsche sagt",
+  "seite.fragen[1].a": "„nothing is added“ steht für „Endpreise“",
+  "band[2].text": "Der Vertrag ist deutsch; das muss nur die englische Seite sagen",
+  "start.miami.ticket.fuer": "„Process / in your initial call“ ergab keinen Sinn", "kopf.auge": "„Process“ steht nur auf der Bordkarte; diese Zeile zeigt die feine Startseite nicht", "schrittkopf.auge": "zeigt die feine Startseite nicht", "verkauf.ablauf.auge": "zeigt die feine Startseite nicht",
+  "verzeichnis.felder[3].kurz": "„Other countries“ statt „Further countries“", "verzeichnis.alle[3].kurz": "„Other countries“ statt „Further countries“",
+  "verzeichnis.felder[17].verb": "„take on your finance lead“ heißt: jemanden einstellen", "verzeichnis.alle[17].verb": "„take on your finance lead“ heißt: jemanden einstellen",
 };
 for (const [a, b] of [["de", "en"], ["en", "de"]] as const) for (const [ort, text] of Q[a]) {
   if (!anders(text)) continue;
@@ -133,6 +150,14 @@ for (const s of SPRACHEN) for (const [ort, t] of Q[s]) {
   if (anders(t)) pruefe(!/ {2}|\s[,.;]|\.\.|,,|, ,/.test(h.replace(/\u00a0/g, " ")), `${s} · ${ort}: Satzzeichen nach dem Setzen: „${h.slice(0, 120)}“`);
 }
 
+// Die Jahreslinie nennt dieselben Tage wie das Verzeichnis der Bundesstaaten; der Strich steht im selben Monat (components/site/global/Jahreslinie.tsx).
+const linie = readFileSync(new URL("../client/src/components/site/global/Jahreslinie.tsx", import.meta.url), "utf8");
+for (const s of SPRACHEN) {
+  const j = HAUS_SAETZE[s].worte.jahr;
+  pruefe(BUNDESSTAATEN.delaware.jahr.frist[s] === j.staaten.delaware[0] && BUNDESSTAATEN.florida.jahr.frist[s].endsWith(j.staaten.florida[0]), `${s}: Die Jahreslinie nennt andere Tage als shared/fiaon-global-bundesstaaten.ts`);
+  pruefe(ROH[s].some((t) => t.includes("Form 5472")) && j.bund[0] === (s === "de" ? "15. April" : "15 April"), `${s}: Die US-Meldung steht nicht am 15. April`);
+}
+pruefe(/bund: 3 \+ 14 \/ 30, delaware: 5, florida: 4, wyoming: null/.test(linie), "Die Striche der Jahreslinie stehen nicht bei 15. April, 1. Juni und 1. Mai");
 // ── /business/start trägt das feine Kleid für jeden Besucher, sagt aber Wort für Wort dasselbe wie die Quelle ──────────────────
 const worteNur = (t: string): string => t.replace(/[\s\u00a0\u2060—–,.:;()]/g, "");
 for (const s of SPRACHEN) for (const [ort, t] of sammle(VERKAUF_TEXTE[s], "verkauf", new Map())) {

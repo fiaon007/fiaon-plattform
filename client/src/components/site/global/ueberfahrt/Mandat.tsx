@@ -8,6 +8,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import type { ReactNode, RefObject } from "react";
 import { sauber } from "../VerkaufSatz";
+import { useHaus } from "../hausansicht";
 
 export interface MandatTexte {
   /** Kopf der Rückseite: „Mandat“ · „FIAON Global“. */
@@ -26,7 +27,10 @@ export interface MandatTexte {
   schalter: { name: string; vorne: string; hinten: string };
 }
 
-const Pfeil = () => (
+/** Auf der feinen Startseite gibt es nur einen Pfeil (16er-Feld, wie an jedem Textlink). */
+const Pfeil = () => useHaus() ? (
+  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+) : (
   <svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11.5M8.5 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 

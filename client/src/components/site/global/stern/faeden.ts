@@ -82,13 +82,13 @@ export function baueFaden(lose: readonly Punkt[], straff: readonly Punkt[], radi
 
 // ── Die Uhr: Sekunden ab dem Griff ────────────────────────────────────────────
 /** Ein Punkt braucht so lange von lose nach straff. */
-const ZUG = 0.7;
+const ZUG = 0.54;
 /** So lange läuft die Spannung von der Nabe bis ans Ende. */
-const LAUF = 0.28;
+const LAUF = 0.2;
 /** Versatz von Faden zu Faden. */
-const VERSATZ = 0.024;
+const VERSATZ = 0.018;
 /** So lange wird gegriffen, bevor es zieht. */
-const GRIFF = 0.14;
+const GRIFF = 0.08;
 export const DAUER = GRIFF + 7 * VERSATZ + LAUF + ZUG;
 
 /** cubic-bezier(.65, 0, .35, 1) als Näherung: weich los, weich an. */
@@ -96,7 +96,7 @@ const kurve = (q: number) => (q <= 0 ? 0 : q >= 1 ? 1 : q < 0.5 ? 4 * q * q * q 
 /** Wie straff ein Punkt des Fadens `n` zur Zeit t ist; `fern` = Abstand zur Nabe als Anteil (0 … 1). */
 export const spannung = (t: number, n: number, fern: number) => kurve(klemme((t - GRIFF - n * VERSATZ - LAUF * fern) / ZUG));
 /** Die Nabe erscheint, sobald gegriffen wird. */
-export const griff = (t: number) => 1 - Math.pow(1 - klemme(t / 0.32), 3);
+export const griff = (t: number) => 1 - Math.pow(1 - klemme(t / 0.24), 3);
 
 /** Der Faden zur Zeit t als Pfad. */
 export function fadenBei(f: Faden, t: number, n: number): string {

@@ -242,7 +242,7 @@ const gp = datei("client/src/pages/global-portal.tsx");
 }
 ok(/ZUSATZ_WOERTER\[s\]\.tunTitel/.test(gp), "Portal: offene Rechnung unter „Für Sie zu tun“");
 {
-  const css = datei("client/src/styles/global-portal-dienste.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = datei("client/src/styles/global-buero.css").replace(/\/\*[\s\S]*?\*\//g, "");
   ok(/prefers-reduced-motion/.test(css) && !/gold|#c9a|#d4af|#b8860b|#daa520/i.test(css), "CSS: Bewegung abschaltbar, kein Gold");
 }
 

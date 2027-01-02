@@ -868,7 +868,8 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   const s = fein ? { ...eintrag, h1: startseiteVorab(fein).h1 } : eintrag;
   // /ratgeber hat seinen eigenen Vorrenderer (Artikel aus der Datenbank).
   if (!s || s.eigenerVorrenderer) return null;
-  const html = indexHtml(s.pfad);
+  // Das Kundenportal: mit der Auftragsnummer im Weg, dann lädt das Portal gleich mit (fiaon-vorladen.ts).
+  const html = indexHtml(istPortalPfad(s.pfad) ? pfad : s.pfad);
   if (!html) return null;
   const url = `${BASIS}${s.canonical ?? (s.pfad === "/" ? "/" : s.pfad)}`;
   const beschreibung = beschreibungKuerzen(s.beschreibung);

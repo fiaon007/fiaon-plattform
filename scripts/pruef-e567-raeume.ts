@@ -61,6 +61,12 @@ const HANDLER_ERSETZT: Record<string, Record<string, string>> = {
   "client/src/components/PremiumFooter.tsx": { setOffen: "", setWissenOffen: "" },
   // 02.01.2027 (Teil 7): Statt der Rückfrage „Wirklich bestätigen?“ steht jetzt ein Häkchen über dem Knopf.
   "client/src/pages/zugang-uebergabe.tsx": { setFrage: "setGeaendert" },
+  // 02.01.2027 (Teil 9): Im Portal wählt man die Datei (setDatei) und die Art (setArt), der Knopf schickt sie ab (onClick={hochladen}).
+  "client/src/pages/business-auftrag.tsx": { waehleDatei: "setDatei", hochladen: "hochladen" },
+};
+// Ansichten, deren Bedienung in eine bestehende Datei umgezogen ist (E-699 Teil 9: „Mein Auftrag“ ist nur noch die Tür, bedient wird im Portal).
+const UMGEZOGEN_NACH: Record<string, string[]> = {
+  "client/src/pages/business-auftrag.tsx": ["client/src/pages/global-portal.tsx"],
 };
 // Felder, die zweimal dastanden und jetzt ein Baustein mit zwei Aufrufen sind (E-699 Teil 7: das E-Mail-Feld der Anmeldung und von „Passwort vergessen“).
 const FELDER_ZUSAMMENGELEGT: Record<string, { baustein: RegExp; aufrufe: number }> = {
@@ -107,7 +113,7 @@ for (const p of umgezogen) {
   // Dazu die Bausteine der Website (E-699: Kopf und Fuß der Privat-Seiten liegen in components/site/privat/, Anmeldefelder in components/zugang/).
   const ausgelagert = Array.from(jetztSrc.matchAll(/from\s+"(\.\/[^"]+|@\/components\/(?:site|zugang)\/[^"]+)"/g)).map((m) => (m[1].startsWith("@") ? join(WURZEL, "client/src", m[1].slice(2)) : join(p, "..", m[1])))
     .flatMap((b) => [`${b}.tsx`, `${b}/index.tsx`]).filter((f) => { try { statSync(f); return !alt(relative(WURZEL, f)); } catch { return false; } });
-  const jetzt = [jetztSrc, ...ausgelagert.map((f) => readFileSync(f, "utf8"))].join("\n");
+  const jetzt = [jetztSrc, ...[...ausgelagert, ...(UMGEZOGEN_NACH[rel] ?? []).map((f) => join(WURZEL, f))].map((f) => readFileSync(f, "utf8"))].join("\n");
   const v = merkmale(vorher), n = merkmale(jetzt);
   const liveSrc = live(rel);
   const l = liveSrc ? merkmale(liveSrc) : null;
@@ -116,7 +122,9 @@ for (const p of umgezogen) {
   ok(apiFehlt.length === 0, `${rel}: alle Server-Aufrufe noch da (${v.api.size})`, apiFehlt);
   ok(fehlt(v.ziele, n.ziele, l?.ziele).length === 0, `${rel}: alle Link-Ziele noch da (${v.ziele.size})`, fehlt(v.ziele, n.ziele, l?.ziele));
   const ersatz = HANDLER_ERSETZT[rel] ?? {};
-  const handlerFehlt = fehlt(v.handler, n.handler, l?.handler).filter((x) => !(x in ersatz && (ersatz[x] === "" || n.handler.has(ersatz[x]) || new RegExp(`\\bon[A-Z]\\w*=\\{\\s*${ersatz[x]}\\s*\\}`).test(jetzt))));
+  // Auch verdrahtet: onClick={(e) => { setReiter(r); reiterZeigen(e); }} — derselbe Handler mit einem zweiten Schritt danach.
+  const imBlock = (x: string) => new RegExp(`\\bon[A-Z]\\w*=\\{\\s*(?:\\([^)]*\\)\\s*=>\\s*)\\{[^}]*\\b${x.replace(/\$/g, "\\$")}\\(`).test(ohneKommentare(jetzt));
+  const handlerFehlt = fehlt(v.handler, n.handler, l?.handler).filter((x) => !imBlock(x)).filter((x) => !(x in ersatz && (ersatz[x] === "" || n.handler.has(ersatz[x]) || new RegExp(`\\bon[A-Z]\\w*=\\{\\s*${ersatz[x]}\\s*\\}`).test(jetzt))));
   ok(handlerFehlt.length === 0, `${rel}: alle Handler noch verdrahtet (${v.handler.size})`, handlerFehlt);
   const zus = FELDER_ZUSAMMENGELEGT[rel];
   const dazu = zus ? Math.min(zus.aufrufe, (jetztSrc.match(zus.baustein) ?? []).length) - 1 : 0;

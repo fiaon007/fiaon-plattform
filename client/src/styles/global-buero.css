@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   DAS KUNDENPORTAL „IHR US-BÜRO“ (E-699 Teil 8, 02.01.2027): ein Stilblatt für alles, pages/global-portal*.tsx
+   DAS KUNDENPORTAL „IHR US-BÜRO“ (E-699 Teil 9, 02.01.2027): ein Stilblatt für alles, pages/global-portal*.tsx
 
    Justins Vorgaben, die bleiben: die blaue Bühne mit dem Firmennamen, Glas wie auf dem Sperrbildschirm, wenig Text, keine Symbole,
    keine Ziffern für Phasen, am Telefon Ordnung, nichts klebt beim Scrollen, das Logo bleibt im Bereich.
@@ -869,6 +869,8 @@ html:has(#buero), html:has(#buero) body { background: #edf3fd; }
   /* Die Bühne: Name in einer Zeile, die Wege über der Stadt, der Turm rechts daneben */
   #buero#buero :where(.gp-stadt) { height: clamp(126px, 10.6vw, 214px); }
   #buero#buero :where(.gp-stadt-bild) { width: max(100%, 1280px); }
+  /* Auf sehr breiten Bildschirmen wächst der Turm mit. Das Bild rückt dafür tiefer hinter die Glasfelder, seine Spitze bleibt unter dem Namen. */
+  #buero#buero :where(.gp-stadt-bild) { transform: translateY(calc(25.8% + max(0px, (100vw - 1500px) * .14))); }
   #buero#buero :where(.gp-sperr) { padding: calc(var(--oben) + 34px) var(--achse) 32px; border-radius: 0 0 40px 40px; }
   #buero#buero :where(.gp-sperr-datum) { font: 400 1rem/1.5 var(--b-schrift); }
   #buero#buero :where(.gp-sperr-gruss) { margin-top: 0; font: 300 1.25rem/1.5 var(--b-schrift); }

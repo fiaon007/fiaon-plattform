@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// EIN FENSTER ÜBER DER SEITE — das Verhalten, einmal für alle (E-699 Teil 8)
+// EIN FENSTER ÜBER DER SEITE — das Verhalten, einmal für alle (E-699 Teil 9)
 //
 // Solange ein Fenster offen ist, steht die Seite dahinter still, die Tabulatortaste bleibt im Fenster, Escape
 // schließt. Beim Schließen kommt der Fokus dorthin zurück, wo er vorher war. Der Fokus geht beim Öffnen auf das

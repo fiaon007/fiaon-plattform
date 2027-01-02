@@ -36,8 +36,9 @@ for (const s of [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN]) ok(istOeffentlich(s.pfa
 for (const p of ["/start", "/karte-sichern", "/antrag", "/antrag-neu", "/login", "/ratgeber/irgendwas", "/termin/abc", "/zahlung/FIAON-X", "/zahlung/FIAON-X/danke", "/business/start", "/en/business/start", "/PREISE/", "/preise?x=1"]) ok(istOeffentlich(p), `${p} zählt als öffentliche Seite`);
 const EINGANG = ["/app/login", "/nummer-aktualisieren", "/zugang/uebergabe", "/datenraum/zugang", "/datenraum/raum", "/business/login", "/business/passwort-vergessen", "/business/zugang", "/business/konto", "/en/business/login", "/en/business/forgot-password", "/en/business/access", "/en/business/account"];
 for (const p of EINGANG) ok(istOeffentlich(p) && hausSchrift(p), `${p} steht im gemeinsamen Eingang: Hausschrift, kein Film, keine fremden Schriften`);
+for (const p of ["/business/auftrag", "/business/auftrag/FIAON-X", "/en/business/auftrag/FIAON-X"]) ok(istOeffentlich(p) && hausSchrift(p), `${p}: das Kundenportal trägt die Hausschrift, kein Film, keine fremden Schriften`);
 for (const p of ["/business/angebot/abc", "/business/angebot/abc/bestehende-gesellschaft", "/business/pruefung/abc", "/business/vorfuehrung/abc"]) ok(istOeffentlich(p) && istWeg(p) && !hausSchrift(p), `${p}: kein Hintergrundfilm (er ist dort ganz verdeckt), im bisherigen Kleid eigene Schriften`);
-for (const p of ["/admin", "/chef", "/chef/s/zahlen", "/agent/mail", "/app", "/mein-bereich", "/dashboard", "/banking", "/demo", "/demo/produkt", "/demo/kundenbereich", "/app/demo", "/app/karte", "/zugang/FIAON-X", "/banking/dashboard", "/als-kunde", "/bonitaet-service", "/vereinbarung", "/scp-datenraum", "/business/auftrag", "/en/business/auftrag/FIAON-X", "/business/auftrag/FIAON-X", "/business/account", "/buchhaltung", "/unterlagen/abc"]) ok(!istOeffentlich(p), `${p} behält Schriften und Hintergrund wie bisher`);
+for (const p of ["/admin", "/chef", "/chef/s/zahlen", "/agent/mail", "/app", "/mein-bereich", "/dashboard", "/banking", "/demo", "/demo/produkt", "/demo/kundenbereich", "/app/demo", "/app/karte", "/zugang/FIAON-X", "/banking/dashboard", "/als-kunde", "/bonitaet-service", "/vereinbarung", "/scp-datenraum", "/business/account", "/buchhaltung", "/unterlagen/abc"]) ok(!istOeffentlich(p), `${p} behält Schriften und Hintergrund wie bisher`);
 
 // 4 · Der Server lässt je Seite genau eine Schrift zum Vorladen stehen.
 const kopf = ['<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/inter-var-latin-Ab12.woff2" />', '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/inter-latin-Cd34.woff2" />'].join("\n    ");
@@ -75,12 +76,14 @@ ok(!unterseite.some((d) => PRIVAT.test(d)), `Unterseiten ohne Privat-Welt: ${unt
 ok(!unterseite.some((d) => /VerkaufKonfigurator|pages\/not-found/.test(d)), "Unterseiten: Honorarrechner und Nicht-gefunden-Seite erst beim Aufruf");
 for (const s of ["client/src/pages/site/preise.tsx", "client/src/pages/fiaon-home.tsx"]) { const f = Array.from(fest(s)).filter((d) => VERTRAG.test(d)); ok(!f.length, `${s} ohne Vertragsmotor: ${f.join(", ")}`); }
 ok(!Array.from(fest("client/src/pages/site/business.tsx")).some((d) => PRIVAT.test(d)), "Startseite von FIAON Global ohne Privat-Welt");
+const portal = [...Array.from(fest("client/src/pages/business-auftrag.tsx")), ...Array.from(fest("client/src/pages/global-portal.tsx"))].filter((d) => d.endsWith(".css") || /DunkleBuehne/.test(d));
+ok(portal.join(",").includes("global-buero.css") && !portal.some((d) => /global-(start|auftrag|apple|portal[a-z-]*)\.css|dunkel\.css|DunkleBuehne/.test(d)), `Kundenportal: nur das eigene Stilblatt, keine alten (${portal.map((d) => path.basename(d)).join(", ")})`);
 ok(!Array.from(fest("shared/fiaon-global-verkauf-karte.ts")).some((d) => /fiaon-global-angebot/.test(d)), "Die Karte „Ein Mandat“ bindet keinen Vertragsmotor ein");
 
 // 7 · Die Seite ist da, bevor React zeichnet, und der Seitenkörper trägt die Hausschrift.
 ok(/Promise\.all\(\[stilblattBereit\(\), seiteBereit\]\)/.test(lies("client/src/main.tsx")) && /seiteVorladen\(window\.location\.pathname\)/.test(lies("client/src/main.tsx")), "main.tsx holt die Seite vor dem ersten Zeichnen");
 ok(/nachladen as lazy/.test(app) && /GlobalOderFeldPage\.vorladen = /.test(app), "App.tsx lädt Seiten über lib/nachladen.tsx, auch die Weiche der Unterseiten");
-ok(["/", "/en", "/business/florida", "/preise", "/privat", "/agb", "/login", "/antrag-neu", "/business/start", "/business/lp/ein-itin", "/business/mustervertrag", "/business/leistungen", "/en/business/services"].every(hausSchrift) && !["/start", "/karte-sichern", "/agent", "/app", "/mein-bereich", "/business/auftrag/X"].some(hausSchrift), "hausSchrift: nur Seiten, die ganz in „FIAON Inter“ stehen");
+ok(["/", "/en", "/business/florida", "/preise", "/privat", "/agb", "/login", "/antrag-neu", "/business/start", "/business/lp/ein-itin", "/business/mustervertrag", "/business/leistungen", "/en/business/services", "/business/auftrag/X"].every(hausSchrift) && !["/start", "/karte-sichern", "/agent", "/app", "/mein-bereich"].some(hausSchrift), "hausSchrift: nur Seiten, die ganz in „FIAON Inter“ stehen");
 
 console.log(`\n${gut} Prüfungen grün, ${rot.length} rot.`);
 process.exit(rot.length ? 1 : 0);

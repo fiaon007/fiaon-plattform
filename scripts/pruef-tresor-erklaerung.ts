@@ -88,7 +88,7 @@ ok(E.globalTresorGruppe({ art: "sonstiges", kategorie: "sonstiges", titel: "Init
 // 6 · Quelltext-Wachen: Seite nutzt die Karten, Doppelte nur einmal, Reiter in derselben Reihenfolge; Bewegung abschaltbar.
 const seite = readFileSync(new URL("../client/src/pages/global-portal.tsx", import.meta.url), "utf8");
 const karten = readFileSync(new URL("../client/src/components/global/TresorKarten.tsx", import.meta.url), "utf8");
-const css = readFileSync(new URL("../client/src/styles/global-portal-tresor.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../client/src/styles/global-buero.css", import.meta.url), "utf8");
 ok(/<TresorKarten key=\{mappe\}/.test(seite) && /globalTresorOhneDoppelte(<T>)?\(doks\.filter/.test(seite) && /for \(const key of TRESOR_REIHENFOLGE\)/.test(seite) && /gruppe: globalTresorGruppe\(d\) \}\)\)/.test(seite) && /d\.gruppe === key/.test(seite), "Seite: Karten, Doppelte, Reihenfolge der Reiter, Gruppen für Reiter und Karten");
 ok(/role="tooltip"/.test(karten) && /aria-expanded=\{offen\}/.test(karten) && /e\.key === "Escape"/.test(karten) && /\(hover: hover\) and \(pointer: fine\)/.test(karten), "Karten: Tooltip barrierearm, Escape, Hover nur mit feinem Zeiger (Telefon: Tippen)");
 ok(/prefers-reduced-motion: reduce/.test(css) && /@keyframes tk-hoch/.test(css), "CSS: Animation und „weniger Bewegung“");

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// DIE STARTBÜHNE FESTHALTEN (E-699 Teil 8, 02.01.2027)
+// DIE STARTBÜHNE FESTHALTEN (E-699 Teil 9, 02.01.2027)
 //
 // Die Startbühne (#fi-start in index.html) geht weg, sobald die erste Seite eingehängt ist (App.tsx, StartbuehneWeg). Eine Seite, die
 // danach erst ihre Daten holt, zeigte dem Kunden dazwischen Zwischenbilder: kurz den Anmelderahmen, dann eine leere Fläche, dann den

@@ -2350,7 +2350,7 @@ export const RUNDGANG_CHEF_GLOBAL_KUNDEN: RundgangSchritt[] = [
     titel: "So schreibt der Kunde uns — und so lädt er hoch.",
     text: "Im Portal stehen ganz oben in der blauen Bühne zwei Knöpfe: „Nachricht schreiben“ öffnet die Seite „Nachrichten“ mit dem "
       + "Schreibfeld, „Unterlage hochladen“ springt im Tresor direkt zum Upload-Feld (dieser Knopf erscheint, sobald der Dokumentenraum "
-      + "offen ist). Im Tresor steht derselbe Knopf oben neben der Überschrift. Was der Kunde schreibt oder hochlädt, landet hier in der Akte. "
+      + "offen ist). Im Tresor steht derselbe Knopf ganz oben rechts. Was der Kunde schreibt oder hochlädt, landet hier in der Akte. "
       + "Fragt ein Kunde, wo er uns schreiben oder etwas schicken kann: „Auf der Übersicht ganz oben — Nachricht schreiben oder Unterlage hochladen.“",
     tipp: "In einer Mail führt der Portal-Link direkt hin, wenn du #nachrichten bzw. #hochladen ans Ende hängst.",
   },

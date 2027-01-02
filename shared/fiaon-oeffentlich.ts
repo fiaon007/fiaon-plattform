@@ -16,9 +16,11 @@ const GLOBAL = new Set<string>([...Object.keys(GLOBAL_EN_PFADE), ...Object.value
 const WEITERE = /^\/($|en$|start$|karte-sichern$|antrag(-neu)?$|login$|passwort-vergessen$|abo-kuendigen$|agb(\/|$)|termin(\/|$)|justin$|ratgeber(\/|$)|zahlung\/|business\/(start$|lp\/|wissen(\/|$))|en\/business\/(start$|knowledge(\/|$)))/;
 /** Anmeldungen und persönliche Links im gemeinsamen Eingang (styles/eingang.css): eigener Grund, eigene Schrift, kein Hintergrundfilm. */
 const EINGANG = /^\/(app\/login|nummer-aktualisieren|zugang\/uebergabe|datenraum\/(zugang|raum)|business\/(login|passwort-vergessen|zugang|konto)|en\/business\/(login|forgot-password|access|account))$/;
+/** Das Kundenportal von FIAON Global mit jeder Auftragsnummer (styles/global-buero.css): dasselbe. */
+const PORTAL = /^\/(en\/)?business\/auftrag(\/|$)/;
 
 /** Kundenbereiche, die zum Teil in der Suchmaschinen-Tabelle stehen (mit noindex): Sie brauchen beides. */
-const INNEN = /^\/(app|mein-bereich|banking|demo|als-kunde|bonitaet-service|vereinbarung|scp-datenraum|(en\/)?business\/auftrag)(\/|$)/;
+const INNEN = /^\/(app|mein-bereich|banking|demo|als-kunde|bonitaet-service|vereinbarung|scp-datenraum)(\/|$)/;
 
 /**
  * Der Prüfungs- und Angebotsweg (persönliche Links, 02.01.2027): eigener, deckender Grund. Der Hintergrundfilm war dort auf keiner von 35 Seiten
@@ -32,7 +34,7 @@ export const istWeg = (pfad: string): boolean => WEG.test(norm(pfad));
 
 export function istOeffentlich(pfad: string): boolean {
   const p = norm(pfad);
-  return EINGANG.test(p) || WEG.test(p) || (!INNEN.test(p) && (WEITERE.test(p) || GLOBAL.has(p) || !!seoSprachpaar(p)));
+  return EINGANG.test(p) || PORTAL.test(p) || WEG.test(p) || (!INNEN.test(p) && (WEITERE.test(p) || GLOBAL.has(p) || !!seoSprachpaar(p)));
 }
 
 /** Öffentliche Seiten, deren Seitenkörper in „Inter“ steht: /start (bleibt, wie sie ist). Seit dem 02.01.2027 tragen auch die Leistungsseiten die Hausschrift. */

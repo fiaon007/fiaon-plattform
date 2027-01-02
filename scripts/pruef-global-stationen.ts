@@ -207,7 +207,7 @@ const ed = datei("client/src/components/global/GlobalStationen.tsx");
 ok(/stationWertePruefen\(/.test(ed) && /`\$\{basis\}\/station`/.test(ed) && /`\$\{basis\}\/itin`/.test(ed) && /`\$\{basis\}\/kapital`/.test(ed), "Editor: prüft wie der Server, speichert über station/itin/kapital");
 ok(/setOptimistisch\(null\); setZustand\("fehler"\)/.test(ed), "Editor: optimistisch, bei Fehler zurück und Fehler bleibt");
 ok(/GlobalStationen/.test(datei("client/src/components/admin/ChefGlobal.tsx")) && /GlobalStationen/.test(datei("client/src/pages/agent/global-akte.tsx")), "Editor im Chefbüro und im Office");
-const css = [datei("client/src/styles/global-stationen.css"), datei("client/src/styles/global-portal-nav.css")].join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = [datei("client/src/styles/global-stationen.css"), datei("client/src/styles/global-buero.css")].join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
 ok(/prefers-reduced-motion/.test(css) && !/gold|#c9a|#d4af|#b8860b|#daa520|#fbbf24/i.test(css), "CSS: Bewegung abschaltbar, kein Gold");
 
 // ═══ 8 GEGENPROBE ════════════════════════════════════════════════════════════

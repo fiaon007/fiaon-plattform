@@ -13,6 +13,7 @@ import { GLOBAL_SEITEN, GLOBAL_SEITEN_EN } from "../shared/fiaon-global-seiten/i
 import { STAATEN_MIT_SEITE } from "../shared/fiaon-global-seiten/us-staaten/liste";
 import { feldPfade } from "../shared/fiaon-felder/pfade";
 import { SEO_SEITEN } from "../shared/fiaon-seo-seiten";
+import { HAUS_PORTRAITS, portraitFuerKreis, portraitUrl } from "../shared/fiaon-portraits";
 
 const wurzel = path.resolve(import.meta.dirname, "..");
 let gut = 0; const rot: string[] = [];
@@ -30,8 +31,8 @@ ok(!wege.some(([w]) => w === "/start" || w === "/karte-sichern"), "/start und /k
 
 // 2 · Adresse → Dateien, an einer kleinen Liste.
 const klein: VorladenListe = {
-  wege: [["/", ["a/start"]], ["/preise", ["a/preise"]], ["/ratgeber/:slug", ["a/beitrag"]], ["/datenraum/:slug?", ["a/raum"]], ["/business/:slug", ["pages/site/global-seite"]], ["/zahlung/:ref/danke", ["a/danke"]]],
-  teile: { "a/start": { js: ["s.js", "g.js"], css: ["s.css"] }, "a/preise": { js: ["p.js"], css: [] }, "a/beitrag": { js: ["b.js"], css: ["b.css"] }, "a/raum": { js: ["r.js"], css: [] }, "a/danke": { js: ["d.js"], css: [] }, "pages/site/global-seite": { js: ["u.js"], css: ["u.css"] }, "pages/site/feld-seite": { js: ["f.js"], css: ["f.css"] } },
+  wege: [["/", ["a/start"]], ["/preise", ["a/preise"]], ["/ratgeber/:slug", ["a/beitrag"]], ["/datenraum/:slug?", ["a/raum"]], ["/business/auftrag/:ref?", ["a/tuer"]], ["/business/:slug", ["pages/site/global-seite"]], ["/zahlung/:ref/danke", ["a/danke"]]],
+  teile: { "a/start": { js: ["s.js", "g.js"], css: ["s.css"] }, "a/preise": { js: ["p.js"], css: [] }, "a/beitrag": { js: ["b.js"], css: ["b.css"] }, "a/raum": { js: ["r.js"], css: [] }, "a/danke": { js: ["d.js"], css: [] }, "a/tuer": { js: ["t.js"], css: ["t.css"] }, "pages/global-portal": { js: ["portal.js"], css: ["portal.css"] }, "pages/site/global-seite": { js: ["u.js"], css: ["u.css"] }, "pages/site/feld-seite": { js: ["f.js"], css: ["f.css"] } },
   inhalt: { "seite:business-ein-nummer": ["ein.js"], "staat:tx": ["tx.js"], "staat": ["staat.js"], "feld:fahrplan-usa": ["fahrplan.js"], "feld:en/fahrplan-usa": ["fahrplan-en.js"] },
 };
 const js = (p: string) => dateienZu(p, klein).js.join(); const css = (p: string) => dateienZu(p, klein).css.join();
@@ -44,6 +45,7 @@ ok(js("/business/ein-nummer") === "u.js,ein.js", "Unterseite: Vorlage und ihr Te
 ok(js("/business/texas") === "u.js,tx.js,staat.js", "Staatsseite: Vorlage, Daten des Staats, Baustein");
 const fahrplan = feldPfade("de").find((p) => p.endsWith("/fahrplan-usa")) ?? ""; const fahrplanEn = feldPfade("en")[feldPfade("de").indexOf(fahrplan)];
 ok(js(fahrplan) === "f.js,fahrplan.js" && js(fahrplanEn) === "f.js,fahrplan-en.js", "Leistungsseite: eigene Vorlage, Text in der richtigen Sprache");
+ok(js("/business/auftrag/FIAON-X") === "t.js,portal.js" && css("/business/auftrag/FIAON-X?t=1") === "t.css,portal.css" && js("/business/auftrag") === "t.js", "Kundenportal: mit Auftragsnummer lädt das Portal zusammen mit seiner Tür");
 ok(js("/start") === "" && js("/gibt-es-nicht") === "", "/start und unbekannte Adressen: nichts");
 ok(dateienZu("/", null).js.length === 0, "Ohne Liste: nichts, die Seite lädt wie vorher");
 
@@ -54,6 +56,10 @@ ok(fertig.indexOf('<link rel="preload" as="style" crossorigin href="/s.css">') >
 ok(vorladen(huelle, "/start", klein) === huelle && vorladen(huelle, "/", null) === huelle, "/start und fehlende Liste: Zeichen für Zeichen wie vorher");
 ok(vorladen("<html><head></head></html>", "/preise", klein).includes('href="/p.js"'), "Ohne Anker: vor dem Ende des Kopfs");
 
+// Kleine Kreise laden kleine Porträts: Zu jedem Hausporträt gibt es beide kleinen Fassungen, fremde Bilder bleiben unberührt.
+for (const k of HAUS_PORTRAITS) ok(["klein", "mittel"].every((o) => fs.existsSync(path.join(wurzel, "client/public/portraits", o, `${k}.webp`))), `Porträt ${k}: klein und mittel gibt es`);
+ok(portraitFuerKreis(portraitUrl("florentine")) === portraitUrl("florentine").replace("/portraits/", "/portraits/mittel/").replace(".jpg", ".webp") && portraitFuerKreis("/api/bild/7") === "/api/bild/7" && portraitFuerKreis(null) === null && portraitFuerKreis("/portraits/unbekannt.jpg?v=1") === "/portraits/unbekannt.jpg?v=1", "portraitFuerKreis: Hausporträt klein, alles andere wie es ist");
+
 // 4 · Mit Bau: Jede öffentliche Seite hat ihre Dateien, und jede genannte Datei gibt es.
 const bau = process.argv[2];
 if (bau) {
@@ -61,6 +67,7 @@ if (bau) {
   const alle = [...new Set([...Object.values(l.teile).flatMap((t) => [...t.js, ...t.css]), ...Object.values(l.inhalt).flat()])];
   for (const d of alle) ok(fs.existsSync(path.join(bau, d)), `Bau: ${d} gibt es`);
   const pfade = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => s.pfad).concat(feldPfade("de"), feldPfade("en"), Object.values(SEO_SEITEN).map((s: any) => s.pfad).filter((p: string) => !["/start", "/karte-sichern", "/terms", "/app", "/app/demo", "/bonitaet-danke"].includes(p))); // fest im Haupt-Skript, Umleitung oder eigener Weg ohne lazy()
+  ok(dateienZu("/business/auftrag/FIAON-X", l).js.some((d) => /global-portal-/.test(d)) && dateienZu("/business/auftrag/FIAON-X", l).css.some((d) => /global-portal-/.test(d)), "Bau: das Kundenportal steht im Kopf seiner Adresse");
   const leer = pfade.filter((p) => !dateienZu(p, l).js.length); ok(leer.length === 0, `Bau: Seiten ohne Dateien: ${leer.slice(0, 12).join(", ")}`);
   const ohneText = [...GLOBAL_SEITEN, ...GLOBAL_SEITEN_EN].map((s) => s.pfad).filter((p) => !feldPfade("de").includes(p) && !feldPfade("en").includes(p)).filter((p) => { const d = dateienZu(p, l).js; return !Object.values(l.inhalt).some((x) => d.includes(x[x.length - 1])); });
   ok(ohneText.length === 0, `Bau: Unterseiten ohne ihren Text: ${ohneText.slice(0, 12).join(", ")} (${ohneText.length})`);

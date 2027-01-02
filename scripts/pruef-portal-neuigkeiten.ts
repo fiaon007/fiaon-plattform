@@ -259,8 +259,9 @@ kopf("8  Quelltext: Vorschau, Lesen, Fenster");
   ok(/if \(vorschau \|\| !neuDaten\) return;/.test(seite) && /neuigkeiten"\) === "zeigen"/.test(seite), "Seite: Vorschau sendet kein „gesehen“; Fenster dort nur mit ?neuigkeiten=zeigen");
   const fenster = readFileSync("client/src/pages/global-portal-neuigkeiten.tsx", "utf8");
   ok(/aria-modal="true"/.test(fenster) && /aria-labelledby="gpneu-titel"/.test(fenster) && /"Escape"/.test(fenster) && /"Tab"/.test(fenster), "Fenster: aria-modal, Titel, Esc, Fokus gefangen");
-  const css = readFileSync("client/src/styles/global-portal-neuigkeiten.css", "utf8");
-  ok(/prefers-reduced-motion/.test(css) && /max-width: 640px/.test(css) && /min-height: 44px/.test(css), "CSS: Bewegung reduzieren, Handy-Blatt, Knöpfe ≥ 44 px");
+  // Seit E-699 (Teil 9) steht das ganze Portal in EINEM Stilblatt, zuerst fürs Telefon (Blatt von unten), ab 601 px als Fenster in der Mitte.
+  const css = readFileSync("client/src/styles/global-buero.css", "utf8");
+  ok(/prefers-reduced-motion/.test(css) && /\.gpneu-griff/.test(css) && /\.gpneu-haupt, \.gpneu-leise\) \{ min-height: (4[4-9]|5\d)px/.test(css) && /\.gpneu-link\) \{ min-height: (4[4-9]|5\d)px/.test(css), "CSS: Bewegung reduzieren, Handy-Blatt, Knöpfe ≥ 44 px");
   ok(!/font(-weight)?:\s*(600|700|800|900)\b|font:\s*(600|700|800|900)\s/.test(css), "CSS: keine Schrift 600+");
   const keyframes = css.match(/@keyframes[^{]+\{[^@]*?\}\s*\}/g) ?? [];
   ok(keyframes.length >= 5 && keyframes.every((k) => !/(width|height|top|left|margin|padding)\s*:/.test(k)), "Bewegung nur über transform/opacity (Keyframes)", keyframes.filter((k) => /(width|height|top|left|margin|padding)\s*:/.test(k)));
@@ -273,10 +274,10 @@ kopf("8  Quelltext: Vorschau, Lesen, Fenster");
 kopf("9  E-534: Nachrichten und Upload sofort sichtbar");
 {
   const seite = readFileSync("client/src/pages/global-portal.tsx", "utf8");
-  const glas = readFileSync("client/src/styles/global-portal-glas.css", "utf8");
+  const glas = readFileSync("client/src/styles/global-buero.css", "utf8");
   const fach = readFileSync("client/src/pages/global-portal-fach.tsx", "utf8");
   ok(/anfragen: "Nachrichten"/.test(seite) && /anfragen: "Messages"/.test(seite), "Menü: „Nachrichten“ / „Messages“ (Schlüssel bleibt „anfragen“)");
-  ok(/anfragenTitel: "Ihre Nachrichten"/.test(seite) && /anfragenTitel: "Your messages"/.test(seite) && /anfragenLeer: "Noch keine Nachricht\."/.test(seite), "Überschrift und Leer-Satz sagen „Nachricht“");
+  ok(/<h1[^>]*>[\s\S]{0,80}w\.seiten\[seite\]/.test(seite) && /anfragenLeer: "Noch keine Nachricht\."/.test(seite) && /anfragenLeer: "No messages yet\."/.test(seite), "Überschrift (gleich dem Menü) und Leer-Satz sagen „Nachricht“");
   ok(!/"(Ihre )?Anfragen"|"Requests"|Noch keine Anfrage|Zu Ihrer Anfrage|On your request/.test(seite), "kein „Anfrage(n)“/„Requests“ mehr als Kundentext im Portal");
   ok(!/unter „Anfragen“/.test(fach), "Fachbereich-Dialog verweist auf „Nachrichten“");
   const eine = { ...leer(), nachrichten: [{ id: 9, von: "fiaon" as const, am: vor(1), gelesen: false }] };
@@ -289,8 +290,9 @@ kopf("9  E-534: Nachrichten und Upload sofort sichtbar");
   ok(/ref=\{schreibFeld\}/.test(seite) && /schreibFeld\.current\?\.focus\(\{ preventScroll: true \}\)/.test(seite), "Nachrichten: Schreibfeld bekommt den Fokus");
   ok(/nachrichten: \{ seite: "anfragen" \}/.test(seite) && /hochladen: \{ seite: "tresor", sprung: "ablage" \}/.test(seite) && /SEITEN\.includes\(h as PortalSeite\)/.test(seite), "Sprungmarken #nachrichten/#hochladen; #anfragen gilt weiter");
   ok(/geh\("tresor", "ablage"\); \} \}\);/.test(seite) || /geh\("tresor", "ablage"\);\n\s*\} \}\);/.test(seite), "„Für Sie zu tun“ (Unterlage fehlt / bitte neu) springt direkt zum Upload");
-  ok(/\.gp-glas \.gp-sperr-knopf \{[^}]*min-height: 46px/.test(glas) && /\.gp-glas \.gp-sperr-knopf \{ min-height: 48px/.test(glas), "Knöpfe groß genug zum Tippen (≥ 46 px, Handy 48 px)");
-  // Der Kopfkommentar der Glas-Datei sagt selbst „kein Gold“ — geprüft wird nur der Stil, ohne Kommentare.
+  const hoehen = [...glas.matchAll(/\.gp-sperr-knopf\) \{[^}]*?min-height: (\d+)px/g)].map((m) => Number(m[1]));
+  ok(hoehen.length > 0 && hoehen.every((h) => h >= 46), "Knöpfe groß genug zum Tippen (überall ≥ 46 px)", hoehen);
+  // Geprüft wird nur der Stil, ohne Kommentare.
   ok(!/\b(gold|#d4af37|#c9a227)\b/i.test(glas.replace(/\/\*[\s\S]*?\*\//g, "")), "kein Gold");
 }
 

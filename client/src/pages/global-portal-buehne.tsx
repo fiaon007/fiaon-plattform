@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// DIE BÜHNE DES KUNDENPORTALS (E-699 Teil 8, 02.01.2027): eine Modellstadt am Wasser
+// DIE BÜHNE DES KUNDENPORTALS (E-699 Teil 9, 02.01.2027): eine Modellstadt am Wasser
 //
 // Ein Turm in Kobalt steht für die Gesellschaft des Kunden. Das Licht passt zum Gruß: Morgen, Tag oder Abend. Kein Foto und keine
 // Bild-KI: ein Modell aus Maßen, das Licht Strahl für Strahl gerechnet (~/Desktop/FIAON/10_Nacharbeit/werkzeuge/lichtwerk, szenen13.swift).
@@ -13,7 +13,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { ruhig } from "@/components/site/privat/rollen";
-import { STADT_MASSE, STADT_TELEFON, stadtAuswahl, stadtPfad, type Licht } from "@/lib/stadt";
+import { STADT_FILME, STADT_MASSE, STADT_TELEFON, stadtAuswahl, stadtPfad, type Licht } from "@/lib/stadt";
 
 const sparen = () => { const c = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection; return !!c?.saveData || /(^|-)(2g|3g)$/.test(c?.effectiveType ?? ""); };
 let filmGezeigt = false;   // einmal je Besuch
@@ -26,7 +26,7 @@ export default function Stadt({ licht, offen }: { licht: Licht; offen: boolean }
 
   // Der Film wird schon hinter der Startbühne geholt. Ist er beim Aufgehen nicht da, bleibt das Standbild.
   useEffect(() => {
-    if (filmGezeigt || ruhig() || sparen() || offen) return;
+    if (filmGezeigt || !STADT_FILME.includes(licht) || ruhig() || sparen() || offen) return;
     setFilm(stadtPfad(licht, window.matchMedia(STADT_TELEFON).matches ? "-h.mp4" : ".mp4"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

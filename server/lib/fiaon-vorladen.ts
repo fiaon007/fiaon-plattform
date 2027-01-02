@@ -10,7 +10,7 @@ import path from "path";
 import { feldAusPfad } from "../../shared/fiaon-felder/pfade";
 import { staatAusPfad } from "../../shared/fiaon-global-seiten/us-staaten/liste";
 import { wegPasst } from "../../shared/fiaon-weg-muster";
-import type { VorladenListe } from "../../shared/fiaon-vorladen-bau";
+import { NACH_DER_TUER, type VorladenListe } from "../../shared/fiaon-vorladen-bau";
 
 let liste: VorladenListe | null | undefined;
 function holen(): VorladenListe | null {
@@ -32,7 +32,9 @@ export function dateienZu(pfad: string, l: VorladenListe | null = holen()): { js
   if (!vorlagen) return aus();
   const staat = feld ? null : staatAusPfad(p);
   const texte = feld ? [`feld:${feld.sprache === "en" ? "en/" : ""}${feld.slug}`] : staat ? [`staat:${staat.staat.code.toLowerCase()}`, "staat"] : [`seite:${p.slice(1).replace(/[^a-z0-9]+/gi, "-")}`];
-  for (const v of vorlagen) { const t = l.teile[v]; t?.css.forEach((x) => css.add(x)); t?.js.forEach((x) => js.add(x)); }
+  // Mit Auftragsnummer öffnet die Tür gleich das Kundenportal: Es lädt mit ihr zusammen, nicht erst nach den Daten.
+  const danach = /^\/(en\/)?business\/auftrag\/[^/]+$/i.test(p) ? [NACH_DER_TUER.portal] : [];
+  for (const v of [...vorlagen, ...danach]) { const t = l.teile[v]; t?.css.forEach((x) => css.add(x)); t?.js.forEach((x) => js.add(x)); }
   for (const t of texte) l.inhalt[t]?.forEach((x) => js.add(x));
   return aus();
 }

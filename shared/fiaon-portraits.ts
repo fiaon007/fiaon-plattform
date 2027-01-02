@@ -56,6 +56,18 @@ export function hausPortraitFuer(name: string | null | undefined): string | null
   return HAUS_PORTRAIT.get(nameSchluessel(name)) ?? null;
 }
 
+/** Alle Personen mit Hausporträt. Zu jeder gibt es auch portraits/klein (168 px) und portraits/mittel (344 px), geprüft in scripts/pruef-vorladen.ts. */
+export const HAUS_PORTRAITS: readonly string[] = Array.from(new Set(HAUS_PORTRAIT.values()));
+
+/**
+ * Dasselbe Porträt für einen kleinen Kreis (bis 72 px): 344 Pixel breit, rund 10 statt 90 KB. Jede andere Adresse (ein selbst
+ * hochgeladenes Bild) bleibt, wie sie ist.
+ */
+export function portraitFuerKreis<T extends string | null | undefined>(adresse: T): T | string {
+  const m = /^\/portraits\/([a-z-]+)\.jpg(\?.*)?$/.exec(adresse ?? "");
+  return m && HAUS_PORTRAITS.includes(m[1]) ? `/portraits/mittel/${m[1]}.webp${m[2] ?? ""}` : adresse;
+}
+
 export function portraitMitKi(kuerzel: string): boolean {
   return KI[kuerzel] === true;
 }

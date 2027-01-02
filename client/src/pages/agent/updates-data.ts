@@ -84,6 +84,27 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-699 Teil 9 (02.01.2027): das Kundenportal „Mein Auftrag“ im gemeinsamen Maß der Website. Menü, Seitennamen und Abläufe sind gleich geblieben.
+    id: "2027-01-02-e699-kundenportal",
+    date: "2027-01-02",
+    category: "Verbessert",
+    title: "Kundenportal von FIAON Global: neues Aussehen, gleiche Wege",
+    summary:
+      "Firmenkunden sehen ihr Portal jetzt in einem neuen Kleid: oben eine Stadt am Wasser mit dem Namen ihrer Gesellschaft, darunter der nächste Schritt. Menü, Seitennamen und Knöpfe heißen wie bisher.",
+    changes: [
+      "Die Übersicht zeigt oben drei Felder: „Gerade“ (was läuft und was der Kunde tun kann), „Ihr Weg“ (die nächsten Stationen) und „Ihr Ansprechpartner“ mit allen Rufnummern.",
+      "Jede Unterseite hat ein eigenes Bild im Kopf. Am Telefon steht alles untereinander, mit großen Knöpfen.",
+      "Auf „Ihr Weg“ liegen Zusatzangaben hinter dem Wort „Angaben“. Ein Tipp klappt sie auf.",
+      "Im Tresor steht neben jedem Dokument ein kleines „i“. Es erklärt in einem Satz, was das Dokument ist.",
+      "Ist die Verbindung kurz weg, bleibt das Portal offen und lädt von selbst nach. Vorher landete der Kunde auf der Seite „Zugang zu Ihrem Auftrag“.",
+    ],
+    howto: [
+      "Öffne in der Akte oben „Kundenansicht“. Dann siehst du genau, was dein Kunde sieht.",
+      "Ein Kunde will schreiben oder etwas schicken: Auf der Übersicht stehen ganz oben „Nachricht schreiben“ und „Unterlage hochladen“.",
+      "Ein Kunde soll unterschreiben: Der blaue Knopf „Jetzt unterschreiben“ steht auf der Übersicht im Feld „Gerade“.",
+    ],
+  },
+  {
     // E-699 Teil 7 (02.01.2027): ein gemeinsamer Rahmen für alle Anmeldungen und persönlichen Links. Ablauf und Regeln sind gleich geblieben.
     id: "2027-01-02-e699-anmeldeseiten",
     date: "2027-01-02",

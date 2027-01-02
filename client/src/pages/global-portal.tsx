@@ -29,7 +29,7 @@ import { feinstrich, satz } from "@/lib/feinstrich";
 import { reiterTasten, reiterZeigen } from "@/lib/reiter";
 import { GLOBAL_AGENT, GLOBAL_JAHRESBETREUUNG, globalAgentKontakt, globalPreisText } from "@shared/fiaon-global";
 import { ANGEBOT_MEIN_AUFTRAG } from "@shared/fiaon-global-angebot";
-import { KI_PORTRAIT_HINWEIS } from "@shared/fiaon-portraits";
+import { KI_PORTRAIT_HINWEIS, portraitFuerKreis } from "@shared/fiaon-portraits";
 import { GLOBAL_FAHRPLAN, GLOBAL_TRESOR, globalJetztStation, globalNaechsterSchritt, globalUsd, type GlobalTresorKategorie } from "@shared/fiaon-global-mandat";
 import { GLOBAL_ETAPPE_FUSSNOTE, usBundesstaatName, istHeimatMeldungSatz } from "@shared/fiaon-global-bereich";
 // 22.10.2026: die Werte der Stationen (EIN, ITIN-Maske, D-U-N-S, Telefon, Adressen, Konto) — eine Quelle mit dem Editor.
@@ -38,7 +38,7 @@ import { stationHatBankverbindung, stationStatusName, stationTelefonText, statio
 import PortalNav, { type NavGruppe } from "./global-portal-nav";
 // E-699 (02.01.2027): die Stadt am Wasser auf der Bühne der Übersicht, im Licht der Tageszeit.
 import Stadt from "./global-portal-buehne";
-import { lichtJetzt } from "@/lib/stadt";
+import { STADT_HIMMEL, lichtJetzt } from "@/lib/stadt";
 // E-507 (12.11.2026): die Karte „Ihre Partnerschaft“ — nur für Kunden, die zugleich Empfehlungspartner sind (Worte aus einer Quelle).
 import { KOOP_PARTNERSCHAFT_PORTAL, koopProzentText, type KoopPartnerschaftPortal } from "@shared/fiaon-koop-partnerschaft";
 // 22.10.2026: von Hand unterschreiben (IRS-Formulare) — ausdrucken, unterschreiben, als PDF scannen, hochladen.
@@ -287,8 +287,8 @@ const ruhig = () => typeof window !== "undefined" && !!window.matchMedia?.("(pre
 
 /**
  * E-452: Beim ersten Aufruf steht die Startbühne (index.html, #fi-start) über der Seite. Die Bühne der Übersicht wartet,
- * bis sie WEG ist — sonst liefe die Namens-Animation dahinter ab. „zu“ ist nur der Anfang ihres Ausgangs (App.tsx:
- * die Streifen laufen danach noch ~950 ms über die Seite); erst wenn die Hülle aus dem DOM ist, steht die Bühne frei.
+ * bis sie aufgeht — sonst liefe die Namens-Animation dahinter ab. Mit „zu“ beginnt das Glas zu zerfließen (rund 550 ms);
+ * 340 ms danach kommt der Name, sodass beides ineinander übergeht und die Mitte nie leer steht (E-699).
  * Nach Seitenwechseln gibt es keine Startbühne. Die Hülle liegt direkt in <body> (index.html).
  */
 function useStartbuehneOffen(): boolean {
@@ -296,11 +296,19 @@ function useStartbuehneOffen(): boolean {
   const [o, setO] = useState(offen);
   useEffect(() => {
     if (o) return;
-    if (offen()) { setO(true); return; }
-    const mo = new MutationObserver(() => { if (offen()) { setO(true); mo.disconnect(); } });
+    const huelle = document.getElementById("fi-start");
+    if (!huelle) { setO(true); return; }
+    let uhr = 0;
+    const sehen = () => {
+      if (offen()) setO(true);
+      else if (!uhr && huelle.classList.contains("zu")) uhr = window.setTimeout(() => setO(true), 340);
+    };
+    const mo = new MutationObserver(sehen);
     mo.observe(document.body, { childList: true });
-    const notfall = window.setTimeout(() => setO(true), 6000);
-    return () => { mo.disconnect(); window.clearTimeout(notfall); };
+    mo.observe(huelle, { attributes: true, attributeFilter: ["class"] });
+    sehen();
+    const notfall = window.setTimeout(() => setO(true), 7000);
+    return () => { mo.disconnect(); window.clearTimeout(notfall); window.clearTimeout(uhr); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [o]);
   return o;
@@ -431,7 +439,7 @@ export default function GlobalPortal({ a, gref, token, s, t, laden, konto, onDa 
   const fehlend = darfHochladen ? (a.unterlagen ?? []).filter((u: T) => !u.vorhanden) : [];
   // E-443 (28.10.2026): Was das Team als „bitte neu“ markiert hat und nicht schon oben als fehlende Unterlage steht.
   const nachreichen: T[] = darfHochladen ? (a.nachreichen ?? []) : [];
-  const ap = a.ansprechpartner as T | undefined;
+  const ap = (a.ansprechpartner ? { ...a.ansprechpartner, bild: portraitFuerKreis(a.ansprechpartner.bild) } : undefined) as T | undefined;
   const apVorname = ap?.vorname || ap?.name?.split(" ")[0] || (s === "en" ? "your contact" : "Ihrem Ansprechpartner");
   // E-604: vor der ersten Nachricht jeder Person außer der Ansprechperson steht „Name ist dem Chat beigetreten“.
   const beitritte = fadenBeitritte(nachrichten, ap?.name ?? null);
@@ -470,6 +478,14 @@ export default function GlobalPortal({ a, gref, token, s, t, laden, konto, onDa 
   const zugesagtCents = kapital.filter((k) => (k.status === "zugesagt" || k.status === "aktiv") && ["karte", "kreditrahmen", "darlehen"].includes(k.art)).reduce((x, k) => x + Number(k.betragCents || 0), 0);
   const J = GLOBAL_JAHRESBETREUUNG[s];
   const licht = lichtJetzt();
+  // Die Adressleiste des Telefons geht in die Bühne über: Himmel auf der Übersicht, dunkles Raumbild auf den anderen Seiten.
+  useEffect(() => {
+    const m = document.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!m) return;
+    const vorher = m.content;
+    m.content = seite === "uebersicht" ? STADT_HIMMEL[licht] : "#0d1a38";
+    return () => { m.content = vorher; };
+  }, [seite, licht]);
   const hallo = w[licht];
   // „Herr Mustermann" — mit Anrede und Nachname; fehlt die Anrede, der hinterlegte Name, sonst nur der Gruß.
   // E-452: auf Englisch „Mr“/„Ms“ statt „Herr“/„Frau“ (die Anrede kommt deutsch aus dem Auftrag).

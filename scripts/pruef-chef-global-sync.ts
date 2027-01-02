@@ -186,7 +186,7 @@ ok(/const kundeFrei = d\.von === "kunde" && !d\.unterschriebeneFassungVon/.test(
 ok(/fehlendeUnterlagen\.length === 0 && nachreichen\.length === 0/.test(chef), "„Nichts offen.“ nur, wenn auch keine Unterlage fehlt");
 // Portal
 ok(/const nachreichen: T\[\] = darfHochladen \? \(a\.nachreichen \?\? \[\]\) : \[\]/.test(portal), "Portal liest „nachreichen“");
-ok(/w\.neuTitel\(x\.titel\)/.test(portal) && /u\.abgelehnt\?\.grund \? `\$\{u\.titel\} — \$\{u\.abgelehnt\.grund\}`/.test(portal), "„Für Sie zu tun“: fehlende Unterlage mit Grund + „Bitte neu einreichen“");
+ok(/w\.neuTitel\(x\.titel\)/.test(portal) && /u\.abgelehnt\?\.grund \? `\$\{u\.titel\}: \$\{u\.abgelehnt\.grund\}`/.test(portal), "„Für Sie zu tun“: fehlende Unterlage mit Grund + „Bitte neu einreichen“");
 ok(/const artVorschlag = \[fehlend\.find\(\(u: T\) => u\.abgelehnt\)\?\.art, nachreichen\[0\]\?\.art, fehlend\[0\]\?\.art\]/.test(portal) && /if \(!artGewaehlt\) setArtRoh\(artVorschlag\)/.test(portal), "Upload: Art vorbelegt (abgelehnt → nachreichen → fehlend), bis der Kunde selbst wählt");
 ok(/ton: "st-abgelehnt"/.test(portal), "Tresor im Portal: Marke „Bitte neu einreichen“");
 ok(/neuTitel: \(x: string\) => `Bitte neu einreichen: \$\{x\}`/.test(portal) && /neuTitel: \(x: string\) => `Please submit again: \$\{x\}`/.test(portal), "Portal-Texte de/en (gesiezt)");
@@ -297,11 +297,11 @@ ok(/if \(reiter !== "anfragen" \|\| anfragenUngelesen === 0 \|\| gelesenLaeuft\.
 ok((chef.match(/anfragen-gelesen/g) ?? []).length === 1, "gelesen wird nur an einer Stelle gesendet");
 // Chef 6: „Zum Tresor“ wählt zuerst die abgelehnte Unterlage.
 ok(/fehlend\.find\(\(u: T\) => u\.abgelehnt && erlaubt\(u\.art\)\) \?\? fehlend\.find\(\(u: T\) => erlaubt\(u\.art\)\)/.test(portal), "Portal: „Zum Tresor“ wählt die abgelehnte Unterlage vor");
-// Kundensicht 8 / Chef 8: das bisherige Portal zeigt Grund und „Bitte neu einreichen“.
+// Kundensicht 8 / Chef 8: Es gibt nur noch EIN Portal (die frühere Ansicht ist seit E-699, Teil 9 entfernt); es zeigt Grund und „Bitte neu einreichen“.
 {
-  const alt = datei("client/src/pages/business-auftrag.tsx");
-  ok(/abgelehnt\?: \{ grund: string \}/.test(alt) && /nachreichen\?: \{ art: string; titel: string; grund: string \}\[\]/.test(alt), "bisheriges Portal: Typen");
-  ok(/u\.abgelehnt\?\.grund \?/.test(alt) && /\(a\.nachreichen \?\? \[\]\)\.map/.test(alt), "bisheriges Portal: Grund und Nachreichen sichtbar");
+  const tuer = datei("client/src/pages/business-auftrag.tsx");
+  ok(!/a\.unterlagen|className="ga-/.test(tuer) && /<GlobalPortal a=\{auftrag as any\}/.test(tuer), "business-auftrag.tsx ist nur die Tür, keine zweite Ansicht");
+  ok(/u\.abgelehnt\?\.grund|abgelehnt\.grund/.test(portal) && /a\.nachreichen \?\? \[\]/.test(portal), "Portal: Grund und Nachreichen sichtbar");
 }
 for (const w of ["„ersetzt“", "nur Arten, die der Kunde selbst einreicht", "Englisch", "„antworten“ unter „Jetzt zu tun“", "Scan selbst hoch"]) ok(rg.includes(w), `Rundgang erklärt: ${w}`);
 

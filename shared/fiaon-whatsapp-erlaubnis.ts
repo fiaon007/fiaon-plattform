@@ -270,9 +270,12 @@ export const GLOBAL_WA_HINWEIS = {
   de: "Mit dem Absenden erlauben Sie der FIAON LTD, Sie zu Ihrer Anfrage auch per WhatsApp zu kontaktieren – jederzeit widerrufbar, z. B. mit „STOPP“.",
   en: "By sending, you allow FIAON LTD to contact you about your enquiry on WhatsApp as well – you can withdraw this at any time, e.g. by replying “STOP”.",
 } as const;
-/** Hat die Seite genau den Satz gezeigt und mitgeschickt? Rein. */
+/**
+ * Hat die Seite genau den Satz gezeigt und mitgeschickt? Rein. Feste Leerzeichen und der unsichtbare Trennschutz zählen wie normale Zeichen: Seit
+ * E-699 setzt die Seite sie vor Striche (lib/feinstrich.ts). Der Satz kam dadurch als „fremd“ an, und das Ja ging ohne Meldung verloren (02.01.2027).
+ */
 export function globalWaHinweisGezeigt(roh: unknown): boolean {
-  const t = String(roh ?? "").trim();
+  const t = String(roh ?? "").replace(/\u00a0/g, " ").replace(/\u2060/g, "").trim();
   return t === GLOBAL_WA_HINWEIS.de || t === GLOBAL_WA_HINWEIS.en;
 }
 

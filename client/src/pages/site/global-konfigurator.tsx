@@ -18,8 +18,8 @@ import { useSprache } from "@/i18n/sprache";
 import VerkaufKonfigurator, { VerkaufKonfigLead } from "@/components/site/global/VerkaufKonfigurator";
 import GlobalBlick from "@/components/site/global/GlobalBlick";
 import GlobalVertrauen from "@/components/site/global/GlobalVertrauen";
-import { HausAnsicht } from "@/components/site/global/hausansicht";
-import { haussatz } from "@/components/site/global/haussatz";
+import { HausAnsicht, HausWorte } from "@/components/site/global/hausansicht";
+import { strichsatz } from "@/components/site/global/haussatz";
 import { ueberschrift } from "@/lib/ueberschrift";
 import { VERKAUF_TEXTE } from "@shared/fiaon-global-verkauf";
 import { BUSINESS_START } from "@shared/fiaon-business-grenze";
@@ -33,11 +33,13 @@ import "@/styles/honorarrechner.css";
 
 export default function GlobalKonfiguratorSeite() {
   const s = useSprache() === "en" ? "en" : "de";
-  const V = haussatz(VERKAUF_TEXTE[s]);
+  // Dasselbe Kleid wie die feine Startseite, aber jeder Satz aus der Quelle: An dieser Seite ändert sich inhaltlich nichts.
+  const V = strichsatz(VERKAUF_TEXTE[s]);
   const sek = useRef<HTMLElement>(null);
   useEinmalSichtbar(sek, 0, "0px 0px -10% 0px");
   return (
     <HausAnsicht.Provider value={true}>
+      <HausWorte.Provider value={false}>
       <Dunkel seite="business" haus titel={VERKAUF_TEXTE[s].seo.titel} beschreibung={VERKAUF_TEXTE[s].seo.beschreibung}>
         <div className="fg fg-neu fg-start vk-seite">
           <section className="fg-sek vk-konfig-sek" ref={sek} aria-labelledby="vk-konfig-titel">
@@ -60,6 +62,7 @@ export default function GlobalKonfiguratorSeite() {
           <GlobalVertrauen sprache={s} />
         </div>
       </Dunkel>
+      </HausWorte.Provider>
     </HausAnsicht.Provider>
   );
 }

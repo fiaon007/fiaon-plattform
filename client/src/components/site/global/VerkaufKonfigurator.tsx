@@ -133,7 +133,7 @@ export function VerkaufKonfigLead({ sprache }: { sprache: VerkaufSprache }) {
   const K = useHaussatz(VERKAUF_TEXTE[sprache].konfig);
   const { sicht } = useVerkaufSicht();
   // Feine Startseite (E-698): oben nur, was der Rechner zeigt. Was nach dem Knopf geschieht, steht am Knopf (siehe `hsk-danach`).
-  if (useHaus()) return <p className="fg-lead">{W(K.leadA)}</p>;
+  if (useHausworte(sprache)) return <p className="fg-lead">{W(K.leadA)}</p>;
   return (
     <p className="fg-lead">
       {K.leadA} <span className={`vk-lead-b${sicht.geladen ? " da" : ""}`} aria-hidden={!sicht.geladen}>{W(sicht.geladen && !sicht.an ? K.persoenlich.leadB : K.leadB)}</span>
@@ -308,10 +308,10 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
 
   // Die große Zahl: Betrag und Einheit getrennt gesetzt (deutsch „150.000“ + „US-$“, englisch „US$“ + „150,000“).
   const ohneEinheit = (u: number) => verkaufUsd(u, sprache).replace(en ? "US$" : " US-$", "");
-  const zahlText = miami ? (en ? "1m +" : haus ? "ab 1 Mio." : "1 Mio.") : ohneEinheit(usd);
-  const einheit = en ? "US$" : haus ? "US-Dollar" : miami ? "US-$ +" : "US-$";
+  const zahlText = miami ? (en ? "1m +" : eigen ? "ab 1 Mio." : "1 Mio.") : ohneEinheit(usd);
+  const einheit = en ? "US$" : eigen ? "US-Dollar" : miami ? "US-$ +" : "US-$";
   /** Ein Rahmen mit Einheit im Satz. Die feine Startseite schreibt die Währung überall gleich aus. */
-  const usdText = (u: number) => (haus ? verkaufUsd(u, sprache).replace("US-$", "US-Dollar") : verkaufUsd(u, sprache));
+  const usdText = (u: number) => (eigen ? verkaufUsd(u, sprache).replace("US-$", "US-Dollar") : verkaufUsd(u, sprache));
   // Die Marken des Reglers: Anfang, Viertel, Mitte, Dreiviertel und Ende des Rahmens — jede dort, wo ihr Rasterpunkt liegt.
   // Marken, die zu dicht an der nächsten stünden (ein Deckel aus der Einstellung staucht das Raster), fallen weg.
   const marken = useMemo(() => {
@@ -396,7 +396,7 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
                 </div>
                 <p className="vk-fein">{W(`${K.rahmenInstitut} ${K.rahmenHinweis}`)}</p>
                 {/* Feine Fassung: Der Kurs steht dort, wo er gebraucht wird, beim umgerechneten Kapitalrahmen. So enden beide Spalten auf einer Höhe. */}
-                {haus && <p className="vk-fein">{W(kursSatz)}</p>}
+                {eigen && <p className="vk-fein">{W(kursSatz)}</p>}
               </div>
             </>
           )}
@@ -483,7 +483,8 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
                 <li>{eigen ? <a href="#geld-zurueck">{W(eigen.garantieVerweis)}</a> : W(K.blatt.garantie)}</li>
                 <li>{W(K.blatt.finanzierung)}</li>
                 <li>{W(K.blatt.fastTrack(verkaufEur(VERKAUF_PREISE.fastTrackCents, sprache)))}</li>
-                {!haus && <li>{W(kursSatz)}</li>}
+                {/* Ist der Regler nicht zu sehen (Schritt „Ihre Angaben“), steht der Kurs beim umgerechneten Honorar. */}
+                {(!eigen || schritt !== "wahl") && <li>{W(kursSatz)}</li>}
               </ul>
             </div>
             <div className="vk-lage vk-lage-miami" data-an={lage === "miami" ? "1" : "0"} aria-hidden={lage !== "miami"}>
@@ -506,7 +507,7 @@ export default function VerkaufKonfigurator({ sprache, eigeneSeite = false }: { 
             <button type="button" className="vk-knopf voll" ref={knopf} onClick={zuKontakt}>{knopfText}<Pfeil /></button>
           )}
           {/* Feine Fassung: was nach dem Knopf geschieht und wann der Vertrag zustande kommt, genau dort, wo man drückt. Nur für den Weg, für den es gilt. */}
-          {haus && schritt === "wahl" && (
+          {eigen && schritt === "wahl" && (
             <p className="hsk-danach" data-gilt={wegVorKontakt === "abschluss" ? "1" : "0"} aria-hidden={wegVorKontakt !== "abschluss" || !sicht.geladen}>
               <span className={`vk-lead-b${sicht.geladen ? " da" : ""}`}>{W(sicht.geladen && !sicht.an ? K.persoenlich.leadB : K.leadB)}</span>
             </p>

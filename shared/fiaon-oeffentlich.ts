@@ -14,6 +14,8 @@ import { GLOBAL_EN_PFADE } from "./fiaon-global-pfade";
 const GLOBAL = new Set<string>([...Object.keys(GLOBAL_EN_PFADE), ...Object.values(GLOBAL_EN_PFADE)]);
 /** Öffentliche Seiten, die in keiner der beiden Adresslisten stehen. */
 const WEITERE = /^\/($|en$|start$|karte-sichern$|antrag(-neu)?$|login$|passwort-vergessen$|abo-kuendigen$|agb(\/|$)|termin(\/|$)|justin$|ratgeber(\/|$)|zahlung\/|business\/(start$|lp\/|wissen(\/|$))|en\/business\/(start$|knowledge(\/|$)))/;
+/** Anmeldungen und persönliche Links im gemeinsamen Eingang (styles/eingang.css): eigener Grund, eigene Schrift, kein Hintergrundfilm. */
+const EINGANG = /^\/(app\/login|nummer-aktualisieren|zugang\/uebergabe|datenraum\/(zugang|raum)|business\/(login|passwort-vergessen|zugang|konto)|en\/business\/(login|forgot-password|access|account))$/;
 
 /** Kundenbereiche, die zum Teil in der Suchmaschinen-Tabelle stehen (mit noindex): Sie brauchen beides. */
 const INNEN = /^\/(app|mein-bereich|banking|demo|als-kunde|bonitaet-service|vereinbarung|scp-datenraum|(en\/)?business\/auftrag)(\/|$)/;
@@ -22,7 +24,7 @@ const norm = (pfad: string): string => (pfad.split(/[?#]/)[0].replace(/\/+$/, ""
 
 export function istOeffentlich(pfad: string): boolean {
   const p = norm(pfad);
-  return !INNEN.test(p) && (WEITERE.test(p) || GLOBAL.has(p) || !!seoSprachpaar(p));
+  return EINGANG.test(p) || (!INNEN.test(p) && (WEITERE.test(p) || GLOBAL.has(p) || !!seoSprachpaar(p)));
 }
 
 /** Öffentliche Seiten, deren Seitenkörper in „Inter“ steht: /start (bleibt, wie sie ist). Seit dem 02.01.2027 tragen auch die Leistungsseiten die Hausschrift. */

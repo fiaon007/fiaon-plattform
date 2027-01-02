@@ -72,7 +72,7 @@ function keinSpeicher(res: Response): void {
 }
 function fehler(res: Response, wo: string, err: unknown): void {
   console.error(`[DATENRAUM] ${wo}:`, err);
-  if (!res.headersSent) res.status(500).json({ ok: false, error: "Serverfehler — bitte gleich noch einmal versuchen." });
+  if (!res.headersSent) res.status(500).json({ ok: false, error: "Das hat gerade nicht geklappt. Bitte gleich noch einmal versuchen." });
 }
 function antwort(res: Response, erg: { ok: boolean; status?: number; error?: string } & Record<string, unknown>): void {
   if (!erg.ok) { res.status(Number(erg.status) || 400).json({ ok: false, error: erg.error, ...(erg.fehler ? { fehler: erg.fehler } : {}), ...(erg.code ? { code: erg.code } : {}) }); return; }

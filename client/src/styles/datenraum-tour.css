@@ -1,535 +1,224 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   DIE RAUMTOUR DES DATENRAUMS (E-489, 09.11.2026) — client/src/components/datenraum/Raumtour.tsx
-   Kanzlei-Stil von FIAON Global: heller, blaustichiger Grund, Apple-Glas, Haarlinien, Newsreader für die großen
-   Sätze, dünne Inter für Text, Blau nur für Handlungen, viel Luft. Navy-Glas höchstens EINMAL je Ansicht
-   (Auftakt: die Bühne; Hauptprojekt: die Kennzahlen; letzter Raum: der Vertragsentwurf). Kein Gold.
-   Räume als Bühnen mit Tiefe: perspective auf der Bühne, translateZ beim Wechsel (durch die Tür in den nächsten
-   Raum), Raumlinien in Zentralperspektive mit leiser Parallaxe. Inhalte gleiten EINMAL herein (30 px, 0,9 s).
-   prefers-reduced-motion: nur Überblendung. Mobil zuerst (375 px ohne seitliches Scrollen), ab 900 px großzügig.
-   Immer hell. Keine Backticks in Kommentaren.
+   DIE RAUMTOUR DES DATENRAUMS (E-489, neue Gestalt E-699): components/datenraum/Raumtour.tsx
+
+   Die Wurzel trägt #eingang: Schrift, Farben, Knöpfe, Felder, Meldungen und Angabenlisten kommen aus styles/eingang.css, die Liste der
+   Unterlagen aus styles/datenraum-gast.css. Hier steht nur die Tour: der Gang durch die Räume, der Kopf mit dem gebauten Raum, Kennzahlen,
+   Kurve, Kapitel, die Leiste unten und die Leinwand für Unterlagen.
+   Schreibweise wie dort: #eingang#eingang :where(…). Zuerst das Telefon, dann 961 px.
    ═══════════════════════════════════════════════════════════════════════════ */
-.drt {
-  --t-tinte: #0c1a2e; --t-text: #2f3a4c; --t-leise: #6b7587; --t-navy: #12284a; --t-blau: #1d4ed8; --t-licht: #288dfa;
-  --t-linie: #e3e7ee; --t-linie2: #cdd5e0; --t-gruen: #15803d;
-  --t-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --t-glas: linear-gradient(180deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .64));
-  --t-schatten: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(15, 23, 42, .04), 0 24px 52px -32px rgba(18, 40, 74, .38);
-  --t-navy-glas: linear-gradient(140deg, #0b1220 0%, #12284a 58%, #1a2744 100%);
-  --t-ease: cubic-bezier(.2, .75, .15, 1);
-  --drt-px: 0; --drt-py: 0;
-  position: fixed; inset: 0; z-index: 30;
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  overflow: hidden; color-scheme: light only;
-  background:
-    radial-gradient(1200px 640px at 50% -16%, rgba(40, 141, 250, .13), transparent 62%),
-    radial-gradient(900px 520px at 100% 104%, rgba(29, 78, 216, .07), transparent 60%),
-    #f3f6fb;
-  font: 300 15px/1.6 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  color: var(--t-text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+#eingang#eingang.drt {
+  --d-gross: 250 min(2.3125rem, .225rem + 8.57vw)/1.12 var(--e-schrift); --d-lang: 300 min(1.75rem, .25rem + 6.2vw)/1.2 var(--e-schrift); --d-zahl: 250 clamp(1.5rem, 7.2vw, 2rem)/1.2 var(--e-schrift);
+  --d-ein: cubic-bezier(.2, .75, .15, 1); --drt-px: 0; --drt-py: 0;
+  --d-leiste: calc(68px + env(safe-area-inset-bottom)); --d-tuer: 53.5% 61%; --d-tuer-x: 53.5%; --d-tuer-y: calc(clamp(212px, 31svh, 300px) * .61);   /* wo im Bild die Tür steht */
+  position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; padding: 0; overflow: hidden; background: #edf3fd; color-scheme: light only;
 }
-.drt *, .drt *::before, .drt *::after { box-sizing: border-box; }
-.drt :focus-visible { outline: 2px solid var(--t-licht); outline-offset: 3px; border-radius: 8px; }
-.drt [data-kopf]:focus { outline: none; }
-.drt b, .drt strong { font-weight: 500; color: var(--t-tinte); }
-.drt a { color: var(--t-blau); }
-.drt button { font-family: inherit; }
+#eingang#eingang :where([data-kopf]):focus { outline: none; }
 
-/* ── Kopf: Marke, Fortschritt „Raum 1 von 3“, Alle Unterlagen ── */
-.drt-kopf { position: relative; z-index: 4; padding: 10px 16px 6px; background: rgba(250, 252, 255, .92); border-bottom: 1px solid rgba(12, 26, 46, .07); }
-.drt-kopf-zeile { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.drt-marke { display: inline-flex; align-items: baseline; gap: 10px; color: var(--t-navy); min-width: 0; }
-.drt-marke > span { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--t-leise); font-weight: 500; }
-.drt-vertraulich { display: none; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--t-leise); font-weight: 500; }
-.drt-vertraulich svg { width: 13px; height: 13px; }
-.drt-alle {
-  margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid rgba(29, 78, 216, .22); background: rgba(255, 255, 255, .85); color: var(--t-blau); font-size: 13px; font-weight: 400; cursor: pointer;
-  transition: background .2s, border-color .2s, box-shadow .2s;
-}
-.drt-alle:hover { background: #fff; border-color: rgba(29, 78, 216, .42); box-shadow: 0 8px 18px -12px rgba(29, 78, 216, .45); }
-.drt-alle svg { width: 16px; height: 16px; }
-.drt-fortschritt { margin-top: 6px; display: grid; gap: 2px; min-width: 0; }
-.drt-fortschritt-text { margin: 0; font-size: 12px; color: var(--t-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.drt-fortschritt-text b { color: var(--t-tinte); font-weight: 500; }
-.drt-segmente { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.drt-segmente li { flex: 1 1 0; min-width: 0; }
-.drt-segmente li.haupt { flex-grow: 1.7; }
-.drt-segmente button { display: block; width: 100%; height: 22px; padding: 10px 0; border: 0; background: none; cursor: pointer; }
-.drt-segmente button::before { content: ""; display: block; height: 2px; border-radius: 2px; background: var(--t-linie2); transition: background .6s var(--t-ease), box-shadow .6s; }
-.drt-segmente li.fertig button::before { background: var(--t-navy); }
-.drt-segmente li.aktiv button::before { background: linear-gradient(90deg, var(--t-blau), var(--t-licht)); box-shadow: 0 0 10px rgba(40, 141, 250, .5); }
-@media (max-width: 359px) { .drt-marke > span { display: none; } }
-@media (min-width: 900px) {
-  .drt-kopf { display: flex; align-items: center; gap: 26px; padding: 14px 32px; }
-  .drt-kopf-zeile { display: contents; }
-  .drt-marke { order: 1; }
-  .drt-fortschritt { order: 2; flex: 1 1 auto; max-width: 560px; margin: 0 auto; }
-  .drt-vertraulich { order: 3; display: inline-flex; }
-  .drt-alle { order: 4; margin-left: 0; }
-}
+/* ── 1 Die Bühne: Weitergehen heißt durch den Raum hindurch in den nächsten ── */
+#eingang#eingang :where(.drt-buehne) { position: relative; min-height: 0; overflow: hidden; perspective: 1200px; perspective-origin: 50% 38%; }
+#eingang#eingang :where(.drt-station) { position: absolute; inset: 0; transform-origin: 50% 38%; backface-visibility: hidden; }
+#eingang#eingang :where(.drt-station.geht-vor, .drt-station.geht-zurueck) { pointer-events: none; }
+#eingang#eingang :where(.drt-raum) { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; }
+#eingang#eingang :where(.drt-station:not(.auftakt) .drt-raum) { bottom: var(--d-leiste); }   /* unten liegt die Leiste über der Bühne */
+#eingang#eingang :where(.drt-station.kommt-vor) { animation: drt-kommt-vor 1.05s var(--d-ein) .16s both; }
+#eingang#eingang :where(.drt-station.geht-vor) { animation: drt-geht-vor .7s cubic-bezier(.55, 0, .7, .3) both; }
+#eingang#eingang :where(.drt-station.kommt-zurueck) { animation: drt-kommt-zurueck 1.05s var(--d-ein) .16s both; }
+#eingang#eingang :where(.drt-station.geht-zurueck) { animation: drt-geht-zurueck .7s cubic-bezier(.55, 0, .7, .3) both; }
+#eingang#eingang :where(.drt-durchgang) { position: absolute; inset: -20%; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(closest-side at 50% 44%, rgb(255 255 255 / .94), rgb(240 246 255 / .72) 38%, rgb(232 241 255 / .26) 70%, rgb(232 241 255 / 0)); animation: drt-durchgang 1.05s cubic-bezier(.4, 0, .2, 1) both; }
+#eingang#eingang :where(.drt-durchgang.zurueck) { animation-name: drt-durchgang-zurueck; }
+/* Vom Auftakt aus geht es durch die offene Tür: Das Bild kommt auf einen zu, das Licht dahinter füllt alles, und erst im Licht wechselt der Raum. */
+#eingang#eingang :where(.drt-station.auftakt.geht-vor) { animation: drt-aus .6s step-end both; }
+#eingang#eingang :where(.drt-station.auftakt.geht-vor .ein-bild) { z-index: 3; transform-origin: var(--d-tuer); animation: drt-tuer .62s cubic-bezier(.5, 0, .9, .5) both; }
+#eingang#eingang :where(.drt-station.auftakt.geht-vor .ein-blatt, .drt-station.auftakt.geht-vor .ein-fuss, .drt-station.auftakt.geht-vor .ein-kopf) { animation: drt-aus .24s ease both; }
+#eingang#eingang :where(.drt-durchgang.tuer) { inset: auto; left: var(--d-tuer-x); top: var(--d-tuer-y); width: 60vmax; height: 60vmax; margin: -30vmax 0 0 -30vmax; background: radial-gradient(closest-side, #f6f9ff 52%, rgb(246 249 255 / .7) 72%, rgb(246 249 255 / 0)); animation: drt-licht 1.28s linear both; }
+#eingang#eingang :where(.drt-station.kommt-vor.durch) { animation: drt-durch .74s var(--d-ein) .56s both; }
 
-/* ── Die Bühne und ihre Räume ── */
-.drt-buehne { position: relative; min-height: 0; overflow: hidden; perspective: 1200px; perspective-origin: 50% 38%; }
-.drt-station { position: absolute; inset: 0; transform-origin: 50% 38%; backface-visibility: hidden; }
-.drt-station.kommt-vor, .drt-station.geht-vor, .drt-station.kommt-zurueck, .drt-station.geht-zurueck { will-change: transform, opacity; }
-.drt-station.geht-vor, .drt-station.geht-zurueck { pointer-events: none; }
-.drt-station::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(560px 320px at 50% 38%, rgba(255, 255, 255, .85), transparent 72%); opacity: calc(1 - var(--drt-tiefe, 0) * .7); }
-.drt-station.auftakt::before { display: none; }
-.drt-raum { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.drt-raum-innen { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 24px 16px 28px; }
-.drt-station.auftakt .drt-raum-innen { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
-@media (min-width: 900px) { .drt-raum-innen { padding: 54px 40px 40px; } }
+/* Im Kopf eines Raums kommt eines nach dem anderen, darunter gleitet jeder Block einmal herein. */
+#eingang#eingang :where(.drt-schicht) { animation: drt-schicht .9s var(--d-ein) both; animation-delay: calc(180ms + var(--i, 0) * 110ms); }
+#eingang#eingang :where(.drt-station.durch .drt-schicht) { animation-delay: calc(600ms + var(--i, 0) * 110ms); }
+#eingang#eingang :where(.drt-gleit) { opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity .8s var(--d-ein), transform .8s var(--d-ein); }
+#eingang#eingang :where(.drt-gleit.da) { opacity: 1; transform: none; }
 
-/* Weitergehen = durch die Tür in den nächsten Raum; zurück = rückwärts hinaus. */
-.drt-station.kommt-vor { animation: drtKommtVor 1.12s var(--t-ease) .14s both; }
-.drt-station.geht-vor { animation: drtGehtVor .7s cubic-bezier(.55, 0, .7, .3) both; }
-.drt-station.kommt-zurueck { animation: drtKommtZurueck 1.12s var(--t-ease) .14s both; }
-.drt-station.geht-zurueck { animation: drtGehtZurueck .7s cubic-bezier(.55, 0, .7, .3) both; }
-@keyframes drtKommtVor { 0% { opacity: 0; transform: translate3d(0, 0, -560px); } 22% { opacity: 0; } 72% { opacity: 1; } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
-@keyframes drtGehtVor { 0% { opacity: 1; transform: translate3d(0, 0, 0); } 44% { opacity: 0; } 100% { opacity: 0; transform: translate3d(0, 0, 420px); } }
-@keyframes drtKommtZurueck { 0% { opacity: 0; transform: translate3d(0, 0, 420px); } 22% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
-@keyframes drtGehtZurueck { 0% { opacity: 1; transform: translate3d(0, 0, 0); } 44% { opacity: 0; } 100% { opacity: 0; transform: translate3d(0, 0, -560px); } }
-/* Der Durchgang: Licht aus der Tür (am Fluchtpunkt), das kurz aufgeht und sich über die Bühne weitet. */
-.drt-durchgang {
-  position: absolute; inset: -20%; z-index: 3; pointer-events: none; opacity: 0;
-  background: radial-gradient(closest-side at 50% 42%, rgba(255, 255, 255, .96), rgba(240, 246, 255, .78) 38%, rgba(232, 241, 255, .3) 70%, rgba(232, 241, 255, 0) 100%);
-  animation: drtDurchgang 1.05s cubic-bezier(.4, 0, .2, 1) both;
-}
-.drt-durchgang.zurueck { animation-name: drtDurchgangZurueck; }
-@keyframes drtDurchgang { 0% { opacity: 0; transform: scale(.35); } 36% { opacity: .92; } 100% { opacity: 0; transform: scale(1.9); } }
-@keyframes drtDurchgangZurueck { 0% { opacity: 0; transform: scale(1.6); } 40% { opacity: .7; } 100% { opacity: 0; transform: scale(.5); } }
-@media (min-width: 900px) and (pointer: fine) {
-  /* Am Rechner mit Tiefenschärfe: was fern ist, ist unscharf. */
-  .drt-station.kommt-vor { animation-name: drtKommtVorWeich; }
-  .drt-station.geht-vor { animation-name: drtGehtVorWeich; }
-  .drt-station.kommt-zurueck { animation-name: drtKommtZurueckWeich; }
-  .drt-station.geht-zurueck { animation-name: drtGehtZurueckWeich; }
-}
-@keyframes drtKommtVorWeich { 0% { opacity: 0; transform: translate3d(0, 0, -560px); filter: blur(12px); } 22% { opacity: 0; } 72% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); } }
-@keyframes drtGehtVorWeich { 0% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); } 44% { opacity: 0; filter: blur(6px); } 100% { opacity: 0; transform: translate3d(0, 0, 420px); filter: blur(10px); } }
-@keyframes drtKommtZurueckWeich { 0% { opacity: 0; transform: translate3d(0, 0, 420px); filter: blur(10px); } 22% { opacity: 0; } 70% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); } }
-@keyframes drtGehtZurueckWeich { 0% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); } 44% { opacity: 0; filter: blur(6px); } 100% { opacity: 0; transform: translate3d(0, 0, -560px); filter: blur(12px); } }
+/* ── 2 Auftakt: derselbe Rahmen wie die Anmeldung, nur steht die Tür jetzt offen ── */
+#eingang#eingang :where(.drt-auftakt) { position: relative; display: flex; flex-direction: column; min-height: 100%; }
+#eingang#eingang :where(.drt-meldung) { margin-top: 20px; }
+#eingang#eingang :where(.drt-mitte) { justify-content: center; }
 
-/* Schichten im Kopf eines Raums: nacheinander, mit etwas Tiefe. */
-.drt-schicht { animation: drtSchicht .95s var(--t-ease) both; animation-delay: calc(140ms + var(--i, 0) * 105ms); }
-@keyframes drtSchicht { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.985); } to { opacity: 1; transform: none; } }
-/* Blöcke darunter gleiten EINMAL herein, wenn sie sichtbar werden. */
-.drt-gleit { opacity: 0; transform: translate3d(0, 30px, 0); transition: opacity .9s var(--t-ease), transform .9s var(--t-ease); }
-.drt-gleit.da { opacity: 1; transform: none; }
+/* ── 3 Der Kopf eines Raums ───────────────────────────────────────────────── */
+#eingang#eingang :where(.drt-kopf) { position: relative; overflow: hidden; padding-bottom: 56px; background: linear-gradient(180deg, #071226, #0b1a36 60%, #10234a); color: #c6d3ea; }
+/* Das Modell beginnt unter der Zeile mit Wortmarke und „Alle Unterlagen“ und taucht oben weich auf, damit beide immer gut lesbar bleiben. */
+#eingang#eingang :where(.drt-szene) { position: absolute; inset: 40px 0 auto; height: 78vw; max-height: 460px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / .4) 26px, #000 60px, #000 62%, transparent); mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / .4) 26px, #000 60px, #000 62%, transparent); }
+#eingang#eingang :where(.drt-szene img) { display: block; width: calc(100% + 2px); height: 100%; max-width: none; margin: 0 -1px; object-fit: cover; object-position: 66% 50%; animation: drt-szene 2.4s var(--d-ein) both; }
+#eingang#eingang :where(.drt-leiste) { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 var(--e-achse); color: #fff; }
+#eingang#eingang :where(.drt-leiste button) { min-height: 44px; padding: 0; border: 0; background: none; font: var(--f-6); color: #dbe7fb; cursor: pointer; }
+#eingang#eingang :where(.drt-leiste button):focus-visible { outline-color: #9ccbff; }
+#eingang#eingang :where(.drt-titel) { position: relative; z-index: 1; margin-top: min(calc(78vw - 92px), 328px); padding: 0 var(--e-achse); }
+#eingang#eingang :where(.drt-zeile) { margin-bottom: 10px; font: var(--f-6); color: #a3b6d6; }
+#eingang#eingang :where(.drt-titel h1) { font: var(--d-gross); letter-spacing: -.022em; text-wrap: balance; color: #f4f7ff; overflow-wrap: break-word; }
+#eingang#eingang :where(.drt-titel h1.lang) { font: var(--d-lang); letter-spacing: -.016em; }
+#eingang#eingang :where(.drt-unter) { margin-top: 14px; font: var(--f-5); text-wrap: pretty; color: #c6d3ea; }
 
-/* Raumlinien: Zentralperspektive, Fluchtpunkt auf Augenhöhe, Tür = Licht aus dem nächsten Raum. */
-.drt-linien {
-  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; color: rgba(29, 78, 216, .13); opacity: calc(1 - var(--drt-tiefe, 0) * .85);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 34%, transparent 80%); mask-image: linear-gradient(180deg, #000 0%, #000 34%, transparent 80%);
-}
-.drt-linien svg {
-  position: absolute; left: -3%; top: -3%; width: 106%; height: 106%;
-  transform: translate3d(calc(var(--drt-px) * -22px), calc(var(--drt-py) * -14px), 0); transition: transform 1.1s var(--t-ease);
-}
-.drt-linien .kanten { fill: none; stroke: currentColor; stroke-width: 1; }
-.drt-linien .kanten path, .drt-linien .tuer { vector-effect: non-scaling-stroke; }
-.drt-linien .tuer { fill: none; stroke: rgba(29, 78, 216, .15); stroke-width: 1; }
+/* ── 4 Das Blatt darunter ─────────────────────────────────────────────────── */
+#eingang#eingang :where(.drt-blatt) { position: relative; z-index: 1; margin-top: -24px; padding: 32px var(--e-achse) 32px; border-radius: 24px 24px 0 0; background: linear-gradient(180deg, #f6f9ff, #edf3fd); }
+#eingang#eingang :where(.drt-blatt h2) { font: var(--f-3); letter-spacing: -.008em; text-wrap: balance; color: var(--e-tinte); }
 
-/* ── Auftakt: die Navy-Glasfläche dieser Ansicht ── */
-.drt-auftakt { width: 100%; max-width: 980px; margin: 0 auto; }
-.drt-auftakt-glas {
-  position: relative; overflow: hidden; isolation: isolate; border-radius: 22px; padding: 28px 20px 26px; color: #fff;
-  background: var(--t-navy-glas); box-shadow: 0 34px 80px -42px rgba(11, 18, 32, .8), inset 0 1px 0 rgba(255, 255, 255, .08);
-}
-.drt-auftakt-glas::after, .drt-schritt-glas::after {
-  content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
-  background: radial-gradient(560px 240px at 90% -12%, rgba(40, 141, 250, .34), transparent 70%), radial-gradient(460px 280px at -6% 112%, rgba(29, 78, 216, .24), transparent 70%);
-}
-.drt-auftakt-licht {
-  position: absolute; inset: -40% -60%; z-index: -1; pointer-events: none;
-  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .09) 50%, transparent 58%);
-  transform: translateX(-62%); animation: drtLicht 3.4s .7s cubic-bezier(.4, 0, .2, 1) both;
-}
-@keyframes drtLicht { to { transform: translateX(62%); } }
-.drt-auge { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--t-blau); }
-.drt-auge.hell { color: #9cc8ff; }
-.drt-auftakt-titel { margin: 12px 0 0; font: 300 clamp(40px, 10.6vw, 92px)/1.0 var(--t-serif); letter-spacing: -.026em; color: #fff; text-wrap: balance; }
-.drt-auftakt-lead { margin: 14px 0 0; font-size: 16.5px; line-height: 1.55; color: #c8d5e8; max-width: 54ch; text-wrap: pretty; }
-.drt-auftakt-lead b { color: #fff; font-weight: 400; }
-.drt-flucht { display: block; width: 100%; height: auto; max-height: 300px; margin: 20px 0 8px; overflow: visible; }
-.drt-flucht-kanten { fill: none; stroke: rgba(156, 200, 255, .22); stroke-width: 1; }
-.drt-flucht-kanten path { vector-effect: non-scaling-stroke; }
-.drt-flucht-licht { opacity: .6; animation: drtGlimmen 4.8s ease-in-out 1.8s infinite alternate; }
-.drt-flucht-tiefe { fill: rgba(214, 232, 255, .1); stroke: rgba(200, 222, 255, .3); stroke-width: 1; }
-@keyframes drtGlimmen { from { opacity: .55; } to { opacity: 1; } }
-.drt-portal path { fill: rgba(255, 255, 255, .025); stroke: rgba(200, 222, 255, .55); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: drtZeichnen 1.5s var(--t-ease) both; animation-delay: calc(650ms + var(--t, 0) * 190ms); }
-.drt-portal text { fill: rgba(200, 222, 255, .8); font-family: var(--t-serif); font-weight: 300; opacity: 0; animation: drtErscheinen .9s ease both; animation-delay: calc(1100ms + var(--t, 0) * 190ms); }
-.drt-portal.haupt path { stroke: #d6e8ff; stroke-width: 2.4; filter: drop-shadow(0 0 7px rgba(40, 141, 250, .85)); }
-.drt-portal.haupt text { fill: #fff; }
-@keyframes drtZeichnen { to { stroke-dashoffset: 0; } }
-@keyframes drtErscheinen { from { opacity: 0; } to { opacity: 1; } }
-.drt-flucht-liste { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: #c8d5e8; }
-.drt-flucht-liste li { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
-.drt-flucht-liste .bu { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(200, 222, 255, .35); font: 400 14px/1 var(--t-serif); color: #fff; }
-.drt-flucht-liste li.haupt .bu { background: linear-gradient(180deg, var(--t-licht), var(--t-blau)); border-color: transparent; box-shadow: 0 6px 16px -6px rgba(40, 141, 250, .8); }
-.drt-flucht-liste li.haupt { color: #fff; }
-.drt-flucht-liste em { font-style: normal; margin-left: 9px; font-size: 9.5px; letter-spacing: .15em; text-transform: uppercase; color: #9cc8ff; font-weight: 500; }
-.drt-auftakt-wege { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 24px; }
-.drt-signiert { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 16px 4px 0; font-size: 13px; color: var(--t-leise); }
-.drt-signiert .gruen { display: inline-flex; align-items: center; gap: 7px; color: var(--t-gruen); }
-.drt-signiert svg { width: 15px; height: 15px; }
-.drt-nachtrag { margin-top: 16px; padding: 16px; border-radius: 16px; background: linear-gradient(160deg, rgba(40, 141, 250, .09), rgba(29, 78, 216, .04)); border: 1px solid rgba(40, 141, 250, .26); }
-.drt-nachtrag p { margin: 0 0 10px; color: var(--t-tinte); font-size: 14.5px; }
-@media (min-width: 900px) {
-  .drt-station.auftakt .drt-raum-innen { padding-top: 34px; padding-bottom: 24px; }
-  .drt-auftakt-glas { padding: 50px 56px 44px; border-radius: 28px; }
-  .drt-auftakt-lead { font-size: 19px; margin-top: 18px; }
-  .drt-flucht { margin: 26px 0 10px; }
-}
-@media (min-width: 1000px) {
-  /* Breit: Text links, der Gang hochkant rechts bis an den Rand der Fläche — der ganze Auftakt passt auf einen Bildschirm. */
-  .drt-auftakt-glas { min-height: 540px; padding: 58px 64px 50px; }
-  .drt-auftakt-glas > :not(.drt-flucht):not(.drt-auftakt-licht) { position: relative; z-index: 1; max-width: 55%; }
-  .drt-auftakt-titel { font-size: clamp(56px, 5.3vw, 80px); }
-  .drt-flucht.hoch {
-    position: absolute; top: 0; right: 0; bottom: 0; z-index: 0; width: 50%; height: 100%; max-height: none; margin: 0;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%); mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
-  }
-  .drt-flucht-liste { margin-top: 28px; }
-  .drt-auftakt-wege { margin-top: 34px; }
-}
-.drt-flucht-fahrt { transform-box: view-box; transform-origin: 50% 47%; animation: drtFahrt 14s cubic-bezier(.2, .6, .2, 1) .4s both; }
-@keyframes drtFahrt { from { transform: scale(1); } to { transform: scale(1.06); } }
+/* Kennzahlen an Haarlinien */
+#eingang#eingang :where(.drt-kennzahlen) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+#eingang#eingang :where(.drt-kennzahlen > div) { padding: 14px 0 22px; border-top: 1px solid var(--e-linie); }
+#eingang#eingang :where(.drt-kennzahlen > div:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+#eingang#eingang :where(.drt-zahl) { display: grid; font: var(--d-zahl); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--e-tinte); overflow-wrap: anywhere; }
+#eingang#eingang :where(.drt-zahl > span) { grid-area: 1 / 1; }
+#eingang#eingang :where(.drt-zahl .mass) { visibility: hidden; }
+#eingang#eingang :where(.drt-zahl .einheit) { font-size: .56em; font-weight: 350; letter-spacing: 0; color: var(--e-text); }
+#eingang#eingang :where(.drt-kennzahlen p) { margin-top: 2px; font: var(--f-6); text-wrap: pretty; color: var(--e-tinte); }
+#eingang#eingang :where(.drt-kennzahlen small) { display: block; margin-top: 2px; font: var(--f-7); text-wrap: pretty; color: var(--e-leise); }
 
-/* ── Knöpfe ── */
-.drt-knopf {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; cursor: pointer;
-  font-size: 15px; font-weight: 400; letter-spacing: .005em; color: #fff; text-decoration: none; text-align: center;
-  background: linear-gradient(180deg, var(--t-licht), var(--t-blau)); box-shadow: 0 12px 26px -12px rgba(29, 78, 216, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
-  transition: transform .2s var(--t-ease), box-shadow .2s, opacity .2s, background .2s;
-}
-.drt-knopf:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -12px rgba(29, 78, 216, .66), inset 0 1px 0 rgba(255, 255, 255, .25); }
-.drt-knopf:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-.drt-knopf.gross { min-height: 54px; padding: 0 26px; font-size: 16px; }
-.drt-knopf.hell { background: #fff; color: var(--t-navy); box-shadow: 0 16px 34px -16px rgba(0, 0, 0, .6); }
-.drt-knopf.hell:hover { box-shadow: 0 20px 38px -16px rgba(0, 0, 0, .65), 0 0 0 4px rgba(156, 200, 255, .18); }
-.drt-knopf.klein { min-height: 42px; padding: 0 16px; font-size: 13.5px; }
-.drt-knopf.still { background: rgba(255, 255, 255, .88); color: var(--t-blau); border: 1px solid rgba(29, 78, 216, .24); box-shadow: none; }
-.drt-knopf.still:hover { background: #fff; border-color: rgba(29, 78, 216, .42); }
-.drt-pfeil { width: 18px; height: 18px; flex: none; transition: transform .25s var(--t-ease); }
-.drt-knopf:hover .drt-pfeil, .drt-weiter:hover .drt-pfeil { transform: translateX(3px); }
-.drt-link {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
-  font-size: 13.5px; color: var(--t-blau); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
-}
-.drt-link.hell { color: #c8d5e8; }
+/* Die Kurve */
+#eingang#eingang :where(.drt-kurve) { margin-top: 36px; }
+#eingang#eingang :where(.drt-kurve figcaption) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; margin-bottom: 16px; }
+#eingang#eingang :where(.drt-kurve figcaption span, .drt-legende) { font: var(--f-7); color: var(--e-leise); }
+#eingang#eingang :where(.drt-kurve-flaeche) { width: 100%; overflow: hidden; }
+#eingang#eingang :where(.drt-kurve svg) { display: block; max-width: 100%; height: auto; overflow: visible; }
+#eingang#eingang :where(.drt-kurve .gitter) { stroke: var(--e-linie); }
+#eingang#eingang :where(.drt-kurve .null) { stroke: var(--e-linie-fest); }
+#eingang#eingang :where(.drt-kurve .achse) { font: 400 13px/1 var(--e-schrift); font-variant-numeric: tabular-nums; fill: var(--e-leise); }
+#eingang#eingang :where(.drt-kurve .linie) { fill: none; stroke: var(--e-blau); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.9s cubic-bezier(.45, 0, .2, 1) .25s; }
+#eingang#eingang :where(.drt-kurve .linie.l1) { stroke: #7587a3; stroke-width: 1.5; transition-delay: .5s; }
+#eingang#eingang :where(.drt-kurve .linie.l2) { stroke: #6ea8ec; stroke-width: 1.5; transition-delay: .75s; }
+#eingang#eingang :where(.drt-kurve .linie.an) { stroke-dashoffset: 0; }
+#eingang#eingang :where(.drt-kurve .flaeche) { opacity: 0; transition: opacity 1.2s ease 1.3s; }
+#eingang#eingang :where(.drt-kurve .ende) { opacity: 0; transition: opacity .6s ease 2s; }
+#eingang#eingang :where(.drt-kurve .flaeche.an, .drt-kurve .ende.an) { opacity: 1; }
+#eingang#eingang :where(.drt-kurve .ende circle) { fill: var(--e-blau); }
+#eingang#eingang :where(.drt-kurve .ende text) { font: 500 15px/1 var(--e-schrift); font-variant-numeric: tabular-nums; fill: var(--e-tinte); }
+#eingang#eingang :where(.drt-legende) { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; }
+#eingang#eingang :where(.drt-legende li) { display: inline-flex; align-items: center; gap: 8px; }
+#eingang#eingang :where(.drt-legende .strich) { width: 18px; height: 2px; background: var(--e-blau); }
+#eingang#eingang :where(.drt-legende .strich.l1) { background: #7587a3; }
+#eingang#eingang :where(.drt-legende .strich.l2) { background: #6ea8ec; }
+#eingang#eingang :where(.drt-kurve .ein-hinweis) { margin-top: 12px; max-width: 76ch; }
 
-/* ── Kopf eines Raums ── */
-.drt-raum-kopf { position: relative; isolation: isolate; padding-top: 4px; }
-.drt-riese { position: absolute; right: -8px; top: -46px; z-index: -1; font: 300 clamp(160px, 44vw, 380px)/1 var(--t-serif); color: rgba(29, 78, 216, .05); pointer-events: none; user-select: none; }
-.drt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; font-size: 13.5px; color: var(--t-leise); }
-.drt-meta-titel { color: var(--t-tinte); font-weight: 400; letter-spacing: .005em; }
-.drt-bu { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; font: 400 17px/1 var(--t-serif); color: #fff; background: linear-gradient(150deg, #1a3462, #12284a); box-shadow: 0 8px 18px -10px rgba(18, 40, 74, .6); }
-.drt-pille { display: inline-flex; align-items: center; min-height: 22px; padding: 0 10px; border-radius: 999px; font-size: 9.5px; letter-spacing: .15em; text-transform: uppercase; font-weight: 500; color: var(--t-blau); background: rgba(40, 141, 250, .1); border: 1px solid rgba(40, 141, 250, .26); }
-.drt-raum-kopf .drt-auge { margin-top: 20px; }
-.drt-claim { margin: 10px 0 0; font: 300 clamp(32px, 7.4vw, 60px)/1.06 var(--t-serif); letter-spacing: -.022em; color: var(--t-tinte); text-wrap: balance; max-width: 22ch; }
-.drt-raum-inhalt.haupt .drt-claim { font-size: clamp(36px, 8.8vw, 78px); }
-.drt-unter { margin: 16px 0 0; font-size: 17px; line-height: 1.6; color: var(--t-text); max-width: 56ch; text-wrap: pretty; }
-@media (min-width: 900px) { .drt-unter { font-size: 19px; margin-top: 20px; } .drt-raum-kopf .drt-auge { margin-top: 26px; } }
+/* Kapitel, Unterlagen, Abschluss: links die Überschrift, rechts der Inhalt */
+#eingang#eingang :where(.drt-kapitel) { margin-top: 44px; }
+#eingang#eingang :where(.drt-eintrag, .drt-abschluss) { display: grid; gap: 10px; padding: 26px 0 30px; border-top: 1px solid var(--e-linie); }
+#eingang#eingang :where(.drt-eintrag p) { max-width: 66ch; text-wrap: pretty; }
+#eingang#eingang :where(.drt-eintrag p + p) { margin-top: 10px; }
+#eingang#eingang :where(.drt-eintrag ul) { margin-top: 8px; }
+#eingang#eingang :where(.drt-eintrag li a) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: var(--f-6); }
+#eingang#eingang :where(.drt-eintrag li a)::after { content: ""; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .2s var(--e-aus); }
+#eingang#eingang :where(.drt-unterlagen) { margin-bottom: 44px; padding-top: 26px; border-top: 1px solid var(--e-linie); }
+#eingang#eingang :where(.drt-unterlagen ol) { margin-top: 10px; border-top: 1px solid var(--e-linie-fest); }
+#eingang#eingang :where(.drt-abschluss) { gap: 18px; }
+#eingang#eingang :where(.drt-blatt > .drt-abschluss:first-child) { padding-top: 0; border-top: 0; }
+#eingang#eingang :where(.drt-abschluss h2 + p) { margin-top: 6px; font: var(--f-6); }
+#eingang#eingang :where(.drt-abschluss .drg-wahl) { margin-top: 16px; }
+#eingang#eingang :where(.drt-wege) { display: grid; gap: 12px; justify-items: start; min-width: 0; }
+#eingang#eingang :where(.drt-wege > *) { width: 100%; }
+#eingang#eingang :where(.drt-wege > .ein-text) { width: auto; }
+#eingang#eingang :where(.drt-wege .ein-angaben) { margin-top: 0; }
+#eingang#eingang :where(.drt-satz) { font: var(--f-vor); text-wrap: pretty; color: var(--e-tinte); }
+#eingang#eingang :where(.drt-anfordern) { display: grid; gap: 12px; justify-items: start; margin-top: 4px; }
+#eingang#eingang :where(.drt-frage) { margin-top: 0; max-width: 620px; }
+#eingang#eingang :where(.drt-frage textarea) { min-height: 128px; resize: vertical; }
+#eingang#eingang :where(.drt-klein) { margin-top: 12px; max-width: 86ch; white-space: pre-line; }
+#eingang#eingang :where(.drt-rueckblick) { border-top: 1px solid var(--e-linie); }
+#eingang#eingang :where(.drt-rueckblick button) { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 16px; align-items: center; width: 100%; min-height: 60px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--e-linie); background: none; text-align: left; color: var(--e-blau); cursor: pointer; }
+#eingang#eingang :where(.drt-rueckblick b) { display: block; font: var(--f-5); }
+#eingang#eingang :where(.drt-rueckblick small) { display: block; font: var(--f-7); text-wrap: pretty; color: var(--e-leise); }
+#eingang#eingang :where(.drt-links) { display: flex; flex-wrap: wrap; gap: 0 28px; }
+#eingang#eingang :where(.drt-pfeil) { flex: none; transition: transform .2s var(--e-aus); }
+#eingang#eingang :where(.drt-inhalt > .ein-fuss) { padding-bottom: 24px; background: #edf3fd; }
 
-/* ── Kennzahlen ── */
-.drt-kennzahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 30px; }
-.drt-kennzahlen.n1 { grid-template-columns: minmax(0, 1fr); }
-.drt-kennzahlen.n3 .drt-kachel:last-child, .drt-kennzahlen.n5 .drt-kachel:last-child { grid-column: 1 / -1; }
-.drt-kachel {
-  position: relative; min-width: 0; display: grid; align-content: start; gap: 6px; padding: 16px 14px 15px; border-radius: 16px;
-  background: var(--t-glas); border: 1px solid rgba(255, 255, 255, .85); box-shadow: var(--t-schatten);
-  opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity .8s var(--t-ease), transform .8s var(--t-ease); transition-delay: calc(120ms + var(--j, 0) * 120ms);
-}
-.drt-kennzahlen.da .drt-kachel { opacity: 1; transform: none; }
-.drt-zahl { display: grid; font: 200 clamp(26px, 6.6vw, 46px)/1.05 Inter, system-ui, sans-serif; letter-spacing: -.025em; color: var(--t-tinte); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.drt-zahl > span { grid-area: 1 / 1; }
-.drt-zahl .mass { visibility: hidden; }
-.drt-zahl .einheit { font-size: .46em; font-weight: 300; letter-spacing: 0; opacity: .8; }
-.drt-kachel-label { font-size: 12.5px; line-height: 1.4; color: var(--t-text); }
-.drt-kachel-hinweis { font-size: 11.5px; line-height: 1.4; color: var(--t-leise); }
-/* Hauptprojekt: die Kennzahlen auf der einen Navy-Glasfläche dieses Raums */
-.drt-kennzahlen.navy {
-  position: relative; overflow: hidden; isolation: isolate; gap: 0; padding: 4px; border-radius: 22px;
-  background: var(--t-navy-glas); box-shadow: 0 30px 70px -40px rgba(11, 18, 32, .8), inset 0 1px 0 rgba(255, 255, 255, .08);
-}
-.drt-kennzahlen.navy::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(520px 220px at 92% -20%, rgba(40, 141, 250, .32), transparent 70%); }
-.drt-kennzahlen.navy .drt-kachel { background: none; border: 0; border-radius: 0; box-shadow: inset 0 0 0 .5px rgba(200, 222, 255, .13); padding: 20px 16px 18px; }
-.drt-kennzahlen.navy .drt-zahl { color: #fff; font-size: clamp(30px, 7.8vw, 60px); }
-.drt-kennzahlen.navy .drt-kachel-label { color: #c8d5e8; }
-.drt-kennzahlen.navy .drt-kachel-hinweis { color: #8fa3bf; }
-@media (min-width: 900px) {
-  .drt-kennzahlen { gap: 14px; margin-top: 46px; }
-  .drt-kennzahlen.n3, .drt-kennzahlen.n5, .drt-kennzahlen.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .drt-kennzahlen.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .drt-kennzahlen.n3 .drt-kachel:last-child, .drt-kennzahlen.n5 .drt-kachel:last-child { grid-column: auto; }
-  .drt-kachel { padding: 22px 22px 20px; }
-  .drt-kennzahlen.navy { padding: 6px; border-radius: 26px; }
-  .drt-kennzahlen.navy .drt-kachel { padding: 28px 28px 26px; }
+/* ── 5 Die Leiste unten: wo bin ich, wie geht es weiter ───────────────────── */
+#eingang#eingang :where(.drt-steuer) { position: absolute; z-index: 4; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; height: var(--d-leiste); padding: 0 var(--e-achse) env(safe-area-inset-bottom); background: #f6f9ff; box-shadow: 0 -1px 0 var(--e-linie); animation: drt-leiste .6s var(--e-aus) .6s both; }
+#eingang#eingang :where(.drt-zurueck) { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; margin-left: -5px; padding: 0; border: 0; background: none; font: var(--f-6); color: var(--e-tinte); cursor: pointer; }
+#eingang#eingang :where(.drt-fortschritt) { min-width: 0; }
+#eingang#eingang :where(.drt-fortschritt p) { font: var(--f-7); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--e-leise); }
+#eingang#eingang :where(.drt-fortschritt p span) { display: none; }
+#eingang#eingang :where(.drt-fortschritt ol) { display: flex; gap: 4px; max-width: 420px; margin: 0 auto -4px; }
+#eingang#eingang :where(.drt-fortschritt li) { flex: 1 1 0; min-width: 0; }
+#eingang#eingang :where(.drt-fortschritt button) { display: block; width: 100%; height: 24px; padding: 0; border: 0; background: linear-gradient(var(--e-linie-fest), var(--e-linie-fest)) 0 40%/100% 2px no-repeat; cursor: pointer; }
+#eingang#eingang :where(.drt-fortschritt .da button) { background-image: linear-gradient(var(--e-tinte), var(--e-tinte)); }
+#eingang#eingang :where(.drt-weiter) { gap: 0; width: auto; min-height: 48px; padding: 0 24px; font: 500 1rem/1.3 var(--e-schrift); white-space: nowrap; }
+#eingang#eingang :where(.drt-weiter span) { display: none; }
+
+/* ── 6 Die Leinwand: eine Unterlage im Raum öffnen ────────────────────────── */
+#eingang#eingang :where(.drt-leinwand) { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgb(7 18 38 / .72); animation: drt-an .25s ease both; }
+#eingang#eingang :where(.drt-papier) { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(1100px, 100%); height: min(92vh, 100%); border-radius: 16px; overflow: hidden; background: #fff; animation: drt-schicht .4s var(--e-aus) both; }
+#eingang#eingang :where(.drt-papier-kopf) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding: 10px 20px; border-bottom: 1px solid var(--e-linie); }
+#eingang#eingang :where(.drt-papier-kopf p:first-child) { min-width: 0; font: var(--f-6); }
+#eingang#eingang :where(.drt-papier-kopf small) { display: block; font: var(--f-7); color: var(--e-leise); }
+#eingang#eingang :where(.drt-papier-wege) { display: flex; align-items: center; gap: 20px; font: var(--f-6); }
+#eingang#eingang :where(.drt-papier-wege a, .drt-papier-wege button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--e-blau); cursor: pointer; }
+#eingang#eingang :where(.drt-papier-blatt) { min-height: 0; background: #edf3fd; }
+#eingang#eingang :where(.drt-papier-blatt iframe, .drt-papier-blatt img) { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
+#eingang#eingang :where(.drt-unsichtbar) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 359px) { #eingang#eingang :where(.drt-zurueck span) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+@media (hover: hover) and (pointer: fine) {
+  #eingang#eingang :where(.drt-leiste button, .drt-papier-wege a, .drt-papier-wege button, .drt-eintrag li a):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  #eingang#eingang :where(.drt-eintrag li a):hover::after { transform: translateX(3px) rotate(45deg); }
+  #eingang#eingang :where(.drt-rueckblick button):hover .drt-pfeil { transform: translateX(3px); }
+  #eingang#eingang :where(.drt-zurueck):hover { color: var(--e-blau); }
 }
 
-/* ── Die Kurve ── */
-.drt-kurve { margin-top: 18px; }
-.drt-kurve figure { margin: 0; padding: 18px 16px 16px; border-radius: 20px; background: var(--t-glas); border: 1px solid rgba(255, 255, 255, .85); box-shadow: var(--t-schatten); }
-.drt-kurve figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin-bottom: 10px; }
-.drt-kurve figcaption b { font: 400 19px/1.3 var(--t-serif); color: var(--t-tinte); letter-spacing: -.01em; }
-.drt-kurve figcaption span { font-size: 12px; color: var(--t-leise); }
-.drt-kurve-flaeche { width: 100%; overflow: hidden; }
-.drt-kurve svg { display: block; max-width: 100%; height: auto; overflow: visible; }
-.drt-kurve .gitter { stroke: #e3e7ee; stroke-width: 1; }
-.drt-kurve .null { stroke: #cdd5e0; stroke-width: 1; }
-.drt-kurve .achse { font: 400 11px Inter, system-ui, sans-serif; fill: #6b7587; font-variant-numeric: tabular-nums; }
-.drt-kurve .linie { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.9s cubic-bezier(.45, 0, .2, 1) .25s; }
-.drt-kurve .linie.an { stroke-dashoffset: 0; }
-.drt-kurve .linie.l0 { stroke: #1d4ed8; }
-.drt-kurve .linie.l1 { stroke: #5b6b84; stroke-width: 1.6; transition-delay: .5s; }
-.drt-kurve .linie.l2 { stroke: #288dfa; stroke-width: 1.6; transition-delay: .75s; }
-.drt-kurve .flaeche { opacity: 0; transition: opacity 1.2s ease 1.3s; }
-.drt-kurve .flaeche.an { opacity: 1; }
-.drt-kurve .ende { opacity: 0; transition: opacity .6s ease 2s; }
-.drt-kurve .ende.an { opacity: 1; }
-.drt-kurve .ende circle { fill: #fff; stroke: #1d4ed8; stroke-width: 2; }
-.drt-kurve .ende text { font: 500 12.5px Inter, system-ui, sans-serif; fill: #12284a; font-variant-numeric: tabular-nums; }
-.drt-legende { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--t-text); }
-.drt-legende li { display: inline-flex; align-items: center; gap: 8px; }
-.drt-legende .strich { width: 18px; height: 2px; border-radius: 2px; background: #1d4ed8; }
-.drt-legende .strich.l1 { background: #5b6b84; }
-.drt-legende .strich.l2 { background: #288dfa; }
-.drt-fussnote { margin: 10px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--t-leise); }
-@media (min-width: 900px) { .drt-kurve { margin-top: 22px; } .drt-kurve figure { padding: 26px 28px 22px; border-radius: 24px; } .drt-kurve figcaption b { font-size: 22px; } }
-
-/* ── Kapitel ── */
-.drt-kapitel { margin-top: 34px; border-top: 1px solid var(--t-linie); }
-.drt-kapitel-eintrag { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; padding: 20px 0 22px; border-bottom: 1px solid var(--t-linie); }
-.drt-kapitel-nr { font: 300 18px/1.3 var(--t-serif); color: var(--t-blau); padding-top: 2px; font-variant-numeric: tabular-nums; }
-.drt-kapitel-eintrag h3 { margin: 0; font: 400 21px/1.3 var(--t-serif); color: var(--t-tinte); letter-spacing: -.01em; text-wrap: balance; }
-.drt-kapitel-text { grid-column: 2; min-width: 0; }
-.drt-kapitel-text p { margin: 8px 0 0; font-size: 15.5px; line-height: 1.7; color: var(--t-text); max-width: 64ch; text-wrap: pretty; }
-.drt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.drt-chip {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; max-width: 100%; padding: 6px 14px 6px 12px; border-radius: 14px;
-  background: rgba(255, 255, 255, .88); border: 1px solid rgba(29, 78, 216, .2); color: var(--t-tinte); font-size: 13.5px; line-height: 1.35; text-decoration: none;
-  transition: border-color .2s, background .2s, transform .2s var(--t-ease), box-shadow .2s;
-}
-.drt a.drt-chip { color: var(--t-tinte); }
-.drt-chip svg { width: 16px; height: 16px; color: var(--t-blau); flex: none; }
-.drt-chip span { flex: none; margin-left: 4px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--t-blau); font-weight: 500; }
-.drt-chip:hover { border-color: rgba(29, 78, 216, .45); background: #fff; transform: translateY(-1px); box-shadow: 0 10px 20px -14px rgba(29, 78, 216, .5); }
-@media (min-width: 900px) {
-  .drt-kapitel { margin-top: 56px; }
-  .drt-kapitel-eintrag { grid-template-columns: 48px minmax(0, .9fr) minmax(0, 1.4fr); gap: 0 28px; padding: 30px 0 32px; }
-  .drt-kapitel-eintrag h3 { font-size: 25px; }
-  .drt-kapitel-text { grid-column: 3; grid-row: 1; }
-  .drt-kapitel-text p:first-child { margin-top: 3px; }
+/* ── 7 Zwischen Telefon und Rechner ───────────────────────────────────────── */
+@media (min-width: 561px) {
+  #eingang#eingang :where(.drt-kennzahlen:not(.n1, .n2, .n4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #eingang#eingang :where(.drt-kennzahlen:not(.n1, .n2, .n4) > div:last-child) { grid-column: auto; }
+  #eingang#eingang :where(.drt-anfordern .ein-knopf) { width: auto; }
+  #eingang#eingang :where(.drt-fortschritt p span, .drt-weiter span) { display: inline; }
+  #eingang#eingang :where(.drt-titel) { max-width: 720px; }
 }
 
-/* ── Unterlagen des Raums ── */
-.drt-unterlagen { margin-top: 34px; }
-.drt-abschnitt { margin: 0 0 12px; display: flex; align-items: baseline; gap: 10px; font: 400 22px/1.3 var(--t-serif); color: var(--t-tinte); letter-spacing: -.01em; }
-.drt-abschnitt span { font: 400 12px Inter, system-ui, sans-serif; color: var(--t-leise); }
-.drt-unterlagen ol { margin: 0; padding: 0; list-style: none; border-radius: 18px; overflow: hidden; background: var(--t-glas); border: 1px solid rgba(255, 255, 255, .85); box-shadow: var(--t-schatten); }
-.drt-dok { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-top: 1px solid var(--t-linie); }
-.drt-dok:first-child { border-top: 0; }
-.drt a.drt-dok-zeile {
-  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-width: 0; padding: 15px 6px 15px 16px;
-  color: inherit; text-decoration: none; transition: background .2s;
-}
-.drt a.drt-dok-zeile:hover { background: rgba(255, 255, 255, .78); }
-.drt-dok-zeile:hover .drt-pfeil { transform: translateX(3px); }
-.drt-dok .nr { align-self: start; font: 400 14px/1.4 var(--t-serif); color: var(--t-leise); padding-top: 1px; font-variant-numeric: tabular-nums; }
-.drt-dok-text { min-width: 0; }
-.drt-dok-text b { display: block; font-size: 15px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
-.drt-dok-text .be { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: var(--t-text); }
-.drt-dok-text .meta { display: block; margin-top: 3px; font-size: 12px; color: var(--t-leise); }
-/* schmal nur der Pfeil, breit „Ansehen“ als leise Versalien */
-.drt-dok-ansehen { display: inline-flex; align-items: center; gap: 6px; color: var(--t-blau); font-size: 0; }
-.drt a.drt-dok-laden {
-  width: 40px; height: 40px; margin-right: 12px; display: grid; place-items: center; border-radius: 999px; color: var(--t-blau);
-  border: 1px solid rgba(29, 78, 216, .2); background: rgba(255, 255, 255, .82); transition: background .2s, border-color .2s, box-shadow .2s;
-}
-.drt a.drt-dok-laden:hover { background: #fff; border-color: rgba(29, 78, 216, .42); box-shadow: 0 8px 18px -12px rgba(29, 78, 216, .45); }
-.drt-dok-laden svg { width: 18px; height: 18px; }
-@media (min-width: 900px) {
-  .drt-unterlagen { margin-top: 56px; }
-  .drt a.drt-dok-zeile { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; padding: 18px 14px 18px 24px; }
-  .drt-dok-ansehen { font-size: 10.5px; letter-spacing: .15em; text-transform: uppercase; font-weight: 500; }
-  .drt a.drt-dok-laden { margin-right: 20px; }
+/* ── 8 Rechner ────────────────────────────────────────────────────────────── */
+@media (min-width: 961px) {
+  #eingang#eingang.drt { --d-gross: 300 clamp(2.25rem, 3.5vw, 3.75rem)/1.13 var(--e-schrift); --d-lang: 300 clamp(1.75rem, 2.64vw, 2.875rem)/1.18 var(--e-schrift); --d-zahl: 250 clamp(2rem, 2.9vw, 2.75rem)/1.2 var(--e-schrift); --d-leiste: 72px; --d-tuer: 47.5% 52%; --d-tuer-x: calc(100% - 16px - var(--e-bild) * .525); --d-tuer-y: 52%; }
+  #eingang#eingang :where(.drt-auftakt) { padding-right: calc(var(--e-bild) + 16px); background: linear-gradient(180deg, #f6f9ff, #edf3fd); }
+  #eingang#eingang :where(.drt-kopf) { display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(400px, 60vh, 660px); margin: 16px 16px 0; padding-bottom: 52px; border-radius: 28px; background: linear-gradient(180deg, #071226, #0a1830 45%, #132750); }
+  #eingang#eingang :where(.drt-szene) { inset: 36px 0 -36px auto; width: 66%; height: auto; max-height: none; -webkit-mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .45) 18%, #000 38%), linear-gradient(180deg, transparent, rgb(0 0 0 / .3) 24px, #000 76px); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .45) 18%, #000 38%), linear-gradient(180deg, transparent, rgb(0 0 0 / .3) 24px, #000 76px); mask-composite: intersect; }
+  /* Rundum 18 und 10 Pixel Zugabe: Das Bild folgt der Maus, ohne dass je ein Rand zu sehen ist. */
+  #eingang#eingang :where(.drt-szene img) { width: calc(100% + 36px); height: calc(100% + 20px); margin: -10px -18px; object-position: 50% 50%; }
+  #eingang#eingang :where(.drt-leiste) { height: 76px; padding: 0 40px 0 calc(var(--e-achse) - 16px); }
+  #eingang#eingang :where(.drt-leiste svg) { height: 22px; }
+  #eingang#eingang :where(.drt-titel) { max-width: calc(41% + var(--e-achse) - 16px); margin-top: 48px; padding: 0 0 0 calc(var(--e-achse) - 16px); }
+  #eingang#eingang :where(.drt-unter) { max-width: 34em; }
+  #eingang#eingang :where(.drt-blatt) { max-width: calc(1640px + 2 * var(--e-achse)); margin: 0; padding: 48px var(--e-achse) 48px; border-radius: 0; background: none; }
+  #eingang#eingang :where(.drt-kennzahlen) { gap: 0 32px; }
+  #eingang#eingang :where(.drt-kennzahlen.n4) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #eingang#eingang :where(.drt-kennzahlen > div) { padding: 18px 0 32px; }
+  #eingang#eingang :where(.drt-kurve) { margin-top: 48px; }
+  #eingang#eingang :where(.drt-kapitel) { margin-top: 64px; }
+  #eingang#eingang :where(.drt-eintrag, .drt-abschluss) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 0 48px; padding: 32px 0 40px; }
+  #eingang#eingang :where(.drt-unterlagen) { margin-bottom: 64px; padding-top: 32px; }
+  #eingang#eingang :where(.drt-inhalt > .ein-fuss) { padding-bottom: 28px; background: none; }
+  #eingang#eingang :where(.drt-steuer) { gap: 40px; }
+  #eingang#eingang :where(.drt-szene img) { transition: translate 1.1s var(--d-ein); translate: calc(var(--drt-px) * -18px) calc(var(--drt-py) * -10px); }
 }
 
-/* ── Abschluss im Hauptprojekt, Frage in den anderen Räumen ── */
-.drt-abschluss {
-  margin-top: 34px; display: grid; gap: 18px; padding: 22px 18px; border-radius: 22px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, .94), rgba(238, 245, 255, .78)); border: 1px solid rgba(29, 78, 216, .16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 30px 64px -38px rgba(29, 78, 216, .5);
-}
-.drt-abschluss h3 { margin: 8px 0 0; font: 300 clamp(26px, 5.8vw, 40px)/1.12 var(--t-serif); color: var(--t-tinte); letter-spacing: -.016em; text-wrap: balance; }
-.drt-abschluss-wege { display: grid; gap: 12px; justify-items: start; min-width: 0; }
-.drt-person { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; }
-.drt-person .ini {
-  flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 999px; font: 400 15px/1 var(--t-serif); letter-spacing: .04em; color: #fff;
-  background: linear-gradient(150deg, #1a3462, #12284a); box-shadow: 0 8px 18px -10px rgba(18, 40, 74, .6), inset 0 1px 0 rgba(255, 255, 255, .12);
-}
-.drt-person b { display: block; font-size: 14.5px; font-weight: 500; line-height: 1.3; }
-.drt-person small { display: block; font-size: 12.5px; color: var(--t-leise); line-height: 1.4; }
-.drt-abschluss-knopf { display: grid; gap: 8px; justify-items: start; width: 100%; }
-.drt-abschluss .drt-knopf.gross, .drt-schritt-glas .drt-knopf.gross { width: 100%; }
-.drt-frage-zeile { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--t-linie); display: grid; gap: 4px; justify-items: start; }
-.drt-frage-zeile > p { margin: 0; font-size: 14.5px; color: var(--t-text); }
-.drt-kleingedruckt { margin: 26px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--t-leise); max-width: 82ch; white-space: pre-line; }
-@media (min-width: 900px) {
-  .drt-abschluss { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: center; gap: 36px; padding: 38px 42px; margin-top: 60px; border-radius: 26px; }
-  .drt-abschluss .drt-knopf.gross, .drt-schritt-glas .drt-knopf.gross { width: auto; }
-}
+@keyframes drt-kommt-vor { 0% { opacity: 0; transform: translate3d(0, 0, -420px); } 20% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes drt-geht-vor { 0% { opacity: 1; transform: none; } 50% { opacity: 0; } 100% { opacity: 0; transform: translate3d(0, 0, 360px); } }
+@keyframes drt-kommt-zurueck { 0% { opacity: 0; transform: translate3d(0, 0, 360px); } 20% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes drt-geht-zurueck { 0% { opacity: 1; transform: none; } 50% { opacity: 0; } 100% { opacity: 0; transform: translate3d(0, 0, -420px); } }
+@keyframes drt-durchgang { 0% { opacity: 0; transform: scale(.35); } 36% { opacity: .9; } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes drt-durchgang-zurueck { 0% { opacity: 0; transform: scale(1.6); } 40% { opacity: .66; } 100% { opacity: 0; transform: scale(.5); } }
+@keyframes drt-tuer { to { transform: scale(3.6); } }
+@keyframes drt-licht { 0% { opacity: 0; transform: scale(.05); animation-timing-function: cubic-bezier(.55, 0, .9, .5); } 16% { opacity: .85; } 46% { opacity: 1; transform: scale(5.8); animation-timing-function: cubic-bezier(.3, 0, .4, 1); } 100% { opacity: 0; transform: scale(5.8); } }
+@keyframes drt-durch { 0% { opacity: 0; transform: translate3d(0, 0, -240px); } 2%, 100% { opacity: 1; } }
+@keyframes drt-schicht { from { opacity: 0; transform: translate3d(0, 20px, 0); } }
+@keyframes drt-szene { from { transform: scale(1.07); } }
+@keyframes drt-leiste { from { opacity: 0; transform: translateY(100%); } }
+@keyframes drt-an { from { opacity: 0; } }
+@keyframes drt-aus { to { opacity: 0; } }
 
-/* Frage-Feld */
-.drt-frage { display: grid; gap: 10px; width: 100%; max-width: 560px; }
-.drt-feld { display: grid; gap: 6px; }
-.drt-feld > span { font-size: 12px; color: var(--t-leise); }
-.drt-feld textarea {
-  width: 100%; min-height: 112px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--t-linie2); background: #fff;
-  font: 400 16px/1.5 Inter, system-ui, sans-serif; color: var(--t-tinte); resize: vertical; outline: none; transition: border-color .15s, box-shadow .15s;
-}
-.drt-feld textarea:focus { border-color: var(--t-licht); box-shadow: 0 0 0 3px rgba(40, 141, 250, .16); }
-.drt-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
-.drt-fein { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--t-leise); }
-.drt-fein.hell { color: #9fb2cc; }
-.drt-fehler { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; color: #7f1d1d; background: rgba(185, 28, 28, .06); border: 1px solid rgba(185, 28, 28, .22); }
-.drt-bestaetigt { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 10px; align-items: start; width: 100%; max-width: 560px; padding: 14px 16px; border-radius: 14px; background: rgba(21, 128, 61, .06); border: 1px solid rgba(21, 128, 61, .22); animation: drtBlendeAn .5s ease both; }
-.drt-bestaetigt svg { width: 20px; height: 20px; margin-top: 1px; color: var(--t-gruen); }
-.drt-bestaetigt p { margin: 0; font-size: 14.5px; line-height: 1.5; color: #14532d; }
-.drt-bestaetigt .drt-link { grid-column: 2; justify-self: start; }
-.drt-bestaetigt.hell { background: rgba(255, 255, 255, .08); border-color: rgba(200, 222, 255, .26); }
-.drt-bestaetigt.hell p { color: #fff; }
-.drt-bestaetigt.hell svg { color: #86efac; }
-
-/* ── Letzter Raum: Ihr nächster Schritt (die Navy-Glasfläche dieser Ansicht) ── */
-.drt-schritt-glas {
-  position: relative; overflow: hidden; isolation: isolate; margin-top: 30px; padding: 24px 18px 22px; border-radius: 22px; color: #fff;
-  background: var(--t-navy-glas); box-shadow: 0 34px 80px -42px rgba(11, 18, 32, .8), inset 0 1px 0 rgba(255, 255, 255, .08);
-}
-.drt-wahl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.drt-wahl button {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 0 14px 0 8px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(200, 222, 255, .26); background: rgba(255, 255, 255, .04); color: #dbe6f5; font-size: 13.5px; text-align: left;
-  transition: background .2s, border-color .2s;
-}
-.drt-wahl button:hover { background: rgba(255, 255, 255, .09); }
-.drt-wahl button .bu { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; border: 1px solid rgba(200, 222, 255, .35); font: 400 14px/1 var(--t-serif); color: #fff; }
-.drt-wahl button em { font-style: normal; font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: #9cc8ff; font-weight: 500; }
-.drt-wahl button[aria-checked="true"] { background: rgba(255, 255, 255, .13); border-color: rgba(200, 222, 255, .62); color: #fff; }
-.drt-wahl button[aria-checked="true"] .bu { background: linear-gradient(180deg, var(--t-licht), var(--t-blau)); border-color: transparent; }
-.drt-schritt-titel { margin: 20px 0 0; font: 300 clamp(28px, 6.6vw, 48px)/1.08 var(--t-serif); color: #fff; letter-spacing: -.02em; text-wrap: balance; }
-.drt-schritt-claim { margin: 8px 0 0; font-size: 15.5px; line-height: 1.55; color: #c8d5e8; max-width: 58ch; }
-.drt-schritt-glas .drt-abschluss-knopf, .drt-schritt-glas .drt-bestaetigt { margin-top: 20px; }
-.drt-schritt-haupt { min-width: 0; }
-.drt-schritt-blick { display: none; }
-.drt-frage-karte { margin-top: 18px; padding: 20px 18px; border-radius: 20px; background: var(--t-glas); border: 1px solid rgba(255, 255, 255, .85); box-shadow: var(--t-schatten); }
-.drt-frage-karte h3 { margin: 0 0 12px; font: 400 21px/1.3 var(--t-serif); color: var(--t-tinte); }
-.drt-rueckblick { margin-top: 32px; }
-.drt-rueckblick ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--t-linie); }
-.drt-rueckblick li button {
-  width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) 20px; gap: 12px; align-items: center; padding: 14px 4px; border: 0;
-  border-bottom: 1px solid var(--t-linie); background: none; text-align: left; cursor: pointer; color: inherit; transition: background .2s;
-}
-.drt-rueckblick li button:hover { background: rgba(255, 255, 255, .6); }
-.drt-rueckblick .bu { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; font: 400 18px/1 var(--t-serif); color: #fff; background: linear-gradient(150deg, #1a3462, #12284a); }
-.drt-rueckblick b { display: block; font: 400 18px/1.3 var(--t-serif); color: var(--t-tinte); }
-.drt-rueckblick small { display: -webkit-box; margin-top: 2px; font-size: 13px; color: var(--t-leise); line-height: 1.45; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.drt-rueckblick .drt-pfeil { color: var(--t-blau); }
-.drt-rueckblick-wege { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.drt-kontakt { margin: 28px 0 0; font-size: 14px; color: var(--t-text); }
-.drt-abmelden { margin: 2px 0 0; }
-@media (min-width: 900px) {
-  .drt-schritt-glas { margin-top: 44px; padding: 40px 44px 38px; border-radius: 28px; }
-  .drt-frage-karte { margin-top: 22px; padding: 30px 34px; border-radius: 24px; display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.5fr); gap: 0 40px; align-items: start; }
-  .drt-frage-karte h3 { margin: 6px 0 0; font-size: 24px; }
-  .drt-frage-karte .drt-frage, .drt-frage-karte .drt-bestaetigt { max-width: none; }
-  .drt-rueckblick { margin-top: 48px; }
-}
-@media (min-width: 1000px) {
-  .drt-schritt-glas.mit-blick { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .62fr); column-gap: 56px; align-items: end; }
-  .drt-schritt-blick { display: grid; margin: 0 0 4px; border-top: 1px solid rgba(200, 222, 255, .16); }
-  .drt-schritt-blick > div { display: grid; gap: 4px; padding: 16px 0 15px; border-bottom: 1px solid rgba(200, 222, 255, .16); }
-  .drt-schritt-blick dt { font-size: 12.5px; color: #9fb2cc; }
-  .drt-schritt-blick dd { margin: 0; font: 200 34px/1.1 Inter, system-ui, sans-serif; letter-spacing: -.02em; color: #fff; font-variant-numeric: tabular-nums; }
-}
-.drt-impressum { margin: 44px 0 0; padding-top: 16px; border-top: 1px solid rgba(12, 26, 46, .06); font-size: 11.5px; line-height: 1.6; color: var(--t-leise); }
-.drt-impressum a { color: var(--t-leise); }
-
-/* ── Steuerung unten ── */
-.drt-steuer {
-  position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(250, 252, 255, .92); border-top: 1px solid rgba(12, 26, 46, .07);
-}
-.drt-zurueck, .drt-weiter { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; border-radius: 999px; cursor: pointer; font-size: 14.5px; font-weight: 400; white-space: nowrap; transition: transform .2s var(--t-ease), box-shadow .2s, opacity .2s, background .2s; }
-.drt-zurueck { padding: 0 16px 0 10px; border: 1px solid var(--t-linie2); background: rgba(255, 255, 255, .88); color: var(--t-tinte); }
-.drt-zurueck:hover:not(:disabled) { background: #fff; }
-.drt-zurueck:disabled { opacity: .35; cursor: default; }
-.drt-weiter { padding: 0 14px 0 22px; border: 0; color: #fff; background: linear-gradient(180deg, var(--t-licht), var(--t-blau)); box-shadow: 0 12px 26px -12px rgba(29, 78, 216, .6), inset 0 1px 0 rgba(255, 255, 255, .25); }
-.drt-weiter:hover:not(:disabled) { transform: translateY(-1px); }
-.drt-weiter:disabled { opacity: .5; cursor: default; }
-.drt-weiter.still { background: rgba(255, 255, 255, .88); color: var(--t-blau); border: 1px solid rgba(29, 78, 216, .24); box-shadow: none; padding: 0 14px 0 18px; }
-.drt-weiter.still:hover:not(:disabled) { background: #fff; border-color: rgba(29, 78, 216, .42); }
-.drt-weiter-ziel { display: none; }
-.drt-tasten { display: none; gap: 6px; }
-.drt-tasten kbd { display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--t-linie2); background: #fff; font: 400 12px Inter, system-ui, sans-serif; color: var(--t-leise); box-shadow: 0 1px 0 rgba(12, 26, 46, .06); }
-@media (min-width: 900px) { .drt-steuer { padding: 14px 32px; } .drt-weiter-ziel { display: inline; opacity: .82; } .drt-tasten { display: inline-flex; } }
-
-/* ── Leinwand (PDF und Bilder im Raum) ── */
-.drt-leinwand { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 12px; background: rgba(8, 15, 30, .58); animation: drtBlendeAn .25s ease both; }
-.drt-leinwand-blatt { width: min(1100px, 100%); height: min(92vh, 100%); display: grid; grid-template-rows: auto minmax(0, 1fr); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 40px 120px -40px rgba(0, 0, 0, .6); animation: drtLeinwand .45s var(--t-ease) both; }
-@keyframes drtLeinwand { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.98); } to { opacity: 1; transform: none; } }
-.drt-leinwand-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px 8px 18px; border-bottom: 1px solid var(--t-linie); }
-.drt-leinwand-titel { min-width: 0; display: grid; }
-.drt-leinwand-titel b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.drt-leinwand-titel small { font-size: 11.5px; color: var(--t-leise); }
-.drt-leinwand-wege { display: flex; align-items: center; gap: 14px; flex: none; font-size: 13px; }
-.drt-leinwand-wege button { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--t-linie2); background: #fff; cursor: pointer; color: var(--t-tinte); }
-.drt-leinwand-wege svg { width: 18px; height: 18px; }
-.drt-leinwand-flaeche { min-height: 0; background: #eef2f8; }
-.drt-leinwand-flaeche iframe { display: block; width: 100%; height: 100%; border: 0; }
-.drt-leinwand-flaeche img { display: block; width: 100%; height: 100%; object-fit: contain; }
-@media (min-width: 900px) { .drt-leinwand { padding: 28px; backdrop-filter: blur(6px); } }
-
-/* ── Laden, Hilfsklassen ── */
-.drt-laedt { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; font-size: 13.5px; color: var(--t-leise); }
-.drt-laedt-linie { width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--t-licht), transparent); background-size: 200% 100%; animation: drtLaedt 1.2s linear infinite; }
-@keyframes drtLaedt { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@keyframes drtBlendeAn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes drtBlendeAus { from { opacity: 1; } to { opacity: 0; } }
-.drt-unsichtbar { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-/* ── Ruhig: nur Überblendung, nichts gleitet, nichts zählt ── */
-.drt.ruhig .drt-station.kommt-vor, .drt.ruhig .drt-station.kommt-zurueck { animation: drtBlendeAn .36s ease both; }
-.drt.ruhig .drt-station.geht-vor, .drt.ruhig .drt-station.geht-zurueck { animation: drtBlendeAus .3s ease both; }
-.drt.ruhig .drt-schicht, .drt.ruhig .drt-auftakt-licht, .drt.ruhig .drt-flucht-licht, .drt.ruhig .drt-portal path, .drt.ruhig .drt-portal text, .drt.ruhig .drt-laedt-linie { animation: none; }
-.drt.ruhig .drt-portal path { stroke-dashoffset: 0; }
-.drt.ruhig .drt-portal text { opacity: 1; }
-.drt.ruhig .drt-auftakt-licht { display: none; }
-.drt.ruhig .drt-gleit, .drt.ruhig .drt-kachel { opacity: 1; transform: none; transition: none; }
-.drt.ruhig .drt-kurve .linie { stroke-dasharray: none; stroke-dashoffset: 0; transition: none; }
-.drt.ruhig .drt-kurve .flaeche, .drt.ruhig .drt-kurve .ende { opacity: 1; transition: none; }
-.drt.ruhig .drt-linien svg { transform: none; transition: none; }
-.drt.ruhig .drt-flucht-fahrt, .drt.ruhig .drt-durchgang { animation: none; }
-.drt.ruhig .drt-durchgang { display: none; }
+/* ── 9 Wer wenig Bewegung möchte: nur Überblendung, nichts gleitet, nichts zählt ── */
 @media (prefers-reduced-motion: reduce) {
-  .drt .drt-station.kommt-vor, .drt .drt-station.kommt-zurueck { animation: drtBlendeAn .36s ease both; }
-  .drt .drt-station.geht-vor, .drt .drt-station.geht-zurueck { animation: drtBlendeAus .3s ease both; }
-  .drt .drt-schicht, .drt .drt-auftakt-licht, .drt .drt-flucht-licht, .drt .drt-portal path, .drt .drt-portal text, .drt .drt-leinwand, .drt .drt-leinwand-blatt { animation: none; }
-  .drt .drt-portal path { stroke-dashoffset: 0; }
-  .drt .drt-portal text { opacity: 1; }
-  .drt .drt-gleit, .drt .drt-kachel { opacity: 1; transform: none; transition: none; }
-  .drt .drt-kurve .linie { stroke-dasharray: none; stroke-dashoffset: 0; transition: none; }
-  .drt .drt-kurve .flaeche, .drt .drt-kurve .ende { opacity: 1; transition: none; }
-  .drt .drt-flucht-fahrt { animation: none; }
-  .drt .drt-durchgang { display: none; }
+  #eingang#eingang :where(.drt-station.kommt-vor, .drt-station.kommt-zurueck) { animation: drt-an .36s ease both; }
+  #eingang#eingang :where(.drt-station.geht-vor, .drt-station.geht-zurueck, .drt-station.auftakt.geht-vor) { animation: drt-aus .3s ease both; }
+  #eingang#eingang :where(.drt-schicht, .drt-szene img, .drt-steuer, .drt-leinwand, .drt-papier, .drt-station.auftakt.geht-vor .ein-bild, .drt-station.auftakt.geht-vor .ein-blatt) { animation: none; }
+  #eingang#eingang :where(.drt-gleit) { opacity: 1; transform: none; }
+  #eingang#eingang :where(.drt-kurve .linie) { stroke-dashoffset: 0; }
+  #eingang#eingang :where(.drt-kurve .flaeche, .drt-kurve .ende) { opacity: 1; }
+  #eingang#eingang :where(.drt-szene img) { translate: none; }
+  #eingang#eingang :where(.drt-durchgang) { display: none; }
 }
-
-/* ── Einstieg in die Tour aus der Ordneransicht (/datenraum/raum, Seite datenraum-zugang.tsx) — hell, denn dort
-      ist der Kopf schon die eine Navy-Glasfläche ── */
-.drt-einstieg {
-  margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px 18px; border-radius: 16px;
-  background: linear-gradient(160deg, rgba(40, 141, 250, .09), rgba(29, 78, 216, .03)); border: 1px solid rgba(40, 141, 250, .24);
-}
-.drt-einstieg p { margin: 0; font-size: 14.5px; color: #0c1a2e; font-weight: 400; }
-.drt-einstieg small { display: block; margin-top: 2px; font-size: 12.5px; color: #6b7587; font-weight: 300; }

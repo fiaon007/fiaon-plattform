@@ -390,7 +390,7 @@ async function gebremst(anschluss: string): Promise<boolean> {
 }
 
 export const DR_TEXTE = {
-  codeFalsch: "Dieser Einladungscode stimmt nicht. Bitte prüfen Sie ihn — am besten kopieren statt abtippen.",
+  codeFalsch: "Dieser Einladungscode stimmt nicht. Bitte prüfen Sie ihn, am besten kopieren statt abtippen.",
   gebremst: `Zu viele Versuche. Bitte versuchen Sie es in ${DR_BREMSE.jeAnschlussMinuten} Minuten erneut.`,
   gesperrt: `Ihr Zugang ist derzeit nicht freigeschaltet. Bitte wenden Sie sich an ${NDA_FIAON.kontaktName} (${NDA_FIAON.kontaktEmail}).`,
   anmelden: "Bitte melden Sie sich mit Ihrem Einladungscode erneut an.",
@@ -653,7 +653,7 @@ async function emailCodeSenden(g: GastZeile, email: string, ctx: DrKontext, send
   }).catch((e: unknown) => ({ ok: false, messageId: null, grund: e instanceof Error ? e.message : String(e) }));
   await drProtokoll({ raumId: g.raumId, gastId: g.id, art: "email_code", detail: r.ok ? `an ${email}` : `nicht gesendet: ${String(r.grund ?? "").slice(0, 200)}` }, ctx);
   if (!r.ok) return nein(503, `Die Bestätigung per E-Mail ist gerade nicht möglich. Bitte nutzen Sie die E-Mail-Adresse aus Ihrer Einladung oder schreiben Sie an ${NDA_FIAON.kontaktEmail}.`, { code: "EMAIL_CODE_AUS", fehler: { email: "Bitte die Adresse aus Ihrer Einladung nutzen." } });
-  return nein(409, `Wir haben Ihnen einen sechsstelligen Code an ${email} geschickt. Bitte tragen Sie ihn unten ein — er gilt ${EMAIL_CODE.minuten} Minuten.`, { code: "EMAIL_CODE" });
+  return nein(409, `Wir haben Ihnen einen sechsstelligen Code an ${email} geschickt. Bitte tragen Sie ihn unten ein. Er gilt ${EMAIL_CODE.minuten} Minuten.`, { code: "EMAIL_CODE" });
 }
 export async function drAngabenSpeichern(g: GastZeile, roh: unknown, ctx: DrKontext, opt: { sender?: DrSender } = {}):
   Promise<Erg<{ gast: Record<string, unknown>; nda: { bloecke: DrNdaBlock[]; hash: string; fassung: string } | null; hinweis?: string }>> {
@@ -708,10 +708,10 @@ export async function drAngabenSpeichern(g: GastZeile, roh: unknown, ctx: DrKont
 export const DR_UNTERZEICHNEN_TEXTE = {
   geaendert: "Die Vereinbarung wurde in der Zwischenzeit ergänzt. Bitte lesen Sie die aktuelle Fassung noch einmal.",
   gelesen: "Bitte bestätigen Sie, dass Sie die Vereinbarung gelesen haben und einverstanden sind.",
-  zeichnung: "Bitte unterschreiben Sie im Feld — mit dem Finger oder der Maus.",
+  zeichnung: "Bitte unterschreiben Sie im Feld, mit dem Finger oder der Maus.",
   name: (soll: string) => `Bitte tragen Sie Ihren vollen Namen genau so ein: ${soll}.`,
   roboter: "Diese Unterschrift können wir nicht entgegennehmen. Bitte öffnen Sie den Datenraum in Ihrem Browser und unterzeichnen Sie dort.",
-  technik: "Ihre Unterschrift ließ sich gerade nicht speichern. Bitte versuchen Sie es in einer Minute noch einmal — es wurde nichts gespeichert.",
+  technik: "Ihre Unterschrift ließ sich gerade nicht speichern. Bitte versuchen Sie es in einer Minute noch einmal. Es wurde nichts gespeichert.",
   gebremst: "Zu viele Versuche. Bitte warten Sie zehn Minuten und versuchen Sie es dann noch einmal.",
 } as const;
 

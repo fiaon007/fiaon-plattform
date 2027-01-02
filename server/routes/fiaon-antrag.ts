@@ -4864,7 +4864,7 @@ router.get("/document/:ref/:type", async (req, res) => {
     if (!art || !dokumentTokenPruefen(ref, art, token)) {
       return res.status(403).json({
         ok: false,
-        error: "Dieser Link ist abgelaufen oder ungültig. Öffne die Unterlagen bitte erneut aus deinem Konto.",
+        error: "Dieser Link ist abgelaufen oder ungültig. Bitte öffnen Sie die Unterlagen erneut aus Ihrem Konto.",
       });
     }
 

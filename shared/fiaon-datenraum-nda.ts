@@ -401,7 +401,7 @@ export function drGastAngabenPruefen(roh: unknown): { ok: true; wert: DrGastAnga
   if (w.land.length < 2 || !BUCHSTABE.test(w.land)) f.land = "Bitte das Land angeben.";
   else if (!ORT.test(w.land)) f.land = ZEICHEN_SATZ;
   if (!w.email) f.email = "Bitte eine gültige E-Mail-Adresse angeben.";
-  if (telRoh && (w.telefon.match(/\d/g)?.length ?? 0) < 7) f.telefon = "Bitte eine gültige Telefonnummer angeben — oder das Feld leer lassen.";
+  if (telRoh && (w.telefon.match(/\d/g)?.length ?? 0) < 7) f.telefon = "Bitte eine gültige Telefonnummer angeben oder das Feld leer lassen.";
   if (r.firma != null && zeile(r.firma, 400).length > 160) f.firma = "Bitte höchstens 160 Zeichen.";
   else if (w.firma && (FREMD.test(w.firma) || !BUCHSTABE.test(w.firma))) f.firma = ZEICHEN_SATZ;
   else if (w.firma && VERTRAGSWORT.test(w.firma)) f.firma = "Bitte nur den Namen der Firma mit Rechtsform.";

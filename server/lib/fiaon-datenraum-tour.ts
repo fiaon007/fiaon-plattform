@@ -86,10 +86,10 @@ export async function drBuehneSpeichern(projektId: number, roh: unknown, wer: st
 // ANFRAGEN AUS DEM RAUM — Vertragsentwurf anfordern, Frage stellen
 // ═══════════════════════════════════════════════════════════════════════════
 export const DR_ANFRAGE_TEXTE = {
-  vertrag: (titel: string) => `Danke. Ihre Anforderung zu ${titel} ist bei uns — ${NDA_FIAON.kontaktName} meldet sich persönlich bei Ihnen.`,
-  schon: (titel: string) => `Ihre Anforderung zu ${titel} liegt uns bereits vor — ${NDA_FIAON.kontaktName} meldet sich persönlich bei Ihnen.`,
+  vertrag: (titel: string) => `Danke. Ihre Anforderung zu ${titel} ist bei uns. ${NDA_FIAON.kontaktName} meldet sich persönlich bei Ihnen.`,
+  schon: (titel: string) => `Ihre Anforderung zu ${titel} liegt uns bereits vor. ${NDA_FIAON.kontaktName} meldet sich persönlich bei Ihnen.`,
   frage: `Danke für Ihre Frage. ${NDA_FIAON.kontaktName} antwortet Ihnen persönlich per E-Mail.`,
-  gebremst: `Sie haben uns eben schon mehrere Nachrichten geschickt. Bitte versuchen Sie es etwas später noch einmal — oder schreiben Sie direkt an ${NDA_FIAON.kontaktEmail}.`,
+  gebremst: `Sie haben uns eben schon mehrere Nachrichten geschickt. Bitte versuchen Sie es etwas später noch einmal, oder schreiben Sie direkt an ${NDA_FIAON.kontaktEmail}.`,
 } as const;
 
 function chefLink(partnerFirmaId: number | null): string {

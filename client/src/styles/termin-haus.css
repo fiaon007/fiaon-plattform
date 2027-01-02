@@ -5,7 +5,7 @@
    Die Farben kommen aus der Umgebung: auf den Privat-Seiten aus privat-haus.css (--p-…), sonst die hellen Werte hier.
    ═══════════════════════════════════════════════════════════════════════════ */
 .tm, .tm-frei {
-  --t-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --t-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --t-tinte: var(--p-tinte, #0c1a2e); --t-text: var(--p-text, #3b4658); --t-leise: var(--p-leise, #5b6576);
   --t-linie: var(--p-linie, rgb(18 40 74 / .14)); --t-linie-fest: var(--p-linie-fest, rgb(18 40 74 / .3)); --t-akzent: var(--p-akzent, #1d4ed8);
   --t-aus: cubic-bezier(.22, 1, .36, 1);

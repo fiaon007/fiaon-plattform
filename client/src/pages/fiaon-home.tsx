@@ -23,7 +23,8 @@ import { paket as paketVon } from "@shared/fiaon-pakete";
 // Kontoauszügen) — FIAON fordert bei keiner Auskunftei an. Preise aus der einen Quelle; 74 € ist der
 // Kundenpreis mit laufendem Paket, nie der Einzelpreis.
 import { AUSKUNFT_PREISE_CENTS, euroText } from "@shared/fiaon-auskunft";
-import { VERKAUF_TEXTE, VERKAUF_PREISE, verkaufEur, verkaufPfad } from "@shared/fiaon-global-verkauf";
+import { VERKAUF_PREISE, verkaufEur } from "@shared/fiaon-global-verkauf-preise";
+import { VERKAUF_KARTEN, verkaufPfad } from "@shared/fiaon-global-verkauf-karte";
 import { globalGespraechPfad, globalSeitePfad } from "@shared/fiaon-global-wege";
 
 const preisText = (key: string) => ((paketVon(key)?.preisCents ?? 0) / 100).toFixed(2).replace(".", ",");
@@ -70,11 +71,11 @@ function Pakete({ tab, setTab }: { tab: "privat" | "business"; setTab: (t: "priv
           <Auf key="business-ein-produkt">
             <div className="dk-preis" style={{ height: "100%" }}>
               <p className="name">FIAON Global</p>
-              <p className="sub">{VERKAUF_TEXTE.de.produkt.kurz}</p>
+              <p className="sub">{VERKAUF_KARTEN.de.kurz}</p>
               <p className="betrag dk-verlauf zahl">{verkaufEur(VERKAUF_PREISE.gruendungCents)}<small> mit Vertragsschluss</small></p>
-              <p className="ziel">{VERKAUF_TEXTE.de.karte.zeile}</p>
-              <ul className="dk-liste">{[...VERKAUF_TEXTE.de.karte.punkte, VERKAUF_TEXTE.de.karte.fein].map((f) => <li key={f}>{f}</li>)}</ul>
-              <a href={verkaufPfad("de")} className="dk-knopf still">{VERKAUF_TEXTE.de.karte.knopf}</a>
+              <p className="ziel">{VERKAUF_KARTEN.de.karte.zeile}</p>
+              <ul className="dk-liste">{[...VERKAUF_KARTEN.de.karte.punkte, VERKAUF_KARTEN.de.karte.fein].map((f) => <li key={f}>{f}</li>)}</ul>
+              <a href={verkaufPfad("de")} className="dk-knopf still">{VERKAUF_KARTEN.de.karte.knopf}</a>
             </div>
           </Auf>
         )}

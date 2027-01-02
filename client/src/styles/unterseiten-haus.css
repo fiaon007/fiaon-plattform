@@ -17,7 +17,7 @@
 
 /* ── 1 Werte ──────────────────────────────────────────────────────────────── */
 #blatt#blatt {
-  --h-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --h-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --g-schrift: var(--h-schrift); --ap: var(--h-schrift); --sans: var(--h-schrift); --serif: var(--h-schrift); --ue-schrift: var(--h-schrift);
 
   /* Acht Größen. Telefon: 64 · 37 · 28 · 22 · 18 · 16 · 15 · 13 */

@@ -9,7 +9,7 @@ html.pri-dokument, html.pri-dokument body, html.pri-dokument #root { height: aut
 html.pri-dokument #root { overflow-x: clip; }
 html.pri-dokument { scroll-padding-top: 84px; }
 
-.pri-kopf, .pri-menue, .pri-wahl, .pri-sprung, .pri-fuss { --pri-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --pri-aus: cubic-bezier(.22, 1, .36, 1); font-family: var(--pri-schrift); -webkit-font-smoothing: antialiased; }
+.pri-kopf, .pri-menue, .pri-wahl, .pri-sprung, .pri-fuss { --pri-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --pri-aus: cubic-bezier(.22, 1, .36, 1); font-family: var(--pri-schrift); -webkit-font-smoothing: antialiased; }
 .pri-kopf *, .pri-menue *, .pri-wahl * { box-sizing: border-box; }
 
 .pri-sprung { position: absolute; left: 10px; top: 10px; z-index: 200; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; background: #0c1a2e; color: #fff; font: 500 15px/1 var(--pri-schrift); text-decoration: none; }
@@ -153,7 +153,7 @@ html:has(.ew-karte) .pri-fuss { padding-bottom: calc(var(--ew-h, 240px) + 40px +
 @media (forced-colors: active) { .pri-kopf::before { opacity: 1; background: Canvas; } .pri-knopf { border: 1px solid ButtonText; } }
 
 /* ── Wir stellen ein: eine kleine Karte, unten rechts ─────────────────────── */
-.pri-karriere { position: fixed; z-index: 35; right: 20px; bottom: 20px; width: 340px; padding: 20px 22px 18px; border-radius: 16px; background: #fff; color: #3b4658; box-shadow: 0 2px 4px rgb(11 28 54 / .12), 0 32px 64px -24px rgb(11 28 54 / .5); font-family: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; animation: pri-kommt .28s cubic-bezier(.22, 1, .36, 1) both; }
+.pri-karriere { position: fixed; z-index: 35; right: 20px; bottom: 20px; width: 340px; padding: 20px 22px 18px; border-radius: 16px; background: #fff; color: #3b4658; box-shadow: 0 2px 4px rgb(11 28 54 / .12), 0 32px 64px -24px rgb(11 28 54 / .5); font-family: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; animation: pri-kommt .28s cubic-bezier(.22, 1, .36, 1) both; }
 .pri-karriere p { margin: 0; }
 .pri-karriere .marke { font-size: .8125rem; line-height: 1.4; font-weight: 500; color: #5b6576; }
 .pri-karriere .titel { margin-top: 6px; padding-right: 20px; font-size: 1.125rem; line-height: 1.35; font-weight: 400; letter-spacing: -.004em; color: #0c1a2e; text-wrap: balance; }

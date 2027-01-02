@@ -38,7 +38,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { nachSatzzeichen } from "@shared/fiaon-saetze-teilen";
 import { Suspense, lazy, memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { Dunkel, Fragen } from "@/components/site/DunkleBuehne";
+import { GlobalHuelle as Dunkel, Fragen } from "@/components/site/Grundbau";
 import GlobalGespraech from "@/components/site/GlobalGespraech";
 import { useWoerter, useSprache } from "@/i18n/sprache";
 import { GLOBAL_WOERTER, GLOBAL_BUEHNE_WOERTER, GLOBAL_START_WOERTER } from "@/i18n/global";

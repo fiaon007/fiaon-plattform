@@ -27,7 +27,7 @@ import { FIAON_FIRMA } from "@shared/fiaon-firma";
 import { HotlineNummern } from "@/components/site/HotlineNummern";
 import { SozialeLinks } from "@/components/site/SozialeLinks";
 import { globalStartPfad } from "@shared/fiaon-global-wege";
-import { schwesterPfad } from "@shared/fiaon-seo-seiten";
+import { schwesterPfad } from "@shared/fiaon-seo-browser/schwester";
 import { mitBereich } from "@/lib/bereich";
 import { istBusinessPfad, PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { GlobalMarke, globalOeffentlich } from "@/components/site/GlobalNav";

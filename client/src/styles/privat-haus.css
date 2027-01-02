@@ -20,7 +20,7 @@
 html:has(#privatwelt), html:has(#privatwelt) body, html:has(#privatwelt) #root { background: #0a1830; }
 html:has(#privatwelt) { scrollbar-color: #3a5078 #0a1830; }
 #privatwelt#privatwelt {
-  --h-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --h-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   /* Acht Größen. Telefon: 48 · 37 · 28 · 22 · 18 · 16 · 15 · 13 */
   --h-zahl: 3rem;
   --h-1: min(2.3125rem, .225rem + 8.57vw);

@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import App from "./App";
+import App, { seiteVorladen } from "./App";
 import { bleibtStehen } from "@/components/site/global/schmuck-laden";
 import "./index.css";
 
@@ -119,4 +119,7 @@ function stilblattBereit(): Promise<void> {
   }))).then(() => undefined);
 }
 
-stilblattBereit().then(() => createRoot(document.getElementById("root")!).render(<App />));
+// 01.01.2027 (E-699): Auch die Seite selbst ist da, bevor React zeichnet. Sonst zeigt es erst den Platzhalter und hält sie eine halbe Sekunde
+// zurück (lib/nachladen.tsx). Dauert es länger als vier Sekunden oder scheitert es, startet die App wie vorher.
+const seiteBereit = Promise.race([seiteVorladen(window.location.pathname).catch(() => undefined), new Promise<void>((weiter) => { window.setTimeout(weiter, 4000); })]);
+Promise.all([stilblattBereit(), seiteBereit]).then(() => createRoot(document.getElementById("root")!).render(<App />));

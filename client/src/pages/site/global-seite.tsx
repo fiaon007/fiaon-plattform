@@ -70,7 +70,7 @@
 //   · Bewegt werden Überschriften und Flächen mit dem Bildlauf, nie der Lesetext — beim schnellen Scrollen bleibt nichts leer.
 // ═══════════════════════════════════════════════════════════════════════════
 import { Fragment, Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Dunkel, Auf, Fragen } from "@/components/site/DunkleBuehne";
+import { GlobalHuelle as Dunkel, Auf, Fragen } from "@/components/site/Grundbau";
 import GlobalSchlagzeilen from "@/components/site/GlobalSchlagzeilen";
 import { useEinmalSichtbar } from "@/components/site/global/bewegung";
 import { ankerAnsteuern } from "@/components/site/global/anker";
@@ -94,7 +94,6 @@ import SeitenWeg from "@/components/site/global-seite/SeitenWeg";
 import GespraechKarte from "@/components/site/global-seite/GespraechKarte";
 import TeamLeiste from "@/components/site/global-seite/TeamLeiste";
 import { OrteKarte } from "@/components/site/global-seite/SeitenBausteine";
-import NotFound from "@/pages/not-found";
 import { GLOBAL_WOERTER } from "@/i18n/global";
 import { GLOBAL_SEITE_WOERTER } from "@/i18n/global-seite";
 import {
@@ -114,14 +113,14 @@ import {
 import { markdownZuHtml } from "@shared/fiaon-markdown";
 import { begriffStand, begriffeVerlinken, type Textteil } from "@shared/fiaon-global-begriffe";
 import { werbeEreignis } from "@/lib/werbung";
-import { VerkaufKarte } from "@/components/site/global/VerkaufProdukt";
+import { VerkaufKarte } from "@/components/site/global/VerkaufKarte";
 // Geschützte Umbrüche (E-542 Nachtrag 1): Ein Betrag bleibt bei seiner Einheit („2.799 €“, „100 $“, „1 Mio. US-Dollar“), „US-LLC“ ab Tablet-Breite zusammen.
 import { sauber as W } from "@/components/site/global/VerkaufSatz";
 import { ohneBindestrichBruch } from "@/components/site/global/Wortbruch";
 import { ersterSatz, feinstrichIn } from "@/lib/feinstrich";
 import { zellenLink, zellenText } from "@shared/fiaon-zellen-link";
-import VerkaufKonfigurator from "@/components/site/global/VerkaufKonfigurator";
-import { verkaufPfad } from "@shared/fiaon-global-verkauf";
+import { verkaufPfad } from "@shared/fiaon-global-verkauf-karte";
+import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
 import "@/styles/global-tokens.css";
 import "@/styles/global.css";
 import "@/styles/global-seiten.css";
@@ -133,6 +132,9 @@ import "@/styles/unterseiten-haus.css";
 
 // E-629: Die zwölf Rechner laden erst auf einer Seite, die einen zeigt.
 const Werkzeug = lazy(() => import("@/components/site/global-seite/Werkzeug"));
+// E-699 (01.01.2027): ebenso der Honorarrechner und die Nicht-gefunden-Seite. Beide hingen fest an jeder Unterseite (rund 50 KB gepackt).
+const VerkaufKonfigurator = lazy(() => import("@/components/site/global/VerkaufKonfigurator"));
+const NotFound = lazy(() => import("@/pages/not-found"));
 
 // E-530 (25.11.2026): Der Pfeil steht in einer eigenen kleinen Datei — die Anzeigen-Landingpage holt ihn von dort, ohne diesen
 // Chunk (Register + Werkzeuge) zu laden. Hier bleibt er für die Seite selbst und als Weitergabe für ältere Importe.
@@ -936,7 +938,7 @@ function Baustein({ b, seite, sp, land, begriffe, onGespraech, randUnten = false
       return (
         <Abschnitt id={b.id} className={breit}>
           <Kopf h2={b.h2} lead={b.lead} />
-          <VerkaufKonfigurator sprache={sp} eigeneSeite />
+          <Fehlergrenze ersatz={<a className="fg-knopf" href={verkaufPfad(sp)}>{handlung("angebot", sp)}<Pfeil /></a>}><Suspense fallback={<div style={{ minHeight: 720 }} aria-busy="true" />}><VerkaufKonfigurator sprache={sp} eigeneSeite /></Suspense></Fehlergrenze>
         </Abschnitt>
       );
     case "verzeichnis":

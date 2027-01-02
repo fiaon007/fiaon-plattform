@@ -69,18 +69,12 @@
     <meta name="msapplication-TileColor" content="#0a1628" />
     <meta name="msapplication-TileImage" content="/mstile-150x150.png?v=3" />
     
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- 19.09.2026: Newsreader (Serife von FIAON Global) im selben Abruf wie Inter — vorher per @import
-         in zwei Stilblättern mit unterschiedlichen Schnitten. Die Schriftdateien lädt der Browser nur,
-         wo die Serife wirklich vorkommt. -->
-    <!-- 24.09.2026: Das Schrift-Stilblatt sperrt das erste Bild nicht mehr (media="print" bis geladen).
-         Vorher wartete der Browser auf fonts.googleapis.com, bevor er irgendetwas zeichnete. -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet" /></noscript>
-    
+    <!-- Schrift: „FIAON Inter“ trägt fast jede Seite, darum kommt sie gleich mit (01.01.2027). Alle Schriften liefern wir selbst
+         aus (client/src/styles/schriften.css); vorher hielt ein Abruf bei Google den Start auf. Vite setzt den Namen mit Prüfsumme ein.
+         Die zweite Zeile gilt für /start und die Leistungsseiten (Inter): Der Server lässt je Seite genau eine stehen (schriftVorladen). -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/inter-var-latin.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/inter-latin.woff2" />
+
     <!-- Strukturierte Daten (Organization, WebSite, Breadcrumb, FAQ …) setzt der
          Server je Seite ein: server/lib/fiaon-seiten-seo.ts (E-079). -->
     
@@ -104,13 +98,19 @@
          (.vorab-hell). Nichts wird versteckt (kein display:none — das wäre Cloaking); React
          ersetzt den Block beim Start, danach greift keine dieser Regeln mehr. -->
     <style>
+      /* Die Schrift der Website und ihr Ersatz (wie in client/src/styles/schriften.css), damit schon der Vorab-Text richtig umbricht und nichts springt. */
+      @font-face{font-family:"FIAON Inter";src:url("/src/assets/fonts/inter-var-latin.woff2") format("woff2");font-weight:200 500;font-style:normal;font-display:swap}
+      @font-face{font-family:"FIAON Ersatz";src:local("ArialMT"),local("Arial");font-weight:250;size-adjust:93.3%;ascent-override:103.8%;descent-override:25.8%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2030,U+2039-203A,U+20AC,U+2122,U+2190-2193,U+2212}
+      @font-face{font-family:"FIAON Ersatz";src:local("ArialMT"),local("Arial");font-weight:350 900;size-adjust:105.9%;ascent-override:91.5%;descent-override:22.8%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2030,U+2039-203A,U+20AC,U+2122,U+2190-2193,U+2212}
+      @font-face{font-family:"FIAON Ersatz Android";src:local("Roboto-Regular"),local("Roboto");font-weight:250;size-adjust:94.3%;ascent-override:102.7%;descent-override:25.6%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2030,U+2039-203A,U+20AC,U+2122,U+2190-2193,U+2212}
+      @font-face{font-family:"FIAON Ersatz Android";src:local("Roboto-Regular"),local("Roboto");font-weight:350 900;size-adjust:107.0%;ascent-override:90.5%;descent-override:22.5%;line-gap-override:0%;unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2030,U+2039-203A,U+20AC,U+2122,U+2190-2193,U+2212}
       html:has(>body>#root>.vorab),#root:has(>.vorab){background:#0a1628}
       html:has(>body>#root>.vorab-hell),#root:has(>.vorab-hell){background:#fff}
       html:has(>body>#root>.vorab),html:has(>body>#root>.vorab) body,#root:has(>.vorab){height:auto}
       .vorab{--v-tinte:#fff;--v-text:#9ca3af;--v-leise:#6b7280;--v-link:#bfdbfe;--v-linie:rgba(255,255,255,.08);--v-akzent:#60a5fa;
         box-sizing:border-box;min-height:100vh;padding:0 24px 56px;overflow-x:hidden;
         background:linear-gradient(135deg,#0a1628 0%,#121a33 50%,#0b0f24 100%) #0a1628;color:var(--v-text);
-        font:300 16px/1.75 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:normal;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+        font:400 16px/1.75 "FIAON Inter","FIAON Ersatz","FIAON Ersatz Android",Arial,sans-serif;letter-spacing:normal;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
       .vorab-hell{--v-tinte:#0c1a2e;--v-text:#3b4658;--v-leise:#6b7587;--v-link:#12284a;--v-linie:#e3e7ee;--v-akzent:#1d4ed8;background:#fff}
       .vorab::before{content:"";position:fixed;z-index:1;top:0;left:0;width:40%;height:2px;pointer-events:none;
         background:linear-gradient(90deg,transparent,var(--v-akzent),#93c5fd,transparent);transform:translateX(-100%);animation:vorabLauf 1.15s ease-in-out infinite}
@@ -154,7 +154,7 @@
       .vorab footer ul{margin:0;padding:0;list-style:none}
       .vorab footer li{margin:0 0 7px}
       .vorab footer p{grid-column:1/-1;margin:8px 0 0;font-size:12px;color:var(--v-leise)}
-      .vorab-hell main h1,.vorab-hell main h2{font-family:Newsreader,"Iowan Old Style",Georgia,serif;font-weight:300;letter-spacing:-.012em}
+      .vorab-hell main h1,.vorab-hell main h2{font-weight:250;letter-spacing:-.022em}
       .vorab-hell header strong{font-size:19px;letter-spacing:-.01em}
     </style>
     <!-- ── DIE STARTBÜHNE (E-287, 05.10.2026, Justin: „die ersten Sekunden so komisch … das soll nie passieren“) ──

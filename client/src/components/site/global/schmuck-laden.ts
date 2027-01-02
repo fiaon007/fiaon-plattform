@@ -28,6 +28,16 @@ export function schmuckLaden<T>(teil: string, abruf: () => Promise<T>): Promise<
   return abruf().finally(() => { laufend.splice(laufend.indexOf(teil), 1); });
 }
 
+/**
+ * Beiwerk ist nie ein Neuladen wert (02.01.2027, E-699): die Kurzmeldungen (App.tsx) und „Weiterlesen“ unter den Privat-Seiten. Fällt so ein
+ * Teil aus, fehlt er still. Der Rufer stellt ihn in eine Fehlergrenze.
+ */
+const beiwerk = new Set<string>();
+export function beiwerkLaden<T>(teil: string, abruf: () => Promise<T>): Promise<T> {
+  beiwerk.add(teil);
+  return schmuckLaden(teil, abruf);
+}
+
 /** Auf welcher Seite gerade ein Unterseiten-Auftakt steht (A6) — dort lädt Schmuck nie frisch. Gemerkt wird der Pfad: Ein vergessener Eintrag
  *  gälte so nie für eine andere Seite (Startseite!). */
 let ohneNeuladenPfad: string | null = null;
@@ -39,6 +49,7 @@ export function schmuckOhneNeuladen(pfad: string | null): void {
 /** Soll die Seite trotz dieser Meldung stehen bleiben? (nur Schmuck betroffen — und die Seite ist alt oder ohne Netz, oder eine Unterseite) */
 export function bleibtStehen(meldung: string, alterMs = performance.now(), online = navigator.onLine !== false): boolean {
   const nenntDatei = /\/assets\//.test(meldung);
+  if (nenntDatei ? Array.from(beiwerk).some((teil) => meldung.includes(teil)) : laufend.length > 0 && laufend.every((teil) => beiwerk.has(teil))) return true;
   const schmuck = laufend.some((teil) => (nenntDatei ? meldung.includes(teil) : true));
   if (ohneNeuladenPfad !== null && typeof location !== "undefined" && ohneNeuladenPfad === location.pathname) return schmuck;
   if (online && alterMs < JUNG_MS) return false;

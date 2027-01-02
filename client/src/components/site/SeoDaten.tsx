@@ -23,7 +23,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { PRIVAT_START } from "@shared/fiaon-business-grenze";
 import { useEffect } from "react";
-import { seoSeite } from "@shared/fiaon-seo-seiten";
+import { seoKopf } from "@shared/fiaon-seo-browser/kopf";
 
 const URSPRUNG = "https://fiaon.com";
 
@@ -49,7 +49,7 @@ export interface SeoAngaben {
 export default function SeoDaten(angaben: SeoAngaben) {
   // 02.09.2026 (E-079): Titel und Beschreibung kommen aus der gemeinsamen
   // Tabelle, wenn die Seite dort steht — dieselben Werte wie im Server-HTML.
-  const tabelle = seoSeite(angaben.pfad);
+  const tabelle = seoKopf(angaben.pfad);
   const s: SeoAngaben = tabelle ? { ...angaben, titel: tabelle.titel, beschreibung: tabelle.beschreibung } : angaben;
   useEffect(() => {
     const bloecke: object[] = [];

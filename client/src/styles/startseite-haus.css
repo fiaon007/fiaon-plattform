@@ -13,7 +13,7 @@
 
 /* ── 1 Werte ──────────────────────────────────────────────────────────────── */
 #haus#haus, #haus#haus :where(.fg, .ue-held, .lb, .hg-blick, .gpr-sek, .sz-kanzlei, .gk, .gf) {
-  --h-schrift: "FIAON Inter", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --h-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --g-schrift: var(--h-schrift); --ap: var(--h-schrift); --sans: var(--h-schrift); --serif: var(--h-schrift);
   --ue-schrift: var(--h-schrift); --lb-schrift: var(--h-schrift); --gk-sans: var(--h-schrift);
 

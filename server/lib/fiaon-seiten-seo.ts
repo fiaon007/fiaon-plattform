@@ -76,6 +76,9 @@ import { zellenLink } from "@shared/fiaon-zellen-link";
 import { sitemapPrio, sitemapStand, urlZeile } from "./fiaon-sitemap";
 // E-631 (23.12.2026): jede Adresse trägt in der Link-Vorschau ihren eigenen Titel und ihr eigenes Bild.
 import { bildFuerSeite, globalLinkKopf, linkKopf, persoenlicherKopf } from "./fiaon-link-vorschau";
+import { feldAusPfad } from "../../shared/fiaon-felder/pfade";
+import { hausSchrift } from "../../shared/fiaon-oeffentlich";
+import { vorladen } from "./fiaon-vorladen";
 
 export const BASIS = SEO_BASIS;
 
@@ -87,7 +90,22 @@ const esc = (s: string) => String(s ?? "")
 
 let indexCache: { html: string; zeit: number } | null = null;
 
-export function indexHtml(): string | null {
+/**
+ * 01.01.2027 (E-699): client/index.html nennt zwei Schriften zum Vorladen, gebraucht wird je Seite eine. „Inter“ tragen /start und die
+ * Leistungsseiten, „FIAON Inter“ alle anderen. Die falsche Zeile geht hier heraus, sonst lädt der Browser sie umsonst vor allem anderen.
+ */
+export function schriftVorladen(html: string, pfad: string): string {
+  const inter = /^\/(start|karte-sichern)\/?$/i.test(pfad) || !!feldAusPfad(pfad);
+  // Der Seitenkörper trägt dieselbe Schrift wie die Seite (shared/fiaon-oeffentlich.ts).
+  return (hausSchrift(pfad) ? html.replace("<body>", '<body class="fi-haus">') : html).replace(inter ? /\s*<link rel="preload" as="font"[^>]*\/inter-var-latin[-.][^>]*>/ : /\s*<link rel="preload" as="font"[^>]*\/inter-latin[-.][^>]*>/, "");
+}
+
+/** Die App-Hülle aus dem Bau, mit den Dateien dieser einen Adresse im Kopf (server/lib/fiaon-vorladen.ts). */
+export function indexHtml(pfad = ""): string | null {
+  const html = indexRoh();
+  return html && vorladen(schriftVorladen(html, pfad), pfad);
+}
+function indexRoh(): string | null {
   // Die Datei ändert sich nur mit einem Deploy; 60 Sekunden Cache sparen
   // pro Aufruf einen Dateizugriff, ohne dass ein Deploy je alt aussieht.
   if (indexCache && Date.now() - indexCache.zeit < 60_000) return indexCache.html;
@@ -237,8 +255,9 @@ export function businessKopf(html: string): string {
  * E-542 (02.12.2026): Die Ersatzschrift des hellen Vorab-Texts — die Serifenschrift des Geräts, auf die Breite von Newsreader
  * gebracht (89,75 % bzw. 84 %). So bricht die Überschrift vor und nach dem Schriftwechsel gleich um, nichts rutscht (CLS am Handy).
  * Das Stilstück steht hier und nicht in client/index.html: Dort ginge es auf JEDE Seite, auch auf /start (dort bleibt jedes Byte,
- * wie es ist). Es steht hinter dem Stil aus index.html und gewinnt darum gegen die gleich starke Regel dort. Nur für Seiten der
- * Business-Welt, die einen Vorab-Text tragen (seitenHtml unten, Beiträge in fiaon-ratgeber-seo.ts).
+ * wie es ist). Es steht hinter dem Stil aus index.html und gewinnt darum gegen die gleich starke Regel dort.
+ * 01.01.2027 (E-699): Nur noch für die Leistungsseiten (feldAusPfad), denn nur ihre Überschriften stehen noch in Newsreader. Alle
+ * anderen Seiten tragen „FIAON Inter“, und der Vorab-Text holte für sie 118 KB Serifenschrift, die danach niemand mehr sah.
  */
 export const vorabErsatzschrift = (html: string): string => html.replace("</head>", '    <style>'
   + '@font-face{font-family:"Newsreader Ersatz";src:local("IowanOldStyle-Roman"),local("Iowan Old Style Roman"),local("Georgia");size-adjust:89.75%}'
@@ -858,7 +877,7 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
   const s = tabelle ?? link;
   // /ratgeber hat seinen eigenen Vorrenderer (Artikel aus der Datenbank).
   if (!s || s.eigenerVorrenderer) return null;
-  const html = indexHtml();
+  const html = indexHtml(s.pfad);
   if (!html) return null;
   const url = `${BASIS}${s.canonical ?? (s.pfad === "/" ? "/" : s.pfad)}`;
   const beschreibung = beschreibungKuerzen(s.beschreibung);
@@ -902,7 +921,7 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
     // Datenblock für den Browser vor </body> (#fiaon-redaktion-daten, wie #fiaon-artikel-daten bei den Beiträgen).
     const vorab = pruefZeileEinsetzen(korpus(s, optionen.bereich === "business"), s.pfad);
     out = out.replace('<div id="root"></div>', () => `<div id="root">${vorab}</div>`);
-    if (istBusinessPfad(s.pfad)) out = vorabErsatzschrift(out);
+    if (feldAusPfad(s.pfad)) out = vorabErsatzschrift(out);
     const redaktionDaten = redaktionDatenBlock(s.pfad);
     if (redaktionDaten) out = out.replace("</body>", () => `${redaktionDaten}</body>`);
   }
@@ -914,13 +933,13 @@ export function seitenHtml(pfad: string, optionen: { bereich?: "business" } = {}
 // („FIAON – Das Betriebssystem für Bonität“). Jetzt steht dort, was die Seite ist. Kein Vorab-Text, keine Daten über den Empfänger.
 /** Persönliche Links mit eigenem Inhalt (Terminseite, Terminbuch) — null, wenn die Adresse keiner ist oder der Link nicht stimmt. */
 export async function persoenlicheHtml(pfad: string): Promise<string | null> {
-  const html = indexHtml(); const k = html ? await persoenlicherKopf(pfad) : null; if (!html || !k) return null;
+  const html = indexHtml(pfad); const k = html ? await persoenlicherKopf(pfad) : null; if (!html || !k) return null;
   return kopfEinsetzen(html, { titel: k.titel, beschreibung: beschreibungKuerzen(k.beschreibung), url: `${BASIS}${pfad}`, robots: "noindex,nofollow", canonical: false, bild: k.bild, bildAlt: k.titel });
 }
 /** Die App-Hülle mit richtigem Kopf für JEDE Adresse, die sonst niemand beantwortet (server/vite.ts, letzter Weg). */
 export async function huelleHtml(pfad: string): Promise<string | null> {
   const p = pfad.split("?")[0]; const eigen = await persoenlicheHtml(p); if (eigen) return eigen;
-  const html = indexHtml(); if (!html) return null; const k = linkKopf(p); const bekannt = k.titel !== "FIAON";
+  const html = indexHtml(p); if (!html) return null; const k = linkKopf(p); const bekannt = k.titel !== "FIAON";
   const out = kopfEinsetzen(html, { titel: k.titel, tabTitel: k.tab, beschreibung: k.beschreibung, url: `${BASIS}${p}`, canonical: false, bild: k.bild, bildAlt: k.titel, robots: bekannt ? "noindex,nofollow" : undefined });
   return k.global ? businessKopf(out) : out;
 }

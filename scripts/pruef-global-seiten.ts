@@ -69,6 +69,7 @@ import { titelPixel, beschreibungPixel, TITEL_MAX_PX, BESCHREIBUNG_MAX_PX } from
 import { START_THEMEN, START_THEMEN_SICHTBAR } from "../shared/fiaon-global-seiten/startseite-themen";
 // E-530 Korb A Teil 2: Die Personenseite des Gründers gehört zur Business-Welt (BUSINESS_EIGENE_PFADE) — Register-Seiten dürfen sie verlinken.
 import { GRUENDER_PFAD } from "../shared/fiaon-gruender";
+import { feldAusPfad } from "../shared/fiaon-felder/pfade";
 import { presseDatei } from "../shared/fiaon-presse-dateien";
 
 // 23.09.2026 (E-232): der heutige Tag in Berlin statt eines festen Datums — ein Stand von heute ist kein Fehler.
@@ -359,10 +360,10 @@ for (const [pfad, e] of Object.entries(tabelle) as [string, any][]) {
     ok(html.includes('<nav aria-label="FIAON Global">') && fremd.length === 0, `Vorab-HTML ${pfad}?bereich=business: Business-Rahmen fehlt oder Links in die Privatwelt (${fremd.slice(0, 4).join(", ")})`);
   }
   // E-542 (Gesamtprüfung, 02.12.2026): Die Ersatzschrift des hellen Vorab-Texts stand kurz in client/index.html und ging damit auf jede
-  // Seite. Sie gehört nur auf Business-Seiten mit Vorab-Text — /start und die Privat-Seiten bleiben Byte für Byte, wie sie sind.
-  ok(["/", "/en", "/business/delaware"].every((p) => (seitenHtml(p) ?? "").split("Newsreader Ersatz").length === 5)
-    && ["/start", "/privat", "/privatkunden", "/kontakt", "/impressum", "/business/mustervertrag"].every((p) => !(seitenHtml(p) ?? "Newsreader Ersatz").includes("Newsreader Ersatz")),
-    "Vorab-HTML: die Ersatzschrift steht auf einer Privat-Seite oder fehlt auf einer Business-Seite (vorabErsatzschrift in fiaon-seiten-seo.ts)");
+  // Seite. Seit 01.01.2027 (E-699) gehört sie nur noch auf die Leistungsseiten: Alle anderen Überschriften stehen in „FIAON Inter“.
+  ok(["/business/leistungen", "/en/business/services", "/business/gruendung"].filter((p) => !!feldAusPfad(p)).every((p) => (seitenHtml(p) ?? "").split("Newsreader Ersatz").length === 5)
+    && ["/", "/en", "/business/delaware", "/start", "/privat", "/privatkunden", "/kontakt", "/impressum", "/business/mustervertrag"].every((p) => !(seitenHtml(p) ?? "Newsreader Ersatz").includes("Newsreader Ersatz")),
+    "Vorab-HTML: die Ersatzschrift steht auf einer anderen Seite oder fehlt auf einer Leistungsseite (vorabErsatzschrift in fiaon-seiten-seo.ts)");
   ok((seitenHtml("/impressum") ?? "").includes('aria-label="Hauptnavigation"'), "Vorab-HTML /impressum ohne ?bereich: der Rahmen der Privatkunden fehlt");
   const routen = fs.readFileSync(path.join(WURZEL, "server/routes.ts"), "utf8");
   ok(routen.indexOf("seitenHtml(req.path, { bereich: 'business' })") > -1 && routen.indexOf("seitenHtml(req.path, { bereich: 'business' })") < routen.lastIndexOf("seitenHtml(req.path"), "routes.ts: der Business-Vorrenderer für ?bereich=business fehlt oder steht hinter dem allgemeinen");

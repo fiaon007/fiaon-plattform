@@ -8,6 +8,7 @@
 // Fix:      Dieses Skript schreibt genau diese zwei Antworten als kleine Dateien nach shared/fiaon-seo-browser/:
 //             paare.ts   die Sprachpaare (deutsche Adresse, englische Adresse) und die Seiten ohne Schwester
 //             koepfe.ts  Titel und Beschreibung je Adresse
+//             wege.ts    die Reihe „Weiterlesen“ der Privat-Seiten: Ziele und kurze Namen je Adresse (01.01.2027)
 //           Quelle bleibt die SEO-Tabelle. Niemand pflegt eine zweite Liste von Hand.
 //
 // Aufruf nach jeder Änderung an Adresse, Sprachpaar, Titel oder Beschreibung einer Seite der SEO-Tabelle:
@@ -20,7 +21,7 @@
 // Darum lädt dieses Skript mit Absicht keine Datei aus server/.
 // ═══════════════════════════════════════════════════════════════════════════
 import fs from "node:fs"; import path from "node:path";
-import { SEO_SEITEN } from "../shared/fiaon-seo-seiten";
+import { SEO_SEITEN, weiterNamen } from "../shared/fiaon-seo-seiten";
 
 const ORDNER = path.resolve(import.meta.dirname, "../shared/fiaon-seo-browser");
 /** Dieselbe Normalisierung wie seoSeite() in der Tabelle: ohne Abfrage, ohne Schrägstrich am Ende, klein. */
@@ -63,6 +64,20 @@ const dateien: Record<string, string> = {
     + `export const SEO_KOEPFE: Record<string, [string, string]> = {\n${koepfe.map(([a, k]) => `  ${JSON.stringify(a)}: ${JSON.stringify(k)},`).join("\n")}\n};\n`,
 };
 
+// „Weiterlesen“: Namen einmal, je Seite nur die Ziele. Rechtstexte tragen die Reihe nicht, unter zwei Zielen erscheint sie nicht.
+const wegNamen = new Map<string, string>();
+const wege: [string, string][] = [];
+for (const [adresse, s] of Object.entries(SEO_SEITEN)) {
+  if (s.art === "recht") continue;
+  const ziele = weiterNamen(adresse).filter((z) => z.pfad !== adresse);
+  if (ziele.length < 2) continue;
+  for (const z of ziele) wegNamen.set(z.pfad, z.name);
+  wege.push([adresse, ziele.map((z) => z.pfad).join(" ")]);
+}
+dateien["wege.ts"] = `${KOPF}// Die Reihe „Weiterlesen“ am Ende der Privat-Seiten (client/src/components/site/privat/Weiterlesen.tsx): Ziele je Seite, darunter die Namen.\n`
+  + `export const SEO_WEGE: Record<string, string> = {\n${wege.map(([a, z]) => `  ${JSON.stringify(a)}: ${JSON.stringify(z)},`).join("\n")}\n};\n`
+  + `export const SEO_WEG_NAMEN: Record<string, string> = {\n${Array.from(wegNamen).map(([p, n]) => `  ${JSON.stringify(p)}: ${JSON.stringify(n)},`).join("\n")}\n};\n`;
+
 const pruefen = process.argv.includes("--pruefen");
 const alt: string[] = [];
 for (const [name, text] of Object.entries(dateien)) {
@@ -75,5 +90,5 @@ if (pruefen && alt.length) {
   process.exit(1);
 }
 console.log(pruefen
-  ? `shared/fiaon-seo-browser passt (${paare.length} Paare, ${einzeln.length} Seiten ohne Schwester, ${koepfe.length} Köpfe).`
-  : `${paare.length} Paare, ${einzeln.length} Seiten ohne Schwester und ${koepfe.length} Köpfe geschrieben.`);
+  ? `shared/fiaon-seo-browser passt (${paare.length} Paare, ${einzeln.length} Seiten ohne Schwester, ${koepfe.length} Köpfe, ${wege.length} Reihen „Weiterlesen“).`
+  : `${paare.length} Paare, ${einzeln.length} Seiten ohne Schwester und ${koepfe.length} Köpfe, dazu ${wege.length} Reihen „Weiterlesen“ geschrieben.`);

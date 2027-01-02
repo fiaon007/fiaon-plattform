@@ -18,12 +18,12 @@ import { WORTE } from "@shared/fiaon-felder/worte";
 import { FeldWelt, feldWelt } from "@/components/felder/welt";
 import FeldSeite from "@/components/felder/FeldSeite";
 import GlobalFuss from "@/components/site/GlobalFuss";
-import NotFound from "@/pages/not-found";
 import "@/styles/global-rahmen.css";
 import "@/styles/felder-einwilligung.css";
 
 /** Je Feld eine Leistung für den Fuß; US-Gesellschaft, Finanzierung und US-Pflichten stehen dort schon. */
 const FUSS_LEISTUNGEN = ["fahrplan-usa", "geschaeftspartner-pruefen", "strategie-mandat", "nachfolge", "ki-im-unternehmen"];
+const NotFound = lazy(() => import("@/pages/not-found"));
 const Uebersicht = lazy(() => import("@/components/felder/Uebersicht"));
 const module = import.meta.glob<{ default: Daten }>(["../../../../shared/fiaon-felder/seiten/*.ts", "../../../../shared/fiaon-felder/seiten/en/*.ts"]);
 const schluessel = (slug: string, sp: FeldSprache) => `../../../../shared/fiaon-felder/seiten/${sp === "en" ? "en/" : ""}${slug}.ts`;

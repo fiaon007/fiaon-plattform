@@ -24,11 +24,17 @@
 // 25.12.2026 (E-645): Auf den Leistungsseiten lag die Karte beim ersten Besuch am Handy auf allen 32 Seiten über der Überschrift, am PC auf
 // 13 bis 23. Dort trägt sie jetzt das Nachtglas dieser Seiten und nimmt am PC den Platz des rechten Feldes der Bühne ein
 // (styles/felder-einwilligung.css). Rollt der Text in sich, steht data-kurz an der Karte: Dann zeigen die Regeln dort „Ganzen Text zeigen“.
+//
+// 01.01.2027 (E-699): Eine Form für die ganze Website. Startseite, Unterseiten und Privat-Seiten hatten je ein eigenes Stilblatt, und am Handy lag
+// die Karte mit 358 × 418 px über der halben Seite. Jetzt trägt sie dort die Kennung „ew“ und bekommt ihr Aussehen allein aus
+// styles/einwilligung.css. /start (wird nie verändert) und die Leistungsseiten (Nachtglas) behalten die Form, die sie hatten.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { einwilligungLesen, einwilligungNoetig, einwilligungSetzen, messungStarten, metaSeitenwechsel } from "@/lib/werbung";
 import { istBusinessBereich, mitBereich } from "@/lib/bereich";
+import { feldAusPfad } from "@shared/fiaon-felder/pfade";
+import "@/styles/einwilligung.css";
 
 // E-315: /akte/… ist die EINE Akte (Chefbüro/Office) — intern, ohne Messung und ohne Hinweis.
 const INTERN = /^\/(agent|admin|chef|akte|Admindashboard|admindashboard|onboarding|inkasso|team-intern|buchhaltung|banking)(\/|$)/;
@@ -44,6 +50,8 @@ const INTERN = /^\/(agent|admin|chef|akte|Admindashboard|admindashboard|onboardi
 // 17.11.2026 (E-526): Ebenso der Gründungsbogen (/business/gruendung/…) — Geburtsdatum, Reisepass und Unterschrift im Bild.
 // 21.12.2026 (E-617): Ebenso die persönliche Terminseite (/gespraech/…, /vorsorge/…) und der Partnerbereich (/partner/<Link>) — dort
 // stehen Namen, Nummern und Themen von Kunden im Bild, und der Link in der Adresse ist der Schlüssel.
+/** /start und /karte-sichern: dieselbe Karte wie bisher, Zeichen für Zeichen. */
+const START = /^\/(start|karte-sichern)(\/|$)/i;
 const OHNE_MESSUNG = /^\/(business\/angebot|business\/gruendung|zugang\/uebergabe|auszahlung-ausfuehren|datenraum\/(zugang|raum)|gespraech|vorsorge|partner\/FIAON-IA-[^/]+)(\/|$)/;
 
 /**
@@ -84,6 +92,8 @@ export default function EinwilligungsHinweis() {
   const karte = useRef<HTMLDivElement>(null);
   const imGlobal = typeof window !== "undefined" && istBusinessBereich(window.location.pathname, window.location.search);
   const zuSehen = offen && !OHNE_MESSUNG.test(pfadJetzt);
+  const aufStart = START.test(pfadJetzt);
+  const eineForm = !aufStart && !feldAusPfad(pfadJetzt); // die gemeinsame Form (#ew)
 
   // Die Höhe der Karte für den Fuß (FIAON Global, seit E-699 auch die Privat-Seiten) — sie ändert sich mit Breite, Auswahl und „Ganzen Text zeigen“.
   // data-kurz: Der Text passt nicht ganz hinein und rollt in sich.
@@ -94,13 +104,13 @@ export default function EinwilligungsHinweis() {
     const text = el.querySelector("p");
     const messen = () => {
       stil.setProperty("--ew-h", `${Math.round(el.offsetHeight)}px`);
-      if (imGlobal) el.toggleAttribute("data-kurz", !!text && text.scrollHeight > text.clientHeight + 2);
+      if (!aufStart) el.toggleAttribute("data-kurz", !!text && text.scrollHeight > text.clientHeight + 2);
     };
     const beobachter = new ResizeObserver(messen);
     beobachter.observe(el);
     messen();
     return () => { beobachter.disconnect(); stil.removeProperty("--ew-h"); };
-  }, [zuSehen, imGlobal]);
+  }, [zuSehen, aufStart]);
 
   // Leistungsseiten (E-645): Die Karte steht am Ende des Dokuments, mit der Tastatur lagen über 150 Stationen davor. Der erste Tab führt dort
   // darum auf den ersten Knopf der Karte; nach der Wahl geht es oben auf der Seite weiter.
@@ -137,7 +147,8 @@ export default function EinwilligungsHinweis() {
   const fertig = (w: { statistik: boolean; marketing: boolean }) => { einwilligungSetzen(w); setOffen(false); setGanz(false); };
 
   return (
-    <div ref={karte} role="dialog" aria-modal="false" aria-labelledby="ew-titel" className="ew-karte" data-ganz={ganz ? "" : undefined}>
+    <div ref={karte} id={eineForm ? "ew" : undefined} role="dialog" aria-modal="false" aria-labelledby="ew-titel" className="ew-karte"
+      data-ganz={ganz ? "" : undefined} data-wahl={eineForm && auswahl ? "" : undefined}>
       <style>{`
         .ew-karte{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:200;width:min(420px,calc(100vw - 32px));
           background:#fff;color:#3b4658;border:1px solid #e3e7ee;border-radius:16px;box-shadow:0 24px 60px rgba(12,26,46,.22);
@@ -161,7 +172,7 @@ export default function EinwilligungsHinweis() {
         .ew-schalter:checked{background:#12284a}.ew-schalter:checked::after{transform:translateX(18px)}
         .ew-schalter:disabled{opacity:.6;cursor:default}
       `}</style>
-      {imGlobal && <style>{".ew-mehr,.ew-fest{display:none}"}</style>}
+      {!aufStart && <style>{".ew-mehr,.ew-fest{display:none}"}</style>}
       <h2 id="ew-titel">{t.titel}</h2>
       <p>{t.text}<a href={verweis("/cookie-einstellungen")}>{t.einstellungen}</a>{t.undDer}<a href={verweis("/datenschutz")}>{t.datenschutz}</a>.</p>
       {auswahl && (
@@ -179,8 +190,8 @@ export default function EinwilligungsHinweis() {
           : <button type="button" className="ew-knopf" onClick={() => fertig({ statistik: true, marketing: true })}>{t.alle}</button>}
       </div>
       {!auswahl && <button type="button" className="ew-text" onClick={() => setAuswahl(true)}>{t.einzeln}</button>}
-      {imGlobal && !ganz && <button type="button" className="ew-text ew-mehr" onClick={() => setGanz(true)}>{t.ganz}</button>}
-      {imGlobal && <div className="ew-fest"><a href={verweis("/cookie-einstellungen")}>{t.festEinstellungen}</a> · <a href={verweis("/datenschutz")}>{t.festDatenschutz}</a></div>}
+      {!aufStart && !ganz && <button type="button" className="ew-text ew-mehr" onClick={() => setGanz(true)}>{t.ganz}</button>}
+      {!aufStart && <div className="ew-fest"><a href={verweis("/cookie-einstellungen")}>{t.festEinstellungen}</a> · <a href={verweis("/datenschutz")}>{t.festDatenschutz}</a></div>}
     </div>
   );
 }

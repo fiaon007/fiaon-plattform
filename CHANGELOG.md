@@ -5,6 +5,17 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-699/E-700: Die Website lädt schneller, ein ruhiges Cookie-Fenster, keine Google-Schriften mehr
+- **Ausfall:** Am Handy (langsames Netz) stand der Inhalt erst nach 5,3 bis 7,1 Sekunden. Jede Seite wartete auf Schriften von Google, die sie nicht zeigte, lud das Dreifache an Skript, einen verdeckten Hintergrundfilm und holte ihre eigenen Teile erst danach, eines nach dem anderen. Dazu hielt React jede fertige Seite beim ersten Öffnen eine halbe Sekunde zurück. Das Cookie-Fenster verdeckte am Handy die halbe Seite.
+- **Ursache:** `index.css` holte vier Google-Schriften per `@import`; Login, Rechtstexte, Zahlung und die Suchmaschinen-Tabelle aller Seiten steckten im Haupt-Skript; `FiaonRaum` lief auch auf öffentlichen Seiten; `React.lazy` zeigt beim ersten Aufruf immer erst den Platzhalter.
+- **Fix:** Schriften liegen bei uns (`schriften.css`), mit angepasster Ersatzschrift, damit nichts springt · Haupt-Skript gepackt 353 → 165 KB · Hintergrundfilm nur noch in Kundenbereichen und im Office · der Kopf jeder Seite nennt ihre Dateien, alles lädt gleichzeitig (`fiaon-vorladen-bau.ts`, `fiaon-vorladen.ts`) · die Seite ist da, bevor React zeichnet (`nachladen.tsx`) · Unterseiten laden keinen Vertragsmotor und keine Privat-Stile mehr (`Grundbau.tsx`, `VerkaufKarte.tsx`, `fiaon-global-verkauf-karte.ts`).
+- **Cookie-Fenster:** eine gemeinsame Gestaltung für alle Seiten (`einwilligung.css`), am Handy 200 statt 418 Pixel hoch. Wortlaut, Reihenfolge, beide gleichen Knöpfe und die Fassung der Einwilligung sind unverändert. `/start` und die Leistungsseiten behalten ihre Form.
+- **Absicherung:** Reißt das Netz beim Nachladen ab, bleibt die Seite stehen; kommt die Seite selbst nicht an, stehen ein Satz und der Knopf „Seite neu laden“ da statt einer weißen Fläche (`SeitenGrenze.tsx`, `beiwerkLaden`).
+- **Honorarrechner `/business/start`:** dieselben Maße wie die feine Startseite, keine Glasblasen, kein Verlauf, keine gesperrten Großbuchstaben. Sätze, Beträge und Ablauf unverändert.
+- **Gleich geblieben:** Aussehen und Texte. `/start` bleibt fest im Haupt-Skript und sieht Bild für Bild gleich aus. Office und Kundenbereiche behalten alle Schriften (`zusatz-schriften.ts`).
+- **Wände:** `pruef-schriften.ts` und `pruef-vorladen.ts` (neu, auch bei GitHub).
+- **Abnahme:** 30 Seiten alt gegen neu, Rechner und Telefon, Bild für Bild verglichen. Örtlich am nachgestellten Handy: Inhalt sichtbar Startseite 6,6 → 4,3 s, Florida 5,7 → 3,6 s, Privat-Ratgeber 3,7 → 3,1 s; kein Springen mehr (CLS 0,15 → 0,005). `tsc` 183 (Grundlinie).
+
 ## 01.01.2027 — E-699 (Teil 3): Der neue Privat-Antrag im gemeinsamen Maß der Website
 - **Warum:** Der Antrag `/antrag-neu` hatte noch eigene Schriften, Verläufe, Milchglas und viele kleine Kästen. Am iPhone stand auf dem ersten Bild kein Namensfeld, weil Kopf und Karte die halbe Höhe brauchten.
 - **Was:** Eine Schrift in acht Größen, ein weißes Blatt mit genau einer Frage, Haarlinien statt Kästen, Blau nur für Anklickbares. Am Telefon reicht das Blatt bis an den Rand, und die Namensfelder stehen im ersten Bild. Überschriften und Einleitungen stehen sofort da, getippt wird nur noch die Prüfliste, die Urkunde und die Annahme. Die 3D-Karte, das Siegel, die PIN und die Unterschrift bleiben.

@@ -14,6 +14,7 @@ import { bereichMerken } from "@/lib/akte-bereich";
 import { besuchSeitenwechsel } from "@/lib/besuch";
 import { useSeitenTitel } from "@/lib/fiaon-titel";
 import { zusatzSchriften } from "@/lib/zusatz-schriften";
+import { startbuehneWennFrei } from "@/lib/startbuehne";
 import { hausSchrift, istOeffentlich } from "@shared/fiaon-oeffentlich";
 import { wegPasst } from "@shared/fiaon-weg-muster";
 import { Fehlergrenze } from "@/components/site/global/Fehlergrenze";
@@ -426,7 +427,8 @@ function SeiteLaedt({ pfad }: { pfad: string }) {
  * Nimmt die Startbühne aus index.html weg — erst, wenn die erste Seite wirklich steht: Diese Komponente
  * sitzt IN der Suspense-Grenze und wird erst eingehängt, wenn die Seite geladen ist. Mindestens so lange,
  * wie das Motiv für seinen Auftakt braucht. Dann bekommt die Wurzel des sichtbaren Motivs „weg“ (sein
- * eigener Ausgang öffnet die Seite), danach wird die Hülle entfernt.
+ * eigener Ausgang öffnet die Seite), danach wird die Hülle entfernt. Holt eine Seite erst noch ihre Daten, hält sie die Bühne
+ * so lange fest (lib/startbuehne.ts), höchstens sechs Sekunden.
  */
 let startbuehneWeg = false;
 function StartbuehneWeg() {
@@ -436,13 +438,15 @@ function StartbuehneWeg() {
     const huelle = document.getElementById("fi-start");
     if (!huelle) return;
     const motiv = buehnenMotiv(window.location.pathname, window.location.search);
-    const rest = Math.max(0, buehneMindestensMs(motiv) - performance.now());
-    window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-      huelle.classList.add("zu");
-      huelle.querySelectorAll(".lader").forEach((l) => l.classList.add("weg"));
-      document.documentElement.classList.remove("ld-an");
-      window.setTimeout(() => huelle.remove(), 950);
-    })), rest);
+    startbuehneWennFrei(() => {
+      const rest = Math.max(0, buehneMindestensMs(motiv) - performance.now());
+      window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+        huelle.classList.add("zu");
+        huelle.querySelectorAll(".lader").forEach((l) => l.classList.add("weg"));
+        document.documentElement.classList.remove("ld-an");
+        window.setTimeout(() => huelle.remove(), 950);
+      })), rest);
+    });
   }, []);
   return null;
 }

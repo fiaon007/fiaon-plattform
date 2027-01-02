@@ -25,7 +25,7 @@
 // eine ruhige Zeile, dass der Ansprechpartner sie später dazunimmt. Keine eigene
 // Buchungsstrecke — eine Nachricht an den Ansprechpartner genügt.
 // ═══════════════════════════════════════════════════════════════════════════
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useRoute } from "wouter";
 import { Dunkel } from "@/components/site/DunkleBuehne";
 import { useWoerter, useSprache } from "@/i18n/sprache";
@@ -36,13 +36,16 @@ import { ANGEBOT_MEIN_AUFTRAG } from "@shared/fiaon-global-angebot";
 import Eingang from "@/components/zugang/Eingang";
 import GlobalKontoLeiste, { zurGlobalAnmeldung } from "@/components/site/GlobalKontoLeiste";
 import { GLOBAL_KONTO_WOERTER } from "@/i18n/global-konto";
+import { startbuehneHalten } from "@/lib/startbuehne";
+import { stadtVorladen } from "@/lib/stadt";
 // E-507 (12.11.2026): die Karte „Ihre Partnerschaft“ — nur für Kunden, die zugleich Partner nach E-507 sind.
 import { KOOP_PARTNERSCHAFT_PORTAL, koopProzentText, type KoopPartnerschaftPortal } from "@shared/fiaon-koop-partnerschaft";
 import "@/styles/global-start.css";
 import "@/styles/global-auftrag.css";
 import "@/styles/global-apple.css";
 // E-338: das neue Portal — nur, wenn der Server `portalNeu` meldet (für diesen Kunden freigeschaltet oder Vorschau der Leitung).
-const GlobalPortal = lazy(() => import("./global-portal"));
+const portalHolen = () => import("./global-portal");
+const GlobalPortal = lazy(portalHolen);
 
 type Etappe = { nr: number; titel: string; text?: string; stand: "fertig" | "jetzt" | "offen"; seit?: string };
 type Dokument = { id: number | string; art: string; artText?: string; name: string; groesse?: number; von: "kunde" | "fiaon"; am?: string };
@@ -105,6 +108,11 @@ export default function BusinessAuftrag() {
   const [stand, setStand] = useState<"laedt" | "da" | "zugang">(ref ? "laedt" : "zugang");
   const [konto, setKonto] = useState<{ email: string; name?: string | null } | null>(null);
   const [zugangEinrichten, setZugangEinrichten] = useState(false);
+  // E-699: Die Startbühne bleibt stehen, bis der Bereich wirklich da ist. Daten, Programmteil und Stadtbild laden gleichzeitig.
+  const buehneFrei = useRef<() => void>(() => undefined);
+  useLayoutEffect(() => { buehneFrei.current = startbuehneHalten(); return () => buehneFrei.current(); }, []);
+  useEffect(() => { if (ref) { void portalHolen().catch(() => undefined); if (/^#?(uebersicht)?$/.test(window.location.hash)) stadtVorladen(); } }, [ref]);
+  useEffect(() => { if (stand === "zugang" || (auftrag && !(auftrag as any).portalNeu)) buehneFrei.current(); }, [stand, auftrag]);
   const kw = GLOBAL_KONTO_WOERTER[s];
   const basis = `/api/fiaon/global/mein-auftrag/${encodeURIComponent(ref)}`;
   const mitToken = (pfad: string) => `${basis}${pfad}?t=${encodeURIComponent(token)}`;
@@ -201,12 +209,10 @@ export default function BusinessAuftrag() {
   // E-338: Das neue Portal hat seinen eigenen Rahmen (Leiste, Bühne, Fuß) — ohne die dunkle Seitenbühne.
   if (stand === "da" && a && (a as any).portalNeu) {
     return (
-      <>
-        <GlobalKontoLeiste s={s} konto={konto} einrichten={zugangEinrichten && token ? { ref, token } : null} />
-        <Suspense fallback={<div style={{ minHeight: "100vh", background: "#f5f7fa" }} />}>
-          <GlobalPortal a={a as any} gref={ref} token={token} s={s} t={t as any} laden={laden} />
-        </Suspense>
-      </>
+      <Suspense fallback={<div style={{ minHeight: "100vh", background: "#edf3fd" }} />}>
+        <GlobalPortal a={a as any} gref={ref} token={token} s={s} t={t as any} laden={laden} onDa={() => buehneFrei.current()}
+          konto={<GlobalKontoLeiste s={s} konto={konto} einrichten={zugangEinrichten && token ? { ref, token } : null} />} />
+      </Suspense>
     );
   }
 

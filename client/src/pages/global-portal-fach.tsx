@@ -19,6 +19,9 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 // E-452 (28.10.2026): Justin: „weg mit den ICONS, die sehen billig aus“ — es bleiben nur Bedien-Zeichen
 // (Ausklapp-Winkel, Schließen-Kreuz). Reiter, Karten, Knöpfe und Werkzeuge sprechen in Worten.
 import { ChevronDown, X } from "lucide-react";
+import { feinstrich as fs } from "@/lib/feinstrich";
+import { useFenster } from "@/lib/fenster";
+import { reiterTasten, reiterZeigen } from "@/lib/reiter";
 import { FACH_HINWEIS, type FachBereich, type FachKapitel, type FachVorlage, type FachFormular } from "@shared/fiaon-global-fach";
 import { FACH_STRATEGIE_KAPITEL } from "@shared/fiaon-global-fach-strategie";
 import { FACH_RECHT_KAPITEL, FACH_VORLAGEN } from "@shared/fiaon-global-fach-recht";
@@ -67,6 +70,10 @@ const speicher = {
   lesen<X>(k: string, leer: X): X { try { const v = window.localStorage.getItem(k); return v ? (JSON.parse(v) as X) : leer; } catch { return leer; } },
   schreiben(k: string, v: unknown) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch { /* privates Fenster */ } },
 };
+/** Ein Kapitel oder eine Vorlage geht auf oder zu: Der Inhalt beginnt unter dem Menü, nicht wieder ganz oben beim Kopfbild. */
+const zumAnfang = () => { const e = document.querySelector<HTMLElement>(".gpf"); if (e) window.scrollTo({ top: Math.max(0, e.getBoundingClientRect().top + window.scrollY - 104) }); };
+/** Scheitert ein Aufruf ohne eigenen Satz des Servers, sagt es dieser. */
+const GING_NICHT = "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.";
 const usd = (n: number) => `$ ${Math.round(n).toLocaleString("de-DE")}`;
 
 /** KI-Text → Absätze und Listen (ohne Markdown-Zeichen). */
@@ -77,7 +84,7 @@ function KiText({ text }: { text: string }) {
     if (!z) { bloecke.push({ liste: false, zeilen: [] }); continue; }
     const istListe = /^([-–•*]|\d+[.)])\s+/.test(z);
     const letzter = bloecke[bloecke.length - 1];
-    const sauber = z.replace(/^([-–•*]|\d+[.)])\s+/, "");
+    const sauber = fs(z.replace(/^([-–•*]|\d+[.)])\s+/, ""));
     if (letzter && letzter.liste === istListe && letzter.zeilen.length) letzter.zeilen.push(sauber);
     else bloecke.push({ liste: istListe, zeilen: [sauber] });
   }
@@ -95,33 +102,34 @@ function Einzelfall({ bereich, mitToken, vorschau, zu, vorbelegt }: { bereich: F
   const [text, setText] = useState(vorbelegt ?? "");
   const [stand, setStand] = useState<"" | "laeuft" | "ok">("");
   const [fehler, setFehler] = useState("");
+  const fenster = useRef<HTMLDivElement>(null);
+  useFenster(fenster, zu, { fest: stand === "laeuft", schritt: stand });
   const senden = async () => {
     setStand("laeuft"); setFehler("");
     try {
       const r = await fetch(mitToken("/fach/einzelfall"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bereich, text }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) setStand("ok"); else { setStand(""); setFehler(j.error || "—"); }
-    } catch { setStand(""); setFehler("Keine Verbindung — bitte noch einmal."); }
+      if (r.ok && j.ok) setStand("ok"); else { setStand(""); setFehler(j.error || GING_NICHT); }
+    } catch { setStand(""); setFehler("Keine Verbindung. Bitte versuchen Sie es noch einmal."); }
   };
   return (
-    <div className="gp-schleier" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) zu(); }}>
-      <div className="gp-dialog">
+    <div className="gp-schleier" role="dialog" aria-modal="true" aria-labelledby="gpf-einzelfall-titel" onMouseDown={(e) => { if (e.target === e.currentTarget && stand !== "laeuft") zu(); }}>
+      <div ref={fenster} tabIndex={-1} className="gp-dialog">
         <button type="button" className="gp-dialog-zu" onClick={zu} aria-label="Schließen"><X size={18} /></button>
         {stand === "ok" ? (
-          <div className="gp-fertig">
+          <div className="gp-fertig" role="status">
             <svg className="gp-haken-gross" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27 l7 7 l15 -16" /></svg>
-            <h3>Ihre Anfrage ist bei uns</h3>
-            <p>Ihr Ansprechpartner meldet sich — den Verlauf sehen Sie unter „Nachrichten“.</p>
+            <h3 id="gpf-einzelfall-titel">Ihre Anfrage ist bei uns</h3>
+            <p>Ihr Ansprechpartner meldet sich bei Ihnen. Den Verlauf sehen Sie unter „Nachrichten“.</p>
             <button type="button" className="gp-knopf" onClick={zu}>Schließen</button>
           </div>
         ) : (
           <>
-            <span className="gp-auge">Einzelfall prüfen lassen</span>
-            <h3>Worum geht es konkret?</h3>
-            <p className="gp-leise">Mit allen wichtigen Umständen — direkt an Ihren Ansprechpartner.</p>
-            <textarea className="gp-eingabe" rows={6} value={text} onChange={(e) => setText(e.target.value)} maxLength={1800} />
-            {fehler && <p className="gp-meldung schlecht">{fehler}</p>}
-            {vorschau && <p className="gp-meldung">Vorschau — Anfragen schickt hier nur der Kunde.</p>}
+            <h3 id="gpf-einzelfall-titel">Einzelfall prüfen lassen</h3>
+            <p>Worum geht es? Schreiben Sie alles Wichtige dazu. Ihre Anfrage geht direkt an Ihren Ansprechpartner.</p>
+            <textarea className="gp-eingabe" rows={6} aria-label="Worum geht es?" value={text} onChange={(e) => setText(e.target.value)} maxLength={1800} />
+            {fehler && <p className="gp-meldung schlecht" role="alert">{fehler}</p>}
+            {vorschau && <p className="gp-meldung">Vorschau: Anfragen schickt hier nur der Kunde.</p>}
             <button type="button" className="gp-knopf gross" disabled={vorschau || text.trim().length < 10 || stand === "laeuft"} onClick={senden}>
               {stand === "laeuft" ? "Wird gesendet …" : "Anfrage senden"}
             </button>
@@ -155,18 +163,18 @@ function Sparring({ bereich, verlauf, mitToken, vorschau, frageVor, onEinzelfall
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) setNachrichten((n) => [...n, { rolle: "ki", text: j.antwort, am: new Date().toISOString() }]);
       else setFehler(j.error || "Gerade nicht erreichbar.");
-    } catch { setFehler("Keine Verbindung — bitte noch einmal."); }
+    } catch { setFehler("Keine Verbindung. Bitte versuchen Sie es noch einmal."); }
     finally { setLaeuft(false); }
   };
   return (
     <div className="gpf-sparring">
       <div className="gpf-sparring-kopf">
-        <div><b>Ihr Sparringspartner</b><small>{FACH_HINWEIS[bereich]}</small></div>
+        <div><b>Ihr Sparringspartner</b><small>{fs(FACH_HINWEIS[bereich])}</small></div>
       </div>
       <div className="gpf-faden" ref={faden}>
         {nachrichten.length === 0 && (
           <div className="gpf-start">
-            <p>Fragen Sie frei — oder wählen Sie:</p>
+            <p>Fragen Sie frei oder wählen Sie:</p>
             <div className="gpf-chips">
               {FRAGEN[bereich].map((q) => <button key={q} type="button" onClick={() => void stellen(undefined, q)}>{q}</button>)}
             </div>
@@ -180,9 +188,9 @@ function Sparring({ bereich, verlauf, mitToken, vorschau, frageVor, onEinzelfall
         {laeuft && <div className="gpf-blase ki tippt" aria-label="Antwort wird geschrieben"><span /><span /><span /></div>}
       </div>
       {fehler && <p className="gp-meldung schlecht">{fehler}</p>}
-      {vorschau && <p className="gpf-vorschau-zeile">Vorschau — der Kunde sieht diese Antworten nicht.</p>}
+      {vorschau && <p className="gpf-vorschau-zeile">Vorschau: Der Kunde sieht diese Antworten nicht.</p>}
       <form className="gpf-frage" onSubmit={stellen}>
-        <textarea className="gp-eingabe" rows={2} value={frage} placeholder="Ihre Frage …" maxLength={1500} onChange={(e) => setFrage(e.target.value)}
+        <textarea className="gp-eingabe" rows={2} value={frage} placeholder="Ihre Frage …" aria-label="Ihre Frage" maxLength={1500} onChange={(e) => setFrage(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void stellen(); } }} />
         <button type="submit" className="gp-knopf" disabled={laeuft || frage.trim().length < 3}>{laeuft ? "Einen Moment …" : "Fragen"}</button>
       </form>
@@ -213,17 +221,16 @@ function Bibliothek({ bereich, gref, onFrage }: { bereich: FachBereich; gref: st
     const fertig = (erledigt[k.id] ?? []).filter(Boolean).length;
     return (
       <article className="gpf-kapitel">
-        <button type="button" className="gp-link" onClick={() => { setOffen(null); window.scrollTo({ top: 0 }); }}>Zurück: {BIBLIOTHEK_NAME[bereich]}</button>
-        <span className="gp-auge">{k.gruppe}</span>
-        <h2 className="gpf-kapitel-titel">{k.titel}</h2>
-        <p className="gpf-kapitel-kurz">{k.kurz}</p>
-        <p className="gpf-kapitel-meta">{k.minuten} Min. Lesezeit · {k.stand}</p>
+        <button type="button" className="gp-link" onClick={() => { setOffen(null); zumAnfang(); }}>Zurück: {BIBLIOTHEK_NAME[bereich]}</button>
+        <h2 className="gpf-kapitel-titel">{fs(k.titel)}</h2>
+        <p className="gpf-kapitel-kurz">{fs(k.kurz)}</p>
+        <p className="gpf-kapitel-meta">{k.gruppe} · {k.minuten} Min. Lesezeit · {k.stand}</p>
         {k.abschnitte.map((ab, i) => (
           <section key={i} className="gpf-abschnitt">
-            {ab.titel && <h3>{ab.titel}</h3>}
-            {ab.absaetze.map((p, j) => <p key={j}>{p}</p>)}
-            {ab.liste && <ul>{ab.liste.map((l, j) => <li key={j}>{l}</li>)}</ul>}
-            {ab.merke && <div className="gpf-merke"><b>Merke</b><p>{ab.merke}</p></div>}
+            {ab.titel && <h3>{fs(ab.titel)}</h3>}
+            {ab.absaetze.map((p, j) => <p key={j}>{fs(p)}</p>)}
+            {ab.liste && <ul>{ab.liste.map((l, j) => <li key={j}>{fs(l)}</li>)}</ul>}
+            {ab.merke && <div className="gpf-merke"><b>Merke</b><p>{fs(ab.merke)}</p></div>}
           </section>
         ))}
         {k.umsetzen && k.umsetzen.length > 0 && (
@@ -234,13 +241,13 @@ function Bibliothek({ bereich, gref, onFrage }: { bereich: FachBereich; gref: st
               <label key={i} className={`gpf-haken${erledigt[k.id]?.[i] ? " an" : ""}`}>
                 <input type="checkbox" checked={!!erledigt[k.id]?.[i]} onChange={() => haken(k.id, i)} />
                 <span className="gpf-haken-feld">{erledigt[k.id]?.[i] && <i className="gp-hk" />}</span>
-                <span>{u}</span>
+                <span>{fs(u)}</span>
               </label>
             ))}
           </section>
         )}
         {k.quellen && k.quellen.length > 0 && (
-          <section className="gpf-quellen"><h3>Amtliche Quellen</h3>{k.quellen.map((q) => <a key={q.url} href={q.url} target="_blank" rel="noopener noreferrer">{q.titel}</a>)}</section>
+          <section className="gpf-quellen"><h3>Amtliche Quellen</h3>{k.quellen.map((q) => <a key={q.url} href={q.url} target="_blank" rel="noopener noreferrer">{fs(q.titel)}</a>)}</section>
         )}
         <button type="button" className="gp-knopf leise" onClick={() => onFrage(`Zum Kapitel „${k.titel}“: `)}>Frage dazu stellen</button>
       </article>
@@ -255,10 +262,10 @@ function Bibliothek({ bereich, gref, onFrage }: { bereich: FachBereich; gref: st
             {liste.filter((x) => x.gruppe === gr).map((x, i) => {
               const n = (erledigt[x.id] ?? []).filter(Boolean).length;
               return (
-                <button key={x.id} type="button" className="gpf-karte" style={{ ["--i" as any]: i }} onClick={() => { setOffen(x.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                  <span className="gpf-karte-meta">{x.minuten} Min.{x.umsetzen?.length ? ` · ${n}/${x.umsetzen.length} umgesetzt` : ""}</span>
-                  <b>{x.titel}</b>
-                  <small>{x.kurz}</small>
+                <button key={x.id} type="button" className="gpf-karte" style={{ ["--i" as any]: i }} onClick={() => { setOffen(x.id); zumAnfang(); }}>
+                  <span className="gpf-karte-meta">{x.minuten} Min.{n && x.umsetzen?.length ? ` · ${n} von ${x.umsetzen.length} umgesetzt` : ""}</span>
+                  <b>{fs(x.titel)}</b>
+                  <small>{fs(x.kurz)}</small>
                 </button>
               );
             })}
@@ -279,7 +286,7 @@ function Vorlagen({ mitToken, vorbelegung, vorschau, laden, geh }: { mitToken: (
   const oeffnen = (x: FachVorlage) => {
     setV(x); setMeldung(null); setUnterschrift(false);
     setWerte(Object.fromEntries(x.felder.map((f) => [f.key, f.vorbelegt ? (vorbelegung[f.vorbelegt] ?? "") : ""])));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    zumAnfang();
   };
   const erstellen = async () => {
     if (!v) return;
@@ -289,12 +296,12 @@ function Vorlagen({ mitToken, vorbelegung, vorschau, laden, geh }: { mitToken: (
       if (r.ok && (r.headers.get("content-type") || "").includes("application/pdf")) {
         const url = URL.createObjectURL(await r.blob());
         window.open(url, "_blank", "noopener");
-        setMeldung({ gut: true, text: "Vorschau-PDF geöffnet — nichts abgelegt." });
+        setMeldung({ gut: true, text: "Das Vorschau-PDF ist offen. Abgelegt wurde nichts." });
       } else {
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.ok) { setMeldung({ gut: true, text: j.meldung }); laden(); } else setMeldung({ gut: false, text: j.error || "—" });
+        if (r.ok && j.ok) { setMeldung({ gut: true, text: j.meldung }); laden(); } else setMeldung({ gut: false, text: j.error || GING_NICHT });
       }
-    } catch { setMeldung({ gut: false, text: "Keine Verbindung — bitte noch einmal." }); }
+    } catch { setMeldung({ gut: false, text: "Keine Verbindung. Bitte versuchen Sie es noch einmal." }); }
     finally { setStand(""); }
   };
   if (FACH_VORLAGEN.length === 0) return <p className="gp-leise">Folgt in Kürze.</p>;
@@ -302,27 +309,27 @@ function Vorlagen({ mitToken, vorbelegung, vorschau, laden, geh }: { mitToken: (
     const fehlt = v.felder.filter((f) => f.pflicht && !werte[f.key]?.trim());
     return (
       <div className="gpf-editor">
-        <button type="button" className="gp-link" onClick={() => setV(null)}>Zurück: alle Vorlagen</button>
-        <span className="gp-auge">Vorlage · {v.sprache === "en" ? "englisches Dokument" : "deutsches Dokument"}</span>
-        <h2 className="gpf-kapitel-titel">{v.titel}</h2>
-        <p className="gpf-kapitel-kurz">{v.wozu}</p>
-        <p className="gp-leise">{v.wann}</p>
+        <button type="button" className="gp-link" onClick={() => { setV(null); zumAnfang(); }}>Zurück: alle Vorlagen</button>
+        <h2 className="gpf-kapitel-titel">{fs(v.titel)}</h2>
+        <p className="gpf-kapitel-kurz">{fs(v.wozu)}</p>
+        <p className="gp-leise">{fs(v.wann)}</p>
+        <p className="gpf-kapitel-meta">{v.sprache === "en" ? "Englisches Dokument" : "Deutsches Dokument"}</p>
         <div className="gpf-felder">
           {v.felder.map((f) => (
             <label key={f.key} className={`gp-feldname${f.typ === "langtext" ? " breit" : ""}`}>
-              <span>{f.label}{f.pflicht ? " *" : ""}{f.vorbelegt && vorbelegung[f.vorbelegt] ? <em className="gpf-aus-akte">aus Ihrer Akte</em> : null}</span>
+              <span>{fs(f.label)}{f.pflicht ? " *" : ""}{f.vorbelegt && vorbelegung[f.vorbelegt] ? <em className="gpf-aus-akte">aus Ihrer Akte</em> : null}</span>
               {f.typ === "langtext" ? <textarea className="gp-eingabe" rows={4} value={werte[f.key] ?? ""} onChange={(e) => setWerte({ ...werte, [f.key]: e.target.value })} />
                 : f.typ === "auswahl" ? (
                   <select className="gp-eingabe" value={werte[f.key] ?? ""} onChange={(e) => setWerte({ ...werte, [f.key]: e.target.value })}>
-                    <option value="">—</option>{(f.optionen ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
+                    <option value="">Bitte wählen</option>{(f.optionen ?? []).map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
                 ) : <input className="gp-eingabe" value={werte[f.key] ?? ""} onChange={(e) => setWerte({ ...werte, [f.key]: e.target.value })} />}
-              {f.hilfe && <small>{f.hilfe}</small>}
+              {f.hilfe && <small>{fs(f.hilfe)}</small>}
             </label>
           ))}
         </div>
         <label className="gp-haken"><input type="checkbox" checked={unterschrift} onChange={(e) => setUnterschrift(e.target.checked)} /> <span>Danach hier unterschreiben</span></label>
-        <p className="gpf-hinweis">{FACH_HINWEIS.recht}</p>
+        <p className="gpf-hinweis">{fs(FACH_HINWEIS.recht)}</p>
         {meldung && <p className={`gp-meldung ${meldung.gut ? "gut" : "schlecht"}`}>{meldung.text}{meldung.gut && !vorschau && <> <button type="button" className="gp-link" onClick={() => geh("tresor")}>Zum Tresor</button></>}</p>}
         <button type="button" className="gp-knopf gross" disabled={fehlt.length > 0 || stand === "laeuft"} onClick={erstellen}>
           {stand === "laeuft" ? "Wird erstellt …" : (vorschau ? "Vorschau-PDF erstellen" : "Dokument erstellen")}
@@ -334,10 +341,9 @@ function Vorlagen({ mitToken, vorbelegung, vorschau, laden, geh }: { mitToken: (
     <div className="gpf-vorlagen">
       {FACH_VORLAGEN.map((x, i) => (
         <button key={x.id} type="button" className="gpf-vorlage" style={{ ["--i" as any]: i }} onClick={() => oeffnen(x)}>
-          <span className="gpf-vorlage-sprache">{x.sprache.toUpperCase()}</span>
-          <b>{x.titel}</b>
-          <small>{x.wozu}</small>
-          <span className="gpf-vorlage-los">Erstellen</span>
+          <span className="gpf-vorlage-sprache">{x.sprache === "en" ? "Englisches Dokument" : "Deutsches Dokument"}</span>
+          <b>{fs(x.titel)}</b>
+          <small>{fs(x.wozu)}</small>
         </button>
       ))}
     </div>
@@ -355,21 +361,22 @@ function Formulare({ staat }: { staat: string | null }) {
         <div key={f.id} className={`gpf-formular${offen === f.id ? " offen" : ""}`}>
           <button type="button" className="gpf-formular-kopf" onClick={() => setOffen(offen === f.id ? null : f.id)} aria-expanded={offen === f.id}>
             <span className="gpf-nummer">{f.nummer}</span>
-            <span className="gpf-formular-titel"><b>{f.titel}</b><small>{f.wer} · {f.wann}</small></span>
+            <span className="gpf-formular-titel"><b>{fs(f.titel)}</b><small>{fs(f.wann)}</small></span>
             <ChevronDown size={18} className="gpf-pfeil" />
           </button>
           {offen === f.id && (
             <div className="gpf-formular-inhalt">
-              <p>{f.was}</p>
-              <ol>{f.schritte.map((x, i) => <li key={i}>{x}</li>)}</ol>
-              {f.folgen && <div className="gpf-merke warn"><b>Bei Versäumnis</b><p>{f.folgen}</p></div>}
-              <div className="gpf-merke"><b>Was FIAON tut</b><p>{f.fiaon}</p></div>
-              <a className="gp-link" href={f.quelle.url} target="_blank" rel="noopener noreferrer">{f.quelle.titel}</a>
+              <p>{fs(f.was)}</p>
+              <p className="gpf-wer"><b>Wen es betrifft</b> {fs(f.wer)}</p>
+              <ol>{f.schritte.map((x, i) => <li key={i}>{fs(x)}</li>)}</ol>
+              {f.folgen && <div className="gpf-merke warn"><b>Bei Versäumnis</b><p>{fs(f.folgen)}</p></div>}
+              <div className="gpf-merke"><b>Was FIAON tut</b><p>{fs(f.fiaon)}</p></div>
+              <a className="gp-link" href={f.quelle.url} target="_blank" rel="noopener noreferrer">{fs(f.quelle.titel)}</a>
             </div>
           )}
         </div>
       ))}
-      <p className="gpf-hinweis">{FACH_HINWEIS.steuern}</p>
+      <p className="gpf-hinweis">{fs(FACH_HINWEIS.steuern)}</p>
     </div>
   );
 }
@@ -391,19 +398,19 @@ function Check_({ staat, onFrage }: { staat: string | null; onFrage: (q: string)
   if (fertig) {
     if (a.inhaber === "eins") {
       const f = formular("form-5472");
-      ergebnis.push({ titel: f ? `${f.nummer} — ${f.titel}` : "Form 5472 mit pro forma Form 1120", warum: "Jährlich an den IRS — in der Regel auch ohne Einnahmen." });
+      ergebnis.push({ titel: f ? `${f.nummer}: ${f.titel}` : "Form 5472 mit pro forma Form 1120", warum: "Jährlich an den IRS, in der Regel auch ohne Einnahmen." });
     } else {
-      ergebnis.push({ titel: "Mehrere Gesellschafter: andere Bundesformulare", warum: "In der Regel wie eine Personengesellschaft (z. B. Form 1065) — ein Fall für Ihre Steuerkanzlei." });
+      ergebnis.push({ titel: "Mehrere Gesellschafter: andere Bundesformulare", warum: "In der Regel wie eine Personengesellschaft (z. B. Form 1065). Das ist ein Fall für Ihre Steuerkanzlei." });
     }
-    if (staat === "FL") ergebnis.push({ titel: formular("florida-annual-report")?.titel ?? "Florida Annual Report", warum: "Jahresbericht ab Januar, spätestens zum ersten Mai — sonst droht die Auflösung." });
-    if (a.dienstleister === "ja") ergebnis.push({ titel: formular("form-1099-nec") ? `${formular("form-1099-nec")!.nummer} — ${formular("form-1099-nec")!.titel}` : "Form 1099-NEC", warum: "Sie melden die Zahlungen — vorher holen Sie ein Form W-9 ein." });
+    if (staat === "FL") ergebnis.push({ titel: formular("florida-annual-report")?.titel ?? "Florida Annual Report", warum: "Jahresbericht ab Januar, spätestens zum ersten Mai. Sonst droht die Auflösung." });
+    if (a.dienstleister === "ja") ergebnis.push({ titel: formular("form-1099-nec") ? `${formular("form-1099-nec")!.nummer}: ${formular("form-1099-nec")!.titel}` : "Form 1099-NEC", warum: "Sie melden die Zahlungen. Vorher holen Sie ein Form W-9 ein." });
     if (a.verkauf !== "nein" && staat === "FL") ergebnis.push({ titel: formular("florida-sales-tax")?.titel ?? "Sales Tax in Florida", warum: "In der Regel ist eine Registrierung beim Florida Department of Revenue nötig." });
-    if (a.einnahmen === "ja") ergebnis.push({ titel: formular("form-w-8ben")?.titel ?? "Form W-8BEN gegenüber US-Zahlern", warum: "US-Zahler fragen nach Ihrem Auslandsstatus — Details unter „Formulare“." });
+    if (a.einnahmen === "ja") ergebnis.push({ titel: formular("form-w-8ben")?.titel ?? "Form W-8BEN gegenüber US-Zahlern", warum: "US-Zahler fragen nach Ihrem Auslandsstatus. Einzelheiten stehen unter „Formulare“." });
     const heim = a.wohnsitz === "de" ? kapitel("deutschland") : a.wohnsitz === "at" || a.wohnsitz === "ch" ? kapitel("oesterreich") ?? kapitel("schweiz") : null;
     ergebnis.push({ titel: heim?.titel ?? "Ihr Heimatland", warum: a.fuehrung === "heim"
-      ? "Ihr Finanzamt prüft, wo die Geschäftsleitung liegt — DIE Frage für Ihre Steuerkanzlei."
-      : "Auch im Heimatland gelten Melde- und Erklärungspflichten — klären Sie sie mit Ihrer Steuerkanzlei." });
-    ergebnis.push({ titel: "BOI-Meldung bei FinCEN", warum: "Für in den USA gegründete Gesellschaften seit März 2025 entfallen — hier ist nichts zu tun." });
+      ? "Ihr Finanzamt prüft, wo die Geschäftsleitung liegt. Das ist die wichtigste Frage für Ihre Steuerkanzlei."
+      : "Auch im Heimatland gelten Melde- und Erklärungspflichten. Klären Sie sie mit Ihrer Steuerkanzlei." });
+    ergebnis.push({ titel: "BOI-Meldung bei FinCEN", warum: "Für in den USA gegründete Gesellschaften seit März 2025 entfallen. Hier ist nichts zu tun." });
   }
   return (
     <div className="gpf-check">
@@ -411,18 +418,18 @@ function Check_({ staat, onFrage }: { staat: string | null; onFrage: (q: string)
         <div key={f.key} className="gpf-check-frage" style={{ ["--i" as any]: i }}>
           <b>{i + 1}. {f.frage}</b>
           <div className="gpf-check-optionen">
-            {f.optionen.map((o) => <button key={o.wert} type="button" className={a[f.key] === o.wert ? "an" : ""} onClick={() => setA({ ...a, [f.key]: o.wert })}>{o.text}</button>)}
+            {f.optionen.map((o) => <button key={o.wert} type="button" className={a[f.key] === o.wert ? "an" : ""} aria-pressed={a[f.key] === o.wert} onClick={() => setA({ ...a, [f.key]: o.wert })}>{o.text}</button>)}
           </div>
         </div>
       ))}
       {fertig ? (
         <div className="gpf-check-ergebnis">
           <h3>Das betrifft Ihre Gesellschaft</h3>
-          {ergebnis.map((e, i) => <div key={i} className="gpf-check-punkt" style={{ ["--i" as any]: i }}><span className="gpf-check-zeichen" aria-hidden="true">✓</span><div><b>{e.titel}</b><p>{e.warum}</p></div></div>)}
-          <p className="gpf-hinweis">{FACH_HINWEIS.steuern}</p>
+          {ergebnis.map((e, i) => <div key={i} className="gpf-check-punkt" style={{ ["--i" as any]: i }}><i className="gp-hk gpf-check-zeichen" aria-hidden="true" /><div><b>{fs(e.titel)}</b><p>{fs(e.warum)}</p></div></div>)}
+          <p className="gpf-hinweis">{fs(FACH_HINWEIS.steuern)}</p>
           <button type="button" className="gp-knopf leise" onClick={() => onFrage("Zu meinem Pflichten-Check: ")}>Frage dazu stellen</button>
         </div>
-      ) : <p className="gp-leise">Sechs Fragen — dann sehen Sie Ihre Pflichten.</p>}
+      ) : <p className="gpf-hinweis">Nach sechs Antworten sehen Sie hier Ihre Pflichten.</p>}
     </div>
   );
 }
@@ -454,7 +461,7 @@ function Liquiditaet({ gref }: { gref: string }) {
   );
   return (
     <div className="gpf-werkzeug">
-      <div className="gpf-werkzeug-kopf"><div><b>Liquiditätsplan · zwölf Monate</b><small>Werte ändern — die Kurve folgt sofort.</small></div>
+      <div className="gpf-werkzeug-kopf"><div><b>Liquiditätsplan für zwölf Monate</b><small>Ändern Sie einen Wert, folgt die Kurve sofort.</small></div>
         <button type="button" className="gp-knopf leise klein" onClick={() => window.print()}>Drucken</button></div>
       <div className="gpf-felder drei">
         {feld("start", "Kontostand heute", "USD")}{feld("umsatz", "Umsatz im ersten Monat", "USD")}{feld("wachstum", "Wachstum je Monat", "%")}
@@ -472,7 +479,7 @@ function Liquiditaet({ gref }: { gref: string }) {
         <div><small>Tiefster Stand</small><b className={tiefster.stand < 0 ? "rot" : ""}>{usd(tiefster.stand)} <em>Monat {tiefster.m}</em></b></div>
         <div><small>Umsatz im Jahr</small><b>{usd(zeilen.reduce((s2, z) => s2 + z.ein, 0))}</b></div>
       </div>
-      {tiefster.stand < 0 && <p className="gp-meldung schlecht">In Monat {tiefster.m} reicht das Geld nicht — Puffer, Kreditrahmen oder spätere Ausgaben schließen die Lücke.</p>}
+      {tiefster.stand < 0 && <p className="gp-meldung schlecht">In Monat {tiefster.m} reicht das Geld nicht. Ein Puffer, ein Kreditrahmen oder spätere Ausgaben schließen die Lücke.</p>}
       <div className="gpf-tabelle-huelle"><table className="gpf-tabelle"><thead><tr><th>Monat</th><th>Einnahmen</th><th>Ausgaben</th><th>Kontostand</th></tr></thead>
         <tbody>{zeilen.map((z) => <tr key={z.m}><td>{z.m}</td><td>{usd(z.ein)}</td><td>{usd(z.aus)}</td><td className={z.stand < 0 ? "rot" : ""}>{usd(z.stand)}</td></tr>)}</tbody></table></div>
     </div>
@@ -490,8 +497,8 @@ function Kapitalbedarf({ gref }: { gref: string }) {
       <div className="gpf-werkzeug-kopf"><div><b>Kapitalbedarf</b><small>Die Summe mit Puffer ist Ihre Zahl fürs Bank-Exposé.</small></div></div>
       {zeilen.map((z, i) => (
         <div key={i} className="gpf-kap-zeile">
-          <input className="gp-eingabe" value={z.was} onChange={(e) => setZeilen(zeilen.map((x, j) => (j === i ? { ...x, was: e.target.value } : x)))} />
-          <div className="gpf-zahl"><input className="gp-eingabe" inputMode="decimal" value={z.betrag} onChange={(e) => setZeilen(zeilen.map((x, j) => (j === i ? { ...x, betrag: e.target.value } : x)))} /><em>USD</em></div>
+          <input className="gp-eingabe" value={z.was} aria-label="Wofür" onChange={(e) => setZeilen(zeilen.map((x, j) => (j === i ? { ...x, was: e.target.value } : x)))} />
+          <div className="gpf-zahl"><input className="gp-eingabe" inputMode="decimal" value={z.betrag} aria-label="Betrag in USD" onChange={(e) => setZeilen(zeilen.map((x, j) => (j === i ? { ...x, betrag: e.target.value } : x)))} /><em>USD</em></div>
           <button type="button" className="gp-kopie" onClick={() => setZeilen(zeilen.filter((_, j) => j !== i))} aria-label="Zeile entfernen">Entfernen</button>
         </div>
       ))}
@@ -524,7 +531,7 @@ function Kreditfahrplan({ gref }: { gref: string }) {
   return (
     <div className="gpf-werkzeug">
       {/* E-452: keine Prozentzahl, kein Zähler — die Haken sprechen für sich. */}
-      <div className="gpf-werkzeug-kopf"><div><b>Kreditwürdigkeit Ihrer Firma</b><small>Was Auskunfteien und Banken sehen wollen — zum Abhaken.</small></div></div>
+      <div className="gpf-werkzeug-kopf"><div><b>Kreditwürdigkeit Ihrer Firma</b><small>Was Auskunfteien und Banken sehen wollen, zum Abhaken.</small></div></div>
       {KREDIT_SCHRITTE.map((x, i) => (
         <label key={i} className={`gpf-haken${h[i] ? " an" : ""}`}>
           <input type="checkbox" checked={!!h[i]} onChange={() => { const neu = [...h]; neu[i] = !neu[i]; setH(neu); speicher.schreiben(k, neu); }} />
@@ -542,7 +549,7 @@ function Expose({ mitToken, vorschau, laden, geh }: { mitToken: (p: string) => s
     { key: "kunden", label: "Wer sind Ihre Kunden, wo verkaufen Sie?", hilfe: "Zielgruppe, Märkte, Kunden (ohne Namen, wenn vertraulich)." },
     { key: "umsatz", label: "Umsatz und Entwicklung", hilfe: "Letztes Jahr, laufendes Jahr, Planung." },
     { key: "kosten", label: "Wichtigste Kosten und Marge", hilfe: "Große Kostenblöcke, ungefähre Marge." },
-    { key: "kapital", label: "Wie viel Kapital suchen Sie?", hilfe: "Betrag in USD — der Kapitalbedarf-Rechner hilft." },
+    { key: "kapital", label: "Wie viel Kapital suchen Sie?", hilfe: "Betrag in USD. Der Rechner „Kapitalbedarf“ hilft." },
     { key: "verwendung", label: "Wofür genau?", hilfe: "Ware, Marketing, Personal, Ausstattung …" },
     { key: "team", label: "Wer führt das Unternehmen?", hilfe: "Sie und Ihr Team, Erfahrung, Branche." },
     { key: "besonderheit", label: "Was spricht für Sie?", hilfe: "Verträge, wiederkehrende Umsätze, Referenzen, Sicherheiten." },
@@ -554,14 +561,14 @@ function Expose({ mitToken, vorschau, laden, geh }: { mitToken: (p: string) => s
     setStand("laeuft"); setMeldung(null);
     try {
       const r = await fetch(mitToken("/fach/expose"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(w) });
-      if (r.ok && (r.headers.get("content-type") || "").includes("application/pdf")) { window.open(URL.createObjectURL(await r.blob()), "_blank", "noopener"); setMeldung({ gut: true, text: "Vorschau-PDF geöffnet — nichts abgelegt." }); }
-      else { const j = await r.json().catch(() => ({})); if (r.ok && j.ok) { setMeldung({ gut: true, text: j.meldung }); laden(); } else setMeldung({ gut: false, text: j.error || "—" }); }
-    } catch { setMeldung({ gut: false, text: "Keine Verbindung — bitte noch einmal." }); }
+      if (r.ok && (r.headers.get("content-type") || "").includes("application/pdf")) { window.open(URL.createObjectURL(await r.blob()), "_blank", "noopener"); setMeldung({ gut: true, text: "Das Vorschau-PDF ist offen. Abgelegt wurde nichts." }); }
+      else { const j = await r.json().catch(() => ({})); if (r.ok && j.ok) { setMeldung({ gut: true, text: j.meldung }); laden(); } else setMeldung({ gut: false, text: j.error || GING_NICHT }); }
+    } catch { setMeldung({ gut: false, text: "Keine Verbindung. Bitte versuchen Sie es noch einmal." }); }
     finally { setStand(""); }
   };
   return (
     <div className="gpf-werkzeug">
-      <div className="gpf-werkzeug-kopf"><div><b>Bank-Exposé (Executive Summary)</b><small>Auf Deutsch ausfüllen — die KI legt ein englisches PDF in Ihren Tresor.</small></div></div>
+      <div className="gpf-werkzeug-kopf"><div><b>Bank-Exposé (Executive Summary)</b><small>Füllen Sie es auf Deutsch aus. Die KI legt ein englisches PDF in Ihren Tresor.</small></div></div>
       <div className="gpf-felder">
         {FELDER.map((f) => (
           <label key={f.key} className="gp-feldname breit"><span>{f.label}</span>
@@ -592,16 +599,16 @@ export default function GlobalFach({ bereich, a, s, mitToken, vorschau, laden, g
     return () => { weg = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bereich]);
-  const fragen = (q: string) => { setFrageVor(q); setReiter("sparring"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const fragen = (q: string) => { setFrageVor(q); setReiter("sparring"); zumAnfang(); };
   const staat = a.gesellschaft?.bundesstaatCode ?? null;
 
   return (
     <section className="gp-abschnitt gpf">
-      <div className="gpf-reiter" role="tablist">
+      <div className="gpf-reiter" role="tablist" aria-label={s === "en" ? "Sections" : "Bereiche"} onKeyDown={reiterTasten}>
         {REITER[bereich].map((r) => {
           const R = REITER_TEXT[r];
           return (
-            <button key={r} type="button" role="tab" aria-selected={reiter === r} className={reiter === r ? "an" : ""} onClick={() => setReiter(r)}>
+            <button key={r} type="button" role="tab" aria-selected={reiter === r} className={reiter === r ? "an" : ""} onClick={(e) => { setReiter(r); reiterZeigen(e); }}>
               {r === "bibliothek" ? BIBLIOTHEK_NAME[bereich] : (s === "en" ? R.en : R.de)}
             </button>
           );
@@ -618,7 +625,7 @@ export default function GlobalFach({ bereich, a, s, mitToken, vorschau, laden, g
           <>
             <div className="gpf-werkzeugwahl">
               {([["liquiditaet", "Liquiditätsplan"], ["kapital", "Kapitalbedarf"], ["kredit", "Kreditwürdigkeit"], ["expose", "Bank-Exposé"]] as const).map(([k2, t2]) => (
-                <button key={k2} type="button" className={werkzeug === k2 ? "an" : ""} onClick={() => setWerkzeug(k2)}>{t2}</button>
+                <button key={k2} type="button" className={werkzeug === k2 ? "an" : ""} aria-pressed={werkzeug === k2} onClick={() => setWerkzeug(k2)}>{t2}</button>
               ))}
             </div>
             {werkzeug === "liquiditaet" && <Liquiditaet gref={String(a.ref)} />}

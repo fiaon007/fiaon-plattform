@@ -5,17 +5,17 @@
 // anklickbar und öffnet das Fenster mit dem, was enthalten ist, und dem Preis, leise gesetzt
 // („149 € einmalig“); die eine Handlung heißt „Hinzufügen“. Alle Texte und Preise kommen aus
 // shared/fiaon-global-zusatz.ts (eine Quelle, Wortwand geprüft); der Server sagt, was gebucht ist und was
-// der Auftrag schon enthält. Gestaltung nur über die Tokens des Portals (.gp, global-portal.css) und
-// .gpd-Klassen (global-portal-dienste.css) — ein späterer Entwurf tauscht nur das CSS.
+// der Auftrag schon enthält. Gestaltung nur über .gpd-Klassen in styles/global-buero.css.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 // E-452: ohne Schmuck-Icons — nur das Schließen-Kreuz bleibt.
 import { X } from "lucide-react";
+import { feinstrich, feinstrichIn } from "@/lib/feinstrich";
+import { useFenster } from "@/lib/fenster";
 import {
   GLOBAL_ZUSATZ_GRUPPEN, ZUSATZ_WOERTER, buchbareZusatzdienste, globalZusatz, zusatzAngabePruefen, zusatzFreigegeben, zusatzPreisText, zusatzZeitraumText,
   type GlobalZusatz, type ZusatzStatus,
 } from "@shared/fiaon-global-zusatz";
-import "@/styles/global-portal-dienste.css";
 
 type T = Record<string, any>;
 const STUFEN: ZusatzStatus[] = ["gebucht", "bezahlt", "aktiv"];
@@ -23,31 +23,23 @@ const STUFEN: ZusatzStatus[] = ["gebucht", "bezahlt", "aktiv"];
 export default function GlobalDienste({ a, s, mitToken, vorschau, laden }: {
   a: T; s: "de" | "en"; mitToken: (pfad: string) => string; vorschau: boolean; laden: () => Promise<void> | void;
 }) {
-  const W = ZUSATZ_WOERTER[s];
+  const W = feinstrichIn(ZUSATZ_WOERTER[s]);
   const loc = s === "en" ? "en-GB" : "de-DE";
   const [offen, setOffen] = useState<GlobalZusatz | null>(null);
   const [angabe, setAngabe] = useState("");
   const [stand, setStand] = useState<"bereit" | "laeuft" | "fertig">("bereit");
   const [meldung, setMeldung] = useState<string | null>(null);
   const [fertigText, setFertigText] = useState("");
-  const knopfRef = useRef<HTMLButtonElement>(null);
+  const fenster = useRef<HTMLDivElement>(null);
 
   const gebucht: T[] = a.dienste?.gebucht ?? [];
   const enthalten: string[] = a.dienste?.enthalten ?? [];
   const nachKey = new Map(gebucht.map((g) => [String(g.key), g]));
   const tag = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" }) : "");
 
-  useEffect(() => {
-    if (!offen) return;
-    const zu = (e: KeyboardEvent) => { if (e.key === "Escape") schliessen(); };
-    window.addEventListener("keydown", zu);
-    const t = setTimeout(() => knopfRef.current?.focus(), 60);
-    return () => { window.removeEventListener("keydown", zu); clearTimeout(t); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offen]);
-
   const oeffnen = (z: GlobalZusatz) => { setOffen(z); setAngabe(""); setStand("bereit"); setMeldung(null); setFertigText(""); };
   const schliessen = () => { setOffen(null); setStand("bereit"); setMeldung(null); };
+  useFenster(fenster, schliessen, { offen: !!offen, fest: stand === "laeuft", schritt: stand });
 
   const hinzufuegen = async () => {
     if (!offen || vorschau) return;
@@ -76,7 +68,7 @@ export default function GlobalDienste({ a, s, mitToken, vorschau, laden }: {
 
       {gebuchtSichtbar.length > 0 && (
         <section className="gp-abschnitt gpd-abschnitt gpd-gebucht" aria-label={W.gebuchtTitel}>
-          <h2 className="gpd-h2">{W.gebuchtTitel}</h2>
+          <h2 className="gp-h2">{W.gebuchtTitel}</h2>
           <ul className="gpd-liste">
             {gebuchtSichtbar.map((g) => {
               const z = globalZusatz(g.key)!;
@@ -107,7 +99,7 @@ export default function GlobalDienste({ a, s, mitToken, vorschau, laden }: {
         if (!liste.length) return null;
         return (
           <section key={gr.gruppe} className="gp-abschnitt gpd-abschnitt gpd-gruppe" aria-label={gr[s]}>
-            <h2 className="gpd-gruppe-titel">{gr[s]}</h2>
+            <h2 className="gp-h2">{gr[s]}</h2>
             <div className="gpd-kacheln">
               {liste.map((z, i) => {
                 const g = nachKey.get(z.key);
@@ -116,8 +108,8 @@ export default function GlobalDienste({ a, s, mitToken, vorschau, laden }: {
                   <button key={z.key} type="button" className={`gpd-kachel${g ? " gebucht" : ""}${drin ? " enthalten" : ""}${frei(z) ? "" : " gesperrt"}`} style={{ ["--i" as any]: i }}
                     onClick={() => oeffnen(z)} data-fiaon={`dienst-${z.key}`}>
                     {!frei(z) && <span className="gpd-marke-leise">{W.nichtFreigegeben}</span>}
-                    <b className="gpd-kachel-titel">{z[s].titel}</b>
-                    <span className="gpd-kachel-kurz">{z[s].kurz}</span>
+                    <b className="gpd-kachel-titel">{feinstrich(z[s].titel)}</b>
+                    <span className="gpd-kachel-kurz">{feinstrich(z[s].kurz)}</span>
                     <span className="gpd-kachel-fuss">
                       <span className="gpd-preis">{drin ? W.enthaltenMarke : g ? W.statusKurz[g.status as ZusatzStatus] : zusatzPreisText(z, s)}</span>
                       <span className="gpd-mehr">{W.mehr}</span>
@@ -131,13 +123,13 @@ export default function GlobalDienste({ a, s, mitToken, vorschau, laden }: {
       })}
 
       {offen && (
-        <div className="gp-schleier" role="dialog" aria-modal="true" aria-labelledby="gpd-titel" onClick={(e) => { if (e.target === e.currentTarget) schliessen(); }}>
-          <div className="gp-dialog gpd-dialog">
+        <div className="gp-schleier" role="dialog" aria-modal="true" aria-labelledby="gpd-titel" onMouseDown={(e) => { if (e.target === e.currentTarget && stand !== "laeuft") schliessen(); }}>
+          <div ref={fenster} tabIndex={-1} className="gp-dialog gpd-dialog">
             <button type="button" className="gp-dialog-zu" onClick={schliessen} aria-label={W.schliessen}><X size={18} /></button>
             {stand === "fertig" ? (
               <div className="gp-fertig" role="status">
                 <svg className="gp-haken-gross" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27 l7 7 l15 -16" /></svg>
-                <h3>{W.fertigTitel}</h3>
+                <h3 id="gpd-titel">{W.fertigTitel}</h3>
                 <p>{fertigText}</p>
                 <button type="button" className="gp-knopf" onClick={schliessen}>{W.schliessen}</button>
               </div>
@@ -146,16 +138,15 @@ export default function GlobalDienste({ a, s, mitToken, vorschau, laden }: {
               const drin = enthalten.includes(offen.key);
               return (
                 <>
-                  <span className="gpd-dialog-gruppe">{GLOBAL_ZUSATZ_GRUPPEN.find((x) => x.gruppe === offen.gruppe)?.[s]}</span>
-                  <h3 id="gpd-titel">{offen[s].titel}</h3>
-                  <p className="gpd-dialog-kurz">{offen[s].kurz}</p>
+                  <h3 id="gpd-titel">{feinstrich(offen[s].titel)}</h3>
+                  <p className="gpd-dialog-kurz">{feinstrich(offen[s].kurz)}</p>
                   <div className="gpd-dialog-block">
                     <span className="gpd-auge">{W.enthalten}</span>
-                    <ul className="gpd-enthalten">{offen[s].enthalten.map((x) => <li key={x}>{x}</li>)}</ul>
+                    <ul className="gpd-enthalten">{offen[s].enthalten.map((x) => <li key={x}>{feinstrich(x)}</li>)}</ul>
                   </div>
                   <div className="gpd-dialog-block">
                     <span className="gpd-auge">{W.danach}</span>
-                    <p>{offen[s].einrichtung}</p>
+                    <p>{feinstrich(offen[s].einrichtung)}</p>
                   </div>
                   {drin ? (
                     <p className="gpd-hinweis">{W.enthaltenText}</p>
@@ -167,7 +158,7 @@ export default function GlobalDienste({ a, s, mitToken, vorschau, laden }: {
                         <label className="gp-feldname">{offen.angabe[s].label}
                           <input className="gp-eingabe" value={angabe} inputMode="url" autoCapitalize="none" spellCheck={false} placeholder={offen.angabe[s].platzhalter}
                             onChange={(e) => setAngabe(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void hinzufuegen(); }} />
-                          <small className="gpd-klein">{offen.angabe[s].hinweis}</small>
+                          <small className="gpd-klein">{feinstrich(offen.angabe[s].hinweis)}</small>
                         </label>
                       )}
                       <div className="gpd-preiszeile">
@@ -176,7 +167,7 @@ export default function GlobalDienste({ a, s, mitToken, vorschau, laden }: {
                       </div>
                       {meldung && <p className="gp-meldung schlecht" role="alert">{meldung}</p>}
                       {vorschau && <p className="gp-meldung" role="note">{frei(offen) ? W.vorschau : `${W.vorschau} · ${W.nichtFreigegeben}`}</p>}
-                      <button ref={knopfRef} type="button" className="gp-knopf gross" disabled={vorschau || stand === "laeuft"} onClick={() => void hinzufuegen()} data-fiaon="dienst-hinzufuegen">
+                      <button type="button" className="gp-knopf gross" disabled={vorschau || stand === "laeuft"} onClick={() => void hinzufuegen()} data-fiaon="dienst-hinzufuegen">
                         {stand === "laeuft" ? W.laeuft : W.hinzufuegen}
                       </button>
                     </>

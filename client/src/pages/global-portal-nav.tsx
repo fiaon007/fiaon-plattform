@@ -5,10 +5,10 @@
 //          nichts super Klassisches."
 //
 // Statt der Liste links: eine schwebende Glasleiste oben, in der Sprache des
-// Kopfs von fiaon.com/business (GlobalNav, global-rahmen.css) — Themen mit
-// Winkel, darunter ein ruhiges Panel mit Einträgen (Titel + ein Satz mit dem
+// Kopfs von fiaon.com/business (GlobalNav) — Themen mit Winkel, darunter ein ruhiges Panel mit Einträgen (Titel + ein Satz mit dem
 // LIVE-Stand) und rechts einer Karte zur Gruppe. Ein Lichtschieber gleitet
 // unter das aktive Thema. Am Telefon ein ganzseitiges Menü mit großen Zeilen.
+// Aussehen: styles/global-buero.css, Teil 2 (E-699).
 //
 // Bedienung: Klick, Überfahren (mit kurzer Verzögerung) oder Tastatur; Escape
 // schließt und gibt den Fokus an das Thema zurück; ein Klick daneben oder Tab
@@ -18,7 +18,6 @@
 // Nichts klebt beim Scrollen (Hausregel des Portals).
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import "@/styles/global-portal-nav.css";
 
 export interface NavEintrag<K extends string> { key: K; titel: string; satz: string; zahl?: number }
 export interface NavGruppe<K extends string> {
@@ -34,9 +33,9 @@ function Winkel() {
   return <svg className="gpn-winkel" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>;
 }
 
-export default function PortalNav<K extends string>({ gruppen, seite, geh, marke, titel, person, texte, aktuellTitel }: {
+export default function PortalNav<K extends string>({ gruppen, seite, geh, marke, titel, person, texte }: {
   gruppen: NavGruppe<K>[]; seite: K; geh: (k: K) => void;
-  marke: ReactNode; titel: string; aktuellTitel: string;
+  marke: ReactNode; titel: string;
   person: { name: string; rolle: string; bild?: string | null; bildHinweis?: string; onKlick: () => void } | null;
   texte: { navTitel: string; menue: string; schliessen: string; sicher: string; schreiben: string };
 }) {
@@ -157,7 +156,7 @@ export default function PortalNav<K extends string>({ gruppen, seite, geh, marke
               </button>
             )}
             <button ref={menueKnopf} type="button" className="gpn-menue" aria-expanded={mobil} aria-controls="gpn-mobil" onClick={() => setMobil(true)}>
-              <span className="gpn-menue-text"><small>{aktuellTitel}</small>{texte.menue}</span>
+              {texte.menue}
               <span className="gpn-menue-striche" aria-hidden="true"><i /><i /></span>
             </button>
           </div>
@@ -174,7 +173,7 @@ export default function PortalNav<K extends string>({ gruppen, seite, geh, marke
                     <li key={e.key} style={{ ["--i" as any]: i }}>
                       <a href={`#${e.key}`} aria-current={seite === e.key ? "page" : undefined} onClick={(ev) => { ev.preventDefault(); waehle(e.key); }}>
                         <span className="gpn-eintrag"><b>{e.titel}{(e.zahl ?? 0) > 0 && <i className="gpn-zahl">{e.zahl}</i>}</b><span>{e.satz}</span></span>
-                        <span className="gpn-pfeil" aria-hidden="true">→</span>
+                        <span className="gpn-pfeil gp-pfeil" aria-hidden="true" />
                       </a>
                     </li>
                   ))}
@@ -185,7 +184,7 @@ export default function PortalNav<K extends string>({ gruppen, seite, geh, marke
                   <span className="gpn-karte-auge">{g.karte.auge}</span>
                   <p className="gpn-karte-titel">{g.karte.titel}</p>
                   <p className="gpn-karte-text">{g.karte.text}</p>
-                  {g.karte.ziel && g.karte.knopf && <a href={`#${g.karte.ziel}`} className="gpn-karte-link" onClick={(ev) => { ev.preventDefault(); waehle(g.karte!.ziel!); }}>{g.karte.knopf} →</a>}
+                  {g.karte.ziel && g.karte.knopf && <a href={`#${g.karte.ziel}`} className="gpn-karte-link gp-pfeil" onClick={(ev) => { ev.preventDefault(); waehle(g.karte!.ziel!); }}>{g.karte.knopf}</a>}
                 </div>
               )}
             </div>

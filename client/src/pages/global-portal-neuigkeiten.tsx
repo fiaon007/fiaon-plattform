@@ -16,8 +16,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { feinstrich, feinstrichIn } from "@/lib/feinstrich";
 import { GLOBAL_NEUIGKEITEN_WOERTER, type GlobalNeuigkeit, type GlobalNeuigkeitFeier, type GlobalNeuigkeitZiel } from "@shared/fiaon-global-neuigkeiten";
-import "@/styles/global-portal-neuigkeiten.css";
 
 const ruhig = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const FOKUSSIERBAR = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
@@ -29,7 +29,7 @@ export default function PortalNeuigkeiten({ liste, weitere, feier, name = "", s,
   /** „Verstanden", Esc oder Klick daneben: Fenster zu (als gesehen vermerkt). */
   onZu: () => void;
 }) {
-  const w = GLOBAL_NEUIGKEITEN_WOERTER[s];
+  const w = feinstrichIn(GLOBAL_NEUIGKEITEN_WOERTER[s]);
   const blatt = useRef<HTMLDivElement>(null);
   const [geht, setGeht] = useState(false);
   // Mit Glückwunsch steht oben schon die Gesellschaft — dann bleibt auch eine einzelne Neuigkeit eine ruhige Zeile.
@@ -75,12 +75,11 @@ export default function PortalNeuigkeiten({ liste, weitere, feier, name = "", s,
   const adresse = (wert: string) => wert.includes("\n");
 
   return createPortal(
-    <div className={`gpneu-schleier${geht ? " gpneu-geht" : ""}`} data-fiaon="portal-neuigkeiten"
+    <div id="buero-fenster" className={`gpneu-schleier${geht ? " gpneu-geht" : ""}`} data-fiaon="portal-neuigkeiten"
       onMouseDown={(e) => { if (e.target === e.currentTarget) schliessen(onZu); }}>
       <div ref={blatt} className={`gpneu-blatt${eins ? " gpneu-eins" : ""}${feier ? " gpneu-feier" : ""}`} role="dialog" aria-modal="true"
         aria-labelledby="gpneu-titel" aria-describedby="gpneu-lead" tabIndex={-1}>
         <span className="gpneu-griff" aria-hidden="true" />
-        <p className="gpneu-auge">FIAON Global</p>
         <h2 id="gpneu-titel" className="gpneu-titel">{feier ? w.feierTitel(name) : w.titel}</h2>
         <p id="gpneu-lead" className="gpneu-lead">{feier ? w.feierLead : eins ? w.leadEins : w.lead}</p>
 
@@ -102,7 +101,7 @@ export default function PortalNeuigkeiten({ liste, weitere, feier, name = "", s,
               </div>
             )}
             <p className="gpneu-eins-titel">{eins.handeln && <span className="gpneu-sr">{w.zuTun}: </span>}{eins.titel}</p>
-            <p className="gpneu-eins-satz">{eins.satz}</p>
+            <p className="gpneu-eins-satz">{feinstrich(eins.satz)}</p>
           </div>
         ) : liste.length === 0 ? null : (
           <ul className="gpneu-liste">
@@ -110,8 +109,8 @@ export default function PortalNeuigkeiten({ liste, weitere, feier, name = "", s,
               <li key={n.id} className={`gpneu-zeile${n.handeln ? " gpneu-handeln" : ""}`} style={{ ["--i" as any]: i }}>
                 <span className="gpneu-punkt" aria-hidden="true" />
                 <div className="gpneu-text">
-                  <b>{n.handeln && <span className="gpneu-sr">{w.zuTun}: </span>}{n.titel}</b>
-                  <span>{n.satz}</span>
+                  <b>{n.handeln && <span className="gpneu-sr">{w.zuTun}: </span>}{feinstrich(n.titel)}</b>
+                  <span>{feinstrich(n.satz)}</span>
                 </div>
                 <button type="button" className="gpneu-link" onClick={() => schliessen(() => onZiel(n.ziel))}
                   aria-label={`${w.ansehen}: ${n.titel}`} data-fiaon={`neuigkeit-${n.art}`}>{w.ansehen}</button>

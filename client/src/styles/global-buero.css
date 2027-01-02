@@ -1,0 +1,1117 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAS KUNDENPORTAL „IHR US-BÜRO“ (E-699 Teil 8, 02.01.2027): ein Stilblatt für alles, pages/global-portal*.tsx
+
+   Justins Vorgaben, die bleiben: die blaue Bühne mit dem Firmennamen, Glas wie auf dem Sperrbildschirm, wenig Text, keine Symbole,
+   keine Ziffern für Phasen, am Telefon Ordnung, nichts klebt beim Scrollen, das Logo bleibt im Bereich.
+   Dazu dasselbe Maß wie die Startseite: eine Schrift, acht Größen, Blätter mit Radius 24, Knöpfe als Pille. Blau heißt anklickbar.
+
+   AUFBAU: Die Übersicht zeigt die Stadt am Wasser (global-portal-buehne.tsx) im Licht der Tageszeit. Jede Unterseite beginnt mit ihrem Raum
+   (client/public/felder), darunter liegen weiße Blätter auf hellblauem Grund. Innen nur Haarlinien, keine Kästen in Kästen.
+   Menü und Kontozeile (.gp-oben) liegen über dem Bild; ihre Höhe steht gemessen in --oben (global-portal.tsx).
+
+   So schreibt man hier: #buero#buero :where(…) — jede Regel wiegt gleich viel, die spätere gewinnt. Pseudo-Elemente und :hover stehen
+   hinter der Klammer. Zuerst das Telefon, dann die Breite (961 px). Nie ohne #buero: .gpn, .tk-kopf und andere Namen gibt es auch im Chefbüro
+   und auf der Gesprächsseite.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.fg-dokument, html.fg-dokument body, html.fg-dokument #root { height: auto; min-height: 100%; overflow: visible; }
+html.fg-dokument #root { overflow-x: clip; }
+html:has(#buero), html:has(#buero) body { background: #edf3fd; }
+
+/* ── 1 Werte ──────────────────────────────────────────────────────────────── */
+#buero#buero, #buero-fenster#buero-fenster {
+  --b-schrift: "FIAON Inter", "FIAON Ersatz", "FIAON Ersatz Android", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --f-1: 250 min(2.3125rem, .225rem + 8.57vw)/1.12 var(--b-schrift);
+  --f-2: 300 1.75rem/1.22 var(--b-schrift);
+  --f-3: 300 1.375rem/1.4 var(--b-schrift);
+  --f-vor: 350 1.125rem/1.55 var(--b-schrift);
+  --f-4: 400 1.125rem/1.4 var(--b-schrift);
+  --f-5: 400 1rem/1.6 var(--b-schrift);
+  --f-6: 400 .9375rem/1.55 var(--b-schrift);
+  --f-7: 400 .8125rem/1.55 var(--b-schrift);
+  --b-tinte: #0c1a2e; --b-text: #3b4658; --b-leise: #5b6576; --b-blau: #1d4ed8; --b-blau-tief: #1a45c2; --b-rot: #a61b12; --b-gut: #0b6b49;
+  --b-linie: rgb(18 40 74 / .14); --b-linie-gruppe: rgb(18 40 74 / .26); --b-linie-fest: rgb(18 40 74 / .46); --b-grund: #f4f8ff; --b-nacht: #0a1830;
+  --b-aus: cubic-bezier(.22, 1, .36, 1); --b-blatt: 0 1px 1px rgb(18 40 74 / .03), 0 30px 60px -48px rgb(18 40 74 / .34);
+}
+#buero#buero {
+  --achse: 16px; --oben: 108px;
+  position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+  background: linear-gradient(180deg, #f4f8ff, #edf3fd 70%); color: var(--b-text); font: var(--f-5); text-align: left;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+}
+#buero#buero:where([data-licht="morgen"]) { --h-oben: #173c89; --h-tief: #143486; --h-grund: #0f2a74; --glas: 17 46 124; --leucht: 255 214 186; }
+#buero#buero:where([data-licht="tag"]) { --h-oben: #1646a1; --h-tief: #2f66c2; --h-grund: #1d4da6; --glas: 19 62 152; --glas-dichte: .8; --glas-knopf: .84; --glas-leiste: .5; --leucht: 214 232 255; }
+#buero#buero:where([data-licht="abend"]) { --h-oben: #102b76; --h-tief: #0a2472; --h-grund: #081c5c; --glas: 13 36 104; --leucht: 255 224 176; }
+/* Auf den Unterseiten liegt die Leiste über einem Foto des Raums, nicht über dem Himmel: Das Glas nimmt dessen Nachtblau an. */
+#buero#buero:where(:not(.gp-start)) { --glas: 11 27 66; --glas-leiste: .54; }
+:is(#buero#buero, #buero-fenster#buero-fenster), :is(#buero#buero, #buero-fenster#buero-fenster) *, :is(#buero#buero, #buero-fenster#buero-fenster) *::before, :is(#buero#buero, #buero-fenster#buero-fenster) *::after { box-sizing: border-box; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(h1, h2, h3, p, ul, ol, dl, dd, figure, address) { margin: 0; padding: 0; font-style: normal; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(ul, ol) { list-style: none; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(a, button, input, select, textarea) { font-family: inherit; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(button) { border: 0; background: none; color: inherit; cursor: pointer; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(b, strong) { font-weight: 500; color: var(--b-tinte); }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(i, em) { font-style: normal; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(a) { color: var(--b-blau); text-decoration: none; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(a, button):focus-visible { outline: 2px solid var(--b-blau); outline-offset: 3px; border-radius: 6px; }
+#buero#buero :where(.gp-sr) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── 2 Oben: Kontozeile und Menü liegen über dem Bild ─────────────────────── */
+#buero#buero :where(.gp-oben) { position: absolute; z-index: 40; inset: 0 0 auto; color: #fff; }
+#buero#buero :where(.gp-oben)::after { content: ""; display: table; clear: both; }
+#buero#buero :where(.gp-oben a, .gp-oben button, .gp-sperr a, .gp-sperr button, .gp-seitenkopf a):focus-visible { outline-color: #fff; }
+#buero#buero :where(.gp-vorschau) { padding: 9px var(--achse); background: #0c1a2e; font: var(--f-7); text-align: center; text-wrap: balance; color: #dbe7fb; }
+/* global-konto.css gestaltet dieselben Namen auf der alten Auftragsseite: dunkler Grund, Rand, Umbruch. Hier liegt die Zeile frei über dem Bild. */
+#buero#buero :where(.gko-leiste) { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0 24px; width: min(1180px, 100% - 2 * var(--achse)); margin: 0 auto; padding: 4px 4px 0; background: none; font: var(--f-7); text-align: left; color: rgb(255 255 255 / .86); }
+#buero#buero :where(.gko-leiste > span:first-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#buero#buero :where(.gko-leiste .trenner) { display: none; }
+#buero#buero :where(.gko-leiste a, .gko-leiste button) { display: inline-flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; text-decoration: none; color: #fff; }
+#buero#buero :where(.gko-banner) { display: grid; gap: 10px; justify-items: center; width: min(1180px, 100% - 2 * var(--achse)); margin: 0 auto; padding: 14px 4px 4px; border: 0; background: none; font: var(--f-6); text-align: center; text-wrap: balance; color: #fff; }
+#buero#buero :where(.gko-banner button) { height: auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; box-shadow: none; background: #fff; font: 500 .9375rem/1.3 var(--b-schrift); color: #12357f; }
+#buero#buero :where(.gko-banner button:disabled) { opacity: .7; }
+#buero#buero :where(.gko-banner small) { font: var(--f-7); color: #ffe1dc; }
+
+/* Das Menü: eine Pille aus Glas. Das aktive Thema trägt eine weiße Gleitpille. */
+#buero#buero :where(.gpn) { position: relative; width: min(1180px, 100% - 2 * var(--achse)); margin: 4px auto 0; }
+#buero#buero :where(.gko-banner + .gpn) { margin-top: 10px; }
+#buero#buero :where(.gp-oben > .gpn:first-child) { margin-top: 12px; }
+#buero#buero :where(.gpn-leiste) {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 56px; padding: 0 6px 0 20px; border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .17), rgb(255 255 255 / .08)), rgb(var(--glas) / var(--glas-leiste, .2));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .13), inset 0 1px 0 rgb(255 255 255 / .28), 0 22px 44px -30px rgb(3 12 44 / .7);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+}
+#buero#buero :where(.gpn-links, .gpn-rechts) { display: flex; align-items: center; flex: none; }
+#buero#buero :where(.gp-logo) { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
+#buero#buero :where(.gpn-trenner, .gpn-titel, .gpn-themen, .gpn-person) { display: none; }
+#buero#buero :where(.gpn-menue, .gpn-mobil-zu) { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; border-radius: 999px; font: 400 .9375rem/1.2 var(--b-schrift); color: #fff; }
+#buero#buero :where(.gpn-menue) { background: rgb(255 255 255 / .11); }
+#buero#buero :where(.gpn-menue-striche) { display: grid; gap: 6px; width: 18px; }
+#buero#buero :where(.gpn-menue-striche i) { height: 1.5px; border-radius: 2px; background: currentColor; }
+#buero#buero :where(.gpn-zahl) { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #fff; font: 500 .8125rem/1 var(--b-schrift); font-variant-numeric: tabular-nums; color: #12357f; }
+
+/* Das Menü am Telefon: eine ganze Seite, ruhig geordnet */
+#buero#buero :where(.gpn-mobil) { position: fixed; z-index: 90; inset: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #f6f9ff, #e9f0fc); color: var(--b-text); animation: gp-seite .32s var(--b-aus) backwards; }
+#buero#buero :where(.gpn-mobil-kopf) { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 10px 0 24px; }
+#buero#buero :where(.gpn-mobil-kopf .gp-logo) { color: #12284a; }
+#buero#buero :where(.gpn-mobil-zu) { color: var(--b-tinte); }
+#buero#buero :where(.gpn-kreuz) { position: relative; width: 16px; height: 16px; }
+#buero#buero :where(.gpn-kreuz)::before, #buero#buero :where(.gpn-kreuz)::after { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1.5px; border-radius: 2px; background: currentColor; transform: rotate(45deg); }
+#buero#buero :where(.gpn-kreuz)::after { transform: rotate(-45deg); }
+#buero#buero :where(.gpn-mobil-rumpf) { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 24px 24px; overscroll-behavior: contain; }
+#buero#buero :where(.gpn-mobil-gruppe) { padding: 14px 0; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpn-mobil-gruppe:first-child) { border-top: 0; }
+#buero#buero :where(.gpn-mobil-titel) { padding: 4px 0 2px; font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gpn-mobil-gruppe a) { display: block; padding: 9px 0; color: var(--b-text); }
+#buero#buero :where(.gpn-mobil-gruppe a b) { display: flex; align-items: center; gap: 10px; font: var(--f-3); letter-spacing: -.008em; color: var(--b-tinte); }
+#buero#buero :where(.gpn-mobil-gruppe a span) { display: block; font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gpn-mobil-gruppe a[aria-current="page"] b) { color: var(--b-blau); }
+#buero#buero :where(.gpn-mobil .gpn-zahl, .gpn-panel .gpn-zahl) { background: var(--b-blau); color: #fff; }
+#buero#buero :where(.gpn-mobil-fuss) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 14px 24px calc(14px + env(safe-area-inset-bottom)); background: #fff; }
+#buero#buero :where(.gpn-mobil-person) { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#buero#buero :where(.gpn-mobil-person img, .gpn-mobil-person > span) { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+#buero#buero :where(.gpn-mobil-person > span, .gpn-person > span, .gp-person-mono, span.gp-blase-bild) { display: grid; place-items: center; background: #dbe7fb; font: var(--f-4); color: #12357f; }
+#buero#buero :where(.gpn-mobil-person b) { display: block; font: 400 1rem/1.35 var(--b-schrift); }
+#buero#buero :where(.gpn-mobil-person small) { display: block; font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gpn-mobil-knopf) { min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--b-blau); font: 500 1rem/1.3 var(--b-schrift); color: #fff; }
+#buero#buero :where(.gpn-mobil-sicher) { flex-basis: 100%; font: var(--f-7); color: var(--b-leise); }
+
+/* ── 3 Die Bühne: Datum, Gruß, der Firmenname, darunter die Stadt am Wasser ── */
+#buero#buero :where(.gp-sperr) {
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip; display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--oben) + 26px) var(--achse) 20px; border-radius: 0 0 32px 32px; text-align: center; color: #fff;
+  background: linear-gradient(180deg, var(--h-oben) 0, var(--h-oben) 30%, var(--h-tief) 62%, var(--h-grund)); box-shadow: 0 44px 80px -56px rgb(10 30 84 / .8);
+}
+#buero#buero :where(.gp-sperr-kopf) { display: contents; }
+#buero#buero :where(.gp-sperr-datum) { font: var(--f-6); color: rgb(255 255 255 / .86); }
+#buero#buero :where(.gp-sperr-gruss) { margin-top: 2px; font: 350 1.125rem/1.5 var(--b-schrift); color: #fff; }
+/* Der Name: Die Wörter steigen aus ihrer Maske, danach streicht einmal ein Lichtstrich über den ganzen Namen (E-452, Justins Wunsch).
+   Lange Wörter: Die Schrift wird so klein, dass das längste Wort (--lang Zeichen) in eine Zeile passt. */
+#buero#buero :where(.gp-name) {
+  --lang: 10; position: relative; max-width: 100%; margin-top: 10px;
+  font: 200 min(clamp(2.375rem, 10.4vw, 3.25rem), (100vw - 2 * var(--achse)) / (var(--lang) * .68))/1.08 var(--b-schrift);
+  letter-spacing: -.024em; text-wrap: balance; color: #edf3ff;
+}
+#buero#buero :where(.gp-name-lage) { display: block; }
+#buero#buero :where(.gp-name-wort) { display: inline-block; overflow: hidden; vertical-align: top; white-space: nowrap; padding: .18em .05em .16em; margin: -.18em -.05em -.16em; }
+#buero#buero :where(.gp-name-b) { display: inline-block; animation: gp-wort .95s cubic-bezier(.16, 1, .3, 1) backwards; }
+#buero#buero :where(.gp-name-glanz) {
+  position: absolute; inset: 0; pointer-events: none; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, transparent 40%, #fff 50%, transparent 60%); background-repeat: no-repeat; background-size: 300% 100%; background-position: 100% 0;
+  animation: gp-glanz 1.2s ease-in-out both;
+}
+#buero#buero :where(.gp-name-still .gp-name-b) { animation: none; }
+#buero#buero :where(.gp-name-still .gp-name-glanz) { display: none; }
+#buero#buero :where(.gp-sperr-unter) { margin-top: 10px; font: var(--f-6); color: #fff; }
+/* Der Stand: eine Zeile mit Punkt. Farbe nur im Punkt: läuft = grün, wartet auf Zahlung = gelb. */
+#buero#buero :where(.gp-sperr-pillen) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 2px; font: var(--f-6); color: #fff; }
+#buero#buero :where(.gp-sperr-rest) { display: inline-flex; white-space: nowrap; }
+#buero#buero :where(.gp-sperr-pillen:not(.zwei) .gp-sperr-rest)::before { content: "·"; margin: 0 .5em; }
+#buero#buero :where(.gp-sperr-pillen.zwei) { flex-direction: column; }
+#buero#buero :where(.gp-glaspille) { display: inline-flex; align-items: center; }
+#buero#buero :where(.gp-glaspille + .gp-glaspille)::before { content: "·"; margin: 0 .5em; }
+#buero#buero :where(.gp-glaspille[class*="st-"])::before { content: ""; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #c6d3ea; }
+#buero#buero :where(.gp-glaspille.st-gestartet, .gp-glaspille.st-bezahlt, .gp-glaspille.st-abgeschlossen)::before { background: #7ff0bb; }
+#buero#buero :where(.gp-glaspille.st-offen)::before { background: #ffd666; }
+/* Die zwei Wege (E-534, Justins Wahl „in der blauen Bühne“) */
+#buero#buero :where(.gp-sperr-wege) { order: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; max-width: 560px; }
+#buero#buero :where(.gp-sperr-knopf) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 8px; border-radius: 999px; font: 500 min(1rem, 3.85vw)/1.25 var(--b-schrift); text-align: center; color: #fff;
+  background: linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .07)), rgb(var(--glas) / var(--glas-knopf, .5)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2), inset 0 1px 0 rgb(255 255 255 / .28);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+}
+#buero#buero :where(.gp-sperr-knopf.haupt) { background: #fff; box-shadow: 0 16px 34px -20px rgb(3 12 44 / .8); color: #12357f; }
+
+/* Die Stadt: Ihr Platz liegt zwischen Name und Glasfeldern, ihr Wasserspiegel immer 14 px über dessen Unterkante. */
+#buero#buero :where(.gp-stadt) { order: 1; position: relative; z-index: -1; flex: none; width: calc(100% + 2 * var(--achse)); height: calc(51vw + 24px); pointer-events: none; }
+#buero#buero :where(.gp-stadt-bild) {
+  position: absolute; left: 50%; bottom: 14px; width: 100%; aspect-ratio: 1170 / 1950; transform: translate(-50%, 26.5%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 24%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 24%, #000 84%, transparent);
+}
+#buero#buero :where(.gp-stadt picture, .gp-stadt img, .gp-stadt video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+#buero#buero :where(.gp-stadt picture) { transform-origin: 50% 74%; animation: gp-ankommen 1.9s var(--b-aus) backwards; }
+#buero#buero :where(.gp-stadt video) { opacity: 0; transition: opacity .5s ease; }
+#buero#buero :where(.gp-stadt[data-stand="film"] video) { opacity: 1; }
+#buero#buero :where(.gp-stadt[data-stand="film"] picture) { animation: none; }
+/* Das Licht auf der Turmspitze: die Firma des Kunden */
+#buero#buero :where(.gp-funkfeuer) { position: absolute; left: 76%; top: 43%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: rgb(var(--leucht)); box-shadow: 0 0 12px 3px rgb(var(--leucht) / .55); animation: gp-funk 4.6s ease-in-out 1.6s infinite both; }
+#buero#buero :where(.gp-stadt[data-stand="film"] .gp-funkfeuer) { visibility: hidden; }
+
+/* ── 4 Die Glasfelder ─────────────────────────────────────────────────────── */
+#buero#buero :where(.gp-widgets) { order: 3; display: grid; gap: 12px; width: 100%; max-width: 1180px; margin-top: 20px; text-align: left; }
+#buero#buero :where(.gp-widget) {
+  display: flex; flex-direction: column; min-width: 0; padding: 22px 20px; border-radius: 26px; color: #fff;
+  background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .04)), rgb(var(--glas) / var(--glas-dichte, .58));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .26), 0 30px 50px -40px rgb(3 12 44 / .8);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5);
+}
+#buero#buero :where(.gp-widget b, .gp-widget strong) { color: #fff; }
+#buero#buero :where(.gp-widget-auge) { font: var(--f-6); color: rgb(255 255 255 / .88); }
+#buero#buero :where(.gp-w-satz) { margin-top: 8px; font: 300 1.25rem/1.42 var(--b-schrift); letter-spacing: -.006em; text-wrap: pretty; }
+#buero#buero :where(.gp-w-jetzt > small) { margin-top: 8px; font: var(--f-6); color: rgb(255 255 255 / .8); }
+#buero#buero :where(.gp-w-fuer) { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / .18); }
+#buero#buero :where(.gp-w-fuer-zeile p) { margin-top: 4px; font: 400 1.0625rem/1.45 var(--b-schrift); text-wrap: pretty; }
+#buero#buero :where(.gp-w-ruhe) { margin-top: 4px; font: 400 1.0625rem/1.5 var(--b-schrift); text-wrap: pretty; color: rgb(255 255 255 / .92); }
+#buero#buero :where(.gp-w-knopf) { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 16px; padding: 8px 22px; border-radius: 999px; background: #fff; font: 500 1rem/1.3 var(--b-schrift); color: #12357f; }
+#buero#buero :where(.gp-w-kontakt .gp-w-knopf) { align-self: flex-start; background: rgb(255 255 255 / .14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); color: #fff; }
+/* Der Weg als Linie mit Stationen: Haken = erledigt, Licht = läuft, Ring = kommt noch */
+#buero#buero :where(.gp-meilen) { margin-top: 10px; }
+#buero#buero :where(.gp-meilen-zeile) { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding: 9px 0; font: 400 1.0625rem/1.45 var(--b-schrift); }
+#buero#buero :where(.gp-meilen-zeile + .gp-meilen-zeile)::before { content: ""; position: absolute; left: 9.5px; bottom: calc(100% - 11px); width: 1px; height: 22px; background: rgb(255 255 255 / .34); }
+#buero#buero :where(.gp-meilen-zeichen) { position: relative; display: grid; place-items: center; width: 20px; height: 25px; }
+#buero#buero :where(.gp-hk) { display: block; width: 6px; height: 11px; margin-top: -4px; border: solid currentColor; border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); }
+#buero#buero :where(.gp-meilen-zeile.jetzt .gp-meilen-zeichen)::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgb(255 255 255 / .2), 0 0 18px rgb(255 255 255 / .7); }
+#buero#buero :where(.gp-meilen-zeile.offen .gp-meilen-zeichen)::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.25px rgb(255 255 255 / .8); }
+#buero#buero :where(.gp-meilen-text) { min-width: 0; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 12 5 5; text-wrap: pretty; }
+#buero#buero :where(.gp-meilen-zeile:not(.jetzt) .gp-meilen-text) { color: rgb(255 255 255 / .88); }
+#buero#buero :where(.gp-meilen-zeile.jetzt .gp-meilen-text) { font-weight: 500; }
+#buero#buero :where(.gp-meilen-wann) { padding-top: 1px; font: var(--f-6); font-variant-numeric: tabular-nums; white-space: nowrap; color: rgb(255 255 255 / .88); }
+#buero#buero :where(.gp-w-link) { align-self: flex-start; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin: 8px 0 -10px; padding: 0; font: 400 1rem/1.3 var(--b-schrift); color: #fff; }
+#buero#buero :where(.gp-w-link, .gp-buero-fuss, .gp-pfeil)::after { content: ""; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .24s var(--b-aus); }
+#buero#buero :where(.gp-w-wer) { display: flex; align-items: flex-start; gap: 16px; margin-top: 14px; }
+#buero#buero :where(.gp-w-wer > img, .gp-w-mono) { flex: none; width: 68px; height: 68px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgb(255 255 255 / .4), 0 18px 30px -18px rgb(3 12 44 / .9); }
+#buero#buero :where(.gp-w-mono) { display: grid; place-items: center; background: rgb(255 255 255 / .16); font: var(--f-3); }
+#buero#buero :where(.gp-w-wer > div) { min-width: 0; }
+#buero#buero :where(.gp-w-wer b) { display: block; font: 300 1.25rem/1.35 var(--b-schrift); letter-spacing: -.006em; overflow-wrap: anywhere; }
+#buero#buero :where(.gp-w-ki) { display: block; font: var(--f-7); color: rgb(255 255 255 / .84); }
+#buero#buero :where(.gp-w-tel) { display: grid; margin-top: 2px; font: var(--f-6); }
+#buero#buero :where(.gp-w-tel a) { display: inline-flex; align-items: center; min-height: 40px; color: #fff; }
+#buero#buero :where(.gp-w-tel a > span) { width: 2.2em; margin: 0 !important; font-size: .8125rem !important; opacity: .84 !important; }
+#buero#buero :where(.gp-w-tel .hl-trenner) { display: none; }
+
+/* Solange die Startbühne noch über der Seite liegt, wartet die Bühne. */
+#buero#buero :where(.gp-wartet *), #buero#buero :where(.gp-wartet *)::before { animation-play-state: paused; }
+
+/* ── 5 Das Kopfbild jeder Unterseite: ihr Raum, darin Titel und ein Satz ──── */
+#buero#buero :where(.gp-seitenkopf) {
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: 312px; padding: calc(var(--oben) + 54px) var(--achse) 26px; border-radius: 0 0 32px 32px; background: #0e2350; color: #fff;
+}
+#buero#buero :where(.gp-raum) { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: gp-raum 1.8s var(--b-aus) backwards; }
+/* Oben dunkel fürs Menü (so hoch, wie die Leiste wirklich ist), unten links dunkel für den Titel, rechts bleibt das Bild, wie es ist. */
+#buero#buero :where(.gp-seitenkopf)::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(180deg, rgb(8 20 50 / .74), rgb(8 20 50 / .6) calc(var(--oben) - 34px), rgb(8 20 50 / .2) calc(var(--oben) + 24px), rgb(8 20 50 / .32) 60%, rgb(8 20 50 / .84));
+}
+#buero#buero :where(.gp-seitenkopf-text) { width: min(1180px, 100%); margin: 0 auto; }
+#buero#buero :where(.gp-seitenkopf h1) { font: var(--f-1); letter-spacing: -.022em; text-wrap: balance; color: #fff; }
+#buero#buero :where(.gp-seitenkopf p) { max-width: 36em; margin-top: 8px; font: 400 1rem/1.5 var(--b-schrift); text-wrap: pretty; color: rgb(255 255 255 / .92); }
+
+/* ── 6 Blätter und was auf ihnen liegt ────────────────────────────────────── */
+#buero#buero :where(.gp-app) { flex: 1; }
+#buero#buero :where(.gp-haupt, .gp-spalten, .gp-start .gp-abschnitt) { width: min(1180px, 100% - 2 * var(--achse)); margin-inline: auto; }
+#buero#buero :where(.gp-haupt) { display: grid; gap: 16px; padding-top: 20px; }
+#buero#buero :where(.gp-spalten) { display: grid; gap: 16px; padding-top: 20px; }
+#buero#buero :where(.gp-spalten > .gp-haupt) { width: 100%; padding-top: 0; }
+#buero#buero :where(.gp-spalten > .gp-seite) { display: grid; gap: 16px; align-content: start; }
+#buero#buero :where(.gp-haupt, .gp-haupt > *, .gp-spalten > *) { min-width: 0; }
+#buero#buero :where(.gp-abschnitt, .gp-karte) { display: block; min-width: 0; padding: 26px 20px; border-radius: 24px; background: #fff; box-shadow: var(--b-blatt); text-align: left; color: var(--b-text); }
+#buero#buero :where(.gp-h2) { font: var(--f-3); font-size: 1.5rem; line-height: 1.28; letter-spacing: -.014em; text-wrap: balance; color: var(--b-tinte); }
+#buero#buero :where(.gp-lead) { max-width: 46em; margin-top: 6px; text-wrap: pretty; }
+#buero#buero :where(.gp-leise) { font: var(--f-6); text-wrap: pretty; color: var(--b-leise); }
+#buero#buero :where(.gp-leer) { font: 400 1.0625rem/1.6 var(--b-schrift); text-wrap: pretty; color: var(--b-text); }
+#buero#buero :where(.gp-satz) { margin-top: 14px; text-wrap: pretty; }
+#buero#buero :where(.gp-auge) { display: block; font: var(--f-6); color: var(--b-leise); }
+
+/* Knöpfe, Links, Stand */
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-knopf) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 24px; border-radius: 999px; background: var(--b-blau);
+  font: 500 1rem/1.3 var(--b-schrift); text-align: center; text-decoration: none; color: #fff; transition: background-color .2s, box-shadow .2s, transform .2s var(--b-aus);
+}
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-knopf.leise, .gp-tun .gp-knopf) { background: #fff; box-shadow: inset 0 0 0 1px var(--b-linie-fest); color: var(--b-blau); }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-knopf.klein) { min-height: 42px; padding: 6px 18px; font-size: .9375rem; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-knopf.gross) { width: 100%; min-height: 54px; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-knopf.breit) { width: 100%; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-knopf:disabled) { background: #e4eaf4; box-shadow: none; color: #56617a; cursor: default; }
+#buero#buero :where(.gp-link, .gp-kopie, .tk-oeffnen, .gpd-link, .gpu-hinweis-knopf, .tk-archiv-schalter) { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0; font: 400 1rem/1.3 var(--b-schrift); text-align: left; text-decoration: none; color: var(--b-blau); }
+#buero#buero :where(.gp-marke) { display: inline-flex; align-items: baseline; gap: 9px; text-wrap: pretty; font: var(--f-6); color: var(--b-text); }
+#buero#buero :where(.gp-marke)::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #7c879a; }
+#buero#buero :where(.gp-marke.gruen, .gp-marke.st-aktiv, .gp-marke.st-zugesagt)::before { background: #0f8a5f; box-shadow: none; }
+#buero#buero :where(.gp-marke.blau, .gp-marke.st-beantragt)::before { background: #2f6bff; box-shadow: none; }
+#buero#buero :where(.gp-marke.st-abgelehnt)::before { background: var(--b-rot); box-shadow: none; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-meldung) { margin-top: 14px; padding: 13px 16px; border-radius: 12px; background: #eef4ff; font: var(--f-6); text-wrap: pretty; color: var(--b-tinte); }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-meldung.gut) { background: #e7f5ee; color: var(--b-gut); }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-meldung.schlecht) { background: #fdeeec; color: var(--b-rot); }
+
+/* Karten, die auf eine andere Seite führen */
+#buero#buero :where(.gp-neben) { display: grid; gap: 16px; }
+#buero#buero :where(.gp-karte-klick) { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-decoration: none; transition: box-shadow .3s var(--b-aus), transform .3s var(--b-aus); }
+#buero#buero :where(.gp-karte-gross) { margin-top: 4px; font: var(--f-3); letter-spacing: -.01em; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero#buero :where(.gp-karte-klick .gp-leise) { margin-top: 2px; }
+#buero#buero :where(.gp-zeilen) { white-space: pre-line; }
+#buero#buero :where(.gp-fussnote) { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gp-buero-fuss) { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; margin: 6px 0 -8px; font: 400 1rem/1.3 var(--b-schrift); color: var(--b-blau); }
+
+/* Werte zum Nachschlagen: Name, Wert, „Kopieren“ */
+#buero#buero :where(.gp-werte) { margin-top: 10px; }
+#buero#buero :where(.gp-wert, .gp-zeile) { padding: 12px 0; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gp-wert dt, .gp-zeile dt) { font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gp-wert dd, .gp-zeile dd) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
+#buero#buero :where(.gp-wert dd > span, .gp-zeile dd > span) { flex: 1 1 11em; min-width: 0; font: 400 1.0625rem/1.5 var(--b-schrift); white-space: pre-line; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero#buero :where(.gp-wert .gp-kopie) { min-height: 40px; margin-block: -7px; font-size: .9375rem; }
+#buero#buero :where(.gp-geheim) { letter-spacing: .02em; }
+
+/* Felder */
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-feldname) { display: grid; gap: 8px; font: 400 1rem/1.4 var(--b-schrift); color: var(--b-tinte); }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-eingabe, .gpf-feldwert) {
+  width: 100%; min-width: 0; min-height: 54px; padding: 13px 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--b-linie-fest); appearance: none;
+  font: 400 1.0625rem/1.5 var(--b-schrift); color: var(--b-tinte); transition: box-shadow .15s;
+}
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(select.gp-eingabe) { padding-right: 44px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%233b4658' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center; text-overflow: ellipsis; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-eingabe):focus { outline: none; box-shadow: inset 0 0 0 2px var(--b-blau); }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-eingabe[aria-invalid="true"]) { box-shadow: inset 0 0 0 1.5px var(--b-rot); }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(textarea.gp-eingabe) { display: block; min-height: 108px; resize: vertical; }
+:is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-eingabe)::placeholder { color: #66707f; opacity: 1; }
+#buero#buero :where(.gp-haken, .gpf-haken) { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 14px; align-items: start; font: var(--f-5); color: var(--b-text); cursor: pointer; }
+#buero#buero :where(.gp-haken input, .gpf-check input[type="checkbox"]) { appearance: none; width: 24px; height: 24px; margin: 1px 0 0; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1.25px var(--b-linie-fest); cursor: pointer; }
+#buero#buero :where(.gp-haken input:checked) { background: var(--b-blau) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='11' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5.5l3.8 3.8 7-7.8'/%3E%3C/svg%3E") no-repeat center; box-shadow: none; }
+#buero#buero :where(.gp-haken input):focus-visible { outline: 2px solid var(--b-blau); outline-offset: 2px; }
+
+/* ── 7 Die Übersicht unter der Bühne ──────────────────────────────────────── */
+#buero#buero :where(.gp-start .gp-abschnitt) { margin-top: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+#buero#buero :where(.gp-start .gp-h2) { font: var(--f-2); letter-spacing: -.016em; }
+#buero#buero :where(.gp-tun, .gp-buero-raster, .gp-termin, .gp-start .gp-karte) { margin-top: 16px; border-radius: 24px; background: #fff; box-shadow: var(--b-blatt); }
+#buero#buero :where(.gp-tun, .gp-termin) { padding: 2px 20px; }
+#buero#buero :where(.gp-tun-karte) { display: grid; gap: 14px; justify-items: start; padding: 20px 0; }
+#buero#buero :where(.gp-tun-karte + .gp-tun-karte) { border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gp-tun-karte b, .gp-termin b) { font: var(--f-4); text-wrap: pretty; overflow-wrap: anywhere; }
+#buero#buero :where(.gp-tun-karte p, .gp-termin small) { display: block; margin-top: 2px; font: var(--f-5); text-wrap: pretty; color: var(--b-text); }
+#buero#buero :where(.gp-termin) { display: grid; gap: 16px; padding-block: 20px; }
+#buero#buero :where(.gp-termin-wege) { display: flex; flex-wrap: wrap; gap: 10px; }
+#buero#buero :where(.gp-start .gp-abschnitt > .gp-leise) { margin-top: 10px; }
+/* Ihr Büro. Am Telefon eine Liste: links der Name, rechts ein kurzer Wert. Ab 961 px sechs Felder mit Einzelheiten. */
+#buero#buero :where(.gp-buero-raster) { padding: 4px 20px; }
+#buero#buero :where(.gp-buero-kachel) { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 62px; padding: 10px 18px 10px 0; text-align: left; }
+#buero#buero :where(.gp-buero-kachel + .gp-buero-kachel) { border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gp-buero-kachel .gp-auge) { font: 400 1.0625rem/1.4 var(--b-schrift); color: var(--b-tinte); }
+#buero#buero :where(.gp-buero-kurz) { font: 400 1rem/1.4 var(--b-schrift); text-align: right; color: var(--b-leise); }
+#buero#buero :where(.gp-buero-kachel)::after { content: ""; position: absolute; right: 2px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid #7c879a; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+#buero#buero :where(.gp-buero-kachel > :not(.gp-auge, .gp-buero-kurz)) { display: none; }
+#buero#buero :where(.gp-verlauf) { margin-top: 12px; }
+#buero#buero :where(.gp-verlauf li) { padding: 13px 0; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gp-verlauf li:first-child) { border-top: 0; }
+#buero#buero :where(.gp-verlauf time) { display: block; font: var(--f-6); font-variant-numeric: tabular-nums; color: var(--b-leise); }
+#buero#buero :where(.gp-verlauf span) { font: 400 1.0625rem/1.5 var(--b-schrift); text-wrap: pretty; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero#buero :where(.gp-link svg) { flex: none; transition: transform .25s var(--b-aus); }
+
+/* ── 8 Ihr Weg: je Kapitel ein Blatt, die Schritte an einer Linie ─────────── */
+#buero#buero :where(.gp-fahrplan) { display: grid; gap: 16px; }
+#buero#buero :where(.gp-kapitel-stand) { margin-top: 2px; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gp-kapitel-text) { margin-top: 10px; text-wrap: pretty; }
+#buero#buero :where(.gp-schritte) { margin-top: 24px; }
+#buero#buero :where(.gp-schritt) { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 16px; padding-bottom: 28px; }
+#buero#buero :where(.gp-schritt:last-child) { padding-bottom: 0; }
+#buero#buero :where(.gp-schritt:not(:last-child))::before { content: ""; position: absolute; left: 11.5px; top: 32px; bottom: 6px; width: 1px; background: var(--b-linie); }
+#buero#buero :where(.gp-schritt.erledigt:not(:last-child))::before { background: rgb(18 53 127 / .5); }
+#buero#buero :where(.gp-schritt-zeichen) { grid-row: 1 / span 3; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; }
+#buero#buero :where(.gp-schritt.erledigt .gp-schritt-zeichen) { background: #12357f; color: #fff; }
+#buero#buero :where(.gp-schritt-zeichen .gp-hk) { width: 6px; height: 10px; margin-top: -3px; }
+#buero#buero :where(.gp-schritt.offen .gp-schritt-zeichen)::before { content: ""; width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1.25px #7c879a; }
+#buero#buero :where(.gp-puls) { position: relative; width: 11px; height: 11px; border-radius: 50%; background: #2f6bff; }
+#buero#buero :where(.gp-puls)::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; background: rgb(47 107 255 / .2); animation: gp-puls 2.6s ease-in-out infinite; }
+#buero#buero :where(.gp-schritt h3) { font: var(--f-4); text-wrap: balance; color: var(--b-tinte); }
+#buero#buero :where(.gp-schritt-stand) { grid-column: 2; font: var(--f-6); font-variant-numeric: tabular-nums; color: var(--b-leise); }
+#buero#buero :where(.gp-schritt-mehr) { grid-column: 2; margin-top: 4px; }
+#buero#buero :where(.gp-schritt-mehr > p) { text-wrap: pretty; }
+#buero#buero :where(.gp-schritt-mehr > p + p) { margin-top: 8px; }
+#buero#buero :where(.gp-schritt-hinweis) { color: var(--b-tinte); }
+#buero#buero :where(.gp-angaben > summary) { display: inline-flex; align-items: center; gap: 10px; min-height: 42px; margin-bottom: -8px; font: 400 1rem/1.3 var(--b-schrift); list-style: none; color: var(--b-blau); cursor: pointer; }
+#buero#buero :where(.gp-angaben > summary)::-webkit-details-marker { display: none; }
+#buero#buero :where(.gp-angaben > summary)::after { content: ""; flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .24s var(--b-aus); }
+#buero#buero :where(.gp-angaben[open] > summary)::after { margin-top: 4px; transform: rotate(-135deg); }
+#buero#buero :where(.gp-angaben[open] > .gp-werte) { margin-top: 12px; animation: gp-seite .32s var(--b-aus) backwards; }
+
+/* ── 9 Firmendaten, Nummer und Adressen ───────────────────────────────────── */
+#buero#buero :where(.gp-stamm-kopf) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 24px; margin-bottom: 14px; }
+#buero#buero :where(.gp-stamm-name) { flex: 0 1 auto; min-width: 0; font: 250 min(2.25rem, .25rem + 8vw)/1.14 var(--b-schrift); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero#buero :where(.gp-adresse) { padding: 22px 0; border-top: 1px solid var(--b-linie); text-align: left; }
+#buero#buero :where(.gp-adresse:first-child) { padding-top: 0; border-top: 0; }
+#buero#buero :where(.gp-adresse:last-child) { padding-bottom: 0; }
+#buero#buero :where(.gp-adresse .gp-nummer) { display: block; }
+#buero#buero :where(.gp-nummer) { font: 250 min(2.5rem, .5rem + 7.6vw)/1.2 var(--b-schrift); letter-spacing: -.018em; white-space: nowrap; color: var(--b-tinte); }
+#buero#buero :where(.gp-adresse address) { margin: 6px 0 4px; font: 300 1.25rem/1.45 var(--b-schrift); letter-spacing: -.006em; white-space: pre-line; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero#buero :where(.gp-adresse-wege) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 12px; }
+#buero#buero :where(.gp-adresse.leer) { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+#buero#buero :where(.gp-adresse.leer .gp-leise) { display: block; margin-top: 6px; font: var(--f-5); }
+
+/* ── 10 Der Tresor ────────────────────────────────────────────────────────── */
+#buero#buero :where(.gp-kopfzeile) { display: grid; gap: 16px; }
+/* Reiter: eine Linie, darunter der Strich des gewählten. Am Telefon wischt man sie zur Seite. */
+#buero#buero :where(.gp-mappen, .gpf-reiter) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 46px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 46px), transparent); display: flex; gap: 26px; margin-inline: -20px; padding-inline: 20px 46px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; box-shadow: inset 0 -1px 0 var(--b-linie); }
+#buero#buero :where(.gp-mappen, .gpf-reiter)::-webkit-scrollbar { display: none; }
+#buero#buero :where(.gp-mappen button, .gpf-reiter button) { position: relative; flex: none; min-height: 48px; padding: 0; font: 400 1rem/1.3 var(--b-schrift); white-space: nowrap; color: var(--b-text); }
+#buero#buero :where(.gp-mappen button.an, .gpf-reiter button.an) { color: var(--b-tinte); }
+#buero#buero :where(.gp-mappen button, .gpf-reiter button)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--b-blau); transform: scaleX(0); transition: transform .28s var(--b-aus); }
+#buero#buero :where(.gp-mappen button.an, .gpf-reiter button.an)::after { transform: none; }
+#buero#buero :where(.gp-mappen i) { margin-left: 6px; font-size: .9375rem; color: var(--b-leise); }
+#buero#buero :where(.tk-wurzel) { margin-top: 26px; }
+#buero#buero :where(.tk-gruppe + .tk-gruppe) { margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--b-linie-gruppe); }
+#buero#buero :where(.tk-gruppe-kopf h2) { font: var(--f-3); letter-spacing: -.01em; text-wrap: balance; color: var(--b-tinte); }
+#buero#buero :where(.tk-gruppe-kopf p) { margin-top: 4px; font: var(--f-6); text-wrap: pretty; color: var(--b-leise); }
+#buero#buero :where(.tk-raster) { margin-top: 8px; }
+#buero#buero :where(.tk-karte) { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 2px 18px; align-items: start; padding: 18px 0; }
+#buero#buero :where(.tk-karte + .tk-karte) { border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.tk-karte:last-child) { padding-bottom: 0; }
+#buero#buero :where(.tk-papier) { grid-row: 1 / span 3; display: block; width: 52px; height: auto; filter: drop-shadow(0 1px 1px rgb(18 40 74 / .1)) drop-shadow(0 10px 12px rgb(18 40 74 / .13)); transition: transform .35s var(--b-aus); }
+#buero#buero :where(.tk-papier .pp) { fill: #fff; stroke: rgb(18 40 74 / .24); stroke-width: .8; }
+#buero#buero :where(.tk-papier .pe) { fill: #e6ecf7; stroke: rgb(18 40 74 / .24); stroke-width: .8; }
+#buero#buero :where(.tk-papier .pd) { stroke: #2b3d5c; stroke-width: 2.2; stroke-linecap: round; }
+#buero#buero :where(.tk-papier .pl) { stroke: #b3bfd3; stroke-width: 1.3; stroke-linecap: round; }
+#buero#buero :where(.tk-papier .pr) { stroke: #93a3bf; stroke-width: .9; }
+#buero#buero :where(.tk-papier .ps) { fill: #c3d5f8; }
+#buero#buero :where(.tk-papier .pu) { stroke: #1d4ed8; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#buero#buero :where(.tk-papier .pn) { fill: #15306b; stroke: #0e2350; }
+#buero#buero :where(.tk-papier .ph) { stroke: #a9c2f5; stroke-width: 1.2; stroke-linecap: round; }
+#buero#buero :where(.tk-papier .pm) { fill: #dbe6fa; stroke: #93a9d3; stroke-width: .9; }
+#buero#buero :where(.tk-archiv .tk-papier) { opacity: .72; }
+#buero#buero :where(.tk-titel) { display: block; margin: -8px 0; padding: 8px 0; font: var(--f-4); text-decoration: none; text-wrap: pretty; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero#buero :where(.tk-unter) { display: block; margin-top: 2px; font: var(--f-6); text-wrap: pretty; overflow-wrap: anywhere; color: var(--b-leise); }
+#buero#buero :where(.tk-karte > .gp-marke) { grid-column: 2; margin-top: 6px; }
+#buero#buero :where(.tk-wege) { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 4px; }
+#buero#buero :where(.tk-info) { display: grid; place-items: center; width: 42px; height: 42px; margin-left: -8px; }
+#buero#buero :where(.tk-info span) { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.25px var(--b-blau); font: 500 .875rem/1 var(--b-schrift); color: var(--b-blau); transition: background-color .2s, color .2s; }
+#buero#buero :where(.tk-offen .tk-info span) { background: var(--b-blau); color: #fff; }
+#buero#buero :where(.tk-pop) {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% - 10px); padding: 20px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgb(18 40 74 / .1), 0 34px 70px -24px rgb(18 40 74 / .42);
+  visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .18s, transform .28s var(--b-aus), visibility 0s .18s;
+}
+#buero#buero :where(.tk-offen .tk-pop) { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+#buero#buero :where(.tk-pop p) { font: var(--f-6); text-wrap: pretty; }
+#buero#buero :where(.tk-pop p + b) { display: block; margin-top: 12px; }
+#buero#buero :where(.tk-archiv-inhalt) { animation: tk-hoch .4s var(--b-aus) backwards; }
+/* Hochladen: ein Feld zum Hineinziehen, die Dateiauswahl liegt unsichtbar darüber. */
+#buero#buero :where(.gp-ablage) { margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--b-linie-gruppe); scroll-margin-top: 90px; }
+#buero#buero :where(.gp-ablage-titel) { display: block; font: var(--f-3); letter-spacing: -.01em; }
+#buero#buero :where(.gp-fehlt) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#buero#buero :where(.gp-fehlt button, .gpf-chips button) { min-height: 42px; padding: 8px 16px; border-radius: 21px; box-shadow: inset 0 0 0 1px var(--b-linie-fest); font: var(--f-6); text-align: left; color: var(--b-blau); }
+#buero#buero :where(.gp-fehlt button.an) { box-shadow: inset 0 0 0 2px var(--b-blau); color: var(--b-tinte); }
+#buero#buero :where(.gp-ablage-feld) { position: relative; display: grid; place-content: center; gap: 4px; min-height: 148px; margin-top: 16px; padding: 22px 18px; border: 1.5px dashed #8ea3c6; border-radius: 16px; background: #f6f9ff; text-align: center; transition: background-color .2s, border-color .2s; }
+#buero#buero :where(.gp-ablage-feld > span) { font: 400 1.0625rem/1.45 var(--b-schrift); text-wrap: balance; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero#buero :where(.gp-ablage-feld small) { font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gp-ablage-feld input) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#buero#buero :where(.gp-ablage-feld):focus-within, #buero#buero :where(.gp-ablage.zieht .gp-ablage-feld) { border-color: var(--b-blau); background: #eaf1ff; }
+#buero#buero :where(.gp-ablage-blick .gp-ablage-feld) { animation: gp-blick 1.7s ease-in-out both; }
+#buero#buero :where(.gp-ablage-zeile) { display: grid; gap: 16px; margin-top: 18px; }
+#buero#buero :where(.gp-hinweis-zeile) { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--b-linie); }
+
+/* ── 11 Post ──────────────────────────────────────────────────────────────── */
+#buero#buero :where(.gp-brief) { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 2px 18px; align-items: center; padding: 18px 0; text-decoration: none; color: inherit; }
+#buero#buero :where(.gp-brief:first-child) { padding-top: 0; }
+#buero#buero :where(.gp-brief:last-child) { padding-bottom: 0; }
+#buero#buero :where(.gp-brief + .gp-brief) { border-top: 1px solid var(--b-linie); }
+/* Der Umschlag: Papier, Klappe, Sichtfenster. Ein neuer Brief ist noch zu. */
+#buero#buero :where(.gp-umschlag) { grid-row: 1 / span 3; align-self: start; position: relative; overflow: hidden; width: 62px; height: 42px; border-radius: 4px; background: linear-gradient(#fff, #f3f7ff); box-shadow: inset 0 0 0 1px rgb(18 40 74 / .2), 0 10px 14px -6px rgb(18 40 74 / .2); }
+#buero#buero :where(.gp-umschlag)::before { content: ""; position: absolute; left: 50%; top: -23px; width: 44px; height: 44px; border-radius: 5px; background: #e4ecfa; box-shadow: 0 0 0 1px rgb(18 40 74 / .22); transform: translateX(-50%) scaleY(.66) rotate(45deg); }
+#buero#buero :where(.gp-brief:not(.neu) .gp-umschlag)::before { opacity: 0; }
+#buero#buero :where(.gp-brief:not(.neu) .gp-umschlag)::after { content: ""; position: absolute; left: 8px; bottom: 9px; width: 26px; height: 12px; border-radius: 2px; background: linear-gradient(#b3bfd3, #b3bfd3) 4px 3px/14px 1.5px no-repeat, linear-gradient(#b3bfd3, #b3bfd3) 4px 7px/18px 1.5px no-repeat, #eef3fc; box-shadow: inset 0 0 0 1px rgb(18 40 74 / .14); }
+#buero#buero :where(.gp-brief b) { display: block; font: var(--f-4); text-wrap: pretty; overflow-wrap: anywhere; }
+#buero#buero :where(.gp-brief:not(.neu) b) { color: var(--b-text); }
+#buero#buero :where(.gp-brief small) { display: block; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gp-brief .gp-marke) { grid-column: 2; }
+#buero#buero :where(.gp-brief-los) { grid-column: 2; font: 400 1rem/1.3 var(--b-schrift); color: var(--b-blau); padding: 8px 0 2px; }
+
+/* ── 12 Nachrichten ───────────────────────────────────────────────────────── */
+#buero#buero :where(.gp-faden, .gpf-faden) { display: flex; flex-direction: column; gap: 14px; max-height: min(62vh, 560px); overflow-y: auto; overscroll-behavior: contain; margin: -18px -20px 0; padding: 18px 20px 2px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 18px); mask-image: linear-gradient(180deg, transparent, #000 18px); scrollbar-width: thin; scrollbar-color: #b9c6dd transparent; }
+#buero#buero :where(.gp-blase, .gpf-blase) { position: relative; max-width: 88%; }
+#buero#buero :where(.gp-blase p, .gpf-blase p) { padding: 12px 16px; border-radius: 18px; font: var(--f-5); white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty; color: var(--b-tinte); }
+#buero#buero :where(.gp-blase small) { display: block; margin-top: 4px; padding-inline: 4px; font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gp-blase.kunde, .gpf-blase.kunde) { align-self: flex-end; }
+#buero#buero :where(.gp-blase.kunde p, .gpf-blase.kunde p) { border-bottom-right-radius: 6px; background: #d9e6ff; }
+#buero#buero :where(.gp-blase.kunde small) { text-align: right; }
+#buero#buero :where(.gp-blase.fiaon) { align-self: flex-start; margin-left: 46px; }
+#buero#buero :where(.gp-blase.fiaon p, .gpf-blase.ki p) { border-top-left-radius: 6px; background: #f0f4fb; }
+#buero#buero :where(.gp-blase-bild) { position: absolute; left: -46px; top: 2px; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+#buero#buero :where(span.gp-blase-bild) { font-size: .9375rem; }
+#buero#buero :where(.gp-beitritt) { align-self: center; padding: 4px 0; font: var(--f-7); text-align: center; color: var(--b-leise); }
+#buero#buero :where(.gp-schreiben) { display: grid; gap: 12px; justify-items: end; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--b-linie); scroll-margin-top: 90px; }
+#buero#buero :where(.gp-person) { display: flex; align-items: flex-start; gap: 16px; margin: 12px 0 18px; }
+#buero#buero :where(.gp-person > img, .gp-person-mono) { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+#buero#buero :where(.gp-person > div) { min-width: 0; }
+#buero#buero :where(.gp-person b) { display: block; font: 300 1.25rem/1.35 var(--b-schrift); letter-spacing: -.006em; }
+#buero#buero :where(.gp-person a) { display: flex; align-items: center; min-height: 40px; font: var(--f-6); overflow-wrap: anywhere; }
+#buero#buero :where(.gp-person-ki) { display: block; font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gp-tel-zeile) { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--b-linie); font: var(--f-6); }
+#buero#buero :where(.gp-tel-zeile > span:first-child) { display: block; color: var(--b-leise); }
+#buero#buero :where(.gp-tel-zeile a) { display: flex; align-items: center; min-height: 40px; font: 400 1rem/1.3 var(--b-schrift); }
+#buero#buero :where(.gp-tel-zeile a > span) { width: 2.3em; margin: 0 !important; font-size: .8125rem !important; opacity: 1 !important; color: var(--b-leise); }
+#buero#buero :where(.gp-tel-zeile .hl-trenner) { display: none; }
+
+/* ── 13 Banken und Kapital: je Antrag eine Karte; Umriss = in Vorbereitung, gefüllt = zugesagt oder aktiv ── */
+#buero#buero :where(.gp-summe) { display: grid; margin-top: 18px; }
+#buero#buero :where(.gp-summe small) { font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gp-summe b) { font: 250 2.5rem/1.2 var(--b-schrift); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#buero#buero :where(.gp-kapital) { display: grid; gap: 14px; margin-top: 18px; }
+#buero#buero :where(.gp-kapital-karte) { position: relative; display: flex; flex-direction: column; min-height: 196px; padding: 20px 22px; border-radius: 20px; background: radial-gradient(120% 130% at 100% 0, #dbe7ff, #eef4ff 52%, #f6f9ff); box-shadow: inset 0 0 0 1px rgb(29 78 216 / .2), 0 20px 34px -28px rgb(18 40 74 / .5); }
+#buero#buero :where(.gp-kapital-karte > small, .gp-kapital-karte > em) { font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gp-kapital-karte > small) { padding-right: 56px; }
+#buero#buero :where(.gp-kapital-karte > b) { font: 300 1.25rem/1.35 var(--b-schrift); letter-spacing: -.008em; text-wrap: balance; overflow-wrap: anywhere; }
+#buero#buero :where(.gp-kapital-fuss) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin-top: auto; padding-top: 18px; }
+#buero#buero :where(.gp-kapital-fuss strong) { font: 300 1.5rem/1.3 var(--b-schrift); letter-spacing: -.014em; }
+#buero#buero :where(.gp-kapital-karte > p) { margin-top: 4px; font: var(--f-6); text-wrap: pretty; color: var(--b-text); }
+/* Der Chip gehört auf eine Karte, sonst nirgends hin. */
+#buero#buero :where(.gp-kapital-karte.art-karte)::before { content: ""; position: absolute; right: 22px; top: 22px; width: 40px; height: 30px; border-radius: 7px; opacity: .9;
+  background: linear-gradient(#8fa3c6, #8fa3c6) 50% 50%/1px 100% no-repeat, linear-gradient(#8fa3c6, #8fa3c6) 0 10px/13px 1px no-repeat, linear-gradient(#8fa3c6, #8fa3c6) 0 19px/13px 1px no-repeat, linear-gradient(#8fa3c6, #8fa3c6) 100% 10px/13px 1px no-repeat, linear-gradient(#8fa3c6, #8fa3c6) 100% 19px/13px 1px no-repeat, radial-gradient(12px 15px at 50% 50%, #e9effa 70%, #8fa3c6 74%, transparent 78%), linear-gradient(135deg, #f7faff, #c3d0e6 60%, #e4ebf7); box-shadow: inset 0 0 0 1px #8fa3c6; }
+#buero#buero :where(.gp-kapital-karte.st-vorbereitung) { background: #fff; box-shadow: none; outline: 1.25px dashed #9fb0cd; outline-offset: -1px; }
+#buero#buero :where(.gp-kapital-karte.st-vorbereitung.art-karte, .gp-kapital-karte.st-abgelehnt.art-karte, .gp-kapital-karte.st-beendet.art-karte)::before { opacity: .45; }
+#buero#buero :where(.gp-kapital-karte.st-abgelehnt, .gp-kapital-karte.st-beendet) { background: #f6f8fc; box-shadow: inset 0 0 0 1px var(--b-linie); }
+#buero#buero :where(.gp-kapital-karte.st-aktiv, .gp-kapital-karte.st-zugesagt) { background: radial-gradient(130% 150% at 100% 0, #2b62c9, #173995 46%, #0b2264); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 24px 40px -26px rgb(10 34 100 / .9); color: #fff; }
+#buero#buero :where(.gp-kapital-karte.st-aktiv :is(b, strong, .gp-marke), .gp-kapital-karte.st-zugesagt :is(b, strong, .gp-marke)) { color: #fff; }
+#buero#buero :where(.gp-kapital-karte.st-aktiv > :is(small, em, p), .gp-kapital-karte.st-zugesagt > :is(small, em, p)) { color: rgb(255 255 255 / .86); }
+#buero#buero :where(.gp-kapital-karte .gp-marke.st-aktiv, .gp-kapital-karte .gp-marke.st-zugesagt)::before { background: #7ff0bb; }
+
+/* ── 14 Vertrag und Zahlung ───────────────────────────────────────────────── */
+#buero#buero :where(.gp-ref-zeile) { margin-top: 2px; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gp-teile, .gp-rechnungen, .gp-dokliste, .gp-pflicht, .gp-fristen, .gpd-liste) { margin-top: 12px; }
+#buero#buero :where(.gp-teile li, .gp-rechnungen li, .gp-dok, .gp-pflicht li, .gp-fristen li, .gpd-zeile) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; padding: 15px 0; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gp-teile li:first-child, .gp-rechnungen li:first-child, .gp-dok:first-child, .gp-pflicht li:first-child, .gp-fristen li:first-child, .gpd-zeile:first-child) { border-top: 0; }
+#buero#buero :where(.gp-teile li:last-child, .gp-rechnungen li:last-child, .gp-dok:last-child, .gp-pflicht li:last-child, .gp-fristen li:last-child, .gpd-zeile:last-child) { padding-bottom: 0; }
+#buero#buero :where(.gp-teile b, .gp-rechnungen b, .gp-dok b, .gp-pflicht b, .gp-fristen div b, .gpd-zeile b) { display: block; font: 400 1.0625rem/1.45 var(--b-schrift); text-wrap: pretty; overflow-wrap: anywhere; }
+#buero#buero :where(.gp-teile small, .gp-rechnungen small, .gp-dok small, .gp-pflicht small, .gp-fristen div small, .gpd-zeile small) { display: block; font: var(--f-6); text-wrap: pretty; overflow-wrap: anywhere; color: var(--b-leise); }
+#buero#buero :where(.gp-teile .gp-marke, .gp-pflicht .gp-marke, .gp-pflicht .gp-knopf) { grid-column: 1 / -1; justify-self: start; }
+#buero#buero :where(.gp-betrag) { align-self: start; font: 400 1.0625rem/1.45 var(--b-schrift); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--b-tinte); }
+#buero#buero :where(.gp-rechnung-wege) { display: flex; align-items: center; justify-content: flex-end; gap: 8px 16px; min-height: 42px; }
+#buero#buero :where(.gp-rechnungen li.st-storniert :is(b, .gp-betrag)) { text-decoration: line-through; color: var(--b-leise); }
+#buero#buero :where(.gp-dok-text) { min-width: 0; text-decoration: none; }
+#buero#buero :where(.gp-dok-pfeil) { display: inline-flex; align-items: center; min-height: 42px; text-decoration: none; }
+#buero#buero :where(.gp-pflicht li) { grid-template-columns: 8px minmax(0, 1fr); gap: 6px 14px; }
+#buero#buero :where(.gp-pflicht-punkt) { align-self: start; width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #7c879a; }
+#buero#buero :where(.gp-pflicht li.st-wartet .gp-pflicht-punkt) { background: #2f6bff; box-shadow: none; }
+#buero#buero :where(.gp-pflicht li.st-unterschrieben .gp-pflicht-punkt) { background: #0f8a5f; box-shadow: none; }
+#buero#buero :where(.gp-pflicht .gp-marke)::before { display: none; }
+#buero#buero :where(.gp-pflicht .gp-marke, .gp-pflicht .gp-knopf) { grid-column: 2; }
+#buero#buero :where(.gp-paket) { margin-top: 2px; font: 300 1.25rem/1.35 var(--b-schrift); letter-spacing: -.008em; color: var(--b-tinte); }
+#buero#buero :where(.gp-preis) { font: 400 1.0625rem/1.5 var(--b-schrift); color: var(--b-text); }
+#buero#buero :where(.gp-daten) { margin: 12px 0; }
+#buero#buero :where(.gp-jahr) { padding: 14px 0; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gp-jahr b) { display: block; }
+#buero#buero :where(.gp-jahr small) { display: block; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gp-karte .gp-leise + .gp-leise) { margin-top: 10px; }
+
+/* ── 15 Fristen ───────────────────────────────────────────────────────────── */
+#buero#buero :where(.gp-fristen li) { grid-template-columns: 74px minmax(0, 1fr); gap: 4px 16px; align-items: start; }
+#buero#buero :where(.gp-frist-datum b) { display: block; font: 250 2rem/1.05 var(--b-schrift); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#buero#buero :where(.gp-frist-datum small) { display: block; margin-top: 2px; font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gp-fristen .gp-marke) { grid-column: 2; }
+#buero#buero :where(.gp-fristen li.bald .gp-marke)::before { background: #2f6bff; box-shadow: none; }
+#buero#buero :where(.gp-fristen li.faellig .gp-marke) { color: var(--b-rot); }
+#buero#buero :where(.gp-fristen li.faellig .gp-marke)::before { background: var(--b-rot); box-shadow: none; }
+#buero#buero :where(.gp-fristen li.erledigt .gp-marke)::before { background: #0f8a5f; box-shadow: none; }
+#buero#buero :where(.gp-fristen li.erledigt :is(b, .gp-frist-datum b)) { color: var(--b-leise); }
+
+/* ── 16 Dienste ───────────────────────────────────────────────────────────── */
+#buero#buero :where(.gpd) { display: grid; gap: 16px; }
+#buero#buero :where(.gpd-kacheln) { margin-top: 8px; }
+#buero#buero :where(.gpd-kachel) { position: relative; display: grid; gap: 2px; width: 100%; padding: 16px 24px 16px 0; text-align: left; }
+#buero#buero :where(.gpd-kachel + .gpd-kachel) { border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpd-kachel:last-child) { padding-bottom: 0; }
+#buero#buero :where(.gpd-kachel)::after { content: ""; position: absolute; right: 3px; top: 24px; width: 7px; height: 7px; border: solid var(--b-blau); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .24s var(--b-aus); }
+#buero#buero :where(.gpd-kachel-titel) { font: var(--f-4); text-wrap: pretty; }
+#buero#buero :where(.gpd-kachel-kurz) { font: var(--f-5); text-wrap: pretty; color: var(--b-text); }
+#buero#buero :where(.gpd-preis) { font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gpd-mehr) { display: none; }
+#buero#buero :where(.gpd-marke-leise) { font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gpd-kachel.gesperrt > :not(.gpd-marke-leise)) { opacity: .62; }
+#buero#buero :where(.gpd-zeile) { grid-template-columns: minmax(0, 1fr); }
+#buero#buero :where(.gpd-stand) { display: flex; align-items: center; gap: 10px; font: var(--f-6); }
+#buero#buero :where(.gpd-punkte) { display: flex; gap: 5px; }
+#buero#buero :where(.gpd-punkte i) { width: 18px; height: 3px; border-radius: 2px; background: #ccd6e8; }
+#buero#buero :where(.gpd-punkte i.an) { background: #2f6bff; }
+#buero#buero :where(.gpd-zeile.st-aktiv .gpd-punkte i.an) { background: #0f8a5f; }
+#buero#buero :where(.gpd-wege) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+#buero#buero :where(.gpd-dialog-block) { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpd-auge) { display: block; font: 500 1rem/1.5 var(--b-schrift); color: var(--b-tinte); }
+#buero#buero :where(.gpd-enthalten li, .gpf-abschnitt li, .gpf-formular-inhalt li, .gpu-hinweis li, .gpf-blase li) { position: relative; padding: 3px 0 3px 20px; text-wrap: pretty; }
+#buero#buero :where(.gpd-enthalten li, .gpf-abschnitt li, .gpu-hinweis li, .gpf-blase li)::before { content: ""; position: absolute; left: 2px; top: 15px; width: 8px; height: 1px; background: var(--b-tinte); }
+#buero#buero :where(.gpd-dialog .gp-feldname) { margin-top: 18px; }
+#buero#buero :where(.gpd-klein) { font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gpd-preiszeile) { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpd-preis.gross) { display: block; font: 400 1.0625rem/1.5 var(--b-schrift); color: var(--b-tinte); }
+#buero#buero :where(.gpd-preiszeile small) { font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gpd-hinweis) { margin-top: 18px; padding: 13px 16px; border-radius: 12px; background: #eef4ff; font: var(--f-6); color: var(--b-tinte); }
+#buero#buero :where(.gpd-dialog .gp-knopf.gross) { margin-top: 20px; }
+
+/* ── 17 Fachbereiche: Sparring, Bibliothek, Vorlagen, Formulare, Rechner (global-portal-fach.tsx) ── */
+#buero#buero :where(.gpf > .gp-leise) { margin-top: 16px; }
+#buero#buero :where(.gpf-inhalt) { margin-top: 26px; }
+/* Sparring */
+#buero#buero :where(.gpf-sparring-kopf b, .gpf-werkzeug-kopf b) { display: block; font: var(--f-3); letter-spacing: -.01em; text-wrap: balance; }
+#buero#buero :where(.gpf-sparring-kopf small, .gpf-werkzeug-kopf small) { display: block; margin-top: 2px; font: var(--f-6); text-wrap: pretty; color: var(--b-leise); }
+#buero#buero :where(.gpf-faden) { margin-top: 2px; }
+#buero#buero :where(.gpf-blase.ki) { align-self: flex-start; padding: 14px 18px; border-radius: 6px 18px 18px; background: #f0f4fb; color: var(--b-tinte); }
+#buero#buero :where(.gpf-blase.ki p) { padding: 0; border-radius: 0; background: none; }
+#buero#buero :where(.gpf-blase.ki > * + *) { margin-top: 8px; }
+#buero#buero :where(.gpf-blase.tippt) { display: flex; gap: 6px; padding: 16px 18px; border-radius: 6px 18px 18px; background: #f0f4fb; }
+#buero#buero :where(.gpf-blase.tippt span) { width: 7px; height: 7px; border-radius: 50%; background: #5b7fc4; animation: gp-tippt 1.3s ease-in-out infinite; }
+#buero#buero :where(.gpf-blase.tippt span:nth-child(2)) { animation-delay: .16s; }
+#buero#buero :where(.gpf-blase.tippt span:nth-child(3)) { animation-delay: .32s; }
+#buero#buero :where(.gpf-start p) { font: 400 1.0625rem/1.5 var(--b-schrift); color: var(--b-tinte); }
+#buero#buero :where(.gpf-chips) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#buero#buero :where(.gpf-vorschau-zeile, .gpf-hinweis) { margin-top: 16px; font: var(--f-6); text-wrap: pretty; color: var(--b-leise); }
+#buero#buero :where(.gpf-frage) { display: grid; gap: 12px; justify-items: end; margin-top: 20px; }
+#buero#buero :where(.gpf-frage textarea) { min-height: 84px; }
+#buero#buero :where(.gpf-einzelfall) { min-height: 44px; margin-top: 8px; font: 400 1rem/1.4 var(--b-schrift); text-align: left; color: var(--b-blau); }
+#buero#buero :where(.gpf-einzelfall.unten) { margin-top: 26px; }
+/* Bibliothek */
+#buero#buero :where(.gpf-gruppe) { font: var(--f-3); letter-spacing: -.01em; color: var(--b-tinte); }
+#buero#buero :where(.gpf-karten + .gpf-gruppe, .gpf-bibliothek > * + * > .gpf-gruppe) { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--b-linie-gruppe); }
+#buero#buero :where(.gpf-karten) { margin-top: 6px; }
+#buero#buero :where(.gpf-karte, .gpf-vorlage) { position: relative; display: flex; flex-direction: column; width: 100%; padding: 16px 26px 16px 0; text-align: left; }
+#buero#buero :where(.gpf-karte + .gpf-karte, .gpf-vorlage + .gpf-vorlage) { border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpf-karte, .gpf-vorlage)::after { content: ""; position: absolute; right: 3px; top: 26px; width: 7px; height: 7px; border: solid var(--b-blau); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .24s var(--b-aus); }
+#buero#buero :where(.gpf-karte b, .gpf-vorlage b) { font: var(--f-4); text-wrap: pretty; }
+#buero#buero :where(.gpf-karte small, .gpf-vorlage small) { margin-top: 2px; font: var(--f-5); text-wrap: pretty; color: var(--b-text); }
+#buero#buero :where(.gpf-karte-meta, .gpf-vorlage-sprache) { order: 3; margin-top: 4px; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gpf-vorlage-los) { display: none; }
+/* Ein Kapitel lesen */
+#buero#buero :where(.gpf-kapitel, .gpf-editor) { max-width: 760px; }
+#buero#buero :where(.gpf-kapitel > .gp-link, .gpf-editor > .gp-link) { margin-top: -10px; }
+#buero#buero :where(.gpf-kapitel > .gp-auge, .gpf-editor > .gp-auge) { margin-top: 10px; }
+#buero#buero :where(.gpf-kapitel-titel) { font: var(--f-2); letter-spacing: -.016em; text-wrap: balance; color: var(--b-tinte); }
+#buero#buero :where(.gpf-kapitel-kurz) { margin-top: 10px; font: var(--f-vor); text-wrap: pretty; color: var(--b-tinte); }
+#buero#buero :where(.gpf-kapitel-meta) { margin-top: 8px; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gpf-abschnitt, .gpf-umsetzen, .gpf-quellen) { margin-top: 30px; }
+#buero#buero :where(.gpf-abschnitt h3, .gpf-umsetzen h3, .gpf-quellen h3, .gpf-check-ergebnis h3) { font: var(--f-3); font-size: 1.25rem; letter-spacing: -.008em; text-wrap: balance; color: var(--b-tinte); }
+#buero#buero :where(.gpf-abschnitt p, .gpf-abschnitt ul) { margin-top: 10px; text-wrap: pretty; }
+#buero#buero :where(.gpf-merke) { margin-top: 16px; padding: 16px 18px; border-radius: 14px; background: #eef4ff; }
+#buero#buero :where(.gpf-merke p) { margin-top: 2px; font: var(--f-5); color: var(--b-text); }
+#buero#buero :where(.gpf-merke.warn) { background: #fdf1ef; }
+#buero#buero :where(.gpf-umsetzen) { padding: 20px; border-radius: 18px; background: #f4f8ff; }
+#buero#buero :where(.gpf-umsetzen-kopf) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
+#buero#buero :where(.gpf-umsetzen-kopf span, .gpf-alles-abgehakt) { font: var(--f-6); color: var(--b-gut); }
+#buero#buero :where(.gpf-alles-abgehakt) { margin-top: 12px; }
+#buero#buero :where(.gpf-haken) { position: relative; padding: 10px 0; }
+#buero#buero :where(.gpf-haken input) { position: absolute; width: 24px; height: 24px; margin: 0; opacity: 0; cursor: pointer; }
+#buero#buero :where(.gpf-haken-feld) { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1.25px var(--b-linie-fest); }
+#buero#buero :where(.gpf-haken.an .gpf-haken-feld) { background: var(--b-blau); box-shadow: none; color: #fff; }
+#buero#buero :where(.gpf-haken.an > span:last-child) { color: var(--b-leise); }
+#buero#buero :where(.gpf-haken):focus-within { outline: 2px solid var(--b-blau); outline-offset: 2px; border-radius: 8px; }
+#buero#buero :where(.gpf-quellen a) { display: flex; align-items: center; min-height: 40px; }
+#buero#buero :where(.gpf-kapitel > .gp-knopf) { margin-top: 28px; }
+/* Vorlagen ausfüllen */
+#buero#buero :where(.gpf-editor > .gp-leise) { margin-top: 8px; }
+#buero#buero :where(.gpf-felder) { display: grid; gap: 18px; margin: 22px 0; }
+#buero#buero :where(.gpf-felder .gp-feldname > small) { font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gpf-aus-akte) { margin-left: 10px; font: var(--f-7); color: var(--b-gut); }
+#buero#buero :where(.gpf-editor .gp-knopf.gross, .gpf-werkzeug .gp-knopf.gross) { margin-top: 20px; }
+#buero#buero :where(.gp-meldung .gp-link) { min-height: 0; font-size: inherit; }
+/* Formulare */
+#buero#buero :where(.gpf-formular) { border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpf-formular:first-child) { border-top: 0; }
+#buero#buero :where(.gpf-formular-kopf) { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 0 14px; width: 100%; padding: 16px 0; text-align: left; }
+#buero#buero :where(.gpf-nummer) { grid-column: 1; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gpf-formular-titel) { grid-column: 1; }
+#buero#buero :where(.gpf-formular-titel b) { display: block; font: var(--f-4); text-wrap: pretty; }
+#buero#buero :where(.gpf-formular-titel small) { display: block; margin-top: 2px; font: var(--f-6); text-wrap: pretty; color: var(--b-leise); }
+#buero#buero :where(.gpf-pfeil) { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--b-blau); transition: transform .28s var(--b-aus); }
+#buero#buero :where(.gpf-formular.offen .gpf-pfeil) { transform: rotate(180deg); }
+#buero#buero :where(.gpf-formular-inhalt) { padding: 2px 0 24px; animation: tk-hoch .36s var(--b-aus) backwards; }
+#buero#buero :where(.gpf-wer) { margin-top: 12px; }
+#buero#buero :where(.gpf-wer b) { display: block; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gpf-formular-inhalt ol) { margin-top: 12px; counter-reset: s; }
+#buero#buero :where(.gpf-formular-inhalt li) { padding-left: 28px; counter-increment: s; }
+#buero#buero :where(.gpf-formular-inhalt li)::before { content: counter(s) "."; position: absolute; left: 0; font-variant-numeric: tabular-nums; color: var(--b-leise); }
+#buero#buero :where(.gpf-formular-inhalt .gp-link) { margin-top: 10px; }
+/* Pflichten-Check */
+#buero#buero :where(.gpf-check-frage) { padding: 18px 0; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpf-check-frage:first-child) { padding-top: 0; border-top: 0; }
+#buero#buero :where(.gpf-check-frage b) { display: block; font: var(--f-4); text-wrap: pretty; }
+#buero#buero :where(.gpf-check-optionen, .gpf-werkzeugwahl) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#buero#buero :where(.gpf-check-optionen button, .gpf-werkzeugwahl button) { min-height: 44px; padding: 8px 18px; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--b-linie-fest); font: 400 1rem/1.35 var(--b-schrift); text-align: left; color: var(--b-blau); transition: background-color .2s, color .2s; }
+#buero#buero :where(.gpf-check-optionen button.an, .gpf-werkzeugwahl button.an) { background: #12357f; box-shadow: none; color: #fff; }
+#buero#buero :where(.gpf-werkzeugwahl) { margin: 0 0 28px; }
+#buero#buero :where(.gpf-check-ergebnis) { margin-top: 10px; padding-top: 24px; border-top: 1px solid var(--b-linie-gruppe); }
+#buero#buero :where(.gpf-check-punkt) { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 14px; padding: 14px 0; }
+#buero#buero :where(.gpf-check-zeichen) { color: #12357f; }
+#buero#buero :where(.gpf-check-punkt b) { display: block; font: var(--f-4); text-wrap: pretty; }
+#buero#buero :where(.gpf-check-ergebnis .gp-knopf) { margin-top: 18px; }
+/* Rechner */
+#buero#buero :where(.gpf-werkzeug-kopf) { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
+#buero#buero :where(.gpf-zahl) { position: relative; }
+#buero#buero :where(.gpf-zahl em) { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font: var(--f-6); color: var(--b-leise); pointer-events: none; }
+#buero#buero :where(.gpf-zahl .gp-eingabe) { padding-right: 62px; font-variant-numeric: tabular-nums; }
+#buero#buero :where(.gpf-kurve) { display: block; width: 100%; height: auto; margin: 22px 0 6px; overflow: visible; }
+#buero#buero :where(.gpf-kurve .null) { stroke: var(--b-linie-fest); stroke-width: 1; stroke-dasharray: 3 4; }
+#buero#buero :where(.gpf-kurve .flaeche) { fill: rgb(47 107 255 / .1); stroke: none; }
+#buero#buero :where(.gpf-kurve .linie) { fill: none; stroke: #1d4ed8; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#buero#buero :where(.gpf-kurve circle) { fill: #fff; stroke: #1d4ed8; stroke-width: 1.5; }
+#buero#buero :where(.gpf-kurve circle.tief) { fill: #12357f; stroke: #12357f; }
+#buero#buero :where(.gpf-kurve circle.rot) { fill: var(--b-rot); stroke: var(--b-rot); }
+#buero#buero :where(.gpf-kennzahlen) { display: grid; gap: 0; margin-top: 16px; }
+#buero#buero :where(.gpf-kennzahlen > div) { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpf-kennzahlen small) { font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gpf-kennzahlen b) { font: 400 1.0625rem/1.4 var(--b-schrift); font-variant-numeric: tabular-nums; text-align: right; }
+#buero#buero :where(.gpf-kennzahlen .gross b) { font: 300 1.5rem/1.3 var(--b-schrift); letter-spacing: -.014em; }
+#buero#buero :where(.gpf-kennzahlen em) { font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gpf-kennzahlen b.rot, .gpf-tabelle td.rot) { color: var(--b-rot); }
+#buero#buero :where(.gpf-tabelle-huelle) { margin: 18px -20px 0; padding-inline: 20px; overflow-x: auto; }
+#buero#buero :where(.gpf-tabelle) { width: 100%; border-collapse: collapse; font: var(--f-6); font-variant-numeric: tabular-nums; }
+#buero#buero :where(.gpf-tabelle th, .gpf-tabelle td) { padding: 9px 0 9px 14px; border-top: 1px solid var(--b-linie); text-align: right; white-space: nowrap; }
+#buero#buero :where(.gpf-tabelle th) { border-top: 0; font-weight: 400; color: var(--b-leise); }
+#buero#buero :where(.gpf-tabelle :is(th, td):first-child) { padding-left: 0; text-align: left; }
+#buero#buero :where(.gpf-kap-zeile) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--b-linie); }
+#buero#buero :where(.gpf-kap-zeile > .gp-eingabe) { grid-column: 1 / -1; }
+#buero#buero :where(.gpf-werkzeug > .gp-link) { margin: 8px 0 12px; }
+#buero#buero :where(.gpf-werkzeug > .gpf-haken) { border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gpf-werkzeug > .gpf-werkzeug-kopf + .gpf-haken) { margin-top: 12px; }
+#buero#buero :where(.gpf input[type="range"]) { appearance: none; width: 100%; height: 40px; margin: 0; background: linear-gradient(#c3d0e6, #c3d0e6) center/100% 2px no-repeat; cursor: pointer; }
+#buero#buero :where(.gpf input[type="range"])::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(18 40 74 / .2), 0 6px 14px -4px rgb(18 40 74 / .5), inset 0 0 0 7px #1d4ed8; }
+#buero#buero :where(.gpf input[type="range"])::-moz-range-thumb { width: 24px; height: 24px; border: 1px solid rgb(18 40 74 / .2); border-radius: 50%; background: #1d4ed8; box-shadow: inset 0 0 0 6px #fff; }
+
+/* ── 18 Fenster: Dienst, Unterschrift, Einzelfall ─────────────────────────── */
+#buero#buero :where(.gp-schleier), #buero-fenster#buero-fenster { position: fixed; z-index: 120; inset: 0; display: grid; align-items: end; justify-items: center; overflow-y: auto; overscroll-behavior: contain; background: rgb(8 20 48 / .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: gp-ein .22s ease both; }
+#buero#buero :where(.gp-dialog), #buero-fenster#buero-fenster :where(.gpneu-blatt) {
+  position: relative; width: 100%; max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain; padding: 30px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0; background: #fff; text-align: left; color: var(--b-text); outline: none; animation: gp-blatt .46s var(--b-aus) backwards;
+}
+#buero#buero :where(.gp-dialog-zu) { position: absolute; z-index: 2; right: 12px; top: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font: 300 1.625rem/1 var(--b-schrift); color: var(--b-text); }
+#buero#buero :where(.gp-dialog h3) { padding-right: 44px; font: var(--f-3); font-size: 1.5rem; line-height: 1.28; letter-spacing: -.014em; text-wrap: balance; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero#buero :where(.gp-dialog > .gp-auge) { padding-right: 44px; margin-bottom: 2px; }
+#buero#buero :where(.gp-dialog :is(p, small, li)) { text-wrap: pretty; }
+#buero#buero :where(.gp-dialog h3 + p, .gp-dialog > textarea) { margin-top: 8px; }
+#buero#buero :where(.gp-dialog h3 + .gpu-art) { margin-top: 4px; font: var(--f-6); color: var(--b-leise); }
+#buero#buero :where(.gph-lead) { margin-top: 12px; text-wrap: pretty; }
+#buero#buero :where(.gp-dialog > textarea) { margin-top: 18px; }
+#buero#buero :where(.gp-dialog > .gp-knopf.gross) { margin-top: 20px; }
+#buero#buero :where(.gp-fertig) { display: grid; justify-items: center; padding: 26px 0 8px; text-align: center; }
+#buero#buero :where(.gp-fertig h3) { padding: 0; margin-top: 18px; }
+#buero#buero :where(.gp-fertig p) { margin-top: 6px; text-wrap: balance; }
+#buero#buero :where(.gp-fertig .gp-knopf) { margin-top: 22px; }
+#buero#buero :where(.gp-haken-gross) { width: 74px; height: 74px; fill: none; stroke: #0f8a5f; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#buero#buero :where(.gp-haken-gross circle) { stroke-dasharray: 152; animation: gp-zeichnen .8s var(--b-aus) both; --weg: 152; }
+#buero#buero :where(.gp-haken-gross path) { stroke-dasharray: 34; animation: gp-zeichnen .45s var(--b-aus) .5s both; --weg: 34; }
+/* Digital unterschreiben: vier Schritte, das Dokument, die Zustimmung, der Name, der Code */
+#buero#buero :where(.gpu-stufen) { display: flex; gap: 6px; margin: 18px 0 20px; }
+#buero#buero :where(.gpu-stufen li) { flex: 1; min-width: 0; padding-top: 9px; border-top: 2px solid #d3dcec; font: var(--f-7); color: var(--b-leise); }
+#buero#buero :where(.gpu-stufen li i) { display: none; }
+#buero#buero :where(.gpu-stufen li.jetzt) { border-top-color: var(--b-blau); color: var(--b-tinte); }
+#buero#buero :where(.gpu-stufen li.fertig) { border-top-color: #0f8a5f; }
+#buero#buero :where(.gpu-dok iframe) { display: block; width: 100%; height: 300px; border: 0; border-radius: 14px; background: #eef2f9; box-shadow: inset 0 0 0 1px var(--b-linie); }
+#buero#buero :where(.gpu-leise) { font: var(--f-6); text-wrap: pretty; color: var(--b-leise); }
+#buero#buero :where(.gpu-zustimmung) { margin-top: 18px; padding: 16px; border-radius: 14px; background: #f4f8ff; }
+#buero#buero :where(.gpu-hinweis-knopf) { margin-top: 6px; font-size: .9375rem; }
+#buero#buero :where(.gpu-hinweis-knopf:disabled) { color: var(--b-leise); cursor: default; }
+#buero#buero :where(.gpu-hinweis) { margin-bottom: 8px; font: var(--f-6); }
+#buero#buero :where(.gpu-hinweis li)::before { top: 14px; }
+#buero#buero :where(.gpu .gp-feldname) { margin-top: 12px; }
+#buero#buero :where(.gpu-vorschau) { display: grid; place-items: center; min-height: 92px; margin-top: 14px; padding: 14px; overflow: hidden; border-radius: 14px; background: #f4f8ff; }
+#buero#buero :where(.gpu-vorschau span) { font: 400 1.75rem/1.3 "Snell Roundhand", "Apple Chancery", "Segoe Script", "Bradley Hand", cursive; text-align: center; overflow-wrap: anywhere; color: #12357f; }
+#buero#buero :where(.gpu-code-feld) { max-width: 260px; font-size: 1.625rem; letter-spacing: .22em; font-variant-numeric: tabular-nums; }
+#buero#buero :where(.gpu-code > .gp-knopf) { margin-top: 18px; }
+/* Von Hand unterschreiben: vier Schritte bis zum PDF-Scan */
+#buero#buero :where(.gph-schritte) { margin-top: 20px; }
+#buero#buero :where(.gph-schritte li) { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 14px; padding: 16px 0; border-top: 1px solid var(--b-linie); }
+#buero#buero :where(.gph-nr) { font: 250 1.75rem/1.1 var(--b-schrift); color: #12357f; }
+#buero#buero :where(.gph-schritte b) { display: block; font: var(--f-4); text-wrap: pretty; }
+#buero#buero :where(.gph-schritte small) { display: block; font: var(--f-6); text-wrap: pretty; color: var(--b-text); }
+#buero#buero :where(.gph-weg) { margin-top: 10px; }
+#buero#buero :where(.gph-hilfe) { display: flex; flex-wrap: wrap; gap: 0 20px; }
+#buero#buero :where(.gph-hilfe a) { display: inline-flex; align-items: center; min-height: 40px; font: var(--f-6); }
+#buero#buero :where(.gph-datei) { position: relative; display: inline-flex; align-items: center; min-height: 46px; margin-top: 10px; padding: 8px 20px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--b-linie-fest); font: 500 .9375rem/1.35 var(--b-schrift); overflow-wrap: anywhere; color: var(--b-blau); }
+#buero#buero :where(.gph-datei):focus-within { box-shadow: inset 0 0 0 2px var(--b-blau); }
+#buero#buero :where(.gph-datei input) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+/* ── 19 „Neu für Sie“: liegt am body (createPortal), darum eine eigene Wurzel ── */
+#buero-fenster#buero-fenster { font: var(--f-5); -webkit-font-smoothing: antialiased; }
+#buero-fenster#buero-fenster :where(.gpneu-blatt) { padding-bottom: 0; outline: none; }
+#buero-fenster#buero-fenster :where(.gpneu-griff) { position: absolute; left: 50%; top: 9px; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: #ccd6e8; }
+#buero-fenster#buero-fenster :where(.gpneu-titel) { font: var(--f-2); letter-spacing: -.016em; text-wrap: balance; color: var(--b-tinte); }
+#buero-fenster#buero-fenster :where(.gpneu-lead) { margin-top: 6px; text-wrap: pretty; }
+#buero-fenster#buero-fenster :where(.gpneu-zwischen) { margin-top: 24px; font: var(--f-6); color: var(--b-leise); }
+#buero-fenster#buero-fenster :where(.gpneu-gross-titel) { display: block; font: var(--f-6); color: var(--b-leise); }
+#buero-fenster#buero-fenster :where(.gpneu-gross) { margin-top: 20px; padding: 20px; border-radius: 18px; background: #f2f6fe; }
+#buero-fenster#buero-fenster :where(.gpneu-gross-wert) { display: block; margin-top: 2px; font: 250 min(2.125rem, .4rem + 7.4vw)/1.25 var(--b-schrift); letter-spacing: -.018em; overflow-wrap: anywhere; color: var(--b-tinte); }
+#buero-fenster#buero-fenster :where(.gpneu-gross-adresse) { font: 300 1.25rem/1.45 var(--b-schrift); letter-spacing: -.006em; white-space: pre-line; }
+#buero-fenster#buero-fenster :where(.gpneu-eins-titel) { margin-top: 20px; font: var(--f-4); color: var(--b-tinte); }
+#buero-fenster#buero-fenster :where(.gpneu-eins-satz) { margin-top: 2px; text-wrap: pretty; }
+/* Der Glückwunsch: die Stadt am Abend, der eigene Turm leuchtet */
+#buero-fenster#buero-fenster :where(.gpneu-firma) {
+  display: flex; flex-direction: column; width: 100%; margin-top: 20px; padding: 22px 22px 0; overflow: hidden; border-radius: 20px; text-align: left; color: #fff;
+  background: #102b76 url("/buero/stadt-abend-s.webp") 74% calc(100% + 27px)/auto 340px no-repeat;
+}
+/* Der Platz für die Stadt: Name und Nummer stehen immer im Himmel, auch wenn der Name zwei Zeilen braucht. */
+#buero-fenster#buero-fenster :where(.gpneu-firma)::after { content: ""; flex: none; height: 158px; }
+#buero-fenster#buero-fenster :where(.gpneu-firma-name) { font-size: min(1.75rem, 7.1vw); text-wrap: balance; }
+#buero-fenster#buero-fenster :where(.gpneu-firma span) { color: #fff; }
+#buero-fenster#buero-fenster :where(.gpneu-firma .gpneu-gross-titel) { opacity: .9; }
+#buero-fenster#buero-fenster :where(.gpneu-firma-nr) { margin-top: 4px; font: var(--f-6); opacity: .92; }
+#buero-fenster#buero-fenster :where(.gpneu-liste) { margin-top: 14px; }
+#buero-fenster#buero-fenster :where(.gpneu-zeile) { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 0 14px; align-items: start; padding: 15px 0; }
+#buero-fenster#buero-fenster :where(.gpneu-zeile + .gpneu-zeile) { border-top: 1px solid var(--b-linie); }
+#buero-fenster#buero-fenster :where(.gpneu-punkt) { width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #7c879a; }
+#buero-fenster#buero-fenster :where(.gpneu-handeln .gpneu-punkt) { background: #2f6bff; box-shadow: none; }
+#buero-fenster#buero-fenster :where(.gpneu-text b) { display: block; font: 400 1.0625rem/1.45 var(--b-schrift); text-wrap: pretty; }
+#buero-fenster#buero-fenster :where(.gpneu-text > span) { display: block; font: var(--f-6); text-wrap: pretty; }
+#buero-fenster#buero-fenster :where(.gpneu-link) { min-height: 44px; margin: -8px 0; font: 400 1rem/1.3 var(--b-schrift); color: var(--b-blau); }
+#buero-fenster#buero-fenster :where(.gpneu-weitere, .gpneu-vorschau) { margin-top: 12px; font: var(--f-6); color: var(--b-leise); }
+/* Der Knopf bleibt sichtbar, auch wenn die Liste länger ist als der Bildschirm. */
+#buero-fenster#buero-fenster :where(.gpneu-fuss) { position: sticky; z-index: 1; bottom: 0; display: grid; gap: 10px; margin: 8px -20px 0; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(255 255 255 / 0), #fff 16px); }
+#buero-fenster#buero-fenster :where(.gpneu-haupt, .gpneu-leise) { min-height: 52px; padding: 8px 26px; border-radius: 999px; background: var(--b-blau); font: 500 1rem/1.3 var(--b-schrift); color: #fff; }
+#buero-fenster#buero-fenster :where(.gpneu-leise) { order: 2; background: none; box-shadow: inset 0 0 0 1px var(--b-linie-fest); color: var(--b-blau); }
+#buero-fenster#buero-fenster :where(.gpneu-sr) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#buero-fenster#buero-fenster:where(.gpneu-geht) { opacity: 0; transition: opacity .22s ease; animation: none; }
+#buero-fenster#buero-fenster:where(.gpneu-geht) :where(.gpneu-blatt) { transform: translateY(18px); transition: transform .24s ease; }
+
+/* ── 20 Fuß, Warten ───────────────────────────────────────────────────────── */
+#buero#buero :where(.gp-fuss) { padding: 48px var(--achse) calc(30px + env(safe-area-inset-bottom)); font: var(--f-7); text-align: center; color: var(--b-leise); }
+#buero#buero :where(.gp-dreht) { animation: gp-dreht 1s linear infinite; color: var(--b-leise); }
+
+/* ── 21 Bewegung ──────────────────────────────────────────────────────────── */
+/* Ein Seitenwechsel gleitet in die Richtung des Menüs. Nichts blendet ein: Der Inhalt steht vom ersten Bild an da.
+   „backwards“ statt „both“: Eine gefüllte Verschiebung bliebe sonst für immer der Bezug fester Fenster darin, ihr Schatten läge nur über der Karte. */
+#buero#buero :where([data-richtung="vor"]) :where(.gp-seitenkopf-text, .gp-haupt, .gp-spalten) { animation: gp-vor .5s var(--b-aus) backwards; }
+#buero#buero :where([data-richtung="zurueck"]) :where(.gp-seitenkopf-text, .gp-haupt, .gp-spalten) { animation: gp-zurueck .5s var(--b-aus) backwards; }
+#buero#buero :where(.gp-spalten .gp-haupt) { animation: none !important; }
+@keyframes gp-vor { from { transform: translateX(22px); } }
+@keyframes gp-zurueck { from { transform: translateX(-22px); } }
+@keyframes gp-seite { from { opacity: 0; transform: translateY(14px); } }
+@keyframes gp-wort { from { transform: translateY(112%); } }
+@keyframes gp-glanz { to { background-position: 0 0; } }
+@keyframes gp-ankommen { from { transform: scale(1.06) translateY(1.4%); } }
+@keyframes gp-funk { 0%, 62%, 100% { opacity: .35; } 74%, 84% { opacity: 1; } }
+@keyframes gp-raum { from { transform: scale(1.045); } }
+@keyframes gp-puls { 0%, 100% { transform: scale(.72); opacity: 1; } 50% { transform: scale(1.1); opacity: .55; } }
+@keyframes gp-tippt { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes gp-blick { 0%, 100% { background-color: #f6f9ff; } 30%, 62% { border-color: #1d4ed8; background-color: #dfeaff; } }
+@keyframes gp-zeichnen { from { stroke-dashoffset: var(--weg); } }
+@keyframes gp-ein { from { opacity: 0; } }
+@keyframes gp-blatt { from { transform: translateY(56px); } }
+@keyframes gp-dreht { to { transform: rotate(360deg); } }
+@keyframes tk-hoch { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Sehr schmale Telefone: Marke und Menü rücken zusammen, die zwei Wege stehen untereinander, statt die Schrift zu verkleinern. */
+@media (max-width: 359px) {
+  #buero#buero :where(.gpn-leiste) { gap: 10px; padding: 0 6px 0 16px; }
+  #buero#buero :where(.gp-logo svg) { height: 19px !important; }
+  #buero#buero :where(.gpn-menue) { gap: 10px; padding: 0 14px; }
+  #buero#buero :where(.gp-sperr-wege) { grid-auto-flow: row; }
+  #buero#buero :where(.gp-sperr-knopf) { font-size: 1rem; }
+  #buero#buero :where(.tk-wege .gp-knopf) { padding-inline: 14px; white-space: nowrap; }
+}
+
+/* ── 22 Ab 601 px: das breite Stadtbild, Fenster in der Mitte ─────────────── */
+@media (min-width: 601px) {
+  /* Tablet und kleiner Rechner: Die Seitenkarten stehen nebeneinander unter dem Hauptteil. Eine Karte allein nimmt die ganze Breite. */
+  #buero#buero :where(.gp-spalten > .gp-seite) { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+  #buero#buero { --achse: 28px; }
+  #buero#buero :where(.gp-stadt) { height: calc(17.4vw + 26px); }   /* so hoch wie der Turm: Die Spitze berührt nie die Schrift */
+  #buero#buero :where(.gp-stadt-bild) { left: 0; aspect-ratio: 1.6; transform: translateY(25.8%); }
+  #buero#buero :where(.gp-funkfeuer) { left: 68.5%; top: 46.5%; }
+  #buero#buero :where(.gp-widgets) { grid-template-columns: 1fr 1fr; }
+  #buero#buero :where(.gp-w-kontakt) { grid-column: 1 / -1; }
+  #buero#buero :where(.gp-schleier), #buero-fenster#buero-fenster { align-items: center; padding: 28px; }
+  #buero#buero :where(.gp-dialog), #buero-fenster#buero-fenster :where(.gpneu-blatt) { max-width: 560px; max-height: calc(100dvh - 56px); padding: 36px 36px 34px; border-radius: 28px; animation-name: gp-seite; }
+  #buero-fenster#buero-fenster :where(.gpneu-blatt) { padding-bottom: 0; }
+  #buero#buero :where(.gpu) { max-width: 720px; }
+  #buero#buero :where(.gpu-dok iframe) { height: 380px; }
+  #buero#buero :where(.gpu-stufen li) { font: var(--f-6); }
+  #buero-fenster#buero-fenster :where(.gpneu-griff) { display: none; }
+  #buero-fenster#buero-fenster :where(.gpneu-fuss) { display: flex; justify-content: flex-start; margin: 8px -36px 0; padding: 16px 36px 34px; }
+  #buero#buero :where(.gp-neben, .gp-kapital) { grid-template-columns: 1fr 1fr; }
+  #buero#buero :where(.gp-neben > :only-child) { grid-column: 1 / -1; }
+  #buero#buero :where(.gp-tun-karte) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; }
+  #buero#buero :where(.gp-ablage-zeile) { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  #buero#buero :where(.gp-ablage-zeile .gp-knopf) { min-height: 54px; }
+  #buero#buero :where(.gp-pflicht li) { grid-template-columns: 8px minmax(0, 1fr) auto; }
+  #buero#buero :where(.gp-pflicht .gp-marke, .gp-pflicht .gp-knopf) { grid-column: 3; }
+  #buero#buero :where(.gp-teile .gp-marke) { grid-column: auto; }
+  #buero#buero :where(.gp-fristen li) { grid-template-columns: 92px minmax(0, 1fr) auto; }
+  #buero#buero :where(.gp-fristen .gp-marke) { grid-column: 3; padding-top: 2px; }
+  #buero#buero :where(.gpf-felder) { grid-template-columns: 1fr 1fr; }
+  #buero#buero :where(.gpf-felder .breit) { grid-column: 1 / -1; }
+}
+
+/* ── 23 Ab 961 px ─────────────────────────────────────────────────────────── */
+@media (min-width: 961px) {
+  #buero#buero, #buero-fenster#buero-fenster { --f-1: 250 min(2.75rem, 3.2vw)/1.12 var(--b-schrift); --f-2: 300 2rem/1.2 var(--b-schrift); --f-3: 300 1.5rem/1.35 var(--b-schrift); --f-5: 400 1.0625rem/1.6 var(--b-schrift); }
+  #buero#buero { --achse: 40px; }
+  #buero#buero :where(.gko-leiste) { justify-content: flex-end; }
+  #buero#buero :where(.gko-leiste > span:first-child) { position: static; flex: 1; width: auto; height: auto; overflow: visible; clip: auto; }
+  #buero#buero :where(.gko-banner) { display: flex; align-items: center; justify-content: center; gap: 8px 22px; }
+  #buero#buero :where(.gpn-leiste) { height: 64px; padding: 0 9px 0 26px; }
+  /* Die Bühne: Name in einer Zeile, die Wege über der Stadt, der Turm rechts daneben */
+  #buero#buero :where(.gp-stadt) { height: clamp(126px, 10.6vw, 214px); }
+  #buero#buero :where(.gp-stadt-bild) { width: max(100%, 1280px); }
+  #buero#buero :where(.gp-sperr) { padding: calc(var(--oben) + 34px) var(--achse) 32px; border-radius: 0 0 40px 40px; }
+  #buero#buero :where(.gp-sperr-datum) { font: 400 1rem/1.5 var(--b-schrift); }
+  #buero#buero :where(.gp-sperr-gruss) { margin-top: 0; font: 300 1.25rem/1.5 var(--b-schrift); }
+  #buero#buero :where(.gp-name) { max-width: 1120px; margin-top: 12px; font: 200 min(4.5rem, 5.4vw, 1180px / (var(--lang) * .62))/1.06 var(--b-schrift); letter-spacing: -.03em; }
+  #buero#buero :where(.gp-sperr-unter) { margin-top: 14px; font: 400 1.0625rem/1.5 var(--b-schrift); }
+  #buero#buero :where(.gp-sperr-pillen) { margin-top: 2px; font: 400 1.0625rem/1.5 var(--b-schrift); }
+  #buero#buero :where(.gp-sperr-wege) { order: 0; display: flex; justify-content: center; gap: 12px; width: auto; max-width: none; margin-top: 24px; }
+  #buero#buero :where(.gp-sperr-knopf) { min-height: 52px; padding: 8px 28px; transition: background-color .2s, box-shadow .2s, transform .2s var(--b-aus); }
+  #buero#buero :where(.gp-widgets) { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.08fr) minmax(0, .9fr); gap: 16px; margin-top: 0; }
+  #buero#buero :where(.gp-widget) { padding: 26px 28px; border-radius: 28px; }
+  #buero#buero :where(.gp-w-kontakt) { grid-column: auto; }
+  #buero#buero :where(.gp-w-satz) { font-size: 1.375rem; }
+  #buero#buero :where(.gp-w-knopf, .gp-w-link) { margin-top: auto; }
+  #buero#buero :where(.gp-w-fuer-zeile .gp-w-knopf) { margin-top: 16px; }
+  #buero#buero :where(.gp-w-fuer) { margin-top: auto; }
+  #buero#buero :where(.gp-w-satz + .gp-w-fuer, .gp-w-jetzt > small + .gp-w-fuer) { margin-top: 22px; }
+  /* Kopfbild */
+  #buero#buero :where(.gp-seitenkopf) { min-height: 348px; padding: calc(var(--oben) + 72px) var(--achse) 40px; border-radius: 0 0 40px 40px; }
+  #buero#buero :where(.gp-seitenkopf)::before { background: linear-gradient(180deg, rgb(8 20 50 / .74), rgb(8 20 50 / .56) calc(var(--oben) - 40px), rgb(8 20 50 / 0) calc(var(--oben) + 70px)), linear-gradient(90deg, rgb(8 20 50 / .82), rgb(8 20 50 / .5) 44%, rgb(8 20 50 / .06) 78%); }
+  #buero#buero :where(.gp-seitenkopf p) { margin-top: 10px; font: 400 1.125rem/1.5 var(--b-schrift); }
+  /* Blätter */
+  #buero#buero :where(.gp-haupt, .gp-spalten) { gap: 20px; padding-top: 32px; }
+  #buero#buero :where(.gp-spalten) { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  #buero#buero :where(.gp-spalten > .gp-haupt, .gp-spalten > .gp-seite) { gap: 20px; padding-top: 0; }
+  #buero#buero :where(.gp-spalten > .gp-seite) { grid-template-columns: minmax(0, 1fr); }
+  #buero#buero :where(.gp-abschnitt) { padding: 40px 44px; border-radius: 28px; }
+  #buero#buero :where(.gp-karte) { padding: 28px 30px; border-radius: 28px; }
+  #buero#buero :where(.gp-h2) { font-size: 1.75rem; }
+  #buero#buero :where(.gp-wert, .gp-zeile) { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 24px; align-items: baseline; padding: 13px 0; }
+  #buero#buero :where(.gp-karte .gp-zeile) { display: block; }
+  #buero#buero :where(.gp-werte.gross) { margin-top: 18px; }
+  #buero#buero :where(.gp-werte.gross .gp-wert) { grid-template-columns: 300px minmax(0, 1fr); padding: 17px 0; }
+  #buero#buero :where(.gp-werte.gross dt) { font: var(--f-5); }
+  #buero#buero :where(.gp-werte.gross dd > span) { font: 400 1.1875rem/1.5 var(--b-schrift); letter-spacing: -.006em; }
+  /* Übersicht */
+  #buero#buero :where(.gp-start .gp-abschnitt) { margin-top: 64px; padding: 0; }
+  #buero#buero :where(.gp-tun, .gp-termin) { margin-top: 20px; padding-inline: 36px; border-radius: 28px; }
+  #buero#buero :where(.gp-tun-karte) { padding: 24px 0; }
+  #buero#buero :where(.gp-termin) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  #buero#buero :where(.gp-buero-raster) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 20px; padding: 0; overflow: hidden; border-radius: 28px; background: var(--b-linie); background-clip: padding-box; }
+  #buero#buero :where(.gp-buero-kachel) { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; min-height: 224px; padding: 28px 32px 24px; background: #fff; }
+  #buero#buero :where(.gp-buero-kachel + .gp-buero-kachel) { border-top: 0; }
+  #buero#buero :where(.gp-buero-kachel)::after { display: none; }
+  #buero#buero :where(.gp-buero-kurz) { display: none; }
+  #buero#buero :where(.gp-buero-kachel .gp-auge) { margin-bottom: 10px; font: var(--f-5); color: var(--b-leise); }
+  #buero#buero :where(.gp-buero-kachel > :not(.gp-auge, .gp-buero-kurz)) { display: block; width: 100%; }
+  #buero#buero :where(.gp-buero-kachel .gp-nummer) { font: 250 min(1.875rem, 2.3vw)/1.3 var(--b-schrift); }
+  #buero#buero :where(.gp-buero-zeile) { font: 400 1.0625rem/1.5 var(--b-schrift); overflow-wrap: anywhere; color: var(--b-tinte); }
+  #buero#buero :where(.gp-buero-zeile + .gp-buero-zeile) { margin-top: 6px; }
+  #buero#buero :where(.gp-buero-zeile small) { display: block; font: var(--f-6); color: var(--b-leise); }
+  #buero#buero :where(.gp-buero-bank) { font: var(--f-6); color: var(--b-text); }
+  #buero#buero :where(.gp-buero-liste li) { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 4px 0; font: 400 1rem/1.5 var(--b-schrift); color: var(--b-tinte); }
+  #buero#buero :where(.gp-buero-liste li > span) { min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; }
+  #buero#buero :where(.gp-buero-liste em) { flex: none; font: var(--f-6); font-variant-numeric: tabular-nums; color: var(--b-leise); }
+  #buero#buero :where(.gp-buero-kachel > .gp-buero-fuss) { display: inline-flex; width: auto; margin: auto 0 -8px; padding-top: 10px; }
+  #buero#buero :where(.gp-verlauf) { margin-top: 18px; }
+  #buero#buero :where(.gp-verlauf li) { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; }
+  #buero#buero :where(.gp-verlauf time) { font: var(--f-5); }
+  #buero#buero :where(.gp-verlauf span) { font: var(--f-4); }
+  #buero#buero :where(.gp-link) { margin-top: 6px; }
+  /* Ihr Weg, Tresor: links der Name, rechts der Inhalt */
+  #buero#buero :where(.gp-fahrplan) { gap: 20px; }
+  #buero#buero :where(.gp-kapitel, .tk-gruppe) { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0 56px; align-items: start; }
+  #buero#buero :where(.gp-kapitel-kopf, .tk-gruppe-kopf) { position: sticky; top: 112px; }
+  #buero#buero :where(.gp-schritte) { margin-top: 2px; }
+  #buero#buero :where(.gp-schritt) { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 20px; padding-bottom: 34px; }
+  #buero#buero :where(.gp-schritt h3) { font: 400 1.1875rem/1.4 var(--b-schrift); letter-spacing: -.004em; }
+  #buero#buero :where(.gp-schritt-stand) { grid-column: 3; grid-row: 1; padding-top: 3px; }
+  #buero#buero :where(.gp-schritt-mehr) { grid-column: 2 / -1; max-width: 620px; }
+  #buero#buero :where(.gp-schritt-mehr .gp-werte) { max-width: none; }
+  #buero#buero :where(.gp-schritt-mehr:has(.gp-werte)) { max-width: none; }
+  #buero#buero :where(.gp-schritt-mehr:has(.gp-werte) > p) { max-width: 620px; }
+  /* Adressen */
+  #buero#buero :where(.gp-stamm-name) { font-size: 2.5rem; }
+  #buero#buero :where(.gp-adressen) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 44px; }
+  #buero#buero :where(.gp-adresse, .gp-adresse:first-child, .gp-adresse:last-child) { padding: 26px 0 0; border-top: 1px solid var(--b-linie); }
+  #buero#buero :where(.gp-adresse.nummer) { grid-column: 1 / -1; padding: 0 0 36px; border-top: 0; }
+  #buero#buero :where(.gp-adresse .gp-nummer) { font-size: 3.5rem; line-height: 1.15; letter-spacing: -.03em; }
+  /* Tresor, Post */
+  #buero#buero :where(.gp-kopfzeile) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; }
+  #buero#buero :where(.gp-mappen, .gpf-reiter) { gap: 30px; margin-inline: 0; padding-inline: 0 46px; }
+  #buero#buero :where(.tk-wurzel) { margin-top: 46px; }
+  #buero#buero :where(.tk-gruppe + .tk-gruppe) { margin-top: 40px; padding-top: 38px; }
+  #buero#buero :where(.tk-raster) { margin-top: -18px; }
+  #buero#buero :where(.tk-archiv-inhalt) { margin-top: 8px; }
+  #buero#buero :where(.tk-karte) { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 2px 22px; align-items: center; }
+  #buero#buero :where(.tk-papier) { grid-row: 1 / span 2; }
+  #buero#buero :where(.tk-karte .tk-text) { align-self: end; }
+  #buero#buero :where(.tk-karte .tk-text:nth-last-child(2)) { grid-row: 1 / span 2; align-self: center; }
+  #buero#buero :where(.tk-karte > .gp-marke) { align-self: start; margin-top: 2px; }
+  #buero#buero :where(.tk-wege) { grid-column: 3; grid-row: 1 / span 2; flex-wrap: nowrap; gap: 10px; margin: 0; }
+  #buero#buero :where(.tk-info) { margin: 0 -9px 0 0; }
+  #buero#buero :where(.tk-info-wrap) { position: relative; }
+  #buero#buero :where(.tk-pop) { left: auto; right: -10px; top: calc(100% + 4px); width: 360px; padding: 22px 24px; }
+  #buero#buero :where(.gp-ablage) { margin-top: 48px; padding-top: 40px; }
+  #buero#buero :where(.gp-ablage-feld) { min-height: 176px; }
+  #buero#buero :where(.gp-brief) { grid-template-columns: 62px minmax(0, 1fr) auto auto; gap: 0 24px; }
+  #buero#buero :where(.gp-umschlag) { grid-row: auto; align-self: center; }
+  #buero#buero :where(.gp-brief .gp-marke) { grid-column: 3; }
+  #buero#buero :where(.gp-brief-los) { grid-column: 4; padding: 0; }
+  /* Nachrichten */
+  #buero#buero :where(.gp-faden, .gpf-faden) { margin-inline: -44px; padding-inline: 44px; }
+  #buero#buero :where(.gp-stamm-kopf) { margin-bottom: 18px; }
+  #buero#buero :where(.gp-blase, .gpf-blase) { max-width: 76%; }
+  /* Banken, Vertrag, Dienste */
+  #buero#buero :where(.gp-kapital) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+  #buero#buero :where(.gp-kapital-karte) { min-height: 222px; padding: 24px 26px; }
+  #buero#buero :where(.gp-teile li, .gp-dok, .gp-pflicht li, .gp-fristen li) { padding: 18px 0; }
+  #buero#buero :where(.gp-rechnungen li) { grid-template-columns: minmax(0, 1fr) 128px 150px minmax(64px, auto); gap: 0 20px; padding: 16px 0; }
+  #buero#buero :where(.gp-rechnungen .gp-betrag) { align-self: center; text-align: right; }
+  #buero#buero :where(.gpd) { gap: 20px; }
+  #buero#buero :where(.gpd-gruppe) { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0 56px; align-items: start; }
+  #buero#buero :where(.gpd-gruppe .gpd-kacheln) { margin-top: -14px; }
+  #buero#buero :where(.gpd-kachel) { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 28px; padding: 18px 30px 18px 0; }
+  #buero#buero :where(.gpd-kachel > .gpd-kachel-titel, .gpd-kachel > .gpd-kachel-kurz, .gpd-kachel > .gpd-marke-leise) { grid-column: 1; }
+  #buero#buero :where(.gpd-kachel-fuss) { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: right; }
+  #buero#buero :where(.gpd-kachel)::after { top: 50%; margin-top: -4px; }
+  #buero#buero :where(.gpd-zeile) { grid-template-columns: minmax(0, 1fr) 260px minmax(120px, auto); gap: 0 28px; padding: 18px 0; }
+  #buero#buero :where(.gpd-wege) { justify-content: flex-end; }
+  #buero#buero :where(.gp-frist-datum b) { font-size: 2.5rem; }
+  #buero#buero :where(.gp-fristen li) { grid-template-columns: 120px minmax(0, 1fr) auto; gap: 0 28px; }
+  /* Fachbereiche */
+  #buero#buero :where(.gpf-inhalt) { margin-top: 36px; }
+  #buero#buero :where(.gpf-frage) { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  #buero#buero :where(.gpf-karten, .gpf-vorlagen) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+  #buero#buero :where(.gpf-karte:nth-child(2), .gpf-vorlage:nth-child(2)) { border-top: 0; }
+  #buero#buero :where(.gpf-karte, .gpf-vorlage) { padding-block: 20px; }
+  #buero#buero :where(.gpf-formular-kopf) { grid-template-columns: 168px minmax(0, 1fr) 20px; gap: 0 28px; align-items: baseline; padding: 20px 0; }
+  #buero#buero :where(.gpf-formular-titel) { grid-column: 2; }
+  #buero#buero :where(.gpf-pfeil) { grid-column: 3; grid-row: 1; }
+  #buero#buero :where(.gpf-nummer) { font: 400 1.0625rem/1.5 var(--b-schrift); }
+  #buero#buero :where(.gpf-formular-inhalt) { margin-left: 196px; max-width: 680px; }
+  #buero#buero :where(.gpf-felder.drei) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #buero#buero :where(.gpf-check-frage) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 40px; align-items: center; }
+  #buero#buero :where(.gpf-check-optionen) { margin-top: 0; }
+  #buero#buero :where(.gpf-kennzahlen) { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 32px; }
+  #buero#buero :where(.gpf-kennzahlen > div) { display: block; }
+  #buero#buero :where(.gpf-kennzahlen b) { display: block; text-align: left; font: 300 1.5rem/1.35 var(--b-schrift); letter-spacing: -.014em; }
+  #buero#buero :where(.gpf-tabelle-huelle) { margin-inline: 0; padding-inline: 0; }
+  #buero#buero :where(.gpf-kap-zeile) { grid-template-columns: minmax(0, 1fr) 220px 90px; }
+  #buero#buero :where(.gpf-kap-zeile > .gp-eingabe) { grid-column: auto; }
+  #buero#buero :where(.gp-fuss) { padding-top: 72px; }
+}
+
+/* Schmale Rechner und Tablets quer: Die Nummern stehen unter dem Bild, damit drei Glasfelder nebeneinander passen. */
+@media (min-width: 961px) and (max-width: 1180px) {
+  #buero#buero :where(.gp-spalten) { grid-template-columns: minmax(0, 1fr); }
+  #buero#buero :where(.gp-spalten > .gp-seite) { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  #buero#buero :where(.gp-seitenkopf)::before { background: linear-gradient(180deg, rgb(8 20 50 / .74), rgb(8 20 50 / .56) calc(var(--oben) - 40px), rgb(8 20 50 / 0) calc(var(--oben) + 70px)), linear-gradient(90deg, rgb(8 20 50 / .84), rgb(8 20 50 / .66) 52%, rgb(8 20 50 / .08) 86%); }
+  #buero#buero :where(.gp-widgets) { grid-template-columns: minmax(0, 1.04fr) minmax(0, 1.14fr) minmax(0, .92fr); gap: 14px; }
+  #buero#buero :where(.gp-widget) { padding: 24px 22px; }
+  #buero#buero :where(.gp-meilen-zeile) { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 0 11px; font-size: 1rem; }
+  #buero#buero :where(.gp-meilen-zeile + .gp-meilen-zeile)::before { left: 8.5px; }
+  #buero#buero :where(.gp-meilen-zeichen) { width: 18px; }
+  #buero#buero :where(.gp-w-wer) { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 0 14px; align-items: center; }
+  #buero#buero :where(.gp-w-wer > img, .gp-w-mono) { width: 54px; height: 54px; }
+  #buero#buero :where(.gp-w-wer > div) { display: contents; }
+  #buero#buero :where(.gp-w-ki, .gp-w-tel) { grid-column: 1 / -1; }
+  #buero#buero :where(.gp-w-tel) { margin-top: 6px; }
+}
+
+/* ── 24 Ab 1181 px: das Menü als Leiste mit Themen und Blättern ───────────── */
+@media (min-width: 1181px) {
+  #buero#buero :where(.gpn-menue) { display: none; }
+  #buero#buero :where(.gpn-themen) { display: block; }
+  #buero#buero :where(.gpn-themen-innen) { position: relative; display: flex; align-items: center; }
+  #buero#buero :where(.gpn-thema) { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px; border-radius: 999px; font: 400 1rem/1.2 var(--b-schrift); white-space: nowrap; text-decoration: none; color: #fff; transition: color .24s; }
+  #buero#buero :where(.gpn-thema.an) { color: #12357f; }
+  #buero#buero :where(.gpn-thema.an .gpn-zahl) { background: var(--b-blau); color: #fff; }
+  #buero#buero :where(.gpn-winkel) { opacity: .8; transition: transform .24s var(--b-aus); }
+  #buero#buero :where(.gpn-thema[aria-expanded="true"] .gpn-winkel) { transform: rotate(180deg); }
+  #buero#buero :where(.gpn-schieber) { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #fff; box-shadow: 0 10px 22px -12px rgb(3 12 44 / .8); transition: transform .42s var(--b-aus), width .42s var(--b-aus); }
+  /* Der Name steht neben dem Porträt, solange er ganz passt. Sonst rutscht er in eine zweite, verdeckte Zeile, und das Porträt bleibt allein stehen. */
+  #buero#buero :where(.gpn-themen) { flex: none; }
+  #buero#buero :where(.gpn-rechts) { flex: 0 1 auto; min-width: 46px; justify-content: flex-end; }
+  #buero#buero :where(.gpn-person) { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: flex-end; gap: 0 10px; min-width: 0; height: 46px; overflow: hidden; padding: 0 4px; border-radius: 999px; }
+  #buero#buero :where(.gpn-person img, .gpn-person > span) { width: 38px; height: 38px; margin: 4px 0; border-radius: 50%; object-fit: cover; }
+  #buero#buero :where(.gpn-person b) { padding-right: 10px; font: 400 .9375rem/46px var(--b-schrift); white-space: nowrap; color: #fff; }
+  #buero#buero :where(.gpn-panel) { position: absolute; z-index: 2; left: 0; right: 0; top: 100%; padding-top: 10px; }
+  #buero#buero :where(.gpn-panel[hidden]) { display: none; }
+  #buero#buero :where(.gpn-panel-innen) { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 0 20px; padding: 14px; border-radius: 28px; background: #fff; box-shadow: 0 50px 90px -40px rgb(6 18 54 / .62), 0 0 0 1px rgb(18 40 74 / .06); text-align: left; color: var(--b-text); animation: gp-panel .3s var(--b-aus) both; }
+  #buero#buero :where(.gpn-panel-titel) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #buero#buero :where(.gpn-panel-liste ul) { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  #buero#buero :where(.gpn-panel-liste a) { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 78px; padding: 14px 20px; border-radius: 18px; text-decoration: none; transition: background-color .2s; }
+  #buero#buero :where(.gpn-eintrag) { min-width: 0; }
+  #buero#buero :where(.gpn-eintrag b) { display: flex; align-items: center; gap: 10px; font: var(--f-4); }
+  #buero#buero :where(.gpn-eintrag > span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--f-6); color: var(--b-leise); }
+  #buero#buero :where(.gpn-panel-liste a[aria-current="page"]) { background: #eef4ff; }
+  #buero#buero :where(.gpn-pfeil) { display: inline-flex; flex: none; color: var(--b-blau); opacity: .55; }
+  #buero#buero :where(.gpn-pfeil)::after { transition: transform .24s var(--b-aus); }
+  #buero#buero :where(.gpn-karte) { display: flex; flex-direction: column; padding: 22px 24px 18px; border-radius: 18px; background: linear-gradient(165deg, #eef4ff, #e2ecff); }
+  #buero#buero :where(.gpn-karte-auge) { font: var(--f-6); color: var(--b-leise); }
+  #buero#buero :where(.gpn-karte-titel) { font: var(--f-3); letter-spacing: -.01em; text-wrap: balance; color: var(--b-tinte); }
+  #buero#buero :where(.gpn-karte-text) { margin-top: 4px; font: var(--f-6); text-wrap: pretty; }
+  #buero#buero :where(.gpn-karte-link) { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: auto; font: 400 1rem/1.3 var(--b-schrift); text-decoration: none; }
+}
+@keyframes gp-panel { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ── 25 Mit der Maus ──────────────────────────────────────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  :is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-knopf:not(.leise, :disabled), .gpneu-haupt):hover { background: var(--b-blau-tief); }
+  :is(#buero#buero, #buero-fenster#buero-fenster) :where(.gp-knopf.leise:not(:disabled), .gp-tun .gp-knopf, .gpneu-leise):hover { background: #fff; box-shadow: inset 0 0 0 1.5px var(--b-blau); color: var(--b-blau); }
+  #buero#buero :where(.gp-link, .gp-kopie, .gpd-link, .tk-oeffnen, .tk-archiv-schalter, .gp-person a, .gp-tel-zeile a, .gp-w-tel a, .gko-leiste a, .gko-leiste button, .gpf-quellen a, .gph-hilfe a, .gpf-einzelfall):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  #buero#buero :where(.gp-sperr-knopf):hover { background: linear-gradient(180deg, rgb(255 255 255 / .28), rgb(255 255 255 / .16)), rgb(var(--glas) / .4); }
+  #buero#buero :where(.gp-sperr-knopf.haupt, .gp-w-knopf):hover { background: #eaf1ff; }
+  #buero#buero :where(.gp-w-kontakt .gp-w-knopf):hover { background: rgb(255 255 255 / .24); }
+  #buero#buero :where(.gp-w-link, .gp-karte-klick .gp-buero-fuss, .gp-buero-kachel .gp-buero-fuss, .gpn-karte-link):hover::after,
+  #buero#buero :where(.gp-karte-klick):hover :where(.gp-buero-fuss)::after, #buero#buero :where(.gp-buero-kachel):hover :where(.gp-buero-fuss)::after,
+  #buero#buero :where(.gpd-kachel, .gpf-karte, .gpf-vorlage):hover::after { transform: translateX(4px) rotate(45deg); }
+  #buero#buero :where(.gp-karte-klick):hover { box-shadow: 0 1px 1px rgb(18 40 74 / .03), 0 40px 60px -40px rgb(18 40 74 / .46); transform: translateY(-2px); }
+  #buero#buero :where(.gpn-panel-liste a):hover { background: #f2f6fe; }
+  #buero#buero :where(.gpn-thema:not(.an)):hover { background: rgb(255 255 255 / .1); }
+  #buero#buero :where(.gpn-person, .gpn-menue):hover { background: rgb(255 255 255 / .2); }
+  #buero#buero :where(.tk-titel, .gp-dok-text b, .gpd-kachel b, .gpf-karte b, .gpf-vorlage b, .gpf-formular-kopf b, .gp-brief b) { transition: color .2s; }
+  #buero#buero :where(.tk-titel, .gp-dok-text):hover, #buero#buero :where(.gp-dok-text:hover b, .gpd-kachel:hover b, .gpf-karte:hover b, .gpf-vorlage:hover b, .gpf-formular-kopf:hover b, .gp-brief:hover b) { color: var(--b-blau); }
+  #buero#buero :where(.tk-karte:hover .tk-papier) { transform: translateY(-3px) rotate(-1.4deg); }
+  #buero#buero :where(.gp-mappen button:not(.an), .gpf-reiter button:not(.an)):hover { color: var(--b-tinte); }
+  #buero#buero :where(.gp-mappen button:not(.an), .gpf-reiter button:not(.an)):hover::after { background: #a9bbdb; transform: none; }
+  #buero#buero :where(.gp-fehlt button, .gpf-chips button, .gpf-check-optionen button:not(.an), .gpf-werkzeugwahl button:not(.an)):hover { box-shadow: inset 0 0 0 1.5px var(--b-blau); }
+  #buero#buero :where(.gp-ablage-feld):hover { border-color: var(--b-blau); background: #eef4ff; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 961px) {
+  #buero#buero :where(.gp-buero-kachel) { transition: background-color .25s; }
+  #buero#buero :where(.gp-buero-kachel):hover { background: #f7faff; }
+}
+
+/* ── 26 Ohne Glas, mit ruhigem Bild, auf Papier ───────────────────────────── */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  #buero#buero :where(.gpn-leiste, .gp-widget, .gp-sperr-knopf:not(.haupt)) { background: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / .06)), rgb(var(--glas) / .9); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #buero#buero :where(.gpn-leiste, .gp-widget, .gp-sperr-knopf:not(.haupt)) { background: rgb(var(--glas)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#buero#buero, #buero-fenster#buero-fenster), :is(#buero#buero, #buero-fenster#buero-fenster) *, :is(#buero#buero, #buero-fenster#buero-fenster) *::before, :is(#buero#buero, #buero-fenster#buero-fenster) *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  #buero#buero :where(.gp-name-glanz) { display: none; }
+  #buero#buero :where(.gp-ablage-blick .gp-ablage-feld) { border: 2px solid var(--b-blau); background: #e3ecff; }
+}
+@media print {
+  #buero#buero { background: #fff; }
+  #buero#buero :where(.gp-oben, .gp-stadt, .gp-raum, .gpf-reiter, .gpf-werkzeugwahl, .gpf-einzelfall, .gp-fuss, .gp-kopfzeile, .gp-ablage, .gp-neben) { display: none; }
+  #buero#buero :where(.gp-seitenkopf, .gp-sperr) { min-height: 0; padding: 0 0 12px; background: none; color: #000; }
+  #buero#buero :where(.gp-seitenkopf)::before { display: none; }
+  #buero#buero :where(.gp-seitenkopf h1, .gp-seitenkopf p) { color: #000; }
+  #buero#buero :where(.gp-abschnitt, .gp-karte) { padding: 0; box-shadow: none; break-inside: avoid; }
+}

@@ -11,9 +11,10 @@
 // die der Server in den Nachweis schreibt (Fassung ESIGN_FASSUNG).
 // IRS-Formulare kommen hier nie an (Portal wählt den Weg, der Server lehnt zusätzlich ab).
 // ═══════════════════════════════════════════════════════════════════════════
+import { feinstrich } from "@/lib/feinstrich";
+import { useFenster } from "@/lib/fenster";
 import { useEffect, useRef, useState } from "react";
 import { UNTERSCHRIFT_WOERTER, namePasst } from "@shared/fiaon-global-unterschrift";
-import "@/styles/global-portal-unterschrift.css";
 
 type T = Record<string, any>;
 
@@ -30,7 +31,7 @@ export default function UnterschriftDigital({ dok, titel, ansichtUrl, startUrl, 
   s: "de" | "en"; vorschau: boolean; onFertig: () => void; onZu: () => void;
 }) {
   const W = UNTERSCHRIFT_WOERTER[s];
-  const keineVerbindung = s === "en" ? "No connection — please try again." : "Keine Verbindung — bitte noch einmal.";
+  const keineVerbindung = s === "en" ? "No connection. Please try again." : "Keine Verbindung. Bitte versuchen Sie es noch einmal.";
   const [zustimmung, setZustimmung] = useState(false);
   const [hinweisAuf, setHinweisAuf] = useState(false);
   const [name, setName] = useState(namen[0] ?? "");
@@ -43,16 +44,12 @@ export default function UnterschriftDigital({ dok, titel, ansichtUrl, startUrl, 
   const [meldung, setMeldung] = useState("");
   const [wartenBis, setWartenBis] = useState(0);
   const [jetzt, setJetzt] = useState(Date.now());
-  const zuKnopf = useRef<HTMLButtonElement>(null);
+  const fenster = useRef<HTMLDivElement>(null);
   const codeFeld = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const zu = (e: KeyboardEvent) => { if (e.key === "Escape" && !laeuft) onZu(); };
-    window.addEventListener("keydown", zu);
-    document.body.style.overflow = "hidden";
-    const t = window.setTimeout(() => zuKnopf.current?.focus(), 40);
-    return () => { window.removeEventListener("keydown", zu); document.body.style.overflow = ""; window.clearTimeout(t); };
-  }, [onZu, laeuft]);
+  const laeuftJetzt = useRef(laeuft);
+  laeuftJetzt.current = laeuft;
+  useFenster(fenster, onZu, { fest: laeuft, schritt });
   useEffect(() => {
     if (schritt !== "code") return;
     const t = window.setInterval(() => setJetzt(Date.now()), 1000);
@@ -93,19 +90,19 @@ export default function UnterschriftDigital({ dok, titel, ansichtUrl, startUrl, 
 
   return (
     <div className="gp-schleier gph-schleier" role="dialog" aria-modal="true" aria-labelledby="gpu-titel" onMouseDown={(e) => { if (e.target === e.currentTarget && !laeuft) onZu(); }}>
-      <div className="gp-dialog gph gpu" data-fiaon="signatur-dialog">
-        <button ref={zuKnopf} type="button" className="gp-dialog-zu" onClick={onZu} aria-label={s === "en" ? "Close" : "Schließen"} disabled={laeuft}>×</button>
+      <div ref={fenster} tabIndex={-1} className="gp-dialog gph gpu" data-fiaon="signatur-dialog">
+        <button type="button" className="gp-dialog-zu" onClick={onZu} aria-label={s === "en" ? "Close" : "Schließen"} disabled={laeuft}>×</button>
         {schritt === "fertig" ? (
           <div className="gp-fertig" role="status" data-fiaon="signatur-fertig">
             <svg className="gp-haken-gross" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27 l7 7 l15 -16" /></svg>
-            <h3>{W.fertigTitel}</h3>
-            <p>{W.fertigText}</p>
+            <h3 id="gpu-titel">{W.fertigTitel}</h3>
+            <p>{feinstrich(W.fertigText)}</p>
             <button type="button" className="gp-knopf" onClick={onZu}>{s === "en" ? "Close" : "Schließen"}</button>
           </div>
         ) : (
           <>
-            <span className="gp-auge">{W.titel}</span>
             <h3 id="gpu-titel">{titel || dok.titel || dok.artText}</h3>
+            <p className="gpu-art">{W.titel}</p>
             <ol className="gpu-stufen" aria-label={s === "en" ? "Steps" : "Schritte"}>
               {W.schritte.map((x, i) => <li key={x} className={i + 1 < stufe ? "fertig" : i + 1 === stufe ? "jetzt" : ""}><i aria-hidden="true">{i + 1}</i>{x}</li>)}
             </ol>
@@ -113,7 +110,10 @@ export default function UnterschriftDigital({ dok, titel, ansichtUrl, startUrl, 
             {schritt === "form" && (
               <>
                 <div className="gpu-dok">
-                  <iframe src={ansichtUrl} title={titel} />
+                  {/* Wer im Dokument liest, tippt dort: Escape kommt sonst nie beim Fenster an. */}
+                  <iframe src={ansichtUrl} title={titel} onLoad={(e) => {
+                    try { e.currentTarget.contentWindow?.addEventListener("keydown", (k) => { if (k.key === "Escape" && !laeuftJetzt.current) onZu(); }); } catch { /* fremde Seite: kein Zugriff, das Kreuz bleibt */ }
+                  }} />
                   <a href={ansichtUrl} target="_blank" rel="noopener" className="gp-link">{W.oeffnen}</a>
                 </div>
                 <p className="gpu-leise">{W.lesen}</p>

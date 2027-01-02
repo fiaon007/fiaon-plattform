@@ -7,7 +7,7 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ## 02.01.2027 — E-698 (Startseite, Teil 4d): Die Seite für Privatpersonen passt zur feinen Fassung, ruhigere Umbrüche (Vorschau)
 - **Warum:** `/business/privatpersonen` ist dieselbe Seite mit eigenem Kopf und schaltet am Tag der Freigabe mit um. Dort lief der lange Vorspann in der feinen Fassung in die Karte. Am Telefon stand in der Honorarübersicht das Wort „Wunsch“ allein in der zweiten Zeile, und auf dem Mandat trugen zwei Zeilen eine eigene Schriftgröße.
-- **Was:** Überschrift und Vorspann der Privatpersonen-Seite stehen eine Stufe kleiner und enden vor der Karte. Die Beschriftungen teilen sich in zwei gleich lange Zeilen; „Fast-Track“ und „Jahresbetreuung“ stehen in der gemeinsamen Größe.
+- **Was:** Überschrift und Vorspann der Privatpersonen-Seite stehen eine Stufe kleiner und enden vor der Karte. Die Überschrift der Fragen klebt beim Scrollen nicht mehr fest; sie lag sonst über der neuen Linkliste. Die Beschriftungen teilen sich in zwei gleich lange Zeilen; „Fast-Track“ und „Jahresbetreuung“ stehen in der gemeinsamen Größe.
 - **Wo:** Nur in der Vorschau (`/?ansicht=fein`). `styles/startseite-haus.css`.
 - **Abnahme:** Kopf der Privatpersonen-Seite in vier Breiten angesehen, dazu auf Englisch. Nachgemessen, am PC noch acht Schriftgrößen ohne Kopfzeile und Zeichnungen (vorher 44). Probelauf mit umgelegtem Schalter „feine Fassung für alle“: ganze Prüfkette grün.
 

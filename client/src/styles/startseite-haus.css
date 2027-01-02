@@ -460,6 +460,8 @@
 @media (max-width: 900px) { #haus#haus :where(.hsk-nachlesen) { margin-top: 48px; } }
 @media (min-width: 901px) {
   #haus#haus :where(.fg-fragen) { grid-template-rows: auto 1fr; row-gap: 48px; }
+  /* Sonst klebt sie beim Scrollen fest und liegt über der Linkliste, die jetzt unter ihr steht. */
+  #haus#haus :where(.fg-fragen-kopf) { position: static; }
   #haus#haus :where(.fg-fragen-liste) { grid-column: 2; grid-row: 1 / 3; }
   #haus#haus :where(.hsk-nachlesen) { grid-column: 1; grid-row: 2; align-self: end; }
 }

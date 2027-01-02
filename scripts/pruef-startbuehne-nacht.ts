@@ -54,12 +54,12 @@ ok(startbuehneInNacht("<p>ohne Bühne</p>", "de") === "<p>ohne Bühne</p>", "Ohn
 // ── 4 BROWSER ────────────────────────────────────────────────────────────────
 const app = lies("client/src/App.tsx"); const laedt = app.slice(app.indexOf("function SeiteLaedt("), app.indexOf("let startbuehneWeg"));
 ok(/const feld = feldAusPfad\(pfad\);\s*const m = feld \? nachtMotiv\(feld\.sprache\) : buehnenMotiv\(/.test(laedt), "App.tsx (SeiteLaedt): beim Seitenwechsel zu einer Leistungsseite fehlt das Nacht-Motiv");
-const felderCss = lies("client/src/styles/felder.css"), einw = lies("client/src/styles/felder-einwilligung.css");
+const felderCss = lies("client/src/styles/felder.css"), einw = lies("client/src/styles/einwilligung.css");
 ok(/\.ld-an \.fl-held :not\(img,video\)\{animation-play-state:paused!important\}/.test(felderCss), "felder.css: Die Eröffnung der Bühne wartet nicht auf den Ladebildschirm");
 ok(/@keyframes held-an\{from\{scale:[\d.]+;opacity:\.0*1\}\}/.test(felderCss), "felder.css: Das Bild der Bühne beginnt ganz unsichtbar (Google zählt den Aufbau dann erst ab dem Ausgang)");
 ok(/@keyframes sanft\{from\{[^}]*opacity:\.0*1[^}]*\}/.test(felderCss) && /\.fl-lead\{[^}]*animation:sanft /.test(felderCss), "felder.css: Der Vorspann beginnt ganz unsichtbar (Google zählt den größten Inhalt dann erst ab dem Ausgang)");
-ok(/html\.ld-an\.fg-dokument:has\(\.fl\) \.ew-karte\{animation-play-state:paused\}/.test(einw), "felder-einwilligung.css: Das Cookie-Fenster wartet nicht auf den Ladebildschirm");
-ok(/@keyframes ew-dock\{from\{opacity:0;visibility:hidden;/.test(einw), "felder-einwilligung.css: Das Cookie-Fenster ist vor seinem Auftritt nicht ganz unsichtbar (sein Kleiderwechsel hinter dem Ladebildschirm zählt dann als Sprung, CLS 0,27)");
+ok(/html\.ld-an #ew \{ animation-play-state: paused; \}/.test(einw), "einwilligung.css: Das Cookie-Fenster wartet nicht auf den Ladebildschirm");
+ok(/@keyframes ew-auf \{ from \{ opacity: 0; visibility: hidden;/.test(einw), "einwilligung.css: Das Cookie-Fenster ist vor seinem Auftritt nicht ganz unsichtbar (sein Kleiderwechsel hinter dem Ladebildschirm zählt dann als Sprung, CLS 0,27)");
 // Ersatzschriften: gleiche Breite und Höhe wie Newsreader und Inter, sonst springt die Bühne beim Schriftwechsel um eine Zeile (CLS 0,117).
 const gesicht = [...felderCss.matchAll(/@font-face\{font-family:"(FL [^"]+)"([^}]*)\}/g)]; ok(gesicht.length === 5 && gesicht.every((m) => /size-adjust:[\d.]+%;ascent-override:[\d.]+%;descent-override:[\d.]+%/.test(m[2]) && /unicode-range:/.test(m[2])), `felder.css: Ersatzschriften unvollständig (${gesicht.length} von 5)`);
 ok(/--titel:Newsreader,"FL Titel Ersatz","FL Titel Ersatz Android"/.test(felderCss) && /--lauf:Inter,"FL Lauf Ersatz","FL Lauf Ersatz Android",system-ui/.test(felderCss) && /@media\(max-width:900px\)\{\.fl\{--titel:Newsreader,"FL Titel Ersatz klein"/.test(felderCss), "felder.css: Die Ersatzschriften stehen nicht in den Schriftlisten");

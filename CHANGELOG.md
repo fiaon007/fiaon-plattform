@@ -5,6 +5,12 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-699 (Teil 6): Cookie-Fenster auf den Leistungsseiten, Tablets, „Seite nicht gefunden“
+- **Warum:** Die Leistungsseiten hatten noch ein eigenes Cookie-Fenster mit Serifenschrift und eigenen Maßen. Am Tablet lag es über der Überschrift und den Knöpfen. Auf den Auftakten von FIAON Global klebte die Karte am Tablet an den Knöpfen, und die Seite „nicht gefunden“ hörte mit einem dunklen Streifen auf.
+- **Was:** Überall dieselbe Karte mit demselben Wortlaut. Auf den Leistungsseiten steht sie am Rechner rechts neben der Schrift, bei Bühnen mit Knöpfen rechts oder in der Mitte oben rechts, am Tablet immer oben über dem Bild. So deckt sie ab 561 px Breite nie Überschrift oder Knöpfe zu. Die zwei Knöpfe bleiben gleich groß und gleich gestaltet. Karte am Tablet mit 44 px Abstand, heller Grund bis zum Fuß auf der 404-Seite.
+- **Wo:** `styles/einwilligung.css`, `EinwilligungsHinweis.tsx`, `felder-haus.css`, `global-auftakt.css`, `not-found.tsx`, `privat-recht.css`; `felder-einwilligung.css` ist gelöscht.
+- **Abnahme:** 25 Ansichten mit offenem Fenster angesehen und nachgemessen (360 bis 1440 px, alle Bühnen, aufgeklappt, einzelne Auswahl, Fuß). Prüfstände Verkaufsmotor, Startbühne, Felder DE/EN, Schriften, Vorladen, ältere iPhones und Wortwand grün.
+
 ## 02.01.2027 — E-397 (Nachtrag): Der Lauf-Wächter unterscheidet „ruhig“ von „stumm“
 - **Ausfall:** Drei rote Alarme standen Tag für Tag im Lagezimmer und im Morgenbericht: „rueckholung“, „antrag-erinnerungen“ und „lead_nachfass“ verschicken nichts.
 - **Ursache:** Es gab nichts zu verschicken. Die Nachfassmails der Leads ersetzt seit dem 31.12. der tägliche Prüfungsablauf, bei Privat ist kaum ein Antrag offen. Der Wächter zählte nur „0 verschickt“ und sah nicht, ob überhaupt etwas fällig war. Ein alter Alarm ging außerdem nur aus, wenn wieder etwas verschickt wurde.

@@ -19,7 +19,6 @@ import { FeldWelt, feldWelt } from "@/components/felder/welt";
 import FeldSeite from "@/components/felder/FeldSeite";
 import GlobalFuss from "@/components/site/GlobalFuss";
 import "@/styles/global-rahmen.css";
-import "@/styles/felder-einwilligung.css";
 
 /** Je Feld eine Leistung für den Fuß; US-Gesellschaft, Finanzierung und US-Pflichten stehen dort schon. */
 const FUSS_LEISTUNGEN = ["fahrplan-usa", "geschaeftspartner-pruefen", "strategie-mandat", "nachfolge", "ki-im-unternehmen"];

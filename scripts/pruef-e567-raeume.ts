@@ -59,6 +59,12 @@ const ERSETZT: Record<string, string> = {
 const HANDLER_ERSETZT: Record<string, Record<string, string>> = {
   "client/src/components/GlassNav.tsx": { setMob: "setOffen", setShowModal: "eroeffnen" },
   "client/src/components/PremiumFooter.tsx": { setOffen: "", setWissenOffen: "" },
+  // 02.01.2027 (Teil 7): Statt der Rückfrage „Wirklich bestätigen?“ steht jetzt ein Häkchen über dem Knopf.
+  "client/src/pages/zugang-uebergabe.tsx": { setFrage: "setGeaendert" },
+};
+// Felder, die zweimal dastanden und jetzt ein Baustein mit zwei Aufrufen sind (E-699 Teil 7: das E-Mail-Feld der Anmeldung und von „Passwort vergessen“).
+const FELDER_ZUSAMMENGELEGT: Record<string, { baustein: RegExp; aufrufe: number }> = {
+  "client/src/pages/business-konto.tsx": { baustein: /\{mailFeld\(/g, aufrufe: 2 },
 };
 const ohneKommentare = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 
@@ -68,7 +74,10 @@ function merkmale(src: string) {
   return {
     api: new Set([...menge(/\bapi\(\s*[`"']([^`"']+)[`"']/g), ...menge(/fetch\(\s*[`"'](\/api[^`"']*)[`"']/g)].map((p) => p.split("?")[0])),
     ziele: new Set([...menge(/href=\{?\s*[`"'](\/(?:agent|api|akte)[^`"'#]*)[`"']/g), ...menge(/(?:navigate|setLocation)\(\s*[`"'](\/(?:agent|akte)[^`"'#]*)[`"']/g)].map((p) => p.split("?")[0])),
-    handler: menge(/\bon(?:Click|Change|Submit|KeyDown|Input|Blur)=\{\s*(?:\(\s*\w*\s*\)\s*=>\s*)?(?:void\s+)?([A-Za-z_$][\w$]*)\s*[({]/g),
+    handler: new Set([
+      ...menge(/\bon(?:Click|Change|Submit|KeyDown|Input|Blur)=\{\s*(?:\(\s*\w*\s*\)\s*=>\s*)?(?:void\s+)?([A-Za-z_$][\w$]*)\s*[({]/g),
+      ...menge(/\bonSubmit=\{\s*\(\s*\w+\s*\)\s*=>\s*\{\s*\w+\.preventDefault\(\);\s*(?:void\s+)?([A-Za-z_$][\w$]*)\s*\(/g),
+    ]),
     // Eigene Feld-Bausteine zählen wie ein <input> (E-699: das Passwort-Feld im Antrag ist jetzt <Inp …>).
     felder: (s.match(/<(?:input|select|textarea|Inp|Sel)\b/g) ?? []).length,
     alert: /\b(?:window\.)?(?:alert|confirm)\(/.test(s),
@@ -95,8 +104,8 @@ for (const p of umgezogen) {
   if (!vorher) { ok(true, `${rel}: neu angelegt (kein Vorher-Stand)`); continue; }
   // Ausgelagerte Teile (neue Dateien im selben Ordner) zählen mit: alles, was die Seite jetzt importiert und neu ist.
   const jetztSrc = readFileSync(p, "utf8");
-  // Dazu die Bausteine der Website (E-699: Kopf und Fuß der Privat-Seiten liegen in components/site/privat/).
-  const ausgelagert = Array.from(jetztSrc.matchAll(/from\s+"(\.\/[^"]+|@\/components\/site\/[^"]+)"/g)).map((m) => (m[1].startsWith("@") ? join(WURZEL, "client/src", m[1].slice(2)) : join(p, "..", m[1])))
+  // Dazu die Bausteine der Website (E-699: Kopf und Fuß der Privat-Seiten liegen in components/site/privat/, Anmeldefelder in components/zugang/).
+  const ausgelagert = Array.from(jetztSrc.matchAll(/from\s+"(\.\/[^"]+|@\/components\/(?:site|zugang)\/[^"]+)"/g)).map((m) => (m[1].startsWith("@") ? join(WURZEL, "client/src", m[1].slice(2)) : join(p, "..", m[1])))
     .flatMap((b) => [`${b}.tsx`, `${b}/index.tsx`]).filter((f) => { try { statSync(f); return !alt(relative(WURZEL, f)); } catch { return false; } });
   const jetzt = [jetztSrc, ...ausgelagert.map((f) => readFileSync(f, "utf8"))].join("\n");
   const v = merkmale(vorher), n = merkmale(jetzt);
@@ -109,7 +118,9 @@ for (const p of umgezogen) {
   const ersatz = HANDLER_ERSETZT[rel] ?? {};
   const handlerFehlt = fehlt(v.handler, n.handler, l?.handler).filter((x) => !(x in ersatz && (ersatz[x] === "" || n.handler.has(ersatz[x]) || new RegExp(`\\bon[A-Z]\\w*=\\{\\s*${ersatz[x]}\\s*\\}`).test(jetzt))));
   ok(handlerFehlt.length === 0, `${rel}: alle Handler noch verdrahtet (${v.handler.size})`, handlerFehlt);
-  ok(n.felder >= v.felder, `${rel}: Eingabefelder ${v.felder} → ${n.felder}`);
+  const zus = FELDER_ZUSAMMENGELEGT[rel];
+  const dazu = zus ? Math.min(zus.aufrufe, (jetztSrc.match(zus.baustein) ?? []).length) - 1 : 0;
+  ok(n.felder + dazu >= v.felder, `${rel}: Eingabefelder ${v.felder} → ${n.felder + dazu}`);
   // Räume: gar kein alert()/confirm(). Rahmen-Teile (z. B. shared.tsx mit dem Rückfall außerhalb der Hülle): nur kein NEUES.
   const istRaum = /useNeueSeite\(|office-neu\/bausteine/.test(jetzt);
   ok(istRaum ? !n.alert : !(n.alert && !v.alert), `${rel}: kein ${istRaum ? "" : "neues "}alert()/confirm() — Rückmeldungen im Bild (useMeldung / Dialog)`);

@@ -345,6 +345,11 @@ if (FOTOS) {
     // Frischer Zustand je Durchgang: K2 noch ohne Zugang (Banner), K3 mit Zugang (Anmeldung, Code, Portal, Übersicht).
     const ctx = await browser.newContext({ viewport: { width: g.width, height: g.height }, deviceScaleFactor: 2, locale: "de-DE", isMobile: g.width < 500, hasTouch: g.width < 500 });
     const page = await ctx.newPage();
+    // „Neu für Sie“ liegt beim ersten Besuch über dem Portal (seit 12/2026): erst lesen, dann „Verstanden“.
+    const neuigkeitenZu = async () => {
+      const fenster = page.locator('[data-fiaon="portal-neuigkeiten"]');
+      if (await fenster.isVisible().catch(() => false)) { await page.getByRole("button", { name: "Verstanden" }).click(); await fenster.waitFor({ state: "detached", timeout: 5000 }).catch(() => {}); }
+    };
     const foto = async (name: string) => {
       // Erst wenn die Startbühne des Hauses (Fassade, index.html #fi-start) weg ist — sonst fotografiert man den Auftakt.
       await page.waitForFunction(() => !document.getElementById("fi-start"), undefined, { timeout: 15_000 }).catch(() => {});
@@ -369,6 +374,7 @@ if (FOTOS) {
     ok(await page.locator('[data-fiaon="global-konto-leiste"]').isVisible(), `${g.name}: Leiste „Angemeldet als …“ über dem Portal`);
     ok(!page.url().includes("?t="), `${g.name}: kein Link in der Adresszeile`);
     await page.waitForTimeout(1500);
+    await foto("4-portal-neuigkeiten"); await neuigkeitenZu();
     await foto("4-portal-angemeldet");
     await page.goto(`${BASIS}/business/konto`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-fiaon="global-konto-liste"]');
@@ -381,7 +387,7 @@ if (FOTOS) {
     await page.goto(`${BASIS}/business/auftrag/${K2.ref}?t=${encodeURIComponent(link2)}`, { waitUntil: "networkidle" });
     await page.waitForSelector('[data-fiaon="global-konto-banner"]', { timeout: 15_000 }).catch(() => {});
     ok(await page.locator('[data-fiaon="global-konto-banner"]').isVisible(), `${g.name}: Banner „Zugang einrichten“ im Portal`);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1500); await neuigkeitenZu();
     await foto("6-portal-banner");
     await page.getByRole("button", { name: "Zugang einrichten" }).click();
     await page.waitForSelector('[data-fiaon="global-zugang"]', { timeout: 15_000 });
@@ -400,6 +406,10 @@ if (FOTOS) {
   const page = await ctx.newPage();
   await page.request.post(`${BASIS}/api/fiaon/zugang/oeffnen`, { data: { code: process.env.PRUEF_CHEF_CODE || "" } });
   await page.goto(`${BASIS}/chef/global`, { waitUntil: "networkidle" }).catch(() => {});
+  // Erst das Ladebild, dann den Rundgang des Raums wegnehmen: Beide liegen beim ersten Besuch darüber.
+  await page.waitForFunction(() => !document.getElementById("fi-start"), undefined, { timeout: 15_000 }).catch(() => {});
+  const rundgang = page.getByRole("dialog", { name: /Rundgang/ });
+  if (await rundgang.waitFor({ state: "visible", timeout: 4000 }).then(() => true, () => false)) { await page.keyboard.press("Escape"); await rundgang.waitFor({ state: "detached", timeout: 4000 }).catch(() => {}); }
   const kopf = page.locator('[data-fiaon="chef-global-zugaenge"] .cgz-kopf');
   if (await kopf.isVisible({ timeout: 15_000 }).catch(() => false)) {
     await kopf.click();

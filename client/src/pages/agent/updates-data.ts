@@ -84,6 +84,26 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-699 Teil 7 (02.01.2027): ein gemeinsamer Rahmen für alle Anmeldungen und persönlichen Links. Ablauf und Regeln sind gleich geblieben.
+    id: "2027-01-02-e699-anmeldeseiten",
+    date: "2027-01-02",
+    category: "Verbessert",
+    title: "Anmeldeseiten für Kunden sehen neu aus: links das Formular, rechts eine Tür",
+    summary:
+      "Alle Seiten, auf denen sich Kunden anmelden oder einen persönlichen Link öffnen, haben jetzt dasselbe ruhige Aussehen. Der Ablauf ist gleich geblieben. Gut zu wissen, wenn dich ein Kunde anruft und nicht hineinkommt.",
+    changes: [
+      "Firmenkunden (fiaon.com/business/login): erst E-Mail und Passwort, dann „Weiter“, dann der Code aus der E-Mail. Die Tür auf dem Bild geht mit jedem Schritt weiter auf.",
+      "Privatkunden (fiaon.com/app/login): E-Mail und Passwort. Darunter steht „Anmelde-Link per E-Mail schicken“ für alle, die ihr Passwort nicht wissen.",
+      "Die Seite, auf der Kunden ihre Telefonnummer berichtigen, spricht sie jetzt mit „Sie“ an.",
+      "Neue Kollegen bekommen ihren Zugang auf einer neuen Seite. Der Code dafür kommt weiter getrennt vom Link.",
+    ],
+    howto: [
+      "Ein Kunde kommt nicht hinein? Öffne dieselbe Seite wie er und geh die Schritte mit ihm durch.",
+      "Passwort vergessen: Der Link steht rechts über dem Passwort-Feld. Die E-Mail kommt gleich danach, manchmal liegt sie im Spam-Ordner.",
+      "Firmenkunden ohne Passwort wählen unten „Link zu „Mein Auftrag“ anfordern“.",
+    ],
+  },
+  {
     // E-699 Nachtrag (01.01.2027): Muster mit Rückblick brach die Haupt-Datei in Safari vor 16.4 ab. Prüfstand: scripts/pruef-alte-iphones.ts.
     id: "2027-01-01-e699-aeltere-iphones",
     date: "2027-01-01",

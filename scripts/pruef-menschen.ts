@@ -543,7 +543,7 @@ async function main(): Promise<void> {
       // termin.tsx fehlt hier mit Absicht: Sie trägt beide Formen und folgt der Adresse (?anrede=sie).
       const kundenSeiten = [
         "client/src/pages/zahlung.tsx",
-        "client/src/pages/bonitaet-antrag.tsx",
+        "client/src/i18n/bonitaet-antrag.ts",
         "client/src/pages/nummer-aktualisieren.tsx",
         "client/src/pages/app/Login.tsx",
       ];

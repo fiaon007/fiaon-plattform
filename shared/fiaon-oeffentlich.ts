@@ -26,8 +26,8 @@ export function istOeffentlich(pfad: string): boolean {
   return !INNEN.test(p) && (WEITERE.test(p) || GLOBAL.has(p) || !!seoSprachpaar(p));
 }
 
-/** Öffentliche Seiten, deren Seitenkörper noch in „Inter“ oder der Systemschrift steht: /start, Honorarrechner, Anzeigen-Seiten, Rechtstexte von FIAON Global. */
-const ANDERE_SCHRIFT = /^\/(start|karte-sichern|(en\/)?business\/(start|lp\/.+|widerrufsbelehrung|mustervertrag))$/;
+/** Öffentliche Seiten, deren Seitenkörper in „Inter“ steht: /start (bleibt, wie sie ist). Die Leistungsseiten prüft feldAusPfad. */
+const ANDERE_SCHRIFT = /^\/(start|karte-sichern)$/;
 
 /**
  * Trägt die ganze Seite „FIAON Inter“? Dann steht „fi-haus“ an <html> (Server: fiaon-seiten-seo.ts, Browser: App.tsx), und auch der

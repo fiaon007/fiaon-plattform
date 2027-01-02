@@ -7,8 +7,8 @@
 
    So schreibt man hier: #haus#haus :where(…) — jede Regel wiegt gleich viel, die spätere gewinnt. Keine Regel braucht ein
    zweites Mal Gewicht. Pseudo-Elemente stehen hinter der Klammer, nicht darin. Zuerst das Telefon, dann die Breite.
-   id="haus" trägt nur die Hülle der Startseite (components/site/DunkleBuehne.tsx, Angabe „haus“). Alle anderen Seiten, auch
-   /business/start und /start, sehen dieses Blatt nie.
+   id="haus" tragen zwei Seiten (components/site/DunkleBuehne.tsx, Angabe „haus“): die Startseite in der feinen Ansicht und /business/start,
+   dort für JEDEN Besucher (E-699). Was hier den Rechner, den Kopf oder den Fuß ändert, gilt auf /business/start also sofort für alle.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── 1 Werte ──────────────────────────────────────────────────────────────── */
@@ -475,8 +475,10 @@
 #haus#haus :where(.gf-rahmen) { max-width: var(--h-rahmen); padding-inline: var(--g-rand); }
 #haus#haus :where(.gf-marke p, .gf-spalte li a, .gf-kontakt) { font-weight: 400; font-size: var(--h-6); }
 #haus#haus .gf-kontakt.gf-kontakt { font-size: var(--h-6) !important; }
-/* Das Schlussbild direkt darüber trägt dieselben zwei Knöpfe. */
-#haus#haus :where(.gf-tun) { display: none; }
+#haus#haus :where(.gf-knopf) { min-height: 48px; padding: 0 24px; font-weight: 500; font-size: var(--h-6); box-shadow: none; }
+#haus#haus :where(.gf-knopf.hell) { background: none; border: 1px solid rgb(255 255 255 / .45); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Das Schlussbild direkt darüber trägt dieselben zwei Knöpfe. Ohne Schlussbild (/business/start) bleiben sie im Fuß. */
+#haus#haus:has(.fg-schluss) :where(.gf-tun) { display: none; }
 #haus#haus :where(.gf-titel) { margin: 0 0 10px; }
 #haus#haus :where(.gf-unten, .gf-recht a, .gf-recht button) { font-size: var(--h-7); }
 @media (min-width: 1181px) {

@@ -10,15 +10,17 @@
 //
 // Das Feld für den Grund ist FREIWILLIG und steht NACH der Bestätigung — nicht
 // davor. Es ist eine Bitte, keine Bedingung.
+// Gesiezt seit dem 02.01.2027 (E-699), im gemeinsamen Rahmen „Eingang“. Die
+// Seite, die der Server beim Abmeldelink je Person selbst zeichnet
+// (/api/fiaon/abmelden/p/…), sagt dasselbe: server/routes/fiaon-abmelden.ts.
 // ═══════════════════════════════════════════════════════════════════════════
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { FiaonWortmarke, MARKE_NAVY } from "@/components/marke/FiaonWortmarke";
+import Eingang from "@/components/zugang/Eingang";
 
 export default function AbmeldenPage(): JSX.Element {
   const { schluessel } = useParams<{ schluessel: string }>();
   const [laedt, setLaedt] = useState(true);
-  const [vorname, setVorname] = useState<string | null>(null);
   const [fertig, setFertig] = useState(false);
   const [grund, setGrund] = useState("");
   const [grundGesendet, setGrundGesendet] = useState(false);
@@ -33,9 +35,8 @@ export default function AbmeldenPage(): JSX.Element {
     let abgebrochen = false;
     (async () => {
       try {
-        const auskunft = await fetch(`/api/fiaon/abmelden/${schluessel}`).then((r) => r.json());
+        await fetch(`/api/fiaon/abmelden/${schluessel}`).then((r) => r.json());
         if (abgebrochen) return;
-        setVorname(auskunft?.vorname ?? null);
         const antwort = await fetch(`/api/fiaon/abmelden/${schluessel}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -43,9 +44,9 @@ export default function AbmeldenPage(): JSX.Element {
         }).then((r) => r.json());
         if (abgebrochen) return;
         if (antwort?.ok) setFertig(true);
-        else setFehler(antwort?.error ?? "Das hat nicht funktioniert.");
+        else setFehler(antwort?.error ?? "Der Link ließ sich nicht öffnen.");
       } catch {
-        if (!abgebrochen) setFehler("Verbindung fehlgeschlagen.");
+        if (!abgebrochen) setFehler("Die Verbindung ist abgebrochen.");
       } finally {
         if (!abgebrochen) setLaedt(false);
       }
@@ -66,77 +67,40 @@ export default function AbmeldenPage(): JSX.Element {
   }
 
   return (
-    <div className="min-h-screen bg-white flex items-start justify-center px-5 py-16">
-      <div className="w-full max-w-[440px]">
-        <div className="mb-8 text-[18px] leading-none" style={{ color: MARKE_NAVY }}><FiaonWortmarke /></div>
+    <Eingang titel="Abmelden · FIAON" bild="briefkasten">
+      {laedt && <h1 role="status">Einen Moment, wir melden Sie ab</h1>}
 
-        {laedt && (
-          <p className="text-[14px] text-slate-500">Einen Moment.</p>
-        )}
+      {!laedt && fehler && (
+        <div className="ein-schritt">
+          <h1>Das hat nicht geklappt</h1>
+          <p className="ein-lead">{fehler}</p>
+          <div className="ein-form">
+            <button type="button" className="ein-knopf" onClick={() => window.location.reload()}>Noch einmal versuchen</button>
+            <p className="ein-hinweis">Oder schreiben Sie uns an <a href="mailto:support@fiaon.com?subject=Abmelden">support@fiaon.com</a>, dann nehmen wir Sie von Hand heraus.</p>
+          </div>
+        </div>
+      )}
 
-        {!laedt && fehler && (
-          <>
-            <h1 className="text-[19px] font-medium text-slate-900 mb-3">Das hat nicht funktioniert</h1>
-            <p className="text-[14px] leading-relaxed text-slate-600 mb-5">{fehler}</p>
-            <p className="text-[13px] leading-relaxed text-slate-500">
-              Schreib uns einfach an{" "}
-              <a href="mailto:support@fiaon.com" className="text-slate-900 underline">support@fiaon.com</a>
-              {" "}— wir nehmen dich dann von Hand heraus.
-            </p>
-          </>
-        )}
-
-        {!laedt && fertig && (
-          <>
-            <div className="w-8 h-8 mb-6" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-                   className="text-slate-900">
-                <path d="M4 12.5l5 5L20 6.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <h1 className="text-[19px] font-medium text-slate-900 mb-3">
-              {vorname ? `Erledigt, ${vorname}.` : "Erledigt."}
-            </h1>
-            <p className="text-[14px] leading-relaxed text-slate-600 mb-2">
-              Du bekommst keine weiteren E-Mails von uns.
-            </p>
-            <p className="text-[13px] leading-relaxed text-slate-500 mb-10">
-              Das gilt ab sofort. Sollte in den nächsten Minuten noch eine Nachricht
-              ankommen, war sie schon unterwegs.
-            </p>
-
-            <div className="border-t border-slate-100 pt-7">
-              {grundGesendet ? (
-                <p className="text-[13px] text-slate-500">Danke — das hilft uns.</p>
-              ) : (
-                <>
-                  <p className="text-[13px] leading-relaxed text-slate-600 mb-3">
-                    Wenn du magst: Woran hat es gelegen? Freiwillig, ein Satz genügt.
-                  </p>
-                  <textarea
-                    value={grund}
-                    onChange={(e) => setGrund(e.target.value)}
-                    rows={3}
-                    className="w-full text-[14px] border border-slate-200 rounded-md px-3 py-2.5
-                               focus:outline-none focus:border-slate-400 resize-none"
-                    placeholder="Zu viele Mails, kein Interesse mehr, …"
-                  />
-                  <button
-                    type="button"
-                    onClick={grundSenden}
-                    disabled={!grund.trim()}
-                    className="mt-3 text-[13px] px-4 py-2 rounded-md border border-slate-300
-                               text-slate-700 hover:bg-slate-50 disabled:opacity-40
-                               disabled:cursor-not-allowed transition-colors"
-                  >
-                    Absenden
-                  </button>
-                </>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+      {!laedt && fertig && (
+        <div className="ein-schritt">
+          <h1>Sie sind abgemeldet</h1>
+          <p className="ein-lead">Sie bekommen keine weiteren E-Mails von uns. Das gilt ab sofort. Kommt in den nächsten Minuten noch eine Nachricht an, war sie schon unterwegs.</p>
+          <div className="ein-weiter">
+            {grundGesendet ? (
+              <p role="status">Danke, das hilft uns.</p>
+            ) : (
+              <>
+                <label className="ein-feld">
+                  <span>Wenn Sie mögen: Woran hat es gelegen?</span>
+                  <textarea value={grund} onChange={(e) => setGrund(e.target.value)} rows={3} maxLength={500} placeholder="Zu viele Mails, kein Interesse mehr, …" />
+                  <small>Freiwillig, ein Satz genügt.</small>
+                </label>
+                <button type="button" className="ein-knopf zweit" onClick={() => void grundSenden()} disabled={!grund.trim()}>Absenden</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </Eingang>
   );
 }

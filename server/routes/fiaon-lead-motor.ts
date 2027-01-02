@@ -18,6 +18,7 @@ import {
 } from "../lib/fiaon-meta-leads";
 import { willkommenSpalten, willkommenAn, willkommenSenden, willkommenTexte, WILLKOMMEN_SCHALTER } from "../lib/fiaon-lead-willkommen";
 import { kurzlinkTabelle } from "../lib/fiaon-kurzlink";
+import { kleineSeite, sicherText } from "../lib/fiaon-kleine-seite";
 import { nameFuerAnrede } from "../../shared/fiaon-anrede";
 import { EINWILLIGUNG_HINWEIS, WA_VORLAGEN } from "../../shared/fiaon-lead-texte";
 import { whatsappUrteil, WHATSAPP_MOEGLICH_SQL } from "../../shared/fiaon-whatsapp-erlaubnis";
@@ -952,15 +953,11 @@ router.post("/chef/lead-motor/takt/anruf-aufraeumen", wache, async (req: ChefReq
 // Justins Mail. GET zeigt nur eine Frage — ein Link-Scanner im Postfach löst nichts aus; erst der Knopf (POST) handelt.
 // Einmal je Dossier; ein zweiter Klick sagt „schon erledigt“.
 // ═══════════════════════════════════════════════════════════════════════════
-function selbstSeite(titel: string, text: string, knopf: { aktion: string; text: string } | null, link: string | null): string {
-  const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${esc(titel)} · FIAON</title>
-<style>body{margin:0;background:#f6f7f9;font:16px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#16213a}
-main{max-width:520px;margin:12vh auto;padding:32px;background:#fff;border:1px solid #d9dee7;border-radius:14px}h1{font-size:21px;margin:0 0 12px;font-weight:600}
-p{margin:0 0 14px}button{font:inherit;background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}a{color:#1d4ed8}</style></head>
-<body><main><h1>${esc(titel)}</h1><p>${esc(text)}</p>${knopf ? `<form method="post" action="${esc(knopf.aktion)}"><button type="submit">${esc(knopf.text)}</button></form>` : ""}${link ? `<p style="margin-top:18px"><a href="${esc(link)}">Im Firmen-Cockpit öffnen</a></p>` : ""}</main></body></html>`;
-}
+const selbstSeite = (titel: string, text: string, knopf: { aktion: string; text: string } | null, link: string | null): string => kleineSeite({
+  titel, text, bild: "/licht/telefon",
+  inhalt: (knopf ? `<form method="post" action="${sicherText(knopf.aktion)}"><button type="submit">${sicherText(knopf.text)}</button></form>` : "")
+    + (link ? `<a class="knopf" href="${sicherText(link)}">Im Firmen-Cockpit öffnen</a>` : ""),
+});
 
 router.get("/lead-dossier/selbst/:token", async (req, res: Response) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -970,7 +967,7 @@ router.get("/lead-dossier/selbst/:token", async (req, res: Response) => {
     const { selbstPruefen } = await import("../lib/fiaon-lead-dossier");
     const id = selbstPruefen(String(req.params.token || ""));
     if (!id) return res.status(400).send(selbstSeite("Dieser Link ist ungültig", "Bitte öffne den Lead im Firmen-Cockpit.", null, null));
-    return res.send(selbstSeite("Rufst du selbst an?", "Dann schließt dieser Knopf den Auftrag an das Team — es ruft niemand zusätzlich an. Im Firmen-Cockpit steht danach eine Zeile dazu.",
+    return res.send(selbstSeite("Rufst du selbst an?", "Dann schließt dieser Knopf den Auftrag an das Team. Es ruft niemand zusätzlich an. Im Firmen-Cockpit steht danach eine Zeile dazu.",
       { aktion: `/api/fiaon/lead-dossier/selbst/${encodeURIComponent(String(req.params.token))}`, text: "Ja, ich rufe selbst an" }, null));
   } catch (err) {
     console.error("[LEAD-MOTOR] lead-dossier/selbst (GET):", err);
@@ -990,7 +987,7 @@ router.post("/lead-dossier/selbst/:token", async (req, res: Response) => {
     return res.status(e.ok ? 200 : 404).send(selbstSeite(e.ok ? "Erledigt" : "Nicht gefunden", e.text, null, e.cockpitUrl));
   } catch (err) {
     console.error("[LEAD-MOTOR] lead-dossier/selbst (POST):", err);
-    return res.status(500).send(selbstSeite("Das hat gerade nicht geklappt", "Bitte später noch einmal — oder den Auftrag im Firmen-Cockpit schließen.", null, null));
+    return res.status(500).send(selbstSeite("Das hat gerade nicht geklappt", "Bitte später noch einmal, oder den Auftrag im Firmen-Cockpit schließen.", null, null));
   }
 });
 

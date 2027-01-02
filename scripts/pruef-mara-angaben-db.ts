@@ -249,7 +249,7 @@ async function main() {
       const p1 = await echtFetch(lokal(link), { method: "POST" });
       const p1t = await p1.text();
       const a = await app(K.ref), p = await person(K.personId);
-      ok(p1.status === 200 && /Danke — bestätigt/.test(p1t) && a.email === "neu.kundec@q404.invalid" && p.primary_email === "neu.kundec@q404.invalid", "POST: gespeichert — Bestellung (Anmeldung) und Person", { a: a.email, p: p.primary_email });
+      ok(p1.status === 200 && /Ihre neue Adresse ist bestätigt/.test(p1t) && a.email === "neu.kundec@q404.invalid" && p.primary_email === "neu.kundec@q404.invalid", "POST: gespeichert — Bestellung (Anmeldung) und Person", { a: a.email, p: p.primary_email });
       const alias = (await sql`SELECT kind, value_norm FROM fiaon_person_aliases WHERE person_id = ${K.personId}`) as any[];
       ok(alias.some((x) => x.kind === "email" && x.value_norm === K.mail), "die alte Adresse bleibt als Alias");
       const p2 = await echtFetch(lokal(link), { method: "POST" });

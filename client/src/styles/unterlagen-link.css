@@ -1,0 +1,56 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   /unterlagen/:token (E-699, 02.01.2027): die Liste der Unterlagen im Rahmen „Eingang“ (styles/eingang.css).
+   Jede Unterlage ist eine Zeile an einer Haarlinie: links der Stand als Zeichen, rechts der Knopf. Kein Kasten.
+   ═══════════════════════════════════════════════════════════════════════════ */
+#eingang#eingang:where(.unt.breit) :where(.ein-bild img) { object-position: 50% 42%; }   /* am Telefon liegt die offene Mappe im schmalen Streifen */
+#eingang#eingang :where(.unt-meldung) { margin-top: 24px; }
+#eingang#eingang :where(.unt-liste) { margin-top: 32px; border-top: 1px solid var(--e-linie); }
+#eingang#eingang :where(.unt-art) { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--e-linie); }
+/* Zieht man am Rechner eine Datei darüber, hellt die ganze Zeile auf. */
+#eingang#eingang :where(.unt-art)::before { content: ""; position: absolute; z-index: -1; inset: 8px -16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--e-blau); opacity: 0; transition: opacity .18s; }
+#eingang#eingang :where(.unt-art[data-drueber])::before { opacity: 1; }
+#eingang#eingang :where(.unt-zeichen) { width: 24px; height: 24px; margin-top: 1px; color: var(--e-leise); }
+#eingang#eingang :where(.unt-art[data-stand="liegt_vor"] .unt-zeichen) { color: var(--e-gut); }
+#eingang#eingang :where(.unt-art[data-stand="wird_geprueft"] .unt-zeichen) { color: var(--e-blau); }
+#eingang#eingang :where(.unt-art[data-stand="bitte_neu"] .unt-zeichen) { color: #8a4b08; }
+#eingang#eingang :where(.unt-text h2) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; font: var(--f-4); letter-spacing: -.005em; }
+#eingang#eingang :where(.unt-text h2 span) { font: var(--f-7); letter-spacing: 0; color: var(--e-leise); }
+#eingang#eingang :where(.unt-art[data-stand="liegt_vor"] h2 span) { color: var(--e-gut); }
+#eingang#eingang :where(.unt-art[data-stand="wird_geprueft"] h2 span) { color: var(--e-blau); }
+#eingang#eingang :where(.unt-art[data-stand="bitte_neu"] h2 span) { color: #8a4b08; }
+#eingang#eingang :where(.unt-text p) { margin-top: 6px; font: var(--f-6); text-wrap: pretty; color: var(--e-text); }
+#eingang#eingang :where(.unt-tun) { grid-column: 1 / -1; text-align: center; }
+#eingang#eingang :where(.unt-tun.ruhig) { grid-column: 2 / -1; margin-top: -12px; text-align: left; }
+#eingang#eingang :where(.unt-tun small) { display: none; font: var(--f-7); color: var(--e-leise); }
+#eingang#eingang :where(.unt-breit) { grid-column: 1 / -1; }
+
+/* Die gewählten Dateien, mit kleinem Bild: Sind alle vier Ecken drauf? */
+#eingang#eingang :where(.unt-dateien li) { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 8px 0; animation: ein-schritt .32s var(--e-aus) both; }
+#eingang#eingang :where(.unt-vorschau) { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 10px; background: #dfe8f8; font: 500 .8125rem/1 var(--e-schrift); letter-spacing: .02em; color: #2b4a7a; }
+#eingang#eingang :where(.unt-vorschau img) { display: block; width: 56px; height: 56px; object-fit: cover; }
+#eingang#eingang :where(.unt-dateien b, .unt-dateien small) { display: block; }
+#eingang#eingang :where(.unt-dateien b) { font: var(--f-6); overflow-wrap: anywhere; color: var(--e-tinte); }
+#eingang#eingang :where(.unt-dateien small) { font: var(--f-7); color: var(--e-leise); }
+
+/* Sobald etwas gewählt ist, bleibt der Knopf am unteren Rand stehen. */
+#eingang#eingang :where(.unt-senden) { margin-top: 28px; }
+#eingang#eingang :where(.unt-senden[data-da]) { position: sticky; z-index: 2; bottom: 0; margin-inline: calc(-1 * var(--e-achse)); padding: 16px var(--e-achse) calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgb(237 243 253 / 0), #edf3fd 26%); }
+html:has(#ew) #eingang#eingang :where(.unt-senden[data-da]) { bottom: var(--ew-h, 0px); }
+#eingang#eingang :where(.unt-balken) { display: block; height: 3px; margin-top: 12px; overflow: hidden; border-radius: 3px; background: var(--e-linie); }
+#eingang#eingang :where(.unt-balken b) { display: block; height: 100%; border-radius: 3px; background: var(--e-blau); transform-origin: 0 50%; transition: transform .25s linear; }
+#eingang#eingang :where(.unt-klein) { display: grid; gap: 10px; max-width: 42rem; margin-top: 28px; font: var(--f-7); color: var(--e-leise); }
+#eingang#eingang :where(.unt-klein p) { text-wrap: pretty; }
+
+@media (min-width: 720px) {
+  #eingang#eingang :where(.unt-art) { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 16px 20px; padding: 28px 0; }
+  #eingang#eingang :where(.unt-tun) { grid-column: auto; width: 15.5rem; }
+  #eingang#eingang :where(.unt-tun.ruhig) { grid-column: auto; margin-top: -10px; text-align: center; }
+  #eingang#eingang :where(.unt-breit) { grid-column: 2 / -1; }
+  #eingang#eingang :where(.unt-senden[data-da]) { margin-inline: 0; padding-inline: 0; }
+  #eingang#eingang :where(.unt-senden .ein-knopf, .unt-balken) { max-width: 22rem; }
+}
+@media (min-width: 961px) { #eingang#eingang:where(.unt.breit) :where(.ein-bild img) { object-position: 50% 0; } }
+@media (min-width: 961px) and (hover: hover) and (pointer: fine) {
+  #eingang#eingang :where(.unt-tun small) { display: block; margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { #eingang#eingang :where(.unt-dateien li) { animation: none; } }

@@ -538,7 +538,8 @@ abschnitt("A8d · Querprüfung 08.10.: Löschung, Wache, Arten, Texte, Datenschu
     && /Profiling/.test(priv) && /Upload-Link ohne Anmeldung/.test(priv) && !/Ein Transfer dieser spezifischen Analysedaten in Drittländer findet nicht statt/.test(priv) && standIso >= "2026-10-08",
     `Querprüfung: Datenschutzerklärung IV a (Unterlagen, Upload-Link, KI-Anbieter, Drittland, Art. 9, Profiling ohne Art. 22, Speicherdauer), Stand ab 08.10. (${standIso || "kein Stand"})`);
   const link = lies("client/src/pages/unterlagen-link.tsx");
-  ok(/href="\/datenschutz#unterlagen"/.test(link) && /href="\/impressum"/.test(link) && /KI-Dienstleister in unserem Auftrag/.test(link), "Querprüfung: Upload-Seite nennt die KI-Lesung und hat Datenschutz und Impressum in der Fußzeile");
+  const rahmen = lies("client/src/components/zugang/Eingang.tsx"); // E-699: Die Fußzeile zeichnet der gemeinsame Rahmen, die Seite gibt ihm ihre zwei Wege mit.
+  ok(/\["\/datenschutz#unterlagen", "Datenschutz"\], \["\/impressum", "Impressum"\]/.test(link) && /recht=\{RECHT\}/.test(link) && /\(recht \?\? RECHT\[s\]\)\.map\(\(\[zu, text\]\) => <a key=\{zu\} href=\{zu\}>/.test(rahmen) && /KI-Dienstleister in unserem Auftrag/.test(link), "Querprüfung: Upload-Seite nennt die KI-Lesung und hat Datenschutz und Impressum in der Fußzeile");
   for (const [n, t] of [["Datenschutz-Absatz", FA.DATENSCHUTZ_ABSATZ], ["Haken Datenkopie", hk], ["Datenkopie-Vorzeile", dk.preheader]] as [string, string][]) {
     const w = wandPruefen(t, []);
     ok(w.length === 0, `Querprüfung: Wortwand ${n} (${w.map((x: any) => x.hinweis).join("; ")})`);

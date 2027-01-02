@@ -80,7 +80,7 @@ function merkmale(src: string) {
   const s = ohneKommentare(src);
   const menge = (re: RegExp, gruppe = 1) => new Set(Array.from(s.matchAll(re)).map((m) => m[gruppe].replace(/\$\{[^}]*\}/g, "${}").replace(/\s+/g, "")));
   return {
-    api: new Set([...menge(/\bapi\(\s*[`"']([^`"']+)[`"']/g), ...menge(/fetch\(\s*[`"'](\/api[^`"']*)[`"']/g)].map((p) => p.split("?")[0])),
+    api: new Set([...menge(/\bapi\(\s*[`"']([^`"']+)[`"']/g), ...menge(/\b(?:fetch|hochschicken)\(\s*[`"'](\/api[^`"']*)[`"']/g)].map((p) => p.split("?")[0])),
     ziele: new Set([...menge(/href=\{?\s*[`"'](\/(?:agent|api|akte)[^`"'#]*)[`"']/g), ...menge(/(?:navigate|setLocation)\(\s*[`"'](\/(?:agent|akte)[^`"'#]*)[`"']/g)].map((p) => p.split("?")[0])),
     handler: new Set([
       ...menge(/\bon(?:Click|Change|Submit|KeyDown|Input|Blur)=\{\s*(?:\(\s*\w*\s*\)\s*=>\s*)?(?:void\s+)?([A-Za-z_$][\w$]*)\s*[({]/g),

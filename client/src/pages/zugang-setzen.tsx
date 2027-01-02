@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRoute } from "wouter";
-import { KeyRound, Check } from "lucide-react";
-import { FiaonWortmarke, MARKE_NAVY } from "@/components/marke/FiaonWortmarke";
+import Eingang from "@/components/zugang/Eingang";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PASSWORT FESTLEGEN ÜBER DEN SETZ-LINK (06.09.2026)
@@ -12,9 +11,8 @@ import { FiaonWortmarke, MARKE_NAVY } from "@/components/marke/FiaonWortmarke";
 // „Diese Seite existiert nicht". Hier prüft die Seite den Link
 // (GET /zugang/:ref/pruefen), nimmt ein neues Passwort entgegen
 // (POST /zugang/:ref/setzen) und schickt zur Anmeldung. Kunden werden gesiezt.
+// E-699 (02.01.2027): im Rahmen „Eingang“. Die Tür geht mit: zu, halb, offen.
 // ═══════════════════════════════════════════════════════════════════════════
-
-const ACCENT = "#2563eb";
 
 type Lage = "pruefe" | "gueltig" | "ungueltig" | "fertig";
 
@@ -30,6 +28,7 @@ export default function ZugangSetzenPage() {
   const [grund, setGrund] = useState<string | null>(null);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
+  const [zeigen, setZeigen] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const [laeuft, setLaeuft] = useState(false);
 
@@ -65,56 +64,49 @@ export default function ZugangSetzenPage() {
     }
   };
 
-  const feld = "w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-[14px] text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
-
+  const gleich = pw2.length > 0 && pw === pw2;
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8">
-        <p className="text-xl leading-none mb-5 text-center" style={{ color: MARKE_NAVY }}><FiaonWortmarke /></p>
-        <span className="mx-auto flex w-12 h-12 rounded-full border border-slate-200 items-center justify-center text-slate-400 mb-4">
-          {lage === "fertig" ? <Check size={20} strokeWidth={1.7} /> : <KeyRound size={20} strokeWidth={1.7} />}
-        </span>
+    <Eingang titel="Passwort festlegen · FIAON" halt={lage === "fertig" ? 3 : lage === "gueltig" ? 2 : 1} sicher="Verschlüsselt übertragen">
+      {lage === "pruefe" && <h1 role="status">Einen Moment, wir prüfen Ihren Link</h1>}
 
-        {lage === "pruefe" && (
-          <p className="text-[13px] text-slate-500 text-center">Einen Moment – wir prüfen Ihren Link.</p>
-        )}
+      {lage === "ungueltig" && (
+        <div className="ein-schritt" key="ungueltig">
+          <h1>Dieser Link funktioniert nicht mehr</h1>
+          <p className="ein-lead">{grund}</p>
+          <div className="ein-form"><a href="/passwort-vergessen" className="ein-knopf">Passwort neu setzen</a></div>
+          <div className="ein-weiter"><p>Sie kennen Ihr Passwort? <a href="/login">Zur Anmeldung</a></p></div>
+        </div>
+      )}
 
-        {lage === "ungueltig" && (
-          <>
-            <h1 className="text-[16px] font-bold text-slate-900 mb-1.5 text-center">Dieser Link funktioniert nicht mehr</h1>
-            <p className="text-[13px] text-slate-500 leading-relaxed mb-6 text-center">{grund}</p>
-            <a href="/passwort-vergessen" className="block w-full text-center rounded-xl py-2.5 text-[14px] font-semibold text-white" style={{ background: ACCENT }}>Passwort neu setzen</a>
-            <a href="/login" className="block w-full text-center mt-3 text-[13px] text-slate-500 underline underline-offset-4">Zur Anmeldung</a>
-          </>
-        )}
+      {lage === "gueltig" && (
+        <form onSubmit={speichern} noValidate className="ein-schritt" key="gueltig">
+          <h1>Legen Sie Ihr Passwort fest</h1>
+          <p className="ein-lead">Für Ihr Konto {ref}. Mindestens 8 Zeichen.</p>
+          <div className="ein-form">
+            <label className="ein-feld">
+              <span>Neues Passwort</span>
+              <span className="ein-eingabe">
+                <input type={zeigen ? "text" : "password"} autoComplete="new-password" autoCapitalize="none" spellCheck={false} value={pw} onChange={(ev) => { setPw(ev.target.value); setFehler(null); }} />
+                <button type="button" className="ein-zeigen" onClick={() => setZeigen((z) => !z)} aria-pressed={zeigen} aria-label={zeigen ? "Passwort verbergen" : "Passwort anzeigen"}>{zeigen ? "Verbergen" : "Anzeigen"}</button>
+              </span>
+            </label>
+            <label className="ein-feld">
+              <span>Noch einmal{gleich && <small>Stimmt überein</small>}</span>
+              <input type={zeigen ? "text" : "password"} autoComplete="new-password" autoCapitalize="none" spellCheck={false} value={pw2} onChange={(ev) => { setPw2(ev.target.value); setFehler(null); }} />
+            </label>
+            {fehler && <p className="ein-meldung fehler" role="alert">{fehler}</p>}
+            <button type="submit" disabled={laeuft} className="ein-knopf">{laeuft ? "Wird gespeichert …" : "Passwort speichern"}</button>
+          </div>
+        </form>
+      )}
 
-        {lage === "gueltig" && (
-          <form onSubmit={speichern} noValidate>
-            <h1 className="text-[16px] font-bold text-slate-900 mb-1.5 text-center">Legen Sie Ihr Passwort fest</h1>
-            <p className="text-[13px] text-slate-500 leading-relaxed mb-5 text-center">
-              Für Ihr Konto <span className="font-mono text-slate-600">{ref}</span>. Mindestens 8 Zeichen.
-            </p>
-            <label className="block text-[12px] font-semibold text-slate-600 mb-1">Neues Passwort</label>
-            <input type="password" autoComplete="new-password" className={feld} value={pw} onChange={(ev) => setPw(ev.target.value)} />
-            <label className="block text-[12px] font-semibold text-slate-600 mb-1 mt-3">Noch einmal</label>
-            <input type="password" autoComplete="new-password" className={feld} value={pw2} onChange={(ev) => setPw2(ev.target.value)} />
-            {fehler && <p className="mt-3 text-[13px] text-red-500">{fehler}</p>}
-            <button type="submit" disabled={laeuft} className="mt-5 w-full rounded-xl py-2.5 text-[14px] font-semibold text-white disabled:opacity-60" style={{ background: ACCENT }}>
-              {laeuft ? "Wird gespeichert …" : "Passwort speichern"}
-            </button>
-          </form>
-        )}
-
-        {lage === "fertig" && (
-          <>
-            <h1 className="text-[16px] font-bold text-slate-900 mb-1.5 text-center">Ihr Passwort ist gespeichert</h1>
-            <p className="text-[13px] text-slate-500 leading-relaxed mb-6 text-center">
-              Melden Sie sich jetzt mit Ihrer E-Mail-Adresse und dem neuen Passwort an.
-            </p>
-            <a href="/login" className="block w-full text-center rounded-xl py-2.5 text-[14px] font-semibold text-white" style={{ background: ACCENT }}>Zur Anmeldung</a>
-          </>
-        )}
-      </div>
-    </div>
+      {lage === "fertig" && (
+        <div className="ein-schritt" key="fertig">
+          <h1>Ihr Passwort ist gespeichert</h1>
+          <p className="ein-lead">Melden Sie sich jetzt mit Ihrer E-Mail-Adresse und dem neuen Passwort an.</p>
+          <div className="ein-form"><a href="/login" className="ein-knopf">Zur Anmeldung</a></div>
+        </div>
+      )}
+    </Eingang>
   );
 }

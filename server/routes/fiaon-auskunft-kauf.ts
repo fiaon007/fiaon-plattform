@@ -63,7 +63,7 @@ import { KUENDIGUNG_WIRKSAM_SQL, AUSKUNFT_GEKUENDIGT_SQL } from "@shared/fiaon-k
 import { absoluteUrl } from "../fiaon-base-url";
 import { AUSKUNFT_WIDERRUF, AUSKUNFT_KEIN_WIDERRUF } from "@shared/fiaon-auskunft-widerruf";
 import { anredeMail } from "@shared/fiaon-anrede";
-import { markeSvg } from "@shared/fiaon-marke";
+import { feinerStrich, kleineSeite, sicherText } from "../lib/fiaon-kleine-seite";
 import {
   AUSKUNFT_NUTZEN_SATZ, AUSKUNFT_NUTZEN_SATZ_KARTE, AUSKUNFT_BESCHAFFUNGSAUFTRAG_TEXT, AUSKUNFT_DATENKOPIE_AUFTRAG_TEXT, AUSKUNFT_DATENKOPIE_FASSUNG,
   auskunftLeistung, auskunftWort, auskunfteienText, auskunftPreisCents, euroText,
@@ -340,42 +340,22 @@ function zahlenSatzAuswertung(betrag: string): string {
  */
 function widerrufHtml(): string {
   const w = AUSKUNFT_WIDERRUF;
-  const p = (t: string) => `<p class="leise" style="margin:0 0 6px">${esc(t)}</p>`;
-  return `<details class="leise" style="margin-top:12px"><summary style="cursor:pointer">${esc(w.titel)} anzeigen</summary>`
+  const p = (t: string) => `<p>${esc(t)}</p>`;
+  const h = (t: string) => `<p class="h"><b>${esc(t)}</b></p>`;
+  return `<details><summary>${esc(w.titel)} anzeigen</summary>`
     + p(w.gilt)
-    + w.abschnitte.map((a) => `<p style="margin:10px 0 2px"><b>${esc(a.h)}</b></p>${a.absaetze.map(p).join("")}`).join("")
-    + `<p style="margin:10px 0 2px"><b>${esc(w.erloeschen.h)}</b></p>${p(w.erloeschen.text)}`
-    + `<p style="margin:10px 0 2px"><b>${esc(w.formular.titel)}</b></p>${p(w.formular.hinweis)}${p(w.formular.an)}`
+    + w.abschnitte.map((a) => `${h(a.h)}${a.absaetze.map(p).join("")}`).join("")
+    + `${h(w.erloeschen.h)}${p(w.erloeschen.text)}`
+    + `${h(w.formular.titel)}${p(w.formular.hinweis)}${p(w.formular.an)}`
     + w.formular.zeilen.map((z) => p(`— ${z}`)).join("") + p(w.formular.fuss)
     + `</details>`;
 }
 
-const esc = (s: unknown) => String(s ?? "")
-  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const esc = sicherText;
 
-/** Eine schlichte Seite im Stil der Abmeldeseite — hell, eine Spalte, ohne fremde Schriften. */
-function seite(titel: string, inhalt: string): string {
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>${esc(titel)} · FIAON</title>
-<style>
-:root{--grund:#f5f7fb;--karte:#fff;--text:#0f1b33;--leise:#5b6478;--linie:#dfe5ee;--blau:#1d4ed8;--blau-tief:#16318f}
-body{margin:0;background:var(--grund);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--text)}
-main{max-width:600px;margin:6vh auto;padding:0 16px}
-.karte{background:var(--karte);border:1px solid var(--linie);border-radius:16px;padding:28px}
-.marke{font:600 12px/1 -apple-system,Segoe UI,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--blau);margin:0 0 10px}
-h1{font-size:23px;line-height:1.3;margin:0 0 12px;font-weight:650}
-p{margin:0 0 12px}ul{margin:0 0 18px;padding-left:20px}li{margin:0 0 6px}
-.preis{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:18px 0 6px}.preis b{font-size:30px;font-weight:650;white-space:nowrap}
-.leise{color:var(--leise);font-size:14px}
-.wahl{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--leise);margin:16px 0}
-.wahl input{margin-top:4px;flex:none;width:18px;height:18px}
-button,.knopf{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:12px;padding:16px;font:600 16px/1.2 -apple-system,Segoe UI,Arial,sans-serif;color:#fff;background:var(--blau);cursor:pointer;text-decoration:none}
-button:hover,.knopf:hover{background:var(--blau-tief)}button:disabled{opacity:.6;cursor:default}
-a{color:var(--blau)}.fuss{margin-top:14px;text-align:center;font-size:13px;color:var(--leise)}
-.logo{margin:0 0 16px 4px;line-height:0;color:var(--text)}
-</style></head><body><main><p class="logo">${markeSvg("fiaon", "currentColor", "20px")}</p><div class="karte">${inhalt}</div>
-<p class="fuss">FIAON · <a href="${absoluteUrl("/")}">fiaon.com</a> · <a href="${absoluteUrl("/impressum")}">Impressum</a> · <a href="${absoluteUrl("/datenschutz")}">Datenschutz</a></p></main></body></html>`;
-}
+/** Der gemeinsame Rahmen der Server-Seiten (E-699): dasselbe Kleid wie jede Anmeldung, ohne fremde Schriften und ohne Skript. */
+const seite = (titel: string, inhalt: string, o: { ueberschrift?: string; breit?: boolean; bild?: string } = {}): string =>
+  kleineSeite({ titel, inhalt, bild: o.bild ?? "belege", ueberschrift: o.ueberschrift, breit: o.breit });
 
 function senden(res: Response, status: number, html: string): void {
   res.status(status);
@@ -387,7 +367,7 @@ function senden(res: Response, status: number, html: string): void {
   res.send(html);
 }
 
-const ZUM_BEREICH = `<p><a class="knopf" href="${absoluteUrl("/login")}">In meinen Bereich</a></p>`;
+const ZUM_BEREICH = `<a class="knopf" href="${absoluteUrl("/login")}">In meinen Bereich</a>`;
 
 // ── WORTGLEICH MIT DER KAUFKARTE IM BEREICH (Gegenlesen 24.09.2026, E-240) ──
 // client/src/components/kunde/AuskunftKauf.tsx (PREIS_STEUER, SOFORT_BEGINN_SATZ;
@@ -420,7 +400,7 @@ function kaufAktion(req: Request): string {
 function auftragHaken(art: AuskunftArt, datenkopie = false): string {
   // Querprüfung 08.10.2026: Im Datenkopie-Weg der eigene Wortlaut (ohne „kostenpflichtige Auskunft“).
   return `<label class="wahl"><input type="checkbox" name="auftrag" value="ja" required>
-  <span style="color:var(--text)">${esc(datenkopie ? AUSKUNFT_DATENKOPIE_AUFTRAG_TEXT(art) : AUSKUNFT_BESCHAFFUNGSAUFTRAG_TEXT(art))}</span></label>`;
+  <span>${esc(datenkopie ? AUSKUNFT_DATENKOPIE_AUFTRAG_TEXT(art) : AUSKUNFT_BESCHAFFUNGSAUFTRAG_TEXT(art))}</span></label>`;
 }
 
 /**
@@ -429,10 +409,8 @@ function auftragHaken(art: AuskunftArt, datenkopie = false): string {
  * Auftragsbestätigung (Bestellung schon bezahlt) nur der Auftrag noch nicht bestätigt.
  */
 function auftragFehltSeite(res: Response, zurueck: string, schluss = "Es wurde noch nichts bestellt."): void {
-  senden(res, 400, seite("Bitte bestätigen Sie den Auftrag", `<p class="marke">FIAON · Bonität</p>
-<h1>Bitte bestätigen Sie den Auftrag</h1>
-<p>Damit wir Ihren Auftrag ausführen dürfen, setzen Sie bitte den Haken beim Auftrag und klicken Sie danach erneut auf den Knopf. ${esc(schluss)}</p>
-<p><a class="knopf" href="${esc(zurueck)}">Zurück zum Auftrag</a></p>`));
+  senden(res, 400, seite("Bitte bestätigen Sie den Auftrag", `<p>Damit wir Ihren Auftrag ausführen dürfen, setzen Sie bitte den Haken beim Auftrag und klicken Sie danach erneut auf den Knopf. ${esc(schluss)}</p>
+<a class="knopf" href="${esc(zurueck)}">Zurück zum Auftrag</a>`));
 }
 
 /**
@@ -444,7 +422,7 @@ function auftragFehltSeite(res: Response, zurueck: string, schluss = "Es wurde n
 const bestellungLaeuft = new Set<number>();
 
 function hinweisSeite(res: Response, status: number, titel: string, text: string, mitBereich = true): void {
-  senden(res, status, seite(titel, `<p class="marke">FIAON · Bonität</p><h1>${esc(titel)}</h1><p>${esc(text)}</p>${mitBereich ? ZUM_BEREICH : ""}`));
+  senden(res, status, seite(titel, `<p>${esc(feinerStrich(text))}</p>${mitBereich ? ZUM_BEREICH : ""}`));
 }
 
 /**
@@ -712,25 +690,27 @@ router.get("/auskunft/bestellen", async (req: Request, res: Response) => {
     // E-241: „Limit" nur für zahlende Kunden — Anträge und Leads lesen den Nutzen ohne (VERBOTENE_WORTE, § 34c GewO).
     const nutzen = stand.preis.mitAbo ? AUSKUNFT_NUTZEN_SATZ : AUSKUNFT_NUTZEN_SATZ_KARTE;
     // E-365: privat die FIAON-Bonitätsauswertung — Unterzeile, Leistung, Ablauf in vier Schritten, ehrliche Abgrenzung.
+    const fein = (s: string) => esc(feinerStrich(s));
     return senden(res, 200, seite(`${wort} beauftragen`, `
-<p class="marke">${privat ? "Bonitätsauswertung" : "Bonitätsauskunft"} · ${esc(stand.land === "DE" ? "Deutschland" : stand.land === "AT" ? "Österreich" : "Schweiz")}</p>
-<h1>${privat ? `Ihre ${esc(wort)}` : `${esc(wort)} — wir holen sie für Sie`}</h1>
-${privat ? `<p><b>${esc(AUSWERTUNG_UNTERZEILE)}</b></p>` : ""}
-<p>${esc(nutzen)}</p>
-<ul>${leistung.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
-${privat ? `<ol>${AUSWERTUNG_SCHRITTE.map((x) => `<li><b>${esc(x.titel)}:</b> ${esc(x.text)}</li>`).join("")}</ol>
-<p class="leise">${esc(AUSWERTUNG_UNTERLAGEN_SATZ)} ${esc(AUSWERTUNG_KEINE_AUSKUNFT_SATZ)}</p>` : ""}
+<p class="unter">${esc(stand.land === "DE" ? "Deutschland" : stand.land === "AT" ? "Österreich" : "Schweiz")}</p>
+<p>${privat ? `<b>${fein(AUSWERTUNG_UNTERZEILE)}</b> ` : ""}${fein(nutzen)}</p>
+<h2>Das bekommen Sie</h2>
+<ul class="zeilen">${leistung.map((l) => `<li>${fein(l)}</li>`).join("")}</ul>
+${privat ? `<h2>So läuft es ab</h2>
+<ol class="folge">${AUSWERTUNG_SCHRITTE.map((x) => `<li><span><b>${fein(x.titel)}:</b> ${fein(x.text)}</span></li>`).join("")}</ol>
+<p class="leise">${fein(AUSWERTUNG_UNTERLAGEN_SATZ)} ${fein(AUSWERTUNG_KEINE_AUSKUNFT_SATZ)}</p>` : ""}
+<h2>Ihr Auftrag</h2>
 <div class="preis"><b>${esc(preis)}</b><span class="leise">einmalig${stand.preis.mitAbo ? " · Ihr Preis als Kunde mit laufendem Paket" : ""}</span></div>
 <p class="leise">${esc(PREIS_STEUER)}. Kein Abo. Ihr Vertragspartner ist die FIAON LTD. Bezahlt wird per Überweisung: Auf der nächsten Seite sehen Sie Betrag, Bankdaten und Verwendungszweck; die Zahlungsdaten bekommen Sie zusätzlich per E-Mail.</p>
 <form method="post" action="${esc(aktion)}" onsubmit="this.querySelector('button').disabled=true">
   ${auftragHaken(ok.art)}
   <label class="wahl"><input type="checkbox" name="sofort" value="ja">
   <span>${esc(SOFORT_BEGINN_SATZ)}</span></label>
-  <p class="leise" style="margin:-6px 0 16px 35px">Ohne diesen Haken beginnen wir nach Ablauf der Widerrufsfrist.</p>
-  <button type="submit">Zahlungspflichtig beauftragen — ${esc(preis)}</button>
+  <p class="leise">Ohne diesen Haken beginnen wir nach Ablauf der Widerrufsfrist.</p>
+  <button type="submit">Zahlungspflichtig beauftragen · ${esc(preis.replace(/ (?=€)/, "\u00a0"))}</button>
 </form>
-<p class="leise" style="margin-top:14px">Mit dem Klick beauftragen Sie FIAON mit ${privat ? `Ihrer ${esc(AUSWERTUNG_NAME)}` : "der Firmen-Bonitätsauskunft inklusive Handlungsplan"}. Es gelten unsere <a href="${absoluteUrl("/agb")}">AGB</a>; über Ihr Widerrufsrecht informiert ${ok.art === "firma" ? "der Hinweis" : "die Widerrufsbelehrung"} unten.${mitBereich && !privat ? ` Sie haben schon eine aktuelle Auskunft? Dann laden Sie sie einfach <a href="${absoluteUrl("/login")}">in Ihrem Bereich</a> hoch.` : ""}</p>
-${ok.art === "firma" ? `<p class="leise">${esc(AUSKUNFT_KEIN_WIDERRUF)}</p>` : widerrufHtml()}`));
+<p class="leise">Mit dem Klick beauftragen Sie FIAON mit ${privat ? `Ihrer ${esc(AUSWERTUNG_NAME)}` : "der Firmen-Bonitätsauskunft inklusive Handlungsplan"}. Es gelten unsere <a href="${absoluteUrl("/agb")}">AGB</a>; über Ihr Widerrufsrecht informiert ${ok.art === "firma" ? "der Hinweis" : "die Widerrufsbelehrung"} unten.${mitBereich && !privat ? ` Sie haben schon eine aktuelle Auskunft? Dann laden Sie sie einfach <a href="${absoluteUrl("/login")}">in Ihrem Bereich</a> hoch.` : ""}</p>
+${ok.art === "firma" ? `<p class="leise">${esc(AUSKUNFT_KEIN_WIDERRUF)}</p>` : widerrufHtml()}`, { breit: true, ueberschrift: privat ? `Ihre ${wort}` : `${wort}: Wir holen sie für Sie` }));
   } catch (err) {
     console.error("[AUSKUNFT-KAUF] Seite:", err);
     hinweisSeite(res, 500, "Das hat gerade nicht geklappt", "Bitte versuchen Sie es in ein paar Minuten noch einmal — oder antworten Sie einfach auf unsere E-Mail.");
@@ -949,8 +929,7 @@ router.get("/auskunft/auftrag/:token", async (req: Request, res: Response) => {
     const a = await auftragVorpruefen(req, res);
     if (!a) return;
     if (a.einwilligung.quelle === "auftrag") {
-      return senden(res, 200, seite("Ihr Auftrag ist bestätigt", `<p class="marke">${istAuswertungsBestellung(a) ? "Bonitätsauswertung" : "Bonitätsauskunft"}</p>
-<h1>Ihr Auftrag ist bestätigt</h1><p>${esc(danachSatz(a))}</p>${ZUM_BEREICH}`));
+      return senden(res, 200, seite("Ihr Auftrag ist bestätigt", `<p>${esc(feinerStrich(danachSatz(a)))}</p>${ZUM_BEREICH}`, { bild: "siegel" }));
     }
     const betrag = a.bestellung.betragCents != null ? euroText(a.bestellung.betragCents) : null;
     const bezahltAm = tagDe(a.bestellung.bezahltAm);
@@ -960,30 +939,28 @@ router.get("/auskunft/auftrag/:token", async (req: Request, res: Response) => {
     const datenkopie = !auswertung && a.modus === "datenkopie";
     const was = a.art === "firma" ? "Firmen-Bonitätsauskunft" : auskunftWort(a.land);
     return senden(res, 200, seite("Auftrag bestätigen", `
-<p class="marke">${auswertung ? "Bonitätsauswertung" : "Bonitätsauskunft"} · ${esc(a.land === "DE" ? "Deutschland" : a.land === "AT" ? "Österreich" : "Schweiz")}</p>
-<h1>Bitte bestätigen Sie Ihren Auftrag</h1>
-<p>${esc(anredeMail({ vorname: a.kunde.vorname, nachname: a.kunde.nachname }))} Ihre Zahlung ist eingegangen — danke. ${auswertung
+<p>${esc(anredeMail({ vorname: a.kunde.vorname, nachname: a.kunde.nachname }))} Ihre Zahlung ist eingegangen, danke. ${auswertung
   ? `Damit wir Ihre ${esc(AUSWERTUNG_NAME)} erstellen dürfen, fehlt nur noch Ihre Bestätigung.`
   : datenkopie
   ? "Damit wir Ihre Datenkopie in Ihrem Namen anfordern dürfen, fehlt nur noch Ihre Bestätigung."
   : `Damit wir Ihre ${esc(was)} für Sie beschaffen dürfen, fehlt nur noch Ihre Bestätigung.`}</p>
-<ul>
+<ul class="zeilen">
   <li><b>Bestellung:</b> ${esc(auswertung ? AUSWERTUNG_NAME : (a.bestellung.paket || "Bonitätsauskunft inkl. Handlungsplan"))} (${esc(a.ref)})</li>
   ${betrag ? `<li><b>Bezahlt:</b> ${esc(betrag)}${bezahltAm ? ` am ${esc(bezahltAm)}` : ""}</li>` : ""}
   ${auswertung
     ? `<li><b>Grundlage:</b> Ihr Ausweis und Ihre Kontoauszüge der letzten drei Monate</li>`
     : `<li><b>Auskunfteien:</b> ${esc(stellenText(a))}</li>`}
   <li><b>Leistung:</b> ${auswertung
-    ? `${esc(AUSWERTUNG_UNTERZEILE)} Haushaltsrechnung, jede Einnahme und Ausgabe im Detail, Ampel, Finanzwert und Plan — ein Mensch prüft den Bericht und gibt ihn frei. ${esc(AUSWERTUNG_KEINE_AUSKUNFT_SATZ)}`
+    ? `${esc(feinerStrich(AUSWERTUNG_UNTERZEILE))} Haushaltsrechnung, jede Einnahme und Ausgabe im Detail, Ampel, Finanzwert und Plan. Ein Mensch prüft den Bericht und gibt ihn frei. ${esc(feinerStrich(AUSWERTUNG_KEINE_AUSKUNFT_SATZ))}`
     : datenkopie
-    ? "Wir fordern Ihre Datenkopie nach Art. 15 DSGVO in Ihrem Namen an. Sie kommt per Post zu Ihnen — laden Sie sie dann hoch; wir erklären jeden Eintrag in klaren Worten, prüfen die Speicherfristen und legen Ihnen Handlungsplan und fertige Schreiben zur Freigabe vor."
+    ? "Wir fordern Ihre Datenkopie nach Art. 15 DSGVO in Ihrem Namen an. Sie kommt per Post zu Ihnen; laden Sie sie dann hoch. Wir erklären jeden Eintrag in klaren Worten, prüfen die Speicherfristen und legen Ihnen Handlungsplan und fertige Schreiben zur Freigabe vor."
     : "Wir beschaffen Ihre Auskunft, erklären jeden Eintrag in klaren Worten, prüfen die Speicherfristen und legen Ihnen Handlungsplan und fertige Schreiben zur Freigabe vor."}</li>
 </ul>
 <form method="post" action="${esc(`/api/fiaon/auskunft/auftrag/${String(req.params.token)}`)}" onsubmit="this.querySelector('button').disabled=true">
   ${auftragHaken(a.art, datenkopie)}
   <button type="submit">Auftrag bestätigen</button>
 </form>
-<p class="leise" style="margin-top:14px">${esc(danachSatz(a, true))} Mit dem Klick entstehen keine weiteren Kosten.</p>`));
+<p class="leise">${esc(feinerStrich(danachSatz(a, true)))} Mit dem Klick entstehen keine weiteren Kosten.</p>`, { breit: true, bild: "mappe", ueberschrift: "Bitte bestätigen Sie Ihren Auftrag" }));
   } catch (err) {
     console.error("[AUSKUNFT-AUFTRAG] Seite:", err);
     hinweisSeite(res, 500, "Das hat gerade nicht geklappt", "Bitte versuchen Sie es in ein paar Minuten noch einmal — oder antworten Sie einfach auf unsere E-Mail.");
@@ -1024,8 +1001,7 @@ router.post("/auskunft/auftrag/:token", async (req: Request, res: Response) => {
         }
       }
     }
-    return senden(res, 200, seite("Ihr Auftrag ist bestätigt", `<p class="marke">${istAuswertungsBestellung(a) ? "Bonitätsauswertung" : "Bonitätsauskunft"}</p>
-<h1>Danke — Ihr Auftrag ist bestätigt</h1><p>${esc(danachSatz(a))}</p>${ZUM_BEREICH}`));
+    return senden(res, 200, seite("Ihr Auftrag ist bestätigt", `<p>${esc(feinerStrich(danachSatz(a)))}</p>${ZUM_BEREICH}`, { bild: "siegel", ueberschrift: "Danke, Ihr Auftrag ist bestätigt" }));
   } catch (err) {
     console.error("[AUSKUNFT-AUFTRAG] Bestätigen:", err);
     hinweisSeite(res, 500, "Das hat gerade nicht geklappt", "Bitte versuchen Sie es in ein paar Minuten noch einmal — oder antworten Sie einfach auf unsere E-Mail.");

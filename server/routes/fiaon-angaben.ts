@@ -13,20 +13,13 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { Router, type Request, type Response } from "express";
 import { emailLinkPruefen, emailBestaetigen, stoppPruefen, emailStoppen } from "../lib/fiaon-mara-angaben-aendern";
+import { kleineSeite, sicherText } from "../lib/fiaon-kleine-seite";
 
 const router = Router();
 
-const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-function seite(titel: string, text: string, knopf: string | null = null): string {
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>${esc(titel)} · FIAON</title><style>body{margin:0;background:#f6f7f9;font:16px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#16213a}
-main{max-width:560px;margin:12vh auto;padding:32px;background:#fff;border:1px solid #d9dee7;border-radius:14px}h1{font-size:22px;margin:0 0 12px}p{margin:0 0 12px}
-button{font:inherit;font-weight:600;color:#fff;background:#1f3b73;border:0;border-radius:10px;padding:12px 22px;cursor:pointer}a{color:#1f3b73}
-@media (max-width:600px){main{margin:6vh 16px;padding:24px}}</style></head><body><main><h1>${esc(titel)}</h1><p>${esc(text)}</p>
-${knopf ? `<form method="post"><button type="submit">${esc(knopf)}</button></form>` : ""}
-<p style="color:#5b6478;font-size:14px;margin-top:18px">FIAON · <a href="https://www.fiaon.com">fiaon.com</a></p></main></body></html>`;
-}
+/** Der gemeinsame Rahmen der Server-Seiten (E-699). Der Knopf ist ein Formular: Erst der Klick ändert etwas. */
+const seite = (titel: string, text: string, knopf: string | null = null, bild = "schluessel"): string =>
+  kleineSeite({ titel, text, bild, inhalt: knopf ? `<form method="post"><button type="submit">${sicherText(knopf)}</button></form>` : "" });
 
 router.get("/angaben/email/:token", async (req: Request, res: Response) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -35,7 +28,7 @@ router.get("/angaben/email/:token", async (req: Request, res: Response) => {
   const p = await emailLinkPruefen(String(req.params.token ?? ""));
   if (p.art === "offen") {
     return res.send(seite("Neue E-Mail-Adresse bestätigen",
-      `Sie haben uns gebeten, Ihre E-Mail-Adresse bei FIAON auf ${p.neuMaske ?? "die neue Adresse"} zu ändern. Mit einem Klick auf den Knopf bestätigen Sie, dass diese Adresse Ihnen gehört — erst dann gilt sie.`,
+      `Sie haben uns gebeten, Ihre E-Mail-Adresse bei FIAON auf ${p.neuMaske ?? "die neue Adresse"} zu ändern. Mit einem Klick auf den Knopf bestätigen Sie, dass diese Adresse Ihnen gehört. Erst dann gilt sie.`,
       "Jetzt bestätigen"));
   }
   return res.status(p.art === "fehler" ? 500 : p.art === "ungueltig" ? 400 : 200)
@@ -47,8 +40,8 @@ router.post("/angaben/email/:token", async (req: Request, res: Response) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   const p = await emailBestaetigen(String(req.params.token ?? ""));
-  const titel = p.art === "bestaetigt" ? "Danke — bestätigt" : p.art === "schon" ? "Schon bestätigt" : "Das hat nicht geklappt";
-  return res.status(p.art === "fehler" ? 500 : p.art === "ungueltig" ? 400 : 200).send(seite(titel, p.text));
+  const titel = p.art === "bestaetigt" ? "Ihre neue Adresse ist bestätigt" : p.art === "schon" ? "Schon bestätigt" : "Das hat nicht geklappt";
+  return res.status(p.art === "fehler" ? 500 : p.art === "ungueltig" ? 400 : 200).send(seite(titel, p.text, null, p.art === "bestaetigt" ? "siegel" : undefined));
 });
 
 router.get("/angaben/email-stopp/:token", async (req: Request, res: Response) => {
@@ -65,7 +58,7 @@ router.post("/angaben/email-stopp/:token", async (req: Request, res: Response) =
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   const p = await emailStoppen(String(req.params.token ?? ""));
-  const titel = p.art === "gestoppt" || p.art === "schon_gestoppt" ? "Gestoppt" : p.art === "schon_bestaetigt" ? "Danke — wir kümmern uns" : "Das hat nicht geklappt";
+  const titel = p.art === "gestoppt" || p.art === "schon_gestoppt" ? "Gestoppt" : p.art === "schon_bestaetigt" ? "Danke, wir kümmern uns" : "Das hat nicht geklappt";
   return res.status(p.art === "fehler" ? 500 : p.art === "ungueltig" ? 400 : 200).send(seite(titel, p.text));
 });
 

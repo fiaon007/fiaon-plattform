@@ -17,6 +17,7 @@ import { Router, type Request, type Response } from "express";
 import { createHmac } from "crypto";
 import { sqlPool } from "../lib/db-pool";
 import { absoluteUrl } from "../fiaon-base-url";
+import { kleineSeite } from "../lib/fiaon-kleine-seite";
 
 const router = Router();
 
@@ -64,24 +65,20 @@ export async function werbesperreSetzen(personId: number, notiz: string): Promis
   return rows.length > 0;
 }
 
-function seite(titel: string, text: string): string {
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${titel} · FIAON</title><style>body{margin:0;background:#f6f7f9;font:16px/1.6 -apple-system,Segoe UI,Arial,sans-serif;color:#16213a}
-main{max-width:560px;margin:12vh auto;padding:32px;background:#fff;border:1px solid #d9dee7;border-radius:14px}h1{font-size:22px;margin:0 0 12px}p{margin:0 0 10px}
-a{color:#1f3b73}</style></head><body><main><h1>${titel}</h1><p>${text}</p><p style="color:#5b6478;font-size:14px">FIAON · <a href="https://fiaon.com">fiaon.com</a></p></main></body></html>`;
-}
+/** Der gemeinsame Rahmen der Server-Seiten (E-699): dasselbe Kleid wie /abmelden im Browser. */
+const seite = (titel: string, text: string): string => kleineSeite({ titel, text, bild: "briefkasten" });
 
 /** GET — der Klick aus der Mail. */
 router.get("/abmelden/p/:token", async (req: Request, res: Response) => {
   const personId = pruefen(String(req.params.token || ""));
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  if (!personId) return res.status(400).send(seite("Dieser Link ist ungültig", "Bitte antworten Sie stattdessen einfach mit „Stopp“ auf unsere E-Mail — dann nehmen wir Sie ebenfalls aus dem Verteiler."));
+  if (!personId) return res.status(400).send(seite("Dieser Link ist ungültig", "Bitte antworten Sie stattdessen einfach mit „Stopp“ auf unsere E-Mail. Dann nehmen wir Sie ebenfalls aus dem Verteiler."));
   try {
     await sperren(personId);
-    return res.send(seite("Sie sind abgemeldet", "Wir schicken Ihnen keine werbenden E-Mails mehr. Nachrichten zu einer laufenden Bestellung — etwa Zugangsdaten oder Terminbestätigungen — erhalten Sie weiterhin."));
+    return res.send(seite("Sie sind abgemeldet", "Wir schicken Ihnen keine werbenden E-Mails mehr. Nachrichten zu einer laufenden Bestellung, etwa Zugangsdaten oder Terminbestätigungen, erhalten Sie weiterhin."));
   } catch (err) {
     console.error("[ABMELDEN]", err);
-    return res.status(500).send(seite("Das hat gerade nicht geklappt", "Bitte antworten Sie mit „Stopp“ auf unsere E-Mail — das wirkt genauso."));
+    return res.status(500).send(seite("Das hat gerade nicht geklappt", "Bitte antworten Sie mit „Stopp“ auf unsere E-Mail. Das wirkt genauso."));
   }
 });
 

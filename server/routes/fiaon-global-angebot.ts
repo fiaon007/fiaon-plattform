@@ -28,6 +28,7 @@ import {
   angebotPruefberichtBoniNeu, angebotVorbelegung, angebotFertigstellen, angebotNacharbeit, bestaetigungSenden, nachholenMeldung, angebotGarantieErfuellt,
 } from "../lib/fiaon-global-angebot";
 import { globalMitarbeiter } from "../lib/fiaon-global-auftrag";
+import { kleineSeite } from "../lib/fiaon-kleine-seite";
 import { aufrufProtokollieren, aufrufClientIp, type AufrufArt, type AufrufKontext } from "../lib/fiaon-global-angebot-aufrufe";
 import { ANGEBOT_VORGABEN, BUERGIN_VORGABE, BUERGIN_FELDER, ANGEBOT_FASSUNG, ANGEBOT_GUELTIG_TAGE } from "@shared/fiaon-global-angebot";
 
@@ -106,7 +107,7 @@ router.post("/global/angebot/:token/wieder-oeffnen", async (req: Request, res: R
   }
 });
 // E-667: „Keine Erinnerungen mehr“ — GET zeigt einen Knopf (Virenscanner öffnen Links von selbst), POST beendet (auch der Ein-Klick-Knopf des Mailprogramms, RFC 8058).
-const ausSeite = (titel: string, text: string, knopf = "") => `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${titel} · FIAON Global</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(180deg,#dfeaff,#f7faff);font:17px/1.6 Inter,-apple-system,"Segoe UI",Arial,sans-serif;color:#0b1c36}main{max-width:440px;margin:20px;padding:36px 30px;background:#fff;border-radius:22px;box-shadow:0 40px 80px -50px rgba(11,28,54,.6)}h1{margin:0 0 12px;font-size:28px;line-height:1.2;font-weight:300}p{margin:0;color:#45556f}button{width:100%;min-height:54px;margin-top:26px;border:0;border-radius:27px;background:#1d4ed8;color:#fff;font:inherit;font-weight:500;cursor:pointer}</style></head><body><main><h1>${titel}</h1><p>${text}</p>${knopf}</main></body></html>`;
+const ausSeite = (titel: string, text: string, knopf = "") => kleineSeite({ titel, text, inhalt: knopf, marke: "global", bild: "briefkasten" });
 router.get("/global/pruef-erinnerung/aus/:token", async (req: Request, res: Response) => {
   const { erinnerungAusLesen } = await import("../lib/fiaon-pruef-erinnerung");
   res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Cache-Control", "private, no-store");
@@ -119,7 +120,7 @@ router.post("/global/pruef-erinnerung/aus/:token", async (req: Request, res: Res
   const id = erinnerungAusLesen(req.params.token);
   try {
     if (!id || !(await erinnerungStoppen(id, "abgemeldet"))) return res.status(400).send(ausSeite("Dieser Link ist unvollständig", "Antworten Sie einfach mit „Stopp“ auf unsere E-Mail, das wirkt genauso."));
-    res.send(ausSeite("Erledigt.", "Sie bekommen keine Erinnerungen mehr zu Ihrer Prüfung. Sie bleibt für Sie geöffnet."));
+    res.send(ausSeite("Erledigt", "Sie bekommen keine Erinnerungen mehr zu Ihrer Prüfung. Sie bleibt für Sie geöffnet."));
   } catch (err) { console.error("[PRUEF-ERINNERUNG] beenden:", err); res.status(500).send(ausSeite("Das hat gerade nicht geklappt", "Antworten Sie einfach mit „Stopp“ auf unsere E-Mail, das wirkt genauso.")); }
 });
 

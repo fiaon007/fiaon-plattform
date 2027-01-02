@@ -84,6 +84,25 @@ export interface AgentUpdate {
 // Neueste zuerst.
 export const AGENT_UPDATES: AgentUpdate[] = [
   {
+    // E-699 Teil 11 (02.01.2027): Upload-Seite, Abmelden, Passwort und die kleinen Server-Seiten im gemeinsamen Rahmen. Abläufe und Links sind gleich geblieben.
+    id: "2027-01-02-e699-kleine-seiten",
+    date: "2027-01-02",
+    category: "Verbessert",
+    title: "Upload-Seite und deine Kalender-Seite sehen neu aus",
+    summary:
+      "Die Seiten hinter den Links in unseren E-Mails haben jetzt ein gemeinsames Aussehen. Die Links, die du schon verschickt hast, gelten weiter.",
+    changes: [
+      "Auf der Upload-Seite sieht der Kunde jede Unterlage als Zeile mit ihrem Stand: „Liegt vor“, „Fehlt noch“, „Wird geprüft“ oder „Bitte ergänzen“.",
+      "Er kann mehrere Dateien auf einmal wählen, sieht kleine Vorschaubilder und beim Senden einen Balken, der mitläuft.",
+      "Deine Kalender-Seite hat zwei klare Wege: „Auf iPhone oder Mac abonnieren“ und „Google: per URL hinzufügen“.",
+    ],
+    howto: [
+      "Ein Kunde kommt mit dem Hochladen nicht zurecht? Er tippt auf „Datei oder Foto wählen“, danach unten auf den blauen Knopf „… hochladen“.",
+      "Steht bei ihm „Bitte ergänzen“, ist die Datei da, aber unvollständig oder nicht lesbar. Er kann dieselbe Seite einfach noch einmal benutzen.",
+      "Den Link zum Hochladen schickst du wie bisher aus der Akte.",
+    ],
+  },
+  {
     // E-699 Teil 10 (02.01.2027): ein Überweisungszettel für Firma und Privat. Beträge, Bankdaten und Ablauf sind gleich geblieben.
     id: "2027-01-02-e699-zahlungsseite",
     date: "2027-01-02",

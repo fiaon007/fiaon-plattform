@@ -257,6 +257,9 @@ console.log("── Hebel 7: Lauf-Wächter ────────────�
   const m2 = CR.laufMeldung("rueckholung", [{ segment: "s1_frisch", geprueft: 3, verschickt: 2, uebersprungen: 1 }, { segment: "s2_behauptet", geprueft: 1, verschickt: 1, uebersprungen: 0 }]);
   ok(!!m2 && m2.includes('"versandt":3') && m2.includes('"anzahl":2'), `Rückholung (Liste): ${m2}`);
   ok(CR.laufMeldung("antrag-erinnerungen", 4) === '{"wert":4,"versandt":4}', "Abbruch-Kette: Zahl");
+  // 02.01.2027: „ruhig“ (nichts fällig) ist nicht „stumm“ (fällig, aber nichts verschickt) — sonst steht der Alarm Tag für Tag rot.
+  ok(CR.laufMeldung("antrag-erinnerungen", { versandt: 0, faellig: 0 })!.includes('"aus":true') && !CR.laufMeldung("antrag-erinnerungen", { versandt: 0, faellig: 3 })!.includes('"aus":true'), "Abbruch-Kette: nichts fällig = ruhig, fällig ohne Versand = stumm");
+  ok(CR.laufMeldung("rueckholung", [{ segment: "s1", geprueft: 0, verschickt: 0 }])!.includes('"aus":true') && !CR.laufMeldung("rueckholung", [{ segment: "s1", geprueft: 4, verschickt: 0 }])!.includes('"aus":true'), "Rückholung: kein Fall = ruhig, Fälle ohne Versand = stumm");
   ok(CR.laufMeldung("lead-nachfass-und-verteilung", null) === null && CR.laufMeldung("lead-nachfass-und-verteilung", { sent: 12, markedDead: 0, skippedWindow: false })!.includes('"versandt":12'), "Lead-Strecke: nur zum Slot eine Zahl");
   ok(CR.laufMeldung("mara_wa_nachfass", { kandidaten: 3, gesendet: 1, uebersprungen: { heikel: 1, sperre: 1 }, beispiele: ["zahlung_offen: Kurz nachgefragt … max@kunde.de 0176 1234567"] })!.includes('"uebersprungen.heikel":1'), "Nachfass: Gründe als Zahlen, Beispieltexte nie");
   const pii = CR.laufMeldung("postmeister", { grund: "an max.mustermann@kunde.de, Tel. +49 176 12345678", n: 2 })!;
@@ -528,6 +531,13 @@ if (MIT_DB) {
       await zeile("mara_wa_nachfass", 1, CR.laufMeldung("mara_wa_nachfass", { kandidaten: 1, gesendet: 2, uebersprungen: {} })!);
       ok(!(await CR.verkaufsLaeufeWachen({ nichtSenden: true })).includes("mara_wa_nachfass"), "Sobald etwas rausging → kein Alarm");
     } else ok(true, "(Historie für mara_wa_nachfass schon belegt — Wächter-Probe übersprungen)");
+    if (!((await sql`SELECT id FROM fiaon_lauf_historie WHERE name = 'antrag-erinnerungen' AND begonnen > NOW() - INTERVAL '24 hours'`) as any[]).length) {
+      await zeile("antrag-erinnerungen", 23, CR.laufMeldung("antrag-erinnerungen", { versandt: 0, faellig: 0 })!);
+      await zeile("antrag-erinnerungen", 2, CR.laufMeldung("antrag-erinnerungen", { versandt: 0, faellig: 0 })!);
+      ok(!(await CR.verkaufsLaeufeWachen({ nichtSenden: true })).includes("antrag-erinnerungen"), "24 h nichts fällig → kein Alarm");
+      await zeile("antrag-erinnerungen", 22, CR.laufMeldung("antrag-erinnerungen", { versandt: 0, faellig: 2 })!);
+      ok((await CR.verkaufsLaeufeWachen({ nichtSenden: true })).includes("antrag-erinnerungen"), "Fällige, aber nichts verschickt → Alarm");
+    }
     const [lm] = (await sql`SELECT COUNT(*)::int AS n FROM fiaon_lauf_historie WHERE id = ANY(${historie}) AND meldung ~ '"versandt":[0-9]+'`) as any[];
     ok(Number(lm.n) === historie.length, "Meldungen tragen „versandt“");
 

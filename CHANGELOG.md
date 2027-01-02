@@ -5,6 +5,13 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 
 ---
 
+## 02.01.2027 — E-397 (Nachtrag): Der Lauf-Wächter unterscheidet „ruhig“ von „stumm“
+- **Ausfall:** Drei rote Alarme standen Tag für Tag im Lagezimmer und im Morgenbericht: „rueckholung“, „antrag-erinnerungen“ und „lead_nachfass“ verschicken nichts.
+- **Ursache:** Es gab nichts zu verschicken. Die Nachfassmails der Leads ersetzt seit dem 31.12. der tägliche Prüfungsablauf, bei Privat ist kaum ein Antrag offen. Der Wächter zählte nur „0 verschickt“ und sah nicht, ob überhaupt etwas fällig war. Ein alter Alarm ging außerdem nur aus, wenn wieder etwas verschickt wurde.
+- **Fix:** Die Läufe nennen, wie viele Fälle fällig waren. Keine fällig heißt ruhig, fällig und nichts verschickt heißt weiter Alarm. Nach 24 ruhigen Stunden geht ein alter Alarm von selbst aus.
+- **Wo:** `server/lib/fiaon-crons.ts`, `server/lib/fiaon-antrag-erinnerung.ts`; zu sehen im Lagezimmer unter den Systemalarmen. An Auswahl und Versand der Mails ändert sich nichts.
+- **Abnahme:** `pruef-mara-topsales` mit zwei neuen Prüfpunkten, dazu sieben Proben an der Testdatenbank (ruhig, stumm, Alarm an, Alarm aus).
+
 ## 02.01.2027 — E-699 (Teil 5): Die Leistungsseiten zeigen eigene Modelle statt Bilder aus einer KI
 - **Warum:** 64 Adressen (31 Leistungsseiten und die Übersicht, deutsch und englisch) trugen 74 Bilder und 43 Filme aus einer KI und mussten das dazusagen. Dazu kamen Serifen in rund 30 Größen, ein kleines Etikett über jeder Überschrift, Glaskarten und bis zu 5,4 MB am Telefon.
 - **Was:** 71 eigene Szenen: Was FIAON plant, steht als Modell auf einem dunklen Tisch, aus Gips, hellem Holz und einem Stück Blau, am Computer gebaut und beleuchtet. Staatshaus, Hafen, Dachstuhl, Werkstatt, Landkarten als Relief. Kein Bild stammt aus einer KI, der Hinweis entfällt. Jedes Motiv gibt es quer für den Rechner und hoch fürs Telefon, dort steht der Gegenstand oben und die Schrift darunter.

@@ -295,15 +295,15 @@ export function abbrecherSql(ab: string): string {
     ORDER BY a.created_at DESC LIMIT 200`;
 }
 
-/** Der Lauf — alle fünf Minuten. Gibt die Zahl der verschickten Mails zurück. */
-export async function antragErinnerungenLauf(): Promise<number> {
+/** Der Lauf — alle fünf Minuten. Gibt zurück, wie viele Erinnerungen fällig waren und wie viele hinausgingen (der Wächter unterscheidet so „ruhig“ von „stumm“). */
+export async function antragErinnerungenLauf(): Promise<{ versandt: number; faellig: number }> {
   await ensureAntragErinnerungSpalten();
   await globalKundeBereit(); // E-272: die Auswahl liest fiaon_global_angebote
   const { sendMakeWebhookMitGrund } = await import("../make-webhook");
   const { abmeldeLinkPerson } = await import("../routes/fiaon-abmelden");
   const ab = erinnerbarAb(await stichtagLesen());
   const kandidaten = (await sqlPool.unsafe(abbrecherSql(ab.toISOString()))) as any[];
-  let n = 0;
+  let n = 0, faellig = 0;
   // Mara-Topsales 08.10.2026 (Prüfung): eine antrag_erinnerung je Person und Adresse am Tag — die Auswahl prüft das am
   // Mail-Protokoll (abbrecherSql); innerhalb DIESES Laufs (zwei Anträge derselben Adresse) hält es diese Menge.
   const heuteSchon = new Set<string>();
@@ -313,6 +313,7 @@ export async function antragErinnerungenLauf(): Promise<number> {
     const adresse = `a:${String(k.email).trim().toLowerCase()}`, person = `p:${Number(k.person_id)}`;
     if (heuteSchon.has(adresse) || heuteSchon.has(person)) continue;
     heuteSchon.add(adresse); heuteSchon.add(person);
+    faellig++;
     // Atomar beanspruchen — ein zweiter Lauf (Neustart) schickt nicht doppelt.
     const claimed = (await sqlPool`
       UPDATE fiaon_applications SET antrag_erinnerung_stufe = ${stufe}, antrag_erinnerung_am = NOW()
@@ -345,5 +346,5 @@ export async function antragErinnerungenLauf(): Promise<number> {
     if (ok) n++;
   }
   if (n) console.log(`[ANTRAG-ERINNERUNG] ${n} Erinnerungen verschickt.`);
-  return n;
+  return { versandt: n, faellig };
 }

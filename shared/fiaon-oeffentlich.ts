@@ -20,11 +20,19 @@ const EINGANG = /^\/(app\/login|nummer-aktualisieren|zugang\/uebergabe|datenraum
 /** Kundenbereiche, die zum Teil in der Suchmaschinen-Tabelle stehen (mit noindex): Sie brauchen beides. */
 const INNEN = /^\/(app|mein-bereich|banking|demo|als-kunde|bonitaet-service|vereinbarung|scp-datenraum|(en\/)?business\/auftrag)(\/|$)/;
 
+/**
+ * Der Prüfungs- und Angebotsweg (persönliche Links, 02.01.2027): eigener, deckender Grund. Der Hintergrundfilm war dort auf keiner von 35 Seiten
+ * zu sehen und lud trotzdem, am Telefon 460 KB. Seine Schriften holt dieser Weg im bisherigen Kleid weiter nach (client/src/lib/zusatz-schriften.ts).
+ */
+const WEG = /^\/business\/(angebot|pruefung|vorfuehrung)\//;
+
 const norm = (pfad: string): string => (pfad.split(/[?#]/)[0].replace(/\/+$/, "") || "/").toLowerCase();
+
+export const istWeg = (pfad: string): boolean => WEG.test(norm(pfad));
 
 export function istOeffentlich(pfad: string): boolean {
   const p = norm(pfad);
-  return EINGANG.test(p) || (!INNEN.test(p) && (WEITERE.test(p) || GLOBAL.has(p) || !!seoSprachpaar(p)));
+  return EINGANG.test(p) || WEG.test(p) || (!INNEN.test(p) && (WEITERE.test(p) || GLOBAL.has(p) || !!seoSprachpaar(p)));
 }
 
 /** Öffentliche Seiten, deren Seitenkörper in „Inter“ steht: /start (bleibt, wie sie ist). Seit dem 02.01.2027 tragen auch die Leistungsseiten die Hausschrift. */
@@ -34,4 +42,4 @@ const ANDERE_SCHRIFT = /^\/(start|karte-sichern)$/;
  * Trägt die ganze Seite „FIAON Inter“? Dann steht „fi-haus“ an <html> (Server: fiaon-seiten-seo.ts, Browser: App.tsx), und auch der
  * Seitenkörper nutzt diese Schrift (styles/schriften.css). Sonst holte der Browser für seine unsichtbare Grundzeile „Inter“ dazu (46 KB).
  */
-export const hausSchrift = (pfad: string): boolean => istOeffentlich(pfad) && !ANDERE_SCHRIFT.test(norm(pfad));
+export const hausSchrift = (pfad: string): boolean => istOeffentlich(pfad) && !istWeg(pfad) && !ANDERE_SCHRIFT.test(norm(pfad));

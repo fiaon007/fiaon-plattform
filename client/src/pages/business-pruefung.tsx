@@ -33,6 +33,7 @@ import {
   type KapitalCKundenSicht, type KapitalCPlan,
 } from "@shared/fiaon-global-angebot-kapital-c";
 import { useAngebotLesen } from "@/lib/angebot-lesen";
+import { useWegKleid } from "@/lib/weg-kleid";
 import "@/styles/business-pruefung.css";
 
 type Sicht = KapitalCKundenSicht;
@@ -132,6 +133,7 @@ function Treppe({ plan, sicht }: { plan: KapitalCPlan; sicht: Sicht }) {
 export default function BusinessPruefungPage() {
   const params = useParams<{ token: string }>();
   const token = String(params?.token ?? "");
+  const kleid = useWegKleid();
   const [sicht, setSicht] = useState<Sicht | null>(null);
   const [stand, setStand] = useState<"laedt" | "da" | "fehler">("laedt");
   const [fehler, setFehler] = useState("");
@@ -216,6 +218,7 @@ export default function BusinessPruefungPage() {
   const laufRate = useLaufZahl(plan?.monatsrateCents ?? 0, 700);
   const laufHonorar = useLaufZahl(honorarCents, 700);
 
+  if (!kleid) return null;
   if (stand !== "da" || !sicht || !k || !plan) {
     return (
       <main className="pr-seite pr-warten" aria-busy={stand === "laedt"}>

@@ -1,0 +1,20 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAS MASSBLATT DES PRÜFUNGS- UND ANGEBOTSWEGS (E-699, 02.01.2027)
+
+   Ausgangslage, gemessen am 02.01.2027 am Telefon: je Seite 15 bis 29 Schriftgrößen, 5 bis 22 Schatten, 4 bis 12 Radien, 4 bis 56 Verläufe,
+   gesperrte Großbuchstaben, Kästen in der Karte, Bewegung ohne Ende. Dieses Blatt gibt dem ganzen Weg dieselben Werte wie der übrigen
+   Website (styles/unterseiten-haus.css): eine Schrift, acht Größen, drei Schatten, drei Radien und die Pille, zwei Kurven.
+
+   Regeln für den Aufbau:
+     1. Am Telefon steht der Schritt offen auf dem Grund. Am Rechner trägt ihn ein Blatt. Nie liegt eine Fläche in einer Fläche.
+     2. Eine Linie führt durch den Weg: der Bogen (components/pruef/Bogen.tsx). Er ist der eine große Moment.
+     3. Lesetext erscheint nie nachträglich. Nichts bewegt sich ohne Ende, außer dem kleinen Ring im Knopf, solange er wirklich wartet.
+     4. Nur das Kleid: Worte, Beträge, Verträge, Abläufe, Namen der Abschnitte und data-fiaon bleiben, wie sie sind.
+
+   So schreibt man hier: #weg#weg :where(…) — jede Regel wiegt gleich viel, die spätere gewinnt. Pseudo-Elemente und :hover stehen hinter der
+   Klammer. Zuerst das Telefon, dann die Breite. id="weg" setzt nur lib/weg-kleid.ts, auf <html>.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@import "../global-tokens.css";
+@import "./werte.css";
+@import "./pruefung.css";
+@import "./unterschrift.css";

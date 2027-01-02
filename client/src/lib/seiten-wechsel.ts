@@ -4,17 +4,21 @@
 import { flushSync } from "react-dom";
 
 type Uebergang = { finished: Promise<unknown>; ready: Promise<unknown>; updateCallbackDone: Promise<unknown> };
-export function seitenWechsel(richtung: "vor" | "zurueck", tun: () => void): void {
+/** Das Versprechen ist eingelöst, sobald `tun` gelaufen ist. Wer danach mit einer Server-Antwort weitermacht, wartet darauf: Eine schnelle
+    Antwort überholte sonst den Wechsel, der setzte den Stand zurück, und die Prüfung blieb für immer bei 30 Prozent stehen (02.01.2027). */
+export function seitenWechsel(richtung: "vor" | "zurueck", tun: () => void): Promise<void> {
   const d = document as Document & { startViewTransition?: (f: () => void) => Uebergang };
-  if (!d.startViewTransition || document.visibilityState !== "visible" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { tun(); return; }
-  let getan = false;
+  if (!d.startViewTransition || document.visibilityState !== "visible" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { tun(); return Promise.resolve(); }
+  let getan = false, melden = () => {};
+  const gewechselt = new Promise<void>((r) => { melden = r; });
   // Die Richtung erst setzen, wenn das alte Bild aufgenommen ist: Sonst beginnt die alte Karte ihre Einblendung von vorn und ist sofort weg.
-  const einmal = () => { if (getan) return; getan = true; document.documentElement.dataset.phWechsel = richtung; flushSync(tun); };
+  const einmal = () => { if (getan) return; getan = true; document.documentElement.dataset.phWechsel = richtung; try { flushSync(tun); } finally { melden(); } };
   try {
     const u = d.startViewTransition(einmal);
     // Ein schneller zweiter Klick bricht den ersten Übergang ab: Das ist gewollt und kein Fehler im Protokoll.
     for (const p of [u.ready, u.finished, u.updateCallbackDone]) p.catch(() => {});
-  } catch { if (!getan) { getan = true; tun(); } }
+  } catch { if (!getan) { getan = true; tun(); } melden(); }
+  return gewechselt;
 }
 
 /** Holt ein Element ruhig in den Blick, wenn es unten aus dem Bild ragt — nie nach oben, nie ohne Grund. */

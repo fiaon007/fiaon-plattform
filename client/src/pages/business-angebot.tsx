@@ -89,12 +89,15 @@ const KapitalCFertig = lazy(() => import("@/pages/business-angebot-kapital-c").t
 const KapitalCSchluss = lazy(() => import("@/pages/business-angebot-kapital-c").then((m) => ({ default: m.KapitalCSchluss })));
 import type { KapitalCKundenSicht } from "@shared/fiaon-global-angebot-kapital-c";
 import { MarkeGlobal } from "@/components/angebot-firma/marke";
+import { Bogen } from "@/components/pruef/Bogen";
+import { WEG_FEIN, useWegKleid } from "@/lib/weg-kleid";
 
 /**
  * Der Ladebildschirm des persönlichen Angebots — Glasblau, Wortmarke, eine feine Lichtlinie; ohne Menü und ohne Website-Fuß.
  * Gilt für jede Fassung (auch als Ersatz, solange die eigene Seite als Chunk nachlädt). Bewegung aus bei „weniger Bewegung“.
  */
 function AngebotLaedt() {
+  const kleid = useWegKleid();
   // Runde 2 (Gestaltung): Solange die Startbühne aus index.html (#fi-start, „Fassade“) noch steht oder ausblendet, bleibt die Mitte
   // unsichtbar — sonst blitzt sie abgeschnitten durch die Fensterstreben. Erst danach blendet sie ruhig ein; meist ist das Angebot
   // bis dahin geladen, und dieser Schirm erscheint gar nicht.
@@ -129,7 +132,7 @@ function AngebotLaedt() {
       `}</style>
       <div className="angebot-laedt-mitte" style={{ opacity: frei ? 1 : 0 }} aria-hidden={!frei || undefined}>
         <MarkeGlobal hoehe={22} />
-        <span className="angebot-laedt-linie" aria-hidden="true"><span /></span>
+        {!WEG_FEIN ? <span className="angebot-laedt-linie" aria-hidden="true"><span /></span> : kleid && <Bogen art="laedt" t={0} />}
         <span className="angebot-laedt-text">Ihre Seite wird geöffnet</span>
       </div>
     </div>
@@ -318,6 +321,7 @@ function IhreUnterlagen({ token }: { token: string }) {
 export default function BusinessAngebot() {
   const [, treffer] = useRoute("/business/angebot/:token");
   const token = String(treffer?.token ?? "");
+  const kleid = useWegKleid();
   const [beginn, setBeginn] = useState<Beginn>("");
   const [startAm, setStartAm] = useState("");
   // Erst nach dem ersten Klick auf den Knopf zeigt die Seite, was fehlt — dann laufend, bis alles da ist.
@@ -427,7 +431,7 @@ export default function BusinessAngebot() {
 
   // Nachprüfung E-432 (27.10.2026): Der erste Eindruck nach dem Klick in der Mail ist ein ruhiger Ladebildschirm im Glasblau —
   // nicht die Website mit Menü und Navy-Fuß („Festpreis … Beauftragen“), der zu keinem persönlichen Angebot passt.
-  if (stand === "laedt") return <AngebotLaedt />;
+  if (stand === "laedt" || !kleid) return <AngebotLaedt />;
   if (schluss) return <Suspense fallback={<AngebotLaedt />}><KapitalCSchluss s={schluss} /></Suspense>;
   if (stand === "fehler" && wieder) return <Suspense fallback={<AngebotLaedt />}><PruefWieder sendet={laedtNeu} onOeffnen={() => void wiederOeffnen()} /></Suspense>;
   if (stand === "fehler") {

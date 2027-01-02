@@ -9,7 +9,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PRUEF_TEXTE as T } from "@shared/fiaon-pruef-phasen";
 import { navigate } from "wouter/use-browser-location";
-import { Haken, Schloss } from "@/pages/business-pruefung-phasen";
+import { Haken, Marke, Schloss } from "@/pages/business-pruefung-phasen";
+import { useWegKleid } from "@/lib/weg-kleid";
 import { seitenWechsel } from "@/lib/seiten-wechsel";
 import "@/styles/business-pruefung-phasen.css";
 
@@ -32,6 +33,7 @@ const echterWeg: BereitWeg = {
 };
 
 export default function BusinessBereitPage({ weg = echterWeg }: { weg?: BereitWeg } = {}) {
+  const kleid = useWegKleid();
   const [stand, setStand] = useState<"laedt" | "nummer" | "code" | "zulange">("laedt");
   const [sichtbar, setSichtbar] = useState(0);
   const [runde, setRunde] = useState(0);
@@ -83,9 +85,10 @@ export default function BusinessBereitPage({ weg = echterWeg }: { weg?: BereitWe
     setRunde((n) => n + 1);
   };
 
+  if (!kleid) return null;
   return (
     <div className="ph-seite" data-fiaon="pruefung-bereit" data-stand={stand}>
-      <header className="ph-kopf"><div className="ph-kopf-zeile"><p className="ph-marke">FIAON <i>Global</i></p><p className="ph-sicher"><Schloss />{T.sicher}</p></div></header>
+      <header className="ph-kopf"><div className="ph-kopf-zeile"><Marke /><p className="ph-sicher"><Schloss />{T.sicher}</p></div></header>
       <main className="ph-mitte" aria-live="polite">
         <section className="ph-karte" key={stand}>
           <input ref={falle} className="ph-falle" tabIndex={-1} autoComplete="off" aria-hidden="true" name="firma_webseite" />

@@ -14,6 +14,15 @@ Jede Änderung am System bekommt hier einen Eintrag im selben Commit:
 - **Ladezeit:** Die Zeitungsschrift lädt nur noch die 16 Zeichen, die sie braucht: 10 statt 116 KB. Das gilt auch in der normalen Ansicht, das Bild bleibt gleich.
 - **Wo:** Vorschau `/?ansicht=fein`. `startseite-haus.css`, `startseite-szenen.css`, `GlobalSchritte.tsx`, `stern/`, `Banner.tsx`, `Jahreslinie.tsx`, `SiegelKlein.tsx`, `startseite-haus.ts`.
 
+## 02.01.2027 — E-698 (Eilig): Das Ja zu WhatsApp kommt wieder an, `/business/start` sagt wieder die alten Sätze
+- **Ausfall 1:** Wer im Erstgespräch-Formular auf Absenden drückte, erlaubte uns WhatsApp, aber der Server speicherte dieses Ja nicht mehr. Seit dem 01.01. abends, ohne Meldung.
+- **Ursache 1:** Der Server merkt das Ja nur, wenn der mitgeschickte Satz Zeichen für Zeichen stimmt. Seit E-699 setzt die Seite vor den Gedankenstrich ein festes Leerzeichen. Für das Auge gleich, für den Vergleich fremd.
+- **Fix 1:** Der Vergleich behandelt feste Leerzeichen wie normale. Das hilft auch Besuchern, deren Seite schon offen ist. Prüfstand `pruef-mara-business` schickt den Satz jetzt so, wie ihn die Seite wirklich zeigt.
+- **Ausfall 2:** Die neuen Sätze der Startseiten-Vorschau (Teil 4a) galten auf `/business/start` für alle Besucher: andere Überschrift, ein Verweis auf die Geld-zurück-Garantie ohne Ziel, im Fuß fehlten zwei Knöpfe.
+- **Ursache 2:** Diese Seite trägt seit E-699 dasselbe feine Kleid wie die Vorschau, und daran hingen auch die Sätze.
+- **Fix 2:** Kleid und Sätze sind getrennt (`HausAnsicht` und `HausWorte`). `/business/start` zeigt wieder jeden Satz der Quelle, den Kurztext der Garantie und beide Knöpfe im Fuß. Ein Prüfpunkt hält das fest.
+- **Wo:** `shared/fiaon-whatsapp-erlaubnis.ts`, `hausansicht.ts`, `haussatz.ts`, `VerkaufKonfigurator.tsx`, `global-konfigurator.tsx`, `startseite-haus.css`.
+
 ## 02.01.2027 — E-698 (Startseite, Teil 4d): Die Seite für Privatpersonen passt zur feinen Fassung, ruhigere Umbrüche (Vorschau)
 - **Warum:** `/business/privatpersonen` ist dieselbe Seite mit eigenem Kopf und schaltet am Tag der Freigabe mit um. Dort lief der lange Vorspann in der feinen Fassung in die Karte. Am Telefon stand in der Honorarübersicht das Wort „Wunsch“ allein in der zweiten Zeile, und auf dem Mandat trugen zwei Zeilen eine eigene Schriftgröße.
 - **Was:** Überschrift und Vorspann der Privatpersonen-Seite stehen eine Stufe kleiner und enden vor der Karte. Die Überschrift der Fragen klebt beim Scrollen nicht mehr fest; sie lag sonst über der neuen Linkliste. Die Beschriftungen teilen sich in zwei gleich lange Zeilen; „Fast-Track“ und „Jahresbetreuung“ stehen in der gemeinsamen Größe.

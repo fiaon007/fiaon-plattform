@@ -10,7 +10,7 @@
 //   4  Rechtssätze und Bedingungen wortgleich bleiben,
 //   5  die Wortverbote auch für die neuen Sätze gelten und kein langer Strich stehen bleibt.
 // ═══════════════════════════════════════════════════════════════════════════
-import { haussatz, roh } from "../client/src/components/site/global/haussatz";
+import { haussatz, roh, strichsatz } from "../client/src/components/site/global/haussatz";
 import { readFileSync } from "node:fs";
 import { HAUS_SAETZE } from "../client/src/i18n/startseite-haus";
 import { feinstrich } from "../client/src/lib/feinstrich";
@@ -158,6 +158,18 @@ for (const s of SPRACHEN) {
   pruefe(ROH[s].some((t) => t.includes("Form 5472")) && j.bund[0] === (s === "de" ? "15. April" : "15 April"), `${s}: Die US-Meldung steht nicht am 15. April`);
 }
 pruefe(/bund: 3 \+ 14 \/ 30, delaware: 5, florida: 4, wyoming: null/.test(linie), "Die Striche der Jahreslinie stehen nicht bei 15. April, 1. Juni und 1. Mai");
+// ── /business/start trägt das feine Kleid für jeden Besucher, sagt aber Wort für Wort dasselbe wie die Quelle ──────────────────
+const worteNur = (t: string): string => t.replace(/[\s\u00a0\u2060—–,.:;()]/g, "");
+for (const s of SPRACHEN) for (const [ort, t] of sammle(VERKAUF_TEXTE[s], "verkauf", new Map())) {
+  const h = strichsatz(t);
+  pruefe(worteNur(h) === worteNur(t) && !h.includes("—"), `${s} · ${ort}: Auf /business/start steht ein anderer Satz als in der Quelle: „${h.slice(0, 110)}“`);
+}
+const lies = (pfad: string): string => readFileSync(new URL(`../client/src/${pfad}`, import.meta.url), "utf8");
+const pruefungsseite = lies("pages/site/global-konfigurator.tsx"), rechner = lies("components/site/global/VerkaufKonfigurator.tsx");
+pruefe(/<HausWorte\.Provider value=\{false\}>/.test(pruefungsseite) && !/haussatz\(/.test(pruefungsseite), "/business/start stellt die eigenen Sätze der Startseite ab (HausWorte)");
+pruefe(!/href="#geld-zurueck"/.test(rechner.replace(/eigen \? [^\n]*/g, "")), "Der Rechner springt nur auf der Startseite zu #geld-zurueck; auf /business/start gibt es das Ziel nicht");
+pruefe((rechner.match(/\bhaus\b/g) ?? []).length <= 3, "Im Rechner hängt an `haus` nur das Aussehen. Was den Inhalt ändert, hängt an `eigen` (sonst ändert sich /business/start für alle mit)");
+pruefe(/#haus#haus:has\(\.fg-schluss\) :where\(\.gf-tun\)/.test(lies("styles/startseite-haus.css")), "Die zwei Knöpfe im Fuß entfallen nur dort, wo das Schlussbild sie trägt");
 
 console.log(`Startseite, Sätze: ${geprueft} Punkte an ${Q.de.size + Q.en.size} Texten geprüft, ${fehler} Fehler.`);
 if (fehler) process.exitCode = 1;

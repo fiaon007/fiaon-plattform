@@ -27,6 +27,8 @@
 // Repo öffentlich: nur erfundene Menschen (*.example), Nummern aus dem Prüfbereich (+49 1550 …).
 // ═══════════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
+import { feinstrich } from "../client/src/lib/feinstrich";
+import { haussatz } from "../client/src/components/site/global/haussatz";
 
 if (!process.env.DATABASE_URL) process.env.DATABASE_URL = "postgresql://pruef@127.0.0.1:9/keine";
 const URL_DB = String(process.env.DATABASE_URL);
@@ -258,6 +260,10 @@ abschnitt("A6 Opt-in-Satz, Nummern, Ereignisse");
 ok(/WhatsApp/.test(ER.GLOBAL_WA_HINWEIS.de) && /FIAON LTD/.test(ER.GLOBAL_WA_HINWEIS.de) && /STOPP/.test(ER.GLOBAL_WA_HINWEIS.de), "Opt-in-Satz nennt WhatsApp, FIAON LTD und STOPP");
 ok(/WhatsApp/.test(ER.GLOBAL_WA_HINWEIS.en) && /FIAON LTD/.test(ER.GLOBAL_WA_HINWEIS.en), "Opt-in-Satz englisch");
 ok(ER.globalWaHinweisGezeigt(ER.GLOBAL_WA_HINWEIS.de) && !ER.globalWaHinweisGezeigt("irgendwas"), "nur der wortgleiche Satz zählt");
+// Der Satz muss auch so ankommen dürfen, wie ihn die Seite zeigt: mit gesetztem Strich (E-699) und auf der feinen Startseite (E-698).
+for (const s of ["de", "en"] as const) {
+  ok(ER.globalWaHinweisGezeigt(feinstrich(ER.GLOBAL_WA_HINWEIS[s])) && ER.globalWaHinweisGezeigt(haussatz(feinstrich(ER.GLOBAL_WA_HINWEIS[s]))), `der Server erkennt das Ja auch mit festem Leerzeichen (${s})`);
+}
 const { anfrageNummer, zeitText } = await import("../server/lib/fiaon-mara-business");
 gleich(anfrageNummer("0151 23456789"), "4915123456789", "deutsche Handynummer");
 gleich(anfrageNummer("+49 30 1234567"), null, "deutsches Festnetz → kein WhatsApp");

@@ -327,8 +327,6 @@ html:has(#haus) .lw-a.weg .lw-a-bg { animation: hs-aus 280ms var(--g-kurve-weg) 
 #haus#haus :where(.gpr-satz .fd-wort) { white-space: nowrap; }
 #haus#haus :where(.gpr-bild) { position: static; display: block; perspective: none; }
 #haus#haus :where(.gpr-foto) { position: absolute; z-index: 0; inset: 0 0 0 auto; width: 51%; overflow: hidden; container-type: size; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 46%); mask-image: linear-gradient(90deg, transparent 4%, #000 46%); }
-/* Feines Korn über Bild und Verlauf: Ohne das zeigt ein so weicher Übergang am Bildschirm Streifen. */
-#haus#haus { --hs-korn: url("/global/korn.webp?v=1") 0 0 / 64px; }
 #haus#haus :where(.gpr-bild)::after { content: ""; position: absolute; z-index: 0; inset: 0 0 0 auto; width: 51%; background: var(--hs-korn); pointer-events: none; }
 /* Das Bild füllt die Fläche, und der Strich sitzt dabei immer genau auf dem Wort. */
 #haus#haus :where(.gpr-foto-blatt) { position: absolute; left: 50%; top: 50%; width: 130%; width: max(100cqw, 107.57cqh); aspect-ratio: 1280 / 1190; transform: translate(-50%, -50%); }
